@@ -125,7 +125,7 @@ final class Variants {
         build.environment().putAll(env);
         Proc.Out built = Proc.run(build, 300);
         Check.check(built.code() == 0, "the build failed", built.all());
-        Process server = Proc.start(base.resolve("server.log"), env, "java", "-cp", app.resolve("build/classes"), "pixelstudios.Main");
+        Process server = Proc.start(base.resolve("server.log"), env, "java", "-cp", app.resolve("build/classes"), "pixelstudios.app.Main");
         try {
             Api.waitFor(() -> Api.callOn(port, "GET", "/api/state", null).status() == 200 || !server.isAlive(), starting, 120);
             look.at(port, data, Api.callOn(port, "GET", "/api/state", null).json());

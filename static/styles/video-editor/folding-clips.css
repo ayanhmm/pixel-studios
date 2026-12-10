@@ -1,0 +1,38 @@
+/* A video that hasn't been loaded yet: just a button */
+.video-slot { display: flex; align-items: center; justify-content: center; background: var(--bg); border: 1px dashed var(--line); border-radius: 6px; aspect-ratio: 9/16; width: 150px; flex: none; border-style: solid; border-color: rgba(255,255,255,.06); }
+.final .video-slot { width: 200px; }
+.gen .video-slot { width: 90px; }
+.video-slot.small button { padding: 3px 7px; font-size: 11px; }
+
+/* Clips fold like dropdowns: the heading row stays */
+.clip.fold > div > .fold-head { cursor: pointer; user-select: none; }
+.clip.fold .fold-head .chev { display: inline-block; line-height: 1; color: var(--accent); transition: transform .15s; vertical-align: -1px; }
+.clip.folded { grid-template-columns: 1fr !important; }
+.clip.folded > div:first-child > :not(.fold-head), .clip.folded > div:not(:first-child) { display: none !important; }
+.clip-sum { font-weight: 400; font-size: 13px; }
+.clip.fold:not(.folded) .clip-sum { display: none; }
+/* Script inbox: one dropdown per clip idea */
+.clip-ideas { display: flex; flex-direction: column; gap: 6px; }
+.clip-idea { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; border-style: dashed; }
+.clip-idea > summary { cursor: pointer; font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clip-idea[open] .clip-sum { display: none; }
+.clip-idea textarea { margin-top: 8px; }
+/* A project's description */
+.project-desc { margin-top: 10px; font-size: 13px; white-space: pre-wrap; line-height: 1.5; }
+
+/* Fold arrows, drawn (the ▸ character renders tiny): a clear chevron in the accent colour, pointing down when open */
+.chev, details:not(.side-group) > summary::before {
+  content: ""; font-size: 0 !important; display: inline-block; flex: none; box-sizing: border-box;
+  width: 10px !important; height: 10px; margin: 0 10px 2px 2px; vertical-align: middle;
+  border-right: 2.5px solid var(--accent); border-bottom: 2.5px solid var(--accent);
+  transform: rotate(-45deg); transition: transform .15s;
+}
+.side-group[open] > summary .chev, .card.fold:not(.folded) > .fold-head .chev, .clip.fold:not(.folded) .fold-head .chev,
+details[open]:not(.side-group) > summary::before { transform: rotate(45deg); margin-bottom: 5px; }
+.fold-head h3, .fold-head h2, h3.fold-head, details:not(.side-group) > summary { display: flex; align-items: center; flex-wrap: wrap; }
+.fold-head .chev, details:not(.side-group) > summary::before { margin-bottom: 0 !important; }
+.fold-head h3 .muted, .fold-head h3 .clip-sum { margin-left: 4px; }
+
+.tour-link { align-self: center; margin-left: 4px; font-weight: 600; }
+.clip-idea .clip-sum { margin-left: 4px; }
+

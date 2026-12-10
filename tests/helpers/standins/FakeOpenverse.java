@@ -15,7 +15,7 @@ public final class FakeOpenverse extends StandIn {
 
     /** The one picture: its id, license and title. */
     public static final String IMG_ID = "dddddddd-1111-2222-3333-444444444444", IMG_LICENSE = "by", IMG_TITLE = "Blue Planet";
-    /** rv47's own picture: no earlier group puts it in use. */
+    /** The lost-answer test's own picture: no earlier group puts it in use. */
     public static final String RV47 = "eeeeeeee-1111-2222-3333-444444444444";
 
     private static final String FLUTE = "aaaaaaaa-1111-2222-3333-444444444444", DRUMS = "bbbbbbbb-1111-2222-3333-444444444444",
@@ -43,7 +43,7 @@ public final class FakeOpenverse extends StandIn {
 
     private static J results(List<J> r) { return J.obj("result_count", r.size(), "page_count", 1, "results", r); }
 
-    @Override protected void handle(Req r) {
+    @Override public void handle(Req r) {
         String p = r.full();
         SEEN.add(p);
         if (p.startsWith("/v1/images/?")) {

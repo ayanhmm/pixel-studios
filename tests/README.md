@@ -19,5 +19,5 @@ sites, so nothing goes outside and user-data/ is never touched. Needs Java 21+, 
 - `areas/<area>/` the groups, by what they test.
 - `helpers/` what several areas share.
 - `data/` expected results and files the tests feed in.
-- `MapTracer.java`, `test-map*.json`, `test-trace*` belong to the test map.
+- `test-map*.json`, `test-trace*` belong to the test map (`runner/map/` makes them).
 - `deprecated-python-based/` the earlier Python tests, kept as they were. They are not run any more.

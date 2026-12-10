@@ -1,0 +1,30 @@
+/* Movements: the catalog's form, the picture's tab (two columns) */
+.mv-grid { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(260px, 340px); gap: 14px; align-items: start; }
+.mv-cards, .mv-pick { display: grid; gap: 6px; }
+.mv-pick { max-height: 280px; overflow: auto; margin-top: 8px; }
+.mv-card { display: grid; gap: 2px; text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); color: var(--text); font-weight: 400; }
+.mv-card b { font-size: 13px; }
+.mv-card .muted { font-size: 12px; }
+.mv-card .badge { justify-self: start; }
+.mv-card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.mv-card.off { opacity: .6; }
+.mv-right { position: sticky; top: 0; }
+.mv-right .mv-stage { width: 100%; max-width: 240px; }
+.mv-sel { margin-top: 10px; }
+.mf-steps { display: grid; gap: 6px; margin-top: 6px; }
+.mf-step { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; }
+.mf-step .mf-part { width: 120px; }
+.mf-step .mf-sname { flex: 1 1 100%; }
+.mf-pick-row { gap: 8px; align-items: center; margin: 4px 0 6px; }
+.mf-pick-row .mf-pick { width: auto; max-width: 320px; }
+.mf-step .mo-n { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-size: 12px; font-weight: 500; }
+.mf-step .mo-n input[type=number] { width: 60px; }
+/* (2026-12-08) the movement editor can be taller than the window; it scrolls inside itself instead of hiding its lower half */
+@media (min-width: 901px) { .mvc-side { max-height: calc(100vh - 24px); overflow-y: auto; overscroll-behavior: contain; } }
+.mvc-side .mvc-stage { width: 100%; max-width: 240px; align-self: center; margin-top: 8px; flex: none; }
+.tp-card.on { border-color: var(--accent); }
+/* a block's movement of its own; New block */
+.cu-box .cu-fields { display: none; }
+.cu-box.on .cu-fields { display: block; }
+.cu-kf { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+.nb-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin-top: 10px; max-height: 420px; overflow: auto; }

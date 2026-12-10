@@ -1,5 +1,10 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.drafts;
 
+import pixelstudios.http.Resp;
+import pixelstudios.addons.autopilot.ApChat;
+import pixelstudios.addons.autopilot.ApTools;
+import pixelstudios.addons.autopilot.tools.ApResources;
+import pixelstudios.addons.AddOns;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
 import java.io.IOException;
@@ -43,7 +48,7 @@ public final class ApDraftTools implements AddOns.Server, ApTools.Part {
     private static ApTools.Out check(ApChat.Ctx ctx, Map<String, Object> a) throws IOException {
         Map<String, Object> d = ctx.draft(U.str(a, "draft_id"));
         if (d == null) return ApTools.Out.err("No draft " + U.str(a, "draft_id") + " in this chat.");
-        Api.Resp r = !U.str(a, "video_id").isBlank() ? ApTools.api("POST", U.obj("doc", d), "reels", U.str(a, "video_id"), "import")
+        Resp r = !U.str(a, "video_id").isBlank() ? ApTools.api("POST", U.obj("doc", d), "reels", U.str(a, "video_id"), "import")
                 : ApTools.api("POST", U.obj("project_id", U.str(a, "project_id"), "doc", d), "reels", "import");
         return r.status() == 200 ? ApTools.Out.ok(ApResources.issues(U.map(r.body()))) : ApTools.Out.err(ApTools.bad(r));
     }

@@ -1,44 +1,22 @@
 package pixelstudios.store.backup;
 
-import pixelstudios.Api;
-import pixelstudios.Store;
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.store.Store;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.nio.file.attribute.PosixFilePermissions;
-import java.security.GeneralSecurityException;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Base64;
-import java.util.Enumeration;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.TreeMap;
 import java.util.stream.Stream;
-import java.util.zip.Deflater;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
-import java.util.zip.ZipInputStream;
-import java.util.zip.ZipOutputStream;
-import javax.crypto.AEADBadTagException;
-import javax.crypto.Cipher;
-import javax.crypto.SecretKeyFactory;
-import javax.crypto.spec.GCMParameterSpec;
-import javax.crypto.spec.PBEKeySpec;
-import javax.crypto.spec.SecretKeySpec;
 
 /**
  * Backups: projects (with their videos, pictures and, if wanted, the extras and the sign-ins) as one zip in
@@ -52,8 +30,8 @@ import javax.crypto.spec.SecretKeySpec;
 /** Looking at a backup before importing it. */
 final class BackupInspect {
     // ------------------------------------------------------------ inspect: the zip arrives, nothing changes yet
-    static Api.Resp inspect(Api.Req q) throws IOException {
-        if (q.upload() == null) return Api.Resp.err(400, "Send the backup file's bytes.");
+    static Resp inspect(Req q) throws IOException {
+        if (q.upload() == null) return Resp.err(400, "Send the backup file's bytes.");
         Files.createDirectories(Backup.incomingDir());
         String token = U.hex(8);
         Path kept = Backup.incomingDir().resolve(token + ".zip");
@@ -73,12 +51,12 @@ final class BackupInspect {
                     projects.add(U.obj("id", pid, "name", U.str(names, pid), "exists", Store.PROJECTS.containsKey(pid), "videos", nv, "new_videos", fresh));
                 }
             }
-            return Api.Resp.ok(U.obj("token", token, "made", U.str(man, "made"), "scope", U.truthy(man, "scope") ? U.str(man, "scope") : "projects", "projects", projects, "videos", (long) U.list(man.get("videos")).size(),
+            return Resp.ok(U.obj("token", token, "made", U.str(man, "made"), "scope", U.truthy(man, "scope") ? U.str(man, "scope") : "projects", "projects", projects, "videos", (long) U.list(man.get("videos")).size(),
                     "media", U.truthy(man, "media"), "extras", U.truthy(man, "extras"), "connections", U.truthy(man, "connections"),
                     "connections_count", U.truthy(man, "connections") ? U.map(man.get("connections_count")) : U.obj()));
         } catch (IOException | RuntimeException e) {
             Files.deleteIfExists(kept);
-            return Api.Resp.err(400, "That isn't a Pixel Studios backup (a .zip made by Back up).");
+            return Resp.err(400, "That isn't a Pixel Studios backup (a .zip made by Back up).");
         }
     }
 

@@ -66,7 +66,7 @@ public final class FakeCommons extends StandIn {
                 "descriptionurl", site() + "/wiki/" + f.file(), "mime", f.mime(), "width", f.w(), "height", f.h(), "size", 1000, "extmetadata", meta)));
     }
 
-    @Override protected synchronized void handle(Req r) {
+    @Override public synchronized void handle(Req r) {
         SEEN.add(r.full());
         var q = r.query();
         String p = r.path();

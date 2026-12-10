@@ -1,5 +1,6 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.movements;
 
+import pixelstudios.addons.autopilot.ApTools;
 import java.util.List;
 
 /**
@@ -15,5 +16,5 @@ public final class ApMovementTools extends ApTools.RoutePart {
         ApTools.rt("list_aspects", "movements", "Read the movable aspects", "The named movable parts drawings may have (Catalog → Templates → Movable aspects).", "GET", "aspects", null),
         ApTools.rt("save_aspect", "movements", "Saved the movable aspect", "Make or change a movable aspect: {id, name, description?, tags, pivot?, positions?}.", "POST", "aspects", "aspect", "fields", "object", "The aspect", true),
         ApTools.rt("set_picture_movements", "movements", "Set the movements of", "A rigged picture's Movements (moves; null clears). Guide: media.md → Rigged pictures.", "POST", "images/{image_id}", "image", "image_id", "string", "The Catalog picture's id", true, "moves", "object", "The movements", true));
-    @Override List<ApTools.RouteTool> routes() { return ROUTES; }
+    @Override public List<ApTools.RouteTool> routes() { return ROUTES; }
 }

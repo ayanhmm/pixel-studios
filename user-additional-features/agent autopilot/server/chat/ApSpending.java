@@ -1,43 +1,34 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.chat;
 
-import pixelstudios.instructions.Instructions;
-import pixelstudios.util.Json;
+import pixelstudios.addons.autopilot.ApData;
+import pixelstudios.addons.autopilot.ApRouter;
 import pixelstudios.util.U;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.LinkedBlockingQueue;
-import pixelstudios.ApTools.*;
-import pixelstudios.ApChat.*;
-import static pixelstudios.ApTools.*;
-import static pixelstudios.ApChat.*;
-import static pixelstudios.ApRouteTools.*;
-import static pixelstudios.ApToolOffering.*;
-import static pixelstudios.ApResources.*;
-import static pixelstudios.ApDocFixes.*;
-import static pixelstudios.ApOwnerActions.*;
-import static pixelstudios.ApPrompt.*;
-import static pixelstudios.ApWriteDocument.*;
-import static pixelstudios.ApTurn.*;
-import static pixelstudios.ApPageJobs.*;
+import pixelstudios.addons.autopilot.ApTools.*;
+import pixelstudios.addons.autopilot.ApChat.*;
+import static pixelstudios.addons.autopilot.ApTools.*;
+import static pixelstudios.addons.autopilot.ApChat.*;
+import static pixelstudios.addons.autopilot.tools.ApRouteTools.*;
+import static pixelstudios.addons.autopilot.tools.ApToolOffering.*;
+import static pixelstudios.addons.autopilot.tools.ApResources.*;
+import static pixelstudios.addons.autopilot.tools.ApDocFixes.*;
+import static pixelstudios.addons.autopilot.chat.ApOwnerActions.*;
+import static pixelstudios.addons.autopilot.chat.ApPrompt.*;
+import static pixelstudios.addons.autopilot.chat.ApWriteDocument.*;
+import static pixelstudios.addons.autopilot.chat.ApTurn.*;
+import static pixelstudios.addons.autopilot.chat.ApPageJobs.*;
 
 /** Auto-pilot: paid models and caps: asking first, counting what a chat used, stopping at a limit. */
-final class ApSpending {
+public final class ApSpending {
     private ApSpending() {}
 
-    static boolean paidOk(Map<String, Object> c) {
+    public static boolean paidOk(Map<String, Object> c) {
         if (U.truthy(c, "paid_chat")) return true;
         if (U.truthy(c, "paid_once")) { c.put("paid_once", false); return true; }
         return false;
     }
 
-    static void askPaid(Map<String, Object> c, ApRouter.Pick p, String job, long tokensIn, int maxOut) {
+    public static void askPaid(Map<String, Object> c, ApRouter.Pick p, String job, long tokensIn, int maxOut) {
         for (Map<String, Object> a : openApprovals(c)) if (U.str(a, "kind").equals("paid")) return;
         String text = "Use a paid model? No free model can do this now; next is " + ApRouter.label(p) + " (" + ApData.JOB_NAMES.getOrDefault(job, job) + ").";
         String cost = costEstimate(p, tokensIn, maxOut);
@@ -55,7 +46,7 @@ final class ApSpending {
     }
     static String money(double v) { return String.format(java.util.Locale.ROOT, v > 0 && v < 0.01 ? "%.4f" : "%.2f", v); }
 
-    static void count(Map<String, Object> c, ApRouter.Result r) {
+    public static void count(Map<String, Object> c, ApRouter.Result r) {
         Map<String, Object> u = U.map(c.get("usage"));
         double cost = (r.answer().tokensIn() * U.num(r.pick().model(), "price_in") + r.answer().tokensOut() * U.num(r.pick().model(), "price_out")) / 1_000_000.0;
         u.put("tokens_in", (long) U.num(u, "tokens_in") + r.answer().tokensIn());
@@ -68,7 +59,7 @@ final class ApSpending {
     }
 
     /** A token cap reached: stop (Ayan: per chat and per day, tokens or money; 0 = none). Money caps: moneyCap. */
-    static void capCheck(Map<String, Object> c) {
+    public static void capCheck(Map<String, Object> c) {
         Map<String, Object> caps = U.map(ApData.settings().get("caps")), u = U.map(c.get("usage"));
         long chatTok = (long) (U.num(u, "tokens_in") + U.num(u, "tokens_out"));
         if (U.num(caps, "chat_tokens") > 0 && chatTok >= U.num(caps, "chat_tokens")) throw new Wait("This chat reached its cap of " + (long) U.num(caps, "chat_tokens") + " tokens.");
@@ -76,7 +67,7 @@ final class ApSpending {
     }
 
     /** A spending cap reached (2026-12-09), or null: then paid models are left out and free ones go on, instead of stopping. */
-    static String moneyCap(Map<String, Object> c) {
+    public static String moneyCap(Map<String, Object> c) {
         Map<String, Object> caps = U.map(ApData.settings().get("caps")), u = U.map(c.get("usage"));
         String cur = U.str(ApData.settings(), "currency");
         if (U.num(caps, "chat_money") > 0 && U.num(u, "cost") >= U.num(caps, "chat_money")) return "This chat reached its spending cap of " + cur + money(U.num(caps, "chat_money")) + ".";
@@ -84,7 +75,7 @@ final class ApSpending {
         return null;
     }
 
-    static boolean stopping(Map<String, Object> c) {
+    public static boolean stopping(Map<String, Object> c) {
         if (!STOP.contains(U.str(c, "id"))) return false;
         synchronized (ApData.LOCK) { log(c, "note", "Stopped."); finish(c, "stopped", "Stopped"); }
         return true;

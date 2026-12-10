@@ -1,3 +1,22 @@
 # Tests: catalog
 
-`test_generate.py`, `test_pictures.py`
+- `BinRestoreTests.java`: groups `bin_sites_and_voices`, `bin_thumbnail`, `bin_video_card`, `bin_replaced_files`
+- `BinTests.java`: groups `bin`, `library_tags`
+- `Calls.java`: Short forms of calls the catalog, scenes and templates tests make over and over
+- `CommonsTests.java`: groups `commons`, `transparency`
+- `DeletingTests.java`: groups `delete_in_use`, `delete_while_processing`, `idea_bin_name`
+- `GenerateTests.java`: groups `generate`
+- `IdeasTests.java`: groups `ideas`
+- `LottieTests.java`: groups `lottie`
+- `MediaDetailsTests.java`: groups `media_details`
+- `MediaModelChecks.java`: Part of media_details: removing backgrounds and scoring, with local models and websites, and what each works on
+- `OpenverseTests.java`: groups `openverse`
+- `PicturesTests.java`: groups `pictures`
+- `RiggedPicturesTests.java`: groups `rigged_pictures`, `movements_catalog`
+- `SecondStudio.java`: A studio of a test's own, beside the main one, on its own data folder: started, used and stopped, as often as asked
+- `StandInModels.java`: Local models that are the stand-in host, kept in a folder of the test studio's models
+- `SvgImagesTests.java`: groups `svg_images`
+- `VariantsInScenes.java`: The second half of the variants group: cards and scenes pick them, video JSON names them, deleting and restoring
+- `VariantsMigrateTests.java`: groups `variants_migrate`
+- `VariantsTests.java`: groups `variants`
+- `VideosTests.java`: groups `videos`

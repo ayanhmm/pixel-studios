@@ -1,34 +1,29 @@
-package pixelstudios;
+package pixelstudios.addons.filmeditor.export;
 
+import pixelstudios.addons.filmeditor.FilmEditor;
+import pixelstudios.addons.filmeditor.validation.FilmDocCheck;
+import pixelstudios.store.Store;
+import pixelstudios.videos.Media;
 import pixelstudios.config.Config;
 import pixelstudios.util.U;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.security.MessageDigest;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 /** What an export has to render. */
-final class FilmExportJob {
+public final class FilmExportJob {
     // ------------------------------------------------------------ export
     /** A piece's source, worked out: its file, and what it is. */
-    record Src(Path file, boolean picture, boolean sound) {}
+    public record Src(Path file, boolean picture, boolean sound) {}
 
-    static double speed(Map<String, Object> it) { double s = U.num(it, "speed"); return s >= 0.25 && s <= 4 ? s : 1; }
+    public static double speed(Map<String, Object> it) { double s = U.num(it, "speed"); return s >= 0.25 && s <= 4 ? s : 1; }
 
     /** Its file, or null (a scene that's gone). Under the lock. */
-    static Src resolve(Map<String, Object> doc, Map<String, Object> it, String space, Map<String, Path> sceneFiles) {
+    public static Src resolve(Map<String, Object> doc, Map<String, Object> it, String space, Map<String, Path> sceneFiles) {
         Map<String, Object> src = U.map(it.get("src"));
         if (src.containsKey("scene")) { Path f = sceneFiles.get(U.str(src, "scene")); return f == null ? null : new Src(f, false, true); }
         if (src.containsKey("audio")) { Map<String, Object> a = Store.AUDIO.get(U.str(src, "audio")); return a == null ? null : new Src(Config.UD.resolve(U.str(a, "file")), false, true); }
@@ -44,10 +39,10 @@ final class FilmExportJob {
     }
 
     /** What ffmpeg is given. */
-    record Job(List<String> cmd, double total, List<Path> temps) {}
+    public record Job(List<String> cmd, double total, List<Path> temps) {}
 
     /** Every piece's file, by its id (pieces whose source is gone are left out). Under the lock. */
-    static Map<String, Src> sources(Map<String, Object> doc, String space, Map<String, Path> sceneFiles) {
+    public static Map<String, Src> sources(Map<String, Object> doc, String space, Map<String, Path> sceneFiles) {
         Map<String, Src> out = new LinkedHashMap<>();
         for (Map<String, Object> it : U.maps(doc.get("items"))) { Src s = resolve(doc, it, space, sceneFiles); if (s != null && Files.isRegularFile(s.file())) out.put(U.str(it, "id"), s); }
         return out;
@@ -55,7 +50,7 @@ final class FilmExportJob {
 
     /** (code review 2026-12-08 #49) What an export leaves out because its file is gone (null when nothing is): said with
      *  the answer, not silently. */
-    static String leftOut(Map<String, Object> doc, Map<String, Src> srcs) {
+    public static String leftOut(Map<String, Object> doc, Map<String, Src> srcs) {
         List<String> gone = new ArrayList<>();
         for (Map<String, Object> it : U.maps(doc.get("items")))
             if (!srcs.containsKey(U.str(it, "id"))) gone.add(U.truthy(it, "name") ? "“" + U.str(it, "name") + "”" : "a piece");
@@ -64,10 +59,10 @@ final class FilmExportJob {
                 + (gone.size() > 5 ? " and " + (gone.size() - 5) + " more" : "") + ".";
     }
 
-    static String f3(double v) { return String.format(Locale.ROOT, "%.3f", v); }
+    public static String f3(double v) { return String.format(Locale.ROOT, "%.3f", v); }
 
     /** The whole ffmpeg command for an edit list (video tracks drawn bottom first, every sound mixed in). */
-    static Job job(Map<String, Object> doc, Map<String, Src> srcs, Path dst) {
+    public static Job job(Map<String, Object> doc, Map<String, Src> srcs, Path dst) {
         int w = (int) U.num(doc, "w") / 2 * 2, h = (int) U.num(doc, "h") / 2 * 2;
         Map<String, Map<String, Object>> tracks = new LinkedHashMap<>();
         for (Map<String, Object> t : U.maps(doc.get("tracks"))) tracks.put(U.str(t, "id"), t);

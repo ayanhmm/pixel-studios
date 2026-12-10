@@ -1,10 +1,13 @@
-package pixelstudios;
+package pixelstudios.addons.openapis.commons.videos;
 
+import pixelstudios.http.Resp;
+import pixelstudios.addons.openapis.commons.Commons;
+import pixelstudios.catalog.MediaDetails;
+import pixelstudios.store.Store;
+import pixelstudios.catalog.Videos;
 import pixelstudios.util.Net;
 import pixelstudios.util.U;
 import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -43,35 +46,35 @@ final class CommonsVideos {
         return orig;   // the original is smaller than the quality anyway
     }
 
-    static Api.Resp save(Map<String, Object> body) {
+    static Resp save(Map<String, Object> body) {
         String title = U.str(body, "title").strip();
-        if (!title.startsWith("File:") || title.length() > 300 || title.contains("|")) return Api.Resp.err(400, "Pick a result to save.");
+        if (!title.startsWith("File:") || title.length() > 300 || title.contains("|")) return Resp.err(400, "Pick a result to save.");
         String quality = Videos.quality(U.str(body, "quality"));
-        if (quality == null) return Api.Resp.err(400, "quality is original, 1080, 720, 480 or 360.");
+        if (quality == null) return Resp.err(400, "quality is original, 1080, 720, 480 or 360.");
         double[] sp = Videos.span(body.get("start"), body.get("length"));
-        if (sp == null) return Api.Resp.err(400, "start and length are seconds (length at most " + (long) Videos.MAX_LENGTH + ").");
+        if (sp == null) return Resp.err(400, "start and length are seconds (length at most " + (long) Videos.MAX_LENGTH + ").");
         List<Object> tags = MediaDetails.tags(body.get("tags"));
-        if (tags == null) return Api.Resp.err(400, MediaDetails.TAGS_ERROR);
+        if (tags == null) return Resp.err(400, MediaDetails.TAGS_ERROR);
         synchronized (Store.LOCK) {   // saved before at this quality and part: the same video
             for (Map<String, Object> x : Store.VIDEOS.values())
                 if (U.str(x, "commons_title").equals(title) && U.str(x, "quality").equals(quality) && U.num(x, "from") == sp[0] && U.num(x, "length_asked") == sp[1])
-                    return Api.Resp.ok(U.obj("video", Videos.out(x), "existing", true));
+                    return Resp.ok(U.obj("video", Videos.out(x), "existing", true));
         }
         Path tmp = null;
         try {
             Map<String, Object> page = videoPage(title);   // its details from Commons itself, not from the page
             Map<String, Object> o = page == null ? null : Commons.out(page);
-            if (o == null) return Api.Resp.err(400, "Its licence isn't one the studio uses (only CC0, public domain, CC BY and, when you allow it, CC BY-SA).");
+            if (o == null) return Resp.err(400, "Its licence isn't one the studio uses (only CC0, public domain, CC BY and, when you allow it, CC BY-SA).");
             if (!U.truthy(o, "safe") && !U.truthy(body, "allow"))
-                return Api.Resp.err(400, "Its licence (" + U.str(o, "license_name") + ") is share-alike: " + U.str(o, "warning") + " Save it anyway only if that's fine for this use.");
+                return Resp.err(400, "Its licence (" + U.str(o, "license_name") + ") is share-alike: " + U.str(o, "warning") + " Save it anyway only if that's fine for this use.");
             Map<String, Object> info = U.maps(page.get("videoinfo")).isEmpty() ? U.obj() : U.maps(page.get("videoinfo")).get(0);
             String mime = U.str(info, "mime");
-            if (!mime.startsWith("video/") && !mime.equals("application/ogg")) return Api.Resp.err(400, "It isn't a video (" + mime + ").");
+            if (!mime.startsWith("video/") && !mime.equals("application/ogg")) return Resp.err(400, "It isn't a video (" + mime + ").");
             String src = pick(info, quality);
-            if (!src.startsWith("https://") && !src.startsWith("http://")) return Api.Resp.err(400, "Wikimedia Commons has no file for this one.");
+            if (!src.startsWith("https://") && !src.startsWith("http://")) return Resp.err(400, "Wikimedia Commons has no file for this one.");
             tmp = Files.createTempFile("pixel-commons-video-", ".bin");
             HttpResponse<InputStream> r = Net.fetchFile(src, Commons.api(), Map.of("User-Agent", Videos.UA), Duration.ofMinutes(10));   // (code review 2026-12-08 #47) https, no redirect to this Mac
-            if (r.statusCode() != 200) return Api.Resp.err(502, "Its file couldn't be downloaded (" + r.statusCode() + ").");
+            if (r.statusCode() != 200) return Resp.err(502, "Its file couldn't be downloaded (" + r.statusCode() + ").");
             Net.copyCapped(r.body(), tmp, Videos.MAX_DOWNLOAD, "it's over " + (Videos.MAX_DOWNLOAD / 1_000_000) + " MB: pick a lower quality");
             Map<String, Object> made = Videos.convert(tmp, U.str(o, "name"), quality, sp[0], sp[1]);
             synchronized (Store.LOCK) {
@@ -82,10 +85,10 @@ final class CommonsVideos {
                 v.put("length_asked", sp[1]);
                 if (!U.truthy(o, "safe")) v.put("license_warning", U.str(o, "warning"));
                 Videos.save(v);
-                return Api.Resp.ok(U.obj("video", Videos.out(v), "existing", false));
+                return Resp.ok(U.obj("video", Videos.out(v), "existing", false));
             }
         } catch (Net.PubError | IOException | InterruptedException | RuntimeException e) {
-            return Net.saveFailed(e, "Wikimedia Commons");
+            return Resp.saveFailed(e, "Wikimedia Commons");
         } finally {
             U.deleteQuietly(tmp);
         }

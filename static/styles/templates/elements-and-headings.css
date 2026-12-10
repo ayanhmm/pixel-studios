@@ -1,0 +1,42 @@
+/* Components → Elements (2026-12-01): cards like the other Components, and a pop-up for one (form + live preview) */
+.cel-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; margin-top: 10px; }
+.cel-card { display: flex; gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel, transparent); }
+.cel-thumb { width: 56px; height: 56px; flex: none; display: grid; place-items: center; border-radius: 8px; background: var(--stage); overflow: hidden; color: var(--muted, #888); }
+.cel-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.cel-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.cel-info > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cel-info .muted { font-size: 12px; }
+.cel-btns { display: flex; gap: 4px; flex: none; align-self: flex-start; }
+.cel-dlg { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 16px; align-items: start; margin-top: 10px; }
+.cel-form { max-height: min(66vh, 640px); overflow: auto; padding-right: 4px; }
+.cel-side { position: sticky; top: 0; }
+.cel-stage { width: 210px; }
+.cel-pics > summary { cursor: pointer; font-size: 13px; color: var(--accent); }
+.cel-acts { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+@media (max-width: 760px) { .cel-dlg { grid-template-columns: 1fr; } .cel-side { position: static; } .cel-stage { width: 180px; margin: 0 auto; } }
+
+/* keys steps, phase/delay and cast actions (2026-12-01) */
+.mf-more { display: flex; gap: 10px; flex-wrap: wrap; width: 100%; }
+.mf-more input { width: 60px; }
+.mf-keysbox { box-sizing: border-box; width: 100%; min-width: 0; margin-top: 6px; padding: 8px; border: 1px dashed var(--line); border-radius: 8px; }
+.mf-keysbox select { width: auto; max-width: 100%; }
+.mf-keys { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
+.mf-step { min-width: 0; }
+.mf-key { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); min-width: 0; }
+.mf-key label { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-weight: 500; min-width: 88px; }
+.mf-key input { width: 54px; padding: 2px 4px; }
+.mk-3d { display: none !important; }   /* swing and twist: only for a 3D character's movement */
+.for-3d .mk-3d { display: block !important; }
+.for-3d label.mk-3d { display: inline-flex !important; }
+.mf-key select { padding: 2px 4px; font-size: 12px; }
+.mf-dur { width: 60px; }
+.act-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.act-row select { width: auto; max-width: 240px; }
+.act-off { width: 60px; }
+
+/* (2026-12-01) headings that stand apart from the page: the Resources tab bars, a project's heading, a dashboard's
+   heading. A soft tint of the accent, readable in light and dark. */
+:root { --head-bg: color-mix(in srgb, var(--accent) 24%, var(--panel)); --head-line: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+:root[data-theme="light"] { --head-bg: color-mix(in srgb, var(--accent) 10%, var(--panel)); --head-line: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --head-bg: color-mix(in srgb, var(--accent) 10%, var(--panel)); --head-line: color-mix(in srgb, var(--accent) 35%, var(--line)); } }
+.card.proj-head, .card.dash-head { background: linear-gradient(135deg, var(--head-bg), color-mix(in srgb, var(--head-bg) 70%, var(--panel))); border-color: var(--head-line); }

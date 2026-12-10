@@ -1,5 +1,6 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.ideas;
 
+import pixelstudios.addons.autopilot.ApTools;
 import java.util.List;
 
 /**
@@ -15,5 +16,5 @@ public final class ApIdeaTools extends ApTools.RoutePart {
         ApTools.rt("add_idea", "ideas", "Added the idea", "Add an idea: {title?, text?, color?, pinned?, project_id?}.", "POST", "ideas", "idea", "fields", "object", "The idea", true),
         ApTools.rt("change_idea", "ideas", "Changed the idea", "Change an idea's fields.", "POST", "ideas/{idea_id}", "idea", "idea_id", "string", "The idea's id", true, "fields", "object", "The fields", true),
         ApTools.rt("idea_to_video", "ideas", "Made a video from the idea", "Make a script-only video from an idea {project_id?, prompts?}.", "POST", "ideas/{idea_id}/to-video", "video", "idea_id", "string", "The idea's id", true, "fields", "object", "{project_id?, prompts?}", false));
-    @Override List<ApTools.RouteTool> routes() { return ROUTES; }
+    @Override public List<ApTools.RouteTool> routes() { return ROUTES; }
 }

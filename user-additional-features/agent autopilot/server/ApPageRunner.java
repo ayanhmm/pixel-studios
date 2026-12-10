@@ -1,5 +1,6 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot;
 
+import pixelstudios.addons.autopilot.chat.ApPageJobs;
 import pixelstudios.config.Config;
 import pixelstudios.util.U;
 import java.nio.file.Files;
@@ -16,9 +17,9 @@ import java.util.Map;
  * Auto-pilot page, and closes it once nothing has waited for two minutes. Off with the setting hidden_page: false (the tests
  * turn it off). Without Chrome the job waits for a tab, as before; the chat says so.
  */
-final class ApPageRunner {
+public final class ApPageRunner {
     private ApPageRunner() {}
-    static final Path CHROME = Path.of("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome");
+    public static final Path CHROME = Path.of("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome");
     private static volatile long lastPoll, idleSince;
     private static Process chrome;
     private static Thread loop;
@@ -34,7 +35,7 @@ final class ApPageRunner {
     static synchronized Map<String, Object> status() { return U.obj("on", on(), "open", chrome != null && chrome.isAlive(), "problem", problem, "chrome", Files.isExecutable(CHROME)); }
 
     /** A job was added: make sure someone will look. */
-    static synchronized void wake() {
+    public static synchronized void wake() {
         if (loop != null && loop.isAlive()) return;
         loop = new Thread(ApPageRunner::run, "autopilot-hidden-page");
         loop.setDaemon(true);

@@ -8,7 +8,10 @@ its proper place; put elsewhere it's ignored.
 addon.json                    id "watermarks"
 server/WatermarksAddOn.java   the /api/watermarks routes, folders, a downloaded picture for a waiting watermark
 server/Stamp.java             stamping them on at Build: shapes, places, the ffmpeg filter
-page/watermarks.js            the Watermarks page and editor, the "Your watermarks" panels, drawing them on the crop box
+page/marks-and-panels.js      drawing watermarks on the crop box, the "Your watermarks" panels
+page/marks-page.js            the Watermarks page
+page/mark-editor.js           making or editing one watermark
+page/watermarks.js            the template layer, and what the add-on gives the studio's page (loaded last)
 ```
 
 ## How to

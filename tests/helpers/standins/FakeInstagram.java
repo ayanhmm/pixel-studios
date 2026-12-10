@@ -12,7 +12,7 @@ public final class FakeInstagram extends StandIn {
 
     private static J problem(String message, int code) { return J.obj("error", J.obj("message", message, "code", code)); }
 
-    @Override protected void handle(Req r) throws Exception {
+    @Override public void handle(Req r) throws Exception {
         if (r.method().equals("GET")) get(r);
         else post(r);
     }

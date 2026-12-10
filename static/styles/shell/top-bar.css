@@ -1,0 +1,36 @@
+/* The guides: a page of their own, without the left menu */
+body.guide-mode .layout { grid-template-columns: minmax(0, 1fr); }
+body.guide-mode aside, body.guide-mode #side-toggle { display: none; }
+body.guide-mode main { margin: 0 auto; width: 100%; }
+.guide-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.guide-tab { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--text);
+  text-decoration: none; font-size: 13px; background: color-mix(in srgb, var(--panel) 80%, transparent); }
+.guide-tab:hover { border-color: var(--accent); }
+.guide-home { margin-right: 6px; }
+.guide-tab.on { background: var(--panel2); border-color: var(--accent); font-weight: 600; }
+/* ← in the top bar: the intro page, or back from the guides */
+.top-back { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; flex: none; border: 1px solid var(--line);
+  color: var(--text); text-decoration: none; font-size: 17px; margin-right: 2px; }
+.top-back:hover { border-color: var(--accent); color: var(--accent); }
+@media (max-width: 760px) {   /* narrow windows: the menu slides over the page instead of pushing it */
+  .layout, body.side-hidden .layout { grid-template-columns: minmax(0, 1fr); }
+  aside { position: fixed; left: 0; top: 53px; bottom: 0; width: 260px; max-height: none; background: var(--bg); z-index: 15; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+}
+
+/* Settings menu (top right) */
+.menu-wrap { position: relative; flex: none; margin-left: 8px; }
+.menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 270px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px; box-shadow: 0 12px 30px rgba(0,0,0,.3); z-index: 30; display: grid; }
+.menu button { background: transparent; color: var(--text); border: 0; text-align: left; padding: 7px 10px; font-weight: 500; border-radius: 6px; display: flex; align-items: baseline; gap: 8px; }
+.menu button:hover, .menu button:focus-visible { background: var(--panel2); filter: none; outline: none; }
+.menu button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }   /* (code review 2026-12-08 #43) seen with the keyboard */
+.menu button.on::after { content: "✓"; margin-left: auto; color: var(--accent); }
+.menu-hint { color: var(--muted); font-size: 11px; margin-left: auto; }
+.menu button.on .menu-hint { margin-left: 0; }
+.menu-label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 6px 10px 2px; }
+.menu-sep { height: 1px; background: var(--line); margin: 5px 4px; }
+main { padding: 18px 22px; max-width: 1100px; }
+.style-item { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+.style-item:hover { background: var(--panel); }
+.style-item.active { background: var(--panel2); }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.style-item .meta { font-size: 12px; color: var(--muted); }

@@ -1,28 +1,22 @@
-package pixelstudios;
+package pixelstudios.addons.filmeditor.validation;
 
+import pixelstudios.addons.filmeditor.FilmEditor;
+import pixelstudios.addons.filmeditor.export.FilmPlacement;
+import pixelstudios.store.Store;
 import pixelstudios.util.U;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.security.MessageDigest;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 /** Checks an edit the page sends. */
-final class FilmDocCheck {
+public final class FilmDocCheck {
     // ------------------------------------------------------------ checking a doc
     /** Why this edit list can't be kept, or null. space: where its brought-in files and stills are. */
-    static String error(Map<String, Object> doc, String space, boolean reel) {
+    public static String error(Map<String, Object> doc, String space, boolean reel) {
         if (doc.isEmpty()) return "Send the edit list as doc.";
         if (U.str(doc, "name").length() > 120) return "Its name is at most 120 characters.";
         if (!reel && (!(doc.get("w") instanceof Number) || !(doc.get("h") instanceof Number) || U.num(doc, "w") < 64 || U.num(doc, "w") > 3840 || U.num(doc, "h") < 64 || U.num(doc, "h") > 3840))
@@ -84,15 +78,15 @@ final class FilmDocCheck {
         return null;
     }
 
-    static boolean inRange(Object v, double lo, double hi) { return v instanceof Number n && n.doubleValue() >= lo - 1e-9 && n.doubleValue() <= hi + 1e-9; }
+    public static boolean inRange(Object v, double lo, double hi) { return v instanceof Number n && n.doubleValue() >= lo - 1e-9 && n.doubleValue() <= hi + 1e-9; }
 
-    static Map<String, Object> mediaOf(Map<String, Object> doc, String id) {
+    public static Map<String, Object> mediaOf(Map<String, Object> doc, String id) {
         for (Map<String, Object> x : U.maps(doc.get("media"))) if (U.str(x, "id").equals(id)) return x;
         return U.obj();
     }
 
     /** Only what's kept (what the page adds for itself, like "changed" and "missing", is dropped). */
-    static Map<String, Object> clean(Map<String, Object> doc) {
+    public static Map<String, Object> clean(Map<String, Object> doc) {
         Map<String, Object> out = new LinkedHashMap<>();
         for (String k : List.of("name", "w", "h", "loudness", "end_fade")) if (doc.get(k) != null) out.put(k, doc.get(k));
         for (String k : List.of("scenes_seen", "voices_seen"))   // (2026-12-08) what's been seen of the video: scenes, and voices

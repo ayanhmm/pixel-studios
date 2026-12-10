@@ -1,39 +1,38 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.chat;
 
-import pixelstudios.instructions.Instructions;
-import pixelstudios.util.Json;
+import pixelstudios.http.Resp;
+import pixelstudios.addons.autopilot.ApData;
+import pixelstudios.addons.autopilot.ApTools;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.LinkedBlockingQueue;
-import pixelstudios.ApTools.*;
-import pixelstudios.ApChat.*;
-import static pixelstudios.ApTools.*;
-import static pixelstudios.ApChat.*;
-import static pixelstudios.ApRouteTools.*;
-import static pixelstudios.ApToolOffering.*;
-import static pixelstudios.ApResources.*;
-import static pixelstudios.ApDocFixes.*;
-import static pixelstudios.ApOwnerActions.*;
-import static pixelstudios.ApPrompt.*;
-import static pixelstudios.ApWriteDocument.*;
-import static pixelstudios.ApSpending.*;
-import static pixelstudios.ApTurn.*;
+import pixelstudios.addons.autopilot.ApTools.*;
+import pixelstudios.addons.autopilot.ApChat.*;
+import static pixelstudios.addons.autopilot.ApTools.*;
+import static pixelstudios.addons.autopilot.ApChat.*;
+import static pixelstudios.addons.autopilot.tools.ApRouteTools.*;
+import static pixelstudios.addons.autopilot.tools.ApToolOffering.*;
+import static pixelstudios.addons.autopilot.tools.ApResources.*;
+import static pixelstudios.addons.autopilot.tools.ApDocFixes.*;
+import static pixelstudios.addons.autopilot.chat.ApOwnerActions.*;
+import static pixelstudios.addons.autopilot.chat.ApPrompt.*;
+import static pixelstudios.addons.autopilot.chat.ApWriteDocument.*;
+import static pixelstudios.addons.autopilot.chat.ApSpending.*;
+import static pixelstudios.addons.autopilot.chat.ApTurn.*;
 
 /** Auto-pilot: jobs the open page does (builds, 3D saves), reverting a chat's changes and deleting it. */
-final class ApPageJobs {
+public final class ApPageJobs {
     private ApPageJobs() {}
 
     // ------------------------------------------------------------ page jobs (builds) and revert
     /** Every build waiting for a page, or taken by one that went quiet for 20 minutes. */
-    static List<Object> waitingJobs() {
+    public static List<Object> waitingJobs() {
         List<Object> out = new ArrayList<>();
         for (Map<String, Object> l : list()) {
             Map<String, Object> c = chat(U.str(l, "id"));
@@ -51,7 +50,7 @@ final class ApPageJobs {
         return switch (kind) { case "character3d" -> "Saving the 3D character"; case "prop3d" -> "Making the 3D prop"; case "movement3d" -> "Making the movement"; default -> "Build of"; };
     }
 
-    static Map<String, Object> pageJob(Map<String, Object> c, String jobId, Map<String, Object> body) {
+    public static Map<String, Object> pageJob(Map<String, Object> c, String jobId, Map<String, Object> body) {
         Map<String, Object> j = null;
         for (Map<String, Object> x : U.maps(c.get("page_jobs"))) if (U.str(x, "id").equals(jobId)) j = x;
         if (j == null) throw new IllegalArgumentException("No such job");
@@ -83,14 +82,14 @@ final class ApPageJobs {
     }
 
     /** Puts back what this chat did, newest first: made videos and projects go to Recently deleted, changed videos get their earlier document back. */
-    static List<Object> revert(Map<String, Object> c) throws IOException {
+    public static List<Object> revert(Map<String, Object> c) throws IOException {
         List<Object> report = new ArrayList<>();
         List<Map<String, Object>> made = U.maps(c.get("made"));
         for (int i = made.size() - 1; i >= 0; i--) {
             Map<String, Object> m = made.get(i);
             if (U.truthy(m, "reverted")) continue;
             String what = U.str(m, "kind") + " “" + U.str(m, "name") + "”";
-            Api.Resp r = null;
+            Resp r = null;
             if (U.str(m, "action").equals("created") && U.str(m, "kind").equals("video")) r = ApTools.api("DELETE", null, "reels", U.str(m, "id"));
             else if (U.str(m, "action").equals("created") && U.str(m, "kind").equals("project")) r = ApTools.api("DELETE", null, "projects", U.str(m, "id"));
             else if (U.str(m, "action").equals("changed")) {
@@ -107,7 +106,7 @@ final class ApPageJobs {
         return report;
     }
 
-    static void delete(Map<String, Object> c) throws IOException {
+    public static void delete(Map<String, Object> c) throws IOException {
         if (U.truthy(c, "pinned")) throw new IllegalStateException("Unpin it first: pinned chats can't be deleted.");
         Path f = file(U.str(c, "id")), to = ApData.dir().resolve("chats").resolve("deleted").resolve(U.str(c, "id") + ".json");
         Files.createDirectories(to.getParent());

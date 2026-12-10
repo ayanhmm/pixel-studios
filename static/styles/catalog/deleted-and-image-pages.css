@@ -1,0 +1,46 @@
+/* Recently deleted (⚙ ▾) */
+.bin-bar { gap: 8px; flex-wrap: wrap; margin: 12px 0 8px; align-items: center; }
+.bin-bar .bin-q { flex: 1; min-width: 160px; margin: 0; }
+.bin-bar select { width: auto; margin: 0; }
+.bin-bar .bin-n { font-size: 12px; margin-left: auto; }
+.bin-ic { font-size: 20px; width: 26px; text-align: center; }
+.bin-list .empty { padding: 16px; }
+
+/* Your images in pages of 20 */
+.im-pager { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0; padding: 8px 10px; flex-wrap: wrap;
+  background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; font-size: 13px; }
+.im-pager .pg-prev:disabled, .im-pager .pg-next:disabled { opacity: .35; cursor: default; }
+.im-pager .pg-mid { display: inline-flex; align-items: center; gap: 6px; }
+.im-pager .pg-in { width: 58px; text-align: center; padding: 3px 4px; }
+.pg-info { font-size: 12px; }
+/* Templates and Motion Instructions: cards on the left, one play area on the right */
+.tp-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+.tp-play { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.tp-play .tp-play-pv { width: 100%; aspect-ratio: 9/16; }
+.tp-play .tp-play-pv:not(.on) .tp-pv-note { top: 50%; bottom: auto; transform: translateY(-50%); padding: 0 16px; }
+.tp-play-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tp-card-play { flex: none; width: 26px; height: 26px; border-radius: 50%; font-size: 10px; display: grid; place-items: center; background: var(--accent); color: #fff; }
+.tp-card.playing { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+@media (max-width: 900px) { .tp-layout { grid-template-columns: 1fr; } .tp-play { order: -1; position: sticky; top: 53px; z-index: 3; } .tp-play .tp-play-pv { aspect-ratio: 9/16; height: 32vh; width: auto; align-self: center; } .tp-play .tp-play-note { display: none; } }
+
+/* Your images: the tag filter folds into a dropdown */
+.im-filter { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); }
+.im-filter > summary { cursor: pointer; padding: 7px 10px; display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.im-filter > summary .im-filter-clear { margin-left: auto; }
+.im-filter .im-tagbar { margin: 0; padding: 0 10px 10px; max-height: 220px; overflow-y: auto; }
+
+/* A scene's things: the picture and its own size side by side */
+.sp-thing { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.sp-thing .sp-pick { flex: 1; min-width: 0; }
+.sp-thing .sp-size { width: auto; flex: none; padding: 3px 4px; font-size: 12px; }
+.th { overflow: visible; }
+
+/* Expressive voices: the project's emotion table */
+.emo-wrap { overflow-x: auto; margin-top: 6px; }
+.emo { border-collapse: collapse; font-size: 12px; }
+.emo th { text-align: left; font-weight: 600; color: var(--muted); padding: 2px 4px; white-space: nowrap; }
+.emo td { padding: 2px 4px; }
+.emo input { width: 72px; padding: 2px 4px; font-size: 12px; }
+.emo .emo-name { width: 100px; }
+.vo-lines { width: 100%; font-family: inherit; }
+

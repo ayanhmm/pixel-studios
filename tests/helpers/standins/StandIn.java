@@ -79,7 +79,7 @@ public abstract class StandIn {
     }
 
     /** Answer one request (GET, POST, PUT…). */
-    protected abstract void handle(Req r) throws Exception;
+    public abstract void handle(Req r) throws Exception;
 
     /** Listen on this port until the run ends (or the returned server is stopped). */
     public HttpServer serve(int port) {

@@ -1,5 +1,8 @@
-package pixelstudios;
+package pixelstudios.addons.player3d.movementmaker;
 
+import pixelstudios.addons.player3d.Player3dMovements;
+import pixelstudios.addons.AddOns;
+import pixelstudios.catalog.Movements;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
 import java.io.IOException;

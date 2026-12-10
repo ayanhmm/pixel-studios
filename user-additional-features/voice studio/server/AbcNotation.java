@@ -1,11 +1,10 @@
-package pixelstudios;
+package pixelstudios.addons.voicestudio;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * 🎼 ABC notation (2026-12-09, asked by Ayan: "Add ABC notation, the standard text format for melodies, for music beds"): the
@@ -37,62 +36,13 @@ final class AbcNotation {
 
     // ------------------------------------------------------------ keys
 
-    private static final String[] NAMES = {"C", "D", "E", "F", "G", "A", "B"};
-    private static final int[] PC = {0, 2, 4, 5, 7, 9, 11};
-    private static final String SHARP_ORDER = "FCGDAEB", FLAT_ORDER = "BEADGCF";
-    private static final Map<String, Integer> MODES = new HashMap<>();
-    static {   // a mode's shift along the circle of fifths from its major key
-        for (String m : new String[]{"maj", "major", "ion", "ionian", ""}) MODES.put(m, 0);
-        for (String m : new String[]{"min", "minor", "aeo", "aeolian", "m"}) MODES.put(m, -3);
-        MODES.put("mix", -1); MODES.put("mixolydian", -1); MODES.put("dor", -2); MODES.put("dorian", -2);
-        MODES.put("phr", -4); MODES.put("phrygian", -4); MODES.put("lyd", 1); MODES.put("lydian", 1); MODES.put("loc", -5); MODES.put("locrian", -5);
-    }
 
-    /** The letters' accidentals (-1 flat, 0, +1 sharp) for a K: value, and the tonic's pitch class; null for "none". */
-    private static int[] keyOf(String k, int[] tonicOut, int line) {
-        String s = k.strip();
-        if (s.equalsIgnoreCase("none")) { tonicOut[0] = 0; return new int[7]; }
-        Matcher m = Pattern.compile("([A-Ga-g])([#b]?)\\s*([A-Za-z]*)").matcher(s);
-        if (!m.matches()) throw new IllegalArgumentException("line " + line + ": K: is a key like C, G, Am, Dmix, F#min, Bb or none, not “" + k.strip() + "”");
-        String mode = m.group(3).toLowerCase();
-        Integer shift = MODES.get(mode);
-        if (shift == null && mode.length() >= 3) shift = MODES.get(mode.substring(0, 3));
-        if (shift == null) throw new IllegalArgumentException("line " + line + ": the mode “" + m.group(3) + "” isn't understood (major, minor, mix, dor, phr, lyd, loc)");
-        int letter = "CDEFGAB".indexOf(Character.toUpperCase(m.group(1).charAt(0)));
-        int acc = m.group(2).equals("#") ? 1 : m.group(2).equals("b") ? -1 : 0;
-        tonicOut[0] = ((PC[letter] + acc) % 12 + 12) % 12;
-        // fifths of the major key whose scale this mode uses: tonic's fifths (C major = 0) + the mode's shift
-        int[] fifthsOfLetter = {0, 2, 4, -1, 1, 3, 5};
-        int fifths = fifthsOfLetter[letter] + 7 * acc + shift;
-        int[] out = new int[7];
-        for (int i = 0; i < Math.abs(fifths); i++) {
-            char c = fifths > 0 ? SHARP_ORDER.charAt(i % 7) : FLAT_ORDER.charAt(i % 7);
-            out["CDEFGAB".indexOf(c)] += fifths > 0 ? 1 : -1;
-        }
-        return out;
-    }
 
     // ------------------------------------------------------------ chord symbols
 
-    private static final Pattern CHORD = Pattern.compile("([A-G])([#b]?)(maj7|maj9|maj|M7|m7|min7|min|m9|m6|m|dim7|dim|aug|\\+|sus2|sus4|sus|add9|7sus4|9|7|6|5)?(?:/([A-G])([#b]?))?");
-    private static final Map<String, int[]> QUAL = new HashMap<>();
-    static {
-        QUAL.put("", new int[]{0, 4, 7}); QUAL.put("maj", new int[]{0, 4, 7}); QUAL.put("m", new int[]{0, 3, 7}); QUAL.put("min", new int[]{0, 3, 7});
-        QUAL.put("7", new int[]{0, 4, 7, 10}); QUAL.put("9", new int[]{0, 4, 7, 10, 14}); QUAL.put("6", new int[]{0, 4, 7, 9}); QUAL.put("5", new int[]{0, 7});
-        QUAL.put("maj7", new int[]{0, 4, 7, 11}); QUAL.put("M7", new int[]{0, 4, 7, 11}); QUAL.put("maj9", new int[]{0, 4, 7, 11, 14});
-        QUAL.put("m7", new int[]{0, 3, 7, 10}); QUAL.put("min7", new int[]{0, 3, 7, 10}); QUAL.put("m9", new int[]{0, 3, 7, 10, 14}); QUAL.put("m6", new int[]{0, 3, 7, 9});
-        QUAL.put("dim", new int[]{0, 3, 6}); QUAL.put("dim7", new int[]{0, 3, 6, 9}); QUAL.put("aug", new int[]{0, 4, 8}); QUAL.put("+", new int[]{0, 4, 8});
-        QUAL.put("sus2", new int[]{0, 2, 7}); QUAL.put("sus4", new int[]{0, 5, 7}); QUAL.put("sus", new int[]{0, 5, 7}); QUAL.put("add9", new int[]{0, 4, 7, 14}); QUAL.put("7sus4", new int[]{0, 5, 7, 10});
-    }
-    private static int pc(String letter, String acc) { return (PC["CDEFGAB".indexOf(letter.charAt(0))] + (acc.equals("#") ? 1 : acc.equals("b") ? -1 : 0) + 12) % 12; }
 
     // ------------------------------------------------------------ the reader
 
-    private static final class Fraction {
-        long n, d;
-        Fraction(long n, long d) { this.n = n; this.d = d; }
-        double v() { return (double) n / d; }
-    }
 
     /** The tune read, or IllegalArgumentException naming the line (and what is not understood). */
     static Tune parse(String text) {
@@ -127,14 +77,14 @@ final class AbcNotation {
                     if (f == 'K') {
                         keyText = val.isEmpty() ? "C" : val;
                         if (keyText.contains("clef") || keyText.contains("transpose") || keyText.contains("octave")) throw new IllegalArgumentException("line " + ln + ": K: only takes a key (clef, transpose and octave settings aren't used)");
-                        acc = keyOf(keyText, tonic, ln);
+                        acc = AbcKeys.keyOf(keyText, tonic, ln);
                         haveK = true; inBody = true;
                         if (!haveL) unit = meter < 0.75 ? 1.0 / 16 : 1.0 / 8;
                         continue;
                     }
-                    if (f == 'M') { meter = meter(val, ln); continue; }
-                    if (f == 'L') { Fraction fr = fraction(val, ln, "L:"); unit = fr.v(); haveL = true; continue; }
-                    if (f == 'Q') { bpm = tempo(val, ln); continue; }
+                    if (f == 'M') { meter = AbcValues.meter(val, ln); continue; }
+                    if (f == 'L') { AbcValues.Fraction fr = AbcValues.fraction(val, ln, "L:"); unit = fr.v(); haveL = true; continue; }
+                    if (f == 'Q') { bpm = AbcValues.tempo(val, ln); continue; }
                     if (f == 'T') { if (title.isEmpty()) title = val; continue; }
                     if (f == 'V') continue;
                     if (IGNORED.indexOf(f) >= 0 || f == 'w') continue;
@@ -181,10 +131,10 @@ final class AbcNotation {
                     String sym = s.substring(i + 1, j).strip();
                     i = j + 1;
                     if (sym.isEmpty() || "^_<>@".indexOf(sym.charAt(0)) >= 0) continue;   // text on the page: not read
-                    Matcher m = CHORD.matcher(sym);
+                    Matcher m = AbcKeys.CHORD.matcher(sym);
                     if (!m.matches()) throw new IllegalArgumentException("line " + ln + ": “" + sym + "” isn't a chord (like Am, G7, Dmaj7, C/E); text to show on the page starts with ^ _ < > or @");
-                    int[] q = QUAL.get(m.group(3) == null ? "" : m.group(3));
-                    chords.add(new Chord(t.get(cur), pc(m.group(1), m.group(2)), q, m.group(4) == null ? -1 : pc(m.group(4), m.group(5)), sym));
+                    int[] q = AbcKeys.QUAL.get(m.group(3) == null ? "" : m.group(3));
+                    chords.add(new Chord(t.get(cur), AbcKeys.pc(m.group(1), m.group(2)), q, m.group(4) == null ? -1 : AbcKeys.pc(m.group(4), m.group(5)), sym));
                     continue;
                 }
                 if (c == '!' ) { int j = s.indexOf('!', i + 1); if (j < 0) throw new IllegalArgumentException("line " + ln + ": a decoration isn't closed"); i = j + 1; continue; }
@@ -245,19 +195,19 @@ final class AbcNotation {
                     if (j < 0) throw new IllegalArgumentException("line " + ln + ": a chord [ ] isn't closed");
                     String inner = s.substring(i + 1, j);
                     List<Integer> ms = new ArrayList<>();
-                    Fraction longest = null;
+                    AbcValues.Fraction longest = null;
                     int k = 0;
                     while (k < inner.length()) {
-                        int[] r = pitch(inner, k, acc, bar, ln);
+                        int[] r = AbcValues.pitch(inner, k, acc, bar, ln);
                         if (r == null) { if (inner.charAt(k) == ' ') { k++; continue; } throw new IllegalArgumentException("line " + ln + ": “" + inner.charAt(k) + "” isn't a note inside [ ]"); }
                         ms.add(r[0]); k = r[1];
                         int[] rl = new int[2];
-                        Fraction f = length(inner, k, rl);
+                        AbcValues.Fraction f = AbcValues.length(inner, k, rl);
                         k = rl[0] == 0 ? k : rl[1];
                     }
                     i = j + 1;
                     int[] rl = new int[2];
-                    Fraction f = length(s, i, rl);
+                    AbcValues.Fraction f = AbcValues.length(s, i, rl);
                     if (rl[0] != 0) i = rl[1];
                     double dur = unit * f.v() * tupFactor * broken;
                     if (tupLeft > 0 && --tupLeft == 0) tupFactor = 1;
@@ -272,7 +222,7 @@ final class AbcNotation {
                 if (c == 'z' || c == 'x' || c == 'Z') {
                     i++;
                     int[] rl = new int[2];
-                    Fraction f = length(s, i, rl);
+                    AbcValues.Fraction f = AbcValues.length(s, i, rl);
                     if (rl[0] != 0) i = rl[1];
                     double dur = (c == 'Z' ? meter : unit * f.v()) * (c == 'Z' ? f.v() : 1) * tupFactor * broken;
                     if (tupLeft > 0 && --tupLeft == 0) tupFactor = 1;
@@ -280,11 +230,11 @@ final class AbcNotation {
                     t.set(cur, t.get(cur) + dur);
                     continue;
                 }
-                int[] r = pitch(s, i, acc, bar, ln);
+                int[] r = AbcValues.pitch(s, i, acc, bar, ln);
                 if (r != null) {
                     i = r[1];
                     int[] rl = new int[2];
-                    Fraction f = length(s, i, rl);
+                    AbcValues.Fraction f = AbcValues.length(s, i, rl);
                     if (rl[0] != 0) i = rl[1];
                     double dur = unit * f.v() * tupFactor * broken;
                     if (tupLeft > 0 && --tupLeft == 0) tupFactor = 1;
@@ -319,64 +269,4 @@ final class AbcNotation {
 
     // ---- small readers
 
-    private static double meter(String v, int ln) {
-        if (v.equals("C")) return 1;
-        if (v.equals("C|")) return 1;
-        if (v.equalsIgnoreCase("none")) return 1;
-        Fraction f = fraction(v, ln, "M:");
-        return f.v();
-    }
-    private static Fraction fraction(String v, int ln, String what) {
-        Matcher m = Pattern.compile("(\\d+)\\s*/\\s*(\\d+)").matcher(v.strip());
-        if (!m.matches() || Long.parseLong(m.group(2)) == 0 || Long.parseLong(m.group(1)) == 0) throw new IllegalArgumentException("line " + ln + ": " + what + " is a fraction like 1/8 or 4/4");
-        return new Fraction(Long.parseLong(m.group(1)), Long.parseLong(m.group(2)));
-    }
-    /** Q: 1/4=120, 1/8=200, or just 120 (quarter notes a minute); returned as quarter notes a minute. */
-    private static double tempo(String v, int ln) {
-        String s = v.replaceAll("\"[^\"]*\"", "").strip();
-        Matcher m = Pattern.compile("(?:(\\d+)\\s*/\\s*(\\d+)\\s*=\\s*)?(\\d+)").matcher(s);
-        if (!m.matches()) throw new IllegalArgumentException("line " + ln + ": Q: is like 1/4=120 or 120");
-        double n = Double.parseDouble(m.group(3)), beat = m.group(1) == null ? 0.25 : Double.parseDouble(m.group(1)) / Double.parseDouble(m.group(2));
-        if (n <= 0 || beat <= 0) throw new IllegalArgumentException("line " + ln + ": Q: needs a positive tempo");
-        return n * beat / 0.25;
-    }
-    /** A note's length after position i: 2, /2, 3/2, //, as a multiple of the unit; out[0] = 1 when something was read, out[1] its end. */
-    private static Fraction length(String s, int i, int[] out) {
-        int j = i;
-        long num = 1, den = 1;
-        boolean any = false;
-        int d0 = j;
-        while (j < s.length() && Character.isDigit(s.charAt(j))) j++;
-        if (j > d0) { num = Long.parseLong(s.substring(d0, j)); any = true; }
-        int slashes = 0;
-        while (j < s.length() && s.charAt(j) == '/') { slashes++; j++; any = true; }
-        if (slashes > 0) {
-            int d1 = j;
-            while (j < s.length() && Character.isDigit(s.charAt(j))) j++;
-            den = j > d1 ? Long.parseLong(s.substring(d1, j)) : (long) Math.pow(2, slashes);
-            if (j > d1 && slashes > 1) den = (long) Math.pow(2, slashes - 1) * den;
-        }
-        if (num > 64 || den > 64 || den == 0) throw new IllegalArgumentException("a note length is a small multiple or fraction like 2, /2, 3/2");
-        out[0] = any ? 1 : 0; out[1] = j;
-        return new Fraction(num, den);
-    }
-    /** A pitch at position i: accidentals, a letter, octave marks. Returns {midi, endIndex} or null when there is no note here. */
-    private static int[] pitch(String s, int i, int[] keyAcc, Map<String, Integer> bar, int ln) {
-        int j = i, a = 0;
-        boolean explicit = false;
-        while (j < s.length() && "^_=".indexOf(s.charAt(j)) >= 0) {
-            char c = s.charAt(j);
-            if (c == '^') a++; else if (c == '_') a--; else a = 0;
-            explicit = true; j++;
-        }
-        if (j >= s.length() || "ABCDEFGabcdefg".indexOf(s.charAt(j)) < 0) { if (explicit) throw new IllegalArgumentException("line " + ln + ": an accidental needs a note after it"); return null; }
-        char l = s.charAt(j++);
-        int idx = "CDEFGAB".indexOf(Character.toUpperCase(l)), octave = Character.isLowerCase(l) ? 5 : 4;
-        while (j < s.length() && (s.charAt(j) == '\'' || s.charAt(j) == ',')) { octave += s.charAt(j) == '\'' ? 1 : -1; j++; }
-        String key = idx + ":" + octave;
-        int acc;
-        if (explicit) { acc = a; bar.put(key, a); } else acc = bar.getOrDefault(key, keyAcc[idx]);
-        int midi = 12 * (octave + 1) + PC[idx] + acc;
-        return new int[]{midi, j};
-    }
 }

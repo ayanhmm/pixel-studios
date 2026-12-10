@@ -2,7 +2,7 @@
   "id": "3d-player",
   "name": "3D player",
   "what": "Play 3D characters (.glb files) in scenes like drawn ones: add a model as a picture, place and time it, move its head, arms and legs with the studio's movements, make it talk and blink. Runs three.js (MIT) in the browser and inside the renderer; no AI model.",
-  "server": "pixelstudios.Player3dAddOn",
+  "server": "pixelstudios.addons.player3d.Player3dAddOn",
   "scripts": [
     "page/runtime/three-loader.js",
     "page/runtime/skeleton-names.js",

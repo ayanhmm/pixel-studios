@@ -1,9 +1,10 @@
 package pixelstudios.instructions;
 
-import pixelstudios.Api;
-import pixelstudios.CardLibrary;
-import pixelstudios.Store;
-import pixelstudios.StoreSaves;
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.catalog.CardLibrary;
+import pixelstudios.store.Store;
+import pixelstudios.store.StoreSaves;
 import pixelstudios.util.U;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -108,10 +109,10 @@ public final class Styles {
         return out;
     }
 
-    public static Api.Resp route(Api.Req q) {
+    public static Resp route(Req q) {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("styles")) return null;
-        if (p.size() == 1 && q.method().equals("GET")) return Api.Resp.ok(U.obj("styles", list(), "headers", headers(), "file", Store.udRel(textPath())));
+        if (p.size() == 1 && q.method().equals("GET")) return Resp.ok(U.obj("styles", list(), "headers", headers(), "file", Store.udRel(textPath())));
         return LIB.route(q);
     }
 }

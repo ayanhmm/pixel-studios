@@ -1,5 +1,9 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.characters3d;
 
+import pixelstudios.http.Resp;
+import pixelstudios.addons.autopilot.ApChat;
+import pixelstudios.addons.autopilot.ApTools;
+import pixelstudios.addons.autopilot.tools.ApRouteTools;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -20,7 +24,7 @@ public final class ApCharacter3dTools extends ApTools.RoutePart {
     static final List<ApTools.RouteTool> ROUTES = List.of(
         ApTools.rt("character_parts", "characters3d", "Read the 3D builder's parts", "The 3D character builder's parts: sliders, colours, clothes, hair, face shapes; what a spec may hold.", "GET", "3d-characters/catalog", null),
         ApTools.rt("try_3d_character", "characters3d", "Tried a 3D character", "Make a body from a spec to check it builds (nothing saved). Its answer is a .glb file, which can't be looked at: to see it, save it (save_3d_character), wait_for_page_jobs, then look_at_picture on the picture id.", "POST", "3d-characters/build", null, "spec", "object", "The builder's spec", true));
-    @Override List<ApTools.RouteTool> routes() { return ROUTES; }
+    @Override public List<ApTools.RouteTool> routes() { return ROUTES; }
     @Override public List<ApTools.Tool> tools() { List<ApTools.Tool> l = new ArrayList<>(super.tools()); l.add(SAVE); return l; }
 
     @Override public String summary(String name, Map<String, Object> a) { return name.equals("save_3d_character") ? "Asked to save the 3D character " + U.cut(U.str(a, "name"), 60) : super.summary(name, a); }
@@ -54,7 +58,7 @@ public final class ApCharacter3dTools extends ApTools.RoutePart {
             if (!String.valueOf(e.getValue()).matches("#[0-9a-fA-F]{6}")) bad.add(k + "." + e.getKey() + " must be a colour like #a1b2c3");
         for (var e : U.map(spec.get("sliders")).entrySet()) if (!(e.getValue() instanceof Number)) bad.add("sliders." + e.getKey() + " must be a number");
         if (!bad.isEmpty()) return "Fix: " + bad + ".";
-        Api.Resp r = ApTools.api("GET", null, "3d-characters", "catalog");
+        Resp r = ApTools.api("GET", null, "3d-characters", "catalog");
         if (r.status() != 200) return null;
         Map<String, Object> cat = U.map(r.body());
         java.util.Set<String> details = new java.util.HashSet<>(List.of("gender", "age", "height", "weight", "muscle", "proportions", "african", "asian", "caucasian"));
@@ -77,7 +81,7 @@ public final class ApCharacter3dTools extends ApTools.RoutePart {
         if (name.equals("character_parts")) {
             // (2026-12-09, found testing: the hundreds of sliders came first, so the answer was cut into parts and the
             // clothes and hair ids were never read; models made up ids) the short lists first, the sliders after, compact
-            Api.Resp r = ApTools.api("GET", null, "3d-characters", "catalog");
+            Resp r = ApTools.api("GET", null, "3d-characters", "catalog");
             if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
             Map<String, Object> cat = U.map(r.body());
             StringBuilder t = new StringBuilder(SPEC_HELP).append("\nThe parts (ids to use):\n");
@@ -103,7 +107,7 @@ public final class ApCharacter3dTools extends ApTools.RoutePart {
         if (bad != null) return ApTools.Out.err(bad);
         String lacking = ApRouteTools.detailsProblem("save_3d_character", a);
         if (lacking != null) return ApTools.Out.err(lacking);
-        Api.Resp r = ApTools.api("POST", U.obj("spec", spec), "3d-characters", "build");
+        Resp r = ApTools.api("POST", U.obj("spec", spec), "3d-characters", "build");
         if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
         String id = U.str(a, "image_id");
         return new ApTools.Out("The body builds. An Auto-pilot page saves it to Catalog → Images (the studio opens a hidden one itself when none is open); "

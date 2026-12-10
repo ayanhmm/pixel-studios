@@ -1,0 +1,123 @@
+package pixelstudios.catalog;
+
+import pixelstudios.store.Records;
+import pixelstudios.addons.AddOns;
+import pixelstudios.store.Layout;
+import pixelstudios.store.Store;
+import pixelstudios.util.U;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * What the studio itself keeps of the owner's own watermarks: the saved ones (user-data/branding/watermarks/&lt;id&gt;.json,
+ * pictures in pictures/, apart from the image catalog) and the <b>watermark setting</b> of a project, video or clip:
+ * {marks: [{mark, x?, y?, size?, opacity?}, …]}, {off: true} = none, or the older single form {mark, x, y, size, opacity}.
+ * The project has one, a video may have its own for all its clips, and a clip may have its own; the most specific one
+ * wins. Loading, backups, imports and Recently deleted use this with or without the add-on.
+ *
+ * <p>Making and editing watermarks and stamping them on at Build are the watermarks add-on's
+ * (user-additional-features/watermarks/, {@link AddOns.Watermarks}). Without it a video set to carry some is built
+ * without them and says so (the video's {@code final_unmarked}, until it's built with them or set to carry none).
+ */
+public final class Brand {
+    private Brand() {}
+
+    static Path dir() { return Layout.dir("watermarks"); }
+    public static Path path(String id) { return dir().resolve(id + ".json"); }
+    public static Path picturesDir() { return dir().resolve("pictures"); }
+    public static Path foldersPath() { return Layout.dir("watermark-folders.json"); }
+    static final int MAX_MARKS = 6;
+
+    /** Every saved watermark, oldest first. */
+    public static List<Object> all() {
+        List<Object> out = new ArrayList<>(Store.WATERMARKS.values());
+        out.sort((a, b) -> U.str(U.map(a), "created").compareTo(U.str(U.map(b), "created")));
+        return out;
+    }
+
+    /** The watermarks a setting lists (empty for none or {off: true}). */
+    static List<Map<String, Object>> items(Object setting) {
+        if (!(setting instanceof Map)) return List.of();
+        Map<String, Object> b = U.map(setting);
+        if (U.truthy(b, "off")) return List.of();
+        if (b.containsKey("marks")) return U.maps(b.get("marks"));
+        return U.truthy(b, "mark") ? List.of(b) : List.of();
+    }
+
+    /** Why a place {x, y, size, opacity} can't be used, or null. */
+    public static String placeError(Map<String, Object> b) {
+        for (String k : List.of("x", "y", "size", "opacity")) {
+            Object x = b.get(k);
+            if (x != null && !(x instanceof Number)) return k + " must be a number";
+        }
+        if (b.get("x") != null && (U.num(b, "x") < 0 || U.num(b, "x") > 100)) return "x must be 0 to 100 (%)";
+        if (b.get("y") != null && (U.num(b, "y") < 0 || U.num(b, "y") > 100)) return "y must be 0 to 100 (%)";
+        if (b.get("size") != null && (U.num(b, "size") < 1 || U.num(b, "size") > 100)) return "size must be 1 to 100 (%)";
+        if (b.get("opacity") != null && (U.num(b, "opacity") < 0 || U.num(b, "opacity") > 100)) return "opacity must be 0 to 100";
+        return null;
+    }
+
+    /** Why a watermark setting can't be used, or null. */
+    public static String error(Object o) {
+        if (o == null) return null;
+        if (!(o instanceof Map)) return "a watermark setting must be an object";
+        Map<String, Object> b = U.map(o);
+        if (U.truthy(b, "off")) return null;
+        if (b.containsKey("marks") && !(b.get("marks") instanceof List)) return "marks must be a list";
+        List<Object> raw = b.containsKey("marks") ? U.list(b.get("marks")) : List.of(b);
+        if (raw.size() > MAX_MARKS) return "at most " + MAX_MARKS + " watermarks on one video";
+        for (Object x : raw) {
+            if (!(x instanceof Map)) return "each watermark must be an object";
+            Map<String, Object> m = U.map(x);
+            String mark = U.str(m, "mark");
+            if (!mark.isEmpty() && !Store.WATERMARKS.containsKey(mark)) return "there's no saved watermark '" + mark + "'";
+            String bad = placeError(m);
+            if (bad != null) return bad;
+        }
+        return null;
+    }
+
+    /** The watermarks that go on a clip: its own setting, else its video's, else its project's (empty = none). */
+    public static List<Map<String, Object>> effective(Map<String, Object> project, Map<String, Object> reel, Map<String, Object> clip) {
+        // already drawn into the clip's own picture (a scene made with a template's watermark layer): nothing more to put on
+        if (clip != null) { String drawn = U.str(U.map(clip.get("rendered")), "marked_file"); if (!drawn.isEmpty() && drawn.equals(U.str(clip, "original"))) return new ArrayList<>(); }
+        Object b = clip != null && clip.containsKey("brand") ? clip.get("brand")
+                : reel != null && reel.containsKey("brand") ? reel.get("brand") : project == null ? null : project.get("brand");
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Map<String, Object> m : items(b)) if (Store.WATERMARKS.containsKey(U.str(m, "mark"))) out.add(m);
+        return out;
+    }
+
+
+    // ------------------------------------------------------------ builds made without them (no add-on)
+    /** Whether any scene of this video (left-out ones aside) is set to carry a watermark. */
+    static boolean wanted(Map<String, Object> reel) {
+        Map<String, Object> project = Records.project(reel);
+        for (Map<String, Object> c : U.maps(reel.get("clips")))
+            if (!U.truthy(U.map(c.get("edit")), "skip") && !effective(project, reel, c).isEmpty()) return true;
+        return false;
+    }
+
+    /** Its finished video was built without the watermarks it is (still) set to carry. */
+    public static boolean unmarked(Map<String, Object> reel) { return U.truthy(reel, "final") && U.truthy(reel, "final_unmarked") && wanted(reel); }
+
+    /** What is said about such a video. */
+    public static String warning() {
+        return AddOns.watermarks() == null ? "This build has no watermark: the video is set to carry one. " + AddOns.NO_WATERMARKS
+                : "This build has no watermark: it was made while watermarks couldn't connect. Rebuild to add it.";
+    }
+
+    /** Whether the finished video is out of date: changed since it was built, or built without its watermarks and they
+     *  can be stamped on again. */
+    public static boolean stale(Map<String, Object> reel) { return U.truthy(reel, "final_stale") || (AddOns.watermarks() != null && unmarked(reel)); }
+
+    /** A saved watermark as the page gets it. */
+    public static Map<String, Object> out(Map<String, Object> w) {
+        Map<String, Object> o = new LinkedHashMap<>(w);
+        o.put("file", U.truthy(w, "image") ? "user-data/" + U.str(w, "image") : "");
+        return o;
+    }
+}

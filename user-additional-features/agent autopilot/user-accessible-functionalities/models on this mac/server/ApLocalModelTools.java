@@ -1,5 +1,6 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.localmodels;
 
+import pixelstudios.addons.autopilot.ApTools;
 import java.util.List;
 
 /**
@@ -15,5 +16,5 @@ public final class ApLocalModelTools extends ApTools.RoutePart {
         ApTools.rt("stop_local_model", "localmodels", "Stopped the local model", "Stop a model on this Mac.", "POST", "local-models/{model_id}/stop", null, "model_id", "string", "Its id", true),
         ApTools.rt("check_local_model", "localmodels", "Checked the local model", "Is it running?", "POST", "local-models/{model_id}/check", null, "model_id", "string", "Its id", true),
         ApTools.rt("local_model_log", "localmodels", "Read the log of", "The last lines a local model printed.", "GET", "local-models/{model_id}/log", null, "model_id", "string", "Its id", true));
-    @Override List<ApTools.RouteTool> routes() { return ROUTES; }
+    @Override public List<ApTools.RouteTool> routes() { return ROUTES; }
 }

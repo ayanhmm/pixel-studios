@@ -114,6 +114,6 @@ final class ExamplesKeptTests {
             check(saved.status() == 200 && saved.json().get("audio").str("name").equals("Tone"), saved.status(), saved.text());
             eq(names(data), List.of("media", "settings", "versions"), names(data));
             check(names(data.resolve("media/.uploads")).isEmpty(), "an upload part was left");
-        }, "java", "-cp", Env.classes(), "pixelstudios.Main");
+        }, "java", "-cp", Env.classes(), "pixelstudios.app.Main");
     }
 }

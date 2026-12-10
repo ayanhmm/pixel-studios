@@ -1,0 +1,251 @@
+package pixelstudios.ai;
+
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.store.Bin;
+import pixelstudios.store.Layout;
+import pixelstudios.store.Store;
+import pixelstudios.store.StoreChanges;
+import pixelstudios.store.StoreFiles;
+import pixelstudios.store.StoreLoader;
+import pixelstudios.config.Config;
+import pixelstudios.util.U;
+import java.io.IOException;
+import java.net.http.HttpClient;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * <b>Locally hosted</b> entries in Connections: tools and models running on this Mac, reached at 127.0.0.1:&lt;port&gt;.
+ * The studio knows no particular model. It knows <b>roles</b> (voice, word timing, renderer, image, music, other) and the
+ * <b>contract</b> each role's endpoint follows, so anything that follows it can be added by the owner:
+ *
+ * <pre>
+ *   GET  /health                         → 200 {ok: true, ...}                 (every host)
+ *   POST /speak    {text, language?, voice?, speed?}  → audio (wav or mp3)       (voice)
+ *   POST /timings  raw audio, header X-Language        → {words: [{word, start, end}], text}   (word timing)
+ *   POST /render   {html, width, height, fps, duration} → video/mp4              (renderer)
+ * </pre>
+ *
+ * A model usually lives in its own folder (user-data/models/&lt;name&gt;/ by default) with its files, its own packages, a
+ * small host that exposes those endpoints, and a <b>pixel-host.json</b> describing it (name, role, start command, port,
+ * health path, languages, voices, idle minutes). The studio never writes into a model folder.
+ *
+ * <p>Entries are kept in user-data/catalog/local-models/&lt;id&gt;.json. "Page" entries are tools with a web page of their own
+ * (opened in the browser); "service" entries are hosts that only answer the contract. The studio starts a host with its
+ * start command when asked (Start or Test), waits for /health, stops it after its idle minutes, on Stop, and when the
+ * studio quits. It only ever talks to 127.0.0.1, and only runs start commands the owner saved.
+ */
+public final class LocalModels {
+    private LocalModels() {}
+
+    static final List<String> ROLES = List.of("voice", "timing", "render", "image", "music", "score", "cutout", "other");   // cutout: cuts a picture's subject out (Connections → Background removal)   // score: rates a generation against its prompt (shown in Connections → Scoring; not used by projects yet)
+    static final List<String> TYPES = List.of("service", "page");
+    public static final Map<String, Map<String, Object>> ALL = new LinkedHashMap<>();   // guarded by Store.LOCK
+    /** What's running: the process the studio started (or null when it was started elsewhere), when it was last used. */
+    public record Run(Process process, long started, long[] lastUsed) {}
+    public static final Map<String, Run> RUNNING = new ConcurrentHashMap<>();
+    static final Map<String, String> STATUS = new ConcurrentHashMap<>(), ERROR = new ConcurrentHashMap<>();
+    static final Map<String, Map<String, Object>> LAST_TEST = new ConcurrentHashMap<>();
+    public static final Object JOB = new Object();   // one test (heavy job) at a time
+    static final HttpClient CLIENT = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
+
+    static Path dir() { return Layout.dir("local-models"); }
+    static Path modelsDir() { return Config.UD.resolve("models"); }
+    static Path path(String id) { return dir().resolve(id + ".json"); }
+    static Path logPath(String id) { return dir().resolve("logs").resolve(id + ".log"); }
+    public static Path testsDir() { return dir().resolve("tests"); }
+
+    /** Read every entry (at start). */
+    public static void load() {
+        try { Files.createDirectories(modelsDir()); } catch (IOException ignored) { /* best effort */ }
+        synchronized (Store.LOCK) {
+            ALL.clear();
+            StoreLoader.loadDir(dir(), ALL);
+        }
+    }
+
+    /** A folder as typed: absolute, ~/…, or relative to user-data/models/. */
+    static Path folderOf(String f) {
+        if (f == null || f.isBlank()) return null;
+        String s = f.strip();
+        if (s.startsWith("~/")) s = System.getProperty("user.home") + s.substring(1);
+        Path p = Path.of(s);
+        return (p.isAbsolute() ? p : modelsDir().resolve(p)).normalize();
+    }
+
+    static String base(Map<String, Object> e) { return "http://127.0.0.1:" + (long) U.num(e, "port"); }
+
+    public static Map<String, Object> out(Map<String, Object> e) {
+        Map<String, Object> o = new LinkedHashMap<>(e);
+        String id = U.str(e, "id");
+        Path f = folderOf(U.str(e, "folder"));
+        o.put("folder_path", f == null ? "" : f.toString());
+        o.put("folder_missing", f != null && !Files.isDirectory(f));
+        o.put("status", STATUS.getOrDefault(id, "stopped"));
+        o.put("started_here", RUNNING.containsKey(id) && RUNNING.get(id).process() != null);
+        o.put("error", ERROR.getOrDefault(id, ""));
+        o.put("last_test", LAST_TEST.get(id));
+        o.put("address", base(e) + (U.str(e, "type").equals("page") ? U.str(e, "page_path") : ""));
+        o.put("show_in", defaultSection(U.str(e, "role")));   // always from its role (entries saved before the 2026-11-29 renames said "generation" or "caption")
+        return o;
+    }
+
+    public static List<Object> list() {
+        List<Object> out = new ArrayList<>();
+        for (Map<String, Object> e : ALL.values()) out.add(out(e));
+        return out;
+    }
+
+    // ------------------------------------------------------------ pixel-host.json
+    /** A model folder's pixel-host.json, as the fields of an entry (to fill the Add form). */
+    static Resp readFolder(Map<String, Object> body) {
+        Path f = folderOf(U.str(body, "folder"));
+        if (f == null) return Resp.err(400, "Say which folder.");
+        if (!Files.isDirectory(f)) return Resp.err(400, "There's no folder at " + f + ".");
+        Map<String, Object> m = StoreFiles.readJson(f.resolve("pixel-host.json"));
+        if (m == null) return Resp.err(400, "No pixel-host.json in " + f + ". Write one (see How to use → Local models), or fill the fields in yourself.");
+        Map<String, Object> o = U.obj("folder", U.str(body, "folder").strip(), "folder_path", f.toString());
+        for (String k : List.of("name", "role", "type", "start", "port", "health", "page_path", "idle_minutes", "start_timeout", "languages", "voices", "note", "media"))
+            if (m.containsKey(k)) o.put(k, m.get(k));
+        return Resp.ok(o);
+    }
+
+    // ------------------------------------------------------------ saving
+    static String error(Map<String, Object> e, String id) {
+        String name = U.str(e, "name").strip();
+        if (name.isEmpty() || name.length() > 60) return "Give it a name of at most 60 characters.";
+        if (!ROLES.contains(U.str(e, "role"))) return "role must be one of " + ROLES + ".";
+        if (!TYPES.contains(U.str(e, "type"))) return "type must be service (answers the endpoints) or page (has a web page).";
+        if (!(e.get("port") instanceof Number) || U.num(e, "port") != Math.floor(U.num(e, "port")) || U.num(e, "port") < 1024 || U.num(e, "port") > 65535)
+            return "port must be a whole number from 1024 to 65535 (the studio uses 127.0.0.1 only).";
+        if ((long) U.num(e, "port") == Config.PORT) return "That's the studio's own port.";
+        for (Map<String, Object> o : ALL.values())
+            if (!U.str(o, "id").equals(id) && (long) U.num(o, "port") == (long) U.num(e, "port")) return "“" + U.str(o, "name") + "” already uses port " + (long) U.num(e, "port") + ".";
+        Path f = folderOf(U.str(e, "folder"));
+        if (f != null && !Files.isDirectory(f)) return "There's no folder at " + f + ".";
+        if (U.str(e, "start").length() > 2000) return "The start command is too long.";
+        if (!U.str(e, "start").isBlank() && f == null) return "A start command needs the model's folder (it's run there).";
+        if (!U.str(e, "health").startsWith("/")) return "health must be a path like /health.";
+        if (U.str(e, "type").equals("page") && !U.str(e, "page_path").startsWith("/")) return "page_path must be a path like /.";
+        if (U.num(e, "idle_minutes") < 0 || U.num(e, "idle_minutes") > 1440) return "idle_minutes is 0 (never) to 1440.";
+        if (U.num(e, "start_timeout") < 5 || U.num(e, "start_timeout") > 900) return "start_timeout is 5 to 900 seconds.";
+        if (U.str(e, "note").length() > 500) return "The note is at most 500 characters.";
+        return null;
+    }
+
+    /** POST /local-models {id?, name, role, type, folder?, port, start?, health?, page_path?, idle_minutes?,
+     *  start_timeout?, languages?, voices?, note?}; DELETE /local-models/&lt;id&gt;; POST /local-models/read-folder {folder}. */
+    public static Resp route(Req q) {
+        List<String> p = q.parts();
+        if (p.isEmpty() || !p.get(0).equals("local-models")) return null;
+        Map<String, Object> body = q.body();
+        if (q.is("POST", "local-models", "read-folder")) return readFolder(body);
+        if (p.size() == 3 && p.get(2).equals("log") && q.method().equals("GET")) {   // the last lines its host printed
+            if (!ALL.containsKey(p.get(1))) return Resp.err(404, "No such entry.");
+            return Resp.ok(U.obj("log", ModelRunner.logTail(p.get(1), 200)));
+        }
+        if (p.size() == 1 && q.method().equals("POST")) {
+            String id = U.str(body, "id");
+            Map<String, Object> was = id.isEmpty() ? null : ALL.get(id);
+            if (!id.isEmpty() && was == null) return Resp.err(404, "No such entry.");
+            Map<String, Object> e = new LinkedHashMap<>(was == null ? U.obj("type", "service", "health", "/health", "page_path", "/", "idle_minutes", 10L, "start_timeout", 120L,
+                    "folder", "", "start", "", "note", "", "languages", List.of(), "voices", List.of()) : was);
+            for (String k : List.of("name", "role", "type", "folder", "port", "start", "health", "page_path", "idle_minutes", "start_timeout", "note"))
+                if (body.containsKey(k)) e.put(k, body.get(k) instanceof String s ? s.strip() : body.get(k));
+            if (body.containsKey("media")) {   // a scorer or remover: which media it works on (pictures when not said)
+                List<Object> media = Config.mediaList(body.get("media"));
+                if (media == null) return Resp.err(400, "media must be image, video or audio (or a list of them).");
+                if (media.isEmpty()) e.remove("media"); else e.put("media", media);
+            }
+            for (String k : List.of("languages", "voices")) if (body.containsKey(k)) {
+                List<Object> xs = new ArrayList<>();
+                for (Object o : body.get(k) instanceof String s ? List.of((Object[]) s.split(",")) : U.list(body.get(k))) { String v = String.valueOf(o).strip(); if (!v.isEmpty()) xs.add(v); }
+                e.put(k, xs);
+            }
+            e.put("show_in", defaultSection(U.str(e, "role")));   // the role decides Connections section
+            if (was != null && !U.str(was, "role").equals(U.str(e, "role")) && usedBy(id) != null)
+                return Resp.err(400, "The project “" + usedBy(id) + "” makes its videos with this, so its role can't change. Change that project's site first.");
+            String bad = error(e, id);
+            if (bad != null) return Resp.err(400, bad);
+            if (was == null) { e.put("id", U.newId("lm")); e.put("created", U.stamp()); }
+            ALL.put(U.str(e, "id"), e);
+            StoreFiles.writeJson(path(U.str(e, "id")), e);
+            return Resp.ok(out(e));
+        }
+        if (p.size() == 2 && q.method().equals("DELETE")) {
+            Map<String, Object> e = ALL.get(p.get(1));
+            if (e == null) return Resp.err(404, "No such entry.");
+            if (usedBy(p.get(1)) != null) return Resp.err(400, "The project “" + usedBy(p.get(1)) + "” makes its videos with this. Change that project's site first.");
+            ModelRunner.stop(p.get(1));
+            ALL.remove(p.get(1));
+            Bin.put("local-model", U.str(e, "name"), List.of(path(p.get(1))), U.obj("id", p.get(1)));   // into Recently deleted (2026-12-02)
+            StoreChanges.touch(path(p.get(1)));
+            return Resp.ok(U.obj("ok", true));   // its model folder is the owner's: left as it is
+        }
+        return null;
+    }
+
+    /** Each locally hosted entry with a role that makes something, as a site of its Connections kind, so every place that
+     *  picks a site (a project's site, who makes scenes, caption, audio and image sites) can pick it too. The id is the
+     *  entry's id; "local": true marks it. Role "other" isn't offered anywhere. */
+    public static Map<String, Map<String, Object>> asSites() {
+        Map<String, Map<String, Object>> out = new LinkedHashMap<>();
+        synchronized (Store.LOCK) {
+            for (Map<String, Object> e : ALL.values()) {
+                if (U.str(e, "role").equals("other")) continue;
+                String id = U.str(e, "id");
+                String page = U.str(e, "type").equals("page") ? U.str(e, "page_path") : "/";
+                out.put(id, U.obj("id", id, "name", U.str(e, "name"), "url", "http://127.0.0.1:" + (long) U.num(e, "port") + (page.isEmpty() ? "/" : page),
+                        "note", U.str(e, "note"), "domains", List.of(), "plan", "on this Mac", "custom", false, "local", true,
+                        "role", U.str(e, "role"), "kind", defaultSection(U.str(e, "role"))));
+                if (e.get("media") != null) out.get(id).put("media", e.get("media"));
+            }
+        }
+        return out;
+    }
+
+    /** The project that uses this entry as its site, if any. */
+    static String usedBy(String id) {
+        for (Map<String, Object> p : Store.PROJECTS.values()) if (U.str(p, "site").equals(id)) return U.str(p, "name");
+        return null;
+    }
+
+    private static final java.util.concurrent.atomic.AtomicBoolean PICKING = new java.util.concurrent.atomic.AtomicBoolean();
+
+    /** POST /local-models/pick-folder {folder?}: the Mac's own "choose a folder" window (Finder's), opening at the
+     *  typed folder or user-data/models/. Answers {folder} (a name inside user-data/models/ when it's there, else the
+     *  full path), {cancelled: true}, or an error. Waits while the window is open; one at a time. */
+    public static Resp pickFolder(Map<String, Object> body) {
+        if (!System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("mac")) return Resp.err(400, "Choosing a folder in Finder works only on a Mac: type its path instead.");
+        if (!PICKING.compareAndSet(false, true)) return Resp.err(409, "A folder window is already open: look for it behind this one.");
+        try {
+            Path start = folderOf(U.str(body, "folder"));
+            if (start == null || !Files.isDirectory(start)) start = modelsDir();
+            try { Files.createDirectories(start); } catch (IOException ignored) { /* the window opens elsewhere */ }
+            String esc = start.toString().replace("\\", "\\\\").replace("\"", "\\\"");
+            U.Run r = U.run("osascript", "-e", "activate",
+                    "-e", "POSIX path of (choose folder with prompt \"Choose the model's folder\" default location (POSIX file \"" + esc + "\"))");
+            if (r.code() != 0) return r.err().contains("-128") || r.err().toLowerCase(Locale.ROOT).contains("cancel")
+                    ? Resp.ok(U.obj("cancelled", true)) : Resp.err(500, "The folder window didn't open: " + r.err());
+            Path chosen = Path.of(new String(r.out()).strip()).normalize();
+            Path models = modelsDir().normalize();
+            String folder = chosen.startsWith(models) && !chosen.equals(models) ? models.relativize(chosen).toString() : chosen.toString();
+            return Resp.ok(U.obj("folder", folder, "folder_path", chosen.toString(), "has_manifest", Files.isRegularFile(chosen.resolve("pixel-host.json"))));
+        } finally {
+            PICKING.set(false);
+        }
+    }
+
+    /** Connections section a role is shown in: voices and music in Audio, word timing in Captions, image makers in Images, scorers in Scoring, the rest in Video. */
+    static String defaultSection(String role) {
+        return switch (role) { case "voice", "music" -> "audio"; case "timing" -> "captions"; case "image" -> "images"; case "score" -> "scoring"; case "cutout" -> "background-removal"; case "render" -> "render"; default -> "video"; };
+    }
+}

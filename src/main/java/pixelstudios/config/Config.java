@@ -1,9 +1,5 @@
 package pixelstudios.config;
 
-import pixelstudios.AddOns;
-import pixelstudios.LocalModels;
-import pixelstudios.Store;
-import pixelstudios.StoreFiles;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.net.URI;
@@ -43,7 +39,7 @@ public final class Config {
         read(SETTINGS_TXT, false);
         // an add-on's own settings.txt (the open APIs' addresses and Connections cards, each publishing platform's addresses),
         // the studio's own lines winning
-        for (Path f : AddOns.folders()) if (Files.isRegularFile(f.resolve("settings.txt"))) read(f.resolve("settings.txt"), true);
+        for (Path f : AddOnFolders.folders()) if (Files.isRegularFile(f.resolve("settings.txt"))) read(f.resolve("settings.txt"), true);
         String port = env("PIXEL_STUDIOS_PORT", VALUES.getOrDefault("port", "8765"));
         PORT = Integer.parseInt(port.isEmpty() ? "8765" : port);
     }
@@ -160,27 +156,10 @@ public final class Config {
 
     // ------------------------------------------------------------ sites (built-in + the user's own)
 
-    private static Map<String, Object> markDefaults;
-    /** Where each built-in site puts its watermark, from defaults/watermarks.json ({site id: {areas, note, sources}}). */
-    public static synchronized Map<String, Object> watermarkDefaults() {
-        if (markDefaults == null) {
-            markDefaults = StoreFiles.readJson(DEFAULTS.resolve("watermarks.json"), new LinkedHashMap<>());
-        }
-        return markDefaults;
-    }
 
-    /** Where this site puts its watermark: the owner's areas, else the researched default. */
-    public static List<Object> siteAreas(String siteId) {
-        return Store.SITE_MARKS.containsKey(siteId) ? Store.SITE_MARKS.get(siteId) : U.list(U.map(watermarkDefaults().get(siteId)).get("areas"));
-    }
 
     public static final List<String> SHAPES = List.of("vertical", "landscape", "square", "portrait", "pin", "classic");
 
-    /** Where it puts its watermark in that shape of video: the owner's areas for the shape, else its areas for every shape. */
-    public static List<Object> siteAreas(String siteId, String shape) {
-        Object by = U.map(Store.SITE_SHAPE_MARKS.get(siteId)).get(shape);
-        return by instanceof List<?> ? U.list(by) : siteAreas(siteId);
-    }
 
     /** The smallest crop that cuts every area away: each area goes by its nearest edge (at most 40% per edge). */
     public static Map<String, Object> cropFromAreas(List<Object> areas) {
@@ -207,20 +186,7 @@ public final class Config {
         return out;
     }
 
-    /** The parts of this site's videos with a mark on the whole picture: the owner's, else the researched default. */
-    public static List<Object> siteTimes(String siteId) {
-        Map<String, Object> own = Store.SITE_TRIMS.get(siteId);
-        if (own != null) return own.containsKey("times") ? U.list(own.get("times")) : timesFromTrim(U.num(own, "start"), U.num(own, "end"));
-        Map<String, Object> d = U.map(watermarkDefaults().get(siteId));
-        return d.containsKey("times") ? U.list(d.get("times")) : timesFromTrim(U.num(d, "trim_start"), U.num(d, "trim_end"));
-    }
 
-    /** A project's timed marks (cut from each new clip): its own, else from its older trim, else its site's. */
-    public static List<Object> projectTimes(Map<String, Object> p) {
-        if (p.get("times") instanceof List<?> l) return U.list(l);
-        if (p.get("trim") instanceof Map<?, ?> t) return timesFromTrim(U.num(U.map(t), "start"), U.num(U.map(t), "end"));
-        return siteTimes(U.str(p, "site"));
-    }
 
     /** Why a list of timed marks can't be used, or null. */
     public static String timesError(Object o) {
@@ -236,23 +202,7 @@ public final class Config {
         return null;
     }
 
-    /** Seconds to cut from the start and end of this site's videos: the owner's, else the researched default. */
-    public static double[] siteTrim(String siteId) {
-        double st = 0, en = 0;
-        for (Object o : siteTimes(siteId)) {
-            Map<String, Object> t = U.map(o);
-            if (!U.truthy(t, "end") && U.num(t, "from") <= 0.05) st = Math.max(st, U.num(t, "to"));
-            if (U.truthy(t, "end") && U.num(t, "to") <= 0.05) en = Math.max(en, U.num(t, "from"));
-        }
-        return new double[]{st, en};
-    }
 
-    public static Map<String, Map<String, Object>> allSites() {
-        Map<String, Map<String, Object>> all = new LinkedHashMap<>(BUILTIN_SITES);
-        all.putAll(Store.CUSTOM_SITES);
-        all.putAll(LocalModels.asSites());   // models on this Mac, as sites of their role's kind (a project can use a local renderer)
-        return all;
-    }
 
     /** Domains a download from this site can come from: the site's own plus any listed extras. */
     public static Set<String> siteDomains(Map<String, Object> site) {

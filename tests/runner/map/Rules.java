@@ -11,8 +11,10 @@ import java.util.Map;
 final class Rules {
     private Rules() {}
 
-    private static final List<String> CORE_JAVA = List.of("Api", "ApiState", "StudioRoutes", "SiteRoutes", "ProjectChecks", "ProjectRoutes", "ReelRoutes", "Main",
-            "Store", "StoreChanges", "StoreFiles", "StoreLoader", "StoreSaves", "util/Json", "util/U", "config/Config", "Layout", "AddOns");
+    private static final List<String> CORE_JAVA = List.of("app/Api", "app/ApiState", "app/StudioRoutes", "app/Main", "connections/SiteRoutes",
+            "projects/ProjectChecks", "app/ProjectRoutes", "app/ReelRoutes",
+            "http/Req", "http/Resp", "http/Internal", "app/StartUp", "store/Store", "store/StoreChanges", "store/StoreFiles", "store/StoreLoader",
+            "store/StoreSaves", "store/Layout", "addons/AddOns", "util/Json", "util/U", "config/Config");
 
     static boolean isCoreJava(String path) {
         return CORE_JAVA.stream().anyMatch(f -> path.equals("src/main/java/pixelstudios/" + f + ".java"));
@@ -45,7 +47,6 @@ final class Rules {
 
     static final Map<String, String> NOT_TESTED = Map.of(
             ".gitignore", "git's list of files to leave out",
-            "tests/MapTracer.java", "only used to build this map",
             "tests/test-trace.tsv", "the saved trace the map is rebuilt from",
             "tests/test-trace-stamp.json", "what the saved trace was made from",
             "start.command", "the double-click starter (it only calls run.sh)");

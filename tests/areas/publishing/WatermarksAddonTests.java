@@ -3,7 +3,6 @@ package areas.publishing;
 import helpers.Api;
 import helpers.Ctx;
 import helpers.J;
-import helpers.Media;
 import helpers.TempDirs;
 
 import java.nio.file.Path;
@@ -16,7 +15,6 @@ import static helpers.Api.ok;
 import static helpers.Api.reel;
 import static helpers.Api.state;
 import static helpers.Check.check;
-import static helpers.Check.eq;
 
 /** Test group: watermarks_addon. */
 final class WatermarksAddonTests {

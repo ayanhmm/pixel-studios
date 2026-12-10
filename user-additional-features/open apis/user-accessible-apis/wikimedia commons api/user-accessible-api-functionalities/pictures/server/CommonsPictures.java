@@ -1,12 +1,18 @@
-package pixelstudios;
+package pixelstudios.addons.openapis.commons.pictures;
 
+import pixelstudios.http.Resp;
+import pixelstudios.addons.openapis.commons.Commons;
+import pixelstudios.catalog.Images;
+import pixelstudios.catalog.Library;
+import pixelstudios.catalog.MediaDetails;
+import pixelstudios.catalog.MediaStore;
+import pixelstudios.store.Layout;
+import pixelstudios.store.Store;
 import pixelstudios.config.Config;
 import pixelstudios.util.Net;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URI;
-import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -23,45 +29,45 @@ final class CommonsPictures {
     static String wikidata() { return Config.get("wikidataApi").replaceAll("/+$", ""); }
 
     /** Wikidata items by name, for depicts= (a picture that shows this). */
-    static Api.Resp depicts(Map<String, String> q) {
+    static Resp depicts(Map<String, String> q) {
         String words = q.getOrDefault("q", "").strip();
-        if (words.isEmpty() || words.length() > 100) return Api.Resp.err(400, "Type what the picture should show.");
-        if (wikidata().isEmpty()) return Api.Resp.err(400, "wikidataApi isn't set in settings.txt.");
+        if (words.isEmpty() || words.length() > 100) return Resp.err(400, "Type what the picture should show.");
+        if (wikidata().isEmpty()) return Resp.err(400, "wikidataApi isn't set in settings.txt.");
         try {
             Map<String, Object> d = Commons.getJson(wikidata() + "?action=wbsearchentities&format=json&language=en&uselang=en&type=item&limit=8&search=" + Net.enc(words));
             List<Object> out = new ArrayList<>();
             for (Map<String, Object> x : U.maps(d.get("search"))) out.add(U.obj("id", U.str(x, "id"), "label", U.str(x, "label"), "description", U.str(x, "description")));
-            return Api.Resp.ok(U.obj("results", out));
+            return Resp.ok(U.obj("results", out));
         } catch (Net.PubError | RuntimeException e) {
-            return Api.Resp.err(502, "Couldn't look it up on Wikidata: " + e.getMessage());
+            return Resp.err(502, "Couldn't look it up on Wikidata: " + e.getMessage());
         }
     }
 
-    static Api.Resp save(Map<String, Object> body) {
+    static Resp save(Map<String, Object> body) {
         String title = U.str(body, "title").strip();
-        if (!title.startsWith("File:") || title.length() > 300 || title.contains("|")) return Api.Resp.err(400, "Pick a result to save.");
+        if (!title.startsWith("File:") || title.length() > 300 || title.contains("|")) return Resp.err(400, "Pick a result to save.");
         List<Object> tags = MediaDetails.tags(body.get("tags"));
-        if (tags == null) return Api.Resp.err(400, MediaDetails.TAGS_ERROR);
+        if (tags == null) return Resp.err(400, MediaDetails.TAGS_ERROR);
         synchronized (Store.LOCK) {   // saved before: the same picture
             for (Map<String, Object> x : Store.IMAGES.values())
-                if (U.str(x, "commons_title").equals(title)) return Api.Resp.ok(U.obj("image", Library.imageOut(x), "existing", true));
+                if (U.str(x, "commons_title").equals(title)) return Resp.ok(U.obj("image", Library.imageOut(x), "existing", true));
         }
         Path tmp = null;
         try {
             Map<String, Object> d = Commons.getJson(Commons.query("&titles=" + Net.enc(title)));   // its details from Commons itself, not from the page
             List<Map<String, Object>> pages = U.maps(U.map(d.get("query")).get("pages"));
             Map<String, Object> o = pages.isEmpty() ? null : Commons.out(pages.get(0));
-            if (o == null) return Api.Resp.err(400, "Its licence isn't one the studio uses (only CC0, public domain, CC BY and, when you allow it, CC BY-SA).");
+            if (o == null) return Resp.err(400, "Its licence isn't one the studio uses (only CC0, public domain, CC BY and, when you allow it, CC BY-SA).");
             if (!U.truthy(o, "safe") && !U.truthy(body, "allow"))
-                return Api.Resp.err(400, "Its licence (" + U.str(o, "license_name") + ") is share-alike: " + U.str(o, "warning") + " Save it anyway only if that's fine for this use.");
+                return Resp.err(400, "Its licence (" + U.str(o, "license_name") + ") is share-alike: " + U.str(o, "warning") + " Save it anyway only if that's fine for this use.");
             boolean svg = U.str(o, "mime").equals("image/svg+xml");
             String ext = svg ? ".svg" : switch (U.str(o, "mime")) { case "image/png" -> ".png"; case "image/jpeg" -> ".jpg"; case "image/webp" -> ".webp"; case "image/gif" -> ".gif"; default -> ""; };
-            if (ext.isEmpty()) return Api.Resp.err(400, "It isn't a picture the studio can use (" + U.str(o, "mime") + ").");
+            if (ext.isEmpty()) return Resp.err(400, "It isn't a picture the studio can use (" + U.str(o, "mime") + ").");
             String src = U.str(o, "url");
-            if (!src.startsWith("https://") && !src.startsWith("http://")) return Api.Resp.err(400, "Wikimedia Commons has no file for this one.");
+            if (!src.startsWith("https://") && !src.startsWith("http://")) return Resp.err(400, "Wikimedia Commons has no file for this one.");
             tmp = Files.createTempFile("pixel-commons-", ext);
             HttpResponse<InputStream> r = Net.fetchFile(src, Commons.api(), Map.of("User-Agent", Commons.UA), Duration.ofSeconds(120));   // (code review 2026-12-08 #47) https, no redirect to this Mac
-            if (r.statusCode() != 200) return Api.Resp.err(502, "Its file couldn't be downloaded (" + r.statusCode() + ").");
+            if (r.statusCode() != 200) return Resp.err(502, "Its file couldn't be downloaded (" + r.statusCode() + ").");
             long limit = svg ? Images.SVG_MAX : MAX_BYTES;
             Net.copyCapped(r.body(), tmp, limit, "over " + (limit / 1_000_000) + " MB");
             synchronized (Store.LOCK) {
@@ -72,10 +78,10 @@ final class CommonsPictures {
                 img.put("commons_title", title);
                 if (!U.truthy(o, "safe")) img.put("license_warning", U.str(o, "warning"));
                 MediaStore.saveImageAndIndex(img);
-                return Api.Resp.ok(U.obj("image", Library.imageOut(img), "existing", false));
+                return Resp.ok(U.obj("image", Library.imageOut(img), "existing", false));
             }
         } catch (Net.PubError | IOException | InterruptedException | RuntimeException e) {
-            return Net.saveFailed(e, "Wikimedia Commons");
+            return Resp.saveFailed(e, "Wikimedia Commons");
         } finally {
             U.deleteQuietly(tmp);
         }

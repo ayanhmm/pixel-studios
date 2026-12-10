@@ -10,4 +10,4 @@ JAVA="${JAVA_HOME:+$JAVA_HOME/bin/}java"
 mkdir -p "$HERE/user-data"
 [ -z "$NO_OPEN" ] && ( sleep 3; open "http://127.0.0.1:$PORT/addon/$1?alone=1" 2>/dev/null || true ) &
 cd "$APP"
-PIXEL_STUDIOS_TOOL="$1" PIXEL_STUDIOS_DATA="$HERE/user-data" PIXEL_STUDIOS_PORT="$PORT" exec "$JAVA" -Xms32m -Xmx256m -XX:+UseSerialGC -cp "$APP/build/classes" pixelstudios.Main
+PIXEL_STUDIOS_TOOL="$1" PIXEL_STUDIOS_DATA="$HERE/user-data" PIXEL_STUDIOS_PORT="$PORT" exec "$JAVA" -Xms32m -Xmx256m -XX:+UseSerialGC -cp "$APP/build/classes" pixelstudios.app.Main

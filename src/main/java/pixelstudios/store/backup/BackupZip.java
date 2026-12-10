@@ -1,39 +1,21 @@
 package pixelstudios.store.backup;
 
-import pixelstudios.Images;
-import pixelstudios.Library;
-import pixelstudios.Main;
+import pixelstudios.util.FileTypes;
+import pixelstudios.catalog.Images;
+import pixelstudios.catalog.Library;
 import pixelstudios.config.Config;
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.nio.file.attribute.PosixFilePermissions;
 import java.security.GeneralSecurityException;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Base64;
-import java.util.Enumeration;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.TreeMap;
 import java.util.stream.Stream;
-import java.util.zip.Deflater;
 import java.util.zip.ZipEntry;
-import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
-import java.util.zip.ZipOutputStream;
-import javax.crypto.AEADBadTagException;
 import javax.crypto.Cipher;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.GCMParameterSpec;
@@ -89,8 +71,8 @@ final class BackupZip {
     }
 
     static boolean isMedia(String rel) {
-        String e = Main.ext(Path.of(rel));
-        return Main.VIDEO_EXT.contains(e) || Library.AUDIO_EXT.contains(e) || Images.EXT.contains(e);
+        String e = FileTypes.ext(Path.of(rel));
+        return FileTypes.VIDEO_EXT.contains(e) || Library.AUDIO_EXT.contains(e) || Images.EXT.contains(e);
     }
 
     static List<Path> listFiles(Path dir) {

@@ -2,7 +2,7 @@
   "id": "3d-characters",
   "name": "Pixel Studios 3D character maker",
   "what": "Build 3D characters (body, face, outfit pieces) from sliders. Each is baked into a .glb model with a skeleton and face shapes, kept as a picture in Catalog → Images, and played by the 3D player (needs it). The bodies are made from MakeHuman's CC0 data by our own converter (Python 3 with numpy).",
-  "server": "pixelstudios.Characters3dAddOn",
+  "server": "pixelstudios.addons.player3d.characters.Characters3dAddOn",
   "scripts": [
     "page/3d-characters.js"
   ],

@@ -1,28 +1,28 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot;
 
-import pixelstudios.instructions.Instructions;
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.addons.autopilot.tools.ApRouteTools;
+import pixelstudios.addons.AddOns;
+import pixelstudios.app.Api;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
-import static pixelstudios.ApChat.*;
-import static pixelstudios.ApRouteTools.*;
-import static pixelstudios.ApToolOffering.*;
-import static pixelstudios.ApResources.*;
-import static pixelstudios.ApDocFixes.*;
-import static pixelstudios.ApOwnerActions.*;
-import static pixelstudios.ApPrompt.*;
-import static pixelstudios.ApWriteDocument.*;
-import static pixelstudios.ApSpending.*;
-import static pixelstudios.ApTurn.*;
-import static pixelstudios.ApPageJobs.*;
+import static pixelstudios.addons.autopilot.ApChat.*;
+import static pixelstudios.addons.autopilot.tools.ApRouteTools.*;
+import static pixelstudios.addons.autopilot.tools.ApToolOffering.*;
+import static pixelstudios.addons.autopilot.tools.ApResources.*;
+import static pixelstudios.addons.autopilot.tools.ApDocFixes.*;
+import static pixelstudios.addons.autopilot.chat.ApOwnerActions.*;
+import static pixelstudios.addons.autopilot.chat.ApPrompt.*;
+import static pixelstudios.addons.autopilot.chat.ApWriteDocument.*;
+import static pixelstudios.addons.autopilot.chat.ApSpending.*;
+import static pixelstudios.addons.autopilot.chat.ApTurn.*;
+import static pixelstudios.addons.autopilot.chat.ApPageJobs.*;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Auto-pilot's tools (2026-12-08): a small, fixed list, not "call any route". Each runs through the studio's own API
@@ -34,11 +34,11 @@ import java.util.Set;
  * A group whose folder isn't there has no tools, and the Permissions tab says to contact the app administrator.
  * What every group needs (the shared helpers below, the chat's context) stays here.
  */
-final class ApTools {
+public final class ApTools {
     private ApTools() {}
 
     /** One group of tools: its own folder under user-accessible-functionalities/ (its server class implements this). */
-    interface Part {
+    public interface Part {
         /** Its tools (each names one of the groups below). */
         List<Tool> tools();
         /** Runs one of its tools. */
@@ -49,8 +49,8 @@ final class ApTools {
 
     /** Every group Auto-pilot knows, in the Permissions tab's order: id → {name, default, what it lets Auto-pilot do}.
      *  Ayan: create and edit freely, ask before building and deleting; publishing, drawing and settings never. */
-    record Group(String id, String name, String mode, String what) {}
-    static final List<Group> GROUPS = List.of(
+    public record Group(String id, String name, String mode, String what) {}
+    public static final List<Group> GROUPS = List.of(
         new Group("reading", "Reading the studio", "allowed", "Look at your projects, videos and the Catalog, and how a build is going. Changes nothing."),
         new Group("guides", "Reading the guides", "allowed", "Read the guides for AI agents and your own how-to guides, or ask a reading model a question about them. Changes nothing."),
         new Group("pictures", "Looking at pictures and videos", "allowed", "Show a Catalog picture, or a moment of a built video, to a model that can see, to check what's in it. Changes nothing; uses a model that sees."),
@@ -76,10 +76,10 @@ final class ApTools {
         new Group("deleting", "Deleting (to Recently deleted)", "ask", "Move things to Recently deleted, where they can be restored: videos, scenes, pictures, templates, watermarks, movements, ideas and the rest."),
         new Group("publishing", "Publishing to Instagram and YouTube", "never", "Set captions and details, post or schedule videos to your linked accounts, and read their numbers."),
         new Group("settings", "Settings, sign-ins and backups", "never", "Change the studio's settings, sign-ins, accounts, connections, add-ons and backups."));
-    static final Map<String, String> GROUP_DEFAULTS = new LinkedHashMap<>();
+    public static final Map<String, String> GROUP_DEFAULTS = new LinkedHashMap<>();
     static { for (Group g : GROUPS) GROUP_DEFAULTS.put(g.id(), g.mode()); }
 
-    record Tool(String name, String group, String description, Map<String, Object> schema) {}
+    public record Tool(String name, String group, String description, Map<String, Object> schema) {}
 
     /**
      * (2026-12-09) A tool that is one studio route, as the page calls it: {@code path} may hold {arg} parts (filled from the
@@ -87,11 +87,11 @@ final class ApTools {
      * {@code fields} (an object) as its base. {@code label} is the chat's one-line summary; {@code made} (a kind, or null)
      * records what it made or changed in "Made or changed".
      */
-    record RouteTool(Tool tool, String method, String path, String label, String made) {}
+    public record RouteTool(Tool tool, String method, String path, String label, String made) {}
 
     /** A group's folder whose tools are all routes: list them and the rest is done here. */
-    abstract static class RoutePart implements Part, AddOns.Server {
-        abstract List<RouteTool> routes();
+    public abstract static class RoutePart implements Part, AddOns.Server {
+        public abstract List<RouteTool> routes();
         @Override public List<Tool> tools() { return routes().stream().map(RouteTool::tool).toList(); }
         private RouteTool find(String name) { for (RouteTool r : routes()) if (r.tool().name().equals(name)) return r; return null; }
         @Override public String summary(String name, Map<String, Object> a) {
@@ -113,14 +113,14 @@ final class ApTools {
     }
 
     /** Shorthand for a route tool: name, group, label, description, method, path, then schema(…) triples. */
-    static RouteTool rt(String name, String group, String label, String description, String method, String path, String made, Object... props) {
+    public static RouteTool rt(String name, String group, String label, String description, String method, String path, String made, Object... props) {
         return new RouteTool(new Tool(name, group, description, schema(props)), method, path, label, made);
     }
 
     /** An argument that is a JSON object (or list) the model fills in from the guide. */
     static final String OBJ = "object";
 
-    static Map<String, Object> schema(Object... props) {   // name, type, description, required(bool) …
+    public static Map<String, Object> schema(Object... props) {   // name, type, description, required(bool) …
         Map<String, Object> p = new LinkedHashMap<>();
         List<Object> req = new ArrayList<>();
         for (int i = 0; i + 3 < props.length + 1; i += 4) {
@@ -136,34 +136,34 @@ final class ApTools {
 
     // ------------------------------------------------------------ running
     /** What a tool gives back: text for the model, and what the chat records (made: something created/changed, page_job: work for an open page). */
-    record Out(String text, boolean error, Map<String, Object> made, Map<String, Object> pageJob) {
-        static Out ok(String t) { return new Out(t, false, null, null); }
-        static Out err(String t) { return new Out(t, true, null, null); }
+    public record Out(String text, boolean error, Map<String, Object> made, Map<String, Object> pageJob) {
+        public static Out ok(String t) { return new Out(t, false, null, null); }
+        public static Out err(String t) { return new Out(t, true, null, null); }
     }
 
     /** The studio's own route, as the page calls it. */
-    static Api.Resp api(String method, Map<String, Object> body, String... parts) throws IOException {
+    public static Resp api(String method, Map<String, Object> body, String... parts) throws IOException {
         return api(method, body, Map.of(), parts);
     }
     /** With a query (?wait=1, ?q=…), as the page sends it (2026-12-09). */
-    static Api.Resp api(String method, Map<String, Object> body, Map<String, String> query, String... parts) throws IOException {
-        return Api.handle(new Api.Req(method, List.of(parts), body == null ? new LinkedHashMap<>() : body, new byte[0], null, "", query, false));
+    public static Resp api(String method, Map<String, Object> body, Map<String, String> query, String... parts) throws IOException {
+        return Api.handle(new Req(method, List.of(parts), body == null ? new LinkedHashMap<>() : body, new byte[0], null, "", query, false));
     }
 
     static final int PART = 12_000;   // a tool's answer is cut into parts of this many characters
 
-    static String part(String text, Map<String, Object> a) {
+    public static String part(String text, Map<String, Object> a) {
         int n = Math.max(1, (int) U.num(a, "part")), parts = Math.max(1, (text.length() + PART - 1) / PART);
         if (n > parts) return "There are only " + parts + " part(s).";
         String s = text.substring((n - 1) * PART, Math.min(text.length(), n * PART));
         return parts == 1 ? s : s + "\n\n[part " + n + " of " + parts + (n < parts ? ": ask for part " + (n + 1) + " for more" : "") + "]";
     }
 
-    static String json(Object o) { return Json.write(o); }
+    public static String json(Object o) { return Json.write(o); }
 
-    static String bad(Api.Resp r) { return "The studio said (" + r.status() + "): " + U.str(U.map(r.body()), "error"); }
+    public static String bad(Resp r) { return "The studio said (" + r.status() + "): " + U.str(U.map(r.body()), "error"); }
 
-    static Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) {
+    public static Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) {
         try {
             if (a.containsKey("_unreadable")) return Out.err("Your arguments weren't readable JSON. Send them again as a JSON object.");
             if (name.equals(LOAD.name())) return loadTools(ctx, a);

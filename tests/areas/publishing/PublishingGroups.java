@@ -18,5 +18,10 @@ public final class PublishingGroups {
         groups.put("schedule", ScheduleTests::schedule);
         groups.put("publishing_addon", PublishingAddonTests::publishingAddon);
         groups.put("watermarks_addon", WatermarksAddonTests::watermarksAddon);
+        groups.put("upload_while_scheduled", UploadStateTests::uploadWhileScheduled);
+        groups.put("delete_while_uploading", UploadStateTests::deleteWhileUploading);
+        groups.put("failed_youtube_schedule", UploadStateTests::failedYoutubeSchedule);
+        groups.put("deleted_instagram_post", UploadStateTests::deletedInstagramPost);
+        groups.put("lost_post_answer", LostAnswerTests::lostPostAnswer);
     }
 }

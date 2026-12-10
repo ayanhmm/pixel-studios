@@ -1,0 +1,63 @@
+/* ===== The video page as an editor ===== */
+#main:has(.reel-ed) { max-width: none; }
+.reel-ed { display: grid; gap: 10px; }
+.re-top { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.re-back { font-size: 18px; text-decoration: none; padding: 0 4px; }
+.re-title { font-size: 17px; font-weight: 600; border-color: transparent; background: transparent; max-width: 420px; }
+.re-title:hover, .re-title:focus { border-color: var(--line); background: var(--bg); }
+.re-stale { margin: 0; }
+.re-grid { display: grid; grid-template-columns: minmax(220px, 300px) minmax(260px, 1fr) minmax(320px, 400px); gap: 10px; align-items: start; }
+.re-clip { display: contents; }
+.re-desk, .re-stage, .re-insp, .re-board { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.re-desk { padding: 10px; display: flex; flex-direction: column; gap: 6px; position: sticky; top: 64px; }
+.re-pane-h { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.re-pane-h .muted { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.re-paper { min-height: 46vh; resize: vertical; font-family: Georgia, "Iowan Old Style", serif; font-size: 15px; line-height: 1.65; padding: 16px 18px;
+  background: color-mix(in srgb, #fdf6e3 6%, var(--bg)); border-radius: 8px; }
+:root[data-theme="light"] .re-paper { background: #fffdf6; }
+/* Auto on a light Mac too (code review 2026-12-02 #34) */ @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .re-paper { background: #fffdf6; } }
+.re-stage { padding: 12px; display: grid; place-items: center; min-height: 360px; background: var(--stage); position: relative; }
+.re-stage .clip-ed { width: 100%; display: grid; justify-items: center; }
+.re-stage .crop-stage { width: auto !important; height: min(62vh, 560px); max-width: 100%; }
+.reel-ed.wide .re-stage .crop-stage { height: auto; width: 100% !important; }
+.re-stage .final { width: 100%; display: grid; place-items: center; }
+.re-stage .final video { max-height: 62vh; max-width: 100%; }
+.re-stage .clip-crop-bar { width: 100%; max-width: 520px; color: #ccc; }
+.re-ph { width: min(100%, 300px); display: grid; place-items: center; text-align: center; padding: 16px; color: #9aa1ab; background: #16181c; border-radius: 10px; }
+.reel-ed.wide .re-ph { width: 100%; }
+.re-insp { overflow: hidden; }
+.re-tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 6px 6px 0; border-bottom: 1px solid var(--line); background: var(--panel2); }
+.re-tab { background: transparent; color: var(--muted); border: 0; border-radius: 8px 8px 0 0; padding: 7px 10px; font-size: 12px; font-weight: 600; }
+.re-tab.on { background: var(--panel); color: var(--text); box-shadow: 0 -2px 0 var(--accent) inset; }
+.re-tab:hover { filter: none; color: var(--text); }
+.re-body { padding: 4px 12px 12px; max-height: calc(100vh - 230px); overflow: auto; }
+.re-sec { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.re-sec:last-child { border-bottom: 0; }
+.re-h { margin: 0; font-size: 15px; }
+.re-h4 { margin: 0 0 6px; font-size: 13px; display: flex; align-items: center; }
+.st-ref { font-size: 12px; padding: 3px 8px; display: inline-flex; align-items: center; gap: 4px; }
+.st-ref img { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; }
+.re-board { padding: 10px; }
+.rb-strip { display: flex; gap: 8px; overflow-x: auto; padding: 8px 2px 4px; }
+.rb-card { flex: none; width: 112px; display: grid; grid-template-rows: auto auto auto; gap: 2px; padding: 0 0 8px; text-align: left; background: var(--panel2); color: var(--text);
+  border: 1px solid var(--line); border-left: 4px solid var(--muted); border-radius: 10px; overflow: hidden; font-weight: 400; cursor: pointer; position: relative; }
+.rb-card:hover { filter: none; border-color: var(--accent); }
+.rb-card.on { box-shadow: 0 0 0 2px var(--accent); }
+.rb-card.st-ready { border-left-color: var(--ok); }
+.rb-card.st-waiting, .rb-card.st-processing { border-left-color: var(--warn); }
+.rb-card.st-error { border-left-color: var(--bad); }
+.rb-card.skipped { opacity: .5; }
+.rb-card.dragging { opacity: .35; }
+.rb-card.drop-before { box-shadow: -4px 0 0 var(--accent); }
+.rb-card.drop-after { box-shadow: 4px 0 0 var(--accent); }
+.rb-thumb { display: block; height: 72px; background: var(--stage); }
+.rb-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.rb-empty { display: grid; place-items: center; height: 72px; font-size: 22px; color: var(--muted); background: var(--bg); }
+.rb-n { position: absolute; top: 4px; left: 6px; font-size: 11px; font-weight: 700; background: rgba(0,0,0,.6); color: #fff; border-radius: 6px; padding: 0 5px; }
+.rb-name { font-size: 12px; font-weight: 600; padding: 2px 8px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rb-sub { font-size: 11px; color: var(--muted); padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rb-add { border-left-color: var(--line); border-style: dashed; }
+.rb-final { border-left-color: var(--accent); margin-left: 10px; }
+@media (max-width: 1100px) { .re-grid { grid-template-columns: 1fr 1fr; } .re-desk { grid-column: 1 / -1; position: static; } .re-paper { min-height: 160px; } }
+@media (max-width: 760px) { .re-grid { grid-template-columns: 1fr; } }
+

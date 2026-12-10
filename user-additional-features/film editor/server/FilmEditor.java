@@ -1,20 +1,16 @@
-package pixelstudios;
+package pixelstudios.addons.filmeditor;
 
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.addons.filmeditor.export.FilmExport;
+import pixelstudios.addons.filmeditor.projects.FilmFiles;
+import pixelstudios.addons.filmeditor.projects.FilmProjects;
+import pixelstudios.addons.filmeditor.reel.FilmReelOpenSave;
+import pixelstudios.store.Store;
 import pixelstudios.config.Config;
 import pixelstudios.util.U;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.DirectoryStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.security.MessageDigest;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -51,31 +47,31 @@ import java.util.concurrent.ConcurrentHashMap;
  *     {reel?|project?, src, t}} → {frame, url}: a still of that moment (for a freeze frame).</li>
  * </ul>
  */
-final class FilmEditor {
+public final class FilmEditor {
     private FilmEditor() {}
 
-    static final int MAX_TRACKS = 24, MAX_ITEMS = 400, MAX_MEDIA = 200;
+    public static final int MAX_TRACKS = 24, MAX_ITEMS = 400, MAX_MEDIA = 200;
     /** (2026-12-08, Ayan's track functions) a track's colour label and height */
-    static final List<String> COLORS = List.of("red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"), SIZES = List.of("small", "big");
-    static final double MAX_SECONDS = 1800;
-    static final Set<String> IMAGE_EXT = Set.of(".png", ".jpg", ".jpeg", ".webp");
-    static final Map<String, Map<String, Object>> PROGRESS = new ConcurrentHashMap<>();
+    public static final List<String> COLORS = List.of("red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"), SIZES = List.of("small", "big");
+    public static final double MAX_SECONDS = 1800;
+    public static final Set<String> IMAGE_EXT = Set.of(".png", ".jpg", ".jpeg", ".webp");
+    public static final Map<String, Map<String, Object>> PROGRESS = new ConcurrentHashMap<>();
     /** What's exporting or saving now ("reel:<id>", "project:<id>"): taken with add (one at a time) and only removed by
      *  whoever took it (code review 2026-12-08 #13: opening the editor used to clear the guard, so two exports ran at once). */
-    static final Set<String> BUSY = ConcurrentHashMap.newKeySet();
+    public static final Set<String> BUSY = ConcurrentHashMap.newKeySet();
 
-    static Path home() { return Config.UD.resolve("film-editor"); }
-    static Path space(String key) { return home().resolve(key); }   // a project's folder, or "video-<rid>" for a studio video's files
-    static Path reelDoc(Map<String, Object> reel) { return Store.reelDir(reel).resolve("post-production.json"); }
-    static Path reelPieces(Map<String, Object> reel) { return Store.reelDir(reel).resolve("post-production"); }
-    static String url(Path f) { return "user-data/" + Store.udRel(f); }
+    public static Path home() { return Config.UD.resolve("film-editor"); }
+    public static Path space(String key) { return home().resolve(key); }   // a project's folder, or "video-<rid>" for a studio video's files
+    public static Path reelDoc(Map<String, Object> reel) { return Store.reelDir(reel).resolve("post-production.json"); }
+    public static Path reelPieces(Map<String, Object> reel) { return Store.reelDir(reel).resolve("post-production"); }
+    public static String url(Path f) { return "user-data/" + Store.udRel(f); }
 
     // ------------------------------------------------------------ routes
-    static Api.Resp route(Api.Req q) throws Exception {
+    static Resp route(Req q) throws Exception {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("film-editor")) return null;
         String m = q.method();
-        if (p.size() == 3 && p.get(1).equals("progress") && m.equals("GET")) return Api.Resp.ok(PROGRESS.getOrDefault(p.get(2), U.obj("state", "idle")));
+        if (p.size() == 3 && p.get(1).equals("progress") && m.equals("GET")) return Resp.ok(PROGRESS.getOrDefault(p.get(2), U.obj("state", "idle")));
         if (p.size() >= 3 && p.get(1).equals("reel")) {
             String rid = p.get(2);
             if (p.size() == 3 && m.equals("GET")) return FilmReelOpenSave.openReel(rid);
@@ -88,12 +84,12 @@ final class FilmEditor {
             if (p.size() == 6 && p.get(3).equals("saves") && p.get(5).equals("reveal") && m.equals("POST")) return FilmExport.revealVersion(rid, p.get(4));
         }
         if (p.size() == 2 && p.get(1).equals("projects")) {
-            if (m.equals("GET")) return Api.Resp.ok(U.obj("projects", FilmProjects.projects()));
+            if (m.equals("GET")) return Resp.ok(U.obj("projects", FilmProjects.projects()));
             if (m.equals("POST")) return FilmProjects.newProject(q.body());
         }
         if (p.size() >= 3 && p.get(1).equals("projects")) {
             String id = p.get(2);
-            if (!id.matches("fp-[0-9a-f]{6}")) return Api.Resp.err(404, "No such project.");
+            if (!id.matches("fp-[0-9a-f]{6}")) return Resp.err(404, "No such project.");
             if (p.size() == 3 && m.equals("GET")) return FilmProjects.openProject(id);
             if (p.size() == 3 && m.equals("POST")) return FilmProjects.saveProject(id, q.body());
             if (p.size() == 3 && m.equals("DELETE")) return FilmProjects.deleteProject(id);
@@ -101,6 +97,6 @@ final class FilmEditor {
         }
         if (p.size() == 2 && p.get(1).equals("media") && m.equals("POST")) return FilmFiles.upload(q);
         if (p.size() == 2 && p.get(1).equals("frame") && m.equals("POST")) return FilmFiles.frame(q.body());
-        return Api.Resp.err(404, "Not found");
+        return Resp.err(404, "Not found");
     }
 }

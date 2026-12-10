@@ -2,5 +2,5 @@
   "id": "autopilot-sounds",
   "name": "Auto-pilot: sounds and music",
   "what": "Lets Auto-pilot find open-licence sounds and music, save them, and set a project's sounds. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
-  "server": "pixelstudios.ApSoundTools"
+  "server": "pixelstudios.addons.autopilot.sounds.ApSoundTools"
 }

@@ -12,7 +12,7 @@ import java.util.Map;
 
 /** A stand-in Google sign-in and YouTube, as Google's docs describe them. */
 public final class FakeGoogle extends StandIn {
-    @Override protected void handle(Req r) throws Exception {
+    @Override public void handle(Req r) throws Exception {
         switch (r.method()) {
             case "POST" -> post(r);
             case "PUT" -> put(r);

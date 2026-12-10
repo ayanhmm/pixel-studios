@@ -1,5 +1,10 @@
-package pixelstudios;
+package pixelstudios.addons.publishing.instagram;
 
+import pixelstudios.addons.publishing.Connections;
+import pixelstudios.addons.publishing.Publish;
+import pixelstudios.store.Accounts;
+import pixelstudios.store.Store;
+import pixelstudios.videos.Captions;
 import pixelstudios.config.Config;
 import pixelstudios.util.Net;
 import pixelstudios.util.U;

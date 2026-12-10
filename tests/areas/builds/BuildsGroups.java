@@ -14,5 +14,7 @@ public final class BuildsGroups {
         groups.put("compile_stall", CompileTests::compileStall);
         groups.put("compile_stuck", CompileTests::compileStuck);
         groups.put("overlaps_crop", OverlapsCropTests::overlapsCrop);
+        groups.put("cancel_requeued_build", RequeuedBuildTests::cancelRequeuedBuild);
+        groups.put("rotated_video_crop", RotatedVideoTests::rotatedVideoCrop);
     }
 }

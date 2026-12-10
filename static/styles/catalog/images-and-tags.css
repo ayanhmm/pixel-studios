@@ -1,0 +1,41 @@
+/* Your images: tag filter, two sections, SVG drawings on a checkerboard, the SVG code dialog */
+.im-tagbar { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+.im-tagbar .tog { font-size: 12px; padding: 2px 9px; }
+.im-sec { margin-top: 14px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.img-item .im-src { font-size: 11px; flex-basis: 100%; }
+.img-item.is-svg img { object-fit: contain; aspect-ratio: 3 / 4; background: repeating-conic-gradient(rgba(127,127,127,.18) 0 25%, transparent 0 50%) 0 0 / 16px 16px; }
+.sc-from { font-size: 11px; max-width: 120px; padding: 2px 4px; }
+
+/* Pictures in this scene (clip panel) */
+.sp-pick { display: flex; align-items: center; gap: 6px; }
+.sp-pick select { flex: 1; min-width: 0; }
+.sp-thumb { width: 30px; height: 30px; flex: none; border-radius: 5px; border: 1px solid var(--line); display: grid; place-items: center; font-size: 11px; color: var(--muted); overflow: hidden;
+  background: repeating-conic-gradient(rgba(127,127,127,.18) 0 25%, transparent 0 50%) 0 0 / 8px 8px; }
+.sp-thumb img { width: 100%; height: 100%; object-fit: contain; }
+
+
+/* Pickers in a pop-up: images as cards */
+.ip-list { max-height: 60vh; overflow: auto; margin-top: 8px; }
+.ip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-top: 6px; }
+.ip-card { display: flex; flex-direction: column; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel2); cursor: pointer; text-align: left; color: var(--text); position: relative; }
+.ip-card:hover { border-color: var(--accent); }
+.ip-card img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; }
+.ip-card.is-svg img { object-fit: contain; background: repeating-conic-gradient(rgba(127,127,127,.18) 0 25%, transparent 0 50%) 0 0 / 12px 12px; }
+.ip-name { font-size: 11.5px; padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Pictures in this scene: buttons with a thumbnail */
+button.sp-pick { display: flex; align-items: center; gap: 8px; width: 100%; padding: 3px 8px 3px 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); color: var(--text); cursor: pointer; text-align: left; }
+button.sp-pick:hover { border-color: var(--accent); }
+.sp-name { flex: 1; min-width: 0; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The tag editor */
+.tag-ed { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); cursor: text; }
+.tag-ed .tag-in { flex: 1; min-width: 120px; border: 0; background: transparent; padding: 3px 2px; outline: none; }
+.tag-ed:has(.tag-in:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }   /* (code review 2026-12-08 #43) the box shows where typing goes */
+.tag-chips { display: contents; }
+.tag-chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 4px 1px 9px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 22%, transparent); font-size: 12px; }
+.tag-chip button { border: 0; background: none; color: inherit; cursor: pointer; padding: 0 4px; font-size: 13px; line-height: 1; }
+.tag-chip.small { padding: 0 7px; font-size: 11px; }
+.tag-sugs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.tag-sug { font-size: 11.5px; padding: 1px 8px; border-radius: 99px; border: 1px dashed var(--line); background: none; color: var(--muted); cursor: pointer; }
+.tag-sug:hover { border-color: var(--accent); color: var(--text); }
+.tag-sug.new { border-style: solid; color: var(--accent); }
+.im-tagline { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 3px; font-size: 11px; }

@@ -1,8 +1,9 @@
 package pixelstudios.instructions;
 
-import pixelstudios.Api;
-import pixelstudios.CardLibrary;
-import pixelstudios.Store;
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.catalog.CardLibrary;
+import pixelstudios.store.Store;
 import pixelstudios.util.U;
 import java.nio.file.Path;
 import java.util.List;
@@ -66,10 +67,10 @@ public final class Guides {
         Instructions.writeText();   // its list is in user-instructions.md
     }
 
-    public static Api.Resp route(Api.Req q) {
+    public static Resp route(Req q) {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("guides")) return null;
-        if (p.size() == 1 && q.method().equals("GET")) return Api.Resp.ok(U.obj("guides", list(), "topics", topics(), "file", Store.udRel(textPath())));
+        if (p.size() == 1 && q.method().equals("GET")) return Resp.ok(U.obj("guides", list(), "topics", topics(), "file", Store.udRel(textPath())));
         return LIB.route(q);
     }
 }

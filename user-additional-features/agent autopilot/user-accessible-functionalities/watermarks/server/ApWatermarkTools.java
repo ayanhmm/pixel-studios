@@ -1,5 +1,6 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.watermarks;
 
+import pixelstudios.addons.autopilot.ApTools;
 import java.util.List;
 
 /**
@@ -13,5 +14,5 @@ public final class ApWatermarkTools extends ApTools.RoutePart {
         ApTools.rt("save_watermark", "watermarks", "Saved the watermark", "Make or change a watermark: {id?, name, kind: text|picture, text?, color?, font?, style?, folder?, place?, places?}. Put it on a project or video with its brand setting.", "POST", "watermarks", "watermark", "fields", "object", "The watermark", true),
         ApTools.rt("watermark_folder", "watermarks", "Saved the watermark folder", "Add a watermark folder {name}, or rename {name, from}.", "POST", "watermarks/folders", null, "name", "string", "Its name", true, "from", "string", "The old name, to rename", false),
         ApTools.rt("watermark_from_picture", "watermarks", "Gave a watermark a picture", "Use a Catalog picture as a picture watermark's image.", "POST", "watermarks/{watermark_id}/image?@from_image", "watermark", "watermark_id", "string", "The watermark's id", true, "from_image", "string", "The Catalog picture's id", true));
-    @Override List<ApTools.RouteTool> routes() { return ROUTES; }
+    @Override public List<ApTools.RouteTool> routes() { return ROUTES; }
 }

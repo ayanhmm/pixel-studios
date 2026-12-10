@@ -1,5 +1,7 @@
-package pixelstudios;
+package pixelstudios.addons.watermarks;
 
+import pixelstudios.store.Store;
+import pixelstudios.videos.Media;
 import pixelstudios.config.Config;
 import pixelstudios.util.Fonts;
 import pixelstudios.util.U;

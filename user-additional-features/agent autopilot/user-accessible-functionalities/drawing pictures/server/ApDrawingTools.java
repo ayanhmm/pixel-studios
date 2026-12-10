@@ -1,5 +1,6 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.drawing;
 
+import pixelstudios.addons.autopilot.ApTools;
 import java.util.List;
 
 /**
@@ -20,5 +21,5 @@ public final class ApDrawingTools extends ApTools.RoutePart {
         ApTools.rt("add_variant", "drawing", "Added a variant to", "Add a variant (another look: side view, pose, clothes, expression) to a Catalog picture, drawn as SVG. A rigged picture's variants must have every movable part the default has (the same ps-… ids), so its movements work on each. Don't save a variant as a picture of its own. Look at it after (look_at_picture with variant).", "POST", "images/{image_id}/variants", "image", "image_id", "string", "The Catalog picture's id", true, "name", "string", "The variant's name", true, "svg", "string", "Its SVG", true),
         ApTools.rt("change_variant", "drawing", "Changed a variant of", "Change a variant's name, SVG or movements.", "POST", "images/{image_id}/variants/{variant_id}", "image", "image_id", "string", "The Catalog picture's id", true, "variant_id", "string", "The variant's id", true, "fields", "object", "{name?, svg?, moves?}", true),
         ApTools.rt("default_variant", "drawing", "Made a variant the default of", "Make a variant the picture's default look.", "POST", "images/{image_id}/variants/{variant_id}/default", "image", "image_id", "string", "The Catalog picture's id", true, "variant_id", "string", "The variant's id", true));
-    @Override List<ApTools.RouteTool> routes() { return ROUTES; }
+    @Override public List<ApTools.RouteTool> routes() { return ROUTES; }
 }

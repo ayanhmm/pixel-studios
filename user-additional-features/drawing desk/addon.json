@@ -15,5 +15,5 @@
     "page/drawing-desk.css"
   ],
   "standalone": "start.sh",
-  "server": "pixelstudios.DrawingDeskAddOn"
+  "server": "pixelstudios.addons.drawingdesk.DrawingDeskAddOn"
 }

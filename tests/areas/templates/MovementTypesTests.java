@@ -83,7 +83,7 @@ final class MovementTypesTests {
 
     /** A studio from before: a drawn picture carrying a 3D movement loses it once on start, and says so. */
     private static void oldStudio(Ctx ctx) {
-        SecondStudio s = new SecondStudio(ctx, "types", "types server", "java", "-cp", Env.classes(), "pixelstudios.Main");
+        SecondStudio s = new SecondStudio(ctx, "types", "types server", "java", "-cp", Env.classes(), "pixelstudios.app.Main");
         J made = J.obj();
         s.run(() -> {
             Api.Other a = s.call("POST", "/api/images/code", J.obj("name", "Old bird", "svg", Fixtures.RIGGED, "tags", J.arr("thing")));

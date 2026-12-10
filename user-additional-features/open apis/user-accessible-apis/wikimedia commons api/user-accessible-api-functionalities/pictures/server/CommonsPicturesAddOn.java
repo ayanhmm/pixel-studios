@@ -1,5 +1,11 @@
-package pixelstudios;
+package pixelstudios.addons.openapis.commons.pictures;
 
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.addons.openapis.commons.Commons;
+import pixelstudios.addons.AddOns;
+import pixelstudios.app.ApiState;
+import pixelstudios.store.Store;
 import pixelstudios.config.Config;
 import pixelstudios.util.U;
 import java.util.List;
@@ -9,7 +15,7 @@ import java.util.Map;
 public final class CommonsPicturesAddOn implements AddOns.Server, AddOns.OpenApi {
     static final String PICTURES = "wikimedia-commons";
 
-    @Override public Api.Resp ask(Api.Req q) {
+    @Override public Resp ask(Req q) {
         if (q.is("GET", "commons", "search") && !"video".equals(q.query().get("type"))) return Commons.search(q.query());
         if (q.is("POST", "commons", "save")) return ApiState.withAlias(CommonsPictures.save(q.body()), "image", Store.IMAGES, q.body());
         if (q.is("GET", "commons", "depicts")) return CommonsPictures.depicts(q.query());   // Wikidata items by name, for depicts=
@@ -38,12 +44,12 @@ public final class CommonsPicturesAddOn implements AddOns.Server, AddOns.OpenApi
 
     @Override public Map<String, String> starting(String via, String key) { return Map.of("type", key.equals("place") ? "photo" : "any", "shape", key.equals("place") ? "tall" : "any"); }
 
-    @Override public Api.Resp search(String via, Map<String, String> q) { return Commons.search(q); }
+    @Override public Resp search(String via, Map<String, String> q) { return Commons.search(q); }
 
     /** No tall photo (and none was asked for): any picture. */
     @Override public String wider(String via, String key, Map<String, Object> opts) { return key.equals("place") && !opts.containsKey("type") && !opts.containsKey("shape") ? "any" : null; }
 
-    @Override public Api.Resp keep(String via, Map<String, Object> x, String prompt, Map<String, Object> opts) {
+    @Override public Resp keep(String via, Map<String, Object> x, String prompt, Map<String, Object> opts) {
         return CommonsPictures.save(U.obj("title", U.str(x, "title"), "allow", true));
     }
 }

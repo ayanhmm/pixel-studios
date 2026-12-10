@@ -1,15 +1,21 @@
-package pixelstudios;
+package pixelstudios.addons.openapis.openverse.sounds;
 
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.addons.openapis.openverse.Openverse;
+import pixelstudios.addons.AddOns;
+import pixelstudios.app.ApiState;
+import pixelstudios.store.Store;
 import java.util.List;
 import java.util.Map;
 
 /** The Openverse sounds open API: its routes (it gives Generate nothing: Generate makes pictures and videos). */
 public final class OpenverseSoundsAddOn implements AddOns.Server, AddOns.OpenApi {
     @Override public List<Map<String, Object>> searches() { return List.of(); }
-    @Override public Api.Resp search(String via, Map<String, String> q) { return OpenverseSounds.search(q); }
-    @Override public Api.Resp keep(String via, Map<String, Object> x, String prompt, Map<String, Object> opts) { return Api.Resp.err(400, "not a search"); }
+    @Override public Resp search(String via, Map<String, String> q) { return OpenverseSounds.search(q); }
+    @Override public Resp keep(String via, Map<String, Object> x, String prompt, Map<String, Object> opts) { return Resp.err(400, "not a search"); }
 
-    @Override public Api.Resp ask(Api.Req q) {
+    @Override public Resp ask(Req q) {
         if (q.is("GET", "openverse", "search")) return OpenverseSounds.search(q.query());
         if (q.is("POST", "openverse", "save")) return ApiState.withAlias(OpenverseSounds.save(q.body()), "audio", Store.AUDIO, q.body());
         if (q.is("GET", "openverse", "related") && !"images".equals(q.query().get("kind"))) return Openverse.related("audio", q.query(), OpenverseSounds::out);

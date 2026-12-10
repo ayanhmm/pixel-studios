@@ -1,5 +1,7 @@
-package pixelstudios;
+package pixelstudios.addons.publishing;
 
+import pixelstudios.store.Accounts;
+import pixelstudios.store.Store;
 import pixelstudios.util.Net;
 import pixelstudios.util.U;
 import java.util.LinkedHashMap;
@@ -12,11 +14,11 @@ import java.util.Map;
  * until the user reconnects (any successful call clears it). Sign-ins are checked 20 s after start and every 6 hours,
  * on demand (POST /api/connections/check), and every failed upload or stats fetch is looked at too.
  */
-final class Connections {
+public final class Connections {
     private Connections() {}
 
     /** Record that the sign-in failed (only for sign-in errors; network trouble and rejected videos aren't the sign-in's fault). */
-    static void problem(String platform, String accountId, Net.PubError e) {
+    public static void problem(String platform, String accountId, Net.PubError e) {
         Publish.Channel channel = Publish.channel(platform);
         if (e == null || !e.auth || channel == null) return;
         synchronized (Store.LOCK) {
@@ -30,7 +32,7 @@ final class Connections {
     }
 
     /** The sign-in works (a test, an upload or a stats fetch succeeded): forget any recorded problem. */
-    static void ok(String platform, String accountId) {
+    public static void ok(String platform, String accountId) {
         synchronized (Store.LOCK) {
             Map<String, Object> a = Accounts.get(platform, accountId);
             if (a == null || !a.containsKey("problem")) return;

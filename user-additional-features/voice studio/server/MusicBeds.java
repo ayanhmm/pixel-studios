@@ -1,5 +1,12 @@
-package pixelstudios;
+package pixelstudios.addons.voicestudio;
 
+import pixelstudios.util.Probe;
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.catalog.Library;
+import pixelstudios.catalog.MediaDetails;
+import pixelstudios.catalog.MediaStore;
+import pixelstudios.store.Store;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -100,28 +107,28 @@ final class MusicBeds {
 
     // ------------------------------------------------------------ routes
 
-    static Api.Resp route(Api.Req q) {
+    static Resp route(Req q) {
         List<String> p = q.parts();
         if (p.size() != 3 || !p.get(1).equals("music")) return null;
         try {
-            if (q.method().equals("GET") && p.get(2).equals("moods")) return Api.Resp.ok(catalog());
+            if (q.method().equals("GET") && p.get(2).equals("moods")) return Resp.ok(catalog());
             if (!q.method().equals("POST")) return null;
             switch (p.get(2)) {
                 case "abc": {   // (2026-12-09) read a tune's ABC text and say what is in it
                     if (!(q.body().get("abc") instanceof String a)) throw new IllegalArgumentException("abc is the tune written as text (ABC notation)");
                     AbcNotation.Tune t = AbcNotation.parse(a);
-                    return Api.Resp.ok(U.obj("title", t.title(), "key", t.key(), "tonic", KEYS.get(t.tonic()), "tempo", Math.round(t.quarterBpm()), "notes", t.noteCount(), "voices", t.voices().size(), "chords", t.chords().size(), "beats", Math.round(t.length() * 4 * 100) / 100.0));
+                    return Resp.ok(U.obj("title", t.title(), "key", t.key(), "tonic", KEYS.get(t.tonic()), "tempo", Math.round(t.quarterBpm()), "notes", t.noteCount(), "voices", t.voices().size(), "chords", t.chords().size(), "beats", Math.round(t.length() * 4 * 100) / 100.0));
                 }
                 case "render": {
                     Map<String, Object> s = settings(U.map(q.body().get("settings")));
                     Path out = render(s);
-                    return Api.Resp.ok(U.obj("url", VoiceStudio.url(out), "duration", Media.duration(out), "settings", s));
+                    return Resp.ok(U.obj("url", VoiceStudio.url(out), "duration", Probe.duration(out), "settings", s));
                 }
                 case "save": {
                     String name = U.str(q.body(), "name").strip();
-                    if (name.isEmpty() || name.length() > 80) return Api.Resp.err(400, "Give it a name of at most 80 characters.");
+                    if (name.isEmpty() || name.length() > 80) return Resp.err(400, "Give it a name of at most 80 characters.");
                     List<Object> tags = MediaDetails.tags(q.body().get("tags"));
-                    if (tags == null) return Api.Resp.err(400, MediaDetails.TAGS_ERROR);
+                    if (tags == null) return Resp.err(400, MediaDetails.TAGS_ERROR);
                     Map<String, Object> s = settings(U.map(q.body().get("settings")));
                     List<Object> all = new ArrayList<>(List.of("music bed", String.valueOf(s.get("mood"))));
                     for (Object t : tags) if (!all.contains(t) && all.size() < 12) all.add(t);
@@ -130,13 +137,13 @@ final class MusicBeds {
                         Map<String, Object> a = MediaStore.keepAudio(out, name, "music", all, "Made in the voice studio: a " + s.get("mood") + " music bed in " + s.get("key") + " at " + s.get("tempo") + " bpm");
                         a.put("music", s);
                         MediaStore.saveAudio(a);
-                        return Api.Resp.ok(U.obj("audio", Library.audioOut(a)));
+                        return Resp.ok(U.obj("audio", Library.audioOut(a)));
                     }
                 }
                 default: return null;
             }
-        } catch (IllegalArgumentException e) { return Api.Resp.err(400, e.getMessage()); }
-        catch (IOException e) { return Api.Resp.err(502, "The music bed couldn't be made: " + e.getMessage()); }
+        } catch (IllegalArgumentException e) { return Resp.err(400, e.getMessage()); }
+        catch (IOException e) { return Resp.err(502, "The music bed couldn't be made: " + e.getMessage()); }
     }
 
     static Map<String, Object> catalog() {
@@ -148,253 +155,19 @@ final class MusicBeds {
 
     // ------------------------------------------------------------ the sound
 
-    /** One sine period in 8192 steps, made with StrictMath so that every machine draws the same wave. */
-    private static final float[] SINE = new float[8193];
-    static { for (int i = 0; i <= 8192; i++) SINE[i] = (float) StrictMath.sin(2 * StrictMath.PI * i / 8192); }
-    private static float sin(double cycles) {
-        double x = (cycles - Math.floor(cycles)) * 8192;
-        int i = (int) x;
-        float f = (float) (x - i);
-        return SINE[i] + (SINE[i + 1] - SINE[i]) * f;
-    }
 
-    /** How loud harmonic h is at t seconds into a note (0 and up). */
-    private interface Amp { double at(int h, double t); }
 
-    /** A note: harmonics 1..n of freq added into mix from start (s) for dur (s), at gain, its loudness by amp, its pitch moved by vib
-     *  (a factor at t; null = none). Controls change every BLOCK samples, in between they glide (no clicks). */
-    private static void note(float[] mix, double start, double dur, double freq, int n, double gain, Amp amp, Amp vib) {
-        int s0 = (int) Math.round(start * SR), len = (int) Math.round(dur * SR);
-        if (s0 < 0 || s0 >= mix.length || len <= 0) return;
-        len = Math.min(len, mix.length - s0);
-        double[] ph = new double[n + 1], prev = new double[n + 1], next = new double[n + 1];
-        for (int h = 1; h <= n; h++) prev[h] = h * freq < SR * 0.45 ? amp.at(h, 0) * gain : 0;
-        double f0 = vib == null ? 1 : vib.at(0, 0);
-        for (int b = 0; b * BLOCK < len; b++) {
-            int from = b * BLOCK, to = Math.min(len, from + BLOCK);
-            double tn = to / (double) SR, fn = vib == null ? 1 : vib.at(0, tn);
-            for (int h = 1; h <= n; h++) next[h] = h * freq < SR * 0.45 ? amp.at(h, tn) * gain : 0;
-            for (int h = 1; h <= n; h++) {
-                if (prev[h] == 0 && next[h] == 0) { ph[h] += h * freq * (to - from) * (f0 + fn) / 2 / SR; continue; }
-                double inc0 = h * freq * f0 / SR, inc1 = h * freq * fn / SR, p = ph[h];
-                int m = to - from;
-                for (int i = 0; i < m; i++) {
-                    double u = (double) i / m;
-                    mix[s0 + from + i] += (float) ((prev[h] + (next[h] - prev[h]) * u) * sin(p));
-                    p += inc0 + (inc1 - inc0) * u;
-                }
-                ph[h] = p;
-            }
-            double[] t = prev; prev = next; next = t;
-            f0 = fn;
-        }
-    }
 
-    private static double hz(int key, int semis, int octave) { return 440.0 * Math.pow(2, (key + semis + (octave - 4) * 12 - 9) / 12.0); }
-    private static double sw(double t, double dur, double a, double r) { return Math.min(1, t / a) * Math.min(1, Math.max(0, (dur - t) / r)); }   // attack and release, linear
 
-    /** The tanpura: four strings (Pa, Sa, Sa, low Sa) plucked in turn, each with the buzzing overtones that bloom after the pluck. */
-    private static void tanpura(float[] mix, int key, double tempo, double secs, Random rnd) {
-        double gap = 60 / tempo, cycle = gap * 4.4;
-        int[] semis = {-5, 0, 0, -12};   // Pa below, Sa, Sa, Sa an octave below
-        for (int c = 0; c * cycle < secs; c++)
-            for (int s = 0; s < 4; s++) {
-                double at = Math.max(0, c * cycle + s * gap + (rnd.nextDouble() - 0.5) * 0.03);   // (a little off the beat, never before the start)
-                if (at >= secs) break;
-                double f = hz(key, semis[s], 3), soft = 0.85 + 0.3 * rnd.nextDouble();
-                double tau = 2.6, bloom = 0.35 + 0.03 * s;
-                note(mix, at, 6, f, 18, 0.05 * soft, (h, t) -> {
-                    double base = Math.pow(h, -0.9) * Math.exp(-t / (tau / Math.sqrt(h)));
-                    double buzz = h < 4 ? 1 : 0.35 + 2.2 * Math.exp(-Math.pow(t - bloom - 0.025 * h, 2) / (2 * 0.22 * 0.22));
-                    return base * buzz * Math.min(1, t / 0.006);
-                }, null);
-            }
-    }
 
-    private static void pad(float[] mix, Mood m, int key, double tempo, double secs) {
-        double bar = 4 * 60 / tempo, len = bar * m.chordBars();
-        double[] hv = {1, 0.42, 0.18, 0.07};
-        for (int c = 0; c * len < secs; c++) {
-            int[] chord = m.chords()[c % m.chords().length];
-            double at = c * len, dur = len + 2.2;
-            for (int k = 0; k < chord.length; k++) {
-                double f = hz(key, chord[k], k == 0 ? 3 : 4);
-                for (int d = 0; d < 2; d++) {
-                    final int dd = d;
-                    double detune = d == 0 ? 1.0035 : 0.9965, lfo = 0.09 + 0.03 * k;
-                    note(mix, at, dur, f * detune, 4, 0.035, (h, t) -> hv[h - 1] * sw(t, dur, 1.8, 2.2) * (0.9 + 0.1 * sin(lfo * t + 0.2 * dd)), null);
-                }
-            }
-        }
-    }
 
-    private static void bass(float[] mix, Mood m, int key, double tempo, double secs) {
-        double beat = 60 / tempo, bar = 4 * beat, len = bar * m.chordBars();
-        for (int c = 0; c * len < secs; c++) {
-            int[] chord = m.chords()[c % m.chords().length];
-            for (int b = 0; b < m.chordBars() * 2; b++) {
-                double at = c * len + b * 2 * beat;
-                if (at >= secs) break;
-                int semi = b % 2 == 0 ? chord[0] : (chord.length > 2 ? chord[2] : chord[0]);
-                double dur = 2 * beat * 0.95;
-                note(mix, at, dur, hz(key, semi, 2), 3, 0.09, (h, t) -> (h == 1 ? 1 : h == 2 ? 0.35 : 0.1) * sw(t, dur, 0.015, 0.25) * Math.exp(-t / 1.4), null);
-            }
-        }
-    }
 
-    private static void flute(float[] mix, Mood m, int key, double tempo, double secs, Random rnd) {
-        double beat = 60 / tempo, t0 = 8 * beat, len = beat * 4 * m.chordBars();
-        int idx = m.scale().length / 2;
-        double at = t0;
-        while (at < secs - 1) {
-            double dur = beat * (rnd.nextInt(3) + 2);
-            if (rnd.nextDouble() < 0.28) { at += dur; continue; }   // a rest
-            int[] chord = m.chords()[(int) (at / len) % m.chords().length];
-            int step = rnd.nextInt(5) - 2;
-            idx = Math.max(0, Math.min(m.scale().length - 1, idx + step));
-            int semi = m.scale()[idx];
-            if (rnd.nextDouble() < 0.5) {   // lean on the chord: the nearest chord tone
-                int bestDelta = 99;
-                for (int cs : chord) { int d = ((cs - semi) % 12 + 12) % 12; if (d > 6) d -= 12; if (Math.abs(d) < Math.abs(bestDelta)) bestDelta = d; }
-                semi += bestDelta;
-            }
-            double f = hz(key, semi, 5), d2 = Math.min(dur, secs - at), vibStart = 0.3 + rnd.nextDouble() * 0.2, vrate = 5 + rnd.nextDouble() * 0.6;
-            note(mix, at, d2, f, 3, 0.07, (h, t) -> (h == 1 ? 1 : h == 2 ? 0.22 : 0.06) * sw(t, d2, 0.14, 0.3), (h, t) -> 1 + 0.004 * Math.min(1, Math.max(0, (t - vibStart) / 0.5)) * sin(vrate * t));
-            breath(mix, at, d2, 0.012, rnd);
-            at += dur;
-        }
-    }
 
-    /** Air in a flute note: noise passed through a gentle low-pass, as loud as the note. */
-    private static void breath(float[] mix, double start, double dur, double gain, Random rnd) {
-        int s0 = (int) Math.round(start * SR), len = Math.min((int) Math.round(dur * SR), mix.length - s0);
-        double lp = 0;
-        for (int i = 0; i < len; i++) {
-            lp += 0.22 * (rnd.nextDouble() * 2 - 1 - lp);
-            mix[s0 + i] += (float) (lp * gain * sw(i / (double) SR, dur, 0.14, 0.3));
-        }
-    }
 
-    /** Tuned drum hits: D both drums, g the left (deep, falling), n the right (ringing), t the right's short tap, k a soft left. */
-    private static void tabla(float[] mix, Mood m, int key, double tempo, double secs, Random rnd) {
-        double step = 60 / tempo / 2, fb = hz(key, 0, 2), fd = hz(key, 0, 4);
-        while (fb < 70) fb *= 2;
-        while (fb > 110) fb /= 2;
-        while (fd < 250) fd *= 2;
-        while (fd > 500) fd /= 2;
-        String pat = m.tabla();
-        double loud = m.id().equals("epic") ? 1.5 : m.id().equals("playful") ? 1.1 : 0.8;
-        for (int i = 0; i * step < secs; i++) {
-            char c = pat.charAt(i % pat.length());
-            if (c == '.') continue;
-            double at = i * step, v = (0.85 + 0.3 * rnd.nextDouble()) * loud * (i % pat.length() == 0 ? 1.15 : 1);
-            if (c == 'D' || c == 'g') left(mix, at, fb, 0.17 * v);
-            if (c == 'k') left(mix, at, fb * 1.1, 0.08 * v);
-            if (c == 'D' || c == 'n') right(mix, at, fd, 0.11 * v, 0.28);
-            if (c == 't') right(mix, at, fd * 1.5, 0.07 * v, 0.07);
-        }
-    }
-    private static void left(float[] mix, double at, double f, double g) {
-        int s0 = (int) Math.round(at * SR), len = (int) (0.5 * SR);
-        double ph = 0;
-        for (int i = 0; i < len && s0 + i < mix.length; i++) {
-            double t = i / (double) SR, fr = f * (1 + 0.7 * Math.exp(-t / 0.05));
-            ph += fr / SR;
-            mix[s0 + i] += (float) (g * Math.exp(-t / 0.16) * Math.min(1, t / 0.002) * (sin(ph) + 0.25 * sin(2 * ph)));
-        }
-    }
-    private static void right(float[] mix, double at, double f, double g, double tau) {
-        int s0 = (int) Math.round(at * SR), len = (int) ((tau * 5 + 0.05) * SR);
-        double[] ratio = {1, 2.0, 2.97, 4.1};
-        double[] lev = {1, 0.5, 0.28, 0.14};
-        double[] ph = new double[4];
-        for (int i = 0; i < len && s0 + i < mix.length; i++) {
-            double t = i / (double) SR, e = Math.exp(-t / tau), s = 0;
-            for (int k = 0; k < 4; k++) { ph[k] += f * ratio[k] / SR; s += lev[k] * sin(ph[k]) * Math.exp(-t * k * 6); }
-            mix[s0 + i] += (float) (g * e * Math.min(1, t / 0.0015) * s * 0.55);
-        }
-    }
 
-    private static void piano(float[] mix, Mood m, int key, double tempo, double secs, Random rnd) {
-        double beat = 60 / tempo, half = beat / 2, len = beat * 4 * m.chordBars();
-        int last = -1;
-        for (int i = 0; i * half < secs - 0.5; i++) {
-            double at = i * half;
-            boolean bar = i % 8 == 0;
-            if (!bar && rnd.nextDouble() > m.pianoDensity()) continue;
-            int[] chord = m.chords()[(int) (at / len) % m.chords().length];
-            int k = bar ? 0 : rnd.nextInt(chord.length);
-            if (k == last && chord.length > 1) k = (k + 1) % chord.length;
-            last = k;
-            int octave = bar && m.id().equals("epic") ? 3 : 4 + (rnd.nextInt(5) == 0 ? 1 : 0);
-            double f = hz(key, chord[k], octave), g = (bar ? 0.075 : 0.05) * (0.8 + 0.4 * rnd.nextDouble());
-            note(mix, at, 4, f, 8, g, (h, t) -> Math.pow(h, -1.15) * Math.exp(-t / (1.9 / Math.pow(h, 0.55))) * Math.min(1, t / 0.003), null);
-        }
-    }
 
     // ---- a tune written in ABC notation (2026-12-09): its notes are the melody, its chord symbols the pad and the bass
 
-    private static double midiHz(int m) { return 440 * Math.pow(2, (m - 69) / 12.0); }
-    /** Calls f with the start time (s) of each play of the tune, repeating it to fill secs. */
-    private static void eachLoop(AbcNotation.Tune tune, double tempo, double secs, java.util.function.DoubleConsumer f) {
-        double len = Math.max(0.5, tune.length() * 240 / tempo);
-        for (double off = 0; off < secs; off += len) f.accept(off);
-    }
-    private static void abcMelody(float[] mix, AbcNotation.Tune tune, boolean piano, double tempo, double secs, Random rnd) {
-        double w = 240 / tempo;
-        eachLoop(tune, tempo, secs, (off) -> {
-            for (List<AbcNotation.Note> v : tune.voices())
-                for (AbcNotation.Note n : v) {
-                    double at = off + n.start() * w, dur = n.dur() * w;
-                    if (at >= secs) continue;
-                    double g = 1 / Math.sqrt(n.midi().length);
-                    for (int midi : n.midi()) {
-                        double f = midiHz(midi);
-                        if (f < 30 || f > 4500) continue;
-                        if (piano) {
-                            double nd = Math.max(dur, 0.15), total = nd + 0.7;
-                            note(mix, at, total, f, 8, 0.06 * g, (h, t) -> Math.pow(h, -1.15) * Math.exp(-t / (1.9 / Math.pow(h, 0.55))) * Math.min(1, t / 0.003) * (t > nd ? Math.exp(-(t - nd) / 0.15) : 1), null);
-                        } else {
-                            double d = Math.max(dur * 0.98, 0.12), vibStart = 0.3 + rnd.nextDouble() * 0.2, vrate = 5 + rnd.nextDouble() * 0.6;
-                            note(mix, at, d, f, 3, 0.07 * g, (h, t) -> (h == 1 ? 1 : h == 2 ? 0.22 : 0.06) * sw(t, d, 0.06, 0.12), (h, t) -> 1 + 0.004 * Math.min(1, Math.max(0, (t - vibStart) / 0.5)) * sin(vrate * t));
-                            breath(mix, at, Math.min(d, secs - at), 0.012 * g, rnd);
-                        }
-                    }
-                }
-        });
-    }
-    /** The pad and the bass follow the tune's chord symbols; with none, they hold its key note and the fifth over it. */
-    private static void abcChords(float[] mix, AbcNotation.Tune tune, boolean pad, boolean bass, double tempo, double secs) {
-        double w = 240 / tempo, total = tune.length() * w;
-        List<AbcNotation.Chord> cs = tune.chords();
-        eachLoop(tune, tempo, secs, (off) -> {
-            if (cs.isEmpty()) { chordSpan(mix, tune.tonic(), new int[]{0, 7}, -1, off, total, pad, bass, secs); return; }
-            for (int i = 0; i < cs.size(); i++) {
-                AbcNotation.Chord c = cs.get(i);
-                double at = off + c.start() * w, end = i + 1 < cs.size() ? off + cs.get(i + 1).start() * w : off + total;
-                if (at >= secs) break;
-                if (end > at) chordSpan(mix, c.root(), c.tones(), c.bass(), at, end - at, pad, bass, secs);
-            }
-        });
-    }
-    private static void chordSpan(float[] mix, int root, int[] tones, int bassPc, double at, double dur, boolean pad, boolean bass, double secs) {
-        if (pad) {
-            double[] hv = {1, 0.42, 0.18, 0.07};
-            double d = dur + 1.2;
-            for (int k = 0; k < tones.length; k++) {
-                double f = hz(root, tones[k], k == 0 ? 3 : 4);
-                for (int x = 0; x < 2; x++) {
-                    final int xx = x;
-                    double detune = x == 0 ? 1.0035 : 0.9965, lfo = 0.09 + 0.03 * k;
-                    note(mix, at, d, f * detune, 4, 0.035, (h, t) -> hv[h - 1] * sw(t, d, 0.7, 1.0) * (0.9 + 0.1 * sin(lfo * t + 0.2 * xx)), null);
-                }
-            }
-        }
-        if (bass) {
-            double d = Math.min(dur * 0.95, 3);
-            note(mix, at, d, hz(bassPc >= 0 ? bassPc : root, 0, 2), 3, 0.09, (h, t) -> (h == 1 ? 1 : h == 2 ? 0.35 : 0.1) * sw(t, d, 0.015, 0.25) * Math.exp(-t / 1.4), null);
-        }
-    }
 
     /** A small hall: four combs side by side and two allpasses, mixed in at wet (0–1). */
     static void reverb(float[] x, double wet) {
@@ -438,17 +211,17 @@ final class MusicBeds {
         AbcNotation.Tune tune = s.get("abc") == null ? null : AbcNotation.parse(String.valueOf(s.get("abc")));
         float[] mix = new float[(int) Math.round(secs * SR)];
         // each instrument its own random stream, so adding one never changes another's notes
-        if (ins.contains("tanpura")) tanpura(mix, key, tempo, secs, new Random(seed * 31 + 1));
+        if (ins.contains("tanpura")) BedInstruments.tanpura(mix, key, tempo, secs, new Random(seed * 31 + 1));
         if (tune != null) {
-            abcChords(mix, tune, ins.contains("pad"), ins.contains("bass"), tempo, secs);
-            abcMelody(mix, tune, "piano".equals(s.get("melody")), tempo, secs, new Random(seed * 31 + 3));
+            BedTunes.abcChords(mix, tune, ins.contains("pad"), ins.contains("bass"), tempo, secs);
+            BedTunes.abcMelody(mix, tune, "piano".equals(s.get("melody")), tempo, secs, new Random(seed * 31 + 3));
         } else {
-            if (ins.contains("pad")) pad(mix, m, key, tempo, secs);
-            if (ins.contains("bass")) bass(mix, m, key, tempo, secs);
-            if (ins.contains("piano")) piano(mix, m, key, tempo, secs, new Random(seed * 31 + 2));
-            if (ins.contains("flute")) flute(mix, m, key, tempo, secs, new Random(seed * 31 + 3));
+            if (ins.contains("pad")) BedInstruments.pad(mix, m, key, tempo, secs);
+            if (ins.contains("bass")) BedInstruments.bass(mix, m, key, tempo, secs);
+            if (ins.contains("piano")) BedInstruments.piano(mix, m, key, tempo, secs, new Random(seed * 31 + 2));
+            if (ins.contains("flute")) BedInstruments.flute(mix, m, key, tempo, secs, new Random(seed * 31 + 3));
         }
-        if (ins.contains("tabla")) tabla(mix, m, key, tempo, secs, new Random(seed * 31 + 4));
+        if (ins.contains("tabla")) BedInstruments.tabla(mix, m, key, tempo, secs, new Random(seed * 31 + 4));
         reverb(mix, m.reverb());
         // soft limit, fades, then the peak to -3 dB
         double peak = 0;

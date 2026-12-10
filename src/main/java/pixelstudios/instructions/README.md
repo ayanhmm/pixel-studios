@@ -1,3 +1,3 @@
-# instructions
+# What an AI is told.
 
-What an AI is told: `Instructions` (the texts to copy), `Styles` (creation styles), `Guides`.
+`Instructions` (the texts to copy), `Styles` (creation styles), `Guides`.

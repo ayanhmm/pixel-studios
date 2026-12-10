@@ -1,18 +1,29 @@
 # The studio's server (package pixelstudios)
 
-`Main` starts it. A feature's classes share a prefix, with the plain name as the way in.
+One package per use; the folder and the package name match. `app/Main` starts it.
 
-| Area | Classes |
+| Package | What is in it |
 |---|---|
-| Routes | `Api` (dispatch), `ApiState`, `StudioRoutes`, `SiteRoutes`, `ProjectRoutes`, `ProjectChecks`, `ReelRoutes` |
-| Files on disk | `Store`, `Store…`, `Layout`, `Bin`, `store/backup/` |
-| Videos | `Model`, `Clips`, `ClipNames`, `ToProject`, `Cards`, `Story`, `Reviews`, `Watcher`, `Captions` |
-| Building | `Builds`, `Builder`, `BuildPlan`, `Progress`, `Media`, `AudioMix`, `Overlaps`, `SceneRenderer` |
-| Scenes and templates | `Scenes`, `Facing`, `Template…`, `SceneElementFields`, `Movements`, `Poses`, `Aspects` |
-| Voices | `Voice…`, `ProjectVoices`, `OwnVoice`, `SpeechAlign` |
-| Import | `Import…`, `ProjectImport` |
-| Catalog | `Library…`, `Media…`, `CardLibrary`, `Images`, `Videos`, `Variants`, `Transparency`, `Cutout`, `Scores`, `Generate`, `Ideas` |
-| Connections | `Sites`, `LocalModels`, `Model…` |
-| Instructions | `instructions/` |
-| Accounts, branding | `Accounts`, `Posts`, `Brand`, `Extras` |
-| Shared | `util/`, `config/`, `AddOns` |
+| `app` | Starting the studio and answering the page. |
+| `http` | A request and its answer. |
+| `store` | The files on disk. |
+| `projects` | Projects. |
+| `videos` | A video, its clips, and building it. |
+| `scenes` | A scene and what is drawn in it. |
+| `templates` | Scene templates. |
+| `voices` | A scene's voice. |
+| `catalog` | The Catalog: what videos are made from. |
+| `imports` | Importing a video or a project from JSON or a zip, and exporting. |
+| `ai` | Asking models, and what is made with their help. |
+| `connections` | Sites outside the studio. |
+| `addons` | How add-ons plug in. |
+| `instructions` | What an AI is told. |
+| `config` | Paths and settings. |
+| `util` | Small helpers used everywhere. |
+
+Only what another package uses is `public`.
+
+Dependencies run one way: `util`, `config` and `http` import nothing above them. Two pairs import each other on
+purpose: `catalog` and `ai` (a card carries its own Generate settings, and Generate writes what it makes into the
+card), and `voices` and `videos` (a voice route answers with the whole scene, and a video asks whether a voice is
+out of date).

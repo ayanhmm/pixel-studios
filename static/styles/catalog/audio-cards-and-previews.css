@@ -1,0 +1,71 @@
+/* ---- licence lines on audio */
+.au-warn { font-size: 11.5px; color: var(--warn, #d9a441); }
+.au-lic { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); padding-left: 4px; }
+
+/* ---- Your audio as cards */
+.au-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.au-card { display: flex; flex-direction: column; gap: 6px; padding: 10px; background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; }
+.au-card.playing { border-color: var(--accent); }
+.au-top { display: flex; align-items: center; gap: 10px; }
+.au-play { width: 38px; height: 38px; border-radius: 50%; padding: 0; flex: none; font-size: 14px; display: grid; place-items: center; }
+.au-title { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.au-sub { font-size: 11.5px; }
+.au-bar { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.au-bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+.au-card .au-lic { padding: 0; flex-basis: auto; font-size: 11.5px; }
+.au-acts { display: flex; justify-content: flex-end; gap: 6px; margin-top: auto; }   /* icons only (their names are in their tips), so the name and tags get the card's width */
+.au-acts .icon-only { width: 34px; height: 30px; padding: 0 !important; display: grid; place-items: center; font-size: 16px; }
+
+/* ---- preview spots: empty until ▶ */
+.tp-pv { position: relative; background: var(--stage); border-radius: 10px; overflow: hidden; }
+.tp-pv .tp-stage { width: 100%; height: 100%; border-radius: 0; }
+.tp-pv:not(.on) .tp-stage { visibility: hidden; }
+.tp-pv-play { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%; padding: 0; font-size: 16px; display: grid; place-items: center; z-index: 2; box-shadow: 0 4px 16px rgba(0,0,0,.4); }
+.tp-pv.on .tp-pv-play { inset: auto 8px 8px auto; transform: none; width: 32px; height: 32px; font-size: 12px; opacity: .85; }
+.tp-pv-note { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 11px; color: #888; pointer-events: none; }
+.tp-pv.on .tp-pv-note { display: none; }
+.tp-pv.tp-mid { width: 200px; aspect-ratio: 9/16; }
+.tp-pv.tp-big { height: min(62vh, 560px); aspect-ratio: 9/16; }
+.tp-pv .tp-stage.tp-mid, .tp-pv .tp-stage.tp-big { width: 100%; height: 100%; max-height: none; }
+.tp-pv .tp-stage { aspect-ratio: auto; }
+.tp-instr { white-space: pre-wrap; font-size: 11.5px; line-height: 1.5; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; max-height: 320px; overflow: auto; margin: 6px 0 0; }
+
+.lm-card { padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; gap: 4px; }
+.lm-ic { font-size: 22px; width: 36px; height: 36px; display: grid; place-items: center; background: var(--panel2); border-radius: 10px; flex: none; }
+.lm-name { font-weight: 700; font-size: 13.5px; }
+.lm-sub { font-size: 11.5px; overflow-wrap: anywhere; }
+.lm-err { font-size: 12px; white-space: pre-wrap; max-height: 120px; overflow: auto; }
+.lm-test-res { margin-top: 8px; padding: 8px; border-radius: 8px; background: var(--panel2); display: grid; gap: 6px; }
+.lm-test-res.bad { border: 1px solid var(--bad); }
+.lm-test-res audio, .lm-test-res video { width: 100%; }
+.lm-words { display: flex; flex-wrap: wrap; gap: 4px; }
+.lm-words span { font-size: 12px; padding: 2px 6px; border-radius: 6px; background: var(--panel); }
+.lm-words i { font-style: normal; color: var(--muted); font-size: 10px; margin-left: 4px; }
+
+/* Scenes are made: a second dropdown for another video site */
+.maker-pick { display: flex; gap: 6px; flex-wrap: wrap; }
+.maker-pick select { flex: 1; min-width: 160px; }
+
+/* A video that isn't loaded yet: a soft film-frame picture behind its ▶ instead of plain black (2026-11-27) */
+:root {
+  --pv-art:
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,.10) 0 26px, transparent 27px),
+    radial-gradient(110% 60% at 50% 30%, rgba(106,168,255,.20), transparent 62%),
+    radial-gradient(80% 50% at 85% 100%, rgba(255,140,90,.16), transparent 65%),
+    repeating-linear-gradient(0deg, transparent 0 10px, rgba(255,255,255,.09) 10px 17px) left 4px top 0 / 6px 100% no-repeat,
+    repeating-linear-gradient(0deg, transparent 0 10px, rgba(255,255,255,.09) 10px 17px) right 4px top 0 / 6px 100% no-repeat,
+    linear-gradient(165deg, #1a1c24, #0b0c0e 70%);
+}
+.video-slot, .tp-pv:not(.on), .vcard-pic, .rb-thumb { background: var(--pv-art); }
+.vcard-pic video:not([src]), .rb-thumb video:not([src]) { background: transparent; }
+video[preload="none"]:not(.md-rec video) { background: var(--pv-art); }
+
+/* "? Instructions": opens the How to use page for this part */
+.guide-link { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--accent); text-decoration: none; text-transform: none; letter-spacing: 0; padding: 4px 9px; border-radius: 99px; border: 1px solid var(--line); }
+.guide-link:hover { border-color: var(--accent); }
+.guide-link .help-i { pointer-events: none; }
+
+/* New project: models on this Mac, below the sites */
+.ep-sites-sub { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.ep-sites-none { grid-column: 1 / -1; font-size: 12px; }
+

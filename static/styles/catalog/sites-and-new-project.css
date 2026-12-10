@@ -1,0 +1,28 @@
+/* ===== Catalog: portrait site cards; a click opens the site as a pop-up ===== */
+.site-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; margin: 8px 0 18px; }
+.site-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px 10px; min-height: 168px; text-align: center;
+  background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px; font-weight: 400; cursor: pointer; transition: transform .12s, border-color .12s; }
+.site-tile:hover { transform: translateY(-2px); border-color: var(--accent); filter: none; }
+.site-tile.full { border-color: var(--bad-line); }
+.site-tile .badge { font-size: 10px; }
+.st-name { font-weight: 600; font-size: 13px; line-height: 1.2; }
+.st-meter { width: 80%; height: 4px; border-radius: 3px; background: var(--panel2); overflow: hidden; margin-top: auto; }
+.st-meter i { display: block; height: 100%; background: var(--ok); }
+.site-tile.full .st-meter i { background: var(--bad); }
+.st-used { font-size: 11px; color: var(--muted); }
+.site-icon { border-radius: 12px; object-fit: contain; background: #fff; flex: none; }
+.site-icon.letter { display: inline-grid; place-items: center; background: linear-gradient(135deg, var(--accent), #9b7ae0); color: #fff; font-weight: 700; }
+.site-pop .sp-icon { cursor: pointer; }
+.sp-sec { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
+.sp-sec .mark-ed { margin-top: 0; }
+
+/* ===== New project: task first ===== */
+.ep-tasks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.ep-task-b { display: flex; align-items: center; gap: 10px; padding: 14px; border-radius: 12px; background: var(--panel); color: var(--text); border: 1px solid var(--line); font-weight: 600; }
+.ep-task-b.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
+.ep-task-ic { font-size: 22px; }
+.ep-sites { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-top: 4px; max-height: 220px; overflow: auto; }
+.ep-site-b { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: var(--panel); color: var(--text); border: 1px solid var(--line); font-weight: 400; text-align: left; font-size: 13px; }
+.ep-site-b.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel)); font-weight: 600; }
+.ep-site-b .site-icon { border-radius: 7px; }
+

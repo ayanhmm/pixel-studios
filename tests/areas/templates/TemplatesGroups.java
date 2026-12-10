@@ -14,5 +14,11 @@ public final class TemplatesGroups {
         groups.put("morphs", SpecMorphTests::morphs);
         groups.put("movement_types", MovementTypesTests::movementTypes);
         groups.put("poses", PosesTests::poses);
+        groups.put("cast_and_aspects", CastTests::castAndAspects);
+        groups.put("cast_settings", CastTests::castSettings);
+        groups.put("cast_layers", CastTests::castLayers);
+        groups.put("styles_and_layers", StylesLayersTests::stylesAndLayers);
+        groups.put("template_copy", TemplateCopyTests::templateCopy);
+        groups.put("refused_saves", RefusedSaveTests::refusedSaves);
     }
 }

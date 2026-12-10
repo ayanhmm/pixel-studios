@@ -1,5 +1,8 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.reviews;
 
+import pixelstudios.http.Resp;
+import pixelstudios.addons.autopilot.ApChat;
+import pixelstudios.addons.autopilot.ApTools;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.util.List;
@@ -17,7 +20,7 @@ public final class ApReviewTools extends ApTools.RoutePart {
     static final List<ApTools.RouteTool> ROUTES = List.of(
         ApTools.rt("list_reviews", "reviews", "Read the reviews of", "The owner's review comments on a video: each {id, clip (a scene's id, \"\" = the whole video), at (seconds into that scene, or into the final video; null = no time), text, status, comments: [{id, text, by owner|agent, picked, resolved}]}. status open = the agent has not picked it up (or the owner added a new comment) - these are the ones to fix; picked = the agent did it, waiting for the owner; resolved = done, never touch. By default only the open ones.", "GET", "reels/{video_id}/reviews?open", null, "video_id", "string", "The video's id", true, "open", "string", "1 for only the open ones (the default), 0 for every review", false));
 
-    @Override List<ApTools.RouteTool> routes() { return ROUTES; }
+    @Override public List<ApTools.RouteTool> routes() { return ROUTES; }
 
     static final ApTools.Tool PICK = new ApTools.Tool("pick_review", "reviews",
         "Mark a review (or a comment in it) as picked by the agent, after you fixed it, with a note saying what you did and where (it is added to the thread as your comment, so the owner can check it). Only the owner marks a review resolved: never try to. If the owner then adds another comment in the thread, it is open again: fix it the same way.",
@@ -44,10 +47,10 @@ public final class ApReviewTools extends ApTools.RoutePart {
         }
         String vid = U.str(a, "video_id"), rid = U.str(a, "review_id"), text = U.str(a, name.equals("pick_review") ? "note" : "text").strip();
         if (text.isEmpty() || text.length() > 500) return ApTools.Out.err("Write it in 1–500 characters.");
-        Api.Resp c = ApTools.api("POST", U.obj("text", text, "by", "agent"), "reels", vid, "reviews", rid, "comments");
+        Resp c = ApTools.api("POST", U.obj("text", text, "by", "agent"), "reels", vid, "reviews", rid, "comments");
         if (c.status() != 200) return ApTools.Out.err(ApTools.bad(c));
         if (name.equals("comment_on_review")) return ApTools.Out.ok("Commented.");
-        Api.Resp p = ApTools.api("POST", U.obj("picked", true), "reels", vid, "reviews", rid);
+        Resp p = ApTools.api("POST", U.obj("picked", true), "reels", vid, "reviews", rid);
         if (p.status() != 200) return ApTools.Out.err(ApTools.bad(p));
         return ApTools.Out.ok("Marked as picked by the agent, with your note in its thread. The owner marks it resolved when they are happy.");
     }

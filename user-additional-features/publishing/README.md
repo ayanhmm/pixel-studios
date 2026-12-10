@@ -10,7 +10,9 @@ server/PublishingAddOn.java        the routes every platform shares (upload, sch
 server/Publish.java                uploading and stats; Publish.Channel = what a platform folder must give
 server/Scheduling.java             scheduled posts
 server/Connections.java            sign-in checks and problems
-page/publishing.js, publishing.css the dashboards and the posting places on videos, projects and Edit project
+page/dashboards.js                 the dashboards and their accounts
+page/dashboard-rows.js             one video's row on a dashboard
+page/publishing.js, publishing.css sign-ins and the posting places on videos, projects and Edit project
 user-accessible-dashboards/        one folder per platform
 ```
 

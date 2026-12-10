@@ -10,7 +10,7 @@ public final class VideosGroups {
 
     public static void register(Map<String, Group> groups) {
         groups.put("inbox", InboxTests::inbox);
-        groups.put("clips_dec8", ClipsTests::clipsDec8);
+        groups.put("clip_names_and_duplicate", ClipsTests::clipNamesAndDuplicate);
         groups.put("card_lengths", ClipsTests::cardLengths);
         groups.put("fit_fields", ClipsTests::fitFields);
         groups.put("cover_field", CoverFieldTests::coverField);
@@ -23,5 +23,9 @@ public final class VideosGroups {
         groups.put("cuts", EditingTests::cuts);
         groups.put("limits", LimitsTests::limits);
         groups.put("story", StoryTests::story);
+        groups.put("video_options", VideoOptionsTests::videoOptions);
+        groups.put("video_voice_and_layout", VideoOptionsTests::videoVoiceAndLayout);
+        groups.put("refused_video_edit", VideoEditTests::refusedVideoEdit);
+        groups.put("reprocess_and_thumbnail", VideoEditTests::reprocessAndThumbnail);
     }
 }

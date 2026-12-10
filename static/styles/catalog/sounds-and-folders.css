@@ -1,0 +1,33 @@
+/* Sound: each sound is an audio card */
+.sn-tracks { margin-top: 8px; }
+.sn-grid { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; font-size: 12px; margin-top: 4px; }
+.sn-grid label { margin: 0; color: var(--muted); }
+.sn-grid input[type=number] { padding: 2px 4px; }
+#snd-ed .snd-body { min-width: 0; }
+.sn-tracks.au-grid { width: 100%; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
+.sn-track { min-width: 0; }
+.sn-grid > .row { flex-wrap: wrap; row-gap: 4px; }
+#snd-ed .snd-body > * { min-width: 0; }
+
+/* Wikimedia Commons results: picture cards */
+
+/* wide pop-ups (the drawing desk's board) */
+dialog.xwide { width: min(1180px, 97vw); }
+
+.au-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
+
+/* Folders inside folders (left menu) */
+.side-folder.sub { margin-left: 10px; }
+.side-folder > summary.drop-into { outline: 2px dashed var(--accent); outline-offset: -2px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 12%, transparent); }
+
+/* User's instructions: cards with an on/off switch */
+.ui-card.off { opacity: .55; }
+.ui-card.off:hover { opacity: .85; }
+.ui-switch { width: 34px; height: 20px; padding: 0; border-radius: 99px; border: 0; background: #8a93a3; position: relative; cursor: pointer; flex: none; }
+.ui-switch i { position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left .15s; }
+.ui-switch[aria-checked="true"] { background: var(--ok, #4fbf7a); }
+.ui-switch[aria-checked="true"] i { left: 17px; }
+
+.lib-folder-box > summary .folder-acts { margin-left: 6px; }
+.lib-folder-box > summary:hover .folder-acts, .lib-folder-box > summary:focus-within .folder-acts { display: inline-flex; }
+

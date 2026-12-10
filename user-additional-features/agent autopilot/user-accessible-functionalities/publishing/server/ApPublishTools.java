@@ -1,5 +1,6 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.publishing;
 
+import pixelstudios.addons.autopilot.ApTools;
 import java.util.List;
 
 /**
@@ -16,5 +17,5 @@ public final class ApPublishTools extends ApTools.RoutePart {
         ApTools.rt("mark_posted", "publishing", "Marked as posted", "Mark a video as posted there by hand {posted, url?}.", "POST", "reels/{video_id}/publish/{platform}/{account_id}/mark", "video", "video_id", "string", "The video's id", true, "platform", "string", "instagram or youtube", true, "account_id", "string", "The account", true, "posted", "boolean", "Posted or not", true, "url", "string", "Its address", false),
         ApTools.rt("fetch_stats", "publishing", "Fetched the numbers for", "Fetch the numbers for everything posted on a platform.", "POST", "publish/{platform}/stats", null, "platform", "string", "instagram or youtube", true),
         ApTools.rt("save_caption", "publishing", "Saved the caption card", "Captions & hashtags: {id?, kind: caption|hashtags, name, text, tags?}.", "POST", "library", null, "fields", "object", "The card", true));
-    @Override List<ApTools.RouteTool> routes() { return ROUTES; }
+    @Override public List<ApTools.RouteTool> routes() { return ROUTES; }
 }

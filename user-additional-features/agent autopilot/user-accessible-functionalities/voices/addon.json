@@ -2,5 +2,5 @@
   "id": "autopilot-voices",
   "name": "Auto-pilot: voices and the voice studio",
   "what": "Lets Auto-pilot make scene voices on your voice model, voice pieces, voice effects and voice presets. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
-  "server": "pixelstudios.ApVoiceTools"
+  "server": "pixelstudios.addons.autopilot.voices.ApVoiceTools"
 }

@@ -1,5 +1,7 @@
-package pixelstudios;
+package pixelstudios.addons.voicestudio.voices;
 
+import pixelstudios.addons.voicestudio.VoiceStudio;
+import pixelstudios.voices.VoiceEffects;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -7,24 +9,23 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 /** Autotune. */
-final class VoiceAutotune {
+public final class VoiceAutotune {
     /**
      * (2026-12-02, asked by Ayan) Autotune, kept light: the take's pitch is found every 20 ms (YIN, on a 16 kHz copy, in
      * Java), each moment is moved to the nearest note of the key and scale, and ffmpeg's rubberband changes the pitch at
      * those moments (timed commands), keeping the voice's own formants. Soft glides toward the note and corrects most of
      * the way (natural); hard snaps at once (the robotic sound). Quiet or unpitched moments are left as they are.
      */
-    static final class Autotune {
+    public static final class Autotune {
         private Autotune() {}
         static final List<String> KEYS = VoiceEffects.KEYS.subList(0, 12);   // the notes (without "auto")
         /** The keys found while rendering (for the page to say which), per request. */
-        static final ThreadLocal<List<String>> FOUND = new ThreadLocal<>();
+        public static final ThreadLocal<List<String>> FOUND = new ThreadLocal<>();
         static final int RATE = 16000, WIN = 1024, HOP = 320;
 
-        static Path tune(Path in, String pre, boolean hard, String key, String scale, String name) throws IOException, InterruptedException {
+        public static Path tune(Path in, String pre, boolean hard, String key, String scale, String name) throws IOException, InterruptedException {
             Path cut = VoiceStudio.dir().resolve("render-" + U.hex(6) + ".wav"), cmds = VoiceStudio.dir().resolve("render-" + U.hex(6) + ".txt"), out = VoiceStudio.dir().resolve("render-" + U.hex(6) + ".wav");
             try {
                 ffmpeg(List.of("-i", in.toString(), "-af", pre, "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", cut.toString()));
@@ -161,7 +162,7 @@ final class VoiceAutotune {
         }
     }
 
-    static void ffmpeg(List<String> args) throws IOException, InterruptedException {
+    public static void ffmpeg(List<String> args) throws IOException, InterruptedException {
         List<String> cmd = new ArrayList<>(List.of("ffmpeg", "-y", "-v", "error", "-nostdin"));
         cmd.addAll(args);
         Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();

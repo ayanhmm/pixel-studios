@@ -1,6 +1,10 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.tools;
 
-import pixelstudios.instructions.Instructions;
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.addons.autopilot.ApChat;
+import pixelstudios.app.Api;
+import pixelstudios.store.Store;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
 import java.io.IOException;
@@ -8,30 +12,29 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import pixelstudios.ApTools.*;
-import pixelstudios.ApChat.*;
-import static pixelstudios.ApTools.*;
-import static pixelstudios.ApChat.*;
-import static pixelstudios.ApToolOffering.*;
-import static pixelstudios.ApResources.*;
-import static pixelstudios.ApDocFixes.*;
-import static pixelstudios.ApOwnerActions.*;
-import static pixelstudios.ApPrompt.*;
-import static pixelstudios.ApWriteDocument.*;
-import static pixelstudios.ApSpending.*;
-import static pixelstudios.ApTurn.*;
-import static pixelstudios.ApPageJobs.*;
+import pixelstudios.addons.autopilot.ApTools.*;
+import pixelstudios.addons.autopilot.ApChat.*;
+import static pixelstudios.addons.autopilot.ApTools.*;
+import static pixelstudios.addons.autopilot.ApChat.*;
+import static pixelstudios.addons.autopilot.tools.ApToolOffering.*;
+import static pixelstudios.addons.autopilot.tools.ApResources.*;
+import static pixelstudios.addons.autopilot.tools.ApDocFixes.*;
+import static pixelstudios.addons.autopilot.chat.ApOwnerActions.*;
+import static pixelstudios.addons.autopilot.chat.ApPrompt.*;
+import static pixelstudios.addons.autopilot.chat.ApWriteDocument.*;
+import static pixelstudios.addons.autopilot.chat.ApSpending.*;
+import static pixelstudios.addons.autopilot.chat.ApTurn.*;
+import static pixelstudios.addons.autopilot.chat.ApPageJobs.*;
 
 /** Auto-pilot: tools that are one studio route: the route is called as the page calls it; new Catalog items must come with their details. */
-final class ApRouteTools {
+public final class ApRouteTools {
     private ApRouteTools() {}
 
     /** The tools that add a new picture to Catalog → Images. */
-    static final List<String> NEW_ITEM = List.of("draw_picture", "compose_from_shapes");
+    public static final List<String> NEW_ITEM = List.of("draw_picture", "compose_from_shapes");
     static final List<String> KINDS = List.of("character", "place", "thing");
 
     /**
@@ -40,7 +43,7 @@ final class ApRouteTools {
      * at most 30; character, place or thing first, then what it is, e.g. animal, jointed, 3d), plus optional aliases.
      * Null when fine (or not a new picture).
      */
-    static String detailsProblem(String tool, Map<String, Object> a) {
+    public static String detailsProblem(String tool, Map<String, Object> a) {
         if ((!NEW_ITEM.contains(tool) && !tool.equals("save_3d_character") && !tool.equals("make_3d_prop")) || !U.str(a, "image_id").isBlank()) return null;
         String d = U.str(a, "description").strip();
         if (d.length() < 20 || d.length() > 2000) return "Nothing saved: give it a description (20–2,000 characters: what it shows, its look, who or what it is, how it is meant to be used) so the owner and later chats can find and judge it.";
@@ -56,19 +59,19 @@ final class ApRouteTools {
     }
 
     /** After a new picture is saved: its description, source (Auto-pilot) and aliases are set, and checked. */
-    static Out saveDetails(Out out, Map<String, Object> a) throws IOException {
+    public static Out saveDetails(Out out, Map<String, Object> a) throws IOException {
         String id = U.str(out.made(), "id");
         if (id.isBlank()) return out;
         Map<String, Object> body = U.obj("description", U.str(a, "description").strip(), "source", "Auto-pilot");
         if (a.get("aliases") != null) body.put("aliases", a.get("aliases"));
-        Api.Resp r = api("POST", body, "images", id);
+        Resp r = api("POST", body, "images", id);
         String note = r.status() == 200 ? "" : " Its description could not be saved (" + bad(r) + "): add it with change_picture.";
         List<String> tags = new ArrayList<>();
         synchronized (Store.LOCK) { Map<String, Object> im = Store.IMAGES.get(id); if (im != null) for (Object t : U.list(im.get("tags"))) tags.add(String.valueOf(t)); }
         return new Out(out.text() + note + " Saved with description and tags [" + String.join(", ", tags) + "].", out.error(), out.made(), out.pageJob());
     }
 
-    static Out route(RouteTool r, Map<String, Object> a) throws IOException {
+    public static Out route(RouteTool r, Map<String, Object> a) throws IOException {
         if (r.method().equals("SVG")) return drawingText(U.str(a, "image_id"), U.str(a, "variant"), a);
         // (2026-12-09, found testing: a model sent compose_from_shapes' pieces as a JSON string, twice) a list or object
         // argument given as JSON text is read as that list or object
@@ -98,7 +101,7 @@ final class ApRouteTools {
         }
         Map<String, Object> body = new LinkedHashMap<>(U.map(a.get("fields")));
         for (Map.Entry<String, Object> e : a.entrySet()) if (!used.contains(e.getKey())) body.put(e.getKey(), e.getValue());
-        Api.Resp res;
+        Resp res;
         if (!fileOf.isBlank()) {
             Path src;
             synchronized (Store.LOCK) {
@@ -110,7 +113,7 @@ final class ApRouteTools {
             Path tmp = Files.createTempFile("ap-upload-", ".part");
             try {
                 Files.copy(src, tmp, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                res = Api.handle(new Api.Req(r.method(), parts, body, new byte[0], tmp, src.getFileName().toString(), query, false));
+                res = Api.handle(new Req(r.method(), parts, body, new byte[0], tmp, src.getFileName().toString(), query, false));
             } finally { Files.deleteIfExists(tmp); }
         } else res = api(r.method(), r.method().equals("GET") ? null : body, query, parts.toArray(String[]::new));
         if (res.status() != 200) return Out.err(bad(res));
@@ -132,7 +135,7 @@ final class ApRouteTools {
      * read the owner's guide that gives the joints, nesting and pivots) drawing a character or an animal needs that guide read
      * in this chat first: the owner's guides in "Characters & rigs" (a character) or "Animals & things" (an animal or bird).
      */
-    static String guideFirst(ApChat.Ctx ctx, RouteTool r, Map<String, Object> a) {
+    public static String guideFirst(ApChat.Ctx ctx, RouteTool r, Map<String, Object> a) {
         if (!List.of("draw_picture", "compose_from_shapes").contains(r.tool().name())) return null;
         // (2026-12-09, found testing: "Raju 2" was saved as a new picture four times while being fixed) one name, one picture
         String want = U.str(a, "image_id").isBlank() ? U.str(a, "name").strip() : "";   // redoing a picture keeps its name

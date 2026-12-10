@@ -1,5 +1,11 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot;
 
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.addons.autopilot.chat.ApOwnerActions;
+import pixelstudios.addons.autopilot.chat.ApPageJobs;
+import pixelstudios.addons.autopilot.tools.ApToolOffering;
+import pixelstudios.addons.AddOns;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -69,7 +75,7 @@ final class Autopilot {
                 "today", U.obj("tokens", ApData.tokensToday(), "cost", ApData.spentToday()), "data", ApData.dir().toString(), "rules", ApData.rules());
     }
 
-    static Api.Resp route(Api.Req q) {
+    static Resp route(Req q) {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("autopilot")) return null;
         try {
@@ -77,56 +83,56 @@ final class Autopilot {
             if (p.size() == 4 && p.get(1).equals("providers") && q.method().equals("POST") && List.of("models", "test").contains(p.get(3))) {
                 Map<String, Object> prov;
                 synchronized (ApData.LOCK) { prov = ApData.provider(p.get(2)); }
-                if (prov == null) return Api.Resp.err(404, "No provider " + p.get(2));
-                if (p.get(3).equals("test")) return Api.Resp.ok(test(prov, U.str(q.body(), "model")));
-                try { return Api.Resp.ok(U.obj("models", ApLlm.models(U.str(prov, "style"), U.str(prov, "url"), ApData.key(U.str(prov, "id"))))); }
-                catch (ApLlm.Fail f) { return Api.Resp.err(502, "The provider said: " + ApRouter.reason(f) + (f.getMessage() == null ? "" : " — " + U.cut(f.getMessage(), 200))); }
+                if (prov == null) return Resp.err(404, "No provider " + p.get(2));
+                if (p.get(3).equals("test")) return Resp.ok(test(prov, U.str(q.body(), "model")));
+                try { return Resp.ok(U.obj("models", ApLlm.models(U.str(prov, "style"), U.str(prov, "url"), ApData.key(U.str(prov, "id"))))); }
+                catch (ApLlm.Fail f) { return Resp.err(502, "The provider said: " + ApRouterNotes.reason(f) + (f.getMessage() == null ? "" : " — " + U.cut(f.getMessage(), 200))); }
             }
             synchronized (ApData.LOCK) { return routeLocked(q, p); }
-        } catch (IllegalArgumentException e) { return Api.Resp.err(400, e.getMessage()); }
-        catch (IllegalStateException e) { return Api.Resp.err(409, e.getMessage()); }
-        catch (IOException e) { return Api.Resp.err(500, e.getMessage()); }
+        } catch (IllegalArgumentException e) { return Resp.err(400, e.getMessage()); }
+        catch (IllegalStateException e) { return Resp.err(409, e.getMessage()); }
+        catch (IOException e) { return Resp.err(500, e.getMessage()); }
     }
 
-    private static Api.Resp routeLocked(Api.Req q, List<String> p) throws IOException {
+    private static Resp routeLocked(Req q, List<String> p) throws IOException {
         String m = q.method();
         Map<String, Object> b = q.body();
-        if (p.size() == 1 && m.equals("GET")) return Api.Resp.ok(state());
+        if (p.size() == 1 && m.equals("GET")) return Resp.ok(state());
         String what = p.get(1);
         if (what.equals("providers")) return providers(q, p, b);
-        if (what.equals("settings") && p.size() == 2 && m.equals("POST")) { saveSettings(b); return Api.Resp.ok(state()); }
-        if (what.equals("usage") && p.size() == 2 && m.equals("GET")) return Api.Resp.ok(U.obj("today", ApData.usageToday(), "outlook", ApRouter.outlook(), "days", U.map(ApData.read("usage.json").get("days")), "currency", U.str(ApData.settings(), "currency")));
-        if (what.equals("jobs") && p.size() == 2 && m.equals("GET")) { if ("1".equals(q.query().get("runner"))) ApPageRunner.polled(); return Api.Resp.ok(U.obj("jobs", ApPageJobs.waitingJobs())); }
+        if (what.equals("settings") && p.size() == 2 && m.equals("POST")) { ApSettings.saveSettings(b); return Resp.ok(state()); }
+        if (what.equals("usage") && p.size() == 2 && m.equals("GET")) return Resp.ok(U.obj("today", ApData.usageToday(), "outlook", ApRouterNotes.outlook(), "days", U.map(ApData.read("usage.json").get("days")), "currency", U.str(ApData.settings(), "currency")));
+        if (what.equals("jobs") && p.size() == 2 && m.equals("GET")) { if ("1".equals(q.query().get("runner"))) ApPageRunner.polled(); return Resp.ok(U.obj("jobs", ApPageJobs.waitingJobs())); }
         if (what.equals("chats")) return chats(q, p, b);
-        return Api.Resp.err(404, "No route " + m + " /api/" + String.join("/", p));
+        return Resp.err(404, "No route " + m + " /api/" + String.join("/", p));
     }
 
     // ------------------------------------------------------------ providers
-    private static Api.Resp providers(Api.Req q, List<String> p, Map<String, Object> b) {
+    private static Resp providers(Req q, List<String> p, Map<String, Object> b) {
         String m = q.method();
-        if (p.size() == 2 && m.equals("POST")) return Api.Resp.ok(U.obj("provider", providerOut(saveProvider(b)), "state", state()));
-        if (p.size() < 3) return Api.Resp.err(404, "No such route");
+        if (p.size() == 2 && m.equals("POST")) return Resp.ok(U.obj("provider", providerOut(saveProvider(b)), "state", state()));
+        if (p.size() < 3) return Resp.err(404, "No such route");
         Map<String, Object> prov = ApData.provider(p.get(2));
-        if (prov == null) return Api.Resp.err(404, "No provider " + p.get(2));
+        if (prov == null) return Resp.err(404, "No provider " + p.get(2));
         String id = U.str(prov, "id");
         if (p.size() == 3 && m.equals("DELETE")) {
             List<Map<String, Object>> list = ApData.providers();
             list.removeIf(x -> U.str(x, "id").equals(id));
             ApData.saveProviders(list);
             ApData.setKey(id, "");
-            return Api.Resp.ok(state());
+            return Resp.ok(state());
         }
         if (p.size() == 4 && p.get(3).equals("key") && m.equals("POST")) {   // the key: in, never out
             if (b.containsKey("remove")) {   // one of several keys, by its number (1 = the first)
                 ApData.removeKey(id, (int) U.num(b, "remove") - 1);
-                return Api.Resp.ok(U.obj("has_key", ApData.hasKey(id), "key_count", ApData.keyCount(id)));
+                return Resp.ok(U.obj("has_key", ApData.hasKey(id), "key_count", ApData.keyCount(id)));
             }
             String key = U.str(b, "key");
             if (key.length() > 400 || key.matches(".*\\s.*\\s.*")) throw new IllegalArgumentException("That doesn't look like a key.");
             if (U.truthy(b, "add")) ApData.addKey(id, key); else ApData.setKey(id, key);
-            return Api.Resp.ok(U.obj("has_key", ApData.hasKey(id), "key_count", ApData.keyCount(id)));
+            return Resp.ok(U.obj("has_key", ApData.hasKey(id), "key_count", ApData.keyCount(id)));
         }
-        return Api.Resp.err(404, "No such route");
+        return Resp.err(404, "No such route");
     }
 
     static Map<String, Object> saveProvider(Map<String, Object> b) {
@@ -180,10 +186,10 @@ final class Autopilot {
         try {
             ApLlm.Answer a = ApRouter.callWithKeys(prov, model,
                     new ApLlm.Ask("", List.of(U.obj("role", "user", "text", "Reply with the word OK and nothing else.")), List.of(), 256), 60);
-            ApRouter.learn(id + "/" + model, a.headers());
+            ApRouterNotes.learn(id + "/" + model, a.headers());
             res = U.obj("at", U.stamp(), "ok", true, "ms", System.currentTimeMillis() - t0, "model", model, "preview", U.cut(a.text(), 120), "tokens", a.tokensIn() + a.tokensOut());
         } catch (ApLlm.Fail f) {
-            res = U.obj("at", U.stamp(), "ok", false, "ms", System.currentTimeMillis() - t0, "model", model, "status", (long) f.status, "error", ApRouter.reason(f) + (f.getMessage() == null ? "" : ": " + U.cut(f.getMessage(), 240)));
+            res = U.obj("at", U.stamp(), "ok", false, "ms", System.currentTimeMillis() - t0, "model", model, "status", (long) f.status, "error", ApRouterNotes.reason(f) + (f.getMessage() == null ? "" : ": " + U.cut(f.getMessage(), 240)));
         }
         synchronized (ApData.LOCK) {
             List<Map<String, Object>> list = ApData.providers();
@@ -194,103 +200,41 @@ final class Autopilot {
     }
 
     // ------------------------------------------------------------ settings
-    static void saveSettings(Map<String, Object> b) {
-        Map<String, Object> s = ApData.read("settings.json");
-        if (b.containsKey("jobs")) {
-            Map<String, Object> jobs = new LinkedHashMap<>();
-            for (String j : ApData.JOBS) {
-                List<Object> l = new ArrayList<>();
-                for (Object o : U.list(U.map(b.get("jobs")).get(j))) { String pm = String.valueOf(o); if (pm.matches("[^/\\s]{1,60}/\\S{1,200}") && !l.contains(pm) && l.size() < 20) l.add(pm); }
-                jobs.put(j, l);
-            }
-            s.put("jobs", jobs);
-        }
-        if (b.containsKey("permissions")) {
-            Map<String, Object> perm = new LinkedHashMap<>();
-            for (Map.Entry<String, Object> e : U.map(b.get("permissions")).entrySet()) {
-                String k = e.getKey(), v = String.valueOf(e.getValue());
-                boolean known = ApTools.GROUP_DEFAULTS.containsKey(k) || (k.startsWith("tool:") && ApToolOffering.tool(k.substring(5)) != null);
-                if (!known) throw new IllegalArgumentException("No permission group or tool " + k);
-                if (k.startsWith("tool:") && v.isEmpty()) continue;   // "" = as its group
-                if (!List.of("allowed", "ask", "never").contains(v)) throw new IllegalArgumentException(k + " must be allowed, ask or never");
-                perm.put(k, v);
-            }
-            s.put("permissions", perm);
-        }
-        if (b.containsKey("caps")) {
-            Map<String, Object> caps = new LinkedHashMap<>();
-            for (String c : List.of("chat_tokens", "day_tokens", "chat_money", "day_money")) {
-                double v = U.num(U.map(b.get("caps")), c);
-                if (v < 0) throw new IllegalArgumentException("Caps can't be below 0 (0 = no cap).");
-                caps.put(c, c.endsWith("tokens") ? (Object) (long) v : v);
-            }
-            s.put("caps", caps);
-        }
-        if (b.containsKey("paid")) { if (!List.of("allowed", "ask", "never").contains(U.str(b, "paid"))) throw new IllegalArgumentException("paid must be allowed, ask or never"); s.put("paid", U.str(b, "paid")); }
-        if (b.containsKey("currency")) s.put("currency", U.cut(U.str(b, "currency").strip(), 4));
-        if (b.containsKey("paused")) s.put("paused", U.truthy(b, "paused"));
-        if (b.containsKey("auto_rank")) s.put("auto_rank", U.truthy(b, "auto_rank"));   // (2026-12-09) a job's models ordered by how often each recently worked
-        if (b.containsKey("hidden_page")) s.put("hidden_page", U.truthy(b, "hidden_page"));   // (2026-12-09) the studio's own hidden page for builds
-        for (String k : List.of("max_steps", "max_switches")) if (b.containsKey(k)) {
-            long v = (long) U.num(b, k);
-            if (v < 1 || v > 200) throw new IllegalArgumentException(k + " must be 1–200.");
-            s.put(k, v);
-        }
-        if (b.containsKey("prompts")) {   // saved prompts (2026-12-09): /name in the chat, {field} for fill-ins
-            List<Object> out = new ArrayList<>();
-            java.util.Set<String> names = new java.util.HashSet<>();
-            for (Map<String, Object> x : U.maps(b.get("prompts"))) {
-                String name = U.str(x, "name").strip().toLowerCase(java.util.Locale.ROOT), text = U.str(x, "text").strip();
-                if (!name.matches("[a-z0-9][a-z0-9-]{0,29}")) throw new IllegalArgumentException("A prompt's name: up to 30 small letters, digits or -, like short-video (“" + U.cut(name, 40) + "”).");
-                if (!names.add(name)) throw new IllegalArgumentException("Two prompts are called " + name + ".");
-                if (text.isEmpty() || text.length() > 4000) throw new IllegalArgumentException("The prompt " + name + " needs a text of 1 to 4,000 characters.");
-                out.add(U.obj("name", name, "text", text));
-            }
-            if (out.size() > 100) throw new IllegalArgumentException("At most 100 saved prompts.");
-            s.put("prompts", out);
-        }
-        if (b.containsKey("rules")) {   // rules for every chat (rules.md)
-            String r = U.str(b, "rules");
-            if (r.length() > 20_000) throw new IllegalArgumentException("The rules are too long (over 20,000 characters).");
-            ApData.saveRules(r);
-        }
-        ApData.write("settings.json", s, false);
-    }
 
     // ------------------------------------------------------------ chats
-    private static Api.Resp chats(Api.Req q, List<String> p, Map<String, Object> b) throws IOException {
+    private static Resp chats(Req q, List<String> p, Map<String, Object> b) throws IOException {
         String m = q.method();
-        if (p.size() == 2 && m.equals("GET")) return Api.Resp.ok(U.obj("chats", ApChat.list(U.cut(String.valueOf(q.query().getOrDefault("q", "")), 200))));
-        if (p.size() == 2 && m.equals("POST")) { ApChat.start(); return Api.Resp.ok(ApChat.out(ApOwnerActions.create(U.str(b, "text")), 0)); }
+        if (p.size() == 2 && m.equals("GET")) return Resp.ok(U.obj("chats", ApChat.list(U.cut(String.valueOf(q.query().getOrDefault("q", "")), 200))));
+        if (p.size() == 2 && m.equals("POST")) { ApChat.start(); return Resp.ok(ApChat.out(ApOwnerActions.create(U.str(b, "text")), 0)); }
         Map<String, Object> c = ApChat.chat(p.get(2));
-        if (c == null) return Api.Resp.err(404, "No chat " + p.get(2));
+        if (c == null) return Resp.err(404, "No chat " + p.get(2));
         ApChat.start();
-        if (p.size() == 3 && m.equals("GET")) return Api.Resp.ok(ApChat.out(c, (long) parse(q.query().get("since"))));
+        if (p.size() == 3 && m.equals("GET")) return Resp.ok(ApChat.out(c, (long) parse(q.query().get("since"))));
         if (p.size() == 3 && m.equals("DELETE")) {
             if (U.str(c, "state").equals("working")) throw new IllegalStateException("Stop it first.");
             ApPageJobs.delete(c);
-            return Api.Resp.ok(U.obj("chats", ApChat.list()));
+            return Resp.ok(U.obj("chats", ApChat.list()));
         }
         if (p.size() == 4) switch (p.get(3)) {
-            case "message" -> { ApOwnerActions.send(c, U.str(b, "text")); return Api.Resp.ok(ApChat.out(c, (long) U.num(b, "since"))); }
-            case "stop" -> { ApOwnerActions.stop(c); return Api.Resp.ok(ApChat.out(c, (long) U.num(b, "since"))); }
-            case "continue" -> { ApOwnerActions.cont(c); return Api.Resp.ok(ApChat.out(c, (long) U.num(b, "since"))); }
-            case "answer" -> { ApOwnerActions.answer(c, U.str(b, "approval"), U.str(b, "how"), b.get("args"), U.str(b, "reason")); return Api.Resp.ok(ApChat.out(c, (long) U.num(b, "since"))); }
-            case "pin" -> { c.put("pinned", U.truthy(b, "pinned")); ApChat.save(c); return Api.Resp.ok(U.obj("chats", ApChat.list())); }   // (2026-12-09) pinned: top of the list, can't be deleted
+            case "message" -> { ApOwnerActions.send(c, U.str(b, "text")); return Resp.ok(ApChat.out(c, (long) U.num(b, "since"))); }
+            case "stop" -> { ApOwnerActions.stop(c); return Resp.ok(ApChat.out(c, (long) U.num(b, "since"))); }
+            case "continue" -> { ApOwnerActions.cont(c); return Resp.ok(ApChat.out(c, (long) U.num(b, "since"))); }
+            case "answer" -> { ApOwnerActions.answer(c, U.str(b, "approval"), U.str(b, "how"), b.get("args"), U.str(b, "reason")); return Resp.ok(ApChat.out(c, (long) U.num(b, "since"))); }
+            case "pin" -> { c.put("pinned", U.truthy(b, "pinned")); ApChat.save(c); return Resp.ok(U.obj("chats", ApChat.list())); }   // (2026-12-09) pinned: top of the list, can't be deleted
             case "rename" -> {
                 String t = U.str(b, "title").strip();
                 if (t.isEmpty() || t.length() > 80) throw new IllegalArgumentException("A name of 1 to 80 characters.");
                 c.put("title", t); ApChat.save(c);
-                return Api.Resp.ok(ApChat.out(c, (long) U.num(b, "since")));
+                return Resp.ok(ApChat.out(c, (long) U.num(b, "since")));
             }
             case "revert" -> {
                 if (U.str(c, "state").equals("working")) throw new IllegalStateException("Stop it first.");
-                return Api.Resp.ok(U.obj("report", ApPageJobs.revert(c), "chat", ApChat.out(c, (long) U.num(b, "since"))));
+                return Resp.ok(U.obj("report", ApPageJobs.revert(c), "chat", ApChat.out(c, (long) U.num(b, "since"))));
             }
             default -> { /* below */ }
         }
-        if (p.size() == 5 && p.get(3).equals("jobs") && m.equals("POST")) return Api.Resp.ok(U.obj("job", ApPageJobs.pageJob(c, p.get(4), b)));
-        return Api.Resp.err(404, "No such route");
+        if (p.size() == 5 && p.get(3).equals("jobs") && m.equals("POST")) return Resp.ok(U.obj("job", ApPageJobs.pageJob(c, p.get(4), b)));
+        return Resp.err(404, "No such route");
     }
 
     private static double parse(String s) { try { return s == null ? 0 : Double.parseDouble(s); } catch (NumberFormatException e) { return 0; } }

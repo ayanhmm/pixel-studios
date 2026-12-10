@@ -1,5 +1,12 @@
-package pixelstudios;
+package pixelstudios.addons.voicestudio;
 
+import pixelstudios.util.Probe;
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.addons.voicestudio.voices.MyVoices;
+import pixelstudios.addons.voicestudio.voices.VoiceAutotune;
+import pixelstudios.store.Store;
+import pixelstudios.voices.VoiceEffects;
 import pixelstudios.config.Config;
 import pixelstudios.util.U;
 import java.io.IOException;
@@ -33,19 +40,19 @@ import java.util.Map;
  * -10–10 dB, treble: -10–10 dB}, finish: {fade_in, fade_out: 0–5 s, gain: -12–12 dB}, sfx: [{audio, at: s, volume: %}]
  * (up to 12)}.
  */
-final class VoiceStudio {
+public final class VoiceStudio {
     private VoiceStudio() {}
 
     static final int MAX_PIECES = 40, MAX_SFX = 12;
     static final double MAX_SECONDS = 600;
-    static final int MAX_LYRICS = 4000;
+    public static final int MAX_LYRICS = 4000;
 
-    static Path dir() { return VoiceEffects.dir(); }   // (in the studio's core: the scene's Upload uses it too)
+    public static Path dir() { return VoiceEffects.dir(); }   // (in the studio's core: the scene's Upload uses it too)
     /** The takes of saved voices (never cleared: the studio opens a saved voice again with them). */
     static Path keptDir() { return dir().resolve("kept"); }
 
     /** (2026-12-02) The plan as kept with a saved voice: its studio takes copied to kept/, each with its address. */
-    static Map<String, Object> keep(Map<String, Object> plan) throws IOException, InterruptedException {
+    public static Map<String, Object> keep(Map<String, Object> plan) throws IOException, InterruptedException {
         Files.createDirectories(keptDir());
         List<Object> ps = new ArrayList<>();
         Map<String, String> copied = new java.util.HashMap<>();   // a take split in two is kept once
@@ -87,7 +94,7 @@ final class VoiceStudio {
         } catch (IOException ignored) { /* nothing to tidy */ }
     }
 
-    static Api.Resp route(Api.Req q) {
+    static Resp route(Req q) {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("voice-studio")) return null;
         if (p.size() >= 2 && p.get(1).equals("voices")) return MyVoices.voices(q, p);   // (2026-12-08) the owner's own voices
@@ -102,37 +109,37 @@ final class VoiceStudio {
                     VoiceAutotune.Autotune.FOUND.set(new ArrayList<>());
                     try {
                         Path out = VoiceRenderChain.render(q.body());
-                        yield Api.Resp.ok(U.obj("url", url(out), "duration", Media.duration(out), "keys", new ArrayList<Object>(VoiceAutotune.Autotune.FOUND.get())));   // the keys autotune found
+                        yield Resp.ok(U.obj("url", url(out), "duration", Probe.duration(out), "keys", new ArrayList<Object>(VoiceAutotune.Autotune.FOUND.get())));   // the keys autotune found
                     } finally { VoiceAutotune.Autotune.FOUND.remove(); }
                 }
                 case "save" -> MyVoices.save(q.body());
                 default -> null;
             };
         } catch (IllegalArgumentException e) {
-            return Api.Resp.err(400, e.getMessage());
+            return Resp.err(400, e.getMessage());
         } catch (IOException e) {
-            return Api.Resp.err(502, "The voice studio couldn't do it: " + e.getMessage());
+            return Resp.err(502, "The voice studio couldn't do it: " + e.getMessage());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return Api.Resp.err(500, "Interrupted");
+            return Resp.err(500, "Interrupted");
         }
     }
 
     static String url(Path f) { return "user-data/" + Store.udRel(f); }
 
     /** A take or a file, made 48 kHz mono WAV. */
-    static Api.Resp piece(Api.Req q) throws IOException, InterruptedException {
-        if (q.upload() == null) return Api.Resp.err(400, "Send the recording or the audio file.");
+    static Resp piece(Req q) throws IOException, InterruptedException {
+        if (q.upload() == null) return Resp.err(400, "Send the recording or the audio file.");
         Files.createDirectories(dir());
         Path out = dir().resolve("piece-" + U.hex(6) + ".wav");
         toWav(q.upload(), out);
-        double d = Media.duration(out);
-        if (d <= 0) { Files.deleteIfExists(out); return Api.Resp.err(400, "That couldn't be read as audio."); }
-        if (d > MAX_SECONDS) { Files.deleteIfExists(out); return Api.Resp.err(400, "A piece is at most 10 minutes."); }
-        return Api.Resp.ok(U.obj("id", out.getFileName().toString().replaceFirst("\\.wav$", ""), "url", url(out), "duration", d));
+        double d = Probe.duration(out);
+        if (d <= 0) { Files.deleteIfExists(out); return Resp.err(400, "That couldn't be read as audio."); }
+        if (d > MAX_SECONDS) { Files.deleteIfExists(out); return Resp.err(400, "A piece is at most 10 minutes."); }
+        return Resp.ok(U.obj("id", out.getFileName().toString().replaceFirst("\\.wav$", ""), "url", url(out), "duration", d));
     }
 
-    static void toWav(Path in, Path out) throws IOException, InterruptedException { VoiceEffects.toWav(in, out); }
+    public static void toWav(Path in, Path out) throws IOException, InterruptedException { VoiceEffects.toWav(in, out); }
 
     /** The file a plan's piece names: a studio piece, or a Catalog audio. */
     static Path pieceFile(Map<String, Object> x) {

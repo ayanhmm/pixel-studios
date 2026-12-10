@@ -1,34 +1,27 @@
 package pixelstudios.store.backup;
 
-import pixelstudios.Accounts;
-import pixelstudios.AddOns;
-import pixelstudios.Api;
-import pixelstudios.Brand;
-import pixelstudios.Layout;
-import pixelstudios.Library;
-import pixelstudios.Store;
-import pixelstudios.StoreChanges;
-import pixelstudios.Videos;
+import pixelstudios.addons.AddOnData;
+import pixelstudios.http.Resp;
+import pixelstudios.store.Accounts;
+import pixelstudios.catalog.Brand;
+import pixelstudios.store.Layout;
+import pixelstudios.catalog.Library;
+import pixelstudios.store.Store;
+import pixelstudios.store.StoreChanges;
+import pixelstudios.catalog.Videos;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.nio.file.attribute.PosixFilePermissions;
 import java.security.GeneralSecurityException;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
-import java.util.Enumeration;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -38,15 +31,8 @@ import java.util.TreeMap;
 import java.util.stream.Stream;
 import java.util.zip.Deflater;
 import java.util.zip.ZipEntry;
-import java.util.zip.ZipFile;
-import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
-import javax.crypto.AEADBadTagException;
 import javax.crypto.Cipher;
-import javax.crypto.SecretKeyFactory;
-import javax.crypto.spec.GCMParameterSpec;
-import javax.crypto.spec.PBEKeySpec;
-import javax.crypto.spec.SecretKeySpec;
 
 /**
  * Backups: projects (with their videos, pictures and, if wanted, the extras and the sign-ins) as one zip in
@@ -60,12 +46,12 @@ import javax.crypto.spec.SecretKeySpec;
 /** Writing a backup zip. */
 final class BackupExport {
     // ------------------------------------------------------------ export
-    static Api.Resp export(Map<String, Object> body) throws IOException {
+    static Resp export(Map<String, Object> body) throws IOException {
         boolean media = !Boolean.FALSE.equals(body.get("media")), extras = !Boolean.FALSE.equals(body.get("extras"));
         boolean conns = Boolean.TRUE.equals(body.get("connections"));
         String pass = U.str(body, "passphrase");
         if (conns && pass.length() < 8)
-            return Api.Resp.err(400, "Backing up the sign-ins needs a passphrase of at least 8 characters (you'll need it to bring them back).");
+            return Resp.err(400, "Backing up the sign-ins needs a passphrase of at least 8 characters (you'll need it to bring them back).");
         // (code review 2026-12-02 #7) what goes in is gathered under the lock; sealing the sign-ins (210,000 rounds) and
         // copying the files into the zip happen outside it, so the studio isn't frozen while a big backup is written
         List<String> pids = new ArrayList<>();
@@ -79,14 +65,14 @@ final class BackupExport {
         // settings and pictures (so the other Mac can make the project if it hasn't got it), never the project's other videos
         Set<String> onlyVideos = null;
         if (body.get("videos") != null) {
-            if (!(body.get("videos") instanceof List<?> vl) || vl.isEmpty()) return Api.Resp.err(400, "videos is a list of video ids.");
-            if (body.get("projects") != null) return Api.Resp.err(400, "Say projects or videos, not both.");
-            if (conns) return Api.Resp.err(400, "A video's own file never holds the sign-ins.");
+            if (!(body.get("videos") instanceof List<?> vl) || vl.isEmpty()) return Resp.err(400, "videos is a list of video ids.");
+            if (body.get("projects") != null) return Resp.err(400, "Say projects or videos, not both.");
+            if (conns) return Resp.err(400, "A video's own file never holds the sign-ins.");
             onlyVideos = new LinkedHashSet<>();
             for (Object o : vl) {
                 Map<String, Object> r = Store.REELS.get(String.valueOf(o));
-                if (r == null) return Api.Resp.err(400, "There's no video '" + o + "'.");
-                if (!Store.PROJECTS.containsKey(U.str(r, "project"))) return Api.Resp.err(400, "The video “" + U.str(r, "title") + "” has no project.");
+                if (r == null) return Resp.err(400, "There's no video '" + o + "'.");
+                if (!Store.PROJECTS.containsKey(U.str(r, "project"))) return Resp.err(400, "The video “" + U.str(r, "title") + "” has no project.");
                 onlyVideos.add(String.valueOf(o));
                 if (!pids.contains(U.str(r, "project"))) pids.add(U.str(r, "project"));
             }
@@ -94,11 +80,11 @@ final class BackupExport {
         else if (body.get("projects") instanceof List<?> l) {
             for (Object o : l) {
                 String id = String.valueOf(o);
-                if (!Store.PROJECTS.containsKey(id)) return Api.Resp.err(400, "There's no project '" + id + "'.");
+                if (!Store.PROJECTS.containsKey(id)) return Resp.err(400, "There's no project '" + id + "'.");
                 if (!pids.contains(id)) pids.add(id);
             }
-        } else return Api.Resp.err(400, "Say which projects to back up: a list of project ids, or \"all\".");
-        if (pids.isEmpty()) return Api.Resp.err(400, "There are no projects to back up.");
+        } else return Resp.err(400, "Say which projects to back up: a list of project ids, or \"all\".");
+        if (pids.isEmpty()) return Resp.err(400, "There are no projects to back up.");
 
         // what belongs to whom: published path -> "project:<id>", "reel:<id>", "watermark:<id>", "site:<id>", "library:<id>" or "extra"
         Map<String, Object> names = new LinkedHashMap<>(), videoProjects = new LinkedHashMap<>(), videoFolders = new LinkedHashMap<>();
@@ -124,7 +110,7 @@ final class BackupExport {
                 try (Stream<Path> sites = Files.list(Config.UD.resolve("downloads"))) {   // its originals, under whichever site
                     for (Path siteDir : sites.toList()) addTree(files, siteDir.resolve(U.str(r, "folder")), ro, media);
                 } catch (IOException ignored) { /* nothing downloaded */ }
-                for (Path addOnDir : AddOns.reelFiles(r)) addTree(files, addOnDir, ro, media);   // (2026-12-08) add-ons' own files of it (the film editor's uploads and stills)
+                for (Path addOnDir : AddOnData.reelFiles(r)) addTree(files, addOnDir, ro, media);   // (2026-12-08) add-ons' own files of it (the film editor's uploads and stills)
                 refs(r, ro, files, media);
                 watermarkIds(r, marks);
                 catalogIds(r, used);
@@ -157,7 +143,7 @@ final class BackupExport {
             for (Path f : BackupZip.listFiles(Layout.dir("sites"))) add(files, f, "site:" + BackupZip.stem(f), media);
             for (Path f : BackupZip.listFiles(Layout.dir("library"))) add(files, f, "library:" + BackupZip.stem(f), media);
             for (String d : List.of("site-marks", "site-settings", "site-icons", "templates")) addTree(files, Layout.dir(d), "extra", media);   // templates: your own blocks and templates
-            for (Path d : AddOns.backupDirs()) addTree(files, d, "addon-extra", media);   // (2026-12-09) an add-on's own catalog (the cover maker's templates)
+            for (Path d : AddOnData.backupDirs()) addTree(files, d, "addon-extra", media);   // (2026-12-09) an add-on's own catalog (the cover maker's templates)
             add(files, Store.layoutPath(), "extra", media);
             add(files, Store.settingsPath(), "extra", media);
         }
@@ -180,7 +166,7 @@ final class BackupExport {
             try {
                 sealed = BackupZip.crypt(Cipher.ENCRYPT_MODE, plain, pass, salt, iv, Backup.ITERATIONS);
             } catch (GeneralSecurityException e) {
-                return Api.Resp.err(500, "Couldn't seal the sign-ins: " + e.getMessage());
+                return Resp.err(500, "Couldn't seal the sign-ins: " + e.getMessage());
             } finally {
                 Arrays.fill(plain, (byte) 0);
             }
@@ -226,7 +212,7 @@ final class BackupExport {
         if (Boolean.TRUE.equals(body.get("reveal"))) U.run("open", "-R", dst.toString());
         Map<String, Object> count = U.map(manifest.get("connections_count"));
         long nConn = (long) (U.num(count, "instagram") + U.num(count, "youtube"));
-        return Api.Resp.ok(U.obj("file", Store.udRel(dst), "name", dst.getFileName().toString(), "size", Files.size(dst),
+        return Resp.ok(U.obj("file", Store.udRel(dst), "name", dst.getFileName().toString(), "size", Files.size(dst),
                 "projects", (long) pids.size(), "videos", (long) rids.size(), "connections", nConn));
     }
 

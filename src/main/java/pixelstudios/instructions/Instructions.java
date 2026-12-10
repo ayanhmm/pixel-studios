@@ -1,8 +1,9 @@
 package pixelstudios.instructions;
 
-import pixelstudios.Api;
-import pixelstudios.CardLibrary;
-import pixelstudios.Store;
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.catalog.CardLibrary;
+import pixelstudios.store.Store;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
@@ -94,18 +95,18 @@ public final class Instructions {
         } catch (IOException e) { System.err.println("Couldn't tidy project-instructions/: " + e.getMessage()); }
     }
 
-    public static Api.Resp route(Api.Req q) {
+    public static Resp route(Req q) {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("instructions")) return null;
         if (p.size() == 1 && q.method().equals("GET")) {
             String pid = q.query().getOrDefault("project", "");   // ?project=<id>: that project's own, as an agent reads them
             if (!pid.isEmpty()) {
-                if (!Store.PROJECTS.containsKey(pid)) return Api.Resp.err(404, "No such project.");
+                if (!Store.PROJECTS.containsKey(pid)) return Resp.err(404, "No such project.");
                 List<Object> mine = new java.util.ArrayList<>();
                 for (Object o : list()) if (U.str(U.map(o), "project").equals(pid)) mine.add(o);
-                return Api.Resp.ok(U.obj("instructions", mine, "enabled_text", projectText(pid), "file", Store.udRel(projectTextPath(pid)), "owner_file", Store.udRel(textPath())));
+                return Resp.ok(U.obj("instructions", mine, "enabled_text", projectText(pid), "file", Store.udRel(projectTextPath(pid)), "owner_file", Store.udRel(textPath())));
             }
-            return Api.Resp.ok(U.obj("instructions", list(), "topics", topics(), "enabled_text", enabledText(), "file", Store.udRel(textPath())));
+            return Resp.ok(U.obj("instructions", list(), "topics", topics(), "enabled_text", enabledText(), "file", Store.udRel(textPath())));
         }
         return LIB.route(q);
     }

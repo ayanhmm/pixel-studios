@@ -1,25 +1,15 @@
-package pixelstudios;
+package pixelstudios.addons.filmeditor.export;
 
+import pixelstudios.addons.filmeditor.validation.FilmDocCheck;
 import pixelstudios.util.U;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.DirectoryStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.security.MessageDigest;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 /** Where a placed piece sits on the frame, and each track's sound. */
-final class FilmPlacement {
+public final class FilmPlacement {
     // ------------------------------------------------------------ (2026-12-08, Ayan) a piece placed on the frame
     /* A piece on a video track may be moved and sized on the frame (box {x, y, w, h}: its place, fractions of the frame;
      * none = the whole frame), have its edges cut off (crop {l, t, r, b}: fractions of its own picture) and be cut into
@@ -98,7 +88,7 @@ final class FilmPlacement {
     }
 
     /** What's wrong with a piece's place, crop and shape, or null. */
-    static String placeError(Map<String, Object> it, String kind) {
+    public static String placeError(Map<String, Object> it, String kind) {
         boolean any = it.get("box") != null || it.get("crop") != null || it.get("shape") != null || it.get("round") != null;
         if (any && !"video".equals(kind)) return "only a piece on a video track has a place, crop or shape";
         if (it.get("box") != null) {

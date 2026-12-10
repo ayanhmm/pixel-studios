@@ -1,4 +1,4 @@
-// The Prop maker's generator, run for real (called by api_test.py): every recipe builds a valid .glb at its defaults, at its
+// The Prop maker's generator, run for real (called by tests/run.sh): every recipe builds a valid .glb at its defaults, at its
 // extremes and at random settings; the expression reader refuses what isn't arithmetic; a damaged recipe says what is wrong.
 import fs from "fs"; import vm from "vm"; import path from "path"; import os from "os"; import assert from "assert"; import { fileURLToPath, pathToFileURL } from "url";
 const here = path.dirname(fileURLToPath(import.meta.url)), mm = path.join(here, ".."), player = path.join(mm, "../../page"), vendor = path.join(player, "vendor");

@@ -1,5 +1,5 @@
 // Pixel Studios page checks (code review 2026-12-02 #37). Loaded only when the page is opened with ?selftest=1: the
-// test suite (tests/api_test.py, group page_checks) opens it in headless Chrome against its own test server and reads
+// test suite (tests/run.sh, group page_checks) opens it in headless Chrome against its own test server and reads
 // the result from <pre id="selftest-out">. It uses the page's own functions (static/js/), and changes no data.
 import page_basics from "./page-basics.js";
 import scene_drawing from "./scene-drawing.js";

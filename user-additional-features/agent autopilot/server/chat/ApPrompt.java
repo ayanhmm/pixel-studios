@@ -1,34 +1,32 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.chat;
 
+import pixelstudios.addons.autopilot.ApData;
+import pixelstudios.addons.autopilot.tools.ApResources;
+import pixelstudios.addons.autopilot.tools.ApToolOffering;
 import pixelstudios.instructions.Instructions;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.LinkedBlockingQueue;
-import pixelstudios.ApTools.*;
-import pixelstudios.ApChat.*;
-import static pixelstudios.ApTools.*;
-import static pixelstudios.ApChat.*;
-import static pixelstudios.ApRouteTools.*;
-import static pixelstudios.ApToolOffering.*;
-import static pixelstudios.ApResources.*;
-import static pixelstudios.ApDocFixes.*;
-import static pixelstudios.ApOwnerActions.*;
-import static pixelstudios.ApWriteDocument.*;
-import static pixelstudios.ApSpending.*;
-import static pixelstudios.ApTurn.*;
-import static pixelstudios.ApPageJobs.*;
+import pixelstudios.addons.autopilot.ApTools.*;
+import pixelstudios.addons.autopilot.ApChat.*;
+import static pixelstudios.addons.autopilot.ApTools.*;
+import static pixelstudios.addons.autopilot.ApChat.*;
+import static pixelstudios.addons.autopilot.tools.ApRouteTools.*;
+import static pixelstudios.addons.autopilot.tools.ApToolOffering.*;
+import static pixelstudios.addons.autopilot.tools.ApResources.*;
+import static pixelstudios.addons.autopilot.tools.ApDocFixes.*;
+import static pixelstudios.addons.autopilot.chat.ApOwnerActions.*;
+import static pixelstudios.addons.autopilot.chat.ApWriteDocument.*;
+import static pixelstudios.addons.autopilot.chat.ApSpending.*;
+import static pixelstudios.addons.autopilot.chat.ApTurn.*;
+import static pixelstudios.addons.autopilot.chat.ApPageJobs.*;
 
 /** Auto-pilot: auto-pilot's standing instructions to the model, and how big a request is. */
-final class ApPrompt {
+public final class ApPrompt {
     private ApPrompt() {}
 
     // ------------------------------------------------------------ the loop
@@ -71,7 +69,7 @@ final class ApPrompt {
         return s.toString();
     }
 
-    static long estimate(String system, List<Map<String, Object>> msgs, List<Map<String, Object>> tools) {
+    public static long estimate(String system, List<Map<String, Object>> msgs, List<Map<String, Object>> tools) {
         long chars = system.length() + Json.write(tools).length();
         for (Map<String, Object> m : msgs) chars += U.str(m, "text").length() + Json.write(m.get("calls") == null ? "" : m.get("calls")).length() + 20;
         return chars / 4 + 50;

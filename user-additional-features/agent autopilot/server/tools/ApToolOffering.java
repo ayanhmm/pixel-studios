@@ -1,33 +1,30 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.tools;
 
-import pixelstudios.instructions.Instructions;
-import pixelstudios.util.Json;
+import pixelstudios.addons.autopilot.ApChat;
+import pixelstudios.addons.autopilot.ApData;
+import pixelstudios.addons.AddOns;
 import pixelstudios.util.U;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import pixelstudios.ApTools.*;
-import pixelstudios.ApChat.*;
-import static pixelstudios.ApTools.*;
-import static pixelstudios.ApChat.*;
-import static pixelstudios.ApRouteTools.*;
-import static pixelstudios.ApResources.*;
-import static pixelstudios.ApDocFixes.*;
-import static pixelstudios.ApOwnerActions.*;
-import static pixelstudios.ApPrompt.*;
-import static pixelstudios.ApWriteDocument.*;
-import static pixelstudios.ApSpending.*;
-import static pixelstudios.ApTurn.*;
-import static pixelstudios.ApPageJobs.*;
+import pixelstudios.addons.autopilot.ApTools.*;
+import pixelstudios.addons.autopilot.ApChat.*;
+import static pixelstudios.addons.autopilot.ApTools.*;
+import static pixelstudios.addons.autopilot.ApChat.*;
+import static pixelstudios.addons.autopilot.tools.ApRouteTools.*;
+import static pixelstudios.addons.autopilot.tools.ApResources.*;
+import static pixelstudios.addons.autopilot.tools.ApDocFixes.*;
+import static pixelstudios.addons.autopilot.chat.ApOwnerActions.*;
+import static pixelstudios.addons.autopilot.chat.ApPrompt.*;
+import static pixelstudios.addons.autopilot.chat.ApWriteDocument.*;
+import static pixelstudios.addons.autopilot.chat.ApSpending.*;
+import static pixelstudios.addons.autopilot.chat.ApTurn.*;
+import static pixelstudios.addons.autopilot.chat.ApPageJobs.*;
 
 /** Auto-pilot: which tools there are (from the installed groups) and which a chat is offered; load_tools. */
-final class ApToolOffering {
+public final class ApToolOffering {
     private ApToolOffering() {}
 
     /** The groups' folders that are installed (an add-on with a problem, e.g. not built, doesn't count). */
@@ -36,14 +33,14 @@ final class ApToolOffering {
         for (AddOns.AddOn a : AddOns.ON.values()) if (a.problem() == null && a.server() instanceof Part p) out.add(p);
         return out;
     }
-    static List<Tool> tools() {
+    public static List<Tool> tools() {
         List<Tool> out = new ArrayList<>();
         for (Part p : parts()) out.addAll(p.tools());
         if (!out.isEmpty()) out.add(LOAD);
         return out;
     }
     /** Groups that have at least one tool installed. */
-    static Set<String> installed() {
+    public static Set<String> installed() {
         Set<String> out = new LinkedHashSet<>();
         for (Tool t : tools()) if (t != LOAD) out.add(t.group());
         return out;
@@ -54,7 +51,7 @@ final class ApToolOffering {
      * starts with the everyday groups; the rest are loaded when the task needs them (load_tools), and stay for that chat.
      */
     static final Set<String> CORE = Set.of("reading", "guides", "pictures", "drafting", "creating");
-    static final Tool LOAD = new Tool("load_tools", "tools", "Load more groups of tools for this chat when the task needs them (they stay loaded). The groups are listed in your instructions under “More tools”.",
+    public static final Tool LOAD = new Tool("load_tools", "tools", "Load more groups of tools for this chat when the task needs them (they stay loaded). The groups are listed in your instructions under “More tools”.",
             schema("groups", "array", "Group ids, e.g. [\"drawing\", \"templates\"]", true));
 
     /** The groups a chat can load: installed, not core, not set to never. */
@@ -67,13 +64,13 @@ final class ApToolOffering {
     }
 
     /** The "More tools" lines for the chat model's instructions. */
-    static String moreTools(Map<String, Object> settings, List<Object> loaded) {
+    public static String moreTools(Map<String, Object> settings, List<Object> loaded) {
         StringBuilder b = new StringBuilder();
         for (Group g : loadable(settings)) b.append("- ").append(g.id()).append(loaded.contains(g.id()) ? " (loaded)" : "").append(": ").append(g.name()).append(". ").append(g.what()).append("\n");
         return b.toString();
     }
 
-    static Out loadTools(ApChat.Ctx ctx, Map<String, Object> a) {
+    public static Out loadTools(ApChat.Ctx ctx, Map<String, Object> a) {
         Map<String, Object> s = ApData.settings();
         List<String> ok = new ArrayList<>(), bad = new ArrayList<>();
         Set<String> can = new LinkedHashSet<>();
@@ -98,15 +95,15 @@ final class ApToolOffering {
         return ok.isEmpty() ? Out.err("Can't load " + whyText + ". You can load: " + can + ".")
                 : Out.ok("Loaded " + ok + (bad.isEmpty() ? "" : " (not " + whyText + ")") + ". Their tools are yours from your next step: " + String.join(", ", names) + ".");
     }
-    static Part partOf(String tool) {
+    public static Part partOf(String tool) {
         for (Part p : parts()) for (Tool t : p.tools()) if (t.name().equals(tool)) return p;
         return null;
     }
 
-    static Tool tool(String name) { for (Tool t : tools()) if (t.name().equals(name)) return t; return null; }
+    public static Tool tool(String name) { for (Tool t : tools()) if (t.name().equals(name)) return t; return null; }
 
     /** allowed | ask | never for a tool: its own setting, else its group's. The pause switch makes every tool wait. */
-    static String mode(Map<String, Object> settings, Tool t) {
+    public static String mode(Map<String, Object> settings, Tool t) {
         if (t == LOAD) return "allowed";
         Map<String, Object> perm = U.map(settings.get("permissions"));
         String own = U.str(perm, "tool:" + t.name());
@@ -118,7 +115,7 @@ final class ApToolOffering {
     static List<Map<String, Object>> offered(Map<String, Object> settings) { return offered(settings, null); }
 
     /** loaded: the groups this chat loaded (null = every group, as before). */
-    static List<Map<String, Object>> offered(Map<String, Object> settings, List<Object> loaded) {
+    public static List<Map<String, Object>> offered(Map<String, Object> settings, List<Object> loaded) {
         List<Map<String, Object>> out = new ArrayList<>();
         for (Tool t : tools()) {
             if (mode(settings, t).equals("never")) continue;
@@ -130,7 +127,7 @@ final class ApToolOffering {
     }
 
     /** A one-line description of a call for the chat ("Imported a draft into video r-1a2b3c"). */
-    static String summary(String name, Map<String, Object> a) {
+    public static String summary(String name, Map<String, Object> a) {
         Part p = partOf(name);
         String s = p == null ? null : p.summary(name, a);
         return s == null ? name : s;

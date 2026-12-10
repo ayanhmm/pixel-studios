@@ -1,5 +1,11 @@
-package pixelstudios;
+package pixelstudios.addons.openapis.commons.videos;
 
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.addons.openapis.commons.Commons;
+import pixelstudios.addons.AddOns;
+import pixelstudios.app.ApiState;
+import pixelstudios.store.Store;
 import pixelstudios.config.Config;
 import pixelstudios.util.Net;
 import pixelstudios.util.U;
@@ -11,7 +17,7 @@ import java.util.Map;
 public final class CommonsVideosAddOn implements AddOns.Server, AddOns.OpenApi {
     static final String VIDEOS = "wikimedia-commons-videos";
 
-    @Override public Api.Resp ask(Api.Req q) {
+    @Override public Resp ask(Req q) {
         if (q.is("GET", "commons", "search") && "video".equals(q.query().get("type"))) return Commons.search(q.query());
         if (q.is("POST", "videos", "commons")) return ApiState.withAlias(CommonsVideos.save(q.body()), "video", Store.VIDEOS, q.body());
         return null;
@@ -38,7 +44,7 @@ public final class CommonsVideosAddOn implements AddOns.Server, AddOns.OpenApi {
 
     @Override public Map<String, String> fixed(String via) { return Map.of("type", "video"); }
 
-    @Override public Api.Resp search(String via, Map<String, String> q) { return Commons.search(q); }
+    @Override public Resp search(String via, Map<String, String> q) { return Commons.search(q); }
 
     /** A video is looked at as its smallest copy. */
     @Override public AddOns.Found file(String via, Map<String, Object> x) throws IOException {
@@ -49,7 +55,7 @@ public final class CommonsVideosAddOn implements AddOns.Server, AddOns.OpenApi {
     }
 
     /** With the video search's quality, start and length. */
-    @Override public Api.Resp keep(String via, Map<String, Object> x, String prompt, Map<String, Object> o) {
+    @Override public Resp keep(String via, Map<String, Object> x, String prompt, Map<String, Object> o) {
         return CommonsVideos.save(U.obj("title", U.str(x, "title"), "quality", U.truthy(o, "quality") ? U.str(o, "quality") : "480",
                 "start", U.truthy(o, "start") ? U.str(o, "start") : "0", "length", U.truthy(o, "length") ? U.str(o, "length") : "30", "q", prompt, "allow", true));
     }

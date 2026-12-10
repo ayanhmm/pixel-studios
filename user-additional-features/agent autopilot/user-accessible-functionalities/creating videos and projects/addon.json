@@ -2,5 +2,5 @@
   "id": "autopilot-creating",
   "name": "Auto-pilot: creating videos and projects",
   "what": "Lets Auto-pilot make new videos and projects from drafts, and import a draft into an existing video (a chat's Revert puts them back). Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
-  "server": "pixelstudios.ApCreateTools"
+  "server": "pixelstudios.addons.autopilot.creating.ApCreateTools"
 }

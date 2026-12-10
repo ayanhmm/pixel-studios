@@ -1,8 +1,7 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot;
 
 import pixelstudios.util.U;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -17,14 +16,14 @@ import java.util.Map;
  * that long and tries again, up to three rounds, instead of failing the chat. Unlike FreeLLMAPI every switch is shown in
  * the chat with its reason.
  */
-final class ApRouter {
+public final class ApRouter {
     private ApRouter() {}
 
     /** A model the router may use: its provider, the model, and the provider/model key. */
-    record Pick(Map<String, Object> provider, Map<String, Object> model, String pm, boolean paid) {}
+    public record Pick(Map<String, Object> provider, Map<String, Object> model, String pm, boolean paid) {}
 
     /** What a call did: the answer and the pick that gave it, or why nothing could (need = "paid" when only a paid model is left and the owner must say yes). */
-    record Result(ApLlm.Answer answer, Pick pick, String failure, String need, Pick needPick) {}
+    public record Result(ApLlm.Answer answer, Pick pick, String failure, String need, Pick needPick) {}
 
     /** Told about each switch and skip, for the chat. */
     interface Notes { void note(String kind, String text); }
@@ -33,7 +32,7 @@ final class ApRouter {
     interface PaidGate { boolean allowed(Pick p); }
 
     /** The candidates of a job, in order: its own list, else Talking and planning's, else every model there is (on this Mac first, then free, then paid). */
-    static List<Pick> candidates(String job) {
+    public static List<Pick> candidates(String job) {
         Map<String, Object> s = ApData.settings();
         List<Object> order = U.list(U.map(s.get("jobs")).get(job));
         if (order.isEmpty()) order = U.list(U.map(s.get("jobs")).get("talking"));
@@ -77,7 +76,7 @@ final class ApRouter {
 
     /** Remembers for a week that a model can't do something (tools, vision), so it isn't asked again. */
     static void learnCant(String pm, String what) {
-        update(pm, m -> { Map<String, Object> c = U.map(m.get("cant")); c.put(what, U.obj("until", U.now() + 7 * 24 * 3600.0, "at", U.stamp())); m.put("cant", c); });
+        ApRouterNotes.update(pm, m -> { Map<String, Object> c = U.map(m.get("cant")); c.put(what, U.obj("until", U.now() + 7 * 24 * 3600.0, "at", U.stamp())); m.put("cant", c); });
     }
 
     static List<Pick> allPicks() {
@@ -92,19 +91,19 @@ final class ApRouter {
         return out;
     }
 
-    static String label(Pick p) { return U.str(p.provider(), "name") + " · " + (U.str(p.model(), "label").isBlank() ? U.str(p.model(), "id") : U.str(p.model(), "label")); }
+    public static String label(Pick p) { return U.str(p.provider(), "name") + " · " + (U.str(p.model(), "label").isBlank() ? U.str(p.model(), "id") : U.str(p.model(), "label")); }
 
     /** Why this model can't take this call now, or null. */
-    static String unfit(Pick p, boolean needTools, boolean needPictures, long tokens) {
+    public static String unfit(Pick p, boolean needTools, boolean needPictures, long tokens) {
         if (!ApData.local(p.provider()) && !ApData.hasKey(U.str(p.provider(), "id"))) return "no key";
         if (needPictures && !U.truthy(p.model(), "vision")) return "can't see pictures";
         if (needTools && p.model().containsKey("tools") && !U.truthy(p.model(), "tools")) return "can't use tools";
         // (2026-12-09, Ayan: know what each model can do before asking it) what an earlier refusal taught: kept for a week
-        Map<String, Object> cant = U.map(limit(p.pm()).get("cant"));
+        Map<String, Object> cant = U.map(ApRouterNotes.limit(p.pm()).get("cant"));
         if (needTools && U.num(U.map(cant.get("tools")), "until") > U.now()) return "can't use tools (learned)";
         if (needPictures && U.num(U.map(cant.get("vision")), "until") > U.now()) return "can't see pictures (learned)";
         long ctx = (long) U.num(p.model(), "context");
-        Map<String, Object> lim = limit(p.pm());
+        Map<String, Object> lim = ApRouterNotes.limit(p.pm());
         if (U.num(lim, "context") > 0) ctx = ctx > 0 ? Math.min(ctx, (long) U.num(lim, "context")) : (long) U.num(lim, "context");
         if (ctx > 0 && tokens > ctx * 0.9) return "the chat is too long for it (" + ctx + " tokens)";
         double until = U.num(lim, "until");
@@ -148,7 +147,7 @@ final class ApRouter {
         for (Pick p : list) {
             String bad = unfit(p, needTools, needPictures, tokens);
             if (bad != null) {
-                long left = (long) ((U.num(limit(p.pm()), "until") - U.now()) * 1000);
+                long left = (long) ((U.num(ApRouterNotes.limit(p.pm()), "until") - U.now()) * 1000);
                 if (bad.startsWith("resting") && left > 0 && left <= SHORT_WAIT_MS) shortest = Math.min(shortest, left);
                 why.add(label(p) + ": " + bad); continue;
             }
@@ -163,23 +162,23 @@ final class ApRouter {
             long started = System.currentTimeMillis();
             try {
                 ApLlm.Answer a = callWithKeys(p.provider(), U.str(p.model(), "id"), ask, 300);
-                learn(p.pm(), a.headers());
+                ApRouterNotes.learn(p.pm(), a.headers());
                 double cost = (a.tokensIn() * U.num(p.model(), "price_in") + a.tokensOut() * U.num(p.model(), "price_out")) / 1_000_000.0;
                 ApData.addUsage(p.pm(), job, a.tokensIn() > 0 ? a.tokensIn() : tokens, a.tokensOut(), cost);
-                clearHits(p.pm());
+                ApRouterNotes.clearHits(p.pm());
                 String wrong = check == null ? null : check.apply(a);
                 if (wrong != null) { score(p.pm(), job, false); why.add(label(p) + ": " + wrong); continue; }
                 score(p.pm(), job, true);
                 notes.note("served", label(p) + " · " + (System.currentTimeMillis() - started) + " ms");
                 return new Result(a, p, null, null, null);
             } catch (ApLlm.Fail f) {
-                learn(p.pm(), f.headers);
-                why.add(label(p) + ": " + reason(f));
+                ApRouterNotes.learn(p.pm(), f.headers);
+                why.add(label(p) + ": " + ApRouterNotes.reason(f));
                 if (!f.kind.equals("limit") && !f.kind.equals("auth")) score(p.pm(), job, false);
                 if (f.kind.equals("limit") && f.retryMs > 0 && f.retryMs <= SHORT_WAIT_MS) shortest = Math.min(shortest, f.retryMs);
                 switch (f.kind) {
                     case "limit" -> {
-                        rest(p.pm(), f.retryMs, "limit reached");
+                        ApRouterNotes.rest(p.pm(), f.retryMs, "limit reached");
                         // (2026-12-09, found testing on FreeLLMAPI) two models of one provider saying the same wait = a limit on the
                         // whole provider: rest its other models too instead of asking each (every ask made its shared limit longer)
                         String prov = U.str(p.provider(), "id");
@@ -187,16 +186,16 @@ final class ApRouter {
                         // only short waits (a rate window): a daily quota ends at the same time for every model but is each model's own
                         // (found testing Google AI Studio: two models out for the day rested all its models, and FreeLLMAPI's Claude, until 13:30)
                         if (before != null && f.retryMs > 0 && f.retryMs <= SHORT_WAIT_MS && Math.abs(before - f.retryMs) <= 5000)
-                            for (Pick o : list) if (U.str(o.provider(), "id").equals(prov) && U.num(limit(o.pm()), "until") < U.now()) restShared(o.pm(), f.retryMs);
+                            for (Pick o : list) if (U.str(o.provider(), "id").equals(prov) && U.num(ApRouterNotes.limit(o.pm()), "until") < U.now()) ApRouterNotes.restShared(o.pm(), f.retryMs);
                     }
-                    case "auth" -> rest(p.pm(), 5 * 60_000L, "key refused");
-                    case "provider", "network" -> rest(p.pm(), Math.max(f.retryMs, 90_000L), f.kind.equals("network") ? "couldn't reach it" : "its side failed");
-                    case "context" -> learnContext(p.pm(), tokens);
-                    case "missing" -> rest(p.pm(), 60 * 60_000L, "model not found");
+                    case "auth" -> ApRouterNotes.rest(p.pm(), 5 * 60_000L, "key refused");
+                    case "provider", "network" -> ApRouterNotes.rest(p.pm(), Math.max(f.retryMs, 90_000L), f.kind.equals("network") ? "couldn't reach it" : "its side failed");
+                    case "context" -> ApRouterNotes.learnContext(p.pm(), tokens);
+                    case "missing" -> ApRouterNotes.rest(p.pm(), 60 * 60_000L, "model not found");
                     default -> {   // refused, bad: try the next one
                         // (2026-12-09, found testing on FreeLLMAPI: "needs tool calling, but none of your models support tools" was asked again every turn)
                         String msg = String.valueOf(f.getMessage()).toLowerCase(java.util.Locale.ROOT);
-                        if (needTools && msg.contains("tool") && (msg.contains("support") || msg.contains("not available") || msg.contains("unsupported"))) { rest(p.pm(), 6 * 60 * 60_000L, "can't use tools"); learnCant(p.pm(), "tools"); }
+                        if (needTools && msg.contains("tool") && (msg.contains("support") || msg.contains("not available") || msg.contains("unsupported"))) { ApRouterNotes.rest(p.pm(), 6 * 60 * 60_000L, "can't use tools"); learnCant(p.pm(), "tools"); }
                         if (needPictures && (msg.contains("image") || msg.contains("vision") || msg.contains("multimodal")) && (msg.contains("support") || msg.contains("not available") || msg.contains("unsupported") || msg.contains("does not"))) learnCant(p.pm(), "vision");
                     }
                 }
@@ -230,103 +229,13 @@ final class ApRouter {
         throw last;
     }
 
-    static String reason(ApLlm.Fail f) {
-        return switch (f.kind) {
-            case "limit" -> "its limit was reached" + (f.retryMs > 0 ? " (free again in " + Math.max(1, f.retryMs / 1000) + " s)" : "");
-            case "context" -> "the chat is too long for it";
-            case "auth" -> "the key was refused";
-            case "refused" -> "it declined";
-            case "missing" -> "the model wasn't found";
-            case "network" -> "couldn't reach it";
-            case "provider" -> "its side failed (" + f.status + ")";
-            default -> "the request was refused (" + f.status + "): " + U.cut(f.getMessage(), 160);
-        };
-    }
 
     // ------------------------------------------------------------ limits.json: rests and learned limits
-    static Map<String, Object> limit(String pm) { return U.map(ApData.read("limits.json").get(pm)); }
 
-    private static void update(String pm, java.util.function.Consumer<Map<String, Object>> f) {
-        synchronized (ApData.LOCK) {
-            Map<String, Object> all = ApData.read("limits.json");
-            Map<String, Object> m = U.map(all.get(pm));
-            f.accept(m);
-            all.put(pm, m);
-            ApData.write("limits.json", all, false);
-        }
-    }
 
-    /** Rests a model: escalating with each hit the same day, never less than the provider asked. */
-    /** Rests a model for a limit its provider put on all its models (doesn't count as this model's own hit). */
-    static void restShared(String pm, long ms) {
-        update(pm, m -> { m.put("until", U.now() + ms / 1000.0); m.put("reason", "the provider's shared limit"); m.put("at", U.stamp()); });
-    }
 
-    static void rest(String pm, long retryMs, String reason) {
-        update(pm, m -> {
-            long hits = ApData.today().equals(U.str(m, "day")) ? (long) U.num(m, "hits") + 1 : 1;
-            long step = hits <= 1 ? 2 * 60_000L : hits == 2 ? 10 * 60_000L : hits == 3 ? 60 * 60_000L : 24 * 60 * 60_000L;
-            // (2026-12-09, found testing on FreeLLMAPI) a limit that says when it's free again ("free again in 2 s") rests
-            // exactly that long: the 2 min → 10 min → 1 h → a day steps are only for limits that don't say
-            if (!reason.equals("limit reached") || retryMs > 0) step = Math.max(retryMs, 1000L);
-            long ms = Math.min(Math.max(step, retryMs), 24 * 60 * 60_000L);
-            m.put("day", ApData.today());
-            m.put("hits", hits);
-            m.put("until", U.now() + ms / 1000.0);
-            m.put("reason", reason);
-            m.put("at", U.stamp());
-        });
-    }
 
-    private static void clearHits(String pm) {
-        Map<String, Object> m = limit(pm);
-        if (U.num(m, "until") > 0 && U.num(m, "until") <= U.now()) update(pm, x -> { x.remove("until"); x.remove("reason"); });
-    }
 
-    private static void learnContext(String pm, long tokens) {
-        if (tokens > 1000) update(pm, m -> m.put("context", (long) Math.min(U.num(m, "context") > 0 ? U.num(m, "context") : Long.MAX_VALUE, tokens * 0.8)));
-    }
 
-    /** What the providers' headers say about the limits (OpenAI style x-ratelimit-*, Anthropic anthropic-ratelimit-*):
-     *  kept for the Usage tab; a model with no requests left rests until its reset. */
-    static void learn(String pm, Map<String, String> h) {
-        if (h == null || h.isEmpty()) return;
-        String lim = h.getOrDefault("x-ratelimit-limit-requests", h.getOrDefault("anthropic-ratelimit-requests-limit", ""));
-        String rem = h.getOrDefault("x-ratelimit-remaining-requests", h.getOrDefault("anthropic-ratelimit-requests-remaining", ""));
-        String remTok = h.getOrDefault("x-ratelimit-remaining-tokens", h.getOrDefault("anthropic-ratelimit-tokens-remaining", ""));
-        if (lim.isBlank() && rem.isBlank() && remTok.isBlank()) return;
-        long resetMs = ApLlm.retryMs(h, "");
-        update(pm, m -> {
-            if (lim.matches("\\d+")) m.put("limit_requests", Long.parseLong(lim));
-            if (rem.matches("\\d+")) m.put("remaining_requests", Long.parseLong(rem));
-            if (remTok.matches("\\d+")) m.put("remaining_tokens", Long.parseLong(remTok));
-            m.put("seen", U.stamp());
-            if ("0".equals(rem) && resetMs > 0) { m.put("until", U.now() + resetMs / 1000.0); m.put("reason", "no requests left"); }
-        });
-    }
 
-    /** For the Usage tab: each model with what's known of its limits and today's use, and when it will run out at this pace. */
-    static List<Object> outlook() {
-        List<Object> out = new ArrayList<>();
-        Map<String, Object> today = ApData.usageToday(), limits = ApData.read("limits.json");
-        for (Pick p : allPicks()) {
-            Map<String, Object> u = U.map(today.get(p.pm())), l = U.map(limits.get(p.pm()));
-            long used = (long) U.num(u, "requests"), rpd = (long) U.num(p.model(), "rpd");
-            Map<String, Object> o = new LinkedHashMap<>(U.obj("pm", p.pm(), "label", label(p), "paid", p.paid(), "requests", used,
-                    "tokens_in", (long) U.num(u, "tokens_in"), "tokens_out", (long) U.num(u, "tokens_out"), "cost", U.num(u, "cost"), "jobs", U.map(u.get("jobs"))));
-            if (rpd > 0) o.put("rpd", rpd);
-            if (l.containsKey("remaining_requests")) o.put("remaining_requests", l.get("remaining_requests"));
-            if (l.containsKey("limit_requests")) o.put("limit_requests", l.get("limit_requests"));
-            if (U.num(l, "until") > U.now()) { o.put("resting_until", clock(U.num(l, "until"))); o.put("resting_why", U.str(l, "reason")); }
-            if (rpd > 0 && used > 1 && !U.str(u, "first").isBlank()) {   // at today's pace, when do its requests run out?
-                try {
-                    double first = java.time.OffsetDateTime.parse(U.str(u, "first")).toEpochSecond(), perSec = used / Math.max(60, U.now() - first);
-                    double left = (rpd - used) / perSec;
-                    if (rpd > used && left < 24 * 3600) o.put("runs_out_at", clock(U.now() + left));
-                } catch (RuntimeException ignored) { /* no pace yet */ }
-            }
-            out.add(o);
-        }
-        return out;
-    }
 }

@@ -1,0 +1,54 @@
+/* Cards without their file yet, and generated ones (2026-11-29) */
+.sc-pic { aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--bg); display: grid; place-items: center; position: relative; }
+.sc-none small, .pc-none small, .bg-none { display: block; font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+.pc-none { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1; font-size: 26px; background: var(--panel2); }
+.bg-none { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; background: var(--panel2); font-size: 11px; }
+.sc-genb { position: absolute; left: 4px; bottom: 4px; font-size: 10px; }
+.sc-gen.on { color: var(--accent); }
+.cq-job.failed { border-left: 3px solid var(--bad); }
+
+/* Cards: every tool on one line (2026-11-29): the remove ✕ sits on the picture's corner */
+.story-card { display: grid; gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); align-content: start; position: relative; }
+.story-card > .row:last-child { flex-wrap: nowrap; gap: 3px; }
+.story-card > .row:last-child .icon-only { width: 28px; min-width: 28px; padding: 0; justify-content: center; }
+.story-card .sc-del, .story-card .vc-del { position: absolute; top: 12px; right: 12px; z-index: 2; background: rgba(0,0,0,.55); color: #fff; border-radius: 50%; width: 22px; height: 22px; }
+.story-card .sc-gen.on, .story-card .vc-gen.on { color: var(--accent); }
+
+/* A picked connection's details under its list (2026-11-29) */
+.conn-info { margin-top: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); font-size: 12px; line-height: 1.5; }
+.conn-info b { font-size: 12.5px; }
+
+.gen-opt-grid { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-end; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.gen-opt-grid select { width: auto; }
+.gen-opt-check { margin: 0; flex-basis: 100%; }
+/* Writing desk: a Visual: line (what's shown, not spoken) and the Notes heading in the outline (2026-11-29) */
+.wd-doc .tk-vis { background: color-mix(in srgb, #5b7fd6 18%, transparent); color: #5b7fd6; }
+.wd-doc .dl-vis { color: var(--muted); font-style: italic; }
+.wd-ol-notes { opacity: .6; }
+/* 2026-11-30: sub-tabs as plain tabs (like a project's), image tabs, the Add pop-up, a tag filter's search, What it needs */
+.sub-nav { border: 1px solid var(--line); border-radius: 12px; margin: 0 0 12px; padding: 6px 6px 0; }
+.sub-nav .re-tab { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.sub-nav .re-tab .muted { font-weight: 500; }
+.img-tabs { border-radius: 10px; margin: -2px 0 0; }
+.img-tabs .re-tab .muted { font-weight: 500; margin-left: 3px; }
+.img-tab-add, .img-tab-ed { color: var(--accent); }
+.add-tabs { margin: 8px 0 12px; border-radius: 10px 10px 0 0; }
+/* Cards to pick from (shared: .choices holding .choice buttons; don't copy). A use sets its own width and extras. */
+.choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
+.choice { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; text-align: left; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel2); color: var(--text); cursor: pointer; }
+.choice:hover { border-color: var(--accent); }
+.choice .muted { font-size: 12px; line-height: 1.4; }
+/* (2026-12-03) Add → Online libraries: a card for each library */
+.lib-choice { font-weight: 400; }
+.lib-choice:focus-visible { border-color: var(--accent); }
+.lib-choice .lib-ic { font-size: 22px; line-height: 1; }
+.add-drop { display: block; padding: 26px 16px; border: 2px dashed var(--line); border-radius: 12px; text-align: center; cursor: pointer; color: var(--accent); font-weight: 600; }
+.add-drop:hover { border-color: var(--accent); }
+.im-tagbar .tag-q { width: 170px; padding: 4px 8px; font-size: 12px; border-radius: 999px; margin-right: 4px; }
+.tp-needs-ed { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; font-size: 13px; }
+.tp-needs-ed label { margin: 0; }
+.tp-needs-ed .muted { grid-column: 1 / -1; }
+.mv-stage { position: relative; width: 220px; aspect-ratio: 9 / 16; margin-top: 8px; border-radius: 10px; overflow: hidden; background: #111; container-type: size; }
+/* Components → Audio, a scene's Transition (2026-11-30) */
+.pa-list { display: grid; gap: 6px; margin-top: 8px; }
+.pa-row { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); }

@@ -100,7 +100,7 @@ public final class MakeMap {
     /** The whole suite once (or just the groups named), with every test server reporting to the tracer. */
     private static void traced(Path out, List<String> only) throws IOException, InterruptedException {
         int jdwp = Proc.freePort(), control = Proc.freePort();
-        ProcessBuilder tracer = Proc.builder("java", Env.ROOT.resolve("tests/MapTracer.java"), jdwp, control, out).redirectErrorStream(true);
+        ProcessBuilder tracer = Proc.builder("java", "-cp", System.getProperty("java.class.path"), MapTracer.class.getName(), jdwp, control, out).redirectErrorStream(true);
         tracer.environment().remove("JDK_JAVA_OPTIONS");
         Process t = tracer.start();
         BufferedReader said = new BufferedReader(new InputStreamReader(t.getInputStream(), StandardCharsets.UTF_8));

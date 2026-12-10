@@ -2,5 +2,5 @@
   "id": "autopilot-building",
   "name": "Auto-pilot: building videos",
   "what": "Lets Auto-pilot make a video's scenes on this Mac (voices, generated cards) and compile it, through an open Auto-pilot page. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
-  "server": "pixelstudios.ApBuildTools"
+  "server": "pixelstudios.addons.autopilot.building.ApBuildTools"
 }

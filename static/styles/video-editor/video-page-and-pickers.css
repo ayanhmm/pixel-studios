@@ -1,0 +1,39 @@
+/* The video page: quieter */
+.clip-prompt > summary { cursor: pointer; margin-top: 6px; }
+.clip .c-desc { margin-top: 6px; font-size: 12px; }
+
+/* Project pickers: folders open and close inside the menu (2026-11-27) */
+.pp-wrap { position: relative; display: inline-block; }
+.pp-btn .avatar { flex: none; }
+.pp-item { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; background: transparent; color: var(--text); font-weight: 400; padding: 5px 8px; border-radius: 6px; }
+.pp-item:hover { background: var(--panel2); filter: none; }
+.pp-item.on { background: color-mix(in srgb, var(--accent) 18%, transparent); font-weight: 600; }
+.pp-menu .size-grp .pp-item { padding-left: 22px; }
+
+/* Script inbox grouped by project */
+.ib-group { margin-top: 12px; }
+.ib-group > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; padding: 10px 14px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.ib-group > .card { margin-left: 14px; }
+
+/* Clip names */
+.c-name { cursor: text; }
+.c-name-in { font: inherit; font-weight: 600; width: 220px; padding: 2px 6px; }
+
+/* Several watermarks on one video */
+.b-list { display: grid; gap: 6px; }
+.b-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
+.b-name { font-size: 13px; font-weight: 600; min-width: 80px; }
+.b-add { width: auto; max-width: 240px; }
+
+.wm-move { width: auto; max-width: 150px; }
+.wm-folder > summary { cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 8px 4px; font-weight: 600; }
+.wm-folder > summary:hover .folder-acts, .wm-folder > summary:focus-within .folder-acts { display: inline-flex; }
+.wm-folder > .folder-empty { margin-left: 18px; }
+.we-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+.we-tab.on, .m-tab.on, .bk-tab.on { border-color: var(--accent); font-weight: 600; }
+.we-tab.own::after, .m-tab.own::after { content: "•"; color: var(--accent); margin-left: 3px; }
+.we-stage-box { display: grid; place-items: center; min-height: 240px; background: var(--panel2); border-radius: 10px; padding: 10px; }
+.we-stage { position: relative; container-type: size; overflow: hidden; border-radius: 6px; max-height: 340px;
+  background: linear-gradient(160deg, #3b4a6b, #1f2a3d 55%, #5a4a3b); }
+.we-sample { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255,255,255,.35); font-size: 12px; }

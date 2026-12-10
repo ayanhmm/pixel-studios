@@ -1,5 +1,9 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.guides;
 
+import pixelstudios.addons.autopilot.ApChat;
+import pixelstudios.addons.autopilot.ApTools;
+import pixelstudios.addons.autopilot.tools.ApResources;
+import pixelstudios.addons.AddOns;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.file.Files;

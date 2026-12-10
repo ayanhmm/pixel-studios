@@ -2,5 +2,5 @@
   "id": "autopilot-images",
   "name": "Auto-pilot: pictures and cards",
   "what": "Lets Auto-pilot tidy Catalog pictures, find open-licence pictures, and set the characters, places and things (cards) of videos and projects. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
-  "server": "pixelstudios.ApImageTools"
+  "server": "pixelstudios.addons.autopilot.picturecards.ApImageTools"
 }

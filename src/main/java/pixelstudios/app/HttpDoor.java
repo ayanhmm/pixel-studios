@@ -1,0 +1,145 @@
+package pixelstudios.app;
+
+import pixelstudios.util.U;
+import pixelstudios.util.Json;
+import pixelstudios.http.Resp;
+import pixelstudios.http.Req;
+import pixelstudios.config.Config;
+import pixelstudios.addons.AddOns;
+import pixelstudios.addons.AddOnData;
+import java.util.Map;
+import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.ArrayList;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.Path;
+import java.nio.file.Files;
+import java.nio.charset.StandardCharsets;
+import java.net.URLDecoder;
+import java.net.URI;
+import java.io.OutputStream;
+import java.io.InputStream;
+import java.io.IOException;
+import com.sun.net.httpserver.HttpExchange;
+
+/** The web server's side of a request: who may ask, calling the API, sending the answer. */
+public final class HttpDoor {
+    private HttpDoor() {}
+
+    static void api(HttpExchange ex, String method, String rawPath) throws IOException {
+        if (!localOnly(ex)) { sendJson(ex, 403, U.obj("error", "Local use only.")); return; }
+        List<String> parts = new ArrayList<>();
+        for (String p : rawPath.split("/")) if (!p.isEmpty()) parts.add(decode(p));
+        parts = parts.subList(1, parts.size());
+        String ctype = String.valueOf(ex.getRequestHeaders().getFirst("Content-Type"));
+        byte[] raw = new byte[0];
+        Path upload = null;
+        String filename = decode(String.valueOf(ex.getRequestHeaders().getFirst("X-Filename")).equals("null") ? "upload.mp4"
+                : ex.getRequestHeaders().getFirst("X-Filename"));
+        String last = parts.isEmpty() ? "" : parts.get(parts.size() - 1);
+        boolean isUpload = method.equals("POST") && (
+                (parts.size() == 5 && parts.get(0).equals("reels") && parts.get(2).equals("clips") && last.equals("upload"))   // a clip's video
+                || (parts.size() == 3 && parts.get(0).equals("projects") && last.equals("picture"))                          // a project's picture
+                || (parts.size() == 3 && parts.get(0).equals("ideas") && last.equals("images"))                              // an idea's picture
+                || (parts.size() == 3 && parts.get(0).equals("watermarks") && last.equals("image"))                            // the watermarks add-on's (without it: its sentence, not "send JSON")
+                || (parts.size() == 4 && parts.get(0).equals("reels") && parts.get(2).equals("thumbnail") && last.equals("upload"))   // a thumbnail
+                || (parts.size() == 3 && parts.get(0).equals("projects") && last.equals("thumbnail"))
+                || (parts.size() == 2 && List.of("audio", "images", "videos").contains(parts.get(0)) && last.equals("upload"))       // Catalog → Audios / Images / Videos
+                || (parts.size() == 4 && parts.get(0).equals("reels") && parts.get(2).equals("captions") && last.equals("upload"))   // a captioned version
+                || (parts.size() == 4 && parts.get(0).equals("images") && parts.get(2).equals("cutout") && last.equals("upload"))   // a picture without its background
+                || (parts.size() == 4 && parts.get(0).equals("images") && parts.get(2).equals("variants") && last.equals("upload"))   // a variant from the Mac (2026-12-03)
+                || (parts.size() == 3 && parts.get(0).equals("sites") && last.equals("icon"))                                    // a site's own icon
+                || (parts.size() == 2 && parts.get(0).equals("backup") && last.equals("inspect"))                                // a backup to bring back
+                || AddOnData.isUpload(method, parts)                                                                               // an add-on's (the voice studio's takes)
+                || (parts.size() == 6 && parts.get(0).equals("reels") && parts.get(4).equals("voice") && last.equals("upload"))  // a scene's voice from the Mac (2026-12-02)
+                || (parts.size() == 5 && List.of("reels", "projects").contains(parts.get(0)) && List.of("images", "story").contains(parts.get(2)) && last.equals("image")));   // a character, place or thing's picture
+        if (isUpload) {   // stream files straight to disk instead of into memory
+            Path dir = Main.uploadsDir();
+            Files.createDirectories(dir);
+            upload = dir.resolve(".incoming-" + U.hex(6) + ".part");
+            try (InputStream in = ex.getRequestBody()) { Files.copy(in, upload, StandardCopyOption.REPLACE_EXISTING); }
+            catch (IOException e) { Files.deleteIfExists(upload); throw e; }   // (code review 2026-12-02 #33) a broken-off upload leaves no part behind
+        } else {
+            try (InputStream in = ex.getRequestBody()) { raw = in.readAllBytes(); }
+        }
+        Map<String, Object> body = new LinkedHashMap<>();
+        // (code review 2026-12-02 #10) a body is JSON sent as JSON: "text/plain; x=json", which any web page may send
+        // without asking, used to be read as JSON too
+        boolean json = ctype.split(";")[0].strip().equalsIgnoreCase("application/json");
+        if (raw.length > 0 && !json) { sendJson(ex, 415, U.obj("error", "Send JSON as Content-Type: application/json.")); return; }
+        if (raw.length > 0 && json) {
+            try {
+                body = Json.parseObject(new String(raw, StandardCharsets.UTF_8));
+            } catch (IllegalArgumentException e) {
+                sendJson(ex, 400, U.obj("error", "Bad JSON"));
+                return;
+            }
+        }
+        try {
+            Resp r = Api.handle(new Req(method, parts, body, raw, upload, filename, query(ex.getRequestURI().getRawQuery()),
+                    "1".equals(ex.getRequestHeaders().getFirst("X-Defer"))));
+            sendJson(ex, r.status(), r.body());
+        } finally {
+            if (upload != null) Files.deleteIfExists(upload);
+        }
+    }
+    static Map<String, String> query(String raw) {
+        Map<String, String> q = new LinkedHashMap<>();
+        if (raw == null || raw.isEmpty()) return q;
+        for (String pair : raw.split("&")) {
+            int eq = pair.indexOf('=');
+            String k = URLDecoder.decode(eq < 0 ? pair : pair.substring(0, eq), StandardCharsets.UTF_8);
+            q.putIfAbsent(k, eq < 0 ? "" : URLDecoder.decode(pair.substring(eq + 1), StandardCharsets.UTF_8));
+        }
+        return q;
+    }
+    /** An outside sign-in sends the browser back here (Google, after YouTube's): its platform's page. */
+    static void signInReturn(HttpExchange ex, Map<String, String> q) throws IOException {
+        if (!localOnly(ex)) { sendJson(ex, 403, U.obj("error", "Local use only.")); return; }
+        for (AddOns.Platform p : AddOns.platforms()) {
+            byte[] page = p.signInReturn(q);
+            if (page != null) { send(ex, 200, "text/html; charset=utf-8", page); return; }
+        }
+        send(ex, 404, "text/html; charset=utf-8", ("<!doctype html><meta charset=utf-8><title>Sign-in</title><p>" + AddOns.NO_PUBLISH + "</p>"
+                + "<p><a href='" + Config.siteUrl() + "'>Back to Pixel Studios</a></p>").getBytes(StandardCharsets.UTF_8));
+    }
+    /** Refuse requests other websites could make through the browser (DNS rebinding / CSRF). */
+    private static boolean ourName(String host) {
+        return host != null && (host.equals("127.0.0.1") || host.equals("localhost") || host.equalsIgnoreCase(Config.host()));
+    }
+    /** Only answer to this Mac's own names (pixelstudios.localhost, localhost, 127.0.0.1), whatever the page asks for. */
+    static boolean knownHost(HttpExchange ex) {
+        String host = String.valueOf(ex.getRequestHeaders().getFirst("Host"));
+        int colon = host.lastIndexOf(':');
+        if (colon > 0 && !host.endsWith("]")) host = host.substring(0, colon);
+        return ourName(host);
+    }
+    static void redirect(HttpExchange ex, String to) throws IOException {
+        ex.getResponseHeaders().set("Location", to);
+        ex.sendResponseHeaders(301, -1);
+    }
+    static boolean localOnly(HttpExchange ex) {
+        if (!knownHost(ex)) return false;
+        String origin = ex.getRequestHeaders().getFirst("Origin");
+        if (origin == null) return true;
+        // (code review 2026-12-02 #10) the studio's own page only: its name AND its port (a page served on this Mac on
+        // another port, a local model's own page or a developer server, used to count as the studio)
+        try {
+            java.net.URI u = java.net.URI.create(origin.trim());
+            int port = u.getPort() == -1 ? ("https".equalsIgnoreCase(u.getScheme()) ? 443 : 80) : u.getPort();
+            return "http".equalsIgnoreCase(u.getScheme()) && ourName(u.getHost()) && port == Config.PORT;
+        } catch (IllegalArgumentException e) { return false; }
+    }
+    static void sendJson(HttpExchange ex, int status, Object body) throws IOException {
+        send(ex, status, "application/json", Json.write(body).getBytes(StandardCharsets.UTF_8));
+    }
+    static void send(HttpExchange ex, int status, String type, byte[] data) throws IOException {
+        ex.getResponseHeaders().set("Content-Type", type);
+        ex.getResponseHeaders().set("Cache-Control", "no-store");
+        ex.sendResponseHeaders(status, data.length == 0 ? -1 : data.length);
+        if (data.length > 0) try (OutputStream os = ex.getResponseBody()) { os.write(data); }
+    }
+    static String decode(String s) {
+        try { return URLDecoder.decode(s.replace("+", "%2B"), StandardCharsets.UTF_8); } catch (IllegalArgumentException e) { return s; }
+    }
+}

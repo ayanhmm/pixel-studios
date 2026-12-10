@@ -1,0 +1,40 @@
+/* ---- The watermark editor page: form, a large canvas, its place */
+.wm-page { display: grid; gap: 10px; }
+.wm-ed-grid { display: grid; grid-template-columns: minmax(220px, 280px) minmax(300px, 1fr) minmax(220px, 280px); gap: 10px; align-items: start; }
+.wm-ed-grid .wm-place { padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+.wm-canvas:not([hidden]) { display: flex !important; }
+.wm-canvas { flex-direction: column; align-items: center; gap: 8px; min-height: 420px; }
+.wm-canvas .we-stage-box { width: 100%; background: transparent; min-height: 380px; }
+.wm-canvas .we-stage { max-height: 62vh; }
+.wm-canvas .we-tab { color: #ddd; }
+@media (max-width: 1000px) { .wm-ed-grid { grid-template-columns: 1fr; } }
+
+/* ---- The video editor: crop & watermark on the monitor, and 👁 to hide what's drawn over the video */
+.re-clip.crop-ed { display: contents; margin: 0; }
+.re-eye { position: absolute; top: 8px; right: 8px; z-index: 3; }
+.re-stage.bare .crop-keep { box-shadow: none; outline-color: transparent; pointer-events: none; }
+.re-stage.bare .crop-keep .h, .re-stage.bare .brand-mark, .re-stage.bare .wm-layer { display: none; }
+.re-stage-note { color: #aaa; font-size: 11px; margin-top: 6px; text-align: center; }
+.re-stage > .crop-stage { position: relative; }
+.re-desk .re-pane-h .ghost { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.split-parts { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; }
+.story-common { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.story-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 2px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; }
+.story-chip img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
+#proj-story .re-sec { padding: 0; border: 0; }
+
+/* ---- a site's watermark per shape; a new project's basics */
+.mark-stage.inherited .mark-box { opacity: .45; border-style: dashed; pointer-events: none; }
+.m-tabs { margin-top: 0; }
+.ep-basics { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.bk-projects { display: grid; gap: 4px; max-height: 240px; overflow: auto; margin: 6px 0 10px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+.vcard-pic:not(:has(video)) { aspect-ratio: 16/7; }
+
+/* ---- Pop-ups: × at the top right; "Save your changes?" (2026-11-27) */
+#modal { position: relative; }
+.modal-x { position: absolute; top: 10px; right: 10px; z-index: 2; width: 30px; height: 30px; padding: 0; border-radius: 50%; font-size: 20px; line-height: 1;
+  background: transparent; color: var(--muted); border: 1px solid transparent; display: grid; place-items: center; font-weight: 400; }
+.modal-x:hover { color: var(--text); border-color: var(--line); background: var(--panel2); filter: none; }
+#modal-body > h2:first-child, #modal-body > .site-pop:first-child { padding-right: 36px; }
+#ask-save { width: min(400px, 90vw); }
+

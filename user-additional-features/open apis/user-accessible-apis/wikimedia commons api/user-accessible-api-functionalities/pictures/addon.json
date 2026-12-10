@@ -2,6 +2,6 @@
   "id": "wikimedia-commons-pictures",
   "name": "Wikimedia Commons pictures",
   "what": "Free pictures and SVG drawings from Wikimedia Commons (no account or key): search and save them with their licence and credit; Generate can fetch them.",
-  "server": "pixelstudios.CommonsPicturesAddOn",
+  "server": "pixelstudios.addons.openapis.commons.pictures.CommonsPicturesAddOn",
   "scripts": ["page/commons-pictures.js"]
 }

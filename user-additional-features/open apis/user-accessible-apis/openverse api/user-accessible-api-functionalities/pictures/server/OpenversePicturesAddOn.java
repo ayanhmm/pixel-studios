@@ -1,5 +1,11 @@
-package pixelstudios;
+package pixelstudios.addons.openapis.openverse.pictures;
 
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.addons.openapis.openverse.Openverse;
+import pixelstudios.addons.AddOns;
+import pixelstudios.app.ApiState;
+import pixelstudios.store.Store;
 import pixelstudios.config.Config;
 import pixelstudios.util.U;
 import java.io.IOException;
@@ -10,7 +16,7 @@ import java.util.Map;
 public final class OpenversePicturesAddOn implements AddOns.Server, AddOns.OpenApi {
     static final String PICTURES = "openverse-images";
 
-    @Override public Api.Resp ask(Api.Req q) {
+    @Override public Resp ask(Req q) {
         if (q.is("GET", "openverse", "images", "search")) return OpenversePictures.imageSearch(q.query());
         if (q.is("POST", "openverse", "images", "save")) return ApiState.withAlias(OpenversePictures.imageSave(q.body()), "image", Store.IMAGES, q.body());
         if (q.is("GET", "openverse", "related") && "images".equals(q.query().get("kind"))) return Openverse.related("images", q.query(), OpenversePictures::imageOut);
@@ -30,14 +36,14 @@ public final class OpenversePicturesAddOn implements AddOns.Server, AddOns.OpenA
     /** (code review 2026-12-08 #47) its website for the page's link, from settings.txt (openverseSite). */
     @Override public Map<String, Object> config() { return Map.of("openverse_site", Config.get("openverseSite")); }
 
-    @Override public Api.Resp search(String via, Map<String, String> q) { return OpenversePictures.imageSearch(q); }
+    @Override public Resp search(String via, Map<String, String> q) { return OpenversePictures.imageSearch(q); }
 
     @Override public AddOns.Found file(String via, Map<String, Object> x) throws IOException {
         AddOns.Found f = AddOns.OpenApi.super.file(via, x);
         return new AddOns.Found(f.url(), U.str(x, "title"), f.ext());
     }
 
-    @Override public Api.Resp keep(String via, Map<String, Object> x, String prompt, Map<String, Object> opts) {
+    @Override public Resp keep(String via, Map<String, Object> x, String prompt, Map<String, Object> opts) {
         return OpenversePictures.imageSave(U.obj("id", U.str(x, "id"), "allow", true));
     }
 }

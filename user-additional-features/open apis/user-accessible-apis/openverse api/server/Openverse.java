@@ -1,5 +1,6 @@
-package pixelstudios;
+package pixelstudios.addons.openapis.openverse;
 
+import pixelstudios.http.Resp;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.Net;
@@ -15,17 +16,17 @@ import java.util.function.UnaryOperator;
  * settings.txt), licences and their warnings, the filters both searches take, and "more like this". The studio itself
  * has none of it. GET /api/openverse/related?kind=audio|images&amp;id= (more like one result).
  */
-final class Openverse {
+public final class Openverse {
     private Openverse() {}
 
     static final List<String> SAFE = List.of("cc0", "pdm", "by");
 
-    static String api() { return Config.get("openverseApi").replaceAll("/+$", ""); }
+    public static String api() { return Config.get("openverseApi").replaceAll("/+$", ""); }
 
-    static boolean safe(String license) { return SAFE.contains(license.toLowerCase(Locale.ROOT)); }
+    public static boolean safe(String license) { return SAFE.contains(license.toLowerCase(Locale.ROOT)); }
 
     /** Why a licence needs care before posting, or "" for a safe one. */
-    static String warning(String license) {
+    public static String warning(String license) {
         String l = license.toLowerCase(Locale.ROOT), out = "";
         if (l.contains("nc")) out += "Non-commercial: not for monetised videos. ";
         if (l.contains("nd")) out += "No changes allowed: trimming, looping or lowering it under a voice may count as changing it. ";
@@ -33,7 +34,7 @@ final class Openverse {
         return out.strip();
     }
 
-    static Map<String, Object> getJson(String url) throws Net.PubError {
+    public static Map<String, Object> getJson(String url) throws Net.PubError {
         Net.Res r = Net.request("GET", url, Map.of("Accept", "application/json", "User-Agent", "PixelStudios/1 (local app)"), null, 30);
         if (r.status() == 429) throw new Net.PubError("Openverse says too many searches for now (it allows a limited number an hour without an account). Try again in a while.");
         if (r.status() != 200) throw new Net.PubError("Openverse answered " + r.status() + ".");
@@ -43,7 +44,7 @@ final class Openverse {
     }
 
     /** Tags as their names (with how sure a machine was, for machine-made ones). */
-    static List<Object> tagsOf(Map<String, Object> x) {
+    public static List<Object> tagsOf(Map<String, Object> x) {
         List<Object> out = new ArrayList<>();
         for (Map<String, Object> t : U.maps(x.get("tags"))) {
             if (U.str(t, "name").isBlank() || out.size() >= 15) continue;
@@ -53,7 +54,7 @@ final class Openverse {
     }
 
     /** The filters both kinds share, as Openverse's own parameters (checked: only known words and names). */
-    static String common(Map<String, String> q, StringBuilder url) {
+    public static String common(Map<String, String> q, StringBuilder url) {
         for (String k : List.of("source", "excluded_source")) {
             String v = q.getOrDefault(k, "").strip().toLowerCase(Locale.ROOT);
             if (v.isEmpty()) continue;
@@ -74,22 +75,22 @@ final class Openverse {
         return null;
     }
 
-    static int page(Map<String, String> q) {
+    public static int page(Map<String, String> q) {
         try { return Math.max(1, Math.min(20, Integer.parseInt(q.getOrDefault("page", "1")))); } catch (NumberFormatException e) { return 1; }
     }
 
     /** More like one result: GET …/related?kind=audio|images&id=. */
-    static Api.Resp related(String kind, Map<String, String> q, UnaryOperator<Map<String, Object>> shown) {
+    public static Resp related(String kind, Map<String, String> q, UnaryOperator<Map<String, Object>> shown) {
         String id = q.getOrDefault("id", "");
-        if (!id.matches("[0-9a-fA-F-]{8,64}")) return Api.Resp.err(400, "Say which result (id).");
-        if (api().isEmpty()) return Api.Resp.err(400, "openverseApi isn't set in settings.txt.");
+        if (!id.matches("[0-9a-fA-F-]{8,64}")) return Resp.err(400, "Say which result (id).");
+        if (api().isEmpty()) return Resp.err(400, "openverseApi isn't set in settings.txt.");
         try {
             Map<String, Object> d = getJson(api() + "/" + kind + "/" + id + "/related/");
             List<Object> res = new ArrayList<>();
             for (Map<String, Object> x : U.maps(d.get("results"))) if (kind.equals("audio") || safe(U.str(x, "license")) || "1".equals(q.get("all"))) res.add(shown.apply(x));
-            return Api.Resp.ok(U.obj("results", res));
+            return Resp.ok(U.obj("results", res));
         } catch (Net.PubError | RuntimeException e) {
-            return Api.Resp.err(502, "Couldn't ask Openverse: " + e.getMessage());
+            return Resp.err(502, "Couldn't ask Openverse: " + e.getMessage());
         }
     }
 }

@@ -2,7 +2,7 @@
   "id": "agent-autopilot",
   "name": "Agent autopilot",
   "holds": "user-accessible-functionalities",
-  "server": "pixelstudios.AgentAutopilotAddOn",
+  "server": "pixelstudios.addons.autopilot.AgentAutopilotAddOn",
   "scripts": [
     "page/ai-scripts.js",
     "page/chat.js",

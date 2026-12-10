@@ -1,5 +1,8 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.building;
 
+import pixelstudios.http.Resp;
+import pixelstudios.addons.autopilot.ApChat;
+import pixelstudios.addons.autopilot.ApTools;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -21,7 +24,7 @@ public final class ApBuildTools extends ApTools.RoutePart {
         ApTools.rt("render_scene", "building", "Rendered a scene of", "Render one scene on a local renderer (a scene whose maker is a local model).", "POST", "reels/{video_id}/clips/{scene_id}/render", "video",
             "video_id", "string", "The video's id", true, "scene_id", "string", "The scene's id", true, "fields", "object", "Options (optional)", false),
         ApTools.rt("cancel_build", "building", "Cancelled the build of", "Cancel a video's build at any stage.", "DELETE", "builds/{video_id}", null, "video_id", "string", "The video's id", true));
-    @Override List<ApTools.RouteTool> routes() { return ROUTES; }
+    @Override public List<ApTools.RouteTool> routes() { return ROUTES; }
     @Override public List<ApTools.Tool> tools() { List<ApTools.Tool> l = new ArrayList<>(List.of(BUILD)); l.addAll(super.tools()); return l; }
 
     @Override public String summary(String name, Map<String, Object> a) { return name.equals("build_video") ? "Asked to build video " + U.str(a, "video_id") : super.summary(name, a); }
@@ -29,7 +32,7 @@ public final class ApBuildTools extends ApTools.RoutePart {
     @Override public ApTools.Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) throws IOException {
         if (!name.equals("build_video")) return super.run(ctx, name, a);
         String rid = U.str(a, "video_id");
-        Api.Resp r = ApTools.api("GET", null, "reels", rid);
+        Resp r = ApTools.api("GET", null, "reels", rid);
         if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
         return new ApTools.Out("Asked for. An Auto-pilot page makes the scenes (voices, generated cards) and compiles the video; "
                 + "when none is open the studio opens a hidden one by itself. Check build_status in a while.", false, null,

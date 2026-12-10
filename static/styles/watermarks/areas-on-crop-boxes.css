@@ -1,0 +1,54 @@
+/* Watermark areas: shaded and marked on every crop box */
+.wm-layer { position: absolute; inset: 0; pointer-events: none; }
+.wm-area { position: absolute; border: 1px dashed rgba(255, 214, 102, .9); border-radius: 3px;
+  background: repeating-linear-gradient(135deg, rgba(255, 196, 61, .38) 0 6px, rgba(255, 196, 61, .2) 6px 12px);
+  display: grid; place-items: center; overflow: hidden; }
+.wm-area span { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .55); font-weight: 600; white-space: nowrap; }
+
+/* A clip: the original, with what the crop cuts off greyed out */
+.clip-ed { display: block; }
+.clip-ed .crop-stage { border-radius: 6px; max-width: 100%; }
+.clip-ed .crop-under .video-slot, .clip-ed .crop-under video { width: 100% !important; height: 100% !important; aspect-ratio: auto !important; object-fit: fill; border-radius: 0; }
+.clip-ed .crop-keep { box-shadow: 0 0 0 999px rgba(12, 12, 16, .62); outline: 1.5px solid rgba(255, 255, 255, .75); pointer-events: none; cursor: default; }
+.clip-ed .crop-keep .h { display: none; }
+.clip-ed.editing .crop-keep { pointer-events: auto; cursor: move; outline-color: var(--accent); }
+.clip-ed.editing .crop-keep .h { display: block; }
+.clip-ed .crop-under { z-index: 0; }
+.clip-ed:not(.editing) .crop-keep, .clip-ed:not(.editing) .wm-layer { pointer-events: none; }
+.clip-crop-bar { display: grid; gap: 4px; margin-top: 6px; }
+.clip-crop-bar .row { flex-wrap: wrap; }
+.clip .clip-ed .crop-stage video { background: #000; }
+
+/* Catalog: a site's watermark areas */
+.site-marks { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; }
+.site-marks > summary { cursor: pointer; padding: 8px 12px; font-weight: 600; font-size: 13px; border-radius: 10px; }
+.site-marks > summary:hover { background: var(--panel2); }
+.mark-ed { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; padding: 4px 12px 12px; }
+.mark-stage { position: relative; flex: none; border-radius: 8px; border: 1px solid var(--line); overflow: hidden; touch-action: none;
+  background: linear-gradient(160deg, #2c3550, #4a2f52); }
+.mark-bg { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255,255,255,.25); font-size: 12px; text-align: center; padding: 6px; }
+.mark-box { position: absolute; cursor: move; border: 1.5px dashed #ffd666; border-radius: 3px; display: grid; place-items: center;
+  background: repeating-linear-gradient(135deg, rgba(255, 196, 61, .45) 0 6px, rgba(255, 196, 61, .25) 6px 12px); }
+.mark-box span { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.7); font-weight: 600; pointer-events: none; }
+.mark-box .mh { position: absolute; right: -5px; bottom: -5px; width: 11px; height: 11px; background: #fff; border: 2px solid var(--accent); border-radius: 3px; cursor: nwse-resize; }
+.mark-box .mx { position: absolute; top: -9px; right: -9px; width: 18px; height: 18px; padding: 0; border-radius: 50%; font-size: 12px; line-height: 1;
+  background: var(--panel); color: var(--text); border: 1px solid var(--line); display: none; }
+.mark-box:hover .mx { display: block; }
+
+/* Your own watermark: drawn inside the kept part of a crop box */
+.brand-mark { position: absolute; transform: translate(-50%, -50%); pointer-events: none; line-height: 1; white-space: nowrap; }
+.brand-mark img { width: 100%; display: block; }
+.brand-mark span { font-weight: 700; text-shadow: 1px 1px 2px rgba(0,0,0,.6); }
+.brand-mark.draggable { pointer-events: auto; cursor: grab; outline: 1px dashed rgba(255,255,255,.6); outline-offset: 2px; }
+.brand-panel { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.b-range { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; }
+.b-range input { width: 110px; }
+.b-pos { display: grid; grid-template-columns: repeat(3, 26px); gap: 2px; }
+.b-pos button { padding: 0; height: 22px; font-size: 12px; }
+.b-thumb { width: 34px; height: 22px; object-fit: contain; background: repeating-conic-gradient(#888 0 25%, #bbb 0 50%) 0 0 / 10px 10px; border-radius: 4px;
+  display: inline-grid; place-items: center; font-weight: 700; font-size: 11px; }
+.clip-brand { margin-top: 6px; }
+.clip-brand .brand-panel { margin-top: 4px; }
+.clip-brand .b-range input { width: 80px; }
+#reel-look .crop-ed { margin-top: 10px; }
+

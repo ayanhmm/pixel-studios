@@ -1,5 +1,11 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.props3d;
 
+import pixelstudios.http.Resp;
+import pixelstudios.addons.autopilot.ApChat;
+import pixelstudios.addons.autopilot.ApTools;
+import pixelstudios.addons.autopilot.tools.ApRouteTools;
+import pixelstudios.addons.AddOns;
+import pixelstudios.store.Store;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
@@ -54,7 +60,7 @@ public final class ApProp3dTools implements AddOns.Server, ApTools.Part {
         if (name.equals("list_prop_recipes")) {
             StringBuilder t = new StringBuilder();
             for (String e : List.of("builtin", "sculta")) {
-                Api.Resp r = ApTools.api("GET", null, route(e), "recipes");
+                Resp r = ApTools.api("GET", null, route(e), "recipes");
                 if (r.status() != 200) { t.append(e).append(": not installed\n"); continue; }
                 t.append("engine ").append(e).append(":\n");
                 for (Map<String, Object> x : U.maps(U.map(r.body()).get("recipes"))) t.append("- ").append(U.str(x, "id")).append(" (").append(U.str(x, "name")).append("): ").append(U.cut(Json.write(x.get("params")), 600)).append('\n');
@@ -63,7 +69,7 @@ public final class ApProp3dTools implements AddOns.Server, ApTools.Part {
         }
         if (name.equals("save_prop_recipe")) {
             if (!(a.get("recipe") instanceof Map<?, ?> rec)) return ApTools.Out.err("Send recipe (an object).");
-            Api.Resp r = ApTools.api("POST", U.obj("recipe", rec), route(engine), "recipes");
+            Resp r = ApTools.api("POST", U.obj("recipe", rec), route(engine), "recipes");
             if (r.status() == 404) return ApTools.Out.err(missing(engine));
             if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
             return ApTools.Out.ok("Kept as recipe " + U.str(U.map(U.map(r.body()).get("recipe")), "id") + ".");
@@ -71,7 +77,7 @@ public final class ApProp3dTools implements AddOns.Server, ApTools.Part {
         String nm = U.str(a, "name").strip();
         if (name.equals("make_3d_prop")) {
             if (nm.isEmpty() || nm.length() > 40) return ApTools.Out.err("Give it a name of at most 40 characters.");
-            Api.Resp r = ApTools.api("GET", null, route(engine), "recipes");
+            Resp r = ApTools.api("GET", null, route(engine), "recipes");
             if (r.status() != 200) return ApTools.Out.err(missing(engine));
             String recipe = U.str(a, "recipe");
             List<Map<String, Object>> shapes = U.maps(a.get("shapes"));

@@ -1,5 +1,15 @@
-package pixelstudios;
+package pixelstudios.addons.publishing.instagram;
 
+import pixelstudios.store.Records;
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.addons.publishing.Connections;
+import pixelstudios.addons.publishing.Publish;
+import pixelstudios.addons.AddOns;
+import pixelstudios.store.Accounts;
+import pixelstudios.store.Store;
+import pixelstudios.videos.Captions;
+import pixelstudios.videos.Model;
 import pixelstudios.config.Config;
 import pixelstudios.util.Net;
 import pixelstudios.util.U;
@@ -29,7 +39,7 @@ public final class InstagramAddOn implements AddOns.Server, Publish.Channel {
 
     /** The text that will be sent: the video's own edit, else the project's template. */
     @Override public Map<String, Object> details(Map<String, Object> reel, String accountId) {
-        Map<String, Object> project = Model.project(reel);
+        Map<String, Object> project = Records.project(reel);
         Map<String, Object> rec = Model.record(reel, "instagram", accountId);
         return U.obj("caption", rec.get("caption") != null ? U.str(rec, "caption")
                 : Model.fill(project.containsKey("caption_template") ? U.str(project, "caption_template") : "{title}", reel));
@@ -96,7 +106,7 @@ public final class InstagramAddOn implements AddOns.Server, Publish.Channel {
     @Override public Map<String, Object> test(String accountId) throws Net.PubError { return Instagram.test(accountId); }
 
     // ------------------------------------------------------------ its routes
-    @Override public Api.Resp route(Api.Req q) throws Exception {
+    @Override public Resp route(Req q) throws Exception {
         if (q.is("GET", "docs", "instagram")) return guide();
         List<String> p = q.parts();
         // add an Instagram account, or change one's user ID / token (then test it)
@@ -106,25 +116,25 @@ public final class InstagramAddOn implements AddOns.Server, Publish.Channel {
         return null;
     }
 
-    private static Api.Resp guide() throws IOException {
+    private static Resp guide() throws IOException {
         Path f = AddOns.folder("publishing-instagram").resolve(GUIDE);
         boolean exists = Files.exists(f);
-        return Api.Resp.ok(U.obj("name", GUIDE, "text", exists ? Files.readString(f) : "",
+        return Resp.ok(U.obj("name", GUIDE, "text", exists ? Files.readString(f) : "",
                 "updated", exists ? U.stamp(Files.getLastModifiedTime(f).toMillis()) : U.stamp()));
     }
 
-    private static Api.Resp saveAccount(String id, Map<String, Object> body) {
+    private static Resp saveAccount(String id, Map<String, Object> body) {
         String aid;
         Map<String, Object> newIg = null;
         synchronized (Store.LOCK) {
             Map<String, Object> ig = id == null ? null : Accounts.get("instagram", id);
-            if (id != null && ig == null) return Api.Resp.err(404, "No such Instagram account.");
+            if (id != null && ig == null) return Resp.err(404, "No such Instagram account.");
             boolean isNew = ig == null;
             if (isNew) ig = U.obj("id", Accounts.newId("instagram"), "name", U.str(body, "name").strip(), "created", U.stamp());
             if (body.containsKey("ig_user_id")) {
                 String uid = U.str(body, "ig_user_id").strip();
                 // (2026-12-02 #31) digits only: it goes into the Graph API's address
-                if (!uid.matches("\\d{1,30}")) return Api.Resp.err(400, "An Instagram user ID is a number (it usually starts with 1784)." + Instagram.WHERE_ID);
+                if (!uid.matches("\\d{1,30}")) return Resp.err(400, "An Instagram user ID is a number (it usually starts with 1784)." + Instagram.WHERE_ID);
                 ig.put("ig_user_id", uid);
             }
             if (U.truthy(body, "access_token")) {
@@ -134,10 +144,10 @@ public final class InstagramAddOn implements AddOns.Server, Publish.Channel {
             }
             if (body.containsKey("name")) ig.put("name", U.str(body, "name").strip());
             if (!U.truthy(ig, "ig_user_id") || !U.truthy(ig, "access_token"))
-                return Api.Resp.err(400, "An Instagram account needs its user ID (a number) and an access token.");
+                return Resp.err(400, "An Instagram account needs its user ID (a number) and an access token.");
             for (Map<String, Object> other : Accounts.list("instagram"))
                 if (!U.str(other, "id").equals(U.str(ig, "id")) && U.str(other, "ig_user_id").equals(U.str(ig, "ig_user_id")))
-                    return Api.Resp.err(400, "That Instagram account is already here (" + U.str(Accounts.out("instagram", other), "label") + "). Edit it instead.");
+                    return Resp.err(400, "That Instagram account is already here (" + U.str(Accounts.out("instagram", other), "label") + "). Edit it instead.");
             aid = U.str(ig, "id");
             if (isNew) newIg = ig;   // a new account is saved only once its ID and token work (below)
             else Accounts.save("instagram", ig);
@@ -147,7 +157,7 @@ public final class InstagramAddOn implements AddOns.Server, Publish.Channel {
             try {
                 me = Instagram.check(Instagram.base(), U.str(newIg, "ig_user_id"), U.str(newIg, "access_token"));
             } catch (Net.PubError e) {
-                return Api.Resp.err(400, e.getMessage() + " (Nothing was saved: fix it and press Add & test again.)");
+                return Resp.err(400, e.getMessage() + " (Nothing was saved: fix it and press Add & test again.)");
             }
             synchronized (Store.LOCK) {
                 newIg.put("username", U.str(me, "username"));
@@ -155,15 +165,15 @@ public final class InstagramAddOn implements AddOns.Server, Publish.Channel {
                 Accounts.save("instagram", newIg);
                 Publish.linkToUnlinkedProjects("instagram", aid);
             }
-            return Api.Resp.ok(U.obj("account", Accounts.out("instagram", Accounts.get("instagram", aid)), "username", me.get("username")));
+            return Resp.ok(U.obj("account", Accounts.out("instagram", Accounts.get("instagram", aid)), "username", me.get("username")));
         }
         Map<String, Object> me;
         try {
             me = Instagram.test(aid);
         } catch (Net.PubError e) {
             Connections.problem("instagram", aid, e);
-            return Api.Resp.err(400, e.getMessage() + " (The account was saved; fix the token and press Save & test again.)");
+            return Resp.err(400, e.getMessage() + " (The account was saved; fix the token and press Save & test again.)");
         }
-        return Api.Resp.ok(U.obj("account", Accounts.out("instagram", Accounts.get("instagram", aid)), "username", me.get("username")));
+        return Resp.ok(U.obj("account", Accounts.out("instagram", Accounts.get("instagram", aid)), "username", me.get("username")));
     }
 }

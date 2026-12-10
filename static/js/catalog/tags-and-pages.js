@@ -1,0 +1,71 @@
+// Tag filters, your own tags, and lists shown in pages.
+const TAGF_NOT = {};   // key → tags left out (⊘ on a tag: "not rigged")
+function tagFilter(key, items, tagsOf) {
+  const count = {};
+  items.forEach((x) => new Set(tagsOf(x)).forEach((t) => { count[t] = (count[t] || 0) + 1; }));
+  const tags = Object.keys(count).sort((a, b) => count[b] - count[a] || a.localeCompare(b));
+  if (TAGF[key] && !count[TAGF[key]]) TAGF[key] = "";
+  const on = TAGF[key] || "", not = (TAGF_NOT[key] ||= new Set());
+  [...not].forEach((t) => { if (!count[t]) not.delete(t); });
+  const kept = items.filter((x) => !tagsOf(x).some((t) => not.has(t)));
+  return { on, not, list: on ? kept.filter((x) => tagsOf(x).includes(on)) : kept,
+    html: tags.length ? `<details class="im-filter" data-tf="${esc(key)}" ${TAGF_OPEN[key] ? "open" : ""}><summary>🏷 Filter by tag: <b>${on ? esc(on) : "All"}</b>${not.size ? ` <b class="tf-not-sum">not ${[...not].map(esc).join(", not ")}</b>` : ""} <span class="muted">${on ? kept.filter((x) => tagsOf(x).includes(on)).length : kept.length}</span>${on || not.size ? `<button type="button" class="ghost small im-filter-clear" data-tip="Show all again">✕ Clear</button>` : ""}</summary>
+      <div class="im-tagbar">${tagFind(tags.length)}<button type="button" class="tog" data-tftag="" aria-pressed="${!on}">All <span class="muted">${items.length}</span></button>${tags.map((t) => `<span class="tf-pair ${not.has(t) ? "is-not" : ""}"><button type="button" class="tog" data-tftag="${esc(t)}" aria-pressed="${on === t}">${esc(t)} <span class="muted">${count[t]}</span></button><button type="button" class="tf-not" data-tfnot="${esc(t)}" aria-pressed="${not.has(t)}" data-tip="${not.has(t) ? `Show “${esc(t)}” again` : `Leave out everything tagged “${esc(t)}”`}" aria-label="Leave out ${esc(t)}">⊘</button></span>`).join("")}</div>
+      <div class="muted" style="font-size:11px;margin-top:4px">⊘ leaves a tag out (not rigged, not voiceover). In searches, “-word” or “not word” leaves it out too.</div></details>` : "" };
+}
+function wireTagFilter(key, redraw) {
+  const d = $(`.im-filter[data-tf="${CSS.escape(key)}"]`);
+  if (!d) return;
+  const pick = (t) => { TAGF[key] = t; TAGF_OPEN[key] = false; redraw(); };
+  $$("[data-tftag]", d).forEach((b) => b.onclick = () => pick(b.dataset.tftag));
+  $$("[data-tfnot]", d).forEach((b) => b.onclick = () => { const not = (TAGF_NOT[key] ||= new Set()), t = b.dataset.tfnot; if (not.has(t)) not.delete(t); else { not.add(t); if (TAGF[key] === t) TAGF[key] = ""; } TAGF_OPEN[key] = true; redraw(); });
+  $(".im-filter-clear", d)?.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); TAGF_NOT[key]?.clear(); pick(""); });
+  d.addEventListener("toggle", () => { TAGF_OPEN[key] = d.open; });
+}
+// Your own tags on something (an image, audio, a template or block): a pop-up; save(text) saves "a, b, c".
+function editTags(name, tags, save) {
+  modal(`<h2>Tags of “${esc(name)}”</h2>${tagEditor("tags", (tags || []).join(", "))}
+    <div class="muted" style="font-size:12px;margin-top:6px">Your own tags, to filter by. Tags like “built in”, “yours”, “music” or “svg” are added by themselves.</div>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save</button></div>`,
+  (fd) => save(String(fd.get("tags") || "")).then(() => true).catch(() => false));
+  wireTagEditors($("#modal-body"));
+  setTimeout(() => $("#modal-body .tag-in")?.focus(), 0);
+}
+const IMG_AUTO = ["picture", "svg", "animation", "rigged", "hidden", "wikimedia commons", "openverse", "lottiefiles", "uploaded", "background removal"];
+const imgTagsOf = (x) => [x.kind === "svg" ? "svg" : x.kind === "lottie" ? "animation" : "picture", ...(x.rig ? ["rigged"] : []), ...(x.hidden ? ["hidden"] : []),
+  ...(x.source && SOURCE_NAMES[x.source] ? [SOURCE_NAMES[x.source].toLowerCase()] : []), ...(x.tags || [])];   // where it came from is its source, shown as a tag here
+let SHOW_HIDDEN = false;   // Catalog → Images: also the hidden ones (pictures without their background, made from another)
+const userTag = (t, auto) => t && !auto.includes(t) ? t : "";   // a tag picked in the filter that new files can get
+// Long lists come in pages of 20 (images per section, audio, templates, each folder of Template blocks): only that
+// page's cards are put on the page (and their pictures loaded); changing page lets the old ones go. PG = {list key: page}.
+const PER_PAGE = 20;
+let PG = {};
+function pageOf(key, xs, focusId = "") {   // focusId: show the page that has it (a video you jumped to)
+  const fi = focusId ? xs.findIndex((x) => x.id === focusId) : -1;
+  if (fi >= 0) PG[key] = Math.floor(fi / PER_PAGE) + 1;
+  const n = Math.max(1, Math.ceil(xs.length / PER_PAGE)), p = Math.min(Math.max(1, PG[key] || 1), n);
+  PG[key] = p;
+  return { items: xs.slice((p - 1) * PER_PAGE, p * PER_PAGE), p, n, from: xs.length ? (p - 1) * PER_PAGE + 1 : 0, to: Math.min(xs.length, p * PER_PAGE) };
+}
+// A list's page bar: ← Previous, "Page [n] of N" (type a page and press Enter or Go), Next →, and which ones are shown.
+// Shown above and below the list when it has more than one page. The list's heading carries data-pg-anchor="<key>".
+function pageBar(key, pg, total) {
+  if (pg.n < 2) return "";
+  return `<div class="im-pager" data-pgkey="${esc(key)}">
+    <button type="button" class="ghost small pg-prev" data-pg="${pg.p - 1}" ${pg.p <= 1 ? "disabled" : ""}>← Previous</button>
+    <span class="pg-mid">Page <input type="number" class="pg-in" min="1" max="${pg.n}" value="${pg.p}" aria-label="Page number" data-nodirty> of ${pg.n}
+      <button type="button" class="ghost small pg-go" data-tip="Go to the page you typed">Go</button></span>
+    <button type="button" class="ghost small pg-next" data-pg="${pg.p + 1}" ${pg.p >= pg.n ? "disabled" : ""}>Next →</button>
+    <span class="muted pg-info">${pg.from}–${pg.to} of ${total}</span></div>`;
+}
+// Wires every page bar inside root: a new page is drawn by redraw(), then its heading is scrolled to.
+function wirePageBars(root, redraw) {
+  $$(".im-pager", root).forEach((bar) => {
+    const key = bar.dataset.pgkey, inp = $(".pg-in", bar), max = Number(inp.max);
+    const to = (k) => { PG[key] = k; redraw(key); $(`[data-pg-anchor="${CSS.escape(key)}"]`)?.scrollIntoView({ block: "start", behavior: "smooth" }); };
+    const typed = () => { const k = Math.round(Number(inp.value)); if (!k || k < 1 || k > max) { toast(`Pages go from 1 to ${max}.`); inp.value = PG[key]; return; } if (k !== PG[key]) to(k); };
+    $$("[data-pg]", bar).forEach((b) => b.onclick = () => to(Number(b.dataset.pg)));
+    $(".pg-go", bar).onclick = typed;
+    inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); typed(); } };
+  });
+}

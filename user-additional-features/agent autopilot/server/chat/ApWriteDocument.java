@@ -1,5 +1,12 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.chat;
 
+import pixelstudios.http.Resp;
+import pixelstudios.addons.autopilot.ApChat;
+import pixelstudios.addons.autopilot.ApData;
+import pixelstudios.addons.autopilot.ApLlm;
+import pixelstudios.addons.autopilot.ApTools;
+import pixelstudios.addons.autopilot.tools.ApDocFixes;
+import pixelstudios.addons.autopilot.tools.ApResources;
 import pixelstudios.instructions.Instructions;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
@@ -7,37 +14,33 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.LinkedBlockingQueue;
-import pixelstudios.ApTools.*;
-import pixelstudios.ApChat.*;
-import static pixelstudios.ApTools.*;
-import static pixelstudios.ApChat.*;
-import static pixelstudios.ApRouteTools.*;
-import static pixelstudios.ApToolOffering.*;
-import static pixelstudios.ApResources.*;
-import static pixelstudios.ApDocFixes.*;
-import static pixelstudios.ApOwnerActions.*;
-import static pixelstudios.ApPrompt.*;
-import static pixelstudios.ApSpending.*;
-import static pixelstudios.ApTurn.*;
-import static pixelstudios.ApPageJobs.*;
+import pixelstudios.addons.autopilot.ApTools.*;
+import pixelstudios.addons.autopilot.ApChat.*;
+import static pixelstudios.addons.autopilot.ApTools.*;
+import static pixelstudios.addons.autopilot.ApChat.*;
+import static pixelstudios.addons.autopilot.tools.ApRouteTools.*;
+import static pixelstudios.addons.autopilot.tools.ApToolOffering.*;
+import static pixelstudios.addons.autopilot.tools.ApResources.*;
+import static pixelstudios.addons.autopilot.tools.ApDocFixes.*;
+import static pixelstudios.addons.autopilot.chat.ApOwnerActions.*;
+import static pixelstudios.addons.autopilot.chat.ApPrompt.*;
+import static pixelstudios.addons.autopilot.chat.ApSpending.*;
+import static pixelstudios.addons.autopilot.chat.ApTurn.*;
+import static pixelstudios.addons.autopilot.chat.ApPageJobs.*;
 
 /** Auto-pilot: writing a whole video document with the writing model, then checking it. */
-final class ApWriteDocument {
+public final class ApWriteDocument {
     private ApWriteDocument() {}
 
-    static ApTools.Out write(ApChat.Ctx ctx, Map<String, Object> a) throws IOException {
+    public static ApTools.Out write(ApChat.Ctx ctx, Map<String, Object> a) throws IOException {
         Map<String, Object> c = ctx.c;
         String pid = U.str(a, "project_id"), rid = U.str(a, "video_id"), did = U.str(a, "draft_id");
         Map<String, Object> start = null;
         if (!did.isBlank()) { start = ctx.draft(did); if (start == null) return ApTools.Out.err("No draft " + did + " in this chat."); }
         else if (!rid.isBlank()) {
-            Api.Resp r = ApTools.api("GET", null, "reels", rid, "export");
+            Resp r = ApTools.api("GET", null, "reels", rid, "export");
             if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
             start = U.map(r.body());
         }
@@ -48,7 +51,7 @@ final class ApWriteDocument {
         if (!ApData.rules().isBlank()) owner += "\n\n# The owner's rules for Auto-pilot\n\n" + U.cut(ApData.rules(), 20_000);
         // (2026-12-09, Ayan) the project's own instructions and creation style picks (a video given alone: its project's)
         String forPid = pid;
-        if (forPid.isBlank() && !rid.isBlank()) { Api.Resp rr = ApTools.api("GET", null, "reels", rid); if (rr.status() == 200) forPid = U.str(U.map(rr.body()), "project_id"); }
+        if (forPid.isBlank() && !rid.isBlank()) { Resp rr = ApTools.api("GET", null, "reels", rid); if (rr.status() == 200) forPid = U.str(U.map(rr.body()), "project_id"); }
         String projectOwn = ApResources.projectInstructions(forPid);
         if (!projectOwn.isBlank()) owner += "\n\n" + U.cut(projectOwn, 30_000);
         String index = ApResources.guideIndex();
@@ -56,7 +59,7 @@ final class ApWriteDocument {
         try { resources = ApResources.studioResources(forPid); } catch (IOException | RuntimeException e) { resources = "(The studio's resources couldn't be read: " + e.getMessage() + ")"; }
         StringBuilder user = new StringBuilder("Write one Pixel Studios video document (JSON) for this brief.\n\nBrief: ").append(U.str(a, "brief")).append("\n");
         if (!pid.isBlank()) {
-            Api.Resp st = ApTools.api("GET", null, "state");
+            Resp st = ApTools.api("GET", null, "state");
             for (Map<String, Object> p : U.maps(U.map(st.body()).get("projects"))) if (U.str(p, "id").equals(pid)) {
                 List<Object> voices = new ArrayList<>(), images = new ArrayList<>();
                 for (Map<String, Object> v : U.maps(p.get("voices"))) voices.add(U.str(v, "name"));
@@ -122,7 +125,7 @@ final class ApWriteDocument {
         String id = did.isBlank() ? "dr-" + U.hex(3) : did;
         // (2026-12-09, found testing: a cast written with "name" keys was left out of every scene, and the video was made
         // without any movement) what the studio's check would leave out goes back to the writing model once
-        Api.Resp r = pid.isBlank() && rid.isBlank() ? null : checkDoc(pid, rid, did, doc);
+        Resp r = pid.isBlank() && rid.isBlank() ? null : checkDoc(pid, rid, did, doc);
         String again = "";
         List<String> lossy = r != null && r.status() == 200 ? ApDocFixes.lossy(U.map(r.body())) : List.of();
         if (!lossy.isEmpty()) {
@@ -133,7 +136,7 @@ final class ApWriteDocument {
             Map<String, Object> d3 = jsonIn(fixAns.text());
             if (d3 != null && !d3.containsKey("need_guides")) {
                 String vf3 = ApDocFixes.cleanCasts(d3) + ApDocFixes.fixVoiceModels(d3) + ApDocFixes.stillCharacters(d3) + ApDocFixes.coverNote(d3);
-                Api.Resp r3 = checkDoc(pid, rid, did, d3);
+                Resp r3 = checkDoc(pid, rid, did, d3);
                 List<String> lossy3 = r3.status() == 200 ? ApDocFixes.lossy(U.map(r3.body())) : lossy;
                 if (lossy3.size() < lossy.size()) {
                     doc = d3; r = r3; voiceFix = vf3; icons = ApDocFixes.iconsIn(doc);
@@ -156,7 +159,7 @@ final class ApWriteDocument {
         return ApTools.Out.ok(head + " Check: " + (r.status() == 200 ? ApResources.issues(U.map(r.body())) : ApTools.bad(r)));
     }
 
-    static Api.Resp checkDoc(String pid, String rid, String did, Map<String, Object> doc) throws IOException {
+    static Resp checkDoc(String pid, String rid, String did, Map<String, Object> doc) throws IOException {
         return !rid.isBlank() && did.isBlank() ? ApTools.api("POST", U.obj("doc", doc), "reels", rid, "import") : ApTools.api("POST", U.obj("project_id", pid, "doc", doc), "reels", "import");
     }
 

@@ -1,5 +1,6 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.templates;
 
+import pixelstudios.addons.autopilot.ApTools;
 import java.util.List;
 
 /**
@@ -13,5 +14,5 @@ public final class ApTemplateTools extends ApTools.RoutePart {
         ApTools.rt("save_template", "templates", "Saved the template", "Make a template ({from?, name, note?, slots: {layout, background, character, things, big_text, captions, camera, transition, sound}, settings?}) or change one of yours ({id, …}: also cast, needs_own, instructions_own, sfx, elements). Guide: templates.md.", "POST", "templates", "template", "fields", "object", "The template", true),
         ApTools.rt("save_block", "templates", "Saved the block", "Make a block as a copy of another with its own values ({from, name, note?, values?}), change one of yours ({id, …}), or give it a movement of its own ({id, custom: {keyframes, duration, …}}). Guide: templates.md.", "POST", "templates/blocks", "block", "fields", "object", "The block", true),
         ApTools.rt("tag_template", "templates", "Tagged", "Your own tags on a template or block.", "POST", "templates/tags", null, "id", "string", "Template or block id", true, "tags", "array", "Tags (≤ 12)", true));
-    @Override List<ApTools.RouteTool> routes() { return ROUTES; }
+    @Override public List<ApTools.RouteTool> routes() { return ROUTES; }
 }

@@ -1,5 +1,8 @@
-package pixelstudios;
+package pixelstudios.addons.voicestudio;
 
+import pixelstudios.util.Probe;
+import pixelstudios.addons.voicestudio.voices.VoiceAutotune;
+import pixelstudios.voices.VoiceEffects;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -10,9 +13,9 @@ import java.util.Locale;
 import java.util.Map;
 
 /** The ffmpeg filters a voice is made with. */
-final class VoiceRenderChain {
+public final class VoiceRenderChain {
     /** The plan rendered into a new WAV (48 kHz mono, peaks at -1 dB at most). */
-    static Path render(Map<String, Object> plan) throws IOException, InterruptedException {
+    public static Path render(Map<String, Object> plan) throws IOException, InterruptedException {
         List<Map<String, Object>> pieces = U.maps(plan.get("pieces"));
         if (pieces.isEmpty() || pieces.size() > VoiceStudio.MAX_PIECES) throw new IllegalArgumentException("A voice needs 1 to " + VoiceStudio.MAX_PIECES + " pieces.");
         Map<String, Object> clean0 = U.map(plan.get("clean")), voice0 = U.map(plan.get("voice")), fin = U.map(plan.get("finish"));
@@ -111,7 +114,7 @@ final class VoiceRenderChain {
 
     /** Fades (they need its length), sound effects at their moments, and a limiter at -1 dB. */
     static Path finish(Path voiced, Map<String, Object> fin, List<Map<String, Object>> sfx) throws IOException, InterruptedException {
-        double dur = Media.duration(voiced);
+        double dur = Probe.duration(voiced);
         if (dur <= 0) { Files.deleteIfExists(voiced); throw new IOException("the voice came out empty (all of it trimmed or cut as silence?)"); }
         // 3: fades (they need its length), sound effects at their moments, and a limiter at -1 dB
         double fi = VoiceStudio.num(fin, "fade_in", 0, 5, 0), fo = VoiceStudio.num(fin, "fade_out", 0, 5, 0);

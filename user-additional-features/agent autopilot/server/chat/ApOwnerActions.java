@@ -1,38 +1,34 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.chat;
 
-import pixelstudios.instructions.Instructions;
+import pixelstudios.addons.autopilot.ApData;
+import pixelstudios.addons.autopilot.tools.ApToolOffering;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
-import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.LinkedBlockingQueue;
-import pixelstudios.ApTools.*;
-import pixelstudios.ApChat.*;
-import static pixelstudios.ApTools.*;
-import static pixelstudios.ApChat.*;
-import static pixelstudios.ApRouteTools.*;
-import static pixelstudios.ApToolOffering.*;
-import static pixelstudios.ApResources.*;
-import static pixelstudios.ApDocFixes.*;
-import static pixelstudios.ApPrompt.*;
-import static pixelstudios.ApWriteDocument.*;
-import static pixelstudios.ApSpending.*;
-import static pixelstudios.ApTurn.*;
-import static pixelstudios.ApPageJobs.*;
+import pixelstudios.addons.autopilot.ApTools.*;
+import pixelstudios.addons.autopilot.ApChat.*;
+import static pixelstudios.addons.autopilot.ApTools.*;
+import static pixelstudios.addons.autopilot.ApChat.*;
+import static pixelstudios.addons.autopilot.tools.ApRouteTools.*;
+import static pixelstudios.addons.autopilot.tools.ApToolOffering.*;
+import static pixelstudios.addons.autopilot.tools.ApResources.*;
+import static pixelstudios.addons.autopilot.tools.ApDocFixes.*;
+import static pixelstudios.addons.autopilot.chat.ApPrompt.*;
+import static pixelstudios.addons.autopilot.chat.ApWriteDocument.*;
+import static pixelstudios.addons.autopilot.chat.ApSpending.*;
+import static pixelstudios.addons.autopilot.chat.ApTurn.*;
+import static pixelstudios.addons.autopilot.chat.ApPageJobs.*;
 
 /** Auto-pilot: what the owner does to a chat: start, send, stop, continue, answer an approval. */
-final class ApOwnerActions {
+public final class ApOwnerActions {
     private ApOwnerActions() {}
 
     // ------------------------------------------------------------ owner's actions
-    static Map<String, Object> create(String text) {
+    public static Map<String, Object> create(String text) {
         synchronized (ApData.LOCK) {
             String id;
             do id = "ch-" + U.hex(3); while (Files.exists(file(id)));
@@ -46,7 +42,7 @@ final class ApOwnerActions {
     }
 
     /** The owner's message (refused while it's working or a question waits). */
-    static Map<String, Object> send(Map<String, Object> c, String text) {
+    public static Map<String, Object> send(Map<String, Object> c, String text) {
         if (text.isBlank()) throw new IllegalArgumentException("Write a message first.");
         if (text.length() > 20_000) throw new IllegalArgumentException("That message is too long (over 20,000 characters).");
         if (U.str(c, "state").equals("working") || QUEUE.contains(U.str(c, "id"))) throw new IllegalStateException("It's still working: wait, or press Stop first.");
@@ -61,7 +57,7 @@ final class ApOwnerActions {
         return c;
     }
 
-    static void stop(Map<String, Object> c) {
+    public static void stop(Map<String, Object> c) {
         STOP.add(U.str(c, "id"));
         QUEUE.remove(U.str(c, "id"));
         for (Map<String, Object> a : openApprovals(c)) a.put("state", "deny");
@@ -71,7 +67,7 @@ final class ApOwnerActions {
         else save(c);
     }
 
-    static void cont(Map<String, Object> c) {
+    public static void cont(Map<String, Object> c) {
         if (U.str(c, "state").equals("working") || QUEUE.contains(U.str(c, "id"))) return;
         if (!openApprovals(c).isEmpty()) throw new IllegalStateException("Answer the question in the chat first.");
         c.put("turn_steps", 0L);
@@ -84,7 +80,7 @@ final class ApOwnerActions {
 
     /** The owner's answer to a card: once | chat | deny. args: the tool's input as the owner changed it (2026-12-09);
      *  reason: why not, passed to the model with a deny. */
-    static void answer(Map<String, Object> c, String approvalId, String how, Object args, String reason) {
+    public static void answer(Map<String, Object> c, String approvalId, String how, Object args, String reason) {
         Map<String, Object> a = null;
         for (Map<String, Object> x : openApprovals(c)) if (U.str(x, "id").equals(approvalId)) a = x;
         if (a == null) throw new IllegalArgumentException("That question was already answered.");

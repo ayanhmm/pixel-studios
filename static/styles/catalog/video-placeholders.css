@@ -1,0 +1,46 @@
+/* Six versions of the unloaded-video picture, so cards next to each other look different. Each element gets
+   data-art="0".."5" from a hash of what it shows (see artFor in app.js). */
+:root {
+  --pv-disc: radial-gradient(circle at 50% 50%, rgba(255,255,255,.10) 0 26px, transparent 27px);
+  --pv-art-1:
+    var(--pv-disc),
+    radial-gradient(90% 60% at 15% 85%, rgba(160,110,255,.24), transparent 65%),
+    radial-gradient(70% 50% at 90% 15%, rgba(60,210,200,.16), transparent 65%),
+    repeating-linear-gradient(90deg, transparent 0 10px, rgba(255,255,255,.09) 10px 17px) left 0 top 4px / 100% 6px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 10px, rgba(255,255,255,.09) 10px 17px) left 0 bottom 4px / 100% 6px no-repeat,
+    linear-gradient(200deg, #1b1826, #0c0b10 72%);
+  --pv-art-2:
+    var(--pv-disc),
+    repeating-linear-gradient(118deg, transparent 0 26px, rgba(255,240,190,.045) 26px 52px),
+    radial-gradient(100% 70% at 80% 0%, rgba(240,200,90,.22), transparent 60%),
+    radial-gradient(80% 60% at 0% 100%, rgba(70,190,120,.16), transparent 65%),
+    radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0,0,0,.5)),
+    linear-gradient(170deg, #1a1d16, #0b0c0a 70%);
+  --pv-art-3:
+    var(--pv-disc),
+    linear-gradient(90deg, transparent calc(33.3% - .5px), rgba(255,255,255,.07) 0 calc(33.3% + .5px), transparent 0 calc(66.6% - .5px), rgba(255,255,255,.07) 0 calc(66.6% + .5px), transparent 0),
+    linear-gradient(0deg, transparent calc(33.3% - .5px), rgba(255,255,255,.07) 0 calc(33.3% + .5px), transparent 0 calc(66.6% - .5px), rgba(255,255,255,.07) 0 calc(66.6% + .5px), transparent 0),
+    radial-gradient(90% 60% at 50% 0%, rgba(255,110,180,.20), transparent 62%),
+    radial-gradient(80% 50% at 50% 100%, rgba(90,110,255,.20), transparent 65%),
+    linear-gradient(180deg, #1c1622, #0b0b12);
+  --pv-art-4:
+    var(--pv-disc),
+    linear-gradient(0deg, transparent 33%, rgba(255,210,150,.16) 33% calc(33% + 1px), transparent calc(33% + 1px)),
+    radial-gradient(120% 55% at 50% 100%, rgba(255,140,60,.30), transparent 70%),
+    radial-gradient(60% 35% at 50% 68%, rgba(255,200,120,.20), transparent 70%),
+    repeating-linear-gradient(0deg, transparent 0 10px, rgba(255,255,255,.08) 10px 17px) left 4px top 0 / 6px 100% no-repeat,
+    repeating-linear-gradient(0deg, transparent 0 10px, rgba(255,255,255,.08) 10px 17px) right 4px top 0 / 6px 100% no-repeat,
+    linear-gradient(180deg, #121521, #1d1414 75%, #24160f);
+  --pv-art-5:
+    var(--pv-disc),
+    radial-gradient(circle, rgba(120,220,255,.16) 1px, transparent 1.6px) 0 0 / 14px 14px,
+    radial-gradient(90% 60% at 85% 80%, rgba(230,80,200,.20), transparent 65%),
+    radial-gradient(70% 50% at 10% 10%, rgba(80,200,255,.18), transparent 65%),
+    linear-gradient(150deg, #10171d, #0b0c10 70%);
+}
+[data-art="1"] { --pv-art: var(--pv-art-1); }
+[data-art="2"] { --pv-art: var(--pv-art-2); }
+[data-art="3"] { --pv-art: var(--pv-art-3); }
+[data-art="4"] { --pv-art: var(--pv-art-4); }
+[data-art="5"] { --pv-art: var(--pv-art-5); }
+

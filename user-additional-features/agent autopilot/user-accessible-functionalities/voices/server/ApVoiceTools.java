@@ -1,5 +1,6 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.voices;
 
+import pixelstudios.addons.autopilot.ApTools;
 import java.util.List;
 
 /**
@@ -18,5 +19,5 @@ public final class ApVoiceTools extends ApTools.RoutePart {
         ApTools.rt("save_voice_preset", "voices", "Saved the voice preset", "Make or change a voice preset {id?, name, clean?, voice?}.", "POST", "voice-studio/voices", null, "fields", "object", "The preset", true),
         ApTools.rt("voice_studio_preview", "voices", "Tried voice effects", "Render a voice-studio plan as a preview: {plan: {pieces: [{audio, from?, to?, gap?, volume?}], clean: {...}, voice: {pitch, speed, echo, ...}}}. Guide: local-models.md.", "POST", "voice-studio/render", null, "fields", "object", "{plan}", true),
         ApTools.rt("voice_studio_save", "voices", "Saved a voice from the voice studio", "Save a voice-studio plan into Catalog → Audios, and optionally as a scene's voice: {plan, name, tags, reel?, clip?}.", "POST", "voice-studio/save", "audio", "fields", "object", "{plan, name, tags, reel?, clip?}", true));
-    @Override List<ApTools.RouteTool> routes() { return ROUTES; }
+    @Override public List<ApTools.RouteTool> routes() { return ROUTES; }
 }

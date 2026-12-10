@@ -1,5 +1,14 @@
-package pixelstudios;
+package pixelstudios.addons.publishing.youtube;
 
+import pixelstudios.store.Records;
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.addons.publishing.Publish;
+import pixelstudios.addons.AddOns;
+import pixelstudios.store.Accounts;
+import pixelstudios.store.Store;
+import pixelstudios.videos.Extras;
+import pixelstudios.videos.Model;
 import pixelstudios.config.Config;
 import pixelstudios.util.Net;
 import pixelstudios.util.U;
@@ -25,7 +34,7 @@ public final class YouTubeAddOn implements AddOns.Server, Publish.Channel {
 
     /** The text and settings that will be sent: the video's own edits, else the project's templates. */
     @Override public Map<String, Object> details(Map<String, Object> reel, String accountId) {
-        Map<String, Object> project = Model.project(reel);
+        Map<String, Object> project = Records.project(reel);
         Map<String, Object> rec = Model.record(reel, "youtube", accountId);
         String titleSrc = rec.get("title") != null ? U.str(rec, "title")
                 : Model.fill(U.truthy(project, "yt_title_template") ? U.str(project, "yt_title_template") : "{title}", reel);
@@ -83,9 +92,9 @@ public final class YouTubeAddOn implements AddOns.Server, Publish.Channel {
     }
 
     @Override public Map<String, Object> state() {
-        Map<String, Object> client = YouTube.client();
+        Map<String, Object> client = YouTubeSignIn.client();
         return U.obj("youtube_client", U.obj("has_client", U.truthy(client, "client_id"), "client_id", U.str(client, "client_id"),
-                "redirect_uri", YouTube.redirectUri()));
+                "redirect_uri", YouTubeSignIn.redirectUri()));
     }
 
     @Override public String advice() {
@@ -116,16 +125,16 @@ public final class YouTubeAddOn implements AddOns.Server, Publish.Channel {
 
     @Override public String idKey() { return "video_id"; }
 
-    @Override public Map<String, Object> test(String accountId) throws Net.PubError { return YouTube.channel(accountId); }
+    @Override public Map<String, Object> test(String accountId) throws Net.PubError { return YouTubeSignIn.channel(accountId); }
 
-    @Override public void beforeRemove(String accountId) { YouTube.revoke(accountId); }
+    @Override public void beforeRemove(String accountId) { YouTubeSignIn.revoke(accountId); }
 
     @Override public String publishAtMode() { return "youtube"; }
 
     @Override public String cantCancel() { return "It's already on YouTube, set to go public at that time. Change or cancel that in YouTube Studio."; }
 
     // ------------------------------------------------------------ its routes
-    @Override public Api.Resp route(Api.Req q) {
+    @Override public Resp route(Req q) {
         List<String> p = q.parts();
         if (q.is("POST", "youtube", "client")) { synchronized (Store.LOCK) { return saveClient(q.body()); } }
         // add a YouTube channel (or sign an existing one in again): returns Google's sign-in address
@@ -133,26 +142,26 @@ public final class YouTubeAddOn implements AddOns.Server, Publish.Channel {
                 && p.get(0).equals("accounts") && p.get(1).equals("youtube") && p.get(3).equals("signin"))) {
             String id = p.size() == 4 ? p.get(2) : null;
             synchronized (Store.LOCK) {
-                if (id != null && Accounts.get("youtube", id) == null) return Api.Resp.err(404, "No such YouTube channel.");
-                try { return Api.Resp.ok(U.obj("auth_url", YouTube.authUrl(id, U.str(q.body(), "name").strip()))); }
-                catch (Net.PubError e) { return Api.Resp.err(400, e.getMessage()); }
+                if (id != null && Accounts.get("youtube", id) == null) return Resp.err(404, "No such YouTube channel.");
+                try { return Resp.ok(U.obj("auth_url", YouTubeSignIn.authUrl(id, U.str(q.body(), "name").strip()))); }
+                catch (Net.PubError e) { return Resp.err(400, e.getMessage()); }
             }
         }
         return null;
     }
 
-    private static Api.Resp saveClient(Map<String, Object> body) {
+    private static Resp saveClient(Map<String, Object> body) {
         String cid = U.str(body, "client_id").strip(), secret = U.str(body, "client_secret").strip();
         if (!cid.endsWith(".apps.googleusercontent.com"))
-            return Api.Resp.err(400, "That doesn't look like a Google OAuth client ID (it ends in .apps.googleusercontent.com).");
-        Map<String, Object> c = YouTube.client();
+            return Resp.err(400, "That doesn't look like a Google OAuth client ID (it ends in .apps.googleusercontent.com).");
+        Map<String, Object> c = YouTubeSignIn.client();
         boolean changed = !U.str(c, "client_id").equals(cid);
         if (changed) c = new LinkedHashMap<>();
         c.put("client_id", cid);
         if (!secret.isEmpty()) c.put("client_secret", secret);
-        if (!U.truthy(c, "client_secret")) return Api.Resp.err(400, "Paste the app's client secret too.");
-        YouTube.saveClient(c);
-        return Api.Resp.ok(U.obj("ok", true, "changed", changed && !Accounts.list("youtube").isEmpty()));
+        if (!U.truthy(c, "client_secret")) return Resp.err(400, "Paste the app's client secret too.");
+        YouTubeSignIn.saveClient(c);
+        return Resp.ok(U.obj("ok", true, "changed", changed && !Accounts.list("youtube").isEmpty()));
     }
 
     // ------------------------------------------------------------ back from Google
@@ -160,7 +169,7 @@ public final class YouTubeAddOn implements AddOns.Server, Publish.Channel {
     @Override public byte[] signInReturn(Map<String, String> q) {
         if (q.containsKey("error")) return page(false, "Google said: " + q.get("error") + ". Nothing was changed.");
         try {
-            Map<String, Object> acc = YouTube.finishSignIn(q.get("state"), q.getOrDefault("code", ""));
+            Map<String, Object> acc = YouTubeSignIn.finishSignIn(q.get("state"), q.getOrDefault("code", ""));
             return page(true, "Signed in to the channel “" + U.str(acc, "channel_title") + "”.");
         } catch (Net.PubError e) {
             return page(false, e.getMessage());

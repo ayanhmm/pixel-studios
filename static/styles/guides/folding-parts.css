@@ -1,0 +1,10 @@
+/* Guides: each part folds (closed at first) */
+.doc-sec > summary { cursor: pointer; padding: 10px 4px; border-radius: 6px; }
+.doc-sec > summary:hover { background: var(--panel2); }
+.doc-sec > summary h2 { margin: 0; font-size: 18px; }
+.doc-sec[open] > summary { margin-bottom: 6px; }
+
+/* ⊟ / ⊞: open or close every section of the page */
+.folds-btn { margin-left: auto; font-size: 18px; }
+.folds-btn:not([hidden]) + .undo-btns { margin-left: 4px; }
+

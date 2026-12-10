@@ -1,38 +1,37 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.chat;
 
-import pixelstudios.instructions.Instructions;
+import pixelstudios.addons.autopilot.ApData;
+import pixelstudios.addons.autopilot.ApLlm;
+import pixelstudios.addons.autopilot.ApPageRunner;
+import pixelstudios.addons.autopilot.ApRouter;
+import pixelstudios.addons.autopilot.ApTools;
+import pixelstudios.addons.autopilot.tools.ApToolOffering;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.LinkedBlockingQueue;
-import pixelstudios.ApTools.*;
-import pixelstudios.ApChat.*;
-import static pixelstudios.ApTools.*;
-import static pixelstudios.ApChat.*;
-import static pixelstudios.ApRouteTools.*;
-import static pixelstudios.ApToolOffering.*;
-import static pixelstudios.ApResources.*;
-import static pixelstudios.ApDocFixes.*;
-import static pixelstudios.ApOwnerActions.*;
-import static pixelstudios.ApPrompt.*;
-import static pixelstudios.ApWriteDocument.*;
-import static pixelstudios.ApSpending.*;
-import static pixelstudios.ApPageJobs.*;
+import pixelstudios.addons.autopilot.ApTools.*;
+import pixelstudios.addons.autopilot.ApChat.*;
+import static pixelstudios.addons.autopilot.ApTools.*;
+import static pixelstudios.addons.autopilot.ApChat.*;
+import static pixelstudios.addons.autopilot.tools.ApRouteTools.*;
+import static pixelstudios.addons.autopilot.tools.ApToolOffering.*;
+import static pixelstudios.addons.autopilot.tools.ApResources.*;
+import static pixelstudios.addons.autopilot.tools.ApDocFixes.*;
+import static pixelstudios.addons.autopilot.chat.ApOwnerActions.*;
+import static pixelstudios.addons.autopilot.chat.ApPrompt.*;
+import static pixelstudios.addons.autopilot.chat.ApWriteDocument.*;
+import static pixelstudios.addons.autopilot.chat.ApSpending.*;
+import static pixelstudios.addons.autopilot.chat.ApPageJobs.*;
 
 /** Auto-pilot: one turn of a chat: ask the model, run the tools it calls, keep the conversation small. */
-final class ApTurn {
+public final class ApTurn {
     private ApTurn() {}
 
     /** One turn: model, tools, model… until it answers, waits for the owner, or stops. */
-    static void turn(String id) {
+    public static void turn(String id) {
         Map<String, Object> c;
         synchronized (ApData.LOCK) { c = chat(id); if (c == null) return; c.put("state", "working"); save(c); }
         Ctx ctx = new Ctx(c);

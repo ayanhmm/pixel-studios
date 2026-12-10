@@ -2,5 +2,5 @@
   "id": "autopilot-props3d",
   "name": "Auto-pilot: 3D props and movements",
   "what": "Lets Auto-pilot make 3D props from recipes or shapes, keep prop recipes, and make or import 3D movements. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
-  "server": "pixelstudios.ApProp3dTools"
+  "server": "pixelstudios.addons.autopilot.props3d.ApProp3dTools"
 }

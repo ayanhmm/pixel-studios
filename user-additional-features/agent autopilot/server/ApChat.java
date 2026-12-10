@@ -1,25 +1,24 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot;
 
-import pixelstudios.instructions.Instructions;
-import pixelstudios.util.Json;
+import pixelstudios.addons.autopilot.chat.ApWriteDocument;
+import pixelstudios.addons.autopilot.tools.ApResources;
 import pixelstudios.util.U;
-import static pixelstudios.ApTools.*;
-import static pixelstudios.ApRouteTools.*;
-import static pixelstudios.ApToolOffering.*;
-import static pixelstudios.ApResources.*;
-import static pixelstudios.ApDocFixes.*;
-import static pixelstudios.ApOwnerActions.*;
-import static pixelstudios.ApPrompt.*;
-import static pixelstudios.ApWriteDocument.*;
-import static pixelstudios.ApSpending.*;
-import static pixelstudios.ApTurn.*;
-import static pixelstudios.ApPageJobs.*;
+import static pixelstudios.addons.autopilot.ApTools.*;
+import static pixelstudios.addons.autopilot.tools.ApRouteTools.*;
+import static pixelstudios.addons.autopilot.tools.ApToolOffering.*;
+import static pixelstudios.addons.autopilot.tools.ApResources.*;
+import static pixelstudios.addons.autopilot.tools.ApDocFixes.*;
+import static pixelstudios.addons.autopilot.chat.ApOwnerActions.*;
+import static pixelstudios.addons.autopilot.chat.ApPrompt.*;
+import static pixelstudios.addons.autopilot.chat.ApWriteDocument.*;
+import static pixelstudios.addons.autopilot.chat.ApSpending.*;
+import static pixelstudios.addons.autopilot.chat.ApTurn.*;
+import static pixelstudios.addons.autopilot.chat.ApPageJobs.*;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -38,13 +37,13 @@ import java.util.concurrent.LinkedBlockingQueue;
  * Revert), made (what it created or changed), usage, page_jobs (builds an open Auto-pilot page does), notes (for the
  * model at its next turn).
  */
-final class ApChat {
+public final class ApChat {
     private ApChat() {}
 
-    static final Map<String, Map<String, Object>> CHATS = new LinkedHashMap<>();   // loaded chats (under ApData.LOCK)
-    static final LinkedBlockingQueue<String> QUEUE = new LinkedBlockingQueue<>();
-    static final Set<String> STOP = java.util.concurrent.ConcurrentHashMap.newKeySet();
-    static volatile String running = "";
+    public static final Map<String, Map<String, Object>> CHATS = new LinkedHashMap<>();   // loaded chats (under ApData.LOCK)
+    public static final LinkedBlockingQueue<String> QUEUE = new LinkedBlockingQueue<>();
+    public static final Set<String> STOP = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    public static volatile String running = "";
     private static Thread worker;
 
     static synchronized void start() {
@@ -68,12 +67,12 @@ final class ApChat {
         }
     }
 
-    static void queue(String id) { if (!QUEUE.contains(id) && !running.equals(id)) QUEUE.add(id); }
+    public static void queue(String id) { if (!QUEUE.contains(id) && !running.equals(id)) QUEUE.add(id); }
 
     // ------------------------------------------------------------ files
-    static Path file(String id) { return ApData.dir().resolve("chats").resolve(id + ".json"); }
+    public static Path file(String id) { return ApData.dir().resolve("chats").resolve(id + ".json"); }
 
-    static Map<String, Object> chat(String id) {
+    public static Map<String, Object> chat(String id) {
         if (!id.matches("ch-[a-z0-9]{6}")) return null;
         Map<String, Object> c = CHATS.get(id);
         if (c != null) return c;
@@ -83,13 +82,13 @@ final class ApChat {
         return d;
     }
 
-    static void save(Map<String, Object> c) {
+    public static void save(Map<String, Object> c) {
         c.put("updated", U.stamp());
         ApData.write("chats/" + U.str(c, "id") + ".json", c, false);
     }
 
     /** Every chat, newest first, light (no messages). */
-    static List<Map<String, Object>> list() { return list(""); }
+    public static List<Map<String, Object>> list() { return list(""); }
 
     /** (2026-12-09) Only the chats whose title or anything said or done in them holds every word of q (any case). */
     static List<Map<String, Object>> list(String q) {
@@ -133,7 +132,7 @@ final class ApChat {
         return o;
     }
 
-    static Map<String, Object> log(Map<String, Object> c, String kind, String text, Object... more) {
+    public static Map<String, Object> log(Map<String, Object> c, String kind, String text, Object... more) {
         long n = (long) U.num(c, "log_n") + 1;
         c.put("log_n", n);
         Map<String, Object> l = U.obj("n", n, "at", U.stamp(), "kind", kind, "text", text);
@@ -144,34 +143,34 @@ final class ApChat {
         return l;
     }
 
-    static void finish(Map<String, Object> c, String state, String status) {
+    public static void finish(Map<String, Object> c, String state, String status) {
         c.put("state", state);
         c.put("status", status);
         save(c);
     }
 
-    static List<Map<String, Object>> openApprovals(Map<String, Object> c) {
+    public static List<Map<String, Object>> openApprovals(Map<String, Object> c) {
         List<Map<String, Object>> out = new ArrayList<>();
         for (Map<String, Object> a : U.maps(c.get("approvals"))) if (U.str(a, "state").equals("open")) out.add(a);
         return out;
     }
 
     /** Thrown when a model call needs the owner's yes to use a paid model (or a cap was reached): the tool call waits. */
-    static final class Wait extends RuntimeException {
+    public static final class Wait extends RuntimeException {
         private static final long serialVersionUID = 1L;
-        Wait(String m) { super(m); }
+        public Wait(String m) { super(m); }
     }
 
     /** What tools use to call models for their own jobs, and to keep drafts. */
-    static final class Ctx {
-        final Map<String, Object> c;
-        Ctx(Map<String, Object> c) { this.c = c; }
+    public static final class Ctx {
+        public final Map<String, Object> c;
+        public Ctx(Map<String, Object> c) { this.c = c; }
 
         /** One model call for a job, counted in this chat's usage and caps. */
-        ApLlm.Answer llm(String job, ApLlm.Ask ask) { return llm(job, null, ask); }
+        public ApLlm.Answer llm(String job, ApLlm.Ask ask) { return llm(job, null, ask); }
 
         /** check: what's wrong with an answer, or null; a bad one goes on to the next model (2026-12-09). */
-        ApLlm.Answer llm(String job, java.util.function.Function<ApLlm.Answer, String> check, ApLlm.Ask ask) {
+        public ApLlm.Answer llm(String job, java.util.function.Function<ApLlm.Answer, String> check, ApLlm.Ask ask) {
             capCheck(c);
             Map<String, Object> s = ApData.settings();
             String capped = moneyCap(c);   // a spending cap reached: free models and ones on this Mac go on (2026-12-09)
@@ -190,9 +189,9 @@ final class ApChat {
             return r.answer();
         }
 
-        Map<String, Object> draft(String id) { return U.map(c.get("drafts")).get(id) == null ? null : U.map(U.map(c.get("drafts")).get(id)); }
+        public Map<String, Object> draft(String id) { return U.map(c.get("drafts")).get(id) == null ? null : U.map(U.map(c.get("drafts")).get(id)); }
 
-        String keepSnapshot(String rid, Map<String, Object> doc) {
+        public String keepSnapshot(String rid, Map<String, Object> doc) {
             String id = "sn-" + U.hex(3);
             Map<String, Object> s = U.map(c.get("snapshots"));
             s.put(id, U.obj("video", rid, "doc", doc, "at", U.stamp()));
@@ -200,7 +199,7 @@ final class ApChat {
             return id;
         }
 
-        ApTools.Out askGuides(String question, List<Object> files) throws IOException {
+        public ApTools.Out askGuides(String question, List<Object> files) throws IOException {
             List<Object> names = files.isEmpty() ? List.of("main.md", "video-json.md", "media.md", "rules.md") : files;
             StringBuilder text = new StringBuilder();
             for (Object f : names) {
@@ -215,14 +214,14 @@ final class ApChat {
         }
 
         /** (2026-12-10) A picture shown in the chat (a 3D object looked at from several sides). */
-        void picture(String url, String caption) { synchronized (ApData.LOCK) { log(c, "picture", caption, "url", url); save(c); } }
+        public void picture(String url, String caption) { synchronized (ApData.LOCK) { log(c, "picture", caption, "url", url); save(c); } }
 
-        ApTools.Out look(Map<String, Object> image, String question) {
+        public ApTools.Out look(Map<String, Object> image, String question) {
             ApLlm.Answer a = llm("pictures", new ApLlm.Ask("Describe what you see, plainly and exactly, and answer the question.", List.of(U.obj("role", "user", "text", question, "images", List.of(image))), List.of(), 2048));
             return ApTools.Out.ok(a.text());
         }
 
-        ApTools.Out writeDocument(Map<String, Object> a) throws IOException { return ApWriteDocument.write(this, a); }
+        public ApTools.Out writeDocument(Map<String, Object> a) throws IOException { return ApWriteDocument.write(this, a); }
     }
 
 }

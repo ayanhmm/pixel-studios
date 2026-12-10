@@ -1,5 +1,8 @@
-package pixelstudios;
+package pixelstudios.addons.filmeditor;
 
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.addons.AddOns;
 import pixelstudios.util.U;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -10,7 +13,7 @@ import java.util.Map;
 public final class FilmEditorAddOn implements AddOns.Server {
     public FilmEditorAddOn() {}
 
-    @Override public Api.Resp route(Api.Req q) throws Exception { return FilmEditor.route(q); }
+    @Override public Resp route(Req q) throws Exception { return FilmEditor.route(q); }
 
     @Override public boolean isUpload(String method, List<String> parts) {
         return method.equals("POST") && parts.size() == 2 && parts.get(0).equals("film-editor") && parts.get(1).equals("media");   // a file brought in

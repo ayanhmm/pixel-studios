@@ -1,5 +1,14 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.reading;
 
+import pixelstudios.store.SiteData;
+import pixelstudios.http.Resp;
+import pixelstudios.addons.autopilot.ApChat;
+import pixelstudios.addons.autopilot.ApData;
+import pixelstudios.addons.autopilot.ApTools;
+import pixelstudios.addons.autopilot.chat.ApSpending;
+import pixelstudios.addons.autopilot.tools.ApDocFixes;
+import pixelstudios.addons.autopilot.tools.ApResources;
+import pixelstudios.addons.AddOns;
 import pixelstudios.config.Config;
 import pixelstudios.util.U;
 import java.io.IOException;
@@ -50,13 +59,13 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
             case "wait_for_page_jobs" -> waitJobs(ctx);
             case "studio_resources" -> ApTools.Out.ok(ApTools.part(ApResources.studioResources(U.str(a, "project_id")), a));
             case "open_video" -> {
-                Api.Resp r = ApTools.api("GET", null, "reels", U.str(a, "video_id"), "export");
+                Resp r = ApTools.api("GET", null, "reels", U.str(a, "video_id"), "export");
                 yield r.status() == 200 ? ApTools.Out.ok(ApTools.part(ApTools.json(r.body()), a)) : ApTools.Out.err(ApTools.bad(r));
             }
             case "open_project" -> openProject(U.str(a, "project_id"));
             case "search_catalog" -> search(U.str(a, "query"), U.str(a, "kind"));
             case "build_status" -> {
-                Api.Resp r = ApTools.api("GET", null, "reels", U.str(a, "video_id"), "progress");
+                Resp r = ApTools.api("GET", null, "reels", U.str(a, "video_id"), "progress");
                 yield r.status() == 200 ? ApTools.Out.ok(ApTools.json(r.body())) : ApTools.Out.err(ApTools.bad(r));
             }
             default -> ApTools.Out.err("No tool " + name);
@@ -83,7 +92,7 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
         Map<String, Object> st = U.map(ApTools.api("GET", null, "state").body());
         List<Object> mac = new ArrayList<>(), web = new ArrayList<>();
         for (Map<String, Object> m : U.maps(st.get("local_models"))) if (U.str(m, "role").equals("score")) mac.add(U.clean(U.obj("via", U.str(m, "id"), "name", U.str(m, "name"))));
-        for (var e : Config.allSites().entrySet()) if ("scoring".equals(Config.siteKind(e.getValue()))) web.add(U.obj("via", e.getKey(), "name", U.str(e.getValue(), "name"), "scores", Config.siteMedia(e.getValue())));
+        for (var e : SiteData.allSites().entrySet()) if ("scoring".equals(Config.siteKind(e.getValue()))) web.add(U.obj("via", e.getKey(), "name", U.str(e.getValue(), "name"), "scores", Config.siteMedia(e.getValue())));
         return ApTools.Out.ok(ApTools.part(ApTools.json(U.obj("on_this_mac", mac, "websites_the_owner_runs", web)), Map.of()));
     }
 

@@ -1,18 +1,12 @@
-package pixelstudios;
+package pixelstudios.addons.openapis.commons;
 
+import pixelstudios.http.Resp;
+import pixelstudios.catalog.Transparency;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.Net;
 import pixelstudios.util.U;
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.URI;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -28,12 +22,12 @@ import java.util.Map;
  * (a Wikidata item the picture shows), plain=1 (leave out diagrams, maps, charts and logos), not=word,word (leave out).
  * Only free-to-use licences are offered: CC0, public domain and CC BY by default; CC BY-SA when asked for and marked.
  */
-final class Commons {
+public final class Commons {
     private Commons() {}
 
-    static final String UA = "PixelStudios/1.0 (local video studio app)";
+    public static final String UA = "PixelStudios/1.0 (local video studio app)";
     private static final String META = "LicenseShortName|License|LicenseUrl|Artist|Credit|ObjectName|AttributionRequired|UsageTerms|Restrictions|Categories|ImageDescription";
-    static String api() { return Config.get("commonsApi").replaceAll("/+$", ""); }
+    public static String api() { return Config.get("commonsApi").replaceAll("/+$", ""); }
 
     /** A licence as a short code: cc0, pd, by, by-sa, or "" when it isn't one the studio offers. */
     static String licence(Map<String, Object> meta) {
@@ -59,7 +53,7 @@ final class Commons {
     }
 
     /** One file as the page sees it, or null when its licence isn't offered. */
-    static Map<String, Object> out(Map<String, Object> page) {
+    public static Map<String, Object> out(Map<String, Object> page) {
         List<Map<String, Object>> infos = U.maps(page.get(page.containsKey("videoinfo") ? "videoinfo" : "imageinfo"));
         if (infos.isEmpty()) return null;
         Map<String, Object> ii = infos.get(0), meta = U.map(ii.get("extmetadata"));
@@ -88,7 +82,7 @@ final class Commons {
     }
 
     /** One video's page from Commons (videoinfo with its ready-made copies), or null. */
-    static String videoQuery(String extra) {
+    public static String videoQuery(String extra) {
         return api() + "?action=query&format=json&formatversion=2&prop=videoinfo&viprop=url%7Cmime%7Csize%7Cextmetadata%7Cderivatives&viurlwidth=320&viextmetadatafilter=" + Net.enc(META) + extra;
     }
 
@@ -125,7 +119,7 @@ final class Commons {
         return f.toString();
     }
 
-    static Map<String, Object> getJson(String url) throws Net.PubError {
+    public static Map<String, Object> getJson(String url) throws Net.PubError {
         Net.Res r = Net.request("GET", url, Map.of("Accept", "application/json", "User-Agent", UA), null, 30);
         if (r.status() == 429) throw new Net.PubError("Wikimedia Commons says too many searches for now. Try again in a minute.");
         if (r.status() != 200) throw new Net.PubError("Wikimedia Commons answered " + r.status() + ".");
@@ -134,14 +128,14 @@ final class Commons {
         return U.map(m);
     }
 
-    static String query(String extra) {
+    public static String query(String extra) {
         return api() + "?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=url%7Cmime%7Csize%7Cextmetadata&iiurlwidth=320&iiextmetadatafilter=" + Net.enc(META) + extra;
     }
 
-    static Api.Resp search(Map<String, String> q) {
+    public static Resp search(Map<String, String> q) {
         String words = q.getOrDefault("q", "").strip();
-        if (words.isEmpty() || words.length() > 200) return Api.Resp.err(400, "Type what to search for.");
-        if (api().isEmpty()) return Api.Resp.err(400, "commonsApi isn't set in settings.txt.");
+        if (words.isEmpty() || words.length() > 200) return Resp.err(400, "Type what to search for.");
+        if (api().isEmpty()) return Resp.err(400, "commonsApi isn't set in settings.txt.");
         String type = List.of("svg", "photo", "png", "any", "video").contains(q.getOrDefault("type", "")) ? q.get("type") : "svg";
         String shape = List.of("tall", "wide", "square").contains(q.getOrDefault("shape", "")) ? q.get("shape") : "any";
         // which licences: free (CC0, public domain, CC BY; the default), nocredit (CC0 and public domain), one of cc0 | pd |
@@ -157,7 +151,7 @@ final class Commons {
         try { offset = Math.max(0, Math.min(5000, Integer.parseInt(q.getOrDefault("offset", "0")))); } catch (NumberFormatException ignored) { /* 0 */ }
         boolean deep = "1".equals(q.get("deep"));
         String narrow = filters(q, deep), note = "";
-        if (narrow.startsWith("!")) return Api.Resp.err(400, narrow.substring(1));
+        if (narrow.startsWith("!")) return Resp.err(400, narrow.substring(1));
         try {
             Map<String, Object> d;
             try {
@@ -190,10 +184,10 @@ final class Commons {
                 if (before > res.size()) note = (note.isEmpty() ? "" : note + " ") + (before - res.size()) + " with a background (or that couldn't be checked) left out.";
             }
             Object next = U.map(d.get("continue")).get("gsroffset");
-            return Api.Resp.ok(U.obj("results", res, "hidden", (long) hidden, "offset", (long) offset, "next", next instanceof Number n ? n.longValue() : null,
+            return Resp.ok(U.obj("results", res, "hidden", (long) hidden, "offset", (long) offset, "next", next instanceof Number n ? n.longValue() : null,
                     "searched", (words + mime + narrow).strip(), "note", note));
         } catch (Net.PubError | RuntimeException e) {
-            return Api.Resp.err(502, "Couldn't search Wikimedia Commons: " + e.getMessage());
+            return Resp.err(502, "Couldn't search Wikimedia Commons: " + e.getMessage());
         }
     }
 }

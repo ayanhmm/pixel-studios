@@ -1,5 +1,19 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot;
 
+import pixelstudios.http.Internal;
+import pixelstudios.store.Records;
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.catalog.Story;
+import pixelstudios.connections.Posts;
+import pixelstudios.scenes.Scenes;
+import pixelstudios.store.Layout;
+import pixelstudios.store.Store;
+import pixelstudios.store.StoreChanges;
+import pixelstudios.store.StoreFiles;
+import pixelstudios.store.StoreSaves;
+import pixelstudios.templates.TemplateNeeds;
+import pixelstudios.videos.Model;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
 import java.io.IOException;
@@ -95,7 +109,7 @@ public final class AgentScripts {
             if (sc != null) prompts.add(sc);
         }
         out.put("prompts", prompts);
-        for (String k : Scenes.VIDEO_KEYS)   // the video's settings: only ones that are fine (the rest come from the project)
+        for (String k : Records.VIDEO_KEYS)   // the video's settings: only ones that are fine (the rest come from the project)
             if (in.get(k) != null && !"".equals(in.get(k)) && Scenes.videoError(U.obj(k, in.get(k))) == null)
                 out.put(k, k.equals("template") ? TemplateNeeds.resolve(in.get(k)) : in.get(k) instanceof String s ? s.strip() : in.get(k));
         List<Object> items = new ArrayList<>();
@@ -135,14 +149,14 @@ public final class AgentScripts {
         StoreChanges.REV.incrementAndGet();
     }
 
-    private static Api.Resp list() {
+    private static Resp list() {
         List<Object> out = new ArrayList<>();
         for (Path f : files()) out.add(read(f));
-        return Api.Resp.ok(U.obj("scripts", out, "folder", dir().toString()));
+        return Resp.ok(U.obj("scripts", out, "folder", dir().toString()));
     }
 
     /** /api/agent-scripts routes (called under Store.LOCK). */
-    static Api.Resp route(Api.Req q) throws IOException {
+    static Resp route(Req q) throws IOException {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("agent-scripts")) return null;
         String m = q.method();
@@ -151,51 +165,51 @@ public final class AgentScripts {
         if (p.size() == 1 && m.equals("POST")) {   // an agent hands in a script through the API
             Map<String, Object> s = clean(body);
             if (U.str(s, "title").isEmpty() && U.str(s, "script").isEmpty() && U.list(s.get("prompts")).isEmpty())
-                return Api.Resp.err(400, "A script needs at least a title, a script or clip ideas.");
+                return Resp.err(400, "A script needs at least a title, a script or clip ideas.");
             if (!U.str(body, "project").isEmpty() && U.str(s, "project").isEmpty())
                 s.put("project", U.str(body, "project"));   // kept as written; the owner picks a project if it's unknown
             s.remove("project_unknown");
             String name = U.slug(U.str(s, "title"), "script") + "-" + U.hex(2) + ".json";
             StoreFiles.writeJson(dir().resolve(name), s);
-            return Api.Resp.ok(read(dir().resolve(name)));
+            return Resp.ok(read(dir().resolve(name)));
         }
         if (p.size() == 2 && m.equals("POST") && p.get(1).equals("refresh")) return list();   // the owner's Refresh button: look again
         if (p.size() < 2) return null;
         Path f = file(p.get(1));
-        if (f == null) return Api.Resp.err(404, "That script isn't in the inbox any more.");
-        if (p.size() == 2 && m.equals("GET")) return Api.Resp.ok(read(f));
+        if (f == null) return Resp.err(404, "That script isn't in the inbox any more.");
+        if (p.size() == 2 && m.equals("GET")) return Resp.ok(read(f));
         if (p.size() == 2 && m.equals("POST")) {   // the owner's changes, kept in the same file
             Map<String, Object> was = StoreFiles.readJson(f, new LinkedHashMap<>());
             Map<String, Object> merged = new LinkedHashMap<>(U.clean(was));
             for (String k : TEXT_FIELDS) if (body.containsKey(k)) merged.put(k, body.get(k));
             if (body.containsKey("prompts")) merged.put("prompts", body.get("prompts"));
-            for (String k : Scenes.VIDEO_KEYS) if (body.containsKey(k)) merged.put(k, body.get(k));
+            for (String k : Records.VIDEO_KEYS) if (body.containsKey(k)) merged.put(k, body.get(k));
             if (body.containsKey("images")) merged.put("images", body.get("images"));
             Map<String, Object> s = clean(merged);
             s.remove("project_unknown");
             if (U.str(s, "project").isEmpty() && !body.containsKey("project")) s.put("project", U.str(was, "project"));
             StoreFiles.writeJson(f, s);
-            return Api.Resp.ok(read(f));
+            return Resp.ok(read(f));
         }
         if (p.size() == 2 && m.equals("DELETE")) {   // set aside, not deleted
             moveTo(f, "discarded", null);
-            return Api.Resp.ok(U.obj("ok", true));
+            return Resp.ok(U.obj("ok", true));
         }
         if (p.size() == 3 && p.get(2).equals("create") && m.equals("POST")) {
             Map<String, Object> s = read(f);
-            if (!Boolean.TRUE.equals(s.get("ok"))) return Api.Resp.err(400, U.str(s, "error"));
+            if (!Boolean.TRUE.equals(s.get("ok"))) return Resp.err(400, U.str(s, "error"));
             for (String k : TEXT_FIELDS) if (body.containsKey(k)) s.put(k, U.str(body, k).strip());
             if (body.containsKey("prompts")) s.put("prompts", clean(U.obj("prompts", body.get("prompts"))).get("prompts"));
             Map<String, Object> changed = clean(body);   // the owner's own choices on the page win over the agent's
-            for (String k : Scenes.VIDEO_KEYS) if (body.containsKey(k)) { if (changed.containsKey(k)) s.put(k, changed.get(k)); else s.remove(k); }
+            for (String k : Records.VIDEO_KEYS) if (body.containsKey(k)) { if (changed.containsKey(k)) s.put(k, changed.get(k)); else s.remove(k); }
             if (body.containsKey("images")) s.put("images", changed.get("images"));
             String pid = U.truthy(body, "project_id") ? U.str(body, "project_id") : U.str(s, "project");
-            if (!Store.PROJECTS.containsKey(pid)) return Api.Resp.err(400, "Pick a project for this video.");
+            if (!Store.PROJECTS.containsKey(pid)) return Resp.err(400, "Pick a project for this video.");
             String stage = body.containsKey("stage") ? U.str(body, "stage") : "script";
             Map<String, Object> make = U.obj("project_id", pid, "title", s.get("title"), "script", s.get("script"), "prompts", s.get("prompts"), "stage", stage);
-            for (String k : Scenes.VIDEO_KEYS) if (s.containsKey(k)) make.put(k, s.get(k));
+            for (String k : Records.VIDEO_KEYS) if (s.containsKey(k)) make.put(k, s.get(k));
             if (s.containsKey("images")) make.put("images", s.get("images"));
-            Api.Resp r = ApiState.call("POST", make, "reels");
+            Resp r = Internal.call("POST", make, "reels");
             if (r == null || r.status() != 200) return r;
             String rid = U.str(U.map(r.body()), "id");
             Map<String, Object> reel = Store.REELS.get(rid);
@@ -209,7 +223,7 @@ public final class AgentScripts {
             keepText(reel, "instagram", ig);
             keepText(reel, "youtube", yt);
             moveTo(f, "done", U.obj("video", rid, "made", U.stamp()));
-            return Api.Resp.ok(Model.reelOut(reel));
+            return Resp.ok(Model.reelOut(reel));
         }
         return null;
     }

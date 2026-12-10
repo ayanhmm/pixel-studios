@@ -2,5 +2,5 @@
   "id": "autopilot-templates",
   "name": "Auto-pilot: templates and blocks",
   "what": "Lets Auto-pilot make and change your own templates and blocks. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
-  "server": "pixelstudios.ApTemplateTools"
+  "server": "pixelstudios.addons.autopilot.templates.ApTemplateTools"
 }

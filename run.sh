@@ -57,4 +57,4 @@ fi
 
 # Small memory settings: it's a light server on an 8 GB Mac. Videos are streamed, never held in memory.
 exec "$JAVA" -Xms32m -Xmx256m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k \
-  -cp "$CLASSES" pixelstudios.Main "$@"
+  -cp "$CLASSES" pixelstudios.app.Main "$@"

@@ -1,57 +1,43 @@
 package pixelstudios.store.backup;
 
-import pixelstudios.Accounts;
-import pixelstudios.AddOns;
-import pixelstudios.Api;
-import pixelstudios.Brand;
-import pixelstudios.Extras;
-import pixelstudios.Layout;
-import pixelstudios.Library;
-import pixelstudios.MediaStore;
-import pixelstudios.Store;
-import pixelstudios.StoreChanges;
-import pixelstudios.StoreFiles;
-import pixelstudios.StoreLoader;
-import pixelstudios.Templates;
-import pixelstudios.Videos;
+import pixelstudios.addons.AddOnData;
+import pixelstudios.http.Resp;
+import pixelstudios.store.Accounts;
+import pixelstudios.catalog.Brand;
+import pixelstudios.videos.Extras;
+import pixelstudios.store.Layout;
+import pixelstudios.catalog.Library;
+import pixelstudios.catalog.MediaStore;
+import pixelstudios.store.Store;
+import pixelstudios.store.StoreChanges;
+import pixelstudios.store.StoreFiles;
+import pixelstudios.store.StoreLoader;
+import pixelstudios.templates.Templates;
+import pixelstudios.catalog.Videos;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.security.GeneralSecurityException;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Enumeration;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.stream.Stream;
-import java.util.zip.Deflater;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
-import java.util.zip.ZipInputStream;
-import java.util.zip.ZipOutputStream;
 import javax.crypto.AEADBadTagException;
 import javax.crypto.Cipher;
-import javax.crypto.SecretKeyFactory;
-import javax.crypto.spec.GCMParameterSpec;
-import javax.crypto.spec.PBEKeySpec;
-import javax.crypto.spec.SecretKeySpec;
 
 /**
  * Backups: projects (with their videos, pictures and, if wanted, the extras and the sign-ins) as one zip in
@@ -65,31 +51,31 @@ import javax.crypto.spec.SecretKeySpec;
 /** Importing a backup. */
 final class BackupRestore {
     // ------------------------------------------------------------ import: add what isn't here, never replace anything
-    static Api.Resp restore(Map<String, Object> body) throws IOException {
+    static Resp restore(Map<String, Object> body) throws IOException {
         String token = U.str(body, "token");
         Path kept = Backup.incomingDir().resolve(token + ".zip");
         if (!token.matches("[0-9a-f]{16}") || !Files.isRegularFile(kept))
-            return Api.Resp.err(400, "That backup isn't waiting any more: choose the file again.");
+            return Resp.err(400, "That backup isn't waiting any more: choose the file again.");
         StoreChanges.flush();
         try (ZipFile zip = new ZipFile(kept.toFile())) {
             Map<String, Object> man = BackupInspect.manifest(zip);
-            if (man == null) return Api.Resp.err(400, "That isn't a Pixel Studios backup.");
+            if (man == null) return Resp.err(400, "That isn't a Pixel Studios backup.");
             for (Enumeration<? extends ZipEntry> en = zip.entries(); en.hasMoreElements(); ) {
                 String n = en.nextElement().getName();
                 if (n.equals("backup.json") || n.equals("connections.enc") || n.endsWith("/")) continue;
                 boolean videoAddOnFile = String.valueOf(U.map(man.get("files")).get(n)).startsWith("reel:") || "addon-extra".equals(String.valueOf(U.map(man.get("files")).get(n)));   // (2026-12-08) an add-on's file of a video: written back only where that add-on is installed
                 if (!BackupZip.safe(n) || !(Backup.ROOTS.contains(Layout.oldRel(Layout.newRel(n)).split("/")[0]) || videoAddOnFile))   // backups from either layout
-                    return Api.Resp.err(400, "This backup holds a file outside the studio's folders (" + n + "), so nothing was brought back.");
+                    return Resp.err(400, "This backup holds a file outside the studio's folders (" + n + "), so nothing was brought back.");
             }
             List<String> inBackup = new ArrayList<>();
             for (Object o : U.list(man.get("projects"))) {
-                if (!Store.okId(String.valueOf(o))) return Api.Resp.err(400, "This backup names a project with an id that can't be a file name, so nothing was brought back.");   // (2026-12-02)
+                if (!Store.okId(String.valueOf(o))) return Resp.err(400, "This backup names a project with an id that can't be a file name, so nothing was brought back.");   // (2026-12-02)
                 inBackup.add(String.valueOf(o));
             }
             Set<String> chosen = new LinkedHashSet<>();
             if (body.get("projects") instanceof List<?> l) {
                 for (Object o : l) {
-                    if (!inBackup.contains(String.valueOf(o))) return Api.Resp.err(400, "The backup has no project '" + o + "'.");
+                    if (!inBackup.contains(String.valueOf(o))) return Resp.err(400, "The backup has no project '" + o + "'.");
                     chosen.add(String.valueOf(o));
                 }
             } else chosen.addAll(inBackup);
@@ -99,11 +85,11 @@ final class BackupRestore {
             if (Boolean.TRUE.equals(body.get("connections"))) {
                 ZipEntry enc = zip.getEntry("connections.enc");
                 Map<String, Object> cr = U.map(man.get("connections_crypto"));
-                if (enc == null || cr.isEmpty()) return Api.Resp.err(400, "This backup has no sign-ins in it.");
+                if (enc == null || cr.isEmpty()) return Resp.err(400, "This backup has no sign-ins in it.");
                 String pass = U.str(body, "passphrase");
-                if (pass.isEmpty()) return Api.Resp.err(400, "Type the passphrase the sign-ins were backed up with.");
+                if (pass.isEmpty()) return Resp.err(400, "Type the passphrase the sign-ins were backed up with.");
                 long iter = (long) U.num(cr, "iterations");
-                if (iter < 10_000 || iter > 10_000_000) return Api.Resp.err(400, "This backup's sign-ins can't be read.");
+                if (iter < 10_000 || iter > 10_000_000) return Resp.err(400, "This backup's sign-ins can't be read.");
                 byte[] sealed;
                 try (InputStream in = zip.getInputStream(enc)) { sealed = in.readAllBytes(); }
                 try {
@@ -112,9 +98,9 @@ final class BackupRestore {
                     signins = BackupZip.unzip(plain);
                     Arrays.fill(plain, (byte) 0);
                 } catch (AEADBadTagException e) {
-                    return Api.Resp.err(400, "That passphrase doesn't open the sign-ins.");
+                    return Resp.err(400, "That passphrase doesn't open the sign-ins.");
                 } catch (GeneralSecurityException | IllegalArgumentException e) {
-                    return Api.Resp.err(400, "This backup's sign-ins can't be read.");
+                    return Resp.err(400, "This backup's sign-ins can't be read.");
                 }
             }
 
@@ -139,7 +125,7 @@ final class BackupRestore {
             Map<String, String> files = new TreeMap<>();
             for (var e : U.map(man.get("files")).entrySet()) files.put(e.getKey(), String.valueOf(e.getValue()));
             boolean importedTemplates = false;
-            java.util.Set<String> addOnRoots = AddOns.dataRoots();   // (2026-12-08) a video's add-on files (film-editor/video-<id>/…), when that add-on is here
+            java.util.Set<String> addOnRoots = AddOnData.dataRoots();   // (2026-12-08) a video's add-on files (film-editor/video-<id>/…), when that add-on is here
             for (var e : files.entrySet()) {
                 // rel in the old layout's names (what the checks below use), whichever layout the backup was made in
                 String zrel = e.getKey(), rel = Layout.oldRel(Layout.newRel(zrel)), owner = e.getValue();
@@ -151,7 +137,7 @@ final class BackupRestore {
                     case "site" -> extras && !Store.CUSTOM_SITES.containsKey(id) && !Config.BUILTIN_SITES.containsKey(id) && rel.startsWith("sites/");
                     case "library" -> extras && !Store.LIBRARY.containsKey(id) && rel.startsWith("library/");
                     case "extra" -> extras && !Backup.NEVER_RESTORE.contains(rel);
-                    case "addon-extra" -> extras && AddOns.backupRels().stream().anyMatch(rel::startsWith);   // (2026-12-09) only where that add-on is installed
+                    case "addon-extra" -> extras && AddOnData.backupRels().stream().anyMatch(rel::startsWith);   // (2026-12-09) only where that add-on is installed
                     // (code review 2026-12-08 #1) a voice, sound, Catalog video or picture a chosen project uses, only when missing
                     case "audio" -> !Store.AUDIO.containsKey(id) && usedByChosen(catalogUsers, id, chosen) && rel.startsWith("audio/");
                     case "video" -> !Store.VIDEOS.containsKey(id) && usedByChosen(catalogUsers, id, chosen) && rel.startsWith("videos/");
@@ -240,11 +226,11 @@ final class BackupRestore {
                 }
                 for (byte[] b : signins.values()) Arrays.fill(b, (byte) 0);
             }
-            return Api.Resp.ok(U.obj("added", U.obj("projects", (long) newProjects.size(), "videos", (long) newReels.size(),
+            return Resp.ok(U.obj("added", U.obj("projects", (long) newProjects.size(), "videos", (long) newReels.size(),
                     "watermarks", (long) newMarks.size(), "sites", (long) newSites.size(), "library", (long) newLib.size(), "catalog", (long) newCatalog.size(), "connections", conns),
                     "skipped", skipped));
         } catch (java.util.zip.ZipException e) {
-            return Api.Resp.err(400, "That backup file is damaged.");
+            return Resp.err(400, "That backup file is damaged.");
         }
     }
 

@@ -1,6 +1,5 @@
 package pixelstudios.util;
 
-import pixelstudios.Api;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -85,14 +84,6 @@ public final class Net {
         } catch (IllegalArgumentException e) { return false; }
     }
 
-    /** (code review 2026-12-02 #35) The answer when bringing something in from a site fails: the site out of reach (502),
-     *  a wrong request (400), the save itself (502), or the studio stopping (500). */
-    public static Api.Resp saveFailed(Exception e, String site) {
-        if (e instanceof PubError) return Api.Resp.err(502, "Couldn't reach " + site + ": " + e.getMessage());
-        if (e instanceof IllegalArgumentException) return Api.Resp.err(400, e.getMessage());
-        if (e instanceof InterruptedException) { Thread.currentThread().interrupt(); return Api.Resp.err(500, "Interrupted"); }
-        return Api.Resp.err(502, "Couldn't save it: " + e.getMessage());
-    }
 
     /** A message with every token, secret and code cut out (an address or an answer that echoes one). */
     public static String redact(String m) {

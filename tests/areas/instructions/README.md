@@ -1,3 +1,3 @@
 # Tests: instructions
 
-`test_instructions.py`
+- `InstructionsTests.java`: groups `instructions`, `guides`

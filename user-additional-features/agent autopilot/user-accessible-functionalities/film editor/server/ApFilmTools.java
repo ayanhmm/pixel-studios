@@ -1,5 +1,6 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.filmeditor;
 
+import pixelstudios.addons.autopilot.ApTools;
 import java.util.List;
 
 /**
@@ -22,5 +23,5 @@ public final class ApFilmTools extends ApTools.RoutePart {
         ApTools.rt("save_film_project", "film", "Saved the film project", "Save a film editor project's doc.", "POST", "film-editor/projects/{film_project_id}", "film project", "film_project_id", "string", "Its id", true, "doc", "object", "The edit list", true),
         ApTools.rt("render_film_project", "film", "Rendered the film project", "Render a film editor project as a video.", "POST", "film-editor/projects/{film_project_id}/export", "film project", "film_project_id", "string", "Its id", true),
         ApTools.rt("film_frame", "film", "Looked at a frame", "One frame of the edit as a picture (to check it).", "POST", "film-editor/frame", null, "fields", "object", "What the guide says it takes", true));
-    @Override List<ApTools.RouteTool> routes() { return ROUTES; }
+    @Override public List<ApTools.RouteTool> routes() { return ROUTES; }
 }

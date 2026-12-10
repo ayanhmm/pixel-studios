@@ -1,0 +1,54 @@
+/* ===== Video cards with a player beside them (a project's videos, All generations), 2026-11-28 ===== */
+.vcard { position: relative; }
+.vcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.vcard.playing { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.vcard-pic img { width: 100%; height: 100%; object-fit: cover; }
+.vcard-grid .vcard-pic:not(:has(video, img)) { aspect-ratio: 9/12; }
+.vcard-grid .vcard-pic.wide:not(:has(video, img)) { aspect-ratio: 16/10; }
+.vcard-play { position: absolute; right: 8px; bottom: 8px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 11px;
+  background: rgba(0,0,0,.55); color: #fff; opacity: 0; transition: opacity .12s; pointer-events: none; }
+.vcard:hover .vcard-play, .vcard.playing .vcard-play { opacity: 1; }
+.vcard.playing .vcard-play { font-size: 0; }
+.vcard.playing .vcard-play::before { content: "⏹"; font-size: 11px; }
+.vcard-head { display: flex; align-items: flex-start; gap: 2px; padding-right: 4px; }
+.vcard-head .vcard-title { flex: 1; min-width: 0; padding-top: 2px; }
+.vcard-head .kebab .kb-menu { right: 0; left: auto; }
+.vp-pv { display: grid; place-items: center; }
+.vp-pv .vp-video { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+.vp-pv.on .tp-pv-note { display: none; }
+.vp-pv:not(.on) .tp-pv-note { position: static; padding: 0 16px; font-size: 12px; color: #bbb; }
+.vp-pv.none .tp-pv-note { color: #fff; font-weight: 600; }
+.vp-area .tp-play-pv { max-height: 70vh; }
+
+/* ===== Recently deleted as cards ===== */
+.bin-list { max-height: min(56vh, 520px); overflow: auto; border: 0; border-radius: 10px; padding: 2px; }
+.bin-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.bin-card { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); cursor: pointer; user-select: none; min-height: 118px; }
+.bin-card:hover { border-color: var(--accent); }
+.bin-card.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel2)); }
+.bin-top { display: flex; align-items: center; gap: 6px; }
+.bin-top input { margin: 0; width: auto; }
+.bin-card .bin-ic { font-size: 22px; width: auto; }
+.bin-title { font-size: 13px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+.bin-meta { font-size: 11px; margin-top: auto; }
+.bin-list .im-pager { margin: 6px 0; }
+
+/* ===== Search boxes above lists in pages ===== */
+
+/* ===== The clip editor's sections ===== */
+.re-body > .re-sec > .pd-sec:first-of-type, .re-body .re-sec > .row + .pd-sec { margin-top: 8px; }
+.re-body .pd-sec .ss-grid { margin-top: 8px; }
+.re-body .pd-sec > .re-sec { padding: 4px 0 0; border: 0; }
+.re-body .pd-sec.clip-edit { border-left: 3px solid var(--accent); padding: 0; }
+.re-body .pd-sec > textarea:first-of-type { margin-top: 8px; }
+.vcard-grid .vcard { overflow: visible; }   /* its ⋮ menu may hang below */
+.vcard-grid .vcard-pic { border-radius: 9px 9px 0 0; }
+
+.tp-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 2px; }
+.tp-search { margin: 2px 0 8px; justify-content: flex-end; align-items: center; gap: 8px; }
+#modal.src-pop #modal-body > .card { margin: 0; border: 0; padding: 0; background: transparent; box-shadow: none; }
+
+/* a video card's two buttons: 📁 open its project, ✎ edit it (2026-11-28) */
+.vcard-acts { display: flex; gap: 2px; flex: none; padding-top: 2px; }
+.vc-act { font-size: 13px; }
+

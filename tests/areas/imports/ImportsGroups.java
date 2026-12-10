@@ -14,5 +14,10 @@ public final class ImportsGroups {
         groups.put("video_import", ImportMoreTests::videoImport);
         groups.put("import_fixes", ImportMoreTests::importFixes);
         groups.put("golden_f2", GoldenF2Tests::goldenF2);
+        groups.put("import_cast_and_style", ImportCastStyleTests::importCastAndStyle);
+        groups.put("import_rules", ImportRulesTests::importRules);
+        groups.put("import_own_settings", ImportEdgeTests::importOwnSettings);
+        groups.put("import_hindi_names", ImportEdgeTests::importHindiNames);
+        groups.put("import_many_video_cards", ImportEdgeTests::importManyVideoCards);
     }
 }

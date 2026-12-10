@@ -1,5 +1,6 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.picturecards;
 
+import pixelstudios.addons.autopilot.ApTools;
 import java.util.List;
 
 /**
@@ -21,5 +22,5 @@ public final class ApImageTools extends ApTools.RoutePart {
         ApTools.rt("card_from_picture", "images", "Gave a card a Catalog picture:", "Give a video's card a Catalog picture (and a variant).", "POST", "reels/{video_id}/images/{card_id}/image?from_image,variant", "video", "video_id", "string", "The video's id", true, "card_id", "string", "The card's id", true, "from_image", "string", "The Catalog picture's id", true, "variant", "string", "A variant id or name", false),
         ApTools.rt("project_card_from_picture", "images", "Gave a project card a Catalog picture:", "Give a project's card a Catalog picture (and a variant).", "POST", "projects/{project_id}/images/{card_id}/image?from_image,variant", "project", "project_id", "string", "The project's id", true, "card_id", "string", "The card's id", true, "from_image", "string", "The Catalog picture's id", true, "variant", "string", "A variant id or name", false),
         ApTools.rt("generate_card", "images", "Generated the card", "Generate a video card's picture now from its Generate settings.", "POST", "reels/{video_id}/images/{card_id}/generate", "video", "video_id", "string", "The video's id", true, "card_id", "string", "The card's id", true));
-    @Override List<ApTools.RouteTool> routes() { return ROUTES; }
+    @Override public List<ApTools.RouteTool> routes() { return ROUTES; }
 }

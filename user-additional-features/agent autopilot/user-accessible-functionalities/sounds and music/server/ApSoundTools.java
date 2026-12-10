@@ -1,5 +1,6 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.sounds;
 
+import pixelstudios.addons.autopilot.ApTools;
 import java.util.List;
 
 /**
@@ -24,5 +25,5 @@ public final class ApSoundTools extends ApTools.RoutePart {
         ApTools.rt("render_sfxr_sound", "sounds", "Tried an sfxr sound", "Render sfxr parameters (the jsfxr JSON: wave_type 0 square, 1 saw, 2 sine, 3 noise; p_* values 0–1 or −1–1; left out = neutral) as a preview: {params} → {url, duration, params}. Wrong names or numbers are refused saying which. Good for pickups, shots, booms and jumps; use the recipe tools for bells and whooshes.", "POST", "voice-studio/sfxr/render", null, "params", "object", "The parameters", true),
         ApTools.rt("save_sfxr_sound", "sounds", "Saved an sfxr sound", "Save an sfxr sound into Catalog → Audios (kind effect): {params, name (≤ 80), tags?}. Keep it low under the voice.", "POST", "voice-studio/sfxr/save", "audio", "params", "object", "The parameters", true, "name", "string", "The sound's name", true, "tags", "array", "Tags", false),
         ApTools.rt("set_project_sounds", "sounds", "Set the sounds of project", "Components → Audio: the sounds a project uses (audio ids).", "POST", "projects", "project", "id", "string", "The project's id", true, "audios", "array", "Audio ids", true));
-    @Override List<ApTools.RouteTool> routes() { return ROUTES; }
+    @Override public List<ApTools.RouteTool> routes() { return ROUTES; }
 }

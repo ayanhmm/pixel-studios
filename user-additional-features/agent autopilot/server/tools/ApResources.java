@@ -1,5 +1,7 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.tools;
 
+import pixelstudios.addons.AddOns;
+import pixelstudios.store.Store;
 import pixelstudios.instructions.Instructions;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
@@ -8,30 +10,28 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import pixelstudios.ApTools.*;
-import pixelstudios.ApChat.*;
-import static pixelstudios.ApTools.*;
-import static pixelstudios.ApChat.*;
-import static pixelstudios.ApRouteTools.*;
-import static pixelstudios.ApToolOffering.*;
-import static pixelstudios.ApDocFixes.*;
-import static pixelstudios.ApOwnerActions.*;
-import static pixelstudios.ApPrompt.*;
-import static pixelstudios.ApWriteDocument.*;
-import static pixelstudios.ApSpending.*;
-import static pixelstudios.ApTurn.*;
-import static pixelstudios.ApPageJobs.*;
+import pixelstudios.addons.autopilot.ApTools.*;
+import pixelstudios.addons.autopilot.ApChat.*;
+import static pixelstudios.addons.autopilot.ApTools.*;
+import static pixelstudios.addons.autopilot.ApChat.*;
+import static pixelstudios.addons.autopilot.tools.ApRouteTools.*;
+import static pixelstudios.addons.autopilot.tools.ApToolOffering.*;
+import static pixelstudios.addons.autopilot.tools.ApDocFixes.*;
+import static pixelstudios.addons.autopilot.chat.ApOwnerActions.*;
+import static pixelstudios.addons.autopilot.chat.ApPrompt.*;
+import static pixelstudios.addons.autopilot.chat.ApWriteDocument.*;
+import static pixelstudios.addons.autopilot.chat.ApSpending.*;
+import static pixelstudios.addons.autopilot.chat.ApTurn.*;
+import static pixelstudios.addons.autopilot.chat.ApPageJobs.*;
 
 /** Auto-pilot: the guides, and what a video can use, as short text for a model. */
-final class ApResources {
+public final class ApResources {
     private ApResources() {}
 
     /** A guide file for agents (main.md…) or one of the owner's guides (gd-…): used by the guides' tools and by the writing model. */
-    static String guideText(String name) throws IOException {
+    public static String guideText(String name) throws IOException {
         if (name.matches("gd-[a-z0-9]{4,12}")) {
             Map<String, Object> g = U.map(api("GET", null, "guides").body());
             for (Map<String, Object> x : U.maps(g.get("guides"))) if (U.str(x, "id").equals(name)) return "# " + U.str(x, "title") + "\n\n" + U.str(x, "text");
@@ -44,9 +44,9 @@ final class ApResources {
     }
 
     /** The studio's format guides the writing model may ask for by name, besides video-json.md and rules.md it always gets. */
-    static final List<String> FORMAT_GUIDES = List.of("templates.md", "media.md", "local-models.md", "scripts.md", "lessons.md", "main.md");
+    public static final List<String> FORMAT_GUIDES = List.of("templates.md", "media.md", "local-models.md", "scripts.md", "lessons.md", "main.md");
 
-    static String studioResources(String pid) throws IOException {
+    public static String studioResources(String pid) throws IOException {
         Map<String, Object> st = U.map(api("GET", null, "state").body());
         StringBuilder b = new StringBuilder();
         Map<String, Object> t = U.map(st.get("templates"));
@@ -122,7 +122,7 @@ final class ApResources {
 
     /** (2026-12-09, Ayan) The owner's own guides as an index only (id, group, title, when to use it): the models get this
      *  and ask for a guide when they need it (read_guide, or the writing model's need_guides), instead of every guide's text. */
-    static String guideIndex() {
+    public static String guideIndex() {
         try {
             StringBuilder sb = new StringBuilder();
             for (Map<String, Object> x : U.maps(U.map(api("GET", null, "guides").body()).get("guides"))) {
@@ -138,13 +138,13 @@ final class ApResources {
 
     /** (2026-12-09, Ayan) A project's own instructions and its Creation style picks (its page → User instructions), as the
      *  agents' project-instructions/<id>.md has them; "" for no such project. */
-    static String projectInstructions(String pid) {
+    public static String projectInstructions(String pid) {
         if (pid == null || pid.isBlank()) return "";
         synchronized (Store.LOCK) { return Store.PROJECTS.containsKey(pid) ? Instructions.projectText(pid) : ""; }
     }
 
     /** A check's summary and issues, as a tool's answer. */
-    static String issues(Map<String, Object> body) {
+    public static String issues(Map<String, Object> body) {
         Map<String, Object> o = U.obj("summary", body.get("summary"), "issues", body.get("issues"));
         if (body.containsKey("blocked")) o.put("blocked", body.get("blocked"));
         // (2026-12-09, found testing: a model rewrote a draft four times for issues that had default fixes, then never created it)
@@ -158,7 +158,7 @@ final class ApResources {
     }
 
     /** issue id → choice, from a tool's choices_json (empty when missing or unreadable). */
-    static Map<String, Object> choices(Map<String, Object> a) {
+    public static Map<String, Object> choices(Map<String, Object> a) {
         String c = U.str(a, "choices_json");
         if (c.isBlank()) return new LinkedHashMap<>();
         try { return U.map(Json.parse(c)); } catch (RuntimeException e) { return new LinkedHashMap<>(); }

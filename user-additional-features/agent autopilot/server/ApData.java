@@ -1,5 +1,6 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot;
 
+import pixelstudios.addons.AddOns;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
@@ -25,12 +26,12 @@ import java.util.Map;
  * usage.json (per day, per model), limits.json (models resting after a limit, and limits learned from the providers),
  * chats/&lt;id&gt;.json (each chat), chats/deleted/ (deleted chats, kept).
  */
-final class ApData {
+public final class ApData {
     private ApData() {}
 
-    static final Object LOCK = new Object();
+    public static final Object LOCK = new Object();
 
-    static Path dir() {
+    public static Path dir() {
         String env = System.getenv("PIXEL_STUDIOS_AUTOPILOT_DATA");
         if (env != null && !env.isBlank()) return Path.of(env);
         Path real = Config.APP.resolve("user-data").toAbsolutePath().normalize();
@@ -58,7 +59,7 @@ final class ApData {
     }
 
     /** The owner's rules for every chat (rules.md, 2026-12-09): plain text added to what every model is told. */
-    static String rules() {
+    public static String rules() {
         Path p = dir().resolve("rules.md");
         try { return Files.isRegularFile(p) ? Files.readString(p) : ""; } catch (IOException e) { return ""; }
     }
@@ -149,7 +150,7 @@ final class ApData {
 
     // ------------------------------------------------------------ settings
     static final List<String> JOBS = List.of("talking", "writing", "reading", "pictures", "summarising");
-    static final Map<String, String> JOB_NAMES = new LinkedHashMap<>();
+    public static final Map<String, String> JOB_NAMES = new LinkedHashMap<>();
     static {
         JOB_NAMES.put("talking", "Talking and planning");
         JOB_NAMES.put("writing", "Writing video documents");
@@ -161,7 +162,7 @@ final class ApData {
     /** settings.json with every default filled in: jobs {job: ["provider/model", …]}, permissions {group or tool: allowed |
      *  ask | never}, caps {chat_tokens, day_tokens, chat_money, day_money} (0 = none), currency, paid (allowed | ask |
      *  never), paused, max_steps, max_switches, prompts. */
-    static Map<String, Object> settings() {
+    public static Map<String, Object> settings() {
         Map<String, Object> s = read("settings.json");
         Map<String, Object> jobs = U.map(s.get("jobs"));
         for (String j : JOBS) if (!(jobs.get(j) instanceof List<?>)) jobs.put(j, new ArrayList<>());
@@ -211,6 +212,6 @@ final class ApData {
 
     static Map<String, Object> usageToday() { return U.map(U.map(read("usage.json").get("days")).get(today())); }
 
-    static double spentToday() { double t = 0; for (Object v : usageToday().values()) t += U.num(U.map(v), "cost"); return t; }
-    static long tokensToday() { long t = 0; for (Object v : usageToday().values()) t += (long) (U.num(U.map(v), "tokens_in") + U.num(U.map(v), "tokens_out")); return t; }
+    public static double spentToday() { double t = 0; for (Object v : usageToday().values()) t += U.num(U.map(v), "cost"); return t; }
+    public static long tokensToday() { long t = 0; for (Object v : usageToday().values()) t += (long) (U.num(U.map(v), "tokens_in") + U.num(U.map(v), "tokens_out")); return t; }
 }

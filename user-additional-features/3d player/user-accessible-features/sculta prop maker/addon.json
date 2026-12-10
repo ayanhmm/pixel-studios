@@ -2,7 +2,7 @@
   "id": "sculta-prop-maker",
   "name": "Sculta prop maker",
   "what": "Make 3D props with Sculta (GPL-3.0, optional): goblets, cogwheels, arched windows, tridents, vases and more, with real hollows and cut-outs, from sliders. Kept in a folder of its own because of its licence; the 3D player's Make a prop form offers it beside the built-in maker.",
-  "server": "pixelstudios.ScultaPropMakerAddOn",
+  "server": "pixelstudios.addons.player3d.sculta.ScultaPropMakerAddOn",
   "scripts": [
     "page/sculta-engine.js"
   ]

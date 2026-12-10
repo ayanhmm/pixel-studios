@@ -1,5 +1,6 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.scenes;
 
+import pixelstudios.addons.autopilot.ApTools;
 import java.util.List;
 
 /**
@@ -18,5 +19,5 @@ public final class ApSceneTools extends ApTools.RoutePart {
         ApTools.rt("scene_template_spec", "scenes", "Read what this scene's template draws:", "Exactly what a scene's template will draw: frame, needs, notes, cast, slots and the scene's pictures. Read before changing a scene's cast or template settings.", "GET", "reels/{video_id}/clips/{scene_id}/template-spec", null, "video_id", "string", "The video's id", true, "scene_id", "string", "The scene's (clip's) id", true),
         ApTools.rt("move_card_to_project", "scenes", "Moved a card into its project:", "Move one of a video's own cards (images, videos or elements) into its project so every video can use it.", "POST", "reels/{video_id}/to-project", "video", "video_id", "string", "The video's id", true, "fields", "object", "{kind: images|videos|elements, id or index, clash?: use|both}", true),
         ApTools.rt("set_project_settings", "scenes", "Changed the project", "Change a project's settings: name, topic, description, clip_length, format, voice, template, brand (watermarks), styles (Creation style picks), audios… Send its id.", "POST", "projects", "project", "id", "string", "The project's id", true, "fields", "object", "The fields to change", true));
-    @Override List<ApTools.RouteTool> routes() { return ROUTES; }
+    @Override public List<ApTools.RouteTool> routes() { return ROUTES; }
 }

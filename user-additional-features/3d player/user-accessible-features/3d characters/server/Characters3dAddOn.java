@@ -1,5 +1,13 @@
-package pixelstudios;
+package pixelstudios.addons.player3d.characters;
 
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.addons.player3d.Player3dAddOn;
+import pixelstudios.addons.AddOns;
+import pixelstudios.catalog.Library;
+import pixelstudios.catalog.MediaStore;
+import pixelstudios.catalog.Variants;
+import pixelstudios.store.Store;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
 import java.io.IOException;
@@ -73,26 +81,26 @@ public final class Characters3dAddOn implements AddOns.Server {
         } catch (IOException | RuntimeException ignored) { /* only previews */ }
     }
 
-    @Override public Api.Resp route(Api.Req q) throws IOException {
+    @Override public Resp route(Req q) throws IOException {
         if (q.parts().size() != 2 || !q.parts().get(0).equals("3d-characters")) return null;
         String path = q.parts().get(1);
         if (q.method().equals("GET") && path.equals("catalog")) {
             synchronized (Characters3dAddOn.class) {
                 if (catalog == null) {
                     String py = python();
-                    if (py == null) return Api.Resp.err(503, NEEDS);
+                    if (py == null) return Resp.err(503, NEEDS);
                     U.Run r = U.run(List.of(py, "-I", tools().resolve("make-body.py").toString(), "--catalog"), null);
-                    if (r.code() != 0) return Api.Resp.err(500, NEEDS + " (" + r.lastErr() + ")");
+                    if (r.code() != 0) return Resp.err(500, NEEDS + " (" + r.lastErr() + ")");
                     catalog = r.outText();
                 }
-                return Api.Resp.ok(Json.parse(catalog));
+                return Resp.ok(Json.parse(catalog));
             }
         }
         if (q.method().equals("POST") && path.equals("build")) {
             Object sp = q.body().get("spec");
-            if (!(sp instanceof Map<?, ?>)) return Api.Resp.err(400, "Send {spec}.");
+            if (!(sp instanceof Map<?, ?>)) return Resp.err(400, "Send {spec}.");
             String text = Json.write(sp);
-            if (text.length() > 200_000) return Api.Resp.err(400, "That spec is too big.");
+            if (text.length() > 200_000) return Resp.err(400, "That spec is too big.");
             String hash;
             long made = 0;   // a changed converter makes bodies afresh
             for (String f : List.of("make-body.py", "body_data.py", "body_sliders.py", "body_pieces.py", "wear.py")) if (Files.isRegularFile(tools().resolve(f))) made = Math.max(made, Files.getLastModifiedTime(tools().resolve(f)).toMillis());
@@ -102,35 +110,35 @@ public final class Characters3dAddOn implements AddOns.Server {
             Files.createDirectories(dir);
             if (!Files.isRegularFile(out)) {
                 String py = python();
-                if (py == null) return Api.Resp.err(503, NEEDS);
+                if (py == null) return Resp.err(503, NEEDS);
                 Path spec = Files.createTempFile("c3-spec-", ".json"), tmp = dir.resolve(hash + ".part");
                 try {
                     Files.writeString(spec, text);
                     U.Run r = U.run(List.of(py, "-I", tools().resolve("make-body.py").toString(), spec.toString(), tmp.toString()), null);
-                    if (r.code() != 0 || !Files.isRegularFile(tmp)) return Api.Resp.err(500, "The body couldn't be made: " + r.lastErr() + " " + (r.code() == 1 ? "" : NEEDS));
+                    if (r.code() != 0 || !Files.isRegularFile(tmp)) return Resp.err(500, "The body couldn't be made: " + r.lastErr() + " " + (r.code() == 1 ? "" : NEEDS));
                     Files.move(tmp, out, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
                 } finally { Files.deleteIfExists(spec); Files.deleteIfExists(tmp); }
                 dropOldPreviews();
             }
             Files.setLastModifiedTime(out, FileTime.from(Instant.now()));
-            return Api.Resp.ok(U.obj("file", Store.udRel(out), "bytes", Files.size(out)));
+            return Resp.ok(U.obj("file", Store.udRel(out), "bytes", Files.size(out)));
         }
         if (q.method().equals("POST") && path.equals("spec")) {
             synchronized (Store.LOCK) {
                 Map<String, Object> e = Store.IMAGES.get(U.str(q.body(), "id"));
-                if (e == null || !U.truthy(e, "model")) return Api.Resp.err(404, "No such 3D model.");
-                if (!(q.body().get("spec") instanceof Map<?, ?> m)) return Api.Resp.err(400, "Send {id, spec}.");
+                if (e == null || !U.truthy(e, "model")) return Resp.err(404, "No such 3D model.");
+                if (!(q.body().get("spec") instanceof Map<?, ?> m)) return Resp.err(400, "Send {id, spec}.");
                 String badSpec = specError(U.map(m));
-                if (badSpec != null) return Api.Resp.err(400, "spec: " + badSpec);
+                if (badSpec != null) return Resp.err(400, "spec: " + badSpec);
                 String vid = U.str(q.body(), "variant");
                 Map<String, Object> target = vid.isEmpty() || vid.equals(U.str(e, "variant_id")) ? e : Variants.byId(e, vid);
-                if (target == null) return Api.Resp.err(404, "No such variant of that character.");
+                if (target == null) return Resp.err(404, "No such variant of that character.");
                 target.put("character_spec", U.map(m));
                 target.put("source", SOURCE);
                 List<Object> tags = new ArrayList<>(U.list(e.get("tags")));
                 if (!tags.contains("3d character") && tags.size() < 12) { tags.add("3d character"); e.put("tags", tags); }
                 MediaStore.saveImageAndIndex(e);
-                return Api.Resp.ok(Library.imageOut(e));
+                return Resp.ok(Library.imageOut(e));
             }
         }
         return null;

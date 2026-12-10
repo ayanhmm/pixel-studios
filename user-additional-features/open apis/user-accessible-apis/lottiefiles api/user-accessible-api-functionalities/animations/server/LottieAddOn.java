@@ -1,5 +1,10 @@
-package pixelstudios;
+package pixelstudios.addons.openapis.lottiefiles.animations;
 
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.addons.AddOns;
+import pixelstudios.app.ApiState;
+import pixelstudios.store.Store;
 import pixelstudios.config.Config;
 import pixelstudios.util.U;
 import java.util.List;
@@ -7,7 +12,7 @@ import java.util.Map;
 
 /** The LottieFiles open API: its routes, and what Generate fetches from it (animations, for characters and things). */
 public final class LottieAddOn implements AddOns.Server, AddOns.OpenApi {
-    @Override public Api.Resp ask(Api.Req q) {
+    @Override public Resp ask(Req q) {
         if (q.is("GET", "lottie", "search")) return Lottie.search(q.query());
         if (q.is("POST", "lottie", "save")) return ApiState.withAlias(Lottie.save(q.body()), "image", Store.IMAGES, q.body());
         return null;
@@ -24,9 +29,9 @@ public final class LottieAddOn implements AddOns.Server, AddOns.OpenApi {
     /** (code review 2026-12-08 #47) its website for the page's link, from settings.txt (lottieSite). */
     @Override public Map<String, Object> config() { return Map.of("lottie_site", Config.get("lottieSite")); }
 
-    @Override public Api.Resp search(String via, Map<String, String> q) { return Lottie.search(q); }
+    @Override public Resp search(String via, Map<String, String> q) { return Lottie.search(q); }
 
-    @Override public Api.Resp keep(String via, Map<String, Object> x, String prompt, Map<String, Object> opts) {
+    @Override public Resp keep(String via, Map<String, Object> x, String prompt, Map<String, Object> opts) {
         return Lottie.save(U.obj("id", x.get("id"), "allow", true));
     }
 }

@@ -1,5 +1,6 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot;
 
+import pixelstudios.addons.AddOns;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.file.Files;

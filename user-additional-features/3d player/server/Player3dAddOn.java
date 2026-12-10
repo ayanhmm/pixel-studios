@@ -1,5 +1,16 @@
-package pixelstudios;
+package pixelstudios.addons.player3d;
 
+import pixelstudios.util.FileTypes;
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.addons.AddOns;
+import pixelstudios.catalog.Library;
+import pixelstudios.catalog.MediaStore;
+import pixelstudios.catalog.Variants;
+import pixelstudios.catalog.Transparency;
+import pixelstudios.store.Bin;
+import pixelstudios.store.Layout;
+import pixelstudios.store.Store;
 import pixelstudios.config.Config;
 import pixelstudios.util.U;
 import java.io.IOException;
@@ -36,7 +47,7 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
     static final long MAX_MODEL = 60_000_000;
     /** (code review 2026-12-08 #35) What the scene renderer takes in one request (hyperframes-render/serve.js). */
     static final long RENDER_MAX = 20_000_000;
-    static Path modelsDir() { return Layout.dir("images").resolve("models"); }
+    public static Path modelsDir() { return Layout.dir("images").resolve("models"); }
 
     @Override public boolean isUpload(String method, List<String> parts) {
         return method.equals("POST") && parts.equals(List.of("3d-player", "upload"));
@@ -59,28 +70,28 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
     }
 
     @Override public List<Map<String, Object>> movements() { return Player3dMovements.all(); }
-    @Override public List<Map<String, Object>> poses() { return Player3dMovements.poses(); }
+    @Override public List<Map<String, Object>> poses() { return Player3dPoses.poses(); }
 
-    @Override public List<Map<String, Object>> aspects() { return Player3dMovements.aspects(); }
+    @Override public List<Map<String, Object>> aspects() { return Player3dPoses.aspects(); }
 
     @Override public Map<String, Path> served() { return Map.of(".glb", modelsDir(), ".gltf", modelsDir()); }
 
-    @Override public Api.Resp route(Api.Req q) throws IOException {
+    @Override public Resp route(Req q) throws IOException {
         if (q.parts().size() < 2 || !q.parts().get(0).equals("3d-player")) return null;
         if (q.is("POST", "3d-player", "upload")) {
-            if (q.upload() == null) return Api.Resp.err(400, "Send the model's bytes.");
-            String ext = Main.ext(Path.of(q.filename().isEmpty() ? "x" : q.filename()));
+            if (q.upload() == null) return Resp.err(400, "Send the model's bytes.");
+            String ext = FileTypes.ext(Path.of(q.filename().isEmpty() ? "x" : q.filename()));
             try {
-                if (!ext.equals(".glb") && !ext.equals(".gltf")) return Api.Resp.err(400, "Choose a 3D model file: .glb (one file) or a self-contained .gltf.");
-                if (Files.size(q.upload()) > MAX_MODEL) return Api.Resp.err(400, "That model is over 60 MB.");
+                if (!ext.equals(".glb") && !ext.equals(".gltf")) return Resp.err(400, "Choose a 3D model file: .glb (one file) or a self-contained .gltf.");
+                if (Files.size(q.upload()) > MAX_MODEL) return Resp.err(400, "That model is over 60 MB.");
                 byte[] head = new byte[4];
                 try (var in = Files.newInputStream(q.upload())) { in.read(head); }
-                if (ext.equals(".glb") && !new String(head, StandardCharsets.ISO_8859_1).equals("glTF")) return Api.Resp.err(400, "That isn't a .glb file (it should start with “glTF”).");
+                if (ext.equals(".glb") && !new String(head, StandardCharsets.ISO_8859_1).equals("glTF")) return Resp.err(400, "That isn't a .glb file (it should start with “glTF”).");
                 if (ext.equals(".gltf")) {
                     String text = Files.readString(q.upload());
-                    if (!text.contains("\"asset\"")) return Api.Resp.err(400, "That isn't a glTF file.");
+                    if (!text.contains("\"asset\"")) return Resp.err(400, "That isn't a glTF file.");
                     java.util.regex.Matcher m = Pattern.compile("\"uri\"\\s*:\\s*\"(?!data:)").matcher(text);
-                    if (m.find()) return Api.Resp.err(400, "That .gltf points at other files (textures or a .bin). Save it as one .glb file instead.");
+                    if (m.find()) return Resp.err(400, "That .gltf points at other files (textures or a .bin). Save it as one .glb file instead.");
                 }
                 String name = q.query().getOrDefault("name", "").strip();
                 if (name.isEmpty()) name = U.stem(Path.of(q.filename()).getFileName().toString());
@@ -92,25 +103,25 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
                 if (packed > RENDER_MAX * 3 / 4)
                     ok.put("warning", "This model is " + mb(packed) + " MB packed for rendering, and a scene's renderer takes " + mb(RENDER_MAX)
                             + " MB in all: it previews, but a scene with it " + (packed > RENDER_MAX ? "can't" : "may not") + " be made. A smaller model (fewer polygons, smaller textures) renders.");
-                return Api.Resp.ok(ok);
+                return Resp.ok(ok);
             } finally { if (q.upload() != null) Files.deleteIfExists(q.upload()); }
         }
         if (q.is("POST", "3d-player", "models")) {
             Map<String, Object> b = q.body();
             String title = U.str(b, "name").strip(), file = U.str(b, "file"), poster = U.str(b, "poster");
             Path glb = Config.UD.resolve(file).normalize();
-            if (!glb.startsWith(modelsDir().normalize()) || !Files.isRegularFile(glb)) return Api.Resp.err(400, "Upload the model first (POST /api/3d-player/upload).");
+            if (!glb.startsWith(modelsDir().normalize()) || !Files.isRegularFile(glb)) return Resp.err(400, "Upload the model first (POST /api/3d-player/upload).");
             if (glb.startsWith(modelsDir().resolve("previews").normalize())) {   // (code review 2026-12-08 #48) a builder's preview is removed after a day: the model gets its own copy
                 Path own = modelsDir().resolve(U.slug(title, "model") + "-" + U.hex(3) + ".glb");
                 Files.copy(glb, own);
                 glb = own; file = Store.udRel(own);
             }
-            if (title.isEmpty() || title.length() > 80) return Api.Resp.err(400, "Give it a name of at most 80 characters.");
+            if (title.isEmpty() || title.length() > 80) return Resp.err(400, "Give it a name of at most 80 characters.");
             String pre = "data:image/png;base64,";
-            if (!poster.startsWith(pre) || poster.length() > 14_000_000) return Api.Resp.err(400, "The poster must be a PNG (a data: address).");
+            if (!poster.startsWith(pre) || poster.length() > 14_000_000) return Resp.err(400, "The poster must be a PNG (a data: address).");
             byte[] png;
-            try { png = Base64.getDecoder().decode(poster.substring(pre.length())); } catch (IllegalArgumentException e) { return Api.Resp.err(400, "The poster isn't a PNG."); }
-            if (png.length < 8 || png[1] != 'P' || png[2] != 'N' || png[3] != 'G') return Api.Resp.err(400, "The poster isn't a PNG.");
+            try { png = Base64.getDecoder().decode(poster.substring(pre.length())); } catch (IllegalArgumentException e) { return Resp.err(400, "The poster isn't a PNG."); }
+            if (png.length < 8 || png[1] != 'P' || png[2] != 'N' || png[3] != 'G') return Resp.err(400, "The poster isn't a PNG.");
             List<Object> tags = new ArrayList<>(List.of("3d"));
             for (Object t : U.list(b.get("tags"))) if (t instanceof String s && !s.isBlank() && !tags.contains(s.strip()) && tags.size() < 12) tags.add(s.strip());
             Path lib = Layout.dir("images").resolve("library");
@@ -128,7 +139,7 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
                         String bad = Variants.nameError(old, title, "");
                         if (bad == null && Variants.list(old).size() >= Variants.MAX) bad = "At most " + Variants.MAX + " variants a picture.";
                         // (code review 2026-12-08 #7) the request's .glb only when nothing uses it (an API call can name another picture's model)
-                        if (bad != null) { Files.deleteIfExists(out); if (!modelInUse(file)) Files.deleteIfExists(glb); return Api.Resp.err(400, bad); }
+                        if (bad != null) { Files.deleteIfExists(out); if (!modelInUse(file)) Files.deleteIfExists(glb); return Resp.err(400, bad); }
                         v = Variants.add(old, title, Store.udRel(out), "3d model");
                     } else {
                         v = Variants.byId(old, variant);
@@ -139,12 +150,12 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
                         if (b.get("meta") instanceof Map<?, ?> m) v.put("model_meta", U.map(m));
                         Variants.save(old);
                         dropReplaced(oldPoster, oldGlb, glb, title);   // (code review 2026-12-08 #7) after the new record is saved
-                        return Api.Resp.ok(Library.imageOut(old));
+                        return Resp.ok(Library.imageOut(old));
                     }
                     v.put("model", file);
                     if (b.get("meta") instanceof Map<?, ?> m) v.put("model_meta", U.map(m));
                     Variants.save(old);
-                    return Api.Resp.ok(Library.imageOut(old));
+                    return Resp.ok(Library.imageOut(old));
                 }
                 if (old != null) {
                     Path oldPoster = Config.UD.resolve(U.str(old, "file")).normalize(), oldGlb = Config.UD.resolve(U.str(old, "model")).normalize();
@@ -154,19 +165,19 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
                     if (b.get("meta") instanceof Map<?, ?> m) old.put("model_meta", U.map(m));
                     MediaStore.saveImageAndIndex(old);
                     dropReplaced(oldPoster, oldGlb, glb, U.str(old, "name"));   // (code review 2026-12-08 #7) after the new record is saved
-                    return Api.Resp.ok(Library.imageOut(old));
+                    return Resp.ok(Library.imageOut(old));
                 }
                 e = MediaStore.addImage(title, Store.udRel(out), "3d model", tags);
                 e.put("model", file);
                 if (b.get("meta") instanceof Map<?, ?> m) e.put("model_meta", U.map(m));
                 MediaStore.saveImageAndIndex(e);
             }
-            return Api.Resp.ok(Library.imageOut(e));
+            return Resp.ok(Library.imageOut(e));
         }
         if (q.is("GET", "3d-player", "models")) {
             List<Object> out = new ArrayList<>();
             synchronized (Store.LOCK) { for (Map<String, Object> e : Store.IMAGES.values()) if (U.truthy(e, "model")) out.add(Library.imageOut(e)); }
-            return Api.Resp.ok(U.obj("models", out));
+            return Resp.ok(U.obj("models", out));
         }
         return null;
     }
@@ -182,9 +193,9 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
 
     /** (code review 2026-12-08 #48) A refused add: the uploaded .glb goes (only one in the models folder itself, and only
      *  when no picture or variant uses it: an API call can name another picture's model). */
-    private static Api.Resp refused(Path glb, String file, int status, String why) throws IOException {
+    private static Resp refused(Path glb, String file, int status, String why) throws IOException {
         if (glb.getParent() != null && glb.getParent().equals(modelsDir().normalize()) && !modelInUse(file)) Files.deleteIfExists(glb);
-        return Api.Resp.err(status, why);
+        return Resp.err(status, why);
     }
 
     /** A picture's or variant's file or model is this path (inside user-data). */

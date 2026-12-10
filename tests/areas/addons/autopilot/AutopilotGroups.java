@@ -1,0 +1,15 @@
+package areas.addons.autopilot;
+
+import helpers.Group;
+
+import java.util.Map;
+
+/** The autopilot groups. */
+public final class AutopilotGroups {
+    private AutopilotGroups() {}
+
+    public static void register(Map<String, Group> groups) {
+        groups.put("autopilot_missing_group", AutopilotMissingGroupTests::autopilotMissingGroup);
+        groups.put("autopilot", AutopilotTests::autopilot);
+    }
+}

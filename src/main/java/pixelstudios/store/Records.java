@@ -1,0 +1,53 @@
+package pixelstudios.store;
+
+import pixelstudios.util.U;
+import java.util.Map;
+import java.util.List;
+import java.util.LinkedHashMap;
+
+/** Small questions about saved projects and videos, asked from everywhere. */
+public final class Records {
+    private Records() {}
+
+    /** A project's own shape (what is posted) is one of these; extra crop versions may use any of SIZES. */
+    public static final List<String> MAIN_FORMATS = List.of("vertical", "landscape");
+    public static final List<String> UPLOADING = List.of("queued", "creating container", "uploading video",
+            "instagram is processing", "publishing", "starting upload");
+    /** A video's project, as that video sees it: the project's settings, except the ones that changed after the video was
+     *  made, which it keeps as they were then (reel.frozen = {field: {v: value}}). Read only: never save what this returns. */
+    public static Map<String, Object> project(Map<String, Object> reel) {
+        Map<String, Object> p = Store.PROJECTS.getOrDefault(U.str(reel, "project"), new LinkedHashMap<>());
+        Map<String, Object> frozen = U.map(reel == null ? null : reel.get("frozen"));
+        if (frozen.isEmpty()) return p;
+        Map<String, Object> out = new LinkedHashMap<>(p);
+        for (Map.Entry<String, Object> e : frozen.entrySet()) {
+            Object v = U.map(e.getValue()).get("v");
+            if (v == null) out.remove(e.getKey()); else out.put(e.getKey(), v);
+        }
+        return out;
+    }
+    public static String projectFormat(Map<String, Object> project) {
+        String f = U.str(project, "format");
+        return MAIN_FORMATS.contains(f) ? f : "vertical";
+    }
+    public static boolean isUploading(String status) { return UPLOADING.contains(status) || status.startsWith("uploading"); }
+    public static Map<String, Object> findClip(Map<String, Object> reel, String cid) {
+        for (Map<String, Object> c : U.maps(reel.get("clips"))) if (U.str(c, "id").equals(cid)) return c;
+        return null;
+    }
+
+    /** Settings a video has, each defaulting to its project's. */
+    /** (2026-12-02, asked by the script session for Ayan: the narrator came out at about -27 dB) voice_volume: how loud the
+     *  scenes' voices are mixed, 50–300 %; loudness: "off" or "normal" (the finished sound levelled to about -16 LUFS). */
+    public static final List<String> VIDEO_KEYS = List.of("language", "voice", "subtitles", "template", "music_mood", "maker", "camera", "voice_style", "voice_model", "voice_volume", "loudness");
+    static final Map<String, Object> DEFAULTS = U.obj("language", "", "voice", "", "subtitles", null, "template", "", "music_mood", "", "maker", "site", "camera", "", "voice_style", "plain", "voice_model", "", "voice_volume", 100.0, "loudness", "off");
+    /** What applies to a video: its own settings, else its project's, else the studio's defaults. */
+    public static Map<String, Object> effective(Map<String, Object> project, Map<String, Object> reel) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (String k : VIDEO_KEYS) {
+            Object v = reel != null && reel.get(k) != null ? reel.get(k) : project != null && project.get(k) != null ? project.get(k) : DEFAULTS.get(k);
+            out.put(k, v);
+        }
+        return out;
+    }
+}

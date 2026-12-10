@@ -1,33 +1,29 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.tools;
 
-import pixelstudios.instructions.Instructions;
+import pixelstudios.addons.AddOns;
+import pixelstudios.catalog.Movements;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import pixelstudios.ApTools.*;
-import pixelstudios.ApChat.*;
-import static pixelstudios.ApTools.*;
-import static pixelstudios.ApChat.*;
-import static pixelstudios.ApRouteTools.*;
-import static pixelstudios.ApToolOffering.*;
-import static pixelstudios.ApResources.*;
-import static pixelstudios.ApOwnerActions.*;
-import static pixelstudios.ApPrompt.*;
-import static pixelstudios.ApWriteDocument.*;
-import static pixelstudios.ApSpending.*;
-import static pixelstudios.ApTurn.*;
-import static pixelstudios.ApPageJobs.*;
+import pixelstudios.addons.autopilot.ApTools.*;
+import pixelstudios.addons.autopilot.ApChat.*;
+import static pixelstudios.addons.autopilot.ApTools.*;
+import static pixelstudios.addons.autopilot.ApChat.*;
+import static pixelstudios.addons.autopilot.tools.ApRouteTools.*;
+import static pixelstudios.addons.autopilot.tools.ApToolOffering.*;
+import static pixelstudios.addons.autopilot.tools.ApResources.*;
+import static pixelstudios.addons.autopilot.chat.ApOwnerActions.*;
+import static pixelstudios.addons.autopilot.chat.ApPrompt.*;
+import static pixelstudios.addons.autopilot.chat.ApWriteDocument.*;
+import static pixelstudios.addons.autopilot.chat.ApSpending.*;
+import static pixelstudios.addons.autopilot.chat.ApTurn.*;
+import static pixelstudios.addons.autopilot.chat.ApPageJobs.*;
 
 /** Auto-pilot: checks and small repairs of a video document a model wrote. */
-final class ApDocFixes {
+public final class ApDocFixes {
     private ApDocFixes() {}
 
     /**
@@ -37,7 +33,7 @@ final class ApDocFixes {
      * variants), sounds and music, background videos, watermarks, generators and the models on this Mac.
      */
     /** A Catalog picture that looks like an emoji: the "(bold)" glow props (tag bold). The owner dislikes them in videos (2026-12-09). */
-    static boolean icon(Map<String, Object> x) {
+    public static boolean icon(Map<String, Object> x) {
         return U.list(x.get("tags")).contains("bold") || U.str(x, "name").matches("(?s).*\\((moving, )?bold\\)\\s*");
     }
 
@@ -46,7 +42,7 @@ final class ApDocFixes {
      * entry whose model isn't a voice model's id gets the voice model its words name (goonj, kokoro…), else the first one.
      * Returns a note for the draft's line ("" when nothing changed).
      */
-    static String fixVoiceModels(Map<String, Object> doc) {
+    public static String fixVoiceModels(Map<String, Object> doc) {
         List<Map<String, Object>> voices = U.maps(doc.get("voices"));
         if (voices.isEmpty()) return "";
         List<Map<String, Object>> vm = new ArrayList<>();
@@ -75,7 +71,7 @@ final class ApDocFixes {
      * the studio doesn't know, moves that aren't movements made of steps, and a hide that isn't a short list of names.
      * Returns a note ("" when nothing changed).
      */
-    static String cleanCasts(Map<String, Object> doc) {
+    public static String cleanCasts(Map<String, Object> doc) {
         List<String> dropped = new ArrayList<>();
         int i = 0;
         for (Map<String, Object> sc : U.maps(doc.get("scenes"))) {
@@ -98,7 +94,7 @@ final class ApDocFixes {
     }
 
     /** The issues whose fix loses something (no choices, "left out"), as "where: problem" lines, at most 15. */
-    static List<String> lossy(Map<String, Object> body) {
+    public static List<String> lossy(Map<String, Object> body) {
         List<String> out = new ArrayList<>();
         for (Map<String, Object> i : U.maps(body.get("issues")))
             if (U.list(i.get("choices")).isEmpty() && U.str(i, "problem").contains("left out") && out.size() < 15) out.add(U.str(i, "where") + ": " + U.cut(U.str(i, "problem"), 300));
@@ -107,13 +103,13 @@ final class ApDocFixes {
 
     /** (2026-12-09, found testing) scenes that show characters but give none of them a movement or pose: a note for the draft's line. */
     /** (2026-12-09, Ayan: write covers too) a note when the cover maker is installed and the document has no cover or covers. */
-    static String coverNote(Map<String, Object> doc) {
+    public static String coverNote(Map<String, Object> doc) {
         if (!AddOns.has("cover-maker")) return "";
         boolean cover = doc.get("cover") instanceof Map<?, ?> m && !m.isEmpty(), more = !U.list(doc.get("covers")).isEmpty();
         return cover && more ? "" : " It has no " + (!cover ? "cover" : "covers (one or two more)") + ": add " + (!cover ? "cover" : "covers") + " (the cover design, see the owner's format) so every video has its thumbnails.";
     }
 
-    static String stillCharacters(Map<String, Object> doc) {
+    public static String stillCharacters(Map<String, Object> doc) {
         List<String> still = new ArrayList<>();
         int i = 0;
         for (Map<String, Object> sc : U.maps(doc.get("scenes"))) {
@@ -128,7 +124,7 @@ final class ApDocFixes {
     }
 
     /** The emoji-like icon pictures a video document uses (by Catalog id or name), at most 12. */
-    static List<String> iconsIn(Map<String, Object> doc) {
+    public static List<String> iconsIn(Map<String, Object> doc) {
         String text = Json.write(doc);
         List<String> out = new ArrayList<>();
         try {

@@ -37,7 +37,7 @@ template system. accessible via clips editor > branding > yt thumbnail").
 
 ## Files
 
-- `addon.json`: id `cover-maker`, server `pixelstudios.CoverMakerAddOn`, `page/*.js` (see `page/README.md`), `page/cover-maker.css`.
+- `addon.json`: id `cover-maker`, server `pixelstudios.addons.covermaker.CoverMakerAddOn`, `page/*.js` (see `page/README.md`), `page/cover-maker.css`.
 - `server/CoverMakerAddOn.java`: the cover templates. `GET /api/cover-maker/templates`;
   `POST /api/cover-maker/templates {id?, from?, name, description?, layout}`; `DELETE /api/cover-maker/templates/<id>`.
   Your own are `user-data/cover-maker/templates/<id>.json` (the studio's user-data, or this folder's when on its own).

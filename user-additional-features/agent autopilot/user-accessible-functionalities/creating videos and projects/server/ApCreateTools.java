@@ -1,5 +1,11 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.creating;
 
+import pixelstudios.http.Resp;
+import pixelstudios.addons.autopilot.ApChat;
+import pixelstudios.addons.autopilot.ApTools;
+import pixelstudios.addons.autopilot.tools.ApDocFixes;
+import pixelstudios.addons.autopilot.tools.ApResources;
+import pixelstudios.addons.AddOns;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
 import java.io.IOException;
@@ -59,10 +65,10 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
     private static ApTools.Out createVideo(ApChat.Ctx ctx, Map<String, Object> a) throws IOException {
         Map<String, Object> d = ctx.draft(U.str(a, "draft_id"));
         if (d == null) return ApTools.Out.err("No draft " + U.str(a, "draft_id") + " in this chat.");
-        Api.Resp dry = ApTools.api("POST", U.obj("project_id", U.str(a, "project_id"), "doc", d), "reels", "import");
+        Resp dry = ApTools.api("POST", U.obj("project_id", U.str(a, "project_id"), "doc", d), "reels", "import");
         String notYet = notYet(d, a, dry.status() == 200 ? U.map(dry.body()) : Map.of(), true);
         if (notYet != null) return ApTools.Out.err(notYet);
-        Api.Resp r = ApTools.api("POST", U.obj("project_id", U.str(a, "project_id"), "doc", d, "apply", true, "choices", ApResources.choices(a)), "reels", "import");
+        Resp r = ApTools.api("POST", U.obj("project_id", U.str(a, "project_id"), "doc", d, "apply", true, "choices", ApResources.choices(a)), "reels", "import");
         if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
         Map<String, Object> reel = U.map(U.map(r.body()).get("reel"));
         return new ApTools.Out("Made video " + U.str(reel, "id") + " (“" + U.str(reel, "title") + "”). " + ApResources.issues(U.map(r.body())), false,
@@ -73,13 +79,13 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
         Map<String, Object> d = ctx.draft(U.str(a, "draft_id"));
         if (d == null) return ApTools.Out.err("No draft " + U.str(a, "draft_id") + " in this chat.");
         String rid = U.str(a, "video_id"), mode = U.str(a, "mode").equals("append") ? "append" : "update";
-        Api.Resp before = ApTools.api("GET", null, "reels", rid, "export");
+        Resp before = ApTools.api("GET", null, "reels", rid, "export");
         if (before.status() != 200) return ApTools.Out.err(ApTools.bad(before));
-        Api.Resp dry = ApTools.api("POST", U.obj("doc", d, "mode", mode), "reels", rid, "import");
+        Resp dry = ApTools.api("POST", U.obj("doc", d, "mode", mode), "reels", rid, "import");
         String notYet = notYet(d, a, dry.status() == 200 ? U.map(dry.body()) : Map.of(), false);
         if (notYet != null) return ApTools.Out.err(notYet);
         String snap = ctx.keepSnapshot(rid, U.map(before.body()));
-        Api.Resp r = ApTools.api("POST", U.obj("doc", d, "apply", true, "mode", mode, "choices", ApResources.choices(a)), "reels", rid, "import");
+        Resp r = ApTools.api("POST", U.obj("doc", d, "apply", true, "mode", mode, "choices", ApResources.choices(a)), "reels", rid, "import");
         if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
         return new ApTools.Out("Imported into video " + rid + ". " + ApResources.issues(U.map(r.body())), false,
                 U.obj("kind", "video", "id", rid, "name", U.str(U.map(before.body()), "title"), "action", "changed", "snapshot", snap), null);
@@ -89,10 +95,10 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
         Map<String, Object> doc;
         try { doc = U.map(Json.parse(U.str(a, "document_json"))); } catch (RuntimeException e) { return ApTools.Out.err("document_json isn't valid JSON: " + e.getMessage()); }
         boolean apply = !a.containsKey("apply") || U.truthy(a, "apply");
-        Api.Resp check = ApTools.api("POST", U.obj("doc", doc), "projects", "import");
+        Resp check = ApTools.api("POST", U.obj("doc", doc), "projects", "import");
         if (check.status() != 200) return ApTools.Out.err(ApTools.bad(check));
         if (!apply || U.truthy(U.map(check.body()), "blocked")) return ApTools.Out.ok((apply ? "Not made: it is blocked. " : "") + ApResources.issues(U.map(check.body())));
-        Api.Resp r = ApTools.api("POST", U.obj("doc", doc, "apply", true), "projects", "import");
+        Resp r = ApTools.api("POST", U.obj("doc", doc, "apply", true), "projects", "import");
         if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
         Map<String, Object> p = U.map(U.map(r.body()).get("project"));
         return new ApTools.Out("Made project " + U.str(p, "id") + ". " + ApResources.issues(U.map(r.body())), false, U.obj("kind", "project", "id", U.str(p, "id"), "name", U.str(p, "name"), "action", "created"), null);

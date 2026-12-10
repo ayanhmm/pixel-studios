@@ -15,7 +15,7 @@ import static helpers.Api.reel;
 import static helpers.Check.check;
 import static helpers.Check.eq;
 
-/** Test groups: clips_dec8, card_lengths, fit_fields. */
+/** Test groups: clip_names_and_duplicate, card_lengths, fit_fields. */
 final class ClipsTests {
     private ClipsTests() {}
 
@@ -23,7 +23,7 @@ final class ClipsTests {
      * (2026-12-08, Ayan) Clips keep their names when moved; Duplicate copies the whole scene (its template's own
      * settings, cast sizes, layers, SFX, elements); the video's JSON export and import keep them; the one-time naming.
      */
-    static void clipsDec8(Ctx ctx) {
+    static void clipNamesAndDuplicate(Ctx ctx) {
         String square = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><rect width=\"10\" height=\"10\" fill=\"#c63\"/></svg>";
         J im = ok("/api/images/code", J.obj("name", "Dup Pic", "svg", square, "tags", "character"));
         J r = Api.newReel("cinematic-nature", "TEST clips dec8 (delete me)", List.of("one", "two", "three"));

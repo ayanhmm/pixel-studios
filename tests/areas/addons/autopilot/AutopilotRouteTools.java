@@ -1,0 +1,127 @@
+package areas.addons.autopilot;
+
+import areas.addons.common.Support;
+import helpers.Api;
+import helpers.Http;
+import helpers.J;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static helpers.Api.ok;
+import static helpers.Check.check;
+import static helpers.Check.eq;
+
+/**
+ * Part of the autopilot group, 4b (2026-12-09, Ayan: "all functionalities that the website provides") the route tools: a
+ * drawing, a template, a movement, a watermark given that picture (sent as an upload), an idea, a scene changed and
+ * copied, a voice preset, a film project; an id with a slash is refused before any route; the writing model gets the
+ * studio's resources.
+ */
+final class AutopilotRouteTools {
+    private AutopilotRouteTools() {}
+
+    private static final String SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"4\" fill=\"gold\"/></svg>";
+    private static final String ABOUT = "A test drawing made by the Auto-pilot test, used to check the details.";
+
+    private static J draw(String name, String... tags) { return Ap.use("draw_picture", J.obj("name", name, "svg", SVG, "description", ABOUT, "tags", J.of(List.of(tags)))); }
+
+    private static List<J> pictures(String name) { return Ap.state().get("images").filter(i -> i.str("name").equals(name)); }
+
+    static void routeTools() {
+        ok(Ap.SETTINGS, J.obj("permissions", J.obj("deleting", "allowed")));
+        J rv = ok("/api/reels", J.obj("project_id", "cinematic-nature", "title", "AP routes", "prompts", J.arr("Hills", "River")));
+        String rid = rv.str("id"), scene = rv.get("clips").get(0).str("id");
+        J wm0 = ok("/api/watermarks", J.obj("name", "AP mark", "kind", "text", "text", "@ap"));
+        Ap.local(draw("AP sun", "thing", "sun"),
+                Ap.use("save_template", J.obj("fields", J.obj("from", "story-card", "name", "AP card"))),
+                Ap.use("save_movement", J.obj("fields", J.obj("name", "AP bob", "steps", J.arr(J.obj("part", "body", "kind", "bob", "amount", 0.3))))),
+                Ap.use("add_idea", J.obj("fields", J.obj("title", "AP idea"))),
+                Ap.use("change_scene", J.obj("video_id", rid, "scene_id", scene, "fields", J.obj("narration", "ZZ said."))),
+                Ap.use("duplicate_scene", J.obj("video_id", rid, "scene_id", scene)),
+                Ap.use("save_voice_preset", J.obj("fields", J.obj("name", "AP deep", "voice", J.obj("pitch", -3)))),
+                Ap.use("new_film_project", J.obj("name", "AP cut", "ratio", "vertical")),
+                Ap.use("set_video_settings", J.obj("video_id", "../x", "fields", J.obj("title", "no"))),
+                Ap.use("studio_resources", J.obj("project_id", "cinematic-nature")),
+                Ap.say("Done."));
+        J c3 = Ap.chat("Use the tools");
+        String chat = c3.str("id");
+        Map<String, J> steps = Ap.steps(c3);
+        check(List.of("draw_picture", "save_template", "save_movement", "add_idea", "change_scene", "duplicate_scene", "save_voice_preset", "new_film_project", "studio_resources")
+                .stream().allMatch(t -> steps.containsKey(t) && steps.get(t).truthy("ok")), steps.values());
+        check(!steps.get("set_video_settings").truthy("ok") && steps.get("set_video_settings").str("detail").contains("must be an id"));
+        String sent = J.of(Ap.localLog().stream().map(x -> x.get("body")).toList()).toString();
+        check(steps.get("studio_resources").str("detail").contains("story-card") && sent.contains("AP sun"), "studio_resources lists the templates and the new picture");
+        // (2026-12-09, found testing on FreeLLMAPI) a chat is offered the everyday tools and load_tools, not all of them; the
+        // "More tools" list names the rest
+        String first = Ap.body(0).toString();
+        check(first.contains("\"load_tools\"") && !first.contains("\"draw_picture\"") && first.contains("More tools") && first.contains("templates:"), Support.head(first, 400));
+        J sun = Ap.state().get("images").find(i -> i.str("name").equals("AP sun"));
+        J rv2 = Api.get("/api/reels/" + rid);
+        check(rv2.get("clips").get(0).str("narration").equals("ZZ said.") && rv2.get("clips").size() == 3, rv2.get("clips"));
+        check(Support.set(c3.get("made"), "kind").containsAll(Set.of("image", "template", "movement", "idea", "video")), c3.get("made"));
+        Ap.local(Ap.use("watermark_from_picture", J.obj("watermark_id", wm0.str("id"), "from_image", sun.str("id"))),
+                Ap.use("delete_scene", J.obj("video_id", rid, "scene_id", rv2.get("clips").get(-1).str("id"))), Ap.say("Done."));
+        c3 = Ap.message(chat, "more");
+        Map<String, J> more = Ap.steps(c3);
+        check(more.get("watermark_from_picture").truthy("ok") && more.get("delete_scene").truthy("ok"), more.values());
+        check(Ap.state().get("watermarks").byId(wm0.str("id")).str("image").endsWith(".svg"));
+        eq(Api.get("/api/reels/" + rid).get("clips").size(), 2);
+        J drawn = moreTools(chat, sun.str("id"));
+        ok(Ap.SETTINGS, J.obj("permissions", J.obj("deleting", "ask")));
+        Api.delete(Ap.CHATS + "/" + chat);
+        for (J m : drawn.get("made")) {
+            if (m.str("kind").equals("template")) Http.call("DELETE", "/api/templates/" + m.str("id"));
+            if (m.str("kind").equals("movement")) Http.call("DELETE", "/api/movements/" + m.str("id"));
+            if (m.str("kind").equals("idea")) Http.call("DELETE", "/api/ideas/" + m.str("id"));
+        }
+        Http.call("DELETE", "/api/watermarks/" + wm0.str("id"));
+        Http.call("DELETE", "/api/reels/" + rid);
+        Http.call("DELETE", "/api/images/" + sun.str("id"));
+    }
+
+    /**
+     * load_tools adds a group for the rest of the chat; drawing a character needs the owner's drawing guide read first;
+     * read_drawing gives a drawing's SVG; search matches any word, best first. Gives the chat as it ended.
+     */
+    private static J moreTools(String chat, String sun) {
+        J gch = ok("/api/guides", J.obj("title", "AP jointed", "group", "Characters & rigs", "when", "drawing a jointed character", "text", "ZZ-RIG-GUIDE"));
+        String guide = gch.str("id");
+        Ap.local(Ap.use("load_tools", J.obj("groups", J.arr("drawing", "nope"))),
+                draw("AP kid", "character", "kid"),
+                Ap.use("read_guide", J.obj("name", guide)),
+                draw("AP kid", "character", "kid"),
+                Ap.use("read_drawing", J.obj("image_id", sun)),
+                Ap.use("search_catalog", J.obj("query", "zzqq AP sun")),
+                draw("ap KID", "character", "kid"),
+                Ap.use("look_at_picture", J.obj("image_id", sun, "question", "ok?")),
+                Ap.use("try_3d_character", J.obj("spec", J.obj("saree", true, "sliders", J.obj("age", 70)))),
+                Ap.use("wait_for_page_jobs", J.obj()),
+                Ap.use("compose_from_shapes", J.obj("name", "AP composed", "kind", "object", "description", ABOUT, "tags", J.arr("thing", "ball"),
+                        "pieces", J.arr(J.obj("pack", "objects", "category", "Things", "shape", "Ball")).toString())),
+                Ap.say("Done."));
+        J c3 = Ap.message(chat, "draw a kid");
+        List<J> st4 = Support.tail(c3.get("log").filter(x -> x.opt("kind").is("step")), 11);
+        check(st4.get(10).truthy("ok") && st4.get(10).str("detail").contains("img-"), "pieces sent as JSON text are read as a list", st4.get(10));
+        check(!st4.get(8).truthy("ok") && st4.get(8).str("detail").contains("saree") && st4.get(8).str("detail").contains("sliders"), "a spec the builder doesn't know is refused, with the format", st4.get(8));
+        check(st4.get(9).truthy("ok") && st4.get(9).str("detail").contains("no page jobs"), st4.get(9));
+        check(!st4.get(7).str("detail").contains("Only PNG") && !st4.get(7).str("detail").contains("couldn't be drawn"), "an SVG is drawn as a picture to look at", st4.get(7));
+        check(!st4.get(6).truthy("ok") && st4.get(6).str("detail").contains("already in the Catalog") && st4.get(6).str("detail").contains("change_drawing"), "one name, one picture");
+        // older long tool answers and long call arguments are shortened in what is sent next (slim)
+        J lastBody = Ap.body(-1);
+        check(lastBody.toString().contains("an older answer, shortened") || Support.asciiLength(lastBody) < 60000, Support.asciiLength(lastBody));
+        check(st4.get(0).truthy("ok") && st4.get(0).str("detail").contains("drawing") && st4.get(0).str("detail").contains("nope"), st4.get(0));
+        check(!st4.get(1).truthy("ok") && st4.get(1).str("detail").contains(guide) && st4.get(1).str("detail").contains("Nothing saved"), st4.get(1));
+        check(st4.get(3).truthy("ok") && st4.get(3).str("detail").contains("look_at_picture"), st4.get(3));
+        check(st4.get(4).truthy("ok") && st4.get(4).str("detail").contains("<svg"), st4.get(4));
+        check(st4.get(5).truthy("ok") && st4.get(5).str("detail").contains("AP sun"), "any word finds it");
+        check(Ap.body(-1).toString().contains("\"draw_picture\""), "the loaded group's tools are offered from then on");
+        for (J i : pictures("AP composed")) Http.call("DELETE", "/api/images/" + i.str("id"));
+        List<J> kid = pictures("AP kid");
+        check(kid.size() == 1, kid);
+        Http.call("DELETE", "/api/images/" + kid.get(0).str("id"));
+        Api.delete("/api/guides/" + guide);
+        return c3;
+    }
+}

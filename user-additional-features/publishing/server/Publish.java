@@ -1,5 +1,14 @@
-package pixelstudios;
+package pixelstudios.addons.publishing;
 
+import pixelstudios.http.Resp;
+import pixelstudios.addons.AddOns;
+import pixelstudios.store.Accounts;
+import pixelstudios.connections.Posts;
+import pixelstudios.store.Bin;
+import pixelstudios.store.Store;
+import pixelstudios.store.StoreFiles;
+import pixelstudios.store.StoreSaves;
+import pixelstudios.videos.Model;
 import pixelstudios.util.Json;
 import pixelstudios.util.Net;
 import pixelstudios.util.U;
@@ -13,12 +22,12 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /** Uploading a video to one platform account in the background, and fetching stats, per account. */
-final class Publish {
+public final class Publish {
     private Publish() {}
 
     /** A platform's side of publishing (its add-on in user-accessible-dashboards/): what the studio needs of it
      *  ({@link AddOns.Platform}) and what posting there takes. */
-    interface Channel extends AddOns.Platform {
+    public interface Channel extends AddOns.Platform {
         /** Whether this account has what it needs to post. */
         boolean connected(Map<String, Object> account);
         Map<String, Object> upload(String accountId, Map<String, Object> reel, Map<String, Object> details, Consumer<String> status)
@@ -54,31 +63,31 @@ final class Publish {
     static Channel channel(String platform) { return AddOns.platform(platform) instanceof Channel c ? c : null; }
 
     /** Checks, then starts the upload in the background. Call under the lock. */
-    static Api.Resp start(Map<String, Object> reel, String platform, String accountId) {
+    static Resp start(Map<String, Object> reel, String platform, String accountId) {
         Map<String, Object> acc = Accounts.get(platform, accountId);
-        if (acc == null) return Api.Resp.err(404, "No such " + Accounts.name(platform) + " account.");
+        if (acc == null) return Resp.err(404, "No such " + Accounts.name(platform) + " account.");
         Channel channel = channel(platform);
-        if (channel == null) return Api.Resp.err(404, AddOns.NO_PUBLISH);
+        if (channel == null) return Resp.err(404, AddOns.NO_PUBLISH);
         String who = Accounts.label(platform, accountId);
         if (!Model.linked(reel, platform).contains(accountId))
-            return Api.Resp.err(400, "This video's project isn't linked to " + who + ". Link it in Edit project → Publish to, if it should go there.");
+            return Resp.err(400, "This video's project isn't linked to " + who + ". Link it in Edit project → Publish to, if it should go there.");
         String state = Model.platformState(reel, platform, accountId);
-        if (state.equals("posted")) return Api.Resp.err(400, "Already on " + who + ".");
-        if (state.equals("uploading")) return Api.Resp.err(400, "Already uploading to " + who + ".");
-        if (!Model.phase(reel).equals("ready")) return Api.Resp.err(400, "Build the video first (and rebuild if its clips changed).");
+        if (state.equals("posted")) return Resp.err(400, "Already on " + who + ".");
+        if (state.equals("uploading")) return Resp.err(400, "Already uploading to " + who + ".");
+        if (!Model.phase(reel).equals("ready")) return Resp.err(400, "Build the video first (and rebuild if its clips changed).");
         String why = channel.unsuitable(reel);
-        if (!why.isEmpty()) return Api.Resp.err(400, why);
+        if (!why.isEmpty()) return Resp.err(400, why);
         if (!channel.connected(acc))
-            return Api.Resp.err(400, who + " isn't connected. Open Dashboards → " + Accounts.name(platform) + " and connect it.");
+            return Resp.err(400, who + " isn't connected. Open Dashboards → " + Accounts.name(platform) + " and connect it.");
         if (Connections.problemOf(platform, accountId) != null)
-            return Api.Resp.err(409, who + " needs reconnecting first. " + channel.advice());
+            return Resp.err(409, who + " needs reconnecting first. " + channel.advice());
         Map<String, Object> rec = Posts.rec(reel, platform, accountId);
         rec.put("status", "queued");
         rec.put("error", "");
         StoreSaves.savePublish(reel, platform, accountId);
         String rid = U.str(reel, "id");
         U.daemon(() -> worker(rid, channel, accountId));
-        return Api.Resp.ok(Model.reelOut(reel));
+        return Resp.ok(Model.reelOut(reel));
     }
 
     private static void worker(String rid, Channel channel, String accountId) {
@@ -143,9 +152,9 @@ final class Publish {
 
     /** Fetch stats for posted videos: one account (or all accounts when accountId is null), optionally only some videos.
      *  Network calls happen outside the lock. */
-    static Api.Resp refreshStats(String platform, String accountId, List<String> reelIds) {
+    static Resp refreshStats(String platform, String accountId, List<String> reelIds) {
         Channel channel = channel(platform);
-        if (channel == null) return Api.Resp.err(404, AddOns.NO_PUBLISH);
+        if (channel == null) return Resp.err(404, AddOns.NO_PUBLISH);
         String key = channel.idKey();
         int updated = 0;
         String lastError = null;
@@ -182,13 +191,13 @@ final class Publish {
             }
             updated += stats.size();
         }
-        if (updated == 0) return Api.Resp.err(authProblem ? 409 : 400, lastError != null ? lastError : "Nothing posted there yet.");
-        return Api.Resp.ok(U.obj("updated", (long) updated, "errors", lastError == null ? List.of() : List.of(lastError)));
+        if (updated == 0) return Resp.err(authProblem ? 409 : 400, lastError != null ? lastError : "Nothing posted there yet.");
+        return Resp.ok(U.obj("updated", (long) updated, "errors", lastError == null ? List.of() : List.of(lastError)));
     }
 
     // ------------------------------------------------------------ which projects an account is linked to
     /** A new account is linked to every project that isn't linked to any account of that platform yet. Call under the lock. */
-    static void linkToUnlinkedProjects(String platform, String id) {
+    public static void linkToUnlinkedProjects(String platform, String id) {
         for (Map<String, Object> p : Store.PROJECTS.values()) {
             Map<String, Object> links = U.map(p.get("accounts"));
             if (U.list(links.get(platform)).isEmpty()) {
@@ -215,7 +224,7 @@ final class Publish {
     // ------------------------------------------------------------ the platforms' answers
     /** The JSON answer, or a PubError saying what went wrong (with the platform's own error code when it gives one).
      *  The sign-in is the problem on HTTP 401, or when signedOut says so of the answer's "error". */
-    static Map<String, Object> jsonOrError(Net.Res r, String who, Predicate<Object> signedOut) throws Net.PubError {
+    public static Map<String, Object> jsonOrError(Net.Res r, String who, Predicate<Object> signedOut) throws Net.PubError {
         String text = new String(r.body(), StandardCharsets.UTF_8);
         Map<String, Object> obj = new LinkedHashMap<>();
         try {

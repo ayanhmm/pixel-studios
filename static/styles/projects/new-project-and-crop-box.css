@@ -1,0 +1,22 @@
+/* New / Edit project: folding sections (their panel and heading: "settings groups" below) */
+.ep-sec > summary { cursor: pointer; gap: 6px; user-select: none; }
+.ep-sec > summary:hover { background: var(--panel2); }
+.ep-hint { margin-left: auto; font-weight: 400; font-size: 12px; color: var(--muted); }
+.ep-body { padding: 2px 12px 12px; }
+
+/* Watermark crop: a box you drag */
+.crop-ed { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; margin-top: 8px; }
+.crop-side { flex: 1; min-width: 220px; }
+.crop-stage { position: relative; flex: none; overflow: hidden; border-radius: 8px; background: var(--crop-bg, #222); border: 1px solid var(--line); touch-action: none; max-width: 100%; }
+.crop-under { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 12px;
+  background: repeating-linear-gradient(45deg, transparent 0 10px, color-mix(in srgb, var(--line) 60%, transparent) 10px 11px); }
+.crop-under video { width: 100%; height: 100%; object-fit: fill; display: block; }
+.crop-keep { position: absolute; box-shadow: 0 0 0 999px rgba(229, 96, 79, .55); outline: 2px solid #fff; outline-offset: -1px; cursor: move; container-type: size; }
+.crop-keep.dragging { outline-color: var(--accent); }
+.crop-keep .h { position: absolute; width: 14px; height: 14px; background: #fff; border: 2px solid var(--accent); border-radius: 4px; }
+.crop-keep .h-n, .crop-keep .h-s { left: calc(50% - 7px); cursor: ns-resize; }
+.crop-keep .h-e, .crop-keep .h-w { top: calc(50% - 7px); cursor: ew-resize; }
+.crop-keep .h-n { top: -7px; } .crop-keep .h-s { bottom: -7px; } .crop-keep .h-w { left: -7px; } .crop-keep .h-e { right: -7px; }
+.crop-keep .h-nw { top: -7px; left: -7px; cursor: nwse-resize; } .crop-keep .h-se { bottom: -7px; right: -7px; cursor: nwse-resize; }
+.crop-keep .h-ne { top: -7px; right: -7px; cursor: nesw-resize; } .crop-keep .h-sw { bottom: -7px; left: -7px; cursor: nesw-resize; }
+

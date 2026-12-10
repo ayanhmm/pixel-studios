@@ -1,3 +1,3 @@
-# util
+# Small helpers used everywhere.
 
-Small helpers everything uses: `U` (maps, text, files, processes), `Json`, `Net` (web requests), `Fonts`.
+`U` (maps, text, files, processes), `Json`, `Net` (web requests), `Fonts`, `FileTypes`, `Probe` (ffprobe), `Ranges`.

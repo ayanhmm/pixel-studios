@@ -1,5 +1,12 @@
-package pixelstudios;
+package pixelstudios.addons.openapis.lottiefiles.animations;
 
+import pixelstudios.http.Resp;
+import pixelstudios.catalog.Images;
+import pixelstudios.catalog.Library;
+import pixelstudios.catalog.MediaDetails;
+import pixelstudios.catalog.MediaStore;
+import pixelstudios.catalog.SavedAnimations;
+import pixelstudios.store.Store;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.Net;
@@ -101,19 +108,19 @@ final class Lottie {
                 "warning", b ? "Looks like a brand, logo or famous character: it may belong to someone else whatever licence it shows. Use it only if it's yours or allowed." : "");
     }
 
-    static Api.Resp search(Map<String, String> q) {
+    static Resp search(Map<String, String> q) {
         String words = q.getOrDefault("q", "").strip();
-        if (words.isEmpty() || words.length() > 200) return Api.Resp.err(400, "Type what to search for.");
-        if (api().isEmpty()) return Api.Resp.err(400, "lottieApi isn't set in settings.txt.");
+        if (words.isEmpty() || words.length() > 200) return Resp.err(400, "Type what to search for.");
+        if (api().isEmpty()) return Resp.err(400, "lottieApi isn't set in settings.txt.");
         boolean showUi = "1".equals(q.get("ui")), showBrands = "1".equals(q.get("brands"));
         long maxBytes = MAX_BYTES;
         double minFps = 0;
         try {
             if (!q.getOrDefault("maxkb", "").isBlank()) maxBytes = Math.min(MAX_BYTES, Math.max(1, Long.parseLong(q.get("maxkb").strip())) * 1024);
             if (!q.getOrDefault("minfps", "").isBlank()) minFps = Math.max(0, Math.min(120, Double.parseDouble(q.get("minfps").strip())));
-        } catch (NumberFormatException e) { return Api.Resp.err(400, "maxkb and minfps must be numbers"); }
+        } catch (NumberFormatException e) { return Resp.err(400, "maxkb and minfps must be numbers"); }
         String creator = q.getOrDefault("creator", "").strip().replaceFirst("^/", "").toLowerCase(Locale.ROOT);
-        if (!creator.matches("[a-z0-9_.-]{0,60}")) return Api.Resp.err(400, "creator must be a LottieFiles username");
+        if (!creator.matches("[a-z0-9_.-]{0,60}")) return Resp.err(400, "creator must be a LottieFiles username");
         String sort = List.of("downloads", "likes").contains(q.getOrDefault("sort", "")) ? q.get("sort") : "best";
         String after = q.getOrDefault("after", "");
         if (!after.matches("[A-Za-z0-9+/=]{0,200}")) after = "";
@@ -131,9 +138,9 @@ final class Lottie {
                 res.add(o);
             }
             if (!sort.equals("best")) res.sort(Comparator.comparingDouble((Map<String, Object> o) -> -U.num(o, sort)));
-            return Api.Resp.ok(U.obj("results", new ArrayList<Object>(res), "hidden", (long) hidden, "next", U.truthy(page, "hasNextPage") ? U.str(page, "endCursor") : null));
+            return Resp.ok(U.obj("results", new ArrayList<Object>(res), "hidden", (long) hidden, "next", U.truthy(page, "hasNextPage") ? U.str(page, "endCursor") : null));
         } catch (Net.PubError | RuntimeException e) {
-            return Api.Resp.err(502, "Couldn't search LottieFiles: " + e.getMessage());
+            return Resp.err(502, "Couldn't search LottieFiles: " + e.getMessage());
         }
     }
 
@@ -147,33 +154,33 @@ final class Lottie {
         return null;
     }
 
-    static Api.Resp save(Map<String, Object> body) {
+    static Resp save(Map<String, Object> body) {
         long id = (long) U.num(body, "id");
-        if (id <= 0) return Api.Resp.err(400, "Pick a result to save.");
+        if (id <= 0) return Resp.err(400, "Pick a result to save.");
         List<Object> tags = MediaDetails.tags(body.get("tags"));
-        if (tags == null) return Api.Resp.err(400, MediaDetails.TAGS_ERROR);
+        if (tags == null) return Resp.err(400, MediaDetails.TAGS_ERROR);
         for (String t : List.of("animated")) if (!tags.contains(t)) {   // that it moves (where it came from is its source)
             if (tags.size() >= MediaDetails.MAX_TAGS) tags.remove(tags.size() - 1);
             tags.add(t);
         }
         synchronized (Store.LOCK) {   // saved before: the same animation
             for (Map<String, Object> x : Store.IMAGES.values())
-                if ((long) U.num(x, "lottie_id") == id && !U.str(x, "lottie").isEmpty()) return Api.Resp.ok(U.obj("image", Library.imageOut(x), "existing", true));
+                if ((long) U.num(x, "lottie_id") == id && !U.str(x, "lottie").isEmpty()) return Resp.ok(U.obj("image", Library.imageOut(x), "existing", true));
         }
         Path poster = null;
         try {
             Map<String, Object> n = U.map(gql("query($id: Int!) { publicAnimation(id: $id) { " + FIELDS + " } }", U.obj("id", id)).get("publicAnimation"));   // its details from LottieFiles itself, not from the page
-            if (n.isEmpty()) return Api.Resp.err(404, "LottieFiles has no such animation (any more).");
+            if (n.isEmpty()) return Resp.err(404, "LottieFiles has no such animation (any more).");
             Map<String, Object> o = out(n);
-            if (!U.truthy(o, "safe") && !U.truthy(body, "allow")) return Api.Resp.err(400, U.str(o, "warning") + " Save it anyway only if that's fine for this use.");
+            if (!U.truthy(o, "safe") && !U.truthy(body, "allow")) return Resp.err(400, U.str(o, "warning") + " Save it anyway only if that's fine for this use.");
             String json = U.str(n, "jsonUrl"), still = U.str(n, "imageUrl");
-            if (!theirs(json)) return Api.Resp.err(400, "LottieFiles has no animation file for this one.");
+            if (!theirs(json)) return Resp.err(400, "LottieFiles has no animation file for this one.");
             String text = capped(json, MAX_BYTES, "Its animation file is over " + MAX_BYTES / 1_000_000 + " MB.");   // (code review 2026-12-08 #47) stopped at the cap, not read whole first
-            if (text == null) return Api.Resp.err(502, "Its animation file couldn't be downloaded.");
+            if (text == null) return Resp.err(502, "Its animation file couldn't be downloaded.");
             Object anim;
-            try { anim = Json.parse(text); } catch (RuntimeException e) { return Api.Resp.err(400, "It isn't a Lottie animation."); }
+            try { anim = Json.parse(text); } catch (RuntimeException e) { return Resp.err(400, "It isn't a Lottie animation."); }
             String bad = badFile(anim);
-            if (bad != null) return Api.Resp.err(400, bad);
+            if (bad != null) return Resp.err(400, bad);
             byte[] stillBytes = null;
             if (theirs(still)) {
                 Path s = Files.createTempFile("pixel-lottie-still-", ".bin");
@@ -183,7 +190,7 @@ final class Lottie {
                 } catch (IOException | IllegalArgumentException e) { stillBytes = null; }
                 finally { U.deleteQuietly(s); }
             }
-            if (stillBytes == null) return Api.Resp.err(502, "Its preview picture couldn't be downloaded.");
+            if (stillBytes == null) return Resp.err(502, "Its preview picture couldn't be downloaded.");
             poster = Files.createTempFile("pixel-lottie-", ".png");
             Files.write(poster, stillBytes);
             Map<String, Object> am = U.map(anim);
@@ -200,10 +207,10 @@ final class Lottie {
                         "seconds", Math.round((U.num(am, "op") - U.num(am, "ip")) / U.num(am, "fr") * 10) / 10.0));
                 if (!U.truthy(o, "safe")) img.put("license_warning", U.str(o, "warning"));
                 MediaStore.saveImageAndIndex(img);
-                return Api.Resp.ok(U.obj("image", Library.imageOut(img), "existing", false));
+                return Resp.ok(U.obj("image", Library.imageOut(img), "existing", false));
             }
         } catch (Net.PubError | IOException | InterruptedException | RuntimeException e) {
-            return Net.saveFailed(e, "LottieFiles");
+            return Resp.saveFailed(e, "LottieFiles");
         } finally {
             U.deleteQuietly(poster);
         }

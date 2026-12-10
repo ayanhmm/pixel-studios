@@ -11,5 +11,7 @@ public final class ConnectionsGroups {
     public static void register(Map<String, Group> groups) {
         groups.put("sites", SitesTests::sites);
         groups.put("local_models", LocalModelsTests::localModels);
+        groups.put("site_usage", SiteUsageTests::siteUsage);
+        groups.put("model_queue_threads", ModelQueueTests::modelQueueThreads);
     }
 }

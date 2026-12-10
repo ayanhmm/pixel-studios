@@ -1,0 +1,38 @@
+/* a project's voices (cards); leaving tags out */
+.pv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-top: 8px; }
+.pv-card { padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel2); display: grid; gap: 6px; }
+.pv-card.def { border-color: var(--accent); }
+.pv-add { place-items: center; color: var(--accent); font-weight: 600; min-height: 120px; cursor: pointer; }
+.tf-pair { display: inline-flex; align-items: stretch; }
+.tf-pair .tog { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.tf-not { padding: 0 6px; border-radius: 0 999px 999px 0; background: transparent; color: var(--muted); border: 1px solid var(--line); border-left: 0; font-size: 11px; }
+.tf-not[aria-pressed="true"] { background: #b23b3b; color: #fff; border-color: #b23b3b; }
+.tf-pair.is-not .tog { text-decoration: line-through; opacity: .7; }
+.tf-not-sum { color: #e06767; }
+
+.pv-card > .row { flex-wrap: nowrap; gap: 6px; }
+.pv-card .pv-name { font-weight: 600; flex: 1; min-width: 0; }
+.cast-box .cast-tabs { margin: 10px 0 8px; }
+.ph-moves { margin-top: 8px; padding: 8px; border: 1px dashed var(--line); border-radius: 8px; }
+.ly-row .grow { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ly-stage { position: relative; width: 100%; overflow: hidden; border-radius: 8px; background: var(--stage); container-type: size; cursor: grab; touch-action: none; outline: none; user-select: none; -webkit-user-select: none; }
+.ly-stage:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.ly-stage .ps-scene { position: absolute; inset: 0; }
+.ly-stage .c, .ly-stage .th { cursor: grab; }
+.ly-stage .ly-on { outline: 2px dashed var(--accent); outline-offset: 2px; }
+.ly-list { display: flex; flex-direction: column; gap: 4px; }
+.ly-row { display: flex; align-items: center; gap: 4px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font-size: 13px; }
+.ly-row.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.ly-row.off .grow { opacity: .5; text-decoration: line-through; }
+/* a project's creation style: one pick per header */
+.pst-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-top: 10px; }
+.pst-row { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.pst-row > label { font-weight: 600; font-size: 13px; margin: 0; }
+.pst-row select { flex: 1; min-width: 0; }
+.pst-text { font-size: 12px; }
+.pui-tabs { margin-bottom: 10px; }
+/* the drawing desk's ★ Your SVGs */
+.ly-stage .th.lo { opacity: .5; outline: 1px dashed #e0a33a; }
+.ly-stage .ov, .ly-stage .cap, .ly-stage .tr, .ly-stage .snd { pointer-events: none; }   /* words and sound labels never catch a drag */
+/* the template editor's 📐 Layers: its own preview screen is the stage */
+.tpe-ly .ly-stage { width: 100%; height: 100%; aspect-ratio: auto; border-radius: inherit; }

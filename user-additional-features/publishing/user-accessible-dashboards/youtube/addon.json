@@ -2,6 +2,6 @@
   "id": "publishing-youtube",
   "name": "Publishing to YouTube",
   "what": "The YouTube dashboard: channels signed in with Google, Shorts and videos, custom thumbnails, scheduling and stats.",
-  "server": "pixelstudios.YouTubeAddOn",
+  "server": "pixelstudios.addons.publishing.youtube.YouTubeAddOn",
   "scripts": ["page/youtube.js"]
 }

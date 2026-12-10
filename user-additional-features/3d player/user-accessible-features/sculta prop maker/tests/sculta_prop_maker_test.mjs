@@ -1,4 +1,4 @@
-// The Sculta prop maker, run for real with the bundled Sculta wasm (called by api_test.py): each recipe makes a valid .glb at its
+// The Sculta prop maker, run for real with the bundled Sculta wasm (called by tests/run.sh): each recipe makes a valid .glb at its
 // defaults, extremes and random settings; the script is only ever made from the recipe's own text and held numbers.
 import fs from "fs"; import vm from "vm"; import path from "path"; import os from "os"; import assert from "assert"; import { fileURLToPath, pathToFileURL } from "url";
 const here = path.dirname(fileURLToPath(import.meta.url)), dir = path.join(here, "..");

@@ -1,5 +1,9 @@
-package pixelstudios;
+package pixelstudios.addons.voicestudio;
 
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.addons.voicestudio.voices.MyVoices;
+import pixelstudios.addons.AddOns;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
@@ -9,7 +13,7 @@ import java.util.Map;
 public final class VoiceStudioAddOn implements AddOns.Server, AddOns.VoiceEffects {
     public VoiceStudioAddOn() {}
 
-    @Override public Api.Resp route(Api.Req q) { return VoiceStudio.route(q); }
+    @Override public Resp route(Req q) { return VoiceStudio.route(q); }
 
     @Override public void start() { VoiceStudio.tidy(); }   // its unsaved takes and previews from before yesterday
 

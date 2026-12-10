@@ -1,0 +1,57 @@
+/* The template editor (2026-11-30): parts | stage | inspector, like the clips editor */
+.tpe-grid { display: grid; grid-template-columns: 240px minmax(240px, 1fr) minmax(300px, 380px); gap: 14px; align-items: start; margin-top: 12px; }
+.tpe-parts { padding: 10px; display: grid; gap: 4px; position: sticky; top: 8px; }
+.tpe-part { display: flex; align-items: center; gap: 8px; text-align: left; padding: 7px 9px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--text); font-weight: 400; }
+.tpe-part:hover { background: var(--panel2); }
+.tpe-part.on { background: var(--panel2); border-color: var(--accent); }
+.tpe-ic { width: 22px; text-align: center; flex: none; }
+.tpe-txt { display: grid; min-width: 0; flex: 1; }
+.tpe-txt .tpe-k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.tpe-txt b { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tpe-badges { display: flex; gap: 3px; flex: none; }
+.tpe-badges .badge { font-size: 10px; padding: 1px 5px; }
+.tpe-needs { font-size: 12px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.tpe-stage { position: sticky; top: 8px; }
+.tpe-stage .tp-pv { max-width: 380px; margin: 0 auto; }
+.tpe-insp { padding: 10px 12px; }
+.tpe-blocks { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+.tpe-blk { display: grid; gap: 2px; text-align: left; padding: 7px 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); color: var(--text); font-weight: 400; }
+.tpe-blk b { font-size: 13px; }
+.tpe-blk .muted { font-size: 11px; }
+.tpe-blk.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+@media (max-width: 1100px) { .tpe-grid { grid-template-columns: 200px 1fr; } .tpe-insp { grid-column: 1 / -1; } }
+/* long dropdowns: a list with a search box on top (2026-11-30) */
+.sel-pop { position: fixed; z-index: 10000; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.35); overflow: hidden; }
+.sel-pop .sel-q { margin: 6px; width: auto; padding: 6px 9px; font-size: 13px; }
+.sel-pop .sel-list { overflow: auto; padding: 0 4px 6px; max-height: 300px; }
+.sel-pop .sel-g { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: 6px 8px 2px; }
+.sel-pop .sel-o { padding: 5px 8px; border-radius: 6px; font-size: 13px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sel-pop .sel-o.cur { font-weight: 600; }
+.sel-pop .sel-o.at, .sel-pop .sel-o:hover { background: var(--accent); color: var(--on-accent); }
+.sel-pop .sel-o.dis { opacity: .45; cursor: default; }
+.sel-pop .sel-none { padding: 8px; font-size: 12px; }
+.ways-list { display: grid; gap: 8px; margin-top: 6px; }
+.way { padding: 8px; border: 1px dashed var(--line); border-radius: 10px; }
+.steps-box .mf-steps { margin-top: 6px; }
+/* the template editor's bottom tabs, its cast; a scene's template pop-up */
+.tpe-board { margin-top: 14px; }
+.cast-c { margin-top: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+a.pa-row { text-decoration: none; color: var(--text); }
+.asp-pos { display: grid; grid-template-columns: 86px minmax(0, 1fr) 28px; gap: 6px; align-items: center; margin-top: 8px; padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
+.asp-pos .ap-note { grid-column: 1 / -1; font-size: 12px; }
+.asp-pos input { width: 100%; min-width: 0; }
+.asp-head { border-bottom: 0; padding-bottom: 0; margin-top: 4px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.asp-side { display: block; }
+/* dropdown lists: 10 choices tall, the rest scrolls (2026-11-30) */
+.pp-menu, .kb-menu { max-height: 300px; overflow-y: auto; }
+/* the template editor's inspector tabs; the cast's characters and things */
+.tpe-itabs { margin: 8px 0 6px; border-radius: 10px 10px 0 0; }
+.cast-t { margin-top: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.cast-t summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+.tp-instr-own { width: 100%; margin-top: 6px; font-size: 13px; }
+/* the cast: tabs that wrap, path points */
+.cast-tabs { flex-wrap: wrap; }
+.mo-pts { display: grid; gap: 4px; }
+.mo-pt { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.mo-pt label { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-weight: 500; }
+.mo-pt input { width: 60px; }

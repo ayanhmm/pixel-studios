@@ -1,0 +1,44 @@
+/* ===== The writing desk (2026-11-28) ===== */
+.wd-head { display: flex; align-items: baseline; gap: 12px; margin-right: 36px; }
+.wd-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); }
+.wd-bar select { width: auto; margin: 0; }
+.wd-spell.on { color: var(--accent); }
+.wd-find { display: flex; gap: 6px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+.wd-find input { width: 180px; margin: 0; }
+.wd-main { flex: 1; display: grid; grid-template-columns: 210px 1fr; gap: 10px; margin-top: 10px; min-height: 0; }
+.wd-outline { border: 1px solid var(--line); border-radius: 10px; padding: 8px; overflow: auto; background: var(--panel2); }
+.wd-ol-h { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; }
+.wd-ol-i { display: flex; flex-direction: column; align-items: flex-start; width: 100%; text-align: left; padding: 6px 8px; margin-bottom: 4px; background: transparent; color: var(--text); border: 1px solid transparent; border-radius: 8px; font-weight: 400; }
+.wd-ol-i:hover { border-color: var(--accent); filter: none; }
+.wd-ol-i .muted { font-size: 11px; }
+@media (max-width: 760px) { .wd-main { grid-template-columns: 1fr; } .wd-outline { max-height: 120px; } }
+
+/* ===== Local models as cards; the full card in a pop-up (2026-11-28) ===== */
+.lm-tile .lm-tile-ic { font-size: 34px; line-height: 1; margin: 4px 0 2px; }
+.lm-tile .st-used.err { color: var(--bad); }
+.lm-pop .lm-card { border: 0; padding: 0; background: transparent; }
+
+/* ===== The project page as tabs (2026-11-28) ===== */
+.pj-tabs { border: 1px solid var(--line); border-radius: 12px 12px 0 0; margin-bottom: -1px; }
+
+/* ===== The writing desk: a page with its parts in colour (2026-11-28) ===== */
+.wd-editor { position: relative; height: 100%; min-height: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: auto; }
+:root[data-theme="light"] .wd-editor { background: #fffdf8; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .wd-editor { background: #fffdf8; } }
+.wd-emoji-wrap { position: relative; }
+.wd-emoji { position: absolute; z-index: 20; top: 110%; left: 0; width: 300px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.wd-eg { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-bottom: 4px; }
+.wd-eg .muted { width: 100%; font-size: 11px; }
+.wd-eg button { background: transparent; border: 0; padding: 3px; font-size: 18px; line-height: 1; border-radius: 6px; }
+.wd-eg button:hover { background: var(--panel2); filter: none; }
+
+/* ===== A project's templates: the chosen ones, and a pop-up to add (2026-11-28) ===== */
+.tpl-chosen { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.tpl-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 4px 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel2); font-size: 13px; }
+.tp-tick { cursor: pointer; }
+.tp-tick input { margin: 0; width: auto; }
+
+/* ===== The local model pop-up: a header and tabs (2026-11-28) ===== */
+.lm-pop .lm-head { padding-right: 36px; }
+.lm-tabs { margin: 12px 0 10px; border-radius: 10px 10px 0 0; }
+

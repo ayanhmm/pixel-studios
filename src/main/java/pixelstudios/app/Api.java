@@ -1,0 +1,117 @@
+package pixelstudios.app;
+
+import pixelstudios.videos.ClipExport;
+import pixelstudios.http.Req;
+import pixelstudios.http.Resp;
+import pixelstudios.addons.AddOns;
+import pixelstudios.ai.Generate;
+import pixelstudios.ai.Scores;
+import pixelstudios.ai.Cutout;
+import pixelstudios.connections.Sites;
+import pixelstudios.videos.SceneRenderer;
+import pixelstudios.store.Layout;
+import pixelstudios.store.Store;
+import pixelstudios.store.StoreChanges;
+import pixelstudios.videos.Builds;
+import pixelstudios.videos.Model;
+import pixelstudios.videos.Progress;
+import pixelstudios.catalog.Videos;
+import pixelstudios.store.backup.Backup;
+import pixelstudios.util.U;
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+
+/** The /api routes. Everything that changes the model runs under Store.LOCK; network calls run outside it. */
+public final class Api {
+    private Api() {}
+
+    public static Resp handle(Req q) throws IOException {
+        boolean change = !q.method().equals("GET");
+        if (q.is("POST", "save")) return Resp.ok(U.obj("saved", (long) StoreChanges.flush(), "saved_at", StoreChanges.savedAt()));
+        if (change && !q.defer()) StoreChanges.flush();   // a real action (create, build, upload, delete…) saves everything waiting first
+        StoreChanges.DEFER.set(change && q.defer());
+        try {
+            Resp r;
+            Layout.aliasBody(q.parts(), q.body());   // older field names (story_items, story_refs, pictures) still work
+            Resp t = Sites.test(q);   // an open API's Test: asked outside the lock, so a slow answer never holds up the studio
+            if (t != null) return t;
+            List<String> pp = q.parts();   // how a Compile is going: answered while the build holds the lock
+            if (q.method().equals("GET") && pp.size() == 3 && pp.get(0).equals("reels") && pp.get(2).equals("progress")) return Resp.ok(Progress.get(pp.get(1)));
+            if (q.method().equals("POST") && pp.size() == 3 && pp.get(0).equals("reels") && pp.get(2).equals("progress")) {   // the page: getting ready (voices, scenes), or stopped
+                Map<String, Object> b = q.body();
+                if (!List.of("preparing", "beat", "cancelled", "failed").contains(U.str(b, "state"))) return Resp.err(400, "state must be preparing, beat, cancelled or failed");
+                if (U.str(b, "state").equals("beat")) { Progress.beat(pp.get(1), U.str(b, "run")); return Resp.ok(Progress.get(pp.get(1))); }   // still there (the answer says if it was cancelled meanwhile)
+                if (U.str(b, "state").equals("preparing") && Progress.takenByOther(pp.get(1), U.str(b, "run")))
+                    return Resp.err(409, "This video is already being made (in the build queue, building, or getting ready in another page). Wait for it, or cancel it on the Compiling page.");
+                if (U.str(b, "state").equals("preparing")) Progress.preparing(pp.get(1), U.str(b, "now"), U.num(b, "percent"), U.list(b.get("steps")), U.str(b, "run"));
+                else if (U.str(b, "state").equals("cancelled")) Progress.cancel(pp.get(1));
+                else Progress.failed(pp.get(1), U.truthy(b, "error") ? U.str(b, "error") : "Stopped", U.list(b.get("steps")));
+                return Resp.ok(Progress.get(pp.get(1)));
+            }
+            Resp bq = Builds.route(q);   // the build queue: answered while a build runs
+            if (bq != null) return bq;
+            // the installed open APIs (free online libraries): searches and saves wait on the site, so outside the lock
+            Resp oa = AddOns.openApi(q);
+            if (oa != null) return oa;
+            if (q.is("POST", "videos", "upload")) return Videos.upload(q);   // Catalog → Videos: converting takes a while, so outside the lock
+            Resp cut = Cutout.route(q);   // Remove background (a local model takes a moment; a site is waited for): outside the lock
+            if (cut != null) return cut;
+            Resp sc = Scores.route(q);   // Accuracy score: outside the lock
+            if (sc != null) return sc;
+            Resp gn = Generate.route(q);   // a card's file got from a prompt (searching, downloading, scoring): outside the lock
+            if (gn != null) return gn;
+            if (q.method().equals("POST") && pp.size() == 3 && pp.get(0).equals("reels") && pp.get(2).equals("build") && "1".equals(q.query().get("wait"))) {
+                synchronized (Store.LOCK) { r = StudioRoutes.locked(q); }   // put in line (or refused at once)
+                if (r == null || r.status() != 200) return r;
+                Builds.waitFor(pp.get(1), 60L * 60 * 1000);   // then wait for it, outside the lock (the old way: answers with the built video)
+                Map<String, Object> pg = Progress.get(pp.get(1));
+                synchronized (Store.LOCK) {
+                    if (!"done".equals(pg.get("state"))) return Resp.err("cancelled".equals(pg.get("state")) ? 409 : 500, "cancelled".equals(pg.get("state")) ? "The build was cancelled." : U.str(pg, "error"));
+                    Map<String, Object> reel = Store.REELS.get(pp.get(1));
+                    return reel == null ? Resp.err(404, "Reel not found") : Resp.ok(Model.reelOut(reel));
+                }
+            }
+            // (code review 2026-12-02 #7) slow work that takes the lock only for what it reads or changes
+            if (q.method().equals("POST") && pp.size() == 3 && pp.get(0).equals("reels") && pp.get(2).equals("export")) return ClipExport.export(pp.get(1), q.body());
+            if (q.is("POST", "backup", "export") || q.is("POST", "backup", "inspect")) return Backup.route(q);
+            synchronized (Store.LOCK) { r = StudioRoutes.locked(q); }
+            if (r != null) return r;
+            r = network(q);
+            if (r != null) return r;
+            if (needsPublishing(q)) return Resp.err(404, AddOns.NO_PUBLISH);   // the publishing add-on, or that platform of it, isn't there
+            if (!pp.isEmpty() && pp.get(0).equals("watermarks") && AddOns.watermarks() == null) return Resp.err(404, AddOns.NO_WATERMARKS);
+            if (!pp.isEmpty() && (pp.get(0).equals("agent-scripts") || q.is("GET", "docs", "agents"))) return Resp.err(404, AddOns.NO_AGENT);   // the agent autopilot add-on isn't there
+            if (q.method().equals("GET") && pp.size() == 2 && pp.get(0).equals("docs")) return Resp.err(404, "No such guide");
+            return Resp.err(404, "No route " + q.method() + " /api/" + String.join("/", q.parts()));
+        } finally {
+            StoreChanges.DEFER.set(false);
+            if (change) {   // memory may have changed without a file write: count it as a change
+                StoreChanges.REV.incrementAndGet();
+                if (q.parts().size() > 1 && q.parts().get(0).equals("reels")) {
+                    Map<String, Object> reel;
+                    synchronized (Store.LOCK) { reel = Store.REELS.get(q.parts().get(1)); }
+                    if (reel != null) StoreChanges.touchReel(reel);
+                }
+            }
+        }
+    }
+
+    /** Calls that go over the network: outside the lock, so the page stays responsive. (The add-ons' routes, the publishing
+     *  ones among them, are asked from here too: LocalModels.network.) */
+    private static Resp network(Req q) {
+        if (q.is("GET", "watcher")) return Resp.ok(U.obj("scans", Watcher.SCANS.get()));   // download-folder scans finished (for tests)
+        return SceneRenderer.network(q);   // starting, stopping and testing local models: outside the lock
+    }
+
+    /** A publishing route whose add-on, or platform, isn't installed (nothing answered it). */
+    private static boolean needsPublishing(Req q) {
+        List<String> p = q.parts();
+        if (q.is("POST", "connections", "check")) return AddOns.platforms().isEmpty();
+        String platform = q.is("GET", "docs", "instagram") ? "instagram"
+                : p.size() >= 2 && (p.get(0).equals("publish") || p.get(0).equals("accounts")) ? p.get(1)
+                : p.size() >= 2 && p.get(0).equals("youtube") ? "youtube"
+                : p.size() >= 5 && p.get(0).equals("reels") && p.get(2).equals("publish") ? p.get(3) : "";
+        return Store.PLATFORMS.contains(platform) && AddOns.platform(platform) == null;
+    }
+}

@@ -37,7 +37,7 @@ public final class FakeLottie extends StandIn {
                 "likesCount", 6 - i, "createdBy", J.obj("username", "/ana", "firstName", "Ana", "lastName", "Painter"));
     }
 
-    @Override protected void handle(Req r) {
+    @Override public void handle(Req r) {
         if (r.method().equals("POST")) post(r);
         else get(r);
     }

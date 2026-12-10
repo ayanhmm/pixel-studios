@@ -1,5 +1,8 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.deleting;
 
+import pixelstudios.http.Resp;
+import pixelstudios.addons.autopilot.ApChat;
+import pixelstudios.addons.autopilot.ApTools;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -33,7 +36,7 @@ public final class ApDeleteTools extends ApTools.RoutePart {
         for (int i = 0; i + 1 < ids.length; i += 2) props.addAll(List.of(ids[i], "string", ids[i + 1], true));
         return ApTools.rt(name, "deleting", "Deleted " + label, desc, "DELETE", path, kind, props.toArray());
     }
-    @Override List<ApTools.RouteTool> routes() { return ROUTES; }
+    @Override public List<ApTools.RouteTool> routes() { return ROUTES; }
     @Override public List<ApTools.Tool> tools() { List<ApTools.Tool> l = new ArrayList<>(List.of(VIDEO)); l.addAll(super.tools()); return l; }
 
     @Override public String summary(String name, Map<String, Object> a) { return name.equals("delete_video") ? "Moved video " + U.str(a, "video_id") + " to Recently deleted" : super.summary(name, a); }
@@ -41,9 +44,9 @@ public final class ApDeleteTools extends ApTools.RoutePart {
     @Override public ApTools.Out run(ApChat.Ctx ctx, String name, Map<String, Object> a) throws IOException {
         if (!name.equals("delete_video")) return super.run(ctx, name, a);
         String rid = U.str(a, "video_id");
-        Api.Resp g = ApTools.api("GET", null, "reels", rid);
+        Resp g = ApTools.api("GET", null, "reels", rid);
         if (g.status() != 200) return ApTools.Out.err(ApTools.bad(g));
-        Api.Resp r = ApTools.api("DELETE", null, "reels", rid);
+        Resp r = ApTools.api("DELETE", null, "reels", rid);
         return r.status() == 200 ? new ApTools.Out("Moved to Recently deleted.", false, U.obj("kind", "video", "id", rid, "name", U.str(U.map(g.body()), "title"), "action", "deleted"), null) : ApTools.Out.err(ApTools.bad(r));
     }
 }

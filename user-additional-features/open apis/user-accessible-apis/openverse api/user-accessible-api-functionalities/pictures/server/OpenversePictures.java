@@ -1,11 +1,18 @@
-package pixelstudios;
+package pixelstudios.addons.openapis.openverse.pictures;
 
+import pixelstudios.http.Resp;
+import pixelstudios.addons.openapis.openverse.Openverse;
+import pixelstudios.catalog.Images;
+import pixelstudios.catalog.Library;
+import pixelstudios.catalog.MediaDetails;
+import pixelstudios.catalog.MediaStore;
+import pixelstudios.catalog.Transparency;
+import pixelstudios.store.Layout;
+import pixelstudios.store.Store;
 import pixelstudios.util.Net;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URI;
-import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -33,17 +40,17 @@ final class OpenversePictures {
                 "attribution", U.str(x, "attribution"), "tags", Openverse.tagsOf(x), "safe", Openverse.safe(lic), "warning", Openverse.warning(lic));
     }
 
-    static Api.Resp imageSearch(Map<String, String> q) {
+    static Resp imageSearch(Map<String, String> q) {
         String words = q.getOrDefault("q", "").strip();
-        if (words.isEmpty() || words.length() > 200) return Api.Resp.err(400, "Type what to search for.");
-        if (Openverse.api().isEmpty()) return Api.Resp.err(400, "openverseApi isn't set in settings.txt.");
+        if (words.isEmpty() || words.length() > 200) return Resp.err(400, "Type what to search for.");
+        if (Openverse.api().isEmpty()) return Resp.err(400, "openverseApi isn't set in settings.txt.");
         StringBuilder url = new StringBuilder(Openverse.api()).append("/images/?q=").append(Net.enc(words)).append("&page_size=20&mature=false");
         if (!"1".equals(q.get("all"))) url.append("&license=cc0,pdm,by");
         if (List.of("photograph", "illustration", "digitized_artwork").contains(q.getOrDefault("category", ""))) url.append("&category=").append(q.get("category"));
         if (List.of("tall", "wide", "square").contains(q.getOrDefault("aspect_ratio", ""))) url.append("&aspect_ratio=").append(q.get("aspect_ratio"));
         if (List.of("small", "medium", "large").contains(q.getOrDefault("size", ""))) url.append("&size=").append(q.get("size"));
         String bad = Openverse.common(q, url);
-        if (bad != null) return Api.Resp.err(400, bad);
+        if (bad != null) return Resp.err(400, bad);
         int page = Openverse.page(q);
         url.append("&page=").append(page);
         try {
@@ -55,37 +62,37 @@ final class OpenversePictures {
             Transparency.mark(res, (x) -> new Transparency.Item("openverse:" + U.str(x, "id"), U.truthy(x, "filetype") ? U.str(x, "filetype") : U.str(x, "url").replaceAll("^.*\\.", ""), U.str(x, "thumb"), U.str(x, "url")), bare);
             int left = 0;
             if (bare) { int before = res.size(); res.removeIf((o) -> !Boolean.TRUE.equals(U.map(o).get("transparent"))); left = before - res.size(); }
-            return Api.Resp.ok(U.obj("results", res, "count", d.get("result_count"), "page", (long) page, "pages", d.get("page_count"), "hidden", (long) left));
+            return Resp.ok(U.obj("results", res, "count", d.get("result_count"), "page", (long) page, "pages", d.get("page_count"), "hidden", (long) left));
         } catch (Net.PubError | RuntimeException e) {
-            return Api.Resp.err(502, "Couldn't search Openverse: " + e.getMessage());
+            return Resp.err(502, "Couldn't search Openverse: " + e.getMessage());
         }
     }
 
     /** Saves a picture into Catalog → Images with its licence, creator and credit, tagged openverse. */
-    static Api.Resp imageSave(Map<String, Object> body) {
+    static Resp imageSave(Map<String, Object> body) {
         String id = U.str(body, "id");
-        if (!id.matches("[0-9a-fA-F-]{8,64}")) return Api.Resp.err(400, "Pick a result to save.");
+        if (!id.matches("[0-9a-fA-F-]{8,64}")) return Resp.err(400, "Pick a result to save.");
         List<Object> tags = MediaDetails.tags(body.get("tags"));
-        if (tags == null) return Api.Resp.err(400, MediaDetails.TAGS_ERROR);
+        if (tags == null) return Resp.err(400, MediaDetails.TAGS_ERROR);
         synchronized (Store.LOCK) {
             for (Map<String, Object> x : Store.IMAGES.values())
-                if (U.str(x, "openverse_id").equals(id)) return Api.Resp.ok(U.obj("image", Library.imageOut(x), "existing", true));
+                if (U.str(x, "openverse_id").equals(id)) return Resp.ok(U.obj("image", Library.imageOut(x), "existing", true));
         }
         Path tmp = null;
         try {
             Map<String, Object> o = imageOut(Openverse.getJson(Openverse.api() + "/images/" + id + "/"));   // its details from Openverse itself
             if (!U.truthy(o, "safe") && !U.truthy(body, "allow"))
-                return Api.Resp.err(400, "Its licence (" + U.str(o, "license").toUpperCase(Locale.ROOT) + ") has limits: " + U.str(o, "warning") + " Save it anyway only if you've checked it's fine for this use.");
+                return Resp.err(400, "Its licence (" + U.str(o, "license").toUpperCase(Locale.ROOT) + ") has limits: " + U.str(o, "warning") + " Save it anyway only if you've checked it's fine for this use.");
             String src = U.str(o, "url");
-            if (!src.startsWith("https://") && !src.startsWith("http://")) return Api.Resp.err(400, "Openverse has no file for this one.");
+            if (!src.startsWith("https://") && !src.startsWith("http://")) return Resp.err(400, "Openverse has no file for this one.");
             String ft = U.str(o, "filetype").toLowerCase(Locale.ROOT);
             if (ft.isEmpty()) ft = src.replaceFirst("[?#].*", "").replaceFirst(".*\\.", "").toLowerCase(Locale.ROOT);
             boolean svg = ft.equals("svg");
             String ext = svg ? ".svg" : switch (ft) { case "png" -> ".png"; case "jpg", "jpeg" -> ".jpg"; case "webp" -> ".webp"; case "gif" -> ".gif"; default -> ""; };
-            if (ext.isEmpty()) return Api.Resp.err(400, "It isn't a picture the studio can use (" + ft + ").");
+            if (ext.isEmpty()) return Resp.err(400, "It isn't a picture the studio can use (" + ft + ").");
             tmp = Files.createTempFile("pixel-openverse-", ext);
             HttpResponse<InputStream> r = Net.fetchFile(src, Openverse.api(), Map.of("User-Agent", "PixelStudios/1 (local app)"), Duration.ofSeconds(120));   // (code review 2026-12-08 #47) https, no redirect to this Mac
-            if (r.statusCode() != 200) return Api.Resp.err(502, "Its file couldn't be downloaded (" + r.statusCode() + ").");
+            if (r.statusCode() != 200) return Resp.err(502, "Its file couldn't be downloaded (" + r.statusCode() + ").");
             long limit = svg ? Images.SVG_MAX : 25L * 1024 * 1024;
             Net.copyCapped(r.body(), tmp, limit, "over " + (limit / 1_000_000) + " MB");
             synchronized (Store.LOCK) {
@@ -98,10 +105,10 @@ final class OpenversePictures {
                 img.put("openverse_id", id);
                 if (!U.truthy(o, "safe")) img.put("license_warning", U.str(o, "warning"));
                 MediaStore.saveImageAndIndex(img);
-                return Api.Resp.ok(U.obj("image", Library.imageOut(img), "existing", false));
+                return Resp.ok(U.obj("image", Library.imageOut(img), "existing", false));
             }
         } catch (Net.PubError | IOException | InterruptedException | RuntimeException e) {
-            return Net.saveFailed(e, "Openverse");
+            return Resp.saveFailed(e, "Openverse");
         } finally {
             U.deleteQuietly(tmp);
         }

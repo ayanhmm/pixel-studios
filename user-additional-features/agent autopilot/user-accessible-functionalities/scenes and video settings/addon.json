@@ -2,5 +2,5 @@
   "id": "autopilot-scenes",
   "name": "Auto-pilot: scenes and video settings",
   "what": "Lets Auto-pilot change a video's settings and scenes, and a project's settings. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
-  "server": "pixelstudios.ApSceneTools"
+  "server": "pixelstudios.addons.autopilot.scenes.ApSceneTools"
 }

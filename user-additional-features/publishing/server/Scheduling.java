@@ -1,5 +1,10 @@
-package pixelstudios;
+package pixelstudios.addons.publishing;
 
+import pixelstudios.http.Resp;
+import pixelstudios.store.Accounts;
+import pixelstudios.connections.Posts;
+import pixelstudios.store.StoreSaves;
+import pixelstudios.videos.Model;
 import pixelstudios.util.U;
 import java.time.OffsetDateTime;
 import java.util.Map;
@@ -17,37 +22,37 @@ final class Scheduling {
     private static final long LATE_SECONDS = 15 * 60;
 
     /** POST /reels/&lt;id&gt;/publish/&lt;platform&gt;/&lt;account&gt;/schedule {at, mode?} or {cancel: true}. Under the lock. */
-    static Api.Resp schedule(Map<String, Object> reel, String platform, String account, Map<String, Object> body) {
+    static Resp schedule(Map<String, Object> reel, String platform, String account, Map<String, Object> body) {
         Publish.Channel channel = Publish.channel(platform);
         Map<String, Object> rec = Posts.rec(reel, platform, account);
         if (U.truthy(body, "cancel")) {
             Map<String, Object> s = U.map(rec.get("schedule"));
             if (!U.str(s, "mode").equals("studio") && !U.str(s, "mode").isEmpty() && U.truthy(rec, channel.idKey()))
-                return Api.Resp.err(400, channel.cantCancel());
+                return Resp.err(400, channel.cantCancel());
             rec.remove("schedule");
             StoreSaves.savePublish(reel, platform, account);
-            return Api.Resp.ok(Model.reelOut(reel));
+            return Resp.ok(Model.reelOut(reel));
         }
         OffsetDateTime at = Posts.parseAt(U.str(body, "at"));
-        if (at == null) return Api.Resp.err(400, "at must be a date and time like 2026-12-01T18:30:00+05:30.");
-        if (at.toEpochSecond() < U.now() + (Posts.FAST ? 2 : 60)) return Api.Resp.err(400, "Pick a time at least a minute from now.");
-        if (at.toEpochSecond() > U.now() + 180L * 24 * 3600) return Api.Resp.err(400, "Pick a time within the next 6 months.");
+        if (at == null) return Resp.err(400, "at must be a date and time like 2026-12-01T18:30:00+05:30.");
+        if (at.toEpochSecond() < U.now() + (Posts.FAST ? 2 : 60)) return Resp.err(400, "Pick a time at least a minute from now.");
+        if (at.toEpochSecond() > U.now() + 180L * 24 * 3600) return Resp.err(400, "Pick a time within the next 6 months.");
         String mode = U.truthy(body, "mode") ? U.str(body, "mode") : "studio";
         String own = channel.publishAtMode();   // the platform's own scheduling, or null
         if (!mode.equals("studio") && !mode.equals(own))
-            return Api.Resp.err(400, "mode must be 'studio'" + (own != null ? " or '" + own + "'" : "") + ".");
+            return Resp.err(400, "mode must be 'studio'" + (own != null ? " or '" + own + "'" : "") + ".");
         String state = Model.platformState(reel, platform, account);
-        if (state.equals("posted") || state.equals("uploading")) return Api.Resp.err(400, "It's already " + state + " there.");
-        if (state.equals("not linked")) return Api.Resp.err(400, "This video's project isn't linked to " + Accounts.label(platform, account) + ".");
+        if (state.equals("posted") || state.equals("uploading")) return Resp.err(400, "It's already " + state + " there.");
+        if (state.equals("not linked")) return Resp.err(400, "This video's project isn't linked to " + Accounts.label(platform, account) + ".");
         rec.put("schedule", U.obj("at", at.toString(), "mode", mode, "set", U.stamp()));
         if (!mode.equals("studio")) {   // upload now, private until then
-            Api.Resp r = Publish.start(reel, platform, account);
+            Resp r = Publish.start(reel, platform, account);
             if (r.status() != 200) { rec.remove("schedule"); StoreSaves.savePublish(reel, platform, account); }
             return r;
         }
         if (rec.get("status") != null && U.str(rec, "status").equals("error")) { rec.put("status", ""); rec.put("error", ""); }
         StoreSaves.savePublish(reel, platform, account);
-        return Api.Resp.ok(Model.reelOut(reel));
+        return Resp.ok(Model.reelOut(reel));
     }
 
     /** A studio-scheduled post is due: start it, or mark it missed (the studio was closed then). Under the lock. */
@@ -60,7 +65,7 @@ final class Scheduling {
             rec.put("error", "Scheduled for " + Posts.when(at) + ", but Pixel Studios wasn't running then, so nothing was posted. Upload it now or schedule it again.");
             return;
         }
-        Api.Resp r = Publish.start(reel, platform, accountId);
+        Resp r = Publish.start(reel, platform, accountId);
         if (r.status() != 200) {
             rec.put("status", "error");
             rec.put("error", "Scheduled for " + Posts.when(at) + ", but it couldn't be posted: " + U.str(U.map(r.body()), "error"));

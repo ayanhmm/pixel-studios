@@ -1,5 +1,10 @@
-package pixelstudios;
+package pixelstudios.addons.autopilot.looking3d;
 
+import pixelstudios.addons.autopilot.ApChat;
+import pixelstudios.addons.autopilot.ApTools;
+import pixelstudios.addons.AddOns;
+import pixelstudios.ai.LocalModels;
+import pixelstudios.store.Store;
 import pixelstudios.config.Config;
 import pixelstudios.util.U;
 import java.io.IOException;

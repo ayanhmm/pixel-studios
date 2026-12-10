@@ -2,5 +2,5 @@
   "id": "autopilot-characters3d",
   "name": "Auto-pilot: 3D characters",
   "what": "Lets Auto-pilot build 3D characters from the builder's parts and save them to Catalog → Images. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
-  "server": "pixelstudios.ApCharacter3dTools"
+  "server": "pixelstudios.addons.autopilot.characters3d.ApCharacter3dTools"
 }

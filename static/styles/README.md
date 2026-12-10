@@ -1,13 +1,18 @@
 # Styles
 
-Linked from `index.html` and `intro.html` in this order; a later file wins over an earlier one.
+One folder per use. `index.html` and `intro.html` link the files in one fixed order, and a later file wins over an earlier one,
+so a new rule goes in the file that already styles that thing; a new file gets its link in both pages.
 
-1. `base.css`: themes, layout, the top bar
-2. `ideas-and-common.css`: Idea Board, platform marks, hover labels
-3. `crop-and-defaults.css`: crop boxes, watermarks, a project's defaults
-4. `editor.css`: collapsibles and the video page as an editor
-5. `catalog.css`: Catalog, forms, previews, pickers
-6. `pickers-and-desk.css`: Recently deleted, search boxes, the writing desk
-7. `popups-and-guides.css`: pop-ups, the build queue, the guides
-8. `cards-and-movements.css`: cards, movements, the template editor
-9. `tabs-voice-reviews.css`: tab bars, warnings, the Voice tab, reviews
+- `shell/`: The studio's frame, on every page: themes, the top bar, the left menu, collapsibles, alerts and tab bars.
+- `pages/`: Pages that are not editors: Home, instructions, lists shown as cards.
+- `ideas/`: The Idea Board.
+- `projects/`: Making a project, and a project's defaults, voices and creation style.
+- `video-editor/`: A video's page: clips, the monitor, its tabs, layers, voice and variants.
+- `catalog/`: The Catalog: sites, images, sounds, videos, cards and previews.
+- `templates/`: The template editor and what it uses: movements, cast, sounds, elements.
+- `watermarks/`: Crop boxes and the owner's watermarks.
+- `writing/`: The writing desk and the cards for models on this Mac.
+- `building/`: Compiling a video, the build queue, and import checks.
+- `guides/`: The guide pages.
+- `popups/`: Pop-ups shared by several pages.
+- `reviews/`: Review notes on a video.

@@ -2,6 +2,6 @@
   "id": "openverse-pictures",
   "name": "Openverse pictures",
   "what": "Openly licensed pictures from Openverse (no account or key): search and save them with their licence and credit; Generate can fetch them.",
-  "server": "pixelstudios.OpenversePicturesAddOn",
+  "server": "pixelstudios.addons.openapis.openverse.pictures.OpenversePicturesAddOn",
   "scripts": ["page/openverse-pictures.js"]
 }

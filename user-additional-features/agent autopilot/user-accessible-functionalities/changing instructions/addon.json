@@ -2,5 +2,5 @@
   "id": "autopilot-instructions",
   "name": "Auto-pilot: changing instructions, styles and guides",
   "what": "Lets Auto-pilot add or change your instructions, Creation style cards and guides. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
-  "server": "pixelstudios.ApInstructionTools"
+  "server": "pixelstudios.addons.autopilot.instructions.ApInstructionTools"
 }

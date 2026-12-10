@@ -1,4 +1,4 @@
-// The 3D player's movement-clip importer, run for real (called by api_test.py): the BoneDry walk fixture is fitted on a small
+// The 3D player's movement-clip importer, run for real (called by tests/run.sh): the BoneDry walk fixture is fitted on a small
 // MakeHuman-named skeleton and must come out as a valid keys movement; bad files must be refused in plain words.
 import fs from "fs"; import path from "path"; import os from "os"; import vm from "vm"; import assert from "assert"; import { fileURLToPath, pathToFileURL } from "url";
 const here = path.dirname(fileURLToPath(import.meta.url)), mm = path.join(here, ".."), page = path.join(mm, "page"), player = path.join(mm, "../../page"), vendor = path.join(player, "vendor");

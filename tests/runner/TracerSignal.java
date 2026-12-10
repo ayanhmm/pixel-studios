@@ -6,7 +6,7 @@ import java.io.IOException;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 
-/** Only while the test map is built: tells its tracer (tests/MapTracer.java) which group starts now. */
+/** Only while the test map is built: tells its tracer (runner/map/MapTracer.java) which group starts now. */
 final class TracerSignal {
     private TracerSignal() {}
 

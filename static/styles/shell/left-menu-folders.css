@@ -1,0 +1,43 @@
+/* Boxes are slightly see-through so the background shows behind every page */
+.card, .home-stats > div { background: color-mix(in srgb, var(--panel) 84%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+@media (max-width: 760px) { aside { background: var(--bg); } }
+
+/* Project folders in the left menu */
+.side-folder { margin: 2px 0 2px 4px; }
+.side-folder > summary { cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px;
+  font-size: 13px; font-weight: 600; user-select: none; }
+.side-folder > summary::before { content: none !important; }
+.side-folder > summary:hover { background: var(--panel); }
+.side-folder[open] > summary .chev { transform: rotate(45deg); }
+.side-folder .side-count { margin-left: auto; }
+.side-folder-body { padding-left: 12px; border-left: 1px solid var(--line); margin-left: 16px; }
+.folder-icon { font-size: 14px; }
+
+/* Left menu: + New project / + New folder as icons, drag and drop */
+.side-actions { display: flex; align-items: center; gap: 4px; margin: 6px 8px 2px; }
+.side-actions .icon-btn { width: 32px; height: 30px; padding: 0; display: grid; place-items: center; border-radius: 8px; }
+.side-hint { margin-left: auto; font-size: 11px; color: var(--muted); opacity: .7; }
+.style-item[draggable="true"] { cursor: pointer; }
+.drag-src { opacity: .45; }
+.drop-before { box-shadow: inset 0 2px 0 var(--accent); }
+.drop-after { box-shadow: inset 0 -2px 0 var(--accent); }
+.drop-into { outline: 2px dashed var(--accent); outline-offset: -2px; background: color-mix(in srgb, var(--accent) 12%, transparent) !important; }
+.drop-top { display: none; margin: 2px 4px 4px; padding: 8px; border: 1px dashed var(--line); border-radius: 8px; font-size: 12px; color: var(--muted); text-align: center; }
+#sidebar.dragging-project .drop-top { display: block; }
+.folder-empty { font-size: 12px; color: var(--muted); padding: 8px 10px; border-radius: 8px; border: 1px dashed var(--line); margin: 4px 0; }
+.folder-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folder-acts { display: none; gap: 2px; }
+.side-folder > summary:hover .folder-acts, .side-folder > summary:focus-within .folder-acts { display: inline-flex; }
+.side-folder > summary:hover .side-count { display: none; }
+.mini-btn { width: 22px; height: 22px; padding: 0; display: grid; place-items: center; border-radius: 6px; background: transparent; border: 0; color: var(--muted); }
+.mini-btn:hover { background: var(--panel2); color: var(--text); filter: none; }
+
+/* Hover labels (data-tip) */
+#tip { position: fixed; z-index: 1000; pointer-events: none; max-width: 260px; padding: 5px 9px; border-radius: 7px; font-size: 12px; line-height: 1.35; background: var(--text); color: var(--bg); box-shadow: 0 6px 18px rgba(0,0,0,.3); opacity: 0; transform: translateY(-2px); transition: opacity .12s, transform .12s; border: 0; }
+#tip.show { opacity: 1; transform: none; }
+/* on the top layer (popover), so they show over pop-ups: undo the browser's popover look */
+#tip, #help-pop, #toast, #undo-note { margin: 0; overflow: visible; }
+#tip:popover-open, #help-pop:popover-open { inset: auto; }
+#undo-note:popover-open { inset: auto auto 16px 16px; }
+#toast:popover-open { inset: auto auto 18px 50%; color: var(--text); }
+

@@ -1,11 +1,15 @@
-package pixelstudios;
+package pixelstudios.addons.openapis.openverse.sounds;
 
+import pixelstudios.util.Probe;
+import pixelstudios.http.Resp;
+import pixelstudios.addons.openapis.openverse.Openverse;
+import pixelstudios.catalog.Library;
+import pixelstudios.catalog.MediaStore;
+import pixelstudios.store.Store;
 import pixelstudios.util.Net;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URI;
-import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -51,10 +55,10 @@ final class OpenverseSounds {
                 "tags", Openverse.tagsOf(x), "genres", x.get("genres") instanceof List<?> g ? g : List.of(), "bit_rate", x.get("bit_rate"));
     }
 
-    static Api.Resp search(Map<String, String> q) {
+    static Resp search(Map<String, String> q) {
         String words = q.getOrDefault("q", "").strip();
-        if (words.isEmpty() || words.length() > 200) return Api.Resp.err(400, "Type what to search for.");
-        if (Openverse.api().isEmpty()) return Api.Resp.err(400, "openverseApi isn't set in settings.txt.");
+        if (words.isEmpty() || words.length() > 200) return Resp.err(400, "Type what to search for.");
+        if (Openverse.api().isEmpty()) return Resp.err(400, "openverseApi isn't set in settings.txt.");
         StringBuilder url = new StringBuilder(Openverse.api()).append("/audio/?q=").append(Net.enc(words)).append("&page_size=20&mature=false");
         if (!"1".equals(q.get("all"))) url.append("&license=cc0,pdm,by");
         // Freesound's sounds carry no category on Openverse, so "sound effects from Freesound" is Freesound alone
@@ -66,48 +70,48 @@ final class OpenverseSounds {
         String len = Map.of("short", "shortest", "medium", "short", "long", "medium,long").get(q.getOrDefault("length", ""));
         if (len != null) url.append("&length=").append(len);
         String bad = Openverse.common(q, url);
-        if (bad != null) return Api.Resp.err(400, bad);
+        if (bad != null) return Resp.err(400, bad);
         int page = Openverse.page(q);
         url.append("&page=").append(page);
         try {
             Map<String, Object> d = Openverse.getJson(url.toString());
             List<Object> res = new ArrayList<>();
             for (Map<String, Object> x : U.maps(d.get("results"))) res.add(out(x));
-            return Api.Resp.ok(U.obj("results", res, "count", d.get("result_count"), "page", (long) page, "pages", d.get("page_count")));
+            return Resp.ok(U.obj("results", res, "count", d.get("result_count"), "page", (long) page, "pages", d.get("page_count")));
         } catch (Net.PubError | RuntimeException e) {
-            return Api.Resp.err(502, "Couldn't search Openverse: " + e.getMessage());
+            return Resp.err(502, "Couldn't search Openverse: " + e.getMessage());
         }
     }
 
-    static Api.Resp save(Map<String, Object> body) {
+    static Resp save(Map<String, Object> body) {
         String id = U.str(body, "id");
-        if (!id.matches("[0-9a-fA-F-]{8,64}")) return Api.Resp.err(400, "Pick a result to save.");
+        if (!id.matches("[0-9a-fA-F-]{8,64}")) return Resp.err(400, "Pick a result to save.");
         synchronized (Store.LOCK) {   // saved before: the same entry
             for (Map<String, Object> a : Store.AUDIO.values())
-                if (U.str(a, "openverse_id").equals(id)) return Api.Resp.ok(U.obj("audio", Library.audioOut(a), "existing", true));
+                if (U.str(a, "openverse_id").equals(id)) return Resp.ok(U.obj("audio", Library.audioOut(a), "existing", true));
         }
         Path tmp = null;
         try {
             Map<String, Object> x = Openverse.getJson(Openverse.api() + "/audio/" + id + "/");   // its details from Openverse itself, not from the page
             Map<String, Object> o = out(x);
             if (!U.truthy(o, "safe") && !U.truthy(body, "allow"))
-                return Api.Resp.err(400, "Its licence (" + U.str(o, "license").toUpperCase(Locale.ROOT) + ") has limits: " + U.str(o, "warning") + " Save it anyway only if you've checked it's fine for this use.");
+                return Resp.err(400, "Its licence (" + U.str(o, "license").toUpperCase(Locale.ROOT) + ") has limits: " + U.str(o, "warning") + " Save it anyway only if you've checked it's fine for this use.");
             String src = U.str(o, "preview");
-            if (!src.startsWith("https://") && !src.startsWith("http://")) return Api.Resp.err(400, "Openverse has no file for this one.");
+            if (!src.startsWith("https://") && !src.startsWith("http://")) return Resp.err(400, "Openverse has no file for this one.");
             String ext = fileExt(U.str(o, "filetype"), src);   // Openverse's own names ("mp32", "mpeg", "x-wav"…) as a file ending
             Files.createDirectories(Library.audioDir().resolve("files"));
             tmp = Library.audioDir().resolve("files").resolve(".openverse-" + U.hex(4) + ".part");
             HttpResponse<InputStream> r = Net.fetchFile(src, Openverse.api(), Map.of("User-Agent", "PixelStudios/1 (local app)"), Duration.ofSeconds(180));   // (code review 2026-12-08 #47) https, no redirect to this Mac
-            if (r.statusCode() != 200) return Api.Resp.err(502, "Its file couldn't be downloaded (" + r.statusCode() + ").");
+            if (r.statusCode() != 200) return Resp.err(502, "Its file couldn't be downloaded (" + r.statusCode() + ").");
             Net.copyCapped(r.body(), tmp, MAX_BYTES, "over " + (MAX_BYTES / 1_000_000) + " MB");
-            double d = Media.duration(tmp);
-            if (d <= 0) return Api.Resp.err(400, "The downloaded file couldn't be read as audio.");
+            double d = Probe.duration(tmp);
+            if (d <= 0) return Resp.err(400, "The downloaded file couldn't be read as audio.");
             if (!Library.AUDIO_EXT.contains(ext)) {   // another kind (AIFF, Opus, WMA…): made into an MP3 the studio can use
                 Path mp3 = Library.audioDir().resolve("files").resolve(".openverse-" + U.hex(4) + ".mp3");
                 U.Run c = U.run(List.of("ffmpeg", "-y", "-v", "error", "-i", tmp.toString(), "-vn", "-c:a", "libmp3lame", "-q:a", "2", mp3.toString()), null);
                 Files.deleteIfExists(tmp);
                 tmp = mp3;
-                if (c.code() != 0 || Media.duration(mp3) <= 0) return Api.Resp.err(400, "Its file (" + ext + ") couldn't be turned into an MP3.");
+                if (c.code() != 0 || Probe.duration(mp3) <= 0) return Resp.err(400, "Its file (" + ext + ") couldn't be turned into an MP3.");
                 ext = ".mp3";
             }
             String kind = List.of("music", "effect", "voice").contains(U.str(body, "kind")) ? U.str(body, "kind")
@@ -122,10 +126,10 @@ final class OpenverseSounds {
                         "creator_url", U.str(o, "creator_url"), "landing", U.str(o, "landing"), "credit", U.str(o, "attribution"), "license_warning", U.str(o, "warning"), "tags", new ArrayList<Object>());   // where it came from is its source
                 Store.AUDIO.put(U.str(a, "id"), a);
                 MediaStore.saveAudio(a);
-                return Api.Resp.ok(U.obj("audio", Library.audioOut(a), "existing", false));
+                return Resp.ok(U.obj("audio", Library.audioOut(a), "existing", false));
             }
         } catch (Net.PubError | IOException | InterruptedException | RuntimeException e) {
-            return Net.saveFailed(e, "Openverse");
+            return Resp.saveFailed(e, "Openverse");
         } finally {
             U.deleteQuietly(tmp);
         }
