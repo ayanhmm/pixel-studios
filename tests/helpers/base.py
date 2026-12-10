@@ -466,3 +466,9 @@ def free_port():
 
 def new_reel(project, title, prompts=("a",), **extra):
     return ok("/api/reels", {"project_id": project, "title": title, "prompts": list(prompts), **extra})
+
+
+def addon_source(folder):
+    """An add-on's page code: the scripts its addon.json lists, in order."""
+    f = ROOT / "user-additional-features" / folder
+    return "\n".join((f / p).read_text() for p in json.loads((f / "addon.json").read_text())["scripts"])

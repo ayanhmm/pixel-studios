@@ -2,7 +2,7 @@
 import json
 import time
 
-from helpers.base import ROOT, call, new_reel, ok, own_for, reel, state
+from helpers.base import addon_source, ROOT, call, new_reel, ok, own_for, reel, state
 from helpers.shared_2 import outline, page_source
 
 
@@ -212,7 +212,7 @@ def t_cover_field(ctx):
     app = page_source()
     assert '["thumbnails", "Thumbnails", "thumbnails"' in app and "function renderThumbnails()" in app and "ADDON_ASK" in app.split("function renderThumbnails()")[1][:900]
     assert (ROOT / "static" / "icons" / "thumbnails.svg").is_file()
-    cmjs = (ROOT / "user-additional-features" / "cover maker" / "page" / "cover-maker.js").read_text()
+    cmjs = addon_source("cover maker")
     for part in ('"yt-shorts", "YouTube Shorts / Reels cover", 1080, 1920', '"ig-post", "Instagram post", 1080, 1080', '"ig-portrait", "Instagram portrait", 1080, 1350',
                  '"fb-link", "Facebook / X link", 1200, 630', '"pin", "Pinterest pin", 1000, 1500', "function wireDrag(", "class=\"cvm-var\"", "class=\"cvm-pose\"",
                  "async function posed2d(", "async function posed3d(", "async function thumbs(", "body.cover = d", "cvm-cover-add"):
@@ -223,7 +223,7 @@ def t_cover_field(ctx):
         ok(f"/api/reels/{x}", method="DELETE")
     ok(f"/api/projects/{p['id']}", method="DELETE")
     # the drawing desk's character sheet (Happy, Sad, Angry as the face's own parts; only the Side view a variant): its button, the wiring and the pieces
-    desk = (ROOT / "user-additional-features" / "drawing desk" / "page" / "drawing-desk.js").read_text()
+    desk = addon_source("drawing desk")
     for part in ("dk-sheet", "async function characterSheet(", "function setFace(", "function sideView(", '["Happy"', '["Sad"', '["Angry"', 'SHEET_VIEW = ["Side view"'):
         assert part in desk, part
     assert "wireDeskPanel(pane, x, (msg) => again(msg))" in app

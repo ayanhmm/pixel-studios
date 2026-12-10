@@ -1,8 +1,8 @@
 {
 "groups": {
-"abc_tunes": "286ae54855fc65ea",
+"abc_tunes": "a0f57d29aad08d03",
 "accounts": "c17c5525c4c562e3",
-"addons": "a0611d58bf2cd87f",
+"addons": "e116a9755380ad0c",
 "addons_3d": "b3b216f54a077cfa",
 "autopilot": "2b528b85365282d5",
 "autopilot_missing_group": "ed08f6babdf8cffe",
@@ -20,8 +20,8 @@
 "commons": "0699e4cce9e8e539",
 "compile_stall": "bbbef7bd15face33",
 "compile_stuck": "2c49723eed759e7f",
-"cover_field": "b09d8edef267cc6c",
-"cover_maker": "c8384e0ef09faddd",
+"cover_field": "52f7e985130ac443",
+"cover_maker": "fbc51baeda1a93d4",
 "cuts": "4f0596dbd96311a7",
 "damaged_scene": "c3ee6b9c940bfc18",
 "defaults": "c8fb3204d1f04a8f",
@@ -62,7 +62,7 @@
 "move_sfx_elements": "0211844478b24b8d",
 "movement_maker": "df3a6c2e65799f64",
 "movement_types": "6ded00325658974e",
-"music_beds": "f6a83956a5bf03a8",
+"music_beds": "397721d68bf8d924",
 "off_screen": "e4312a3e939e2acd",
 "one_file": "17f2aeee22da7f7e",
 "openverse": "4518788773ca7550",
@@ -132,9 +132,9 @@
 "sculta_prop_maker": "974fc55e862e4ca9",
 "security": "4a7348b5882d9a3c",
 "settings": "9aa23a0a19552f39",
-"sfxr_text": "7e33ab15833f8ecf",
+"sfxr_text": "471bd6df319b7f9b",
 "sites": "47ed50e3c66d0998",
-"sound_recipes": "3c5cff212da0a9f9",
+"sound_recipes": "34223933506c9388",
 "step_names": "13db21e0668ecdaf",
 "story": "8e585d79ec182d8c",
 "studio_requests_dec2": "8278e97943de7b8b",
@@ -293,5 +293,5 @@
 "YouTubeAddOn.java": "9bb56dc2bd984e9c"
 },
 "made_full": 1796847646.967517,
-"partials": 4
+"partials": 5
 }

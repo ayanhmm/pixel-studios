@@ -3,7 +3,13 @@
   "name": "Drawing desk",
   "what": "Draw and change SVG pictures layer by layer: characters with moving parts (simple and jointed skeletons, held items, expressions), objects and scenes with moving elements; open your SVGs on the desk (Edit → Drawing desk) and draw variants. Its ready-made shapes are packs in its folder (user-readymade-shapes/).",
   "scripts": [
-    "page/drawing-desk.js"
+    "page/character-builder/parts.js",
+    "page/board/open.js",
+    "page/board/core.js",
+    "page/board/tools.js",
+    "page/board/export.js",
+    "page/dialogs.js",
+    "page/edit-and-sheet.js"
   ],
   "styles": [
     "page/drawing-desk.css"

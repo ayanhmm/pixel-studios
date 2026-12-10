@@ -1,0 +1,81 @@
+// ---- exporting
+async function feExport() {
+  if (FE.busy) return;
+  await feSave();
+  if (FE.dirty) return;
+  fePause();
+  FE.busy = "export";
+  const btn = $(".fe-export", FE.root);
+  btn.disabled = true;
+  const key = feProgKey(), poll = setInterval(async () => { const p = await fetch(`/api/film-editor/progress/${key}`).then((r) => r.json()).catch(() => null);
+    if (p?.now && FE.root) btn.textContent = `⏳ ${p.now} ${Math.round(p.percent || 0)}%`; }, 600);
+  btn.textContent = "⏳ Exporting…";
+  try {
+    const d = await feSend("POST", `${fePath()}/export`, FE.ctx.project ? { reveal: true } : {});
+    if (FE.ctx.reel) { FE.post = d.post; FE.compiled = d.reel?.final_compiled || FE.compiled; toast("Exported: the Final video is now this edit (the compiled one is kept)"); refresh(true); }
+    else toast(`Exported ${feTime(d.duration)}: shown in Finder`);
+    if (d.warning) errorBox(`⚠ ${d.warning}`);   // (code review 2026-12-08 #49) pieces whose file is gone, left out
+  } catch { /* the error was shown */ }
+  finally { clearInterval(poll); FE.busy = ""; if (FE.root) { btn.disabled = false; btn.textContent = "⬇ Export"; feInsp(); } }
+}
+// (2026-12-08) 💾 Save: the edit made into a video of its own, kept as a version (the Final video doesn't change)
+function feSaveVersion() {
+  if (FE.busy) return;
+  modal(`<h2>💾 Save this edit as a video</h2><div class="muted" style="font-size:13px">It's kept as a version of its own: the video's timeline → 🎞 Post production video. The Final video (the one that's posted) doesn't change.</div>
+    <label>Name<input name="name" maxlength="80" autofocus placeholder="Version ${(FE.saves || []).length + 1}"></label>
+    <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button type="button" class="ghost" value="cancel" formnovalidate>Cancel</button><button>💾 Save</button></div>`,
+  (f) => { feSaveVersionRun(String(f.get("name") || "").trim()); }, { nodirty: true });   // the pop-up closes at once: its progress is on the button
+  $("#modal-body input[name=name]")?.focus();
+}
+async function feSaveVersionRun(name) {
+  await feSave();
+  if (FE.dirty || FE.busy) return;
+  fePause();
+  FE.busy = "save";
+  const btn = $(".fe-savev", FE.root);
+  btn.disabled = true; btn.textContent = "⏳ Saving…";
+  const poll = setInterval(async () => { const p = await fetch(`/api/film-editor/progress/${feProgKey()}`).then((r) => r.json()).catch(() => null);
+    if (p?.now && FE.root) btn.textContent = `⏳ ${p.now} ${Math.round(p.percent || 0)}%`; }, 600);
+  try {
+    const d = await feSend("POST", `${fePath()}/save`, { name });
+    FE.saves = d.reel?.post_saves || FE.saves;
+    toast(`Saved “${d.save.name}”: the video's timeline → 🎞 Post production video`);
+    if (d.warning) errorBox(`⚠ ${d.warning}`);
+    refresh(true);
+  } catch { /* the error was shown */ }
+  finally { clearInterval(poll); FE.busy = ""; if (FE.root) { btn.disabled = false; btn.textContent = "💾 Save"; } }
+}
+async function feUse(edited) {
+  try { const d = await feSend("POST", `${fePath()}/use`, { edited }); FE.post = d.reel?.post || FE.post; FE.compiled = d.reel?.final_compiled || null; toast(edited ? "The Final video is the edited one" : "The Final video is the compiled one again"); refresh(true); feInsp(); } catch { /* shown */ }
+}
+async function feReset() {
+  if (!confirm("Forget these edits and lay the video out again as Compile joins it? (Your last export stays until you export again.)")) return;
+  try { await feSend("DELETE", fePath()); } catch { return; }
+  FE.dirty = false;
+  filmEditor(FE.ctx);
+}
+
+// ---- its own page (/addon/film-editor): projects of any files, and the studio's videos
+async function filmEditorPage(main) {
+  const alone = document.documentElement.classList.contains("alone");
+  main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🎞 Film editor</h2><button type="button" class="fep-new">＋ New project</button></div><div class="muted" style="font-size:12px;margin-top:4px">Videos are cut and saved with FFmpeg.</div>
+    <div class="muted" style="margin-top:6px">Edit videos on a timeline: bring in videos, sounds and pictures from your Mac, trim, split and move them, fade them, change their speed and volume, then export an mp4. Everything runs on this Mac (ffmpeg).${alone ? " What you make is kept in this folder's user-data/." : " A studio video's post production opens from its Final video → 🎞 Post production."}</div></div>
+    <div class="card"><h3 style="margin:0 0 8px">Projects</h3><div class="fep-list muted">Loading…</div></div>`;
+  $(".fep-new", main).onclick = () => modal(`<h2>＋ New film editor project</h2><label>Name<input name="name" maxlength="120" placeholder="My film"></label>
+      <label>Shape<select name="ratio"><option value="vertical">Vertical 9:16 (Reels, Shorts)</option><option value="landscape">Landscape 16:9</option><option value="square">Square 1:1</option><option value="portrait">Portrait 4:5</option></select></label>
+      <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button type="button" class="ghost" value="cancel" formnovalidate>Cancel</button><button>Make it</button></div>`,
+    async (f) => { const d = await feSend("POST", "film-editor/projects", { name: String(f.get("name") || "").trim() || "My film", ratio: f.get("ratio") }); filmEditor({ project: d.id }); }, { nodirty: true });
+  let d;
+  try { d = await feGet("film-editor/projects"); } catch { return; }
+  const list = $(".fep-list", main);
+  if (!list) return;
+  list.classList.toggle("muted", !d.projects.length);
+  list.innerHTML = d.projects.length ? d.projects.map((p) => `<div class="row fep-row"><b style="flex:1">${esc(p.name)}</b><span class="muted">${p.w}×${p.h} · ${p.items} piece${p.items === 1 ? "" : "s"}${p.changed ? ` · ${esc(fmtDate(p.changed))}` : ""}</span>
+      <button type="button" class="ghost small fep-open" data-id="${esc(p.id)}">🎞 Open</button><button type="button" class="ghost small icon-only fep-del" data-id="${esc(p.id)}" data-tip="Move it to Recently deleted" aria-label="Delete">🗑</button></div>`).join("")
+    : "No projects yet: ＋ New project.";
+  $$(".fep-open", list).forEach((b) => b.onclick = () => filmEditor({ project: b.dataset.id }));
+  $$(".fep-del", list).forEach((b) => b.onclick = async () => { if (!confirm("Move this project (its edit and the files brought into it) to Recently deleted?")) return; await feSend("DELETE", `film-editor/projects/${b.dataset.id}`).catch(() => {}); filmEditorPage(main); });
+}
+
+// What the studio's page calls (2026-12-08)
+ADDONS["film-editor"] = { open: filmEditor, page: filmEditorPage };

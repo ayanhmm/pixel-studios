@@ -47,7 +47,7 @@ and `versions/` (each saved file's earlier versions). `start.sh` starts the stud
 | `addon.json` | its id (`voice-studio`), name, server class, page scripts and styles |
 | `server/VoiceStudio.java` | rendering, cleaning, voice changes, autotune, saving (built with the studio, package `pixelstudios`) |
 | `server/VoiceStudioAddOn.java` | how the studio uses it (routes, start-up tidy, uploads, voice card effects) |
-| `page/voice-studio.js`, `page/voice-studio.css` | its page (loaded by the studio's page after `app.js`), and its own page `/addon/voice-studio` |
+| `page/*.js` (listed in order in `addon.json`; see `page/README.md`), `page/voice-studio.css` | its page (loaded by the studio's page after `app.js`), and its own page `/addon/voice-studio` |
 | `start.sh` | using it on its own with the studio's server |
 | `user-standalone-launch-instructions.md` | short steps for opening it on its own |
 | `user-data/` | what it keeps when used on its own (yours: not part of the project's history) |

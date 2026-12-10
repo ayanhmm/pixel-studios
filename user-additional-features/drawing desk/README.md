@@ -86,7 +86,7 @@ Ground and water for Build a scene; Expressions for ＋ Add expressions) just le
 | Path | What |
 |---|---|
 | `addon.json` | its id (`drawing-desk`), name, page script and style, server part |
-| `page/drawing-desk.js` | the desk, Make an SVG (skeleton builders), its Edit tab, expressions, its own page; reads the packs as it opens (`deskPacks()`); all the SVG drawing code (also `svgLayers`, `RIG_PARTS`, moved from the studio) |
+| `page/*.js` (see `page/README.md`) | the desk, Make an SVG (skeleton builders), its Edit tab, expressions, its own page; reads the packs as it opens (`deskPacks()`); all the SVG drawing code (also `svgLayers`, `RIG_PARTS`, moved from the studio) |
 | `page/drawing-desk.css` | its styles |
 | `server/DrawingDeskAddOn.java` | `GET /api/drawing-desk/packs`: the packs and their SVGs (built with the studio by run.sh) |
 | `user-readymade-shapes/` | the ready-made shapes, one `.json` file per pack (part of the project) |

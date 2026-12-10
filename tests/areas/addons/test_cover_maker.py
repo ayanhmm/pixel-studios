@@ -10,7 +10,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 from areas.addons.test_voice_studio_dec8 import FakeLlm, _ap_script
-from helpers.base import ROOT, call, free_port, new_reel, ok, state, wait
+from helpers.base import addon_source, ROOT, call, free_port, new_reel, ok, state, wait
 from helpers.shared_2 import AP_LOCAL, AP_REMOTE, _addon, call_on, page_source
 
 
@@ -51,12 +51,12 @@ def t_cover_maker(ctx):
     for t in (mine, dup):
         ok(f"/api/cover-maker/templates/{t['id']}", method="DELETE")
     # its page part is served and loaded; the studio's thumbnail panel opens it (or says who to ask)
-    st_, js = call("GET", "/addons/cover-maker/page/cover-maker.js")
+    st_, js = call("GET", "/addons/cover-maker/page/covers.js")
     assert st_ == 200 and 'ADDONS["cover-maker"]' in (js if isinstance(js, str) else js.decode()), st_
     assert any(a["id"] == "cover-maker" for a in state()["addons"])
     app = page_source()
     assert 'id="th-cover"' in app and 'needAddOn("cover-maker")?.open(r)' in app and '"cover-maker": { name: "Cover maker"' in app
-    cmjs = (ROOT / "user-additional-features" / "cover maker" / "page" / "cover-maker.js").read_text()   # (2026-12-09, "allow both") the second way: a still of a scene, drawn by sceneDoc
+    cmjs = addon_source("cover maker")   # (2026-12-09, "allow both") the second way: a still of a scene, drawn by sceneDoc
     for part in ("const segBar =", 'data-pane="tpl"', 'data-pane="chars"', 'data-pane="title"', 'data-pane="bg"', "styleTitle(st.layout)", "restyle(root, st.layout)"):   # (2026-12-09) the pop-ups in tabs and cards
         assert part in cmjs, part
     assert ".cvm-card" in (ROOT / "user-additional-features" / "cover maker" / "page" / "cover-maker.css").read_text()

@@ -7,7 +7,7 @@ import subprocess
 import urllib.request
 
 from areas.addons.test_addons import player_variant
-from helpers.base import B, PORT, ROOT, call, new_reel, ok, reel, skip, state
+from helpers.base import addon_source, B, PORT, ROOT, call, new_reel, ok, reel, skip, state
 from helpers.shared_2 import built, call_on, check_spec, import_and_wait, page_source
 
 
@@ -283,7 +283,7 @@ def t_music_beds(ctx):
     finally:
         ok(f"/api/audio/{saved['id']}", method="DELETE")
     # the page and the docs
-    vs = (ROOT / "user-additional-features" / "voice studio" / "page" / "voice-studio.js").read_text()
+    vs = addon_source("voice studio")
     for part in ("async function musicBed(", "voice-studio/music/render", "voice-studio/music/save", "mb-hear", "vsp-music", "music: musicBed"):
         assert part in vs, part
     app = page_source()
@@ -334,7 +334,7 @@ def t_sound_recipes(ctx):
             assert call("POST", "/api/voice-studio/sfx/save", body)[0] == 400, body
     finally:
         ok(f"/api/audio/{saved['id']}", method="DELETE")
-    vs = (ROOT / "user-additional-features" / "voice studio" / "page" / "voice-studio.js").read_text()
+    vs = addon_source("voice studio")
     for part in ("async function soundMaker(", "voice-studio/sfx/render", "voice-studio/sfx/save", "sx-hear", "vsp-sfx", "sfx: soundMaker"):
         assert part in vs, part
     app = page_source()
@@ -394,7 +394,7 @@ def t_abc_tunes(ctx):
         assert s["music"]["abc"] == abc and s["music"]["melody"] == "piano" and s["kind"] == "music", s
     finally:
         ok(f"/api/audio/{s['id']}", method="DELETE")
-    vs = (ROOT / "user-additional-features" / "voice studio" / "page" / "voice-studio.js").read_text()
+    vs = addon_source("voice studio")
     for part in ("mb-abc", "music/abc", "abcCheck", "Write the tune (ABC notation)"):
         assert part in vs, part
     assert "AbcNotation" in (ROOT / "user-additional-features" / "voice studio" / "server" / "MusicBeds.java").read_text()
@@ -440,7 +440,7 @@ def t_sfxr_text(ctx):
             assert call("POST", "/api/voice-studio/sfxr/save", body)[0] == 400, body
     finally:
         ok(f"/api/audio/{saved['id']}", method="DELETE")
-    vs = (ROOT / "user-additional-features" / "voice studio" / "page" / "voice-studio.js").read_text()
+    vs = addon_source("voice studio")
     for part in ("async function sfxrMaker(", "voice-studio/sfxr/render", "voice-studio/sfxr/save", "sf-hear", "vsp-sfxr", "sfxr: sfxrMaker"):
         assert part in vs, part
     assert "au-sfxr" in page_source()

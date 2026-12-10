@@ -37,13 +37,13 @@ template system. accessible via clips editor > branding > yt thumbnail").
 
 ## Files
 
-- `addon.json`: id `cover-maker`, server `pixelstudios.CoverMakerAddOn`, `page/cover-maker.js`, `page/cover-maker.css`.
+- `addon.json`: id `cover-maker`, server `pixelstudios.CoverMakerAddOn`, `page/*.js` (see `page/README.md`), `page/cover-maker.css`.
 - `server/CoverMakerAddOn.java`: the cover templates. `GET /api/cover-maker/templates`;
   `POST /api/cover-maker/templates {id?, from?, name, description?, layout}`; `DELETE /api/cover-maker/templates/<id>`.
   Your own are `user-data/cover-maker/templates/<id>.json` (the studio's user-data, or this folder's when on its own).
   A layout: `{bg: "frame"|"place", dim: 0–80, title: {x, y, w, size (3–30 % of the height), color, outline, band, caps,
   align}, chars: [{x, y (its feet), h (% of the height), flip?}] (0–3)}`.
-- `page/cover-maker.js`: draws the cover on a canvas in the browser (no AI model, nothing leaves this Mac).
+- `page/*.js` (see `page/README.md`): draws the cover on a canvas in the browser (no AI model, nothing leaves this Mac).
 - `user-data/`: only when it runs on its own.
 
 ## Tests

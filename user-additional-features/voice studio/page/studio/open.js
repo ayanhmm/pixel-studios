@@ -1,0 +1,118 @@
+// 🎙 Voice studio: an add-on of Pixel Studios (2026-12-03). Loaded by the studio's page after app.js when this folder is
+// in Pixel Studios/user-additional-features/ (it uses the page's helpers: modal, call, $, esc…). On its own it's the same
+// page (start.sh runs a private studio showing only /addon/voice-studio). It registers what it offers in ADDONS["voice-studio"].
+// ------------------------------------------------------------ 🎙 Voice studio (2026-12-02, asked by Ayan)
+// Record a voice live, take after take, with the words in front of you (they scroll as you speak); bring in files or
+// Catalog audio too. Each take is trimmed, put in order (drag), given a gap after it and its own volume. Then: ✨ Clean
+// (cut silence, remove noise and rumble, a noise gate, de-ess, compress, level the loudness), 🎭 Voice (pitch and speed,
+// bass and treble, echo, radio / telephone / robot, ready presets), 🔊 Sound effects at moments, 🎚 Finish (fades,
+// gain). ▶ Hear it renders the result on this Mac with ffmpeg (light: no model, no GPU); Save keeps it in Catalog →
+// Audios as a voiceover tagged “user recording” (and as the scene's voice when it was opened from a scene). The browser
+// records (MediaRecorder); the server only converts and filters. Opened from a scene's Voice tab → 🎙 Voiceover, and
+// from Catalog → Audios → ＋ Add audio → 🎙 Voice studio.
+const VS = { st: null, hist: [], fut: [], tab: "clean", preview: null, previewKey: "", busy: false, opts: null, cursor: {}, mine: [], naming: null };
+// (2026-12-08, Ayan) your own voices: named settings of the Voice and Clean tabs (GET/POST/DELETE voice-studio/voices),
+// listed with the ready-made ones in the Voice tab's dropdown. Picking one copies its settings (changing it later changes
+// nothing already set). VS.naming: the name box under it ({mode: "new" | "rename", id}).
+async function vsLoadMine(root) {
+  const d = await call("GET", "voice-studio/voices").catch(() => null);
+  VS.mine = d?.voices || [];
+  if (root?.isConnected) { vsTakes(root); if (VS.tab === "voice") vsPolish(root); }   // (a take's row names yours too)
+}
+const vsMineOf = (id) => VS.mine.find((v) => v.id === id);
+// a take changed away from one of yours: it still knows which (for 💾 Update it), and no longer says it's that one
+const vsLeave = (cur, clean = false) => { if (!cur || !vsMineOf(cur.preset)) return; cur.mine = cur.preset; if (clean) cur.preset = ""; };
+// a new take's settings: the selected take's (so takes recorded one after another sound alike), else none
+const vsNewSettings = () => { const s0 = VS.st?.pieces[VS.st.sel]; return s0 ? { clean: { ...s0.clean }, voice: { ...s0.voice }, preset: s0.preset } : { clean: { ...VS_CLEAN0 }, voice: { ...VS_VOICE0 }, preset: "natural" }; };
+const VS_REC = { stream: null, rec: null, chunks: [], t0: 0, tick: 0, raf: 0, an: null, paused: false, pausedAt: 0, pausedFor: 0, scroll: 0 };
+let VS_AC = null;
+const vsAc = () => (VS_AC ||= new (window.AudioContext || window.webkitAudioContext)());
+const VS_PEAKS = {};   // url → peaks (a waveform's bars), or a promise of them
+const VS_CLEAN0 = { trim_silence: false, denoise: "off", rumble: false, gate: false, deess: false, compress: false, normalize: false };
+const VS_VOICE0 = { pitch: 0, speed: 1, echo: "none", look: "none", bass: 0, treble: 0, autotune: "off", key: "auto", scale: "auto" };   // (2026-12-02) autotune finds the key itself unless one is picked
+const VS_KEYS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const VS_PRESETS = [["natural", "🙂 Natural", {}], ["deeper", "🐻 Deeper", { pitch: -3, bass: 3 }], ["higher", "🐦 Higher", { pitch: 3, treble: 2 }],
+  ["narrator", "🎙 Narrator", { pitch: -1, bass: 2, treble: 1 }], ["giant", "👹 Giant", { pitch: -7, bass: 4, echo: "hall" }], ["chipmunk", "🐿 Chipmunk", { pitch: 7, speed: 1.1 }],
+  ["radio", "📻 Radio", { look: "radio" }], ["telephone", "☎ Telephone", { look: "telephone" }], ["robot", "🤖 Robot", { look: "robot" }], ["cave", "🕳 Cave", { echo: "cave" }], ["autotune", "🎵 Autotune", { autotune: "hard" }]];
+const VS_CLEAN_ROWS = [["trim_silence", "Cut the silence at the start and end", "The quiet before you start speaking and after you stop is cut away."],
+  ["rumble", "Remove rumble", "Cuts the low hum of fans, traffic and desk knocks (below 80 Hz): your voice stays as it is."],
+  ["gate", "Noise gate", "Silences the quiet hiss between your words."],
+  ["deess", "De-ess", "Softens sharp “s” and “sh” sounds."],
+  ["compress", "Even out the loud and soft words", "A gentle compressor: soft words come up, loud ones come down, so it sounds steady."],
+  ["normalize", "Level the loudness", "Levels the whole voice to about -16 LUFS, the loudness most reels and podcasts use."]];
+
+function voiceStudio(opts) {
+  VS.opts = opts;
+  VS.st = { pieces: [], finish: { fade_in: 0, fade_out: 0, gain: 0 }, sfx: [], sel: 0 };
+  VS.hist = []; VS.fut = []; VS.preview = null; VS.previewKey = ""; VS.tab = "clean"; VS.cursor = {}; VS.naming = null;
+  const kept = opts.start?.length === 1 && audioOf(opts.start[0].audio)?.studio;   // a voice saved here before: its takes and settings again
+  if (kept) {
+    VS.st.pieces = (kept.pieces || []).map((x) => { const a = x.audio && audioOf(x.audio);
+      return { ...x, url: x.url ? "/" + String(x.url).split("/").map(encodeURIComponent).join("/") : a ? audUrl(a) : "", duration: x.duration || a?.duration || 0,
+        name: x.name || a?.name || "Take", from: x.from || 0, to: x.to || 0, gap: x.gap || 0, volume: x.volume ?? 100, clean: { ...VS_CLEAN0, ...(x.clean || kept.clean || {}) }, voice: { ...VS_VOICE0, ...(x.voice || kept.voice || {}) }, preset: x.preset || "" }; }).filter((p) => p.url);
+    VS.st.finish = { ...VS.st.finish, ...(kept.finish || {}) }; VS.st.sfx = [...(kept.sfx || [])];
+    if (!opts.target && !opts.script) opts.script = kept.lyrics || audioOf(opts.start[0].audio)?.lyrics || "";   // (2026-12-08) its lyrics again
+  } else {
+    VS.st.pieces = (opts.start || []).map((x) => { const a = x.audio && audioOf(x.audio); return a ? { audio: a.id, name: a.name.slice(0, 40), url: audUrl(a), duration: a.duration, from: 0, to: 0, gap: 0, volume: 100, ...vsNewSettings() } : null; }).filter(Boolean);
+  }
+  const tags0 = ["user recording", ...(opts.target ? ["voiceover"] : [])].join(", ");
+  // (2026-12-08, Ayan: "no option to add lyrics" on the studio on its own) not for a scene: the words are yours to type or
+  // paste (they scroll while you record, as a scene's narration does) and are kept with the voice, each word timed
+  const lyr = !opts.target;
+  modal(`<div class="vs">
+    <div class="vs-head"><div><h2>🎙 Voice studio</h2><div class="muted" style="font-size:13px">For ${esc(opts.title)}. Record, trim, clean, shape, then save. ${help("Everything is done on this Mac and kept light: your browser records, and ffmpeg trims, joins and filters (no AI model, nothing uploaded anywhere). Takes you don't save are cleared after a day.")}</div></div>
+      <div class="row" style="gap:4px"><button type="button" class="ghost small icon-only vs-undo" data-tip="Undo in the studio (⌘Z)" aria-label="Undo">↶</button><button type="button" class="ghost small icon-only vs-redo" data-tip="Redo (⇧⌘Z)" aria-label="Redo">↷</button></div></div>
+    <div class="vs-top">
+      <section class="vs-rec card"><div class="vs-rec-main">
+          <button type="button" class="vs-recbtn" aria-label="Record" data-tip="Record a take (R)"><span></span></button>
+          <div class="grow"><div class="vs-time">0:00.0</div><div class="vs-meter" aria-hidden="true"><i></i></div><div class="vs-rec-state muted">Ready. Press ● (or R) to record a take.</div></div>
+          <button type="button" class="ghost small vs-pause" hidden>⏸ Pause</button></div>
+        <div class="vs-count" hidden></div>
+        <details class="vs-recset"><summary>Microphone and recording</summary><div class="ss-grid" style="margin-top:6px">
+          <label>Microphone</label><select class="vs-mic"><option value="">The Mac's default</option></select>
+          <label>Count in</label><label class="check" style="margin:0"><input type="checkbox" class="vs-countin" checked> 3, 2, 1 before it starts</label>
+          <label>Browser cleanup</label><label class="check" style="margin:0"><input type="checkbox" class="vs-bns" checked> The browser's own noise suppression while recording</label></div></details></section>
+      <section class="vs-script card"><div class="row between"><b style="font-size:13px">📜 ${lyr ? "Lyrics" : "Your words"}${lyr ? ` ${help("Type or paste the words (a song's lyrics, a script) to read while you record: they scroll as you speak. They're saved with the voice, and each word is timed (by the word-timing model when there is one, else spread over where you speak). 🎙 Edit opens the voice with them again.")}` : ""}</b><span class="row" style="gap:6px"><label class="check" style="margin:0;font-size:12px"><input type="checkbox" class="vs-roll" checked> Scroll while recording</label>
+          <input type="range" class="vs-wpm" min="80" max="220" step="10" value="140" aria-label="Words a minute" data-tip="How fast it scrolls (words a minute)" style="width:90px"></span></div>
+        ${lyr ? `<textarea class="vs-prompter vs-lyrics" maxlength="4000" aria-label="Lyrics: the words to read while recording" placeholder="Type or paste the words here (a song's lyrics, a script). They scroll while you record, and are saved with the voice.">${esc(opts.script || "")}</textarea>`
+          : `<div class="vs-prompter" tabindex="0">${opts.script ? esc(opts.script).replace(/\n/g, "<br>") : `<span class="muted">No words for this one: just speak.</span>`}</div>`}</section>
+    </div>
+    <section class="card vs-takes-card"><div class="row between"><b style="font-size:13px">🎞 Takes &amp; clips <span class="muted vs-total" style="font-weight:400"></span></b>
+        <span class="row" style="gap:6px"><select class="vs-addaud" style="width:auto" aria-label="Add one of your audios"><option value="">＋ From Catalog → Audios…</option>${[...(S.audio || [])].sort((a, b) => String(a.name).localeCompare(String(b.name))).map((a) => `<option value="${esc(a.id)}">${a.kind === "voice" ? "🎙" : a.kind === "effect" ? "🔊" : "🎵"} ${esc(a.name)} (${secs(a.duration)} s)</option>`).join("")}</select>
+          <label class="ghost-btn small" style="cursor:pointer">⬆ A file<input type="file" class="vs-file" hidden accept=".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*"></label></span></div>
+      <div class="muted" style="font-size:12px;margin:4px 0 8px">They play one after another, top to bottom: drag ⠿ to reorder, set where each starts and ends, a gap after it and its volume.</div>
+      <div class="vs-takes"></div></section>
+    <section class="card vs-polish"><div class="vs-ptabs" role="tablist"></div><div class="vs-pbody"></div></section>
+    <section class="card vs-result"><div class="row" style="gap:10px;flex-wrap:wrap"><button type="button" class="vs-hear">▶ Hear the result</button><span class="vs-res-note muted" style="font-size:12px">Hear it before you save: it's made from your takes and settings.</span></div>
+      <canvas class="vs-res-wave" height="56" hidden></canvas></section>
+    <section class="vs-save card"><div class="ss-grid"><label>Name</label><input name="name" maxlength="80" required value="${esc(opts.name || "My voiceover")}">
+      <label>Tags</label><div>${tagEditor("tags", tags0)}</div></div>
+      <div class="muted" style="font-size:12px;margin-top:6px">${opts.target ? "Saved as this scene's voice (its words timed when the project has word timing), and in Catalog → Audios as a voiceover." : "Saved in Catalog → Audios as a voiceover."} “user recording” is always one of its tags.</div></section>
+    <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" class="vs-save-btn" formnovalidate>${opts.target ? "💾 Save as this scene's voice" : "💾 Save to Catalog → Audios"}</button></div>
+  </div>`, async (fd) => vsSave(fd), { cls: "wide xwide vs-pop", onClose: vsStop });
+  const root = $("#modal-body");
+  wireTagEditors(root);
+  $(".vs-lyrics", root)?.addEventListener("input", (e) => { VS.opts.script = e.target.value; MODAL.dirty = true; });
+  wireVoiceStudio(root);
+  vsLoadMine(root);
+}
+
+const vsPlanOf = (st) => ({
+  pieces: st.pieces.map((p) => ({ ...(p.piece ? { piece: p.piece } : { audio: p.audio }), name: p.name || "", duration: p.duration, ...(p.from > 0 ? { from: +p.from.toFixed(2) } : {}),
+    ...(p.to > 0 && p.to < p.duration - 0.02 ? { to: +p.to.toFixed(2) } : {}), ...(p.gap > 0 ? { gap: p.gap } : {}), ...(p.volume !== 100 ? { volume: p.volume } : {}),
+    clean: p.clean || VS_CLEAN0, voice: p.voice || VS_VOICE0, ...(p.preset ? { preset: p.preset } : {}) })),
+  finish: st.finish, sfx: st.sfx.filter((x) => x.audio) });
+// what a take's settings do, in a few words (shown on its row)
+const vsSummary = (p) => { const c = p.clean || {}, v = p.voice || {}, on = VS_CLEAN_ROWS.filter(([k]) => c[k]).length + (c.denoise && c.denoise !== "off" ? 1 : 0);
+  const pr = VS_PRESETS.find(([k]) => k === p.preset && k !== "natural"), my = vsMineOf(p.preset);
+  const vo = pr ? pr[1] : my ? `★ ${my.name}` : [v.pitch ? `${v.pitch > 0 ? "+" : ""}${v.pitch} st` : "", v.speed && v.speed !== 1 ? `${v.speed}×` : "", v.echo && v.echo !== "none" ? v.echo : "", v.look && v.look !== "none" ? v.look : "", v.autotune && v.autotune !== "off" ? `autotune ${v.autotune}${v.scale === "chromatic" ? " chromatic" : (v.key || "auto") === "auto" && (v.scale || "auto") === "auto" ? " (finds the key)" : ` ${(v.key || "auto") === "auto" ? "key found" : v.key} ${(v.scale || "auto") === "auto" ? "" : v.scale}`.trimEnd()}` : ""].filter(Boolean).join(" · ");
+  return [on ? `✨ ${on} clean` : "", vo ? `🎭 ${vo}` : ""].filter(Boolean).join("  ") || "as recorded"; };
+function vsSnap() { VS.hist.push(JSON.stringify(VS.st)); if (VS.hist.length > 60) VS.hist.shift(); VS.fut.length = 0; }
+function vsChanged(root, what = "all") { MODAL.dirty = true; vsResultNote(root); if (what === "all" || what === "takes") vsTakes(root); if (what === "all" || what === "polish") vsPolish(root); vsUndoBtns(root); }
+function vsUndoBtns(root) { const u = $(".vs-undo", root), r = $(".vs-redo", root); if (u) u.disabled = !VS.hist.length; if (r) r.disabled = !VS.fut.length; }
+function vsResultNote(root) {
+  if (!$(".vs-res-note", root)) return;
+  const fresh = VS.preview && VS.previewKey === JSON.stringify(vsPlanOf(VS.st));
+  $(".vs-res-note", root).textContent = !VS.st.pieces.length ? "Record a take (or add a clip) first." : fresh ? `The result: ${secs(VS.preview.duration)} s.${VS.preview.keys?.length ? ` Autotune found: ${VS.preview.keys.join("; ")}.` : ""}` : VS.preview ? "Changed since you heard it: ▶ to hear it again." : "Hear it before you save: it's made from your takes and settings.";
+}
+

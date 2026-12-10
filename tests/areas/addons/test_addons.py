@@ -92,14 +92,14 @@ def t_addons(ctx):
     one_open_api_alone(ctx)
     assert [g["id"] for g in st["generators"] if g["kind"] == "search"] == ["wikimedia-commons", "openverse-images", "lottiefiles", "wikimedia-commons-videos"], st["generators"]
     vs = next((a for a in st.get("addons", []) if a["id"] == "voice-studio"), None)
-    assert vs and vs["scripts"] == ["/addons/voice-studio/page/voice-studio.js"] and not vs.get("problem"), st.get("addons")
+    assert vs and vs["scripts"][0] == "/addons/voice-studio/page/studio/open.js" and not vs.get("problem"), st.get("addons")
     base = f"http://127.0.0.1:{PORT}"
     assert urllib.request.urlopen(base + vs["scripts"][0]).status == 200
     for bad in ("/addons/voice-studio/server/VoiceStudio.java", "/addons/voice-studio/../../run.sh", "/addons/nope/page/x.js"):
         try: urllib.request.urlopen(base + bad); raise AssertionError("served " + bad)
         except urllib.error.HTTPError as e: assert e.code == 404, (bad, e.code)
     dd = next((a for a in st.get("addons", []) if a["id"] == "drawing-desk"), None)   # the drawing desk: page only
-    assert dd and dd["scripts"] == ["/addons/drawing-desk/page/drawing-desk.js"] and not dd.get("problem"), st.get("addons")
+    assert dd and dd["scripts"][0] == "/addons/drawing-desk/page/character-builder/parts.js" and not dd.get("problem"), st.get("addons")
     assert urllib.request.urlopen(base + dd["scripts"][0]).status == 200 and "desk-parts" not in urllib.request.urlopen(base + "/").read().decode()
     # its ready-made shapes: packs in its folder (user-readymade-shapes/<pack>.json), read each time the desk opens
     pk = call("GET", "/api/drawing-desk/packs")[1]
