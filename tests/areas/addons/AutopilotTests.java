@@ -1,0 +1,202 @@
+package areas.addons;
+
+import helpers.Api;
+import helpers.Ctx;
+import helpers.Env;
+import helpers.J;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static helpers.Api.ok;
+import static helpers.Check.check;
+import static helpers.Check.eq;
+
+/** Test group: autopilot. Its first steps are here; AutopilotMaking, ...Rules, ...Catalog and ...Limits carry on. */
+final class AutopilotTests {
+    private AutopilotTests() {}
+
+    private static final String PROVIDERS = "/api/autopilot/providers";
+
+    /** The providers the group added, and the file their keys are in. */
+    record Providers(J loc, J paid, J gem, Path keys) {}
+
+    private static J provider(String name, String style, String url) { return J.obj("name", name, "style", style, "url", url); }
+
+    private static J jobs(String talking, String second, String writing) {
+        J t = second == null ? J.arr(talking) : J.arr(talking, second);
+        return J.obj("jobs", J.obj("talking", t, "writing", J.arr(writing)));
+    }
+
+    /**
+     * Auto-pilot (2026-12-08): providers (keys go in, never out), Test and model lists, the tool loop in all three API
+     * shapes, a limit moving to the next model with a note, the paid-model question, Ask me / Never permissions, caps,
+     * drafts → a made video, a build handed to an open page (claimed once), a denied delete, Revert, rename and delete.
+     */
+    static void autopilot(Ctx ctx) {
+        if (!Api.addonThere("agent-autopilot")) return;
+        FakeLlm.start();
+        overview(ctx);
+        Providers p = providers();
+        String first = openaiShape();
+        paidModel(p, first);
+        severalKeys(p);
+        geminiShape(p, first);
+        AutopilotMaking.makingAVideo();
+        AutopilotRules.Made made = AutopilotRules.rulesAndReviews(p.gem());
+        AutopilotCatalog.catalogAndDrafts(made.cid(), made.still());
+        AutopilotLimits.cardsAndLimits(made.cid(), made.loc2(), p);
+    }
+
+    private static void overview(Ctx ctx) {
+        J st0 = Api.get("/api/autopilot");
+        check(st0.truthy("presets") && st0.get("presets").all(p -> p.str("url").startsWith("https://") || p.str("url").startsWith("http://127.0.0.1")), st0.get("presets"));
+        Map<String, String> expected = new LinkedHashMap<>();
+        for (String k : List.of("reading", "guides", "pictures", "drafting", "creating", "scenes", "images", "drawing", "templates", "movements", "voices", "sounds", "film", "watermarks",
+                "characters3d", "ideas", "reviews", "props3d", "look3d")) expected.put(k, "allowed");
+        for (String k : List.of("building", "localmodels", "instructions", "deleting")) expected.put(k, "ask");
+        for (String k : List.of("publishing", "settings")) expected.put(k, "never");
+        Map<String, String> defaults = new LinkedHashMap<>();
+        for (J g : st0.get("groups")) defaults.put(g.str("id"), g.str("default"));
+        eq(J.of(defaults), expected, st0.get("groups"));
+        // (2026-12-09) each group's tools come from its own folder (user-accessible-functionalities/…): every group but settings has
+        // one (settings, sign-ins and backups stay the owner's: the page says to contact the app administrator), and every tool
+        // belongs to an installed group
+        Set<String> have = Set.copyOf(st0.get("groups").filter(g -> g.truthy("installed")).stream().map(g -> g.str("id")).toList());
+        Set<String> allButSettings = Support.set(st0.get("groups"), "id");
+        allButSettings.remove("settings");
+        check(have.equals(allButSettings), have);
+        check(st0.get("groups").all(g -> g.truthy("what")), "every group says what it lets Auto-pilot do (its ? on the page)");
+        List<String> names = st0.get("tools").strs("name");
+        check(st0.get("tools").filter(t -> !t.str("name").equals("load_tools")).stream().allMatch(t -> have.contains(t.str("group")))
+                && names.size() == Set.copyOf(names).size() && names.size() >= 100, names);
+        check(names.contains("load_tools"), "a chat loads the groups it needs (2026-12-09)");
+        check(st0.get("tools").all(t -> t.truthy("description")), "every tool has its ? text");
+        check(st0.get("hidden_page").get("on").isTrue(), st0.get("hidden_page"));
+        ok(Ap.SETTINGS, J.obj("hidden_page", false));   // the tests hand page jobs over themselves: no hidden Chrome
+        check(!st0.has("not_yet"));
+        check(st0.str("data").contains(ctx.data.toString()), "Auto-pilot keeps its files in the test's data folder");
+    }
+
+    private static Providers providers() {
+        // bad providers are refused
+        for (J bad : List.of(provider("", "openai", "https://x.test/v1"), provider("X", "cobol", "https://x.test/v1"), provider("X", "openai", "http://x.test/v1")))
+            check(Support.status("POST", PROVIDERS, bad) == 400, bad);
+        // a local one (no key, never paid) and a "paid online" one in the Anthropic shape
+        String local = "http://127.0.0.1:" + Env.AP_LOCAL;
+        J loc = ok(PROVIDERS, provider("Here", "openai", local + "/v1").with("plan", "paid", "models", J.arr(J.obj("id", "fake-small")))).get("provider");
+        eq(loc.str("plan"), "local", loc);
+        J t = ok(PROVIDERS + "/" + loc.str("id") + "/test", J.obj());
+        check(t.truthy("ok") && t.str("preview").equals("OK"), t);
+        eq(ok(PROVIDERS + "/" + loc.str("id") + "/models", J.obj()).get("models"), List.of("fake-small", "fake-big"));
+        J paid = ok(PROVIDERS, provider("Far", "anthropic", "http://127.0.0.1:" + Env.AP_REMOTE + "/v1").with("plan", "paid", "models", J.arr(J.obj("id", "fake-c")))).get("provider");
+        eq(paid.str("plan"), "paid", paid);
+        String far = PROVIDERS + "/" + paid.str("id");
+        check(Support.status("POST", far + "/test", J.obj()) == 400, "no key yet: Test says to paste one");
+        ok(far + "/key", J.obj("key", "sk-test-SECRET-123"));
+        // a provider that echoes the key in its error: the key never reaches the page, the chat or the saved test
+        Ap.remote(J.obj("status", 401, "body", J.obj("error", J.obj("message", "Incorrect API key provided: sk-test-SECRET-123 (Bearer sk-test-SECRET-123)"))));
+        t = ok(far + "/test", J.obj());
+        check(!t.truthy("ok") && !t.toString().contains("SECRET") && t.str("error").contains("Incorrect API key") && t.str("error").contains("•••"), t);
+        String full = Api.get("/api/autopilot").toString();
+        check(!full.contains("SECRET") && full.contains("\"has_key\": true"), "the key is never sent back");
+        Path keys = Path.of(Api.get("/api/autopilot").str("data")).resolve("keys.json");
+        try {
+            String mode = PosixFilePermissions.toString(Files.getPosixFilePermissions(keys));
+            eq(mode, "rw-------", mode);
+        } catch (IOException e) {
+            throw new AssertionError("no keys.json: " + e);
+        }
+        J gem = ok(PROVIDERS, provider("Gem", "gemini", local + "/v1beta").with("models", J.arr(J.obj("id", "fake-gem")))).get("provider");
+        String small = loc.str("id") + "/fake-small";
+        ok(Ap.SETTINGS, jobs(small, paid.str("id") + "/fake-c", small));
+        check(Support.status("POST", Ap.SETTINGS, J.obj("permissions", J.obj("nonsense", "allowed"))) == 400);
+        check(Support.status("POST", Ap.SETTINGS, J.obj("permissions", J.obj("reading", "maybe"))) == 400);
+        return new Providers(loc, paid, gem, keys);
+    }
+
+    /** 1. a tool, then an answer (OpenAI shape): the tool's result goes back to the model. Gives the chat's id. */
+    private static String openaiShape() {
+        Ap.local(Ap.use("studio_overview", J.obj()), Ap.say("Three projects."));
+        J c = Ap.chat("What's in my studio?");
+        String cid = c.str("id");   // (its tool calls were made by an OpenAI-shape model)
+        List<J> log = Ap.localLog();
+        check(c.str("state").equals("done") && log.size() == 2 && log.get(1).get("body").get("messages").get(-1).str("role").equals("tool"), c, log.size());
+        check(c.get("log").any(x -> x.str("kind").equals("step") && x.str("tool").equals("studio_overview") && x.truthy("ok")) && Ap.lastEntry(c).str("text").equals("Three projects."));
+        J headers = log.get(0).get("headers");
+        check(!headers.has("authorization") || !headers.str("authorization").contains("SECRET"), "the paid key never goes to another provider");
+        J first = log.get(0).get("body");
+        check(first.toString().contains("- building") && first.get("tools").any(t -> t.get("function").str("name").equals("load_tools")), "Ask me groups can be loaded (More tools)");
+        long since = c.num("log_n");
+        check(Api.get(Ap.CHATS + "/" + cid + "?since=" + since).get("log").is(J.arr()), "since: only newer entries");
+        return cid;
+    }
+
+    /**
+     * 2. a limit on the local one: it rests, the next is paid → asked first; allowed once → answered with the key
+     * (a rest longer than the router's short wait, 11 min, so "paid: Never" below stops instead of waiting).
+     */
+    private static void paidModel(Providers p, String cid) {
+        Ap.local(Ap.limited("900"));
+        Ap.remote(Ap.say("From far away."));
+        J c = Ap.message(cid, "hello");
+        check(c.str("state").equals("waiting") && Ap.open(c).get(0).str("kind").equals("paid"), c);
+        ok(Ap.CHATS + "/" + cid + "/answer", J.obj("approval", Ap.open(c).get(0).str("id"), "how", "once"));
+        c = Ap.await(cid);
+        List<J> far = Ap.remoteLog();
+        check(Ap.lastEntry(c).str("text").equals("From far away.") && far.get(0).get("headers").str("x-api-key").equals("sk-test-SECRET-123") && far.get(0).str("path").endsWith("/messages"),
+                c.get("log"), far);
+        String small = p.loc().str("id") + "/fake-small";
+        J out = Api.get("/api/autopilot/usage").get("outlook").find(o -> o.str("pm").equals(small));
+        check(out.truthy("resting_until"), out);
+        // paid: Never → no paid model, the chat stops saying so
+        ok(Ap.SETTINGS, J.obj("paid", "never"));
+        c = Ap.message(cid, "again");
+        check(List.of("failed", "stopped").contains(c.str("state")) && Ap.remoteLog().size() <= 1, c.get("log"));
+        ok(Ap.SETTINGS, J.obj("paid", "ask"));
+    }
+
+    /** Several keys per provider: added, counted (never shown), one removed by its number; the router uses them in turn. */
+    private static void severalKeys(Providers p) {
+        String paid = p.paid().str("id"), kb = PROVIDERS + "/" + paid + "/key";
+        J r = ok(kb, J.obj("key", "sk-test-SECOND-456", "add", true));
+        check(r.num("key_count") == 2, r);
+        check(ok(kb, J.obj("key", "sk-test-SECOND-456", "add", true)).num("key_count") == 2, "the same key twice is one");
+        J st = Api.get("/api/autopilot");
+        J pv = st.get("providers").byId(paid);
+        check(pv.num("key_count") == 2 && !st.toString().contains("SECOND"), "keys are counted, never sent");
+        Ap.remote(Ap.limited("900"), Ap.say("From the second key."));
+        J t = ok(PROVIDERS + "/" + paid + "/test", J.obj());
+        check(t.truthy("ok") && Ap.remoteLog().get(1).get("headers").str("x-api-key").equals("sk-test-SECOND-456"), "a limited key hands over to the next");
+        check(ok(kb, J.obj("remove", 1)).num("key_count") == 1);
+        // order by recent success: a setting; learned "can't use tools" rests a model for jobs that need tools
+        check(ok(Ap.SETTINGS, J.obj("auto_rank", true)).get("settings").get("auto_rank").isTrue());
+        ok(Ap.SETTINGS, J.obj("auto_rank", false));
+    }
+
+    /** 3. Gemini shape on a fresh chat (the local one still rests: its own job list). */
+    private static void geminiShape(Providers p, String first) {
+        String gem = p.gem().str("id") + "/fake-gem";
+        ok(Ap.SETTINGS, jobs(gem, null, gem));
+        Ap.local(Ap.use("search_catalog", J.obj("query", "cat")), Ap.say("No cats."));
+        J c = Ap.chat("Any cats?");
+        List<J> g = Ap.localLog();
+        check(Ap.lastEntry(c).str("text").equals("No cats.") && g.get(0).str("path").contains(":generateContent")
+                && g.get(1).get("body").get("contents").any(m -> m.get("parts").any(part -> part.has("functionResponse"))), Support.last(g).get("body").get("contents").get(-1));
+        // (2026-12-09, found testing Google AI Studio) a chat moving to a Gemini model sends the earlier model's calls with the
+        // placeholder thought signature Google documents (else: "Function call is missing a thought_signature")
+        Ap.local(Ap.say("Still here."));
+        Ap.message(first, "and now?");
+        List<J> calls = new java.util.ArrayList<>();
+        for (J m : Ap.body(0).get("contents"))
+            for (J part : m.get("parts"))
+                if (part.has("functionCall")) calls.add(part);
+        check(!calls.isEmpty() && calls.get(0).opt("thoughtSignature").is("skip_thought_signature_validator"), calls);
+    }
+}

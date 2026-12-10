@@ -1,0 +1,125 @@
+package areas.connections;
+
+import helpers.Http;
+import helpers.J;
+import helpers.Text;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.Stream;
+
+import static areas.connections.LocalRun.post;
+import static helpers.Api.ok;
+import static helpers.Api.reel;
+import static helpers.Api.state;
+import static helpers.Check.check;
+import static helpers.Check.eq;
+
+/** local_models: a scene's voice made by the voice model (the volume and the final mix are in LocalMixTests). */
+final class LocalVoiceTests {
+    private LocalVoiceTests() {}
+
+    /** Python's round(x, 1). */
+    private static double round1(double x) { return new BigDecimal(x).setScale(1, RoundingMode.HALF_EVEN).doubleValue(); }
+
+    private static J makeVoice(LocalRun run) { return ok(run.clip(run.c1) + "/voice", J.obj()).get("voice"); }
+
+    /**
+     * a scene's voice, made here by the voice model: plain (one go) when the project or video says so; expressive (new
+     * projects) line by line with emotions and pauses; word timings from the timing model; made again = the old one to
+     * Recently deleted
+     */
+    static void voices(LocalRun run) {
+        String clip = run.clip(run.c1), video = "/api/reels/" + run.rr;
+        eq(post(clip + "/voice", J.obj()), 400);   // no narration yet
+        for (J bad : List.of(J.obj("intensity", 2), J.obj("speed", 3), J.obj("pause_after", -1), J.obj("emotion", 5), J.obj("lines", "x"),
+                J.obj("lines", J.arr(J.obj("text", ""))), J.obj("lines", J.arr(J.obj("text", "a", "speed", 9)))))
+            eq(post(clip, bad), 400, bad);
+        ok(clip, J.obj("narration", "One. Two! Three [pause 0.5] four"));
+        ok(video, J.obj("voice_style", "plain"));   // its new project speaks expressively; this video is set to plain
+        J vo = makeVoice(run);
+        String audio = vo.str("audio");
+        check(vo.str("style").equals("plain") && vo.num("lines") == 1 && vo.str("model").equals(run.voice.str("id"))
+                && 0.9 < vo.dbl("duration") && vo.dbl("duration") < 1.2, vo);
+        J a1 = state().get("audio").byId(audio);
+        eq(ok("/api/audio/" + audio, J.obj("tags", "Banana, voice")).get("tags"), List.of("banana", "voice"));
+        eq(post("/api/audio/" + audio, J.obj("tags", J.arr("x".repeat(31)))), 400);
+        check(a1.str("kind").equals("voice") && a1.str("reel").equals(run.rr) && a1.str("clip").equals(run.c1) && a1.str("name").endsWith("scene 1 voice"), a1);
+        // the words are the script's, whisper only times them (it heard "Hello there": 2 words for 4, so spread over 0.1–0.9 s)
+        J words = vo.get("words");
+        check(words.strs("word").equals(List.of("One.", "Two!", "Three", "four")) && words.get(0).dbl("start") == 0.1 && words.get(-1).dbl("end") == 0.9, words);
+        remake(run, clip);
+        LocalMixTests.builtVoice(run);
+        expressive(run, clip, video, audio);
+        LocalMixTests.mix(run);
+    }
+
+    /** (2026-12-01) Needs remake, a voice's own file, and a voice whose recording is gone. */
+    private static void remake(LocalRun run, String clip) {
+        ok(clip, J.obj("narration", "दिल धड़कता"));   // as many words as whisper heard: each takes its time
+        // (2026-12-01) Needs remake: kept until the voice is made again (any way), then off; true or false only
+        eq(post(clip, J.obj("voice_remake", "yes")), 400);
+        ok(clip, J.obj("voice_remake", true));
+        check(run.scene1().get("voice_remake").isTrue());
+        J vw = makeVoice(run).get("words");
+        check(!run.scene1().has("voice_remake"));
+        // (2026-12-01) the new voice is in the scene's own file too (it used to be only in memory, and a restart brought the old one back)
+        Path cf;
+        try (Stream<Path> walk = Files.walk(run.ctx.data)) {
+            cf = walk.filter(p -> p.endsWith(Path.of("clips", run.c1 + ".json")) && Files.isRegularFile(p) && !p.toString().contains("/versions/"))
+                    .findFirst().orElseThrow(() -> new AssertionError("no file of the scene"));
+        } catch (IOException e) {
+            throw new AssertionError(e.toString());
+        }
+        eq(Text.json(cf).get("voice").str("audio"), run.scene1().get("voice").str("audio"), cf);
+        // a voice whose recording is gone is flagged (Compile makes it again; a build refuses until then)
+        String va = run.scene1().get("voice").str("audio");
+        check(!run.scene1().truthy("voice_missing"));
+        eq(Http.call("DELETE", "/api/audio/" + va + "?force=1").status(), 200);
+        check(run.scene1().opt("voice_missing").isTrue());
+        ok(clip, J.obj("narration", "दिल धड़कता है"));   // its words changed: Needs remake turns on by itself
+        check(run.scene1().opt("voice_remake").isTrue());
+        ok(clip, J.obj("narration", "दिल धड़कता", "voice_remake", false));   // unless the edit says otherwise
+        check(!run.scene1().has("voice_remake"));
+        eq(vw, J.arr(J.obj("word", "दिल", "start", 0.1, "end", 0.5), J.obj("word", "धड़कता", "start", 0.5, "end", 0.9)), vw);
+    }
+
+    /** Line by line with emotions and pauses, and the scene's length following its voice. */
+    private static void expressive(LocalRun run, String clip, String video, String firstAudio) {
+        ok(clip, J.obj("narration", "One. Two! Three [pause 0.5] four"));
+        eq(post(video, J.obj("voice_style", "loud")), 400);
+        ok(video, J.obj("voice_style", "expressive"));
+        J vo2 = makeVoice(run);
+        check(vo2.str("style").equals("expressive") && vo2.num("lines") == 4 && 4.8 < vo2.dbl("duration") && vo2.dbl("duration") < 5.3, vo2);   // 4 pieces of 1 s, pauses 0.25 + 0.25 + 0.5
+        check(!state().get("audio").strs("id").contains(firstAudio) && helpers.Api.get("/api/bin").get("items").any(x -> x.get("meta").opt("id").is(firstAudio)));
+        ok(clip, J.obj("lines", J.arr(J.obj("text", "Hi", "emotion", "sad", "pause_after", 1), J.obj("text", "there", "emotion", "excited", "intensity", 0.5)), "pause_after", 0.5));
+        J vo3 = makeVoice(run);
+        check(vo3.num("lines") == 2 && 3.3 < vo3.dbl("duration") && vo3.dbl("duration") < 3.8, vo3);   // sad is slower, so a little longer; 1 s pause between, 0.5 s after
+        // the scene lasts as long as its voice (+0.8 s) until its length is set by hand
+        J cl = reel(run.rr).get("clips").get(0);
+        check(cl.dbl("length") == round1(vo3.dbl("duration") + 0.8) && cl.opt("length_auto").isTrue(), cl.opt("length"));
+        ok(clip, J.obj("length", cl.get("length")));   // sent again unchanged: still follows the voice
+        check(reel(run.rr).get("clips").get(0).opt("length_auto").isTrue());
+        // (code review 2026-12-08 #3) made again by the voice model with a voice piece after it: the piece stays in the
+        // scene's automatic length (it used to drop to the new voice alone + 0.8 s, cutting the piece off)
+        Path ptone = run.ctx.tmp().resolve("lm-piece.wav");
+        LocalRun.sine("sine=f=350:duration=1.5", ptone);
+        Http.Res pa = LocalRun.upload("/api/audio/upload?kind=voice&name=TEST%20lm%20piece", Text.bytes(ptone), "piece.wav");
+        eq(pa.status(), 200, pa);
+        J pc = ok(clip + "/voice-more", J.obj("pieces", J.arr(J.obj("audio", pa.json().get("id"), "start", "after", "offset", 0.2)))).get("voice_more").get(0);
+        J vo4 = makeVoice(run);
+        cl = reel(run.rr).get("clips").get(0);
+        double want = round1(vo4.dbl("duration") + 0.15 + 0.2 + pc.dbl("duration") + 0.65);
+        check(cl.opt("length_auto").isTrue() && Math.abs(cl.dbl("length") - want) < 0.11 && cl.dbl("length") > round1(vo4.dbl("duration") + 0.8) + 1,
+                cl.get("length"), want, vo4.get("duration"));
+        ok(clip + "/voice-more", J.obj("pieces", J.arr()));
+        ok(clip, J.obj("length", 9));
+        ok(clip + "/voice", J.obj());
+        cl = reel(run.rr).get("clips").get(0);
+        check(cl.dbl("length") == 9 && !cl.truthy("length_auto"), cl.opt("length"));
+    }
+}

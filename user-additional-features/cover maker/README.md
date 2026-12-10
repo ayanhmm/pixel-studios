@@ -48,7 +48,7 @@ template system. accessible via clips editor > branding > yt thumbnail").
 
 ## Tests
 
-Group `cover_maker` in `tests/api_test.py`.
+Group `cover_maker` (`tests/run.sh cover_maker`).
 
 ## Sizes, dragging, poses, Thumbnails (2026-12-09)
 Pick a size (YouTube thumbnail, Shorts/Reels, Instagram, link, Pinterest or custom); drag the background, characters and title on the preview (corner handles resize, arrows nudge, ⌘Z undoes); give each character a variant and a pose. A video keeps its design in its `cover` field (💾 Keep the design, or Use as the thumbnail). Resources → Branding → 🖼 Thumbnails lists the templates. Template `size` and `layout.bgbox/fit/chars[].pose` are new; sizes of title and characters are % of the shorter side.

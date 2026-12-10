@@ -42,7 +42,7 @@ You never type a script: the BoneDry script is made from the sliders (every numb
 
 ## Tests
 
-Group `movement_maker` (`tests/api_test.py`): the add-on is listed, its page files are served and its server code isn't; eight built-in clips (not deletable); `tests/movement_maker_test.mjs` (node) fits the BoneDry walk (`tests/fixtures/walkcape.glb`, from the AI-tools research) onto a MakeHuman-named skeleton, makes every kind with the real wasm, and checks the refusals; a studio built **without** this folder has no clips and no scripts.
+Group `movement_maker` (`tests/run.sh movement_maker`): the add-on is listed, its page files are served and its server code isn't; eight built-in clips (not deletable); `tests/movement_maker_test.mjs` (node) fits the BoneDry walk (`tests/fixtures/walkcape.glb`, from the AI-tools research) onto a MakeHuman-named skeleton, makes every kind with the real wasm, and checks the refusals; a studio built **without** this folder has no clips and no scripts.
 
 ## For agents
 

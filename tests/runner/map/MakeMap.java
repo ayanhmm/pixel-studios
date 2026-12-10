@@ -1,0 +1,151 @@
+package runner.map;
+
+import helpers.Env;
+import helpers.J;
+import helpers.Proc;
+import helpers.Text;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+
+/**
+ * Builds tests/test-map.json (and test-map-methods.json): which test groups to run for which changed file.
+ *
+ *     tests/run.sh --make-map                    # re-runs (traced) only the groups whose test code or Java changed since the
+ *                                                # saved trace (tests/test-trace.tsv), merges them in, writes the map; a full
+ *                                                # traced run the first time, every 14 days and after 10 partial rebuilds
+ *     tests/run.sh --make-map --full             # a full traced run now
+ *     tests/run.sh --make-map --trace F          # writes the map from a trace made earlier (--adopt also saves it)
+ *
+ * Run it on a copy of the app, like the tests (it takes about as long as a full run, a little more). Rebuild the map
+ * after adding a test group or a source file; tests/run.sh --changed says when the map is out of date.
+ */
+public final class MakeMap {
+    private MakeMap() {}
+
+    public static void run(List<String> groups, List<String> args) throws IOException, InterruptedException {
+        String given = null;
+        boolean adopt = false, full = false;
+        for (int i = 0; i < args.size(); i++) {
+            switch (args.get(i)) {
+                case "--trace" -> given = args.get(++i);
+                case "--adopt" -> adopt = true;
+                case "--full" -> full = true;
+                default -> {
+                    System.err.println("Unknown option " + args.get(i));
+                    System.exit(1);
+                }
+            }
+        }
+        Map<String, String> sources = GroupSources.of(groups), groupHashes = new LinkedHashMap<>();
+        sources.forEach((g, s) -> groupHashes.put(g, JavaMethods.hash(s)));
+        Map<String, String> javaHashes = SavedTrace.javaHashes(AppFiles.tracked());
+        J stamp = SavedTrace.readStamp();
+        double now = System.currentTimeMillis() / 1000.0;
+        Map<SavedTrace.Key, TreeSet<Integer>> trace;
+        if (given != null) {
+            trace = SavedTrace.read(Text.read(Path.of(given).toAbsolutePath()));
+            if (adopt) {
+                SavedTrace.write(trace);
+                SavedTrace.writeStamp(now, 0, groupHashes, javaHashes);
+                System.out.println("adopted " + given + " as tests/test-trace.tsv");
+            }
+        } else {
+            String why = full ? "--full" : SavedTrace.due(stamp);
+            Path raw = Env.ROOT.resolve("build/test-trace.tsv");
+            Files.createDirectories(raw.getParent());
+            double made;
+            long partials;
+            if (why != null) {
+                System.out.println("full traced run (" + why + ")");
+                traced(raw, List.of());
+                trace = SavedTrace.read(Text.read(raw));
+                made = now;
+                partials = 0;
+            } else {
+                Map<SavedTrace.Key, TreeSet<Integer>> old = SavedTrace.read(Text.read(SavedTrace.FILE));
+                Set<String> changed = new TreeSet<>();
+                List<String> stale = SavedTrace.stale(old, stamp, groups, groupHashes, javaHashes, changed);
+                made = stamp.dbl("made_full");
+                partials = stamp.num("partials");
+                if (!stale.isEmpty()) {
+                    System.out.println(stale.size() + " of " + groups.size() + " groups need a new trace: "
+                            + String.join(", ", stale.subList(0, Math.min(12, stale.size()))) + (stale.size() > 12 ? " …" : ""));
+                    traced(raw, stale);
+                    trace = SavedTrace.merge(old, SavedTrace.read(Text.read(raw)), Set.copyOf(stale), changed, groups);
+                    partials++;
+                } else {
+                    System.out.println("the saved trace is up to date: no group to run again");
+                    trace = SavedTrace.merge(old, new TreeMap<>(), Set.of(), Set.of(), groups);
+                }
+            }
+            SavedTrace.write(trace);
+            SavedTrace.writeStamp(made, partials, groupHashes, javaHashes);
+        }
+        write(groups, sources, trace);
+    }
+
+    /** The whole suite once (or just the groups named), with every test server reporting to the tracer. */
+    private static void traced(Path out, List<String> only) throws IOException, InterruptedException {
+        int jdwp = Proc.freePort(), control = Proc.freePort();
+        ProcessBuilder tracer = Proc.builder("java", Env.ROOT.resolve("tests/MapTracer.java"), jdwp, control, out).redirectErrorStream(true);
+        tracer.environment().remove("JDK_JAVA_OPTIONS");
+        Process t = tracer.start();
+        BufferedReader said = new BufferedReader(new InputStreamReader(t.getInputStream(), StandardCharsets.UTF_8));
+        String first = said.readLine();
+        if (first == null || !first.strip().equals("LISTENING")) {
+            System.err.println("The tracer did not start:\n" + first);
+            System.exit(1);
+        }
+        long t0 = System.currentTimeMillis();
+        ProcessBuilder suite = Proc.builder(Env.ROOT.resolve("tests/run.sh"), only).inheritIO();
+        suite.environment().remove("JDK_JAVA_OPTIONS");
+        suite.environment().put("PIXEL_STUDIOS_TEST_TRACE", jdwp + "," + control);
+        int code = suite.start().waitFor();
+        t.waitFor(60, java.util.concurrent.TimeUnit.SECONDS);
+        System.out.println("(traced run" + (only.isEmpty() ? "" : " of " + only.size() + " groups") + ": " + (System.currentTimeMillis() - t0) / 1000 + "s)");
+        if (code != 0) {
+            System.out.println("Some groups failed: fix them, then run this again (the saved trace is untouched).");
+            System.exit(1);
+        }
+    }
+
+    private static void write(List<String> groups, Map<String, String> sources, Map<SavedTrace.Key, TreeSet<Integer>> trace) {
+        List<String> files = AppFiles.tracked();   // read now: the saved trace is a file too
+        List<String> core = Rules.core(files);
+        JavaEntries java = JavaEntries.of(groups, files, trace, core);
+        Map<String, J> entries = new TreeMap<>(java.entries);
+        OtherEntries.add(entries, groups, files, sources, java, core);
+
+        J m = J.obj("about", "Which test groups run for which changed file. Made by tests/run.sh --make-map from a traced run of the "
+                        + "whole suite; read by tests/run.sh --changed. Do not edit by hand: rebuild it.",
+                "made", LocalDate.now().toString(), "groups", groups, "run_everything", core, "patterns", Rules.patterns());
+        List<String> lines = new ArrayList<>(List.of("{"));
+        for (String k : m.keys()) lines.add("  " + J.of(k) + ": " + m.get(k) + ",");
+        lines.add("  \"files\": {");
+        lines.add(String.join(",\n", entries.entrySet().stream().map(e -> "    " + J.of(e.getKey()) + ": " + e.getValue()).toList()));
+        lines.add("  }");
+        lines.add("}");
+        Text.write(Env.ROOT.resolve("tests/test-map.json"), String.join("\n", lines) + "\n");
+        Text.write(Env.ROOT.resolve("tests/test-map-methods.json"),
+                "{\n" + String.join(",\n", java.methods.entrySet().stream().map(e -> "  " + J.of(e.getKey()) + ": " + e.getValue()).toList()) + "\n}\n");
+        m.put("files", entries).put("methods", java.methods);
+        Map<String, Integer> hows = new TreeMap<>();
+        entries.values().forEach(e -> hows.merge(e.str("how"), 1, Integer::sum));
+        System.out.println("tests/test-map.json: " + entries.size() + " files (" + String.join(", ", hows.entrySet().stream().map(e -> e.getValue() + " " + e.getKey()).toList())
+                + "), " + core.size() + " core files run everything; " + java.methods.values().stream().mapToInt(J::size).sum() + " Java methods mapped.");
+        for (String x : TestMap.check(m, groups, files)) System.out.println("  ! " + x);
+    }
+}

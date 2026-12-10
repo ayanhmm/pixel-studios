@@ -1,0 +1,15 @@
+package areas.connections;
+
+import helpers.Group;
+
+import java.util.Map;
+
+/** The connections groups. */
+public final class ConnectionsGroups {
+    private ConnectionsGroups() {}
+
+    public static void register(Map<String, Group> groups) {
+        groups.put("sites", SitesTests::sites);
+        groups.put("local_models", LocalModelsTests::localModels);
+    }
+}

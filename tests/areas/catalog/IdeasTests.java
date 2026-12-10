@@ -1,0 +1,100 @@
+package areas.catalog;
+
+import helpers.Api;
+import helpers.Ctx;
+import helpers.Http;
+import helpers.J;
+import helpers.Media;
+import helpers.Text;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import static helpers.Api.ok;
+import static helpers.Api.state;
+import static helpers.Check.check;
+import static helpers.Check.eq;
+
+/** Test group: ideas. */
+final class IdeasTests {
+    private IdeasTests() {}
+
+    static void ideas(Ctx ctx) {
+        Path tmp = ctx.tmp();
+        Path photo = PicturesTests.makeImage(tmp.resolve("mood.jpg"), 2400, 1600);
+        Path sketch = PicturesTests.makeImage(tmp.resolve("sketch.png"), 500, 500);
+        check(Calls.post("/api/ideas", J.obj("title", "", "text", "  ")) == 400);
+        J a = ok("/api/ideas", J.obj("title", "Octopus facts", "text", "They have three hearts.\nhttps://example.com/octopus", "color", "#d6609a"));
+        check(a.str("id").startsWith("i-") && a.get("pinned").isFalse() && a.get("images").is(J.arr())
+                && Files.exists(ctx.data.resolve("work/ideas/" + a.str("id") + ".json")));
+        formattedNotes();
+        // an idea that starts as pictures only
+        J b = ok("/api/ideas", J.obj("expect_pictures", true, "project_id", "cinematic-nature"));
+        String bid = b.str("id"), images = "/api/ideas/" + bid + "/images";
+        Http.Res r = Calls.upload(images, Text.bytes(photo), "mood.jpg");
+        check(r.status() == 200 && r.json().get("images").size() == 1);
+        r = Calls.upload(images, Text.bytes(sketch), "sketch.png");
+        b = r.json();
+        J pics = b.get("images");
+        check(pics.map(p -> p.str("file").substring(p.str("file").lastIndexOf('.') + 1)).equals(List.of("jpg", "png"))
+                && pics.all(p -> p.str("file").startsWith("media/images/ideas/")));
+        String pic0 = pics.get(0).str("id"), pic1 = pics.get(1).str("id");
+        Path file0 = ctx.data.resolve(pics.get(0).str("file"));
+        check(Media.imageSize(file0).stream().mapToInt(x -> x).max().getAsInt() == 1600);
+        eq(Media.imageSize(ctx.data.resolve(pics.get(1).str("file"))), List.of(500, 500), "small pictures must not be enlarged");
+        Http.Res body = Http.call("GET", "/user-data/" + pics.get(1).str("file"));
+        check(body.status() == 200 && PicturesTests.startsWith(body, 0x89, 'P', 'N', 'G'));
+        check(Calls.upload(images, "nope".getBytes(StandardCharsets.UTF_8), "x.jpg").status() == 400);
+        b = ok(images + "/" + pic0, J.obj("caption", "colour mood"));
+        eq(b.get("images").get(0).get("caption"), "colour mood");
+        b = Api.delete(images + "/" + pic0);
+        check(b.get("images").size() == 1 && !Files.exists(file0));
+        // (code review 2026-12-08 #6) it went to Recently deleted, and restoring it puts it back in the idea (caption and all)
+        J it = Calls.binItem(x -> x.str("kind").equals("idea-picture") && x.get("meta").get("idea").is(bid));
+        check(it.get("files").is(J.arr(pics.get(0).str("file"))) && it.get("meta").get("picture").str("caption").equals("colour mood") && it.str("name").contains("colour mood"), it);
+        ok("/api/bin/restore", J.obj("ids", J.arr(it.str("id"))));
+        J back = state().get("ideas").byId(bid);
+        check(back.get("images").strs("id").equals(List.of(pic1, pic0)) && back.get("images").get(1).str("caption").equals("colour mood") && Files.exists(file0), back.get("images"));
+        b = Api.delete(images + "/" + pic0);   // and off again, for what follows
+        check(b.get("images").size() == 1 && !Files.exists(file0));
+        toVideo(ctx, a, b);
+    }
+
+    /** Formatted notes: the plain copy is worked out when only html is sent; plain text replaces formatting. */
+    private static void formattedNotes() {
+        J h = ok("/api/ideas", J.obj("title", "Fonts", "html", "<div><span style=\"font-family: Georgia\">Big</span> <b>idea</b></div><ul><li>one</li><li>two &amp; three</li></ul>"));
+        check(h.str("html").startsWith("<div>") && h.str("text").equals("Big idea\n• one\n• two & three"), h.str("text"));
+        String one = "/api/ideas/" + h.str("id");
+        J h2 = ok(one, J.obj("html", "<script>evil()</script><style>p{}</style>safe <b>text</b>"));
+        check(h2.str("text").equals("safe text"), h2.str("text"));
+        h = ok(one, J.obj("text", "just words"));
+        check(!h.has("html") && h.str("text").equals("just words"));
+        Api.delete(one);
+        check(Calls.post("/api/ideas", J.obj("title", "x", "html", "a".repeat(300_001))) == 400);
+        check(Calls.post("/api/ideas", J.obj("title", "x", "color", "pink")) == 400);
+        check(Calls.post("/api/ideas", J.obj("title", "x", "project_id", "nope")) == 400);
+    }
+
+    private static void toVideo(Ctx ctx, J a, J b) {
+        String bid = b.str("id"), aid = a.str("id");
+        // edit and pin; pinned ideas come first
+        ok("/api/ideas/" + bid, J.obj("title", "Snow leopard series", "text", "Three parts: hunt, cubs, winter.", "pinned", true));
+        List<String> order = state().get("ideas").strs("id");
+        check(order.indexOf(bid) >= 0 && order.indexOf(aid) >= 0 && order.indexOf(bid) < order.indexOf(aid));
+        // turn into a script-only video
+        check(Calls.post("/api/ideas/" + aid + "/to-video", J.obj()) == 400);   // no project chosen, none linked
+        J r = ok("/api/ideas/" + bid + "/to-video", J.obj("prompts", J.arr("cub in the snow")));
+        check(r.str("phase").equals("script") && r.str("project_id").equals("cinematic-nature") && r.str("title").equals("Snow leopard series"));
+        check(r.str("script").equals("Three parts: hunt, cubs, winter.") && r.get("clips").strs("prompt").equals(List.of("cub in the snow")));
+        eq(state().get("ideas").byId(bid).get("videos"), J.arr(r.str("id")));
+        Api.delete("/api/reels/" + r.str("id"));
+        // delete removes the idea's file and pictures
+        Path left = ctx.data.resolve(b.get("images").get(0).str("file"));
+        Api.delete("/api/ideas/" + bid);
+        check(!Files.exists(left) && !Files.exists(ctx.data.resolve("work/ideas/" + bid + ".json")));
+        check(Calls.post("/api/ideas/" + bid, J.obj("title", "x")) == 404);
+        Api.delete("/api/ideas/" + aid);
+    }
+}

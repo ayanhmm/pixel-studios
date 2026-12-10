@@ -1,0 +1,91 @@
+package areas.builds;
+
+import helpers.Ctx;
+import helpers.Http;
+import helpers.J;
+import helpers.Media;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import static helpers.Api.importAndWait;
+import static helpers.Api.newReel;
+import static helpers.Api.ok;
+import static helpers.Api.reel;
+import static helpers.Api.waitFor;
+import static helpers.Check.check;
+import static helpers.Check.eq;
+
+/** Test groups: failed_builds, queue. */
+final class BuildsTests {
+    private BuildsTests() {}
+
+    private static J builds() { return helpers.Api.get("/api/builds"); }
+
+    private static String progress(String rid) { return helpers.Api.get("/api/reels/" + rid + "/progress").str("state"); }
+
+    /** The Compiling page's Failed part: a compile that stopped says where (its step) and why; ✕ forgets it. */
+    static void failedBuilds(Ctx ctx) {
+        J p = ok("/api/projects", J.obj("name", "Fail project", "topic", "t", "site", "kling", "format", "vertical"));
+        J r = newReel(p.str("id"), "Fail video", List.of("a"));
+        String rid = r.str("id");
+        J steps = J.arr(J.obj("label", "Generate “Moon”", "state", "done"), J.obj("label", "Generate “Sea”", "state", "now"), J.obj("label", "Join the scenes", "state", "waiting"));
+        ok("/api/reels/" + rid + "/progress", J.obj("state", "failed", "error", "No try passed for “Sea”", "steps", steps));
+        J f = builds().get("failed").find(x -> x.str("video").equals(rid));
+        check(f.str("step").equals("Generate “Sea”") && f.str("error").contains("No try passed") && f.str("title").equals("Fail video"), f);
+        helpers.Api.delete("/api/builds/failed/" + rid);
+        check(!builds().get("failed").strs("video").contains(rid));
+    }
+
+    private static boolean noneIn(Path dir, String ending) {
+        String[] n = dir.toFile().list((d, name) -> name.endsWith(ending));
+        return n == null || n.length == 0;
+    }
+
+    /**
+     * The build queue: Compile puts a video in line and answers at once; one builder builds them in order, outside the
+     * studio's lock (the studio answers meanwhile); a waiting one and a running one can be cancelled (the old video
+     * stays); a video edited while it built is marked out of date.
+     */
+    static void queue(Ctx ctx) {
+        Path big = Media.makeVideo(ctx.tmp().resolve("q-long.mp4"), 1080, 1920, 20, true, 30);
+        J a = newReel("cinematic-nature", "Queue A", List.of("a"));
+        J b = newReel("cinematic-nature", "Queue B", List.of("b"));
+        String aid = a.str("id"), bid = b.str("id");
+        importAndWait(a, 0, big);
+        importAndWait(b, 0, Media.makeVideo(ctx.tmp().resolve("q-short.mp4"), 540, 960, 2, true, 30));
+        J pa = ok("/api/reels/" + aid + "/build");
+        J pb = ok("/api/reels/" + bid + "/build");
+        check(pa.get("queued").truthy() && pb.get("queued").truthy() && pb.num("position") == 2, pa, pb);
+        check(ok("/api/reels/" + bid + "/build").get("already").isTrue());                 // in line once
+        J jobs = builds().get("jobs");
+        check(jobs.strs("video").equals(List.of(aid, bid)) && jobs.get(1).str("state").equals("queued"), jobs);
+        check(Files.exists(ctx.data.resolve("work/builds/queued/" + bid + ".json")));
+        eq(progress(bid), "queued");
+        // the studio answers while A builds, and an edit made meanwhile marks A's build out of date
+        waitFor(() -> progress(aid).equals("running"), "A building", 20);
+        check(Files.exists(ctx.data.resolve("work/builds/building/" + aid + ".json")));   // moved, not deleted, while it builds
+        long t0 = System.currentTimeMillis();
+        ok("/api/reels/" + aid + "/clips/" + a.get("clips").get(0).str("id"), J.obj("edit", J.obj("start", 0.5)));
+        check(System.currentTimeMillis() - t0 < 2000, "the studio waited for the build");
+        helpers.Api.delete("/api/builds/" + bid);                                // cancel the waiting one
+        check(progress(bid).equals("cancelled") && !Files.exists(ctx.data.resolve("work/builds/queued/" + bid + ".json")));
+        waitFor(() -> progress(aid).equals("done"), "A built", 120);
+        J ra = reel(aid);
+        check(ra.get("final").truthy() && ra.get("final_stale").isTrue() && ra.get("build").str("state").equals("done"), ra.opt("build"));   // edited while it built
+        check(!reel(bid).get("final").truthy() && noneIn(ctx.data.resolve("work/builds/building"), ".json"));
+        // cancel a running build: the video stays as it was
+        J was = ra.get("final_built");
+        ok("/api/reels/" + aid + "/build");
+        waitFor(() -> progress(aid).equals("running"), "A building again", 20);
+        helpers.Api.delete("/api/builds/" + aid);
+        waitFor(() -> progress(aid).equals("cancelled"), "A cancelled", 30);
+        check(reel(aid).get("final_built").is(was) && noneIn(ctx.data.resolve(reel(aid).str("final")).getParent(), ".building.mp4"));
+        eq(Http.call("DELETE", "/api/builds/" + aid).status(), 404);
+        // ?wait=1 waits for the build, as Build did before
+        J d = ok("/api/reels/" + bid + "/build?wait=1");
+        check(d.get("final").truthy() && d.get("final_stale").isFalse() && builds().get("jobs").is(J.arr()), d);
+        for (String x : List.of(aid, bid)) helpers.Api.delete("/api/reels/" + x);
+    }
+}

@@ -60,7 +60,7 @@ Pixel Studios is a local HTTP app (Java 21 standard library only, in `src/main/j
 - **Templates:** the **big text and captions are layers** (`layers.text` / `layers.captions`: x, y, z, hide), a template has its own **background motion** (`bg_motion`), and the **Custom** layout (`custom-cast`) puts the cast exactly where its Layers say. [templates.md](templates.md) → *4f*.
 - **One heavy job at a time:** a single scene rendered on this Mac waits in the **build queue** with videos (ahead of waiting videos); `GET /api/builds` shows it. [local-models.md](local-models.md) → *Rendering a scene*; [rules.md](rules.md).
 
-Changing the studio's own code (not making videos)? The developers' handover is `user-data/creation-context/README.md`; run `python3 tests/api_test.py --changed` before any commit **on a copy of the code** (only the groups that run what changed; the whole suite when it says so or the owner asks) (not in the owner's folder while the studio runs), and never push.
+Changing the studio's own code (not making videos)? The developers' handover is `user-data/creation-context/README.md`; run `tests/run.sh --changed` before any commit **on a copy of the code** (only the groups that run what changed; the whole suite when it says so or the owner asks) (not in the owner's folder while the studio runs), and never push.
 
 **2026-12-03:** nothing is turned by its place in the cast: say `faces` (left, right, as drawn) and `talks` per character, and set a picture's `drawn_facing`. What the studio still decides by itself, and how to override each: [video-json.md](video-json.md) → *Which way pictures face, who talks, and what the studio decides for you*.
 

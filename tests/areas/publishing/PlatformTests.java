@@ -1,0 +1,119 @@
+package areas.publishing;
+
+import helpers.Api;
+import helpers.Ctx;
+import helpers.Env;
+import helpers.Http;
+import helpers.J;
+import helpers.Text;
+import helpers.standins.Mock;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.List;
+import java.util.Map;
+
+import static helpers.Api.ok;
+import static helpers.Api.reel;
+import static helpers.Check.check;
+import static helpers.Check.eq;
+
+/** Test groups: instagram, youtube. */
+final class PlatformTests {
+    private PlatformTests() {}
+
+    static void instagram(Ctx ctx) {
+        String vr = Pub.verticalReel(ctx);
+        String acc = ctx.str("ig_main") != null ? ctx.str("ig_main") : Api.igAccount("Main page", "111").str("id");
+        Api.link("cinematic-nature", List.of(acc), null);
+        String base = "/api/reels/" + vr + "/publish/instagram/" + acc;
+        J r = ok(base, J.obj("caption", "Custom caption #test"));
+        eq(r.get("publish").get("instagram").get(acc).get("details").get("caption"), "Custom caption #test");
+        r = ok(base + "/upload");
+        eq(r.get("publish").get("instagram").get(acc).get("state"), "uploading");
+        Http.Res d = Http.call("POST", base + "/upload");
+        eq(d.status(), 400);
+        J x = Api.posted(vr, "instagram", acc);
+        check(x.get("state").is("posted") && x.get("media_id").is("MEDIA42") && x.str("permalink").endsWith("/FAKE/"), x);
+        check(Pub.saw("ig media", "REELS", "resumable", "Custom caption #test")
+                && Mock.logged("ig upload").stream().anyMatch(e -> Boolean.TRUE.equals(e.get(2))), Mock.logged("ig media"), Mock.logged("ig upload"));
+        d = Http.call("POST", base + "/upload");
+        check(d.status() == 400 && d.error().contains("Already"), d);
+        String wide = ctx.str("landscape_reel");
+        if (wide != null) {
+            String lp = reel(wide).str("project_id");
+            Api.link(lp, List.of(acc), null);
+            d = Http.call("POST", "/api/reels/" + wide + "/publish/instagram/" + acc + "/upload");
+            check(d.status() == 400 && d.error().contains("Landscape"), d);
+        }
+        ok("/api/publish/instagram/stats");
+        J stx = Pub.record(vr, "instagram", acc).get("stats");
+        check(stx.get("likes").is(88) && stx.get("views").is(1234) && stx.get("reach").is(900) && stx.truthy("fetched"), stx);
+        ok(base + "/stats");
+        J pj = Text.json(ctx.data.resolve("work/reels/" + reel(vr).str("folder") + "/publish/instagram/" + acc + ".json"));
+        check(pj.get("status").is("posted") && pj.get("sent").get("caption").is("Custom caption #test"), pj);
+        J f = ok(base + "/forget");
+        J fx = f.get("publish").get("instagram").get(acc);
+        check(fx.get("state").is("ready") && fx.get("details").get("caption").is("Custom caption #test"), fx);
+        r = ok(base, J.obj("reset", true));
+        check(r.get("publish").get("instagram").get(acc).get("details").str("caption").startsWith(reel(vr).str("title")), r.get("publish"));
+        eq(ok("/api/accounts/instagram/" + acc + "/test").get("account").get("username"), "test_account");
+    }
+
+    static void youtube(Ctx ctx) {
+        String vr = Pub.verticalReel(ctx);
+        Http.Res st = Http.call("POST", "/api/youtube/client", J.obj("client_id", "nope", "client_secret", "x"));
+        eq(st.status(), 400);
+        Api.SignIn signIn = Api.ytSignin();
+        Http.Res page = signIn.page();
+        Map<String, String> q = signIn.asked();
+        check(("http://127.0.0.1:" + Env.PORT).equals(q.get("redirect_uri")) && "code".equals(q.get("response_type")) && "S256".equals(q.get("code_challenge_method")), q);
+        check("offline".equals(q.get("access_type")) && q.get("prompt").contains("consent") && q.get("scope").contains("youtube.upload") && q.get("code_challenge").length() == 43, q);
+        check(page.has("YouTube connected") && page.has("Test Channel"), page);
+        page = Http.call("GET", "/?state=" + Text.quote(q.get("state")) + "&code=GOODCODE");
+        check(page.has("failed"), "a sign-in link must work only once");
+        page = Http.call("GET", "/?state=WRONG&code=GOODCODE");
+        check(page.has("failed"), page);
+        page = Http.call("GET", "/?state=X&error=access_denied");
+        check(page.has("access_denied"), page);
+        String acc = Pub.channel("Test Channel");
+        check(Pub.ownerOnly(ctx.data.resolve("accounts/youtube/" + acc + ".json")), "the account file is not 0600");
+        Api.link("cinematic-nature", null, List.of(acc));
+        J yd = Pub.record(vr, "youtube", acc).get("details");
+        check(yd.get("title").is("Leopard dawn") && yd.get("category").is("15") && yd.get("privacy").is("public") && yd.get("synthetic").isTrue(), yd);
+        String base = "/api/reels/" + vr + "/publish/youtube/" + acc;
+        st = Http.call("POST", base, J.obj("privacy", "secret"));
+        eq(st.status(), 400);
+        J r = ok(base, J.obj("privacy", "unlisted", "tags", "leopard, big cats, ai video", "title", "x".repeat(150)));
+        J details = r.get("publish").get("youtube").get(acc).get("details");
+        check(details.get("privacy").is("unlisted") && details.str("title").length() == 100, details);
+        ok(base, J.obj("title", "Leopard <b>dawn</b>"));
+        eq(r.get("publish").get("youtube").get(acc).get("kind"), "short");
+        ok(base + "/upload");
+        J x = Api.posted(vr, "youtube", acc);
+        check(x.get("state").is("posted") && x.str("video_id").startsWith("VID") && x.str("url").endsWith("/shorts/" + x.str("video_id")) && x.get("kind").is("short"), x);
+        J snippet = Mock.yt.meta.get("snippet");
+        check(snippet.get("title").is("Leopard bdawn/b") && snippet.get("tags").is(List.of("leopard", "big cats", "ai video")), snippet);
+        eq(Mock.yt.meta.get("status"), J.obj("privacyStatus", "unlisted", "selfDeclaredMadeForKids", false, "containsSyntheticMedia", true));
+        check(!Mock.logged("yt 503").isEmpty() && !Mock.logged("yt status query").isEmpty(), "the upload was not interrupted and resumed");
+        long size;
+        try {
+            size = Files.size(ctx.data.resolve(reel(vr).str("final")));
+        } catch (IOException e) {
+            throw new AssertionError("no final video: " + e);
+        }
+        check(Mock.yt.got == Mock.yt.total && Mock.yt.total == size, Mock.yt.got, Mock.yt.total, size);
+        String lr = ctx.str("landscape_reel");
+        if (lr != null) {
+            Api.link(reel(lr).str("project_id"), null, List.of(acc));
+            ok("/api/reels/" + lr + "/publish/youtube/" + acc + "/upload");
+            J y = Api.posted(lr, "youtube", acc);
+            check(y.get("state").is("posted") && y.get("kind").is("video") && y.str("url").contains("watch?v="), y);
+        }
+        ok("/api/publish/youtube/stats");
+        J s = Pub.record(vr, "youtube", acc).get("stats");
+        check(s.get("views").is(5000) && s.get("likes").is(300) && s.get("comments").is(12) && s.get("privacy").is("public"), s);
+        eq(ok("/api/accounts/youtube/" + acc + "/test").get("result").get("channel_title"), "Test Channel");
+        ctx.kept.put("yt_main", acc);
+    }
+}
