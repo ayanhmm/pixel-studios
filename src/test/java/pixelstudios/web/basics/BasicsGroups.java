@@ -21,6 +21,7 @@ public final class BasicsGroups {
         groups.put("route_limits", CleanupLimitsTests::routeLimits);
         groups.put("examples_kept", ExamplesKeptTests::examplesKept);
         groups.put("page_checks", PageChecksTests::pageChecks);
+        groups.put("disk_reads", DiskReadsTests::diskReads);
         groups.put("tool_only", ExamplesKeptTests::toolOnly);
         groups.put("one_file", OneFileTests::oneFile);
         groups.put("test_map", MapTests::testMap);

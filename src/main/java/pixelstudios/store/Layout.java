@@ -151,6 +151,7 @@ public final class Layout {
      *  file or folder that really exists in user-data/ are changed, so text like "audio/wav" is left alone. */
     public static boolean rewrite(Path f) {
         try {
+            ReadCounter.count();
             String text = Files.readString(f);
             Object o = Json.parse(text);
             boolean[] changed = {false};

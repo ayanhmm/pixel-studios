@@ -2,6 +2,7 @@ package pixelstudios.web;
 
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
+import pixelstudios.store.ReadCounter;
 import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -24,7 +25,9 @@ public final class RequestExecutor {
 
     /** Answers a request from the browser; a failure becomes a 500 reply with its message, and is logged. */
     static Resp run(Req q) {
-        long started = System.nanoTime();
+        Resp counted = ReadCounts.route(q);
+        if (counted != null) return counted;
+        long started = System.nanoTime(), readBefore = ReadCounter.soFar();
         try {
             return call(q);
         } catch (Exception e) {
@@ -32,6 +35,7 @@ public final class RequestExecutor {
             e.printStackTrace();
             return Resp.err(500, String.valueOf(e.getMessage()));
         } finally {
+            ReadCounts.note(readBefore);
             long ms = since(started);
             if (ms > SLOW_MS) System.out.println(name(q) + " took " + ms + " ms");
         }

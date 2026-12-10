@@ -16,6 +16,7 @@ Tests starting, saving, safety and the shape of the code itself.
 - `IntroPageTests`: group `intro_reduced_motion`.
 - `OneFileTests`: group `one_file`.
 - `MapTests`: group `test_map`.
+- `DiskReadsTests`: the page's usual requests read no more files than before.
 
 ## Depends on
 

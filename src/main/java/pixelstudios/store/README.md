@@ -13,6 +13,7 @@ Loads and saves everything in `user-data/` as small JSON files (one per thing, w
 - `StudioSettings`: the general settings, typed.
 - `ClipNames`: keeps each clip's name from changing when clips are reordered.
 - `Bin`: the files of Recently deleted.
+- `ReadCounter`: how many files the store has read (the disk_reads test).
 
 ## Depends on
 

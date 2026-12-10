@@ -23,6 +23,7 @@ public final class StoreFiles {
     public static Map<String, Object> readJson(Path p) {
         try {
             if (!Files.isRegularFile(p)) return null;
+            ReadCounter.count();
             Object v = Json.parse(Files.readString(p));
             return v instanceof Map ? U.map(v) : null;
         } catch (IOException | IllegalArgumentException e) {
@@ -119,7 +120,7 @@ public final class StoreFiles {
     static void writeTextNow(Path p, String text) throws IOException {
         boolean exists = Files.isRegularFile(p);
         String last = StoreChanges.LAST.get(p);
-        if (last == null && exists) last = Files.readString(p);
+        if (last == null && exists) { ReadCounter.count(); last = Files.readString(p); }
         if (exists && text.equals(last)) return;
         if (exists) {
             String name = p.getFileName().toString();

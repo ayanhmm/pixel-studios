@@ -50,7 +50,9 @@ public final class StoreLoader {
         r.put(Keys.CLIPS, clips);
         if (damaged.isEmpty()) r.remove(Keys.DAMAGED_CLIPS); else r.put(Keys.DAMAGED_CLIPS, damaged);
         try {
-            r.put(Keys.SCRIPT, Files.isRegularFile(folder.resolve("script.md")) ? Files.readString(folder.resolve("script.md")) : "");
+            boolean written = Files.isRegularFile(folder.resolve("script.md"));
+            if (written) ReadCounter.count();
+            r.put(Keys.SCRIPT, written ? Files.readString(folder.resolve("script.md")) : "");
         } catch (IOException e) {
             r.put(Keys.SCRIPT, "");
         }

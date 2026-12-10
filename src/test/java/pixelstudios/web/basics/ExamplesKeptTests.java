@@ -27,7 +27,7 @@ import static testsupport.helpers.Check.eq;
 final class ExamplesKeptTests {
     private ExamplesKeptTests() {}
 
-    private static Map<String, String> env(Ctx ctx, Path data, int port) {
+    static Map<String, String> env(Ctx ctx, Path data, int port) {
         Map<String, String> env = new LinkedHashMap<>();
         env.put("PIXEL_STUDIOS_DATA", data.toString());
         env.put("PIXEL_STUDIOS_PORT", String.valueOf(port));
@@ -36,7 +36,7 @@ final class ExamplesKeptTests {
     }
 
     /** Start a second server, adding to its log, wait for it, do something with it and stop it. */
-    private static void withServer(Path log, Map<String, String> env, int port, String what, Runnable fn, Object... cmd) {
+    static void withServer(Path log, Map<String, String> env, int port, String what, Runnable fn, Object... cmd) {
         ProcessBuilder b = Proc.builder(cmd);
         b.environment().putAll(env);
         b.redirectErrorStream(true);
