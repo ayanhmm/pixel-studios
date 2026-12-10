@@ -1,5 +1,9 @@
 package pixelstudios.app;
 
+import pixelstudios.ai.CardGenerationImpl;
+import pixelstudios.catalog.CatalogNeeds;
+import pixelstudios.videos.ClipViewsImpl;
+import pixelstudios.voices.VoicesNeeds;
 import pixelstudios.web.Api;
 import pixelstudios.web.HttpDoor;
 import pixelstudios.web.Uploads;
@@ -54,6 +58,8 @@ public final class Main {
         Config.load();
         Internal.studio = StudioRoutes::locked;
         Api.watcherScans = Watcher.SCANS::get;
+        CatalogNeeds.generation = new CardGenerationImpl();
+        VoicesNeeds.clips = new ClipViewsImpl();
         SiteData.localSites = LocalModels::asSites;   // the models on this Mac are sites too
         for (String tool : List.of("ffmpeg", "ffprobe")) {
             if (U.run(tool, "-version").code() != 0) {

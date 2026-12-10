@@ -8,7 +8,6 @@ import pixelstudios.ai.ModelRunner;
 import pixelstudios.catalog.Library;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreSaves;
-import pixelstudios.videos.Model;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
@@ -45,7 +44,7 @@ public final class VoiceRetime {
             if (U.truthy(reel, "final")) reel.put("final_stale", true);
             StoreSaves.saveClip(reel, clip);
             StoreSaves.saveReel(reel);
-            return Resp.ok(Model.clipOut(reel, clip));
+            return Resp.ok(VoicesNeeds.clips.clipOut(reel, clip));
         }
     }
 
@@ -89,7 +88,7 @@ public final class VoiceRetime {
             if (U.truthy(reel, "final")) reel.put("final_stale", true);
             StoreSaves.saveClip(reel, clip);
             StoreSaves.saveReel(reel);
-            return Resp.ok(Model.clipOut(reel, clip));
+            return Resp.ok(VoicesNeeds.clips.clipOut(reel, clip));
         }
     }
 

@@ -3,7 +3,6 @@ package pixelstudios.catalog;
 import pixelstudios.store.Records;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
-import pixelstudios.ai.Generate;
 import pixelstudios.catalog.Story;
 import pixelstudios.store.Bin;
 import pixelstudios.store.Store;
@@ -107,7 +106,7 @@ public final class Cards {
 
     static Map<String, Object> out(Map<String, Object> c) {
         Map<String, Object> o = new LinkedHashMap<>(c);
-        if (c.get("gen") instanceof Map) o.put("gen_due", Generate.cardDue(c, "video"));
+        if (c.get("gen") instanceof Map) o.put("gen_due", CatalogNeeds.generation.cardDue(c, "video"));
         return o;
     }
 
@@ -164,14 +163,14 @@ public final class Cards {
         if (U.str(body, "notes").length() > 1000) return Resp.err(400, "Notes are at most 1000 characters.");
         if (body.containsKey("video") && !U.str(body, "video").isEmpty() && !Store.VIDEOS.containsKey(U.str(body, "video"))) return Resp.err(400, "There's no such video in Catalog → Videos.");
         if (body.containsKey("gen") && body.get("gen") != null) {
-            String bad = Generate.specError(body.get("gen"), "video", "");
+            String bad = CatalogNeeds.generation.specError(body.get("gen"), "video", "");
             if (bad != null) return Resp.err(400, bad);
         }
         if (c == null) { c = U.obj("id", U.newId("v"), "video", "", "notes", "", "created", U.stamp()); list.add(c); }
         c.put("name", name);
         if (body.containsKey("notes")) c.put("notes", U.str(body, "notes").strip());
         if (body.containsKey("video")) c.put("video", U.str(body, "video"));
-        if (body.containsKey("gen")) { if (body.get("gen") == null) c.remove("gen"); else c.put("gen", Generate.cleanSpec(body.get("gen"), U.map(c.get("gen")))); }
+        if (body.containsKey("gen")) { if (body.get("gen") == null) c.remove("gen"); else c.put("gen", CatalogNeeds.generation.cleanSpec(body.get("gen"), U.map(c.get("gen")))); }
         owner.put("videos", list);
         save(owner, reel);
         return Resp.ok(out(c));

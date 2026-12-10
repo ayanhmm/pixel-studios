@@ -1,15 +1,14 @@
-package pixelstudios.projects;
+package pixelstudios.projects.validation;
 
 import pixelstudios.videos.Model;
 import pixelstudios.addons.AddOns;
-import pixelstudios.store.Store;
 import pixelstudios.util.U;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 /** Checks of a project's fields. */
-public final class ProjectChecks {
+public final class ProjectValidator {
     // ------------------------------------------------------------ projects
     private static final List<String> OWN_FIELDS = List.of("name", "topic", "description", "folder", "site", "source_url", "credit", "clip_length", "format", "prompt_prefix", "prompt_suffix",
             "color", "crop", "crops", "brand", "yt_thumb_style", "trim", "times", "audio", "caption_site", "thumb_mode", "thumb_pool", "accounts", "timing_model");
@@ -42,19 +41,6 @@ public final class ProjectChecks {
         if (body.get("script") != null && !(body.get("script") instanceof String)) return "The script must be text";
         if (U.str(body, "script").length() > MAX_SCRIPT) return "The script is over 100,000 characters";
         return null;
-    }
-
-
-
-    /** Folder names in menu order: the saved list (empty folders too), then any other folder a project names, A to Z. */
-    public static List<Object> folders() {
-        List<Object> out = new ArrayList<>();
-        for (Object o : U.list(Store.LAYOUT.get("folders"))) { String f = String.valueOf(o).trim(); if (!f.isEmpty() && !out.contains(f)) out.add(f); }
-        List<String> more = new ArrayList<>();
-        for (Map<String, Object> p : Store.PROJECTS.values()) { String f = U.str(p, "folder").trim(); if (!f.isEmpty() && !out.contains(f) && !more.contains(f)) more.add(f); }
-        more.sort(String.CASE_INSENSITIVE_ORDER);
-        out.addAll(more);
-        return out;
     }
 
     /** Its extra crop versions (at most 4), each made from every clip alongside the main one: each checked and put in

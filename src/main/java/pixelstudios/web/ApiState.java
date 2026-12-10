@@ -1,5 +1,6 @@
 package pixelstudios.web;
 
+import pixelstudios.projects.ProjectFolders;
 import pixelstudios.addons.AddOnData;
 import pixelstudios.store.SiteData;
 import pixelstudios.http.Resp;
@@ -17,7 +18,6 @@ import pixelstudios.catalog.Movements;
 import pixelstudios.catalog.Poses;
 import pixelstudios.store.Accounts;
 import pixelstudios.connections.Sites;
-import pixelstudios.projects.ProjectChecks;
 import pixelstudios.scenes.Scenes;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreChanges;
@@ -107,7 +107,7 @@ public final class ApiState {
         List<Object> projOut = new ArrayList<>();
         for (Map<String, Object> p : projects) projOut.add(Cards.decorate(p));   // its cards say whether they need generating
         st.put("projects", projOut);
-        st.put("folders", ProjectChecks.folders());
+        st.put("folders", ProjectFolders.all());
         List<Object> marks = new ArrayList<>();
         for (Object w : Brand.all()) marks.add(Brand.out(U.map(w)));
         st.put("watermarks", marks);   // the saved ones; making and stamping them is the watermarks add-on's

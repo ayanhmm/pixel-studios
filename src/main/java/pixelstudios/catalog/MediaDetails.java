@@ -14,19 +14,6 @@ import java.util.Map;
 public final class MediaDetails {
     public static Path tabsPath(String kind) { return Layout.dir("images").getParent().resolve(LibraryRigs.TAB_FILES.get(kind)); }
     public static List<Object> mediaTabs(String kind) { return U.list(U.map(StoreFiles.readJson(tabsPath(kind))).get("tabs")); }
-    public static String tabsError(Object v, String media) {
-        if (!(v instanceof List)) return "tabs must be a list";
-        if (U.list(v).size() > 30) return "at most 30 tabs";
-        for (Object o : U.list(v)) {
-            Map<String, Object> t = U.map(o);
-            if (U.str(t, "name").isBlank() || U.str(t, "name").length() > 40) return "each tab needs a name of at most 40 characters";
-            for (String k : t.keySet()) if (!List.of("id", "name", "tags", "q", "kind", "any").contains(k)) return "a tab has id, name, tags, q, kind and any";
-            if (t.get("tags") != null && (!(t.get("tags") instanceof List) || U.list(t.get("tags")).size() > 12)) return "a tab's tags are a list of at most 12";
-            if (U.str(t, "q").length() > 100) return "a tab's search is at most 100 characters";
-            if (!U.str(t, "kind").isEmpty() && !LibraryRigs.TAB_KINDS.get(media).contains(U.str(t, "kind"))) return LibraryRigs.TAB_KINDS.get(media).isEmpty() ? "a videos tab has no kind" : "a tab's kind is " + String.join(", ", LibraryRigs.TAB_KINDS.get(media));
-        }
-        return null;
-    }
 
     // ------------------------------------------------------------ details: description, source, aliases
     /** Aliases as given (a list, or text with commas or new lines): trimmed, no repeats (case ignored), at most 30 of at

@@ -12,7 +12,7 @@ final class Rules {
     private Rules() {}
 
     private static final List<String> CORE_JAVA = List.of("web/Api", "web/ApiState", "web/StudioRoutes", "web/HttpDoor", "web/RequestExecutor", "app/Main",
-            "web/SiteRoutes", "projects/ProjectChecks", "web/ProjectRoutes", "web/ReelRoutes",
+            "web/SiteRoutes", "projects/validation/ProjectValidator", "web/ProjectRoutes", "web/ReelRoutes",
             "http/Req", "http/Resp", "http/Internal", "app/StartUp", "store/Store", "store/StoreChanges", "store/StoreFiles", "store/StoreLoader",
             "store/StoreSaves", "store/Layout", "addons/AddOns", "util/Json", "util/U", "config/Config");
 

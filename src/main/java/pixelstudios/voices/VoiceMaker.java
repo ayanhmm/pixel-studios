@@ -12,7 +12,6 @@ import pixelstudios.store.Bin;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreChanges;
 import pixelstudios.store.StoreSaves;
-import pixelstudios.videos.Model;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
 import java.io.IOException;
@@ -168,7 +167,7 @@ public final class VoiceMaker {
                 if (U.truthy(reel, "final")) reel.put("final_stale", true);
                 StoreSaves.saveClip(reel, clip);   // (2026-12-01) the scene's own file too: saved only in the video's, its new voice was lost at a restart
                 StoreSaves.saveReel(reel);
-                return Resp.ok(Model.clipOut(reel, clip));
+                return Resp.ok(VoicesNeeds.clips.clipOut(reel, clip));
             }
         } catch (IOException ex) {
             return Resp.err(502, "Making the voice didn't work: " + ex.getMessage());

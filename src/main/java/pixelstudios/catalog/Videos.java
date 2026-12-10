@@ -4,7 +4,6 @@ import pixelstudios.util.Probe;
 import pixelstudios.util.FileTypes;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
-import pixelstudios.ai.Generate;
 import pixelstudios.catalog.Cards;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.MediaDetails;
@@ -194,7 +193,7 @@ public final class Videos {
                 if (!U.truthy(x, "name") && !Store.VIDEOS.containsKey(U.str(x, "video"))) return "each video card needs a name";
                 if (U.str(x, "name").strip().length() > 60 || U.str(x, "notes").length() > 1000) return "a video card's name is at most 60 characters and its notes 1,000";   // (2026-12-02 #20d) as image cards
                 if (U.truthy(x, "video") && !Store.VIDEOS.containsKey(U.str(x, "video"))) return "no video '" + U.str(x, "video") + "' in Catalog → Videos";
-                if (x.get("gen") != null) { String bad = Generate.specError(x.get("gen"), "video", ""); if (bad != null) return bad; }
+                if (x.get("gen") != null) { String bad = CatalogNeeds.generation.specError(x.get("gen"), "video", ""); if (bad != null) return bad; }
             } else if (!Store.VIDEOS.containsKey(String.valueOf(o)) && !String.valueOf(o).startsWith("v-")) return "no video '" + o + "' in Catalog → Videos";
         }
         return null;
@@ -214,7 +213,7 @@ public final class Videos {
                 c.put("name", U.truthy(x, "name") ? U.str(x, "name").strip() : U.str(Store.VIDEOS.get(U.str(x, "video")), "name"));
                 c.put("notes", U.str(x, "notes"));
                 c.put("video", U.str(x, "video"));
-                if (x.containsKey("gen")) { if (x.get("gen") == null) c.remove("gen"); else c.put("gen", Generate.cleanSpec(x.get("gen"), U.map(c.get("gen")))); }   // got from a prompt (Generate)
+                if (x.containsKey("gen")) { if (x.get("gen") == null) c.remove("gen"); else c.put("gen", CatalogNeeds.generation.cleanSpec(x.get("gen"), U.map(c.get("gen")))); }   // got from a prompt (Generate)
                 out.add(c);
             } else {
                 String id = String.valueOf(o);

@@ -3,7 +3,7 @@ package pixelstudios.imports;
 import pixelstudios.http.Internal;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
-import pixelstudios.projects.ProjectChecks;
+import pixelstudios.projects.validation.ProjectValidator;
 import pixelstudios.store.Store;
 import pixelstudios.videos.Model;
 import pixelstudios.util.U;
@@ -40,7 +40,7 @@ public final class ImportFiles {
             return Resp.ok(U.obj("ok", true, "applied", false, "summary", sum, "issues", r.issues));
         }
         try {
-            String title = U.truthy(vd, "title") && U.str(vd, "title").length() <= ProjectChecks.MAX_TITLE ? U.str(vd, "title").strip() : "Untitled video";
+            String title = U.truthy(vd, "title") && U.str(vd, "title").length() <= ProjectValidator.MAX_TITLE ? U.str(vd, "title").strip() : "Untitled video";
             String stage = "script".equals(vd.get("stage")) ? "script" : "making";
             Resp nr = Internal.call("POST", U.obj("project_id", pid, "title", title, "stage", stage, "prompts", new ArrayList<Object>()), "reels");
             if (nr == null || nr.status() != 200) return nr == null ? Resp.err(500, "The video couldn't be made.") : nr;

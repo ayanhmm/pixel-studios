@@ -1,5 +1,8 @@
 package pixelstudios.web;
 
+import pixelstudios.connections.api.SiteForm;
+import pixelstudios.connections.validation.SiteFormValidator;
+import pixelstudios.connections.validation.WatermarkAreaValidator;
 import pixelstudios.store.SiteData;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
@@ -17,32 +20,18 @@ import java.util.Map;
 /** The owner's own sites. */
 public final class SiteRoutes {
     // ------------------------------------------------------------ the user's own sites (built-in ones live in settings.txt)
-    public static final List<String> PLANS = List.of("free", "free + paid", "paid");
 
     public static Resp sites(Req q) {
         Map<String, Object> body = q.body();
         if (q.is("POST", "sites")) {
-            String name = U.str(body, "name").strip(), url = U.str(body, "url").strip();
-            if (name.isEmpty() || !url.matches("^https?://[^\\s/]+\\.[^\\s]+$"))
-                return Resp.err(400, "A site needs a name and an address starting with https://");
-            String sid = U.truthy(body, "id") ? U.str(body, "id") : U.slug(name, "item");
-            if (!Store.okId(sid)) return Resp.err(400, "A site's id is letters, digits, - and _ only.");   // (2026-12-02) it names its file
-            if (Config.BUILTIN_SITES.containsKey(sid)) return Resp.err(400, "'" + name + "' is already in the built-in catalog. Pick another name.");
-            if (!U.truthy(body, "id") && Store.CUSTOM_SITES.containsKey(sid)) return Resp.err(400, "You already have a site called '" + name + "'.");
-            String plan = U.truthy(body, "plan") ? U.str(body, "plan") : "free + paid";
-            if (!PLANS.contains(plan)) return Resp.err(400, "plan must be one of: " + String.join(", ", PLANS));
-            String kind = Config.KINDS.contains(Config.normKind(U.str(body, "kind"))) ? Config.normKind(U.str(body, "kind")) : "video";
-            Map<String, Object> site = U.obj("id", sid, "name", name, "url", url, "note", U.str(body, "note").strip(), "plan", plan,
-                    "domains", U.splitDomains(U.str(body, "domains")), "kind", kind,
-                    "type", "api".equals(U.str(body, "type")) ? "api" : "website");   // a website, or an open API (Connections → Open APIs)
-            if (Config.BY_MEDIA.contains(kind) && body.containsKey("media")) {   // a scorer or remover: which media it works on
-                List<Object> media = Config.mediaList(body.get("media"));
-                if (media == null || media.isEmpty()) return Resp.err(400, "media must be image, video or audio (or a list of them).");
-                site.put("media", media);
-            }
-            String test = U.str(body, "test").strip();   // an open API's Test address (empty = its address)
-            if (!test.isEmpty() && !test.matches("^https?://[^\\s/]+\\.[^\\s]+$")) return Resp.err(400, "The Test address must start with https://");
-            if (!test.isEmpty()) site.put("test", test);
+            SiteForm form = SiteForm.of(body);
+            String refused = SiteFormValidator.error(form);
+            if (refused != null) return Resp.err(400, refused);
+            String sid = form.id(), kind = SiteFormValidator.kind(form);
+            Map<String, Object> site = U.obj("id", sid, "name", form.name(), "url", form.url(), "note", form.note(), "plan", form.plan(),
+                    "domains", form.domains(), "kind", kind, "type", form.type());   // a website, or an open API (Connections → Open APIs)
+            if (Config.BY_MEDIA.contains(kind) && form.mediaSent()) site.put("media", Config.mediaList(form.media()));
+            if (!form.test().isEmpty()) site.put("test", form.test());   // an open API's Test address (empty = its address)
             StoreFiles.writeJson(Store.customSitePath(sid), site);
             Map<String, Object> mem = new LinkedHashMap<>(site);
             mem.put("custom", true);
@@ -68,7 +57,7 @@ public final class SiteRoutes {
                 if (U.truthy(body, "same")) by.remove(shape);
                 else {
                     List<Object> got = new ArrayList<>();
-                    String bad = cleanAreas(U.list(body.get("areas")), got);
+                    String bad = WatermarkAreaValidator.clean(U.list(body.get("areas")), got);
                     if (bad != null) return Resp.err(400, bad);
                     by.put(shape, got);
                 }
@@ -84,7 +73,7 @@ public final class SiteRoutes {
             List<Object> areas = new ArrayList<>();
             if (!body.containsKey("areas"))   // only the start/end changed: keep the areas as they are
                 areas.addAll(SiteData.siteAreas(sid));
-            String badAreas = cleanAreas(U.list(body.get("areas")), areas);
+            String badAreas = WatermarkAreaValidator.clean(U.list(body.get("areas")), areas);
             if (badAreas != null) return Resp.err(400, badAreas);
             Store.SITE_MARKS.put(sid, areas);
             List<Object> times;
@@ -110,21 +99,6 @@ public final class SiteRoutes {
         return null;
     }
 
-    /** Checks watermark areas [{label?, x, y, w, h}] (% of the picture) and adds the cleaned ones to out; the problem, or null. */
-    static String cleanAreas(List<Object> in, List<Object> out) {
-        for (Object o : in) {
-            Map<String, Object> a = U.map(o);
-            for (String k : List.of("x", "y", "w", "h"))
-                if (!(a.get(k) instanceof Number) || U.num(a, k) < 0 || U.num(a, k) > 100) return "Watermark areas need x, y, w and h from 0 to 100 (%).";
-            if (U.num(a, "x") + U.num(a, "w") > 100.01 || U.num(a, "y") + U.num(a, "h") > 100.01 || U.num(a, "w") < 1 || U.num(a, "h") < 1)
-                return "A watermark area must lie inside the picture.";
-            String label = U.str(a, "label").strip();
-            if (label.length() > 30) return "Area names are at most 30 characters.";
-            out.add(U.obj("label", label.isEmpty() ? "watermark" : label, "x", U.round2(U.num(a, "x")), "y", U.round2(U.num(a, "y")),
-                    "w", U.round2(U.num(a, "w")), "h", U.round2(U.num(a, "h"))));
-        }
-        return out.size() > 6 ? "At most 6 areas per site." : null;
-    }
 
     /** user-data/catalog/site-marks/&lt;site&gt;.json: its areas (all shapes), its areas per shape, its timed marks. */
     static void saveSiteMarks(String sid) {

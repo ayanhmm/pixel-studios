@@ -1,3 +1,3 @@
 # Projects.
 
-What a project may hold (`ProjectChecks`) and turning a video into a project (`ToProject`).
+The folders projects are sorted into (`ProjectFolders`) and turning a video into a project (`ToProject`). What a project may hold is checked in `validation/`.

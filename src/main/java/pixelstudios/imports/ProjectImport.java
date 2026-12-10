@@ -5,7 +5,7 @@ import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.ai.Generate;
 import pixelstudios.catalog.Story;
-import pixelstudios.projects.ProjectChecks;
+import pixelstudios.projects.validation.ProjectValidator;
 import pixelstudios.store.Store;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
@@ -233,7 +233,7 @@ public final class ProjectImport {
             for (int k = 0; k < vdocs.size(); k++) {
                 Map<String, Object> vd = vdocs.get(k);
                 int i = k < videoAt.size() ? videoAt.get(k) : k;   // its place in the document, as the check named it
-                String title = U.truthy(vd, "title") && U.str(vd, "title").length() <= ProjectChecks.MAX_TITLE ? U.str(vd, "title").strip() : "Video " + (i + 1);
+                String title = U.truthy(vd, "title") && U.str(vd, "title").length() <= ProjectValidator.MAX_TITLE ? U.str(vd, "title").strip() : "Video " + (i + 1);
                 String stage = "script".equals(vd.get("stage")) ? "script" : "making";
                 Resp nr = Internal.call("POST", U.obj("project_id", pid, "title", title, "stage", stage, "prompts", new ArrayList<Object>()), "reels");
                 if (nr == null || nr.status() != 200) { note("videos[" + i + "].apply", "video " + (i + 1), "Couldn't be made: " + (nr == null ? "no answer" : U.map(nr.body()).get("error"))); continue; }

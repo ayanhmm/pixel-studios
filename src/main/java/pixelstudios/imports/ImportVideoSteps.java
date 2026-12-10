@@ -1,10 +1,11 @@
 package pixelstudios.imports;
 
+import pixelstudios.scenes.validation.SceneListsValidator;
 import pixelstudios.videos.Model;
 import pixelstudios.ai.Generate;
 import pixelstudios.catalog.Brand;
 import pixelstudios.catalog.Cards;
-import pixelstudios.projects.ProjectChecks;
+import pixelstudios.projects.validation.ProjectValidator;
 import pixelstudios.voices.ProjectVoices;
 import pixelstudios.scenes.SceneElementFields;
 import pixelstudios.scenes.Scenes;
@@ -42,12 +43,12 @@ final class ImportVideoSteps {
     /** Its title and script. */
     static void videoText(ImportRun.Run imp, Map<String, Object> b, List<String> changed) {
         if (imp.doc.containsKey("title")) {
-            String bad = ProjectChecks.reelTextError(U.obj("title", imp.doc.get("title")), false);
+            String bad = ProjectValidator.reelTextError(U.obj("title", imp.doc.get("title")), false);
             if (bad != null) imp.note("title", "title", bad + ": the video keeps its own.");
             else { b.put("title", U.str(imp.doc, "title").strip()); changed.add("title"); }
         }
         if (imp.doc.containsKey("script")) {
-            String bad = ProjectChecks.reelTextError(U.obj("script", imp.doc.get("script")), false);
+            String bad = ProjectValidator.reelTextError(U.obj("script", imp.doc.get("script")), false);
             if (bad != null) imp.note("script", "script", bad + ": left out.");
             else { b.put("script", imp.doc.get("script")); changed.add("script"); }
         }
@@ -65,7 +66,7 @@ final class ImportVideoSteps {
             }
         }
         for (var e : setup.entrySet()) {
-            String k = e.getKey(), bad = k.equals("sound") ? SceneElementFields.listsError(U.obj("sound", e.getValue()), true) : Scenes.videoError(U.obj(k, e.getValue()));
+            String k = e.getKey(), bad = k.equals("sound") ? SceneListsValidator.error(U.obj("sound", e.getValue()), true) : Scenes.videoError(U.obj(k, e.getValue()));
             Object v = e.getValue();
             if (bad != null && k.equals("subtitles") && v instanceof String s && List.of("on", "off", "true", "false").contains(s.toLowerCase(Locale.ROOT))) {
                 v = s.equalsIgnoreCase("on") || s.equalsIgnoreCase("true"); bad = null;

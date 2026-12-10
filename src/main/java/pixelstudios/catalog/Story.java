@@ -1,6 +1,5 @@
 package pixelstudios.catalog;
 
-import pixelstudios.ai.Generate;
 import pixelstudios.catalog.Cards;
 import pixelstudios.store.SiteData;
 import pixelstudios.store.Records;
@@ -157,12 +156,12 @@ public final class Story {
             String notes = body.containsKey("notes") ? U.str(body, "notes") : U.str(was, "notes");
             if (notes.length() > 1000) return Resp.err(400, "Notes are at most 1000 characters.");
             if (body.containsKey("gen") && body.get("gen") != null) {   // its picture got from a prompt (Generate)
-                String bad = Generate.specError(body.get("gen"), "image", kind);
+                String bad = CatalogNeeds.generation.specError(body.get("gen"), "image", kind);
                 if (bad != null) return Resp.err(400, bad);
             }
             if (x == null) { x = U.obj("id", U.newId("s"), "created", U.stamp(), "image", ""); items.add(x); }
             x.put("kind", kind); x.put("name", name); x.put("notes", notes);
-            if (body.containsKey("gen")) { if (body.get("gen") == null) x.remove("gen"); else x.put("gen", Generate.cleanSpec(body.get("gen"), U.map(x.get("gen")))); }
+            if (body.containsKey("gen")) { if (body.get("gen") == null) x.remove("gen"); else x.put("gen", CatalogNeeds.generation.cleanSpec(body.get("gen"), U.map(x.get("gen")))); }
             reel.put("images", items);
             owner.save();
             return Resp.ok(out(x));
@@ -245,7 +244,7 @@ public final class Story {
     public static Map<String, Object> out(Map<String, Object> x) {
         Map<String, Object> o = new LinkedHashMap<>(x);
         o.put("file", U.truthy(x, "image") ? "user-data/" + U.str(x, "image") : "");
-        if (x.get("gen") instanceof Map) o.put("gen_due", Generate.cardDue(x, "image"));
+        if (x.get("gen") instanceof Map) o.put("gen_due", CatalogNeeds.generation.cardDue(x, "image"));
         return o;
     }
 

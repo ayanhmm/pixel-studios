@@ -1,5 +1,9 @@
 package pixelstudios.web;
 
+import pixelstudios.catalog.api.CropBox;
+import pixelstudios.catalog.api.LibraryTab;
+import pixelstudios.catalog.validation.CropBoxValidator;
+import pixelstudios.catalog.validation.LibraryTabsValidator;
 import pixelstudios.catalog.Images;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.LibraryRigs;
@@ -36,19 +40,10 @@ public final class MediaRoutes {
         if (parts.isEmpty()) return null;
         Map<String, Object> body = q.body();
         if (parts.size() == 2 && parts.get(1).equals("tabs") && q.method().equals("POST") && LibraryRigs.TAB_FILES.containsKey(parts.get(0))) {   // the owner's tabs beside "All …"
-            String media = parts.get(0), bad = MediaDetails.tabsError(body.get("tabs"), media);
+            String media = parts.get(0), bad = LibraryTabsValidator.error(body.get("tabs"), media);
             if (bad != null) return Resp.err(400, bad);
             List<Object> out = new ArrayList<>();
-            for (Object o : U.list(body.get("tabs"))) {
-                Map<String, Object> t = U.map(o), c = U.obj("id", U.truthy(t, "id") ? U.str(t, "id") : U.newId("it"), "name", U.str(t, "name").strip());
-                List<Object> tg = new ArrayList<>();
-                for (Object x : U.list(t.get("tags"))) if (!String.valueOf(x).isBlank()) tg.add(String.valueOf(x).strip().toLowerCase(Locale.ROOT));
-                if (!tg.isEmpty()) c.put("tags", tg);
-                if (U.truthy(t, "any")) c.put("any", true);
-                if (!U.str(t, "q").isBlank()) c.put("q", U.str(t, "q").strip());
-                if (!U.str(t, "kind").isEmpty()) c.put("kind", U.str(t, "kind"));
-                out.add(c);
-            }
+            for (Object o : U.list(body.get("tabs"))) out.add(LibraryTab.of(U.map(o)).saved());
             StoreFiles.writeJson(MediaDetails.tabsPath(media), U.obj("tabs", out));
             return Resp.ok(U.obj("tabs", out));
         }
@@ -139,9 +134,10 @@ public final class MediaRoutes {
             if (parts.size() == 3 && parts.get(2).equals("crop") && q.method().equals("POST")) {   // cut a see-through picture's empty margins (2026-12-01)
                 Map<String, Object> e = Store.IMAGES.get(parts.get(1));
                 if (e == null) return Resp.err(404, "No such picture.");
-                String bad = LibraryRigs.cropError(e, body);
+                String bad = CropBoxValidator.error(e, body);
                 if (bad != null) return Resp.err(400, bad);
-                try { Images.crop(e, U.num(body, "x"), U.num(body, "y"), U.num(body, "w"), U.num(body, "h")); }
+                CropBox box = CropBox.of(body);
+                try { Images.crop(e, box.x(), box.y(), box.w(), box.h()); }
                 catch (IOException | RuntimeException x) { return Resp.err(400, "It couldn't be cropped: " + x.getMessage()); }
                 MediaStore.saveImageAndIndex(e);
                 return Resp.ok(Library.imageOut(e));

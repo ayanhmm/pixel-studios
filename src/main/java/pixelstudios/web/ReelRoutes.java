@@ -1,5 +1,6 @@
 package pixelstudios.web;
 
+import pixelstudios.scenes.validation.SceneListsValidator;
 import pixelstudios.addons.AddOnData;
 import pixelstudios.videos.AudioMix;
 import pixelstudios.videos.Captions;
@@ -12,7 +13,7 @@ import pixelstudios.http.Resp;
 import pixelstudios.catalog.Story;
 import pixelstudios.catalog.Brand;
 import pixelstudios.imports.Import;
-import pixelstudios.projects.ProjectChecks;
+import pixelstudios.projects.validation.ProjectValidator;
 import pixelstudios.projects.ToProject;
 import pixelstudios.scenes.SceneElementFields;
 import pixelstudios.scenes.Scenes;
@@ -48,7 +49,7 @@ public final class ReelRoutes {
         if (q.is("POST", "reels")) {
             Map<String, Object> project = Store.PROJECTS.get(U.str(body, "project_id"));
             if (project == null) return Resp.err(400, "Unknown project_id");
-            String badText = ProjectChecks.reelTextError(body, true);
+            String badText = ProjectValidator.reelTextError(body, true);
             if (badText != null) return Resp.err(400, badText + ".");
             String title = U.str(body, "title").strip();
             if (title.isEmpty()) title = "Untitled reel";
@@ -57,7 +58,7 @@ public final class ReelRoutes {
             List<Object> scenes = U.list(body.get(body.containsKey("scenes") ? "scenes" : "prompts"));
             String badScene = Scenes.scenesError(scenes, body.get("images"));
             if (badScene == null) badScene = Scenes.videoError(body);
-            if (badScene == null) badScene = SceneElementFields.listsError(body, true);
+            if (badScene == null) badScene = SceneListsValidator.error(body, true);
             if (badScene != null) return Resp.err(400, badScene);
             String rid = U.newId("r");
             Map<String, Object> publish = new LinkedHashMap<>();
@@ -89,7 +90,7 @@ public final class ReelRoutes {
         if (thumb == null) thumb = Import.route(q, reel, sub);   // the whole video as one JSON document (⤓ Import, ⤒ Export)
         if (thumb != null) return thumb;
         if (sub.isEmpty() && q.method().equals("POST")) {
-            String badText = ProjectChecks.reelTextError(body, false);
+            String badText = ProjectValidator.reelTextError(body, false);
             if (badText != null) return Resp.err(400, badText + ".");
             if (body.get("stage") != null && !List.of("script", "making").contains(U.str(body, "stage")))
                 return Resp.err(400, "stage must be 'script' or 'making'");
@@ -104,7 +105,7 @@ public final class ReelRoutes {
             String badBg = AudioMix.backgroundError(body.get("background_music"));
             if (badBg != null) return Resp.err(400, "Background music: " + badBg);
             String badVideo = Scenes.videoError(body);
-            if (badVideo == null) badVideo = SceneElementFields.listsError(body, true);
+            if (badVideo == null) badVideo = SceneListsValidator.error(body, true);
             if (badVideo != null) return Resp.err(400, badVideo);
             // (code review 2026-12-08 #12) every check before the first change: a refused edit changes nothing
             for (String f : AddOnData.videoFields()) if (body.containsKey(f) && body.get(f) != null) {   // (2026-12-09) an add-on's own field of a video (the cover maker's cover)

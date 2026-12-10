@@ -24,7 +24,9 @@ One package per use; the folder and the package name match. `app/Main` starts it
 
 Only what another package uses is `public`.
 
-Dependencies run one way: `util`, `config` and `http` import nothing above them. Two pairs import each other on
-purpose: `catalog` and `ai` (a card carries its own Generate settings, and Generate writes what it makes into the
-card), and `voices` and `videos` (a voice route answers with the whole scene, and a video asks whether a voice is
-out of date).
+Dependencies run one way, with no two packages using each other (the `layout_guard` test checks it). `util`, `config`
+and `http` use nothing above them. Where a package needs something from one that already uses it, the interface is in
+that package's `api` sub-package, and `app.Main` connects the two.
+
+A package's `api` sub-package holds its interfaces and the records of fixed request shapes; its `validation`
+sub-package holds the checks of them. Template checks are still in `templates`: they and the template code call each other.

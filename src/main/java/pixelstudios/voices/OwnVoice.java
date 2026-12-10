@@ -10,7 +10,6 @@ import pixelstudios.store.Bin;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreChanges;
 import pixelstudios.store.StoreSaves;
-import pixelstudios.videos.Model;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
 import java.io.IOException;
@@ -85,7 +84,7 @@ public final class OwnVoice {
             if (U.truthy(reel, "final")) reel.put("final_stale", true);
             StoreSaves.saveClip(reel, clip);
             StoreSaves.saveReel(reel);
-            return Resp.ok(U.obj("clip", Model.clipOut(reel, clip), "audio", Library.audioOut(a)));
+            return Resp.ok(U.obj("clip", VoicesNeeds.clips.clipOut(reel, clip), "audio", Library.audioOut(a)));
         }
     }
 

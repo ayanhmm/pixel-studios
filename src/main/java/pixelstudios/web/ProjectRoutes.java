@@ -1,6 +1,8 @@
 package pixelstudios.web;
 
-import pixelstudios.projects.ProjectChecks;
+import pixelstudios.projects.ProjectFolders;
+import pixelstudios.scenes.validation.SceneListsValidator;
+import pixelstudios.projects.validation.ProjectValidator;
 import pixelstudios.store.SiteData;
 import pixelstudios.store.Records;
 import pixelstudios.http.Req;
@@ -61,7 +63,7 @@ public final class ProjectRoutes {
             Store.LAYOUT.put("folders", names);
             Store.LAYOUT.put("order", order);
             Store.saveLayout();
-            return Resp.ok(U.obj("folders", ProjectChecks.folders(), "order", order));
+            return Resp.ok(U.obj("folders", ProjectFolders.all(), "order", order));
         }
         Resp pimp = ProjectImport.route(q);   // a whole new project from JSON (New project → Import from JSON)
         if (pimp != null) return pimp;
@@ -159,7 +161,7 @@ public final class ProjectRoutes {
     static String projectBodyError(Map<String, Object> body) {
         if (U.truthy(body, "id") && !Store.okId(U.str(body, "id"))) return "A project's id is letters, digits, - and _ only.";   // (2026-12-02) it names its file
         String bad = projectSettingsError(body);
-        if (bad == null) bad = ProjectChecks.cleanProjectCrops(body);
+        if (bad == null) bad = ProjectValidator.cleanProjectCrops(body);
         for (AddOns.Platform p : AddOns.platforms()) if (bad == null) bad = p.projectError(body);
         if (bad == null) bad = cleanProjectAccounts(body);
         return bad;
@@ -169,7 +171,7 @@ public final class ProjectRoutes {
      *  videos get by default, caption site and thumbnails (the 400 message, or null). The times are cleaned (or made
      *  from the older trim form). */
     static String projectSettingsError(Map<String, Object> body) {
-        String badText = ProjectChecks.projectError(body);
+        String badText = ProjectValidator.projectError(body);
         if (badText != null) return badText + ".";
         if (body.containsKey("site") && !SiteData.allSites().containsKey(U.str(body, "site"))) return "Unknown site '" + U.str(body, "site") + "'.";
         if (body.containsKey("site") && !List.of("video", "clipping", "render").contains(Config.siteKind(SiteData.allSites().get(U.str(body, "site")))))
@@ -194,7 +196,7 @@ public final class ProjectRoutes {
         }
         String badScenes = Scenes.videoError(body);
         if (badScenes == null) badScenes = Voice.emotionsError(body.get("emotions"));   // its own emotion table (expressive voices)
-        if (badScenes == null) badScenes = SceneElementFields.listsError(body, false);
+        if (badScenes == null) badScenes = SceneListsValidator.error(body, false);
         if (badScenes != null) return badScenes;
         if (U.truthy(body, "caption_site") && !U.str(body, "caption_site").equals("none") && !"captions".equals(Config.siteKind(SiteData.allSites().get(U.str(body, "caption_site")))))
             return "caption_site must be one of Connections → Captions, or \"none\" (no captions).";
@@ -246,7 +248,7 @@ public final class ProjectRoutes {
     /** The checked body's settings put into the project: its fields, what its videos get by default, its emotion
      *  table, lists (templates, voices, styles, audios, videos), thumbnails and folder. */
     static void applyProject(Map<String, Object> p, Map<String, Object> body) {
-        for (String k : ProjectChecks.projectFields()) if (body.containsKey(k)) p.put(k, body.get(k));
+        for (String k : ProjectValidator.projectFields()) if (body.containsKey(k)) p.put(k, body.get(k));
         Scenes.applyVideo(p, body);   // what its videos get by default: language, voice, subtitles, template, music mood, maker, camera, voice style and model
         if (body.containsKey("emotions")) { if (body.get("emotions") == null || U.map(body.get("emotions")).isEmpty()) p.remove("emotions"); else p.put("emotions", Voice.cleanEmotions(body.get("emotions"))); }
         SceneElementFields.applyLists(p, body, false);   // the templates it uses (its default among them)

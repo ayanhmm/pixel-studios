@@ -38,20 +38,6 @@ public final class LibraryRigs {
      *  amount?, part?, note?}}, custom: [{name, part, kind, amount?, speed?, note?}]}. Built-in actions: talk, blink,
      *  nod, wave, walk, idle (a part's own loop: tail, wings…). A custom move loops a part all through the scene. */
 
-    /** Can it be cropped to {x, y, w, h} (parts of 1)? Pictures in Catalog → Images only, see-through SVG or PNG,
-     *  not rigged (its parts' pivots would move), not a place or background (they fill the frame). */
-    public static String cropError(Map<String, Object> e, Map<String, Object> body) {
-        double x = U.num(body, "x"), y = U.num(body, "y"), w = U.num(body, "w"), h = U.num(body, "h");
-        if (!(body.get("w") instanceof Number) || !(body.get("h") instanceof Number) || x < 0 || y < 0 || w < 0.02 || h < 0.02 || x + w > 1.0001 || y + h > 1.0001) return "the box is {x, y, w, h} in parts of the picture";
-        String file = U.str(e, "file").toLowerCase(Locale.ROOT);
-        if (!file.startsWith("media/images/library/")) return "only pictures in Catalog → Images are cropped";
-        if (!U.str(e, "lottie").isEmpty() || !(file.endsWith(".svg") || file.endsWith(".png"))) return "only SVG and PNG pictures are cropped";
-        if (!U.list(e.get("rig")).isEmpty()) return "rigged pictures aren't cropped (their parts turn about fixed points): they're measured instead";
-        for (Object t : U.list(e.get("tags"))) if (List.of("place", "background").contains(String.valueOf(t))) return "places and backgrounds aren't cropped";
-        for (Object t : U.list(e.get("tags"))) if (String.valueOf(t).equals("component")) return "components aren't cropped (they're drawn where they sit on a character: clothes, a hat, a beard)";
-        if (Boolean.FALSE.equals(e.get("transparent"))) return "it has a background, so it isn't cropped";
-        return null;
-    }
 
     /** Why these Movements can't be a picture's of this type (Movements.pictureType), or null. */
     public static String movesError(Object v, String pictureType) {
@@ -146,5 +132,5 @@ public final class LibraryRigs {
     /** The owner's tabs of Catalog → Images, Audios or Videos (beside "All …"): [{id, name, tags?, any?, q?, kind?}], each
      *  a filter on top of all of them. Kept in user-data/media/image-tabs.json, audio-tabs.json and video-tabs.json. */
     public static final Map<String, String> TAB_FILES = Map.of("images", "image-tabs.json", "audio", "audio-tabs.json", "videos", "video-tabs.json");
-    static final Map<String, List<String>> TAB_KINDS = Map.of("images", List.of("picture", "svg", "lottie"), "audio", List.of("music", "effect", "voice"), "videos", List.of());
+    public static final Map<String, List<String>> TAB_KINDS = Map.of("images", List.of("picture", "svg", "lottie"), "audio", List.of("music", "effect", "voice"), "videos", List.of());
 }

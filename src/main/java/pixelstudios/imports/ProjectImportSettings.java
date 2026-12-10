@@ -7,7 +7,7 @@ import pixelstudios.addons.AddOns;
 import pixelstudios.catalog.Brand;
 import pixelstudios.catalog.Cards;
 import pixelstudios.store.Accounts;
-import pixelstudios.projects.ProjectChecks;
+import pixelstudios.projects.validation.ProjectValidator;
 import pixelstudios.voices.ProjectVoices;
 import pixelstudios.scenes.SceneElementFields;
 import pixelstudios.scenes.Scenes;
@@ -32,7 +32,7 @@ final class ProjectImportSettings {
      *  Null when it can't be made (no name, or no video or clipping site). The parts are checked in this order. */
     static Map<String, Object> projectBody(ProjectImport.Run imp, Map<String, Object> in) {
         Map<String, Object> b = new LinkedHashMap<>();
-        List<String> known = new ArrayList<>(ProjectChecks.projectFields());
+        List<String> known = new ArrayList<>(ProjectValidator.projectFields());
         known.addAll(Records.VIDEO_KEYS);
         known.addAll(List.of("templates", "videos", "emotions", "id", "audios", "instructions", "styles", "voices", "elements"));
         String maybe = AddOns.platforms().size() < Store.PLATFORMS.size() ? " (If it's a publishing setting: " + AddOns.NO_PUBLISH + ")" : "";
@@ -59,7 +59,7 @@ final class ProjectImportSettings {
     static boolean projectName(ProjectImport.Run imp, Map<String, Object> in, Map<String, Object> b) {
         String name = U.str(in, "name").strip();
         if (name.isEmpty()) { imp.note("project.name", "project → name", "A project needs a name."); return false; }
-        if (ProjectChecks.projectError(U.obj("name", name)) != null) { imp.note("project.name.long", "project → name", ProjectChecks.projectError(U.obj("name", name)) + ": cut to " + ProjectChecks.MAX_PROJECT_NAME + "."); name = U.head(name, ProjectChecks.MAX_PROJECT_NAME); }
+        if (ProjectValidator.projectError(U.obj("name", name)) != null) { imp.note("project.name.long", "project → name", ProjectValidator.projectError(U.obj("name", name)) + ": cut to " + ProjectValidator.MAX_PROJECT_NAME + "."); name = U.head(name, ProjectValidator.MAX_PROJECT_NAME); }
         b.put("name", name);
         return true;
     }
@@ -86,9 +86,9 @@ final class ProjectImportSettings {
 
     /** Its texts, format, color, clip length, crop, watermark, sound, timed marks, crop versions and caption site. */
     static void projectLooks(ProjectImport.Run imp, Map<String, Object> in, Map<String, Object> b) {
-        for (String k : ProjectChecks.projectText()) {
+        for (String k : ProjectValidator.projectText()) {
             if (!in.containsKey(k) || in.get(k) == null) continue;
-            String bad = ProjectChecks.projectError(U.obj(k, in.get(k)));
+            String bad = ProjectValidator.projectError(U.obj(k, in.get(k)));
             if (bad != null) { imp.note("project." + k, "project → " + k, bad + ": left out."); continue; }
             b.put(k, in.get(k));
         }
@@ -101,7 +101,7 @@ final class ProjectImportSettings {
         if (in.containsKey("times")) { String bad = Config.timesError(in.get("times")); if (bad == null) b.put("times", in.get("times")); else imp.note("project.times", "project → times", "Timed marks: " + bad + ": its site's are used."); }
         if (in.containsKey("crops")) {   // (code review 2026-12-02 #20g) checked exactly as the project's save checks them
             Map<String, Object> chk = U.obj("crops", in.get("crops"));
-            String bad = in.get("crops") instanceof List ? ProjectChecks.cleanProjectCrops(chk) : "crops must be a list of at most 4 crop versions";
+            String bad = in.get("crops") instanceof List ? ProjectValidator.cleanProjectCrops(chk) : "crops must be a list of at most 4 crop versions";
             if (bad != null) imp.note("project.crops", "project → crops", "Crop versions: " + bad + " Left out.");
             else b.put("crops", chk.get("crops"));
         }

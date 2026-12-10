@@ -1,5 +1,7 @@
 package pixelstudios.web;
 
+import pixelstudios.videos.api.ProgressReport;
+import pixelstudios.videos.validation.ProgressReportValidator;
 import pixelstudios.videos.ClipExport;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
@@ -43,14 +45,16 @@ public final class Api {
             List<String> pp = q.parts();   // how a Compile is going: answered while the build holds the lock
             if (q.method().equals("GET") && pp.size() == 3 && pp.get(0).equals("reels") && pp.get(2).equals("progress")) return Resp.ok(Progress.get(pp.get(1)));
             if (q.method().equals("POST") && pp.size() == 3 && pp.get(0).equals("reels") && pp.get(2).equals("progress")) {   // the page: getting ready (voices, scenes), or stopped
-                Map<String, Object> b = q.body();
-                if (!List.of("preparing", "beat", "cancelled", "failed").contains(U.str(b, "state"))) return Resp.err(400, "state must be preparing, beat, cancelled or failed");
-                if (U.str(b, "state").equals("beat")) { Progress.beat(pp.get(1), U.str(b, "run")); return Resp.ok(Progress.get(pp.get(1))); }   // still there (the answer says if it was cancelled meanwhile)
-                if (U.str(b, "state").equals("preparing") && Progress.takenByOther(pp.get(1), U.str(b, "run")))
+                ProgressReport report = ProgressReport.of(q.body());
+                String bad = ProgressReportValidator.error(report);
+                if (bad != null) return Resp.err(400, bad);
+                String video = pp.get(1);
+                if (report.state().equals("beat")) { Progress.beat(video, report.run()); return Resp.ok(Progress.get(video)); }   // still there (the answer says if it was cancelled meanwhile)
+                if (report.state().equals("preparing") && Progress.takenByOther(video, report.run()))
                     return Resp.err(409, "This video is already being made (in the build queue, building, or getting ready in another page). Wait for it, or cancel it on the Compiling page.");
-                if (U.str(b, "state").equals("preparing")) Progress.preparing(pp.get(1), U.str(b, "now"), U.num(b, "percent"), U.list(b.get("steps")), U.str(b, "run"));
-                else if (U.str(b, "state").equals("cancelled")) Progress.cancel(pp.get(1));
-                else Progress.failed(pp.get(1), U.truthy(b, "error") ? U.str(b, "error") : "Stopped", U.list(b.get("steps")));
+                if (report.state().equals("preparing")) Progress.preparing(video, report.now(), report.percent(), report.steps(), report.run());
+                else if (report.state().equals("cancelled")) Progress.cancel(video);
+                else Progress.failed(video, report.error(), report.steps());
                 return Resp.ok(Progress.get(pp.get(1)));
             }
             Resp bq = Builds.route(q);   // the build queue: answered while a build runs

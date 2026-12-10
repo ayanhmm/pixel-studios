@@ -1,0 +1,27 @@
+package pixelstudios.catalog.validation;
+
+import pixelstudios.catalog.api.CropBox;
+import pixelstudios.util.U;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/** Whether a picture can be cropped to the box sent. */
+public final class CropBoxValidator {
+    private CropBoxValidator() {}
+
+    /** picture: the Catalog's entry; the problem, or null. */
+    public static String error(Map<String, Object> e, Map<String, Object> body) {
+        CropBox box = CropBox.of(body);
+        double x = box.x(), y = box.y(), w = box.w(), h = box.h();
+        if (!(body.get("w") instanceof Number) || !(body.get("h") instanceof Number) || x < 0 || y < 0 || w < 0.02 || h < 0.02 || x + w > 1.0001 || y + h > 1.0001) return "the box is {x, y, w, h} in parts of the picture";
+        String file = U.str(e, "file").toLowerCase(Locale.ROOT);
+        if (!file.startsWith("media/images/library/")) return "only pictures in Catalog → Images are cropped";
+        if (!U.str(e, "lottie").isEmpty() || !(file.endsWith(".svg") || file.endsWith(".png"))) return "only SVG and PNG pictures are cropped";
+        if (!U.list(e.get("rig")).isEmpty()) return "rigged pictures aren't cropped (their parts turn about fixed points): they're measured instead";
+        for (Object t : U.list(e.get("tags"))) if (List.of("place", "background").contains(String.valueOf(t))) return "places and backgrounds aren't cropped";
+        for (Object t : U.list(e.get("tags"))) if (String.valueOf(t).equals("component")) return "components aren't cropped (they're drawn where they sit on a character: clothes, a hat, a beard)";
+        if (Boolean.FALSE.equals(e.get("transparent"))) return "it has a background, so it isn't cropped";
+        return null;
+    }
+}

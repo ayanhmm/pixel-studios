@@ -24,8 +24,6 @@ final class LayoutGuardTests {
     private static final Set<String> BOTTOM = Set.of("util", "config", "http");
     /** What an api package (a package's own interfaces and records) may use of the studio. */
     private static final Set<String> FOR_API = Set.of("util", "http");
-    /** Two-way pairs still there, to be removed by giving those packages an api package. */
-    private static final Set<String> KNOWN_PAIRS = Set.of("ai <-> catalog", "videos <-> voices");
 
     static void layoutGuard(Ctx ctx) throws Exception {
         // the guard reads references the way javac would: comments and text don't count, a full name does
@@ -57,7 +55,7 @@ final class LayoutGuardTests {
         }
         for (String a : uses.keySet())
             for (String b : uses.get(a))
-                if (a.compareTo(b) < 0 && uses.getOrDefault(b, Set.of()).contains(a) && !KNOWN_PAIRS.contains(a + " <-> " + b))
+                if (a.compareTo(b) < 0 && uses.getOrDefault(b, Set.of()).contains(a))
                     problems.add("the packages " + a + " and " + b + " use each other; dependencies go one way");
         Sources.live().forEach((path, lines) -> {
             if (lines > MOST_LINES) problems.add(path + " is " + lines + " lines; split it (at most " + MOST_LINES + ")");
