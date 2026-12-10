@@ -253,7 +253,7 @@ def t_turn_axis(ctx):
     d = ok(f"/api/images/{rigged['id']}", {"moves": {"custom": [{"movement": good["id"], "steps": [{"part": "whole", "kind": "spin", "axis": "round", "once": True}]}]}})
     assert d["moves"]["custom"][0]["steps"][0]["axis"] == "round", d.get("moves")
     # both players and the form know it
-    app, p3 = page_source(), (ROOT / "user-additional-features" / "3d player" / "page" / "ps3d.js").read_text()
+    app, p3 = page_source(), "".join(p.read_text() for p in sorted((ROOT / "user-additional-features" / "3d player" / "page" / "runtime").glob("*.js")))
     assert "function coinFrames(" in app and 'class="mf-axis"' in app and "keyValAt(st.keys, u, \"deg\", st.hold)" in app, "page"
     assert 'st.axis === "sideways") roll += turnBy' in p3 and "mover.rotation.z = -roll" in p3 and "keyAt(st.keys, p, \"deg\", st.hold)" in p3, "3D player"
     ok(f"/api/images/{rigged['id']}?force=1", method="DELETE")

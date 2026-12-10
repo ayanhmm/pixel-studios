@@ -33,7 +33,7 @@ shrugging, punching, kicking, crouching, kneeling and dancing.
 **Grown-up parts** (`breast-l/-r`, `seat-l/-r`, `pelvis`; keys `y` up is minus, `swing`, `deg`): only on a character built by 3D characters
 with `age` 25 or more, read from inside its `.glb` (`PS3D.grownUp`). On anyone else (younger, or a model of unknown age) the whole of any
 movement that uses them is skipped, and such a picture isn't offered it. **Pec bounce**, **Pelvic bounce** and **Pretty walk** use them.
-Keep this rule when adding movements: it is enforced in `page/ps3d.js`, not only in the menus.
+Keep this rule when adding movements: it is enforced in `page/runtime/model.js`, not only in the menus.
 
 **Belt and collar** (2026-12-04): parts `belt` (drawn round the waist, to the outline of the clothes; each side rides with that hand) and
 `collar` (the clothes' own collar, pulled towards a hand near it). A keys step with `deg` 1 turns either on.
@@ -73,7 +73,7 @@ The player itself owns the **🧱 Make a prop** form (`page/prop-form.js`) and a
 |---|---|
 | `addon.json` | id `3d-player`, its server class, scripts and styles |
 | `server/Player3dAddOn.java` | upload (`POST /api/3d-player/upload`), add or replace a model (`POST /api/3d-player/models`), list (`GET`), and putting the player inside a scene about to be rendered |
-| `page/ps3d.js` | the runtime (plain script; also goes inside rendered scenes): load, frame, pose, move, talk, `seek(t)` |
+| `page/runtime/` | the runtime (plain scripts; also go inside rendered scenes): load, frame, pose, move, talk, `seek(t)` |
 | `page/3d-player.js` | the studio's part: import with a poster, the page, what a scene's picture carries |
 | `page/prop-form.js` | the 🧱 Make a prop form shared by the prop makers (engine choice, sliders from the recipe, preview, Save as a 3D thing) |
 | `user-accessible-features/` | the three add-ons above |
@@ -92,7 +92,7 @@ Cards inside cards, each with ← Back (and a ← Back on the maker it opens):
 A card whose add-on isn't installed still shows, and says to contact the app administrator. The menu is `M3D` in `static/app.js`; the drawing form is `page/prop-draw.js`.
 
 ### Named parts (2026-12-10)
-In **Draw a prop** each shape can have a **Part name** (lid, handle…). Shapes with the same name make one part. The `.glb` marks those nodes (`extras.psPart`), and the runtime (`ps3d.js`) groups them into one part that turns about its own middle: a movement step with `"part": "lid"` moves it (deg, swing, twist), and the name is listed with the model's joints. Words movements already use (body, whole, mouth…) get "-part" added.
+In **Draw a prop** each shape can have a **Part name** (lid, handle…). Shapes with the same name make one part. The `.glb` marks those nodes (`extras.psPart`), and the runtime (`page/runtime/`) groups them into one part that turns about its own middle: a movement step with `"part": "lid"` moves it (deg, swing, twist), and the name is listed with the model's joints. Words movements already use (body, whole, mouth…) get "-part" added.
 
 **Turns around (2026-12-10):** a named part turns about its middle, or about its top, bottom, left or right edge, like a hinge (the form's **Turns around**; `extras.psPivot` in the `.glb`, one per part). A door: left edge and `twist`; a lid: left or right edge and `deg` (a minus value turns the other way).
 

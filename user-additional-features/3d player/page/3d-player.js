@@ -1,5 +1,5 @@
 // The 3D player's part of the studio's page (2026-12-03): import a .glb as a picture (with a poster made from the same view the
-// player draws), a page that shows each 3D model alive, and what a scene needs to play one. The runtime itself is ps3d.js (it also
+// player draws), a page that shows each 3D model alive, and what a scene needs to play one. The runtime itself is runtime/ (it also
 // goes inside each scene that is rendered). Registers what it offers in ADDONS["3d-player"]. Names start with p3 so they never
 // meet app.js's.
 

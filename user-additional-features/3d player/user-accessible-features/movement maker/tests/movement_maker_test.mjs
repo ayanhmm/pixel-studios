@@ -10,7 +10,7 @@ fs.writeFileSync(gltf, fs.readFileSync(path.join(vendor, "GLTFLoader.js"), "utf8
 const THREE = await import(pathToFileURL(three)), { GLTFLoader } = await import(pathToFileURL(gltf));
 const ctx = { console, ADDONS: {}, S: { images: [] }, document: { addEventListener() {} } }; ctx.window = ctx; vm.createContext(ctx);
 ctx.TextEncoder = TextEncoder; ctx.TextDecoder = TextDecoder; ctx.WebAssembly = WebAssembly;
-for (const f of [path.join(player, "ps3d.js"), path.join(page, "clip-retarget.js"), path.join(page, "bonedry-web.js")]) vm.runInContext(fs.readFileSync(f, "utf8"), ctx, { filename: path.basename(f) });
+for (const f of [...["three-loader", "skeleton-names", "face-and-keys", "wearables", "model", "orbit", "scene-driver"].map((p) => path.join(player, "runtime", `${p}.js`)), path.join(page, "clip-retarget.js"), path.join(page, "bonedry-web.js")]) vm.runInContext(fs.readFileSync(f, "utf8"), ctx, { filename: path.basename(f) });
 vm.runInContext("this.t = { PS3D, p3cRetarget, p3cRigOf, P3C_RIGS, p3bEngine, p3bScript, p3bMake, P3B_TYPES }", ctx);
 const { PS3D, p3cRetarget, p3cRigOf, P3C_RIGS, p3bEngine, p3bScript, p3bMake, P3B_TYPES } = ctx.t;
 PS3D.lib = async () => ({ THREE, GLTFLoader }); PS3D.fetchSrcs = async () => ({});

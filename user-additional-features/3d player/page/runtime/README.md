@@ -1,0 +1,11 @@
+# The 3D player's runtime
+
+Plain scripts, loaded in this order by the studio's page (`addon.json`), by `look.html`, and joined into each rendered 3D scene by `server/Player3dAddOn.java`: a new part goes in all three.
+
+- `three-loader.js`
+- `skeleton-names.js`
+- `face-and-keys.js`
+- `wearables.js`
+- `model.js`
+- `orbit.js`
+- `scene-driver.js`

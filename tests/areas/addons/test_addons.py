@@ -207,7 +207,7 @@ def t_addons_3d(ctx):
     st = state()
     by = {a["id"]: a for a in st.get("addons", [])}
     assert {"3d-player", "3d-characters"} <= set(by) and not by["3d-player"].get("problem") and not by["3d-characters"].get("problem"), st.get("addons")
-    assert by["3d-player"]["scripts"] == ["/addons/3d-player/page/ps3d.js", "/addons/3d-player/page/3d-player.js", "/addons/3d-player/page/prop-form.js", "/addons/3d-player/page/prop-draw.js"], by["3d-player"]["scripts"]
+    assert by["3d-player"]["scripts"] == ["/addons/3d-player/page/runtime/three-loader.js", "/addons/3d-player/page/runtime/skeleton-names.js", "/addons/3d-player/page/runtime/face-and-keys.js", "/addons/3d-player/page/runtime/wearables.js", "/addons/3d-player/page/runtime/model.js", "/addons/3d-player/page/runtime/orbit.js", "/addons/3d-player/page/runtime/scene-driver.js", "/addons/3d-player/page/3d-player.js", "/addons/3d-player/page/prop-form.js", "/addons/3d-player/page/prop-draw.js"], by["3d-player"]["scripts"]
     base = f"http://127.0.0.1:{PORT}"
     for u in by["3d-player"]["scripts"] + by["3d-characters"]["scripts"] + ["/addons/3d-player/page/vendor/three.module.js", "/addons/3d-player/page/vendor/GLTFLoader.js", "/addons/3d-player/page/vendor/BufferGeometryUtils.js"]:
         assert urllib.request.urlopen(base + u).status == 200, u
@@ -229,7 +229,7 @@ def t_addons_3d(ctx):
     soft = re.compile(r"^(breast-[lr]|seat-[lr]|pelvis)$")
     assert {i for i, m in mv.items() if any(soft.match(s["part"]) for s in m.get("steps", []))} == {"m3d-pec-bounce", "m3d-pelvic", "m3d-walk-pretty"}
     assert {"breast-l", "seat-r", "pelvis"} <= {a["id"] for a in state()["aspects"]}
-    assert "&& !grown) continue;" in (ROOT / "user-additional-features/3d player/page/ps3d.js").read_text()   # (the drawing loop: needs a screen to run)
+    assert "&& !grown) continue;" in "".join(p.read_text() for p in sorted((ROOT / "user-additional-features" / "3d player" / "page" / "runtime").glob("*.js")))   # (the drawing loop: needs a screen to run)
     node = shutil.which("node")
     if node:   # the player's rules run for real: who is grown up, walking in, sounds
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:

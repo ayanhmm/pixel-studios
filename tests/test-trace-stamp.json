@@ -3,7 +3,7 @@
 "abc_tunes": "a0f57d29aad08d03",
 "accounts": "c17c5525c4c562e3",
 "addons": "e116a9755380ad0c",
-"addons_3d": "b3b216f54a077cfa",
+"addons_3d": "ff014a594b5d03c9",
 "autopilot": "2b528b85365282d5",
 "autopilot_missing_group": "ed08f6babdf8cffe",
 "backup": "37e09b3478a4c130",
@@ -145,7 +145,7 @@
 "to_project": "aa6ee1cebb874e17",
 "tool_only": "0090639b396aebe5",
 "transparency": "ff7e168ad4a968b3",
-"turn_axis": "1a3c64418f10d3c7",
+"turn_axis": "c1e713dbafd9ef6f",
 "variants": "a1f3b24241433eb4",
 "variants_migrate": "9116bc02a5a9a581",
 "versions": "8e7a26b818650182",
@@ -289,8 +289,8 @@
 "OpenverseSoundsAddOn.java": "6268d8275ef664c2",
 "Overlaps.java": "c3f75acfdfa4d8ae",
 "OwnVoice.java": "03697cc3537a1f9b",
-"Player3dAddOn.java": "9cff88e68359ae40",
-"Player3dMovements.java": "1bb5edf035e1131d",
+"Player3dAddOn.java": "2f8fd506ba1236e0",
+"Player3dMovements.java": "046f18763f53feca",
 "Poses.java": "6acd0caa1279cadb",
 "Posts.java": "b6cb0e12fe5670b9",
 "Progress.java": "5d1bfe1d0bb5c85b",
@@ -353,6 +353,6 @@
 "YouTube.java": "afb40cb5763d6e50",
 "YouTubeAddOn.java": "330e97bc4ce705e1"
 },
-"made_full": 1796881998.516385,
-"partials": 2
+"made_full": 1796884058.577931,
+"partials": 0
 }

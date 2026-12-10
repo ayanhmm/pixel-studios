@@ -187,7 +187,7 @@ final class Player3dMovements {
                 steps(k("body", 1.2, "y", 0, 0, 0.25, 2.4, 0.5, 0, 0.75, 2.4, 1, 0), k("spine", 1.2, "deg", 0, -9, 0.5, 9, 1, -9), k("head", 1.2, "deg", 0, 7, 0.5, -7, 1, 7),
                     k("arm-r", 1.2, "deg", 0, -20, 0.5, -115, 1, -20), k("arm-l", 1.2, "deg", 0, 115, 0.5, 20, 1, 115), k("forearm-r", 1.2, "swing", 0, -80, 0.5, -45, 1, -80), k("forearm-l", 1.2, "swing", 0, -45, 0.5, -80, 1, -45),
                     k("shin-l", 1.2, "swing", 0, 4, 0.25, 26, 0.5, 4, 1, 4), k("shin-r", 1.2, "swing", 0, 4, 0.5, 4, 0.75, 26, 1, 4))),
-            // the chest, seat and hips: only a character built aged 25 or more plays these (page/ps3d.js)
+            // the chest, seat and hips: only a character built aged 25 or more plays these (page/runtime/model.js)
             m("m3d-pec-bounce", "Pec bounce", "3D, grown-up built characters only: the chest goes up and down one side at a time, right, left, right.", "always", false,
                 List.of(k("breast-r", 0.9, "y", 0, 0, 0.14, -2.3, 0.3, 0.5, 0.42, 0, 1, 0), late(k("breast-l", 0.9, "y", 0, 0, 0.14, -2.3, 0.3, 0.5, 0.42, 0, 1, 0), 0.5))),
             m("m3d-pelvic", "Pelvic bounce", "3D, grown-up built characters only: the hips rock and the crotch goes up and down, knees giving a little. A dance move.", "always", false,

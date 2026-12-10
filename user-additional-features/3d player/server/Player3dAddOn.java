@@ -28,6 +28,9 @@ import java.util.regex.Pattern;
  * inside it ({@link AddOns.SceneHtml}), because the renderer takes one HTML page and nothing else.
  */
 public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
+    /** page/runtime/'s scripts, in the order they load: a rendered scene gets them joined. */
+    private static final java.util.List<String> RUNTIME = java.util.List.of("three-loader", "skeleton-names", "face-and-keys", "wearables", "model", "orbit", "scene-driver");
+
     public Player3dAddOn() {}
 
     static final long MAX_MODEL = 60_000_000;
@@ -218,7 +221,9 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
             models.append(models.length() > 1 ? "," : "").append('"').append(e.getValue()).append("\":\"").append(b64(Path.of(e.getKey()))).append('"');
         models.append('}');
         String b64 = "{\"three\":\"" + b64(page.resolve("vendor/three.module.js")) + "\",\"gltf\":\"" + b64(page.resolve("vendor/GLTFLoader.js")) + "\",\"bgu\":\"" + b64(page.resolve("vendor/BufferGeometryUtils.js")) + "\"}";
-        String runtime = Files.readString(page.resolve("ps3d.js")).replace("</script", "<\\/script");
+        StringBuilder code = new StringBuilder();
+        for (String part : RUNTIME) code.append(Files.readString(page.resolve("runtime/" + part + ".js"))).append('\n');
+        String runtime = code.toString().replace("</script", "<\\/script");
         long total = (long) models.length() + b64.length() + runtime.length() + out.length();   // (code review 2026-12-08 #35)
         if (total > RENDER_MAX)
             throw new IOException("the scene's 3D characters are too big to render together (" + mb(total) + " MB packed; the renderer takes " + mb(RENDER_MAX)

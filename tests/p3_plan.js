@@ -7,7 +7,7 @@ const ctx = { console, ADDONS: {}, S: { images: [] }, document: { addEventListen
   typeFits: () => true, moveSteps: (m) => { const x = movements.find((y) => y.id === m.movement); return x && { steps: x.steps, when: x.when, once: x.once }; } };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["ps3d.js", "3d-player.js"]) vm.runInContext(fs.readFileSync(path.join(__dirname, "../user-additional-features/3d player/page", f), "utf8"), ctx, { filename: f });
+for (const f of [...["three-loader", "skeleton-names", "face-and-keys", "wearables", "model", "orbit", "scene-driver"].map((p) => `runtime/${p}.js`), "3d-player.js"]) vm.runInContext(fs.readFileSync(path.join(__dirname, "../user-additional-features/3d player/page", f), "utf8"), ctx, { filename: f });
 vm.runInContext("this.t = { p3Plan, p3IsWalk, p3Grown, p3Soft, PS3D }", ctx);
 const { p3Plan, p3IsWalk, p3Grown, p3Soft, PS3D } = ctx.t, of = (id) => movements.find((m) => m.id === id);
 

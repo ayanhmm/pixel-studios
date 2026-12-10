@@ -5,7 +5,7 @@
 // The method (worked out in a three.js test): line the two bodies up from the hips and head; aim each limb the way the source
 // limb points; a forearm follows the source bone's own long axis; a foot follows how far the source foot turned from rest;
 // the pelvis' bob is scaled by leg length. The result is then written as keys by solving, for each part, the turn / swing /
-// twist the player uses (see ps3d.js: turn about Z by -deg, about X by swing, then twist about the bone's own Y).
+// twist the player uses (see runtime/model.js: turn about Z by -deg, about X by swing, then twist about the bone's own Y).
 // Everything here only READS the clip: nothing in a file is run. Names start with p3c.
 
 // the rigs it knows: the source bones for each body role (sides are the BODY's own left and right). Keep every rig's names in this
