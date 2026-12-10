@@ -1,0 +1,5 @@
+{
+  "id": "huggingface-spaces-scoring",
+  "name": "Hugging Face scoring",
+  "what": "The open API for accuracy scores: any public scoring Space, listed in Connections → Scoring."
+}

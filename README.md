@@ -275,7 +275,7 @@ Every address outside your Mac that the app uses is in **`settings.txt`**, never
 videosite = Kling | https://app.klingai.com/global/ | About 66 free credits a day … watermark.
 ```
 
-The line's name says which page it's on: `videosite`, `clippingsite`, `captionsite`, `audiosite`, `imagesite` and `scoringsite` for websites, and `videoapi`, `clippingapi`, `captionapi`, `audioapi`, `imageapi` and `scoringapi` for open APIs (same format: name | address | note | download domains | plan; an open API can add a 6th part, its **Test address**, and a 7th, a JSON body to send with it, which makes the Test a POST, as a GraphQL API needs). The older names (`site`, `clipsite`, `capsite`, `scoresite`) still work. The built-in open APIs: Openverse (audio), Wikimedia Commons, LottieFiles and Openverse images (images), and the Hugging Face Spaces API (scoring).
+The line's name says which page it's on: `videosite`, `clippingsite`, `captionsite`, `audiosite`, `imagesite` and `scoringsite` for websites, and `videoapi`, `clippingapi`, `captionapi`, `audioapi`, `imageapi` and `scoringapi` for open APIs (same format: name | address | note | download domains | plan; an open API can add a 6th part, its **Test address**, and a 7th, a JSON body to send with it, which makes the Test a POST, as a GraphQL API needs). The older names (`site`, `clipsite`, `capsite`, `scoresite`) still work. The built-in open APIs: Openverse (audio), Wikimedia Commons, LottieFiles and Openverse images (images), and the Hugging Face Spaces API (scoring). (The built-in open APIs' lines are in the **open apis** add-on's own `settings.txt` files, not the studio's; a line you add to the studio's still works.)
 
 The 17 built-in sites: Kling, Seedance (Dreamina), PixVerse, Hailuo (MiniMax), Google Flow (Veo), Google Vids, Wan (Alibaba), Vidu, Krea, Leonardo, Pika, Luma Dream Machine, Runway, Higgsfield, Grok Imagine, Meta AI, Hedra.
 
@@ -437,7 +437,7 @@ Getting videos ready to be made by the studio itself, with a voice and a templat
 - **A scene's pictures and background live in its template pop-up** (2026-12-08): the clip editor's Images and BG tabs are now parts of the scene's ✎ template pop-up (Backgrounds → 🖼 This scene's; Staging → Element-wise → 🖼 Picture), for scenes made here from a template. Nothing stored changed. See *Where these are now* under Images in one scene.
 - **3D movements play as on a drawn character** (code review 2026-12-08): keys that start after 0 start from rest and come back to the first at the end, each key's ease (steady, smooth, speeding up, slowing down, snap, overshoot, ease) takes it to the next, and **x** / **y** follow amount and mirror. Of your 3D movements, *Jalwa collar step*, *Radhe throws the cigarette* and *Sultan wrestling step* use snap or overshoot, so they now snap and overshoot. A legs "swing" step (sideways on a 3D character) no longer counts as walking.
 - **Big 3D models:** a scene's renderer takes 20 MB in all. Adding a model that's too big for it says so (it still previews); making a scene with too much in it says why instead of "Connection reset".
-- **Move a 3D character in its preview** (2026-12-08): wherever a 3D character turns by hand (Catalog → Movements' play area, ✎ Edit → Movements, the 3D builder, the 3D player's page), drag up or down to move it, or Shift-drag (right-drag) to move it anywhere, then scroll to come closer to that part. Double-click puts it back. Only the preview: scenes are as before.
+- **Look round a 3D preview** (2026-12-10): every live 3D preview turns both ways, so you can see something from above or below too. See **3D objects** below.
 - **3D makers** (2026-12-09; since 2026-12-10 reached from Catalog → Images → Add images → **Make a 3D model**, with **Draw a prop** to build one from basic shapes, and the **Pixel Studios 3D character maker** moved in beside them): add-ons that live inside the 3D player, in `user-additional-features/3d player/user-accessible-features/`, each its own folder with its own README, tests and licence note; take one away and only its buttons go. **🎞 Make a movement** (movement maker; BoneDry, MIT) makes walk, run, jump, dodge roll, crouch-walk, sword swing, hit reaction and idle breathing from sliders, tries it on one of your 3D characters, and saves it as an ordinary 3D movement; it also imports a rigged `.glb` clip and brings eight ready clips (`m3d-clip-…`). **🧱 Make a prop** (prop maker, our own code: sword, shield, bow, spear, mace, gada, wheel, pillar, throne, crown, lamp; a new prop is a new recipe file) saves a 3D thing. The optional **Sculta prop maker** (GPL-3.0, kept apart: goblet, cogwheel, arched window, trident, vase) adds a second engine to the same form; **if the studio is ever shared or sold, leave that folder out or share under the GPL with source**. See the 3D player's README.
 - **More voice pieces** (2026-12-08): a scene's **Voice** tab has **More voice pieces**: up to 5 other audios (Catalog → Audios, voiceovers first) after its voice. Each starts **when the one before ends** (plus a gap) or at a **moment of the scene** (a word, someone coming in, an action ending…, plus seconds). Write what it says and its words are timed once, so the captions show it and the talking mouth follows it; with nothing written only the mouth moves. The scene's automatic length grows to fit; Compile mixes them in. Scenes without pieces are as before; Duplicate and export/import carry them (export names the audio). **Each piece has the same three ways as the scene's own voice** (later 2026-12-08): **✨ Generate** (speaks its words with the scene's voice or another voice card of the project, on this Mac's voice model), **⬆ Upload** (a sound file from your Mac) and **🎙 Voiceover** (record it in the voice studio). Whatever it makes is kept in Catalog → Audios and becomes that piece; **＋ Another voice piece** adds a new one (an unused voiceover of yours, never another scene's voice or piece, else an empty piece to make with one of the three; code review 2026-12-08 #20). A piece whose audio is gone shows **⚠ Its audio is gone** in its row, and Compile names it ("voice 2 of scene 3") and says to give it another audio or take it off (#22). A piece taken off no longer plays from its old timing. **Tidier (later 2026-12-08, Ayan):** the Voice tab is one list: the scene's own voice is **1** (▶, its name and what it is, 🎙 edit in the studio, ⟳ time its words, Needs remake), the pieces after it are 2, 3…; each row's three ways open behind its **✎** (the scene's voice shows them while it has none), so there's no shared Generate / Upload / Voiceover row any more.
 - **Named steps, one at a time** (2026-12-08): every step of a movement (Catalog → Movements, a picture's own movements, ways for kinds of picture) can have a **name** (optional, up to 40 characters, e.g. *wind up*). The steps show one at a time: a **Step** dropdown (searchable past 10) lists them as *1. wind up* or *2. arm-r · Swing*, with the count beside it; **＋ A step** adds one and shows it, deleting one shows the step before. Steps without a name play exactly as before. The movement editor now scrolls inside itself when it's taller than the window.
@@ -654,6 +654,33 @@ An SVG is saved as its **code** (cleaned like any other: no scripts, event handl
 - **The preview** shows a character waving and talking, a scene being revealed as a place, and an object on its own. **Add to my images** saves it as SVG code: a character rigged (each layer becomes its part, turning where it joins the body), a scene tagged *place, background*, an object tagged *thing*.
 
 **＋ → Build a character** is the quick way: a ready body (always the same shape and pose) where your choices swap the colours, hair, clothes and extras. It makes a rigged character without drawing: choose its skin, hair (short, long, braid, bun, curly, bald on top), hair colour, clothes (t-shirt, kurta, lab coat, top with a vest, saree drape, space suit) and their colours, and extras (shorts, glasses, bindi, moustache, beard). The preview beside the choices shows it waving and talking as it would in a scene. **Add to my images** keeps it in SVG and code images, tagged *character, person, rigged* (change the tags if you like).
+
+### 3D objects: make them, look round them, move them
+
+These need the **3D player** add-on (and the makers inside it).
+
+**Make one:** **Catalog → Images → Add images → Make a 3D model**. Each step has **← Back**.
+
+| Choose | Then | What you get |
+|---|---|---|
+| **Build from skeleton** | **Build a prop** | a ready prop (sword, shield, crown, lamp, pillar, throne…) that you change with sliders and colours |
+| | **Build a character** | a person: body, face, skin, hair, clothes |
+| **Draw from scratch** | **Draw a prop** | your own prop from boxes, cylinders, cones, balls and rings; **Sculta** can also cut one shape out of the others. Save it as a 3D thing, or as a recipe that then appears under Build a prop |
+| **Make a 3D movement** | **Build from skeleton** | a walk, run, jump, dodge roll, crouch-walk, sword swing, hit reaction or idle breathing, from sliders |
+| | **Import a clip file** | a movement from a `.glb` file with the bone names the dialog lists |
+
+A `.glb` you already have goes in with **Add images → Upload files → Choose 3D models**.
+
+**Moving parts of a drawn prop:**
+1. In **Draw a prop**, give a shape a **Part name** (*lid*, *door*, *handle*). Shapes with the same name make one part.
+2. Choose what it **Turns around**: its middle, or its top, bottom, left or right edge, like a hinge.
+3. In **Catalog → Templates → Movements → ＋ Add a movement**, choose **3D objects**, and move the part by its name. A lid hinged at its left or right edge opens with **turn** (a minus value turns the other way); a door hinged at its left edge opens with **twist**.
+
+**Looking round a preview:** drag with one finger to turn it (across, or up and down to see it from above or below), or use the **Horizontal** and **Vertical** sliders under it. Swipe with two fingers, or hold Shift and drag, to move it. Pinch, or use a mouse wheel, to come closer. Double-click puts it back. The **?** on the preview says the same. This only changes the preview.
+
+**The angle scenes use:** ✎ Edit → **🧊 View angle**, set Horizontal and Vertical, and save.
+
+**Ask an AI agent:** it can make props and movements (Auto-pilot asks you first, as your permissions say) and look at a 3D object from any side before using it.
 
 ### SVG characters: rigged, so they talk, blink, wave and walk
 
@@ -950,7 +977,7 @@ On each scene (🎙 Voice, when the voice is Expressive): **Emotion**, **Intensi
 
 ## Sound: music and voiceovers
 
-**Catalog → Audios** keeps your **music and voiceovers** (**Add audio files…**: MP3, M4A, WAV, AAC, OGG or FLAC, in `user-data/media/audio/`), each with a name and a note for its licence, and lists sites to find or make them (free music libraries, AI music, AI voices), with what their free plans allow. A track only plays when you press play.
+**Catalog → Audios** keeps your **music and voiceovers** (**Add audio files…**: MP3, M4A, WAV, AAC, OGG or FLAC, in `user-data/media/audio/`), each with a name and a note for its licence (the small buttons at the bottom of a sound's card open it in the voice studio, change what it was made from, or edit its details; hold the pointer over one to see which), and lists sites to find or make them (free music libraries, AI music, AI voices), with what their free plans allow. A track only plays when you press play.
 
 On a video's page, **Final video → Sound** mixes them in when it's built:
 - **The clips' own sound**: 0% (silent) to 200%.
@@ -1527,7 +1554,7 @@ The studio searches these free, open services for you, with no account, no key a
 | **[LottieFiles](https://lottiefiles.com)** | Thousands of free vector animations made by animators | Catalog → Images → ＋ Add → Online libraries | `lottieApi` (lottiefiles api) | Lottie Simple License |
 | **[Openverse images](https://openverse.org)** (WordPress) | Hundreds of millions of openly licensed photos and illustrations | Catalog → Images → ＋ Add → Online libraries | `openverseApi` (openverse api) | CC0, public domain, CC BY (others when you ask) |
 
-They're also listed in **Connections → Video**, **Connections → Audio** and **Connections → Images** under **Open APIs**, with the **Hugging Face Spaces API** in **Connections → Scoring**. Each library is a folder you can take out (see **Add-ons**); the **+** beside the **?** on those lists says whom to ask for more.
+They're also listed in **Connections → Video**, **Connections → Audio** and **Connections → Images** under **Open APIs**, with the **Hugging Face Spaces API** in **Connections → Scoring**. The other built-in open APIs are there too: background removal (BiRefNet, RemBG and others) and renderers (Shotstack, Remotion and others). All of them, libraries or not, are folders in `user-additional-features/open apis/` that you can take out (see **Add-ons**); the **+** beside the **?** on those lists says whom to ask for more.
 
 **How to use them:**
 1. Open the search box (each starts closed), type one or two words (*tiger*, *temple bells*, *moon*), and use the filters beside it.
@@ -1535,7 +1562,7 @@ They're also listed in **Connections → Video**, **Connections → Audio** and 
 3. Use it like any of your files: in a video's images, a scene, a thumbnail or a video's sound.
 4. **Credit:** where a licence asks for it (CC BY), copy the credit line into the caption or description. Even where it isn't needed (CC0, Lottie), crediting is kind.
 
-**How the studio talks to them:** your Mac's studio sends the searches and downloads (the page itself never does), only when you press Search or Save. Results show their previews straight from the service. Each service allows only so many searches in a while; if one says "too many", wait a minute. Their addresses live in `settings.txt` only, so a moved service can be fixed there without changing the app.
+**How the studio talks to them:** your Mac's studio sends the searches and downloads (the page itself never does), only when you press Search or Save. Results show their previews straight from the service. Each service allows only so many searches in a while; if one says "too many", wait a minute. Their addresses live in the `settings.txt` of their own folders only, so a moved service can be fixed there without changing the app.
 
 **Free tools inside the app** (not online services; credited here too): **lottie-web** by Airbnb (MIT licence) plays the animations; **HyperFrames** by HeyGen (Apache 2.0) turns scenes into video on this Mac (see **Local models**).
 
@@ -1626,7 +1653,7 @@ back into that exact place, then start with `./run.sh`.
 | 🎙 **Voice studio** | `voice studio/` | recording voiceovers, editing any voice, lyrics kept and timed with a voice, your own named voices (2026-12-08), a voice card's 🎛 Effects (without it, a card keeps its effects but they aren't put on its voices: the card and the scene's voice say so) | `./start.sh` in its folder (the studio on the voice studio's own `user-data/`, only its page, port 8791) |
 | 🎨 **Drawing desk** | `drawing desk/` | ＋ Make an SVG (skeleton builders, draw a character / scene / object), Edit → Drawing desk, expressions, 🎨 Draw it for variants, its page `/addon/drawing-desk` | `./start.sh` in its folder (the studio on the desk's own `user-data/`, only the desk, port 8792) |
 | 🧊 **3D player** | `3d player/` | 3D characters (.glb) as pictures that play in scenes: **Catalog → Images → Add images → Upload files → Choose 3D models**, ✎ Edit → Movements, moved by the same movements (head, arms, forearms, legs, shins), talking and blinking with their face shapes, rendered into the video; its page `/addon/3d-player` | `./start.sh` in its folder (port 8793) |
-| 🧍 **3D characters** | `3d characters/` | **Catalog → Images → Add images → Make a 3D model → Build a character** (or `/addon/3d-characters`): body, 260 shape sliders, skin, eyes, hair, clothes and pieces; saved as a 3D model (needs the 3D player and Python 3 with numpy); ✎ Edit reopens it | `./start.sh` in its folder (port 8787) |
+| 🧍 **3D characters** | `3d player/user-accessible-features/3d characters/` | **Catalog → Images → Add images → Make a 3D model → Build a character** (or `/addon/3d-characters`): body, 260 shape sliders, skin, eyes, hair, clothes and pieces; saved as a 3D model (needs the 3D player and Python 3 with numpy); ✎ Edit reopens it | `./start.sh` in its folder (port 8787) |
 | 🎞 **Film editor** | `film editor/` | **post production** (2026-12-08): a video's **🎬 Final video → 🎞 Post production** opens a timeline editor with its scenes, voices, sound effects and music as pieces to trim, split, move (a voice can run on into the next scene), fade, speed up, turn up or down; ⬇ Export makes the edit the Final video (the compiled one is kept); its page `/addon/film-editor` edits any files in projects of its own | `./start.sh` in its folder (the studio on the film editor's own `user-data/`, only its page, port 8790) |
 
 The five share `user-additional-features/addon-start.sh` (each folder's `start.sh` calls it).
@@ -1637,9 +1664,9 @@ buttons that copy a message for an agent say **"Agent autopilot cannot connect"*
 
 **Cover maker** (`cover maker/`, 2026-12-09) makes a video's YouTube thumbnail (1280×720) from its own frames, characters and title, laid out by a **cover template** (built in: Big title, Hero and title, Face-off, Bottom band, The whole cast; ＋ Save as my template keeps your own in `user-data/cover-maker/templates/`). Its second way, **🎬 From a scene template**, makes the cover from a still of one of the video's scenes, drawn by the studio's own scene drawing at a moment you pick (the whole scene with blurred sides for a vertical video, or filling the cover), the title on top. Open it from a video's **Branding → YouTube thumbnail → 🎨 Cover maker…**; **Use as the thumbnail** saves it as the video's thumbnail, and ↶ undo brings the old one back. Without the folder the button only says who to ask. On its own: `./start.sh` in its folder (port 8788), making a cover from pictures on this Mac and downloading it. See its README.
 
-**Open APIs** (the free online libraries) are add-ons too, all in **`user-additional-features/open apis/`**, with no
+**Open APIs** (the free online libraries, and the open APIs Connections lists for scoring, background removal and rendering) are add-ons too, all in **`user-additional-features/open apis/`**, with no
 window of their own. `open apis/` holds what every one needs (the search box); in `user-accessible-apis/` is one folder
-per API (`wikimedia commons api/`, `openverse api/`, `lottiefiles api/`) with what that API needs, and in its
+per API (`wikimedia commons api/`, `openverse api/`, `lottiefiles api/`, `hugging face spaces api/`, `renderer apis/`) with what that API needs, and in its
 `user-accessible-api-functionalities/` one folder per thing it gives (`pictures/`, `videos/`, `sounds/`, `animations/`).
 All of theirs is in there: code, styles, web addresses (`settings.txt`), Connections cards and logos. Take out an API or
 one functionality and its card under **Online libraries**, its **Generate** choice and its Connections card are gone;

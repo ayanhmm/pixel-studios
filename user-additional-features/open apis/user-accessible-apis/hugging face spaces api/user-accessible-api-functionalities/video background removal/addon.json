@@ -1,0 +1,5 @@
+{
+  "id": "huggingface-spaces-video-removal",
+  "name": "Hugging Face video background removal",
+  "what": "Open models that take a video's background away, listed in Connections → Video based → Background removal."
+}

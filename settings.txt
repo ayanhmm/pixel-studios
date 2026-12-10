@@ -9,6 +9,8 @@ host = pixelstudios.localhost
 port = 8765
 
 # ---------------------------------------------------------------- site catalog
+# The built-in OPEN APIs aren't here: they're in the open apis add-on
+# (user-additional-features/open apis/user-accessible-apis/<api>/settings.txt), so taking a folder out takes them away.
 # scoringsite: sites that rate a generation (a picture, a video, a sound) against what it was meant to show, shown in
 # Connections > Scoring. Not used by projects yet. Each note starts with what it scores (Images, Video, Audio). Free
 # Hugging Face Spaces can sleep, move or break: their state was checked on 2026-11-28.
@@ -20,7 +22,6 @@ scoringsite = HPSv2 | https://huggingface.co/spaces/xswu/HPSv2 | Images: Human P
 scoringsite = VBench Leaderboard | https://huggingface.co/spaces/Vchitect/VBench_Leaderboard | Video: the standard benchmark of video models (subject consistency, motion, prompt following…). It compares models, not single clips: run VBench yourself to score your own. Running when checked. | huggingface.co,hf.space | free
 scoringsite = VideoScore 2 | https://huggingface.co/spaces/TIGER-Lab/VideoScore2 | Video: rates a generated video and its prompt (visual quality, text alignment, physical sense). Not running when checked (configuration error). | huggingface.co,hf.space | free
 scoringsite = Audiobox Aesthetics | https://huggingface.co/spaces/facebook/audiobox-aesthetics | Audio (speech, music, sound): Meta's scores for enjoyment, usefulness, production complexity and production quality (no prompt needed). Running when checked; its Gradio API answers without an account. | huggingface.co,hf.space | free
-scoringapi = Hugging Face Spaces API | https://huggingface.co/docs/hub/spaces-sdks-gradio | Images, Video, Audio: every public Hugging Face Space (a Gradio app, like the scorers above) also answers a free API with no account: its page's "Use via API" link lists the calls (for example with the gradio_client Python package). Free GPU time is limited per day. | huggingface.co,hf.space | free | https://huggingface.co/api/spaces?search=clipscore&limit=1
 
 # The built-in AI video sites you can pick for a project. One per line:
 #   videosite = Name | address the studio opens | what the free plan gives (shown in the app) | extra download domains | plan
@@ -97,10 +98,6 @@ removalsite = Fotor | https://www.fotor.com/features/background-remover/ | Backg
 removalsite = Picsart | https://picsart.com/background-remover/ | Background remover; free with an account, Plus for more. | picsart.com | free + paid
 removalsite = Canva background remover | https://www.canva.com/features/background-remover/ | One click in Canva's editor; a Canva Pro feature. | canva.com | paid
 removalsite = Background remover in the browser | https://huggingface.co/spaces/Xenova/remove-background-web | Runs the model in your own browser (Transformers.js): the picture never leaves your Mac. Free. Running when checked. | huggingface.co,hf.space | free
-removalapi = BiRefNet | https://huggingface.co/spaces/ZhengPeng7/BiRefNet_demo | The most accurate open model (MIT licence), as a free Hugging Face Space: its Gradio API answers without an account (the page's "Use via API"). Running when checked; free GPU time is limited. | huggingface.co,hf.space | free | https://huggingface.co/api/spaces/ZhengPeng7/BiRefNet_demo
-removalapi = Background Removal (not-lain) | https://huggingface.co/spaces/not-lain/background-removal | BiRefNet as a popular free Space (MIT); Gradio API without an account. Running when checked. | huggingface.co,hf.space | free | https://huggingface.co/api/spaces/not-lain/background-removal
-removalapi = RemBG | https://huggingface.co/spaces/KenjieDec/RemBG | rembg's open models (u2net, isnet) as a free Space; Gradio API without an account. Running when checked. | huggingface.co,hf.space | free | https://huggingface.co/api/spaces/KenjieDec/RemBG
-removalapi = BRIA RMBG 2.0 | https://huggingface.co/spaces/briaai/BRIA-RMBG-2.0 | Very good on hair and edges, but its model is for non-commercial use only: not for monetised videos. Free Space, Gradio API without an account. Running when checked. | huggingface.co,hf.space | free | https://huggingface.co/api/spaces/briaai/BRIA-RMBG-2.0
 
 # ---------------------------------------------------------------- video background removal
 # Websites and open APIs that take a VIDEO's background away (transparent, green or a new background). Shown under
@@ -115,27 +112,16 @@ videoremovalsite = Cutout.pro | https://www.cutout.pro/remove-video-background |
 videoremovalsite = VideoBGRemover | https://videobgremover.com/ | Removes or replaces video backgrounds, exporting MP4, WebM/MOV with transparency, PNG sequence or GIF, up to 2 hours per video. AI removal is a one-time purchase from 5 USD (credits last a year); a free price check, short previews and a free in-browser green-screen keyer. | | paid
 videoremovalsite = FlexClip | https://www.flexclip.com/tools/ai-video-background-remover | AI removes the video background automatically, at 0.4 credit per second of video. The free plan has a few AI credits and 720p exports with FlexClip branding. | | free + paid
 videoremovalsite = Canva | https://www.canva.com/pro/video-background-remover/ | Canva's Video Background Remover, which replaced Unscreen. A Canva Pro (or Teams, Education, Nonprofit) feature, not on the free plan. | | paid
-videoremovalapi = BiRefNet Video Background Removal | https://huggingface.co/spaces/innova-ai/video-background-removal | Removes a video's background with BiRefNet (or its lite model) and puts in a colour (green by default), a picture or a video. MIT licence (commercial use is fine); running when checked. Free Space, Gradio API without an account. | huggingface.co,hf.space | free | https://huggingface.co/api/spaces/innova-ai/video-background-removal
-videoremovalapi = Remove Video Background (InSPyReNet) | https://huggingface.co/spaces/amirgame197/Remove-Video-Background | The transparent-background (InSPyReNet) model, fast or normal mode, giving a coloured or transparent WebM. The Space states no licence (the model's package is MIT); running when checked. Free Space, Gradio API without an account. | huggingface.co,hf.space | free | https://huggingface.co/api/spaces/amirgame197/Remove-Video-Background
-videoremovalapi = MatAnyone | https://huggingface.co/spaces/PeiqingYang/MatAnyone | Mark the person on the first frame and it gives the foreground and an alpha matte video. Its licence (S-Lab 1.0) is non-commercial only: not for monetised videos. Running when checked. | huggingface.co,hf.space | free | https://huggingface.co/api/spaces/PeiqingYang/MatAnyone
 
 # ---------------------------------------------------------------- renderers
 # Renderers turn a described scene (a JSON timeline, a template, HTML or code) into a finished video, unlike the
 # generators above that make video from words. Shown under Connections > Video based > Renderers (HyperFrames on this
 # Mac is there too). Checked on each tool's own pricing, licence or docs page on 2026-11-30; free plans change often.
 rendersite = Shotstack | https://shotstack.io | Renders video from a JSON timeline, through a web editor or the API. 10 free credits (about 10 minutes) for 30 days at signup; no card.
-renderapi = Shotstack API | https://shotstack.io/docs/api/ | JSON timeline to video. The sandbox renders free with a watermark, at most 10 minutes each, and needs at least 1 credit. 10 signup credits for 30 days; no card.
 rendersite = Creatomate | https://creatomate.com | Renders video from templates made in its web editor, or from JSON. Free: 50 credits, no card (about 7 credits per 30 s 720p video); free renders capped at 480 px.
-renderapi = Creatomate API | https://creatomate.com/docs/api/introduction | Renders a template or a JSON source to video through REST. Same free 50 credits, no card; free output capped at 480 px.
-renderapi = JSON2Video | https://json2video.com/docs/v2/ | Renders a JSON timeline to video. Free: 600 credits (1 credit = 1 second, about 10 minutes) with a watermark; no card. Its page doesn't say if they renew monthly.
-renderapi = Editframe | https://www.editframe.com | Renders HTML and web components to video, in the browser or with a CLI. Free for teams of up to 3, no account, local renders not metered; cloud rendering is paid.
-renderapi = Remotion | https://www.remotion.dev/docs/ | Open source: React code to video, rendered on your Mac. Free for individuals and companies of up to 3. Cloud rendering runs in your own AWS account (you pay AWS).
-renderapi = Rendi | https://www.rendi.dev | Runs FFmpeg commands in the cloud through an API. Free plan: 50 GB processing a month, 1 min per command. A card is needed to verify you but isn't charged.
 rendersite = Placid | https://placid.app | Fills image and video templates with text and images, in its web app or through the API. Free trial: a few credits, no card; test-mode previews are free but watermarked.
 rendersite = Bannerbear | https://www.bannerbear.com | Fills image, video and animation templates through an API or no-code tools. Free trial: 30 API credits (animation 2 credits a second), up to 3 templates; no card.
 rendersite = Kapwing templates | https://www.kapwing.com | Web video editor with templates. Free plan: unlimited exports up to 4 minutes long, 720p, with a Kapwing watermark.
-renderapi = Revideo | https://github.com/redotvideo/revideo | Open source (MIT): TypeScript scenes to video, rendered locally in a headless browser. Free to self-host.
-renderapi = Motion Canvas | https://motioncanvas.io/docs/ | Open source (MIT): TypeScript animations with a live editor, exported to video on your Mac with its FFmpeg plugin. Free.
 
 # ---------------------------------------------------------------- audio sites
 # Music and voiceovers for a video's Components > Audio. Download from the site, then add the file in Catalog > Audios.

@@ -1,7 +1,8 @@
 # Open APIs
 
-Free online libraries (no account or key). Everything of theirs is in this folder; the studio has only the slot they plug
-into (`AddOns.OpenApi`, the **Online libraries** tab).
+Every built-in open API: the free online libraries (no account or key; searched in the studio, through the slot
+`AddOns.OpenApi`, the **Online libraries** tab), and (2026-12-10) the open APIs that are only listed in Connections, for
+scoring, background removal and rendering (a `settings.txt` of cards, no code).
 
 ```
 open apis/                      what every API needs: the search box (page/)
@@ -17,6 +18,12 @@ open apis/                      what every API needs: the search box (page/)
     lottiefiles api/            lottieApi
       user-accessible-api-functionalities/
         animations/
+    hugging face spaces api/    cards only
+      user-accessible-api-functionalities/
+        scoring/
+        picture background removal/
+        video background removal/
+    renderer apis/              cards only: Shotstack, Creatomate, JSON2Video, Editframe, Remotion, Rendi, Revideo, Motion Canvas
 ```
 
 **Take out any API folder, or any one functionality, and restart the studio:** its card under ＋ Add → Online libraries,

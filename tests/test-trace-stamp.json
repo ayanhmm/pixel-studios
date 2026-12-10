@@ -2,9 +2,9 @@
 "groups": {
 "abc_tunes": "286ae54855fc65ea",
 "accounts": "c17c5525c4c562e3",
-"addons": "df54526d16f19e7c",
+"addons": "8003895d5d5c7035",
 "addons_3d": "b3b216f54a077cfa",
-"autopilot": "621c2eafc7862f91",
+"autopilot": "2b528b85365282d5",
 "autopilot_missing_group": "ed08f6babdf8cffe",
 "backup": "37e09b3478a4c130",
 "basics": "cfb2278b96fe8bca",
@@ -182,14 +182,14 @@
 "ApImageTools.java": "f10da542f51208bb",
 "ApInstructionTools.java": "6a14fed23e798383",
 "ApLlm.java": "267c47c3d48d8756",
-"ApLocalModelTools.java": "363e4e317076eeb7",
+"ApLocalModelTools.java": "9d162f883c008680",
 "ApLook3dTools.java": "76f335f2ac0e06fc",
 "ApMovementTools.java": "62eb6e51d5611d0b",
 "ApPageRunner.java": "a2e189c4e7ff5462",
 "ApPictureTools.java": "4ab776b29d370adb",
 "ApProp3dTools.java": "b7d1218aa1f66573",
 "ApPublishTools.java": "4552191eea980710",
-"ApReadingTools.java": "c3b7b6072e0c9a19",
+"ApReadingTools.java": "7cb749fe98f07cac",
 "ApReviewTools.java": "e2ce64c060a323d1",
 "ApRouter.java": "938ea11cafcd4dda",
 "ApSceneTools.java": "0aff266856a33aa9",
@@ -293,5 +293,5 @@
 "YouTubeAddOn.java": "9bb56dc2bd984e9c"
 },
 "made_full": 1796847646.967517,
-"partials": 2
+"partials": 3
 }

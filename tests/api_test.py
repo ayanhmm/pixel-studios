@@ -6206,7 +6206,8 @@ def t_addons(ctx):
     their effects (checked, not applied), and the studio works."""
     st = state()
     apis = {a["id"]: a for a in st.get("addons", []) if a["folder"] == "open apis" or a["folder"].startswith("open apis/")}
-    assert set(apis) == {"open-apis-search", "wikimedia-commons-api", "wikimedia-commons-pictures", "wikimedia-commons-videos", "openverse-api", "openverse-pictures", "openverse-sounds", "lottiefiles-api", "lottiefiles-animations"} and not any(a.get("problem") for a in apis.values()), st.get("addons")
+    assert set(apis) == {"open-apis-search", "wikimedia-commons-api", "wikimedia-commons-pictures", "wikimedia-commons-videos", "openverse-api", "openverse-pictures", "openverse-sounds", "lottiefiles-api", "lottiefiles-animations",
+                         "huggingface-spaces-api", "huggingface-spaces-scoring", "huggingface-spaces-picture-removal", "huggingface-spaces-video-removal", "renderer-apis"} and not any(a.get("problem") for a in apis.values()), st.get("addons")
     assert apis["openverse-sounds"]["folder"] == "open apis/user-accessible-apis/openverse api/user-accessible-api-functionalities/sounds", apis["openverse-sounds"]["folder"]
     for bad in ("open-apis-search/user-accessible-apis/openverse api/server/Openverse.java", "openverse-api/user-accessible-api-functionalities/sounds/server/OpenverseSounds.java"):
         try: urllib.request.urlopen(f"http://127.0.0.1:{PORT}/addons/{urllib.parse.quote(bad)}"); raise AssertionError("served " + bad)   # (an inner add-on's server code, asked through an outer one)
@@ -6215,6 +6216,11 @@ def t_addons(ctx):
     for i in ("wikimedia-commons", "wikimedia-commons-videos", "openverse", "openverse-images", "lottiefiles"):
         assert icons[i].startswith("/addons/") and urllib.request.urlopen(f"http://127.0.0.1:{PORT}{icons[i]}").status == 200, (i, icons.get(i))
     assert not any(w in (ROOT / "settings.txt").read_text() for w in ("commonsApi", "openverseApi", "lottieApi", "wikidataApi", "Openverse |", "LottieFiles |")), "an open API's line is back in settings.txt"
+    # (2026-12-10, Ayan: "make sure all open apis codes are only saved there") no built-in open API is listed outside the add-on
+    assert not re.search(r"(?m)^\w*api\s*=", (ROOT / "settings.txt").read_text()), "an open API's line is back in settings.txt"
+    by_name = {x["name"]: x for x in st["sites"]}
+    for n, kind in (("Hugging Face Spaces API", "scoring"), ("RemBG", "background-removal"), ("MatAnyone", "background-removal"), ("Shotstack API", "render")):
+        assert by_name[n]["kind"] == kind and by_name[n]["type"] == "api", (n, by_name.get(n))
     one_open_api_alone(ctx)
     assert [g["id"] for g in st["generators"] if g["kind"] == "search"] == ["wikimedia-commons", "openverse-images", "lottiefiles", "wikimedia-commons-videos"], st["generators"]
     vs = next((a for a in st.get("addons", []) if a["id"] == "voice-studio"), None)

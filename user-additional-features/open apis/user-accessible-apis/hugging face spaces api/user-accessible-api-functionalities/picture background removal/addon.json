@@ -1,0 +1,5 @@
+{
+  "id": "huggingface-spaces-picture-removal",
+  "name": "Hugging Face picture background removal",
+  "what": "Open models that take a picture's background away, listed in Connections → Image based → Background removal."
+}

@@ -1,0 +1,6 @@
+{
+  "id": "huggingface-spaces-api",
+  "name": "Hugging Face Spaces API",
+  "what": "What the Hugging Face Spaces listings share (free open models with a Gradio API). They're in user-accessible-api-functionalities/.",
+  "holds": "user-accessible-api-functionalities"
+}
