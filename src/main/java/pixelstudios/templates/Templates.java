@@ -1,7 +1,7 @@
 package pixelstudios.templates;
 
+import pixelstudios.store.dao.TemplateDao;
 import pixelstudios.store.TemplateData;
-import pixelstudios.store.Layout;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.store.StoreLoader;
 import pixelstudios.config.Config;
@@ -42,9 +42,9 @@ public final class Templates {
     /** The block a slot gets in a template made before that slot existed (things: small in the corners, as they were). */
     static final Map<String, String> SLOT_DEFAULTS = Map.of("things", "things-corners");
 
-    static Path dir() { return Layout.dir("templates"); }   // user-data/catalog/ (Catalog)
-    public static Path blockPath(String kind, String id) { return dir().resolve("blocks").resolve(kind).resolve(id + ".json"); }
-    public static Path templatePath(String id) { return dir().resolve("templates").resolve(id + ".json"); }
+    static Path dir() { return TemplateDao.dir(); }   // user-data/catalog/ (Catalog)
+    public static Path blockPath(String kind, String id) { return TemplateDao.blockFile(kind, id); }
+    public static Path templatePath(String id) { return TemplateDao.templateFile(id); }
 
     private static Map<String, Object> readApp(String name) {
         return StoreFiles.readJson(Config.APP.resolve("templates").resolve(name), U.obj());
@@ -75,7 +75,7 @@ public final class Templates {
     // ------------------------------------------------------------ the owner's tags on templates and blocks (built-in ones too)
     // user-data/templates/tags.json = {template or block id: [tag, ...]}, filtered by in Catalog → Templates / Motion Instructions.
     private static Map<String, Object> TAGS = null;
-    public static Path tagsPath() { return dir().resolve("tags.json"); }
+    public static Path tagsPath() { return TemplateDao.tagsFile(); }
     public static synchronized Map<String, Object> tagsMap() {
         if (TAGS == null) TAGS = new LinkedHashMap<>(StoreFiles.readJson(tagsPath(), U.obj()));
         return TAGS;

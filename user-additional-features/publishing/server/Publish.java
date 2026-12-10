@@ -1,5 +1,6 @@
 package pixelstudios.addons.publishing;
 
+import pixelstudios.store.dao.VideoDao;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.AddOns;
 import pixelstudios.store.Accounts;
@@ -146,7 +147,7 @@ public final class Publish {
      *  new folder where the deleted video was (that blocked its restore). Under the lock. */
     static void save(Map<String, Object> reel, String platform, String accountId, String rid) {
         if (Store.REELS.get(rid) == reel) { StoreSaves.savePublish(reel, platform, accountId); return; }
-        Path in = Bin.binned(Store.publishPath(reel, platform, accountId));
+        Path in = Bin.binned(VideoDao.publishFile(reel, platform, accountId));
         if (in != null) StoreFiles.writeJson(in, U.map(U.map(U.map(reel.get("publish")).get(platform)).get(accountId)));
     }
 

@@ -1,5 +1,6 @@
 package pixelstudios.app;
 
+import pixelstudios.store.dao.VideoDao;
 import pixelstudios.store.SiteData;
 import pixelstudios.util.FileTypes;
 import pixelstudios.addons.AddOns;
@@ -42,7 +43,7 @@ final class Watcher {
 
     /** The inbox user-data/downloads/ plus any folders listed in settings. */
     static List<Path> watchedFolders() {
-        List<Path> folders = new ArrayList<>(List.of(Store.downloadsDir(null)));
+        List<Path> folders = new ArrayList<>(List.of(VideoDao.downloads(null)));
         for (Object f : U.list(StoreLoader.loadSettings().get("watch_folders"))) {
             String s = String.valueOf(f);
             if (s.startsWith("~")) s = System.getProperty("user.home") + s.substring(1);

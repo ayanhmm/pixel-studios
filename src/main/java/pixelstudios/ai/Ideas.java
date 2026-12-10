@@ -1,11 +1,11 @@
 package pixelstudios.ai;
 
+import pixelstudios.store.dao.IdeaDao;
 import pixelstudios.http.Internal;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.catalog.Images;
 import pixelstudios.store.Bin;
-import pixelstudios.store.Layout;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.util.U;
@@ -40,7 +40,7 @@ public final class Ideas {
         return t.strip();
     }
 
-    static Path path(String id) { return Layout.dir("ideas").resolve(id + ".json"); }
+    static Path path(String id) { return IdeaDao.file(id); }
 
     public static void save(Map<String, Object> idea) { StoreFiles.writeJson(path(U.str(idea, "id")), idea); }
 

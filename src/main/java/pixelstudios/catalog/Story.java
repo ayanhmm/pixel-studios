@@ -1,5 +1,7 @@
 package pixelstudios.catalog;
 
+import pixelstudios.store.dao.CatalogDao;
+import pixelstudios.store.dao.VideoDao;
 import pixelstudios.catalog.Cards;
 import pixelstudios.store.SiteData;
 import pixelstudios.store.Records;
@@ -9,7 +11,6 @@ import pixelstudios.http.Resp;
 import pixelstudios.catalog.Images;
 import pixelstudios.catalog.Variants;
 import pixelstudios.store.Bin;
-import pixelstudios.store.Layout;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreSaves;
 import pixelstudios.config.Config;
@@ -40,11 +41,11 @@ public final class Story {
     /** Whose items: a video's own (reel) or a project's common ones (project). */
     public record Owner(Map<String, Object> reel, Map<String, Object> project) {
         Map<String, Object> map() { return reel != null ? reel : project; }
-        public Path dir() { return reel != null ? Store.reelDir(reel).resolve("images") : Layout.dir("images").resolve("project-images").resolve(U.str(project, "id")); }
+        public Path dir() { return reel != null ? VideoDao.dir(reel).resolve("images") : CatalogDao.picturesDir().resolve("project-images").resolve(U.str(project, "id")); }
         void save() { if (reel != null) StoreSaves.saveReel(reel); else StoreSaves.saveProject(project); }
     }
 
-    static Path dir(Map<String, Object> reel) { return Store.reelDir(reel).resolve("images"); }
+    static Path dir(Map<String, Object> reel) { return VideoDao.dir(reel).resolve("images"); }
 
     static Map<String, Object> own(Map<String, Object> owner, String id) {
         for (Map<String, Object> x : U.maps(owner.get("images"))) if (U.str(x, "id").equals(id)) return x;
@@ -172,7 +173,7 @@ public final class Story {
         String action = sub.size() > 2 ? sub.get(2) : "";
         if (action.isEmpty() && q.method().equals("DELETE")) {   // into Recently deleted: the card, and its own picture (never one of the Catalog's)
             Path pic = Images.owned(U.str(x, "image"));
-            if (pic != null && pic.startsWith(Layout.dir("images").resolve("library").toAbsolutePath().normalize())) pic = null;
+            if (pic != null && pic.startsWith(CatalogDao.libraryPictures().toAbsolutePath().normalize())) pic = null;
             Bin.put("card", U.str(x, "name"), pic == null ? List.of() : List.of(pic), U.obj("owner", owner.reel() != null ? "reel" : "project", "owner_id", U.str(owner.map(), "id"), "card", new LinkedHashMap<>(x)));
             items.removeIf(o -> U.str(U.map(o), "id").equals(U.str(x, "id")));
             reel.put("images", items);

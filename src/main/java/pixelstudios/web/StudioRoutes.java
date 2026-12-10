@@ -1,5 +1,6 @@
 package pixelstudios.web;
 
+import pixelstudios.store.dao.SettingsDao;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.ai.Ideas;
@@ -89,7 +90,7 @@ public final class StudioRoutes {
                 long a = body.get("autosave") instanceof Number n ? n.longValue() : Long.parseLong(body.get("autosave").toString());
                 s.put("autosave", Math.max(0, Math.min(3600, a)));
             }
-            StoreFiles.writeJson(Store.settingsPath(), s);
+            StoreFiles.writeJson(SettingsDao.file(), s);
             return Resp.ok(U.map(ApiState.publicState().get("config")));
         }
         if (q.is("POST", "reveal-data")) {

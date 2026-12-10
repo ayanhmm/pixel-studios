@@ -1,12 +1,13 @@
 package pixelstudios.web;
 
+import pixelstudios.store.dao.CatalogDao;
+import pixelstudios.store.dao.VideoDao;
 import pixelstudios.addons.AddOnData;
 import pixelstudios.util.FileTypes;
 import pixelstudios.ai.LocalModels;
 import pixelstudios.catalog.Images;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.SavedAnimations;
-import pixelstudios.store.Layout;
 import pixelstudios.catalog.Videos;
 import pixelstudios.config.Config;
 import pixelstudios.util.U;
@@ -37,11 +38,11 @@ final class FileServing {
             Path target = Config.UD.resolve(path.substring("/user-data/".length()));
             Path own = AddOnData.served(FileTypes.ext(target));   // (2026-12-08) inside an add-on's own folder (the film editor's files): its kinds only
             if (own != null && target.toAbsolutePath().normalize().startsWith(own.toAbsolutePath().normalize())) file(ex, target, List.of(own));
-            else if (FileTypes.VIDEO_EXT.contains(FileTypes.ext(target))) file(ex, target, List.of(Layout.dir("reels"), Config.UD.resolve("downloads"), LocalModels.testsDir(), Videos.filesDir()));
+            else if (FileTypes.VIDEO_EXT.contains(FileTypes.ext(target))) file(ex, target, List.of(VideoDao.root(), Config.UD.resolve("downloads"), LocalModels.testsDir(), Videos.filesDir()));
             else if (FileTypes.ext(target).equals(".png") && target.normalize().startsWith(LocalModels.testsDir().normalize())) file(ex, target, List.of(LocalModels.testsDir()));   // a background remover's Test result
             else if (Images.served(target)) file(ex, target, Images.pictureRoots());
             else if (SavedAnimations.served(target)) file(ex, target, List.of(SavedAnimations.dir()));   // saved LottieFiles animations (their JSON, nothing else)
-            else if (Library.AUDIO_EXT.contains(FileTypes.ext(target))) file(ex, target, List.of(Layout.dir("audio").resolve("files"), LocalModels.testsDir()));
+            else if (Library.AUDIO_EXT.contains(FileTypes.ext(target))) file(ex, target, List.of(CatalogDao.audioFiles(), LocalModels.testsDir()));
             else if (AddOnData.served(FileTypes.ext(target)) != null) file(ex, target, List.of(AddOnData.served(FileTypes.ext(target))));   // an add-on's files (the 3D player's models)
             else HttpDoor.sendJson(ex, 403, U.obj("error", "Forbidden"));
             return;

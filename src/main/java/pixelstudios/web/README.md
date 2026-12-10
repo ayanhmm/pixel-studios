@@ -13,7 +13,7 @@ reply; nothing outside this package depends on them except `app.Main` and add-on
 | `Api` | Sends a request on, in the order that keeps slow work outside the lock. |
 | `StudioRoutes` | Routes that run under the lock; hands each area to its routes below. |
 | `ProjectRoutes`, `ReelRoutes`, `BinRoutes` | Projects, videos, and what was deleted. |
-| `MediaRoutes`, `VariantRoutes`, `MovementRoutes` | The Catalog's pictures and sounds, variants, movements. |
+| `MediaRoutes`, `VariantRoutes`, `MovementRoutes` | The Catalog's pictures and sounds, variants, movements. They only pick the service (`catalog.api`) that does the work. |
 | `TemplateRoutes`, `SiteRoutes` | Scene templates, and outside sites. |
 | `ApiState` | What the page reads about the whole studio. |
 

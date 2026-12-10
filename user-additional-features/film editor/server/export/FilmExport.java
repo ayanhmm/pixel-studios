@@ -1,5 +1,6 @@
 package pixelstudios.addons.filmeditor.export;
 
+import pixelstudios.store.dao.VideoDao;
 import pixelstudios.util.Probe;
 import pixelstudios.store.Records;
 import pixelstudios.http.Resp;
@@ -111,10 +112,10 @@ public final class FilmExport {
             Map<String, Path> files = new LinkedHashMap<>();
             for (FilmReelDocument.Scene s : scenes) files.put(s.cid(), s.file());
             if (saveName == null) {
-                out = Store.reelDir(reel).resolve("post-production.mp4");
-                tmp = Store.reelDir(reel).resolve(".post-production-" + U.hex(3) + ".making.mp4");
+                out = VideoDao.dir(reel).resolve("post-production.mp4");
+                tmp = VideoDao.dir(reel).resolve(".post-production-" + U.hex(3) + ".making.mp4");
             } else {
-                Path dir = Store.reelDir(reel).resolve("post-production-saves");
+                Path dir = VideoDao.dir(reel).resolve("post-production-saves");
                 Files.createDirectories(dir);
                 String n = U.slug(saveName.isEmpty() ? "version" : saveName, "version");
                 out = dir.resolve(n + "-" + U.hex(3) + ".mp4");

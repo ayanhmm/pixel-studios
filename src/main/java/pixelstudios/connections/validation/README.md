@@ -6,6 +6,7 @@ One validator per request record.
 
 - `SiteFormValidator`: whether a site can be added or changed; the plans a site may have.
 - `WatermarkAreaValidator`: whether watermark areas can be kept.
+- `SiteTimingValidator`: whether a site's start and end marks and timed marks can be kept.
 
 ## Depends on
 
@@ -13,7 +14,7 @@ One validator per request record.
 
 ## Used by
 
-`web.SiteRoutes`.
+`connections.service`.
 
 ## Tests
 

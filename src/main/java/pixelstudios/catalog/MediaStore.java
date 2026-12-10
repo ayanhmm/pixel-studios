@@ -1,9 +1,9 @@
 package pixelstudios.catalog;
 
+import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.store.TemplateData;
 import pixelstudios.util.Probe;
 import pixelstudios.catalog.Transparency;
-import pixelstudios.store.Layout;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.config.Config;
@@ -24,7 +24,7 @@ public final class MediaStore {
     /** user-data/media/image-index.json: every image in one file (id, name, kind, tags, rig, file, licence, source), so
      *  an AI agent (or anything else) finds an image that's already here with one read, before looking anywhere else.
      *  Written again after every change; never versioned. */
-    static Path indexPath() { return Layout.dir("images").getParent().resolve("image-index.json"); }
+    static Path indexPath() { return CatalogDao.catalogFile("image-index.json"); }
 
     public static void writeIndex() {
         try {
@@ -142,7 +142,7 @@ public final class MediaStore {
     /** Keep a picture already in user-data/media/images/ in the image library too (a copy, so each can go its own way). */
     public static Map<String, Object> keepImage(Path src, String name, String source) throws IOException {
         String ext = src.toString().toLowerCase(Locale.ROOT).endsWith(".png") ? ".png" : ".jpg";
-        Path dst = freeFile(Layout.dir("images").resolve("library"), name, ext);
+        Path dst = freeFile(CatalogDao.libraryPictures(), name, ext);
         Files.copy(src, dst);
         Map<String, Object> e = U.obj("id", U.newId("img"), "name", name, "file", Store.udRel(dst), "source", source, "created", U.stamp());
         Transparency.note(e, dst);

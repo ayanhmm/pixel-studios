@@ -1,6 +1,6 @@
 package pixelstudios.catalog;
 
-import pixelstudios.store.Layout;
+import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.util.U;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -27,8 +27,8 @@ public final class Library {
 
     public static final Set<String> AUDIO_EXT = Set.of(".mp3", ".m4a", ".wav", ".aac", ".ogg", ".flac");
 
-    public static Path audioDir() { return Layout.dir("audio"); }
-    public static Path imageDir() { return Layout.dir("image-library"); }
+    public static Path audioDir() { return CatalogDao.audioDir(); }
+    public static Path imageDir() { return CatalogDao.imageEntriesDir(); }
 
     public static List<Object> list(Map<String, Map<String, Object>> m) {
         List<Object> out = new ArrayList<>(m.values());

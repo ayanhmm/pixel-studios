@@ -1,5 +1,6 @@
 package pixelstudios.web;
 
+import pixelstudios.store.dao.VideoDao;
 import pixelstudios.projects.ProjectFolders;
 import pixelstudios.addons.AddOnData;
 import pixelstudios.store.SiteData;
@@ -144,7 +145,7 @@ public final class ApiState {
         st.put("config", U.obj("watch_folders", s.get("watch_folders"), "ffmpeg_threads", s.get("ffmpeg_threads"),
                 "accept_unknown_source", s.getOrDefault("accept_unknown_source", true), "autosave", s.get("autosave"),
                 "custom_sizes", U.list(s.get("custom_sizes")), "unsaved", (long) StoreChanges.unsaved(), "saved_at", StoreChanges.savedAt(),
-                "inbox", Store.downloadsDir(null).toString(), "user_data", Config.UD.toString(), "app_dir", Config.APP.toString(), "page_version", pageVersion()));
+                "inbox", VideoDao.downloads(null).toString(), "user_data", Config.UD.toString(), "app_dir", Config.APP.toString(), "page_version", pageVersion()));
         U.map(st.get("config")).putAll(AddOnData.config());   // what add-ons add (the script inbox's count)
         return st;
     }

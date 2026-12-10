@@ -1,0 +1,68 @@
+package pixelstudios.catalog.service;
+
+import pixelstudios.catalog.Library;
+import pixelstudios.catalog.MediaDetails;
+import pixelstudios.catalog.MediaStore;
+import pixelstudios.catalog.api.AudioService;
+import pixelstudios.http.Resp;
+import pixelstudios.store.Bin;
+import pixelstudios.store.Store;
+import pixelstudios.util.FileTypes;
+import pixelstudios.util.Probe;
+import pixelstudios.util.U;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.List;
+import java.util.Map;
+
+/** The Catalog's sounds: their files and what is kept about them. */
+public final class AudioServiceImpl implements AudioService {
+    @Override public Resp upload(Path upload, String filename, Map<String, String> query) throws IOException {
+        Path name = Path.of(filename).getFileName();
+        String ext = FileTypes.ext(name);
+        if (upload == null || !Library.AUDIO_EXT.contains(ext)) return Resp.err(400, "Choose an audio file (MP3, M4A, WAV, AAC, OGG or FLAC).");
+        String title = query.getOrDefault("name", "").strip();
+        if (title.isEmpty()) title = U.stem(name.toString());
+        String kind = List.of("voice", "effect").contains(query.getOrDefault("kind", "")) ? query.get("kind") : "music";
+        Path dst = MediaStore.freeFile(Library.audioDir().resolve("files"), title, ext);
+        Files.move(upload, dst, StandardCopyOption.REPLACE_EXISTING);
+        double d = Probe.duration(dst);
+        if (d <= 0) { Files.deleteIfExists(dst); return Resp.err(400, "That file couldn't be read as audio."); }
+        Map<String, Object> a = U.obj("id", U.newId("aud"), "name", title, "kind", kind, "file", Store.udRel(dst), "duration", d,
+                "created", U.stamp(), "note", "");
+        List<Object> tg = MediaDetails.tags(List.of(query.getOrDefault("tags", "").split(",")).stream().map(String::strip).filter(x -> !x.isEmpty()).map(x -> (Object) x).toList());
+        if (tg != null && !tg.isEmpty()) a.put("tags", tg);   // (2026-12-02) e.g. "uploaded voice"
+        Store.AUDIO.put(U.str(a, "id"), a);
+        MediaStore.saveAudio(a);
+        return Resp.ok(Library.audioOut(a));
+    }
+
+    @Override public Resp edit(String id, Map<String, Object> body) throws IOException {
+        Map<String, Object> a = Store.AUDIO.get(id);
+        if (a == null) return missing();
+        String bad = MediaDetails.editError(body);
+        if (bad != null) return Resp.err(400, bad);
+        MediaDetails.applyEdit(a, body, true);
+        if (List.of("music", "voice", "effect").contains(U.str(body, "kind"))) a.put("kind", U.str(body, "kind"));
+        if (body.containsKey("note")) a.put("note", U.str(body, "note").strip());
+        MediaStore.saveAudio(a);
+        return Resp.ok(Library.audioOut(a));
+    }
+
+    @Override public Resp delete(String id) throws IOException {
+        Map<String, Object> a = Store.AUDIO.get(id);
+        if (a == null) return missing();
+        // (code review 2026-12-08 #10) not while a template, scene, project, video, picture or movement uses it (their
+        // saves would be refused after). A scene's own voice isn't counted: a missing voice is shown and made again.
+        List<String> users = MediaStore.usesOf(U.str(a, "id"), "", true);
+        if (!users.isEmpty()) return Resp.err(400, MediaStore.inUse(users));
+        MediaDetails.toBin(Store.AUDIO, "audio", a, Library.audioDir().resolve(U.str(a, "id") + ".json"), Bin.ud(U.str(a, "file")));
+        return Resp.ok(U.obj("ok", true));
+    }
+
+    @Override public Resp unanswered(String id) { return Store.AUDIO.get(id) == null ? missing() : null; }
+
+    private static Resp missing() { return Resp.err(404, "No such audio."); }
+}

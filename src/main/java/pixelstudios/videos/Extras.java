@@ -1,5 +1,6 @@
 package pixelstudios.videos;
 
+import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.store.Records;
 import pixelstudios.util.FileTypes;
 import pixelstudios.http.Req;
@@ -9,7 +10,6 @@ import pixelstudios.catalog.Library;
 import pixelstudios.catalog.MediaDetails;
 import pixelstudios.catalog.MediaStore;
 import pixelstudios.store.Bin;
-import pixelstudios.store.Layout;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreChanges;
 import pixelstudios.store.StoreFiles;
@@ -39,7 +39,7 @@ public final class Extras {
     private Extras() {}
 
     // ------------------------------------------------------------ thumbnails
-    static Path thumbDir() { return Layout.dir("images").resolve("thumbs"); }
+    static Path thumbDir() { return CatalogDao.thumbs(); }
 
     /** A new picture for the video's thumbnail (a new file each time; nothing is renamed). The old one goes to Recently
      *  deleted (code review 2026-12-08 #7, #8: it may be the owner's upload); returns that item's id, or null. */
@@ -218,7 +218,7 @@ public final class Extras {
     }
 
     // ------------------------------------------------------------ the caption & hashtag library
-    public static Path libDir() { return Layout.dir("library"); }
+    public static Path libDir() { return CatalogDao.captionsDir(); }
 
     public static List<Object> library() {
         List<Object> out = new ArrayList<>(Store.LIBRARY.values());

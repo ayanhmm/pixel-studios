@@ -1,5 +1,6 @@
 package pixelstudios.projects;
 
+import pixelstudios.store.dao.VideoDao;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.catalog.Story;
@@ -67,7 +68,7 @@ public final class ToProject {
             for (Map<String, Object> c : U.maps(reel.get("clips"))) if (swap(c, kind, card, same)) StoreSaves.saveClip(reel, c);
             if (kind.equals("images")) {
                 Path pic = Images.owned(U.str(card, "image"));
-                if (pic != null && !pic.startsWith(Store.reelDir(reel).toAbsolutePath().normalize())) pic = null;   // only its own picture
+                if (pic != null && !pic.startsWith(VideoDao.dir(reel).toAbsolutePath().normalize())) pic = null;   // only its own picture
                 Bin.put("card", name, pic == null ? List.of() : List.of(pic), U.obj("owner", "reel", "owner_id", rid, "card", new LinkedHashMap<>(card)));
             } else if (kind.equals("videos")) Bin.put("video-card", name, List.of(), U.obj("owner", "reel", "owner_id", rid, "card", new LinkedHashMap<>(card)));
         } else {
@@ -139,7 +140,7 @@ public final class ToProject {
     /** An image card's own picture, kept in the video's folder, moves to the project's (a Catalog picture stays). */
     static void movePicture(Map<String, Object> reel, Map<String, Object> p, Map<String, Object> card) throws IOException {
         Path pic = Images.owned(U.str(card, "image"));
-        if (pic == null || !Files.isRegularFile(pic) || !pic.startsWith(Store.reelDir(reel).toAbsolutePath().normalize())) return;
+        if (pic == null || !Files.isRegularFile(pic) || !pic.startsWith(VideoDao.dir(reel).toAbsolutePath().normalize())) return;
         Path dir = new Story.Owner(null, p).dir();
         Files.createDirectories(dir);
         Path to = dir.resolve(pic.getFileName().toString());

@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot;
 
+import pixelstudios.store.dao.AddOnDao;
 import pixelstudios.http.Internal;
 import pixelstudios.store.Records;
 import pixelstudios.http.Req;
@@ -7,7 +8,6 @@ import pixelstudios.http.Resp;
 import pixelstudios.catalog.Story;
 import pixelstudios.connections.Posts;
 import pixelstudios.scenes.Scenes;
-import pixelstudios.store.Layout;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreChanges;
 import pixelstudios.store.StoreFiles;
@@ -51,7 +51,7 @@ public final class AgentScripts {
     static final List<String> TEXT_FIELDS = List.of("title", "project", "script", "caption", "youtube_title", "youtube_description",
             "youtube_tags", "notes", "by");
 
-    static Path dir() { return Layout.dir("agent-scripts"); }
+    static Path dir() { return AddOnDao.dir("agent-scripts"); }
 
     /** File names waiting for review, oldest first. */
     static List<Path> files() {

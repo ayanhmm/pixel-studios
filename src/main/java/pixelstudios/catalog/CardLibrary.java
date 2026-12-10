@@ -1,10 +1,10 @@
 package pixelstudios.catalog;
 
+import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.AddOns;
 import pixelstudios.store.Bin;
-import pixelstudios.store.Layout;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.store.StoreLoader;
 import pixelstudios.util.U;
@@ -50,7 +50,7 @@ public final class CardLibrary {
         this.samplesFile = samplesFile; this.fresh = fresh;
     }
 
-    public Path dir() { return Layout.dir(api); }
+    public Path dir() { return CatalogDao.cards(api); }
     Path foldersPath() { return dir().getParent().resolve(api.equals("instructions") ? "instruction-topics.json" : "style-headers.json"); }
 
     /** Every folder in order: the built-in ones, the owner's own, then any other a card uses. */

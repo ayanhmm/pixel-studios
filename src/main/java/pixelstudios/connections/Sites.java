@@ -1,12 +1,12 @@
 package pixelstudios.connections;
 
+import pixelstudios.store.dao.SiteDao;
 import pixelstudios.store.SiteData;
 import pixelstudios.util.FileTypes;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.AddOns;
 import pixelstudios.catalog.Images;
-import pixelstudios.store.Layout;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreChanges;
 import pixelstudios.store.StoreFiles;
@@ -39,8 +39,8 @@ public final class Sites {
     static final List<String> PERIODS = List.of("hour", "day", "week", "month");
     private static Map<String, Object> defaults;
 
-    static Path settingsPath(String id) { return Layout.dir("site-settings").resolve(id + ".json"); }
-    static Path usagePath(String id) { return Layout.dir("site-usage").resolve(id + ".json"); }
+    static Path settingsPath(String id) { return SiteDao.settingsFile(id); }
+    static Path usagePath(String id) { return SiteDao.usageFile(id); }
 
     static synchronized Map<String, Object> limitDefaults() {
         if (defaults == null) {

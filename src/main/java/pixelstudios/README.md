@@ -13,6 +13,7 @@ One package per use; the folder and the package name match. `app/Main` starts it
 | `scenes` | A scene and what is drawn in it. |
 | `templates` | Scene templates. |
 | `voices` | A scene's voice. |
+| `bin` | Recently deleted: bringing things back. |
 | `catalog` | The Catalog: what videos are made from. |
 | `imports` | Importing a video or a project from JSON or a zip, and exporting. |
 | `ai` | Asking models, and what is made with their help. |
@@ -29,4 +30,4 @@ and `http` use nothing above them. Where a package needs something from one that
 that package's `api` sub-package, and `app.Main` connects the two.
 
 A package's `api` sub-package holds its interfaces and the records of fixed request shapes; its `validation`
-sub-package holds the checks of them. Template checks are still in `templates`: they and the template code call each other.
+sub-package holds the checks of them. Checks of a template's settings and parts are still in `templates`: they and the template code call each other.

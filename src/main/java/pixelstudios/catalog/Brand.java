@@ -1,8 +1,8 @@
 package pixelstudios.catalog;
 
+import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.store.Records;
 import pixelstudios.addons.AddOns;
-import pixelstudios.store.Layout;
 import pixelstudios.store.Store;
 import pixelstudios.util.U;
 import java.nio.file.Path;
@@ -25,10 +25,10 @@ import java.util.Map;
 public final class Brand {
     private Brand() {}
 
-    static Path dir() { return Layout.dir("watermarks"); }
+    static Path dir() { return CatalogDao.watermarksDir(); }
     public static Path path(String id) { return dir().resolve(id + ".json"); }
     public static Path picturesDir() { return dir().resolve("pictures"); }
-    public static Path foldersPath() { return Layout.dir("watermark-folders.json"); }
+    public static Path foldersPath() { return CatalogDao.watermarkFoldersFile(); }
     static final int MAX_MARKS = 6;
 
     /** Every saved watermark, oldest first. */

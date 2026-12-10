@@ -58,6 +58,20 @@ public final class Sources {
         return all;
     }
 
+    /** Storage paths worked out in code: Layout.dir and Store's path methods, which only store may call. */
+    private static final Pattern STORAGE = Pattern.compile("\\bLayout\\.dir\\(|\\bStore\\.(settingsPath|projectPath|layoutPath|customSitePath|siteMarksPath|"
+            + "reelDir|downloadsDir|clipPath|publishPath)\\(");
+
+    /** The files outside store (and its sub-packages) that do, the add-ons' included. */
+    public static List<String> reachingIntoStorage() throws IOException {
+        List<String> out = new ArrayList<>();
+        for (String path : live().keySet()) {
+            if (!path.endsWith(".java") || path.startsWith("tests/") || path.startsWith("src/main/java/pixelstudios/store/")) continue;
+            if (STORAGE.matcher(NOT_CODE.matcher(Files.readString(Env.ROOT.resolve(path))).replaceAll(" ")).find()) out.add(path);
+        }
+        return out;
+    }
+
     /** Every source file in use, with its number of lines. */
     public static Map<String, Integer> live() throws IOException {
         Map<String, Integer> lines = new TreeMap<>();

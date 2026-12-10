@@ -1,5 +1,6 @@
 package pixelstudios.catalog;
 
+import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.util.Probe;
 import pixelstudios.util.FileTypes;
 import pixelstudios.http.Req;
@@ -9,7 +10,6 @@ import pixelstudios.catalog.Library;
 import pixelstudios.catalog.MediaDetails;
 import pixelstudios.catalog.MediaStore;
 import pixelstudios.store.Bin;
-import pixelstudios.store.Layout;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.store.StoreLoader;
@@ -46,8 +46,8 @@ public final class Videos {
     public static final double MAX_LENGTH = 600;
     public static final String UA = "PixelStudios/1.0 (local video studio app)";
 
-    public static Path dir() { return Layout.dir("videos"); }
-    public static Path filesDir() { return dir().resolve("files"); }
+    public static Path dir() { return CatalogDao.videosDir(); }
+    public static Path filesDir() { return CatalogDao.videoFiles(); }
 
     public static Map<String, Object> out(Map<String, Object> v) {
         Map<String, Object> o = new LinkedHashMap<>(v);

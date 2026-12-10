@@ -1,5 +1,6 @@
 package pixelstudios.videos;
 
+import pixelstudios.store.dao.VideoDao;
 import pixelstudios.util.Probe;
 import pixelstudios.store.SiteData;
 import pixelstudios.store.Records;
@@ -61,7 +62,7 @@ public final class Captions {
     /** The captioned video arrived (from the downloads watcher or an upload): keep it next to final.mp4. Under the lock. */
     public static void attachCaptioned(Map<String, Object> reel, Path src, String site, String ext) throws IOException {
         Map<String, Object> cap = U.map(reel.get("captioned"));
-        Path dst = Store.reelDir(reel).resolve("captioned-" + U.hex(3) + ext);
+        Path dst = VideoDao.dir(reel).resolve("captioned-" + U.hex(3) + ext);
         Files.move(src, dst, StandardCopyOption.REPLACE_EXISTING);
         if (U.truthy(cap, "file") && !U.str(cap, "file").equals(Store.udRel(dst)))   // the one it replaces: into Recently deleted (2026-12-02)
             Bin.put("file", "Captioned version of “" + U.str(reel, "title") + "”", List.of(Config.UD.resolve(U.str(cap, "file"))), U.obj("reel", U.str(reel, "id")));

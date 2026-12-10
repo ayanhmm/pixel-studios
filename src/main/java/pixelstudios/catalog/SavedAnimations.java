@@ -1,7 +1,7 @@
 package pixelstudios.catalog;
 
+import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.util.FileTypes;
-import pixelstudios.store.Layout;
 import pixelstudios.config.Config;
 import java.nio.file.Path;
 
@@ -12,7 +12,7 @@ import java.nio.file.Path;
 public final class SavedAnimations {
     private SavedAnimations() {}
 
-    public static Path dir() { return Layout.dir("images").resolve("lottie"); }
+    public static Path dir() { return CatalogDao.lottie(); }
 
     /** Animation files are served only from images/lottie/, and only as .json. */
     public static boolean served(Path p) {

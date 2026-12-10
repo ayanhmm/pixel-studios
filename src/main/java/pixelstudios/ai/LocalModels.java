@@ -1,9 +1,9 @@
 package pixelstudios.ai;
 
+import pixelstudios.store.dao.ModelDao;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.store.Bin;
-import pixelstudios.store.Layout;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreChanges;
 import pixelstudios.store.StoreFiles;
@@ -57,7 +57,7 @@ public final class LocalModels {
     public static final Object JOB = new Object();   // one test (heavy job) at a time
     static final HttpClient CLIENT = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
 
-    static Path dir() { return Layout.dir("local-models"); }
+    static Path dir() { return ModelDao.dir(); }
     static Path modelsDir() { return Config.UD.resolve("models"); }
     static Path path(String id) { return dir().resolve(id + ".json"); }
     static Path logPath(String id) { return dir().resolve("logs").resolve(id + ".log"); }

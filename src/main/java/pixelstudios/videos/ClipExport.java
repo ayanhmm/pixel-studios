@@ -1,9 +1,9 @@
 package pixelstudios.videos;
 
+import pixelstudios.store.dao.VideoDao;
 import pixelstudios.util.U;
 import pixelstudios.store.Store;
 import pixelstudios.store.Records;
-import pixelstudios.store.Layout;
 import pixelstudios.http.Resp;
 import pixelstudios.config.Config;
 import pixelstudios.catalog.Brand;
@@ -38,7 +38,7 @@ public final class ClipExport {
             if (!Media.exportSpeedOk(speed)) return Resp.err(400, "speed must be 0.25 to 3 (1 = as built).");
             speed = Math.round(speed * 100) / 100.0;
             String fast = speed == 1 ? "" : " (" + (speed == Math.rint(speed) ? String.valueOf((int) speed) : String.valueOf(speed)) + "x)";
-            Path dir = Layout.dir("exports");
+            Path dir = VideoDao.exportsDir();
             Files.createDirectories(dir);
             String title = Media.readableName(reel, U.obj(), "x.mp4").replaceFirst(" - clip \\d+\\.mp4$", "");
             Map<String, Object> project = Records.project(reel);

@@ -1,7 +1,7 @@
 package pixelstudios.catalog;
 
+import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.catalog.MediaStore;
-import pixelstudios.store.Layout;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.config.Config;
@@ -46,7 +46,7 @@ public final class Transparency {
         if (bare != null) e.put("transparent", bare);
     }
 
-    static Path cachePath() { return Layout.dir("images").getParent().resolve("transparency.json"); }
+    static Path cachePath() { return CatalogDao.catalogFile("transparency.json"); }
 
     private static synchronized Map<String, Object> cache() {
         if (cache == null) {

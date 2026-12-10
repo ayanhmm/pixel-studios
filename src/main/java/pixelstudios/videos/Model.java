@@ -1,5 +1,6 @@
 package pixelstudios.videos;
 
+import pixelstudios.store.dao.VideoDao;
 import pixelstudios.store.SiteData;
 import pixelstudios.store.Records;
 import pixelstudios.addons.AddOns;
@@ -212,7 +213,7 @@ public final class Model {
         }
         out.put("final_versions", fv);
         out.put("versions_missing", missing);
-        out.put("downloads_folder", Store.udRel(Store.downloadsDir(reel)));
+        out.put("downloads_folder", Store.udRel(VideoDao.downloads(reel)));
         // publish.<platform>.<account id>: every linked account, plus any other account this video already has a record for
         Map<String, Object> pub = new LinkedHashMap<>();
         for (String p : Store.PLATFORMS) {

@@ -1,5 +1,6 @@
 package pixelstudios.addons.player3d;
 
+import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.util.FileTypes;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
@@ -9,7 +10,6 @@ import pixelstudios.catalog.MediaStore;
 import pixelstudios.catalog.Variants;
 import pixelstudios.catalog.Transparency;
 import pixelstudios.store.Bin;
-import pixelstudios.store.Layout;
 import pixelstudios.store.Store;
 import pixelstudios.config.Config;
 import pixelstudios.util.U;
@@ -47,7 +47,7 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
     static final long MAX_MODEL = 60_000_000;
     /** (code review 2026-12-08 #35) What the scene renderer takes in one request (hyperframes-render/serve.js). */
     static final long RENDER_MAX = 20_000_000;
-    public static Path modelsDir() { return Layout.dir("images").resolve("models"); }
+    public static Path modelsDir() { return CatalogDao.picturesDir().resolve("models"); }
 
     @Override public boolean isUpload(String method, List<String> parts) {
         return method.equals("POST") && parts.equals(List.of("3d-player", "upload"));
@@ -60,7 +60,7 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
                 if (!U.truthy(e, "model") || !(e.get("cropped") instanceof Map<?, ?> c)) continue;
                 Path was = Config.UD.resolve(U.str(U.map(c), "original")).normalize(), now = Config.UD.resolve(U.str(e, "file")).normalize();
                 try {
-                    if (!Files.isRegularFile(was) || !now.startsWith(Layout.dir("images").normalize())) continue;
+                    if (!Files.isRegularFile(was) || !now.startsWith(CatalogDao.picturesDir().normalize())) continue;
                     Files.copy(was, now, StandardCopyOption.REPLACE_EXISTING);
                     e.remove("cropped"); e.remove("fit");
                     MediaStore.saveImage(e);
@@ -124,7 +124,7 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
             if (png.length < 8 || png[1] != 'P' || png[2] != 'N' || png[3] != 'G') return Resp.err(400, "The poster isn't a PNG.");
             List<Object> tags = new ArrayList<>(List.of("3d"));
             for (Object t : U.list(b.get("tags"))) if (t instanceof String s && !s.isBlank() && !tags.contains(s.strip()) && tags.size() < 12) tags.add(s.strip());
-            Path lib = Layout.dir("images").resolve("library");
+            Path lib = CatalogDao.libraryPictures();
             Files.createDirectories(lib);
             Path out = lib.resolve(U.slug(title, "model") + "-" + U.hex(3) + ".png");
             Files.write(out, png);
@@ -186,7 +186,7 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
      *  in their own folders, never the new .glb, nor one another picture or variant still uses). */
     private static void dropReplaced(Path oldPoster, Path oldGlb, Path glb, String name) {
         List<Path> out = new ArrayList<>();
-        if (oldPoster.startsWith(Layout.dir("images").resolve("library").normalize()) && !modelInUse(Store.udRel(oldPoster))) out.add(oldPoster);
+        if (oldPoster.startsWith(CatalogDao.libraryPictures().normalize()) && !modelInUse(Store.udRel(oldPoster))) out.add(oldPoster);
         if (oldGlb.startsWith(modelsDir().normalize()) && !oldGlb.equals(glb) && !modelInUse(Store.udRel(oldGlb))) out.add(oldGlb);
         if (!out.isEmpty()) Bin.put("file", "Earlier 3D model of “" + name + "”", out, U.obj());
     }

@@ -1,8 +1,8 @@
 package pixelstudios.videos;
 
+import pixelstudios.store.dao.VideoDao;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
-import pixelstudios.store.Layout;
 import pixelstudios.store.Store;
 import pixelstudios.config.Config;
 import pixelstudios.util.U;
@@ -38,7 +38,7 @@ import java.util.Map;
 public final class Builds {
     private Builds() {}
 
-    static Path dir() { return Layout.dir("builds"); }
+    static Path dir() { return VideoDao.buildsDir(); }
     static Path queued() { return dir().resolve("queued"); }
     static Path building() { return dir().resolve("building"); }
 

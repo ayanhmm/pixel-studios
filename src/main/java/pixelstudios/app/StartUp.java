@@ -1,5 +1,10 @@
 package pixelstudios.app;
 
+import pixelstudios.store.dao.CatalogDao;
+import pixelstudios.store.dao.IdeaDao;
+import pixelstudios.store.dao.ProjectDao;
+import pixelstudios.store.dao.SiteDao;
+import pixelstudios.store.dao.VideoDao;
 import pixelstudios.catalog.Videos;
 import pixelstudios.util.U;
 import pixelstudios.store.StoreLoader;
@@ -37,22 +42,22 @@ public final class StartUp {
         Store.WM_FOLDERS.clear();
         Store.SITE_SETTINGS.clear();
         Store.SITE_USAGE.clear();
-        StoreLoader.loadDir(Layout.dir("site-settings"), "site", Store.SITE_SETTINGS, null);
-        StoreLoader.loadDir(Layout.dir("site-usage"), "site", Store.SITE_USAGE, null);
+        StoreLoader.loadDir(SiteDao.settingsDir(), "site", Store.SITE_SETTINGS, null);
+        StoreLoader.loadDir(SiteDao.usageDir(), "site", Store.SITE_USAGE, null);
         Store.LIBRARY.clear();
         Store.AUDIO.clear();
         Store.IMAGES.clear();
         Store.VIDEOS.clear();
-        StoreLoader.loadDir(Layout.dir("videos"), Store.VIDEOS);
-        StoreLoader.loadDir(Layout.dir("audio"), Store.AUDIO);
-        StoreLoader.loadDir(Layout.dir("image-library"), Store.IMAGES);
+        StoreLoader.loadDir(CatalogDao.videosDir(), Store.VIDEOS);
+        StoreLoader.loadDir(CatalogDao.audioDir(), Store.AUDIO);
+        StoreLoader.loadDir(CatalogDao.imageEntriesDir(), Store.IMAGES);
         MediaDetails.dropSourceTags(Store.IMAGES, (id) -> Library.imageDir().resolve(id + ".json"));   // where it came from is its source now, not a tag
         MediaDetails.dropSourceTags(Store.AUDIO, (id) -> Library.audioDir().resolve(id + ".json"));
         MediaDetails.dropSourceTags(Store.VIDEOS, (id) -> Videos.dir().resolve(id + ".json"));
         Cutout.dropRemoverTags();   // a cut-out says who made it in its source, not a tag
-        StoreLoader.loadDir(Layout.dir("library"), Store.LIBRARY);
-        StoreLoader.loadDir(Layout.dir("watermarks"), Store.WATERMARKS);
-        for (Path f : StoreLoader.sortedJson(Layout.dir("site-marks"))) {
+        StoreLoader.loadDir(CatalogDao.captionsDir(), Store.LIBRARY);
+        StoreLoader.loadDir(CatalogDao.watermarksDir(), Store.WATERMARKS);
+        for (Path f : StoreLoader.sortedJson(SiteDao.marksDir())) {
             Map<String, Object> m = StoreFiles.readJson(f);
             if (m != null && U.truthy(m, "site")) {
                 if (m.containsKey("areas")) Store.SITE_MARKS.put(U.str(m, "site"), U.list(m.get("areas")));
@@ -62,12 +67,12 @@ public final class StartUp {
                     Store.SITE_TRIMS.put(U.str(m, "site"), U.obj("start", U.num(m, "trim_start"), "end", U.num(m, "trim_end")));
             }
         }
-        Map<String, Object> wmf = StoreFiles.readJson(Layout.dir("watermark-folders.json"));
+        Map<String, Object> wmf = StoreFiles.readJson(CatalogDao.watermarkFoldersFile());
         if (wmf != null) Store.WM_FOLDERS.addAll(U.list(wmf.get("folders")));
-        Map<String, Object> lay = StoreFiles.readJson(Store.layoutPath());
+        Map<String, Object> lay = StoreFiles.readJson(ProjectDao.layoutFile());
         if (lay != null) Store.LAYOUT.putAll(U.clean(lay));
-        StoreLoader.loadDir(Layout.dir("ideas"), Store.IDEAS);
-        for (Path f : StoreLoader.sortedJson(Layout.dir("sites"))) {
+        StoreLoader.loadDir(IdeaDao.dir(), Store.IDEAS);
+        for (Path f : StoreLoader.sortedJson(SiteDao.dir())) {
             Map<String, Object> s = StoreFiles.readJson(f);
             if (s != null && U.truthy(s, "id") && !Config.BUILTIN_SITES.containsKey(U.str(s, "id"))) {
                 Map<String, Object> site = U.clean(s);
@@ -76,12 +81,12 @@ public final class StartUp {
                 Store.CUSTOM_SITES.put(U.str(s, "id"), site);
             }
         }
-        for (Path f : StoreLoader.sortedJson(Layout.dir("projects"))) {
+        for (Path f : StoreLoader.sortedJson(ProjectDao.dir())) {
             Map<String, Object> p = StoreFiles.readJson(f);
             if (p != null && U.truthy(p, "id")) { Map<String, Object> x = U.clean(p); Layout.renameKeys(x, "project"); Store.PROJECTS.put(U.str(p, "id"), x); }
         }
         List<Path> folders = new ArrayList<>();
-        try (DirectoryStream<Path> ds = Files.newDirectoryStream(Layout.dir("reels"))) {
+        try (DirectoryStream<Path> ds = Files.newDirectoryStream(VideoDao.root())) {
             for (Path d : ds) if (Files.isRegularFile(d.resolve("reel.json"))) folders.add(d);
         } catch (IOException ignored) { /* no reels yet */ }
         folders.sort(null);

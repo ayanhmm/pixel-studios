@@ -1,5 +1,6 @@
 package pixelstudios.videos;
 
+import pixelstudios.store.dao.VideoDao;
 import pixelstudios.util.Probe;
 import pixelstudios.addons.AddOns;
 import pixelstudios.catalog.Brand;
@@ -178,7 +179,7 @@ public final class Builder {
         }
         synchronized (Store.LOCK) {   // the new files take the old ones' place
             Map<String, Object> reel = Store.REELS.get(rid);
-            if (reel == null || !Store.reelDir(reel).equals(plan.dir())) { for (Path f : made) U.deleteQuietly(f); Progress.finish(rid, "The video was deleted while it was being built."); return; }
+            if (reel == null || !VideoDao.dir(reel).equals(plan.dir())) { for (Path f : made) U.deleteQuietly(f); Progress.finish(rid, "The video was deleted while it was being built."); return; }
             boolean changed = !BuildPlan.signature(reel).equals(plan.signature());
             try {
                 Path fin = plan.dir().resolve("final.mp4");

@@ -1,7 +1,7 @@
 package pixelstudios.catalog;
 
+import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.store.Bin;
-import pixelstudios.store.Layout;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.util.U;
 import java.nio.file.Path;
@@ -12,7 +12,7 @@ import java.util.Map;
 
 /** Tabs, descriptions and edits of media. */
 public final class MediaDetails {
-    public static Path tabsPath(String kind) { return Layout.dir("images").getParent().resolve(LibraryRigs.TAB_FILES.get(kind)); }
+    public static Path tabsPath(String kind) { return CatalogDao.catalogFile(LibraryRigs.TAB_FILES.get(kind)); }
     public static List<Object> mediaTabs(String kind) { return U.list(U.map(StoreFiles.readJson(tabsPath(kind))).get("tabs")); }
 
     // ------------------------------------------------------------ details: description, source, aliases

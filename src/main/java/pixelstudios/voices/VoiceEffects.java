@@ -1,6 +1,6 @@
 package pixelstudios.voices;
 
-import pixelstudios.store.Layout;
+import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -32,7 +32,7 @@ public final class VoiceEffects {
     public static final Range PITCH = new Range(-12, 12), SPEED = new Range(0.5, 2), BASS = new Range(-10, 10), TREBLE = new Range(-10, 10);
 
     /** The voice studio's working folder (takes and previews; kept/ holds saved voices' takes). */
-    public static Path dir() { return Layout.dir("audio").resolve("files").resolve("voice-studio"); }
+    public static Path dir() { return CatalogDao.audioFiles().resolve("voice-studio"); }
 
     /** A file made 48 kHz mono WAV. */
     public static void toWav(Path in, Path out) throws IOException, InterruptedException {

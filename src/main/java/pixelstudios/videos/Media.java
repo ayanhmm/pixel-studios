@@ -1,5 +1,6 @@
 package pixelstudios.videos;
 
+import pixelstudios.store.dao.VideoDao;
 import pixelstudios.util.Probe;
 import pixelstudios.store.SiteData;
 import pixelstudios.store.Records;
@@ -127,7 +128,7 @@ public final class Media {
      * user-data/downloads/&lt;site&gt;/&lt;reel folder&gt;/&lt;video title&gt; - clip &lt;n&gt;.&lt;ext&gt; (the site's own file name is kept in source_name).
      */
     public static void attachFile(Map<String, Object> reel, Map<String, Object> clip, Path src, boolean move) throws IOException {
-        Path destDir = Store.downloadsDir(reel);
+        Path destDir = VideoDao.downloads(reel);
         Files.createDirectories(destDir);
         String base = U.truthy(clip, "source_name") ? U.str(clip, "source_name") : src.getFileName().toString();
         String name = base.replaceAll("[^\\p{L}\\p{M}\\p{N}_.\\- ]+", "_");   // \p{M}: Devanagari vowel signs stay (code review 2026-12-02 #33)
@@ -263,7 +264,7 @@ public final class Media {
                     changed = true;
                 }
             }
-            Path dir = Store.reelDir(reel).resolve("cropped");
+            Path dir = VideoDao.dir(reel).resolve("cropped");
             if (Files.isDirectory(dir)) {
                 try (var files = Files.list(dir)) {
                     for (Path f : files.toList()) if (f.getFileName().toString().endsWith(".mp4")) Files.deleteIfExists(f);

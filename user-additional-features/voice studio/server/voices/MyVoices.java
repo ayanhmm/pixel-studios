@@ -1,5 +1,6 @@
 package pixelstudios.addons.voicestudio.voices;
 
+import pixelstudios.store.dao.SettingsDao;
 import pixelstudios.util.Probe;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
@@ -10,7 +11,6 @@ import pixelstudios.catalog.MediaDetails;
 import pixelstudios.catalog.MediaStore;
 import pixelstudios.scenes.Scenes;
 import pixelstudios.store.Bin;
-import pixelstudios.store.Layout;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.voices.OwnVoice;
@@ -31,7 +31,7 @@ public final class MyVoices {
     // Picking one copies its settings onto the take (or a voice card's effects): changing or deleting it later changes
     // nothing already set. Kept in user-data/settings/voice-studio-voices.json (on its own: this folder's user-data/).
     static final int MAX_VOICES = 60, MAX_NAME = 40;
-    static Path voicesFile() { return Layout.dir("settings.json").getParent().resolve("voice-studio-voices.json"); }
+    static Path voicesFile() { return SettingsDao.file().getParent().resolve("voice-studio-voices.json"); }
     static List<Map<String, Object>> voiceList() { return U.maps(StoreFiles.readJson(voicesFile(), U.obj("voices", List.of())).get("voices")); }
 
     /** GET voice-studio/voices; POST voice-studio/voices {id?, name, clean?, voice?} (a new one, or one renamed or

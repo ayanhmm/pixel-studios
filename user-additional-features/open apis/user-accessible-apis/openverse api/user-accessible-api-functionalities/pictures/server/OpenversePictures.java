@@ -1,5 +1,6 @@
 package pixelstudios.addons.openapis.openverse.pictures;
 
+import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.openapis.openverse.Openverse;
 import pixelstudios.catalog.Images;
@@ -7,7 +8,6 @@ import pixelstudios.catalog.Library;
 import pixelstudios.catalog.MediaDetails;
 import pixelstudios.catalog.MediaStore;
 import pixelstudios.catalog.Transparency;
-import pixelstudios.store.Layout;
 import pixelstudios.store.Store;
 import pixelstudios.util.Net;
 import pixelstudios.util.U;
@@ -97,7 +97,7 @@ final class OpenversePictures {
             Net.copyCapped(r.body(), tmp, limit, "over " + (limit / 1_000_000) + " MB");
             synchronized (Store.LOCK) {
                 String name = U.str(o, "title").length() > 80 ? U.str(o, "title").substring(0, 80) : U.str(o, "title");
-                String saved = svg ? Images.saveSvg(Layout.dir("images").resolve("library"), Files.readString(tmp), name) : Images.save(tmp, "x" + ext, "library", name, 2048);
+                String saved = svg ? Images.saveSvg(CatalogDao.libraryPictures(), Files.readString(tmp), name) : Images.save(tmp, "x" + ext, "library", name, 2048);
                 Map<String, Object> img = MediaStore.addImage(name, saved, "openverse", tags);
                 for (String k : List.of("license", "license_url", "creator", "landing")) img.put(k, o.get(k));
                 img.put("license_name", U.str(o, "license").toUpperCase(Locale.ROOT) + (U.str(o, "license_version").isEmpty() ? "" : " " + U.str(o, "license_version")));

@@ -1,5 +1,6 @@
 package pixelstudios.videos;
 
+import pixelstudios.store.dao.VideoDao;
 import pixelstudios.catalog.Videos;
 import pixelstudios.templates.TemplateElements;
 import pixelstudios.store.Records;
@@ -106,9 +107,9 @@ public final class Clips {
         if (sub.equals(List.of("reveal")) && m.equals("POST")) {
             String which = body.containsKey("what") ? U.str(body, "what") : "final";
             Path target = switch (which) {
-                case "final" -> U.truthy(reel, "final") ? Config.UD.resolve(U.str(reel, "final")) : Store.reelDir(reel);
-                case "downloads" -> Store.downloadsDir(reel);
-                default -> Store.reelDir(reel);
+                case "final" -> U.truthy(reel, "final") ? Config.UD.resolve(U.str(reel, "final")) : VideoDao.dir(reel);
+                case "downloads" -> VideoDao.downloads(reel);
+                default -> VideoDao.dir(reel);
             };
             if (which.equals("downloads")) Files.createDirectories(target);
             if (Files.exists(target)) {
@@ -221,7 +222,7 @@ public final class Clips {
                     int at = U.list(reel.get("clips")).indexOf(clip);
                     U.list(reel.get("clips")).remove(clip);
                     String label = U.str(clip, "on_screen_text").isBlank() ? "Scene " + (at + 1) : U.str(clip, "on_screen_text");   // into Recently deleted
-                    Bin.put("clip", label + " (in “" + U.str(reel, "title") + "”)", java.util.Arrays.asList(Store.clipPath(reel, U.str(clip, "id")), Bin.ud(U.str(clip, "original"))),
+                    Bin.put("clip", label + " (in “" + U.str(reel, "title") + "”)", java.util.Arrays.asList(VideoDao.clipFile(reel, U.str(clip, "id")), Bin.ud(U.str(clip, "original"))),
                             U.obj("id", U.str(clip, "id"), "reel", U.str(reel, "id"), "index", at));
                     reel.put("final_stale", U.truthy(reel, "final"));
                     StoreSaves.saveReel(reel);
