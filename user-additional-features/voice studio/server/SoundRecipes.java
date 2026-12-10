@@ -133,16 +133,16 @@ final class SoundRecipes {
                 case "save": {
                     String name = U.str(q.body(), "name").strip();
                     if (name.isEmpty() || name.length() > 80) return Api.Resp.err(400, "Give it a name of at most 80 characters.");
-                    List<Object> tags = Library.tags(q.body().get("tags"));
-                    if (tags == null) return Api.Resp.err(400, Library.TAGS_ERROR);
+                    List<Object> tags = MediaDetails.tags(q.body().get("tags"));
+                    if (tags == null) return Api.Resp.err(400, MediaDetails.TAGS_ERROR);
                     Map<String, Object> r = recipe(U.map(q.body().get("recipe")));
                     List<Object> all = new ArrayList<>(List.of("sound effect", "made from a recipe"));
                     for (Object t : tags) if (!all.contains(t) && all.size() < 12) all.add(t);
                     Path out = render(r);
                     synchronized (Store.LOCK) {
-                        Map<String, Object> a = Library.keepAudio(out, name, "effect", all, "Made in the voice studio from a recipe of " + ((List<?>) r.get("layers")).size() + " layers");
+                        Map<String, Object> a = MediaStore.keepAudio(out, name, "effect", all, "Made in the voice studio from a recipe of " + ((List<?>) r.get("layers")).size() + " layers");
                         a.put("recipe", r);
-                        Library.saveAudio(a);
+                        MediaStore.saveAudio(a);
                         return Api.Resp.ok(U.obj("audio", Library.audioOut(a)));
                     }
                 }

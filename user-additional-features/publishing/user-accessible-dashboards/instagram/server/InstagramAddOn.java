@@ -34,7 +34,7 @@ public final class InstagramAddOn implements AddOns.Server, Publish.Channel {
 
     @Override public String unsuitable(Map<String, Object> reel) {
         if (!U.truthy(reel, "final")) return "";
-        Path f = Library.postFile(reel);
+        Path f = Captions.postFile(reel);
         double d = f.toString().equals(Config.UD.resolve(U.str(reel, "final")).toString()) ? U.num(reel, "final_duration") : U.num(U.map(reel.get("captioned")), "duration");
         long size = 0;
         try {

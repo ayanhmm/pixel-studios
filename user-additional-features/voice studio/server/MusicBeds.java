@@ -119,16 +119,16 @@ final class MusicBeds {
                 case "save": {
                     String name = U.str(q.body(), "name").strip();
                     if (name.isEmpty() || name.length() > 80) return Api.Resp.err(400, "Give it a name of at most 80 characters.");
-                    List<Object> tags = Library.tags(q.body().get("tags"));
-                    if (tags == null) return Api.Resp.err(400, Library.TAGS_ERROR);
+                    List<Object> tags = MediaDetails.tags(q.body().get("tags"));
+                    if (tags == null) return Api.Resp.err(400, MediaDetails.TAGS_ERROR);
                     Map<String, Object> s = settings(U.map(q.body().get("settings")));
                     List<Object> all = new ArrayList<>(List.of("music bed", String.valueOf(s.get("mood"))));
                     for (Object t : tags) if (!all.contains(t) && all.size() < 12) all.add(t);
                     Path out = render(s);
                     synchronized (Store.LOCK) {
-                        Map<String, Object> a = Library.keepAudio(out, name, "music", all, "Made in the voice studio: a " + s.get("mood") + " music bed in " + s.get("key") + " at " + s.get("tempo") + " bpm");
+                        Map<String, Object> a = MediaStore.keepAudio(out, name, "music", all, "Made in the voice studio: a " + s.get("mood") + " music bed in " + s.get("key") + " at " + s.get("tempo") + " bpm");
                         a.put("music", s);
-                        Library.saveAudio(a);
+                        MediaStore.saveAudio(a);
                         return Api.Resp.ok(U.obj("audio", Library.audioOut(a)));
                     }
                 }

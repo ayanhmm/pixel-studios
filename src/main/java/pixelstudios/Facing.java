@@ -81,7 +81,7 @@ final class Facing {
         int templates = 0, scenes = 0;
         for (Map<String, Object> t : new ArrayList<>(Templates.MY_TEMPLATES.values())) {
             Map<String, Object> cast = U.map(t.get("cast"));
-            if (!cast.isEmpty() && castFaces(cast, custom(t, null))) { Store.writeJson(Templates.templatePath(U.str(t, "id")), t); templates++; }
+            if (!cast.isEmpty() && castFaces(cast, custom(t, null))) { StoreFiles.writeJson(Templates.templatePath(U.str(t, "id")), t); templates++; }
         }
         for (Map<String, Object> reel : new ArrayList<>(Store.REELS.values())) {
             Map<String, Object> video = Scenes.effective(Model.project(reel), reel);
@@ -111,7 +111,7 @@ final class Facing {
                         }
                     }
                 }
-                if (changed) { Store.saveClip(reel, c); scenes++; }
+                if (changed) { StoreSaves.saveClip(reel, c); scenes++; }
             }
         }
         try {

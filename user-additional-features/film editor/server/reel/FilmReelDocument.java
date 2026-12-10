@@ -103,7 +103,7 @@ final class FilmReelDocument {
         double voiceVol = eff.get("voice_volume") instanceof Number n ? n.doubleValue() : 100;
         // (2026-12-08, Ayan: "film editor should show all the voices") the voices are put in here, every one (a voice
         // used twice is shown twice), with the pieces after a scene's own voice; the sound effects and music as Compile mixes them
-        Map<String, Object> sound = Library.withBackground(Library.withSfx(Library.audioFor(project, reel), ready, parts), reel);
+        Map<String, Object> sound = AudioMix.withBackground(AudioMix.withSfx(AudioMix.audioFor(project, reel), ready, parts), reel);
         double clipVol = sound == null || sound.get("clip_volume") == null ? 100 : U.num(sound, "clip_volume");
         List<Object> tracks = new ArrayList<>(List.of(track("v2", "video", "Overlay"), track("v1", "video", "Video"),
                 track("a1", "audio", "Voices"), track("a2", "audio", "Sound effects"), track("a3", "audio", "Music")));

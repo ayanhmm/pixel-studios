@@ -111,7 +111,7 @@ final class OpenverseSounds {
             String kind = List.of("music", "effect", "voice").contains(U.str(body, "kind")) ? U.str(body, "kind")
                     : U.str(o, "category").equals("sound_effect") ? "effect" : "music";
             synchronized (Store.LOCK) {
-                Path dst = Library.freeFile(Library.audioDir().resolve("files"), U.str(o, "title"), ext);
+                Path dst = MediaStore.freeFile(Library.audioDir().resolve("files"), U.str(o, "title"), ext);
                 Files.move(tmp, dst);
                 tmp = null;
                 Map<String, Object> a = U.obj("id", U.newId("aud"), "name", U.str(o, "title"), "kind", kind, "file", Store.udRel(dst), "duration", d,
@@ -119,7 +119,7 @@ final class OpenverseSounds {
                         "license_version", U.str(o, "license_version"), "license_url", U.str(o, "license_url"), "creator", U.str(o, "creator"),
                         "creator_url", U.str(o, "creator_url"), "landing", U.str(o, "landing"), "credit", U.str(o, "attribution"), "license_warning", U.str(o, "warning"), "tags", new ArrayList<Object>());   // where it came from is its source
                 Store.AUDIO.put(U.str(a, "id"), a);
-                Library.saveAudio(a);
+                MediaStore.saveAudio(a);
                 return Api.Resp.ok(U.obj("audio", Library.audioOut(a), "existing", false));
             }
         } catch (Net.PubError | IOException | InterruptedException | RuntimeException e) {

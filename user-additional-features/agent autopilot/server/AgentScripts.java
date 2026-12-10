@@ -95,7 +95,7 @@ public final class AgentScripts {
         out.put("prompts", prompts);
         for (String k : Scenes.VIDEO_KEYS)   // the video's settings: only ones that are fine (the rest come from the project)
             if (in.get(k) != null && !"".equals(in.get(k)) && Scenes.videoError(U.obj(k, in.get(k))) == null)
-                out.put(k, k.equals("template") ? Templates.resolve(in.get(k)) : in.get(k) instanceof String s ? s.strip() : in.get(k));
+                out.put(k, k.equals("template") ? TemplateNeeds.resolve(in.get(k)) : in.get(k) instanceof String s ? s.strip() : in.get(k));
         List<Object> items = new ArrayList<>();
         for (Object o : U.list(in.get(in.containsKey("images") ? "images" : "story_items"))) {   // story_items: the older name
             Map<String, Object> x = U.map(o);
@@ -122,7 +122,7 @@ public final class AgentScripts {
         Path target = dest.resolve(f.getFileName());
         if (Files.exists(target)) target = dest.resolve(f.getFileName().toString().replaceFirst("\\.json$", "") + "-" + U.hex(2) + ".json");
         if (extra != null) {
-            Map<String, Object> m = Store.readJson(f, new LinkedHashMap<>());
+            Map<String, Object> m = StoreFiles.readJson(f, new LinkedHashMap<>());
             Map<String, Object> copy = new LinkedHashMap<>(m);
             copy.putAll(extra);
             Files.writeString(target, Json.pretty(copy));
@@ -130,7 +130,7 @@ public final class AgentScripts {
         } else {
             Files.move(f, target, StandardCopyOption.REPLACE_EXISTING);
         }
-        Store.REV.incrementAndGet();
+        StoreChanges.REV.incrementAndGet();
     }
 
     private static Api.Resp list() {
@@ -154,7 +154,7 @@ public final class AgentScripts {
                 s.put("project", U.str(body, "project"));   // kept as written; the owner picks a project if it's unknown
             s.remove("project_unknown");
             String name = U.slug(U.str(s, "title"), "script") + "-" + U.hex(2) + ".json";
-            Store.writeJson(dir().resolve(name), s);
+            StoreFiles.writeJson(dir().resolve(name), s);
             return Api.Resp.ok(read(dir().resolve(name)));
         }
         if (p.size() == 2 && m.equals("POST") && p.get(1).equals("refresh")) return list();   // the owner's Refresh button: look again
@@ -163,7 +163,7 @@ public final class AgentScripts {
         if (f == null) return Api.Resp.err(404, "That script isn't in the inbox any more.");
         if (p.size() == 2 && m.equals("GET")) return Api.Resp.ok(read(f));
         if (p.size() == 2 && m.equals("POST")) {   // the owner's changes, kept in the same file
-            Map<String, Object> was = Store.readJson(f, new LinkedHashMap<>());
+            Map<String, Object> was = StoreFiles.readJson(f, new LinkedHashMap<>());
             Map<String, Object> merged = new LinkedHashMap<>(U.clean(was));
             for (String k : TEXT_FIELDS) if (body.containsKey(k)) merged.put(k, body.get(k));
             if (body.containsKey("prompts")) merged.put("prompts", body.get("prompts"));
@@ -172,7 +172,7 @@ public final class AgentScripts {
             Map<String, Object> s = clean(merged);
             s.remove("project_unknown");
             if (U.str(s, "project").isEmpty() && !body.containsKey("project")) s.put("project", U.str(was, "project"));
-            Store.writeJson(f, s);
+            StoreFiles.writeJson(f, s);
             return Api.Resp.ok(read(f));
         }
         if (p.size() == 2 && m.equals("DELETE")) {   // set aside, not deleted
@@ -193,7 +193,7 @@ public final class AgentScripts {
             Map<String, Object> make = U.obj("project_id", pid, "title", s.get("title"), "script", s.get("script"), "prompts", s.get("prompts"), "stage", stage);
             for (String k : Scenes.VIDEO_KEYS) if (s.containsKey(k)) make.put(k, s.get(k));
             if (s.containsKey("images")) make.put("images", s.get("images"));
-            Api.Resp r = Api.call("POST", make, "reels");
+            Api.Resp r = ApiState.call("POST", make, "reels");
             if (r == null || r.status() != 200) return r;
             String rid = U.str(U.map(r.body()), "id");
             Map<String, Object> reel = Store.REELS.get(rid);
@@ -216,7 +216,7 @@ public final class AgentScripts {
         if (text.isEmpty()) return;
         for (String acc : Model.linked(reel, platform)) {
             Posts.rec(reel, platform, acc).putAll(text);
-            Store.savePublish(reel, platform, acc);
+            StoreSaves.savePublish(reel, platform, acc);
         }
     }
 }

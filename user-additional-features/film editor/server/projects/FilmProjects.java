@@ -29,7 +29,7 @@ final class FilmProjects {
             for (Path d : ds) {
                 Path f = d.resolve("project.json");
                 if (!Files.isRegularFile(f)) continue;
-                Map<String, Object> doc = Store.readJson(f);
+                Map<String, Object> doc = StoreFiles.readJson(f);
                 out.add(U.obj("id", d.getFileName().toString(), "name", U.str(doc, "name"), "w", doc.get("w"), "h", doc.get("h"), "items", U.list(doc.get("items")).size(), "changed", U.str(doc, "changed")));
             }
         }
@@ -48,14 +48,14 @@ final class FilmProjects {
         Map<String, Object> doc = U.obj("name", name, "w", wh[0], "h", wh[1], "end_fade", 0.0,
                 "tracks", List.of(FilmReelDocument.track("v2", "video", "Overlay"), FilmReelDocument.track("v1", "video", "Video"), FilmReelDocument.track("a1", "audio", "Sound 1"), FilmReelDocument.track("a2", "audio", "Sound 2"), FilmReelDocument.track("a3", "audio", "Music")),
                 "items", List.of(), "media", List.of(), "changed", U.stamp());
-        Store.writeJson(projectFile(id), doc);
+        StoreFiles.writeJson(projectFile(id), doc);
         return Api.Resp.ok(U.obj("id", id, "doc", doc));
     }
 
     static Api.Resp openProject(String id) {
         Path f = projectFile(id);
         if (!Files.isRegularFile(f)) return Api.Resp.err(404, "No such project.");
-        Map<String, Object> doc = Store.readJson(f);
+        Map<String, Object> doc = StoreFiles.readJson(f);
         List<Object> notes = new ArrayList<>();
         for (Map<String, Object> x : U.maps(doc.get("media")))
             if (!Files.isRegularFile(FilmEditor.space(id).resolve("media").resolve(U.str(x, "file")))) notes.add("“" + U.str(x, "name") + "” isn't in its folder any more.");
@@ -74,13 +74,13 @@ final class FilmProjects {
         FilmReelDocument.untangle(doc);   // (2026-12-08)
         Map<String, Object> out = FilmDocCheck.clean(doc);
         out.put("changed", U.stamp());
-        Store.writeJson(projectFile(id), out);
+        StoreFiles.writeJson(projectFile(id), out);
         return Api.Resp.ok(U.obj("saved", true));
     }
 
     static Api.Resp deleteProject(String id) {
         if (!Files.isDirectory(FilmEditor.space(id))) return Api.Resp.err(404, "No such project.");
-        String name = U.str(Store.readJson(projectFile(id)), "name");
+        String name = U.str(StoreFiles.readJson(projectFile(id)), "name");
         synchronized (Store.LOCK) { Bin.put("file", "Film editor project “" + name + "”", List.of(FilmEditor.space(id)), U.obj()); }
         return Api.Resp.ok(U.obj("deleted", id));
     }
@@ -94,7 +94,7 @@ final class FilmProjects {
     }
 
     static Api.Resp exportProject(String id, Map<String, Object> body, Path f, String key) throws IOException {
-        Map<String, Object> doc = Store.readJson(f);
+        Map<String, Object> doc = StoreFiles.readJson(f);
         Path dir = FilmEditor.space(id).resolve("exports");
         Files.createDirectories(dir);
         Path out = dir.resolve(U.slug(U.str(doc, "name"), "film") + "-" + U.stamp().replace(":", "").replace("+", "_").substring(0, 15) + ".mp4");

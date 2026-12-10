@@ -64,7 +64,7 @@ final class Aspects {
 
     static void load() {
         MINE.clear();
-        Store.loadDir(dir(), "id", MINE, "the movable aspects");
+        StoreLoader.loadDir(dir(), "id", MINE, "the movable aspects");
     }
 
     /** The studio's own parts, and the installed add-ons' (the 3D player's, of type "3d"). */
@@ -109,8 +109,8 @@ final class Aspects {
             String desc = body.containsKey("description") ? U.str(body, "description").strip() : U.str(m, "description");
             if (desc.length() > 300) return Api.Resp.err(400, "The description is at most 300 characters.");
             m.put("description", desc);
-            List<Object> tags = Library.tags(body.containsKey("tags") ? body.get("tags") : m.getOrDefault("tags", List.of()));
-            if (tags == null) return Api.Resp.err(400, Library.TAGS_ERROR);
+            List<Object> tags = MediaDetails.tags(body.containsKey("tags") ? body.get("tags") : m.getOrDefault("tags", List.of()));
+            if (tags == null) return Api.Resp.err(400, MediaDetails.TAGS_ERROR);
             if (tags.stream().noneMatch(t -> KINDS.contains(String.valueOf(t)))) return Api.Resp.err(400, "Tag it with what can have it: character, place or thing (one or more).");
             m.put("tags", tags);
             Map<String, Object> before = was != null ? was : b0;
@@ -137,7 +137,7 @@ final class Aspects {
             }
             m.put("updated", U.stamp());
             MINE.put(id, m);
-            Store.writeJson(dir().resolve(id + ".json"), m);
+            StoreFiles.writeJson(dir().resolve(id + ".json"), m);
             return Api.Resp.ok(get(id));
         }
         if (p.size() == 2 && q.method().equals("DELETE")) {
@@ -146,11 +146,11 @@ final class Aspects {
             Map<String, Object> gone = MINE.remove(id);
             if (builtin(id) != null) {   // a changed built-in part: back to as built
                 Bin.put("aspect", "Changes to “" + U.str(gone, "name") + "”", List.of(dir().resolve(id + ".json")), U.obj("id", id));   // into Recently deleted (2026-12-02)
-                Store.touch(dir().resolve(id + ".json"));
+                StoreChanges.touch(dir().resolve(id + ".json"));
                 return Api.Resp.ok(U.obj("ok", true, "aspect", get(id)));
             }
             Bin.put("aspect", U.str(gone, "name"), List.of(dir().resolve(id + ".json")), U.obj("id", id));
-            Store.touch(dir().resolve(id + ".json"));
+            StoreChanges.touch(dir().resolve(id + ".json"));
             return Api.Resp.ok(U.obj("ok", true));
         }
         return null;

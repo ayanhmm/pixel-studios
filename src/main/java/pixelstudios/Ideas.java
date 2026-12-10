@@ -34,7 +34,7 @@ final class Ideas {
 
     static Path path(String id) { return Layout.dir("ideas").resolve(id + ".json"); }
 
-    static void save(Map<String, Object> idea) { Store.writeJson(path(U.str(idea, "id")), idea); }
+    static void save(Map<String, Object> idea) { StoreFiles.writeJson(path(U.str(idea, "id")), idea); }
 
     /** Pinned first, then the most recently changed. */
     /** Ideas for the board's list: notes cut to a short plain preview (GET /api/ideas/<id> has them in full). */
@@ -181,7 +181,7 @@ final class Ideas {
             Map<String, Object> rb = U.obj("project_id", pid,
                     "title", U.str(idea, "title").isEmpty() ? "Idea from " + U.str(idea, "created").substring(0, 10) : U.str(idea, "title"),
                     "script", U.str(idea, "text"), "stage", "script", "prompts", U.list(body.get("prompts")));
-            Api.Resp r = Api.call("POST", rb, "reels");
+            Api.Resp r = ApiState.call("POST", rb, "reels");
             if (r == null || r.status() != 200) return r;
             String rid = U.str(U.map(r.body()), "id");
             List<Object> videos = U.list(idea.get("videos"));

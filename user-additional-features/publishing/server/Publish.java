@@ -72,7 +72,7 @@ final class Publish {
         Map<String, Object> rec = Posts.rec(reel, platform, accountId);
         rec.put("status", "queued");
         rec.put("error", "");
-        Store.savePublish(reel, platform, accountId);
+        StoreSaves.savePublish(reel, platform, accountId);
         String rid = U.str(reel, "id");
         U.daemon(() -> worker(rid, channel, accountId));
         return Api.Resp.ok(Model.reelOut(reel));
@@ -133,9 +133,9 @@ final class Publish {
      *  was deleted while it uploaded, into its copy in Recently deleted (so restoring it brings the post back). Never a
      *  new folder where the deleted video was (that blocked its restore). Under the lock. */
     static void save(Map<String, Object> reel, String platform, String accountId, String rid) {
-        if (Store.REELS.get(rid) == reel) { Store.savePublish(reel, platform, accountId); return; }
+        if (Store.REELS.get(rid) == reel) { StoreSaves.savePublish(reel, platform, accountId); return; }
         Path in = Bin.binned(Store.publishPath(reel, platform, accountId));
-        if (in != null) Store.writeJson(in, U.map(U.map(U.map(reel.get("publish")).get(platform)).get(accountId)));
+        if (in != null) StoreFiles.writeJson(in, U.map(U.map(U.map(reel.get("publish")).get(platform)).get(accountId)));
     }
 
     /** Fetch stats for posted videos: one account (or all accounts when accountId is null), optionally only some videos.
@@ -174,7 +174,7 @@ final class Publish {
                     Map<String, Object> reel = Store.REELS.get(e.getKey());
                     if (reel == null) continue;
                     Posts.rec(reel, platform, aid).put("stats", e.getValue());
-                    Store.savePublish(reel, platform, aid);
+                    StoreSaves.savePublish(reel, platform, aid);
                 }
             }
             updated += stats.size();
@@ -192,7 +192,7 @@ final class Publish {
                 List<Object> l = new ArrayList<>(List.of(id));
                 links.put(platform, l);
                 p.put("accounts", links);
-                Store.saveProject(p);
+                StoreSaves.saveProject(p);
             }
         }
     }
@@ -204,7 +204,7 @@ final class Publish {
             List<Object> l = U.list(links.get(platform));
             if (l.remove(id)) {
                 p.put("accounts", links);
-                Store.saveProject(p);
+                StoreSaves.saveProject(p);
             }
         }
     }

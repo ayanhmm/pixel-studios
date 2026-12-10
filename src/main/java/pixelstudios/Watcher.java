@@ -29,7 +29,7 @@ final class Watcher {
     /** The inbox user-data/downloads/ plus any folders listed in settings. */
     static List<Path> watchedFolders() {
         List<Path> folders = new ArrayList<>(List.of(Store.downloadsDir(null)));
-        for (Object f : U.list(Store.loadSettings().get("watch_folders"))) {
+        for (Object f : U.list(StoreLoader.loadSettings().get("watch_folders"))) {
             String s = String.valueOf(f);
             if (s.startsWith("~")) s = System.getProperty("user.home") + s.substring(1);
             Path p = Path.of(s);
@@ -86,7 +86,7 @@ final class Watcher {
             }
             return null;
         }
-        Object accept = Store.loadSettings().getOrDefault("accept_unknown_source", true);
+        Object accept = StoreLoader.loadSettings().getOrDefault("accept_unknown_source", true);
         if (U.truthy(accept) && !waiting.isEmpty()) return new Hit(waiting.get(0).reel(), waiting.get(0).clip(), "");
         return null;
     }
@@ -214,7 +214,7 @@ final class Watcher {
                 capWait.remove(capReel);
                 sizes.remove(f);
                 Sites.record(U.str(U.map(capReel.get("captioned")), "site"), 1);
-                Library.attachCaptioned(capReel, f, U.str(U.map(capReel.get("captioned")), "site"), Main.ext(f));
+                Captions.attachCaptioned(capReel, f, U.str(U.map(capReel.get("captioned")), "site"), Main.ext(f));
                 continue;
             }
             if (waiting.isEmpty()) { skipped.add(f + "@" + mtimes.get(f)); continue; }
@@ -257,7 +257,7 @@ final class Watcher {
             }
             return null;
         }
-        Object accept = Store.loadSettings().getOrDefault("accept_unknown_source", true);
+        Object accept = StoreLoader.loadSettings().getOrDefault("accept_unknown_source", true);
         return U.truthy(accept) && !waits.isEmpty() ? waits.get(0) : null;
     }
 }

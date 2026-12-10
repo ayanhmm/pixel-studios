@@ -76,7 +76,7 @@ final class Videos {
      * only [start, start + length]; plus a still (JPEG) from its first second. Outside the lock.
      */
     static Map<String, Object> convert(Path src, String name, String quality, double start, double length) throws IOException {
-        Path dst = Library.freeFile(filesDir(), name, ".mp4");
+        Path dst = MediaStore.freeFile(filesDir(), name, ".mp4");
         Path still = dst.resolveSibling(dst.getFileName().toString().replaceFirst("\\.mp4$", ".jpg"));
         List<String> cmd = new ArrayList<>(List.of("ffmpeg", "-y", "-v", "error"));
         if (start > 0) cmd.addAll(List.of("-ss", String.format(Locale.ROOT, "%.3f", start)));
@@ -85,7 +85,7 @@ final class Videos {
         String fit = quality.equals("original") ? "" : "scale='if(gt(iw,ih),-2,min(" + quality + ",iw))':'if(gt(iw,ih),min(" + quality + ",ih),-2)',";
         cmd.addAll(List.of("-vf", fit + "fps='min(30,source_fps)',format=yuv420p", "-an", "-c:v", "libx264", "-preset", "veryfast",
                 "-crf", quality.equals("original") ? "20" : "24", "-movflags", "+faststart",
-                "-threads", String.valueOf((long) U.num(Store.loadSettings(), "ffmpeg_threads")), dst.toString()));
+                "-threads", String.valueOf((long) U.num(StoreLoader.loadSettings(), "ffmpeg_threads")), dst.toString()));
         U.Run r = U.run(cmd, null);
         double d = Media.duration(dst);
         if (r.code() != 0 || d <= 0) {
@@ -111,7 +111,7 @@ final class Videos {
     }
 
     /** Writes a Catalog video's record. */
-    static void save(Map<String, Object> v) { Store.writeJson(dir().resolve(U.str(v, "id") + ".json"), v); }
+    static void save(Map<String, Object> v) { StoreFiles.writeJson(dir().resolve(U.str(v, "id") + ".json"), v); }
 
     // ------------------------------------------------------------ bringing videos in (outside the lock)
     static Api.Resp upload(Api.Req q) {
@@ -125,8 +125,8 @@ final class Videos {
             String title = q.query().getOrDefault("name", "").strip();
             if (title.isEmpty()) title = U.stem(Path.of(q.filename()).getFileName().toString());
             if (title.length() > 80) title = U.head(title, 80).strip();
-            List<Object> tags = Library.tags(q.query().get("tags"));
-            if (tags == null) return Api.Resp.err(400, Library.TAGS_ERROR);
+            List<Object> tags = MediaDetails.tags(q.query().get("tags"));
+            if (tags == null) return Api.Resp.err(400, MediaDetails.TAGS_ERROR);
             Map<String, Object> made = convert(up, title, quality, sp[0], sp[1]);
             synchronized (Store.LOCK) { return Api.Resp.ok(out(add(title, made, "upload", tags))); }
         } catch (IllegalArgumentException e) {
@@ -145,9 +145,9 @@ final class Videos {
         Map<String, Object> e = Store.VIDEOS.get(parts.get(1)), body = q.body();
         if (e == null) return Api.Resp.err(404, "No such video.");
         if (q.method().equals("POST")) {
-            String bad = Library.editError(body);
+            String bad = MediaDetails.editError(body);
             if (bad != null) return Api.Resp.err(400, bad);
-            Library.applyEdit(e, body, true);
+            MediaDetails.applyEdit(e, body, true);
             save(e);
             return Api.Resp.ok(out(e));
         }
@@ -155,7 +155,7 @@ final class Videos {
             List<String> users = usedBy(U.str(e, "id"));
             if (!users.isEmpty() && !"1".equals(q.query().get("force")))
                 return Api.Resp.err(409, "It's used by " + String.join(", ", users.subList(0, Math.min(3, users.size()))) + (users.size() > 3 ? " and more" : "") + ". Delete it anyway?");
-            Library.toBin(Store.VIDEOS, "catalog-video", e, dir().resolve(U.str(e, "id") + ".json"), Bin.ud(U.str(e, "file")), Bin.ud(U.str(e, "poster")));
+            MediaDetails.toBin(Store.VIDEOS, "catalog-video", e, dir().resolve(U.str(e, "id") + ".json"), Bin.ud(U.str(e, "file")), Bin.ud(U.str(e, "poster")));
             return Api.Resp.ok(U.obj("ok", true));
         }
         return null;

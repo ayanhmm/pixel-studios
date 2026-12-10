@@ -54,7 +54,7 @@ public final class Characters3dAddOn implements AddOns.Server {
                 boolean changed = U.truthy(e, "character_spec") && U.str(e, "source").equals("3d model");
                 if (changed) e.put("source", SOURCE);
                 for (Map<String, Object> v : Variants.list(e)) if (U.truthy(v, "character_spec") && U.str(v, "source").equals("3d model")) { v.put("source", SOURCE); changed = true; }
-                if (changed) Library.saveImage(e);
+                if (changed) MediaStore.saveImage(e);
             }
         }
         dropOldPreviews();
@@ -127,7 +127,7 @@ public final class Characters3dAddOn implements AddOns.Server {
                 target.put("source", SOURCE);
                 List<Object> tags = new ArrayList<>(U.list(e.get("tags")));
                 if (!tags.contains("3d character") && tags.size() < 12) { tags.add("3d character"); e.put("tags", tags); }
-                Library.saveImageAndIndex(e);
+                MediaStore.saveImageAndIndex(e);
                 return Api.Resp.ok(Library.imageOut(e));
             }
         }

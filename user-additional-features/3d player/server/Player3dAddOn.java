@@ -47,7 +47,7 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
                     if (!Files.isRegularFile(was) || !now.startsWith(Layout.dir("images").normalize())) continue;
                     Files.copy(was, now, StandardCopyOption.REPLACE_EXISTING);
                     e.remove("cropped"); e.remove("fit");
-                    Library.saveImage(e);
+                    MediaStore.saveImage(e);
                 } catch (IOException x) { System.err.println("3D player: a poster couldn't be put back whole: " + x.getMessage()); }
             }
         }
@@ -147,14 +147,14 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
                     Transparency.note(old, out);
                     if (Boolean.TRUE.equals(b.get("rename"))) old.put("name", title);
                     if (b.get("meta") instanceof Map<?, ?> m) old.put("model_meta", U.map(m));
-                    Library.saveImageAndIndex(old);
+                    MediaStore.saveImageAndIndex(old);
                     dropReplaced(oldPoster, oldGlb, glb, U.str(old, "name"));   // (code review 2026-12-08 #7) after the new record is saved
                     return Api.Resp.ok(Library.imageOut(old));
                 }
-                e = Library.addImage(title, Store.udRel(out), "3d model", tags);
+                e = MediaStore.addImage(title, Store.udRel(out), "3d model", tags);
                 e.put("model", file);
                 if (b.get("meta") instanceof Map<?, ?> m) e.put("model_meta", U.map(m));
-                Library.saveImageAndIndex(e);
+                MediaStore.saveImageAndIndex(e);
             }
             return Api.Resp.ok(Library.imageOut(e));
         }

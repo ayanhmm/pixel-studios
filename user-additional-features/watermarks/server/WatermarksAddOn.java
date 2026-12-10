@@ -35,7 +35,7 @@ public final class WatermarksAddOn implements AddOns.Server, AddOns.Watermarks {
     private static void saveFolders(List<String> list) {
         Store.WM_FOLDERS.clear();
         Store.WM_FOLDERS.addAll(list);
-        Store.writeJson(Brand.foldersPath(), U.obj("folders", new ArrayList<Object>(list)));
+        StoreFiles.writeJson(Brand.foldersPath(), U.obj("folders", new ArrayList<Object>(list)));
     }
 
     // ------------------------------------------------------------ /api/watermarks
@@ -101,7 +101,7 @@ public final class WatermarksAddOn implements AddOns.Server, AddOns.Watermarks {
             }
             if (kind.equals("text") && U.str(next, "text").isEmpty()) return Api.Resp.err(400, "Write the watermark's text.");
             Store.WATERMARKS.put(U.str(next, "id"), next);
-            Store.writeJson(Brand.path(U.str(next, "id")), next);
+            StoreFiles.writeJson(Brand.path(U.str(next, "id")), next);
             return Api.Resp.ok(Brand.out(next));
         }
         if (parts.size() < 2) return null;
@@ -113,7 +113,7 @@ public final class WatermarksAddOn implements AddOns.Server, AddOns.Watermarks {
             Images.toBin(U.str(w, "image"), "Earlier picture of the watermark “" + U.str(w, "name") + "”");   // a new picture replaces the old one (a new file; the old one to Recently deleted: code review 2026-12-08 #7)
             w.put("image", saved);
             w.put("kind", "picture");
-            Store.writeJson(Brand.path(U.str(w, "id")), w);
+            StoreFiles.writeJson(Brand.path(U.str(w, "id")), w);
             return Api.Resp.ok(Brand.out(w));
         }
         if (q.method().equals("POST") && parts.size() == 3 && parts.get(2).equals("await")) {   // made on an image site: the next picture from it
@@ -121,18 +121,18 @@ public final class WatermarksAddOn implements AddOns.Server, AddOns.Watermarks {
             if (!"images".equals(Config.siteKind(Config.allSites().get(site)))) return Api.Resp.err(400, "Pick an image site from Connections.");
             w.put("waiting", U.obj("site", site, "since", U.now(), "see_through", U.truthy(body, "see_through")));
             w.put("kind", "picture");
-            Store.writeJson(Brand.path(U.str(w, "id")), w);
+            StoreFiles.writeJson(Brand.path(U.str(w, "id")), w);
             return Api.Resp.ok(Brand.out(w));
         }
         if (q.method().equals("POST") && parts.size() == 3 && parts.get(2).equals("cancel")) {
             w.remove("waiting");
-            Store.writeJson(Brand.path(U.str(w, "id")), w);
+            StoreFiles.writeJson(Brand.path(U.str(w, "id")), w);
             return Api.Resp.ok(Brand.out(w));
         }
         if (q.method().equals("DELETE") && parts.size() == 2) {
             Store.WATERMARKS.remove(U.str(w, "id"));   // into Recently deleted
             Bin.put("watermark", U.str(w, "name"), java.util.Arrays.asList(Brand.path(U.str(w, "id")), Bin.picture(U.str(w, "image"))), U.obj("id", U.str(w, "id")));
-            Store.touch(Brand.path(U.str(w, "id")));
+            StoreChanges.touch(Brand.path(U.str(w, "id")));
             return Api.Resp.ok(U.obj("ok", true));
         }
         return null;
@@ -149,7 +149,7 @@ public final class WatermarksAddOn implements AddOns.Server, AddOns.Watermarks {
                 if (i < 0) return Api.Resp.err(404, "No such folder.");
                 if (!name.equals(from) && list.contains(name)) return Api.Resp.err(400, "There's already a folder called that.");
                 list.set(i, name);
-                for (Map<String, Object> w : Store.WATERMARKS.values()) if (U.str(w, "folder").equals(from)) { w.put("folder", name); Store.writeJson(Brand.path(U.str(w, "id")), w); }
+                for (Map<String, Object> w : Store.WATERMARKS.values()) if (U.str(w, "folder").equals(from)) { w.put("folder", name); StoreFiles.writeJson(Brand.path(U.str(w, "id")), w); }
             } else if (list.contains(name)) return Api.Resp.err(400, "There's already a folder called that.");
             else list.add(name);
             saveFolders(list);
@@ -158,7 +158,7 @@ public final class WatermarksAddOn implements AddOns.Server, AddOns.Watermarks {
         if (q.method().equals("DELETE") && parts.size() == 3) {   // its watermarks stay, outside any folder
             String name = parts.get(2);
             list.remove(name);
-            for (Map<String, Object> w : Store.WATERMARKS.values()) if (U.str(w, "folder").equals(name)) { w.put("folder", ""); Store.writeJson(Brand.path(U.str(w, "id")), w); }
+            for (Map<String, Object> w : Store.WATERMARKS.values()) if (U.str(w, "folder").equals(name)) { w.put("folder", ""); StoreFiles.writeJson(Brand.path(U.str(w, "id")), w); }
             saveFolders(list);
             return Api.Resp.ok(U.obj("folders", new ArrayList<Object>(list)));
         }
@@ -181,7 +181,7 @@ public final class WatermarksAddOn implements AddOns.Server, AddOns.Watermarks {
             w.put("image", saved);
             w.put("kind", "picture");
             w.remove("waiting");
-            Store.writeJson(Brand.path(U.str(w, "id")), w);
+            StoreFiles.writeJson(Brand.path(U.str(w, "id")), w);
         } finally {
             if (tmp != null) Files.deleteIfExists(tmp);
         }

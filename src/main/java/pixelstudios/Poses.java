@@ -80,7 +80,7 @@ final class Poses {
 
     static void load() {
         MINE.clear();
-        Store.loadDir(dir(), "id", MINE, "the poses");
+        StoreLoader.loadDir(dir(), "id", MINE, "the poses");
     }
 
     static Map<String, Object> get(String id) {
@@ -107,8 +107,8 @@ final class Poses {
             for (String k : j.keySet()) if (!List.of("part", "deg", "swing", "twist", "x", "y").contains(k)) return "a joint has part, deg, swing, twist, x and y";
             if (!U.str(j, "part").matches(Movements.PART_RE)) return "a joint names one of the drawing's parts (e.g. arm-l, forearm-r, head; whole = the whole picture)";
             if (!seen.add(U.str(j, "part"))) return "the part " + U.str(j, "part") + " is held twice: one joint per part";
-            for (String f : ANGLES) if (j.get(f) != null && (!(j.get(f) instanceof Number) || !Templates.inRange(j.get(f), -360, 360))) return "a joint's " + f + " is -360 to 360";
-            for (String f : MOVES) if (j.get(f) != null && (!(j.get(f) instanceof Number) || !Templates.inRange(j.get(f), -100, 100))) return "a joint's " + f + " is -100 to 100 (% of the part)";
+            for (String f : ANGLES) if (j.get(f) != null && (!(j.get(f) instanceof Number) || !TemplateNeeds.inRange(j.get(f), -360, 360))) return "a joint's " + f + " is -360 to 360";
+            for (String f : MOVES) if (j.get(f) != null && (!(j.get(f) instanceof Number) || !TemplateNeeds.inRange(j.get(f), -100, 100))) return "a joint's " + f + " is -100 to 100 (% of the part)";
             if (!type.equals("3d") && (j.get("swing") != null || j.get("twist") != null)) return "swing and twist are for 3D objects' poses; a drawn picture's parts only turn (deg) and move (x, y)";
         }
         return null;
@@ -159,8 +159,8 @@ final class Poses {
             if (desc.length() > 300) return Api.Resp.err(400, "The description is at most 300 characters.");
             m.put("description", desc);
             Object tagsIn = body.containsKey("tags") ? body.get("tags") : from != null ? from.get("tags") : m.get("tags");
-            List<Object> tags = Library.tags(tagsIn == null ? List.of() : tagsIn);
-            if (tags == null) return Api.Resp.err(400, Library.TAGS_ERROR);
+            List<Object> tags = MediaDetails.tags(tagsIn == null ? List.of() : tagsIn);
+            if (tags == null) return Api.Resp.err(400, MediaDetails.TAGS_ERROR);
             m.put("tags", tags);
             Object joints = body.containsKey("joints") ? body.get("joints") : from != null ? from.get("joints") : m.get("joints");
             String bad = jointsError(joints, type);
@@ -170,7 +170,7 @@ final class Poses {
             m.put("joints", clean);
             m.put("updated", U.stamp());
             MINE.put(U.str(m, "id"), m);
-            Store.writeJson(dir().resolve(U.str(m, "id") + ".json"), m);
+            StoreFiles.writeJson(dir().resolve(U.str(m, "id") + ".json"), m);
             Map<String, Object> o = new LinkedHashMap<>(m); o.put("builtin", false);
             return Api.Resp.ok(o);
         }
@@ -190,7 +190,7 @@ final class Poses {
             if (!users.isEmpty()) return Api.Resp.err(400, "It's used by " + String.join(", ", users.subList(0, Math.min(5, users.size()))) + (users.size() > 5 ? "…" : "") + ". Take it off them first.");
             MINE.remove(id);
             Bin.put("pose", U.str(gone, "name"), List.of(dir().resolve(id + ".json")), U.obj("id", id));
-            Store.touch(dir().resolve(id + ".json"));
+            StoreChanges.touch(dir().resolve(id + ".json"));
             return Api.Resp.ok(U.obj("ok", true));
         }
         return null;

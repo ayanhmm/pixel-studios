@@ -48,7 +48,7 @@ final class ClipNames {
         int n = 0;
         for (Map<String, Object> reel : new java.util.ArrayList<>(Store.REELS.values())) {
             List<Map<String, Object>> named = fill(reel);
-            for (Map<String, Object> c : named) Store.saveClip(reel, c);
+            for (Map<String, Object> c : named) StoreSaves.saveClip(reel, c);
             n += named.size();
         }
         try {

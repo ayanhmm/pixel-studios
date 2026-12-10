@@ -42,7 +42,7 @@ final class Transparency {
 
     private static synchronized Map<String, Object> cache() {
         if (cache == null) {
-            cache = Store.readJson(cachePath(), new LinkedHashMap<>());   // unreadable: start afresh
+            cache = StoreFiles.readJson(cachePath(), new LinkedHashMap<>());   // unreadable: start afresh
             cache.remove("_v"); cache.remove("_at");
         }
         return cache;
@@ -52,7 +52,7 @@ final class Transparency {
         if (found.isEmpty()) return;
         cache().putAll(found);
         try {
-            Store.writeFileNow(cachePath(), Json.pretty(new LinkedHashMap<String, Object>(cache())));
+            StoreFiles.writeFileNow(cachePath(), Json.pretty(new LinkedHashMap<String, Object>(cache())));
         } catch (IOException e) { System.err.println("Couldn't keep the transparency checks: " + e.getMessage()); }
     }
 
@@ -192,9 +192,9 @@ final class Transparency {
                     Map<String, Object> x = Store.IMAGES.get(e.getKey());
                     if (x == null || x.containsKey("transparent")) continue;
                     x.put("transparent", e.getValue());
-                    Library.saveImage(x);
+                    MediaStore.saveImage(x);
                 }
-                Library.writeIndex();
+                MediaStore.writeIndex();
             }
         }, "alpha-images");
         t.setDaemon(true);

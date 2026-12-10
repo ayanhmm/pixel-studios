@@ -16,7 +16,7 @@ final class MyVoices {
     // nothing already set. Kept in user-data/settings/voice-studio-voices.json (on its own: this folder's user-data/).
     static final int MAX_VOICES = 60, MAX_NAME = 40;
     static Path voicesFile() { return Layout.dir("settings.json").getParent().resolve("voice-studio-voices.json"); }
-    static List<Map<String, Object>> voiceList() { return U.maps(Store.readJson(voicesFile(), U.obj("voices", List.of())).get("voices")); }
+    static List<Map<String, Object>> voiceList() { return U.maps(StoreFiles.readJson(voicesFile(), U.obj("voices", List.of())).get("voices")); }
 
     /** GET voice-studio/voices; POST voice-studio/voices {id?, name, clean?, voice?} (a new one, or one renamed or
      *  changed: what isn't sent stays); DELETE voice-studio/voices/&lt;id&gt;. Each answers {voices}. */
@@ -29,7 +29,7 @@ final class MyVoices {
                 Map<String, Object> gone = all.stream().filter(v -> U.str(v, "id").equals(p.get(2))).findFirst().orElse(null);
                 if (gone == null) return Api.Resp.err(404, "There's no voice " + p.get(2) + ".");
                 all.remove(gone);
-                Store.writeJson(voicesFile(), U.obj("voices", all));
+                StoreFiles.writeJson(voicesFile(), U.obj("voices", all));
                 Bin.put("voice-preset", U.str(gone, "name"), List.of(), U.obj("voice", gone));   // (code review 2026-12-08 #7) to Recently deleted
                 return Api.Resp.ok(U.obj("voices", all));
             }
@@ -53,7 +53,7 @@ final class MyVoices {
             v.put("clean", new java.util.LinkedHashMap<>(clean));
             v.put("voice", new java.util.LinkedHashMap<>(voice));
             if (was == null) all.add(v); else all.set(all.indexOf(was), v);
-            Store.writeJson(voicesFile(), U.obj("voices", all));
+            StoreFiles.writeJson(voicesFile(), U.obj("voices", all));
             return Api.Resp.ok(U.obj("voice", v, "voices", all));
         }
     }
@@ -62,15 +62,15 @@ final class MyVoices {
     static void from(Map<String, Object> a) {
         if (a == null) return;
         a.put("source", "voice studio");
-        Library.saveAudio(a);
+        MediaStore.saveAudio(a);
     }
 
     /** The plan rendered and kept: in Catalog → Audios as a voiceover, and as a scene's voice when one is named. */
     static Api.Resp save(Map<String, Object> body) throws IOException, InterruptedException {
         String name = U.str(body, "name").strip();
         if (name.isEmpty() || name.length() > 80) return Api.Resp.err(400, "Give it a name of at most 80 characters.");
-        List<Object> tags = Library.tags(body.get("tags"));
-        if (tags == null) return Api.Resp.err(400, Library.TAGS_ERROR);
+        List<Object> tags = MediaDetails.tags(body.get("tags"));
+        if (tags == null) return Api.Resp.err(400, MediaDetails.TAGS_ERROR);
         if (!tags.contains("user recording")) { tags = new ArrayList<>(tags); tags.add(0, "user recording"); }
         boolean scene = U.truthy(body, "reel") || U.truthy(body, "clip");
         if (scene) {
@@ -91,12 +91,12 @@ final class MyVoices {
             words = VoiceMore.time(out, Media.duration(out), lyrics, lang, "");
         }
         if (scene) {
-            Api.Resp r = Voice.attachOwn(U.str(body, "reel"), U.str(body, "clip"), out, "recording", name, tags);
+            Api.Resp r = OwnVoice.attachOwn(U.str(body, "reel"), U.str(body, "clip"), out, "recording", name, tags);
             if (r.status() == 200) synchronized (Store.LOCK) { String id = U.str(U.map(U.map(r.body()).get("audio")), "id"); keepPlan(id, studio); from(Store.AUDIO.get(id)); }
             return r;
         }
         synchronized (Store.LOCK) {
-            Map<String, Object> a = Library.keepAudio(out, name, "voice", tags, "Recorded in the voice studio");
+            Map<String, Object> a = MediaStore.keepAudio(out, name, "voice", tags, "Recorded in the voice studio");
             if (!lyrics.isEmpty()) { a.put("lyrics", lyrics); a.put("words", words); }
             keepPlan(U.str(a, "id"), studio);
             from(a);
@@ -122,6 +122,6 @@ final class MyVoices {
         Map<String, Object> a = Store.AUDIO.get(audioId);
         if (a == null) return;
         a.put("studio", studio);
-        Library.saveAudio(a);
+        MediaStore.saveAudio(a);
     }
 }

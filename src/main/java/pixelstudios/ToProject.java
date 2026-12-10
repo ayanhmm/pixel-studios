@@ -52,7 +52,7 @@ final class ToProject {
         mine.remove(at);
         String rid = U.str(reel, "id");
         if (!adding) {   // "use": this video's scenes switch to the project's card; the video's goes
-            for (Map<String, Object> c : U.maps(reel.get("clips"))) if (swap(c, kind, card, same)) Store.saveClip(reel, c);
+            for (Map<String, Object> c : U.maps(reel.get("clips"))) if (swap(c, kind, card, same)) StoreSaves.saveClip(reel, c);
             if (kind.equals("images")) {
                 Path pic = Images.owned(U.str(card, "image"));
                 if (pic != null && !pic.startsWith(Store.reelDir(reel).toAbsolutePath().normalize())) pic = null;   // only its own picture
@@ -64,10 +64,10 @@ final class ToProject {
             if (kind.equals("images")) movePicture(reel, p, card);
             theirs.add(card);
             p.put(kind, theirs);
-            Store.saveProject(p);
+            StoreSaves.saveProject(p);
         }
         reel.put(kind, mine);
-        Store.saveReel(reel);
+        StoreSaves.saveReel(reel);
         return Api.Resp.ok(U.obj("ok", true, "kind", kind, "name", nameOf(card, kind), "used", adding ? "" : nameOf(same, kind)));
     }
 
@@ -108,11 +108,11 @@ final class ToProject {
             Map<String, Object> bg = U.map(c.get("bg"));
             if (U.str(bg, "video").equals(U.str(from, "id"))) { bg = new LinkedHashMap<>(bg); bg.put("video", U.str(to, "id")); c.put("bg", bg); changed = true; }
         } else {
-            String el = Templates.resolveBlock(Templates.ELEMENT, from.get("element")), im = U.str(from, "image");
+            String el = TemplateNeeds.resolveBlock(Templates.ELEMENT, from.get("element")), im = U.str(from, "image");
             List<Object> els = new ArrayList<>(U.list(c.get("elements")));
             for (int i = 0; i < els.size(); i++) {
                 Map<String, Object> e = U.map(els.get(i));
-                if (!Templates.resolveBlock(Templates.ELEMENT, e.get("element")).equals(el) || !U.str(e, "image").equals(im)) continue;
+                if (!TemplateNeeds.resolveBlock(Templates.ELEMENT, e.get("element")).equals(el) || !U.str(e, "image").equals(im)) continue;
                 e = new LinkedHashMap<>(e);
                 e.put("element", to.get("element"));
                 e.put("image", U.str(to, "image"));

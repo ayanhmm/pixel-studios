@@ -33,13 +33,13 @@ final class Styles {
         LIB.folderRenamed = (from, to) -> {   // the projects' picks follow a header renamed
             for (Map<String, Object> pr : Store.PROJECTS.values()) {
                 Map<String, Object> st = U.map(pr.get("styles"));
-                if (st.containsKey(from)) { Map<String, Object> n = new LinkedHashMap<>(); st.forEach((k, v) -> n.put(k.equals(from) ? to : k, v)); pr.put("styles", n); Store.saveProject(pr); }
+                if (st.containsKey(from)) { Map<String, Object> n = new LinkedHashMap<>(); st.forEach((k, v) -> n.put(k.equals(from) ? to : k, v)); pr.put("styles", n); StoreSaves.saveProject(pr); }
             }
         };
         LIB.cardGone = (id, unused) -> {   // projects that picked it: that header goes back to none
             for (Map<String, Object> pr : Store.PROJECTS.values()) {
                 Map<String, Object> st = U.map(pr.get("styles"));
-                if (st.containsValue(id)) { Map<String, Object> n = new LinkedHashMap<>(st); n.values().removeIf(id::equals); if (n.isEmpty()) pr.remove("styles"); else pr.put("styles", n); Store.saveProject(pr); }
+                if (st.containsValue(id)) { Map<String, Object> n = new LinkedHashMap<>(st); n.values().removeIf(id::equals); if (n.isEmpty()) pr.remove("styles"); else pr.put("styles", n); StoreSaves.saveProject(pr); }
             }
         };
     }

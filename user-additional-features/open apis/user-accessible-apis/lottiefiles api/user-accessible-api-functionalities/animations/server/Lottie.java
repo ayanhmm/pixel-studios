@@ -146,10 +146,10 @@ final class Lottie {
     static Api.Resp save(Map<String, Object> body) {
         long id = (long) U.num(body, "id");
         if (id <= 0) return Api.Resp.err(400, "Pick a result to save.");
-        List<Object> tags = Library.tags(body.get("tags"));
-        if (tags == null) return Api.Resp.err(400, Library.TAGS_ERROR);
+        List<Object> tags = MediaDetails.tags(body.get("tags"));
+        if (tags == null) return Api.Resp.err(400, MediaDetails.TAGS_ERROR);
         for (String t : List.of("animated")) if (!tags.contains(t)) {   // that it moves (where it came from is its source)
-            if (tags.size() >= Library.MAX_TAGS) tags.remove(tags.size() - 1);
+            if (tags.size() >= MediaDetails.MAX_TAGS) tags.remove(tags.size() - 1);
             tags.add(t);
         }
         synchronized (Store.LOCK) {   // saved before: the same animation
@@ -185,17 +185,17 @@ final class Lottie {
             Map<String, Object> am = U.map(anim);
             synchronized (Store.LOCK) {
                 String name = U.str(o, "name");
-                Path f = Library.freeFile(SavedAnimations.dir(), name, ".json");
+                Path f = MediaStore.freeFile(SavedAnimations.dir(), name, ".json");
                 Files.writeString(f, text);
                 String saved = Images.save(poster, "x.png", "library", name, 1024);
-                Map<String, Object> img = Library.addImage(name, saved, "lottiefiles", tags);
+                Map<String, Object> img = MediaStore.addImage(name, saved, "lottiefiles", tags);
                 for (String k : List.of("license", "license_name", "license_url", "creator", "credit", "landing")) img.put(k, o.get(k));
                 img.put("lottie", Store.udRel(f));
                 img.put("lottie_id", id);
                 img.put("lottie_info", U.obj("width", (long) U.num(am, "w"), "height", (long) U.num(am, "h"), "fps", U.num(am, "fr"),
                         "seconds", Math.round((U.num(am, "op") - U.num(am, "ip")) / U.num(am, "fr") * 10) / 10.0));
                 if (!U.truthy(o, "safe")) img.put("license_warning", U.str(o, "warning"));
-                Library.saveImageAndIndex(img);
+                MediaStore.saveImageAndIndex(img);
                 return Api.Resp.ok(U.obj("image", Library.imageOut(img), "existing", false));
             }
         } catch (Net.PubError | IOException | InterruptedException | RuntimeException e) {

@@ -40,7 +40,7 @@ final class Scores {
         synchronized (Store.LOCK) { item = store(kind).get(id); }
         if (item == null) return Api.Resp.err(404, "Not found.");
         String title = U.str(item, "name"), description = U.str(item, "description");
-        Map<String, Object> local = LocalModels.entry(via), site = Config.allSites().get(via);
+        Map<String, Object> local = ModelRunner.entry(via), site = Config.allSites().get(via);
         String medium = kind.equals("images") ? "image" : kind.equals("audio") ? "audio" : "video";
         if (site != null && "scoring".equals(Config.siteKind(site)) && !Config.siteMedia(site).contains(medium))
             return Api.Resp.err(400, U.str(site, "name") + " scores " + String.join(" and ", Config.siteMedia(site)) + ", not " + (medium.equals("image") ? "pictures" : medium.equals("audio") ? "sounds" : "videos") + ".");
@@ -51,7 +51,7 @@ final class Scores {
             Map<String, Object> ask = U.obj("kind", what, "title", title, "description", description, "text", (title + (description.isBlank() ? "" : ". " + description)).strip(),
                     "file", file.toString(), "mime", mime(file));
             try {
-                byte[] r = LocalModels.callRole(via, "score", "/score", Json.write(ask).getBytes(StandardCharsets.UTF_8), "application/json", 300);
+                byte[] r = ModelTests.callRole(via, "score", "/score", Json.write(ask).getBytes(StandardCharsets.UTF_8), "application/json", 300);
                 String text = new String(r, StandardCharsets.UTF_8).strip();
                 Object parsed;
                 try { parsed = Json.parse(text); } catch (RuntimeException e) { parsed = null; }
@@ -84,8 +84,8 @@ final class Scores {
             all.add(0, entry);
             while (all.size() > 10) all.remove(all.size() - 1);
             item.put("accuracy", all);
-            Store.writeJson(recordPath(kind, id), item);
-            if (kind.equals("images")) Library.writeIndex();
+            StoreFiles.writeJson(recordPath(kind, id), item);
+            if (kind.equals("images")) MediaStore.writeIndex();
         }
         return Api.Resp.ok(U.obj("score", entry, "accuracy", item.get("accuracy")));
     }

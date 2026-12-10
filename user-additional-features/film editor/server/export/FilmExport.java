@@ -55,7 +55,7 @@ final class FilmExport {
             if (gone == null) return Api.Resp.err(404, "That saved version isn't there any more.");
             list.remove(gone);
             if (list.isEmpty()) reel.remove("post_saves"); else reel.put("post_saves", list);
-            Store.saveReel(reel);
+            StoreSaves.saveReel(reel);
             Bin.put("post-save", "“" + U.str(gone, "name") + "” (post production of “" + U.str(reel, "title") + "”)", List.of(Config.UD.resolve(U.str(gone, "file"))), U.obj("reel", rid, "save", new LinkedHashMap<>(gone)));
             return Api.Resp.ok(U.obj("reel", Model.reelOut(reel)));
         }
@@ -90,7 +90,7 @@ final class FilmExport {
             Map<String, Object> reel = Store.REELS.get(rid);
             if (reel == null) return Api.Resp.err(404, "That video isn't there any more.");
             Path f = FilmEditor.reelDoc(reel);
-            doc = Files.isRegularFile(f) ? Store.readJson(f) : FilmReelDocument.laidOut(reel, scenes);
+            doc = Files.isRegularFile(f) ? StoreFiles.readJson(f) : FilmReelDocument.laidOut(reel, scenes);
             // (code review 2026-12-08 #19) a scene remade or taken out since the editor opened: say so, rather than
             // exporting something different from the preview
             String was = FilmReelOpenSave.sceneState(doc, scenes);
@@ -131,12 +131,12 @@ final class FilmExport {
                         "duration", Media.duration(out), "built", U.stamp());
                 list.add(0, v);
                 reel.put("post_saves", list);
-                Store.saveReel(reel);
+                StoreSaves.saveReel(reel);
                 return Api.Resp.ok(FilmProjects.warned(U.obj("save", v, "reel", Model.reelOut(reel)), FilmExportJob.leftOut(doc, srcs)));
             }
             reel.put("post", U.obj("file", Store.udRel(out), "duration", Media.duration(out), "built", U.stamp(), "use", true));
             useEdited(reel);
-            Store.saveReel(reel);
+            StoreSaves.saveReel(reel);
             return Api.Resp.ok(FilmProjects.warned(U.obj("post", reel.get("post"), "reel", Model.reelOut(reel)), FilmExportJob.leftOut(doc, srcs)));
         }
     }
@@ -161,7 +161,7 @@ final class FilmExport {
     static void captionsFollow(Map<String, Object> reel) {
         Map<String, Object> cap = U.map(reel.get("captioned"));
         if (!U.truthy(cap, "file")) return;
-        cap.put("stale", !U.str(cap, "from").equals(Library.captionSource(reel)));
+        cap.put("stale", !U.str(cap, "from").equals(Captions.captionSource(reel)));
         reel.put("captioned", cap);
     }
 
@@ -184,7 +184,7 @@ final class FilmExport {
                 post.put("use", false);
                 captionsFollow(reel);
             }
-            Store.saveReel(reel);
+            StoreSaves.saveReel(reel);
             return Api.Resp.ok(U.obj("reel", Model.reelOut(reel)));
         }
     }

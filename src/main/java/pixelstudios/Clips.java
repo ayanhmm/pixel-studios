@@ -21,9 +21,9 @@ final class Clips {
             if (bad != null) return Api.Resp.err(400, bad);
             Map<String, Object> clip = Scenes.clipFrom(body);
             U.list(reel.get("clips")).add(clip);
-            if (clip.containsKey("_names")) { Scenes.linkStory(reel, null); Store.saveReel(reel); }
-            Store.saveClip(reel, clip);
-            Store.saveReel(reel);
+            if (clip.containsKey("_names")) { Scenes.linkStory(reel, null); StoreSaves.saveReel(reel); }
+            StoreSaves.saveClip(reel, clip);
+            StoreSaves.saveReel(reel);
             return Api.Resp.ok(Model.clipOut(reel, clip));
         }
         if (sub.equals(List.of("sfx-times")) && m.equals("POST")) {   // {clips: {clip id: [{audio, at: s into the scene, volume?}]}}: when each scene's SFX play
@@ -49,18 +49,18 @@ final class Clips {
                 Map<String, Object> c = Model.findClip(reel, e.getKey());
                 List<Object> ts = new ArrayList<>(U.list(e.getValue()));
                 if (ts.isEmpty()) c.remove("sfx_times"); else c.put("sfx_times", ts);
-                Store.saveClip(reel, c);
+                StoreSaves.saveClip(reel, c);
             }
             for (var e : notes.entrySet()) {
                 Map<String, Object> c = Model.findClip(reel, e.getKey());
                 if (U.str(notes, e.getKey()).isBlank()) c.remove("camera_note"); else c.put("camera_note", U.str(notes, e.getKey()));
-                Store.saveClip(reel, c);
+                StoreSaves.saveClip(reel, c);
             }
             for (var e : U.map(body.get("voices")).entrySet()) {
                 Map<String, Object> c = Model.findClip(reel, e.getKey());
                 List<Object> ts = new ArrayList<>(U.list(e.getValue()));
                 if (ts.isEmpty()) c.remove("voice_times"); else c.put("voice_times", ts);
-                Store.saveClip(reel, c);
+                StoreSaves.saveClip(reel, c);
             }
             return Api.Resp.ok(U.obj("ok", true, "clips", by.size()));
         }
@@ -75,7 +75,7 @@ final class Clips {
             if (!a.equals(b)) return Api.Resp.err(400, "clip_ids must list every clip exactly once");
             U.list(reel.get("clips")).sort((x, y) -> order.indexOf(U.str(U.map(x), "id")) - order.indexOf(U.str(U.map(y), "id")));
             reel.put("final_stale", U.truthy(reel, "final"));
-            Store.saveReel(reel);
+            StoreSaves.saveReel(reel);
             return Api.Resp.ok(Model.reelOut(reel));
         }
         if (sub.equals(List.of("build")) && m.equals("POST")) return Builds.request(reel, U.str(body, "run"));   // put in the build queue (Builds); ?wait=1 waits for it (Api)
@@ -116,7 +116,7 @@ final class Clips {
             rec.put("status", "posted"); rec.put("posted_at", U.stamp()); rec.put("manual", true);
             if (!url.isEmpty()) rec.put("permalink", url);
         }
-        Store.savePublish(reel, platform, account);
+        StoreSaves.savePublish(reel, platform, account);
         return Api.Resp.ok(Model.reelOut(reel));
     }
 
@@ -129,7 +129,7 @@ final class Clips {
     static Map<String, Object> duplicate(Map<String, Object> clip) {
         @SuppressWarnings("unchecked") Map<String, Object> copy = (Map<String, Object>) Json.parse(Json.write(clip));
         NOT_COPIED.forEach(copy::remove);
-        Map<String, Object> out = Api.newClip(U.str(copy, "prompt"));
+        Map<String, Object> out = ReelRoutes.newClip(U.str(copy, "prompt"));
         copy.forEach((k, v) -> { if (!out.containsKey(k) || k.equals("prompt")) out.put(k, v); });
         String n = U.str(clip, "name");
         out.put("name", n.isBlank() ? "" : U.head(n + " (copy)", Scenes.MAX_NAME));
@@ -143,12 +143,12 @@ final class Clips {
         Map<String, Object> clip = Model.findClip(reel, sub.get(1));
         if (clip == null) return Api.Resp.err(404, "Clip not found");
         String action = sub.size() > 2 ? sub.get(2) : "";
-        if (action.equals("template-spec") && m.equals("GET")) return Api.Resp.ok(Templates.sceneSpec(reel, clip));   // what to make, exactly
+        if (action.equals("template-spec") && m.equals("GET")) return Api.Resp.ok(TemplateSpec.sceneSpec(reel, clip));   // what to make, exactly
         switch (action) {
             case "" -> {
                 if (m.equals("POST")) {
                     if (body.containsKey("crop") && body.get("crop") != null) {
-                        String bad = Api.cropError(U.map(body.get("crop")));
+                        String bad = ProjectChecks.cropError(U.map(body.get("crop")));
                         if (bad != null) return Api.Resp.err(400, "Crop: " + bad);
                     }
                     String badMark = Brand.error(body.get("brand"));
@@ -165,7 +165,7 @@ final class Clips {
                         for (Object o : U.list(body.get("image_refs"))) if (Story.item(reel, String.valueOf(o)) == null) return Api.Resp.err(400, "No character or place '" + o + "' in this video.");
                     }
                     if (body.containsKey("images")) {   // this scene's own pictures, from your images: {place, characters, things}
-                        String bad = Templates.picturesError(body.get("images"), reel);
+                        String bad = TemplateLayerChecks.picturesError(body.get("images"), reel);
                         if (bad != null) return Api.Resp.err(400, "Images: " + bad);
                     }
                     if (body.containsKey("bg")) {   // its background besides the place picture: a video, and motion over a picture
@@ -175,22 +175,22 @@ final class Clips {
                     if (body.containsKey("voice_remake") && body.get("voice_remake") != null && !(body.get("voice_remake") instanceof Boolean)) return Api.Resp.err(400, "voice_remake is true or false");
                     if (body.containsKey("voice_pick")) {   // which of the project's voices speaks it: "" (the default), "same" (the scene before's), or a voice's id
                         String vp = U.str(body, "voice_pick");
-                        if (!vp.isEmpty() && !vp.equals("same") && Voice.voicesFor(reel).stream().noneMatch(x -> U.str(x, "id").equals(vp)))
+                        if (!vp.isEmpty() && !vp.equals("same") && ProjectVoices.voicesFor(reel).stream().noneMatch(x -> U.str(x, "id").equals(vp)))
                             return Api.Resp.err(400, "voice_pick is \"\", \"same\" or one of the video's or project's voices");
                     }
                     String badScene = Scenes.sceneError(body);
                     if (badScene == null && body.get("voice_more") != null) badScene = VoiceMore.error(body.get("voice_more"), true);   // (2026-12-08) as exported, words and all (the Voice tab uses voice-more)
-                    if (badScene == null) badScene = Templates.tweaksError(reel, clip, body);   // its own settings for its template's parts
+                    if (badScene == null) badScene = TemplateLayerChecks.tweaksError(reel, clip, body);   // its own settings for its template's parts
                     if (badScene == null && body.get("elements") instanceof List) {   // (2026-12-01) its own background elements: only the video's or project's ready ones
                         int i = 0;
                         Map<String, Object> video = Scenes.effective(Model.project(reel), reel);   // its template's own elements count too (a scene may change their settings)
-                        String tid = body.containsKey("template") ? String.valueOf(Templates.resolve(body.get("template"))) : U.truthy(clip, "template") ? U.str(clip, "template") : U.str(video, "template");
+                        String tid = body.containsKey("template") ? String.valueOf(TemplateNeeds.resolve(body.get("template"))) : U.truthy(clip, "template") ? U.str(clip, "template") : U.str(video, "template");
                         List<Map<String, Object>> tplEls = U.maps(U.map(Templates.rawTemplate(tid)).get("elements"));
-                        for (Map<String, Object> e : U.maps(body.get("elements"))) { i++; if (!Cards.ownElement(reel, e) && !Import.Run.sameEl(tplEls, U.obj("element", Templates.resolveBlock(Templates.ELEMENT, e.get("element")), "image", U.str(e, "image")))) { badScene = "elements: element " + i + " (" + U.str(e, "element") + ", " + (U.truthy(e, "image") ? U.str(e, "image") : "no picture") + ") isn't one of this video's or its project's ready elements (Components → Elements) or its template's: add it there first"; break; } }
+                        for (Map<String, Object> e : U.maps(body.get("elements"))) { i++; if (!Cards.ownElement(reel, e) && !ImportRun.Run.sameEl(tplEls, U.obj("element", TemplateNeeds.resolveBlock(Templates.ELEMENT, e.get("element")), "image", U.str(e, "image")))) { badScene = "elements: element " + i + " (" + U.str(e, "element") + ", " + (U.truthy(e, "image") ? U.str(e, "image") : "no picture") + ") isn't one of this video's or its project's ready elements (Components → Elements) or its template's: add it there first"; break; } }
                     }
                     if (badScene != null) return Api.Resp.err(400, "Scene: " + badScene);
-                    String saidBefore = Voice.said(clip);
-                    Map<String, String> followersBefore = Voice.followers(reel, clip);   // (code review 2026-12-08 #21) the scenes after it speaking with "the same voice"
+                    String saidBefore = VoiceRetime.said(clip);
+                    Map<String, String> followersBefore = ProjectVoices.followers(reel, clip);   // (code review 2026-12-08 #21) the scenes after it speaking with "the same voice"
                     Scenes.applyScene(clip, body);   // narration, on-screen text, camera, length, maker
                     for (String k : List.of("prompt", "crop", "description", "brand", "edit", "name", "image_refs")) if (body.containsKey(k)) clip.put(k, body.get(k));
                     if (body.containsKey("voice_pick")) { if (U.str(body, "voice_pick").isEmpty()) clip.remove("voice_pick"); else clip.put("voice_pick", U.str(body, "voice_pick")); }
@@ -201,15 +201,15 @@ final class Clips {
                     // remake turns on by itself, unless this edit sets it
                     // (2026-12-02) a recorded or uploaded voice is never remade by a model because the words changed: its
                     // Voice tab says to time its words again (or to record it again)
-                    else if (clip.get("voice") instanceof Map<?, ?> vm && !List.of("upload", "recording").contains(String.valueOf(vm.get("source"))) && !saidBefore.equals(Voice.said(clip))) clip.put("voice_remake", true);
-                    Voice.remakeFollowers(reel, clip, followersBefore);
+                    else if (clip.get("voice") instanceof Map<?, ?> vm && !List.of("upload", "recording").contains(String.valueOf(vm.get("source"))) && !saidBefore.equals(VoiceRetime.said(clip))) clip.put("voice_remake", true);
+                    ProjectVoices.remakeFollowers(reel, clip, followersBefore);
                     if (body.containsKey("images")) {   // empty or null = the story's pictures again
-                        Map<String, Object> pics = Templates.cleanPictures(body.get("images"));
+                        Map<String, Object> pics = TemplateLayerChecks.cleanPictures(body.get("images"));
                         if (pics.isEmpty()) clip.remove("images"); else clip.put("images", pics);
                     }
                     if (body.containsKey("bg")) { Map<String, Object> bg = Videos.cleanBg(body.get("bg")); if (bg.isEmpty()) clip.remove("bg"); else clip.put("bg", bg); }
                     Story.refsToImages(reel, clip);   // "In this scene" ticks (image_refs) become its own pictures
-                    if (List.of("cast", "sfx", "template_settings", "images", "voice_more", "template").stream().anyMatch(body::containsKey)) Templates.unpointScene(reel, clip);   // (2026-12-08) nothing pointing at a character or thing it doesn't have
+                    if (List.of("cast", "sfx", "template_settings", "images", "voice_more", "template").stream().anyMatch(body::containsKey)) TemplateMembers.unpointScene(reel, clip);   // (2026-12-08) nothing pointing at a character or thing it doesn't have
                     if (body.containsKey("edit") && U.num(clip, "duration") > 0) {   // the end is never past the clip's length; no edit = the whole clip
                         double d = U.num(clip, "duration");
                         Map<String, Object> e = body.get("edit") == null ? U.obj("start", 0.0, "end", U.round3(d)) : U.map(clip.get("edit"));
@@ -222,9 +222,9 @@ final class Clips {
                         if (body.containsKey("brand") && body.get("brand") == null) clip.remove("brand");
                         if (body.containsKey("edit") && body.get("edit") == null) clip.remove("edit");
                         if (U.truthy(reel, "final")) reel.put("final_stale", true);
-                        Store.saveReel(reel);
+                        StoreSaves.saveReel(reel);
                     }
-                    Store.saveClip(reel, clip);
+                    StoreSaves.saveClip(reel, clip);
                     return Api.Resp.ok(Model.clipOut(reel, clip));
                 }
                 if (m.equals("DELETE")) {
@@ -234,7 +234,7 @@ final class Clips {
                     Bin.put("clip", label + " (in “" + U.str(reel, "title") + "”)", java.util.Arrays.asList(Store.clipPath(reel, U.str(clip, "id")), Bin.ud(U.str(clip, "original"))),
                             U.obj("id", U.str(clip, "id"), "reel", U.str(reel, "id"), "index", at));
                     reel.put("final_stale", U.truthy(reel, "final"));
-                    Store.saveReel(reel);
+                    StoreSaves.saveReel(reel);
                     return Api.Resp.ok(U.obj("ok", true));
                 }
             }
@@ -243,21 +243,21 @@ final class Clips {
                 if (U.list(reel.get("clips")).size() >= Import.MAX_SCENES) return Api.Resp.err(400, "A video has at most " + Import.MAX_SCENES + " scenes.");
                 Map<String, Object> copy = duplicate(clip);
                 U.list(reel.get("clips")).add(U.list(reel.get("clips")).indexOf(clip) + 1, copy);
-                Store.saveClip(reel, copy);
-                Store.saveReel(reel);
+                StoreSaves.saveClip(reel, copy);
+                StoreSaves.saveReel(reel);
                 return Api.Resp.ok(Model.clipOut(reel, copy));
             }
             case "await" -> {
                 clip.put("status", "waiting");
                 clip.put("waiting_since", U.now());
                 clip.put("error", "");
-                Store.saveClip(reel, clip);
+                StoreSaves.saveClip(reel, clip);
                 return Api.Resp.ok(Model.clipOut(reel, clip));
             }
             case "cancel" -> {
                 clip.remove("waiting_since");
                 clip.put("status", U.truthy(clip, "original") ? "ready" : "new");
-                Store.saveClip(reel, clip);
+                StoreSaves.saveClip(reel, clip);
                 return Api.Resp.ok(Model.clipOut(reel, clip));
             }
             case "reprocess" -> {

@@ -99,13 +99,13 @@ final class Variants {
     static String detailsError(Map<String, Object> body) {
         if (body.containsKey("description") && (!(body.get("description") == null || body.get("description") instanceof String) || U.str(body, "description").length() > 1000))
             return "A variant's description is text of at most 1000 characters (what's different about it: the outfit, the light…).";
-        if (body.containsKey("tags") && Library.tags(body.get("tags")) == null) return Library.TAGS_ERROR;
+        if (body.containsKey("tags") && MediaDetails.tags(body.get("tags")) == null) return MediaDetails.TAGS_ERROR;
         return null;
     }
     /** Its description and tags as given (blank ones left out). */
     static void applyDetails(Map<String, Object> to, Map<String, Object> body, String dk, String tk) {
         if (body.containsKey("description")) { String d = U.str(body, "description").strip(); if (d.isEmpty()) to.remove(dk); else to.put(dk, d); }
-        if (body.containsKey("tags")) { List<Object> t = Library.tags(body.get("tags")); if (t == null || t.isEmpty()) to.remove(tk); else to.put(tk, t); }
+        if (body.containsKey("tags")) { List<Object> t = MediaDetails.tags(body.get("tags")); if (t == null || t.isEmpty()) to.remove(tk); else to.put(tk, t); }
     }
 
     static String nameError(Map<String, Object> img, String name, String self) {
@@ -147,7 +147,7 @@ final class Variants {
 
     static void save(Map<String, Object> img) {
         img.put("updated", U.stamp());
-        Library.saveImageAndIndex(img);
+        MediaStore.saveImageAndIndex(img);
     }
 
     // ------------------------------------------------------------ routes
@@ -202,8 +202,8 @@ final class Variants {
         if (p.size() != 4) return null;
         if (q.method().equals("DELETE")) {
             if (isDefault) return Api.Resp.err(400, "The default variant is the picture itself: make another one the default first, or delete the whole picture.");
-            List<String> users = Library.usesOf(vid, U.str(img, "id"), false);   // (code review 2026-12-08 #10) not while a scene or template switches to it
-            if (!users.isEmpty()) return Api.Resp.err(400, Library.inUse(users));
+            List<String> users = MediaStore.usesOf(vid, U.str(img, "id"), false);   // (code review 2026-12-08 #10) not while a scene or template switches to it
+            if (!users.isEmpty()) return Api.Resp.err(400, MediaStore.inUse(users));
             List<Object> vs = new ArrayList<>(U.list(img.get("variants")));
             vs.removeIf(o -> U.str(U.map(o), "id").equals(vid));
             if (vs.isEmpty()) img.remove("variants"); else img.put("variants", vs);
@@ -220,7 +220,7 @@ final class Variants {
         }
         if (body.containsKey("moves") && body.get("moves") != null) {
             Map<String, Object> shown = isDefault || Movements.pictureType(v).isEmpty() ? img : v;
-            String bad = Library.movesError(body.get("moves"), Movements.pictureType(shown));
+            String bad = LibraryRigs.movesError(body.get("moves"), Movements.pictureType(shown));
             if (bad != null) return Api.Resp.err(400, bad);
         }
         String badDetails = detailsError(body);
@@ -240,7 +240,7 @@ final class Variants {
             try { Images.replaceSvg(target, U.str(body, "svg")); }
             catch (IllegalArgumentException x) { return Api.Resp.err(400, x.getMessage()); }
             Images.noteRig(target, Config.UD.resolve(U.str(target, "file")));
-            if (isDefault) Library.syncRig(img);
+            if (isDefault) LibraryRigs.syncRig(img);
             Transparency.note(target, Config.UD.resolve(U.str(target, "file")));
         }
         applyDetails(isDefault ? img : v, body, isDefault ? "variant_description" : "description", isDefault ? "variant_tags" : "tags");
@@ -302,7 +302,7 @@ final class Variants {
         List<Object> vs = new ArrayList<>();
         for (Map<String, Object> x : list(img)) vs.add(x == v ? nv : x);
         img.put("variants", vs);
-        Library.syncRig(img);
+        LibraryRigs.syncRig(img);
         save(img);
         return Api.Resp.ok(Library.imageOut(img));
     }
@@ -361,7 +361,7 @@ final class Variants {
                     if (!(w.get("to") instanceof String) || U.str(w, "to").isBlank() || U.str(w, "to").length() > 40) return all ? "a whole-scene switch's to is a variant's name (every picture with a variant of that name changes)" : "a variant switch's to is a variant's id";
                     if (w.get("style") != null && !STYLES.contains(U.str(w, "style"))) return "a variant switch's style is cut, fade or flash";
                     if (w.get("duration") != null && (!(w.get("duration") instanceof Number dn) || dn.doubleValue() < 0.1 || dn.doubleValue() > 5)) return "a variant switch's duration is 0.1–5 s (how long a fade or flash takes)";
-                    if (!Templates.SFX_WHEN.matcher(U.str(w, "when")).matches()) return "a variant switch's when is a moment like a sound's: start, end, text, word:<n>, in:characters.<n>, action:characters.<n>.<k>…";
+                    if (!SceneElementFields.SFX_WHEN.matcher(U.str(w, "when")).matches()) return "a variant switch's when is a moment like a sound's: start, end, text, word:<n>, in:characters.<n>, action:characters.<n>.<k>…";
                     if (w.get("offset") != null && (!(w.get("offset") instanceof Number n) || n.doubleValue() < -5 || n.doubleValue() > 30)) return "a variant switch's offset is -5–30 s";
                     named.add(U.str(w, "to"));
                 }
@@ -402,19 +402,19 @@ final class Variants {
             List<Object> vs = new ArrayList<>(U.list(parent.get("variants")));
             vs.add(v);
             parent.put("variants", vs);
-            Library.saveImage(parent);
+            MediaStore.saveImage(parent);
             Store.IMAGES.remove(U.str(x, "id"));
             U.deleteQuietly(Library.imageDir().resolve(U.str(x, "id") + ".json"));
             moved.put(U.str(x, "id"), new String[]{U.str(parent, "id"), U.str(v, "id")});
         }
         if (moved.isEmpty()) return false;
-        for (Map<String, Object> o : new ArrayList<>(Store.PROJECTS.values())) if (remapCards(o, moved)) Store.saveProject(o);
+        for (Map<String, Object> o : new ArrayList<>(Store.PROJECTS.values())) if (remapCards(o, moved)) StoreSaves.saveProject(o);
         for (Map<String, Object> r : new ArrayList<>(Store.REELS.values())) {
             boolean changed = remapCards(r, moved);
-            for (Map<String, Object> c : U.maps(r.get("clips"))) if (remapClip(c, moved)) Store.saveClip(r, c);
-            if (changed) Store.saveReel(r);
+            for (Map<String, Object> c : U.maps(r.get("clips"))) if (remapClip(c, moved)) StoreSaves.saveClip(r, c);
+            if (changed) StoreSaves.saveReel(r);
         }
-        Library.writeIndex();
+        MediaStore.writeIndex();
         System.out.println("Variants: " + moved.size() + " picture(s) without their background became a variant of their picture.");
         return true;
     }

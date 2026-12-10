@@ -52,10 +52,10 @@ final class FilmFiles {
         if (sp == null) return Api.Resp.err(404, "Open a project or a video first.");
         Map<String, Object> it = U.obj("src", U.map(body.get("src")));
         FilmExportJob.Src s;
-        Map<String, Object> doc = sp.startsWith("fp-") ? Store.readJson(FilmProjects.projectFile(sp)) : U.obj();
+        Map<String, Object> doc = sp.startsWith("fp-") ? StoreFiles.readJson(FilmProjects.projectFile(sp)) : U.obj();
         if (sp.startsWith("video-")) synchronized (Store.LOCK) {   // (code review 2026-12-08 #15) its files brought in are in its own edit list
             Map<String, Object> reel = Store.REELS.get(sp.substring(6));
-            if (reel != null && Files.isRegularFile(FilmEditor.reelDoc(reel))) doc = Store.readJson(FilmEditor.reelDoc(reel));
+            if (reel != null && Files.isRegularFile(FilmEditor.reelDoc(reel))) doc = StoreFiles.readJson(FilmEditor.reelDoc(reel));
         }
         if (sp.startsWith("video-") && U.map(body.get("src")).containsKey("scene")) {
             Map<String, Path> files = new LinkedHashMap<>();

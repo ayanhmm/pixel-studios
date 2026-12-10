@@ -42,7 +42,7 @@ abstract class ImportIssues {
     String templateIssue(String id, String where, String problem, String name, String skipLabel) {
         String near = nearTemplate(name);
         return issue(id, where, problem, near == null ? "skip" : "use:" + near,
-                near == null ? new String[]{"skip", skipLabel} : new String[]{"use:" + near, "Use “" + Import.tplName(near) + "”", "skip", skipLabel});
+                near == null ? new String[]{"skip", skipLabel} : new String[]{"use:" + near, "Use “" + ImportRefs.tplName(near) + "”", "skip", skipLabel});
     }
 
     /** A list of templates by id or name: their ids, once each; one that isn't a template is an issue
@@ -51,7 +51,7 @@ abstract class ImportIssues {
         List<Object> ids = new ArrayList<>();
         int i = 0;
         for (Object o : U.list(list)) {
-            String tid = Templates.resolve(o);
+            String tid = TemplateNeeds.resolve(o);
             if (tid == null) {
                 String c = templateIssue(id + "[" + i + "]", where + o, "No template called “" + o + "”.", String.valueOf(o), "Leave it out");
                 if (c.startsWith("use:")) tid = c.substring(4);

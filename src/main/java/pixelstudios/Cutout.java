@@ -39,7 +39,7 @@ final class Cutout {
         if (parent == null) return Api.Resp.err(404, "No such picture.");
         if (U.truthy(parent, "parent")) return Api.Resp.err(400, "That's already a cut-out: remove the background of its main picture.");
         if (action.equals("cancel")) {
-            synchronized (Store.LOCK) { if (Store.IMAGES.get(id) != parent) return GONE.get(); parent.remove("cutout_wait"); Library.saveImage(parent); }
+            synchronized (Store.LOCK) { if (Store.IMAGES.get(id) != parent) return GONE.get(); parent.remove("cutout_wait"); MediaStore.saveImage(parent); }
             return Api.Resp.ok(Library.imageOut(parent));
         }
         if (action.equals("upload")) {
@@ -54,7 +54,7 @@ final class Cutout {
         if (!action.isEmpty()) return null;
         String via = U.str(q.body(), "via");
         Map<String, Object> site = Config.allSites().get(via);
-        Map<String, Object> local = LocalModels.entry(via);
+        Map<String, Object> local = ModelRunner.entry(via);
         if (site != null && "background-removal".equals(Config.siteKind(site)) && !Config.siteMedia(site).contains("image"))   // local models are among the sites too
             return Api.Resp.err(400, U.str(site, "name") + " removes the background of videos, not pictures: pick one from Connections → Image based → Background removal.");
         if (local != null && U.str(local, "role").equals("cutout")) {
@@ -62,7 +62,7 @@ final class Cutout {
             if (U.str(parent, "file").toLowerCase(Locale.ROOT).endsWith(".svg")) return Api.Resp.err(400, "It's an SVG drawing: give its shapes no background in the drawing itself.");
             Path tmp = null;
             try {
-                byte[] png = LocalModels.callRole(via, "cutout", "/cutout", Files.readAllBytes(src), mime(src), 180);
+                byte[] png = ModelTests.callRole(via, "cutout", "/cutout", Files.readAllBytes(src), mime(src), 180);
                 if (!Boolean.TRUE.equals(Transparency.ofBytes(png))) return Api.Resp.err(502, U.str(local, "name") + " answered, but what came back still has its background.");
                 tmp = Files.createTempFile("pixel-cutout-", ".png");
                 Files.write(tmp, png);
@@ -84,7 +84,7 @@ final class Cutout {
         synchronized (Store.LOCK) {
             if (Store.IMAGES.get(id) != parent) return GONE.get(); 
             parent.put("cutout_wait", U.obj("site", via, "since", U.now()));
-            Library.saveImage(parent);
+            MediaStore.saveImage(parent);
         }
         return Api.Resp.ok(U.obj("waiting", true, "url", U.str(site, "url"), "image", Library.imageOut(parent)));
     }
@@ -113,7 +113,7 @@ final class Cutout {
 
     static String removerName(String via) {
         Map<String, Object> site = Config.allSites().get(via);
-        return site != null ? U.str(site, "name") : LocalModels.entry(via) != null ? U.str(LocalModels.entry(via), "name") : "";
+        return site != null ? U.str(site, "name") : ModelRunner.entry(via) != null ? U.str(ModelRunner.entry(via), "name") : "";
     }
 
     /** Cut-outs made before 2026-11-29 (evening) carried the remover's name as a tag: it's their source now. Once, on load. */
@@ -127,7 +127,7 @@ final class Cutout {
             if (!changed) continue;
             x.put("tags", tags);
             if (!U.str(x, "source").contains(":") && !by.isBlank()) x.put("source", "background removal: " + by);
-            Library.saveImage(x);
+            MediaStore.saveImage(x);
         }
     }
 

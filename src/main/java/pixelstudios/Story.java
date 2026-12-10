@@ -27,7 +27,7 @@ final class Story {
     record Owner(Map<String, Object> reel, Map<String, Object> project) {
         Map<String, Object> map() { return reel != null ? reel : project; }
         Path dir() { return reel != null ? Store.reelDir(reel).resolve("images") : Layout.dir("images").resolve("project-images").resolve(U.str(project, "id")); }
-        void save() { if (reel != null) Store.saveReel(reel); else Store.saveProject(project); }
+        void save() { if (reel != null) StoreSaves.saveReel(reel); else StoreSaves.saveProject(project); }
     }
 
     static Path dir(Map<String, Object> reel) { return Store.reelDir(reel).resolve("images"); }
@@ -69,8 +69,8 @@ final class Story {
             String id = U.str(x, "id");
             switch (U.str(x, "kind")) {
                 case "place" -> { if (!hadPlace && !U.truthy(pics, "place")) pics.put("place", id); }
-                case "thing" -> { if (!things.contains(id) && things.size() < Templates.MAX_THINGS) things.add(id); }
-                default -> { if (!chars.contains(id) && chars.size() < Templates.MAX_CHARS) chars.add(id); }
+                case "thing" -> { if (!things.contains(id) && things.size() < TemplateNeeds.MAX_THINGS) things.add(id); }
+                default -> { if (!chars.contains(id) && chars.size() < TemplateNeeds.MAX_CHARS) chars.add(id); }
             }
         }
         if (!chars.isEmpty()) pics.put("characters", chars);
@@ -82,7 +82,7 @@ final class Story {
     /** Every video's clips: their image_refs into their Images (once, on start). */
     static void refsToImagesAll() {
         for (Map<String, Object> r : Store.REELS.values())
-            for (Map<String, Object> c : U.maps(r.get("clips"))) if (refsToImages(r, c)) Store.saveClip(r, c);
+            for (Map<String, Object> c : U.maps(r.get("clips"))) if (refsToImages(r, c)) StoreSaves.saveClip(r, c);
     }
 
     /** What's added to a clip's prompt (for a video site): the cards it names, "Keep these consistent: Mira (character):
@@ -170,7 +170,7 @@ final class Story {
                     Map<String, Object> pics = new LinkedHashMap<>(U.map(c.get("images")));   // its Images tab stops naming it
                     if (U.str(pics, "place").equals(U.str(x, "id"))) { pics.remove("place"); changed = true; }
                     for (String k : List.of("characters", "things")) { List<Object> l = new ArrayList<>(U.list(pics.get(k))); if (l.remove(U.str(x, "id"))) { changed = true; if (l.isEmpty()) pics.remove(k); else pics.put(k, l); } }
-                    if (changed) { if (pics.isEmpty()) c.remove("images"); else c.put("images", pics); Store.saveClip(r, c); }
+                    if (changed) { if (pics.isEmpty()) c.remove("images"); else c.put("images", pics); StoreSaves.saveClip(r, c); }
                 }
             owner.save();
             return Api.Resp.ok(U.obj("ok", true));

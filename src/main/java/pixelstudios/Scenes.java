@@ -39,7 +39,7 @@ final class Scenes {
     /** Suggestions shown in the page (voices, templates, music moods, camera moves, languages). */
     static synchronized Map<String, Object> options() {
         if (options == null) {
-            options = Store.readJson(Config.DEFAULTS.resolve("render-options.json"), new LinkedHashMap<>());
+            options = StoreFiles.readJson(Config.DEFAULTS.resolve("render-options.json"), new LinkedHashMap<>());
             options.remove("_note");
         }
         return options;
@@ -74,7 +74,7 @@ final class Scenes {
                 case "subtitles" -> v instanceof Boolean ? null : "subtitles must be true or false";
                 case "voice_style" -> "".equals(v) || Voice.STYLES.contains(String.valueOf(v)) ? null : "voice_style must be plain or expressive";
                 case "maker" -> "".equals(v) ? null : makerError(v);
-                case "template" -> "".equals(v) || Templates.resolve(v) != null ? null : "No template called “" + v + "” (Catalog → Templates)";
+                case "template" -> "".equals(v) || TemplateNeeds.resolve(v) != null ? null : "No template called “" + v + "” (Catalog → Templates)";
                 case "voice_volume" -> v instanceof Number n && n.doubleValue() >= 50 && n.doubleValue() <= 300 ? null : "voice_volume must be 50 to 300 (%)";
                 case "loudness" -> List.of("off", "normal").contains(String.valueOf(v)) || "".equals(v) ? null : "loudness must be off or normal";
                 default -> text(body, k, 80);
@@ -100,7 +100,7 @@ final class Scenes {
         }
         if (bad == null && body.get("maker") != null && !"".equals(body.get("maker"))) bad = makerError(body.get("maker"));
         if (bad == null) bad = Voice.sceneError(body);   // emotion, intensity, speed, pause_after, lines (an expressive voice)
-        if (bad == null) bad = Templates.sceneError(body);   // its template and the parts it changes
+        if (bad == null) bad = TemplateScene.sceneError(body);   // its template and the parts it changes
         return bad;
     }
 
@@ -110,7 +110,7 @@ final class Scenes {
             if (!body.containsKey(k)) continue;
             Object v = body.get(k);
             if (v == null || (v instanceof String s && s.isBlank())) target.remove(k);
-            else if (k.equals("template")) target.put(k, Templates.resolve(v));   // a name is kept as the template's id
+            else if (k.equals("template")) target.put(k, TemplateNeeds.resolve(v));   // a name is kept as the template's id
             else target.put(k, v instanceof String s ? s.strip() : v);
         }
     }
@@ -125,7 +125,7 @@ final class Scenes {
             if (v == null || (v instanceof String s && s.isBlank())) clip.remove(k);
             else clip.put(k, v instanceof String s ? s.strip() : v);
         }
-        Templates.applyScene(clip, body);
+        TemplateScene.applyScene(clip, body);
     }
 
     /** What applies to a video: its own settings, else its project's, else the studio's defaults. */
@@ -143,17 +143,17 @@ final class Scenes {
         Map<String, Object> v = effective(Model.project(reel), reel);
         out.put("maker_effective", clip.get("maker") != null ? clip.get("maker") : v.get("maker"));
         out.put("camera_effective", clip.get("camera") != null ? clip.get("camera") : v.get("camera"));
-        Templates.addEffective(out, reel, clip, v);   // its template, the sound, and what the template still needs
+        TemplateScene.addEffective(out, reel, clip, v);   // its template, the sound, and what the template still needs
     }
 
     /** A scene from a script or an API call: a line of text (the idea), or {visual|prompt, narration, characters,
      *  places, things, on_screen_text, camera, length, maker}. Returns the clip; names are in clip["_names"]
      *  ([{kind, name}]) until they're matched to story items. */
     static Map<String, Object> clipFrom(Object o) {
-        if (!(o instanceof Map<?, ?> mm)) return Api.newClip(o == null ? "" : String.valueOf(o).strip());
+        if (!(o instanceof Map<?, ?> mm)) return ReelRoutes.newClip(o == null ? "" : String.valueOf(o).strip());
         Map<String, Object> m = U.map(mm);
         String idea = U.str(m, "visual").isBlank() ? U.str(m, "prompt") : U.str(m, "visual");
-        Map<String, Object> clip = Api.newClip(idea.strip());
+        Map<String, Object> clip = ReelRoutes.newClip(idea.strip());
         applyScene(clip, m);
         List<Object> names = new ArrayList<>();
         for (String[] kv : new String[][] {{"characters", "character"}, {"places", "place"}, {"things", "thing"}})
@@ -234,11 +234,11 @@ final class Scenes {
         for (String k : List.of("narration", "on_screen_text", "camera", "maker")) if (!U.str(m, k).isBlank()) out.put(k, U.str(m, k).strip());
         if (m.get("length") instanceof Number) out.put("length", m.get("length"));
         for (String k : List.of("characters", "places", "things")) { List<Object> ns = namesOf(m.get(k)); if (!ns.isEmpty()) out.put(k, ns); }
-        String tpl = Templates.resolve(m.get("template"));   // a template it names (unknown ones are left out)
+        String tpl = TemplateNeeds.resolve(m.get("template"));   // a template it names (unknown ones are left out)
         if (tpl != null) out.put("template", tpl);
         Map<String, Object> ov = new LinkedHashMap<>();
         for (Map.Entry<String, Object> e : U.map(m.get("overrides")).entrySet()) {
-            String b = Templates.SLOTS.contains(e.getKey()) ? Templates.resolveBlock(e.getKey(), e.getValue()) : null;
+            String b = Templates.SLOTS.contains(e.getKey()) ? TemplateNeeds.resolveBlock(e.getKey(), e.getValue()) : null;
             if (b != null) ov.put(e.getKey(), b);
         }
         if (!ov.isEmpty()) out.put("overrides", ov);

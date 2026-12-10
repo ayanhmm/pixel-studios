@@ -60,9 +60,9 @@ final class CardLibrary {
     void load() {
         all.clear();
         own.clear();
-        for (Object o : U.list(U.map(Store.readJson(foldersPath())).get(foldersKey))) if (folderError(String.valueOf(o)) == null) own.add(String.valueOf(o).strip());
+        for (Object o : U.list(U.map(StoreFiles.readJson(foldersPath())).get(foldersKey))) if (folderError(String.valueOf(o)) == null) own.add(String.valueOf(o).strip());
         try { Files.createDirectories(dir()); } catch (IOException e) { System.err.println("Couldn't read " + api + ": " + e.getMessage()); }
-        Store.loadDir(dir(), "id", all, api);
+        StoreLoader.loadDir(dir(), "id", all, api);
         changed.run();
     }
 
@@ -91,8 +91,8 @@ final class CardLibrary {
         return null;
     }
 
-    void saveFolders() { Store.writeJson(foldersPath(), U.obj(foldersKey, new ArrayList<Object>(own))); }
-    void save(Map<String, Object> x) { Store.writeJson(dir().resolve(U.str(x, "id") + ".json"), x); }
+    void saveFolders() { StoreFiles.writeJson(foldersPath(), U.obj(foldersKey, new ArrayList<Object>(own))); }
+    void save(Map<String, Object> x) { StoreFiles.writeJson(dir().resolve(U.str(x, "id") + ".json"), x); }
 
     /** The samples file ("## Folder" then "- **Title:** text"), each with have: true when you have one with that title (there). */
     List<Object> samples() {
@@ -183,6 +183,6 @@ final class CardLibrary {
 
     /** A Markdown file written whole (the copy agents read). */
     static void writeMarkdown(Path p, String text) {
-        try { Store.writeFileNow(p, text); } catch (IOException e) { System.err.println("Couldn't write " + p.getFileName() + ": " + e.getMessage()); }
+        try { StoreFiles.writeFileNow(p, text); } catch (IOException e) { System.err.println("Couldn't write " + p.getFileName() + ": " + e.getMessage()); }
     }
 }

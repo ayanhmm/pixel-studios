@@ -59,7 +59,7 @@ final class Images {
         String saved = saveSvg(lib, svg, U.str(e, "name"));   // checked and cleaned like any SVG code
         String stem = old.getFileName().toString().replaceFirst("(?i)\\.svg$", "");
         if (stem.length() > 40) stem = U.head(stem, 40).strip();   // (a file name is at most 60: the date must fit)
-        Path keep = Library.freeFile(Layout.dir("images").resolve("originals"), stem + " (before " + U.stamp().replaceAll("[^0-9]", "").substring(0, 12) + ")", ".svg");
+        Path keep = MediaStore.freeFile(Layout.dir("images").resolve("originals"), stem + " (before " + U.stamp().replaceAll("[^0-9]", "").substring(0, 12) + ")", ".svg");
         if (Files.exists(old)) Files.move(old, keep);
         Map<String, Object> was = U.map(e.get("edited"));
         e.put("file", saved);

@@ -48,8 +48,8 @@ final class CommonsVideos {
         if (quality == null) return Api.Resp.err(400, "quality is original, 1080, 720, 480 or 360.");
         double[] sp = Videos.span(body.get("start"), body.get("length"));
         if (sp == null) return Api.Resp.err(400, "start and length are seconds (length at most " + (long) Videos.MAX_LENGTH + ").");
-        List<Object> tags = Library.tags(body.get("tags"));
-        if (tags == null) return Api.Resp.err(400, Library.TAGS_ERROR);
+        List<Object> tags = MediaDetails.tags(body.get("tags"));
+        if (tags == null) return Api.Resp.err(400, MediaDetails.TAGS_ERROR);
         synchronized (Store.LOCK) {   // saved before at this quality and part: the same video
             for (Map<String, Object> x : Store.VIDEOS.values())
                 if (U.str(x, "commons_title").equals(title) && U.str(x, "quality").equals(quality) && U.num(x, "from") == sp[0] && U.num(x, "length_asked") == sp[1])

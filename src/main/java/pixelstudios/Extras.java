@@ -37,7 +37,7 @@ final class Extras {
         if (U.truthy(old, "file") && !U.str(old, "file").equals(U.str(t, "file")) && Images.owned(U.str(old, "file")) != null)
             binned = Bin.put("thumbnail", "Thumbnail of “" + U.str(reel, "title") + "”", List.of(Images.owned(U.str(old, "file"))), U.obj("reel", U.str(reel, "id"), "thumb", new java.util.LinkedHashMap<>(old)));
         reel.put("thumb", t);
-        Store.saveReel(reel);
+        StoreSaves.saveReel(reel);
         return binned;
     }
 
@@ -136,7 +136,7 @@ final class Extras {
         if (q.method().equals("DELETE") && sub.size() == 1) {
             Images.delete(U.str(U.map(reel.get("thumb")), "file"));
             reel.remove("thumb");
-            Store.saveReel(reel);
+            StoreSaves.saveReel(reel);
             return Api.Resp.ok(Model.reelOut(reel));
         }
         if (!q.method().equals("POST")) return null;
@@ -148,7 +148,7 @@ final class Extras {
         if (sub.size() == 2 && sub.get(1).equals("keep")) {   // keep the thumbnail in Catalog → Images for later
             Map<String, Object> t = U.map(reel.get("thumb"));
             if (!U.truthy(t, "file")) return Api.Resp.err(400, "There's no thumbnail to keep.");
-            Map<String, Object> e = Library.keepImage(Config.UD.resolve(U.str(t, "file")), "Thumbnail: " + U.str(reel, "title"), "thumbnail");
+            Map<String, Object> e = MediaStore.keepImage(Config.UD.resolve(U.str(t, "file")), "Thumbnail: " + U.str(reel, "title"), "thumbnail");
             return Api.Resp.ok(Library.imageOut(e));
         }
         if (sub.size() != 1) return null;
@@ -194,7 +194,7 @@ final class Extras {
             if (!tpl.containsKey("auto")) tpl.put("auto", true);
         }
         p.put("yt_thumb", tpl);
-        Store.saveProject(p);
+        StoreSaves.saveProject(p);
         Model.freezeForVideos(before, p);
         return Api.Resp.ok(p);
     }
@@ -221,8 +221,8 @@ final class Extras {
             String text = body.containsKey("text") ? U.str(body, "text").strip() : U.str(x, "text");
             if (name.isEmpty() || name.length() > 60) return Api.Resp.err(400, "Give it a name (at most 60 characters).");
             if (text.isEmpty() || text.length() > 2200) return Api.Resp.err(400, "Its text must be 1 to 2,200 characters (Instagram's caption limit).");
-            List<Object> tags = body.containsKey("tags") ? Library.tags(body.get("tags")) : new ArrayList<>(U.list(x == null ? null : x.get("tags")));   // (2026-12-01) like other cards
-            if (tags == null) return Api.Resp.err(400, "At most " + Library.MAX_TAGS + " tags, each at most " + Library.MAX_TAG_LEN + " characters.");
+            List<Object> tags = body.containsKey("tags") ? MediaDetails.tags(body.get("tags")) : new ArrayList<>(U.list(x == null ? null : x.get("tags")));   // (2026-12-01) like other cards
+            if (tags == null) return Api.Resp.err(400, "At most " + MediaDetails.MAX_TAGS + " tags, each at most " + MediaDetails.MAX_TAG_LEN + " characters.");
             if (x == null) x = U.obj("id", U.newId("lib"), "created", U.stamp());
             if (tags.isEmpty()) x.remove("tags"); else x.put("tags", tags);
             x.put("kind", kind);
@@ -230,14 +230,14 @@ final class Extras {
             x.put("text", text);
             if (body.containsKey("demo")) { if (U.truthy(body, "demo")) x.put("demo", true); else x.remove("demo"); }   // an example the studio started with
             Store.LIBRARY.put(U.str(x, "id"), x);
-            Store.writeJson(libDir().resolve(U.str(x, "id") + ".json"), x);
+            StoreFiles.writeJson(libDir().resolve(U.str(x, "id") + ".json"), x);
             return Api.Resp.ok(x);
         }
         if (q.method().equals("DELETE") && parts.size() == 2) {
             Map<String, Object> x = Store.LIBRARY.remove(parts.get(1));
             if (x == null) return Api.Resp.err(404, "Not in the library.");
             Bin.put("library", U.str(x, "name"), List.of(libDir().resolve(parts.get(1) + ".json")), U.obj("id", parts.get(1)));   // into Recently deleted (2026-12-02)
-            Store.touch(libDir().resolve(parts.get(1) + ".json"));
+            StoreChanges.touch(libDir().resolve(parts.get(1) + ".json"));
             return Api.Resp.ok(U.obj("ok", true));
         }
         return null;

@@ -44,7 +44,7 @@ final class Accounts {
     /** Read fresh from the file (null if there's no such account). */
     static Map<String, Object> get(String platform, String id) {
         if (!Store.PLATFORMS.contains(platform) || !validId(id)) return null;
-        Map<String, Object> a = Store.readJson(path(platform, id));
+        Map<String, Object> a = StoreFiles.readJson(path(platform, id));
         return a == null ? null : U.clean(a);
     }
 
@@ -52,7 +52,7 @@ final class Accounts {
         List<Map<String, Object>> out = new ArrayList<>();
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir(platform), "*.json")) {
             for (Path f : ds) {
-                Map<String, Object> a = Store.readJson(f);
+                Map<String, Object> a = StoreFiles.readJson(f);
                 if (a != null && U.truthy(a, "id")) out.add(U.clean(a));
             }
         } catch (IOException ignored) { /* none yet */ }
@@ -60,7 +60,7 @@ final class Accounts {
         return out;
     }
 
-    static void save(String platform, Map<String, Object> account) { Store.writeJson(path(platform, U.str(account, "id")), account, true); }
+    static void save(String platform, Map<String, Object> account) { StoreFiles.writeJson(path(platform, U.str(account, "id")), account, true); }
 
     static void delete(String platform, String id) {
         U.deleteQuietly(path(platform, id));   // already gone: fine
@@ -98,12 +98,12 @@ final class Accounts {
     static void migrateSingleConnections() {
         for (String p : Store.PLATFORMS) {
             Path old = Config.UD.resolve(p + ".json");
-            Map<String, Object> c = U.clean(Store.readJson(old, Map.of()));
+            Map<String, Object> c = U.clean(StoreFiles.readJson(old, Map.of()));
             if (!Files.exists(old)) continue;
-            if (p.equals("youtube") && U.truthy(c, "client_id") && !U.truthy(U.clean(Store.readJson(clientPath(), Map.of())), "client_id")) {
+            if (p.equals("youtube") && U.truthy(c, "client_id") && !U.truthy(U.clean(StoreFiles.readJson(clientPath(), Map.of())), "client_id")) {
                 Map<String, Object> cl = U.obj("client_id", c.get("client_id"));
                 if (U.truthy(c, "client_secret")) cl.put("client_secret", c.get("client_secret"));
-                Store.writeJson(clientPath(), cl, true);
+                StoreFiles.writeJson(clientPath(), cl, true);
             }
             if (U.truthy(c, "refresh_token") || U.truthy(c, "channel_id") || U.truthy(c, "ig_user_id")) {
                 Map<String, Object> a = new LinkedHashMap<>();
@@ -129,7 +129,7 @@ final class Accounts {
                     l.add(id);
                     links.put(p, l);
                     proj.put("accounts", links);
-                    Store.saveProject(proj);
+                    StoreSaves.saveProject(proj);
                 }
             }
         });

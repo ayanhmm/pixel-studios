@@ -50,12 +50,12 @@ final class Movements {
         for (Map<String, Object> img : Store.IMAGES.values()) {
             boolean changed = takeOff(img, img, pictureType(img), "", removed);
             for (Map<String, Object> v : Variants.list(img)) changed |= takeOff(img, v, pictureType(v).isEmpty() ? pictureType(img) : pictureType(v), U.str(v, "name"), removed);
-            if (changed) Library.saveImage(img);
+            if (changed) MediaStore.saveImage(img);
         }
-        Store.writeJson(marker, U.obj("done", U.stamp(), "removed", removed));
+        StoreFiles.writeJson(marker, U.obj("done", U.stamp(), "removed", removed));
         if (removed.isEmpty()) System.out.println("Movement types (2D and 3D): no picture had a movement of the other type.");
         else for (Object o : removed) { Map<String, Object> r = U.map(o); System.out.println("Movement types: took “" + U.str(r, "name") + "” off “" + U.str(r, "picture") + "”" + (U.truthy(r, "variant") ? " (variant “" + U.str(r, "variant") + "”)" : "") + "; it stays in the catalog."); }
-        if (!removed.isEmpty()) Library.writeIndex();
+        if (!removed.isEmpty()) MediaStore.writeIndex();
     }
     private static boolean takeOff(Map<String, Object> img, Map<String, Object> holder, String type, String variant, List<Object> removed) {
         if (!(holder.get("moves") instanceof Map)) return false;
@@ -94,9 +94,9 @@ final class Movements {
             if (!(k.get("at") instanceof Number a) || a.doubleValue() < 0 || a.doubleValue() > 1) return "a key's at is 0 to 1 (how far through its cycle)";
             if (a.doubleValue() <= last) return "keys go in order of at, each later than the one before";
             last = a.doubleValue();
-            if (!Templates.inRange(k.get("deg"), -360, 360) || (k.get("deg") != null && !(k.get("deg") instanceof Number))) return "a key's deg is -360 to 360";
-            for (String f : List.of("swing", "twist")) if (k.get(f) != null && (!(k.get(f) instanceof Number) || !Templates.inRange(k.get(f), -360, 360))) return "a key's " + f + " is -360 to 360";
-            for (String f : List.of("x", "y")) if (k.get(f) != null && (!(k.get(f) instanceof Number) || !Templates.inRange(k.get(f), -100, 100))) return "a key's " + f + " is -100 to 100 (% of the part)";
+            if (!TemplateNeeds.inRange(k.get("deg"), -360, 360) || (k.get("deg") != null && !(k.get("deg") instanceof Number))) return "a key's deg is -360 to 360";
+            for (String f : List.of("swing", "twist")) if (k.get(f) != null && (!(k.get(f) instanceof Number) || !TemplateNeeds.inRange(k.get(f), -360, 360))) return "a key's " + f + " is -360 to 360";
+            for (String f : List.of("x", "y")) if (k.get(f) != null && (!(k.get(f) instanceof Number) || !TemplateNeeds.inRange(k.get(f), -100, 100))) return "a key's " + f + " is -100 to 100 (% of the part)";
             if (k.get("ease") != null && !KEY_EASES.contains(U.str(k, "ease"))) return "a key's ease is one of " + KEY_EASES;
         }
         return null;
@@ -174,7 +174,7 @@ final class Movements {
 
     static void load() {
         MINE.clear();
-        Store.loadDir(dir(), "id", MINE, "the movements");
+        StoreLoader.loadDir(dir(), "id", MINE, "the movements");
     }
 
     /** A built-in movement with the owner's ways for kinds of picture added (kept in a file of its id). */
@@ -200,7 +200,7 @@ final class Movements {
         for (Object o : U.list(v)) {
             Map<String, Object> x = U.map(o);
             for (String k : x.keySet()) if (!List.of("tags", "steps", "when").contains(k)) return "a way has tags, steps and when";
-            List<Object> tags = Library.tags(x.get("tags"));
+            List<Object> tags = MediaDetails.tags(x.get("tags"));
             if (tags == null || tags.isEmpty() || tags.size() > 6) return "each way is for pictures with 1 to 6 tags (e.g. animal)";
             String bad = stepsError(x.get("steps"));
             if (bad != null) return "a way's " + bad;
@@ -211,7 +211,7 @@ final class Movements {
     static List<Object> cleanVariants(Object v) {
         List<Object> out = new ArrayList<>();
         for (Object o : U.list(v)) {
-            Map<String, Object> x = U.map(o), c = U.obj("tags", Library.tags(x.get("tags")));
+            Map<String, Object> x = U.map(o), c = U.obj("tags", MediaDetails.tags(x.get("tags")));
             List<Object> steps = new ArrayList<>();
             for (Object s : U.list(x.get("steps"))) steps.add(U.clean(U.map(s)));
             c.put("steps", steps);
@@ -244,7 +244,7 @@ final class Movements {
             if (U.str(s, "kind").equals("show") && !U.str(s, "position").matches(POSITION_RE)) return "a show step names the position it shows (e.g. mouth laugh, eyes happy, brows angry: the drawing's ps-<part>-<position>)";
             if (!U.str(s, "kind").equals("show") && s.get("position") != null) return "position goes with kind show";
             for (String[] r : new String[][]{{"duration", "0.1", "20"}, {"phase", "0", "1"}, {"delay", "0", "30"}})
-                if (s.get(r[0]) != null && (!(s.get(r[0]) instanceof Number) || !Templates.inRange(s.get(r[0]), Double.parseDouble(r[1]), Double.parseDouble(r[2])))) return "a step's " + r[0] + " is " + r[1] + " to " + r[2] + (r[0].equals("phase") ? " (how far behind in its cycle: 0.25 = a quarter)" : " s");
+                if (s.get(r[0]) != null && (!(s.get(r[0]) instanceof Number) || !TemplateNeeds.inRange(s.get(r[0]), Double.parseDouble(r[1]), Double.parseDouble(r[2])))) return "a step's " + r[0] + " is " + r[1] + " to " + r[2] + (r[0].equals("phase") ? " (how far behind in its cycle: 0.25 = a quarter)" : " s");
             String badSA = speedAmountError(s, "");
             if (badSA != null) return badSA;
             if (s.get("mirror") != null && !(s.get("mirror") instanceof Boolean)) return "mirror is true or false";
@@ -302,8 +302,8 @@ final class Movements {
                 String badV = variantsError(body.get("variants"));
                 if (badV != null) return Api.Resp.err(400, badV);
                 List<Object> vs = cleanVariants(body.get("variants"));
-                if (vs.isEmpty()) { MINE.remove(id); Bin.put("movement", "Ways of “" + U.str(get(id), "name") + "”", List.of(dir().resolve(id + ".json")), U.obj("id", id)); Store.touch(dir().resolve(id + ".json")); }   // into Recently deleted (2026-12-02)
-                else { Map<String, Object> ov = U.obj("id", id, "overlay", true, "variants", vs, "updated", U.stamp()); MINE.put(id, ov); Store.writeJson(dir().resolve(id + ".json"), ov); }
+                if (vs.isEmpty()) { MINE.remove(id); Bin.put("movement", "Ways of “" + U.str(get(id), "name") + "”", List.of(dir().resolve(id + ".json")), U.obj("id", id)); StoreChanges.touch(dir().resolve(id + ".json")); }   // into Recently deleted (2026-12-02)
+                else { Map<String, Object> ov = U.obj("id", id, "overlay", true, "variants", vs, "updated", U.stamp()); MINE.put(id, ov); StoreFiles.writeJson(dir().resolve(id + ".json"), ov); }
                 return Api.Resp.ok(typed(get(id)));
             }
             Map<String, Object> mine = id.isEmpty() ? null : MINE.get(id);
@@ -325,8 +325,8 @@ final class Movements {
             if (desc.length() > 300) return Api.Resp.err(400, "The description is at most 300 characters.");
             m.put("description", desc);
             Object tagsIn = body.containsKey("tags") ? body.get("tags") : from != null ? from.get("tags") : m.get("tags");
-            List<Object> tags = Library.tags(tagsIn == null ? List.of() : tagsIn);
-            if (tags == null) return Api.Resp.err(400, Library.TAGS_ERROR);
+            List<Object> tags = MediaDetails.tags(tagsIn == null ? List.of() : tagsIn);
+            if (tags == null) return Api.Resp.err(400, MediaDetails.TAGS_ERROR);
             m.put("tags", tags);
             Object steps = body.containsKey("steps") ? body.get("steps") : from != null ? from.get("steps") : m.get("steps");
             String bad = stepsError(steps);
@@ -351,7 +351,7 @@ final class Movements {
             } else if (from != null && from.get("variants") != null) m.put("variants", from.get("variants"));
             m.put("updated", U.stamp());
             MINE.put(U.str(m, "id"), m);
-            Store.writeJson(dir().resolve(U.str(m, "id") + ".json"), m);
+            StoreFiles.writeJson(dir().resolve(U.str(m, "id") + ".json"), m);
             Map<String, Object> o = new LinkedHashMap<>(m); o.put("builtin", false);
             return Api.Resp.ok(o);
         }
@@ -377,7 +377,7 @@ final class Movements {
             if (!users.isEmpty()) return Api.Resp.err(400, "It's used by " + String.join(", ", users.subList(0, Math.min(5, users.size()))) + (users.size() > 5 ? "…" : "") + ". Take it off them first.");
             MINE.remove(id);
             Bin.put("movement", U.str(gone, "name"), List.of(dir().resolve(id + ".json")), U.obj("id", id));
-            Store.touch(dir().resolve(id + ".json"));
+            StoreChanges.touch(dir().resolve(id + ".json"));
             return Api.Resp.ok(U.obj("ok", true));
         }
         return null;

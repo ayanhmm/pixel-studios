@@ -9,7 +9,7 @@ public final class CommonsPicturesAddOn implements AddOns.Server, AddOns.OpenApi
 
     @Override public Api.Resp ask(Api.Req q) {
         if (q.is("GET", "commons", "search") && !"video".equals(q.query().get("type"))) return Commons.search(q.query());
-        if (q.is("POST", "commons", "save")) return Api.withAlias(CommonsPictures.save(q.body()), "image", Store.IMAGES, q.body());
+        if (q.is("POST", "commons", "save")) return ApiState.withAlias(CommonsPictures.save(q.body()), "image", Store.IMAGES, q.body());
         if (q.is("GET", "commons", "depicts")) return CommonsPictures.depicts(q.query());   // Wikidata items by name, for depicts=
         return null;
     }

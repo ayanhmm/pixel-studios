@@ -24,7 +24,7 @@ final class Scheduling {
             if (!U.str(s, "mode").equals("studio") && !U.str(s, "mode").isEmpty() && U.truthy(rec, channel.idKey()))
                 return Api.Resp.err(400, channel.cantCancel());
             rec.remove("schedule");
-            Store.savePublish(reel, platform, account);
+            StoreSaves.savePublish(reel, platform, account);
             return Api.Resp.ok(Model.reelOut(reel));
         }
         OffsetDateTime at = Posts.parseAt(U.str(body, "at"));
@@ -41,11 +41,11 @@ final class Scheduling {
         rec.put("schedule", U.obj("at", at.toString(), "mode", mode, "set", U.stamp()));
         if (!mode.equals("studio")) {   // upload now, private until then
             Api.Resp r = Publish.start(reel, platform, account);
-            if (r.status() != 200) { rec.remove("schedule"); Store.savePublish(reel, platform, account); }
+            if (r.status() != 200) { rec.remove("schedule"); StoreSaves.savePublish(reel, platform, account); }
             return r;
         }
         if (rec.get("status") != null && U.str(rec, "status").equals("error")) { rec.put("status", ""); rec.put("error", ""); }
-        Store.savePublish(reel, platform, account);
+        StoreSaves.savePublish(reel, platform, account);
         return Api.Resp.ok(Model.reelOut(reel));
     }
 

@@ -90,7 +90,7 @@ final class ProjectImport {
             List<Map<String, Object>> images = new ArrayList<>();
             if (doc.get("images") != null && !(doc.get("images") instanceof List)) { note("images", "images", "images must be a list of {name, kind, notes, picture}: left out."); return images; }
             Map<String, Object> stub = U.obj("id", "new-video", "title", "", "clips", new ArrayList<Object>(), "images", new ArrayList<Object>(), "project", "");
-            Import.Run r = new Import.Run(stub, U.obj("images", doc.get("images")), choices, false, "update", false);
+            ImportRun.Run r = new ImportRun.Run(stub, U.obj("images", doc.get("images")), choices, false, "update", false);
             r.project = new LinkedHashMap<>();
             r.prefix = "project.";
             r.wherePrefix = "project → ";
@@ -112,7 +112,7 @@ final class ProjectImport {
         }
 
         /** One common image, or null when it's left out (no name, or its picture's issue says leave it out). */
-        Map<String, Object> commonImage(Import.Run r, Object o, String where) {
+        Map<String, Object> commonImage(ImportRun.Run r, Object o, String where) {
             Map<String, Object> x = o instanceof String str ? U.obj("name", str) : o instanceof Map<?, ?> mm ? U.map(mm) : null;
             if (x == null || U.str(x, "name").isBlank()) { note("project." + where, "project → " + where, "An image needs a name: left out."); return null; }
             String name = U.str(x, "name").strip();
@@ -121,10 +121,10 @@ final class ProjectImport {
             if (U.truthy(x, "kind") && !Story.KINDS.contains(U.str(x, "kind"))) { note("project." + where + ".kind", "project → " + name, "Its kind isn't character, place or thing: it's a thing."); kind = "thing"; }
             String notes = U.str(x, "notes");
             if (notes.length() > 1000) notes = U.head(notes, 1000);
-            String pic = U.truthy(x, "picture") ? r.picture(String.valueOf(x.get("picture")), where + ".picture", name) : null;
+            String pic = U.truthy(x, "picture") ? ImportFileSteps.picture(r, String.valueOf(x.get("picture")), where + ".picture", name) : null;
             if ("skip-item".equals(pic)) return null;
             Map<String, Object> card = U.obj("name", name, "kind", kind, "notes", notes, "picture", pic == null || pic.equals("none") ? null : pic);
-            String var = pic == null || pic.equals("none") ? "" : r.cardVariant(x, where, name, pic);   // (2026-12-03) the card's own variant, by name
+            String var = pic == null || pic.equals("none") ? "" : ImportPictureSteps.cardVariant(r, x, where, name, pic);   // (2026-12-03) the card's own variant, by name
             if (!var.isEmpty()) card.put("variant", var);
             if (x.get("gen") != null) {   // got from a prompt at Compile (Generate), as on a video's cards
                 String bad = Generate.specError(x.get("gen"), "image", kind);
@@ -147,7 +147,7 @@ final class ProjectImport {
                 videoAt.add(i);
                 if (apply) continue;
                 Map<String, Object> vstub = U.obj("id", "new-video-" + i, "title", "", "clips", new ArrayList<Object>(), "images", new ArrayList<Object>(), "project", "");
-                Import.Run vr = new Import.Run(vstub, vd, choices, false, "append", false);
+                ImportRun.Run vr = new ImportRun.Run(vstub, vd, choices, false, "append", false);
                 vr.project = standIn;
                 vr.prefix = "videos[" + i + "].";
                 vr.wherePrefix = "video " + (i + 1) + (U.truthy(vd, "title") ? " (" + U.str(vd, "title") + ")" : "") + " → ";
@@ -162,7 +162,7 @@ final class ProjectImport {
 
         /** The project made through New project, then its styles, instructions, images and videos; the answer. */
         Api.Resp make(Map<String, Object> pb, List<Map<String, Object>> images, List<Map<String, Object>> vdocs) throws IOException {
-            Api.Resp made = Api.call("POST", new LinkedHashMap<>(pb), "projects");
+            Api.Resp made = ApiState.call("POST", new LinkedHashMap<>(pb), "projects");
             if (made == null || made.status() != 200) return made == null ? Api.Resp.err(500, "The project couldn't be made.") : made;
             String pid = U.str(U.map(made.body()), "id");
             makeStyles(pid);
@@ -182,20 +182,20 @@ final class ProjectImport {
                 String sid = e.getValue() instanceof String x ? x : null;
                 if (sid == null) {
                     Map<String, Object> body = new LinkedHashMap<>(U.map(e.getValue())); body.put("header", e.getKey()); body.put("by", "import");
-                    Api.Resp sr = Api.call("POST", body, "styles");
+                    Api.Resp sr = ApiState.call("POST", body, "styles");
                     if (sr != null && sr.status() == 200) sid = U.str(U.map(sr.body()), "id");
                     else failed("styles." + e.getKey(), "style under “" + e.getKey() + "”", sr);   // (2026-12-02 #20c)
                 }
                 if (sid != null) picks.put(e.getKey(), sid);
             }
-            if (!picks.isEmpty()) Api.call("POST", U.obj("id", pid, "styles", picks), "projects");
+            if (!picks.isEmpty()) ApiState.call("POST", U.obj("id", pid, "styles", picks), "projects");
         }
 
         /** Its own user instructions, as cards of this project. */
         void makeInstructions(String pid) throws IOException {
             for (Map<String, Object> ins : instructions) {
                 Map<String, Object> body = new LinkedHashMap<>(ins); body.put("project", pid); body.put("by", "import");
-                Api.Resp ir = Api.call("POST", body, "instructions");
+                Api.Resp ir = ApiState.call("POST", body, "instructions");
                 if (ir == null || ir.status() != 200) failed("instructions", "instruction “" + U.str(ins, "title") + "”", ir);   // (2026-12-02 #20c)
             }
         }
@@ -203,11 +203,11 @@ final class ProjectImport {
         /** Its common images, each with its picture. */
         void makeImages(String pid, List<Map<String, Object>> images) throws IOException {
             for (Map<String, Object> im : images) {
-                Api.Resp r = Api.call("POST", im.get("gen") == null ? U.obj("kind", im.get("kind"), "name", im.get("name"), "notes", im.get("notes"))
+                Api.Resp r = ApiState.call("POST", im.get("gen") == null ? U.obj("kind", im.get("kind"), "name", im.get("name"), "notes", im.get("notes"))
                         : U.obj("kind", im.get("kind"), "name", im.get("name"), "notes", im.get("notes"), "gen", im.get("gen")), "projects", pid, "images");
                 if (r == null || r.status() != 200) { failed("images", "common picture “" + U.str(im, "name") + "”", r); continue; }   // (2026-12-02 #20c)
                 if (im.get("picture") != null) {
-                    Api.Resp pr = Api.call("POST", im.get("variant") == null ? U.obj("from_image", im.get("picture")) : U.obj("from_image", im.get("picture"), "variant", im.get("variant")), "projects", pid, "images", U.str(U.map(r.body()), "id"), "image");
+                    Api.Resp pr = ApiState.call("POST", im.get("variant") == null ? U.obj("from_image", im.get("picture")) : U.obj("from_image", im.get("picture"), "variant", im.get("variant")), "projects", pid, "images", U.str(U.map(r.body()), "id"), "image");
                     if (pr == null || pr.status() != 200) failed("images", "the picture of “" + U.str(im, "name") + "”", pr);
                 }
             }
@@ -225,14 +225,14 @@ final class ProjectImport {
             for (int k = 0; k < vdocs.size(); k++) {
                 Map<String, Object> vd = vdocs.get(k);
                 int i = k < videoAt.size() ? videoAt.get(k) : k;   // its place in the document, as the check named it
-                String title = U.truthy(vd, "title") && U.str(vd, "title").length() <= Api.MAX_TITLE ? U.str(vd, "title").strip() : "Video " + (i + 1);
+                String title = U.truthy(vd, "title") && U.str(vd, "title").length() <= ProjectChecks.MAX_TITLE ? U.str(vd, "title").strip() : "Video " + (i + 1);
                 String stage = "script".equals(vd.get("stage")) ? "script" : "making";
-                Api.Resp nr = Api.call("POST", U.obj("project_id", pid, "title", title, "stage", stage, "prompts", new ArrayList<Object>()), "reels");
+                Api.Resp nr = ApiState.call("POST", U.obj("project_id", pid, "title", title, "stage", stage, "prompts", new ArrayList<Object>()), "reels");
                 if (nr == null || nr.status() != 200) { note("videos[" + i + "].apply", "video " + (i + 1), "Couldn't be made: " + (nr == null ? "no answer" : U.map(nr.body()).get("error"))); continue; }
                 String rid = U.str(U.map(nr.body()), "id");
                 rids.add(rid);
                 Map<String, Object> reel = Store.REELS.get(rid);
-                Import.Run vr = new Import.Run(reel, vd, choices, true, "append", false);
+                ImportRun.Run vr = new ImportRun.Run(reel, vd, choices, true, "append", false);
                 vr.prefix = "videos[" + i + "].";
                 vr.wherePrefix = "video " + (i + 1) + " → ";
                 vr.go();
@@ -247,7 +247,7 @@ final class ProjectImport {
          *  Null when it can't be made (no name, or no video or clipping site). The parts are checked in this order. */
         Map<String, Object> projectBody(Map<String, Object> in) {
             Map<String, Object> b = new LinkedHashMap<>();
-            List<String> known = new ArrayList<>(Api.projectFields());
+            List<String> known = new ArrayList<>(ProjectChecks.projectFields());
             known.addAll(Scenes.VIDEO_KEYS);
             known.addAll(List.of("templates", "videos", "emotions", "id", "audios", "instructions", "styles", "voices", "elements"));
             String maybe = AddOns.platforms().size() < Store.PLATFORMS.size() ? " (If it's a publishing setting: " + AddOns.NO_PUBLISH + ")" : "";
@@ -261,9 +261,9 @@ final class ProjectImport {
             projectComponents(in, b);
             projectInstructions(in);
             if (in.containsKey("voices")) {   // its named voices (Default settings → Voice → Voices of this project)
-                String bad = Voice.voicesError(in.get("voices"));
+                String bad = ProjectVoices.voicesError(in.get("voices"));
                 if (bad != null) note("project.voices", "project → voices", "Voices: " + bad + ": left out.");
-                else b.put("voices", Voice.cleanVoices(in.get("voices")));
+                else b.put("voices", ProjectVoices.cleanVoices(in.get("voices")));
             }
             projectStyles(in);
             if (in.containsKey("emotions")) { String bad = Voice.emotionsError(in.get("emotions")); if (bad == null) b.put("emotions", in.get("emotions")); else note("project.emotions", "project → emotions", bad + ": left out."); }
@@ -274,7 +274,7 @@ final class ProjectImport {
         boolean projectName(Map<String, Object> in, Map<String, Object> b) {
             String name = U.str(in, "name").strip();
             if (name.isEmpty()) { note("project.name", "project → name", "A project needs a name."); return false; }
-            if (Api.projectError(U.obj("name", name)) != null) { note("project.name.long", "project → name", Api.projectError(U.obj("name", name)) + ": cut to " + Api.MAX_PROJECT_NAME + "."); name = U.head(name, Api.MAX_PROJECT_NAME); }
+            if (ProjectChecks.projectError(U.obj("name", name)) != null) { note("project.name.long", "project → name", ProjectChecks.projectError(U.obj("name", name)) + ": cut to " + ProjectChecks.MAX_PROJECT_NAME + "."); name = U.head(name, ProjectChecks.MAX_PROJECT_NAME); }
             b.put("name", name);
             return true;
         }
@@ -301,22 +301,22 @@ final class ProjectImport {
 
         /** Its texts, format, color, clip length, crop, watermark, sound, timed marks, crop versions and caption site. */
         void projectLooks(Map<String, Object> in, Map<String, Object> b) {
-            for (String k : Api.projectText()) {
+            for (String k : ProjectChecks.projectText()) {
                 if (!in.containsKey(k) || in.get(k) == null) continue;
-                String bad = Api.projectError(U.obj(k, in.get(k)));
+                String bad = ProjectChecks.projectError(U.obj(k, in.get(k)));
                 if (bad != null) { note("project." + k, "project → " + k, bad + ": left out."); continue; }
                 b.put(k, in.get(k));
             }
             if (in.containsKey("format")) { if (Model.MAIN_FORMATS.contains(U.str(in, "format"))) b.put("format", in.get("format")); else note("project.format", "project → format", "format must be vertical or landscape: it's vertical."); }
             if (in.containsKey("color")) { if (U.str(in, "color").matches("#[0-9a-fA-F]{6}")) b.put("color", in.get("color")); else note("project.color", "project → color", "color must be like #6aa8ff: left out."); }
             if (in.containsKey("clip_length")) { if (in.get("clip_length") instanceof Number) b.put("clip_length", in.get("clip_length")); else note("project.clip_length", "project → clip_length", "clip_length must be a number: left out."); }
-            if (in.containsKey("crop")) { String bad = in.get("crop") instanceof Map ? Api.cropError(U.map(in.get("crop"))) : "crop must be an object"; if (bad == null) b.put("crop", in.get("crop")); else note("project.crop", "project → crop", "Crop: " + bad + ": its site's crop is used."); }
+            if (in.containsKey("crop")) { String bad = in.get("crop") instanceof Map ? ProjectChecks.cropError(U.map(in.get("crop"))) : "crop must be an object"; if (bad == null) b.put("crop", in.get("crop")); else note("project.crop", "project → crop", "Crop: " + bad + ": its site's crop is used."); }
             if (in.containsKey("brand")) { String bad = Brand.error(in.get("brand")); if (bad == null) b.put("brand", in.get("brand")); else note("project.brand", "project → brand", "Watermark: " + bad + ": left out."); }
-            if (in.containsKey("audio")) { String bad = Library.projectAudioError(in.get("audio")); if (bad == null) b.put("audio", in.get("audio")); else note("project.audio", "project → audio", "Sound: " + bad + ": left out."); }
+            if (in.containsKey("audio")) { String bad = AudioMix.projectAudioError(in.get("audio")); if (bad == null) b.put("audio", in.get("audio")); else note("project.audio", "project → audio", "Sound: " + bad + ": left out."); }
             if (in.containsKey("times")) { String bad = Config.timesError(in.get("times")); if (bad == null) b.put("times", in.get("times")); else note("project.times", "project → times", "Timed marks: " + bad + ": its site's are used."); }
             if (in.containsKey("crops")) {   // (code review 2026-12-02 #20g) checked exactly as the project's save checks them
                 Map<String, Object> chk = U.obj("crops", in.get("crops"));
-                String bad = in.get("crops") instanceof List ? Api.cleanProjectCrops(chk) : "crops must be a list of at most 4 crop versions";
+                String bad = in.get("crops") instanceof List ? ProjectRoutes.cleanProjectCrops(chk) : "crops must be a list of at most 4 crop versions";
                 if (bad != null) note("project.crops", "project → crops", "Crop versions: " + bad + " Left out.");
                 else b.put("crops", chk.get("crops"));
             }
@@ -332,11 +332,11 @@ final class ProjectImport {
         void projectThumbnails(Map<String, Object> in, Map<String, Object> b) {
             if (in.containsKey("thumb_mode")) { if (List.of("template", "pool", "none").contains(U.str(in, "thumb_mode"))) b.put("thumb_mode", in.get("thumb_mode")); else note("project.thumb_mode", "project → thumb_mode", "thumb_mode must be template, pool or none: left out."); }
             if (!in.containsKey("thumb_pool")) return;
-            Import.Run r = new Import.Run(U.obj("id", "x", "images", new ArrayList<Object>(), "clips", new ArrayList<Object>(), "project", ""), new LinkedHashMap<>(), choices, false, "update", false);
+            ImportRun.Run r = new ImportRun.Run(U.obj("id", "x", "images", new ArrayList<Object>(), "clips", new ArrayList<Object>(), "project", ""), new LinkedHashMap<>(), choices, false, "update", false);
             r.project = new LinkedHashMap<>(); r.prefix = "project."; r.wherePrefix = "project → ";
             List<Object> ids = new ArrayList<>();
             int i = 0;
-            for (Object o : U.list(in.get("thumb_pool"))) { String id = r.picture(String.valueOf(o), "thumb_pool[" + i + "]", "thumbnail pictures → " + o); i++; if (id != null && !id.equals("none") && !id.equals("skip-item")) ids.add(id); }
+            for (Object o : U.list(in.get("thumb_pool"))) { String id = ImportFileSteps.picture(r, String.valueOf(o), "thumb_pool[" + i + "]", "thumbnail pictures → " + o); i++; if (id != null && !id.equals("none") && !id.equals("skip-item")) ids.add(id); }
             issues.addAll(r.issues);
             b.put("thumb_pool", ids);
         }
@@ -382,7 +382,7 @@ final class ProjectImport {
                         note("project.videos.max", "project → videos", "A project has at most " + Cards.MAX_VIDEOS + " videos: the ones after the " + Cards.MAX_VIDEOS + "th are left out.");
                         break;
                     }
-                    String id = Import.videoId(o);
+                    String id = ImportRefs.videoId(o);
                     if (id == null) note("project.videos[" + i + "]", "project → videos → " + o, "No video called “" + o + "” in Catalog → Videos (add it there first): left out.");
                     else if (!ids.contains(id)) ids.add(id);
                     i++;
@@ -403,7 +403,7 @@ final class ProjectImport {
             }
             if (in.containsKey("elements") && in.get("elements") != null) {   // Components → Elements: its own ready background elements
                 List<String> bad = new ArrayList<>();
-                List<Object> els = Import.elementsIn(in.get("elements"), true, Templates.MAX_COMPONENT_ELEMENTS, bad);
+                List<Object> els = ImportRefs.elementsIn(in.get("elements"), true, SceneElementFields.MAX_COMPONENT_ELEMENTS, bad);
                 for (String x : bad) note("project.elements", "project → elements", x + ".");
                 if (els != null && !els.isEmpty()) b.put("elements", els);
             }

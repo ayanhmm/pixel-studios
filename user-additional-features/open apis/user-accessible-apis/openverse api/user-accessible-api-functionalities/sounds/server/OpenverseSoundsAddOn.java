@@ -11,7 +11,7 @@ public final class OpenverseSoundsAddOn implements AddOns.Server, AddOns.OpenApi
 
     @Override public Api.Resp ask(Api.Req q) {
         if (q.is("GET", "openverse", "search")) return OpenverseSounds.search(q.query());
-        if (q.is("POST", "openverse", "save")) return Api.withAlias(OpenverseSounds.save(q.body()), "audio", Store.AUDIO, q.body());
+        if (q.is("POST", "openverse", "save")) return ApiState.withAlias(OpenverseSounds.save(q.body()), "audio", Store.AUDIO, q.body());
         if (q.is("GET", "openverse", "related") && !"images".equals(q.query().get("kind"))) return Openverse.related("audio", q.query(), OpenverseSounds::out);
         return null;
     }

@@ -89,7 +89,7 @@ final class Reviews {
             Map<String, Object> rv = U.obj("id", U.newId("rv"), "name", U.str(body, "name").strip(), "version", U.str(body, "version"), "clip", U.str(body, "clip"), "at", body.get("at") == null ? null : Double.valueOf(String.valueOf(body.get("at"))),
                     "text", U.str(body, "text").strip(), "created", U.stamp(), "picked", false, "picked_at", "", "resolved", false, "resolved_at", "", "comments", new ArrayList<>());
             all.add(rv);
-            reel.put("reviews", all); Store.saveReel(reel);
+            reel.put("reviews", all); StoreSaves.saveReel(reel);
             return Api.Resp.ok(U.obj("review", with(rv), "reviews", list(reel, false)));
         }
         if (p.size() < 4) return Api.Resp.err(404, "No such review route.");
@@ -97,7 +97,7 @@ final class Reviews {
         for (Object o : all) if (U.str(U.map(o), "id").equals(p.get(3))) rv = U.map(o);
         if (rv == null) return Api.Resp.err(404, "No such review.");
         if (p.size() == 4 && q.method().equals("DELETE")) {
-            all.remove(rv); reel.put("reviews", all); Store.saveReel(reel);
+            all.remove(rv); reel.put("reviews", all); StoreSaves.saveReel(reel);
             return Api.Resp.ok(U.obj("reviews", list(reel, false)));
         }
         if (p.size() == 4 && q.method().equals("POST")) {
@@ -110,7 +110,7 @@ final class Reviews {
             if (body.containsKey("version")) rv.put("version", U.str(body, "version"));
             if (body.containsKey("at")) rv.put("at", body.get("at") == null ? null : Double.valueOf(String.valueOf(body.get("at"))));
             flags(rv, body);
-            reel.put("reviews", all); Store.saveReel(reel);
+            reel.put("reviews", all); StoreSaves.saveReel(reel);
             return Api.Resp.ok(U.obj("review", with(rv), "reviews", list(reel, false)));
         }
         List<Object> comments = new ArrayList<>(U.list(rv.get("comments")));
@@ -124,7 +124,7 @@ final class Reviews {
                     "picked", by.equals("agent"), "picked_at", by.equals("agent") ? U.stamp() : "", "resolved", false, "resolved_at", "");
             comments.add(c); rv.put("comments", comments);
             if (by.equals("owner") && U.truthy(rv, "resolved")) { mark(rv, "resolved", false); }   // a new word from the owner reopens it
-            reel.put("reviews", all); Store.saveReel(reel);
+            reel.put("reviews", all); StoreSaves.saveReel(reel);
             return Api.Resp.ok(U.obj("review", with(rv), "reviews", list(reel, false)));
         }
         if (p.size() == 6 && p.get(4).equals("comments")) {
@@ -138,7 +138,7 @@ final class Reviews {
                 if (body.containsKey("text")) c.put("text", U.str(body, "text").strip());
                 flags(c, body);
             } else return Api.Resp.err(404, "No such review route.");
-            reel.put("reviews", all); Store.saveReel(reel);
+            reel.put("reviews", all); StoreSaves.saveReel(reel);
             return Api.Resp.ok(U.obj("review", with(rv), "reviews", list(reel, false)));
         }
         return Api.Resp.err(404, "No such review route.");

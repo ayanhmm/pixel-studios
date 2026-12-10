@@ -10,7 +10,7 @@ public final class CommonsVideosAddOn implements AddOns.Server, AddOns.OpenApi {
 
     @Override public Api.Resp ask(Api.Req q) {
         if (q.is("GET", "commons", "search") && "video".equals(q.query().get("type"))) return Commons.search(q.query());
-        if (q.is("POST", "videos", "commons")) return Api.withAlias(CommonsVideos.save(q.body()), "video", Store.VIDEOS, q.body());
+        if (q.is("POST", "videos", "commons")) return ApiState.withAlias(CommonsVideos.save(q.body()), "video", Store.VIDEOS, q.body());
         return null;
     }
 

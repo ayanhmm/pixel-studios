@@ -63,8 +63,8 @@ final class OpenversePictures {
     static Api.Resp imageSave(Map<String, Object> body) {
         String id = U.str(body, "id");
         if (!id.matches("[0-9a-fA-F-]{8,64}")) return Api.Resp.err(400, "Pick a result to save.");
-        List<Object> tags = Library.tags(body.get("tags"));
-        if (tags == null) return Api.Resp.err(400, Library.TAGS_ERROR);
+        List<Object> tags = MediaDetails.tags(body.get("tags"));
+        if (tags == null) return Api.Resp.err(400, MediaDetails.TAGS_ERROR);
         synchronized (Store.LOCK) {
             for (Map<String, Object> x : Store.IMAGES.values())
                 if (U.str(x, "openverse_id").equals(id)) return Api.Resp.ok(U.obj("image", Library.imageOut(x), "existing", true));
@@ -89,13 +89,13 @@ final class OpenversePictures {
             synchronized (Store.LOCK) {
                 String name = U.str(o, "title").length() > 80 ? U.str(o, "title").substring(0, 80) : U.str(o, "title");
                 String saved = svg ? Images.saveSvg(Layout.dir("images").resolve("library"), Files.readString(tmp), name) : Images.save(tmp, "x" + ext, "library", name, 2048);
-                Map<String, Object> img = Library.addImage(name, saved, "openverse", tags);
+                Map<String, Object> img = MediaStore.addImage(name, saved, "openverse", tags);
                 for (String k : List.of("license", "license_url", "creator", "landing")) img.put(k, o.get(k));
                 img.put("license_name", U.str(o, "license").toUpperCase(Locale.ROOT) + (U.str(o, "license_version").isEmpty() ? "" : " " + U.str(o, "license_version")));
                 img.put("credit", U.str(o, "attribution"));
                 img.put("openverse_id", id);
                 if (!U.truthy(o, "safe")) img.put("license_warning", U.str(o, "warning"));
-                Library.saveImageAndIndex(img);
+                MediaStore.saveImageAndIndex(img);
                 return Api.Resp.ok(U.obj("image", Library.imageOut(img), "existing", false));
             }
         } catch (Net.PubError | IOException | InterruptedException | RuntimeException e) {

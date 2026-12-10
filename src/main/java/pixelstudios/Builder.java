@@ -1,0 +1,214 @@
+package pixelstudios;
+
+import java.io.IOException;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** The builder in the background. */
+final class Builder {
+    // ------------------------------------------------------------ the builder
+
+    /** On start: a build that was under way when the studio stopped goes back first in line; then the builder runs. */
+    static void start() {
+        try {
+            Files.createDirectories(Builds.queued());
+            Files.createDirectories(Builds.building());
+            for (Path d : List.of(Builds.building(), Builds.queued()))   // a scene's place in line: its request ended with the last run
+                for (Path f : BuildPlan.files(d)) if ("scene".equals(U.map(BuildPlan.readJob(f)).get("kind"))) U.deleteQuietly(f);
+            for (Path f : BuildPlan.files(Builds.building())) Files.move(f, Builds.queued().resolve(f.getFileName()), StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) { System.err.println("Build queue: " + e.getMessage()); }
+        Builds.positions();
+        Thread t = new Thread(Builder::loop, "builder");
+        t.setDaemon(true);
+        Builds.builder = t;
+        t.start();
+        Thread w = new Thread(Builder::watch, "build-watch");
+        w.setDaemon(true);
+        w.start();
+    }
+
+    /** Every few seconds (2026-12-01): a compile that's stuck fails by itself, saying why: getting ready with nothing
+     *  moving, stalled and not resumed, or a build whose ffmpeg made nothing for Progress.BUILD_STUCK_MS (stopped). */
+    private static void watch() {
+        long every = Math.max(500, Math.min(10_000, Math.min(Progress.BUILD_STUCK_MS, Progress.PREP_STUCK_MS) / 4));
+        while (true) {
+            try { Thread.sleep(every); } catch (InterruptedException e) { return; }
+            try {
+                Progress.watch();
+                String rid = Builds.current;
+                long moved = rid.isEmpty() ? 0 : Progress.movedMs(rid), still = System.currentTimeMillis() - moved;
+                if (moved > 0 && still > Progress.BUILD_STUCK_MS && Builds.stuck == null) {
+                    String why = "Stuck: the build made no progress for " + Progress.mins(still) + ", so it was stopped. The video is as it was before; Compile again to retry.";
+                    synchronized (Builds.class) {
+                        if (!Builds.current.equals(rid)) continue;
+                        Builds.stuck = why;
+                        Process pr = Builds.process;
+                        if (pr != null) pr.destroyForcibly();
+                        Thread b = Builds.builder;
+                        if (b != null) b.interrupt();
+                    }
+                    Progress.finish(rid, why);
+                    Progress.markStuck(rid);
+                }
+            } catch (RuntimeException e) { System.err.println("Build watch: " + e.getMessage()); }
+        }
+    }
+
+    private static void loop() {
+        U.ON_START.set((pr) -> { Builds.process = pr; if (Builds.cancelled) pr.destroy(); });   // ffmpeg's process, so a running build can be stopped (at once, if Cancel came first)
+        while (true) {
+            Path job = next();
+            if (job == null) {
+                synchronized (Builds.WAKE) { try { Builds.WAKE.wait(1000); } catch (InterruptedException e) { return; } }
+                continue;
+            }
+            String rid = job.getFileName().toString().replaceFirst("\\.json$", "");
+            Map<String, Object> jb = BuildPlan.readJob(job);
+            try {
+                if (jb != null && "scene".equals(jb.get("kind"))) giveTurn(job, rid, jb);
+                else build(rid);
+            }
+            catch (RuntimeException e) { Progress.finish(rid, Builds.stuck != null ? Builds.stuck : String.valueOf(e.getMessage())); }
+            catch (Error e) { Progress.finish(rid, "The builder hit an error: " + e); }   // keep the builder going for the next ones
+            finally {
+                Thread.interrupted();   // a stuck stop's interrupt doesn't carry over to the next build
+                synchronized (Builds.class) { U.deleteQuietly(job); Builds.current = ""; Builds.currentScene = false; Builds.cancelled = false; Builds.stuck = null; Builds.process = null; }
+                Builds.positions();
+            }
+        }
+    }
+
+    /** A scene's turn: its request is told to go, and the line waits until it has finished (or is no longer waiting). */
+    private static void giveTurn(Path job, String key, Map<String, Object> jb) {
+        Builds.Turn t = Builds.TURNS.get(key);
+        if (t == null) return;   // no one waits for it any more
+        jb.put("started_ms", System.currentTimeMillis());
+        BuildPlan.writeJob(job, jb);
+        Builds.currentScene = true;
+        t.go.countDown();
+        try {
+            while (!t.done.await(1, java.util.concurrent.TimeUnit.SECONDS)) if (Builds.TURNS.get(key) != t) return;
+        } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+    }
+
+    /** The next waiting job (a scene first, else the oldest video), moved to building/ (it stays there until its build has finished); null when none. */
+    private static Path next() {
+        synchronized (Builds.class) {
+            Path best = null;
+            Map<String, Object> bestJob = null;
+            for (Path f : BuildPlan.files(Builds.queued())) {   // scenes first, then the oldest
+                Map<String, Object> j = BuildPlan.readJob(f);
+                if (j == null) j = U.obj("requested_ms", 0L);
+                if (bestJob == null || Builds.lineOrder(j, bestJob) < 0) { bestJob = j; best = f; }
+            }
+            if (best == null) return null;
+            Path to = Builds.building().resolve(best.getFileName());
+            try { Files.move(best, to, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); }
+            catch (IOException e) { try { Files.move(best, to, StandardCopyOption.REPLACE_EXISTING); } catch (IOException e2) { U.deleteQuietly(best); return null; } }
+            Builds.current = to.getFileName().toString().replaceFirst("\\.json$", "");
+            Builds.cancelled = false;
+            return to;
+        }
+    }
+
+    /** What a build needs, copied under the lock. */
+    record Plan(String rid, Path dir, String fmt, List<Media.Part> parts, Map<String, Object> sound, List<Map<String, Object>> versions,
+                List<Integer> stepOf, int finishStep, String signature) {
+        /** Set to carry watermarks that can't be stamped on (no watermarks add-on). */
+        boolean unmarked() { return AddOns.watermarks() == null && parts.stream().anyMatch(p -> !p.brand().isEmpty()); }
+    }
+
+    private static void build(String rid) {
+        Plan plan;
+        synchronized (Store.LOCK) {
+            Map<String, Object> reel = Store.REELS.get(rid);
+            if (reel == null) return;   // deleted while it waited
+            String bad = Builds.check(reel);
+            if (bad != null) { Progress.start(rid, BuildPlan.stepsFor(reel, null)); Progress.finish(rid, bad); return; }
+            plan = BuildPlan.plan(reel);
+        }
+        if (Builds.cancelled) { Progress.cancel(rid); return; }   // cancelled before it began
+        Path out = plan.dir().resolve("final.building.mp4");
+        List<Path> made = new ArrayList<>(List.of(out));
+        Map<String, Object> fv = new LinkedHashMap<>();
+        try {
+            double[] ends = new double[plan.parts().size()];
+            double total = 0;
+            for (int k = 0; k < plan.parts().size(); k++) { Media.Part pt = plan.parts().get(k); total += pt.length(pt.duration() > 0 ? pt.duration() : 1); ends[k] = total; }
+            final double whole = total, share = 100.0 / (1 + plan.versions().size());
+            Progress.at(rid, plan.stepOf().get(0), "Scene 1 of " + plan.parts().size() + ": starting", 0);
+            Media.build(plan.parts(), Model.SIZES.get(plan.fmt()), out, plan.sound(), (t) -> {
+                int k = 0;
+                while (k < ends.length - 1 && t >= ends[k]) k++;
+                if (t >= whole - 0.05) Progress.at(rid, plan.finishStep(), "Sound and finishing", share * 0.99);
+                else Progress.at(rid, plan.stepOf().get(k), String.format(java.util.Locale.ROOT, "Scene %d of %d: trimming, cropping%s and sound (%.1f of %.1f s made)", k + 1, ends.length, AddOns.watermarks() == null ? "" : ", watermark", t, whole), share * t / whole);
+            });
+            BuildPlan.check(rid);
+            for (int vi = 0; vi < plan.versions().size(); vi++) {   // the same video in each of the project's other formats
+                Map<String, Object> v = plan.versions().get(vi);
+                String vid = U.str(v, "id");
+                List<Media.Part> vp = new ArrayList<>();
+                for (Media.Part pt : plan.parts()) vp.add(new Media.Part(pt.src(), v, pt.duration(), pt.brand(), pt.edit()));
+                Path vo = plan.dir().resolve("final--" + vid + ".building.mp4");
+                made.add(vo);
+                final int at = plan.finishStep() + 1 + vi, n = vi + 1;
+                Progress.at(rid, at, U.str(v, "name") + " version: starting", share * n);
+                try {
+                    Media.build(vp, Model.sizeOf(v), vo, plan.sound(), (t) -> Progress.at(rid, at, String.format(java.util.Locale.ROOT, "%s version: %.0f%%", U.str(v, "name"), Math.min(100, 100 * t / whole)), share * (n + t / whole)));
+                } catch (RuntimeException e) { throw new IllegalStateException(U.str(v, "name") + ": " + e.getMessage()); }
+                BuildPlan.check(rid);
+                fv.put(vid, vo);
+            }
+        } catch (RuntimeException e) {
+            for (Path f : made) U.deleteQuietly(f);   // the old video stays as it was
+            if (Builds.stuck != null) { Progress.finish(rid, Builds.stuck); Progress.markStuck(rid); }
+            else if (Builds.cancelled) Progress.cancel(rid); else Progress.finish(rid, String.valueOf(e.getMessage()));
+            return;
+        }
+        synchronized (Store.LOCK) {   // the new files take the old ones' place
+            Map<String, Object> reel = Store.REELS.get(rid);
+            if (reel == null || !Store.reelDir(reel).equals(plan.dir())) { for (Path f : made) U.deleteQuietly(f); Progress.finish(rid, "The video was deleted while it was being built."); return; }
+            boolean changed = !BuildPlan.signature(reel).equals(plan.signature());
+            try {
+                Path fin = plan.dir().resolve("final.mp4");
+                Files.move(out, fin, StandardCopyOption.REPLACE_EXISTING);
+                Map<String, Object> versions = new LinkedHashMap<>();
+                for (var e : fv.entrySet()) {
+                    Path dst = plan.dir().resolve("final--" + e.getKey() + ".mp4");
+                    Files.move((Path) e.getValue(), dst, StandardCopyOption.REPLACE_EXISTING);
+                    versions.put(e.getKey(), U.obj("file", Store.udRel(dst), "built", U.stamp(), "duration", Media.duration(dst)));
+                }
+                for (String old : U.map(reel.get("final_versions")).keySet())   // formats removed from the project: their files go
+                    if (!versions.containsKey(old)) Files.deleteIfExists(plan.dir().resolve("final--" + old + ".mp4"));
+                reel.put("final", Store.udRel(fin));
+                reel.put("final_duration", Media.duration(fin));
+                reel.put("final_built", U.stamp());
+                reel.put("final_stale", changed);   // edited while it built: this build is out of date
+                if (plan.unmarked()) reel.put("final_unmarked", true); else reel.remove("final_unmarked");
+                reel.put("final_format", plan.fmt());
+                reel.put("final_versions", versions);
+                // (2026-12-08) a newly compiled video is the Final video again; an edit made in the film editor is kept
+                // (its edit list and its last export), out of date until it's exported again
+                reel.remove("final_compiled");
+                Map<String, Object> post = U.map(reel.get("post"));
+                if (U.truthy(post, "file")) { post.put("use", false); post.put("stale", true); reel.put("post", post); }
+                Map<String, Object> cap = U.map(reel.get("captioned"));   // a captioned version made from the old build is out of date
+                if (U.truthy(cap, "file")) { cap.put("stale", true); reel.put("captioned", cap); }
+                StoreSaves.saveReel(reel);
+            } catch (IOException e) {
+                for (Path f : made) U.deleteQuietly(f);
+                Progress.finish(rid, "Couldn't save the new video: " + e.getMessage());
+                return;
+            }
+            Progress.finish(rid, null);
+            if (Brand.unmarked(reel)) Progress.warn(rid, Brand.warning());
+            if (changed) Progress.note(rid, "Built, but the video was changed while it was building: compile again for the changes.");
+        }
+    }
+}

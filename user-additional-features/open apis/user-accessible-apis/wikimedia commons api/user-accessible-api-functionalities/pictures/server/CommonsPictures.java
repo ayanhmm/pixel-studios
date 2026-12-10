@@ -37,8 +37,8 @@ final class CommonsPictures {
     static Api.Resp save(Map<String, Object> body) {
         String title = U.str(body, "title").strip();
         if (!title.startsWith("File:") || title.length() > 300 || title.contains("|")) return Api.Resp.err(400, "Pick a result to save.");
-        List<Object> tags = Library.tags(body.get("tags"));
-        if (tags == null) return Api.Resp.err(400, Library.TAGS_ERROR);
+        List<Object> tags = MediaDetails.tags(body.get("tags"));
+        if (tags == null) return Api.Resp.err(400, MediaDetails.TAGS_ERROR);
         synchronized (Store.LOCK) {   // saved before: the same picture
             for (Map<String, Object> x : Store.IMAGES.values())
                 if (U.str(x, "commons_title").equals(title)) return Api.Resp.ok(U.obj("image", Library.imageOut(x), "existing", true));
@@ -64,11 +64,11 @@ final class CommonsPictures {
             synchronized (Store.LOCK) {
                 String saved = svg ? Images.saveSvg(Layout.dir("images").resolve("library"), Files.readString(tmp), U.str(o, "name"))   // its code, cleaned
                         : Images.save(tmp, "x" + ext, "library", U.str(o, "name"), 2048);
-                Map<String, Object> img = Library.addImage(U.str(o, "name"), saved, "commons", tags);
+                Map<String, Object> img = MediaStore.addImage(U.str(o, "name"), saved, "commons", tags);
                 for (String k : List.of("license", "license_name", "license_url", "creator", "credit", "landing")) img.put(k, o.get(k));
                 img.put("commons_title", title);
                 if (!U.truthy(o, "safe")) img.put("license_warning", U.str(o, "warning"));
-                Library.saveImageAndIndex(img);
+                MediaStore.saveImageAndIndex(img);
                 return Api.Resp.ok(U.obj("image", Library.imageOut(img), "existing", false));
             }
         } catch (Net.PubError | IOException | InterruptedException | RuntimeException e) {

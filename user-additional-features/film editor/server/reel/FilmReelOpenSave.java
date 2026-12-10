@@ -29,14 +29,14 @@ final class FilmReelOpenSave {
             if (reel == null) return Api.Resp.err(404, "That video isn't there any more.");
             Path f = FilmEditor.reelDoc(reel);
             boolean saved = Files.isRegularFile(f);
-            Map<String, Object> doc = saved ? Store.readJson(f) : FilmReelDocument.laidOut(reel, scenes);
+            Map<String, Object> doc = saved ? StoreFiles.readJson(f) : FilmReelDocument.laidOut(reel, scenes);
             List<Object> notes = new ArrayList<>();
             if (saved) {
                 String before = Json.write(FilmDocCheck.clean(doc));
                 follow(doc, scenes, notes);
                 FilmReelDocument.addVoices(doc, reel, notes);   // (2026-12-08) voices the video has now that the edit never had
                 FilmReelDocument.untangle(doc);   // an edit from before 2026-12-08 may have two pieces at once on a track
-                if (!before.equals(Json.write(FilmDocCheck.clean(doc)))) Store.writeJson(f, FilmDocCheck.clean(doc));   // a new scene is pointed out once; new voices kept
+                if (!before.equals(Json.write(FilmDocCheck.clean(doc)))) StoreFiles.writeJson(f, FilmDocCheck.clean(doc));   // a new scene is pointed out once; new voices kept
             }
             List<Object> vb = new ArrayList<>();   // (2026-12-08) every voice of every scene, for the bin's 🎙 Voices
             {
@@ -129,8 +129,8 @@ final class FilmReelOpenSave {
             String bad = FilmDocCheck.error(doc, "video-" + rid, true);
             if (bad != null) return Api.Resp.err(400, bad);
             FilmReelDocument.untangle(doc);   // (2026-12-08) the page never makes overlaps; one sent anyway goes on another track
-            Store.writeJson(FilmEditor.reelDoc(reel), FilmDocCheck.clean(doc));
-            if (U.truthy(U.map(reel.get("post")), "file") && !U.truthy(U.map(reel.get("post")), "stale")) { U.map(reel.get("post")).put("stale", true); Store.saveReel(reel); }
+            StoreFiles.writeJson(FilmEditor.reelDoc(reel), FilmDocCheck.clean(doc));
+            if (U.truthy(U.map(reel.get("post")), "file") && !U.truthy(U.map(reel.get("post")), "stale")) { U.map(reel.get("post")).put("stale", true); StoreSaves.saveReel(reel); }
             return Api.Resp.ok(U.obj("saved", true));
         }
     }
@@ -140,10 +140,10 @@ final class FilmReelOpenSave {
             Map<String, Object> reel = Store.REELS.get(rid);
             if (reel == null) return Api.Resp.err(404, "That video isn't there any more.");
             Path f = FilmEditor.reelDoc(reel);
-            Map<String, Object> was = Files.isRegularFile(f) ? Store.readJson(f) : null;
+            Map<String, Object> was = Files.isRegularFile(f) ? StoreFiles.readJson(f) : null;
             // (code review 2026-12-08 #7) the edit list goes to Recently deleted (restoring it brings the edit back)
             if (Files.isRegularFile(f)) Bin.put("file", "Post production edit of “" + U.str(reel, "title") + "”", List.of(f), U.obj());
-            Store.forget(f);
+            StoreFiles.forget(f);
             return Api.Resp.ok(U.obj("was", was));
         }
     }

@@ -85,8 +85,8 @@ public final class Model {
             for (String k : changed) if (!frozen.containsKey(k)) { frozen.put(k, U.obj("v", Json.parse(Json.write(before.get(k))))); any = true; }
             if (!any) continue;
             r.put("frozen", frozen);
-            Store.saveReel(r);
-            Store.touchReel(r);
+            StoreSaves.saveReel(r);
+            StoreChanges.touchReel(r);
             n++;
         }
         return n;
@@ -128,7 +128,7 @@ public final class Model {
         String story = Story.promptAddition(reel, clip);   // a story's characters and places in this clip, kept consistent
         Scenes.addEffective(out, reel, clip);   // its maker and camera, or the video's / project's
         Map<String, Object> vo = U.map(clip.get("voice"));   // its voice says other words than the scene now has (made before a change)
-        if (U.truthy(vo, "said")) out.put("voice_stale", !U.str(vo, "said").equals(Voice.said(clip)));
+        if (U.truthy(vo, "said")) out.put("voice_stale", !U.str(vo, "said").equals(VoiceRetime.said(clip)));
         // (2026-12-01) its voice recording or its made video is gone (Recently deleted, or the file missing): made again at Compile
         if (!vo.isEmpty()) { Map<String, Object> a = Store.AUDIO.get(U.str(vo, "audio")); if (a == null || !java.nio.file.Files.isRegularFile(Config.UD.resolve(U.str(a, "file")))) out.put("voice_missing", true); }
         if (U.truthy(clip, "original") && !java.nio.file.Files.isRegularFile(Config.UD.resolve(U.str(clip, "original")))) out.put("file_missing", true);
@@ -204,8 +204,8 @@ public final class Model {
         out.put("final_file", U.truthy(reel, "final") ? "user-data/" + U.str(reel, "final") : "");
         if (Brand.stale(reel)) out.put("final_stale", true);
         if (Brand.unmarked(reel)) out.put("no_watermark", Brand.warning());   // built without the watermarks it's set to carry
-        out.put("audio_effective", Library.audioFor(project(reel), reel));
-        out.put("captions_off", Library.captionsOff(reel));
+        out.put("audio_effective", AudioMix.audioFor(project(reel), reel));
+        out.put("captions_off", Captions.captionsOff(reel));
         Map<String, Object> bp = Progress.get(U.str(reel, "id"));   // its build: queued (and where), building (how far), done, failed, cancelled
         if (!"idle".equals(bp.get("state"))) { Map<String, Object> b = U.obj("state", bp.get("state"), "percent", bp.get("percent"), "now", bp.get("now")); if (bp.get("position") != null) b.put("position", bp.get("position")); if (bp.get("error") != null) b.put("error", bp.get("error")); if (bp.get("warning") != null && out.containsKey("no_watermark")) b.put("warning", bp.get("warning")); out.put("build", b); }
         out.put("setup", Scenes.effective(project(reel), reel));   // language, voice, subtitles, template, music mood, maker, camera   // no captions: its own choice or its project's   // its own sound, or the project's

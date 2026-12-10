@@ -54,7 +54,7 @@ final class Posts {
                         if (Model.isUploading(U.str(rec, "status"))) {
                             rec.put("status", "error");
                             rec.put("error", "Pixel Studios was closed while uploading. Check " + Accounts.label(p, e.getKey()) + " before trying again.");
-                            Store.savePublish(reel, p, e.getKey());
+                            StoreSaves.savePublish(reel, p, e.getKey());
                         }
                     }
         }
@@ -92,7 +92,7 @@ final class Posts {
                             rec.put("status", "error");
                             rec.put("error", "Scheduled for " + when(at) + ", but nothing was posted. " + AddOns.NO_PUBLISH);
                         }
-                        Store.savePublish(reel, p, e.getKey());
+                        StoreSaves.savePublish(reel, p, e.getKey());
                     }
         }
     }

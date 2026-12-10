@@ -10,7 +10,7 @@ public final class OpenversePicturesAddOn implements AddOns.Server, AddOns.OpenA
 
     @Override public Api.Resp ask(Api.Req q) {
         if (q.is("GET", "openverse", "images", "search")) return OpenversePictures.imageSearch(q.query());
-        if (q.is("POST", "openverse", "images", "save")) return Api.withAlias(OpenversePictures.imageSave(q.body()), "image", Store.IMAGES, q.body());
+        if (q.is("POST", "openverse", "images", "save")) return ApiState.withAlias(OpenversePictures.imageSave(q.body()), "image", Store.IMAGES, q.body());
         if (q.is("GET", "openverse", "related") && "images".equals(q.query().get("kind"))) return Openverse.related("images", q.query(), OpenversePictures::imageOut);
         return null;
     }

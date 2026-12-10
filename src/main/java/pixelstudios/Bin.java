@@ -38,16 +38,16 @@ final class Bin {
                 if (!abs.startsWith(root) || abs.equals(root) || abs.startsWith(bin) || bin.startsWith(abs) || !Files.exists(abs)) continue;   // only things inside user-data, never a folder holding the bin
                 String rel = Store.udRel(abs);
                 if (moved.contains(rel)) continue;
-                Store.forget(abs);   // nothing waiting to be saved may bring it back
+                StoreFiles.forget(abs);   // nothing waiting to be saved may bring it back
                 Path to = item.resolve("files").resolve(rel);
                 Files.createDirectories(to.getParent());
                 Files.move(abs, to);
                 moved.add(rel);
-                Store.touch(abs);
+                StoreChanges.touch(abs);
             }
         } catch (IOException e) { System.err.println("Couldn't move into Recently deleted: " + e.getMessage()); }
         if (moved.isEmpty() && !"card".equals(kind) && !"video-card".equals(kind) && !"voice-preset".equals(kind)) return null;   // (a card with no picture of its own is still kept, to restore; a voice preset is only its settings)
-        Store.writeJson(item.resolve("item.json"), U.obj("id", id, "kind", kind, "name", name.isBlank() ? kind : name.strip(),
+        StoreFiles.writeJson(item.resolve("item.json"), U.obj("id", id, "kind", kind, "name", name.isBlank() ? kind : name.strip(),
                 "deleted", U.stamp(), "files", moved, "meta", meta == null ? U.obj() : meta));
         return id;
     }
@@ -74,7 +74,7 @@ final class Bin {
         List<Map<String, Object>> out = new ArrayList<>();
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir(), Files::isDirectory)) {
             for (Path d : ds) {
-                Map<String, Object> x = Store.readJson(d.resolve("item.json"));
+                Map<String, Object> x = StoreFiles.readJson(d.resolve("item.json"));
                 if (x == null || !U.truthy(x, "id")) continue;
                 x = new LinkedHashMap<>(x);
                 x.put("bytes", size(d.resolve("files")));
@@ -124,9 +124,9 @@ final class Bin {
             for (Path[] m : moved.reversed()) try { Files.move(m[1], m[0]); } catch (IOException back) { System.err.println("Couldn't put " + m[1] + " back in the bin: " + back.getMessage()); }
             throw e;
         }
-        for (Path[] m : moved) Store.touch(m[1]);
+        for (Path[] m : moved) StoreChanges.touch(m[1]);
         reread(x);
-        Store.deleteTree(dir().resolve(U.str(x, "id")));
+        StoreFiles.deleteTree(dir().resolve(U.str(x, "id")));
     }
 
     /** A card back into its owner's (video's or project's) list of that name, unless one with its id is there. */
@@ -147,7 +147,7 @@ final class Bin {
             Map<String, Object> bg = new java.util.LinkedHashMap<>(U.map(c.get("bg")));
             bg.put("video", U.str(card, "id"));
             c.put("bg", bg);
-            Store.saveClip(r, c);
+            StoreSaves.saveClip(r, c);
         }
     }
 
@@ -156,7 +156,7 @@ final class Bin {
         Map<String, Object> meta = U.map(x.get("meta"));
         String id = U.str(meta, "id");
         switch (U.str(x, "kind")) {
-            case "image" -> { readInto(Store.IMAGES, Layout.dir("image-library").resolve(id + ".json")); Library.writeIndex(); }
+            case "image" -> { readInto(Store.IMAGES, Layout.dir("image-library").resolve(id + ".json")); MediaStore.writeIndex(); }
             case "audio" -> readInto(Store.AUDIO, Layout.dir("audio").resolve(id + ".json"));
             case "catalog-video" -> readInto(Store.VIDEOS, Layout.dir("videos").resolve(id + ".json"));
             case "idea" -> readInto(Store.IDEAS, Layout.dir("ideas").resolve(id + ".json"));
@@ -175,22 +175,22 @@ final class Bin {
             case "aspect" -> Aspects.load();
             case "template", "block" -> Templates.reload();
             case "video" -> {
-                Map<String, Object> r = Store.readReel(Layout.dir("reels").resolve(U.str(meta, "folder")));
-                if (r != null) { Store.REELS.put(U.str(r, "id"), r); Store.touchReel(r); }
+                Map<String, Object> r = StoreLoader.readReel(Layout.dir("reels").resolve(U.str(meta, "folder")));
+                if (r != null) { Store.REELS.put(U.str(r, "id"), r); StoreChanges.touchReel(r); }
             }
             case "clip" -> {
                 Map<String, Object> reel = Store.REELS.get(U.str(meta, "reel"));
-                Map<String, Object> c = reel == null ? null : Store.readJson(Store.clipPath(reel, id));
+                Map<String, Object> c = reel == null ? null : StoreFiles.readJson(Store.clipPath(reel, id));
                 if (c == null) return;
                 List<Object> clips = U.list(reel.get("clips"));
                 clips.removeIf(o -> U.str(U.map(o), "id").equals(id));
                 clips.add(Math.max(0, Math.min(clips.size(), (int) U.num(meta, "index"))), U.clean(c));
                 reel.put("final_stale", U.truthy(reel, "final"));
-                Store.saveReel(reel);
-                Store.touchReel(reel);
+                StoreSaves.saveReel(reel);
+                StoreChanges.touchReel(reel);
             }
             case "site" -> {   // (code review 2026-12-08 #7) your own site or open API, as startup reads it
-                Map<String, Object> s = Store.readJson(Store.customSitePath(id));
+                Map<String, Object> s = StoreFiles.readJson(Store.customSitePath(id));
                 if (s == null) return;
                 Map<String, Object> site = U.clean(s);
                 site.put("custom", true);
@@ -199,10 +199,10 @@ final class Bin {
             case "voice-preset" -> {   // (code review 2026-12-08 #7) one of the voice studio's "your voices": back in its list
                 Map<String, Object> v = U.map(meta.get("voice"));
                 Path f = Layout.dir("settings.json").getParent().resolve("voice-studio-voices.json");
-                List<Object> all = new ArrayList<>(U.list(Store.readJson(f, U.obj("voices", List.of())).get("voices")));
+                List<Object> all = new ArrayList<>(U.list(StoreFiles.readJson(f, U.obj("voices", List.of())).get("voices")));
                 if (v.isEmpty() || all.stream().anyMatch(o -> U.str(U.map(o), "id").equals(U.str(v, "id")))) return;
                 all.add(v);
-                Store.writeJson(f, U.obj("voices", all));
+                StoreFiles.writeJson(f, U.obj("voices", all));
             }
             case "thumbnail" -> {   // (code review 2026-12-08 #8) a video's earlier thumbnail: its thumbnail again (the one it has now goes here)
                 Map<String, Object> reel = Store.REELS.get(U.str(meta, "reel")), t = U.map(meta.get("thumb"));
@@ -226,14 +226,14 @@ final class Bin {
                 list.add(v);
                 list.sort((a, b) -> U.str(U.map(b), "built").compareTo(U.str(U.map(a), "built")));
                 reel.put("post_saves", list);
-                Store.saveReel(reel);
-                Store.touchReel(reel);
+                StoreSaves.saveReel(reel);
+                StoreChanges.touchReel(reel);
             }
             default -> { }
         }
     }
 
-    private static void readInto(Map<String, Map<String, Object>> map, Path f) { Store.loadFile(f, "id", map); }
+    private static void readInto(Map<String, Map<String, Object>> map, Path f) { StoreLoader.loadFile(f, "id", map); }
 
     static Api.Resp route(Api.Req q) {
         List<String> p = q.parts();
@@ -248,7 +248,7 @@ final class Bin {
         List<Map<String, Object>> picked = new ArrayList<>();
         for (Object o : U.list(q.body().get("ids"))) {
             String id = String.valueOf(o);
-            Map<String, Object> x = id.matches("d-[0-9a-f]{8}") ? Store.readJson(dir().resolve(id).resolve("item.json")) : null;
+            Map<String, Object> x = id.matches("d-[0-9a-f]{8}") ? StoreFiles.readJson(dir().resolve(id).resolve("item.json")) : null;
             if (x == null) failed.add(U.obj("id", id, "name", id, "error", "It's no longer in Recently deleted."));
             else picked.add(x);
         }
@@ -260,7 +260,7 @@ final class Bin {
                     String bad = restoreError(x);
                     if (bad != null) { failed.add(U.obj("id", id, "name", U.str(x, "name"), "error", bad)); continue; }
                     restore(x);
-                } else Store.deleteTree(dir().resolve(id));
+                } else StoreFiles.deleteTree(dir().resolve(id));
                 done.add(id);
             } catch (IOException e) { failed.add(U.obj("id", id, "name", U.str(x, "name"), "error", e.getMessage())); }
         }

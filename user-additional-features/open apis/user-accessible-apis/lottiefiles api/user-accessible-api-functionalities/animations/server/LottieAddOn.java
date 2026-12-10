@@ -7,7 +7,7 @@ import java.util.Map;
 public final class LottieAddOn implements AddOns.Server, AddOns.OpenApi {
     @Override public Api.Resp ask(Api.Req q) {
         if (q.is("GET", "lottie", "search")) return Lottie.search(q.query());
-        if (q.is("POST", "lottie", "save")) return Api.withAlias(Lottie.save(q.body()), "image", Store.IMAGES, q.body());
+        if (q.is("POST", "lottie", "save")) return ApiState.withAlias(Lottie.save(q.body()), "image", Store.IMAGES, q.body());
         return null;
     }
 

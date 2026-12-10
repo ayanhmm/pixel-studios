@@ -93,7 +93,7 @@ final class Instagram {
     static Map<String, Object> upload(String accountId, Map<String, Object> reel, Map<String, Object> details, Consumer<String> status)
             throws Net.PubError {
         Conn c = settings(accountId);
-        Path path = Library.postFile(reel);
+        Path path = Captions.postFile(reel);
         status.accept("creating container");
         Map<String, Object> created = post(c.base() + "/" + c.userId() + "/media", p("media_type", "REELS", "upload_type", "resumable",
                 "caption", U.str(details, "caption"), "access_token", c.token()));

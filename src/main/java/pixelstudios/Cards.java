@@ -62,7 +62,7 @@ final class Cards {
     static boolean ownElement(Map<String, Object> reel, Map<String, Object> e) { return ownElement(reel, reel == null ? null : Model.project(reel), e); }
     static boolean ownElement(Map<String, Object> reel, Map<String, Object> project, Map<String, Object> e) {
         if (reel == null) return false;
-        String el = Templates.resolveBlock(Templates.ELEMENT, e.get("element")), im = U.str(e, "image");
+        String el = TemplateNeeds.resolveBlock(Templates.ELEMENT, e.get("element")), im = U.str(e, "image");
         for (Map<String, Object> o : java.util.Arrays.asList(reel, project))
             if (o != null) for (Map<String, Object> x : U.maps(o.get("elements")))
                 if (U.str(x, "element").equals(el) && U.str(x, "image").equals(im)) return true;
@@ -115,8 +115,8 @@ final class Cards {
 
     /** Turns every project's and video's older list of Catalog ids into cards, once (on start). Under the lock. */
     static void migrate() {
-        for (Map<String, Object> p : Store.PROJECTS.values()) if (U.list(p.get("videos")).stream().anyMatch(o -> !(o instanceof Map))) { videos(p); Store.saveProject(p); }
-        for (Map<String, Object> r : Store.REELS.values()) if (U.list(r.get("videos")).stream().anyMatch(o -> !(o instanceof Map))) { videos(r); Store.saveReel(r); }
+        for (Map<String, Object> p : Store.PROJECTS.values()) if (U.list(p.get("videos")).stream().anyMatch(o -> !(o instanceof Map))) { videos(p); StoreSaves.saveProject(p); }
+        for (Map<String, Object> r : Store.REELS.values()) if (U.list(r.get("videos")).stream().anyMatch(o -> !(o instanceof Map))) { videos(r); StoreSaves.saveReel(r); }
     }
 
     /** /reels/<rid>/videos… and /projects/<pid>/videos… (cards). Under the lock. */
@@ -149,7 +149,7 @@ final class Cards {
                     bg = new java.util.LinkedHashMap<>(bg);
                     bg.remove("video");
                     if (bg.isEmpty()) c.remove("bg"); else c.put("bg", bg);
-                    Store.saveClip(r, c);
+                    StoreSaves.saveClip(r, c);
                 }
             }
             String bin = Bin.put("video-card", U.str(gone, "name"), List.of(), meta);
@@ -179,5 +179,5 @@ final class Cards {
         return Api.Resp.ok(out(c));
     }
 
-    static void save(Map<String, Object> owner, boolean reel) { if (reel) Store.saveReel(owner); else Store.saveProject(owner); }
+    static void save(Map<String, Object> owner, boolean reel) { if (reel) StoreSaves.saveReel(owner); else StoreSaves.saveProject(owner); }
 }

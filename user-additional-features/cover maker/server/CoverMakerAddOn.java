@@ -60,7 +60,7 @@ public final class CoverMakerAddOn implements AddOns.Server {
     private final Map<String, Map<String, Object>> mine = new LinkedHashMap<>();
 
     @Override public void start() { load(); }
-    private void load() { synchronized (Store.LOCK) { mine.clear(); Store.loadDir(dir(), "id", mine, "the cover templates"); } }
+    private void load() { synchronized (Store.LOCK) { mine.clear(); StoreLoader.loadDir(dir(), "id", mine, "the cover templates"); } }
 
     List<Object> list() {
         List<Map<String, Object>> own = new ArrayList<>(mine.values());
@@ -82,13 +82,13 @@ public final class CoverMakerAddOn implements AddOns.Server {
         Map<String, Object> l = U.map(v);
         for (String k : l.keySet()) if (!List.of("bg", "dim", "title", "chars", "bgbox", "fit").contains(k)) return "layout has bg, dim, title, chars, bgbox and fit";
         if (!List.of("frame", "place").contains(U.str(l, "bg"))) return "bg is frame (a frame of the video) or place (a scene's place)";
-        if (!Templates.inRange(l.get("dim"), 0, 80)) return "dim is 0 to 80 (% darker)";
+        if (!TemplateNeeds.inRange(l.get("dim"), 0, 80)) return "dim is 0 to 80 (% darker)";
         if (!(l.get("title") instanceof Map)) return "title is {x, y, w, size, color, outline, band, caps, align}";
         Map<String, Object> t = U.map(l.get("title"));
         for (String k : t.keySet()) if (!List.of("x", "y", "w", "size", "color", "outline", "band", "caps", "align").contains(k)) return "title has x, y, w, size, color, outline, band, caps and align";
-        for (String k : List.of("x", "y")) if (!(t.get(k) instanceof Number) || !Templates.inRange(t.get(k), 0, 100)) return "the title's " + k + " is 0 to 100 (% of the cover)";
-        if (!(t.get("w") instanceof Number) || !Templates.inRange(t.get("w"), 10, 100)) return "the title's w is 10 to 100 (% of the cover's width)";
-        if (!(t.get("size") instanceof Number) || !Templates.inRange(t.get("size"), 3, 30)) return "the title's size is 3 to 30 (% of the cover's shorter side)";
+        for (String k : List.of("x", "y")) if (!(t.get(k) instanceof Number) || !TemplateNeeds.inRange(t.get(k), 0, 100)) return "the title's " + k + " is 0 to 100 (% of the cover)";
+        if (!(t.get("w") instanceof Number) || !TemplateNeeds.inRange(t.get("w"), 10, 100)) return "the title's w is 10 to 100 (% of the cover's width)";
+        if (!(t.get("size") instanceof Number) || !TemplateNeeds.inRange(t.get("size"), 3, 30)) return "the title's size is 3 to 30 (% of the cover's shorter side)";
         if (!U.str(t, "color").matches(COLOR)) return "the title's color is #rrggbb";
         for (String k : List.of("outline", "band")) if (t.get(k) != null && !U.str(t, k).isEmpty() && !U.str(t, k).matches(COLOR)) return "the title's " + k + " is #rrggbb or \"\" (none)";
         if (t.get("caps") != null && !(t.get("caps") instanceof Boolean)) return "the title's caps is true or false";
@@ -98,8 +98,8 @@ public final class CoverMakerAddOn implements AddOns.Server {
             if (!(l.get("bgbox") instanceof Map)) return "bgbox is {x, y, w, h} (% of the cover)";
             Map<String, Object> b = U.map(l.get("bgbox"));
             for (String k : b.keySet()) if (!List.of("x", "y", "w", "h").contains(k)) return "bgbox has x, y, w and h";
-            for (String k : List.of("x", "y")) if (!(b.get(k) instanceof Number) || !Templates.inRange(b.get(k), -100, 100)) return "the background's " + k + " is -100 to 100 (% of the cover: its top left corner)";
-            for (String k : List.of("w", "h")) if (!(b.get(k) instanceof Number) || !Templates.inRange(b.get(k), 10, 300)) return "the background's " + k + " is 10 to 300 (% of the cover)";
+            for (String k : List.of("x", "y")) if (!(b.get(k) instanceof Number) || !TemplateNeeds.inRange(b.get(k), -100, 100)) return "the background's " + k + " is -100 to 100 (% of the cover: its top left corner)";
+            for (String k : List.of("w", "h")) if (!(b.get(k) instanceof Number) || !TemplateNeeds.inRange(b.get(k), 10, 300)) return "the background's " + k + " is 10 to 300 (% of the cover)";
         }
         if (!(l.get("chars") instanceof List) || U.list(l.get("chars")).size() > 3) return "chars is a list of 0 to 3 {x, y, h, flip?, rot?, pose?}";
         for (Object o : U.list(l.get("chars"))) {
@@ -109,10 +109,10 @@ public final class CoverMakerAddOn implements AddOns.Server {
                 return videoSlots ? "a character has x, y, h, flip, rot, pose, pic and variant" : "a character has x, y, h, flip, rot and pose (a template keeps no picture or variant: characters differ per video)";
             if (c.get("pose") != null) { if (!(c.get("pose") instanceof String) || U.str(c, "pose").isEmpty()) return "a character's pose is a pose's id (Catalog → Templates → Poses)"; String badP = Poses.pickError(c.get("pose"), null); if (badP != null) return "a character's pose: " + badP; }
             for (String k : List.of("pic", "variant")) if (c.get(k) != null && !(c.get(k) instanceof String s0 && s0.matches(ID))) return "a character's " + k + " is an id (" + (k.equals("pic") ? "one of the video's pictures" : "one of that picture's variants, or default") + ")";
-            for (String k : List.of("x", "y")) if (!(c.get(k) instanceof Number) || !Templates.inRange(c.get(k), 0, 100)) return "a character's " + k + " is 0 to 100 (% of the cover; y: where its feet are)";
-            if (!(c.get("h") instanceof Number) || !Templates.inRange(c.get("h"), 10, 150)) return "a character's h is 10 to 150 (% of the cover's shorter side)";
+            for (String k : List.of("x", "y")) if (!(c.get(k) instanceof Number) || !TemplateNeeds.inRange(c.get(k), 0, 100)) return "a character's " + k + " is 0 to 100 (% of the cover; y: where its feet are)";
+            if (!(c.get("h") instanceof Number) || !TemplateNeeds.inRange(c.get("h"), 10, 150)) return "a character's h is 10 to 150 (% of the cover's shorter side)";
             if (c.get("flip") != null && !(c.get("flip") instanceof Boolean)) return "a character's flip is true or false";
-            if (c.get("rot") != null && (!(c.get("rot") instanceof Number) || !Templates.inRange(c.get("rot"), -180, 180))) return "a character's rot is -180 to 180 (degrees it is turned, clockwise, about its middle)";
+            if (c.get("rot") != null && (!(c.get("rot") instanceof Number) || !TemplateNeeds.inRange(c.get("rot"), -180, 180))) return "a character's rot is -180 to 180 (degrees it is turned, clockwise, about its middle)";
         }
         return null;
     }
@@ -122,7 +122,7 @@ public final class CoverMakerAddOn implements AddOns.Server {
         if (!(v instanceof Map)) return "size is {w, h} (pixels)";
         Map<String, Object> z = U.map(v);
         for (String k : z.keySet()) if (!List.of("w", "h", "preset").contains(k)) return "size has w, h and preset";
-        for (String k : List.of("w", "h")) if (!(z.get(k) instanceof Number n) || n.doubleValue() != Math.rint(n.doubleValue()) || !Templates.inRange(n, 200, 4096)) return "the cover's " + (k.equals("w") ? "width" : "height") + " is a whole number of pixels, 200 to 4096";
+        for (String k : List.of("w", "h")) if (!(z.get(k) instanceof Number n) || n.doubleValue() != Math.rint(n.doubleValue()) || !TemplateNeeds.inRange(n, 200, 4096)) return "the cover's " + (k.equals("w") ? "width" : "height") + " is a whole number of pixels, 200 to 4096";
         if (z.get("preset") != null && !(z.get("preset") instanceof String p0 && p0.matches("[a-z0-9-]{1,40}"))) return "size.preset is the id of a size in the list (e.g. yt-thumb)";
         return null;
     }
@@ -144,14 +144,14 @@ public final class CoverMakerAddOn implements AddOns.Server {
         bad = layoutError(c.get("layout"), true);
         if (bad != null) return "cover.layout: " + bad;
         if (c.get("title") != null && (!(c.get("title") instanceof String) || U.str(c, "title").length() > 120)) return "cover.title is text of at most 120 characters";
-        if (c.get("frame") != null && (!(c.get("frame") instanceof Number) || !Templates.inRange(c.get("frame"), 0, 3600))) return "cover.frame is 0 to 3600 (seconds into the finished video)";
+        if (c.get("frame") != null && (!(c.get("frame") instanceof Number) || !TemplateNeeds.inRange(c.get("frame"), 0, 3600))) return "cover.frame is 0 to 3600 (seconds into the finished video)";
         if (c.get("place") != null && !(c.get("place") instanceof String p0 && p0.matches(ID))) return "cover.place is one of the video's place pictures (its id)";
         if (c.get("scene") != null) {
             if (!(c.get("scene") instanceof Map)) return "cover.scene is {clip, at, fit?}";
             Map<String, Object> s = U.map(c.get("scene"));
             for (String k : s.keySet()) if (!List.of("clip", "at", "fit").contains(k)) return "cover.scene has clip, at and fit";
             if (!(s.get("clip") instanceof String k0 && k0.matches(ID))) return "cover.scene.clip is one of the video's scenes (its id)";
-            if (!(s.get("at") instanceof Number) || !Templates.inRange(s.get("at"), 0, 600)) return "cover.scene.at is 0 to 600 (seconds into that scene)";
+            if (!(s.get("at") instanceof Number) || !TemplateNeeds.inRange(s.get("at"), 0, 600)) return "cover.scene.at is 0 to 600 (seconds into that scene)";
             if (s.get("fit") != null && !List.of("whole", "fill").contains(U.str(s, "fit"))) return "cover.scene.fit is whole or fill";
         } else if (U.str(c, "way").equals("scene")) return "cover.scene says which scene and moment (way scene)";
         return null;
@@ -262,7 +262,7 @@ public final class CoverMakerAddOn implements AddOns.Server {
                 if (size != null) { String badZ = sizeError(size); if (badZ != null) return Api.Resp.err(400, badZ); m.put("size", U.clean(U.map(size))); } else m.remove("size");
                 m.put("updated", U.stamp());
                 mine.put(U.str(m, "id"), m);
-                Store.writeJson(dir().resolve(U.str(m, "id") + ".json"), m);
+                StoreFiles.writeJson(dir().resolve(U.str(m, "id") + ".json"), m);
                 Map<String, Object> o = new LinkedHashMap<>(m); o.put("builtin", false);
                 return Api.Resp.ok(o);
             }
@@ -273,7 +273,7 @@ public final class CoverMakerAddOn implements AddOns.Server {
                 if (gone == null) return Api.Resp.err(404, "No such cover template.");
                 mine.remove(id);
                 Bin.put("cover-template", U.str(gone, "name"), List.of(dir().resolve(id + ".json")), U.obj("id", id));
-                Store.touch(dir().resolve(id + ".json"));
+                StoreChanges.touch(dir().resolve(id + ".json"));
                 return Api.Resp.ok(U.obj("ok", true));
             }
         }

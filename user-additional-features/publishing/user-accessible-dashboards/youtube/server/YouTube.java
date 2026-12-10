@@ -29,9 +29,9 @@ final class YouTube {
     private static final int CHUNK = Integer.parseInt(System.getenv().getOrDefault("PIXEL_STUDIOS_CHUNK", String.valueOf(8 * 1024 * 1024)));
 
     // ------------------------------------------------------------ the Google Cloud app all channels share
-    static Map<String, Object> client() { return U.clean(Store.readJson(Accounts.clientPath(), Map.of())); }
+    static Map<String, Object> client() { return U.clean(StoreFiles.readJson(Accounts.clientPath(), Map.of())); }
 
-    static void saveClient(Map<String, Object> c) { Store.writeJson(Accounts.clientPath(), c, true); }
+    static void saveClient(Map<String, Object> c) { StoreFiles.writeJson(Accounts.clientPath(), c, true); }
 
     /** Where Google sends the browser back after YouTube sign-in (a "Desktop app" loopback address). */
     static String redirectUri() { return "http://127.0.0.1:" + Config.PORT; }   // Google sign-in comes back to the loopback address
@@ -197,7 +197,7 @@ final class YouTube {
     /** Resumable upload: start a session, send the file in pieces, resume after errors. */
     private static Map<String, Object> send(String accountId, Map<String, Object> reel, Map<String, Object> d, Consumer<String> status)
             throws Net.PubError {
-        Path path = Library.postFile(reel);
+        Path path = Captions.postFile(reel);
         long total = path.toFile().length();
         Map<String, Object> meta = U.obj(
                 "snippet", U.obj("title", d.get("title"), "description", d.get("description"),

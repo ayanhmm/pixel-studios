@@ -31,7 +31,7 @@ final class Sites {
 
     static synchronized Map<String, Object> limitDefaults() {
         if (defaults == null) {
-            defaults = Store.readJson(Config.DEFAULTS.resolve("site-limits.json"), new LinkedHashMap<>());
+            defaults = StoreFiles.readJson(Config.DEFAULTS.resolve("site-limits.json"), new LinkedHashMap<>());
         }
         return defaults;
     }
@@ -73,7 +73,7 @@ final class Sites {
         else if (add < 0 && !times.isEmpty()) times.remove(times.size() - 1);
         Map<String, Object> u = U.obj("site", id, "times", times);
         Store.SITE_USAGE.put(id, u);
-        Store.writeJson(usagePath(id), u);
+        StoreFiles.writeJson(usagePath(id), u);
     }
 
     /** The owner says how many they've used in the current period (made elsewhere, or before the studio counted):
@@ -89,7 +89,7 @@ final class Sites {
         old.addAll(in);
         Map<String, Object> u = U.obj("site", id, "times", old);
         Store.SITE_USAGE.put(id, u);
-        Store.writeJson(usagePath(id), u);
+        StoreFiles.writeJson(usagePath(id), u);
     }
 
     /** Uses drop out of a site's count as time passes (an hour, a day, a week, a month), with nothing saved. Every
@@ -109,7 +109,7 @@ final class Sites {
                         }
                     }
                     String now = sig.toString();
-                    if (!last.isEmpty() && !now.equals(last)) Store.REV.incrementAndGet();
+                    if (!last.isEmpty() && !now.equals(last)) StoreChanges.REV.incrementAndGet();
                     last = now;
                 } catch (RuntimeException e) { System.err.println("site usage clock: " + e); }
             }
@@ -177,7 +177,7 @@ final class Sites {
     private static void saveSettings(String id, Map<String, Object> s) {
         s.put("site", id);
         Store.SITE_SETTINGS.put(id, s);
-        Store.writeJson(settingsPath(id), s);
+        StoreFiles.writeJson(settingsPath(id), s);
     }
 
     /** POST /sites/&lt;id&gt;/limit {count, per} | {reset: true}; POST /sites/&lt;id&gt;/usage {add: 1 | -1};

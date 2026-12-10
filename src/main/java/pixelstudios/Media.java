@@ -55,7 +55,7 @@ final class Media {
     static List<String> encode() {
         return List.of("-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-maxrate", "20M", "-bufsize", "40M",
                 "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", "-movflags", "+faststart", "-use_editlist", "0",
-                "-threads", String.valueOf((long) U.num(Store.loadSettings(), "ffmpeg_threads")));
+                "-threads", String.valueOf((long) U.num(StoreLoader.loadSettings(), "ffmpeg_threads")));
     }
 
     /** Cut the watermark strip and fit the clip to the project's shape (1080x1920 or 1920x1080). */
@@ -198,7 +198,7 @@ final class Media {
         f.append("concat=n=").append(parts.size()).append(":v=1:a=1[v][a]");
         double total = 0;
         for (Part p : parts) total += p.length(p.duration() > 0 ? p.duration() : 1);
-        String mix = Library.mix(audio, total, silent, extra);
+        String mix = AudioMix.mix(audio, total, silent, extra);
         if (mix != null) f.append(';').append(mix);
         cmd.addAll(silent);
         cmd.addAll(List.of("-filter_complex", f.toString(), "-map", "[v]", "-map", mix != null ? "[aout]" : "[a]"));
@@ -263,7 +263,7 @@ final class Media {
         clip.put("error", "");
         clip.put("source_name", name);
         clip.remove("waiting_since");
-        Store.saveClip(reel, clip);
+        StoreSaves.saveClip(reel, clip);
         String rid = U.str(reel, "id"), cid = U.str(clip, "id");
         U.daemon(() -> processWorker(rid, cid));
     }
@@ -282,7 +282,7 @@ final class Media {
 
     static void reprocess(Map<String, Object> reel, Map<String, Object> clip) {
         clip.put("status", "processing");
-        Store.saveClip(reel, clip);
+        StoreSaves.saveClip(reel, clip);
         String rid = U.str(reel, "id"), cid = U.str(clip, "id");
         U.daemon(() -> processWorker(rid, cid));
     }
@@ -354,10 +354,10 @@ final class Media {
                 clip.put("status", "ready");
                 clip.put("error", "");
             }
-            Store.saveClip(reel, clip);
+            StoreSaves.saveClip(reel, clip);
             if (U.truthy(reel, "final")) {
                 reel.put("final_stale", true);
-                Store.saveReel(reel);
+                StoreSaves.saveReel(reel);
             }
         }
     }
@@ -371,7 +371,7 @@ final class Media {
             boolean changed = false;
             for (Map<String, Object> c : U.maps(reel.get("clips"))) {
                 if (c.remove("cropped") != null | c.remove("cropped_format") != null | c.remove("versions") != null) {
-                    Store.saveClip(reel, c);
+                    StoreSaves.saveClip(reel, c);
                     changed = true;
                 }
             }
@@ -382,7 +382,7 @@ final class Media {
                     Files.deleteIfExists(dir);
                 } catch (IOException ignored) { /* tried; nothing depends on them any more */ }
             }
-            if (changed) Store.saveReel(reel);
+            if (changed) StoreSaves.saveReel(reel);
         }
     }
 }

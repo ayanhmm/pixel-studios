@@ -60,10 +60,10 @@ public final class Main {
                 System.exit(1);
             }
         }
-        Store.seedDefaults();
+        StoreSaves.seedDefaults();
         if (!Config.tool()) Accounts.migrateSingleConnections();   // one Instagram/YouTube connection each -> accounts
         Config.UD = Config.UD.toRealPath();   // the true path (macOS /var is a link to /private/var)
-        Store.loadAll();
+        StoreLoader.loadAll();
         dropStaleUploads();
         AddOns.load();   // (2026-12-03) the add-ons in user-additional-features/ (the voice studio, the drawing desk)
         AddOns.start();
@@ -74,7 +74,7 @@ public final class Main {
             Facing.convert();   // (2026-12-03) the second character's automatic turn written out, once, so nothing turns
             ClipNames.migrate();   // (2026-12-08) unnamed clips keep the label they showed, once, so reordering never renames them
             for (Map<String, Object> reel : Store.REELS.values()) Media.ensureProbed(reel);   // length and size of every clip, saved
-            for (Map<String, Object> reel : Store.REELS.values()) if (Voice.dropFingerprintWords(reel)) Store.saveReel(reel);   // (2026-12-02) wrong subtitle timings from a bug
+            for (Map<String, Object> reel : Store.REELS.values()) if (VoiceRetime.dropFingerprintWords(reel)) StoreSaves.saveReel(reel);   // (2026-12-02) wrong subtitle timings from a bug
             for (Map<String, Object> reel : Store.REELS.values())
                 for (Map<String, Object> clip : U.maps(reel.get("clips")))
                     if (U.str(clip, "status").equals("processing") && U.truthy(clip, "original")) Media.reprocess(reel, clip);   // interrupted last time: redo
@@ -87,18 +87,18 @@ public final class Main {
         synchronized (Store.LOCK) { Accounts.linkMigrated(); }
         Posts.markInterrupted();
         Sites.startClock();
-        synchronized (Store.LOCK) { Library.writeIndex(); }   // user-data/media/image-index.json, up to date from the start
+        synchronized (Store.LOCK) { MediaStore.writeIndex(); }   // user-data/media/image-index.json, up to date from the start
         synchronized (Store.LOCK) { Instructions.load(); Styles.load(); Guides.load(); Movements.load(); Aspects.load(); Poses.load(); }   // and user-data/work/user-instructions.md, up to date
         synchronized (Store.LOCK) { Movements.splitTypes(); }   // (once, 2026-12-03) 2D and 3D movements part ways
         LocalModels.load();
-        LocalModels.startWatching();
+        ModelRunner.startWatching();
         Posts.startClock();   // scheduled posts: sent by the publishing add-on, or marked failed without it
         Watcher.start();
-        Builds.start();   // the build queue: a build stopped by the last quit goes first in line again
+        Builder.start();   // the build queue: a build stopped by the last quit goes first in line again
         Transparency.start();   // saved pictures not yet looked at: with or without a background (once)
         }
-        Store.startAutosave();
-        Runtime.getRuntime().addShutdownHook(new Thread(Store::flush));   // Ctrl+C or a normal stop saves what's waiting
+        StoreChanges.startAutosave();
+        Runtime.getRuntime().addShutdownHook(new Thread(StoreChanges::flush));   // Ctrl+C or a normal stop saves what's waiting
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", Config.PORT), 0);
         // (code review 2026-12-08 #44) Requests that change something (POST and the rest) can wait a long time (a build
         // with wait=1, a scene rendering, a voice or score waiting its turn on a model, the folder window): they run on

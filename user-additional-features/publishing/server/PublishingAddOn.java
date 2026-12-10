@@ -65,7 +65,7 @@ public final class PublishingAddOn implements AddOns.Server, AddOns.Scheduler {
             for (String k : channel.recordFields()) if (body.containsKey(k)) rec.put(k, body.get(k));
             if (U.truthy(body, "reset")) channel.recordFields().forEach(rec::remove);   // back to the project's templates
         } else Posts.keepSettings(Posts.rec(reel, platform, account), platform);   // forget: deleted on the platform, so it can be posted again
-        Store.savePublish(reel, platform, account);
+        StoreSaves.savePublish(reel, platform, account);
         return Api.Resp.ok(Model.reelOut(reel));
     }
 

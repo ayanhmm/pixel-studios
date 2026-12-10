@@ -154,7 +154,7 @@ final class Layout {
             String what = whatIs(Config.UD.relativize(f).toString().replace('\\', '/'));
             if (out instanceof Map<?, ?> m && !what.isEmpty()) { Map<String, Object> x = U.map(m); if (renameKeys(x, what)) { changed[0] = true; out = x; } }
             if (!changed[0]) return false;
-            Store.writeFileNow(f, Json.pretty(out));
+            StoreFiles.writeFileNow(f, Json.pretty(out));
             return true;
         } catch (Exception e) {
             System.err.println("Couldn't update paths in " + f + ": " + e.getMessage());
