@@ -19,7 +19,7 @@ Ready-made looks for scenes the studio makes itself, shared by every project. A 
 
 ## Used by
 
-`app`, `bin.service`, `imports`, `projects`, `scenes`, `scenes.validation`, `store.backup`, `templates.service`, `templates.validation`, `videos.service`, `videos.validation`, `web`. Add-ons: `addons.autopilot`.
+`app`, `bin.service`, `imports`, `projects`, `scenes`, `scenes.validation`, `templates.service`, `templates.validation`, `videos.service`, `videos.validation`, `web`. Add-ons: `addons.autopilot`.
 
 ## Tests
 

@@ -8,10 +8,11 @@ Checks each request about a video before anything is changed.
 - `ClipEditValidator`: a change to a scene.
 - `SfxTimesValidator`: the times sent for sounds, voice pieces and camera notes.
 - `ProgressReportValidator`: whether a progress report makes sense.
+- `VideoTextValidator`: a video's title and script (also used by `imports`).
 
 ## Depends on
 
-`addons`, `catalog`, `projects.validation`, `scenes`, `scenes.validation`, `store`, `templates`, `util`, `videos`, `videos.api`, `voices`.
+`addons`, `catalog`, `scenes`, `scenes.validation`, `store`, `templates`, `util`, `videos`, `videos.api`, `voices`.
 
 ## Used by
 

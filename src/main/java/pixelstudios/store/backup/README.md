@@ -9,10 +9,11 @@ Writes all the studio's data to a zip, looks inside one, and restores it. Privat
 - `BackupInspect`: looks at a backup before importing it.
 - `BackupRestore`: imports a backup.
 - `BackupZip`: zip helpers.
+- `BackupHooks`: what a restore tells the features above (templates reload, the Catalog's picture index); `app.Main` sets them.
 
 ## Depends on
 
-`addons`, `catalog`, `config`, `http`, `store`, `templates`, `util`, `videos`.
+`addons`, `config`, `http`, `store`, `store.dao`, `util`. Nothing above `store`: what a restore must tell a feature goes through `BackupHooks`.
 
 ## Used by
 

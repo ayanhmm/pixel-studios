@@ -25,6 +25,7 @@ import pixelstudios.connections.service.SiteServiceImplTest;
 import pixelstudios.connections.validation.SiteValidatorsTest;
 import pixelstudios.projects.validation.ProjectValidatorsTest;
 import pixelstudios.store.dao.DaoPathsTest;
+import pixelstudios.util.ImageToolTest;
 import pixelstudios.videos.validation.ProgressReportValidatorTest;
 import testsupport.helpers.Ctx;
 import testsupport.helpers.Group;
@@ -54,6 +55,7 @@ public final class UnitGroups {
             CatalogValidatorsTest.run();
             ProjectValidatorsTest.run();
             ProgressReportValidatorTest.run();
+            ImageToolTest.run(ctx.tmp());
             AutopilotUnitTests.run();
             CoverTemplatesTest.run();
             CoverValidatorsTest.run();

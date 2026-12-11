@@ -14,11 +14,11 @@ What videos are made from: pictures, sounds, videos, cards, movements, poses and
 
 ## Depends on
 
-`addons`, `ai.api`, `catalog.api`, `config`, `store`, `store.dao`, `util`, `videos.api`.
+`addons`, `catalog.api`, `config`, `store`, `store.dao`, `util`.
 
 ## Used by
 
-`ai`, `ai.service`, `app`, `bin.service`, `catalog.service`, `catalog.validation`, `connections.service`, `imports`, `instructions`, `projects`, `projects.service`, `projects.validation`, `scenes`, `scenes.validation`, `store.backup`, `templates`, `templates.service`, `templates.validation`, `videos`, `videos.service`, `videos.validation`, `voices`, `web`. Many of the add-ons (`pixelstudios.addons.<name>`, in `user-additional-features/`).
+`ai`, `ai.service`, `app`, `bin.service`, `catalog.service`, `catalog.validation`, `connections.service`, `imports`, `instructions`, `projects`, `projects.service`, `projects.validation`, `scenes`, `scenes.validation`, `templates`, `templates.service`, `templates.validation`, `videos`, `videos.service`, `videos.validation`, `voices`, `web`. Many of the add-ons (`pixelstudios.addons.<name>`, in `user-additional-features/`).
 
 ## Tests
 

@@ -1,8 +1,6 @@
 package pixelstudios.store.backup;
 
 import pixelstudios.util.FileTypes;
-import pixelstudios.catalog.Images;
-import pixelstudios.catalog.Library;
 import pixelstudios.config.Config;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -72,7 +70,7 @@ final class BackupZip {
 
     static boolean isMedia(String rel) {
         String e = FileTypes.ext(Path.of(rel));
-        return FileTypes.VIDEO_EXT.contains(e) || Library.AUDIO_EXT.contains(e) || Images.EXT.contains(e);
+        return FileTypes.VIDEO_EXT.contains(e) || FileTypes.AUDIO_EXT.contains(e) || FileTypes.IMAGE_EXT.contains(e);
     }
 
     static List<Path> listFiles(Path dir) {

@@ -1,10 +1,10 @@
 package pixelstudios.imports.service;
 
+import pixelstudios.videos.validation.VideoTextValidator;
 import pixelstudios.imports.api.ImportKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.http.Internal;
 import pixelstudios.http.Resp;
-import pixelstudios.projects.validation.ProjectValidator;
 import pixelstudios.store.Store;
 import pixelstudios.videos.Model;
 import pixelstudios.util.U;
@@ -55,7 +55,7 @@ public final class ImportServiceImpl implements ImportService {
             return Resp.ok(U.obj(Keys.OK, true, ImportKeys.APPLIED, false, Keys.SUMMARY, sum, Keys.ISSUES, r.issues));
         }
         try {
-            String title = U.truthy(vd, Keys.TITLE) && U.str(vd, Keys.TITLE).length() <= ProjectValidator.MAX_TITLE ? U.str(vd, Keys.TITLE).strip() : "Untitled video";
+            String title = U.truthy(vd, Keys.TITLE) && U.str(vd, Keys.TITLE).length() <= VideoTextValidator.MAX_TITLE ? U.str(vd, Keys.TITLE).strip() : "Untitled video";
             String stage = "script".equals(vd.get(Keys.STAGE)) ? "script" : "making";
             Resp nr = Internal.call("POST", U.obj(Keys.PROJECT_ID, pid, Keys.TITLE, title, Keys.STAGE, stage, Keys.PROMPTS, new ArrayList<Object>()), "reels");
             if (nr == null || nr.status() != 200) return nr == null ? Resp.err(500, "The video couldn't be made.") : nr;

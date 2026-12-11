@@ -1,20 +1,16 @@
 package pixelstudios.store.backup;
 
+import pixelstudios.store.dao.VideoDao;
+import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.util.Keys;
 import pixelstudios.addons.AddOnData;
 import pixelstudios.http.Resp;
 import pixelstudios.store.Accounts;
-import pixelstudios.catalog.Brand;
-import pixelstudios.videos.Extras;
 import pixelstudios.store.Layout;
-import pixelstudios.catalog.Library;
-import pixelstudios.catalog.MediaStore;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreChanges;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.store.StoreLoader;
-import pixelstudios.templates.Templates;
-import pixelstudios.catalog.Videos;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
@@ -169,7 +165,7 @@ public final class BackupRestore {
                 }
             }
 
-            if (importedTemplates) Templates.reload();   // your own blocks and templates from the backup (ones with the same file are skipped)
+            if (importedTemplates) BackupHooks.templatesChanged();   // your own blocks and templates from the backup (ones with the same file are skipped)
             // into memory, the way startup reads them
             for (String pid : newProjects) {
                 Map<String, Object> pj = StoreFiles.readJson(Store.projectPath(pid));
@@ -185,7 +181,7 @@ public final class BackupRestore {
                 StoreChanges.touchReel(r);
             }
             for (String wid : newMarks) {
-                Map<String, Object> w = StoreFiles.readJson(Brand.path(wid));
+                Map<String, Object> w = StoreFiles.readJson(CatalogDao.watermarkFile(wid));
                 if (w != null) Store.putWatermark(wid, U.clean(w));
             }
             if (extras) mergeWatermarkFolders(zip);
@@ -198,7 +194,7 @@ public final class BackupRestore {
                 StoreChanges.touch(Store.customSitePath(sid));
             }
             for (String lid : newLib) {
-                Map<String, Object> x = StoreFiles.readJson(Extras.libDir().resolve(lid + ".json"));
+                Map<String, Object> x = StoreFiles.readJson(VideoDao.captionsDir().resolve(lid + ".json"));
                 if (x != null) Store.putCaptionCard(lid, U.clean(x));
             }
             for (String kid : newCatalog) {   // (code review 2026-12-08 #1) into the Catalog, the way startup reads it
@@ -211,7 +207,7 @@ public final class BackupRestore {
                 else Store.addImage(id, U.clean(x));
                 StoreChanges.touch(f);
             }
-            if (newCatalog.stream().anyMatch(k -> k.startsWith("image:"))) MediaStore.writeIndex();
+            if (newCatalog.stream().anyMatch(k -> k.startsWith("image:"))) BackupHooks.imagesAdded();
 
             long conns = 0;
             if (signins != null) {
@@ -243,7 +239,7 @@ public final class BackupRestore {
     }
 
     private static Path catalogPathFor(String kind, String id) {
-        return (kind.equals("audio") ? Library.audioDir() : kind.equals("video") ? Videos.dir() : Library.imageDir()).resolve(id + ".json");
+        return (kind.equals("audio") ? CatalogDao.audioDir() : kind.equals("video") ? CatalogDao.videosDir() : CatalogDao.imageEntriesDir()).resolve(id + ".json");
     }
 
     /** Imported projects go last in the left menu, and a folder they sit in appears there. */
@@ -269,7 +265,7 @@ public final class BackupRestore {
         boolean changed = false;
         for (Object f : U.list(U.map(v).get(Keys.FOLDERS)))
             if (f instanceof String s && !s.isBlank() && !Store.WM_FOLDERS.contains(s)) { Store.addWatermarkFolder(s); changed = true; }
-        if (changed) StoreFiles.writeJson(Brand.foldersPath(), U.obj(Keys.FOLDERS, new ArrayList<Object>(Store.WM_FOLDERS)));
+        if (changed) StoreFiles.writeJson(CatalogDao.watermarkFoldersFile(), U.obj(Keys.FOLDERS, new ArrayList<Object>(Store.WM_FOLDERS)));
     }
 
     /** One site's watermark marks (as Store.loadAll reads them). */

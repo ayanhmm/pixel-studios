@@ -455,3 +455,9 @@ Ayan wants the code ready for the site to grow ("i am creating the website based
 - The handover and research moved into `docs/`, in git.
 - A per-caller rate limit; each feature owns its data; no shared changing state.
 - Not done on purpose: Spring Boot, Maven or any library; one central api package; fixed classes for all stored data; gRPC between features.
+
+## 2026-12-11: code review cleanup, branch cleanup/review-2026-12-11-layers (Claude, from the cloud; Ayan reviews the PR)
+- No two features use each other any more (7 pairs gone): `store.backup` reads paths through the DAOs and tells `templates` and `catalog` through `BackupHooks` (set in `app.Main`); `CardGeneration` is now `catalog.api` (answered by `ai`); `ClipViews` is now `voices.api` (answered by `videos`); `catalog.api.VideoFolders` (answered by `videos`); a video's title and script checks moved to `videos.validation.VideoTextValidator`; picture and audio file types in `util.FileTypes`.
+- `util.ImageTool`: macOS's sips on the Mac as before; Java's ImageIO (ffmpeg for WebP and HEIC) where sips is missing. The watcher reads Linux browsers' `user.xdg.origin.url` / `user.xdg.referrer.url` where macOS's xattr and plutil are missing. The tests' picture size and "where from" tag do the same, so most groups also run on Linux. New unit test `ImageToolTest`.
+- Not done (left for Ayan to decide): dated comments, README trim, `archive/`, the one global lock, rate limits.
+- Test map not rebuilt (the tracer only starts on the Mac): run `src/test/run.sh --make-map` there.
