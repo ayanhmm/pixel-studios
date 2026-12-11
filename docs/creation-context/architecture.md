@@ -3,6 +3,14 @@
 ## Layers (2026-12-11; plan: layers-plan-2026-12-11.md)
 `web` (all routes, behind `RequestExecutor`) → `<feature>.api` (interfaces, records, `<Feature>Keys`) → `<feature>.service` → `store.dao` → `store`. Checks of requests in `<feature>.validation`. Services are set on the route classes in `app.Main`. Shared field names: `util.Keys`. Typed settings: `store.StudioSettings`, `connections.SiteSettings`, each add-on's `*Settings`, Auto-pilot's `ApChoices`. Add-ons have the same layers inside `server/` (small ones only what has content). The test group `layout_guard` enforces it. Every package has a README. Mentions below of a route method on a domain class (`Sites.route`, `Videos.route`…) are from before.
 
+**Modular monolith, microservice-ready (2026-12-11).** One program, built so a feature could later move out:
+- Each feature owns its data: only it uses its DAOs; others ask through its `api` (`CatalogFiles`, `VideoFiles`, `ProjectFiles`, `IdeaFiles`, `SiteFiles`, connected in `app.FeatureWiring`).
+- No public static state that changes: `Store`'s maps and other collections are read-only views (never copies), changed through the owner's methods (`Store.putReel`…); route services are set with `use(…)`; `Config`'s folders are read through methods.
+- `RequestExecutor` limits requests per caller per minute (`server.json`, far above local use).
+- Data in memory stays in memory; `disk_reads` fails if a usual request reads more files.
+
+**Settings and built-in data (2026-12-11):** `src/main/resources/configs/` (one JSON per built-in site, `server/server.json`), each add-on's `resources/configs/`, overrides in `user-data/configs/`, read once at startup by the `config` package. `src/main/resources/templates/` (built-in blocks and templates, one file each), `src/main/resources/seed/` (examples), `src/main/python/model-hosts/`. `settings.txt`, `defaults/` and the top-level `templates/` no longer exist.
+
 ## Where code is (tidy-up, 2026-12-10)
 Files are kept under 500 lines and 40 KB; each folder has a short README. Notes further down (and in features.md) that say "in app.js", "ps3d.js" or name a method on a big class are from before the split: `grep -rn <name>` finds it.
 - **Server** (packages since 2026-12-10, the folder and the package name match): `src/main/java/pixelstudios/{app, store, projects, videos, scenes, templates, voices, catalog, imports, ai, connections, addons, instructions, config, util, http}`; each has a README, and `pixelstudios/README.md` is the table. `app/Main` starts it (`pixelstudios.app.Main`). Only what another package uses is `public`. Class names did not change, so `grep -rn <name>` still finds them.

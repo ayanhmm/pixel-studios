@@ -6,22 +6,23 @@
 - Page-only changes (`static/`) need no restart: reload the page (open pages also show a Reload notice).
 - Needs Java 21+ and ffmpeg; local models need their own setup (user guide → Local models).
 
-## Tests (in Java since 2026-12-10)
-- `tests/run.sh` (all 161 groups, about 8 minutes) or `tests/run.sh <group> …`. Black-box API tests on port 8799 (`PS_TEST_PORT_BASE` moves it and the five stand-ins) with temporary data and stand-in servers (Instagram, Google/YouTube, Openverse, Commons, LottieFiles, a stand-in local model host). Never touches `user-data/`. **Run before every commit and before saying anything is done**, as `--changed` (below). Run on a scratch copy.
-- Layout: `tests/runner/` (starts the studio, runs groups), `tests/runner/map/`, `tests/areas/<area>/` (each has `<Area>Groups.java`), `tests/helpers/`. No libraries.
-- **Only the tests of what changed:** `tests/run.sh --changed` (or `--files a b c`; add `--list` to only see the pick). It prints each changed file, the groups it picked and why. The stamp of the last passing run is `build/test-stamp.json`; no git involved.
-- **The whole suite once in a while:** `--changed` runs everything by itself when the last full pass is 7 days old or after 10 `--changed` runs (`runner/map/Stamp.java`). `--full` on request.
-- **The map:** `tests/test-map.json` and `tests/test-map-methods.json`, rebuilt with `tests/run.sh --make-map` (on a copy; `--full` for a whole traced run, otherwise only stale groups; `tests/runner/map/MapTracer.java` watches the studio through the JDK debugger). Shared core Java files run a smoke set (`runner/map/Rules.java`); new files, start-up data and the test code itself run everything.
-- Add a test with each feature: a method in a class under `tests/areas/<area>/`, registered in its `...Groups.java`, its name added to `runner/Order.java`; then rebuild the map.
+## Tests (in Java since 2026-12-10; under `src/test/` since 2026-12-11)
+Notes further down that say `tests/…` are from before the move: it is `src/test/…` now.
+- `src/test/run.sh` (all groups, about 10 minutes) or `src/test/run.sh <group> …`. Black-box API tests on port 8799 (`PS_TEST_PORT_BASE` moves it and the five stand-ins) with temporary data and stand-in servers (Instagram, Google/YouTube, Openverse, Commons, LottieFiles, a stand-in local model host). Never touches `user-data/`. **Run before every commit and before saying anything is done**, as `--changed` (below). Run on a scratch copy.
+- Layout: `src/test/java/testsupport/runner/` (starts the studio, runs groups), `runner/map/`, `testsupport/helpers/`; API tests in `src/test/java/pixelstudios/web/<area>/` (each area has `<Area>Groups.java`), unit tests in `src/test/java/pixelstudios/<package>/`; each add-on's own in `user-additional-features/<add-on>/test/`; data in `src/test/resources/`; page checks in `src/test/frontend/`. No libraries.
+- **Only the tests of what changed:** `src/test/run.sh --changed` (or `--files a b c`; `--list` to only see the pick). The stamp of the last passing run is `build/test-stamp.json`; no git involved. It runs everything when the last full pass is 7 days old or after 10 such runs; `--full` on request.
+- **The map:** `src/test/test-map/`, rebuilt with `src/test/run.sh --make-map` (on a copy; only stale groups unless `--full`; it watches the studio through the JDK debugger). Run a normal pass after it.
+- Add a test with each feature: a method in a test class, registered in its `…Groups.java`, its name added to `runner/Order.java` (and `Rules.SMOKE` if every shared change should run it); then rebuild the map.
+- Guards that always matter: `layout_guard` (the code layout rules), `disk_reads` (a usual request reads no more files than today: `src/test/resources/read-counts.json`), `rate_limit`.
 - The 3D character builder's checks need MakeHuman's data: copy `3d characters/user-data/makehuman-source` (about 300 MB) into the scratch copy, else they are listed as skipped.
 - Caveat: a group can lean on data an earlier group left; if a `--changed` failure looks unrelated, run the full suite.
-- **The earlier Python tests** are kept unchanged in `tests/deprecated-python-based/` (never delete them); they are not run any more.
+- **The earlier Python tests** are kept unchanged in `archive/deprecated-python-based/` (never delete them); they are not run any more.
 - `for f in static/js/*.js static/js/*/*.js; do node --check "$f"; done` for page syntax.
 
 ## Checking on a copy of his data (never his real studio)
 1. Copy: `rsync -a --exclude accounts --exclude models --exclude youtube-client.json [--exclude downloads --exclude versions] user-data/ <scratchpad>/ud-copy/` (include `downloads` when a build must really run).
 2. Build: `javac --release 21 -Xlint:all -Werror -encoding UTF-8 -d <scratchpad>/cls $(find src/main/java -name '*.java')` (never into `build/` while his studio runs from it).
-3. Run: `PIXEL_STUDIOS_APP="<Pixel Studios folder>" PIXEL_STUDIOS_DATA=<scratchpad>/ud-copy PIXEL_STUDIOS_PORT=8790 java -Xmx256m -cp <scratchpad>/cls pixelstudios.app.Main` (or a `.claude/launch.json` entry with these; without `PIXEL_STUDIOS_APP` it can't find `settings.txt`).
+3. Run: `PIXEL_STUDIOS_APP="<Pixel Studios folder>" PIXEL_STUDIOS_DATA=<scratchpad>/ud-copy PIXEL_STUDIOS_PORT=8790 java -Xmx256m -cp <scratchpad>/cls pixelstudios.app.Main` (or a `.claude/launch.json` entry with these; `PIXEL_STUDIOS_APP` tells it where `src/main/resources/configs/` is).
 4. Check in the browser pane at `http://pixelstudios.localhost:8790/…` (`javascript_tool` for state, screenshots for looks; let pages load ~1.5 s first).
 5. Stop it (only your own process), delete the copy, put `.claude/launch.json` back to just `pixel-studios`.
 

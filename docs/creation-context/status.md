@@ -2,7 +2,8 @@
 
 ## 2026-12-11: layered layout (layers-plan-2026-12-11.md), committed locally group by group; not pushed
 - Done: steps 1–15 (layers, add-ons in the same shape), 21 (tests in `src/test/`, `src/test/run.sh`), a disk-read test, 22 (`settings.txt` → JSON configs; `defaults/` and `templates/` → `src/main/resources/`, `src/main/python/`), 23 (this folder now `docs/creation-context/`, in git; `docs/research/`).
-- Next: steps 16–20, then the speed and memory comparison.
+- Also done: 16–17 (per-caller rate limit), 18–19 (each feature owns its data; no shared changing state), 20 (these notes). 165 test groups pass, 52 add-ons load.
+- Next: the speed and memory comparison against the baseline.
 - The live studio needs a restart to run this code.
 
 ## 2026-12-10: layout review fixes 1–6 (applied to the real folder; not committed)

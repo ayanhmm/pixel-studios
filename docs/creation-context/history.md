@@ -445,3 +445,13 @@ Every round of work on Pixel Studios, in date order, with the reasons. One short
 - 2026-12-10: tests rewritten in Java (tests/run.sh, 160 groups, all pass; Python ones kept in tests/deprecated-python-based/). Committed as 2dfc57b.
 - 2026-12-10: Java regrouped into packages matching the folders (core 12, one per add-on), main class `pixelstudios.app.Main`, styles split into folders by use, MapTracer and p3_plan.js moved. 161 groups pass; not committed yet.
 - **2026-12-10 Layout review fixes 1–6** (Ayan: "Fix 1–6"; then "Resume tasks" after a usage limit): two-way package pairs 43 → 2 (new `pixelstudios.http`), tests moved and renamed by what they check, 94 READMEs, large files split, old test references fixed, two old dress.py copies to the Trash. 161 groups pass. Not committed.
+
+## 2026-12-11: layered layout, configs as JSON, modular monolith (3D characters session; plan: layers-plan-2026-12-11.md)
+Ayan wants the code ready for the site to grow ("i am creating the website based on future expansion in mind"). Behaviour unchanged throughout; each group tested on scratch copies and committed locally.
+- Layers: one `web` package for routes → feature `api` → service → DAO → store; add-ons the same; a README per package; the `layout_guard` test. Feature-first packages kept ("Keep feature first").
+- All tests under `src/test/`; the old Python tests in `archive/`.
+- A speed, memory and disk-read baseline, and the `disk_reads` test.
+- `settings.txt` → one JSON file per thing ("have settings.txt broken into multiple files and saved in src/main/resources … read via a config reader"); `defaults/` and `templates/` moved under `src/main/`.
+- The handover and research moved into `docs/`, in git.
+- A per-caller rate limit; each feature owns its data; no shared changing state.
+- Not done on purpose: Spring Boot, Maven or any library; one central api package; fixed classes for all stored data; gRPC between features.
