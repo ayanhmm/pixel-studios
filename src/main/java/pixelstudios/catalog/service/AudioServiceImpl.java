@@ -5,7 +5,10 @@ import pixelstudios.store.dao.UserData;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.MediaDetails;
 import pixelstudios.catalog.MediaStore;
+import pixelstudios.catalog.SoundTriggers;
 import pixelstudios.catalog.api.AudioService;
+import pixelstudios.catalog.api.CatalogKeys;
+import pixelstudios.catalog.validation.SoundSuggestValidator;
 import pixelstudios.http.Resp;
 import pixelstudios.store.Bin;
 import pixelstudios.store.Store;
@@ -46,11 +49,20 @@ public final class AudioServiceImpl implements AudioService {
         if (a == null) return missing();
         String bad = MediaDetails.editError(body);
         if (bad != null) return Resp.err(400, bad);
+        List<Object> triggers = body.containsKey(CatalogKeys.TRIGGERS) ? SoundTriggers.triggers(body.get(CatalogKeys.TRIGGERS)) : null;
+        if (body.containsKey(CatalogKeys.TRIGGERS) && triggers == null) return Resp.err(400, SoundTriggers.ERROR);
         MediaDetails.applyEdit(a, body, true);
+        if (triggers != null) { if (triggers.isEmpty()) a.remove(CatalogKeys.TRIGGERS); else a.put(CatalogKeys.TRIGGERS, triggers); }   // (2026-12-11) none: the built-in ones
         if (List.of("music", "voice", "effect").contains(U.str(body, Keys.KIND))) a.put(Keys.KIND, U.str(body, Keys.KIND));
         if (body.containsKey(Keys.NOTE)) a.put(Keys.NOTE, U.str(body, Keys.NOTE).strip());
         MediaStore.saveAudio(a);
         return Resp.ok(Library.audioOut(a));
+    }
+
+    @Override public Resp suggest(Map<String, Object> body) {
+        String bad = SoundSuggestValidator.error(body);
+        if (bad != null) return Resp.err(400, bad);
+        return Resp.ok(U.obj(CatalogKeys.SUGGESTIONS, SoundTriggers.dictionary().suggest(U.list(body.get(Keys.WORDS)), U.list(body.get(Keys.SFX)), Store.AUDIO.values())));
     }
 
     @Override public Resp delete(String id) throws IOException {

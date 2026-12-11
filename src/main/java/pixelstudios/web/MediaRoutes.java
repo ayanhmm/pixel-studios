@@ -42,6 +42,7 @@ public final class MediaRoutes {
     private static Resp audioRoute(Req q) throws IOException {
         List<String> parts = q.parts();
         if (q.is("POST", "audio", "upload")) return audio.upload(q.upload(), q.filename(), q.query());   // raw file, header X-Filename; ?name=&kind=music|voice
+        if (q.is("POST", "audio", "suggest")) return audio.suggest(q.body());   // (2026-12-11) sound effects at a scene's spoken words
         if (parts.size() != 2) return null;
         String id = parts.get(1);
         if (q.method().equals("POST")) return audio.edit(id, q.body());

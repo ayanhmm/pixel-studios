@@ -83,11 +83,35 @@ function sfxPanel(ed, needs) {
   return `<div class="sfx-box"><div class="muted" style="font-size:12px;margin-bottom:8px">Each sound plays at a moment of the scene, plus or minus some seconds, and moves with it when the scene gets longer or shorter. ${ed.mode === "scene" ? "These are this scene's: they start as its template's." : "Every scene made with this template plays them (a scene can change its own)."}</div>
     <div class="sfx-list">${list.map(row).join("") || `<div class="empty" style="margin:6px 0">No sounds yet.</div>`}</div>
     ${ro || list.length >= 12 ? "" : `<button type="button" class="ghost small sfx-add" ${auds.length ? "" : `disabled data-tip="Add sounds in Catalog → Audios first"`}>＋ A sound</button>`}
-    ${ed.mode === "scene" && !ro && !sameJson(st.sfx || [], ed.base.sfx || []) ? `<button type="button" class="ghost small sfx-reset" style="margin-left:6px">↺ The template's sounds</button>` : ""}</div>`;
+    ${ed.mode === "scene" && !ro && !sameJson(st.sfx || [], ed.base.sfx || []) ? `<button type="button" class="ghost small sfx-reset" style="margin-left:6px">↺ The template's sounds</button>` : ""}
+    ${ed.mode === "scene" && !ro && (ed.spoken || []).length ? `<div class="sfx-sug"><div class="sfx-sug-head">Suggested sounds ${help("Sound effects whose trigger words this scene says (in English or Hindi), at the word, when the timing model has timed its voice. Nothing is added until you press ＋ Add. Each effect's trigger words are in Catalog → Audios → ✎ Edit.")}</div><div class="sfx-sug-list muted">Looking at its words…</div></div>` : ""}</div>`;
+}
+// (2026-12-11, Ayan) Suggested sounds: the effects this scene's spoken words name, offered at the word; added only on a click.
+async function sfxSuggest(box, ed, changed) {
+  const list = $(".sfx-sug-list", box);
+  if (!list) return;
+  const d = await call("POST", "audio/suggest", { words: ed.spoken, sfx: ed.st.sfx || [] }).catch(() => null);
+  if (!list.isConnected) return;
+  const xs = d?.suggestions || [], full = (ed.st.sfx || []).length >= 12;
+  list.classList.toggle("muted", !xs.length);
+  list.innerHTML = xs.length ? xs.map((x, k) => `<div class="sfx-sug-row" data-k="${k}"><span class="grow">On “${esc(short(x.word, 24))}” <span class="muted">${Number.isFinite(x.at) ? `at ${secs(x.at)} s` : `(word ${x.n + 1})`}</span>: <b>${esc(x.name)}</b> <span class="muted">at ${x.volume} %</span></span>
+      <button type="button" class="ghost small icon-only sfx-sug-play" data-tip="Listen" aria-label="Listen">▶</button>
+      <button type="button" class="ghost small sfx-sug-add" ${full ? `disabled data-tip="A scene has at most 12 sounds"` : ""}>＋ Add</button></div>`).join("")
+    : "No sound effect's trigger words are said in this scene.";
+  list.onclick = (e) => {
+    const r = e.target.closest(".sfx-sug-row"), x = r && xs[Number(r.dataset.k)];
+    if (!x) return;
+    if (e.target.closest(".sfx-sug-play")) { const a = audioOf(x.audio); if (a) playToggle(`sug:${x.audio}`, audUrl(a), { btn: e.target.closest(".sfx-sug-play"), group: $$(".sfx-sug-play", box), tag: "sfx", volume: x.volume }); return; }
+    if (e.target.closest(".sfx-sug-add") && (ed.st.sfx || []).length < 12) {
+      ed.st.sfx = [...(ed.st.sfx || []), { audio: x.audio, when: x.when, ...(x.volume !== 100 ? { volume: x.volume } : {}) }];
+      changed(); ed.redraw();
+    }
+  };
 }
 function wireSfx(root, ed, needs, changed) {
   const box = $(".sfx-box", root), st = ed.st;
   if (!box) return;
+  sfxSuggest(box, ed, changed);
   box.addEventListener("click", (e) => {
     const r = e.target.closest(".sfx-row"), i = r ? Number(r.dataset.i) : -1;
     if (e.target.closest(".sfx-play") && r) { const a = audioOf($(".sfx-aud", r).value); if (!a) return; playToggle(`sfx:${i}:${a.id}`, audUrl(a), { btn: e.target.closest(".sfx-play"), group: $$(".sfx-play", box), tag: "sfx", volume: Number($(".sfx-vol", r).value) || 100 }); return; }

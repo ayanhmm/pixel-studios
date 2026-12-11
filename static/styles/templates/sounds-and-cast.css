@@ -28,3 +28,8 @@
 select.ex-speed { width: auto; flex: 0 0 auto; min-width: 0; padding: 2px 4px; font-size: 12px; height: auto; }
 
 
+/* (2026-12-11) Suggested sounds: the effects a scene's spoken words name, each with ▶ and ＋ Add */
+.sfx-sug { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+.sfx-sug-head { font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+.sfx-sug-list { font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
+.sfx-sug-row { display: flex; align-items: center; gap: 6px; }

@@ -455,3 +455,4 @@ Ayan wants the code ready for the site to grow ("i am creating the website based
 - The handover and research moved into `docs/`, in git.
 - A per-caller rate limit; each feature owns its data; no shared changing state.
 - Not done on purpose: Spring Boot, Maven or any library; one central api package; fixed classes for all stored data; gRPC between features.
+- 2026-12-11: sound effects matched to the script (Ayan, branch feature/sound-suggestions): trigger words in English and Hindi for each sound effect (built in from its name, or its own in ✎ Edit), `POST /api/audio/suggest`, and a Suggested sounds box in a scene's Sound effects that adds one at its word only on ＋ Add. See voice-and-sound.md.
