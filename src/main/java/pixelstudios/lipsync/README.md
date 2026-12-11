@@ -1,0 +1,21 @@
+# Lip sync
+
+Works out a talking character's mouth shapes from its voice's timed words: the sounds of each word, then the nine mouth shapes of Rhubarb Lip Sync's scheme (A to H, and X at rest), spread over the word's time. Plain Java; no outside program.
+
+## Classes
+
+- `Phonemes`: a word's sounds. English from the CMU pronouncing dictionary (`src/main/resources/lipsync/`); Hindi in Devanagari by its spelling rules; Hindi in Latin letters, and English words the dictionary lacks, by letter rules.
+- `MouthShapes`: sounds to mouth shapes over a word's time ({at, shape}, at from the word's start).
+- `MouthCache`: a voice's shapes, worked out once and kept beside its audio (`<audio>.mouth.json`).
+
+## Depends on
+
+`config`, `util`.
+
+## Used by
+
+`videos` (a scene as sent to the page gets its words' shapes).
+
+## Tests
+
+Unit tests: `src/test/java/pixelstudios/lipsync/` (`LipSyncTest`), run with `src/test/run.sh unit`.

@@ -117,6 +117,17 @@
     };
     // morph targets: a name's weight from several shapes at once
     const setMorph = (list, v) => { for (const s of list || []) s.mesh.morphTargetInfluences[s.idx] = Math.max(0, Math.min(1, v)); };
+    // (2026-12-11, Ayan) lip sync: how open and how round the lips are for each of the nine mouth shapes (Rhubarb's A to
+    // H, X at rest), eased into over 60 ms from the shape before; round uses a pucker shape, else the studio's f-mouth-pursing
+    const LIP_OPEN = { A: 0, B: 0.12, C: 0.45, D: 0.85, E: 0.5, F: 0.25, G: 0.1, H: 0.35, X: 0 }, LIP_ROUND = { E: 0.45, F: 1 };
+    const lipShape = (dt, cues) => {
+      let k = 0;
+      for (let j = 0; j < cues.length; j++) if ((Number(cues[j].at) || 0) <= dt) k = j;
+      const cur = cues[k].shape, was = k > 0 ? cues[k - 1].shape : "X", f = Math.min(1, (dt - (Number(cues[k].at) || 0)) / 0.06);
+      const mix = (m) => (m[was] || 0) + ((m[cur] || 0) - (m[was] || 0)) * f;
+      setMorph(face.mouth, mix(LIP_OPEN));
+      setMorph(face.round || face.units["f-mouth-pursing"], mix(LIP_ROUND));
+    };
     const resetMorphs = () => { for (const m of face.all) if (m.morphTargetInfluences) m.morphTargetInfluences.fill(0); };
     const curl = (part, deg) => { for (const key of groups[part] || (chains[part] ? [part] : [])) for (const b of chains[key]) turnBone(b, curlAt[key], deg * (key.startsWith("thumb") ? 0.6 : 0.95)); };
     const turnBone = (bone, axisWorld, deg) => {   // turn a bone about a world axis at its own joint, on top of how it stands now
@@ -218,8 +229,9 @@
       soften(push, X, Z);
       // talking: the mouth opens and shuts while a word is said (a seeded rhythm, about 7 openings a second)
       for (const w of state.said) if (t >= w.start && t <= w.end) {
-        const n = Math.floor((t - w.start) * 7), f = ((t - w.start) * 7) % 1;
-        setMorph(face.mouth, (0.25 + 0.75 * hash(n + Math.round(w.start * 100))) * Math.sin(f * Math.PI));
+        if (Array.isArray(w.mouth) && w.mouth.length) lipShape(t - w.start, w.mouth);   // (2026-12-11, Ayan) lip sync: the shape of each sound
+        else { const n = Math.floor((t - w.start) * 7), f = ((t - w.start) * 7) % 1;
+          setMorph(face.mouth, (0.25 + 0.75 * hash(n + Math.round(w.start * 100))) * Math.sin(f * Math.PI)); }
         // (2026-12-03) a slow, soft nod with the words, not a 7-a-second shake: the models have no mouth shapes to show syllables
         if (joints.head) turn(joints.head, X, -1.5 * (0.5 - 0.5 * Math.cos(2 * Math.PI * 2.4 * (t - w.start))) * (0.5 + 0.5 * hash(Math.floor((t - w.start) * 2))));
       }

@@ -11,7 +11,7 @@ public final class AspectPositionsValidator {
 
     /** Adds the positions sent, tidied, to clean; gives the problem, or null. */
     public static String clean(Object ps, List<Object> clean) {
-        if (ps != null && (!(ps instanceof List) || U.list(ps).size() > 12)) return "positions are a list of at most 12 {id, name, note?}";
+        if (ps != null && (!(ps instanceof List) || U.list(ps).size() > 20)) return "positions are a list of at most 20 {id, name, note?}";
         for (Object o : U.list(ps)) {
             Map<String, Object> x = U.map(o);
             if (!U.str(x, Keys.ID).matches("[a-z][a-z0-9]{0,15}") || U.str(x, Keys.NAME).isBlank() || U.str(x, Keys.NAME).length() > 30 || U.str(x, Keys.NOTE).length() > 120)

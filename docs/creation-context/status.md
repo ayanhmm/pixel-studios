@@ -1,5 +1,9 @@
 # Status
 
+## 2026-12-11: lip sync in plain Java (branch feature/lip-sync, its own PR; not merged)
+- Each timed word of a scene's voice gets Rhubarb-style mouth shapes, worked out by `pixelstudios.lipsync` and kept beside the voice's audio. Drawn characters need the mouth's lip-sync positions (a–h, x) drawn; 3D characters use their mouth-open and pucker shapes. See voice-and-sound.md "Lip sync".
+- To check on the Mac: a character with the nine mouths drawn, a voice timed by Whisper, a render.
+
 ## 2026-12-11: layered layout (layers-plan-2026-12-11.md), committed locally group by group; not pushed
 - Done: steps 1–15 (layers, add-ons in the same shape), 21 (tests in `src/test/`, `src/test/run.sh`), a disk-read test, 22 (`settings.txt` → JSON configs; `defaults/` and `templates/` → `src/main/resources/`, `src/main/python/`), 23 (this folder now `docs/creation-context/`, in git; `docs/research/`).
 - Also done: 16–17 (per-caller rate limit), 18–19 (each feature owns its data; no shared changing state), 20 (these notes). 165 test groups pass, 52 add-ons load.

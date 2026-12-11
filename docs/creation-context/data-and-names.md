@@ -62,6 +62,7 @@ creation-context/   this handover
 - 2026-12-01: layers `ps-brows-<rest|raised|angry|worried>`, `ps-eyes-<wide|narrow|happy|closed|left|right>`, `ps-mouth-<smile|grin|laugh|angry|shout|surprised|frown>`; step kind `show` {position, duration}; movements `m-face-laugh|smile|angry|shout|surprised|worried|wince`; builder option `thick_brows`.
 - 2026-12-01: image `edited` {previous, at, times}; `media/images/originals/<name> (before <yyyymmddhhmm>).svg`.
 - 2026-12-01: scene layers `characters.<n>.carry` (place | any | never); sceneParts content `carry` [{t, moves} | null]; sceneDoc `loopStart`.
+- 2026-12-11: lip sync: layers `ps-mouth-<a|b|c|d|e|f|g|h|x>`; a scene as sent out: `voice.words[].mouth` and `voice_more[].words[].mouth` = [{at, shape: A–H | X}] (not stored); file `<audio>.mouth.json` {sig, words}; cast member and scene layer `lipsync` (bool, false turns it off); `Keys.LIPSYNC`, `Keys.MOUTH`.
 - 2026-12-01: camera settings `when` (SFX moment, "" = seconds) and `offset` (-5–30); clip `camera_note` (from the page via sfx-times `camera_notes`); sceneDoc `camMiss`.
 - 2026-12-01: library items (hashtags/caption) `tags`; CSS `--head-bg`, `--head-line`, `.desk-name`, `.proj-head`; page `partOnly`.
 - 2026-12-01: scene elements `data-el`/`data-src`/`data-name`, parts `ps-eN-<part>`; moves.custom `element`, `from`, `to`, `after`; desk `b.els/elMoves/timeline`; page `scenePlaceRig`, `sceneMovesPane`, `dcSceneMoves`, `svgPlace`.

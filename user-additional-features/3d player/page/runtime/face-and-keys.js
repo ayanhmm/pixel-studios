@@ -5,6 +5,7 @@
   // ---- face shapes (morph targets) ------------------------------------------------------------------------------------
   const FACE = {   // part → name patterns of morph targets
     mouth: /jawopen|mouthopen|mouth_open|viseme_aa|^aa$|^a$|vrc\.v_aa|mouthopen/i,
+    round: /mouthpucker|mouthfunnel|viseme_o$|viseme_u$|^oh$|^ou$|^o$|^u$|vrc\.v_oh|vrc\.v_ou/i,   // (2026-12-11) lips rounded, for lip sync
     blink: /eyeblink|blink|eyesclosed|eyes_closed|eyeclosed/i,
     smile: /mouthsmile|smile|happy|joy/i,
     angry: /angry|browdown|anger/i,

@@ -154,7 +154,7 @@ function sceneTplDialog(r, c, i, base, keep = null) {   // keep: {st, ly, dirty}
     const lock = (el) => { if (!dels.length || !el) return el; el.inert = true; el.classList.add("stp-locked");
       const n = document.createElement("p"); n.className = "muted stp-lock-note"; n.style.fontSize = "12px"; n.textContent = "🔒 Save this scene first to change its pictures here: a delete isn't saved yet."; return [n, el]; };
     // how one faces, talks and goes on across the cut are set here at once: the pop-up's draft of the layers follows
-    new Set([...Object.keys(lv), ...Object.keys(ed.layers.all())]).forEach((k) => ["faces", "talks", "carry"].forEach((f) => ed.layers.put(k, f, lv[k]?.[f] ?? null)));
+    new Set([...Object.keys(lv), ...Object.keys(ed.layers.all())]).forEach((k) => ["faces", "talks", "lipsync", "carry"].forEach((f) => ed.layers.put(k, f, lv[k]?.[f] ?? null)));
     const inner = (html) => { const tp = document.createElement("template"); tp.innerHTML = html; const d = tp.content.querySelector("details"); d.querySelector(":scope > summary")?.remove(); return d; };
     const allVars = (d) => d.querySelector(".spv[data-key='all']");
     if (hb) {

@@ -703,6 +703,7 @@ A **rigged** SVG character is an SVG drawing whose moving parts are groups with 
 | `ps-eyes` (or `ps-eye-l` and `ps-eye-r`) | blinks every few seconds | its centre |
 | `ps-mouth-closed` | shown when it isn't speaking | |
 | `ps-mouth-open` | swapped with the closed mouth through each spoken word; give it `style="opacity:0"` so it's hidden in a still picture | |
+| `ps-mouth-a` … `ps-mouth-h`, `ps-mouth-x` | **lip sync** (optional): one mouth for each kind of sound, shown in time with the voice; hide them like the open mouth | |
 | `ps-arm-l`, `ps-arm-r` | wave, and swing while walking | its top (the shoulder) |
 | `ps-leg-l`, `ps-leg-r` | swing while walking | its top (the hip) |
 
@@ -731,6 +732,25 @@ An SVG thing can also have **moving parts**, like a rigged character: groups wit
 Add `data-pivot="x y"` (in the SVG's own units) to turn a part around another point; that's best for tails and wings. Draw it as it's seen in the scene (side-on for animals), filling its square. It's worth it for things that come back often, like a project's mascot animal; most things are fine with **Moves** alone. The sample bird (`static/template-samples/thing-bird.svg`) shows how.
 
 **The first character in a scene speaks.** Its mouth moves through each word of the scene's narration (spread over the scene for now; with word timings from a timing model, it will follow the voice). The second character of a two-character layout is drawn mirrored, facing the first.
+
+**Lip sync** (2026-12-11): with a timed voice, a talking character's mouth takes the shape of each sound instead of only opening and closing. The studio works out the sounds of each word itself (English from the CMU pronouncing dictionary that ships with it; Hindi in Devanagari or in Latin letters by its spelling), turns them into nine mouth shapes, and keeps them in a small file beside the voice's audio (`<audio>.mouth.json`), so Compile reuses them. The nine shapes follow Rhubarb Lip Sync's naming:
+
+| Shape | Layer | Mouth | Sounds |
+|---|---|---|---|
+| A | `ps-mouth-a` | lips pressed together | M, B, P |
+| B | `ps-mouth-b` | a little open, teeth together | K, S, T, EE and most consonants |
+| C | `ps-mouth-c` | open | EH, AE (bed, cat) |
+| D | `ps-mouth-d` | wide open | AA (father) |
+| E | `ps-mouth-e` | a little rounded | AO, ER (thought, bird) |
+| F | `ps-mouth-f` | puckered | OO, W |
+| G | `ps-mouth-g` | upper teeth on the lower lip | F, V |
+| H | `ps-mouth-h` | tongue up behind the teeth | L |
+| X | `ps-mouth-x` | at rest | the pauses between words |
+
+- **Drawn characters:** draw the mouth's lip-sync positions (Catalog → Templates → Movable aspects → Mouth: *Lip sync A* to *Lip sync X*) as layers inside `ps-head`. A character with at least one of A to H speaks with them; a shape it hasn't got is shown by the nearest one it has (C for D, B for G…), then by the open or closed mouth. A character with none keeps the open-and-closed mouth.
+- **3D characters:** the mouth opens as wide as each shape and rounds its lips for E and F (with a pucker shape such as `mouthPucker`, `viseme_O` or `viseme_U`, or the studio's own `f-mouth-pursing`). A model with only a mouth-open shape still opens and closes in time with the sounds.
+- **Turning it off:** a template's cast (**Lip sync: Off**) or a scene's Pictures tab (**Lip sync**: As its cast says, On, Off) turns it off for one character; its mouth then only opens and closes.
+- Words not timed (no timing model) keep the old open-and-closed mouth.
 
 **Making your own:**
 1. **In the studio:** Catalog → Images → **＋** → **Build a character** (quick) or **Draw a character** (from scratch), above.

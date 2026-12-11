@@ -1,0 +1,101 @@
+package pixelstudios.lipsync;
+
+import pixelstudios.config.Config;
+import pixelstudios.util.Json;
+import pixelstudios.util.Keys;
+import pixelstudios.util.U;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import static testsupport.helpers.Check.check;
+import static testsupport.helpers.Check.eq;
+
+/** Unit tests: a spoken word's sounds and its mouth shapes, and the shapes kept beside a voice's audio. */
+public final class LipSyncTest {
+    private LipSyncTest() {}
+
+    public static void run() throws IOException {
+        sounds();
+        shapes();
+        cache();
+    }
+
+    private static List<String> s(String spaced) { return List.of(spaced.split(" ")); }
+
+    static void sounds() throws IOException {
+        Map<String, String[]> dict = Phonemes.read(Path.of(Phonemes.DICTIONARY));   // the bundled dictionary (the tests run from the app folder)
+        check(dict.size() > 120_000, dict.size());
+        eq(Phonemes.of("Hello,", "en", dict), s("HH AH L OW"));
+        eq(Phonemes.of("conch", "hinglish", dict), s("K AA N CH"));
+        // Hindi in Devanagari: the vowel each consonant carries, a halant's none, the last one's dropped; the nasal dot
+        eq(Phonemes.of("कमल", "hi", dict), s("K AH M AH L"));
+        eq(Phonemes.of("नमस्ते", "hi", dict), s("N AH M AH S T EY"));
+        eq(Phonemes.of("हिंदी", "hi", dict), s("HH IH N D IY"));
+        eq(Phonemes.of("कंबल", "hi", dict), s("K AH M B AH L"));
+        eq(Phonemes.of("क़िला", "hi", dict), s("K IH L AA"));
+        eq(Phonemes.of("आप", "hinglish", dict), s("AA P"));
+        eq(Phonemes.of("धड़कता", "hi", dict), s("D AH R AH K T AA"));   // an "a" between syllables isn't said
+        eq(Phonemes.of("समझना", "hi", dict), s("S AH M AH JH N AA"));
+        // Hindi in Latin letters: by letter rules first when the video is in Hindi, after the dictionary otherwise
+        eq(Phonemes.of("kya", "hi", dict), s("K Y AA"));
+        eq(Phonemes.of("nahi", "hi", dict), s("N AH HH IY"));
+        eq(Phonemes.of("mujhe", "hi", dict), s("M UH JH EY"));
+        eq(Phonemes.of("bhai", "hinglish", Map.of()), s("B AE"));
+        eq(Phonemes.of("zorp", "en", Map.of()), s("Z OW R P"));
+        eq(Phonemes.of("123", "en", dict), List.of());
+    }
+
+    static void shapes() {
+        // lips together for M, wide open for AA; a vowel twice a consonant's time
+        eq(MouthShapes.word(s("M AA"), 0.3), List.of(U.obj(Keys.AT, 0.0, Keys.SHAPE, "A"), U.obj(Keys.AT, 0.1, Keys.SHAPE, "D")));
+        // a gliding vowel is two shapes; an H takes the shape after it
+        eq(MouthShapes.word(s("HH AY"), 0.3).stream().map(c -> c.get(Keys.SHAPE)).toList(), List.of("D", "B"));
+        eq(MouthShapes.word(s("Y UW"), 0.3).stream().map(c -> c.get(Keys.SHAPE)).toList(), List.of("B", "F"));
+        eq(MouthShapes.word(s("F AY V"), 0.4).stream().map(c -> c.get(Keys.SHAPE)).toList(), List.of("G", "D", "B", "G"));
+        // the same shape twice in a row is one; a shape too short to see is left out
+        eq(MouthShapes.word(s("S T IY"), 0.4).size(), 1);
+        List<Map<String, Object>> quick = MouthShapes.word(s("B AA T"), 0.06);
+        check(quick.size() <= 2 && quick.get(0).get(Keys.AT).equals(0.0), quick);
+        // no sounds (a number, a sign): open and close
+        eq(MouthShapes.word(List.of(), 0.4).stream().map(c -> c.get(Keys.SHAPE)).toList(), List.of("C", "B"));
+        // every shape is one of the nine, in time order inside the word
+        for (String w : List.of("the", "quick", "brown", "fox", "jumps", "over", "lazy", "dog", "नमस्ते", "accha")) {
+            List<Map<String, Object>> cues = MouthShapes.word(Phonemes.of(w, "hinglish"), 0.45);
+            double t = -1;
+            for (Map<String, Object> c : cues) {
+                check(MouthShapes.SHAPES.contains(U.str(c, Keys.SHAPE)) && U.num(c, Keys.AT) > t && U.num(c, Keys.AT) < 0.45, w, cues);
+                t = U.num(c, Keys.AT);
+            }
+        }
+        // words: the shapes added to a copy, the words given left as they were
+        List<Map<String, Object>> words = List.of(U.obj(Keys.WORD, "mama", Keys.START, 0.2, Keys.END, 0.6));
+        List<Map<String, Object>> out = MouthShapes.words(words, "en", Map.of());
+        check(!words.get(0).containsKey(Keys.MOUTH) && U.list(out.get(0).get(Keys.MOUTH)).size() == 4, out);
+    }
+
+    static void cache() throws IOException {
+        Path audio = Files.createDirectories(Config.ud().resolve("lipsync-test")).resolve("voice.wav");
+        Files.write(audio, new byte[]{0});
+        List<Map<String, Object>> words = new ArrayList<>(List.of(U.obj(Keys.WORD, "hello", Keys.START, 0.1, Keys.END, 0.5), U.obj(Keys.WORD, "there", Keys.START, 0.6, Keys.END, 0.9)));
+        List<Map<String, Object>> a = MouthCache.words(audio, words, "en");
+        Path kept = MouthCache.fileFor(audio);
+        check(Files.isRegularFile(kept) && kept.getFileName().toString().equals("voice.wav.mouth.json"), kept);
+        Map<String, Object> file = Json.parseObject(Files.readString(kept));
+        eq(U.list(file.get(Keys.WORDS)).size(), 2, file);
+        check(a.size() == 2 && !U.list(a.get(0).get(Keys.MOUTH)).isEmpty() && !words.get(0).containsKey(Keys.MOUTH), a);
+        // the same words again: the same shapes; words timed again: worked out afresh, and the file follows
+        eq(MouthCache.words(audio, words, "en"), a);
+        words.set(1, U.obj(Keys.WORD, "there", Keys.START, 0.6, Keys.END, 1.4));
+        List<Map<String, Object>> b = MouthCache.words(audio, words, "en");
+        check(!Json.parseObject(Files.readString(kept)).get(Keys.SIG).equals(file.get(Keys.SIG)) && !b.get(1).equals(a.get(1)), b);
+        // a broken file is only worked out again
+        Files.writeString(kept, "{not json");
+        eq(MouthCache.words(audio, words, "en"), b);
+        eq(MouthCache.words(audio, List.of(), "en"), List.of());
+    }
+}
