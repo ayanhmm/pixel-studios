@@ -28,7 +28,6 @@ branding/library/<id>.json (captions and hashtags), branding/watermarks/<id>.jso
 media/audio/<id>.json, media/audio/files/   (Catalog → Audios; files from Openverse also have source, openverse_id, license, license_url, creator, landing, credit)
 media/image-library/<id>.json   (Catalog → Images)
 media/images/projects/ (project pictures), media/images/ideas/, media/images/thumbs/, media/images/library/, media/images/project-images/<project-id>/ (a project's common images), media/images/lottie/ (animation files of saved LottieFiles animations)
-creation-context/README.md   (the developers' handover: what was built and why, status, rules; for people and agents changing the studio's code, not for making videos)
 connections/sites/<site-id>.json   (the owner's own websites and open APIs)   connections/site-marks/<site-id>.json (where a site puts its watermark)   connections/site-settings/, connections/site-usage/, connections/site-icons/
 connections/local-models/<id>.json, connections/local-models/logs/, connections/local-models/tests/   (Connections → Locally hosted entries, what their hosts printed, Test results)
 catalog/blocks/<kind>/<id>.json, catalog/templates/<id>.json, catalog/tags.json   (Catalog → Templates and Template blocks: the owner's own blocks, templates and tags; built-in ones are in the app's src/main/resources/templates/ folder, one file each)

@@ -40,7 +40,7 @@ final class Rules {
     /** Files with no line of their own (new files land here too). */
     static J patterns() {
         Map<String, Object> p = new LinkedHashMap<>();
-        p.put("research/**", J.obj("how", "none", "why", "research notes, not part of the studio"));
+        p.put("docs/**", J.obj("how", "none", "why", "research notes and the handover, not part of the studio"));
         p.put("archive/**", J.obj("how", "none", "why", "the old Python tests, kept but no longer run"));
         // the samples first: the first pattern that matches wins
         p.put("src/main/python/model-hosts/samples/**", J.obj("how", "everything", "why", "sample files the studio sends a local model to test it"));

@@ -341,7 +341,7 @@ A **clipping project** is built on a site from **Connections → Clipping** inst
 
 **Only clip what you're allowed to.** Reposting other people's videos (podcasts, TV, films, sports, music videos, creators' uploads) breaks copyright and the platforms' rules unless you have permission. Safe sources: your own videos, **public-domain** footage (most US government footage such as NASA's, public-domain films and newsreels on the Internet Archive), and **Creative Commons** licences that allow changes (CC BY, CC BY-SA; not "NoDerivatives", and be careful with "NonCommercial" on a monetised channel). Always credit the source. NASA also asks that its footage isn't used to suggest NASA endorses you.
 
-**About the free plans:** every clipping site's free plan adds a watermark, limits quality, or keeps clips for only a few days, and their APIs are all paid, so the studio only opens them for you. A built-in clipping tool (captions, cuts, reframing on your Mac) is planned next; see `research/clipping-tools.md`.
+**About the free plans:** every clipping site's free plan adds a watermark, limits quality, or keeps clips for only a few days, and their APIs are all paid, so the studio only opens them for you. A built-in clipping tool (captions, cuts, reframing on your Mac) is planned next; see `docs/research/clipping-tools.md`.
 
 ## Making a video
 
