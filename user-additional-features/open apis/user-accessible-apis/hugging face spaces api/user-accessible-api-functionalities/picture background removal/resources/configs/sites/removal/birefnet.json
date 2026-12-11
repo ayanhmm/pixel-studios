@@ -1,0 +1,17 @@
+{
+  "id": "birefnet",
+  "name": "BiRefNet",
+  "url": "https://huggingface.co/spaces/ZhengPeng7/BiRefNet_demo",
+  "description": "The most accurate open model (MIT licence), as a free Hugging Face Space: its Gradio API answers without an account (the page's \"Use via API\"). Running when checked; free GPU time is limited.",
+  "plan": "free",
+  "domains": [
+    "huggingface.co",
+    "hf.space"
+  ],
+  "order": 10,
+  "kind": "background-removal",
+  "type": "api",
+  "testUrl": "https://huggingface.co/api/spaces/ZhengPeng7/BiRefNet_demo",
+  "status": "running",
+  "checkedOn": "2026-11-29"
+}

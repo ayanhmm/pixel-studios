@@ -1,6 +1,0 @@
-# LottieFiles: its web address, read with the studio's settings.txt (a line of the same name there wins).
-# Change it here; restart the studio.
-
-# LottieFiles: free animations made by animators (no account, no key). Catalog > Images > LottieFiles searches it; a saved
-# animation plays as a scene's thing. Free ones use the Lottie Simple License (free for commercial use, credit encouraged).
-lottieApi = https://graphql.lottiefiles.com/2022-08

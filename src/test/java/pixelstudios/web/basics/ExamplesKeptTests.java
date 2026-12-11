@@ -31,7 +31,7 @@ final class ExamplesKeptTests {
         Map<String, String> env = new LinkedHashMap<>();
         env.put("PIXEL_STUDIOS_DATA", data.toString());
         env.put("PIXEL_STUDIOS_PORT", String.valueOf(port));
-        env.put("PIXEL_STUDIOS_SETTINGS", ctx.tmp().resolve("settings.txt").toString());
+        env.put("PIXEL_STUDIOS_CONFIGS", ctx.tmp().resolve("configs").toString());
         return env;
     }
 

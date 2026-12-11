@@ -1,0 +1,12 @@
+{
+  "id": "motion-canvas",
+  "name": "Motion Canvas",
+  "url": "https://motioncanvas.io/docs/",
+  "description": "Open source (MIT): TypeScript animations with a live editor, exported to video on your Mac with its FFmpeg plugin. Free.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 80,
+  "kind": "render",
+  "type": "api",
+  "checkedOn": "2026-11-30"
+}

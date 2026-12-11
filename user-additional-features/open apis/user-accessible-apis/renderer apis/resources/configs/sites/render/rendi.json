@@ -1,0 +1,12 @@
+{
+  "id": "rendi",
+  "name": "Rendi",
+  "url": "https://www.rendi.dev",
+  "description": "Runs FFmpeg commands in the cloud through an API. Free plan: 50 GB processing a month, 1 min per command. A card is needed to verify you but isn't charged.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 60,
+  "kind": "render",
+  "type": "api",
+  "checkedOn": "2026-11-30"
+}

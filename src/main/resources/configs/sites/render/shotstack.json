@@ -1,0 +1,12 @@
+{
+  "id": "shotstack",
+  "name": "Shotstack",
+  "url": "https://shotstack.io",
+  "description": "Renders video from a JSON timeline, through a web editor or the API. 10 free credits (about 10 minutes) for 30 days at signup; no card.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 580,
+  "kind": "render",
+  "type": "website",
+  "checkedOn": "2026-11-30"
+}

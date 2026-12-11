@@ -1,0 +1,65 @@
+package pixelstudios.config;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Everything in the config files, read once at start: the studio's own (src/main/resources/configs/), then each
+ * add-on's (&lt;add-on&gt;/resources/configs/) in folder order. The studio's wins over an add-on's for the same name or
+ * site id, and an earlier add-on over a later one. Over each shipped folder lie the user's overrides
+ * (user-data/configs/, an add-on's in user-data/configs/addons/&lt;its path&gt;/), and over those the tests'
+ * (PIXEL_STUDIOS_CONFIGS).
+ */
+final class ConfigRegistry {
+    private final Map<String, String> values = new LinkedHashMap<>();
+    private final Map<String, Map<String, Object>> sites = new LinkedHashMap<>();
+    private final Map<String, Object> limits = new LinkedHashMap<>(), watermarks = new LinkedHashMap<>();
+    private final Map<Path, List<Provider>> providers = new LinkedHashMap<>();
+
+    /** shipped: the studio's configs folder. overrides: the folders over it, the strongest last. */
+    static ConfigRegistry load(Path shipped, List<Path> overrides) {
+        if (!Files.isRegularFile(shipped.resolve(AddressConfigReader.SERVER)))
+            throw new ConfigException("Missing " + shipped.resolve(AddressConfigReader.SERVER));
+        ConfigRegistry r = new ConfigRegistry();
+        ConfigFolder core = new ConfigFolder(layers(shipped, overrides, null));
+        r.values.putAll(AddressConfigReader.server(core));
+        r.values.putAll(AddressConfigReader.addresses(core));
+        r.addSites(core);
+        Path addOns = AddOnFolders.dir();
+        for (Path folder : AddOnFolders.folders()) {
+            ConfigFolder f = new ConfigFolder(layers(folder.resolve("resources").resolve("configs"), overrides, addOns.relativize(folder)));
+            AddressConfigReader.addresses(f).forEach(r.values::putIfAbsent);
+            r.addSites(f);
+            r.providers.put(key(folder), ProviderConfigReader.read(f));
+        }
+        return r;
+    }
+
+    private static List<Path> layers(Path shipped, List<Path> overrides, Path addOn) {
+        List<Path> out = new ArrayList<>(List.of(shipped));
+        for (Path o : overrides) out.add(addOn == null ? o : o.resolve("addons").resolve(addOn));
+        return out;
+    }
+
+    private void addSites(ConfigFolder folder) {
+        for (SiteConfigReader.Entry e : SiteConfigReader.read(folder)) {
+            String id = e.site().id();
+            if (sites.putIfAbsent(id, e.site().builtIn()) != null) continue;
+            if (e.limits() != null) limits.put(id, e.limits());
+            if (e.watermarks() != null) watermarks.put(id, e.watermarks());
+        }
+    }
+
+    private static Path key(Path folder) { return folder.toAbsolutePath().normalize(); }
+
+    String value(String name) { return values.getOrDefault(name, ""); }
+    Map<String, Map<String, Object>> sites() { return sites; }
+    Map<String, Object> limits() { return Collections.unmodifiableMap(limits); }
+    Map<String, Object> watermarks() { return Collections.unmodifiableMap(watermarks); }
+    List<Provider> providers(Path addOn) { return providers.getOrDefault(key(addOn), List.of()); }
+}

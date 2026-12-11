@@ -1,0 +1,15 @@
+{
+  "_note": "Built-in template blocks and templates are part of the app, not user data; see README.md.",
+  "kinds": [
+    ["layout", "Layouts", "Where things sit: how many characters, and where the text and captions go."],
+    ["background", "Backgrounds", "How the place picture (from the scene's story items) moves behind everything."],
+    ["character", "Characters", "How characters come in and what they do while on screen."],
+    ["things", "Things", "The scene's things (props and objects): how big their pictures are, where they sit, how many show and how they come in."],
+    ["big_text", "Big text", "The scene's on-screen text: its look and how it appears."],
+    ["captions", "Captions", "The narration shown as it's spoken."],
+    ["camera", "Camera", "A move over the whole scene."],
+    ["transition", "Transitions", "How the scene ends and the next one begins."],
+    ["sound", "Sound", "The music under the voice. A video can choose its own."],
+    ["bg_element", "BG elements", "Things that move in the background so it feels alive: birds flying across, stars twinkling, the sun shining, leaves falling. A block is only the action; a template's Background → Elements gives each one its picture."]
+  ]
+}

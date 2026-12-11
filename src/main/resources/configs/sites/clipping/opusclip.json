@@ -1,0 +1,31 @@
+{
+  "id": "opusclip",
+  "name": "OpusClip",
+  "url": "https://www.opus.pro/",
+  "description": "Free plan with a watermark, up to 1080p; clips are kept for 3 days (download them soon). Best known for picking the \"viral\" moments.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 260,
+  "kind": "clipping",
+  "type": "website",
+  "checkedOn": "2026-11-26",
+  "limits": {
+    "count": 2,
+    "per": "week",
+    "note": "Free plan minutes are small; clips kept 3 days (estimate)."
+  },
+  "watermarks": {
+    "areas": [
+      {
+        "label": "watermark",
+        "x": 72,
+        "y": 89,
+        "w": 24,
+        "h": 6
+      }
+    ],
+    "note": "Fairly sure (medium): OpusClip's help confirms a semi-transparent logo on free clips; one review places it bottom-right.",
+    "times": [],
+    "times_note": "No timed mark: a constant logo."
+  }
+}

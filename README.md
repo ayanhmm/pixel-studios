@@ -15,7 +15,7 @@ It's light: one small Java program (it keeps itself under 256 MB of memory and u
 
 ![The Home page](/guide/home.jpg)
 
-Double-click **`start.command`** in Finder. The studio opens in your browser at **<http://pixelstudios.localhost:8765/>**. Any address ending in `.localhost` is your own Mac, so this needs no setup; `http://127.0.0.1:8765/` still works too. Pages have plain addresses you can bookmark: `/home`, `/inbox`, `/ideas`, `/all`, `/intro`, or a project and video (`/cinematic-nature/r-…`). The address and port are set in `settings.txt` (`host`, `port`).
+Double-click **`start.command`** in Finder. The studio opens in your browser at **<http://pixelstudios.localhost:8765/>**. Any address ending in `.localhost` is your own Mac, so this needs no setup; `http://127.0.0.1:8765/` still works too. Pages have plain addresses you can bookmark: `/home`, `/inbox`, `/ideas`, `/all`, `/intro`, or a project and video (`/cinematic-nature/r-…`). The address and port are set in `src/main/resources/configs/server/server.json` (`host`, `port`).
 
 Because the address changed (from `127.0.0.1`), the browser treats it as a new site: your theme and which boxes were open are asked for afresh once.
 (The first time, macOS may block it: right-click → Open → Open.)
@@ -165,14 +165,14 @@ user-data/
 
 **Older user-data folders** (everything at the top: `projects/`, `reels/`, `images/`, `settings.json`…) are moved into these folders the first time the studio starts, and the paths saved inside their files are updated with them. Backups made before the move can still be brought back. `downloads/` stays where it was, so your browser's download folder keeps working.
 
-**Layout 3 (2026-11-29): the same names everywhere.** The screen, the files and the folders now use the same names. On start, the studio moves the old folders by itself: `catalog/` (sites, marks, settings, usage, icons, local models) becomes `connections/`, `templates/` becomes `catalog/`, a video's `story/` folder becomes `images/`, and `media/images/story/` becomes `media/images/project-images/`. Files keep their names; only the folders change, and the paths saved inside records are updated with them. `settings/layout.json` says the move is done. Older names still work: old page addresses open the new pages, older `settings.txt` lines are still read, and older records and backups are renamed when they're read.
+**Layout 3 (2026-11-29): the same names everywhere.** The screen, the files and the folders now use the same names. On start, the studio moves the old folders by itself: `catalog/` (sites, marks, settings, usage, icons, local models) becomes `connections/`, `templates/` becomes `catalog/`, a video's `story/` folder becomes `images/`, and `media/images/story/` becomes `media/images/project-images/`. Files keep their names; only the folders change, and the paths saved inside records are updated with them. `settings/layout.json` says the move is done. Older names still work: old page addresses open the new pages, older records and backups are renamed when they're read.
 
 - Every JSON file carries `"_v"` (format version) and `"_at"` (when it was written). Ids are random (`r-3f9a2c`, `c-k3f9q2`), so names never clash.
 - Saving writes only the file that changed, and the old copy goes to `versions/` first. Get a version back by copying it over the file while the studio is stopped.
 - A video's folders are named after its title when it is made, and keep that name even if you rename it.
 - `.gitignore` keeps `user-data/` out of git.
 
-**App files** (not your data): `src/main/java/pixelstudios/` (the server, in Java), `run.sh` and `start.command` (build and start), `static/` (the page), `user-additional-features/` (the add-ons, publishing and watermarks among them), `defaults/projects/` (the example projects copied in on first start), `settings.txt`, `tests/` (the test suite), this README and `user-additional-features/agent autopilot/agents/main.md`. `build/` holds the compiled app and can always be deleted.
+**App files** (not your data): `src/main/java/pixelstudios/` (the server, in Java), `run.sh` and `start.command` (build and start), `src/main/resources/templates/` (the built-in templates and blocks), `static/` (the page), `user-additional-features/` (the add-ons, publishing and watermarks among them), `src/main/resources/seed/` (the example projects and captions copied in on first start), `src/main/resources/configs/options/` (the lists of suggested settings), `src/main/python/model-hosts/` (the hosts for local models), `src/main/resources/configs/` (the settings and built-in sites), `src/test/` (the test suite), this README and `user-additional-features/agent autopilot/agents/main.md`. `build/` holds the compiled app and can always be deleted.
 
 ---
 
@@ -192,7 +192,7 @@ Long lists come as cards, **20 to a page**, with **← Previous**, **Page n of N
 
 - **Compile's Details** stay open while the page redraws; the **writing desk** never brings back an old draft after ⌘S; **Replace all** puts in exactly what you typed (a `$` too); "Same as …" in a style's fields is no longer escaped twice; **Escape** closes a ⋮ menu; a refused move in the left menu goes back to where it was.
 - **Websites open in their own tab** without a link back to the studio (Captions → *Export & open* opens the tab first and closes it if the export fails).
-- **Open APIs' "see the site" links** (LottieFiles, Openverse, Wikimedia Commons) and LottieFiles' licence link and file hosts come from each add-on's own `settings.txt`, not the code.
+- **Open APIs' "see the site" links** (LottieFiles, Openverse, Wikimedia Commons) and LottieFiles' licence link and file hosts come from each add-on's own config files (`resources/configs/`), not the code.
 - **Downloads from open APIs** (Openverse, Wikimedia Commons, LottieFiles) take only https addresses (or the API's own server) and never follow a redirect to this Mac or the home network.
 - **Instagram**: when the connection drops while the post is being published, the error says it may already be up, so look on Instagram before posting again.
 - **Builds**: cancelling a video that was queued again stops it. **Project import**: when an entry in `videos` is left out, the later videos keep their own choices, and an untitled one is named by its place in the file (the 4th entry is "Video 4", as the import's notes call it). **3D**: a refused picture removes the .glb it brought; old previews go after a day.
@@ -246,13 +246,13 @@ Deleting something in the studio doesn't remove it from your Mac at once: it mov
 | **Image based** | **Generation** (sites and **Locally hosted** models that make pictures; your own pictures, Wikimedia Commons and LottieFiles are in Catalog → Images), **Scoring** (scorers for pictures), **Background removal** (removers for pictures, such as **Apple Vision** on this Mac) | `/connections/image/generation`, `…/image/scoring`, `…/image/background-removal` |
 | **Audio based** | **Generation** (sites to find or make audio, and **Locally hosted** voices and music makers; your own audio files and Openverse are in Catalog → Audios), **Captions** (sites that caption a finished video, and **Locally hosted** word-timing models), **Scoring** (scorers for sounds, such as Audiobox Aesthetics) | `/connections/audio/generation`, `…/audio/captions`, `…/audio/scoring` |
 
-**Generators and renderers are apart** (2026-11-30): a generator makes video from words (Kling, Veo…); a renderer turns a described scene (a template, a JSON timeline, HTML or code) into a video (HyperFrames on this Mac, which draws the studio's own scenes, and renderer websites such as Shotstack). Renderers have their own sub-tab; a project can still be made on one (Edit project → Video generation lists the generators, then **Renderer websites** and **On this Mac**). The built-in renderers come from `rendersite` / `renderapi` lines in `settings.txt`, each checked on its own pricing page on 2026-11-30, with their logos (from each site's own address; Leonardo, Rendi, Revideo and Motion Canvas show a letter where no usable logo was found).
+**Generators and renderers are apart** (2026-11-30): a generator makes video from words (Kling, Veo…); a renderer turns a described scene (a template, a JSON timeline, HTML or code) into a video (HyperFrames on this Mac, which draws the studio's own scenes, and renderer websites such as Shotstack). Renderers have their own sub-tab; a project can still be made on one (Edit project → Video generation lists the generators, then **Renderer websites** and **On this Mac**). The built-in renderers are config files (`sites/render/`, see **Config files** below), each checked on its own pricing page on 2026-11-30, with their logos (from each site's own address; Leonardo, Rendi, Revideo and Motion Canvas show a letter where no usable logo was found).
 
-Scoring and background removal are listed per kind of file: each scorer or remover **works on** pictures, videos or sounds (a built-in one by its line in settings.txt, see below; your own one by **Works on** when you add it with **＋**; a locally hosted one by **Works on** in its form). Catalog → ✎ Edit only offers the ones for that kind of file: a picture's Accuracy score lists picture scorers, and Remove background lists picture removers. Older addresses (`/connections/video`, `/connections/scoring`, `/sites`…) still open the matching section. Each page has **Instructions ?** at the top (this guide), and **＋** to add your own website or open API (a **Type** choice).
+Scoring and background removal are listed per kind of file: each scorer or remover **works on** pictures, videos or sounds (a built-in one by its config file, see below; your own one by **Works on** when you add it with **＋**; a locally hosted one by **Works on** in its form). Catalog → ✎ Edit only offers the ones for that kind of file: a picture's Accuracy score lists picture scorers, and Remove background lists picture removers. Older addresses (`/connections/video`, `/connections/scoring`, `/sites`…) still open the matching section. Each page has **Instructions ?** at the top (this guide), and **＋** to add your own website or open API (a **Type** choice).
 
 Every site and every locally hosted model shows as a card: click one to open it in a pop-up (a site: its limit, usage and watermark areas; a local model: tabs along the top, **Overview** (start or stop it, its folder and languages), **Test**, **Log**, **Settings** (edit it, copy its folder's path, watermark areas for a renderer) and **Remove**).
 
-Every page lists its sites in separate groups: **Your websites** (ones you added, kept in `user-data/connections/sites/`), **Built-in websites** (from `settings.txt`, below), **Open APIs** (free services the studio or a model can call, built in and your own) and **Locally hosted**. Click a site's card for its pop-up: notes, limit and how much is used, where its downloads are recognised from, the projects that use it, and its watermark areas and start/end marks. Built-in sites show their own logo where one could be had (a few block automated downloads, so they show their first letter; set your own icon by clicking the logo in its pop-up).
+Every page lists its sites in separate groups: **Your websites** (ones you added, kept in `user-data/connections/sites/`), **Built-in websites** (from the config files, below), **Open APIs** (free services the studio or a model can call, built in and your own) and **Locally hosted**. Click a site's card for its pop-up: notes, limit and how much is used, where its downloads are recognised from, the projects that use it, and its watermark areas and start/end marks. Built-in sites show their own logo where one could be had (a few block automated downloads, so they show their first letter; set your own icon by clicking the logo in its pop-up).
 
 **Testing an open API:** an open API's pop-up has a **Test** section, like a local model's: **▶ Test** asks it a small question (its **Test address**, a short search) and shows whether it **works**, its answer code, how long it took, the kind and size of what came back, and the first few lines. Its card shows the last result (*✓ answered in 300 ms*, or *✕ didn't answer*). Only the result is kept. When you add your own open API, give it a **Test address** (optional; empty = its address).
 
@@ -267,15 +267,26 @@ Every page lists its sites in separate groups: **Your websites** (ones you added
 - **Websites:** remove.bg, Photoroom, Clipdrop, Adobe Express, Pixlr, Erase.bg, Removal.ai, Fotor, Picsart, Canva (Pro), and a remover that runs in your own browser (the picture stays on your Mac). Most give a free smaller result and charge for full resolution; each card says.
 - **Open APIs:** free Hugging Face Spaces running open models: **BiRefNet** (the most accurate, MIT), **Background Removal** (BiRefNet), **RemBG** (rembg's models), **BRIA RMBG 2.0** (very good, but non-commercial only: not for monetised videos) and **Video background removal**. Each has a **Test** (it checks the Space is running). They're free demos: they can be slow, busy or offline.
 
-## settings.txt: Connections sites and outside addresses
+## Config files: Connections sites and outside addresses
 
-Every address outside your Mac that the app uses is in **`settings.txt`**, never in the code (an add-on's own addresses are in a `settings.txt` in its folder, e.g. the open APIs', and Instagram's and YouTube's API and sign-in addresses in their publishing folders; a line of the same name in the main file wins): the port and the **catalog of sites**. Each site is one line:
+Every address outside your Mac that the app uses is in a config file, never in the code. The studio's are in **`src/main/resources/configs/`** (its `README.md` says what is where): `server/server.json` (the host and port) and the **catalog of sites**, one file each, `sites/<category>/<id>.json`:
 
+```json
+{
+  "id": "kling",
+  "name": "Kling",
+  "url": "https://app.klingai.com/global/",
+  "freePlan": "About 66 free credits a day … watermark.",
+  "plan": "free + paid",
+  "order": 90,
+  "kind": "video",
+  "type": "website"
+}
 ```
-videosite = Kling | https://app.klingai.com/global/ | About 66 free credits a day … watermark.
-```
 
-The line's name says which page it's on: `videosite`, `clippingsite`, `captionsite`, `audiosite`, `imagesite` and `scoringsite` for websites, and `videoapi`, `clippingapi`, `captionapi`, `audioapi`, `imageapi` and `scoringapi` for open APIs (same format: name | address | note | download domains | plan; an open API can add a 6th part, its **Test address**, and a 7th, a JSON body to send with it, which makes the Test a POST, as a GraphQL API needs). The older names (`site`, `clipsite`, `capsite`, `scoresite`) still work. The built-in open APIs: Openverse (audio), Wikimedia Commons, LottieFiles and Openverse images (images), and the Hugging Face Spaces API (scoring). (The built-in open APIs' lines are in the **open apis** add-on's own `settings.txt` files, not the studio's; a line you add to the studio's still works.)
+All the fields (download domains, an open API's Test address, the default limit and watermark areas, …) are explained in `sites/README.md` beside them. An add-on keeps its own in `<its folder>/resources/configs/`, e.g. the open APIs' cards and addresses, and Instagram's and YouTube's API and sign-in addresses in their publishing folders; the studio's wins over an add-on's. To change one without touching the app's files, copy it to the same path under `user-data/configs/` (an add-on's under `user-data/configs/addons/<its path>/`). Restart Pixel Studios after a change.
+
+The built-in open APIs: Openverse (audio), Wikimedia Commons, LottieFiles and Openverse images (images), and the Hugging Face Spaces API (scoring); their files are in the **open apis** add-on.
 
 The 17 built-in sites: Kling, Seedance (Dreamina), PixVerse, Hailuo (MiniMax), Google Flow (Veo), Google Vids, Wan (Alibaba), Vidu, Krea, Leonardo, Pika, Luma Dream Machine, Runway, Higgsfield, Grok Imagine, Meta AI, Hedra.
 
@@ -285,7 +296,7 @@ The 17 built-in sites: Kling, Seedance (Dreamina), PixVerse, Hailuo (MiniMax), G
 
 **Connections** shows each site as a small card with its logo (kept with the app in `static/site-logos/`, or with its open API's folder), its plan and how much of its limit is used. Click a card to open the site in a pop-up: its notes, **Limit**, where downloads are recognised from, which projects use it, and its watermark marks. Click its icon to give it your own picture (**↺ icon** goes back to its logo; yours are kept in `user-data/connections/site-icons/`).
 
-**Limits:** every site has a limit, like *6 a day* or *2 a week*, so you know when to stop and switch sites. Defaults are estimates from each free plan (`defaults/site-limits.json`); change one in the site's pop-up if you pay for more (**Use the default** goes back; 0 = no limit; yours are kept in `user-data/connections/site-settings/`). Everything that arrives from a site counts (videos, captioned versions, pictures); **− / +** correct the count for things made outside the studio, and **Already used … Set** sets it to a number you type (uses on another device, or before you started), so the limit counts them. The counts stay current by themselves: a download that arrives, or an hour or day going by, shows within half a minute, on the cards and in an open pop-up. Day and month counts start at midnight and on the 1st; hour and week counts are the last 60 minutes and 7 days. At the limit, its card turns red and **Copy prompt & open** asks before going on.
+**Limits:** every site has a limit, like *6 a day* or *2 a week*, so you know when to stop and switch sites. Defaults are estimates from each free plan (`limits` in its config file); change one in the site's pop-up if you pay for more (**Use the default** goes back; 0 = no limit; yours are kept in `user-data/connections/site-settings/`). Everything that arrives from a site counts (videos, captioned versions, pictures); **− / +** correct the count for things made outside the studio, and **Already used … Set** sets it to a number you type (uses on another device, or before you started), so the limit counts them. The counts stay current by themselves: a download that arrives, or an hour or day going by, shows within half a minute, on the cards and in an open pop-up. Day and month counts start at midnight and on the 1st; hour and week counts are the last 60 minutes and 7 days. At the limit, its card turns red and **Copy prompt & open** asks before going on.
 
 **Watermark marks:** each video site's pop-up shows where it puts its watermark on downloads, drawn on a picture: drag an area to move it and its corner to resize it, **+ Add an area**, × removes one. The tabs above the picture are the shapes: **All shapes** is used for every shape, and when a site puts its watermark elsewhere on, say, landscape downloads, pick **16:9** and press **Give this shape its own** to mark it there (a dot shows on that tab; **↺ Same as all shapes** forgets it). Crop boxes show the areas for the downloaded clip's shape; then **Save** (**Use the default** forgets yours). **When in the video** lists the parts of a site's videos with a mark on the whole picture: an intro logo, an end card, or a logo that flashes in the middle. Add one per time it shows (**+ Add a time**), each **from … to … s**, counted **from the start** or **before the end** (2 to 0 before the end = the last 2 s). New clips from that site are trimmed or cut there by default. Researched in November 2026: only CapCut has one (its Ending clip, about 2 s); for the others the mark is constant (cropped, not cut) or unknown, and each site's **?** says which.
 
@@ -425,7 +436,7 @@ Getting videos ready to be made by the studio itself, with a voice and a templat
 **Resources → Catalog** is shared by every project. Its menu along the top has four tabs: **Templates**, **Audios**, **Images** (they were Custom audios and Custom images) and **Videos** (backgrounds that move, below). **Templates** has four sub-tabs under it (2026-11-30): **Templates**, **Template blocks** (they were Motion Instructions), **Movements** and **Movable aspects**. **Template blocks** holds every **block**, with a tab along its top for each kind (**Layouts**, **Backgrounds**, **Characters**, **Things**, **Big text**, **Captions**, **Camera**, **Transitions** and **Sound**), like AI Scripts' folders per project: open a folder to see its blocks as cards, yours first. The pages are at `/catalog/templates`, `/catalog/motion-instructions`, `/catalog/audios`, `/catalog/images` and `/catalog/videos`; older links (`/templates/character`, `/templates/images`…) still open them.
 
 - **A block** is a style and a move, never a picture. For example, a background block makes the place picture slowly zoom in or pan, and a character block slides a character in and lets it gently bob. The pictures come from each scene's characters, places and things. **Click a card** to play it in a sample scene in the **play area** on the right of the page (on a narrow window, at the top); click it again, or **⏹ Stop**, to stop it. Only one plays at a time, and nothing is built or played until you click. A card's **⋮** opens it to see or change it (**✎ Edit** / **👁 Open**), duplicates or deletes it. The cards themselves carry no previews, so the page stays light.
-- **Built-in blocks and templates come with the studio** (the `templates/` folder in the app) and can't be changed. **⧉ Duplicate** one to make your own, with its own settings (speed, colours, font, size, position, volume). Yours are kept in `user-data/catalog/`.
+- **Built-in blocks and templates come with the studio** (the `src/main/resources/templates/` folder in the app, one file each) and can't be changed. **⧉ Duplicate** one to make your own, with its own settings (speed, colours, font, size, position, volume). Yours are kept in `user-data/catalog/`.
 - **A block of your own** (2026-11-30): **＋** on a kind's tab of Template blocks makes a new block of that kind, starting from any of its blocks (or **⧉ Duplicate**). Besides its name, note and settings, a background, character, things, big text, camera or transition block of yours can have **a movement of its own**: CSS keyframes (presets: rise in, pop, swing, float, pulse, spin in, blur in, fade out, zoom out, shake, or your own; only transform, translate, rotate, scale, opacity and filter), how long it lasts, when it starts (after a few seconds, or timed to end with the scene), easing, and whether it loops. It plays in the preview as you change it, and runs on top of what the block does already, in every scene that uses it.
 - **A template** picks one block from each kind, and can set those blocks' settings for itself, so the same "Slow zoom in" can be slow in one template and quick in another. Click a template to open it on its own page (redesigned 2026-11-30, laid out like the clips editor: **Parts** on the left, each with its block and badges for own settings, a block of yours or one with its own movement; the **stage** in the middle, playing **the whole template** or **the chosen part only**; and on the right tabs for **the part** (its blocks as cards to pick from, **Turn this part off**, **⧉ Make my own block from it**, **✎ Edit this block** for yours, **↺** its own settings, every setting of it for this template, and its instruction), **What it needs**, and **Note & instructions**). Its **Instructions** are exactly what a renderer or an AI model follows, each block's instruction with this template's values (for example "the place picture … scales smoothly from 100% to 112% of its size over 6 seconds, ease-in-out").
 - **What it needs** is worked out from its blocks: how many characters (from its layout), a place picture (from its background), on-screen text (needed by "Text only" layouts, not shown by "No big text").
@@ -822,7 +833,7 @@ Nothing is created or posted until you press one of the Create buttons. An agent
 
 Tell an AI model what you want ("Write a 30-second video about why cats purr for Funny Animals, then build it") and it does the work in the studio, step by step, while you watch. It uses the same guides an AI agent such as Claude Code reads, and your User's instructions. **What it's told:** your User's instructions and Auto-pilot's Rules in every chat; a project's own instructions and Creation style picks whenever it opens or writes for that project (they win for that project); your own guides (Story writing and the rest) as a **list only**: it, or the model writing a video document, asks for a guide when the task needs one, and the chat says which guides were read.
 
-**1. Connect a model: Connections → AI agents.** Press a provider (the list comes from the add-on's `settings.txt`: Groq, Google AI Studio (Gemini), OpenRouter, Mistral, Cerebras, Anthropic, OpenAI, and on this Mac FreeLLMAPI, Ollama, LM Studio) or **Other** (any OpenAI-style address). In its pop-up:
+**1. Connect a model: Connections → AI agents.** Press a provider (the list comes from the add-on's `resources/configs/providers.json`: Groq, Google AI Studio (Gemini), OpenRouter, Mistral, Cerebras, Anthropic, OpenAI, and on this Mac FreeLLMAPI, Ollama, LM Studio) or **Other** (any OpenAI-style address). In its pop-up:
 - **Details:** name, API style (openai, anthropic or gemini), plan (free, free + paid, paid; an address on this Mac is always *local* and never paid), the address, and **your key**. Paste the key yourself: it's kept on this Mac only (in the add-on's `user-data/autopilot/keys.json`, readable by you alone), sent only to that provider, and never shown again (not in the page, the chats or any log). **Remove key** forgets it.
 - **Models:** **Fetch the list** asks the provider which models it has and lists the ones not added yet: tick some and **Add ticked**, or **Add all** (type in the filter first, e.g. *gemini*, to add all of those). Press **Save** to keep them. For each model tick **Tools** (it can call tools: needed to talk and plan) and **Sees** (it can look at pictures), and give its context size, requests per day and prices if you know them. **Off** keeps a model without using it. Each column has a **?** saying what it does.
 - **Test:** asks one model to reply "OK" and shows how fast it answered.
@@ -1084,7 +1095,7 @@ user-data/models/goonj-voice/
 
 ### Setting up common models, step by step
 
-These are the exact steps used to set up the six models on this Mac. The small host for each one (the file that loads the model and answers the studio) **comes with the app**, in `defaults/local-model-hosts/<name>/`. The steps copy it into the model's own folder, install its packages there, download the model, check it by hand, and add it to Connections.
+These are the exact steps used to set up the six models on this Mac. The small host for each one (the file that loads the model and answers the studio) **comes with the app**, in `src/main/python/model-hosts/<name>/`. The steps copy it into the model's own folder, install its packages there, download the model, check it by hand, and add it to Connections.
 
 **Before you start (once):**
 
@@ -1114,7 +1125,7 @@ A small, fast voice (hexgrad, Apache 2.0). Best in English; it has four Hindi vo
 1. Make its folder and copy its host:
 
 ```bash
-mkdir -p user-data/models/kokoro-voice/model && cp defaults/local-model-hosts/kokoro-voice/* user-data/models/kokoro-voice/ && cd user-data/models/kokoro-voice
+mkdir -p user-data/models/kokoro-voice/model && cp src/main/python/model-hosts/kokoro-voice/* user-data/models/kokoro-voice/ && cd user-data/models/kokoro-voice
 ```
 
 2. Install its packages inside the folder (about 2 minutes):
@@ -1152,7 +1163,7 @@ Kokoro-82M fine-tuned for Hindi, Indian English and Hinglish, with 15 voices (BH
 1. Make its folder and copy its host:
 
 ```bash
-mkdir -p user-data/models/goonj-voice && cp defaults/local-model-hosts/goonj-voice/* user-data/models/goonj-voice/ && cd user-data/models/goonj-voice
+mkdir -p user-data/models/goonj-voice && cp src/main/python/model-hosts/goonj-voice/* user-data/models/goonj-voice/ && cd user-data/models/goonj-voice
 ```
 
 2. Install its packages inside the folder (about 1.2 GB, 5 minutes; includes PyTorch and spaCy's small English model):
@@ -1186,7 +1197,7 @@ Finds when each word is said, for captions and sound cues (ggml-org, MIT). It's 
 1. Make its folder and copy its host:
 
 ```bash
-mkdir -p user-data/models/whisper-timing/models && cp defaults/local-model-hosts/whisper-timing/* user-data/models/whisper-timing/ && cd user-data/models/whisper-timing
+mkdir -p user-data/models/whisper-timing/models && cp src/main/python/model-hosts/whisper-timing/* user-data/models/whisper-timing/ && cd user-data/models/whisper-timing
 ```
 
 2. Get the source and build the `whisper-cli` program (about 3 minutes):
@@ -1215,7 +1226,7 @@ curl -L -o models/ggml-base.bin https://huggingface.co/ggerganov/whisper.cpp/res
 
 ```bash
 python3 serve.py --port 9102 & until curl -sf http://127.0.0.1:9102/health; do sleep 1; done; echo
-curl -s --data-binary @../../../defaults/local-model-samples/hello.wav -H 'X-Language: en' http://127.0.0.1:9102/timings
+curl -s --data-binary @../../../src/main/python/model-hosts/samples/hello.wav -H 'X-Language: en' http://127.0.0.1:9102/timings
 kill $!
 ```
 
@@ -1236,7 +1247,7 @@ Turns a scene's HTML and CSS animation into an MP4 (HeyGen, Apache 2.0). It star
 1. Make its folder and copy its host:
 
 ```bash
-mkdir -p user-data/models/hyperframes-render && cp defaults/local-model-hosts/hyperframes-render/* user-data/models/hyperframes-render/ && cd user-data/models/hyperframes-render && chmod +x start.sh
+mkdir -p user-data/models/hyperframes-render && cp src/main/python/model-hosts/hyperframes-render/* user-data/models/hyperframes-render/ && cd user-data/models/hyperframes-render && chmod +x start.sh
 ```
 
 2. Install HyperFrames inside the folder (about 2 minutes):
@@ -1272,7 +1283,7 @@ Apple's **Vision** framework (the same AI as **Copy Subject** and **Remove Backg
 1. Copy the host into place:
 
 ```bash
-mkdir -p user-data/models/apple-vision-cutout && cp defaults/local-model-hosts/apple-vision-cutout/* user-data/models/apple-vision-cutout/ && cd user-data/models/apple-vision-cutout
+mkdir -p user-data/models/apple-vision-cutout && cp src/main/python/model-hosts/apple-vision-cutout/* user-data/models/apple-vision-cutout/ && cd user-data/models/apple-vision-cutout
 ```
 
 2. Build the program (needs the Command Line Tools, from **Before you start**):
@@ -1285,7 +1296,7 @@ mkdir -p user-data/models/apple-vision-cutout && cp defaults/local-model-hosts/a
 
 ```bash
 python3 serve.py --port 9105 & until curl -sf http://127.0.0.1:9105/health; do sleep 1; done; echo
-curl -s -o cutout.png --data-binary @../../../defaults/local-model-samples/cutout-sample.jpg http://127.0.0.1:9105/cutout && open cutout.png
+curl -s -o cutout.png --data-binary @../../../src/main/python/model-hosts/samples/cutout-sample.jpg http://127.0.0.1:9105/cutout && open cutout.png
 kill $!
 ```
 
@@ -1295,7 +1306,7 @@ Works best on one clear subject (a person, an animal, an object, food). A pictur
 
 #### Image maker: Anything V3 with draw-things-cli (port 9106)
 
-**Anything V3** is an anime-style Stable Diffusion 1.5 model. Here it runs with **draw-things-cli**, the command-line version of the Draw Things app (GPL-3.0, from Homebrew), which is built for Apple chips: about 30 s for 512×512 and 45 s for 512×640 on an 8 GB M1, one picture at a time. The model files are in Draw Things' own format (SQLite files named `.ckpt`), so **only Draw Things can read them** (the CLI or the app), not ComfyUI or diffusers. The host is one file, `serve.py` (built-in Python only), which calls the CLI. It comes with the app, in `defaults/local-model-hosts/anything-v3/`.
+**Anything V3** is an anime-style Stable Diffusion 1.5 model. Here it runs with **draw-things-cli**, the command-line version of the Draw Things app (GPL-3.0, from Homebrew), which is built for Apple chips: about 30 s for 512×512 and 45 s for 512×640 on an 8 GB M1, one picture at a time. The model files are in Draw Things' own format (SQLite files named `.ckpt`), so **only Draw Things can read them** (the CLI or the app), not ComfyUI or diffusers. The host is one file, `serve.py` (built-in Python only), which calls the CLI. It comes with the app, in `src/main/python/model-hosts/anything-v3/`.
 
 What the host does on every picture:
 - Runs `draw-things-cli generate` with `--local --offline --no-download-missing`, so it never uses Draw Things' cloud or a remote server and never downloads. `--models-dir` is its own folder, so it doesn't need the Draw Things app.
@@ -1316,7 +1327,7 @@ brew install draw-things-cli
 2. Copy the host into place:
 
 ```bash
-mkdir -p user-data/models/anything-v3 && cp defaults/local-model-hosts/anything-v3/* user-data/models/anything-v3/ && cd user-data/models/anything-v3
+mkdir -p user-data/models/anything-v3 && cp src/main/python/model-hosts/anything-v3/* user-data/models/anything-v3/ && cd user-data/models/anything-v3
 ```
 
 3. Download the model and what it needs (about 3.5 GB, the only step that goes online). Skip this if you copied the `.ckpt` files too:
@@ -1354,7 +1365,7 @@ Prompts work best as short comma-separated tags (`1girl, smiling, school uniform
 
 ### Adding your own model
 
-Make a folder in `user-data/models/`, put the model in it, and write a host that answers its role's address. The hosts in `defaults/local-model-hosts/` are short, complete examples to copy: Python with only the standard library (`whisper-timing/serve.py`), Python with the model's packages (`kokoro-voice/serve.py`), and Node (`hyperframes-render/serve.js`).
+Make a folder in `user-data/models/`, put the model in it, and write a host that answers its role's address. The hosts in `src/main/python/model-hosts/` are short, complete examples to copy: Python with only the standard library (`whisper-timing/serve.py`), Python with the model's packages (`kokoro-voice/serve.py`), and Node (`hyperframes-render/serve.js`).
 
 Or ask an AI agent. Paste this into Claude Code, with your folder and role:
 
@@ -1402,7 +1413,7 @@ Each Python model folder has a `requirements.txt` with the exact versions used h
 - **Save** puts it in your audio with its **licence**, **creator**, **source** link and **credit line** kept beside it. Saving the same file twice doesn't make a copy.
 - **Licences:** by default only **CC0**, **Public Domain** and **CC BY** are shown: they allow monetised videos and changes (trimming, looping, lowering it under a voice). CC BY needs a credit: **📋 Copy credit** on the file, then paste it into the caption or description. Tick **All licences** to also see ones with limits (non-commercial, no changes, share-alike): they're marked ⚠, and saving one asks first.
 - Openverse asks you to double-check each licence on the source page (**source ↗**). Some openly licensed tracks are wrongly registered in YouTube's Content ID, so for monetised videos CC0 is safest.
-- The search goes from the studio to Openverse's address in `open apis/user-accessible-apis/openverse api/settings.txt` (`openverseApi`); the page never talks to Openverse.
+- The search goes from the studio to Openverse's address in `open apis/user-accessible-apis/openverse api/resources/configs/addresses.json` (`openverseApi`); the page never talks to Openverse.
 
 ## Captions: a captioned version
 
@@ -1515,7 +1526,7 @@ For another account, link it to a Page and repeat steps 3–6 for it (the same M
 - Landscape videos aren't offered for Reels; send those to YouTube.
 - It uses **Instagram API with Facebook Login** (`graph.facebook.com` and `rupload.facebook.com`), the only kind that can upload a video straight from your Mac.
 - Upload steps: create a Reels container, send the file, check its status every 30 seconds for up to 5 minutes as Meta asks, then publish.
-- **API version:** `graphVersion` in the Instagram publishing folder's `settings.txt` is `v26.0`. Meta switches off each version about two years after release. Raise it once a year; the changelog link is beside it.
+- **API version:** `graphVersion` in the Instagram publishing folder's `resources/configs/addresses.json` is `v26.0`. Meta switches off each version about two years after release. Raise it once a year; the changelog link is beside it.
 
 ---
 
@@ -1546,7 +1557,7 @@ YouTube uploads go through Google's official YouTube Data API. You make a free "
 
 The studio searches these free, open services for you, with no account, no key and no cost. Thanks to the people who run them, and to everyone who shares their work there.
 
-| Service | What it gives you | Where in the studio | Its address (in its folder's `settings.txt`) | Licences you'll see |
+| Service | What it gives you | Where in the studio | Its address (in its folder's `resources/configs/addresses.json`) | Licences you'll see |
 |---|---|---|---|---|
 | **[Wikimedia Commons](https://commons.wikimedia.org)** (Wikimedia Foundation) | Over 100 million free pictures, photos and SVG drawings: the library behind Wikipedia | Catalog → Images → ＋ Add → Online libraries | `commonsApi` (wikimedia commons api) | CC0, public domain, CC BY (and CC BY-SA when you ask) |
 | **[Wikimedia Commons videos](https://commons.wikimedia.org/wiki/Category:Videos)** | Free videos (time-lapses, nature, space, cities, old films), saved at the quality you choose | Catalog → Videos → ＋ Add → Online libraries | `commonsApi` (wikimedia commons api) | CC0, public domain, CC BY (and CC BY-SA when you ask) |
@@ -1562,7 +1573,7 @@ They're also listed in **Connections → Video**, **Connections → Audio** and 
 3. Use it like any of your files: in a video's images, a scene, a thumbnail or a video's sound.
 4. **Credit:** where a licence asks for it (CC BY), copy the credit line into the caption or description. Even where it isn't needed (CC0, Lottie), crediting is kind.
 
-**How the studio talks to them:** your Mac's studio sends the searches and downloads (the page itself never does), only when you press Search or Save. Results show their previews straight from the service. Each service allows only so many searches in a while; if one says "too many", wait a minute. Their addresses live in the `settings.txt` of their own folders only, so a moved service can be fixed there without changing the app.
+**How the studio talks to them:** your Mac's studio sends the searches and downloads (the page itself never does), only when you press Search or Save. Results show their previews straight from the service. Each service allows only so many searches in a while; if one says "too many", wait a minute. Their addresses live in the config files of their own folders only, so a moved service can be fixed there without changing the app.
 
 **Free tools inside the app** (not online services; credited here too): **lottie-web** by Airbnb (MIT licence) plays the animations; **HyperFrames** by HeyGen (Apache 2.0) turns scenes into video on this Mac (see **Local models**).
 
@@ -1607,7 +1618,7 @@ The studio checks both sign-ins about 20 seconds after it starts and every 6 hou
 | YouTube: "redirect_uri_mismatch" | The client isn't a **Desktop app** client. Make a new one of that type (step 5). |
 | YouTube: "access_denied" or "unverified app" | Sign in with the account you added as a test user, and click **Advanced → Go to (your app)**. |
 | YouTube: "quotaExceeded" | You've used today's 100 uploads. It resets at midnight Pacific time. |
-| A site is missing or moved | Edit its line in `settings.txt` and restart. |
+| A site is missing or moved | Edit its file in `src/main/resources/configs/sites/` and restart. |
 | Page won't load | Is the Terminal window still open? Start it again with `start.command`. |
 | Nothing starts, or "Operation not permitted" | macOS may ask whether Terminal (or java) may use files in your Desktop folder. Click **Allow**, or turn it on in System Settings → Privacy & Security → Files and Folders. |
 | "javac: command not found" or Java errors on start | Install a JDK 21 or newer (`brew install openjdk@21`), then start again. |
@@ -1624,7 +1635,7 @@ Both start out installed.
 
 **Publishing** (`publishing/`) is an add-on too, with no window of its own: `publishing/` holds what every platform needs
 (uploading, scheduling, stats, accounts, sign-in checks, the dashboards), and in `publishing/user-accessible-dashboards/`
-is one folder per platform (`youtube/`, `instagram/`) with its code, its addresses (`settings.txt`), its pages and, for
+is one folder per platform (`youtube/`, `instagram/`) with its code, its addresses (`resources/configs/`), its pages and, for
 Instagram, the Connect Instagram guide. Without `publishing/` the **Dashboards** menu entries stay and open to
 **"Publishing cannot connect. Ask the administrator."**, the posting places on a video, a project, Edit project and AI
 Scripts say the same, and scheduling is refused (a schedule made earlier is marked failed with those words when its time
@@ -1668,7 +1679,7 @@ buttons that copy a message for an agent say **"Agent autopilot cannot connect"*
 window of their own. `open apis/` holds what every one needs (the search box); in `user-accessible-apis/` is one folder
 per API (`wikimedia commons api/`, `openverse api/`, `lottiefiles api/`, `hugging face spaces api/`, `renderer apis/`) with what that API needs, and in its
 `user-accessible-api-functionalities/` one folder per thing it gives (`pictures/`, `videos/`, `sounds/`, `animations/`).
-All of theirs is in there: code, styles, web addresses (`settings.txt`), Connections cards and logos. Take out an API or
+All of theirs is in there: code, styles, web addresses and Connections cards (`resources/configs/`) and logos. Take out an API or
 one functionality and its card under **Online libraries**, its **Generate** choice and its Connections card are gone;
 files already saved from it stay (saved animations still play). A folder only loads from its proper place; put
 elsewhere it's ignored. See `open apis/README.md`.

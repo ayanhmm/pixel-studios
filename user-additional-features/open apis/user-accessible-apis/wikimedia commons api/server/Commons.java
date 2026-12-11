@@ -15,7 +15,7 @@ import java.util.Map;
 
 /**
  * What the two Wikimedia Commons folders (pictures, videos) share: its address ({@code commonsApi}, in this folder's
- * settings.txt), the search with its licences and filters, and reading a result. The studio itself has none of it.
+ * its config file), the search with its licences and filters, and reading a result. The studio itself has none of it.
  *
  * <p>GET /api/commons/search?q=&amp;type=svg|photo|png|any|video&amp;shape=any|tall|wide|square&amp;license=&amp;logos=1&amp;offset=
  * and the narrower filters Commons' own search understands: quality=quality|featured, minw=, minh= (pixels), cat= (a
@@ -136,7 +136,7 @@ public final class Commons {
     public static Resp search(Map<String, String> q) {
         String words = q.getOrDefault(Keys.Q, "").strip();
         if (words.isEmpty() || words.length() > 200) return Resp.err(400, "Type what to search for.");
-        if (api().isEmpty()) return Resp.err(400, "commonsApi isn't set in settings.txt.");
+        if (api().isEmpty()) return Resp.err(400, "commonsApi isn't set in the Wikimedia Commons add-on's addresses.json.");
         String type = List.of("svg", "photo", "png", "any", "video").contains(q.getOrDefault(Keys.TYPE, "")) ? q.get(Keys.TYPE) : "svg";
         String shape = List.of("tall", "wide", "square").contains(q.getOrDefault(Keys.SHAPE, "")) ? q.get(Keys.SHAPE) : "any";
         // which licences: free (CC0, public domain, CC BY; the default), nocredit (CC0 and public domain), one of cc0 | pd |

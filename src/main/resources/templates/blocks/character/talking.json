@@ -1,0 +1,41 @@
+{
+  "id": "talking",
+  "kind": "character",
+  "order": 200,
+  "name": "Talking",
+  "motion": "talk",
+  "note": "Fades in and talks: a rigged SVG character's mouth moves with the narration, it blinks and nods. A picture just fades in.",
+  "settings": [
+    {
+      "key": "delay",
+      "label": "Starts after",
+      "type": "number",
+      "default": 0.3,
+      "min": 0,
+      "max": 5,
+      "step": 0.1,
+      "unit": "s"
+    },
+    {
+      "key": "nod",
+      "label": "Nods while talking",
+      "type": "number",
+      "default": 3,
+      "min": 0,
+      "max": 10,
+      "step": 0.5,
+      "unit": "°"
+    },
+    {
+      "key": "blink",
+      "label": "Blinks every",
+      "type": "number",
+      "default": 3.6,
+      "min": 1.5,
+      "max": 10,
+      "step": 0.1,
+      "unit": "s"
+    }
+  ],
+  "instruction": "Characters: each fades in at its place over 0.5 s, starting {delay} s in. A rigged SVG character blinks every {blink} s (eyes squeezed shut for a moment). The first character speaks the narration: while each word is said its mouth opens and closes about four times a second (ps-mouth-open shown, ps-mouth-closed hidden, alternating), and its head tilts up to {nod}° either way every 1.4 s. A picture character (not rigged) only fades in."
+}

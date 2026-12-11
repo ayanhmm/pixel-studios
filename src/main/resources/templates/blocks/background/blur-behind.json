@@ -1,0 +1,40 @@
+{
+  "id": "blur-behind",
+  "kind": "background",
+  "order": 120,
+  "name": "Blurred behind",
+  "motion": "blur",
+  "note": "The place picture softly blurred, so the characters and text stand out.",
+  "settings": [
+    {
+      "key": "picture",
+      "label": "Picture",
+      "type": "image",
+      "default": ""
+    },
+    {
+      "key": "blur",
+      "label": "Blur",
+      "type": "number",
+      "default": 8,
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "key": "dim",
+      "label": "Darken",
+      "type": "number",
+      "default": 25,
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "unit": "%"
+    }
+  ],
+  "instruction": "Background: the scene's place picture (or library picture {picture}, if set) covers the frame, blurred by {blur} px (at 1080 px frame width) and darkened by {dim}%, so characters and text stand out. It does not move.",
+  "needs": {
+    "place": true
+  }
+}

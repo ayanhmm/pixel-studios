@@ -1,0 +1,10 @@
+{
+  "id": "camera-still",
+  "kind": "camera",
+  "order": 320,
+  "name": "Still",
+  "motion": "still",
+  "note": "No camera move.",
+  "settings": [],
+  "instruction": "Camera: no move."
+}

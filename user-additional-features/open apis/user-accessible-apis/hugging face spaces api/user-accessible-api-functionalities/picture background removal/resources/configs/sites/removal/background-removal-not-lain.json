@@ -1,0 +1,17 @@
+{
+  "id": "background-removal-not-lain",
+  "name": "Background Removal (not-lain)",
+  "url": "https://huggingface.co/spaces/not-lain/background-removal",
+  "description": "BiRefNet as a popular free Space (MIT); Gradio API without an account. Running when checked.",
+  "plan": "free",
+  "domains": [
+    "huggingface.co",
+    "hf.space"
+  ],
+  "order": 20,
+  "kind": "background-removal",
+  "type": "api",
+  "testUrl": "https://huggingface.co/api/spaces/not-lain/background-removal",
+  "status": "running",
+  "checkedOn": "2026-11-29"
+}

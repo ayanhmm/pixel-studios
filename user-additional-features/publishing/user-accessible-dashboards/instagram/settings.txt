@@ -1,9 +1,0 @@
-# Publishing to Instagram: its outside addresses (never in the code). One setting per line: name = value.
-# A line with the same name in Pixel Studios/settings.txt wins. Restart Pixel Studios after changing this file.
-
-# Instagram's official API addresses (Instagram API with Facebook Login). Change them only if Meta moves them.
-# Each Graph API version stops working about two years after release: v26.0 came out 2026-07-29.
-# Check https://developers.facebook.com/docs/graph-api/changelog/versions once a year and raise it.
-graphApi = https://graph.facebook.com
-graphUpload = https://rupload.facebook.com/ig-api-upload
-graphVersion = v26.0

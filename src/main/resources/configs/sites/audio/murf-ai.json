@@ -1,0 +1,12 @@
+{
+  "id": "murf-ai",
+  "name": "Murf AI",
+  "url": "https://murf.ai",
+  "description": "Voice: polished studio voiceovers. The free tier is preview only (no downloads, no commercial use), so treat it as paid.",
+  "plan": "paid",
+  "domains": [],
+  "order": 710,
+  "kind": "audio",
+  "type": "website",
+  "checkedOn": "2026-11-27"
+}

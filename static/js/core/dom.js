@@ -4,7 +4,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 // A link's address for href: only web (http, https), mail and the studio's own (/…, #…) addresses; anything else
 // (javascript:, data:…) becomes "#" (code review 2026-12-02 #9: addresses from Openverse and Commons went in as given)
 const safeHref = (u) => { const t = String(u ?? "").trim(); return esc(/^(https?:\/\/|mailto:|\/(?!\/)|#)/i.test(t) ? t : "#"); };
-// (code review 2026-12-08 #47) a link to an outside site whose address is in a settings.txt (an add-on's, given in S.config): its host as the words
+// (code review 2026-12-08 #47) a link to an outside site whose address is in a config file (an add-on's, given in S.config): its host as the words
 const outLink = (u) => { try { return `<a href="${safeHref(u)}" target="_blank" rel="noopener" class="small">${esc(new URL(u).host)} ↗</a>`; } catch { return ""; } };
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let S = { sites: [], projects: [], reels: [], connections: {}, config: {} };

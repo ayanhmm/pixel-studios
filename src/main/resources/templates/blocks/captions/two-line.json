@@ -1,0 +1,33 @@
+{
+  "id": "two-line",
+  "kind": "captions",
+  "order": 300,
+  "name": "Two-line subtitles",
+  "motion": "subtitles",
+  "note": "Plain subtitles, two lines at a time.",
+  "settings": [
+    {
+      "key": "font",
+      "label": "Font",
+      "type": "font",
+      "default": "arial-bold"
+    },
+    {
+      "key": "colour",
+      "label": "Colour",
+      "type": "colour",
+      "default": "#ffffff"
+    },
+    {
+      "key": "size",
+      "label": "Size",
+      "type": "number",
+      "default": 3.5,
+      "min": 2,
+      "max": 10,
+      "step": 0.5,
+      "unit": "% of height"
+    }
+  ],
+  "instruction": "Captions: plain subtitles, at most two lines at a time, 6% above the bottom on a translucent dark box, in font {font}, colour {colour}, height {size}% of the frame height; each line shows while it is spoken."
+}

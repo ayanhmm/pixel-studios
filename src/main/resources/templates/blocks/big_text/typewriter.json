@@ -1,0 +1,43 @@
+{
+  "id": "typewriter",
+  "kind": "big_text",
+  "order": 240,
+  "name": "Typewriter",
+  "motion": "type",
+  "note": "Letters appear one by one.",
+  "settings": [
+    {
+      "key": "font",
+      "label": "Font",
+      "type": "font",
+      "default": "courier-bold"
+    },
+    {
+      "key": "colour",
+      "label": "Colour",
+      "type": "colour",
+      "default": "#ffffff"
+    },
+    {
+      "key": "size",
+      "label": "Size",
+      "type": "number",
+      "default": 6,
+      "min": 3,
+      "max": 16,
+      "step": 0.5,
+      "unit": "% of height"
+    },
+    {
+      "key": "speed",
+      "label": "Letters a second",
+      "type": "number",
+      "default": 18,
+      "min": 4,
+      "max": 60,
+      "step": 1,
+      "unit": ""
+    }
+  ],
+  "instruction": "Big text: the scene's on-screen text in font {font}, colour {colour}, height {size}% of the frame height. It appears letter by letter at {speed} letters a second, starting 0.3 s into the scene, and stays."
+}

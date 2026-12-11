@@ -1,0 +1,17 @@
+{
+  "id": "dramatic-moment",
+  "order": 50,
+  "name": "Dramatic moment",
+  "note": "One character, the camera moving in on the face; for the line that matters.",
+  "slots": {
+    "layout": "one-centre",
+    "background": "blur-behind",
+    "character": "breathe",
+    "things": "things-corners",
+    "big_text": "no-text",
+    "captions": "karaoke-bar",
+    "camera": "zoom-on-face",
+    "transition": "flash",
+    "sound": "tense"
+  }
+}

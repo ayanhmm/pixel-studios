@@ -1,0 +1,17 @@
+{
+  "id": "subtitlebee",
+  "name": "SubtitleBee",
+  "url": "https://subtitlebee.com",
+  "description": "One video a month to try, but downloading without a watermark needs a paid plan.",
+  "plan": "paid",
+  "domains": [],
+  "order": 370,
+  "kind": "captions",
+  "type": "website",
+  "checkedOn": "2026-11-27",
+  "limits": {
+    "count": 1,
+    "per": "month",
+    "note": "One video a month to try."
+  }
+}

@@ -18,7 +18,7 @@ import java.util.function.Consumer;
 
 /** YouTube through the YouTube Data API v3: Google sign-in ("Desktop app" OAuth with PKCE) once per channel, all channels
  *  sharing one Google Cloud app ({@link YouTubeSignIn#client()}, user-data/youtube-client.json); resumable chunked uploads; stats.
- *  Its addresses are in this add-on's settings.txt. */
+ *  Its addresses are in this add-on's resources/configs/addresses.json. */
 public final class YouTube {
     private YouTube() {}
 

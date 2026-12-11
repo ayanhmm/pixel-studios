@@ -1,0 +1,34 @@
+{
+  "id": "two-facing",
+  "kind": "layout",
+  "order": 40,
+  "name": "Two characters facing",
+  "motion": "two",
+  "note": "Two characters facing each other, one each side.",
+  "settings": [
+    {
+      "key": "size",
+      "label": "Character size",
+      "type": "number",
+      "default": 52,
+      "min": 30,
+      "max": 90,
+      "step": 1,
+      "unit": "% of height"
+    },
+    {
+      "key": "gap",
+      "label": "Space between",
+      "type": "number",
+      "default": 30,
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "%"
+    }
+  ],
+  "instruction": "Frame: the place picture behind everything. Two characters face each other: the first on the left, the second on the right and mirrored horizontally so they face inward. Their centres are {gap}% of the frame width apart (each 10% further out from the middle than half of that), feet 3% above the bottom edge, each {size}% of the frame height tall.",
+  "needs": {
+    "characters": 2
+  }
+}

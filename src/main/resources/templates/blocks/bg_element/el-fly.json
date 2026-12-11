@@ -1,0 +1,100 @@
+{
+  "id": "el-fly",
+  "kind": "bg_element",
+  "order": 550,
+  "name": "Flying across",
+  "motion": "fly",
+  "note": "Crosses the sky again and again, bobbing a little: birds, a plane, bats.",
+  "settings": [
+    {
+      "key": "count",
+      "label": "How many",
+      "type": "number",
+      "default": 3,
+      "min": 1,
+      "max": 20,
+      "step": 1
+    },
+    {
+      "key": "size",
+      "label": "Size",
+      "type": "number",
+      "default": 7,
+      "min": 2,
+      "max": 80,
+      "step": 1,
+      "unit": "% wide"
+    },
+    {
+      "key": "y_from",
+      "label": "Down from",
+      "type": "number",
+      "default": 8,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "y_to",
+      "label": "Down to",
+      "type": "number",
+      "default": 38,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "duration",
+      "label": "Crosses in",
+      "type": "number",
+      "default": 9,
+      "min": 2,
+      "max": 60,
+      "step": 0.5,
+      "unit": "s"
+    },
+    {
+      "key": "direction",
+      "label": "Goes",
+      "type": "select",
+      "default": "left to right",
+      "options": [
+        "left to right",
+        "right to left"
+      ]
+    },
+    {
+      "key": "amount",
+      "label": "Bobs",
+      "type": "number",
+      "default": 2,
+      "min": 0,
+      "max": 10,
+      "step": 0.5,
+      "unit": "%"
+    },
+    {
+      "key": "mirror",
+      "label": "Picture",
+      "type": "select",
+      "default": "as drawn",
+      "options": [
+        "as drawn",
+        "mirrored"
+      ]
+    },
+    {
+      "key": "opacity",
+      "label": "Seen",
+      "type": "number",
+      "default": 100,
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    }
+  ],
+  "instruction": "Background element: {count} cop(ies) of the element's picture, each about {size}% of the frame's width (a little bigger or smaller each), {opacity}% seen, fly across the frame {direction}, each crossing in about {duration} s at a height within {y_from}–{y_to}% down, bobbing up and down {amount}% as they go; they start at different moments and loop all through the scene (picture {mirror}; mirrored again when flying right to left)."
+}

@@ -1,0 +1,35 @@
+{
+  "id": "one-centre",
+  "kind": "layout",
+  "order": 20,
+  "name": "One character, centre",
+  "motion": "one-centre",
+  "note": "One character in the middle, in front of the place.",
+  "settings": [
+    {
+      "key": "size",
+      "label": "Character size",
+      "type": "number",
+      "default": 62,
+      "min": 30,
+      "max": 95,
+      "step": 1,
+      "unit": "% of height"
+    },
+    {
+      "key": "text_at",
+      "label": "Big text at",
+      "type": "select",
+      "default": "top",
+      "options": [
+        "top",
+        "middle",
+        "bottom"
+      ]
+    }
+  ],
+  "instruction": "Frame: the place picture behind everything. One character (the scene's first character) stands centred horizontally, feet 3% above the bottom edge, its height {size}% of the frame height, keeping its own proportions. The big text sits in the {text_at} third, centred, never covering the character's face (the top 30% of the character).",
+  "needs": {
+    "characters": 1
+  }
+}

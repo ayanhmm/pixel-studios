@@ -1,0 +1,17 @@
+{
+  "id": "hpsv2",
+  "name": "HPSv2",
+  "url": "https://huggingface.co/spaces/xswu/HPSv2",
+  "description": "Images: Human Preference Score v2 for a picture and its prompt. Not running when checked.",
+  "notes": "A free Hugging Face Space: it can sleep, move or break.",
+  "plan": "free",
+  "domains": [
+    "huggingface.co",
+    "hf.space"
+  ],
+  "order": 50,
+  "kind": "scoring",
+  "type": "website",
+  "status": "not running",
+  "checkedOn": "2026-11-28"
+}

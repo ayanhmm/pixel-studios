@@ -1,0 +1,22 @@
+{
+  "id": "wan-alibaba",
+  "name": "Wan (Alibaba)",
+  "url": "https://wan.video/",
+  "freePlan": "Alibaba's own site for the Wan models; free credits (check the site).",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 150,
+  "kind": "video",
+  "type": "website",
+  "limits": {
+    "count": 5,
+    "per": "day",
+    "note": "Free credits; estimate, check the site."
+  },
+  "watermarks": {
+    "areas": [],
+    "note": "No information found for wan.video.",
+    "times": [],
+    "times_note": "Nothing documented."
+  }
+}

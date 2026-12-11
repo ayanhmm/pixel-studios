@@ -1,0 +1,110 @@
+{
+  "id": "el-sway",
+  "kind": "bg_element",
+  "order": 620,
+  "name": "Swaying",
+  "motion": "sway",
+  "note": "Rocks to and fro from its foot: trees, grass, flowers, a flag.",
+  "settings": [
+    {
+      "key": "count",
+      "label": "How many",
+      "type": "number",
+      "default": 3,
+      "min": 1,
+      "max": 20,
+      "step": 1
+    },
+    {
+      "key": "size",
+      "label": "Size",
+      "type": "number",
+      "default": 24,
+      "min": 2,
+      "max": 80,
+      "step": 1,
+      "unit": "% wide"
+    },
+    {
+      "key": "x_from",
+      "label": "Across from",
+      "type": "number",
+      "default": 5,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "x_to",
+      "label": "Across to",
+      "type": "number",
+      "default": 95,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "y_from",
+      "label": "Down from",
+      "type": "number",
+      "default": 70,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "y_to",
+      "label": "Down to",
+      "type": "number",
+      "default": 85,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "duration",
+      "label": "Sways every",
+      "type": "number",
+      "default": 3.5,
+      "min": 0.5,
+      "max": 20,
+      "step": 0.5,
+      "unit": "s"
+    },
+    {
+      "key": "amount",
+      "label": "Leans",
+      "type": "number",
+      "default": 4,
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "°"
+    },
+    {
+      "key": "mirror",
+      "label": "Picture",
+      "type": "select",
+      "default": "as drawn",
+      "options": [
+        "as drawn",
+        "mirrored"
+      ]
+    },
+    {
+      "key": "opacity",
+      "label": "Seen",
+      "type": "number",
+      "default": 100,
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    }
+  ],
+  "instruction": "Background element: {count} cop(ies) of the element's picture, each about {size}% of the frame's width (a little bigger or smaller each), {opacity}% seen, standing within {x_from}–{x_to}% across and {y_from}–{y_to}% down (their middles), each rocking {amount}° to each side from its bottom every {duration} s, at its own moment, all through the scene (picture {mirror})."
+}

@@ -1,8 +1,0 @@
-# Picture background removal through Hugging Face Spaces: their Connections cards. Checked 2026-11-29.
-# Read with the studio's settings.txt (a line of the same name and API there wins). Change an address here; restart the
-# studio. The format is explained in the studio's settings.txt, above "site catalog".
-
-removalapi = BiRefNet | https://huggingface.co/spaces/ZhengPeng7/BiRefNet_demo | The most accurate open model (MIT licence), as a free Hugging Face Space: its Gradio API answers without an account (the page's "Use via API"). Running when checked; free GPU time is limited. | huggingface.co,hf.space | free | https://huggingface.co/api/spaces/ZhengPeng7/BiRefNet_demo
-removalapi = Background Removal (not-lain) | https://huggingface.co/spaces/not-lain/background-removal | BiRefNet as a popular free Space (MIT); Gradio API without an account. Running when checked. | huggingface.co,hf.space | free | https://huggingface.co/api/spaces/not-lain/background-removal
-removalapi = RemBG | https://huggingface.co/spaces/KenjieDec/RemBG | rembg's open models (u2net, isnet) as a free Space; Gradio API without an account. Running when checked. | huggingface.co,hf.space | free | https://huggingface.co/api/spaces/KenjieDec/RemBG
-removalapi = BRIA RMBG 2.0 | https://huggingface.co/spaces/briaai/BRIA-RMBG-2.0 | Very good on hair and edges, but its model is for non-commercial use only: not for monetised videos. Free Space, Gradio API without an account. Running when checked. | huggingface.co,hf.space | free | https://huggingface.co/api/spaces/briaai/BRIA-RMBG-2.0

@@ -44,7 +44,7 @@ public final class Net {
     }
 
     /** (code review 2026-12-08 #47) A file from an open API: https only (plain http, this Mac and a private network only on
-     *  the API's own server, api: a stand-in or a mirror set in settings.txt), redirects followed here (at most 5), each
+     *  the API's own server, api: a stand-in or a mirror set in a config file), redirects followed here (at most 5), each
      *  checked the same way. A refused address is an IllegalArgumentException whose message says why (answered as 400). */
     public static HttpResponse<java.io.InputStream> fetchFile(String url, String api, Map<String, String> headers, Duration timeout)
             throws IOException, InterruptedException {

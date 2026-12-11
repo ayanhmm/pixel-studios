@@ -1,0 +1,17 @@
+{
+  "id": "veed",
+  "name": "VEED",
+  "url": "https://www.veed.io/tools/auto-subtitle-generator-online",
+  "description": "Free: 10 minutes of auto-subtitles a month and unlimited exports, but a VEED watermark and reportedly 720p.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 330,
+  "kind": "captions",
+  "type": "website",
+  "checkedOn": "2026-11-27",
+  "limits": {
+    "count": 10,
+    "per": "month",
+    "note": "10 minutes of auto-subtitles a month."
+  }
+}

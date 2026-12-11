@@ -1,0 +1,30 @@
+{
+  "id": "google-flow-veo",
+  "name": "Google Flow (Veo)",
+  "url": "https://labs.google/fx/tools/flow",
+  "freePlan": "50 free credits a day; enough for Veo Fast clips, not the top Veo model. Can add sound.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 130,
+  "kind": "video",
+  "type": "website",
+  "limits": {
+    "count": 5,
+    "per": "day",
+    "note": "50 free credits a day: about 5 Veo Fast clips (estimate)."
+  },
+  "watermarks": {
+    "areas": [
+      {
+        "label": "Veo",
+        "x": 85,
+        "y": 95,
+        "w": 11,
+        "h": 3
+      }
+    ],
+    "note": "Well documented: a small, pale \"Veo\" mark in the bottom-right on every plan except AI Ultra (plus an invisible SynthID mark that can't be cropped). The size is an estimate.",
+    "times": [],
+    "times_note": "No timed mark: a constant small Veo mark bottom-right (plus invisible SynthID)."
+  }
+}

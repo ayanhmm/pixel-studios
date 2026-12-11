@@ -1,5 +1,0 @@
-# Accuracy scores through Hugging Face Spaces: its Connections card (Connections > Scoring).
-# Read with the studio's settings.txt (a line of the same name and API there wins). Change an address here; restart the
-# studio. The format is explained in the studio's settings.txt, above "site catalog".
-
-scoringapi = Hugging Face Spaces API | https://huggingface.co/docs/hub/spaces-sdks-gradio | Images, Video, Audio: every public Hugging Face Space (a Gradio app, like the scorers above) also answers a free API with no account: its page's "Use via API" link lists the calls (for example with the gradio_client Python package). Free GPU time is limited per day. | huggingface.co,hf.space | free | https://huggingface.co/api/spaces?search=clipscore&limit=1

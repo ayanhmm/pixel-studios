@@ -1,0 +1,23 @@
+{
+  "id": "klap",
+  "name": "Klap",
+  "url": "https://klap.app/",
+  "description": "One trial video; downloading and posting clips needs a paid plan.",
+  "plan": "paid",
+  "domains": [],
+  "order": 300,
+  "kind": "clipping",
+  "type": "website",
+  "checkedOn": "2026-11-26",
+  "limits": {
+    "count": 1,
+    "per": "month",
+    "note": "One trial video."
+  },
+  "watermarks": {
+    "areas": [],
+    "note": "Disputed: Klap says it never adds a watermark; one review says the free test video has one.",
+    "times": [],
+    "times_note": "Nothing timed reported."
+  }
+}

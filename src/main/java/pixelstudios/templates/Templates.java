@@ -10,6 +10,7 @@ import pixelstudios.config.Config;
 import pixelstudios.util.U;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,11 +20,11 @@ import java.util.Map;
  *
  * <p>A <b>block</b> is a style and motion preset of one kind (a layout, background, character move, big text, captions,
  * camera move, transition or sound), never a picture: pictures come from the scene's story items. Built-in blocks are
- * part of the app (templates/blocks.json); the owner's own are copies with their own values, one file each in
+ * part of the app (src/main/resources/templates/blocks/&lt;kind&gt;/&lt;id&gt;.json); the owner's own are copies with their own values, one file each in
  * user-data/templates/blocks/&lt;kind&gt;/&lt;id&gt;.json: {id, kind, base (the built-in block it moves like), name, note, values}.
  *
  * <p>A <b>template</b> picks one block per slot and may set their settings for itself: {id, name, note, slots: {kind:
- * block id}, settings: {kind: {key: value}}}. Built-in ones are in templates/templates.json; the owner's in
+ * block id}, settings: {kind: {key: value}}}. Built-in ones are in src/main/resources/templates/templates/&lt;id&gt;.json; the owner's in
  * user-data/templates/templates/&lt;id&gt;.json. What a template <b>needs</b> (characters, a place picture, on-screen
  * text) is worked out from its blocks, and each scene is checked against it.
  *
@@ -39,7 +40,8 @@ public final class Templates {
      *  gives pictures to; not a slot: a template has a list of them, {@link #elementsError}). */
     public static final String ELEMENT = "bg_element";
     static final List<String> BLOCK_KINDS = java.util.stream.Stream.concat(SLOTS.stream(), java.util.stream.Stream.of(ELEMENT)).toList();
-    private static Map<String, Object> builtinFile, builtinTemplatesFile;
+    private static Map<String, Object> kindsFile;
+    private static List<Map<String, Object>> builtinBlockList, builtinTemplateList;
     private static boolean loaded;
     /** The block a slot gets in a template made before that slot existed (things: small in the corners, as they were). */
     static final Map<String, String> SLOT_DEFAULTS = Map.of("things", "things-corners");
@@ -48,19 +50,32 @@ public final class Templates {
     public static Path blockPath(String kind, String id) { return TemplateDao.blockFile(kind, id); }
     public static Path templatePath(String id) { return TemplateDao.templateFile(id); }
 
-    private static Map<String, Object> readApp(String name) {
-        return StoreFiles.readJson(Config.APP.resolve("templates").resolve(name), U.obj());
+    /** One set of blocks and templates, the app's or the owner's: blocks/&lt;kind&gt;/&lt;id&gt;.json and templates/&lt;id&gt;.json. */
+    private static void readSet(Path root, Map<String, Map<String, Object>> blocks, Map<String, Map<String, Object>> templates) {
+        for (String kind : BLOCK_KINDS) StoreLoader.loadDir(root.resolve("blocks").resolve(kind), blocks);
+        StoreLoader.loadDir(root.resolve("templates"), templates);
+    }
+
+    /** Built-in ones as their files' "order" puts them (it only sorts: it is not part of the block or template). */
+    private static List<Map<String, Object>> inOrder(Map<String, Map<String, Object>> read) {
+        List<Map<String, Object>> out = new ArrayList<>(read.values());
+        out.sort(Comparator.comparingDouble(x -> U.num(x, "order")));
+        out.forEach(x -> x.remove("order"));
+        return out;
     }
 
     /** The owner's blocks and templates, read once (then kept in step with every change). */
     public static synchronized void load() {
         if (loaded) return;
         loaded = true;
-        builtinFile = readApp("blocks.json");
-        builtinTemplatesFile = readApp("templates.json");
-        for (String kind : BLOCK_KINDS) StoreLoader.loadDir(dir().resolve("blocks").resolve(kind), TemplateData.MY_BLOCKS);
-        StoreLoader.loadDir(dir().resolve("templates"), TemplateData.MY_TEMPLATES);
-        for (Map<String, Object> t : U.maps(builtinTemplatesFile.get(Keys.TEMPLATES))) fillSlots(t);
+        Path app = Config.APP.resolve("src/main/resources/templates");
+        kindsFile = StoreFiles.readJson(app.resolve("kinds.json"), U.obj());
+        Map<String, Map<String, Object>> blocks = new LinkedHashMap<>(), templates = new LinkedHashMap<>();
+        readSet(app, blocks, templates);
+        builtinBlockList = inOrder(blocks);
+        builtinTemplateList = inOrder(templates);
+        readSet(dir(), TemplateData.MY_BLOCKS, TemplateData.MY_TEMPLATES);
+        for (Map<String, Object> t : builtinTemplateList) fillSlots(t);
         for (Map<String, Object> t : TemplateData.MY_TEMPLATES.values()) fillSlots(t);
     }
 
@@ -85,8 +100,8 @@ public final class Templates {
     static List<Object> tagsOf(String id) { return U.list(tagsMap().get(id)); }
     private static Map<String, Object> withTags(Map<String, Object> x) { if (x != null) x.put(Keys.TAGS, tagsOf(U.str(x, Keys.ID))); return x; }
 
-    static List<Map<String, Object>> builtinBlocks() { load(); return U.maps(builtinFile.get(Keys.BLOCKS)); }
-    static List<Map<String, Object>> builtinTemplates() { load(); return U.maps(builtinTemplatesFile.get(Keys.TEMPLATES)); }
+    static List<Map<String, Object>> builtinBlocks() { load(); return builtinBlockList; }
+    static List<Map<String, Object>> builtinTemplates() { load(); return builtinTemplateList; }
 
     public static Map<String, Object> builtinBlock(String id) {
         for (Map<String, Object> b : builtinBlocks()) if (U.str(b, Keys.ID).equals(id)) return b;
@@ -188,6 +203,6 @@ public final class Templates {
     /** For /state: the kinds of block, every block and every template. */
     public static Map<String, Object> out() {
         load();
-        return U.obj(TemplateKeys.KINDS, builtinFile.get(TemplateKeys.KINDS), Keys.BLOCKS, allBlocks(), Keys.TEMPLATES, allTemplates());
+        return U.obj(TemplateKeys.KINDS, kindsFile.get(TemplateKeys.KINDS), Keys.BLOCKS, allBlocks(), Keys.TEMPLATES, allTemplates());
     }
 }

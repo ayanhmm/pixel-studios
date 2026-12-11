@@ -2,7 +2,7 @@ package pixelstudios.addons.openapis.lottiefiles.animations;
 
 import pixelstudios.config.Config;
 
-/** LottieFiles' lines in settings.txt. Empty when its line is missing. */
+/** LottieFiles' lines in addresses.json. Empty when its line is missing. */
 public final class LottieSettings {
     private LottieSettings() {}
 

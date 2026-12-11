@@ -23,7 +23,7 @@ import java.util.Map;
  * Per-site extras for the catalog: a <b>limit</b> (how many generations a plan allows, e.g. 6 a day), how many were
  * <b>used</b> in that time, and the site's <b>icon</b>.
  *
- * <p>Limits come from defaults/site-limits.json (estimated from each free plan); the owner's own (for a subscription)
+ * <p>Limits come from each built-in site's config file ("limits", estimated from each free plan); the owner's own (for a subscription)
  * are kept in user-data/catalog/site-settings/&lt;id&gt;.json. {count: 0} means no limit. Usage is every video, captioned version
  * or picture that arrived from the site, plus what the owner adds by hand, in user-data/catalog/site-usage/&lt;id&gt;.json.
  * Icons: the owner's own (user-data/catalog/site-icons/), else the site's logo kept with the app (static/site-logos/&lt;id&gt;.png) or with its add-on (logos/).
@@ -32,23 +32,15 @@ public final class Sites {
     private Sites() {}
 
     public static final List<String> PERIODS = List.of("hour", "day", "week", "month");
-    private static Map<String, Object> defaults;
 
     static Path settingsPath(String id) { return SiteDao.settingsFile(id); }
     static Path usagePath(String id) { return SiteDao.usageFile(id); }
-
-    static synchronized Map<String, Object> limitDefaults() {
-        if (defaults == null) {
-            defaults = StoreFiles.readJson(Config.DEFAULTS.resolve("site-limits.json"), new LinkedHashMap<>());
-        }
-        return defaults;
-    }
 
     /** The limit that applies: {count, per, note?}; count 0 = none. */
     public static Map<String, Object> limit(String id) {
         Map<String, Object> own = SiteSettings.limit(id);
         if (!own.isEmpty()) return own;
-        Map<String, Object> d = U.map(limitDefaults().get(id));
+        Map<String, Object> d = U.map(Config.siteLimits().get(id));
         return d.isEmpty() ? U.obj(Keys.COUNT, 0L, ConnectionKeys.PER, "day") : d;
     }
 
@@ -128,7 +120,7 @@ public final class Sites {
     public static void addOut(String id, Map<String, Object> o) {
         Map<String, Object> l = limit(id);
         o.put(ConnectionKeys.LIMIT, l);
-        o.put(ConnectionKeys.LIMIT_DEFAULT, limitDefaults().containsKey(id) ? limitDefaults().get(id) : U.obj(Keys.COUNT, 0L, ConnectionKeys.PER, "day"));
+        o.put(ConnectionKeys.LIMIT_DEFAULT, Config.siteLimits().containsKey(id) ? Config.siteLimits().get(id) : U.obj(Keys.COUNT, 0L, ConnectionKeys.PER, "day"));
         o.put(ConnectionKeys.LIMIT_OWN, !SiteSettings.limit(id).isEmpty());
         o.put(Keys.USED, used(id, U.str(l, ConnectionKeys.PER).isEmpty() ? "day" : U.str(l, ConnectionKeys.PER)));
         String own = SiteSettings.icon(id);

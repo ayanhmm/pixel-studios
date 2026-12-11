@@ -29,7 +29,7 @@ final class BuilderPreviewTests {
         Files.writeString(pv.resolve("new.glb"), "glTF new");
         Files.setLastModifiedTime(pv.resolve("old.glb"), FileTime.fromMillis(System.currentTimeMillis() - 2 * 86400_000L));
         Map<String, String> env = Map.of("PIXEL_STUDIOS_DATA", data.toString(), "PIXEL_STUDIOS_PORT", String.valueOf(port),
-                "PIXEL_STUDIOS_SETTINGS", ctx.tmp().resolve("settings.txt").toString());
+                "PIXEL_STUDIOS_CONFIGS", ctx.tmp().resolve("configs").toString());
         Process proc = Proc.start(data.getParent().resolve("previews-server.log"), env, "./run.sh");
         try {
             Api.waitFor(() -> Api.callOn(port, "GET", "/api/state", null).status() == 200 || !proc.isAlive(), "previews server start", 120);

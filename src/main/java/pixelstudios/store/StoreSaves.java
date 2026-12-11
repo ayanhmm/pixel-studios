@@ -53,7 +53,7 @@ public final class StoreSaves {
         // examples in Captions & hashtags, once (removing them doesn't bring them back)
         Map<String, Object> st = U.clean(StoreFiles.readJson(Store.settingsPath(), Map.of()));
         if (!U.truthy(st, Keys.LIBRARY_EXAMPLES)) {
-            for (Object o : U.list(U.map(StoreFiles.readJson(Config.DEFAULTS.resolve("library.json"), Map.of())).get(Keys.ITEMS))) {
+            for (Object o : U.list(U.map(StoreFiles.readJson(Config.SEED.resolve("library.json"), Map.of())).get(Keys.ITEMS))) {
                 Map<String, Object> x = new LinkedHashMap<>(U.map(o));
                 Path f = Layout.dir("library").resolve(U.str(x, Keys.ID) + ".json");
                 if (Files.exists(f)) continue;
@@ -68,7 +68,7 @@ public final class StoreSaves {
         // look in the old user-data/projects/, find nothing, and write the examples over the owner's on every start)
         if (!U.truthy(st, Keys.PROJECT_EXAMPLES)) {
             if (StoreLoader.sortedJson(Layout.dir("projects")).isEmpty()) {
-                for (Path f : StoreLoader.sortedJson(Config.DEFAULTS.resolve("projects"))) {
+                for (Path f : StoreLoader.sortedJson(Config.SEED.resolve("projects"))) {
                     Map<String, Object> p = StoreFiles.readJson(f);
                     if (p != null) StoreFiles.writeJson(Store.projectPath(U.str(p, Keys.ID)), U.clean(p));
                 }

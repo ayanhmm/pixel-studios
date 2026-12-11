@@ -1,0 +1,23 @@
+{
+  "id": "caption-punch",
+  "order": 30,
+  "name": "Caption punch",
+  "note": "Big words punching in on colour: hooks, facts, \"Did you know…\".",
+  "slots": {
+    "layout": "text-only",
+    "background": "solid-colour",
+    "character": "still-character",
+    "things": "things-none",
+    "big_text": "punch-centre",
+    "captions": "word-highlight",
+    "camera": "shake",
+    "transition": "flash",
+    "sound": "upbeat"
+  },
+  "settings": {
+    "captions": {
+      "position": "bottom",
+      "highlight": "#ffdf5d"
+    }
+  }
+}

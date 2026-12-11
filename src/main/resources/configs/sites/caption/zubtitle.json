@@ -1,0 +1,17 @@
+{
+  "id": "zubtitle",
+  "name": "Zubtitle",
+  "url": "https://zubtitle.com",
+  "description": "Free: 2 videos a month with a small watermark, reportedly 720p. Simple captions and a headline bar for vertical clips.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 360,
+  "kind": "captions",
+  "type": "website",
+  "checkedOn": "2026-11-27",
+  "limits": {
+    "count": 2,
+    "per": "month",
+    "note": "2 free videos a month."
+  }
+}

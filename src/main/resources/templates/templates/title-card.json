@@ -1,0 +1,26 @@
+{
+  "id": "title-card",
+  "order": 60,
+  "name": "Title / end card",
+  "note": "Title over a colour with a typewriter, for the start or \"follow for more\" at the end.",
+  "slots": {
+    "layout": "text-only",
+    "background": "solid-colour",
+    "character": "still-character",
+    "things": "things-hero",
+    "big_text": "typewriter",
+    "captions": "no-captions",
+    "camera": "pull-out",
+    "transition": "dip-to-black",
+    "sound": "no-music"
+  },
+  "settings": {
+    "big_text": {
+      "size": 8
+    },
+    "background": {
+      "colour": "#0f1020",
+      "colour2": "#28203f"
+    }
+  }
+}

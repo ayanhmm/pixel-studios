@@ -1,0 +1,15 @@
+{
+  "id": "flexclip",
+  "name": "FlexClip",
+  "url": "https://www.flexclip.com/tools/ai-video-background-remover",
+  "description": "AI removes the video background automatically, at 0.4 credit per second of video. The free plan has a few AI credits and 720p exports with FlexClip branding.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 560,
+  "kind": "background-removal",
+  "type": "website",
+  "media": [
+    "video"
+  ],
+  "checkedOn": "2026-11-29"
+}

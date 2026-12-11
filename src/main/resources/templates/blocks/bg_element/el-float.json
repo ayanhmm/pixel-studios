@@ -1,0 +1,100 @@
+{
+  "id": "el-float",
+  "kind": "bg_element",
+  "order": 610,
+  "name": "Floating in place",
+  "motion": "float",
+  "note": "Stays where it is, bobbing gently: a balloon, a floating island, a kite.",
+  "settings": [
+    {
+      "key": "count",
+      "label": "How many",
+      "type": "number",
+      "default": 2,
+      "min": 1,
+      "max": 12,
+      "step": 1
+    },
+    {
+      "key": "size",
+      "label": "Size",
+      "type": "number",
+      "default": 12,
+      "min": 2,
+      "max": 80,
+      "step": 1,
+      "unit": "% wide"
+    },
+    {
+      "key": "x_from",
+      "label": "Across from",
+      "type": "number",
+      "default": 15,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "x_to",
+      "label": "Across to",
+      "type": "number",
+      "default": 85,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "y_from",
+      "label": "Down from",
+      "type": "number",
+      "default": 10,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "y_to",
+      "label": "Down to",
+      "type": "number",
+      "default": 40,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "duration",
+      "label": "Bobs every",
+      "type": "number",
+      "default": 4,
+      "min": 1,
+      "max": 20,
+      "step": 0.5,
+      "unit": "s"
+    },
+    {
+      "key": "amount",
+      "label": "Bobs",
+      "type": "number",
+      "default": 3,
+      "min": 0,
+      "max": 15,
+      "step": 0.5,
+      "unit": "%"
+    },
+    {
+      "key": "opacity",
+      "label": "Seen",
+      "type": "number",
+      "default": 100,
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    }
+  ],
+  "instruction": "Background element: {count} cop(ies) of the element's picture, each about {size}% of the frame's width (a little bigger or smaller each), {opacity}% seen, placed within {x_from}–{x_to}% across and {y_from}–{y_to}% down, each bobbing up and down {amount}% and tilting slightly every {duration} s, at its own moment, all through the scene."
+}

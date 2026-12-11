@@ -1,0 +1,17 @@
+{
+  "id": "captions",
+  "name": "Captions",
+  "url": "https://www.captions.ai",
+  "description": "Strong TikTok/Reels-style captions. Free credits with one template; whether free exports are watermarked has changed, so do a test export.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 350,
+  "kind": "captions",
+  "type": "website",
+  "checkedOn": "2026-11-27",
+  "limits": {
+    "count": 3,
+    "per": "week",
+    "note": "Free credits (estimate)."
+  }
+}

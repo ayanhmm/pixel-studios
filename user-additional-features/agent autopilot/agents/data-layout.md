@@ -31,7 +31,7 @@ media/images/projects/ (project pictures), media/images/ideas/, media/images/thu
 creation-context/README.md   (the developers' handover: what was built and why, status, rules; for people and agents changing the studio's code, not for making videos)
 connections/sites/<site-id>.json   (the owner's own websites and open APIs)   connections/site-marks/<site-id>.json (where a site puts its watermark)   connections/site-settings/, connections/site-usage/, connections/site-icons/
 connections/local-models/<id>.json, connections/local-models/logs/, connections/local-models/tests/   (Connections → Locally hosted entries, what their hosts printed, Test results)
-catalog/blocks/<kind>/<id>.json, catalog/templates/<id>.json, catalog/tags.json   (Catalog → Templates and Template blocks: the owner's own blocks, templates and tags; built-in ones are in the app's templates/ folder)
+catalog/blocks/<kind>/<id>.json, catalog/templates/<id>.json, catalog/tags.json   (Catalog → Templates and Template blocks: the owner's own blocks, templates and tags; built-in ones are in the app's src/main/resources/templates/ folder, one file each)
 models/<name>/   (the owner's local models, one folder each: model files, own packages, host, pixel-host.json; never write here unless asked)
 downloads/ (inbox: the browser saves here)   downloads/<site-id>/<title>--<id>/<video title> - clip <n>.<ext>   (the clip's source_name keeps the site's file name)
 versions/<path>/<time>.json   (last 20 earlier versions of each file)

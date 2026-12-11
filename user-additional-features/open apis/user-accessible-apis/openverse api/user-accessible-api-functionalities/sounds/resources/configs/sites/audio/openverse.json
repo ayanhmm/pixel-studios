@@ -1,0 +1,12 @@
+{
+  "id": "openverse",
+  "name": "Openverse",
+  "url": "https://openverse.org/search/audio",
+  "description": "Music, sound effects and ambience: over 800,000 openly licensed files. Search and save them in Catalog > Audios > Openverse (no account, no key, no limit in the studio). Prefer CC0; CC BY needs a credit line (kept with each file).",
+  "plan": "free",
+  "domains": [],
+  "order": 10,
+  "kind": "audio",
+  "type": "api",
+  "testUrl": "https://api.openverse.org/v1/audio/?q=rain&page_size=1"
+}

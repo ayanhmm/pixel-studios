@@ -1,0 +1,20 @@
+{
+  "id": "birefnet-video-background-removal",
+  "name": "BiRefNet Video Background Removal",
+  "url": "https://huggingface.co/spaces/innova-ai/video-background-removal",
+  "description": "Removes a video's background with BiRefNet (or its lite model) and puts in a colour (green by default), a picture or a video. MIT licence (commercial use is fine); running when checked. Free Space, Gradio API without an account.",
+  "plan": "free",
+  "domains": [
+    "huggingface.co",
+    "hf.space"
+  ],
+  "order": 10,
+  "kind": "background-removal",
+  "type": "api",
+  "media": [
+    "video"
+  ],
+  "testUrl": "https://huggingface.co/api/spaces/innova-ai/video-background-removal",
+  "status": "running",
+  "checkedOn": "2026-11-29"
+}

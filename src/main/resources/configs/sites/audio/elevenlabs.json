@@ -1,0 +1,17 @@
+{
+  "id": "elevenlabs",
+  "name": "ElevenLabs",
+  "url": "https://elevenlabs.io/app/speech-synthesis",
+  "description": "Voice: the best AI voices, plus music and sound effects. Free: about 10 minutes of speech a month, non-commercial and with attribution; monetised videos need Starter (about 6 USD a month).",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 680,
+  "kind": "audio",
+  "type": "website",
+  "checkedOn": "2026-11-27",
+  "limits": {
+    "count": 10,
+    "per": "month",
+    "note": "About 10 minutes of speech a month."
+  }
+}

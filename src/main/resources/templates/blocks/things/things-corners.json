@@ -1,0 +1,107 @@
+{
+  "id": "things-corners",
+  "kind": "things",
+  "order": 490,
+  "name": "Small in the corners",
+  "motion": "corners",
+  "note": "Small props low in the corners, beside the characters: the first left, the second right, a third high on the right.",
+  "settings": [
+    {
+      "key": "size",
+      "label": "How big",
+      "type": "number",
+      "default": 20,
+      "min": 8,
+      "max": 45,
+      "step": 1,
+      "unit": "% of the width"
+    },
+    {
+      "key": "count",
+      "label": "How many",
+      "type": "number",
+      "default": 2,
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "unit": ""
+    },
+    {
+      "key": "enter",
+      "label": "Comes in",
+      "type": "select",
+      "default": "pop",
+      "options": [
+        "pop",
+        "slide",
+        "fade"
+      ]
+    },
+    {
+      "key": "delay",
+      "label": "Comes in at",
+      "type": "number",
+      "default": 0.9,
+      "min": 0,
+      "max": 10,
+      "step": 0.1,
+      "unit": "s"
+    },
+    {
+      "key": "move",
+      "label": "Moves",
+      "type": "select",
+      "default": "auto",
+      "options": [
+        "auto",
+        "still",
+        "float",
+        "sway",
+        "wiggle",
+        "breathe",
+        "spin",
+        "tilt",
+        "pulse"
+      ]
+    },
+    {
+      "key": "amount",
+      "label": "How much",
+      "type": "number",
+      "default": 4,
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "unit": ""
+    },
+    {
+      "key": "backing",
+      "label": "Behind each",
+      "type": "select",
+      "default": "none",
+      "options": [
+        "none",
+        "glow",
+        "card"
+      ]
+    },
+    {
+      "key": "backing_colour",
+      "label": "Backing colour",
+      "type": "colour",
+      "default": "#ffffff"
+    },
+    {
+      "key": "plays",
+      "label": "Animations play",
+      "type": "select",
+      "default": "loop",
+      "options": [
+        "loop",
+        "once",
+        "still"
+      ]
+    }
+  ],
+  "instruction": "Things: up to {count} of the scene's things as small props, each {size}% of the frame width: the first low on the left, the second low on the right, a third high on the right. They come in with a {enter} at {delay} s, one after another. Once in, each keeps moving: {move}, by {amount} of 10 (auto: each thing a different gentle movement: sway, float, breathe; still: none). A thing drawn with named parts (ps-tail, ps-wing-l, ps-eyes…) also moves those parts. Behind each: {backing} (none; glow = a soft {backing_colour} light; card = a rounded {backing_colour} card), so dark pictures show on dark backgrounds. An animated thing plays: {plays} (loop; once = plays once and stops on its last frame; still = holds its fullest frame)."
+}

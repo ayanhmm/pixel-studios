@@ -1,0 +1,43 @@
+{
+  "id": "gold-fade",
+  "kind": "big_text",
+  "order": 230,
+  "name": "Gold, fading in",
+  "motion": "fade",
+  "note": "Gold letters fade in.",
+  "settings": [
+    {
+      "key": "font",
+      "label": "Font",
+      "type": "font",
+      "default": "georgia-bold"
+    },
+    {
+      "key": "colour",
+      "label": "Colour",
+      "type": "colour",
+      "default": "#f2c14e"
+    },
+    {
+      "key": "size",
+      "label": "Size",
+      "type": "number",
+      "default": 7,
+      "min": 3,
+      "max": 16,
+      "step": 0.5,
+      "unit": "% of height"
+    },
+    {
+      "key": "delay",
+      "label": "Starts after",
+      "type": "number",
+      "default": 0.3,
+      "min": 0,
+      "max": 5,
+      "step": 0.1,
+      "unit": "s"
+    }
+  ],
+  "instruction": "Big text: the scene's on-screen text in font {font}, colour {colour}, height {size}% of the frame height, with a soft dark shadow. It fades in while rising 10% of its own height, over 0.8 s, starting {delay} s into the scene, and stays."
+}

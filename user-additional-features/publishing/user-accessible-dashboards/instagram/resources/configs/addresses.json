@@ -1,0 +1,5 @@
+{
+  "graphApi": "https://graph.facebook.com",
+  "graphUpload": "https://rupload.facebook.com/ig-api-upload",
+  "graphVersion": "v26.0"
+}

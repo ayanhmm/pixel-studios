@@ -1,0 +1,17 @@
+{
+  "id": "recraft",
+  "name": "Recraft",
+  "url": "https://www.recraft.ai",
+  "description": "Strong for vector, icon and design-style pictures. Free: about 30 credits a day, but free images are public and can't be used commercially.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 790,
+  "kind": "images",
+  "type": "website",
+  "checkedOn": "2026-11-27",
+  "limits": {
+    "count": 10,
+    "per": "day",
+    "note": "About 30 credits a day (estimate)."
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "id": "walk-in",
+  "kind": "character",
+  "order": 220,
+  "name": "Walk in",
+  "motion": "walk-in",
+  "note": "Walks in from the side (legs and arms swinging, a small bounce in each step), stops at its place and talks. A picture slides in.",
+  "settings": [
+    {
+      "key": "delay",
+      "label": "Starts after",
+      "type": "number",
+      "default": 0.3,
+      "min": 0,
+      "max": 5,
+      "step": 0.1,
+      "unit": "s"
+    },
+    {
+      "key": "from",
+      "label": "Comes from",
+      "type": "select",
+      "default": "left",
+      "options": [
+        "left",
+        "right"
+      ]
+    },
+    {
+      "key": "walk",
+      "label": "Walking takes",
+      "type": "number",
+      "default": 1.8,
+      "min": 0.5,
+      "max": 5,
+      "step": 0.1,
+      "unit": "s"
+    },
+    {
+      "key": "nod",
+      "label": "Nods while talking",
+      "type": "number",
+      "default": 3,
+      "min": 0,
+      "max": 10,
+      "step": 0.5,
+      "unit": "°"
+    },
+    {
+      "key": "blink",
+      "label": "Blinks every",
+      "type": "number",
+      "default": 3.6,
+      "min": 1.5,
+      "max": 10,
+      "step": 0.1,
+      "unit": "s"
+    }
+  ],
+  "instruction": "Characters: each walks in from beyond the {from} edge to its place at an even pace over {walk} s, starting {delay} s in: its legs swing 22° forwards and back every half second, its arms swing the other way, and it bounces 1.5% of its height with every step. Then it stands; a rigged character blinks every {blink} s and the first one speaks the narration (mouth moving through each word, nodding up to {nod}°). A picture character slides in the same way without moving its legs."
+}

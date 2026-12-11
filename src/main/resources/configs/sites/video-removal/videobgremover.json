@@ -1,0 +1,15 @@
+{
+  "id": "videobgremover",
+  "name": "VideoBGRemover",
+  "url": "https://videobgremover.com/",
+  "description": "Removes or replaces video backgrounds, exporting MP4, WebM/MOV with transparency, PNG sequence or GIF, up to 2 hours per video. AI removal is a one-time purchase from 5 USD (credits last a year); a free price check, short previews and a free in-browser green-screen keyer.",
+  "plan": "paid",
+  "domains": [],
+  "order": 550,
+  "kind": "background-removal",
+  "type": "website",
+  "media": [
+    "video"
+  ],
+  "checkedOn": "2026-11-29"
+}

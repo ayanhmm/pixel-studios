@@ -1,0 +1,41 @@
+{
+  "id": "slide-in-right",
+  "kind": "character",
+  "order": 150,
+  "name": "Slide in from the right",
+  "motion": "slide-right",
+  "note": "Slides in from the right edge, then gently bobs.",
+  "settings": [
+    {
+      "key": "delay",
+      "label": "Starts after",
+      "type": "number",
+      "default": 0.4,
+      "min": 0,
+      "max": 5,
+      "step": 0.1,
+      "unit": "s"
+    },
+    {
+      "key": "enter",
+      "label": "Coming in takes",
+      "type": "number",
+      "default": 0.7,
+      "min": 0.1,
+      "max": 3,
+      "step": 0.1,
+      "unit": "s"
+    },
+    {
+      "key": "bob",
+      "label": "Bob while there",
+      "type": "number",
+      "default": 2,
+      "min": 0,
+      "max": 10,
+      "step": 0.5,
+      "unit": "% of height"
+    }
+  ],
+  "instruction": "Characters: each enters from beyond the right edge, sliding to its place in {enter} s (ease-out, slight overshoot), starting {delay} s into the scene; the second character starts 0.25 s after the first. Once in place it bobs gently by {bob}% of its height, one bob every 1.6 s."
+}

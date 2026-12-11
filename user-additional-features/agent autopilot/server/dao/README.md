@@ -8,7 +8,7 @@ Where the add-on's own files are, and reading and writing them. Auto-pilot's are
 - `ApChoices`: the settings, typed.
 - `ChatDao`: `chats/` and `chats/deleted/`.
 - `ScriptInboxDao`: the script inbox, `user-data/work/agent-scripts/` with `done/` and `discarded/`.
-- `PresetDao`: the add-on's `settings.txt`.
+- `PresetDao`: the add-on's `resources/configs/providers.json`.
 
 ## Depends on
 

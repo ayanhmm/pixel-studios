@@ -1,0 +1,18 @@
+{
+  "id": "capcut-video-background-remover",
+  "name": "CapCut video background remover",
+  "url": "https://www.capcut.com/tools/video-background-remover",
+  "description": "AI auto-removal (plus chroma key) in the CapCut web editor. The page offers it as a 7-day free trial; free limits after that are not stated.",
+  "plan": "free + paid",
+  "domains": [
+    "capcutstatic.com",
+    "capcutcdn-us.com"
+  ],
+  "order": 510,
+  "kind": "background-removal",
+  "type": "website",
+  "media": [
+    "video"
+  ],
+  "checkedOn": "2026-11-29"
+}

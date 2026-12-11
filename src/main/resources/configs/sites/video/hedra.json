@@ -1,0 +1,22 @@
+{
+  "id": "hedra",
+  "name": "Hedra",
+  "url": "https://www.hedra.com/",
+  "freePlan": "Talking characters from a picture plus voice; small free allowance.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 250,
+  "kind": "video",
+  "type": "website",
+  "limits": {
+    "count": 3,
+    "per": "day",
+    "note": "Small free allowance (estimate)."
+  },
+  "watermarks": {
+    "areas": [],
+    "note": "Hedra says free outputs are watermarked but not where.",
+    "times": [],
+    "times_note": "No timed mark: a constant logo."
+  }
+}

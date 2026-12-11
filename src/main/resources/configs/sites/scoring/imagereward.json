@@ -1,0 +1,17 @@
+{
+  "id": "imagereward",
+  "name": "ImageReward",
+  "url": "https://huggingface.co/spaces/zai-org/ImageReward",
+  "description": "Images: a human-preference score for a picture and its prompt (which of several a person would pick). Not running when checked (build error).",
+  "notes": "A free Hugging Face Space: it can sleep, move or break.",
+  "plan": "free",
+  "domains": [
+    "huggingface.co",
+    "hf.space"
+  ],
+  "order": 30,
+  "kind": "scoring",
+  "type": "website",
+  "status": "not running",
+  "checkedOn": "2026-11-28"
+}

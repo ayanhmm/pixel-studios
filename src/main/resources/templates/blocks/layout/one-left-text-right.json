@@ -1,0 +1,24 @@
+{
+  "id": "one-left-text-right",
+  "kind": "layout",
+  "order": 30,
+  "name": "Character left, text right",
+  "motion": "one-left",
+  "note": "A character on the left, the big text beside it on the right.",
+  "settings": [
+    {
+      "key": "size",
+      "label": "Character size",
+      "type": "number",
+      "default": 58,
+      "min": 30,
+      "max": 95,
+      "step": 1,
+      "unit": "% of height"
+    }
+  ],
+  "instruction": "Frame: the place picture behind everything. One character (the scene's first character) stands with its centre at 28% of the frame width, feet 3% above the bottom edge, its height {size}% of the frame height. The big text sits to its right: left edge at 52% of the width, right margin 4%, top at 30% of the height, left-aligned.",
+  "needs": {
+    "characters": 1
+  }
+}

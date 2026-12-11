@@ -1,5 +1,5 @@
 // Openverse sounds: the search box under ＋ Add → Online libraries (an open API of its own, 2026-12-03).
-// ---- Openverse (settings.txt → openverseApi): free, openly licensed music, sound effects and ambience. The studio
+// ---- Openverse (openverseApi in its addresses.json): free, openly licensed music, sound effects and ambience. The studio
 // searches and downloads (the page never talks to Openverse); saved files go into your audio with their licence and
 // credit. Only licences that allow commercial use and changes are shown unless you tick "all licences".
 const OV = { q: "", category: "", length: "", all: false, page: 1, results: null, busy: false, error: "", count: 0, pages: 0, source: "", exclude: "", ext: "", ltype: false, related: "" };

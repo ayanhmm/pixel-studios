@@ -1,0 +1,15 @@
+{
+  "id": "cutout-pro",
+  "name": "Cutout.pro",
+  "url": "https://www.cutout.pro/remove-video-background",
+  "description": "AI video background remover, accepts uploads up to 4K. Free use is only a 5-second 360p preview after registering; full videos need bought credits.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 540,
+  "kind": "background-removal",
+  "type": "website",
+  "media": [
+    "video"
+  ],
+  "checkedOn": "2026-11-29"
+}

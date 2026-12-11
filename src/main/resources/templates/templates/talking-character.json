@@ -1,0 +1,17 @@
+{
+  "id": "talking-character",
+  "order": 70,
+  "name": "Talking character",
+  "note": "A rigged SVG character in front of the place, talking with the narration and blinking; slow zoom, words lit as they're spoken.",
+  "slots": {
+    "layout": "one-centre",
+    "background": "slow-zoom-in",
+    "character": "talking",
+    "things": "things-beside",
+    "big_text": "gold-fade",
+    "captions": "word-highlight",
+    "camera": "push-in",
+    "transition": "crossfade",
+    "sound": "soft-devotional"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "capcut",
+  "name": "CapCut",
+  "url": "https://www.capcut.com/",
+  "description": "\"Long video to shorts\" in the editor; Auto Reframe now needs Pro. Its terms take a broad licence to what you upload.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 290,
+  "kind": "clipping",
+  "type": "website",
+  "checkedOn": "2026-11-26",
+  "limits": {
+    "count": 10,
+    "per": "day",
+    "note": "Free editor (estimate)."
+  },
+  "watermarks": {
+    "areas": [],
+    "note": "No corner watermark: CapCut adds a short CapCut end clip (outro) instead, so the last 2 seconds are trimmed off each clip by default (an estimate: check one and adjust). Better still, delete that clip in CapCut before exporting.",
+    "times": [
+      {
+        "from": 2,
+        "to": 0,
+        "end": true
+      }
+    ],
+    "times_note": "CapCut adds an Ending clip with its logo, about 2 s (a guide's figure; CapCut gives none): the last 2 s are cut. Turn it off in CapCut (Settings > Add default ending) or delete it on the timeline."
+  }
+}

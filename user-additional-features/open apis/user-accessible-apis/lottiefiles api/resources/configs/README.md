@@ -1,0 +1,8 @@
+# LottieFiles: address
+
+`addresses.json`: `lottieApi`. LottieFiles has free animations made by animators (no account, no key). Catalog →
+Images → LottieFiles searches it; a saved animation plays as a scene's thing. Free ones use the Lottie Simple License
+(free for commercial use, credit encouraged).
+
+Read at start with the studio's config files (the studio's wins for the same name or id). Restart Pixel Studios after a change.
+The shapes, and how to keep your own changes in `user-data/configs/addons/…`: `src/main/resources/configs/README.md`.

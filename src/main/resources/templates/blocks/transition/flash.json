@@ -1,0 +1,27 @@
+{
+  "id": "flash",
+  "kind": "transition",
+  "order": 410,
+  "name": "Flash",
+  "motion": "flash",
+  "note": "A white flash, for a big moment.",
+  "settings": [
+    {
+      "key": "duration",
+      "label": "Takes",
+      "type": "number",
+      "default": 0.3,
+      "min": 0.1,
+      "max": 2,
+      "step": 0.1,
+      "unit": "s"
+    },
+    {
+      "key": "colour",
+      "label": "Colour",
+      "type": "colour",
+      "default": "#ffffff"
+    }
+  ],
+  "instruction": "Transition: over the last {duration} s of this scene, a full-frame {colour} flash rises to full and falls back as the next scene begins."
+}

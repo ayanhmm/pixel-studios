@@ -1,0 +1,30 @@
+{
+  "id": "seedance-dreamina",
+  "name": "Seedance (Dreamina)",
+  "url": "https://dreamina.capcut.com/",
+  "freePlan": "Daily free credits; reported 1080p with no watermark. ByteDance's model, top of several leaderboards.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 100,
+  "kind": "video",
+  "type": "website",
+  "limits": {
+    "count": 3,
+    "per": "day",
+    "note": "Daily free credits; about 3 short clips (estimate)."
+  },
+  "watermarks": {
+    "areas": [
+      {
+        "label": "watermark",
+        "x": 72,
+        "y": 91,
+        "w": 24,
+        "h": 5
+      }
+    ],
+    "note": "Unsure (low confidence): guides say \"often bottom-right, but it can vary\". Removing the Dreamina watermark is a paid feature.",
+    "times": [],
+    "times_note": "No timed mark documented (a constant badge); one guide hints it may not show in every frame, so check a download."
+  }
+}

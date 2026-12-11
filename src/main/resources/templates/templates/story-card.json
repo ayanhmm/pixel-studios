@@ -1,0 +1,17 @@
+{
+  "id": "story-card",
+  "order": 10,
+  "name": "Story card",
+  "note": "A character in front of the place, slow zoom, gold title, words as they're spoken.",
+  "slots": {
+    "layout": "one-centre",
+    "background": "slow-zoom-in",
+    "character": "slide-in-left",
+    "things": "things-beside",
+    "big_text": "gold-fade",
+    "captions": "word-highlight",
+    "camera": "push-in",
+    "transition": "crossfade",
+    "sound": "soft-devotional"
+  }
+}

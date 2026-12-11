@@ -1,0 +1,22 @@
+{
+  "id": "pixverse",
+  "name": "PixVerse",
+  "url": "https://app.pixverse.ai/",
+  "freePlan": "About 60 free credits a day plus a sign-up bonus, watermark, lower resolution. Native 9:16.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 110,
+  "kind": "video",
+  "type": "website",
+  "limits": {
+    "count": 4,
+    "per": "day",
+    "note": "About 60 free credits a day: about 4 clips (estimate)."
+  },
+  "watermarks": {
+    "areas": [],
+    "note": "A PixVerse logo in a corner on free downloads; no source says which corner. Mark it here after your first download.",
+    "times": [],
+    "times_note": "No timed mark: a hands-on test found a constant logo."
+  }
+}

@@ -30,7 +30,7 @@ import java.util.Map;
  * (words drawn on the video by the renderer; not a caption site), {@code template}, {@code music_mood}, and the
  * scene defaults {@code maker} and {@code camera}. A video's own value wins, else its project's, else the studio's
  * default; a scene's maker and camera win over the video's. Suggestions for the text ones are in
- * defaults/render-options.json (any text is allowed, so new voices and templates need no code change).
+ * src/main/resources/configs/options/render-options.json (any text is allowed, so new voices and templates need no code change).
  */
 public final class Scenes {
     private Scenes() {}
@@ -45,7 +45,7 @@ public final class Scenes {
     /** Suggestions shown in the page (voices, templates, music moods, camera moves, languages). */
     public static synchronized Map<String, Object> options() {
         if (options == null) {
-            options = StoreFiles.readJson(Config.DEFAULTS.resolve("render-options.json"), new LinkedHashMap<>());
+            options = StoreFiles.readJson(Config.OPTIONS.resolve("render-options.json"), new LinkedHashMap<>());
             options.remove(Keys._NOTE);
         }
         return options;

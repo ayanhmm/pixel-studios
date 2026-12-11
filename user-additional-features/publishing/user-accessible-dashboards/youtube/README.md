@@ -5,7 +5,7 @@ studio's, or YouTube's own "private until then") and stats.
 
 ```
 addon.json
-settings.txt                       Google's sign-in and YouTube's API addresses, and the links to a posted video
+resources/configs/addresses.json   Google's sign-in and YouTube's API addresses, and the links to a posted video
 server/YouTubeAddOn.java           the entry: title, description and settings; project settings
 server/web/, server/service/       the Google app and signing in; the YouTube Data API (upload, thumbnail, stats)
 server/api/, server/validation/    the account service's interface; checks

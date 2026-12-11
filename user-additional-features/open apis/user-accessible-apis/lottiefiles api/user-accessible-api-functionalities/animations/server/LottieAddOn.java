@@ -26,7 +26,7 @@ public final class LottieAddOn implements AddOns.Server, AddOns.OpenApi {
 
     @Override public List<Map<String, Object>> searches() { return SEARCHES; }
 
-    /** (code review 2026-12-08 #47) its website for the page's link, from settings.txt (lottieSite). */
+    /** (code review 2026-12-08 #47) its website for the page's link, from addresses.json (lottieSite). */
     @Override public Map<String, Object> config() { return Map.of("lottie_site", LottieSettings.site()); }
 
     @Override public Resp search(String via, Map<String, String> q) { return Lottie.search(q); }

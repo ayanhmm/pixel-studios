@@ -1,0 +1,14 @@
+{
+  "id": "removal-ai",
+  "name": "Removal.ai",
+  "url": "https://removal.ai",
+  "description": "Free preview-size result; full resolution with credits.",
+  "plan": "free + paid",
+  "domains": [
+    "removal.ai"
+  ],
+  "order": 450,
+  "kind": "background-removal",
+  "type": "website",
+  "checkedOn": "2026-11-29"
+}

@@ -14,7 +14,9 @@ final class Rules {
     private static final List<String> CORE_JAVA = List.of("web/Api", "web/ApiState", "web/StudioRoutes", "web/HttpDoor", "web/RequestExecutor", "app/Main",
             "web/SiteRoutes", "projects/validation/ProjectValidator", "web/ProjectRoutes", "web/ReelRoutes",
             "http/Req", "http/Resp", "http/Internal", "app/StartUp", "store/Store", "store/StoreChanges", "store/StoreFiles", "store/StoreLoader",
-            "store/StoreSaves", "store/Layout", "addons/AddOns", "util/Json", "util/U", "config/Config");
+            "store/StoreSaves", "store/Layout", "addons/AddOns", "util/Json", "util/U", "config/Config", "config/ConfigRegistry", "config/ConfigFolder",
+            "config/ConfigObject", "config/SiteConfigReader", "config/SiteValidator", "config/Site", "config/AddressConfigReader",
+            "config/ProviderConfigReader", "config/AddOnFolders");
 
     static boolean isCoreJava(String path) {
         return CORE_JAVA.stream().anyMatch(f -> path.equals("src/main/java/pixelstudios/" + f + ".java"));
@@ -40,9 +42,11 @@ final class Rules {
         Map<String, Object> p = new LinkedHashMap<>();
         p.put("research/**", J.obj("how", "none", "why", "research notes, not part of the studio"));
         p.put("archive/**", J.obj("how", "none", "why", "the old Python tests, kept but no longer run"));
-        p.put("defaults/local-model-hosts/**", J.obj("how", "none", "why", "a local model host: the tests use a stand-in host, so no test runs it"));
-        p.put("defaults/**", J.obj("how", "everything", "why", "built-in data the studio copies in or reads at start-up"));
-        p.put("templates/**", J.obj("how", "everything", "why", "built-in templates the studio reads at start-up"));
+        // the samples first: the first pattern that matches wins
+        p.put("src/main/python/model-hosts/samples/**", J.obj("how", "everything", "why", "sample files the studio sends a local model to test it"));
+        p.put("src/main/python/model-hosts/**", J.obj("how", "none", "why", "a local model host: the tests use a stand-in host, so no test runs it"));
+        p.put("src/main/resources/**", J.obj("how", "everything", "why", "built-in settings, templates and examples the studio reads at start-up"));
+        p.put("user-additional-features/**/resources/configs/**.json", J.obj("how", "everything", "why", "every test server reads it at start-up"));
         return J.of(p);
     }
 
@@ -52,7 +56,6 @@ final class Rules {
             "src/test/test-map/test-trace-stamp.json", "what the saved trace was made from",
             "start.command", "the double-click starter (it only calls run.sh)");
 
-    static final Map<String, String> EVERYTHING = Map.of("settings.txt", "every test server reads it at start-up");
 
     static boolean isDocument(String path) { return path.endsWith(".md") || path.endsWith(".txt") || path.endsWith("LICENSE"); }
 }

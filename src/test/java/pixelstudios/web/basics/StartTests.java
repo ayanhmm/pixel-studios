@@ -59,8 +59,8 @@ final class StartTests {
         eq(Http.call("GET", "/api/state", null, Map.of("Host", "evil.example")).status(), 403, "evil host allowed");
         eq(Http.call("POST", "/api/settings", J.obj("watch_folders", J.arr()), Map.of("Origin", "https://evil.example")).status(), 403);
         // files: only videos inside reels/ and downloads/, nothing else, no escaping the folders
-        for (String path : List.of("/user-data/settings/settings.json", "/user-data/settings.json", "/user-data/instagram.json", "/../settings.txt", "/%2e%2e/server.py",
-                "/user-data/../settings.txt")) {
+        for (String path : List.of("/user-data/settings/settings.json", "/user-data/settings.json", "/user-data/instagram.json", "/../src/main/resources/configs/server/server.json", "/%2e%2e/server.py",
+                "/user-data/../src/main/resources/configs/server/server.json")) {
             String out = Proc.run("curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "--path-as-is", Env.B + path).stdout();
             check(out.equals("403") || out.equals("404"), path, out);
         }

@@ -1,0 +1,17 @@
+{
+  "id": "two-characters",
+  "order": 20,
+  "name": "Two characters",
+  "note": "Two characters facing each other over the place, for a conversation.",
+  "slots": {
+    "layout": "two-facing",
+    "background": "blur-behind",
+    "character": "pop-in",
+    "things": "things-corners",
+    "big_text": "no-text",
+    "captions": "two-line",
+    "camera": "camera-still",
+    "transition": "cut",
+    "sound": "calm"
+  }
+}

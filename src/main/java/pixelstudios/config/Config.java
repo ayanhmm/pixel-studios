@@ -2,7 +2,6 @@ package pixelstudios.config;
 
 import pixelstudios.util.Keys;
 import pixelstudios.util.U;
-import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,76 +12,64 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** The app's folders and settings.txt. Every outside address lives in settings.txt, never in code. */
+/** The app's folders and its config files. Every outside web address lives in a config file, never in code. */
 public final class Config {
     private Config() {}
 
-    public static Path APP, STATIC, DEFAULTS, SETTINGS_TXT, UD;
+    /** The studio's shipped config files, inside the app folder. */
+    private static final String CONFIGS = "src/main/resources/configs";
+
+    public static Path APP, STATIC, UD;
+    /** Built-in files in src/main/resources/: lists of choices, and the examples copied in on the first start. */
+    public static Path OPTIONS, SEED;
     public static int PORT;
     /** (2026-12-03, Ayan) One add-on on its own (its start.sh: "voice-studio", "drawing-desk"): its user-data/ keeps only
      *  what that tool uses, so no example projects, captions, guides or instructions, and none of the studio's own jobs. */
     public static String TOOL = "";
     public static boolean tool() { return !TOOL.isEmpty(); }
-    private static final Map<String, String> VALUES = new LinkedHashMap<>();
-    /** Built-in sites, in file order: id -> site. */
+    private static ConfigRegistry registry;
+    /** Built-in sites, in order (the studio's, then each add-on's): id -> site. */
     public static final Map<String, Map<String, Object>> BUILTIN_SITES = new LinkedHashMap<>();
 
-    public static String get(String key) { return VALUES.getOrDefault(key, ""); }
+    /** A name from server.json or an addresses.json; "" when nothing sets it. */
+    public static String get(String key) { return registry == null ? "" : registry.value(key); }
+
+    /** Each built-in site's default limit ({count, per, note}), by site id; only the sites that have one. */
+    public static Map<String, Object> siteLimits() { return registry == null ? Map.of() : registry.limits(); }
+
+    /** Where each built-in site puts its watermark ({areas, note, times, times_note}), by site id. */
+    public static Map<String, Object> siteWatermarks() { return registry == null ? Map.of() : registry.watermarks(); }
+
+    /** The AI providers this add-on's providers.json offers, in its order. */
+    public static List<Provider> providers(Path addOnFolder) { return registry == null ? List.of() : registry.providers(addOnFolder); }
 
     public static void load() {
         APP = Path.of(env("PIXEL_STUDIOS_APP", appFolder())).toAbsolutePath().normalize();
         STATIC = APP.resolve("static");
-        DEFAULTS = APP.resolve("defaults");
-        SETTINGS_TXT = Path.of(env("PIXEL_STUDIOS_SETTINGS", APP.resolve("settings.txt").toString()));   // override only for tests
+        OPTIONS = APP.resolve(CONFIGS + "/options");
+        SEED = APP.resolve("src/main/resources/seed");
         UD = Path.of(env("PIXEL_STUDIOS_DATA", APP.resolve("user-data").toString())).toAbsolutePath().normalize();
         TOOL = env("PIXEL_STUDIOS_TOOL", "");
-        if (!Files.exists(SETTINGS_TXT)) fail("Missing " + SETTINGS_TXT);
-        read(SETTINGS_TXT, false);
-        // an add-on's own settings.txt (the open APIs' addresses and Connections cards, each publishing platform's addresses),
-        // the studio's own lines winning
-        for (Path f : AddOnFolders.folders()) if (Files.isRegularFile(f.resolve("settings.txt"))) read(f.resolve("settings.txt"), true);
-        String port = env("PIXEL_STUDIOS_PORT", VALUES.getOrDefault(Keys.PORT, "8765"));
+        List<Path> overrides = new ArrayList<>(List.of(UD.resolve("configs")));
+        String forTests = env("PIXEL_STUDIOS_CONFIGS", "");   // only for tests: wins over everything
+        if (!forTests.isEmpty()) overrides.add(Path.of(forTests).toAbsolutePath().normalize());
+        try {
+            registry = ConfigRegistry.load(APP.resolve(CONFIGS), overrides);
+        } catch (ConfigException e) {
+            fail(e.getMessage());
+        }
+        BUILTIN_SITES.clear();
+        BUILTIN_SITES.putAll(registry.sites());
+        String port = env("PIXEL_STUDIOS_PORT", get(Keys.PORT));
         PORT = Integer.parseInt(port.isEmpty() ? "8765" : port);
     }
 
-    private static void read(Path file, boolean addOn) {
-        String where = addOn ? APP.relativize(file.toAbsolutePath().normalize()).toString() : "settings.txt";
-        List<String> lines;
-        try { lines = Files.readAllLines(file); } catch (IOException e) { throw new IllegalStateException(e); }
-        int n = 0;
-        for (String raw : lines) {
-            n++;
-            String line = raw.strip();
-            if (line.isEmpty() || line.startsWith("#")) continue;
-            int eq = line.indexOf('=');
-            if (eq < 0) fail(where + " line " + n + ": expected 'name = value'");
-            String key = line.substring(0, eq).strip(), val = line.substring(eq + 1).strip();
-            if (SITE_KEYS.containsKey(key)) {   // a site in Connections: video, clipping, captions, audio, images or scoring (a website or an open API)
-                String[] parts = val.split("\\|", -1);
-                for (int i = 0; i < parts.length; i++) parts[i] = parts[i].strip();
-                if (parts.length < 2 || !parts[1].startsWith("https://"))
-                    fail(where + " line " + n + ": " + key + " = Name | https://address | note | extra download domains | plan");
-                Map<String, Object> site = U.obj(Keys.ID, U.slug(parts[0], "item"), Keys.NAME, parts[0], Keys.URL, parts[1],
-                        Keys.NOTE, parts.length > 2 ? parts[2] : "",
-                        Keys.DOMAINS, U.splitDomains(parts.length > 3 ? parts[3] : ""),
-                        Keys.PLAN, parts.length > 4 && !parts[4].isEmpty() ? parts[4] : "free + paid", Keys.CUSTOM, false,
-                        Keys.KIND, SITE_KEYS.get(key), Keys.TYPE, key.endsWith("api") ? "api" : "website");
-                if (KEY_MEDIA.containsKey(key)) site.put(Keys.MEDIA, List.of(KEY_MEDIA.get(key)));   // which media a scorer or remover works on
-                if (parts.length > 5 && parts[5].startsWith("https://")) site.put(Keys.TEST, parts[5]);   // an open API's Test address
-                if (parts.length > 6 && parts[6].startsWith("{")) site.put(Keys.TEST_BODY, parts[6]);    // and what it sends (JSON: then it's a POST)
-                if (addOn) BUILTIN_SITES.putIfAbsent((String) site.get(Keys.ID), site); else BUILTIN_SITES.put((String) site.get(Keys.ID), site);
-            } else {
-                if (addOn) VALUES.putIfAbsent(key, val); else VALUES.put(key, val);
-            }
-        }
-    }
-
-    /** The folder holding settings.txt: found from where the compiled code lives (…/build/classes), so the studio
-     *  starts correctly from any working folder; else the working folder. */
+    /** The app folder (the one holding src/main/resources/configs): found from where the compiled code lives
+     *  (…/build/classes), so the studio starts correctly from any working folder; else the working folder. */
     private static String appFolder() {
         try {
             Path code = Path.of(Config.class.getProtectionDomain().getCodeSource().getLocation().toURI());
-            for (Path p = code; p != null; p = p.getParent()) if (Files.exists(p.resolve("settings.txt"))) return p.toString();
+            for (Path p = code; p != null; p = p.getParent()) if (Files.isDirectory(p.resolve(CONFIGS))) return p.toString();
         } catch (Exception ignored) { /* fall back below */ }
         return System.getProperty("user.dir");
     }
@@ -97,8 +84,8 @@ public final class Config {
         System.exit(1);
     }
 
-    /** The name the studio is opened at (settings.txt "host"): any name ending in .localhost is this Mac, no setup needed. */
-    public static String host() { String h = VALUES.getOrDefault(Keys.HOST, "pixelstudios.localhost").strip(); return h.isEmpty() ? "pixelstudios.localhost" : h; }
+    /** The name the studio is opened at (server.json "host"): any name ending in .localhost is this Mac, no setup needed. */
+    public static String host() { String h = get(Keys.HOST).strip(); return h.isEmpty() ? "pixelstudios.localhost" : h; }
     public static String siteUrl() { return "http://" + host() + ":" + PORT + "/"; }
 
     /** Connections' sections, as the screen names them: video (AI sites that make video), clipping (cut long videos into
@@ -106,25 +93,6 @@ public final class Config {
     public static final java.util.List<String> KINDS = java.util.List.of("video", "clipping", "captions", "audio", "images", "scoring", "background-removal", "render");   // render (2026-11-30): renderers (a scene described → a video), apart from generators   // background-removal: cuts a picture's subject out (a prop without a background)
     /** The kinds of media a scorer or background remover works on (Connections → Video / Image / Audio based). */
     public static final List<String> MEDIA = List.of("image", "video", "audio");
-    static final Map<String, String> KEY_MEDIA = new LinkedHashMap<>();
-    /** settings.txt line names → the section each fills: "…site" lines are websites, "…api" lines open APIs. The older
-     *  names (site, clipsite, capsite, scoresite) still work. */
-    public static final Map<String, String> SITE_KEYS = new LinkedHashMap<>();
-    static {
-        Map<String, String> word = new LinkedHashMap<>();
-        for (String k : KINDS) word.put(k, k);
-        word.put(Keys.CAPTION, "captions"); word.put(Keys.IMAGE, "images");
-        for (var e : word.entrySet()) { SITE_KEYS.put(e.getKey() + "site", e.getValue()); SITE_KEYS.put(e.getKey() + "api", e.getValue()); }
-        SITE_KEYS.putAll(Map.of("site", "video", "clipsite", "clipping", "capsite", "captions", "scoresite", "scoring", "scoreapi", "scoring",
-                "removalsite", "background-removal", "removalapi", "background-removal"));
-        for (String m : MEDIA) for (String t : List.of("site", "api")) {   // imagescoringsite, videoremovalapi…: scoring and background removal for one kind of media
-            SITE_KEYS.put(m + "scoring" + t, "scoring");
-            SITE_KEYS.put(m + "removal" + t, "background-removal");
-            KEY_MEDIA.put(m + "scoring" + t, m);
-            KEY_MEDIA.put(m + "removal" + t, m);
-        }
-    }
-
     /** Kinds of connection that work on one kind of media, so they're listed under each (scoring, background removal). */
     public static final List<String> BY_MEDIA = List.of("scoring", "background-removal");
 

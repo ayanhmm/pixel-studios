@@ -1,0 +1,23 @@
+{
+  "id": "submagic",
+  "name": "Submagic",
+  "url": "https://www.submagic.co/",
+  "description": "Captions to try for free; Magic Clips (long video to shorts) is paid.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 310,
+  "kind": "clipping",
+  "type": "website",
+  "checkedOn": "2026-11-26",
+  "limits": {
+    "count": 1,
+    "per": "month",
+    "note": "Free trial only."
+  },
+  "watermarks": {
+    "areas": [],
+    "note": "Reviews say free exports carry Submagic branding, possibly in the caption area; unverified.",
+    "times": [],
+    "times_note": "Nothing timed reported."
+  }
+}

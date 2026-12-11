@@ -43,10 +43,11 @@ final class AddonsTests {
             String icon = sites.get(i).str("icon");
             check(icon.startsWith("/addons/") && Support.status(icon) == 200, i, icon);
         }
-        String settings = Text.read(Env.ROOT.resolve("settings.txt"));
-        check(List.of("commonsApi", "openverseApi", "lottieApi", "wikidataApi", "Openverse |", "LottieFiles |").stream().noneMatch(settings::contains), "an open API's line is back in settings.txt");
+        String studios = Support.filesUnder(Env.ROOT.resolve("src/main/resources/configs")).stream()
+                .filter(f -> f.toString().endsWith(".json")).map(Text::read).collect(java.util.stream.Collectors.joining("\n"));
+        check(studios.contains("\"Kling\"") && List.of("commonsApi", "openverseApi", "lottieApi", "wikidataApi", "\"Openverse\"", "\"LottieFiles\"").stream().noneMatch(studios::contains), "an open API is back in the studio's configs");
         // (2026-12-10, Ayan: "make sure all open apis codes are only saved there") no built-in open API is listed outside the add-on
-        check(Text.search("(?mU)^\\w*api\\s*=", settings) == null, "an open API's line is back in settings.txt");
+        check(Text.search("\"type\"\\s*:\\s*\"api\"", studios) == null, "an open API's file is back in the studio's configs");
         Map<String, J> byName = Support.by(st.get("sites"), "name");
         String[][] kinds = {{"Hugging Face Spaces API", "scoring"}, {"RemBG", "background-removal"}, {"MatAnyone", "background-removal"}, {"Shotstack API", "render"}};
         for (String[] k : kinds) check(byName.get(k[0]).str("kind").equals(k[1]) && byName.get(k[0]).str("type").equals("api"), k[0], byName.get(k[0]));

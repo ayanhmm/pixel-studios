@@ -1,0 +1,16 @@
+{
+  "id": "canva",
+  "name": "Canva",
+  "url": "https://www.canva.com/pro/video-background-remover/",
+  "description": "Canva's Video Background Remover, which replaced Unscreen. A Canva Pro (or Teams, Education, Nonprofit) feature, not on the free plan.",
+  "notes": "Unscreen shut down on 2025-12-01: its address goes to this tool.",
+  "plan": "paid",
+  "domains": [],
+  "order": 570,
+  "kind": "background-removal",
+  "type": "website",
+  "media": [
+    "video"
+  ],
+  "checkedOn": "2026-11-29"
+}

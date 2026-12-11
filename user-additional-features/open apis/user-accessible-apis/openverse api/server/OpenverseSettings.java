@@ -2,7 +2,7 @@ package pixelstudios.addons.openapis.openverse;
 
 import pixelstudios.config.Config;
 
-/** Openverse's lines in settings.txt. Empty when its line is missing. */
+/** Openverse's addresses (addresses.json). Empty when its line is missing. */
 public final class OpenverseSettings {
     private OpenverseSettings() {}
 

@@ -1,10 +1,22 @@
-# Paths and settings
+# Paths and config files
 
-Knows where the app's folders are and reads `settings.txt`. Every outside web address lives in `settings.txt`, never in code.
+Knows where the app's folders are and reads the config files (JSON): the studio's in `src/main/resources/configs/` (its
+README says what is where), each add-on's in `<add-on>/resources/configs/`, the user's overrides in `user-data/configs/`
+and, over all of them, the tests' folder (`PIXEL_STUDIOS_CONFIGS`). Everything is read once at start; a file that can't
+be used stops the start, naming the file and the field. Every outside web address lives in a config file, never in code.
 
 ## Classes
 
-- `Config`: the folders, and the values read from `settings.txt`.
+- `Config`: the folders, and what the config files say (`get`, `BUILTIN_SITES`, `siteLimits`, `siteWatermarks`, `providers`).
+- `ConfigRegistry`: loads every file once, the studio's first, then the add-ons' in folder order.
+- `ConfigFolder`: one configs folder with its overrides over it.
+- `ConfigObject`: reads a JSON object field by field, with errors naming the file and field.
+- `ConfigException`: a config file that can't be used.
+- `SiteConfigReader`: a built-in site's file, with its default limit and watermarks.
+- `Site`: a site's fields, as a map for a built-in one or one of the user's own.
+- `SiteValidator`: whether a built-in site's file describes a usable site.
+- `AddressConfigReader`: `server/server.json` and `addresses.json`.
+- `ProviderConfigReader`, `Provider`: the AI providers in `providers.json`.
 - `AddOnFolders`: where the installed add-ons are.
 
 ## Depends on
@@ -17,6 +29,6 @@ Knows where the app's folders are and reads `settings.txt`. Every outside web ad
 
 ## Tests
 
-No tests of its own. Settings are exercised by `src/test/java/pixelstudios/web/basics/` (`StartTests`, group `settings`).
+No tests of its own. The config files are exercised by `src/test/java/pixelstudios/web/basics/` (`StartTests`, group `settings`) and the `sites` and `addons` groups.
 
 This package is at the bottom: it may use only `util` and `http`.

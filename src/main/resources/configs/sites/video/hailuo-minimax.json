@@ -1,0 +1,22 @@
+{
+  "id": "hailuo-minimax",
+  "name": "Hailuo (MiniMax)",
+  "url": "https://hailuoai.video/",
+  "freePlan": "Some free clips (daily or one-time, sources disagree), watermark. Good physics, no sound.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 120,
+  "kind": "video",
+  "type": "website",
+  "limits": {
+    "count": 3,
+    "per": "day",
+    "note": "A few free clips (daily or one-time; sources disagree)."
+  },
+  "watermarks": {
+    "areas": [],
+    "note": "Hailuo's terms say free downloads are watermarked but not where. Mark it here after your first download.",
+    "times": [],
+    "times_note": "No timed mark: a constant corner logo."
+  }
+}

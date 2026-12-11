@@ -1,0 +1,17 @@
+{
+  "id": "ideogram",
+  "name": "Ideogram",
+  "url": "https://ideogram.ai",
+  "description": "The best at readable text inside pictures, good for thumbnails. Free: 30 credits a week, and free images are public.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 720,
+  "kind": "images",
+  "type": "website",
+  "checkedOn": "2026-11-27",
+  "limits": {
+    "count": 7,
+    "per": "week",
+    "note": "30 credits a week (estimate)."
+  }
+}

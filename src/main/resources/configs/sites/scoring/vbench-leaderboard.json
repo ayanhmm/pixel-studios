@@ -1,0 +1,17 @@
+{
+  "id": "vbench-leaderboard",
+  "name": "VBench Leaderboard",
+  "url": "https://huggingface.co/spaces/Vchitect/VBench_Leaderboard",
+  "description": "Video: the standard benchmark of video models (subject consistency, motion, prompt following…). It compares models, not single clips: run VBench yourself to score your own. Running when checked.",
+  "notes": "A free Hugging Face Space: it can sleep, move or break.",
+  "plan": "free",
+  "domains": [
+    "huggingface.co",
+    "hf.space"
+  ],
+  "order": 60,
+  "kind": "scoring",
+  "type": "website",
+  "status": "running",
+  "checkedOn": "2026-11-28"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "media-io",
+  "name": "Media.io",
+  "url": "https://www.media.io/video-background-remover.html",
+  "description": "Wondershare's online video background remover, no green screen needed. Free plan: 3 daily check-in credits, watermarked 720p exports, up to 10 minutes; the full tool is in a 0.99 USD 3-day trial and paid plans.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 530,
+  "kind": "background-removal",
+  "type": "website",
+  "media": [
+    "video"
+  ],
+  "checkedOn": "2026-11-29"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "youtube-audio-library",
+  "name": "YouTube Audio Library",
+  "url": "https://studio.youtube.com",
+  "description": "Music: free music and sound effects in YouTube Studio > Audio Library. Not claimed by Content ID and fine to monetise on YouTube; credit Creative Commons tracks (or filter Attribution not required). Safest for Shorts.",
+  "plan": "free",
+  "domains": [],
+  "order": 630,
+  "kind": "audio",
+  "type": "website",
+  "checkedOn": "2026-11-27"
+}

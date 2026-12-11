@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
  * LottieFiles (free animations made by animators, no account or key): find animations and save one into your images
  * (Catalog → Images) as a picture (its still preview) plus its animation file, so scenes can play it as a thing.
  *
- * <p>Its address is {@code lottieApi} in settings.txt (LottieFiles' public GraphQL search). Searches and downloads are
+ * <p>Its address is {@code lottieApi} in addresses.json (LottieFiles' public GraphQL search). Searches and downloads are
  * made by the studio (never the page), outside the lock. Free animations there use the Lottie Simple License: free for
  * commercial use, credit not required (the studio keeps a credit line anyway), not to be resold as animations. Hidden
  * unless asked for: user-interface animations (loaders, buttons, ticks…), and anything that looks like a brand, logo or
@@ -46,7 +46,7 @@ final class Lottie {
 
     static final long MAX_BYTES = 3L * 1024 * 1024;
     static final String LICENCE = "Lottie Simple License";
-    /** (code review 2026-12-08 #47) its licence page, from settings.txt (lottieLicence). */
+    /** (code review 2026-12-08 #47) its licence page, from addresses.json (lottieLicence). */
     static String licenceUrl() { return LottieSettings.licenceUrl(); }
     private static final String UA = "PixelStudios/1.0 (local video studio app)";
     private static final String FIELDS = "id name url gifUrl jsonUrl imageUrl lottieFileSize frameRate downloads likesCount createdBy { username firstName lastName }";
@@ -84,7 +84,7 @@ final class Lottie {
     static boolean ui(String name) { return UI.matcher(name.toLowerCase(Locale.ROOT)).find(); }
     static boolean brand(String name) { return BRAND.matcher(name.toLowerCase(Locale.ROOT)).find(); }
 
-    /** An address on LottieFiles' own file servers (settings.txt: lottieFileHosts, "*" standing for letters, digits and
+    /** An address on LottieFiles' own file servers (addresses.json: lottieFileHosts, "*" standing for letters, digits and
      *  "-"), or on the server lottieApi points at (never anywhere else). */
     static boolean theirs(String url) {
         for (String h : LottieSettings.fileHosts().trim().split("\\s+"))
@@ -113,7 +113,7 @@ final class Lottie {
     static Resp search(Map<String, String> q) {
         String words = q.getOrDefault(Keys.Q, "").strip();
         if (words.isEmpty() || words.length() > 200) return Resp.err(400, "Type what to search for.");
-        if (api().isEmpty()) return Resp.err(400, "lottieApi isn't set in settings.txt.");
+        if (api().isEmpty()) return Resp.err(400, "lottieApi isn't set in its add-on's addresses.json.");
         boolean showUi = "1".equals(q.get(OpenApiKeys.UI)), showBrands = "1".equals(q.get(OpenApiKeys.BRANDS));
         long maxBytes = MAX_BYTES;
         double minFps = 0;

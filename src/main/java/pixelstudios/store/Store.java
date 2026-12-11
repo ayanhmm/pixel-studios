@@ -24,7 +24,7 @@ import java.util.Map;
  *   videos/&lt;id&gt;.json                        videos (Catalog → Videos), the files and their stills in videos/files/
  *   library/&lt;id&gt;.json                        saved captions and hashtag sets
  *   watermarks/&lt;id&gt;.json                     the owner's own watermarks (pictures in images/watermarks/)
- *   site-marks/&lt;site-id&gt;.json                  where a site puts its watermark, as the user set it (else defaults/watermarks.json)
+ *   site-marks/&lt;site-id&gt;.json                  where a site puts its watermark, as the user set it (else the site's config file)
  *   reels/&lt;reel-folder&gt;/reel.json, script.md, clips/&lt;clip-id&gt;.json, final.mp4, final--&lt;format&gt;.mp4,
  *                         publish/&lt;platform&gt;/&lt;account-id&gt;.json   (one per Instagram account / YouTube channel)
  *   accounts/&lt;platform&gt;/&lt;account-id&gt;.json, youtube-client.json   (sign-ins: private, never versioned)

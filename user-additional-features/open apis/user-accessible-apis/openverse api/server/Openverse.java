@@ -14,7 +14,7 @@ import java.util.function.UnaryOperator;
 
 /**
  * What the two Openverse folders (pictures, sounds) share: its address ({@code openverseApi}, in this folder's
- * settings.txt), licences and their warnings, the filters both searches take, and "more like this". The studio itself
+ * its config file), licences and their warnings, the filters both searches take, and "more like this". The studio itself
  * has none of it. GET /api/openverse/related?kind=audio|images&amp;id= (more like one result).
  */
 public final class Openverse {
@@ -84,7 +84,7 @@ public final class Openverse {
     public static Resp related(String kind, Map<String, String> q, UnaryOperator<Map<String, Object>> shown) {
         String id = q.getOrDefault(Keys.ID, "");
         if (!id.matches("[0-9a-fA-F-]{8,64}")) return Resp.err(400, "Say which result (id).");
-        if (api().isEmpty()) return Resp.err(400, "openverseApi isn't set in settings.txt.");
+        if (api().isEmpty()) return Resp.err(400, "openverseApi isn't set in the Openverse add-on's addresses.json.");
         try {
             Map<String, Object> d = getJson(api() + "/" + kind + "/" + id + "/related/");
             List<Object> res = new ArrayList<>();

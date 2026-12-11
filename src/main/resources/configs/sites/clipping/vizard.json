@@ -1,0 +1,23 @@
+{
+  "id": "vizard",
+  "name": "Vizard",
+  "url": "https://vizard.ai/",
+  "description": "60 free credits a month, watermark, 720p exports, source videos up to 60 min and 1 GB, kept 3 days.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 270,
+  "kind": "clipping",
+  "type": "website",
+  "checkedOn": "2026-11-26",
+  "limits": {
+    "count": 2,
+    "per": "week",
+    "note": "60 free credits a month (estimate)."
+  },
+  "watermarks": {
+    "areas": [],
+    "note": "Vizard's help confirms a watermark on the free plan but not where.",
+    "times": [],
+    "times_note": "No timed mark: a constant logo."
+  }
+}

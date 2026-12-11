@@ -1,0 +1,10 @@
+{
+  "id": "cut",
+  "kind": "transition",
+  "order": 380,
+  "name": "Cut",
+  "motion": "cut",
+  "note": "Straight to the next scene.",
+  "settings": [],
+  "instruction": "Transition: none; this scene cuts straight to the next."
+}

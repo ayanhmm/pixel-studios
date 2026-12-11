@@ -1,0 +1,30 @@
+{
+  "id": "kling",
+  "name": "Kling",
+  "url": "https://app.klingai.com/global/",
+  "freePlan": "About 66 free credits a day (about 6 five-second clips), 720p, watermark. Strong realism and image-to-video.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 90,
+  "kind": "video",
+  "type": "website",
+  "limits": {
+    "count": 6,
+    "per": "day",
+    "note": "About 66 free credits a day: about 6 five-second clips."
+  },
+  "watermarks": {
+    "areas": [
+      {
+        "label": "watermark",
+        "x": 77,
+        "y": 95,
+        "w": 20,
+        "h": 4
+      }
+    ],
+    "note": "Unsure (low confidence): the free plan's watermark is confirmed, but no source names the corner; bottom-right comes from the region an open-source watermark remover cuts. Check a download and move it if needed. Paid plans have no watermark.",
+    "times": [],
+    "times_note": "No timed mark found: a constant logo low in the frame (cropped, not cut)."
+  }
+}

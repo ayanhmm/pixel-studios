@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 public final class SecondStudio {
     public final int port = Proc.freePort();
     public final Path data;
-    private final Path log, settings;
+    private final Path log, configs;
     private final String what;
     private final Object[] command;
 
@@ -23,7 +23,7 @@ public final class SecondStudio {
     public SecondStudio(Ctx ctx, String name, String what, Object... command) {
         this.data = ctx.tmp().resolve(name + "-data");
         this.log = ctx.tmp().resolve(name + "-server.log");
-        this.settings = ctx.tmp().resolve("settings.txt");
+        this.configs = ctx.tmp().resolve("configs");
         this.what = what;
         this.command = command.length > 0 ? command : new Object[] {"./run.sh"};
         if (Api.callOn(port, "GET", "/api/state", null).status() != 0) throw new AssertionError("port " + port + " is busy");
@@ -34,7 +34,7 @@ public final class SecondStudio {
         ProcessBuilder b = Proc.builder(command);
         b.environment().put("PIXEL_STUDIOS_DATA", data.toString());
         b.environment().put("PIXEL_STUDIOS_PORT", String.valueOf(port));
-        b.environment().put("PIXEL_STUDIOS_SETTINGS", settings.toString());
+        b.environment().put("PIXEL_STUDIOS_CONFIGS", configs.toString());
         b.redirectErrorStream(true);
         b.redirectOutput(ProcessBuilder.Redirect.appendTo(log.toFile()));
         Process proc;

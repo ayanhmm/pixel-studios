@@ -1,0 +1,50 @@
+{
+  "id": "word-highlight",
+  "kind": "captions",
+  "order": 280,
+  "name": "Word by word",
+  "motion": "words",
+  "note": "The narration at the bottom; each word lights up as it's spoken.",
+  "settings": [
+    {
+      "key": "font",
+      "label": "Font",
+      "type": "font",
+      "default": "arial-black"
+    },
+    {
+      "key": "colour",
+      "label": "Colour",
+      "type": "colour",
+      "default": "#ffffff"
+    },
+    {
+      "key": "highlight",
+      "label": "Spoken word",
+      "type": "colour",
+      "default": "#f2c14e"
+    },
+    {
+      "key": "size",
+      "label": "Size",
+      "type": "number",
+      "default": 4.5,
+      "min": 2,
+      "max": 10,
+      "step": 0.5,
+      "unit": "% of height"
+    },
+    {
+      "key": "position",
+      "label": "Where",
+      "type": "select",
+      "default": "bottom",
+      "options": [
+        "bottom",
+        "middle",
+        "top"
+      ]
+    }
+  ],
+  "instruction": "Captions: the narration, at the {position} of the frame (7% margin), centred, in font {font}, colour {colour}, height {size}% of the frame height, with a dark shadow. Show at most two lines at a time; each word turns {highlight} exactly while it is spoken (from the word timings)."
+}

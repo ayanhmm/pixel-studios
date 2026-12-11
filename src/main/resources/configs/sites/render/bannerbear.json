@@ -1,0 +1,12 @@
+{
+  "id": "bannerbear",
+  "name": "Bannerbear",
+  "url": "https://www.bannerbear.com",
+  "description": "Fills image, video and animation templates through an API or no-code tools. Free trial: 30 API credits (animation 2 credits a second), up to 3 templates; no card.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 610,
+  "kind": "render",
+  "type": "website",
+  "checkedOn": "2026-11-30"
+}

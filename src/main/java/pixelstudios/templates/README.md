@@ -1,6 +1,6 @@
 # Scene templates
 
-Ready-made looks for scenes the studio makes itself, shared by every project. A template is built from blocks (layout, background, movement, captions, camera, transition, sound).
+Ready-made looks for scenes the studio makes itself, shared by every project. A template is built from blocks (layout, background, movement, captions, camera, transition, sound). The built-in ones are in `src/main/resources/templates/`, one file each (its README gives the shapes).
 
 ## Classes
 

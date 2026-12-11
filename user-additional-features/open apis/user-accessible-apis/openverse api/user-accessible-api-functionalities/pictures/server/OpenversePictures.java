@@ -45,7 +45,7 @@ final class OpenversePictures {
     static Resp imageSearch(Map<String, String> q) {
         String words = q.getOrDefault(Keys.Q, "").strip();
         if (words.isEmpty() || words.length() > 200) return Resp.err(400, "Type what to search for.");
-        if (Openverse.api().isEmpty()) return Resp.err(400, "openverseApi isn't set in settings.txt.");
+        if (Openverse.api().isEmpty()) return Resp.err(400, "openverseApi isn't set in its add-on's addresses.json.");
         StringBuilder url = new StringBuilder(Openverse.api()).append("/images/?q=").append(Net.enc(words)).append("&page_size=20&mature=false");
         if (!"1".equals(q.get(Keys.ALL))) url.append("&license=cc0,pdm,by");
         if (List.of("photograph", "illustration", "digitized_artwork").contains(q.getOrDefault(Keys.CATEGORY, ""))) url.append("&category=").append(q.get(Keys.CATEGORY));

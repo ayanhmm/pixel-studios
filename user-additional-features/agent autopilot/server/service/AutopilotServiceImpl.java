@@ -8,6 +8,7 @@ import pixelstudios.addons.autopilot.chat.ApPageJobs;
 import pixelstudios.addons.autopilot.chat.ApPageRunner;
 import pixelstudios.addons.autopilot.dao.ApData;
 import pixelstudios.addons.autopilot.dao.PresetDao;
+import pixelstudios.config.Provider;
 import pixelstudios.addons.autopilot.llm.ApRouter;
 import pixelstudios.addons.autopilot.llm.ApRouterNotes;
 import pixelstudios.addons.autopilot.tools.ApToolOffering;
@@ -17,7 +18,6 @@ import pixelstudios.addons.autopilot.validation.SettingsValidator;
 import pixelstudios.http.Resp;
 import pixelstudios.util.Keys;
 import pixelstudios.util.U;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,22 +25,14 @@ import java.util.Map;
 
 /** What the Auto-pilot page and its side panel show and save. */
 public final class AutopilotServiceImpl implements AutopilotService {
-    /** The providers offered in Connections → AI agents, from the add-on's settings.txt (outside addresses live there, never in code):
-     *  {@code aiagent = Name | api style | address | plan | where to get a key}. */
+    /** The providers offered in Connections → AI agents, from the add-on's providers.json (outside addresses live in config files, never in code).
+     *  One with an unknown api style or no web address is left out. */
     static List<Object> presets() {
         List<Object> out = new ArrayList<>();
-        try {
-            for (String raw : PresetDao.lines()) {
-                String line = raw.strip();
-                if (!line.startsWith("aiagent")) continue;
-                int eq = line.indexOf('=');
-                if (eq < 0 || !line.substring(0, eq).strip().equals("aiagent")) continue;
-                String[] p = line.substring(eq + 1).split("\\|", -1);
-                for (int i = 0; i < p.length; i++) p[i] = p[i].strip();
-                if (p.length < 4 || !ProviderValidator.STYLES.contains(p[1]) || !p[2].matches("https?://.+")) continue;
-                out.add(U.obj(Keys.ID, U.slug(p[0], "provider"), Keys.NAME, p[0], Keys.STYLE, p[1], Keys.URL, p[2], Keys.PLAN, ProviderValidator.PLANS.contains(p[3]) ? p[3] : "free + paid", AutopilotKeys.KEYS_AT, p.length > 4 ? p[4] : ""));
-            }
-        } catch (IOException e) { System.err.println("Auto-pilot presets: " + e.getMessage()); }
+        for (Provider p : PresetDao.all()) {
+            if (!ProviderValidator.STYLES.contains(p.style()) || !p.url().matches("https?://.+")) continue;
+            out.add(U.obj(Keys.ID, U.slug(p.name(), "provider"), Keys.NAME, p.name(), Keys.STYLE, p.style(), Keys.URL, p.url(), Keys.PLAN, ProviderValidator.PLANS.contains(p.plan()) ? p.plan() : "free + paid", AutopilotKeys.KEYS_AT, p.keysAt()));
+        }
         return out;
     }
 

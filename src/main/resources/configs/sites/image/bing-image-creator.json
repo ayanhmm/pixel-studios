@@ -1,0 +1,17 @@
+{
+  "id": "bing-image-creator",
+  "name": "Bing Image Creator",
+  "url": "https://www.bing.com/images/create",
+  "description": "Free with a Microsoft account (some fast boosts, then slower). Its terms say personal, non-commercial use only, so risky for monetised thumbnails.",
+  "plan": "free",
+  "domains": [],
+  "order": 730,
+  "kind": "images",
+  "type": "website",
+  "checkedOn": "2026-11-27",
+  "limits": {
+    "count": 15,
+    "per": "day",
+    "note": "Fast boosts, then slower (estimate)."
+  }
+}

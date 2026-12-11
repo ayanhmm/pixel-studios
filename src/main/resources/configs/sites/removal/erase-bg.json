@@ -1,0 +1,15 @@
+{
+  "id": "erase-bg",
+  "name": "Erase.bg",
+  "url": "https://www.erase.bg",
+  "description": "Free background removal up to high resolution.",
+  "plan": "free",
+  "domains": [
+    "erase.bg",
+    "pixelbin.io"
+  ],
+  "order": 440,
+  "kind": "background-removal",
+  "type": "website",
+  "checkedOn": "2026-11-29"
+}

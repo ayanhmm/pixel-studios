@@ -77,7 +77,17 @@ public final class LocalModels {
         String s = f.strip();
         if (s.startsWith("~/")) s = System.getProperty("user.home") + s.substring(1);
         Path p = Path.of(s);
-        return (p.isAbsolute() ? p : modelsDir().resolve(p)).normalize();
+        p = (p.isAbsolute() ? p : modelsDir().resolve(p)).normalize();
+        Path old = Config.APP.resolve(OLD_HOSTS);   // an entry saved while the app's hosts were there still finds them
+        return p.startsWith(old) && !Files.exists(p) ? Config.APP.resolve(HOSTS).resolve(old.relativize(p)).normalize() : p;
+    }
+
+    /** Where the hosts that come with the app are, and where they were until 2026-12-11. */
+    private static final String HOSTS = "src/main/python/model-hosts", OLD_HOSTS = "defaults/local-model-hosts";
+
+    /** A saved start command that names a host by its old place in the app, pointed at its new one. */
+    static String movedHosts(String command) {
+        return Files.exists(Config.APP.resolve(OLD_HOSTS)) ? command : command.replace(OLD_HOSTS + "/", HOSTS + "/");
     }
 
     static String base(Map<String, Object> e) { return "http://127.0.0.1:" + (long) U.num(e, Keys.PORT); }

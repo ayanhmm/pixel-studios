@@ -1,0 +1,22 @@
+{
+  "id": "google-vids",
+  "name": "Google Vids",
+  "url": "https://vids.google.com/",
+  "freePlan": "About 6 free AI videos a month.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 140,
+  "kind": "video",
+  "type": "website",
+  "limits": {
+    "count": 6,
+    "per": "month",
+    "note": "About 6 free AI videos a month."
+  },
+  "watermarks": {
+    "areas": [],
+    "note": "Only the invisible SynthID mark is documented; no visible watermark found.",
+    "times": [],
+    "times_note": "Nothing documented."
+  }
+}

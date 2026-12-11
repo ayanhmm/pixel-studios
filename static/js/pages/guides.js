@@ -11,7 +11,7 @@ const DOC_PAGES = {
   clipping: { title: "Clipping projects", file: "human", section: "Clipping projects",
     blurb: "How to make shorts from long videos with the clipping sites, and which videos you're allowed to clip. Part of <code>README.md</code>." },
   inbox: { title: "AI Scripts", file: "human", section: "AI Scripts", blurb: "How AI agents hand you scripts, and how you review them and make videos. Part of <code>README.md</code>." },
-  catalog: { title: "Connections", file: "human", section: ["Connections", "settings.txt", "Sound: music and voiceovers", "Openverse", "Captions: a captioned version"],
+  catalog: { title: "Connections", file: "human", section: ["Connections", "Config files", "Sound: music and voiceovers", "Openverse", "Captions: a captioned version"],
     blurb: "Connections' pages: video, clipping and caption sites, your audio and images, Openverse, and models on your own Mac. Part of <code>README.md</code>." },
   local: { title: "Local models", file: "human", section: "Local models", blurb: "Add tools and models that run on your own Mac: roles, the folder each model lives in, pixel-host.json, testing, and step-by-step setups for the ones on this Mac. Part of <code>README.md</code>." },
   templates: { title: "Catalog: templates", file: "human", section: "Templates", blurb: "The Catalog section: how scenes the studio makes look and move: blocks, templates, what they need, and using them on projects, videos and scenes. Part of <code>README.md</code>." },

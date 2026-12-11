@@ -1,0 +1,22 @@
+{
+  "id": "grok-imagine",
+  "name": "Grok Imagine",
+  "url": "https://grok.com/imagine",
+  "freePlan": "Free use with limits (needs an X / Grok account).",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 230,
+  "kind": "video",
+  "type": "website",
+  "limits": {
+    "count": 10,
+    "per": "day",
+    "note": "Free use with limits (estimate)."
+  },
+  "watermarks": {
+    "areas": [],
+    "note": "Videos carry a Grok watermark; no source says where.",
+    "times": [],
+    "times_note": "Timing not documented; reported as a constant logo."
+  }
+}

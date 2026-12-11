@@ -36,8 +36,8 @@ public final class OpenApiAloneChecks {
             try (Stream<Path> inside = Files.list(real.resolve(outer))) {
                 for (Path x : inside.toList()) {
                     String name = x.getFileName().toString();
-                    if (List.of("addon.json", "settings.txt").contains(name)) Support.copy(x, to.resolve(name));
-                    else if (List.of("server", "page", "logos").contains(name)) Support.copyTree(x, to.resolve(name));
+                    if (name.equals("addon.json")) Support.copy(x, to.resolve(name));
+                    else if (List.of("server", "page", "logos", "resources").contains(name)) Support.copyTree(x, to.resolve(name));
                 }
             } catch (IOException e) {
                 throw new AssertionError("cannot list " + real.resolve(outer) + ": " + e);

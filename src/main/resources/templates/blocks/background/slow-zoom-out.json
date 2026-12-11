@@ -1,0 +1,50 @@
+{
+  "id": "slow-zoom-out",
+  "kind": "background",
+  "order": 90,
+  "name": "Slow zoom out",
+  "motion": "zoom",
+  "note": "The place picture slowly shrinks back.",
+  "settings": [
+    {
+      "key": "picture",
+      "label": "Picture",
+      "type": "image",
+      "default": ""
+    },
+    {
+      "key": "from",
+      "label": "From",
+      "type": "number",
+      "default": 115,
+      "min": 80,
+      "max": 200,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "to",
+      "label": "To",
+      "type": "number",
+      "default": 100,
+      "min": 80,
+      "max": 200,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "duration",
+      "label": "Takes",
+      "type": "number",
+      "default": 6,
+      "min": 0.5,
+      "max": 20,
+      "step": 0.5,
+      "unit": "s"
+    }
+  ],
+  "instruction": "Background: the scene's place picture (or library picture {picture}, if set) covers the frame and scales smoothly from {from}% to {to}% of its size over {duration} seconds, ease-in-out, centred; then it holds.",
+  "needs": {
+    "place": true
+  }
+}

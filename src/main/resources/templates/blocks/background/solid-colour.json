@@ -1,0 +1,26 @@
+{
+  "id": "solid-colour",
+  "kind": "background",
+  "order": 130,
+  "name": "Solid colour",
+  "motion": "colour",
+  "note": "A plain colour or gradient; no place picture needed.",
+  "settings": [
+    {
+      "key": "colour",
+      "label": "Colour",
+      "type": "colour",
+      "default": "#1b1f3a"
+    },
+    {
+      "key": "colour2",
+      "label": "Fades to",
+      "type": "colour",
+      "default": "#3a1b3a"
+    }
+  ],
+  "instruction": "Background: a linear gradient at 160° from {colour} to {colour2} fills the frame. No place picture is used.",
+  "needs": {
+    "place": false
+  }
+}

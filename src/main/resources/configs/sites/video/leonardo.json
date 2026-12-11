@@ -1,0 +1,22 @@
+{
+  "id": "leonardo",
+  "name": "Leonardo",
+  "url": "https://app.leonardo.ai/",
+  "freePlan": "150 free tokens a day, shared between images and video.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 180,
+  "kind": "video",
+  "type": "website",
+  "limits": {
+    "count": 5,
+    "per": "day",
+    "note": "150 free tokens a day, shared with images: about 5 clips (estimate)."
+  },
+  "watermarks": {
+    "areas": [],
+    "note": "Leonardo's help confirms free videos are watermarked but not where.",
+    "times": [],
+    "times_note": "Nothing documented."
+  }
+}

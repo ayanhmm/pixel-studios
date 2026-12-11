@@ -1,0 +1,12 @@
+{
+  "id": "kapwing-templates",
+  "name": "Kapwing templates",
+  "url": "https://www.kapwing.com",
+  "description": "Web video editor with templates. Free plan: unlimited exports up to 4 minutes long, 720p, with a Kapwing watermark.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 620,
+  "kind": "render",
+  "type": "website",
+  "checkedOn": "2026-11-30"
+}

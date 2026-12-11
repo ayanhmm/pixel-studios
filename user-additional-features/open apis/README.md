@@ -2,7 +2,7 @@
 
 Every built-in open API: the free online libraries (no account or key; searched in the studio, through the slot
 `AddOns.OpenApi`, the **Online libraries** tab), and (2026-12-10) the open APIs that are only listed in Connections, for
-scoring, background removal and rendering (a `settings.txt` of cards, no code).
+scoring, background removal and rendering (cards in config files, no code).
 
 ```
 open apis/                      what every API needs: the search box (page/)
@@ -35,5 +35,5 @@ animations play; licences and credits are shown: that is the studio's own, for a
 `user-accessible-…` folder that the add-on above names in its `addon.json` (`holds`). A folder put anywhere else is
 ignored (it isn't built either).
 
-Each folder has `addon.json`, and as needed `server/` (Java), `page/` (scripts and styles), `settings.txt` (addresses and
-the Connections card; a line of the same name in the studio's `settings.txt` wins) and `logos/<connection id>.png`.
+Each folder has `addon.json`, and as needed `server/` (Java), `page/` (scripts and styles), `resources/configs/` (`addresses.json`, and
+the Connections cards in `sites/`; the studio's config files win for the same name or id) and `logos/<connection id>.png`.

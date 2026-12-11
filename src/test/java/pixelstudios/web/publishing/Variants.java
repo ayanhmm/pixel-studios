@@ -119,7 +119,7 @@ final class Variants {
         env.put("PIXEL_STUDIOS_APP", Env.ROOT.toString());
         env.put("PIXEL_STUDIOS_DATA", data.toString());
         env.put("PIXEL_STUDIOS_PORT", String.valueOf(port));
-        env.put("PIXEL_STUDIOS_SETTINGS", ctx.tmp().resolve("settings.txt").toString());
+        env.put("PIXEL_STUDIOS_CONFIGS", ctx.tmp().resolve("configs").toString());
         env.putAll(more);
         ProcessBuilder build = Proc.builder(app.resolve("run.sh"), "--build-only");
         build.environment().putAll(env);

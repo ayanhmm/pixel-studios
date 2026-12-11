@@ -18,7 +18,7 @@
       <div class="muted">Providers for Auto-pilot: free ones (with daily limits), paid ones (you pay the provider), and models running on this Mac.</div></div>
       <div class="side-title">Your providers</div>
       ${mine.length ? `<div class="site-grid">${mine.map(card).join("")}</div>` : `<div class="muted" style="font-size:12px;margin:6px 0 14px">None yet: add one below.</div>`}
-      <div class="side-title row" style="gap:6px">Add a provider <span style="text-transform:none;letter-spacing:0">(from the add-on's settings.txt)</span></div>
+      <div class="side-title row" style="gap:6px">Add a provider <span style="text-transform:none;letter-spacing:0">(from the add-on's config file)</span></div>
       <div class="site-grid">${(st.presets || []).filter((x) => !used.has(x.id)).map((x) => `<button type="button" class="site-tile ap-preset" data-preset="${esc(x.id)}">${provIcon(x)}<span class="st-name">${esc(x.name)}</span><span class="badge ${PLAN_BADGE[x.plan] || ""}">${esc(x.plan)}</span><span class="st-used muted">＋ Add</span></button>`).join("")}
         <button type="button" class="site-tile ap-preset" data-preset=""><span class="avatar letter" style="width:44px;height:44px;background:#888;font-size:22px">＋</span><span class="st-name">Other</span><span class="st-used muted">any OpenAI-style address</span></button></div>`;
     pageTabs();

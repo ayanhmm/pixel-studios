@@ -1,0 +1,39 @@
+{
+  "id": "lower-third",
+  "kind": "big_text",
+  "order": 260,
+  "name": "Lower third",
+  "motion": "lower-third",
+  "note": "A coloured bar near the bottom with the text on it, like a TV name strap.",
+  "settings": [
+    {
+      "key": "font",
+      "label": "Font",
+      "type": "font",
+      "default": "arial-bold"
+    },
+    {
+      "key": "colour",
+      "label": "Text colour",
+      "type": "colour",
+      "default": "#ffffff"
+    },
+    {
+      "key": "bar",
+      "label": "Bar colour",
+      "type": "colour",
+      "default": "#d6609a"
+    },
+    {
+      "key": "size",
+      "label": "Size",
+      "type": "number",
+      "default": 4.5,
+      "min": 2,
+      "max": 10,
+      "step": 0.5,
+      "unit": "% of height"
+    }
+  ],
+  "instruction": "Big text: a bar in {bar} starting at the left edge, 24% above the bottom, with the scene's on-screen text on it in font {font}, colour {colour}, height {size}% of the frame height, left-aligned. The bar slides in from the left over 0.6 s, starting 0.4 s into the scene."
+}

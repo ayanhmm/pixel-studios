@@ -1,0 +1,22 @@
+{
+  "id": "pika",
+  "name": "Pika",
+  "url": "https://pika.art/",
+  "freePlan": "Small free allowance; playful effects (squish, explode, swap).",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 190,
+  "kind": "video",
+  "type": "website",
+  "limits": {
+    "count": 3,
+    "per": "day",
+    "note": "Small free allowance (estimate)."
+  },
+  "watermarks": {
+    "areas": [],
+    "note": "Pika's FAQ says downloads on current plans, Free included, have no watermark (older files had a small logo bottom-right).",
+    "times": [],
+    "times_note": "No timed mark (Pika says free exports have no watermark)."
+  }
+}

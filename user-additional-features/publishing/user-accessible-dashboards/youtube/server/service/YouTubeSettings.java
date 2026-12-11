@@ -2,7 +2,7 @@ package pixelstudios.addons.publishing.youtube.service;
 
 import pixelstudios.config.Config;
 
-/** The YouTube add-on's settings.txt: Google's and YouTube's addresses. Empty when its line is missing. */
+/** The YouTube add-on's addresses.json: Google's and YouTube's addresses. Empty when its line is missing. */
 public final class YouTubeSettings {
     private YouTubeSettings() {}
 

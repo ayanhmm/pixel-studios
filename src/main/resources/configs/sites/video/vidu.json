@@ -1,0 +1,30 @@
+{
+  "id": "vidu",
+  "name": "Vidu",
+  "url": "https://www.vidu.com/",
+  "freePlan": "Daily free credits (check the site). Good at anime and keeping characters consistent.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 160,
+  "kind": "video",
+  "type": "website",
+  "limits": {
+    "count": 4,
+    "per": "day",
+    "note": "Daily free credits; estimate, check the site."
+  },
+  "watermarks": {
+    "areas": [
+      {
+        "label": "Vidu",
+        "x": 78,
+        "y": 93,
+        "w": 18,
+        "h": 4
+      }
+    ],
+    "note": "Well documented: Vidu's own blog says the free plan has a visible watermark in the lower-right corner. The size is an estimate.",
+    "times": [],
+    "times_note": "No timed mark: a constant logo bottom-right."
+  }
+}

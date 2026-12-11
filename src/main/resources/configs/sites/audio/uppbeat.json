@@ -1,0 +1,17 @@
+{
+  "id": "uppbeat",
+  "name": "Uppbeat",
+  "url": "https://uppbeat.io/browse/music",
+  "description": "Music: free plan covers part of the catalogue, with a few downloads a month; paste its credit code into YouTube descriptions to avoid claims.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 650,
+  "kind": "audio",
+  "type": "website",
+  "checkedOn": "2026-11-27",
+  "limits": {
+    "count": 3,
+    "per": "month",
+    "note": "A few free downloads a month."
+  }
+}

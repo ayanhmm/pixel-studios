@@ -15,7 +15,8 @@ final class TracerSignal {
 
     static {
         if (SPEC != null)   // every java the tests start dials in to the map maker's tracer
-            Env.EXTRA.put("JDK_JAVA_OPTIONS", "-agentlib:jdwp=transport=dt_socket,server=n,suspend=y,address=127.0.0.1:" + SPEC.split(",")[0]);
+            // more room for compiled code: under the tracer a studio running every group fills the 48 MB it otherwise gets
+            Env.EXTRA.put("JDK_JAVA_OPTIONS", "-XX:ReservedCodeCacheSize=160m -agentlib:jdwp=transport=dt_socket,server=n,suspend=y,address=127.0.0.1:" + SPEC.split(",")[0]);
     }
 
     static boolean on() { return SPEC != null; }

@@ -1,0 +1,14 @@
+{
+  "id": "canva-background-remover",
+  "name": "Canva background remover",
+  "url": "https://www.canva.com/features/background-remover/",
+  "description": "One click in Canva's editor; a Canva Pro feature.",
+  "plan": "paid",
+  "domains": [
+    "canva.com"
+  ],
+  "order": 480,
+  "kind": "background-removal",
+  "type": "website",
+  "checkedOn": "2026-11-29"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "adobe-express",
+  "name": "Adobe Express",
+  "url": "https://www.adobe.com/express/feature/image/remove-background",
+  "description": "Free background remover (an Adobe account to download).",
+  "plan": "free",
+  "domains": [
+    "adobe.com"
+  ],
+  "order": 420,
+  "kind": "background-removal",
+  "type": "website",
+  "checkedOn": "2026-11-29"
+}

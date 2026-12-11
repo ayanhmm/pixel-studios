@@ -1,0 +1,12 @@
+{
+  "id": "clipchamp-text-to-speech",
+  "name": "Clipchamp text to speech",
+  "url": "https://app.clipchamp.com",
+  "description": "Voice: Microsoft's free editor with text to speech in many languages and 1080p exports without a watermark. Check its terms before monetising the voice.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 700,
+  "kind": "audio",
+  "type": "website",
+  "checkedOn": "2026-11-27"
+}

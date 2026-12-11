@@ -1,0 +1,17 @@
+{
+  "id": "suno",
+  "name": "Suno",
+  "url": "https://suno.com/create",
+  "description": "Music: AI songs with daily free credits, but free songs are non-commercial and Suno owns them. Subscribe before making music for monetised videos (upgrading later doesn't cover old songs).",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 670,
+  "kind": "audio",
+  "type": "website",
+  "checkedOn": "2026-11-27",
+  "limits": {
+    "count": 10,
+    "per": "day",
+    "note": "Daily free credits: about 10 songs (non-commercial)."
+  }
+}

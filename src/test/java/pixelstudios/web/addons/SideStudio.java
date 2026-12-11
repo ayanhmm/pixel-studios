@@ -28,13 +28,13 @@ public final class SideStudio implements AutoCloseable {
         return port;
     }
 
-    /** The environment of a second studio: its data, port, add-ons folder and the test's settings.txt. */
+    /** The environment of a second studio: its data, port, add-ons folder and the test's own configs (the stand-ins' addresses). */
     public static Map<String, String> env(Ctx ctx, Path data, int port, Path addons) {
         Map<String, String> env = new LinkedHashMap<>();
         env.put("PIXEL_STUDIOS_ADDONS", addons.toString());
         env.put("PIXEL_STUDIOS_DATA", data.toString());
         env.put("PIXEL_STUDIOS_PORT", String.valueOf(port));
-        env.put("PIXEL_STUDIOS_SETTINGS", ctx.tmp().resolve("settings.txt").toString());
+        env.put("PIXEL_STUDIOS_CONFIGS", ctx.tmp().resolve("configs").toString());
         return env;
     }
 

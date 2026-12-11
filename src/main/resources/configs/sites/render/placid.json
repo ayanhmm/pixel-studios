@@ -1,0 +1,12 @@
+{
+  "id": "placid",
+  "name": "Placid",
+  "url": "https://placid.app",
+  "description": "Fills image and video templates with text and images, in its web app or through the API. Free trial: a few credits, no card; test-mode previews are free but watermarked.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 600,
+  "kind": "render",
+  "type": "website",
+  "checkedOn": "2026-11-30"
+}

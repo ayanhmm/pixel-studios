@@ -17,14 +17,8 @@ public final class SiteData {
     /** The models on this Mac, as sites; the studio sets this when it starts. */
     public static Supplier<Map<String, Map<String, Object>>> localSites = Map::of;
 
-    private static Map<String, Object> markDefaults;
-    /** Where each built-in site puts its watermark, from defaults/watermarks.json ({site id: {areas, note, sources}}). */
-    public static synchronized Map<String, Object> watermarkDefaults() {
-        if (markDefaults == null) {
-            markDefaults = StoreFiles.readJson(Config.DEFAULTS.resolve("watermarks.json"), new LinkedHashMap<>());
-        }
-        return markDefaults;
-    }
+    /** Where each built-in site puts its watermark, from its config file ({site id: {areas, note, times, times_note}}). */
+    public static Map<String, Object> watermarkDefaults() { return Config.siteWatermarks(); }
     /** Where this site puts its watermark: the owner's areas, else the researched default. */
     public static List<Object> siteAreas(String siteId) {
         return Store.SITE_MARKS.containsKey(siteId) ? Store.SITE_MARKS.get(siteId) : U.list(U.map(watermarkDefaults().get(siteId)).get(Keys.AREAS));

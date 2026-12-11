@@ -1,0 +1,17 @@
+{
+  "id": "kapwing-subtitler",
+  "name": "Kapwing Subtitler",
+  "url": "https://www.kapwing.com/subtitles",
+  "description": "Free: watermark bottom-right, 720p, up to 4 minutes, 250 MB uploads, a few auto-subtitle minutes.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 340,
+  "kind": "captions",
+  "type": "website",
+  "checkedOn": "2026-11-27",
+  "limits": {
+    "count": 7,
+    "per": "month",
+    "note": "A few auto-subtitle minutes a month (estimate)."
+  }
+}

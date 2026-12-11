@@ -1,0 +1,12 @@
+{
+  "id": "creatomate-api",
+  "name": "Creatomate API",
+  "url": "https://creatomate.com/docs/api/introduction",
+  "description": "Renders a template or a JSON source to video through REST. Same free 50 credits, no card; free output capped at 480 px.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 20,
+  "kind": "render",
+  "type": "api",
+  "checkedOn": "2026-11-30"
+}

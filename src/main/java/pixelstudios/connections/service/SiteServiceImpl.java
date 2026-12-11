@@ -3,6 +3,7 @@ package pixelstudios.connections.service;
 import pixelstudios.connections.api.ConnectionKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.config.Config;
+import pixelstudios.config.Site;
 import pixelstudios.connections.api.SiteForm;
 import pixelstudios.connections.api.SiteService;
 import pixelstudios.connections.validation.SiteFormValidator;
@@ -28,10 +29,9 @@ public final class SiteServiceImpl implements SiteService {
         String refused = SiteFormValidator.error(form);
         if (refused != null) return Resp.err(400, refused);
         String sid = form.id(), kind = SiteFormValidator.kind(form);
-        Map<String, Object> site = U.obj(Keys.ID, sid, Keys.NAME, form.name(), Keys.URL, form.url(), Keys.NOTE, form.note(), Keys.PLAN, form.plan(),
-                Keys.DOMAINS, form.domains(), Keys.KIND, kind, Keys.TYPE, form.type());   // a website, or an open API (Connections → Open APIs)
-        if (Config.BY_MEDIA.contains(kind) && form.mediaSent()) site.put(Keys.MEDIA, Config.mediaList(form.media()));
-        if (!form.test().isEmpty()) site.put(Keys.TEST, form.test());   // an open API's Test address (empty = its address)
+        List<Object> media = Config.BY_MEDIA.contains(kind) && form.mediaSent() ? Config.mediaList(form.media()) : null;
+        // a website, or an open API (Connections → Open APIs) with its Test address (empty = its address)
+        Map<String, Object> site = new Site(sid, form.name(), form.url(), form.note(), form.plan(), form.domains(), kind, form.type(), media, form.test(), "").saved();
         StoreFiles.writeJson(SiteDao.file(sid), site);
         Map<String, Object> mem = new LinkedHashMap<>(site);
         mem.put(Keys.CUSTOM, true);
@@ -91,7 +91,7 @@ public final class SiteServiceImpl implements SiteService {
     }
 
     @Override public Resp remove(String sid) {
-        if (!Store.CUSTOM_SITES.containsKey(sid)) return Resp.err(400, "Only your own sites can be removed here; built-in ones live in settings.txt.");
+        if (!Store.CUSTOM_SITES.containsKey(sid)) return Resp.err(400, "Only your own sites can be removed here; built-in ones are config files in src/main/resources/configs/sites.");
         for (Map<String, Object> p : Store.PROJECTS.values())
             if (U.str(p, Keys.SITE).equals(sid)) return Resp.err(400, "A project uses this site. Change or delete that project first.");
         Map<String, Object> gone = Store.CUSTOM_SITES.remove(sid);

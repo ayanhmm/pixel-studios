@@ -10,7 +10,7 @@ public final class SiteRoutes {
     /** Set by app.Main. */
     public static SiteService service;
 
-    // ------------------------------------------------------------ the user's own sites (built-in ones live in settings.txt)
+    // ------------------------------------------------------------ the user's own sites (built-in ones are config files)
 
     public static Resp sites(Req q) {
         Map<String, Object> body = q.body();

@@ -1,0 +1,15 @@
+{
+  "id": "lottiefiles",
+  "name": "LottieFiles",
+  "url": "https://lottiefiles.com",
+  "description": "Thousands of free vector animations made by animators (animals, space, objects). Search and save them in Catalog > Images > LottieFiles (no account, no key): each plays as a scene's thing. Free ones use the Lottie Simple License: free for commercial use, credit encouraged (kept), not to be resold.",
+  "plan": "free",
+  "domains": [
+    "assets-v2.lottiefiles.com"
+  ],
+  "order": 10,
+  "kind": "images",
+  "type": "api",
+  "testUrl": "https://graphql.lottiefiles.com/2022-08",
+  "testBody": "{\"query\":\"{featuredPublicAnimations(first:1){edges{node{name}}}}\"}"
+}

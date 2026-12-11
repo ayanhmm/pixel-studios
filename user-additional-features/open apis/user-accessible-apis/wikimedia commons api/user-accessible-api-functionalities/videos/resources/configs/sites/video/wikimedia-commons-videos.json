@@ -1,0 +1,14 @@
+{
+  "id": "wikimedia-commons-videos",
+  "name": "Wikimedia Commons videos",
+  "url": "https://commons.wikimedia.org/wiki/Category:Videos",
+  "description": "Free videos (time-lapses, nature, space, cities, old films): CC0, public domain and CC BY, no account or key. Search and save them in Catalog > Videos > Wikimedia Commons, at the quality you choose (a blurred background needs only 480 or 720), as a scene's background (BG tab). Commons' own smaller copies are downloaded when they're enough.",
+  "plan": "free",
+  "domains": [
+    "upload.wikimedia.org"
+  ],
+  "order": 10,
+  "kind": "video",
+  "type": "api",
+  "testUrl": "https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch=clouds%20filetype%3Avideo&srnamespace=6&srlimit=1&format=json"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "vqascore",
+  "name": "VQAScore",
+  "url": "https://huggingface.co/spaces/zhiqiulin/VQAScore",
+  "description": "Images (and videos, frame by frame, in its t2v_metrics library): asks a vision model \"does this show {prompt}?\" and scores 0 to 1; the most reliable prompt-matching score. Not running when checked (runtime error); its library can run on a Mac as a local model.",
+  "notes": "A free Hugging Face Space: it can sleep, move or break.",
+  "plan": "free",
+  "domains": [
+    "huggingface.co",
+    "hf.space"
+  ],
+  "order": 20,
+  "kind": "scoring",
+  "type": "website",
+  "status": "not running",
+  "checkedOn": "2026-11-28"
+}

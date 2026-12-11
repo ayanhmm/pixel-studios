@@ -1,0 +1,100 @@
+{
+  "id": "el-twinkle",
+  "kind": "bg_element",
+  "order": 570,
+  "name": "Twinkling",
+  "motion": "twinkle",
+  "note": "Scattered, each fading and glowing in its own time: stars, sparkles, fireflies.",
+  "settings": [
+    {
+      "key": "count",
+      "label": "How many",
+      "type": "number",
+      "default": 12,
+      "min": 1,
+      "max": 40,
+      "step": 1
+    },
+    {
+      "key": "size",
+      "label": "Size",
+      "type": "number",
+      "default": 3,
+      "min": 2,
+      "max": 80,
+      "step": 1,
+      "unit": "% wide"
+    },
+    {
+      "key": "x_from",
+      "label": "Across from",
+      "type": "number",
+      "default": 2,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "x_to",
+      "label": "Across to",
+      "type": "number",
+      "default": 98,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "y_from",
+      "label": "Down from",
+      "type": "number",
+      "default": 2,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "y_to",
+      "label": "Down to",
+      "type": "number",
+      "default": 45,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "duration",
+      "label": "Every",
+      "type": "number",
+      "default": 2.4,
+      "min": 0.4,
+      "max": 10,
+      "step": 0.1,
+      "unit": "s"
+    },
+    {
+      "key": "amount",
+      "label": "Dims to",
+      "type": "number",
+      "default": 20,
+      "min": 0,
+      "max": 90,
+      "step": 5,
+      "unit": "%"
+    },
+    {
+      "key": "opacity",
+      "label": "Seen",
+      "type": "number",
+      "default": 100,
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    }
+  ],
+  "instruction": "Background element: {count} cop(ies) of the element's picture, each about {size}% of the frame's width (a little bigger or smaller each), {opacity}% seen, scattered within {x_from}–{x_to}% across and {y_from}–{y_to}% down; each twinkles: it dims to {amount}% and shrinks a little, then shines fully again, about every {duration} s, each at its own moment, all through the scene."
+}

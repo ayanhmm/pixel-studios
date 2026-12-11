@@ -1,0 +1,31 @@
+{
+  "id": "kapwing",
+  "name": "Kapwing",
+  "url": "https://www.kapwing.com/",
+  "description": "Free: 720p, watermark, 4 minutes per export, 30 export-minutes a month, a few AI subtitle minutes. Full editor.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 280,
+  "kind": "clipping",
+  "type": "website",
+  "checkedOn": "2026-11-26",
+  "limits": {
+    "count": 7,
+    "per": "month",
+    "note": "30 export-minutes a month, 4 minutes per export."
+  },
+  "watermarks": {
+    "areas": [
+      {
+        "label": "Kapwing",
+        "x": 72,
+        "y": 91,
+        "w": 24,
+        "h": 6
+      }
+    ],
+    "note": "Well documented: Kapwing's help says the watermark is in the bottom-right corner of exports. The size is an estimate.",
+    "times": [],
+    "times_note": "No timed mark: the logo stays bottom-right."
+  }
+}

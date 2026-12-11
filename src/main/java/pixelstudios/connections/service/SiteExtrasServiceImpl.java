@@ -22,8 +22,8 @@ import java.util.Map;
 public final class SiteExtrasServiceImpl implements SiteExtrasService {
     private static final String UA = "PixelStudios/1.0 (local video studio app)";
 
-    /** POST /sites/&lt;id&gt;/test: asks an open API its Test address (settings.txt's 6th part, or the address the owner
-     *  gave, else its address; with a 7th part, a JSON body, it's a POST) and keeps what came back: {at, ok, status, ms, type, bytes, address, preview, error?}.
+    /** POST /sites/&lt;id&gt;/test: asks an open API its Test address (its config file's "testUrl", or the address the owner
+     *  gave, else its address; with a "testBody", a JSON text, it's a POST) and keeps what came back: {at, ok, status, ms, type, bytes, address, preview, error?}.
      *  Called outside the studio's lock (a slow answer must not hold it up); only the result is saved under it. */
     @Override public Resp test(String sid) {
         Map<String, Object> site;

@@ -1,0 +1,30 @@
+{
+  "id": "luma-dream-machine",
+  "name": "Luma Dream Machine",
+  "url": "https://dream-machine.lumalabs.ai/",
+  "freePlan": "Limited free use; smooth camera moves, keyframes.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 200,
+  "kind": "video",
+  "type": "website",
+  "limits": {
+    "count": 1,
+    "per": "day",
+    "note": "Limited free use (estimate)."
+  },
+  "watermarks": {
+    "areas": [
+      {
+        "label": "watermark",
+        "x": 75,
+        "y": 92,
+        "w": 21,
+        "h": 5
+      }
+    ],
+    "note": "Unsure (low confidence): Luma says the free plan \"may include a watermark\"; bottom-right comes from third-party sites only.",
+    "times": [],
+    "times_note": "No timed mark: a constant corner logo."
+  }
+}

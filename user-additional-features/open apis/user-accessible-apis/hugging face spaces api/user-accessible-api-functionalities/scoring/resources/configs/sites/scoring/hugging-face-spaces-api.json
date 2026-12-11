@@ -1,0 +1,15 @@
+{
+  "id": "hugging-face-spaces-api",
+  "name": "Hugging Face Spaces API",
+  "url": "https://huggingface.co/docs/hub/spaces-sdks-gradio",
+  "description": "Images, Video, Audio: every public Hugging Face Space (a Gradio app, like the scorers above) also answers a free API with no account: its page's \"Use via API\" link lists the calls (for example with the gradio_client Python package). Free GPU time is limited per day.",
+  "plan": "free",
+  "domains": [
+    "huggingface.co",
+    "hf.space"
+  ],
+  "order": 10,
+  "kind": "scoring",
+  "type": "api",
+  "testUrl": "https://huggingface.co/api/spaces?search=clipscore&limit=1"
+}

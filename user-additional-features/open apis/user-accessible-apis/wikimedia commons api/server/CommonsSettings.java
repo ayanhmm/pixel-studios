@@ -2,7 +2,7 @@ package pixelstudios.addons.openapis.commons;
 
 import pixelstudios.config.Config;
 
-/** Wikimedia Commons' lines in settings.txt. Empty when its line is missing. */
+/** Wikimedia Commons' lines in addresses.json. Empty when its line is missing. */
 public final class CommonsSettings {
     private CommonsSettings() {}
 

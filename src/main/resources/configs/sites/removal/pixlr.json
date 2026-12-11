@@ -1,0 +1,14 @@
+{
+  "id": "pixlr",
+  "name": "Pixlr",
+  "url": "https://pixlr.com/remove-background/",
+  "description": "Remove BG, a few free a day; Premium for more.",
+  "plan": "free + paid",
+  "domains": [
+    "pixlr.com"
+  ],
+  "order": 430,
+  "kind": "background-removal",
+  "type": "website",
+  "checkedOn": "2026-11-29"
+}

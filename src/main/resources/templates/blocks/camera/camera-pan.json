@@ -1,0 +1,41 @@
+{
+  "id": "camera-pan",
+  "kind": "camera",
+  "order": 350,
+  "name": "Pan",
+  "motion": "pan",
+  "note": "Moves sideways across the whole scene.",
+  "settings": [
+    {
+      "key": "direction",
+      "label": "Direction",
+      "type": "select",
+      "default": "left",
+      "options": [
+        "left",
+        "right"
+      ]
+    },
+    {
+      "key": "distance",
+      "label": "Distance",
+      "type": "number",
+      "default": 8,
+      "min": 1,
+      "max": 30,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "duration",
+      "label": "Takes",
+      "type": "number",
+      "default": 5,
+      "min": 0.5,
+      "max": 20,
+      "step": 0.5,
+      "unit": "s"
+    }
+  ],
+  "instruction": "Camera: the whole scene (not the captions), scaled to 115%, slides towards the {direction} by {distance}% of the frame width over {duration} seconds, ease-in-out."
+}

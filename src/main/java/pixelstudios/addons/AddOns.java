@@ -27,7 +27,7 @@ import java.util.function.BiConsumer;
  * standalone?: "<path>"}}. Its {@code server/*.java} are built with the studio (run.sh) in this package; the class named
  * {@code server} implements {@link Server} (and any other interface here it offers). Its page files are served at
  * {@code /addons/<id>/<path>}, and the page loads its scripts and styles. A folder taken away leaves its built classes
- * behind until the next build: only the folder decides. A folder's own {@code settings.txt} and {@code logos/} count too.
+ * behind until the next build: only the folder decides. A folder's own {@code resources/configs/} and {@code logos/} count too.
  */
 public final class AddOns {
     private AddOns() {}

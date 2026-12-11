@@ -1,0 +1,10 @@
+{
+  "id": "things-none",
+  "kind": "things",
+  "order": 540,
+  "name": "No things",
+  "motion": "none",
+  "note": "The scene's things aren't shown.",
+  "settings": [],
+  "instruction": "Things: none shown."
+}

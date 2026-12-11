@@ -1,0 +1,12 @@
+{
+  "id": "pixabay-music",
+  "name": "Pixabay Music",
+  "url": "https://pixabay.com/music/",
+  "description": "Music: free, no credit needed, fine in monetised videos. Some tracks are in Content ID, so a claim can happen: dispute it with your Pixabay licence.",
+  "plan": "free",
+  "domains": [],
+  "order": 640,
+  "kind": "audio",
+  "type": "website",
+  "checkedOn": "2026-11-27"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "clipscore",
+  "name": "CLIPScore",
+  "url": "https://huggingface.co/spaces/taesiri/CLIPScore",
+  "description": "Images: how well a picture matches its text (CLIP similarity, higher = closer). Running when checked. Free Hugging Face Space; like any public Space it also answers its Gradio API without an account (a limited free GPU quota).",
+  "notes": "A free Hugging Face Space: it can sleep, move or break.",
+  "plan": "free",
+  "domains": [
+    "huggingface.co",
+    "hf.space"
+  ],
+  "order": 10,
+  "kind": "scoring",
+  "type": "website",
+  "status": "running",
+  "checkedOn": "2026-11-28"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "revideo",
+  "name": "Revideo",
+  "url": "https://github.com/redotvideo/revideo",
+  "description": "Open source (MIT): TypeScript scenes to video, rendered locally in a headless browser. Free to self-host.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 70,
+  "kind": "render",
+  "type": "api",
+  "checkedOn": "2026-11-30"
+}

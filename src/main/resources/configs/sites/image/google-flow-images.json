@@ -1,0 +1,17 @@
+{
+  "id": "google-flow-images",
+  "name": "Google Flow images",
+  "url": "https://labs.google/flow",
+  "description": "Google's image models (Nano Banana) with free daily credits; Gemini images carry a small sparkle watermark and an invisible SynthID mark. Free limits change often.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 740,
+  "kind": "images",
+  "type": "website",
+  "checkedOn": "2026-11-27",
+  "limits": {
+    "count": 20,
+    "per": "day",
+    "note": "Free daily credits; limits change often (estimate)."
+  }
+}

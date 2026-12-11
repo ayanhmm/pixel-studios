@@ -1,0 +1,22 @@
+{
+  "id": "meta-ai",
+  "name": "Meta AI",
+  "url": "https://www.meta.ai/",
+  "freePlan": "Free video generation in the Meta AI app and site, with limits.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 240,
+  "kind": "video",
+  "type": "website",
+  "limits": {
+    "count": 10,
+    "per": "day",
+    "note": "Free with limits (estimate)."
+  },
+  "watermarks": {
+    "areas": [],
+    "note": "One report says downloads carry a Meta AI logo; position unknown.",
+    "times": [],
+    "times_note": "Nothing documented about timing."
+  }
+}

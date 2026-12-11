@@ -1,0 +1,100 @@
+{
+  "id": "el-flicker",
+  "kind": "bg_element",
+  "order": 640,
+  "name": "Flickering",
+  "motion": "flicker",
+  "note": "Flickers and dances in place: fire, a candle, a torch, a neon sign.",
+  "settings": [
+    {
+      "key": "count",
+      "label": "How many",
+      "type": "number",
+      "default": 1,
+      "min": 1,
+      "max": 8,
+      "step": 1
+    },
+    {
+      "key": "size",
+      "label": "Size",
+      "type": "number",
+      "default": 12,
+      "min": 2,
+      "max": 80,
+      "step": 1,
+      "unit": "% wide"
+    },
+    {
+      "key": "x_from",
+      "label": "Across from",
+      "type": "number",
+      "default": 45,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "x_to",
+      "label": "Across to",
+      "type": "number",
+      "default": 55,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "y_from",
+      "label": "Down from",
+      "type": "number",
+      "default": 65,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "y_to",
+      "label": "Down to",
+      "type": "number",
+      "default": 75,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "duration",
+      "label": "Flickers every",
+      "type": "number",
+      "default": 0.8,
+      "min": 0.2,
+      "max": 5,
+      "step": 0.1,
+      "unit": "s"
+    },
+    {
+      "key": "amount",
+      "label": "Dims to",
+      "type": "number",
+      "default": 70,
+      "min": 20,
+      "max": 100,
+      "step": 5,
+      "unit": "%"
+    },
+    {
+      "key": "opacity",
+      "label": "Seen",
+      "type": "number",
+      "default": 100,
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    }
+  ],
+  "instruction": "Background element: {count} cop(ies) of the element's picture, each about {size}% of the frame's width (a little bigger or smaller each), {opacity}% seen, at within {x_from}–{x_to}% across and {y_from}–{y_to}% down, each flickering: its brightness dips to {amount}% and it stretches and shrinks a little, irregularly, about every {duration} s, all through the scene."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "adobe-firefly",
+  "name": "Adobe Firefly",
+  "url": "https://firefly.adobe.com",
+  "description": "Trained on licensed content, so the safest for commercial use; a few free generations a month. Check whether free images get a visible mark.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 750,
+  "kind": "images",
+  "type": "website",
+  "checkedOn": "2026-11-27",
+  "limits": {
+    "count": 25,
+    "per": "month",
+    "note": "A few free generations a month (estimate)."
+  }
+}

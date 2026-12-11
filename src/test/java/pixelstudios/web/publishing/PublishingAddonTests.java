@@ -36,14 +36,17 @@ final class PublishingAddonTests {
      */
     static void publishingAddon(Ctx ctx) throws Exception {
         Path real = Env.ROOT.resolve("user-additional-features/publishing");
-        String rootSettings = Text.read(Env.ROOT.resolve("settings.txt"));
+        StringBuilder studios = new StringBuilder();   // every config file of the studio itself
+        try (Stream<Path> s = Files.walk(Env.ROOT.resolve("src/main/resources/configs"))) {
+            s.filter(f -> f.toString().endsWith(".json")).forEach(f -> studios.append(Text.read(f)));
+        }
         Map<String, List<String>> own = new LinkedHashMap<>();
         own.put("instagram", List.of("graphApi", "graphUpload", "graphVersion"));
         own.put("youtube", List.of("googleAuth", "googleToken", "googleRevoke", "youtubeScopes", "youtubeApi", "youtubeUpload", "youtubeThumbnail", "youtubeWatchUrl", "youtubeShortsUrl"));
         own.forEach((folder, keys) -> {
-            String mine = Text.read(real.resolve("user-accessible-dashboards/" + folder + "/settings.txt"));
+            J mine = Text.json(real.resolve("user-accessible-dashboards/" + folder + "/resources/configs/addresses.json"));
             for (String k : keys)
-                check(Text.search("(?m)^" + k + " = ", mine) != null && Text.search("(?m)^" + k + " *=", rootSettings) == null, k);
+                check(mine.has(k) && !studios.toString().contains("\"" + k + "\""), k);
         });
         Set<String> ids = state().get("addons").filter(a -> !a.truthy("problem")).stream().map(a -> a.str("id")).collect(Collectors.toSet());
         check(ids.containsAll(List.of("publishing", "publishing-instagram", "publishing-youtube")), ids);

@@ -1,0 +1,47 @@
+{
+  "id": "soft-devotional",
+  "kind": "sound",
+  "order": 440,
+  "name": "Soft devotional",
+  "motion": "music",
+  "note": "Gentle, devotional music.",
+  "settings": [
+    {
+      "key": "track",
+      "label": "Track",
+      "type": "audio",
+      "default": ""
+    },
+    {
+      "key": "volume",
+      "label": "Volume",
+      "type": "number",
+      "default": 30,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%"
+    },
+    {
+      "key": "duck",
+      "label": "Quieter while the voice speaks",
+      "type": "select",
+      "default": "yes",
+      "options": [
+        "yes",
+        "no"
+      ]
+    },
+    {
+      "key": "fade",
+      "label": "Fade in and out",
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 5,
+      "step": 0.5,
+      "unit": "s"
+    }
+  ],
+  "instruction": "Sound: music under the voice: the track with id {track} from the audio library if set, otherwise a Soft devotional track chosen by mood. Volume {volume}%; {duck} means lower it further while the voice speaks; fade it in and out over {fade} s; loop or trim it to the scene's length."
+}

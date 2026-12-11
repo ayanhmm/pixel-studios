@@ -117,7 +117,7 @@ import pixelstudios.web.VariantRoutes;
  * Pixel Studios: a small local web app for making AI videos from free sites and publishing them
  * to Instagram (Reels) and YouTube (Shorts and normal videos).
  *
- * <p>Run ./run.sh (builds on first start), then open http://127.0.0.1:&lt;port from settings.txt&gt;.
+ * <p>Run ./run.sh (builds on first start), then open http://127.0.0.1:&lt;port from configs/server/server.json&gt;.
  * Needs only Java 21+ and ffmpeg/ffprobe (Homebrew). No libraries.
  */
 public final class Main {

@@ -4,6 +4,7 @@ import com.sun.net.httpserver.HttpServer;
 import testsupport.helpers.Ctx;
 import testsupport.helpers.Env;
 import testsupport.helpers.Http;
+import testsupport.helpers.J;
 import testsupport.helpers.Media;
 import testsupport.helpers.Proc;
 import testsupport.helpers.TempDirs;
@@ -46,7 +47,8 @@ final class TestStudio implements AutoCloseable {
         Path data = tmp.resolve("data"), watch = tmp.resolve("watch");
         Files.createDirectories(watch);
         if (oldData) OldLayout.seed(data);
-        Files.writeString(tmp.resolve("settings.txt"), settings());
+        Files.createDirectories(tmp.resolve("configs"));
+        Files.writeString(tmp.resolve("configs").resolve("addresses.json"), addresses());
         Path tall = Media.makeVideo(tmp.resolve("tall.mp4"), 720, 1280, 3, true, 24);
         Path wide = Media.makeVideo(tmp.resolve("wide.mp4"), 1280, 720, 3, false, 25);
         Path classes = TempDirs.make("pixelstudios-test-classes-");
@@ -57,8 +59,9 @@ final class TestStudio implements AutoCloseable {
         return s;
     }
 
-    /** settings.txt with every outside address pointed at a stand-in. */
-    private static String settings() {
+    /** The tests' own addresses.json (PIXEL_STUDIOS_CONFIGS): every outside address pointed at a stand-in. It wins over
+     *  the studio's and the add-ons' config files, so no test goes outside. */
+    private static String addresses() {
         String ig = "http://127.0.0.1:" + Env.IG_PORT, g = "http://127.0.0.1:" + Env.G_PORT, cm = "http://127.0.0.1:" + Env.CM_PORT;
         Map<String, String> ours = new LinkedHashMap<>();
         ours.put("graphApi", ig);
@@ -73,17 +76,7 @@ final class TestStudio implements AutoCloseable {
         ours.put("commonsApi", cm + "/w/api.php");
         ours.put("wikidataApi", cm + "/wikidata");
         ours.put("lottieApi", "http://127.0.0.1:" + Env.LT_PORT + "/graphql");
-        List<String> lines = new ArrayList<>(Text.read(Env.ROOT.resolve("settings.txt")).lines().toList());
-        ours.forEach((k, v) -> {
-            boolean found = false;
-            for (int i = 0; i < lines.size(); i++)
-                if (lines.get(i).split("=", 2)[0].strip().equals(k)) {
-                    lines.set(i, k + " = " + v);
-                    found = true;
-                }
-            if (!found) lines.add(k + " = " + v);   // an add-on's own address (the open APIs'): a line here wins over its folder's, so no test goes outside
-        });
-        return String.join("\n", lines);
+        return J.of(ours).toString();
     }
 
     private void startStandIns() {
@@ -109,7 +102,7 @@ final class TestStudio implements AutoCloseable {
         env.put("PIXEL_STUDIOS_DATA", data.toString());
         env.put("PIXEL_STUDIOS_PORT", String.valueOf(Env.PORT));
         env.put("PIXEL_STUDIOS_AUTOPILOT_REMOTE_PORTS", String.valueOf(Env.AP_REMOTE));   // (test-only: that stand-in counts as a paid online provider)
-        env.put("PIXEL_STUDIOS_SETTINGS", tmp.resolve("settings.txt").toString());
+        env.put("PIXEL_STUDIOS_CONFIGS", tmp.resolve("configs").toString());
         env.put("PIXEL_STUDIOS_CHUNK", String.valueOf(Env.CHUNK));
         env.put("PIXEL_STUDIOS_FAST_SCHEDULE", "1");
         env.put("PIXEL_STUDIOS_RATE_WAIT", "1");

@@ -1,0 +1,17 @@
+{
+  "id": "rembg",
+  "name": "RemBG",
+  "url": "https://huggingface.co/spaces/KenjieDec/RemBG",
+  "description": "rembg's open models (u2net, isnet) as a free Space; Gradio API without an account. Running when checked.",
+  "plan": "free",
+  "domains": [
+    "huggingface.co",
+    "hf.space"
+  ],
+  "order": 30,
+  "kind": "background-removal",
+  "type": "api",
+  "testUrl": "https://huggingface.co/api/spaces/KenjieDec/RemBG",
+  "status": "running",
+  "checkedOn": "2026-11-29"
+}

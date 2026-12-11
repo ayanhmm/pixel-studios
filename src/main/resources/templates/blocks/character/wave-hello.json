@@ -1,0 +1,51 @@
+{
+  "id": "wave-hello",
+  "kind": "character",
+  "order": 210,
+  "name": "Wave hello",
+  "motion": "wave",
+  "note": "Fades in, waves with its outer arm, then talks. Needs a rigged SVG character to wave; a picture just fades in.",
+  "settings": [
+    {
+      "key": "delay",
+      "label": "Starts after",
+      "type": "number",
+      "default": 0.3,
+      "min": 0,
+      "max": 5,
+      "step": 0.1,
+      "unit": "s"
+    },
+    {
+      "key": "wave_for",
+      "label": "Waves for",
+      "type": "number",
+      "default": 2.2,
+      "min": 0.8,
+      "max": 6,
+      "step": 0.1,
+      "unit": "s"
+    },
+    {
+      "key": "nod",
+      "label": "Nods while talking",
+      "type": "number",
+      "default": 3,
+      "min": 0,
+      "max": 10,
+      "step": 0.5,
+      "unit": "°"
+    },
+    {
+      "key": "blink",
+      "label": "Blinks every",
+      "type": "number",
+      "default": 3.6,
+      "min": 1.5,
+      "max": 10,
+      "step": 0.1,
+      "unit": "s"
+    }
+  ],
+  "instruction": "Characters: each fades in at its place over 0.5 s, starting {delay} s in, then raises the arm on the outer side of the picture to about 150° from hanging and waves it (between 122° and 155°) for {wave_for} s, then lowers it. A rigged character blinks every {blink} s; the first one speaks the narration with its mouth moving through each word and nods up to {nod}°. A picture character only fades in."
+}

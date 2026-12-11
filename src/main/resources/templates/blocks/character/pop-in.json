@@ -1,0 +1,41 @@
+{
+  "id": "pop-in",
+  "kind": "character",
+  "order": 160,
+  "name": "Pop in",
+  "motion": "pop",
+  "note": "Pops up with a small bounce.",
+  "settings": [
+    {
+      "key": "delay",
+      "label": "Starts after",
+      "type": "number",
+      "default": 0.4,
+      "min": 0,
+      "max": 5,
+      "step": 0.1,
+      "unit": "s"
+    },
+    {
+      "key": "enter",
+      "label": "Coming in takes",
+      "type": "number",
+      "default": 0.7,
+      "min": 0.1,
+      "max": 3,
+      "step": 0.1,
+      "unit": "s"
+    },
+    {
+      "key": "bob",
+      "label": "Bob while there",
+      "type": "number",
+      "default": 2,
+      "min": 0,
+      "max": 10,
+      "step": 0.5,
+      "unit": "% of height"
+    }
+  ],
+  "instruction": "Characters: each pops in at its place, scaling from 0 to 110% and settling at 100% over {enter} s, starting {delay} s into the scene (the second 0.25 s later). Then it bobs gently by {bob}% of its height every 1.6 s."
+}

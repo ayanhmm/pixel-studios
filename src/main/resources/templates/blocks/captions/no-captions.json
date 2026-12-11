@@ -1,0 +1,10 @@
+{
+  "id": "no-captions",
+  "kind": "captions",
+  "order": 310,
+  "name": "No captions",
+  "motion": "none",
+  "note": "No words for the narration on screen.",
+  "settings": [],
+  "instruction": "Captions: none. Do not show the narration as text."
+}

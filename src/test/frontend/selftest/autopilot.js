@@ -18,7 +18,7 @@ export default async function (check) {
     go("home"); await wait(200);
     return got.nav && got.page && got.input && tabs === 2 && sets === 4 || JSON.stringify(got);
   });
-  await check("Connections has an AI agents tab offering the providers from settings.txt and Other (2026-12-08)", async () => {
+  await check("Connections has an AI agents tab offering the providers from its config file and Other (2026-12-08)", async () => {
     if (!apOn()) return true;
     go("ai-agents");
     for (let i = 0; i < 40 && !document.querySelector(".ap-preset"); i++) await wait(100);

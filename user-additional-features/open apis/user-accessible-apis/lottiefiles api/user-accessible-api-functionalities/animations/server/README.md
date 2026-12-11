@@ -6,7 +6,7 @@ Search LottieFiles and save an animation. Three classes, so no layers of its own
 
 - `LottieAddOn`: the entry: its routes, and what Generate fetches from it.
 - `Lottie`: searching, checking and saving an animation into Catalog → Images.
-- `LottieSettings`: its addresses in `settings.txt`.
+- `LottieSettings`: its addresses in `resources/configs/addresses.json`.
 
 ## Depends on
 

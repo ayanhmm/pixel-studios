@@ -34,7 +34,7 @@ final class CommonsPictures {
     static Resp depicts(Map<String, String> q) {
         String words = q.getOrDefault(Keys.Q, "").strip();
         if (words.isEmpty() || words.length() > 100) return Resp.err(400, "Type what the picture should show.");
-        if (wikidata().isEmpty()) return Resp.err(400, "wikidataApi isn't set in settings.txt.");
+        if (wikidata().isEmpty()) return Resp.err(400, "wikidataApi isn't set in its add-on's addresses.json.");
         try {
             Map<String, Object> d = Commons.getJson(wikidata() + "?action=wbsearchentities&format=json&language=en&uselang=en&type=item&limit=8&search=" + Net.enc(words));
             List<Object> out = new ArrayList<>();

@@ -1,0 +1,30 @@
+{
+  "id": "runway",
+  "name": "Runway",
+  "url": "https://app.runwayml.com/",
+  "freePlan": "One-time trial credits only.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 210,
+  "kind": "video",
+  "type": "website",
+  "limits": {
+    "count": 5,
+    "per": "month",
+    "note": "One-time trial credits only (estimate)."
+  },
+  "watermarks": {
+    "areas": [
+      {
+        "label": "watermark",
+        "x": 75,
+        "y": 92,
+        "w": 21,
+        "h": 5
+      }
+    ],
+    "note": "Unsure (low confidence): Runway confirms all free-plan videos are watermarked; one guide says bottom-right, others only \"a corner\".",
+    "times": [],
+    "times_note": "No timed mark: a constant corner logo."
+  }
+}

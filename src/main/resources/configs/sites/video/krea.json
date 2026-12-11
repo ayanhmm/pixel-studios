@@ -1,0 +1,22 @@
+{
+  "id": "krea",
+  "name": "Krea",
+  "url": "https://www.krea.ai/video",
+  "freePlan": "100 free units a day; runs several models (Kling, Wan, Hailuo and more) in one place.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 170,
+  "kind": "video",
+  "type": "website",
+  "limits": {
+    "count": 5,
+    "per": "day",
+    "note": "100 free units a day; about 5 clips depending on the model (estimate)."
+  },
+  "watermarks": {
+    "areas": [],
+    "note": "Krea's free plan may not include video at all; paid plans have no watermark.",
+    "times": [],
+    "times_note": "Nothing timed reported."
+  }
+}

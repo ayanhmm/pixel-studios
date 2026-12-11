@@ -15,7 +15,7 @@ final class OldLayout {
 
     static void seed(Path data) throws IOException {
         Files.createDirectories(data.resolve("styles"));
-        try (DirectoryStream<Path> defaults = Files.newDirectoryStream(Env.ROOT.resolve("defaults/projects"), "*.json")) {
+        try (DirectoryStream<Path> defaults = Files.newDirectoryStream(Env.ROOT.resolve("src/main/resources/seed/projects"), "*.json")) {
             for (Path f : defaults) Files.copy(f, data.resolve("styles").resolve(f.getFileName().toString()));
         }
         Path one = data.resolve("reels/old-one--aaaaaa");

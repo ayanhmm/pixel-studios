@@ -1,0 +1,22 @@
+{
+  "id": "higgsfield",
+  "name": "Higgsfield",
+  "url": "https://higgsfield.ai/",
+  "freePlan": "Some free credits; camera-move presets (crash zoom, dolly) on top of other models.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 220,
+  "kind": "video",
+  "type": "website",
+  "limits": {
+    "count": 3,
+    "per": "day",
+    "note": "Some free credits (estimate)."
+  },
+  "watermarks": {
+    "areas": [],
+    "note": "Higgsfield's help says a watermark can appear on free generations, but not where.",
+    "times": [],
+    "times_note": "Timing not documented; assumed a constant logo."
+  }
+}

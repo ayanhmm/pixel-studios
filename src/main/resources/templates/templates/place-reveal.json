@@ -1,0 +1,17 @@
+{
+  "id": "place-reveal",
+  "order": 40,
+  "name": "Place reveal",
+  "note": "The place on its own, panning slowly, with a lower-third title: to open a story or show where we are.",
+  "slots": {
+    "layout": "full-picture",
+    "background": "pan-left",
+    "character": "still-character",
+    "things": "things-hero",
+    "big_text": "lower-third",
+    "captions": "two-line",
+    "camera": "camera-still",
+    "transition": "dip-to-black",
+    "sound": "calm"
+  }
+}

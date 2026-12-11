@@ -1,0 +1,17 @@
+{
+  "id": "submagic-captions",
+  "name": "Submagic captions",
+  "url": "https://app.submagic.co",
+  "description": "The best-known viral caption style (emojis, highlighted words). Free trial only, watermarked; Starter is about 20 USD a month.",
+  "plan": "paid",
+  "domains": [],
+  "order": 380,
+  "kind": "captions",
+  "type": "website",
+  "checkedOn": "2026-11-27",
+  "limits": {
+    "count": 1,
+    "per": "month",
+    "note": "Free trial only."
+  }
+}

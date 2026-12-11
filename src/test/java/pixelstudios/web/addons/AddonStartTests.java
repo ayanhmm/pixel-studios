@@ -85,7 +85,7 @@ final class AddonStartTests {
             starts.addAll(folders(addon.resolve("user-accessible-features")).stream().filter(p -> Files.exists(p.resolve("start.sh"))).toList());
         check(starts.size() >= 5, starts);
         Map<String, String> env = Map.of("NO_OPEN", "1", "PIXEL_STUDIOS_APP", Env.ROOT.toString(), "PIXEL_STUDIOS_ADDONS", addons.toString(),
-                "PIXEL_STUDIOS_SETTINGS", ctx.tmp().resolve("settings.txt").toString());
+                "PIXEL_STUDIOS_CONFIGS", ctx.tmp().resolve("configs").toString());
         int port = Proc.freePort();   // (2026-12-09) not a fixed 8782: two test runs at once (two sessions) each get their own
         Path log = base.resolve("start.log");
         for (Path folder : starts) {

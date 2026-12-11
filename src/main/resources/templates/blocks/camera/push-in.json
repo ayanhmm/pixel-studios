@@ -1,0 +1,31 @@
+{
+  "id": "push-in",
+  "kind": "camera",
+  "order": 330,
+  "name": "Push in",
+  "motion": "push",
+  "note": "Slowly moves closer over the scene.",
+  "settings": [
+    {
+      "key": "amount",
+      "label": "How far",
+      "type": "number",
+      "default": 12,
+      "min": 1,
+      "max": 60,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "duration",
+      "label": "Takes",
+      "type": "number",
+      "default": 5,
+      "min": 0.5,
+      "max": 20,
+      "step": 0.5,
+      "unit": "s"
+    }
+  ],
+  "instruction": "Camera: the whole scene (background, characters and big text, not the captions) slowly scales from 100% to {amount}% larger over {duration} seconds, ease-in-out, centred."
+}

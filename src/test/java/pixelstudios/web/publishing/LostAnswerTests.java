@@ -39,7 +39,7 @@ final class LostAnswerTests {
     /**
      * Code review 2026-12-08 #47: an answer lost at Instagram's last step says the post may be up; an open API's file
      * comes over https only (plain http only from the API's own server, as these stand-ins are) and never by a redirect
-     * to this Mac; the open APIs' website links and Lottie's licence page come from their settings.txt.
+     * to this Mac; the open APIs' website links and Lottie's licence page come from their config files.
      */
     static void lostPostAnswer(Ctx ctx) {
         String acc = Steps.rvIg(ctx);
@@ -74,9 +74,9 @@ final class LostAnswerTests {
                 "wikimedia commons api/user-accessible-api-functionalities/videos/page/commons-videos.js",
                 "lottiefiles api/user-accessible-api-functionalities/animations/server/Lottie.java")) {
             Path file = oa.resolve(f);
-            check(Text.search("https?://[a-z]", Text.read(file)) == null, file.getFileName());   // (settings.txt holds outside addresses)
+            check(Text.search("https?://[a-z]", Text.read(file)) == null, file.getFileName());   // (config files hold outside addresses)
         }
-        J hf = Text.json(Env.ROOT.resolve("defaults/local-model-hosts/hyperframes-render/package.json"));
+        J hf = Text.json(Env.ROOT.resolve("src/main/python/model-hosts/hyperframes-render/package.json"));
         J deps = hf.opt("dependencies");
         check(!deps.truthy() || deps.values().stream().allMatch(v -> v.str().matches("\\d+\\.\\d+\\.\\d+")), deps);   // pinned
     }

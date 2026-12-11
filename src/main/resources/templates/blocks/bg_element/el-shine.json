@@ -1,0 +1,116 @@
+{
+  "id": "el-shine",
+  "kind": "bg_element",
+  "order": 580,
+  "name": "Shining",
+  "motion": "shine",
+  "note": "Glows and pulses softly, and can turn slowly: the sun, the moon, a lamp.",
+  "settings": [
+    {
+      "key": "count",
+      "label": "How many",
+      "type": "number",
+      "default": 1,
+      "min": 1,
+      "max": 4,
+      "step": 1
+    },
+    {
+      "key": "size",
+      "label": "Size",
+      "type": "number",
+      "default": 26,
+      "min": 2,
+      "max": 80,
+      "step": 1,
+      "unit": "% wide"
+    },
+    {
+      "key": "x_from",
+      "label": "Across from",
+      "type": "number",
+      "default": 70,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "x_to",
+      "label": "Across to",
+      "type": "number",
+      "default": 86,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "y_from",
+      "label": "Down from",
+      "type": "number",
+      "default": 8,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "y_to",
+      "label": "Down to",
+      "type": "number",
+      "default": 20,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "duration",
+      "label": "Pulses every",
+      "type": "number",
+      "default": 4,
+      "min": 1,
+      "max": 20,
+      "step": 0.5,
+      "unit": "s"
+    },
+    {
+      "key": "amount",
+      "label": "Grows by",
+      "type": "number",
+      "default": 6,
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "spin",
+      "label": "Turns once in",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 120,
+      "step": 1,
+      "unit": "s (0: doesn't)"
+    },
+    {
+      "key": "glow",
+      "label": "Glow",
+      "type": "colour",
+      "default": "#ffd76a"
+    },
+    {
+      "key": "opacity",
+      "label": "Seen",
+      "type": "number",
+      "default": 100,
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    }
+  ],
+  "instruction": "Background element: {count} cop(ies) of the element's picture, each about {size}% of the frame's width (a little bigger or smaller each), {opacity}% seen, at within {x_from}–{x_to}% across and {y_from}–{y_to}% down; it glows ({glow}) and pulses, growing by {amount}% and back every {duration} s; if {spin} is above 0 it also turns once every {spin} s; all through the scene."
+}

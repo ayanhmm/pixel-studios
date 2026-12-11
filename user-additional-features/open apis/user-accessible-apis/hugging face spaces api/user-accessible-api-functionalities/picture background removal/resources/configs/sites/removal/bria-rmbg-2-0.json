@@ -1,0 +1,17 @@
+{
+  "id": "bria-rmbg-2-0",
+  "name": "BRIA RMBG 2.0",
+  "url": "https://huggingface.co/spaces/briaai/BRIA-RMBG-2.0",
+  "description": "Very good on hair and edges, but its model is for non-commercial use only: not for monetised videos. Free Space, Gradio API without an account. Running when checked.",
+  "plan": "free",
+  "domains": [
+    "huggingface.co",
+    "hf.space"
+  ],
+  "order": 40,
+  "kind": "background-removal",
+  "type": "api",
+  "testUrl": "https://huggingface.co/api/spaces/briaai/BRIA-RMBG-2.0",
+  "status": "running",
+  "checkedOn": "2026-11-29"
+}

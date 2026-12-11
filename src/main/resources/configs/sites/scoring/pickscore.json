@@ -1,0 +1,17 @@
+{
+  "id": "pickscore",
+  "name": "PickScore",
+  "url": "https://huggingface.co/spaces/yuvalkirstain/PickScore",
+  "description": "Images: ranks pictures for a prompt the way people do (trained on Pick-a-Pic votes). Not running when checked.",
+  "notes": "A free Hugging Face Space: it can sleep, move or break.",
+  "plan": "free",
+  "domains": [
+    "huggingface.co",
+    "hf.space"
+  ],
+  "order": 40,
+  "kind": "scoring",
+  "type": "website",
+  "status": "not running",
+  "checkedOn": "2026-11-28"
+}

@@ -2,7 +2,7 @@ package pixelstudios.addons.publishing.instagram.service;
 
 import pixelstudios.config.Config;
 
-/** The Instagram add-on's settings.txt: the Graph API's addresses. Empty when its line is missing. */
+/** The Instagram add-on's addresses.json: the Graph API's addresses. Empty when its line is missing. */
 public final class InstagramSettings {
     private InstagramSettings() {}
 

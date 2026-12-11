@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /** Instagram Reels through the official Graph API (Instagram API with Facebook Login), resumable upload. Its addresses
- *  are in this add-on's settings.txt. */
+ *  are in this add-on's resources/configs/addresses.json. */
 public final class Instagram {
     private Instagram() {}
 
@@ -76,7 +76,7 @@ public final class Instagram {
 
     static String base() throws Net.PubError {
         if (InstagramSettings.graph().isEmpty() || InstagramSettings.version().isEmpty())
-            throw new Net.PubError("graphApi and graphVersion must be set in the Instagram add-on's settings.txt.");
+            throw new Net.PubError("graphApi and graphVersion must be set in the Instagram add-on's resources/configs/addresses.json.");
         return InstagramSettings.graph() + "/" + InstagramSettings.version();
     }
 

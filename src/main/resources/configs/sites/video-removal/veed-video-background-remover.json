@@ -1,0 +1,15 @@
+{
+  "id": "veed-video-background-remover",
+  "name": "VEED video background remover",
+  "url": "https://www.veed.io/tools/video-background-remover",
+  "description": "Removes a video's background in one click and lets you swap in a colour, image or video. Free to try once with no card; after that it needs a Pro plan.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 520,
+  "kind": "background-removal",
+  "type": "website",
+  "media": [
+    "video"
+  ],
+  "checkedOn": "2026-11-29"
+}

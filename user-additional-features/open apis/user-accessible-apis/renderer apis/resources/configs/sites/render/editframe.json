@@ -1,0 +1,12 @@
+{
+  "id": "editframe",
+  "name": "Editframe",
+  "url": "https://www.editframe.com",
+  "description": "Renders HTML and web components to video, in the browser or with a CLI. Free for teams of up to 3, no account, local renders not metered; cloud rendering is paid.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 40,
+  "kind": "render",
+  "type": "api",
+  "checkedOn": "2026-11-30"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "fotor",
+  "name": "Fotor",
+  "url": "https://www.fotor.com/features/background-remover/",
+  "description": "Background remover, a few free; Pro for more.",
+  "plan": "free + paid",
+  "domains": [
+    "fotor.com"
+  ],
+  "order": 460,
+  "kind": "background-removal",
+  "type": "website",
+  "checkedOn": "2026-11-29"
+}

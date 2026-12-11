@@ -34,7 +34,7 @@ public final class OpenversePicturesAddOn implements AddOns.Server, AddOns.OpenA
 
     @Override public List<Map<String, Object>> searches() { return SEARCHES; }
 
-    /** (code review 2026-12-08 #47) its website for the page's link, from settings.txt (openverseSite). */
+    /** (code review 2026-12-08 #47) its website for the page's link, from addresses.json (openverseSite). */
     @Override public Map<String, Object> config() { return Map.of("openverse_site", OpenverseSettings.site()); }
 
     @Override public Resp search(String via, Map<String, String> q) { return OpenversePictures.imageSearch(q); }

@@ -1,6 +1,6 @@
 // ---- Voice & style: how a video is made by the studio (and the defaults for its scenes). Set on the project (every
 // video's default), on a video (its own, else the project's) and partly on a scene (maker and camera). Any text is
-// allowed for voice, template, music mood and camera; the lists are only suggestions (defaults/render-options.json).
+// allowed for voice, template, music mood and camera; the lists are only suggestions (src/main/resources/configs/options/render-options.json).
 // voice_volume and loudness (2026-12-02): how loud the voices are mixed (50–300 %), and the finished sound levelled or not
 const SS_KEYS = ["language", "voice", "subtitles", "template", "music_mood", "maker", "camera", "voice_style", "voice_model", "voice_volume", "loudness"];
 const SS_DEFAULTS = { language: "", voice: "", subtitles: null, template: "", music_mood: "", maker: "site", camera: "", voice_style: "plain", voice_model: "", voice_volume: 100, loudness: "off" };

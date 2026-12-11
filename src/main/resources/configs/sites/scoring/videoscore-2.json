@@ -1,0 +1,17 @@
+{
+  "id": "videoscore-2",
+  "name": "VideoScore 2",
+  "url": "https://huggingface.co/spaces/TIGER-Lab/VideoScore2",
+  "description": "Video: rates a generated video and its prompt (visual quality, text alignment, physical sense). Not running when checked (configuration error).",
+  "notes": "A free Hugging Face Space: it can sleep, move or break.",
+  "plan": "free",
+  "domains": [
+    "huggingface.co",
+    "hf.space"
+  ],
+  "order": 70,
+  "kind": "scoring",
+  "type": "website",
+  "status": "not running",
+  "checkedOn": "2026-11-28"
+}

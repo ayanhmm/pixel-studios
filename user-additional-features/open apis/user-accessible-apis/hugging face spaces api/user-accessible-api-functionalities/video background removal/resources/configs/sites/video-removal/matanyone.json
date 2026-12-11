@@ -1,0 +1,20 @@
+{
+  "id": "matanyone",
+  "name": "MatAnyone",
+  "url": "https://huggingface.co/spaces/PeiqingYang/MatAnyone",
+  "description": "Mark the person on the first frame and it gives the foreground and an alpha matte video. Its licence (S-Lab 1.0) is non-commercial only: not for monetised videos. Running when checked.",
+  "plan": "free",
+  "domains": [
+    "huggingface.co",
+    "hf.space"
+  ],
+  "order": 30,
+  "kind": "background-removal",
+  "type": "api",
+  "media": [
+    "video"
+  ],
+  "testUrl": "https://huggingface.co/api/spaces/PeiqingYang/MatAnyone",
+  "status": "running",
+  "checkedOn": "2026-11-29"
+}

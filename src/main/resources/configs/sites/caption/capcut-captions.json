@@ -1,0 +1,17 @@
+{
+  "id": "capcut-captions",
+  "name": "CapCut captions",
+  "url": "https://www.capcut.com/editor",
+  "description": "Free editor with animated caption styles, usually without a watermark; since 2025 some caption styles are Pro and are blocked at export, so pick free styles.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 320,
+  "kind": "captions",
+  "type": "website",
+  "checkedOn": "2026-11-27",
+  "limits": {
+    "count": 10,
+    "per": "day",
+    "note": "Free editor (estimate)."
+  }
+}

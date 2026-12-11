@@ -1,4 +1,0 @@
-# Openverse sounds: its own web addresses and Connections card, read with the studio's settings.txt
-# (a line of the same name there wins). Change an address here; restart the studio.
-
-audioapi = Openverse | https://openverse.org/search/audio | Music, sound effects and ambience: over 800,000 openly licensed files. Search and save them in Catalog > Audios > Openverse (no account, no key, no limit in the studio). Prefer CC0; CC BY needs a credit line (kept with each file). | | free | https://api.openverse.org/v1/audio/?q=rain&page_size=1

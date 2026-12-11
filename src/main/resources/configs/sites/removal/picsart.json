@@ -1,0 +1,14 @@
+{
+  "id": "picsart",
+  "name": "Picsart",
+  "url": "https://picsart.com/background-remover/",
+  "description": "Background remover; free with an account, Plus for more.",
+  "plan": "free + paid",
+  "domains": [
+    "picsart.com"
+  ],
+  "order": 470,
+  "kind": "background-removal",
+  "type": "website",
+  "checkedOn": "2026-11-29"
+}

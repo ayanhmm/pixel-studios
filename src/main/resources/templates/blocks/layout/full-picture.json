@@ -1,0 +1,25 @@
+{
+  "id": "full-picture",
+  "kind": "layout",
+  "order": 10,
+  "name": "Full-screen picture",
+  "motion": "full",
+  "note": "The place picture fills the screen; text and captions over it. No characters.",
+  "settings": [
+    {
+      "key": "text_at",
+      "label": "Big text at",
+      "type": "select",
+      "default": "top",
+      "options": [
+        "top",
+        "middle",
+        "bottom"
+      ]
+    }
+  ],
+  "instruction": "Frame: the place picture fills the whole frame edge to edge. No characters are drawn. The big text sits in the {text_at} third of the frame, centred, with 6% side margins; captions sit in their own zone (see Captions) and must not overlap the big text.",
+  "needs": {
+    "characters": 0
+  }
+}

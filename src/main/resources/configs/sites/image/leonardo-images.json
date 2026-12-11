@@ -1,0 +1,17 @@
+{
+  "id": "leonardo-images",
+  "name": "Leonardo images",
+  "url": "https://app.leonardo.ai",
+  "description": "150 free tokens a day, many styles; free users may use images commercially, but free images are public and can be remixed.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 760,
+  "kind": "images",
+  "type": "website",
+  "checkedOn": "2026-11-27",
+  "limits": {
+    "count": 20,
+    "per": "day",
+    "note": "150 free tokens a day, shared with video (estimate)."
+  }
+}

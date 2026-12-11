@@ -7,7 +7,7 @@ Talking to YouTube and keeping its accounts.
 - `YouTube`: the YouTube Data API: upload, thumbnail, stats.
 - `YouTubeSignIn`: signing in with Google, and calling it as the signed-in channel.
 - `YouTubeAccountServiceImpl`: saves the Google app; gives the sign-in address.
-- `YouTubeSettings`: its addresses in `settings.txt`.
+- `YouTubeSettings`: its addresses in `resources/configs/addresses.json`.
 
 ## Depends on
 

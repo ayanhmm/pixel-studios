@@ -5,7 +5,7 @@ What the two Commons folders (pictures, videos) share: the address, the search w
 ## Classes
 
 - `Commons`: search, licences, filters and reading a result.
-- `CommonsSettings`: its addresses in `settings.txt`.
+- `CommonsSettings`: its addresses in `resources/configs/addresses.json`.
 
 ## Depends on
 

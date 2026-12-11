@@ -61,7 +61,7 @@ public final class ModelRunner {
         if (portTaken((long) U.num(e, Keys.PORT))) { setStatus(id, "error", "Port " + (long) U.num(e, Keys.PORT) + " is in use by something else that doesn't answer " + U.str(e, AiKeys.HEALTH) + "."); return LocalModels.ERROR.get(id); }
         Path folder = LocalModels.folderOf(U.str(e, Keys.FOLDER));
         if (folder == null || !Files.isDirectory(folder)) { setStatus(id, "error", "Its folder isn't there: " + folder); return LocalModels.ERROR.get(id); }
-        String cmd = start.replace("{port}", String.valueOf((long) U.num(e, Keys.PORT))).replace("{folder}", folder.toString());
+        String cmd = LocalModels.movedHosts(start).replace("{port}", String.valueOf((long) U.num(e, Keys.PORT))).replace("{folder}", folder.toString());
         try {
             Files.createDirectories(LocalModels.logPath(id).getParent());
             ProcessBuilder pb = new ProcessBuilder("/bin/sh", "-c", cmd).directory(folder.toFile()).redirectErrorStream(true)

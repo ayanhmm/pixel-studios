@@ -5,7 +5,7 @@ What the two Openverse folders (pictures, sounds) share: the address, licences a
 ## Classes
 
 - `Openverse`: licences, shared filters, asking Openverse.
-- `OpenverseSettings`: its addresses in `settings.txt`.
+- `OpenverseSettings`: its addresses in `resources/configs/addresses.json`.
 
 ## Depends on
 

@@ -1,0 +1,17 @@
+{
+  "id": "meta-ai-images",
+  "name": "Meta AI images",
+  "url": "https://www.meta.ai",
+  "description": "Free and quick with a Meta login, but pictures get a visible \"Imagined with AI\" mark. Better for drafts than final thumbnails.",
+  "plan": "free",
+  "domains": [],
+  "order": 800,
+  "kind": "images",
+  "type": "website",
+  "checkedOn": "2026-11-27",
+  "limits": {
+    "count": 20,
+    "per": "day",
+    "note": "Free with limits (estimate)."
+  }
+}

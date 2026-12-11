@@ -1,0 +1,80 @@
+{
+  "id": "el-rise",
+  "kind": "bg_element",
+  "order": 600,
+  "name": "Rising",
+  "motion": "rise",
+  "note": "Floats up from the bottom and comes again: bubbles, lanterns, embers, balloons.",
+  "settings": [
+    {
+      "key": "count",
+      "label": "How many",
+      "type": "number",
+      "default": 8,
+      "min": 1,
+      "max": 40,
+      "step": 1
+    },
+    {
+      "key": "size",
+      "label": "Size",
+      "type": "number",
+      "default": 4,
+      "min": 2,
+      "max": 80,
+      "step": 1,
+      "unit": "% wide"
+    },
+    {
+      "key": "x_from",
+      "label": "Across from",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "x_to",
+      "label": "Across to",
+      "type": "number",
+      "default": 100,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "key": "duration",
+      "label": "Rises in",
+      "type": "number",
+      "default": 8,
+      "min": 1,
+      "max": 30,
+      "step": 0.5,
+      "unit": "s"
+    },
+    {
+      "key": "amount",
+      "label": "Sways",
+      "type": "number",
+      "default": 2,
+      "min": 0,
+      "max": 15,
+      "step": 0.5,
+      "unit": "%"
+    },
+    {
+      "key": "opacity",
+      "label": "Seen",
+      "type": "number",
+      "default": 100,
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    }
+  ],
+  "instruction": "Background element: {count} cop(ies) of the element's picture, each about {size}% of the frame's width (a little bigger or smaller each), {opacity}% seen, rising from below the frame to above it within {x_from}–{x_to}% across, each rise taking about {duration} s, swaying {amount}% side to side; they start at different moments and loop all through the scene."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "no-music",
+  "kind": "sound",
+  "order": 430,
+  "name": "No music",
+  "motion": "none",
+  "note": "Only the voice.",
+  "settings": [],
+  "instruction": "Sound: no music; only the narration voice."
+}

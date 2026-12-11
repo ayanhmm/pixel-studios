@@ -1,0 +1,17 @@
+{
+  "id": "krea-images",
+  "name": "Krea images",
+  "url": "https://www.krea.ai",
+  "description": "100 free units a day and real-time generation, but no commercial licence on the free plan (Basic adds it).",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 770,
+  "kind": "images",
+  "type": "website",
+  "checkedOn": "2026-11-27",
+  "limits": {
+    "count": 20,
+    "per": "day",
+    "note": "100 free units a day (estimate)."
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "still",
+  "kind": "background",
+  "order": 70,
+  "name": "Still",
+  "motion": "still",
+  "note": "The place picture doesn't move.",
+  "settings": [
+    {
+      "key": "picture",
+      "label": "Picture",
+      "type": "image",
+      "default": ""
+    }
+  ],
+  "instruction": "Background: the scene's place picture (or the picture with id {picture} from the picture library, if set) covers the frame (cover-fit, centred) and does not move.",
+  "needs": {
+    "place": true
+  }
+}

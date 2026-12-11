@@ -1,0 +1,10 @@
+{
+  "id": "still-character",
+  "kind": "character",
+  "order": 180,
+  "name": "Still",
+  "motion": "still",
+  "note": "Just there, no movement.",
+  "settings": [],
+  "instruction": "Characters: each is simply at its place for the whole scene, not moving."
+}

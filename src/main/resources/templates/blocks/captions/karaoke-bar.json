@@ -1,0 +1,39 @@
+{
+  "id": "karaoke-bar",
+  "kind": "captions",
+  "order": 290,
+  "name": "Karaoke bar",
+  "motion": "karaoke",
+  "note": "A dark bar with the line; a colour fills it as it's spoken.",
+  "settings": [
+    {
+      "key": "font",
+      "label": "Font",
+      "type": "font",
+      "default": "arial-bold"
+    },
+    {
+      "key": "colour",
+      "label": "Colour",
+      "type": "colour",
+      "default": "#ffffff"
+    },
+    {
+      "key": "fill",
+      "label": "Fill colour",
+      "type": "colour",
+      "default": "#6aa8ff"
+    },
+    {
+      "key": "size",
+      "label": "Size",
+      "type": "number",
+      "default": 4,
+      "min": 2,
+      "max": 10,
+      "step": 0.5,
+      "unit": "% of height"
+    }
+  ],
+  "instruction": "Captions: the narration on a dark translucent bar 7% above the bottom, in font {font}, colour {colour}, height {size}% of the frame height. A {fill} fill sweeps under the words in step with the voice (from the word timings)."
+}

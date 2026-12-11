@@ -1,0 +1,14 @@
+{
+  "id": "clipdrop",
+  "name": "Clipdrop",
+  "url": "https://clipdrop.co/remove-background",
+  "description": "Remove background, free with a daily limit; Pro for more and higher resolution.",
+  "plan": "free + paid",
+  "domains": [
+    "clipdrop.co"
+  ],
+  "order": 410,
+  "kind": "background-removal",
+  "type": "website",
+  "checkedOn": "2026-11-29"
+}

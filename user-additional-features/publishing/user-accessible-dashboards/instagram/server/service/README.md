@@ -6,7 +6,7 @@ Talking to Instagram and keeping its accounts.
 
 - `Instagram`: the Instagram Graph API: check, upload, stats.
 - `InstagramAccountServiceImpl`: saves an account; a new one only once its ID and token work.
-- `InstagramSettings`: its addresses in `settings.txt`.
+- `InstagramSettings`: its addresses in `resources/configs/addresses.json`.
 
 ## Depends on
 

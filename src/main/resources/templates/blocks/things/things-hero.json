@@ -1,0 +1,129 @@
+{
+  "id": "things-hero",
+  "kind": "things",
+  "order": 500,
+  "name": "Big in the centre",
+  "motion": "hero",
+  "note": "One big picture in the middle of the frame (the hero), with up to two smaller ones beside it. For title and picture scenes.",
+  "settings": [
+    {
+      "key": "size",
+      "label": "How big",
+      "type": "number",
+      "default": 55,
+      "min": 20,
+      "max": 90,
+      "step": 1,
+      "unit": "% of the width"
+    },
+    {
+      "key": "count",
+      "label": "How many",
+      "type": "number",
+      "default": 1,
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "unit": ""
+    },
+    {
+      "key": "support",
+      "label": "The others",
+      "type": "number",
+      "default": 24,
+      "min": 10,
+      "max": 45,
+      "step": 1,
+      "unit": "% of the width"
+    },
+    {
+      "key": "at",
+      "label": "Where",
+      "type": "select",
+      "default": "auto",
+      "options": [
+        "auto",
+        "top",
+        "middle",
+        "bottom"
+      ]
+    },
+    {
+      "key": "enter",
+      "label": "Comes in",
+      "type": "select",
+      "default": "pop",
+      "options": [
+        "pop",
+        "slide",
+        "fade"
+      ]
+    },
+    {
+      "key": "delay",
+      "label": "Comes in at",
+      "type": "number",
+      "default": 0.9,
+      "min": 0,
+      "max": 10,
+      "step": 0.1,
+      "unit": "s"
+    },
+    {
+      "key": "move",
+      "label": "Moves",
+      "type": "select",
+      "default": "breathe",
+      "options": [
+        "auto",
+        "still",
+        "float",
+        "sway",
+        "wiggle",
+        "breathe",
+        "spin",
+        "tilt",
+        "pulse"
+      ]
+    },
+    {
+      "key": "amount",
+      "label": "How much",
+      "type": "number",
+      "default": 4,
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "unit": ""
+    },
+    {
+      "key": "backing",
+      "label": "Behind each",
+      "type": "select",
+      "default": "none",
+      "options": [
+        "none",
+        "glow",
+        "card"
+      ]
+    },
+    {
+      "key": "backing_colour",
+      "label": "Backing colour",
+      "type": "colour",
+      "default": "#ffffff"
+    },
+    {
+      "key": "plays",
+      "label": "Animations play",
+      "type": "select",
+      "default": "loop",
+      "options": [
+        "loop",
+        "once",
+        "still"
+      ]
+    }
+  ],
+  "instruction": "Things: the scene's first thing as one big centre picture, {size}% of the frame width, placed {at} (auto: away from the big text), behind the characters; up to {count} in all, the others {support}% wide at its lower corners. They come in with a {enter} at {delay} s. Once in, each keeps moving: {move}, by {amount} of 10 (auto: each thing a different gentle movement: sway, float, breathe; still: none). A thing drawn with named parts (ps-tail, ps-wing-l, ps-eyes…) also moves those parts. Behind each: {backing} (none; glow = a soft {backing_colour} light; card = a rounded {backing_colour} card), so dark pictures show on dark backgrounds. An animated thing plays: {plays} (loop; once = plays once and stops on its last frame; still = holds its fullest frame)."
+}

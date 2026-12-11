@@ -1,0 +1,17 @@
+{
+  "id": "ttsmaker",
+  "name": "TTSMaker",
+  "url": "https://ttsmaker.com",
+  "description": "Voice: free text to speech, about 20,000 characters a week; the site says downloads may be used commercially. More robotic than ElevenLabs, but the most generous licence.",
+  "plan": "free + paid",
+  "domains": [],
+  "order": 690,
+  "kind": "audio",
+  "type": "website",
+  "checkedOn": "2026-11-27",
+  "limits": {
+    "count": 20,
+    "per": "week",
+    "note": "About 20,000 characters a week (estimate)."
+  }
+}

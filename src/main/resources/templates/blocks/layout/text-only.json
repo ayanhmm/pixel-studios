@@ -1,0 +1,26 @@
+{
+  "id": "text-only",
+  "kind": "layout",
+  "order": 60,
+  "name": "Text only",
+  "motion": "text-only",
+  "note": "Big words on a colour or a blurred picture. No characters, no place needed.",
+  "settings": [
+    {
+      "key": "text_at",
+      "label": "Big text at",
+      "type": "select",
+      "default": "middle",
+      "options": [
+        "top",
+        "middle",
+        "bottom"
+      ]
+    }
+  ],
+  "instruction": "Frame: no characters. The background (a colour, or a blurred place picture if the background block asks for one) fills the frame. The big text is the main subject: centred in the {text_at} third, large.",
+  "needs": {
+    "characters": 0,
+    "text": true
+  }
+}
