@@ -55,11 +55,11 @@ function scenePlaceRig(ctx, svgText, mv, scope = "") {   // scope: a switched-to
   ownMoves({ ...(mv || {}), custom: fixed }, rig.parts, `pl${scope}`, 0, said || [], P, A, []);
   if (scope) {
     partCss.push(`${S_} .bg .${scope}>svg{position:absolute;inset:0;width:100%;height:100%;display:block}`);
-    Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .bg .${scope} ${part === "whole" ? ">svg" : `.p-${part}`}{animation:${list.join(",")}}`));
+    Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .bg .${scope} ${part === "whole" ? ">svg" : `.p-${part}`}{${animCss(list)}}`));
     return { html: rig.html };
   }
   partCss.push(`${S_} .bg>svg{position:absolute;inset:0;width:100%;height:100%;display:block}`);
-  Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .bg>svg ${part === "whole" ? "" : `.p-${part}`}{animation:${list.join(",")}}`.replace(">svg {", ">svg{")));   // (its own svg only: a switched-to variant's parts have their own)
+  Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .bg>svg ${part === "whole" ? "" : `.p-${part}`}{${animCss(list)}}`.replace(">svg {", ">svg{")));   // (its own svg only: a switched-to variant's parts have their own)
   return { html: rig.html };
 }
 const svgPlace = (u) => (u && /\.svg(\?|$)/i.test(u) ? [u] : []);   // a scene's place, loaded before it's drawn for a build (its parts may move)
@@ -114,13 +114,14 @@ function sceneElements(ctx, filter = "") {
     if (rig?.parts.length) {
       const mv = movesOf(im ? "/" + im.url : url), P = (part, list) => { if (rig.parts.includes(part) || part === "whole") (PA[part] ||= []).push(...list); };
       if (mv.moves?.idle?.on !== false) { const k = 1 / (Number(mv.moves?.idle?.speed) || 1); Object.entries(THING_PARTS).forEach(([part, [frames, du, easing]]) => P(part, [A(`e${n}tp${part}`, frames, du * k, -ct, { iter: "infinite", fill: "none", easing: easing || "ease-in-out", neg: true })])); }
+      P.noEdges = true;   // (its copies are out of step with each other and already under way: only loops, no way in or out)
       const mine = (e.moves || []).filter((m) => movementOf(m.movement)).map((m) => ({ movement: m.movement, speed: m.speed, amount: m.amount, when: "always" }));
       ownMoves({ ...mv, custom: [...(mv.custom || []), ...mine] }, rig.parts, `e${n}`, -ct, [], P, A, tagsOfPic(im ? "/" + im.url : url));
       partCss.push(`${S_} .bges${n} .bgr svg{width:100%;height:auto;display:block;overflow:visible}`);
     }
     // each copy a little out of step: its loops shifted by part of a cycle, on top of their own delay and phase (a window
     // lit on its own timing stays on it; 2026-12-01: the shift used to replace them, so every part ran together)
-    const shifted = (list, by) => list.map((a) => { const t = a.split(" "); return t[4] === "infinite" ? [t[0], t[1], t[2], `${(parseFloat(t[3]) - by * parseFloat(t[1])).toFixed(3)}s`, ...t.slice(4)].join(" ") : a; }).join(",");
+    const shifted = (list, by) => list.map((a) => { const t = a.split(" "); return t[4] === "infinite" ? [t[0], t[1], t[2], `${(parseFloat(t[3]) - by * parseFloat(t[1])).toFixed(3)}s`, ...t.slice(4)].join(" ") : a; });
     const copies = Array.from({ length: count }, (_, k) => {
       const r = (j) => rnd(n, k, j), w = count > 1 ? W * (0.8 + 0.4 * r(3)) : W;
       let left = spread(k, 1, x0, x1), top = spread((k * 7 + 3) % count, 2, y0, y1), outer = [], spin = [], img = [], origin = "50% 50%";
@@ -160,7 +161,7 @@ function sceneElements(ctx, filter = "") {
       }
       const an = (l) => l.length ? `animation:${l.join(",")};` : "";
       if (rig?.parts.length) {   // its parts' loops, out of step copy by copy
-        Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .bges${n} .bgk${k} ${part === "whole" ? ".bgr>svg" : `.p-${part}`}{animation:${shifted(list, r(9))}}`));
+        Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .bges${n} .bgk${k} ${part === "whole" ? ".bgr>svg" : `.p-${part}`}{${animCss(shifted(list, r(9)))}}`));
         return `<div class="bge bgk${k}" style="position:absolute;left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;width:${w.toFixed(2)}cqw;${an(outer)}"><div style="transform:translate(-50%,-50%)${mirror ? " scaleX(-1)" : ""}"><div style="${an(spin)}"><div class="bgr" style="transform-origin:${origin};${an(img)}">${rig.html}</div></div></div></div>`;
       }
       return `<div class="bge" style="position:absolute;left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;width:${w.toFixed(2)}cqw;${an(outer)}"><div style="transform:translate(-50%,-50%)${mirror ? " scaleX(-1)" : ""}"><div style="${an(spin)}"><img src="${esc(url)}" alt="" style="display:block;width:100%;transform-origin:${origin};${an(img)}"></div></div></div>`;

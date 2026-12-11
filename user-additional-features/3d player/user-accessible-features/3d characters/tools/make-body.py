@@ -1,5 +1,5 @@
 """3D characters: the body maker (2026-12-03). Turns a character spec (sliders) into one skinned, rigged .glb that the
-3D player plays: python3 make-body.py spec.json out.glb [--data DIR].   python3 make-body.py --catalog  (the sliders, as JSON).
+3D player plays: python3 make-body.py spec.json out.glb [--data=DIR] [--props=props.json].   python3 make-body.py --catalog  (the sliders, as JSON).
 
 OUR OWN CODE. It reads MakeHuman's *data* (CC0: base mesh, targets, skeleton, skin weights, modifier lists, eyes; see
 user-data/makehuman-source/ and its LICENSE.ASSETS.md) and does the arithmetic itself. MakeHuman's program (AGPL) was never copied or
@@ -7,7 +7,8 @@ translated: the formats were understood from the data files and their names.
 
 The spec: {"sliders": {"gender": 0..1 (0 female, 1 male), "age": years (1..90), "muscle": 0..1, "weight": 0..1, "height": 0..1,
   "proportions": 0..1, "african": w, "asian": w, "caucasian": w (blended), ...detail sliders by key: -1..1 or 0..1},
- "colors": {"skin": "#rrggbb", "eyes": "#rrggbb"}, "pieces": [{"piece": "crown", "color": "#e8b923"}, ...], "name": "..."}
+ "colors": {"skin": "#rrggbb", "eyes": "#rrggbb"}, "pieces": [{"piece": "crown", "color": "#e8b923"}, ...], "name": "...",
+ "ornaments": [saved 3D props put on the body: see body_ornaments.py]}
 Everything is in metres, facing +z, y up; the character's left (".L" bones) is at +x.
 """
 import hashlib
@@ -23,13 +24,14 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools"))   # the 3D pla
 from glbwrite import Glb, translate  # noqa: E402
 sys.path.insert(0, HERE)
 import wear  # noqa: E402
+import body_ornaments  # noqa: E402
 
 from body_data import DEFAULT_DATA, CACHE, SCALE, Data, apply, hexrgb, srgb2lin, normals  # noqa: E402,F401
 from body_sliders import AGES, three, macro_weights, macro_targets, detail_catalog, detail_targets, FACE_SHAPES, face_units, catalog  # noqa: E402,F401
 from body_pieces import ring, crown, skinned, GARMENTS, garment, pieces  # noqa: E402,F401
 
 
-def build(spec, data, out):
+def build(spec, data, out, props=None):
     s = spec.get("sliders", {})
     cat = detail_catalog(data)
     v0, vt, faces = data.base()
@@ -84,6 +86,7 @@ def build(spec, data, out):
 
     g = Glb()
     materials, meshes, mesh_nodes, images, textures, tex_at = [], [], [], [], [], {}
+    surfaces = []   # every mesh's points and their strongest bones (ornaments are fitted to what is seen)
 
     def texture(path, side):
         if (path, side) not in tex_at:
@@ -119,6 +122,7 @@ def build(spec, data, out):
             m["weights"], m["extras"] = [0.0] * len(moving), {"targetNames": list(moving)}
         meshes.append(m)
         mesh_nodes.append({"name": name, "mesh": len(meshes) - 1, "skin": 0})
+        surfaces.append((name, np.asarray(P), np.asarray(J)[:, 0]))
 
     tops = []   # how high things on the head reach (a crown sits above the hair)
 
@@ -220,13 +224,26 @@ def build(spec, data, out):
     ibm = g.accessor([translate(-head[n]) for n in order], "MAT4", "f4")
     first = len(nodes)
     nodes += mesh_nodes
-    gltf = {"scene": 0, "scenes": [{"nodes": root + list(range(first, len(nodes)))}], "nodes": nodes, "meshes": meshes, "materials": materials,
+    scene = root + list(range(first, len(nodes)))
+    # ---- ornaments: saved props, each hung on a bone
+    samplers = [{"magFilter": 9729, "minFilter": 9987}] if images else []
+    into = {"nodes": nodes, "meshes": meshes, "materials": materials, "images": images, "textures": textures, "samplers": samplers, "used": set(), "required": set()}
+    worn_on = []
+    if spec.get("ornaments"):
+        parents = {n: bones[n]["parent"] for n in order}
+        shape = body_ornaments.Body((pos, J[:, 0]), surfaces, order, parents, head, math.degrees(down), max(on_head, default=None))
+        worn_on = body_ornaments.add(spec, props or {}, shape, g, into, index)
+    gltf = {"scene": 0, "scenes": [{"nodes": scene}], "nodes": nodes, "meshes": meshes, "materials": materials,
             "skins": [{"joints": list(range(len(order))), "inverseBindMatrices": ibm, "skeleton": root[0]}],
             "extras": {"pixelstudios": {"maker": "3d-characters", "name": spec.get("name", ""), "spec": spec}}}
-    if images:
-        gltf["images"], gltf["textures"], gltf["samplers"] = images, textures, [{"magFilter": 9729, "minFilter": 9987}]
+    for key, found in (("images", images), ("textures", textures), ("samplers", samplers)):
+        if found:
+            gltf[key] = found
+    for key, found in (("extensionsUsed", into["used"]), ("extensionsRequired", into["required"])):
+        if found:
+            gltf[key] = sorted(found)
     g.save(out, gltf)
-    return {"vertices": int(sum(1 for _ in src)), "bones": len(order), "morphs": list(shapes), "meshes": [m["name"] for m in meshes], "skin": skin if skin_tex else "plain"}
+    return {"vertices": int(sum(1 for _ in src)), "bones": len(order), "morphs": list(shapes), "meshes": [m["name"] for m in meshes], "skin": skin if skin_tex else "plain", "ornaments": worn_on}
 
 
 def main():
@@ -237,7 +254,9 @@ def main():
         print(json.dumps(catalog(data)))
         return
     spec = json.load(open(a[0]))
-    print(json.dumps(build(spec, data, a[1])))
+    # --props=file.json: {prop id: its .glb}, for the spec's ornaments (the studio writes it; a spec never names files itself)
+    props = json.load(open(opts["--props"])) if "--props" in opts else None
+    print(json.dumps(build(spec, data, a[1], props)))
 
 
 if __name__ == "__main__":
