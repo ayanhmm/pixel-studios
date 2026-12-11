@@ -455,3 +455,6 @@ Ayan wants the code ready for the site to grow ("i am creating the website based
 - The handover and research moved into `docs/`, in git.
 - A per-caller rate limit; each feature owns its data; no shared changing state.
 - Not done on purpose: Spring Boot, Maven or any library; one central api package; fixed classes for all stored data; gRPC between features.
+- 2026-12-11: Ayan picked the Apache License 2.0. Added LICENSE (the standard text, unchanged), NOTICE (copyright 2026
+  ayanhmm, and the bundled third-party files with their own licences: lottie-web and three.js MIT, BoneDry MIT OR
+  Apache-2.0, Sculta GPL-3.0-or-later; site logos belong to their companies) and a Licence part at the end of README.md.
