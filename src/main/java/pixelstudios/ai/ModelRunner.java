@@ -46,14 +46,33 @@ public final class ModelRunner {
 
     public static void used(String id) { LocalModels.Run r = LocalModels.RUNNING.get(id); if (r != null) r.lastUsed()[0] = System.currentTimeMillis(); }
 
+    /** The environment variable that holds a local model's folder while its start command runs. */
+    public static final String FOLDER_ENV = "PS_FOLDER";
+
     /**
-     * The start command with {folder} put in as one quoted shell word, so a folder whose name has spaces, quotes or
-     * $ in it is passed whole and never run. A placeholder already written in quotes ("{folder}" or '{folder}') is
-     * replaced quotes and all.
+     * The start command with each {folder} turned into a reference to $PS_FOLDER, which ensure() puts in the
+     * command's environment, so a folder whose name has spaces, quotes or $ in it is passed whole and never run.
+     * The reference fits where the placeholder stands: "${PS_FOLDER}" in a bare word, ${PS_FOLDER} inside double
+     * quotes (so "{folder}/venv/bin/python" stays one path) and '"${PS_FOLDER}"' inside single quotes.
      */
-    public static String withFolder(String cmd, String folder) {
-        String quoted = "'" + folder.replace("'", "'\\''") + "'";
-        return cmd.replace("\"{folder}\"", quoted).replace("'{folder}'", quoted).replace("{folder}", quoted);
+    public static String withFolder(String cmd) {
+        String ph = "{folder}", ref = "${" + FOLDER_ENV + "}";
+        StringBuilder out = new StringBuilder(cmd.length() + 16);
+        char quote = 0;
+        for (int i = 0; i < cmd.length(); ) {
+            if (cmd.startsWith(ph, i)) {
+                out.append(quote == '"' ? ref : quote == '\'' ? "'\"" + ref + "\"'" : "\"" + ref + "\"");
+                i += ph.length();
+                continue;
+            }
+            char c = cmd.charAt(i);
+            out.append(c);
+            if (c == '\\' && quote != '\'' && i + 1 < cmd.length()) { out.append(cmd.charAt(i + 1)); i += 2; continue; }
+            if (quote == 0 && (c == '"' || c == '\'')) quote = c;
+            else if (c == quote) quote = 0;
+            i++;
+        }
+        return out.toString();
     }
 
     /** Start it (if it isn't answering already) and wait for its health check. Null when it's up, else why not. */
@@ -71,14 +90,15 @@ public final class ModelRunner {
         if (portTaken((long) U.num(e, Keys.PORT))) { setStatus(id, "error", "Port " + (long) U.num(e, Keys.PORT) + " is in use by something else that doesn't answer " + U.str(e, AiKeys.HEALTH) + "."); return LocalModels.ERROR.get(id); }
         Path folder = LocalModels.folderOf(U.str(e, Keys.FOLDER));
         if (folder == null || !Files.isDirectory(folder)) { setStatus(id, "error", "Its folder isn't there: " + folder); return LocalModels.ERROR.get(id); }
-        String cmd = withFolder(LocalModels.movedHosts(start).replace("{port}", String.valueOf((long) U.num(e, Keys.PORT))), folder.toString());
+        String cmd = withFolder(LocalModels.movedHosts(start).replace("{port}", String.valueOf((long) U.num(e, Keys.PORT))));
         try {
             Files.createDirectories(LocalModels.logPath(id).getParent());
             ProcessBuilder pb = new ProcessBuilder("/bin/sh", "-c", cmd).directory(folder.toFile()).redirectErrorStream(true)
                     .redirectOutput(ProcessBuilder.Redirect.appendTo(LocalModels.logPath(id).toFile()));
             pb.environment().put(AiKeys.PORT, String.valueOf((long) U.num(e, Keys.PORT)));
             pb.environment().put(AiKeys.PIXEL_STUDIOS_MODEL, "1");
-            Files.writeString(LocalModels.logPath(id), "\n--- " + U.stamp() + " starting: " + cmd + "\n", StandardCharsets.UTF_8, java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+            pb.environment().put(FOLDER_ENV, folder.toString());
+            Files.writeString(LocalModels.logPath(id), "\n--- " + U.stamp() + " starting: " + cmd + " (" + FOLDER_ENV + "=" + folder + ")\n", StandardCharsets.UTF_8, java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
             Process proc = pb.start();
             LocalModels.running.put(id, new LocalModels.Run(proc, System.currentTimeMillis(), new long[]{System.currentTimeMillis()}));
             setStatus(id, "starting", null);
