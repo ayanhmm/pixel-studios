@@ -80,6 +80,17 @@ final class StartTests {
             check(out.startsWith("301") && out.endsWith(moved[1]), moved[0], out);
         }
         eq(Http.call("GET", "/nope.css").status(), 404);
+        // byte ranges: one range is served; a start past the end, a backwards or broken range, or several ranges get 416 with the size
+        String script = Api.pageScripts().get(0);
+        long full = Http.call("GET", script).bytes().length;
+        Http.Res part = Http.call("GET", script, null, Map.of("Range", "bytes=0-9"));
+        check(part.status() == 206 && part.bytes().length == 10 && ("bytes 0-9/" + full).equals(part.header("Content-Range")), part.status(), part.header("Content-Range"));
+        Http.Res tail = Http.call("GET", script, null, Map.of("Range", "bytes=-5"));
+        check(tail.status() == 206 && tail.bytes().length == 5, tail.status());
+        for (String bad : List.of("bytes=" + full + "-", "bytes=" + (full + 10) + "-" + (full + 20), "bytes=9-3", "bytes=abc-", "bytes=0-1,5-6", "bytes=-0")) {
+            Http.Res r = Http.call("GET", script, null, Map.of("Range", bad));
+            check(r.status() == 416 && ("bytes */" + full).equals(r.header("Content-Range")), bad, r.status(), r.header("Content-Range"));
+        }
         eq(Http.call("GET", "/home", null, Map.of("Host", "evil.example")).status(), 403, "evil host got a page");
         eq(Http.raw("POST", "/api/settings", "{bad".getBytes(StandardCharsets.UTF_8), Map.of("Content-Type", "application/json")).status(), 400);
     }

@@ -46,6 +46,16 @@ public final class ModelRunner {
 
     public static void used(String id) { LocalModels.Run r = LocalModels.RUNNING.get(id); if (r != null) r.lastUsed()[0] = System.currentTimeMillis(); }
 
+    /**
+     * The start command with {folder} put in as one quoted shell word, so a folder whose name has spaces, quotes or
+     * $ in it is passed whole and never run. A placeholder already written in quotes ("{folder}" or '{folder}') is
+     * replaced quotes and all.
+     */
+    public static String withFolder(String cmd, String folder) {
+        String quoted = "'" + folder.replace("'", "'\\''") + "'";
+        return cmd.replace("\"{folder}\"", quoted).replace("'{folder}'", quoted).replace("{folder}", quoted);
+    }
+
     /** Start it (if it isn't answering already) and wait for its health check. Null when it's up, else why not. */
     public static synchronized String ensure(String id) {
         Map<String, Object> e = entry(id);
@@ -61,7 +71,7 @@ public final class ModelRunner {
         if (portTaken((long) U.num(e, Keys.PORT))) { setStatus(id, "error", "Port " + (long) U.num(e, Keys.PORT) + " is in use by something else that doesn't answer " + U.str(e, AiKeys.HEALTH) + "."); return LocalModels.ERROR.get(id); }
         Path folder = LocalModels.folderOf(U.str(e, Keys.FOLDER));
         if (folder == null || !Files.isDirectory(folder)) { setStatus(id, "error", "Its folder isn't there: " + folder); return LocalModels.ERROR.get(id); }
-        String cmd = LocalModels.movedHosts(start).replace("{port}", String.valueOf((long) U.num(e, Keys.PORT))).replace("{folder}", folder.toString());
+        String cmd = withFolder(LocalModels.movedHosts(start).replace("{port}", String.valueOf((long) U.num(e, Keys.PORT))), folder.toString());
         try {
             Files.createDirectories(LocalModels.logPath(id).getParent());
             ProcessBuilder pb = new ProcessBuilder("/bin/sh", "-c", cmd).directory(folder.toFile()).redirectErrorStream(true)

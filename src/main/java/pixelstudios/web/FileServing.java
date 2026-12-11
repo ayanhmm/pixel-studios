@@ -71,6 +71,33 @@ final class FileServing {
         file(ex, target, List.of(Config.staticDir()));
     }
 
+    /**
+     * The one byte range a Range header asks for, as {first, last}, clipped to the file; null when it
+     * asks for nothing we can serve: not bytes, more than one range, a number that isn't one, or a start
+     * past the end. A file of size 0 never gets here.
+     */
+    static long[] byteRange(String header, long size) {
+        if (!header.startsWith("bytes=")) return null;
+        String spec = header.substring(6).strip();
+        if (spec.contains(",")) return null;
+        int dash = spec.indexOf('-');
+        if (dash < 0) return null;
+        String a = spec.substring(0, dash).strip(), b = spec.substring(dash + 1).strip();
+        try {
+            if (a.isEmpty()) {   // the last n bytes
+                if (b.isEmpty()) return null;
+                long n = Long.parseLong(b);
+                if (n <= 0) return null;
+                return new long[] { Math.max(0, size - n), size - 1 };
+            }
+            long first = Long.parseLong(a), last = b.isEmpty() ? size - 1 : Long.parseLong(b);
+            if (first < 0 || first >= size || last < first) return null;
+            return new long[] { first, Math.min(last, size - 1) };
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
     private static void file(HttpExchange ex, Path target, List<Path> bases) throws IOException {
         Path t = target.toAbsolutePath().normalize();
         boolean inside = false;
@@ -80,15 +107,15 @@ final class FileServing {
         long size = Files.size(t), start = 0, end = size - 1;
         String range = ex.getRequestHeaders().getFirst("Range");
         int status = 200;
-        if (range != null && range.startsWith("bytes=") && size > 0) {
-            String[] ab = range.substring(6).split("-", 2);
-            if (!ab[0].isEmpty()) {
-                start = Long.parseLong(ab[0].strip());
-                if (ab.length > 1 && !ab[1].isBlank()) end = Long.parseLong(ab[1].strip());
-            } else if (ab.length > 1 && !ab[1].isBlank()) {
-                start = Math.max(0, size - Long.parseLong(ab[1].strip()));
+        if (range != null && size > 0) {
+            long[] r = byteRange(range, size);
+            if (r == null) {   // a range we can't serve, so say what the file holds
+                ex.getResponseHeaders().set("Content-Range", "bytes */" + size);
+                ex.sendResponseHeaders(416, -1);
+                return;
             }
-            end = Math.min(end, size - 1);
+            start = r[0];
+            end = r[1];
             status = 206;
             ex.getResponseHeaders().set("Content-Range", "bytes " + start + "-" + end + "/" + size);
         }

@@ -21,7 +21,6 @@ import pixelstudios.addons.filmeditor.reel.FilmReelFollow;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -102,7 +101,7 @@ public final class FilmProjectServiceImpl implements FilmProjectService {
         Map<String, Object> doc = FilmDao.read(f);
         Path dir = FilmDao.exports(id);
         Files.createDirectories(dir);
-        Path out = dir.resolve(U.slug(U.str(doc, Keys.NAME), "film") + "-" + U.stamp().replace(":", "").replace("+", "_").substring(0, 15) + ".mp4");
+        Path out = dir.resolve(U.slug(U.str(doc, Keys.NAME), "film") + "-" + U.stamp().replace(":", "").substring(0, 17) + "-" + U.hex(2) + ".mp4"); // seconds and a random tail, so two exports never share a name
         Path tmp = dir.resolve(".making-" + U.hex(3) + ".mp4");
         Map<String, PieceSource> srcs;
         synchronized (Store.LOCK) {
@@ -116,7 +115,8 @@ public final class FilmProjectServiceImpl implements FilmProjectService {
         try { FilmRender.run(job, key); }
         catch (RuntimeException e) { U.deleteQuietly(tmp); return Resp.err(500, "The export failed: " + e.getMessage()); }
         finally { FilmProgress.remove(key); }
-        Files.move(tmp, out, StandardCopyOption.REPLACE_EXISTING);
+        try { Files.move(tmp, out); } // never replace an earlier export
+        catch (IOException e) { U.deleteQuietly(tmp); throw e; }
         if (U.truthy(body, Keys.REVEAL)) U.run("open", "-R", out.toString());
         return Resp.ok(warned(U.obj(Keys.FILE, UserData.relative(out), Keys.URL, FilmDao.url(out), Keys.DURATION, Probe.duration(out)), FilmExportJob.leftOut(doc, srcs)));
     }

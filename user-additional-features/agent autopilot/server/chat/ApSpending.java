@@ -38,13 +38,18 @@ public final class ApSpending {
     }
     static String money(double v) { return String.format(java.util.Locale.ROOT, v > 0 && v < 0.01 ? "%.4f" : "%.2f", v); }
 
-    static void count(Map<String, Object> c, ApRouter.Result r) {
+    /** (review 2026-12-11 #3) one billed answer, as the day's usage counts it (the estimate when a provider reports no
+     *  tokens; rejected answers too), so the chat's caps see everything it spent. */
+    static void addUsed(Map<String, Object> c, long tokensIn, long tokensOut, double cost) {
         Map<String, Object> u = U.map(c.get(AutopilotKeys.USAGE));
-        double cost = (r.answer().tokensIn() * U.num(r.pick().model(), AutopilotKeys.PRICE_IN) + r.answer().tokensOut() * U.num(r.pick().model(), AutopilotKeys.PRICE_OUT)) / 1_000_000.0;
-        u.put(AutopilotKeys.TOKENS_IN, (long) U.num(u, AutopilotKeys.TOKENS_IN) + r.answer().tokensIn());
-        u.put(AutopilotKeys.TOKENS_OUT, (long) U.num(u, AutopilotKeys.TOKENS_OUT) + r.answer().tokensOut());
+        u.put(AutopilotKeys.TOKENS_IN, (long) U.num(u, AutopilotKeys.TOKENS_IN) + tokensIn);
+        u.put(AutopilotKeys.TOKENS_OUT, (long) U.num(u, AutopilotKeys.TOKENS_OUT) + tokensOut);
         u.put(AutopilotKeys.COST, U.num(u, AutopilotKeys.COST) + cost);
         c.put(AutopilotKeys.USAGE, u);
+    }
+
+    /** The answer that was kept: which model gave it (its usage is already counted by addUsed). */
+    static void count(Map<String, Object> c, ApRouter.Result r) {
         c.put(Keys.MODEL, ApRouter.label(r.pick()));
         c.put(AutopilotKeys.MODEL_STYLE, U.str(r.pick().provider(), Keys.STYLE));
         c.put(AutopilotKeys.MODEL_ID, U.str(r.pick().model(), Keys.ID));

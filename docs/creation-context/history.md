@@ -455,3 +455,11 @@ Ayan wants the code ready for the site to grow ("i am creating the website based
 - The handover and research moved into `docs/`, in git.
 - A per-caller rate limit; each feature owns its data; no shared changing state.
 - Not done on purpose: Spring Boot, Maven or any library; one central api package; fixed classes for all stored data; gRPC between features.
+
+## 2026-12-11: twelve bug fixes from the code review (cloud session; branch `fix/review-2026-12-11`, for Ayan to review)
+Ayan: "Fix all 12" (the bugs in the Claude Doc "Pixel Studios code review"). On a branch with a pull request; nothing merged.
+- Builds: the worker no longer quits while its idle wait is interrupted, its interrupt flag is cleared under the lock that sets it, and a part's progress total uses its full length (the same `VideoBuild.fullLength` the build uses).
+- Auto-pilot: a pause (`ChatPause`, new in its api) passes through a tool's own error handling; tokens and cost are counted once, from the router's answer; a chat asked to run again while it runs is run again afterwards, not dropped; Stop also clears that; `turn()` runs only a chat that is still `working`.
+- Publishing: the thumbnail is set under the store lock and the pool's file resolved from user-data; a channel's `prepare` failing no longer stops the upload worker; YouTube's chunk loop stops on a sign-in error instead of retrying it.
+- Backup restore skips a layout entry whose project is gone; film exports get seconds and a random tail in their name and never replace an earlier one; a Range header past the end, backwards, broken or with several ranges gets 416; a local model's `{folder}` goes into its start command as one quoted shell word.
+- Tests: unit `FileServingTest`, `ModelRunnerTest`; ranges over HTTP in the `security` group.

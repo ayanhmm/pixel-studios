@@ -252,8 +252,10 @@ public final class BackupRestore {
         List<Object> order = new ArrayList<>(U.list(Store.LAYOUT.get(Keys.ORDER)));
         List<Object> folders = new ArrayList<>(U.list(Store.LAYOUT.get(Keys.FOLDERS)));
         for (String pid : pids) {
+            Map<String, Object> project = Store.PROJECTS.get(pid);
+            if (project == null) continue;   // (review 2026-12-11 #9) its JSON couldn't be read, so it wasn't loaded: no place in the list
             if (!order.isEmpty() && !order.contains(pid)) order.add(pid);
-            if (Store.PROJECTS.get(pid).get(Keys.FOLDER) instanceof String f && !f.isBlank() && !folders.contains(f.trim())) folders.add(f.trim());
+            if (project.get(Keys.FOLDER) instanceof String f && !f.isBlank() && !folders.contains(f.trim())) folders.add(f.trim());
         }
         if (!order.isEmpty()) Store.putLayout(Keys.ORDER, order);
         Store.putLayout(Keys.FOLDERS, folders);
