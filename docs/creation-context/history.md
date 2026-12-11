@@ -455,3 +455,19 @@ Ayan wants the code ready for the site to grow ("i am creating the website based
 - The handover and research moved into `docs/`, in git.
 - A per-caller rate limit; each feature owns its data; no shared changing state.
 - Not done on purpose: Spring Boot, Maven or any library; one central api package; fixed classes for all stored data; gRPC between features.
+
+- **2026-12-11 (Paste SVG names table, Ayan's item 1.4)**: the drawing desk's Add SVG code pop-up shows a table of the names a rigged SVG's layers must use, read from the studio's catalog (Movable aspects: name, what it moves, positions and layer notes) and from the built-in actions' "Needs ps-…" text, so nothing is copied by hand. Each row says which built-in action needs it (Talk, Blink, Nod, Wave, Walk in) or "optional". Code: `user-additional-features/drawing desk/page/dialogs.js` (`rigNameRows`, `rigNamesTable`). New page check `src/test/frontend/selftest/rig-names.js` (3 checks; page_checks group passes). Tests: changed groups 163 pass; test_map rebuilt. Not fixed: `addons_3d` fails in the 3D look tool's render step (rmdir ENOTEMPTY in a temp folder, `user-additional-features/3d player/test/java/Models3dChecks.java:85`), also on a rerun; not caused by this change.
+
+- **2026-12-11 (Make an SVG movement, Ayan's item 2, approved "Yes, build it")**: the Make an SVG menu (drawing desk, `page/board/export.js` NSV) has a "Make an SVG movement" group with three ways, all saved through the studio's own movements route as rigged-2d: (1) Build from skeleton: sliders for start, middle and end of each moving part (arms, forearms, legs, shins, head, the whole picture's sideways and up-and-down), a length, a loop; (2) From poses: two or more ready poses in order, evenly spread; (3) Import a movement file (.json: name, steps, tags, when), checked by the studio when saved. Code: `page/svg-movement.js` (new; in addon.json), wired in `page/dialogs.js`. Page checks in `src/test/frontend/selftest/svg-movements.js`. Not done: a preview of the built movement in the pop-up, and per-pose timing (poses are evenly spread).
+
+## 2026-12-11: smooth movement (Ayan: "characters seem to be teleporting")
+
+- Movements blend at every start, end and loop; looping paths glide back; an exit waits for the entrance; the 3D movement preview fades when it replays. Details in [features.md](features.md).
+- Swept all 62 templates and 361 scenes by sampling positions frame by frame (a position jump that stays large at 1/240 s is a real one; shortening a scene to test it makes false ones).
+- The lessons are written for agents (agents/templates.md 4g, video-json.md, lessons.md), for Ayan (README.md, "Smooth movement") and as the studio Guide `gd-11a96a`.
+
+## 2026-12-11: 11 movement maker kinds, props as ornaments (Ayan: "do all")
+
+- Movement maker: raise a hand, wave, point, nod or shake, clap, bow, sit and stand, turn, shrug, reach, pose it yourself, in grouped Kind menus; Auto-pilot can make them too.
+- 3D character maker: an Ornaments tab attaches saved 3D props to head, face, neck, chest, back, waist, wrist, hand or ankle; merged into the character's model file; places remembered per prop and spot.
+- Limits: ornaments are rigid and can pass through the body in big movements; only maker-built characters can wear them; the seat and picked-up object are not drawn.

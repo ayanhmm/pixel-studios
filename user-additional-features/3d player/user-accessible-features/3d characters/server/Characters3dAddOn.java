@@ -34,7 +34,8 @@ import java.util.Map;
  * <p>Routes: {@code GET /api/3d-characters/catalog} (the detail sliders and outfit pieces),
  * {@code POST /api/3d-characters/build {spec}} → {file, bytes} (a preview .glb in the player's models/previews/, kept by the
  * spec's hash; old previews are removed at start), {@code POST /api/3d-characters/spec {id, spec}} (the spec a saved character
- * was made from, so ✎ Edit can open the builder on it).
+ * was made from, so ✎ Edit can open the builder on it), {@code GET /api/3d-characters/ornament-places} (where each prop
+ * worn as an ornament last sat; see {@link Ornaments}).
  */
 public final class Characters3dAddOn implements AddOns.Server {
     public Characters3dAddOn() {}
@@ -102,32 +103,41 @@ public final class Characters3dAddOn implements AddOns.Server {
                 return Resp.ok(Json.parse(catalog));
             }
         }
+        if (q.method().equals("GET") && path.equals("ornament-places")) return Resp.ok(U.obj("places", Ornaments.places()));
         if (q.method().equals("POST") && path.equals("build")) {
             Object sp = q.body().get(Keys.SPEC);
             if (!(sp instanceof Map<?, ?>)) return Resp.err(400, "Send {spec}.");
             String text = Json.write(sp);
             if (text.length() > 200_000) return Resp.err(400, "That spec is too big.");
+            Map<String, Object> spec3 = U.map(sp);
+            String badOrnament = Ornaments.error(spec3);
+            if (badOrnament != null) return Resp.err(400, "spec: " + badOrnament);
+            Map<String, Object> props = Ornaments.files(spec3);
             String hash;
             long made = 0;   // a changed converter makes bodies afresh
-            for (String f : List.of("make-body.py", "body_data.py", "body_sliders.py", "body_pieces.py", "wear.py")) if (Files.isRegularFile(tools().resolve(f))) made = Math.max(made, Files.getLastModifiedTime(tools().resolve(f)).toMillis());
-            try { hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest((made + text).getBytes(StandardCharsets.UTF_8))).substring(0, 20); }
+            for (String f : List.of("make-body.py", "body_data.py", "body_sliders.py", "body_pieces.py", "body_ornaments.py", "glb_merge.py", "wear.py")) if (Files.isRegularFile(tools().resolve(f))) made = Math.max(made, Files.getLastModifiedTime(tools().resolve(f)).toMillis());
+            try { hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest((made + text + Ornaments.stamp(props)).getBytes(StandardCharsets.UTF_8))).substring(0, 20); }
             catch (java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
             Path dir = modelsDir().resolve("previews"), out = dir.resolve(hash + ".glb");
             Files.createDirectories(dir);
             if (!Files.isRegularFile(out)) {
                 String py = python();
                 if (py == null) return Resp.err(503, NEEDS);
-                Path spec = Files.createTempFile("c3-spec-", ".json"), tmp = dir.resolve(hash + ".part");
+                Path spec = Files.createTempFile("c3-spec-", ".json"), tmp = dir.resolve(hash + ".part"), worn = Files.createTempFile("c3-props-", ".json");
                 try {
                     Files.writeString(spec, text);
-                    U.Run r = U.run(List.of(py, "-I", tools().resolve("make-body.py").toString(), spec.toString(), tmp.toString()), null);
+                    Files.writeString(worn, Json.write(props));
+                    U.Run r = U.run(List.of(py, "-I", tools().resolve("make-body.py").toString(), spec.toString(), tmp.toString(), "--props=" + worn), null);
                     if (r.code() != 0 || !Files.isRegularFile(tmp)) return Resp.err(500, "The body couldn't be made: " + r.lastErr() + " " + (r.code() == 1 ? "" : NEEDS));
                     Files.move(tmp, out, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
-                } finally { Files.deleteIfExists(spec); Files.deleteIfExists(tmp); }
+                } finally { Files.deleteIfExists(spec); Files.deleteIfExists(tmp); Files.deleteIfExists(worn); }
                 dropOldPreviews();
             }
             Files.setLastModifiedTime(out, FileTime.from(Instant.now()));
-            return Resp.ok(U.obj(Keys.FILE, UserData.relative(out), Keys.BYTES, Files.size(out)));
+            Map<String, Object> made3 = U.obj(Keys.FILE, UserData.relative(out), Keys.BYTES, Files.size(out));
+            List<Object> gone = Ornaments.missing(spec3, props);
+            if (!gone.isEmpty()) made3.put("missing_ornaments", gone);   // their props were deleted: the body is made without them
+            return Resp.ok(made3);
         }
         if (q.method().equals("POST") && path.equals("spec")) {
             synchronized (Store.LOCK) {
@@ -144,6 +154,7 @@ public final class Characters3dAddOn implements AddOns.Server {
                 List<Object> tags = new ArrayList<>(U.list(e.get(Keys.TAGS)));
                 if (!tags.contains("3d character") && tags.size() < 12) { tags.add("3d character"); e.put(Keys.TAGS, tags); }
                 MediaStore.saveImageAndIndex(e);
+                Ornaments.remember(U.map(m));
                 return Resp.ok(Library.imageOut(e));
             }
         }
@@ -159,6 +170,8 @@ public final class Characters3dAddOn implements AddOns.Server {
             if (!String.valueOf(e.getValue()).matches("#[0-9a-fA-F]{6}")) return k + "." + e.getKey() + " is a colour like #a1b2c3";
         for (Map<String, Object> p : U.maps(spec.get(Keys.PIECES)))
             if (p.get(Keys.COLOR) != null && !U.str(p, Keys.COLOR).matches("#[0-9a-fA-F]{6}")) return "a piece's color is a colour like #a1b2c3";
+        String badOrnament = Ornaments.error(spec);
+        if (badOrnament != null) return badOrnament;
         return plain(spec, 0);
     }
 

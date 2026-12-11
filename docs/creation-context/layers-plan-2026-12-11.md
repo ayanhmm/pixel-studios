@@ -57,7 +57,7 @@ src/test/
   resources/                 expected results and files fed in (was tests/data)
   frontend/selftest/         the page checks (was static/selftest/)
   test-map/                  test-map*.json, test-trace* (generated; its README says so)
-archive/deprecated-python-based/   the old Python tests, contents unchanged, never run, never deleted (was tests/deprecated-python-based)
+archive/deprecated-python-based-tests/   the old Python tests, contents unchanged, never run, never deleted (was tests/deprecated-python-based)
 ```
 - Why not `src/test/backend/java`: Maven, Gradle and IDEs expect `src/test/java`; keeping it leaves the door open for a build tool if the app is hosted later. Why the archive is outside `src/`: retired code shouldn't sit with live code (searches, reviews, size checks).
 - Add-ons: `<add-on>/test/java/...` for backend, `<add-on>/test/resources/` for data, `<add-on>/test/frontend/...` for page/JS tests (e.g. 3d player's `p3_plan.js`).

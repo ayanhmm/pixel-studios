@@ -49,8 +49,8 @@ function moveSteps(c, tags = []) {
   return null;
 }
 // Moves of its own: each step moves one named part (swing, nod, bob, pulse, spin, blink, glow, shake), so a movement can
-// move several parts, and a part can do two at once (each move animates its own property: rotate, translate, scale,
-// opacity). Always, only while the words are spoken, or only when they aren't.
+// move several parts, and a part can do two at once (rotate, translate and scale add up, as on a 3D model; opacity:
+// the later one). Each starts, ends and comes round without a jump (blend.js). Always, only while the words are spoken, or only when they aren't.
 // keys (2026-12-01): a step's own keyframes [{at 0–1, deg?, x?, y?, ease?}]: turn and move (x, y: % of the part's own
 // box), each key easing into the next. Amount scales them; mirror turns the other way. A first key after 0 starts from
 // rest, a last before 1 goes back to the first (a loop).
@@ -142,6 +142,8 @@ function ownMoves(mv, parts, key, t0, said, P, A, tags = [], hear = null) {
       const coin = axis === "round" ? coinFrames(keyed ? (u) => keyValAt(st.keys, u, "deg", st.hold) * a : (u) => (a < 0 ? -360 : 360) * u, P.views) : null;
       // a step's own duration (s) wins over its kind's (glow 1.6 s…), 2026-12-01; speed still divides it
       const [frames, dur0, easing] = coin ? [coin[0], keyed ? Number(st.duration) || 1.2 : 3, "linear"] : keyed ? [keysFrames(st.keys, amt, st.mirror, st.hold), Number(st.duration) || 1.2, "linear"] : f(a), dur = Number(st.duration) > 0 ? Number(st.duration) : dur0, d = dur / v, nm = `om${key}${n}x${k}`, o = { fill, easing: easing || "ease-in-out" };
+      // rotate, translate and scale are added to what else moves the part (blend.js); glow (see-through) replaces
+      const adds = st.kind !== "glow", tail = adds ? "_add" : "";
       // its delay (s) and phase (how far behind in its cycle: a knee a quarter behind its thigh)
       const wait = Number(st.delay) || 0, lag = ((Number(st.phase) || 0) % 1) * d;
       const iterW = one ? 1 : Math.max(1, Math.floor(Math.max(d, (c.to ?? c.from + d) - c.from) / d)), iterT = one ? 1 : Math.max(1, Math.floor((s1 - s0) / d));
@@ -153,8 +155,18 @@ function ownMoves(mv, parts, key, t0, said, P, A, tags = [], hear = null) {
         if (when === "window") hear(c.sfx, { start: c.from, cycle: d, iter: iterW });
         else if (when === "talking") { if (said.length) hear(c.sfx, { start: s0, cycle: d, iter: iterT }); }
         else hear(c.sfx, { start: when === "still" && said.length ? s1 : tStart, cycle: d, ...(one ? { iter: 1 } : {}) }); }
-      const main = run(nm, frames);
-      if (main) P(part, [main]);
+      // where it starts, how long a time round takes and how many there are, as run() draws it (for the blends)
+      const at0 = when === "window" ? c.from + wait + lag : when === "talking" ? s0 + wait + lag : (when === "still" && said.length ? s1 : tStart) + wait + (one ? lag : lag ? lag - d : 0);
+      const iter = when === "window" ? iterW : when === "talking" ? iterT : one ? 1 : "infinite";
+      const at = iter === "infinite" ? at0 : Math.max(0, at0);   // (A() starts a one-off no earlier than the scene)
+      const same = [part, frames, d, at, iter].join("|");
+      if ((P.seen ||= new Set()).has(same)) return;   // the very same movement given twice (the picture's and the template's) plays once, not doubled
+      const main = run(nm + tail, frames);
+      if (main) {
+        P.seen.add(same);
+        const [first, last] = coin ? [{}, {}] : moveEdges(st, amt, a);   // (a coin turn starts and ends facing us)
+        P(part, [main, ...(P.noEdges ? [] : blendAnims(A, nm, { at, d, iter, hold: !!st.hold, first, last, fresh: !!c.fresh }))]);
+      }
       if (coin?.[1] && main) {   // its views: the front is the picture itself; the side and back are drawn over it (sceneCharacter), each shown in its quarters
         const ov = { fill: "both", easing: "step-end" };
         P(part, [run(nm + "f", coin[1].front, ov)]);

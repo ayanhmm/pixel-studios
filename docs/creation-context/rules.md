@@ -1,6 +1,6 @@
 # Rules and how to work
 
-Ayan's general rules for every app are in `/Users/ayanmahajan/Desktop/Dream of Power/app creation via claude/rules/` (read `non-negotiables.md` and `working-with-ayan.md`). These are the ones that matter most here, plus what this project taught.
+Ayan's general rules for every app are in `../app creation via claude/rules/` (next to this project, outside the repo) (read `non-negotiables.md` and `working-with-ayan.md`). These are the ones that matter most here, plus what this project taught.
 
 ## Never
 - **No git commands unless Ayan asks in that message** (not even `git status`, `git log` or `git diff`). "Commit locally" means commit; **never push**. Commit only when he says so, and run `tests/run.sh --changed` first: mostly the mapped tests, the full suite once in a while (7 days or 10 runs; `--changed` does it by itself; `--full` when he asks). 2026-12-08/09, his ask, to save time.
@@ -35,3 +35,11 @@ Ayan's general rules for every app are in `/Users/ayanmahajan/Desktop/Dream of P
 - `kill` of the studio started by the other session.
 - Shell heredocs mixing backticks or words like "delete" can be refused as if they were removals: write the script to the scratchpad with the Write tool and run the file.
 - **Appending to a file from a script:** use `open(f, "a")`, never `open(f, "w").write(open(f).read() + …)`: Python opens (and empties) the file for writing before it reads it. That emptied history.md on 2026-12-03 (rebuilt from transcripts, partly).
+
+## 2026-12-11: the repo is public on GitHub
+- Remote `origin` = https://github.com/ayanhmm/pixel-studios (branch master; up to `718a978` when it was set up, on Ayan's request).
+- Commit only with Ayan's approval; **never push unless he asks in that message**.
+- It is public: never commit keys, tokens, passwords, anything from `user-data/`, or details of his accounts. That includes these notes.
+
+## The repository is public (2026-12-11)
+Pixel Studios is public on GitHub (`ayanhmm/pixel-studios`). Nothing committed may hold secrets, user-data, account details or this Mac's own paths (`/Users/<name>/…`): write paths relative to the project (`../app creation via claude/`). Check before every commit.

@@ -5,9 +5,7 @@
 // It registers what it offers in ADDONS["drawing-desk"].
 // A picture's address: the studio's ("user-data/…", from its root), or one of its own on its own (data: or blob:)
 // (2026-12-03) moved here from the studio's app.js: only the desk uses them
-// The rig parts, for making a pasted SVG move: [part, what it does]
-const RIG_PARTS = [["head", "Head (nods; turns at its bottom)"], ["eyes", "Eyes (blink)"], ["mouth-closed", "Mouth, closed"], ["mouth-open", "Mouth, open (shown while talking)"],
-  ["arm-l", "Arm on the left (waves; turns at its top)"], ["arm-r", "Arm on the right"], ["leg-l", "Leg on the left (walks)"], ["leg-r", "Leg on the right"]];
+// The rig parts for making a pasted SVG move are read from the catalog: rigPartList() in dialogs.js (2026-12-11).
 // The layers of an SVG a part can be: elements with an id, and groups (numbered when unnamed).
 function svgLayers(code) {
   const doc = new DOMParser().parseFromString(code, "image/svg+xml");
