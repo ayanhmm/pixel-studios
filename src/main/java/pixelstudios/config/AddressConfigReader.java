@@ -11,13 +11,20 @@ final class AddressConfigReader {
 
     static final String SERVER = "server/server.json", ADDRESSES = "addresses.json";
 
-    /** The host and port; the file must be there. */
+    /** The host, the port and the request limits; the file must be there. */
     static Map<String, String> server(ConfigFolder folder) {
         Path file = folder.file(SERVER);
         if (file == null) return Map.of();
         ConfigObject o = ConfigObject.of(ConfigFolder.read(file), ConfigFolder.name(file));
-        o.only(java.util.List.of("host", "port"));
-        Map<String, String> out = new LinkedHashMap<>();
+        o.only(java.util.List.of("host", "port", "requestsPerMinute", "heavyRequestsPerMinute"));
+        Map<String, String> limits = new LinkedHashMap<>();
+        for (String name : java.util.List.of("requestsPerMinute", "heavyRequestsPerMinute"))
+            if (o.has(name)) {
+                long most = o.number(name, 0);
+                if (most < 0) throw o.bad(name, "must be 0 (no limit) or more");
+                limits.put(name, String.valueOf(most));
+            }
+        Map<String, String> out = new LinkedHashMap<>(limits);
         if (o.has("host")) out.put(Keys.HOST, o.text("host"));
         if (o.has("port")) {
             long port = o.number("port", 0);

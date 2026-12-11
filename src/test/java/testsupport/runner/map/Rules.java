@@ -35,7 +35,7 @@ final class Rules {
     /** A shared core file runs this broad set (the core routes and one group per add-on) plus the groups that run its changed methods. */
     static final List<String> SMOKE = List.of("basics", "security", "projects", "sites", "ideas", "settings", "reels", "saving", "editing", "media", "backup",
             "templates", "scenes", "generate", "page_checks", "addons", "publishing_addon", "watermarks_addon", "addons_3d",
-            "voice_studio", "film_editor", "openverse", "commons", "lottie", "instagram", "youtube", "disk_reads", "unit", "layout_guard", "test_map");
+            "voice_studio", "film_editor", "openverse", "commons", "lottie", "instagram", "youtube", "disk_reads", "rate_limit", "unit", "layout_guard", "test_map");
 
     /** Files with no line of their own (new files land here too). */
     static J patterns() {

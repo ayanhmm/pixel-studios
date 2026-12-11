@@ -8,7 +8,7 @@ and the field.
 
 | Folder or file | What it is |
 |---|---|
-| `server/server.json` | `host` and `port`: the studio opens at `http://<host>:<port>/`. |
+| `server/server.json` | `host` and `port`: the studio opens at `http://<host>:<port>/`. `requestsPerMinute` and `heavyRequestsPerMinute` (builds, generations, background removal): the most one caller may ask in a minute; 0 = no limit. |
 | `sites/<category>/<id>.json` | One built-in site of Connections each: its address, what it gives, its default limit and watermark areas. The fields: `sites/README.md`. |
 | `addresses.json` (optional, none shipped) | `{"name": "value"}`: an address set here wins over an add-on's of the same name. |
 

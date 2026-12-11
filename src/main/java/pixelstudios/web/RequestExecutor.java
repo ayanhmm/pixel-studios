@@ -7,7 +7,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/** The one way a request reaches the API: input checks, timing, and the same reply when something goes wrong. */
+/** The one way a request reaches the API: the rate limit, input checks, timing, and the same reply when something goes wrong. */
 public final class RequestExecutor {
     private RequestExecutor() {}
 
@@ -23,10 +23,17 @@ public final class RequestExecutor {
 
     public static void addCheck(Check check) { CHECKS.add(check); }
 
+    /** Made at the first request, when the config files have been read. */
+    private static final class Limits {
+        static final RateLimit PER_MINUTE = RateLimit.fromConfig();
+    }
+
     /** Answers a request from the browser; a failure becomes a 500 reply with its message, and is logged. */
-    static Resp run(Req q) {
+    static Resp run(Req q, String caller) {
         Resp counted = ReadCounts.route(q);
         if (counted != null) return counted;
+        Resp tooMany = Limits.PER_MINUTE.check(caller, q);
+        if (tooMany != null) return tooMany;
         long started = System.nanoTime(), readBefore = ReadCounter.soFar();
         try {
             return call(q);

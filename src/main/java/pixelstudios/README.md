@@ -41,6 +41,8 @@ API tests are in `src/test/java/pixelstudios/web/<area>/`; unit tests are in `sr
 
 ## How the layers fit
 
+Folders are by feature, not by layer: each feature (`projects`, `videos`, `catalog`…) keeps its own `api/`, `service/` and, where it checks input, `validation/`. Shared by all of them: `web`, `http`, `store` and `store/dao`, `util`, `config`.
+
 A request travels downwards:
 
 `web` (routes) → `<feature>.api` (interfaces and records) → `<feature>.service` (does the work) → `store.dao` (knows where files are) → `store` (reads and writes them).

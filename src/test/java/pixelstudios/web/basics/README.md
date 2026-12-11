@@ -17,6 +17,7 @@ Tests starting, saving, safety and the shape of the code itself.
 - `OneFileTests`: group `one_file`.
 - `MapTests`: group `test_map`.
 - `DiskReadsTests`: the page's usual requests read no more files than before.
+- `RateLimitTests`: past the limits in `server.json` the studio says to wait.
 
 ## Depends on
 

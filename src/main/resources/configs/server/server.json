@@ -1,4 +1,6 @@
 {
   "host": "pixelstudios.localhost",
-  "port": 8765
+  "port": 8765,
+  "requestsPerMinute": 100000,
+  "heavyRequestsPerMinute": 10000
 }
