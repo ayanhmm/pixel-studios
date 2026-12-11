@@ -6,7 +6,7 @@
 
 **Where things are:**
 - Code: `/Users/ayanmahajan/Desktop/Dream of Power/Pixel Studios/` (its own local git repo; **never pushed**; commits only when Ayan says "commit").
-- The user guide: `README.md` in that folder (also in the app under ⚙ ▾ → How to use). The agents' guide and full API: `user-additional-features/agent autopilot/agents/` (main.md). **Don't repeat them here**: this folder says why and how it fits; they say how to use it.
+- The user guide: `README.md` (a short front page) and `docs/guide/` (one file per part) in that folder; the app shows them joined under ⚙ ▾ → How to use. The agents' guide and full API: `user-additional-features/agent autopilot/agents/` (main.md). **Don't repeat them here**: this folder says why and how it fits; they say how to use it.
 - Ayan's taste and rules for every app: `/Users/ayanmahajan/Desktop/Dream of Power/app creation via claude/` (the skill *create-an-app-based-on-ayans-preference* points to it); its `projects/pixel-studios/` has the developer's notes this folder grew from.
 - **Add-ons** (2026-12-03): optional tools in `Pixel Studios/user-additional-features/<folder>/` (the 🎙 voice studio, the 🎨 drawing desk, the 🧊 3D player and the 🧍 3D characters), each with its own README, `start.sh` (runs it on its own) and `user-standalone-launch-instructions.md` (short launch steps for people); see [architecture.md](architecture.md) and [features.md](features.md).
 - This folder is `docs/creation-context/`, saved in git since 2026-12-11 (before that it was in `user-data/`). The app never reads it. Never put keys, tokens or passwords in it.

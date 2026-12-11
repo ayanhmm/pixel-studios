@@ -133,7 +133,7 @@ public final class YouTubeSignIn {
         Net.Res r = googleToken(f);
         if (r.status() == 400 && new String(r.body(), StandardCharsets.UTF_8).contains("invalid_grant"))
             throw new Net.PubError("The YouTube sign-in for “" + U.str(yt, Keys.CHANNEL_TITLE) + "” has expired or was removed. Sign in again. "
-                    + "If this happens every 7 days, your Google Cloud app is still in Testing: publish it (README → Connect YouTube).", true);
+                    + "If this happens every 7 days, your Google Cloud app is still in Testing: publish it (How to use → Connect YouTube).", true);
         Map<String, Object> tok = answer(r, "Google sign-in");
         synchronized (Store.LOCK) {
             yt = Accounts.get(Keys.YOUTUBE, accountId);

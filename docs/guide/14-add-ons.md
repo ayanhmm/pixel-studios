@@ -1,0 +1,93 @@
+# Add-ons
+
+## Add-ons (2026-12-03)
+
+Bigger tools that not every owner needs are **add-ons**: folders in **`Pixel Studios/user-additional-features/`**. The
+studio reads them when it starts: a folder that's there is used; one that isn't leaves the studio without that tool, and
+its buttons, its page and its API answer say: **"Contact the app administrator to get it."** (To install one: put its
+folder back directly in `user-additional-features/`, then restart with `./run.sh`, which builds it.)
+Both start out installed.
+
+**Publishing** (`publishing/`) is an add-on too, with no window of its own: `publishing/` holds what every platform needs
+(uploading, scheduling, stats, accounts, sign-in checks, the dashboards), and in `publishing/user-accessible-dashboards/`
+is one folder per platform (`youtube/`, `instagram/`) with its code, its addresses (`resources/configs/`), its pages and, for
+Instagram, the Connect Instagram guide. Without `publishing/` the **Dashboards** menu entries stay and open to
+**"Publishing cannot connect. Ask the administrator."**, the posting places on a video, a project, Edit project and AI
+Scripts say the same, and scheduling is refused (a schedule made earlier is marked failed with those words when its time
+comes). With one platform's folder missing, only that platform's places say it. Either way **Mark as posted** and
+preparing a thumbnail keep working, what was posted stays on **All generations** and each video's **Publish** tab, and
+your sign-ins stay in `user-data/accounts/` and `user-data/youtube-client.json`, untouched, for when the folder is back.
+See `publishing/README.md`.
+
+**Watermarks** (`watermarks/`) is your own watermarks, an add-on too. Without it **Resources → Branding → Watermarks**
+stays and opens to **"Watermarks cannot connect. Ask the administrator."**, and the **Your watermarks** panels say the
+same while cropping beside them keeps working. Your saved watermarks and every project's, video's and clip's choice of
+them are kept as they are. A video set to carry watermarks **is still built, without them**, and says **This build has
+no watermark** on its page, by its final video and where it's posted from, until it's rebuilt with them or set to carry
+none; a copy of such a video or clip says so too. A watermark waiting for a picture from your downloads keeps waiting.
+When the folder is back, those videos need a rebuild before they're posted or exported. See `watermarks/README.md`.
+
+**How to remove or put back watermarks:** stop the studio, move `user-additional-features/watermarks/` out of there, or
+back into that exact place, then start with `./run.sh`.
+
+**How to remove or put back publishing (or one platform):** stop the studio, move `user-additional-features/publishing/`
+(or `publishing/user-accessible-dashboards/<platform>/`) out of there, or back into that exact place, then start with
+`./run.sh`.
+
+| Add-on | Folder | What it adds | On its own |
+|---|---|---|---|
+| 🎙 **Voice studio** | `voice studio/` | recording voiceovers, editing any voice, lyrics kept and timed with a voice, your own named voices (2026-12-08), a voice card's 🎛 Effects (without it, a card keeps its effects but they aren't put on its voices: the card and the scene's voice say so) | `./start.sh` in its folder (the studio on the voice studio's own `user-data/`, only its page, port 8791) |
+| 🎨 **Drawing desk** | `drawing desk/` | ＋ Make an SVG (skeleton builders, draw a character / scene / object), Edit → Drawing desk, expressions, 🎨 Draw it for variants, its page `/addon/drawing-desk` | `./start.sh` in its folder (the studio on the desk's own `user-data/`, only the desk, port 8792) |
+| 🧊 **3D player** | `3d player/` | 3D characters (.glb) as pictures that play in scenes: **Catalog → Images → Add images → Upload files → Choose 3D models**, ✎ Edit → Movements, moved by the same movements (head, arms, forearms, legs, shins), talking and blinking with their face shapes, rendered into the video; its page `/addon/3d-player` | `./start.sh` in its folder (port 8793) |
+| 🧍 **3D characters** | `3d player/user-accessible-features/3d characters/` | **Catalog → Images → Add images → Make a 3D model → Build a character** (or `/addon/3d-characters`): body, 260 shape sliders, skin, eyes, hair, clothes and pieces; saved as a 3D model (needs the 3D player and Python 3 with numpy); ✎ Edit reopens it | `./start.sh` in its folder (port 8787) |
+| 🎞 **Film editor** | `film editor/` | **post production** (2026-12-08): a video's **🎬 Final video → 🎞 Post production** opens a timeline editor with its scenes, voices, sound effects and music as pieces to trim, split, move (a voice can run on into the next scene), fade, speed up, turn up or down; ⬇ Export makes the edit the Final video (the compiled one is kept); its page `/addon/film-editor` edits any files in projects of its own | `./start.sh` in its folder (the studio on the film editor's own `user-data/`, only its page, port 8790) |
+
+The five share `user-additional-features/addon-start.sh` (each folder's `start.sh` calls it).
+
+**Agent autopilot** (`agent autopilot/`) holds the instructions an AI agent needs to operate the studio
+(`agents/`, start at `main.md`) and the whole script inbox agents hand scripts into: its server (`server/`) and the AI Scripts screen (`page/`). Without it, AI Scripts, User's instructions, a project's User instructions and the
+buttons that copy a message for an agent say **"Agent autopilot cannot connect"**, with what an agent can do with it (write scripts, make and change videos and projects, look after the library, plan, render, publish when asked) and **Ask the administrator** (the buttons in a short line).
+
+**Cover maker** (`cover maker/`, 2026-12-09) makes a video's YouTube thumbnail (1280×720) from its own frames, characters and title, laid out by a **cover template** (built in: Big title, Hero and title, Face-off, Bottom band, The whole cast; ＋ Save as my template keeps your own in `user-data/cover-maker/templates/`). Its second way, **🎬 From a scene template**, makes the cover from a still of one of the video's scenes, drawn by the studio's own scene drawing at a moment you pick (the whole scene with blurred sides for a vertical video, or filling the cover), the title on top. Open it from a video's **Branding → YouTube thumbnail → 🎨 Cover maker…**; **Use as the thumbnail** saves it as the video's thumbnail, and ↶ undo brings the old one back. Without the folder the button only says who to ask. On its own: `./start.sh` in its folder (port 8788), making a cover from pictures on this Mac and downloading it. See its README.
+
+**Open APIs** (the free online libraries, and the open APIs Connections lists for scoring, background removal and rendering) are add-ons too, all in **`user-additional-features/open apis/`**, with no
+window of their own. `open apis/` holds what every one needs (the search box); in `user-accessible-apis/` is one folder
+per API (`wikimedia commons api/`, `openverse api/`, `lottiefiles api/`, `hugging face spaces api/`, `renderer apis/`) with what that API needs, and in its
+`user-accessible-api-functionalities/` one folder per thing it gives (`pictures/`, `videos/`, `sounds/`, `animations/`).
+All of theirs is in there: code, styles, web addresses and Connections cards (`resources/configs/`) and logos. Take out an API or
+one functionality and its card under **Online libraries**, its **Generate** choice and its Connections card are gone;
+files already saved from it stay (saved animations still play). A folder only loads from its proper place; put
+elsewhere it's ignored. See `open apis/README.md`.
+
+Each folder has its own `README.md`, an `addon.json` (its id, name, server class, page scripts and styles), its page
+files (`page/`), and its server code (`server/`, built with the studio). An add-on's page can also
+open inside the studio at `/addon/<id>`. What an add-on keeps when used on its own is in that add-on's own **`user-data/`**
+folder (like the studio's): yours, and not part of the project's history. It keeps only what that tool uses (settings, and the
+media and versions of what you save): start.sh starts the studio with `PIXEL_STUDIOS_TOOL=<id>`, which skips the
+example projects, captions, guides, instructions and the studio's own jobs.
+
+**Add → Online libraries** (2026-12-03): in ＋ Add images / audio / videos, the online libraries (open APIs)
+are one tab with a card each (images: Wikimedia Commons, Openverse, LottieFiles; audio: Openverse; videos: Wikimedia
+Commons); a card opens that library's search, and **← All libraries** goes back. The cards are the installed folders of
+`open apis/`; the **+** beside the **?** says whom to ask for more.
+
+**The drawing desk's ready-made shapes** (2026-12-03) are packs in its folder: `drawing desk/user-readymade-shapes/<pack
+name>.json` (one file per pack, each shape's SVG inside it), read each time the desk opens, in the studio or with its start.sh. It comes
+with a characters, a backgrounds, an objects and an animals pack; add your own (a Mughal era pack, a mythology pack) the
+same way (the **?** beside *Ready-made shapes* on the desk says how). The desk's README says how a pack is written. All the
+drawing and building code, and its styles, are in the desk's folder; the studio keeps only what plays, moves and stores
+pictures (Movements, variants, scenes).
+
+**Cover maker sizes and design** (2026-12-09): any cover size (presets or custom), drag and drop with undo, a variant and pose per character, the design kept on the video as its `cover` field (import/export, copy, backup, agents' docs), and Resources → Branding → 🖼 Thumbnails for the cover templates (shows who to ask without the add-on).
+
+**More covers per video** (2026-12-09): the cover maker keeps a Main cover and up to 10 named extra covers on a video (`cover`, `covers`); Branding → YouTube thumbnail shows each and uses one as the thumbnail.
+
+**Character sheet** (2026-12-09): 🎭 Sheet on a jointed character's default variant card adds its expressions if missing (movable face parts), makes a Side view variant, and shows Happy, Sad, Angry and the side view as a sheet, so a cast looks the same in every video.
+
+**🎼 Music beds** (2026-12-09, voice studio add-on): quiet music made on this Mac by code from a mood, key, tempo, length, instruments and a seed (same settings, same track); ▶ Hear it, 💾 Save to Catalog → Audios (kind music, its settings kept). From the voice studio page, Catalog → Audios → ＋ Add audio → 🎼 Music bed, or 🎼 Bed on a bed's card. A synthesiser: best at drone and pad beds.
+
+**🔊 Sound effects from recipes** (2026-12-09, voice studio add-on): build a whoosh, bell, drum hit… from layers of tone and noise (pitch, glide, shape, filter, echo, repeat), start from a ready one, ▶ Hear it, 💾 Save to Catalog → Audios (kind effect, its recipe kept). Settings only, never pasted code. From the voice studio page, Catalog → Audios → ＋ Add audio → 🔊 Sound effect, or 🔊 Recipe on a card.
+
+**📝 Sounds from text** (2026-12-09, voice studio add-on): retro effects written in the existing sfxr / jsfxr format (a JSON of named numbers): paste one or 🎲 draw a coin, laser, explosion, power-up, hit, jump or blip; ▶ Hear it, 💾 Save to Catalog → Audios. Parameters only, checked, never run as code.
+
+**🎵 ABC tunes in music beds** (2026-12-09, voice studio add-on): write a melody in ABC notation (the standard text format); its chord symbols drive the pad and bass. **Thumbnail maker:** each character can be turned by an angle (-180 to 180°), and a character's settings are one form at a time chosen from a menu.

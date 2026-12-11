@@ -455,3 +455,10 @@ Ayan wants the code ready for the site to grow ("i am creating the website based
 - The handover and research moved into `docs/`, in git.
 - A per-caller rate limit; each feature owns its data; no shared changing state.
 - Not done on purpose: Spring Boot, Maven or any library; one central api package; fixed classes for all stored data; gRPC between features.
+
+## 2026-12-11: README split, branch docs/readme-split (Claude, from the cloud; Ayan reviews the PR)
+- Ayan: "README: 291 KB, and could be split into per-feature guides … you may use /docs folder as well".
+- `README.md` is now a short front page (what it is, install and run, the guides, contributing). The guide itself is `docs/guide/` (17 files, numbered for order; the big Templates part split at its `###` parts). Nothing was dropped: README's opening plus the guides, each without its title line, are word for word the old README.
+- The app's How to use reads them joined (`web.HumanGuide`), so its pages that show one `## ` part still work. `docs/guide/README.md` says how.
+- Links that said "README → …" now say How to use or the guide file.
+- `archive/deprecated-python-based/README.md`: a note that those tests are frozen, may not match the code, and anyone may update them. The tests themselves are unchanged.

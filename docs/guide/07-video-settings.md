@@ -1,0 +1,139 @@
+# Project defaults, editing, scheduling, thumbnails, voices and sound
+
+## Default settings in a project
+
+A project's page has tabs along its top: **Videos** (its videos, with the player), **Default settings**, **Branding** (crop, formats and watermarks), **Components** (sub-tabs **Images**, **Videos** and **Audio**; 2026-11-30) and **User instructions**. Its **Components → Audio** lists the sounds from Catalog → Audios this project uses (**＋ From your audio**, ▶ to listen, ✕ to take one off): **Default settings → Sound** lists them first for its music in turn. Switching tabs keeps anything not saved yet. Its top card shows its name with **＋** (a new video) and **Edit project**; open it for the description and a short list: **Made by** (its site, or *On this Mac, by* a local renderer, with its plan or note), **Shape**, **Publishes to**, and for a clipping project where its long videos come from and its credit and length (else **Every prompt**, the words added to each prompt).
+
+**🎙 Voice studio, and a scene's voice three ways (2026-12-02):**
+- A scene's **Voice** tab has three ways, as its BG tab has Picture / Video: **✨ Generate** (a voice model, as before), **⬆ Upload** (a voice file from your Mac becomes the scene's voice) and **🎙 Voiceover** (the voice studio). The voice it has shows above them, with ▶, wherever it came from.
+- **The voice studio** (a scene's Voice → Voiceover, or Catalog → Audios → ＋ Add audio → 🎙 Voice studio): press the red button (or R) to record a take, with a 3-2-1 count-in, a level meter (red when it's too loud), pause, and your words scrolling as you speak. Takes and clips (a file, or any of your audio) play top to bottom: drag ⠿ to reorder, set where each starts and ends, a gap after it and its volume; click a waveform to listen from there. **✨ Clean**: cut the silence at the ends, remove rumble, remove background noise (light or strong), noise gate, de-ess, even out loud and soft words, level the loudness (or ✨ Make it clean for all the usual ones). **🎭 Voice**: a **Voice** dropdown (Natural, Deeper, Higher, Narrator, Giant, Chipmunk, Radio, Telephone, Robot, Cave, Autotune, then your own voices with ★; see *Picking a voice* below), pitch, speed, bass, treble, echo, sounds like. Opened on its own, it also has a **📜 Lyrics** box (see *Lyrics* below). **🔊 Sound effects** at moments. **🎚 Finish**: fades and loudness. ▶ Hear the result, then 💾 Save. ↶ ↷ (⌘Z) undo inside the studio. It's all done on this Mac with ffmpeg (no model): light on memory.
+- **Kept like the generated voices:** an uploaded or recorded voice is in Catalog → Audios as a voiceover, tagged “uploaded voice” or “user recording” (generated ones are now tagged “generated voice”), and when it's a scene's voice its words are timed by the project's word timing (Default settings → Captions → Word timing for subtitles).
+- **Each take has its own settings** (second pass, same day): click a take (or its ✨ 🎭 button) and the Clean and Voice tabs below are that take's ("Settings for Take 2"); ⧉ Same for every take copies them to all. A new take starts with the picked take's. Sound effects and Finish are for the whole voice.
+- **Edit any voice in the studio:** Catalog → Audios → 🎙 Studio on any sound (a voiceover made in the studio opens with its takes and settings; saved as a new voiceover, the original stays), and a scene's Voice tab → 🎙 Edit in studio on whatever voice it has, generated ones too (saved as the scene's voice; the one before goes to Recently deleted).
+- **Effects on voice cards:** every voice card (the project's Default settings → Voice, and a video's Setup → Voice) has 🎛 Effects: the studio's Clean and Voice settings, put on every voice that card makes right after it's made. Agents can set them in scripts (`effects` on a card; a video document's own `voices`).
+- **Errors:** every error box and alert has ⧉ Copy: the whole error (what it said, the request, the studio's answer, the page and time), to paste into a chat.
+- **🎵 Autotune** (a take's Voice tab): Off, Soft (natural, glides) or Hard (snaps to each note), with the key and major/minor found from the take itself ("find it", the default: the result says which key it found), or a key and scale you pick, or Chromatic (every note). Each moment moves to the nearest allowed note, so the voice still goes up and down. Light: the pitch is found every 20 ms and moved with ffmpeg.
+- **Subtitles and your own voice:** an uploaded or recorded voice's subtitles are the scene's narration, each word at the moment you say it (the project's word timing listens to the voice and follows your pauses). If the voice says other words, its Voice tab says so and shows what it heard: **Use what it says as the narration…** (correct it first), or change the narration and press **⟳ Time its words**. Changing the narration never makes a model remake your own voice. (Voices uploaded or recorded before 2 December had wrong subtitle timings from a bug: they were taken off at start; ⟳ Time its words fixes them.)
+- **✂ Split a take in two:** click its waveform where it should be cut (an orange line), then ✂; without a line it's cut in the middle.
+- **Opened again as it was:** a saved voice keeps its takes and settings, so the studio (a scene's Voice → Voiceover → Open it again) shows them again to change.
+- **Picking a voice, and your own voices** (2026-12-08): a take's **🎭 Voice** tab picks its voice from a **Voice** dropdown (the ready-made ones, then yours with ★; type to search when it's long). Moving a slider shows *Your own settings*. **＋ Save as my voice** keeps the take's Voice **and** Clean settings under a name of yours (type it, Enter); pick one of yours and **💾 Update it** (give it the take's settings as they are now), **✎ Rename** or **🗑 Delete** it (it asks first). Yours are in the same dropdown in every voice card's 🎛 Effects. Picking one copies its settings, so changing or deleting it later doesn't change takes or cards already set.
+- **Lyrics** (2026-12-08): when the studio isn't opened from a scene (on its own with `start.sh`, or Catalog → Audios → 🎙 Voice studio), its **📜 Lyrics** box is yours to type or paste into: the words scroll while you record, and they're saved with the voice, each word timed (by the word-timing model when there is one, else spread over where you speak). 🎙 Edit opens the voice with them, and the studio's own page shows them under each voice.
+- **Layers:** drag a row (⠿) up or down to reorder; the big text and the captions can be dragged on the screen too (or set Across and Down), as pictures can.
+
+**Studio changes of 2026-12-02 (eight asked together):**
+- **A video's own voices:** a video's Setup → Voice has voice cards too, as a project's Default settings → Voice does. Its scenes pick from the video's and the project's (Scene → Voice → Speaks with); a scene without a pick speaks with the video's ★ default, else the project's. The project's are listed under the video's.
+- **Word timing (Whisper) in a project's Captions:** Default settings → Captions → *Word timing for subtitles* picks the word-timing model (Connections → Audio based → Captions; Whisper) that times each new voice, so the studio's own subtitles and the mouths follow the real words; *None* spreads the words evenly. (The caption site above it is something else: a site that captions the finished video.)
+- **BG Elements:** Components → Elements is now called **BG Elements** (a project's page and a video's).
+- **Custom template:** a scene that changed its template for itself shows *Custom template: <the template's name>* in Scene → Template, with **?** and **＋**. ＋ saves the scene's version as a template of its own (name, description, tags; its cast with each one's place from Layers, sounds, background elements and motion on top), and can make it this scene's template (its own changes cleared) and one of the video's templates. ↶ takes it back.
+- **SFX is in Sound:** in the template editor (a template's page and a scene's template pop-up) SFX is a tab of 🔈 Sound, not a part of its own.
+- **Text and captions in Layers:** 📐 Layers lists the big text and the captions with the pictures: ↑ ↓ (or To front / To back) puts them in front of or behind any picture, 👁 hides them in a scene. Put behind a picture, they're drawn with the pictures, so they move with the camera.
+- **Motion on top is the template's:** a scene's BG tab no longer has the motion buttons: it's in the template editor → Backgrounds → *Motion on top* (a template's scenes all get it). The BG tab (a template scene: its ✎ pop-up → Backgrounds → 🖼 This scene's, since 2026-12-08) shows what a scene has, and ✎ Change opens its template pop-up there to change it for that scene only (None works too).
+- **Custom layout:** Layouts has *Custom: as the cast*: as many characters as the cast has, each where you put it (Cast, Layers), none turned round by itself.
+
+**Voice volume and loudness** (Default settings → Voice, and a video's Setup → Voice; 2026-12-02): how loud the scenes' voices are in the finished video (100 % as made, up to 300 %), and whether the finished sound is levelled to about -16 LUFS, as most reels are. Sound effects and music keep their own volumes; a limiter stops the loudest moments from clipping. Changing either means building the video again.
+
+**A project's voices** (Default settings → Voice, 2026-11-30): besides the project's language, voice and voice model, **Voices of this project** keeps named voices as cards (**＋ A voice**): each has a name (Narrator, Kid, Guruji…), its **model** (any voice model in Connections, or the project's), its **voice** (a menu of that model's own voices: the card's model, else the project's, else the first voice model; changing the model clears a voice it doesn't have), how it's **made** (plain or expressive), its **speed**, its **language** and a note on who it is (agents read it). **★** marks the default: scenes without a pick speak with it. **Save voices** keeps them. In a scene's **Voice** tab, **Speaks with** picks one, or **Same as the scene before** (follows back, so a run of scenes keeps one voice and changes together); the **?** explains it. After changing it, make the voice again.
+
+**Default settings** sets what each new video starts with; every video (and clip) can still change its own on its page. Its sections: **Cuts**, **Sound**, **Captions**, **Voice** (language, voice, voice made, voice model, and the emotion table), **Style** (subtitles, template, camera, how scenes are made, music mood, and **Templates this project uses**: the chosen ones, each with ✕ to take it off, and **＋ Add templates**, a pop-up with a tick for each template and a search) and **Thumbnails**.
+
+**Changing a project changes its new videos only.** The videos it already has keep the settings they were made with (shape, crop, watermark, formats, cuts, sound, captions, voice & style, templates, prompt words, the thumbnail template and the posting texts), and the studio says how many kept theirs. To change one of them, change it on that video's page. (What isn't kept: the project's name, folder, picture, common images and the accounts its videos may post to.)
+
+The defaults:
+- **Cuts**: the parts cut out of every new clip when its video arrives (several allowed, from the start or before the end). They start as the site's timed marks in Connections (**↺** goes back to them).
+- **Sound**: 🎬 **the clips' own sound only**, 🎵 **music instead** (new clips start with 🔇 on), or 🎶 **music over the clips' sound**. Tick tracks from **Catalog → Audios**: they're **given out in turn** to new videos (round robin: 1st video the 1st track, 2nd the 2nd, …), with a volume, fades and 🔁 loop. Or choose an audio site to **make one for each video** (a link on each video's Sound). A video follows the project's sound until you change its own.
+- **Captions**: the caption site already chosen on each video's **Captions**.
+- **Thumbnails**: the project's **template** with each video's title, **pictures from Catalog → Images given out in turn**, or none (YouTube picks).
+- **Crop & watermark** come from the project too, as before. A **new project's crop starts by cutting away its site's watermark areas** from Connections; **⌖ Site's marks** in any crop box does that again.
+
+Explanations sit behind **?** buttons: point at one to read it, click it to keep it open. All folding sections start closed, and close again when you change page or reload; groups in the left menu stay as you left them until a reload, so the menu doesn't fold away under your click.
+
+**Collapsible sections look different by what they are:** page sections are cards with a blue arrow; settings groups (project settings, defaults) are panels with a blue stripe; folders (watermark folders, inbox groups) are folder tabs; small extras (the copied prompt, more details) are dotted links with ＋ / −; guide chapters are numbered.
+
+**New project** asks first what the project does (**Video generation** or **Video clipping**; point at one to read about it) and its site (icons; point at one for its plan, notes and limit), then only its **basics** (name, topic, folder, description, picture). It starts vertical; the shape, prompt words, crop, watermarks and publishing are set afterwards in **Edit project**.
+
+**A whole new project from JSON:** the **New project** pop-up has tabs along its top: **Set it up** (the form above) and **Import from JSON**, which opens its own tabs: **Paste JSON**, **JSON file** and **Format** (every field of a project, and of each video in it, with what it does; **Copy the format** and **Copy an example**, to give an AI agent). One document holds the project's settings (`project`: its name and site, which are needed, and anything New project and Edit project set: shape, style words, voice, subtitles, templates, captions, thumbnails, YouTube settings, accounts…; also its **voices** (named voices, which its scenes pick by name in `voice_pick`), its **creation style** (`styles`: a style of yours per header by its title, or `{title, text}` for a new one, added to your Creation style) and its own **instructions**), its common **images** (characters, places and things with their pictures from your images) and its **videos**, each in the video format (title, script, setup, images, every scene; `stage: "script"` to park one). Press **Check**: nothing is made yet. It says what it will make (the project, how many images, videos and scenes) and lists every problem with its fix, as a video's import does: a site or template with a misspelt name (the nearest is offered), a picture not in your images, a setting out of range (left out), a part it doesn't know. Then **Import** makes the project, its images and each video with its scenes, and opens the project. The format: `/project-format.json`.
+
+### Lists as cards, and ＋ for new things
+
+**Videos in this project** shows each video as a card (a frame of it, its clips and where it's posted), with the same filters as All generations, a search box and a sort menu.
+
+![A project's videos as cards, with filters, search and sort](/guide/project-videos.jpg)
+
+**AI Scripts** shows each script as a card in its project's group (filter: with clip ideas, with notes, no project, can't be read; search; sort): click one to open it in a pop-up. The **Idea Board** is laid out the same way: ideas as cards in their project's group (pinned first), with filters (pinned, with pictures, made into videos, not used yet), search and sort; click one to open it, ☆ pins it, and its **⋮** menu has Open, Make a video and Delete. **All generations** has a search box too.
+
+**Making something new is a ＋ button**, not a box on the page: a new video (beside Edit project), a new idea (Idea Board), asking an agent for scripts (AI Scripts), a caption or hashtag set, a watermark. Each opens a pop-up (the watermark, its page).
+
+![Making a new video: ＋ beside Edit project, then its title and clip ideas](/guide/new-video.mp4)
+
+Hover labels and **?** explanations show over pop-ups too. Every pop-up has **×** at the top right. Closing one that has changes not saved yet (×, Esc or Cancel) asks first: **Save**, **Don't save** or **Keep editing**. Folding a section with changes not saved (a project's crop or defaults, say) asks the same.
+
+**Resources** in the left menu holds **Concepts** (AI Scripts and the Idea Board), the **Connections**, **Branding** (Hashtags, Captions and Watermarks) and the **Catalog** (templates and Template blocks; it was called Templates). AI Scripts groups scripts by the project they're for. Every project picker (Idea Board, inbox, All generations) lists projects outside folders first, then one folding group per folder.
+
+Icon buttons (📥 downloads folder, 📝 back to script, ⇤ ⇥ start/end here, 📋 copy the time, ✂ crop & watermark, ↺ reset, ⬇ export, 📂 show in Finder, 📎 add a file, 🗑 delete, 🔁 loop) show their name when you point at them.
+
+**📎 (add a file)** on a clip takes that clip's video from a file on your Mac. Use it when a download wasn't picked up by itself (it came from another address, or you saved it somewhere else), when you made or edited the clip in another app, or for footage you filmed yourself.
+
+## Editing before the clips are joined
+
+A clip's **Trim, speed & sound** opens under the player with **⏱**:
+
+- **✂ Cut a part** takes parts out. The first press cuts every time the site's watermark shows that isn't cut yet (the project's **Defaults → Cuts**); after that, each press adds one second from where the clip's player is. Set its from/to; × keeps it again. Several cuts are allowed.
+- **Names:** every clip has a name of its own from when it's made ("Clip 4": the next free number), and **moving clips never renames them** (2026-12-08; before, an unnamed clip was labelled by its place, so reordering changed its label). Double-click a clip's name to rename it; Enter keeps it, Esc doesn't, empty gives it a "Clip <n>" name again. Clips made before 2026-12-08 without a name kept the label they showed then.
+- **Time precision:** ⚙ ▾ → **Site Settings** → **Time precision** sets how exact times are, everywhere they're shown, typed or copied (📋): 0.1, 0.01 (the default) or 0.001 s.
+- **Start / End**: where the clip starts and ends, in seconds. End starts as the clip's full length, which is read when the video arrives and saved with the clip (older clips get theirs read the next time they're opened). **⇤ / ⇥** take the time from the player, and **📋** shows the player's time as it plays and copies it to the millisecond (0.001 s), to paste into Start or End.
+- **Speed** 0.5× to 2×, **🔊/🔇** mutes its sound, and **🎬/🚫** leaves it out (it stays in the list but isn't joined). These are toggles: lit up when on.
+- Drag a clip's card on the scene board to change the order.
+
+Nothing is cut or copied: it's all applied when you press **Build** (and to exported clips). Undo works for every change. New clips from a site with a start or end mark (Connections) come already trimmed by that much.
+
+## Scheduling posts
+
+In the dashboards, **⏰ Schedule…** next to Upload picks a day and time.
+- **Instagram:** its API can't schedule, so Pixel Studios uploads it at that time. Keep the studio running (and the Mac awake). If the studio wasn't running then, nothing is posted later by surprise: once it's more than 15 minutes late it's marked **missed**, and you upload it or schedule it again.
+- **YouTube:** choose either the same (Pixel Studios uploads it then), or **Upload now as private; YouTube makes it public then**, which works even with the Mac off.
+- A scheduled video shows **scheduled** with its time and a **Cancel** link. Build it before the time, or it won't go out. **Upload** is refused while the studio is to post it at a set time (it would go out twice): cancel the schedule first.
+- If **Upload now as private; YouTube makes it public then** fails, its time is cleared and the error says so: upload it again to post it now, or schedule it again.
+- **Refresh stats** on Instagram: a post deleted there shows *not found on Instagram (deleted?)* under its video; the others' numbers still come in.
+- Scheduling needs the **publishing add-on** (see **Add-ons**). A post scheduled earlier that comes due without it (or without that platform's folder) isn't dropped quietly: it's marked **failed** with *Publishing cannot connect. Ask the administrator.*, an alert says so, and the video's **Publish** tab shows it.
+
+## YouTube thumbnails
+
+**One setting decides (2026-12-01):** what a video without a thumbnail of its own gets is set in one place, the project's **Default settings → Thumbnails** (the project's template with the title, pictures given in turn, or none). Edit project's YouTube section keeps the template picture and says which mode is on, with **Change it**. (The old "Use it for every video…" box is gone; projects that had it off on the template read as "none".)
+
+
+Under the finished video, **YouTube thumbnail** sets the picture YouTube shows (preparing it needs no add-on; sending it is the YouTube publishing folder's):
+- **🖼 From your images…**: opens your pictures in a pop-up (search and tag filter) to pick one from **Catalog → Images** (upload your own there, or make one on an image site, download it and add it). **Make one on an image site ↗** goes there.
+- **Keep in Images** saves the thumbnail you made (a frame, the template with the title) in Catalog → Images, to use again.
+- **A frame of the video**: slide to the moment (with the video loaded, it follows) and **Use this frame**.
+- **Upload a picture…** of your own.
+- **Use the project's template**: in **Edit project → YouTube → Thumbnail template**, choose one picture for the whole project, the title's colour and place (top, middle or bottom). Each video's **title is written over it**. With **Use it for every video…** ticked, videos without their own thumbnail get one made from it when they're uploaded.
+
+It's sent right after the video. YouTube takes custom thumbnails only from **verified** channels (YouTube Studio → Settings → Channel → Feature eligibility), and Shorts mostly ignore them. If YouTube refuses, the video is still posted and the dashboard says why.
+
+## Scene voices, plain or expressive
+
+A scene the studio makes can have its **voice made on this Mac** by any voice model in **Connections → Audio → Locally hosted** (goonj, Kokoro, or one you add later). On a video's clip, open **🎙 Voice** and press **🎙 Make the voice** (**Make it again** replaces it; the old one moves to Recently deleted). The voice goes into **Catalog → Audios** under **Scene voices**, in a folder for its video. At **Build**, each scene's voice is mixed into the finished video by itself, from its scene's start to its end, in the scenes' current order (music stays as it is; a voice you also added by hand as a sound isn't added twice). Making the voice also sets the scene's **Length** to the voice plus 0.8 s, unless you set a length yourself. If you also have a word-timing model (whisper.cpp), the voice's words are timed too (the words shown are always your narration as written; whisper only says when each is spoken), so a talking character's mouth follows them and the scene lasts as long as the voice.
+
+How it's spoken is set in the project's **Voice & style** (or a video's **Setup → 🎙 Voice**):
+- **Voice made → Expressive** (**new projects start with it**, since 2026-11-28; projects made before keep what they had). Then:
+  - **Line by line:** the narration is spoken one line at a time (each line break and each sentence), or the scene's own **Lines**.
+  - **Emotions:** each line has an emotion (neutral, happy, excited, curious, calm, sad, serious, dramatic, whisper, angry, or your own) and an **intensity** (0 to 1, how strongly). An emotion's **speed** is sent to the voice model; its **pitch**, **volume** and **reverb** are put on afterwards by the studio.
+  - **Pauses:** each emotion has a pause after its line, a line or scene can set its own **pause after**, and you can write `[pause 0.6]` anywhere in the words for a 0.6 s pause.
+  - **Joining:** the lines are joined into one voice, and the words are timed as above.
+- **Voice made → Plain** (what older projects use, and what an empty setting means): the narration is read in one go.
+- **Voice model:** which model speaks (empty = the first voice model in Connections).
+
+On each scene (🎙 Voice, when the voice is Expressive): **Emotion**, **Intensity**, **Speed** (× normal), **Pause after**, and **Lines**: one line each, like `(excited 0.8) Banana थोड़ा सा radioactive होता है! [pause 0.6]` then `(calm) लेकिन डरने की कोई बात नहीं।`. Empty Lines = the narration, a line per sentence.
+
+**The emotion table** (Edit project → Voice & style → **Emotion table**): every emotion's speed (× normal), pitch (semitones), volume (dB), reverb (0 to 1) and pause after (seconds). Change any number, add your own emotions, or go back to **↺ The studio's table**. It's the project's own, used only by expressive voices.
+
+## Sound: music and voiceovers
+
+**Catalog → Audios** keeps your **music and voiceovers** (**Add audio files…**: MP3, M4A, WAV, AAC, OGG or FLAC, in `user-data/media/audio/`), each with a name and a note for its licence (the small buttons at the bottom of a sound's card open it in the voice studio, change what it was made from, or edit its details; hold the pointer over one to see which), and lists sites to find or make them (free music libraries, AI music, AI voices), with what their free plans allow. A track only plays when you press play.
+
+On a video's page, **Final video → Sound** mixes them in when it's built:
+- **The clips' own sound**: 0% (silent) to 200%.
+- **+ Add a sound** (up to 8, for music, voiceovers and effects) opens your audio in a pop-up as cards (▶ to listen first, filter music, voiceovers or effects). Each sound is then a card: **▶** plays it, **Change** picks another, × removes it, and below are its **volume**, **plays from … to …** (seconds into the video; empty to = until the end), its **fade in** and **fade out**, **from** where in the track, and **Loop** (for music shorter than the video).
+- The sound fades out over the last second. **Save**, then **Build**.
+
+**Licences matter:** free AI music (Suno's free plan, ElevenLabs' free plan) is non-commercial; YouTube Audio Library music is safest for Shorts; Pixabay tracks can draw a Content ID claim you dispute with its licence. The notes on each site say which.

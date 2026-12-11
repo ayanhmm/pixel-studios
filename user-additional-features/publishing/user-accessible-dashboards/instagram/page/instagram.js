@@ -17,7 +17,7 @@
   function add() {
     modal(`
     <h2>Add an Instagram account</h2>
-    <div class="muted">A Business or Creator account linked to a Facebook Page. Get its user ID and a 60-day token as in README → "Connect Instagram" (one token per account).</div>
+    <div class="muted">A Business or Creator account linked to a Facebook Page. Get its user ID and a 60-day token as in How to use → "Connect Instagram" (one token per account).</div>
     <label>Name in the studio (optional)</label><input name="name" placeholder="e.g. Main page">
     <label>Instagram user ID (number)</label><input name="ig_user_id" required>
     <label>Access token</label><input name="access_token" type="password" autocomplete="off" required>
@@ -41,7 +41,7 @@
     removeNote: "The token is deleted from this Mac.",
     cardFields: (a) => `<label>Instagram user ID (number)</label><input id="ig-id" value="${esc(a.ig_user_id)}">
       <label>Access token ${a.connected ? "(saved; paste a new one to replace it)" : ""}</label><input id="ig-token" type="password" autocomplete="off" placeholder="${a.connected ? "••••••••" : "paste token"}">
-      <div class="muted" style="font-size:12px;margin-top:4px">Token: Graph API Explorer with <code>instagram_basic</code>, <code>instagram_content_publish</code>, <code>pages_show_list</code>, <code>pages_read_engagement</code>, <code>instagram_manage_insights</code>, then extended to 60 days (README → "Connect Instagram").</div>`,
+      <div class="muted" style="font-size:12px;margin-top:4px">Token: Graph API Explorer with <code>instagram_basic</code>, <code>instagram_content_publish</code>, <code>pages_show_list</code>, <code>pages_read_engagement</code>, <code>instagram_manage_insights</code>, then extended to 60 days (How to use → "Connect Instagram").</div>`,
     saveBody: (body) => { body.ig_user_id = $("#ig-id").value; if ($("#ig-token").value) body.access_token = $("#ig-token").value; },
     warning: (a) => a.connected && a.expires_soon ? `<div class="alert warn" style="margin:10px 0 0">
       <b>This token is ${a.token_age_days} days old.</b> Long-lived tokens stop working after about ${a.token_lifetime_days} days.

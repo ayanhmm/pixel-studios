@@ -1,20 +1,21 @@
-// ------------------------------------------------------------ Instructions (README.md for people, agents/ for agents)
+// ------------------------------------------------------------ Instructions (README.md and docs/guide/ for people, agents/ for agents)
 const DOCS = {};          // kind -> {text, updated}
 let docsShown = "";       // what #main currently shows, so the 2-second refresh doesn't reset scroll or search
 const docQuery = { human: "", agents: "", ideas: "", inbox: "", clipping: "" };
-// Each Instructions page: its title, a line about it, and where its text comes from (a whole file, or one "## " part of README.md).
+// Each Instructions page: its title, a line about it, and where its text comes from (a whole guide, or one "## " part of the
+// guide: README.md's opening and docs/guide/*.md, joined by the server).
 const DOC_PAGES = {
-  human: { title: "How to use Pixel Studios", file: "human", blurb: "The full guide, the same as <code>README.md</code> in the app folder." },
+  human: { title: "How to use Pixel Studios", file: "human", blurb: "The full guide, the same as <code>docs/guide/</code> in the app folder." },
   agents: { title: "Instructions for AI agents", file: "agents",
     blurb: "What an AI agent (for example Claude Code) needs to run the studio for you: what it may and may not do, the API, and a recipe. The same as the <code>user-additional-features/agent autopilot/agents</code> folder in the app folder (start at <code>agents/main.md</code>)." },
-  ideas: { title: "Idea Board", file: "human", section: "Idea Board", blurb: "How to keep ideas, notes and pictures for later, and turn one into a video. Part of <code>README.md</code>." },
+  ideas: { title: "Idea Board", file: "human", section: "Idea Board", blurb: "How to keep ideas, notes and pictures for later, and turn one into a video. Part of the guide in <code>docs/guide/</code>." },
   clipping: { title: "Clipping projects", file: "human", section: "Clipping projects",
-    blurb: "How to make shorts from long videos with the clipping sites, and which videos you're allowed to clip. Part of <code>README.md</code>." },
-  inbox: { title: "AI Scripts", file: "human", section: "AI Scripts", blurb: "How AI agents hand you scripts, and how you review them and make videos. Part of <code>README.md</code>." },
+    blurb: "How to make shorts from long videos with the clipping sites, and which videos you're allowed to clip. Part of the guide in <code>docs/guide/</code>." },
+  inbox: { title: "AI Scripts", file: "human", section: "AI Scripts", blurb: "How AI agents hand you scripts, and how you review them and make videos. Part of the guide in <code>docs/guide/</code>." },
   catalog: { title: "Connections", file: "human", section: ["Connections", "Config files", "Sound: music and voiceovers", "Openverse", "Captions: a captioned version"],
-    blurb: "Connections' pages: video, clipping and caption sites, your audio and images, Openverse, and models on your own Mac. Part of <code>README.md</code>." },
-  local: { title: "Local models", file: "human", section: "Local models", blurb: "Add tools and models that run on your own Mac: roles, the folder each model lives in, pixel-host.json, testing, and step-by-step setups for the ones on this Mac. Part of <code>README.md</code>." },
-  templates: { title: "Catalog: templates", file: "human", section: "Templates", blurb: "The Catalog section: how scenes the studio makes look and move: blocks, templates, what they need, and using them on projects, videos and scenes. Part of <code>README.md</code>." },
+    blurb: "Connections' pages: video, clipping and caption sites, your audio and images, Openverse, and models on your own Mac. Part of the guide in <code>docs/guide/</code>." },
+  local: { title: "Local models", file: "human", section: "Local models", blurb: "Add tools and models that run on your own Mac: roles, the folder each model lives in, pixel-host.json, testing, and step-by-step setups for the ones on this Mac. Part of the guide in <code>docs/guide/</code>." },
+  templates: { title: "Catalog: templates", file: "human", section: "Templates", blurb: "The Catalog section: how scenes the studio makes look and move: blocks, templates, what they need, and using them on projects, videos and scenes. Part of the guide in <code>docs/guide/</code>." },
 };
 // The guides, in the order of the row at the top of the page: [page, DOC_PAGES key, label, logo]. (Connect Instagram is
 // added by the Instagram publishing add-on.)

@@ -1,6 +1,6 @@
 # Data and names
 
-The full tree with every file is in the user guide (`README.md` → "Where your data lives") and `agents/data-layout.md`. This is the shape and the naming rules.
+The full tree with every file is in the user guide (`docs/guide/01-basics.md` → "Where your data lives") and `agents/data-layout.md`. This is the shape and the naming rules.
 
 ## user-data/ (layout 3, since 2026-11-29)
 ```

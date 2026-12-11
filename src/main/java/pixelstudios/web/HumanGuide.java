@@ -1,0 +1,59 @@
+package pixelstudios.web;
+
+import pixelstudios.config.Config;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+
+/** The guide shown under How to use (2026-12-11): README.md's opening lines, then every docs/guide/*.md in the order of
+ *  their names, each without its own "# " title. Together they are the guide README.md used to be, word for word, so
+ *  the app's pages that show one "## " part of it still find it. */
+final class HumanGuide {
+    private HumanGuide() {}
+
+    static final String FRONT = "README.md";
+    static final String FOLDER = "docs/guide";
+
+    /** The files it is made of, in order: README.md, then the guides. Missing ones are left out. */
+    static List<Path> files() throws IOException {
+        List<Path> out = new ArrayList<>();
+        Path front = Config.app().resolve(FRONT), dir = Config.app().resolve(FOLDER);
+        if (Files.exists(front)) out.add(front);
+        if (Files.isDirectory(dir)) {
+            try (Stream<Path> s = Files.list(dir)) {
+                s.filter(p -> p.getFileName().toString().endsWith(".md") && !p.getFileName().toString().equals("README.md"))
+                        .sorted().forEach(out::add);
+            }
+        }
+        return out;
+    }
+
+    /** The whole guide's text ("" when there is none). */
+    static String text() throws IOException {
+        StringBuilder b = new StringBuilder();
+        for (Path p : files()) {
+            String t = Files.readString(p);
+            if (p.getFileName().toString().equals(FRONT) && p.getParent().equals(Config.app())) {
+                int first = t.startsWith("## ") ? 0 : t.indexOf("\n## ");
+                b.append(first < 0 ? t : t.substring(0, first));   // only its opening lines: the rest is for GitHub
+            } else {
+                if (t.startsWith("# ")) {   // its own title is for reading the file on its own
+                    int end = t.indexOf("\n\n");
+                    t = end < 0 ? "" : t.substring(end + 2);
+                }
+                b.append('\n').append(t);
+            }
+        }
+        return b.toString();
+    }
+
+    /** When any part last changed, in milliseconds (0 when there is none). */
+    static long updated() throws IOException {
+        long last = 0;
+        for (Path p : files()) last = Math.max(last, Files.getLastModifiedTime(p).toMillis());
+        return last;
+    }
+}

@@ -14,7 +14,7 @@ instructions screens stay in the app; without the folder the studio takes no scr
 ## Auto-pilot (2026-12-08)
 
 A page where the owner chats with an AI model they connect, and the model makes things in the studio with the tools the
-owner allows (user guide: README.md → Auto-pilot). Parts:
+owner allows (user guide: docs/guide/06-ai-scripts-and-auto-pilot.md → Auto-pilot). Parts:
 - `server/web/AutopilotRoutes.java`: the routes under `/api/autopilot` (state, providers and keys, settings, usage, page jobs, chats); `server/service/` does the work, `server/validation/` checks requests (`server/README.md` shows how the folders fit).
 - `server/chat/`: chats (`ApChat`: their files, the one worker thread and its queue) and what happens in one.
 - `server/tools/`: what every group's tools share (`ApTools`: calling the studio's own API with `RequestExecutor.call`, cutting long answers into parts) and which tools a chat is offered, found in the installed folders below (`Part`). `server/api/ToolGroup.java`: the permission groups (name, default, what each lets Auto-pilot do).
