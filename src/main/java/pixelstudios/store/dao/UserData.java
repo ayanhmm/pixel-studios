@@ -9,6 +9,9 @@ public final class UserData {
 
     public static Path root() { return Store.ud(); }
 
+    /** The folder the studio's settings are in; an add-on keeps its own settings file beside them. */
+    public static Path settingsFolder() { return Store.settingsPath().getParent(); }
+
     /** A file's path as it is saved in records and given to the page, e.g. media/images/library/cat.png. */
     public static String relative(Path file) { return Store.udRel(file); }
 }

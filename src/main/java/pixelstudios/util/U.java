@@ -170,7 +170,9 @@ public final class U {
     public static Run run(String... cmd) { return run(List.of(cmd), null); }
 
     /** Told the process each runLines starts on this thread (the builder keeps it, so a build can be stopped). */
-    public static final ThreadLocal<java.util.function.Consumer<Process>> ON_START = new ThreadLocal<>();
+    private static final ThreadLocal<java.util.function.Consumer<Process>> ON_START = new ThreadLocal<>();
+
+    public static void onStart(java.util.function.Consumer<Process> told) { ON_START.set(told); }
 
     /** Deletes a file if it's there; true when it was. */
     public static boolean deleteQuietly(java.nio.file.Path p) {

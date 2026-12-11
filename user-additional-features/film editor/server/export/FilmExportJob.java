@@ -27,9 +27,9 @@ public final class FilmExportJob {
     public static PieceSource resolve(Map<String, Object> doc, Map<String, Object> it, String space, Map<String, Path> sceneFiles) {
         Map<String, Object> src = U.map(it.get(Keys.SRC));
         if (src.containsKey(Keys.SCENE)) { Path f = sceneFiles.get(U.str(src, Keys.SCENE)); return f == null ? null : new PieceSource(f, false, true); }
-        if (src.containsKey(Keys.AUDIO)) { Map<String, Object> a = Store.AUDIO.get(U.str(src, Keys.AUDIO)); return a == null ? null : new PieceSource(Config.UD.resolve(U.str(a, Keys.FILE)), false, true); }
-        if (src.containsKey(Keys.IMAGE)) { Map<String, Object> a = Store.IMAGES.get(U.str(src, Keys.IMAGE)); return a == null ? null : new PieceSource(Config.UD.resolve(U.str(a, Keys.FILE)), true, false); }
-        if (src.containsKey(Keys.VIDEO)) { Map<String, Object> a = Store.VIDEOS.get(U.str(src, Keys.VIDEO)); return a == null ? null : new PieceSource(Config.UD.resolve(U.str(a, Keys.FILE)), false, true); }
+        if (src.containsKey(Keys.AUDIO)) { Map<String, Object> a = Store.AUDIO.get(U.str(src, Keys.AUDIO)); return a == null ? null : new PieceSource(Config.ud().resolve(U.str(a, Keys.FILE)), false, true); }
+        if (src.containsKey(Keys.IMAGE)) { Map<String, Object> a = Store.IMAGES.get(U.str(src, Keys.IMAGE)); return a == null ? null : new PieceSource(Config.ud().resolve(U.str(a, Keys.FILE)), true, false); }
+        if (src.containsKey(Keys.VIDEO)) { Map<String, Object> a = Store.VIDEOS.get(U.str(src, Keys.VIDEO)); return a == null ? null : new PieceSource(Config.ud().resolve(U.str(a, Keys.FILE)), false, true); }
         if (src.containsKey(Keys.FRAME)) {   // (code review 2026-12-08 #49) only a still of its own folder (never a path elsewhere)
             String v = U.str(src, Keys.FRAME);
             return v.matches("fr-[0-9a-f]{8}\\.png") ? new PieceSource(FilmDao.frames(space).resolve(v), true, false) : null;

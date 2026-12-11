@@ -38,8 +38,6 @@ public final class CatalogDao {
     /** Pictures as they were before a crop or an edit. */
     public static Path originals() { return pictures("originals"); }
 
-    public static Path thumbs() { return pictures("thumbs"); }
-
     /** Saved LottieFiles animations. */
     public static Path lottie() { return pictures("lottie"); }
 
@@ -51,9 +49,4 @@ public final class CatalogDao {
     public static Path watermarkFile(String id) { return watermarksDir().resolve(id + ".json"); }
 
     public static Path watermarkFoldersFile() { return Layout.dir("watermark-folders.json"); }
-
-    /** The caption and hashtag library. */
-    public static Path captionsDir() { return Layout.dir("library"); }
-
-    public static Path captionFile(String id) { return captionsDir().resolve(id + ".json"); }
 }

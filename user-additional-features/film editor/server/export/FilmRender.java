@@ -14,7 +14,7 @@ public final class FilmRender {
         U.Run r;
         try { r = U.runLines(j.cmd(), (line) -> {
             if (line.startsWith("out_time_us=")) {
-                try { long us = Long.parseLong(line.substring(12).strip()); if (us >= 0) FilmProgress.PROGRESS.put(key, U.obj(Keys.STATE, "working", Keys.NOW, "Exporting", Keys.PERCENT, Math.min(99.0, 100 * us / 1e6 / j.total()))); }
+                try { long us = Long.parseLong(line.substring(12).strip()); if (us >= 0) FilmProgress.put(key, U.obj(Keys.STATE, "working", Keys.NOW, "Exporting", Keys.PERCENT, Math.min(99.0, 100 * us / 1e6 / j.total()))); }
                 catch (NumberFormatException ignored) { /* N/A at the start */ }
             }
         });

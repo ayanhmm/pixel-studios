@@ -55,7 +55,7 @@ public final class CatalogVideoServiceImpl implements CatalogVideoService {
         List<String> users = Videos.usedBy(U.str(e, Keys.ID));
         if (!users.isEmpty() && !force)
             return Resp.err(409, "It's used by " + String.join(", ", users.subList(0, Math.min(3, users.size()))) + (users.size() > 3 ? " and more" : "") + ". Delete it anyway?");
-        MediaDetails.toBin(Store.VIDEOS, "catalog-video", e, Videos.dir().resolve(U.str(e, Keys.ID) + ".json"), Bin.ud(U.str(e, Keys.FILE)), Bin.ud(U.str(e, Keys.POSTER)));
+        MediaDetails.toBin(Store::removeVideo, "catalog-video", e, Videos.dir().resolve(U.str(e, Keys.ID) + ".json"), Bin.ud(U.str(e, Keys.FILE)), Bin.ud(U.str(e, Keys.POSTER)));
         return Resp.ok(U.obj(Keys.OK, true));
     }
 

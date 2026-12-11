@@ -72,7 +72,7 @@ public final class Sites {
         if (add > 0) times.add(Math.floor(now));
         else if (add < 0 && !times.isEmpty()) times.remove(times.size() - 1);
         Map<String, Object> u = U.obj(Keys.SITE, id, Keys.TIMES, times);
-        Store.SITE_USAGE.put(id, u);
+        Store.putSiteUsage(id, u);
         StoreFiles.writeJson(usagePath(id), u);
     }
 
@@ -88,7 +88,7 @@ public final class Sites {
         while (in.size() < n) in.add(now);
         old.addAll(in);
         Map<String, Object> u = U.obj(Keys.SITE, id, Keys.TIMES, old);
-        Store.SITE_USAGE.put(id, u);
+        Store.putSiteUsage(id, u);
         StoreFiles.writeJson(usagePath(id), u);
     }
 
@@ -109,7 +109,7 @@ public final class Sites {
                         }
                     }
                     String now = sig.toString();
-                    if (!last.isEmpty() && !now.equals(last)) StoreChanges.REV.incrementAndGet();
+                    if (!last.isEmpty() && !now.equals(last)) StoreChanges.bump();
                     last = now;
                 } catch (RuntimeException e) { System.err.println("site usage clock: " + e); }
             }
@@ -124,8 +124,8 @@ public final class Sites {
         o.put(ConnectionKeys.LIMIT_OWN, !SiteSettings.limit(id).isEmpty());
         o.put(Keys.USED, used(id, U.str(l, ConnectionKeys.PER).isEmpty() ? "day" : U.str(l, ConnectionKeys.PER)));
         String own = SiteSettings.icon(id);
-        o.put(Keys.ICON, !own.isEmpty() && Files.isRegularFile(Config.UD.resolve(own)) ? "/user-data/" + own
-                : Files.isRegularFile(Config.STATIC.resolve("site-logos").resolve(id + ".png")) ? "/site-logos/" + id + ".png" : AddOns.logo(id));
+        o.put(Keys.ICON, !own.isEmpty() && Files.isRegularFile(Config.ud().resolve(own)) ? "/user-data/" + own
+                : Files.isRegularFile(Config.staticDir().resolve("site-logos").resolve(id + ".png")) ? "/site-logos/" + id + ".png" : AddOns.logo(id));
         o.put(ConnectionKeys.ICON_OWN, !own.isEmpty());
         Object t = SiteSettings.lastTest(id);
         if (t != null) o.put(Keys.LAST_TEST, t);
@@ -134,7 +134,7 @@ public final class Sites {
     /** Writes the owner's own settings of a site. */
     public static void saveSettings(String id, Map<String, Object> s) {
         s.put(Keys.SITE, id);
-        Store.SITE_SETTINGS.put(id, s);
+        Store.putSiteSettings(id, s);
         StoreFiles.writeJson(settingsPath(id), s);
     }
 

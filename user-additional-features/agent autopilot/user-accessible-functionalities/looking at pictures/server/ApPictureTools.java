@@ -52,8 +52,8 @@ public final class ApPictureTools implements AddOns.Server, ApTools.Part {
                 + ApTools.json(U.clean(U.obj(Keys.NAME, U.str(img, Keys.NAME), Keys.DESCRIPTION, U.str(img, Keys.DESCRIPTION), Keys.TAGS, img.get(Keys.TAGS)))));
         Path tmp = null;
         try {
-            Path p = Config.UD.resolve(file).normalize();
-            if (!p.startsWith(Config.UD.normalize()) || !Files.isRegularFile(p)) return ApTools.Out.err("Its file is missing.");
+            Path p = Config.ud().resolve(file).normalize();
+            if (!p.startsWith(Config.ud().normalize()) || !Files.isRegularFile(p)) return ApTools.Out.err("Its file is missing.");
             if (low.endsWith(".svg")) {   // (2026-12-09, found testing: Auto-pilot couldn't check its own drawings)
                 tmp = svgToPng(p);
                 if (tmp == null) return ApTools.Out.err("The SVG couldn't be drawn as a picture (it needs Google Chrome, or rsvg-convert).");

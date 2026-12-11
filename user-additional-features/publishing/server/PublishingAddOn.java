@@ -35,8 +35,7 @@ public final class PublishingAddOn implements AddOns.Server, AddOns.Scheduler {
         UploadService uploads = new UploadServiceImpl(signIns);
         AccountService accounts = new AccountServiceImpl(signIns);
         schedules = new ScheduleServiceImpl(uploads);
-        PublishingHost.signIns = signIns;
-        PublishingHost.accounts = accounts;
+        PublishingHost.use(signIns, accounts);
         routes = new PublishingRoutes(new PostRecordServiceImpl(uploads), schedules, new StatsServiceImpl(signIns), accounts, signIns);
     }
 

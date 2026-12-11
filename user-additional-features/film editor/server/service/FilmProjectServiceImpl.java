@@ -94,8 +94,8 @@ public final class FilmProjectServiceImpl implements FilmProjectService {
         Path f = FilmDao.projectFile(id);
         if (!Files.isRegularFile(f)) return Resp.err(404, "No such project.");
         String key = "project:" + id;
-        if (!FilmProgress.BUSY.add(key)) return Resp.err(409, "It's already exporting.");
-        try { return export(id, body, f, key); } finally { FilmProgress.BUSY.remove(key); }
+        if (!FilmProgress.claim(key)) return Resp.err(409, "It's already exporting.");
+        try { return export(id, body, f, key); } finally { FilmProgress.release(key); }
     }
 
     private Resp export(String id, Map<String, Object> body, Path f, String key) throws IOException {
@@ -112,10 +112,10 @@ public final class FilmProjectServiceImpl implements FilmProjectService {
         }
         RenderJob job;
         try { job = FilmExportJob.job(doc, srcs, tmp); } catch (IllegalArgumentException e) { return Resp.err(400, e.getMessage()); } catch (java.io.UncheckedIOException e) { return Resp.err(500, "A shape couldn't be made: " + e.getMessage()); }
-        FilmProgress.PROGRESS.put(key, U.obj(Keys.STATE, "working", Keys.NOW, "Exporting", Keys.PERCENT, 0.0));
+        FilmProgress.put(key, U.obj(Keys.STATE, "working", Keys.NOW, "Exporting", Keys.PERCENT, 0.0));
         try { FilmRender.run(job, key); }
         catch (RuntimeException e) { U.deleteQuietly(tmp); return Resp.err(500, "The export failed: " + e.getMessage()); }
-        finally { FilmProgress.PROGRESS.remove(key); }
+        finally { FilmProgress.remove(key); }
         Files.move(tmp, out, StandardCopyOption.REPLACE_EXISTING);
         if (U.truthy(body, Keys.REVEAL)) U.run("open", "-R", out.toString());
         return Resp.ok(warned(U.obj(Keys.FILE, UserData.relative(out), Keys.URL, FilmDao.url(out), Keys.DURATION, Probe.duration(out)), FilmExportJob.leftOut(doc, srcs)));

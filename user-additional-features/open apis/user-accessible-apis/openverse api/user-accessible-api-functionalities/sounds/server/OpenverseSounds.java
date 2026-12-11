@@ -127,7 +127,7 @@ final class OpenverseSounds {
                         Keys.CREATED, U.stamp(), Keys.NOTE, "", Keys.SOURCE, "openverse", OpenApiKeys.OPENVERSE_ID, id, OpenApiKeys.LICENSE, U.str(o, OpenApiKeys.LICENSE),
                         OpenApiKeys.LICENSE_VERSION, U.str(o, OpenApiKeys.LICENSE_VERSION), OpenApiKeys.LICENSE_URL, U.str(o, OpenApiKeys.LICENSE_URL), OpenApiKeys.CREATOR, U.str(o, OpenApiKeys.CREATOR),
                         OpenApiKeys.CREATOR_URL, U.str(o, OpenApiKeys.CREATOR_URL), OpenApiKeys.LANDING, U.str(o, OpenApiKeys.LANDING), Keys.CREDIT, U.str(o, OpenApiKeys.ATTRIBUTION), OpenApiKeys.LICENSE_WARNING, U.str(o, Keys.WARNING), Keys.TAGS, new ArrayList<Object>());   // where it came from is its source
-                Store.AUDIO.put(U.str(a, Keys.ID), a);
+                Store.putAudio(U.str(a, Keys.ID), a);
                 MediaStore.saveAudio(a);
                 return Resp.ok(U.obj(Keys.AUDIO, Library.audioOut(a), OpenApiKeys.EXISTING, false));
             }

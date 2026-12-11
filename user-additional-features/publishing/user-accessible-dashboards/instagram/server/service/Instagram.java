@@ -91,7 +91,7 @@ public final class Instagram {
                 Accounts.save("instagram", ig);
             }
         }
-        PublishingHost.signIns.ok("instagram", accountId);
+        PublishingHost.signIns().ok("instagram", accountId);
         return me;
     }
 

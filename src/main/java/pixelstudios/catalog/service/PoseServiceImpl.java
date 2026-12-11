@@ -55,7 +55,7 @@ public final class PoseServiceImpl implements PoseService {
         for (Object o : U.list(joints)) clean.add(U.clean(U.map(o)));
         m.put(CatalogKeys.JOINTS, clean);
         m.put(Keys.UPDATED, U.stamp());
-        Poses.MINE.put(U.str(m, Keys.ID), m);
+        Poses.putMine(U.str(m, Keys.ID), m);
         StoreFiles.writeJson(Poses.dir().resolve(U.str(m, Keys.ID) + ".json"), m);
         Map<String, Object> o = new LinkedHashMap<>(m); o.put(Keys.BUILTIN, false);
         return Resp.ok(o);
@@ -74,7 +74,7 @@ public final class PoseServiceImpl implements PoseService {
         for (Map<String, Object> r : Store.REELS.values())
             for (Map<String, Object> c : U.maps(r.get(Keys.CLIPS))) if (Poses.names(c.get(Keys.CAST), id)) { users.add("a scene of “" + U.str(r, Keys.TITLE) + "”"); break; }
         if (!users.isEmpty()) return Resp.err(400, "It's used by " + String.join(", ", users.subList(0, Math.min(5, users.size()))) + (users.size() > 5 ? "…" : "") + ". Take it off them first.");
-        Poses.MINE.remove(id);
+        Poses.removeMine(id);
         Bin.put(Keys.POSE, U.str(gone, Keys.NAME), List.of(Poses.dir().resolve(id + ".json")), U.obj(Keys.ID, id));
         StoreChanges.touch(Poses.dir().resolve(id + ".json"));
         return Resp.ok(U.obj(Keys.OK, true));

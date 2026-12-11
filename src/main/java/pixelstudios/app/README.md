@@ -5,12 +5,13 @@ Starts the program, connects the parts to each other, and runs the folder watche
 ## Classes
 
 - `Main`: the entry point; gives each route its service, loads data, starts the web server.
+- `FeatureWiring`: connects each feature's `api` to the feature, for what others ask about its files (first thing at start; the unit tests use it too).
 - `StartUp`: reads everything in `user-data/` when the studio starts.
 - `Watcher`: every 2 seconds, while a clip is waiting, takes new videos from the watched download folders and gives them to that clip.
 
 ## Depends on
 
-`addons`, `ai`, `ai.service`, `bin.service`, `catalog`, `catalog.service`, `config`, `connections`, `connections.service`, `http`, `imports.service`, `instructions`, `instructions.service`, `projects.service`, `store`, `store.backup.service`, `store.dao`, `templates`, `templates.service`, `util`, `videos`, `videos.service`, `voices`, `web`.
+`addons`, `ai`, `ai.api`, `ai.service`, `bin.service`, `catalog`, `catalog.api`, `catalog.service`, `config`, `connections`, `connections.api`, `connections.service`, `http`, `imports.service`, `instructions`, `instructions.service`, `projects`, `projects.api`, `projects.service`, `store`, `store.backup.service`, `store.dao`, `templates`, `templates.service`, `util`, `videos`, `videos.api`, `videos.service`, `voices`, `web`.
 
 ## Used by
 

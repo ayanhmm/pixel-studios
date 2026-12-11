@@ -54,4 +54,6 @@ A request travels downwards:
 - Only what another package uses is `public`.
 - Dependencies run one way: no two packages use each other. `util`, `config` and `http` use nothing above them. The `layout_guard` test checks this.
 - Where a package needs something from one that already uses it, the interface goes in an `api` sub-package and `app.Main` connects the two.
+- Each feature owns its data: its DAO in `store.dao` is used only by that feature, `app` and `store` (`UserData` and `AddOnDao` are everyone's). Others ask through the feature's `api` (`VideoFiles`, `CatalogFiles`, `ProjectFiles`, `IdeaFiles`, `SiteFiles`; `app.FeatureWiring` connects them). An add-on's own `dao` is only for that add-on. The `layout_guard` test checks this.
+- No shared changing state: no `public static` field that can be set again (keep it private, with a method such as `use(…)`), and a `public static` collection is a read-only view or an unchangeable one, changed through methods of the class that owns it (`Store.putReel`, `Store.removeReel`). No public arrays or `Atomic…`s. The `layout_guard` test checks this.
 - A package's `api` sub-package holds its interfaces and the records of fixed request shapes; `validation` holds the checks of them. Checks of a template's settings and parts are still in `templates`, because they and the template code call each other.

@@ -193,7 +193,7 @@ public final class Transparency {
             if (todo.isEmpty()) return;
             Map<String, Boolean> got = new LinkedHashMap<>();
             for (Map<String, Object> x : todo) {
-                Boolean v = U.truthy(x, Keys.LOTTIE) ? Boolean.TRUE : ofFile(Config.UD.resolve(U.str(x, Keys.FILE)));
+                Boolean v = U.truthy(x, Keys.LOTTIE) ? Boolean.TRUE : ofFile(Config.ud().resolve(U.str(x, Keys.FILE)));
                 if (v != null) got.put(U.str(x, Keys.ID), v);
             }
             synchronized (Store.LOCK) {

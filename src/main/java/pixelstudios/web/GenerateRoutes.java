@@ -7,8 +7,12 @@ import java.util.List;
 
 /** A card's file got from a prompt: {@code POST /<reels|projects>/<id>/<images|videos>/<card>/generate}. Outside the lock. */
 public final class GenerateRoutes {
-    /** Set by app.Main. */
-    public static GenerateService service;
+    private static GenerateService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(GenerateService service) {
+        GenerateRoutes.service = service;
+    }
 
     static Resp route(Req q) {
         List<String> p = q.parts();

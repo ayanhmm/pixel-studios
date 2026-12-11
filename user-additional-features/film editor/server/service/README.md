@@ -11,7 +11,7 @@ What is done for each route, behind the interfaces in `api`.
 
 ## Depends on
 
-`api`, `reel`, `export`, `validation`, `dao`; the studio's `store`, `store.dao`, `videos`, `catalog`, `config`, `http`, `util`.
+`api`, `reel`, `export`, `validation`, `dao`; the studio's `store`, `store.dao`, `videos`, `videos.api`, `catalog`, `config`, `http`, `util`.
 
 ## Used by
 

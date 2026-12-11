@@ -1,5 +1,6 @@
 package pixelstudios.addons;
 
+import java.util.Collections;
 import pixelstudios.util.Keys;
 import pixelstudios.config.AddOnFolders;
 import pixelstudios.http.Req;
@@ -196,7 +197,9 @@ public final class AddOns {
 
     public record AddOn(String id, String name, Path folder, Map<String, Object> manifest, Server server, String problem) {}
 
-    public static final Map<String, AddOn> ON = new LinkedHashMap<>();
+    private static final Map<String, AddOn> loaded = new LinkedHashMap<>();
+    /** The add-ons found, by id, in order. Read-only: load() fills it. */
+    public static final Map<String, AddOn> ON = Collections.unmodifiableMap(loaded);
 
 
 
@@ -210,7 +213,7 @@ public final class AddOns {
 
     /** Each folder with an addon.json, its server part made. */
     public static synchronized void load() {
-        ON.clear();
+        loaded.clear();
         for (Path f : AddOnFolders.folders()) {
             Map<String, Object> m;
             try { m = U.map(Json.parse(Files.readString(f.resolve("addon.json")))); }
@@ -226,7 +229,7 @@ public final class AddOns {
                 } catch (ReflectiveOperationException | LinkageError e) { problem = "its server part isn't built (the studio's run.sh builds it)"; }
             }
             if (problem != null) System.err.println("Add-on " + id + ": " + problem);
-            ON.put(id, new AddOn(id, U.truthy(m, Keys.NAME) ? U.str(m, Keys.NAME) : id, f, m, server, problem));
+            loaded.put(id, new AddOn(id, U.truthy(m, Keys.NAME) ? U.str(m, Keys.NAME) : id, f, m, server, problem));
         }
         if (!ON.isEmpty()) System.out.println("Add-ons: " + String.join(", ", ON.values().stream().map(AddOn::name).toList()));
     }

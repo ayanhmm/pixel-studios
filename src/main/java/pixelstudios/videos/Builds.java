@@ -90,12 +90,12 @@ public final class Builds {
             // (2026-12-08) or one of its voice pieces after the first: named, since making the scene's voice again doesn't bring
             // it back (code review 2026-12-08 #22)
             int k = 1;
-            for (Map<String, Object> pc : U.maps(c.get(Keys.VOICE_MORE))) { k++; Map<String, Object> pa = Store.AUDIO.get(U.str(pc, Keys.AUDIO)); if (pa == null || !java.nio.file.Files.isRegularFile(Config.UD.resolve(U.str(pa, Keys.FILE)))) mutePieces.add("voice " + k + " of scene " + (i + 1)); }
-            if (a == null || !java.nio.file.Files.isRegularFile(Config.UD.resolve(U.str(a, Keys.FILE)))) mute.add("scene " + (i + 1));
+            for (Map<String, Object> pc : U.maps(c.get(Keys.VOICE_MORE))) { k++; Map<String, Object> pa = Store.AUDIO.get(U.str(pc, Keys.AUDIO)); if (pa == null || !java.nio.file.Files.isRegularFile(Config.ud().resolve(U.str(pa, Keys.FILE)))) mutePieces.add("voice " + k + " of scene " + (i + 1)); }
+            if (a == null || !java.nio.file.Files.isRegularFile(Config.ud().resolve(U.str(a, Keys.FILE)))) mute.add("scene " + (i + 1));
         }
         List<String> gone = new ArrayList<>();   // a ready scene whose video file is gone
         for (int i = 0; i < clips.size(); i++) { Map<String, Object> c = clips.get(i);
-            if (!U.truthy(U.map(c.get(Keys.EDIT)), Keys.SKIP) && U.str(c, Keys.STATUS).equals("ready") && U.truthy(c, Keys.ORIGINAL) && !java.nio.file.Files.isRegularFile(Config.UD.resolve(U.str(c, Keys.ORIGINAL)))) gone.add("scene " + (i + 1)); }
+            if (!U.truthy(U.map(c.get(Keys.EDIT)), Keys.SKIP) && U.str(c, Keys.STATUS).equals("ready") && U.truthy(c, Keys.ORIGINAL) && !java.nio.file.Files.isRegularFile(Config.ud().resolve(U.str(c, Keys.ORIGINAL)))) gone.add("scene " + (i + 1)); }
         if (!gone.isEmpty()) return "Not built: the video file of " + String.join(", ", gone) + " is missing. Compile makes a scene from a template again; for one made on a site, add its video again (📎).";
         if (!mute.isEmpty()) return "Not built: the voice recording for " + String.join(", ", mute) + " is missing (moved to Recently deleted, or its file is gone), so it would be silent. Make its voice again (its Voice tab → 🎙 Make it again, or tick Needs remake and Compile), then build again.";
         if (!mutePieces.isEmpty()) return "Not built: the audio of " + String.join(", ", mutePieces) + " is missing (moved to Recently deleted, or its file is gone), so it would be silent. In that scene's Voice tab, give that piece another audio (pick one, or ✎ make, upload or record it) or take it off, then build again.";

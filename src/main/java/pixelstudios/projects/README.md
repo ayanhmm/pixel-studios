@@ -4,16 +4,17 @@ Things about projects: the folders they are sorted into, and moving a video's ca
 
 ## Classes
 
+- `ProjectFilesImpl`: where a project's record is, for other features (`api.ProjectFiles`).
 - `ProjectFolders`: the folders projects are sorted into.
 - `ToProject`: what moving a video's card to its project takes.
 
 ## Depends on
 
-`catalog`, `config`, `store`, `store.dao`, `templates`, `util`.
+`catalog`, `config`, `projects.api`, `store`, `store.dao`, `templates`, `util`, `videos.api`.
 
 ## Used by
 
-`projects.service`, `projects.validation`, `web`.
+`app`, `projects.service`, `projects.validation`, `web`.
 
 ## Tests
 

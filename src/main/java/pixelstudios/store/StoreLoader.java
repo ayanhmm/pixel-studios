@@ -1,5 +1,6 @@
 package pixelstudios.store;
 
+import java.util.function.BiConsumer;
 import pixelstudios.util.Keys;
 import pixelstudios.store.Accounts;
 import pixelstudios.util.U;
@@ -73,23 +74,28 @@ public final class StoreLoader {
      * Every *.json in a folder, in file-name order, put into a map by its {@code key} field (cleaned); files without it are
      * skipped and a missing folder is no files. If {@code what} is given, a folder that can't be read says "Couldn't read what: …".
      */
-    public static void loadDir(Path dir, String key, Map<String, Map<String, Object>> into, String what) {
+    public static void loadDir(Path dir, String key, Map<String, Map<String, Object>> into, String what) { loadDir(dir, key, into::put, what); }
+
+    /** The same, each one handed to {@code put} (a collection that is changed only through its owner's methods). */
+    public static void loadDir(Path dir, String key, BiConsumer<String, Map<String, Object>> put, String what) {
         List<Path> fs = new ArrayList<>();
         if (Files.isDirectory(dir)) {
             try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir, "*.json")) { ds.forEach(fs::add); }
             catch (IOException e) { if (what != null) System.err.println("Couldn't read " + what + ": " + e.getMessage()); return; }
         }
         fs.sort(null);
-        for (Path f : fs) loadFile(f, key, into);
+        for (Path f : fs) loadFile(f, key, put);
     }
 
     /** {@link #loadDir(Path, String, Map, String)} by "id", quietly. */
     public static void loadDir(Path dir, Map<String, Map<String, Object>> into) { loadDir(dir, "id", into, null); }
 
-    /** One *.json file put into a map by its {@code key} field (cleaned), if it has one. */
-    public static void loadFile(Path f, String key, Map<String, Map<String, Object>> into) {
+    public static void loadDir(Path dir, BiConsumer<String, Map<String, Object>> put) { loadDir(dir, "id", put, null); }
+
+    /** One *.json file handed to {@code put} under its {@code key} field (cleaned), if it has one. */
+    public static void loadFile(Path f, String key, BiConsumer<String, Map<String, Object>> put) {
         Map<String, Object> x = StoreFiles.readJson(f);
-        if (x != null && U.truthy(x, key)) into.put(U.str(x, key), U.clean(x));
+        if (x != null && U.truthy(x, key)) put.accept(U.str(x, key), U.clean(x));
     }
 
     public static List<Path> sortedJson(Path dir) {

@@ -12,16 +12,16 @@ public final class AutopilotUnitTests {
     private AutopilotUnitTests() {}
 
     public static void run() throws IOException {
-        Path before = Config.APP;
+        Path before = Config.app();
         // where the app is (the studio sets it when it starts): any folder whose user-data isn't the unit data folder
-        if (before == null) Config.APP = Path.of("").toAbsolutePath();
+        if (before == null) Config.useApp(Path.of("").toAbsolutePath());
         try {
-            check(ApData.dir().startsWith(Config.UD), "unit tests only touch their own data folder", ApData.dir());
+            check(ApData.dir().startsWith(Config.ud()), "unit tests only touch their own data folder", ApData.dir());
             AutopilotDaoTest.run();
             AutopilotValidatorsTest.run();
             AutopilotServicesTest.run();
         } finally {
-            Config.APP = before;
+            Config.useApp(before);
         }
     }
 }

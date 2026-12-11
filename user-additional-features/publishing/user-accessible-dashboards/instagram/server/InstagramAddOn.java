@@ -52,7 +52,7 @@ public final class InstagramAddOn implements AddOns.Server, Channel {
     @Override public String unsuitable(Map<String, Object> reel) {
         if (!U.truthy(reel, Keys.FINAL)) return "";
         Path f = Captions.postFile(reel);
-        double d = f.toString().equals(Config.UD.resolve(U.str(reel, Keys.FINAL)).toString()) ? U.num(reel, Keys.FINAL_DURATION) : U.num(U.map(reel.get(Keys.CAPTIONED)), Keys.DURATION);
+        double d = f.toString().equals(Config.ud().resolve(U.str(reel, Keys.FINAL)).toString()) ? U.num(reel, Keys.FINAL_DURATION) : U.num(U.map(reel.get(Keys.CAPTIONED)), Keys.DURATION);
         long size = 0;
         try {
             if (Files.exists(f)) size = Files.size(f);

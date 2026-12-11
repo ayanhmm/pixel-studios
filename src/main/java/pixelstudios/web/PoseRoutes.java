@@ -9,8 +9,12 @@ import java.util.List;
 public final class PoseRoutes {
     private PoseRoutes() {}
 
-    /** Set by app.Main. */
-    public static PoseService service;
+    private static PoseService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(PoseService service) {
+        PoseRoutes.service = service;
+    }
 
     static Resp route(Req q) {
         List<String> p = q.parts();

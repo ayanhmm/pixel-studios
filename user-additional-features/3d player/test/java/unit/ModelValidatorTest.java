@@ -14,7 +14,7 @@ public final class ModelValidatorTest {
     private ModelValidatorTest() {}
 
     private static String file(String text, String ext) throws IOException {
-        Path f = Files.createTempFile(Config.UD, "model-", ext);
+        Path f = Files.createTempFile(Config.ud(), "model-", ext);
         try {
             Files.writeString(f, text);
             return ModelValidator.fileError(f, ext);

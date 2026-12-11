@@ -147,8 +147,8 @@ public final class BackupRestore {
                 };
                 if (!want || !BackupZip.safe(rel) || !(Backup.ROOTS.contains(rel.split("/")[0]) || ("reel".equals(kind) && addOnRoots.contains(rel.split("/")[0])) || "addon-extra".equals(kind))) continue;
                 ZipEntry ze = zip.getEntry(zrel);
-                Path dst = Config.UD.resolve(Layout.newRel(rel)).normalize();
-                if (ze == null || Files.exists(dst) || !dst.startsWith(Config.UD.normalize())) continue;   // never replace the owner's files
+                Path dst = Config.ud().resolve(Layout.newRel(rel)).normalize();
+                if (ze == null || Files.exists(dst) || !dst.startsWith(Config.ud().normalize())) continue;   // never replace the owner's files
                 Files.createDirectories(dst.getParent());
                 // (code review 2026-12-02 #15) copied beside it, then moved into place: a restore that fails part-way leaves no
                 // half-copied file (which a later restore would never replace)
@@ -165,7 +165,7 @@ public final class BackupRestore {
                 if (rel.startsWith("site-marks/") && rel.endsWith(".json")) loadSiteMarks(StoreFiles.readJson(dst));
                 if (rel.startsWith("site-settings/") && rel.endsWith(".json")) {
                     Map<String, Object> x = StoreFiles.readJson(dst);
-                    if (x != null && U.truthy(x, Keys.SITE)) Store.SITE_SETTINGS.putIfAbsent(U.str(x, Keys.SITE), U.clean(x));
+                    if (x != null && U.truthy(x, Keys.SITE)) Store.addSiteSettings(U.str(x, Keys.SITE), U.clean(x));
                 }
             }
 
@@ -174,19 +174,19 @@ public final class BackupRestore {
             for (String pid : newProjects) {
                 Map<String, Object> pj = StoreFiles.readJson(Store.projectPath(pid));
                 if (pj == null) continue;
-                Store.PROJECTS.put(pid, U.clean(pj));
+                Store.putProject(pid, U.clean(pj));
                 StoreChanges.touch(Store.projectPath(pid));
             }
             addToLayout(newProjects);
             for (String rid : newReels) {
                 Map<String, Object> r = StoreLoader.readReel(Layout.dir("reels").resolve(U.str(videoFolders, rid)));
                 if (r == null) continue;
-                Store.REELS.put(rid, r);
+                Store.putReel(rid, r);
                 StoreChanges.touchReel(r);
             }
             for (String wid : newMarks) {
                 Map<String, Object> w = StoreFiles.readJson(Brand.path(wid));
-                if (w != null) Store.WATERMARKS.put(wid, U.clean(w));
+                if (w != null) Store.putWatermark(wid, U.clean(w));
             }
             if (extras) mergeWatermarkFolders(zip);
             for (String sid : newSites) {
@@ -194,19 +194,21 @@ public final class BackupRestore {
                 if (s == null) continue;
                 Map<String, Object> site = U.clean(s);
                 site.put(Keys.CUSTOM, true);
-                Store.CUSTOM_SITES.put(sid, site);
+                Store.putCustomSite(sid, site);
                 StoreChanges.touch(Store.customSitePath(sid));
             }
             for (String lid : newLib) {
                 Map<String, Object> x = StoreFiles.readJson(Extras.libDir().resolve(lid + ".json"));
-                if (x != null) Store.LIBRARY.put(lid, U.clean(x));
+                if (x != null) Store.putCaptionCard(lid, U.clean(x));
             }
             for (String kid : newCatalog) {   // (code review 2026-12-08 #1) into the Catalog, the way startup reads it
                 String kind = kid.substring(0, kid.indexOf(':')), id = kid.substring(kid.indexOf(':') + 1);
                 Path f = catalogPathFor(kind, id);
                 Map<String, Object> x = StoreFiles.readJson(f);
                 if (x == null || !id.equals(U.str(x, Keys.ID))) continue;
-                (kind.equals("audio") ? Store.AUDIO : kind.equals("video") ? Store.VIDEOS : Store.IMAGES).putIfAbsent(id, U.clean(x));
+                if (kind.equals("audio")) Store.addAudio(id, U.clean(x));
+                else if (kind.equals("video")) Store.addVideo(id, U.clean(x));
+                else Store.addImage(id, U.clean(x));
                 StoreChanges.touch(f);
             }
             if (newCatalog.stream().anyMatch(k -> k.startsWith("image:"))) MediaStore.writeIndex();
@@ -217,7 +219,7 @@ public final class BackupRestore {
                     String rel = e.getKey();
                     boolean account = rel.matches("accounts/(instagram|youtube)/[^/]+\\.json") && Accounts.validId(rel.replaceAll(".*/|\\.json$", ""));
                     if (!account && !rel.equals("youtube-client.json")) continue;
-                    Path dst = Config.UD.resolve(rel);
+                    Path dst = Config.ud().resolve(rel);
                     if (Files.exists(dst)) { skipped.add(U.obj(Keys.KIND, account ? "account" : "google_app", Keys.ID, account ? BackupZip.stem(dst) : "")); continue; }
                     Files.createDirectories(dst.getParent());
                     try (OutputStream out = Files.newOutputStream(dst, java.nio.file.StandardOpenOption.CREATE_NEW)) { out.write(e.getValue()); }
@@ -253,8 +255,8 @@ public final class BackupRestore {
             if (!order.isEmpty() && !order.contains(pid)) order.add(pid);
             if (Store.PROJECTS.get(pid).get(Keys.FOLDER) instanceof String f && !f.isBlank() && !folders.contains(f.trim())) folders.add(f.trim());
         }
-        if (!order.isEmpty()) Store.LAYOUT.put(Keys.ORDER, order);
-        Store.LAYOUT.put(Keys.FOLDERS, folders);
+        if (!order.isEmpty()) Store.putLayout(Keys.ORDER, order);
+        Store.putLayout(Keys.FOLDERS, folders);
         Store.saveLayout();
     }
 
@@ -266,7 +268,7 @@ public final class BackupRestore {
         catch (IllegalArgumentException bad) { return; }
         boolean changed = false;
         for (Object f : U.list(U.map(v).get(Keys.FOLDERS)))
-            if (f instanceof String s && !s.isBlank() && !Store.WM_FOLDERS.contains(s)) { Store.WM_FOLDERS.add(s); changed = true; }
+            if (f instanceof String s && !s.isBlank() && !Store.WM_FOLDERS.contains(s)) { Store.addWatermarkFolder(s); changed = true; }
         if (changed) StoreFiles.writeJson(Brand.foldersPath(), U.obj(Keys.FOLDERS, new ArrayList<Object>(Store.WM_FOLDERS)));
     }
 
@@ -274,10 +276,10 @@ public final class BackupRestore {
     private static void loadSiteMarks(Map<String, Object> m) {
         if (m == null || !U.truthy(m, Keys.SITE)) return;
         String sid = U.str(m, Keys.SITE);
-        if (m.containsKey(Keys.AREAS)) Store.SITE_MARKS.putIfAbsent(sid, U.list(m.get(Keys.AREAS)));
-        if (m.get(Keys.BY_SHAPE) instanceof Map<?, ?> by && !by.isEmpty()) Store.SITE_SHAPE_MARKS.putIfAbsent(sid, U.map(by));
-        if (m.containsKey(Keys.TIMES)) Store.SITE_TRIMS.putIfAbsent(sid, U.obj(Keys.TIMES, U.list(m.get(Keys.TIMES))));
+        if (m.containsKey(Keys.AREAS)) Store.addSiteMarks(sid, U.list(m.get(Keys.AREAS)));
+        if (m.get(Keys.BY_SHAPE) instanceof Map<?, ?> by && !by.isEmpty()) Store.addSiteShapeMarks(sid, U.map(by));
+        if (m.containsKey(Keys.TIMES)) Store.addSiteTrim(sid, U.obj(Keys.TIMES, U.list(m.get(Keys.TIMES))));
         else if (m.containsKey(Keys.TRIM_START) || m.containsKey(Keys.TRIM_END))
-            Store.SITE_TRIMS.putIfAbsent(sid, U.obj(Keys.START, U.num(m, Keys.TRIM_START), Keys.END, U.num(m, Keys.TRIM_END)));
+            Store.addSiteTrim(sid, U.obj(Keys.START, U.num(m, Keys.TRIM_START), Keys.END, U.num(m, Keys.TRIM_END)));
     }
 }

@@ -57,7 +57,7 @@ final class TemplateSaving {
         applyParts(t, body);
         if (t.get(Keys.CAST) instanceof Map || t.get(Keys.SFX) instanceof List || U.map(t.get(Keys.SETTINGS)).get(Keys.CAMERA) instanceof Map)   // (2026-12-08) nothing pointing at a character or thing it doesn't have
             TemplateMembers.unpointAll(t.get(Keys.CAST) instanceof Map ? U.map(t.get(Keys.CAST)) : null, t.get(Keys.CAST) instanceof Map ? U.map(t.get(Keys.CAST)) : null, t.get(Keys.SFX), U.map(t.get(Keys.SETTINGS)).get(Keys.CAMERA) instanceof Map ? U.map(U.map(t.get(Keys.SETTINGS)).get(Keys.CAMERA)) : null);
-        TemplateData.MY_TEMPLATES.put(U.str(t, Keys.ID), t);
+        TemplateData.putTemplate(U.str(t, Keys.ID), t);
         StoreFiles.writeJson(Templates.templatePath(U.str(t, Keys.ID)), t);
         return Resp.ok(Templates.template(U.str(t, Keys.ID)));
     }

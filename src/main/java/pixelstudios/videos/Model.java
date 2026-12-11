@@ -127,8 +127,8 @@ public final class Model {
         Map<String, Object> vo = U.map(clip.get(Keys.VOICE));   // its voice says other words than the scene now has (made before a change)
         if (U.truthy(vo, Keys.SAID)) out.put(VideoKeys.VOICE_STALE, !U.str(vo, Keys.SAID).equals(VoiceRetime.said(clip)));
         // (2026-12-01) its voice recording or its made video is gone (Recently deleted, or the file missing): made again at Compile
-        if (!vo.isEmpty()) { Map<String, Object> a = Store.AUDIO.get(U.str(vo, Keys.AUDIO)); if (a == null || !java.nio.file.Files.isRegularFile(Config.UD.resolve(U.str(a, Keys.FILE)))) out.put(VideoKeys.VOICE_MISSING, true); }
-        if (U.truthy(clip, Keys.ORIGINAL) && !java.nio.file.Files.isRegularFile(Config.UD.resolve(U.str(clip, Keys.ORIGINAL)))) out.put(VideoKeys.FILE_MISSING, true);
+        if (!vo.isEmpty()) { Map<String, Object> a = Store.AUDIO.get(U.str(vo, Keys.AUDIO)); if (a == null || !java.nio.file.Files.isRegularFile(Config.ud().resolve(U.str(a, Keys.FILE)))) out.put(VideoKeys.VOICE_MISSING, true); }
+        if (U.truthy(clip, Keys.ORIGINAL) && !java.nio.file.Files.isRegularFile(Config.ud().resolve(U.str(clip, Keys.ORIGINAL)))) out.put(VideoKeys.FILE_MISSING, true);
         String camera = U.str(out, Keys.CAMERA_EFFECTIVE).strip();
         out.put(VideoKeys.FULL_PROMPT, isClipping(project) ? clippingPrompt(reel, project, U.str(clip, Keys.PROMPT))
                 : fullPrompt(project, U.str(clip, Keys.PROMPT)) + (story.isEmpty() ? "" : ". " + story) + (camera.isEmpty() ? "" : ". Camera: " + camera));

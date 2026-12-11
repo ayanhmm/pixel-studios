@@ -3,7 +3,7 @@ package pixelstudios.videos;
 import pixelstudios.util.Keys;
 import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.store.dao.UserData;
-import pixelstudios.store.dao.CatalogDao;
+import pixelstudios.store.dao.VideoDao;
 import pixelstudios.store.Records;
 import pixelstudios.util.FileTypes;
 import pixelstudios.http.Req;
@@ -37,7 +37,7 @@ public final class Extras {
     private Extras() {}
 
     // ------------------------------------------------------------ thumbnails
-    static Path thumbDir() { return CatalogDao.thumbs(); }
+    static Path thumbDir() { return VideoDao.thumbs(); }
 
     /** A new picture for the video's thumbnail (a new file each time; nothing is renamed). The old one goes to Recently
      *  deleted (code review 2026-12-08 #7, #8: it may be the owner's upload); returns that item's id, or null. */
@@ -66,7 +66,7 @@ public final class Extras {
     public static String frame(Map<String, Object> reel, double t) throws IOException {
         Path out = newThumbPath(reel);
         U.Run r = U.run(List.of("ffmpeg", "-y", "-v", "error", "-ss", String.format(Locale.ROOT, "%.2f", Math.max(0, t)), "-i",
-                Config.UD.resolve(U.str(reel, Keys.FINAL)).toString(), "-frames:v", "1", "-vf", "scale='if(gt(iw,ih),1280,-2)':'if(gt(iw,ih),-2,1280)'", "-q:v", "3", out.toString()), null);   // longest side 1280 px (YouTube's limit is 2 MB)
+                Config.ud().resolve(U.str(reel, Keys.FINAL)).toString(), "-frames:v", "1", "-vf", "scale='if(gt(iw,ih),1280,-2)':'if(gt(iw,ih),-2,1280)'", "-q:v", "3", out.toString()), null);   // longest side 1280 px (YouTube's limit is 2 MB)
         if (r.code() != 0 || !Files.exists(out)) throw new IOException(r.err().isEmpty() ? "couldn't take that frame" : U.tail(r.err(), 300));
         return UserData.relative(out);
     }
@@ -74,7 +74,7 @@ public final class Extras {
     /** The project's thumbnail template with this video's title written over it (1280x720). */
     public static String fromTemplate(Map<String, Object> reel, Map<String, Object> project) throws IOException {
         Map<String, Object> tpl = U.map(project.get(Keys.YT_THUMB));
-        Path img = Config.UD.resolve(U.str(tpl, Keys.IMAGE));
+        Path img = Config.ud().resolve(U.str(tpl, Keys.IMAGE));
         if (!U.truthy(tpl, Keys.IMAGE) || !Files.isRegularFile(img)) throw new IOException("This project has no thumbnail template yet.");
         Path out = newThumbPath(reel);
         Path text = Files.createTempFile("pixelstudios-title", ".txt");
@@ -122,7 +122,7 @@ public final class Extras {
     /** The picture to send with a YouTube upload: the video's own, else as the project's thumb_mode says (thumbMode). */
     public static Path thumbFor(Map<String, Object> reel) {
         Map<String, Object> t = U.map(reel.get(Keys.THUMB));
-        if (U.truthy(t, Keys.FILE) && Files.isRegularFile(Config.UD.resolve(U.str(t, Keys.FILE)))) return Config.UD.resolve(U.str(t, Keys.FILE));
+        if (U.truthy(t, Keys.FILE) && Files.isRegularFile(Config.ud().resolve(U.str(t, Keys.FILE)))) return Config.ud().resolve(U.str(t, Keys.FILE));
         Map<String, Object> project = Records.project(reel);
         String mode = thumbMode(project);
         if (mode.equals("none")) return null;
@@ -130,8 +130,8 @@ public final class Extras {
             Map<String, Object> img = Store.IMAGES.get(U.str(reel, VideoKeys.THUMB_PICK));
             if (img == null) return null;
             try {
-                setThumb(reel, Images.save(Config.UD.resolve(U.str(img, Keys.FILE)), U.str(img, Keys.FILE), "thumbs", U.str(reel, Keys.TITLE), 1280), "pool", null);
-                return Config.UD.resolve(U.str(U.map(reel.get(Keys.THUMB)), Keys.FILE));
+                setThumb(reel, Images.save(Config.ud().resolve(U.str(img, Keys.FILE)), U.str(img, Keys.FILE), "thumbs", U.str(reel, Keys.TITLE), 1280), "pool", null);
+                return Config.ud().resolve(U.str(U.map(reel.get(Keys.THUMB)), Keys.FILE));
             } catch (IOException | RuntimeException e) { return null; }
         }
         Map<String, Object> tpl = U.map(project.get(Keys.YT_THUMB));
@@ -139,7 +139,7 @@ public final class Extras {
         try {
             String f = fromTemplate(reel, project);
             setThumb(reel, f, "project", null);
-            return Config.UD.resolve(f);
+            return Config.ud().resolve(f);
         } catch (IOException e) {
             return null;
         }
@@ -167,7 +167,7 @@ public final class Extras {
     }
 
     // ------------------------------------------------------------ the caption & hashtag library
-    public static Path libDir() { return CatalogDao.captionsDir(); }
+    public static Path libDir() { return VideoDao.captionsDir(); }
 
     public static List<Object> library() {
         List<Object> out = new ArrayList<>(Store.LIBRARY.values());

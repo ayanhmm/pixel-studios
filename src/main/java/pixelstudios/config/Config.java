@@ -1,5 +1,6 @@
 package pixelstudios.config;
 
+import java.util.Collections;
 import pixelstudios.util.Keys;
 import pixelstudios.util.U;
 import java.net.URI;
@@ -19,17 +20,35 @@ public final class Config {
     /** The studio's shipped config files, inside the app folder. */
     private static final String CONFIGS = "src/main/resources/configs";
 
-    public static Path APP, STATIC, UD;
+    private static Path app, statics, data;
     /** Built-in files in src/main/resources/: lists of choices, and the examples copied in on the first start. */
-    public static Path OPTIONS, SEED;
-    public static int PORT;
+    private static Path options, seed;
+    private static int port;
     /** (2026-12-03, Ayan) One add-on on its own (its start.sh: "voice-studio", "drawing-desk"): its user-data/ keeps only
      *  what that tool uses, so no example projects, captions, guides or instructions, and none of the studio's own jobs. */
-    public static String TOOL = "";
-    public static boolean tool() { return !TOOL.isEmpty(); }
+    private static String toolName = "";
+    public static boolean tool() { return !toolName.isEmpty(); }
+    /** The one tool's name, or "" for the whole studio. */
+    public static String toolName() { return toolName; }
+
+    /** The app's folder. */
+    public static Path app() { return app; }
+    /** The page's files. */
+    public static Path staticDir() { return statics; }
+    /** user-data/. */
+    public static Path ud() { return data; }
+    public static Path options() { return options; }
+    public static Path seed() { return seed; }
+    public static int port() { return port; }
+
+    /** Another path for user-data/: the studio gives its true path when it starts; the unit tests use a folder of their own. */
+    public static void useData(Path folder) { data = folder; }
+    /** For the unit tests, which don't load the config files. */
+    public static void useApp(Path folder) { app = folder; }
     private static ConfigRegistry registry;
-    /** Built-in sites, in order (the studio's, then each add-on's): id -> site. */
-    public static final Map<String, Map<String, Object>> BUILTIN_SITES = new LinkedHashMap<>();
+    private static final Map<String, Map<String, Object>> builtinSites = new LinkedHashMap<>();
+    /** Built-in sites, in order (the studio's, then each add-on's): id -> site. Read-only; load() fills it. */
+    public static final Map<String, Map<String, Object>> BUILTIN_SITES = Collections.unmodifiableMap(builtinSites);
 
     /** A name from server.json or an addresses.json; "" when nothing sets it. */
     public static String get(String key) { return registry == null ? "" : registry.value(key); }
@@ -44,24 +63,24 @@ public final class Config {
     public static List<Provider> providers(Path addOnFolder) { return registry == null ? List.of() : registry.providers(addOnFolder); }
 
     public static void load() {
-        APP = Path.of(env("PIXEL_STUDIOS_APP", appFolder())).toAbsolutePath().normalize();
-        STATIC = APP.resolve("static");
-        OPTIONS = APP.resolve(CONFIGS + "/options");
-        SEED = APP.resolve("src/main/resources/seed");
-        UD = Path.of(env("PIXEL_STUDIOS_DATA", APP.resolve("user-data").toString())).toAbsolutePath().normalize();
-        TOOL = env("PIXEL_STUDIOS_TOOL", "");
-        List<Path> overrides = new ArrayList<>(List.of(UD.resolve("configs")));
+        app = Path.of(env("PIXEL_STUDIOS_APP", appFolder())).toAbsolutePath().normalize();
+        statics = app.resolve("static");
+        options = app.resolve(CONFIGS + "/options");
+        seed = app.resolve("src/main/resources/seed");
+        data = Path.of(env("PIXEL_STUDIOS_DATA", app.resolve("user-data").toString())).toAbsolutePath().normalize();
+        toolName = env("PIXEL_STUDIOS_TOOL", "");
+        List<Path> overrides = new ArrayList<>(List.of(data.resolve("configs")));
         String forTests = env("PIXEL_STUDIOS_CONFIGS", "");   // only for tests: wins over everything
         if (!forTests.isEmpty()) overrides.add(Path.of(forTests).toAbsolutePath().normalize());
         try {
-            registry = ConfigRegistry.load(APP.resolve(CONFIGS), overrides);
+            registry = ConfigRegistry.load(app.resolve(CONFIGS), overrides);
         } catch (ConfigException e) {
             fail(e.getMessage());
         }
-        BUILTIN_SITES.clear();
-        BUILTIN_SITES.putAll(registry.sites());
-        String port = env("PIXEL_STUDIOS_PORT", get(Keys.PORT));
-        PORT = Integer.parseInt(port.isEmpty() ? "8765" : port);
+        builtinSites.clear();
+        builtinSites.putAll(registry.sites());
+        String asked = env("PIXEL_STUDIOS_PORT", get(Keys.PORT));
+        port = Integer.parseInt(asked.isEmpty() ? "8765" : asked);
     }
 
     /** The app folder (the one holding src/main/resources/configs): found from where the compiled code lives
@@ -86,7 +105,7 @@ public final class Config {
 
     /** The name the studio is opened at (server.json "host"): any name ending in .localhost is this Mac, no setup needed. */
     public static String host() { String h = get(Keys.HOST).strip(); return h.isEmpty() ? "pixelstudios.localhost" : h; }
-    public static String siteUrl() { return "http://" + host() + ":" + PORT + "/"; }
+    public static String siteUrl() { return "http://" + host() + ":" + port + "/"; }
 
     /** Connections' sections, as the screen names them: video (AI sites that make video), clipping (cut long videos into
      *  shorts), captions, audio, images, scoring (rates a generation against what it was meant to show; not used yet). */

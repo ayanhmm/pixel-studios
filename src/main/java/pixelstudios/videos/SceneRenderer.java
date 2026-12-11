@@ -167,7 +167,7 @@ public final class SceneRenderer {
         StringBuilder out = new StringBuilder();
         Map<String, String> done = new java.util.HashMap<>();
         while (m.find()) {
-            Path f = Config.UD.resolve(java.net.URLDecoder.decode(m.group(1).replace("+", "%2B"), StandardCharsets.UTF_8)).normalize();
+            Path f = Config.ud().resolve(java.net.URLDecoder.decode(m.group(1).replace("+", "%2B"), StandardCharsets.UTF_8)).normalize();
             String rep = m.group();
             if (f.startsWith(Videos.filesDir().normalize()) && Files.isRegularFile(f)) {
                 double start = m.group(2) == null ? 0 : Double.parseDouble(m.group(2));
@@ -194,11 +194,11 @@ public final class SceneRenderer {
         Map<String, String> done = new java.util.HashMap<>();
         while (m.find()) {
             String rel = java.net.URLDecoder.decode(m.group(2).replace("+", "%2B"), StandardCharsets.UTF_8);
-            Path root = m.group(1).equals("user-data") ? Config.UD : Config.STATIC.resolve("template-samples");
+            Path root = m.group(1).equals("user-data") ? Config.ud() : Config.staticDir().resolve("template-samples");
             Path f = root.resolve(rel).normalize();
             String type = switch (FileTypes.ext(f)) { case ".png" -> "image/png"; case ".jpg", ".jpeg" -> "image/jpeg"; case ".webp" -> "image/webp"; case ".gif" -> "image/gif"; case ".svg" -> "image/svg+xml"; default -> ""; };
             String rep = m.group();
-            if (f.startsWith(root) && !type.isEmpty() && Files.isRegularFile(f) && !f.startsWith(Config.UD.resolve("accounts")))
+            if (f.startsWith(root) && !type.isEmpty() && Files.isRegularFile(f) && !f.startsWith(Config.ud().resolve("accounts")))
                 rep = done.computeIfAbsent(f.toString(), k -> { try { return "data:" + type + ";base64," + java.util.Base64.getEncoder().encodeToString(Files.readAllBytes(f)); } catch (IOException x) { return m.group(); } });
             m.appendReplacement(out, java.util.regex.Matcher.quoteReplacement(rep));
         }

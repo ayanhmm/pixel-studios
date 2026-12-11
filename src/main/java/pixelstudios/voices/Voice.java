@@ -1,5 +1,6 @@
 package pixelstudios.voices;
 
+import java.util.Collections;
 import pixelstudios.util.Keys;
 import pixelstudios.util.U;
 import java.net.http.HttpClient;
@@ -30,14 +31,15 @@ public final class Voice {
     public static final List<String> STYLES = List.of("plain", "expressive");
     /** The emotion table every project starts with: speed (× the model's normal), pitch (semitones), volume (dB),
      *  reverb (0–1) and pause (seconds after a line). A project's own table changes or adds rows. */
-    public static final Map<String, Object> DEFAULT_EMOTIONS = new LinkedHashMap<>();
+    private static final Map<String, Object> emotions = new LinkedHashMap<>();
+    public static final Map<String, Object> DEFAULT_EMOTIONS = Collections.unmodifiableMap(emotions);
     static {
         Object[][] rows = {
             {"neutral", 1.0, 0.0, 0.0, 0.0, 0.25}, {"happy", 1.06, 1.0, 1.0, 0.0, 0.25}, {"excited", 1.12, 2.0, 2.0, 0.0, 0.2},
             {"curious", 1.0, 1.0, 0.0, 0.0, 0.35}, {"calm", 0.92, -0.5, -1.0, 0.1, 0.45}, {"sad", 0.86, -1.5, -2.0, 0.1, 0.6},
             {"serious", 0.95, -1.0, 0.0, 0.0, 0.4}, {"dramatic", 0.9, -1.0, 1.0, 0.25, 0.7}, {"whisper", 0.92, 0.0, -6.0, 0.05, 0.35},
             {"angry", 1.08, -0.5, 3.0, 0.0, 0.2}};
-        for (Object[] r : rows) DEFAULT_EMOTIONS.put((String) r[0], U.obj(Keys.SPEED, r[1], Keys.PITCH, r[2], Keys.VOLUME, r[3], Keys.REVERB, r[4], Keys.PAUSE, r[5]));
+        for (Object[] r : rows) emotions.put((String) r[0], U.obj(Keys.SPEED, r[1], Keys.PITCH, r[2], Keys.VOLUME, r[3], Keys.REVERB, r[4], Keys.PAUSE, r[5]));
     }
     private static final double[][] LIMITS = {{0.5, 2}, {-6, 6}, {-12, 12}, {0, 1}, {0, 3}};
     private static final List<String> COLS = List.of("speed", "pitch", "volume", "reverb", "pause");

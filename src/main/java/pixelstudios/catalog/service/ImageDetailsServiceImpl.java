@@ -76,7 +76,7 @@ public final class ImageDetailsServiceImpl implements ImageDetailsService {
         if (tags.contains("rigged") && !U.list(e.get(Keys.TAGS)).contains("rigged")) {   // marked rigged by hand: its drawing is read again for named parts
             List<String> rig = List.of();
             if (U.str(e, Keys.FILE).toLowerCase(Locale.ROOT).endsWith(".svg") && U.str(e, Keys.LOTTIE).isEmpty())
-                try { rig = Images.rigParts(Files.readString(Config.UD.resolve(U.str(e, Keys.FILE)))); } catch (IOException | RuntimeException x) { rig = List.of(); }
+                try { rig = Images.rigParts(Files.readString(Config.ud().resolve(U.str(e, Keys.FILE)))); } catch (IOException | RuntimeException x) { rig = List.of(); }
             if (rig.isEmpty()) return "“" + U.str(e, Keys.NAME) + "” can't be marked rigged: its drawing has no named parts (ps-head, ps-arm-l, ps-tail…), so nothing in it can move. Rig it first (✎ Edit → or Make an SVG → Paste SVG code → 🦴 Make it move), then add the tag.";
             e.put(Keys.RIG, new ArrayList<Object>(rig));
         }

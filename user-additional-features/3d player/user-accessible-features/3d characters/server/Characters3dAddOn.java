@@ -1,11 +1,11 @@
 package pixelstudios.addons.player3d.characters;
 
+import pixelstudios.catalog.api.CatalogFiles;
 import pixelstudios.addons.player3d.api.Player3dKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
-import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.addons.AddOns;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.MediaStore;
@@ -46,7 +46,7 @@ public final class Characters3dAddOn implements AddOns.Server {
     private static Path tools() { return AddOns.folder("3d-characters").resolve("tools"); }
 
     /** The 3D player's models folder: previews go inside it, so the player can show them. */
-    private static Path modelsDir() { return CatalogDao.picturesDir().resolve(Player3dKeys.MODELS_FOLDER); }
+    private static Path modelsDir() { return CatalogFiles.get().picturesDir().resolve(Player3dKeys.MODELS_FOLDER); }
 
     /** The first Python 3 that has numpy: PIXEL_STUDIOS_PYTHON, then the usual places. */
     private static synchronized String python() {

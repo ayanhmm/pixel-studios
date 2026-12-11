@@ -24,13 +24,15 @@ public final class Api {
     private Api() {}
 
     /** How many scans of the download folders have finished; app.Main connects it to the watcher. */
-    public static LongSupplier watcherScans = () -> 0L;
+    private static LongSupplier watcherScans = () -> 0L;
+
+    public static void useWatcherScans(LongSupplier scans) { watcherScans = scans; }
 
     public static Resp handle(Req q) throws IOException {
         boolean change = !q.method().equals("GET");
         if (q.is("POST", "save")) return Resp.ok(U.obj(Keys.SAVED, (long) StoreChanges.flush(), Keys.SAVED_AT, StoreChanges.savedAt()));
         if (change && !q.defer()) StoreChanges.flush();   // a real action (create, build, upload, delete…) saves everything waiting first
-        StoreChanges.DEFER.set(change && q.defer());
+        StoreChanges.defer(change && q.defer());
         try {
             Resp r;
             Layout.aliasBody(q.parts(), q.body());   // older field names (story_items, story_refs, pictures) still work
@@ -87,9 +89,9 @@ public final class Api {
             if (q.method().equals("GET") && pp.size() == 2 && pp.get(0).equals("docs")) return Resp.err(404, "No such guide");
             return Resp.err(404, "No route " + q.method() + " /api/" + String.join("/", q.parts()));
         } finally {
-            StoreChanges.DEFER.set(false);
+            StoreChanges.defer(false);
             if (change) {   // memory may have changed without a file write: count it as a change
-                StoreChanges.REV.incrementAndGet();
+                StoreChanges.bump();
                 if (q.parts().size() > 1 && q.parts().get(0).equals("reels")) {
                     Map<String, Object> reel;
                     synchronized (Store.LOCK) { reel = Store.REELS.get(q.parts().get(1)); }

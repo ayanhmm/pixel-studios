@@ -1,5 +1,6 @@
 package pixelstudios.addons.filmeditor.service;
 
+import pixelstudios.videos.api.VideoFiles;
 import pixelstudios.util.Keys;
 import pixelstudios.util.U;
 import pixelstudios.util.Probe;
@@ -9,7 +10,6 @@ import pixelstudios.store.StoreSaves;
 import pixelstudios.store.Bin;
 import pixelstudios.store.Records;
 import pixelstudios.store.dao.UserData;
-import pixelstudios.store.dao.VideoDao;
 import pixelstudios.videos.Model;
 import pixelstudios.videos.Captions;
 import pixelstudios.config.Config;
@@ -59,7 +59,7 @@ public final class ReelExportServiceImpl implements ReelExportService {
             list.remove(gone);
             if (list.isEmpty()) reel.remove(Keys.POST_SAVES); else reel.put(Keys.POST_SAVES, list);
             StoreSaves.saveReel(reel);
-            Bin.put("post-save", "“" + U.str(gone, Keys.NAME) + "” (post production of “" + U.str(reel, Keys.TITLE) + "”)", List.of(Config.UD.resolve(U.str(gone, Keys.FILE))), U.obj(Keys.REEL, rid, Keys.SAVE, new LinkedHashMap<>(gone)));
+            Bin.put("post-save", "“" + U.str(gone, Keys.NAME) + "” (post production of “" + U.str(reel, Keys.TITLE) + "”)", List.of(Config.ud().resolve(U.str(gone, Keys.FILE))), U.obj(Keys.REEL, rid, Keys.SAVE, new LinkedHashMap<>(gone)));
             return Resp.ok(U.obj(Keys.REEL, Model.reelOut(reel)));
         }
     }
@@ -69,7 +69,7 @@ public final class ReelExportServiceImpl implements ReelExportService {
         synchronized (Store.LOCK) {
             Map<String, Object> reel = Store.REELS.get(rid);
             for (Object o : U.list(reel == null ? null : reel.get(Keys.POST_SAVES)))
-                if (U.str(U.map(o), Keys.ID).equals(id)) { U.run("open", "-R", Config.UD.resolve(U.str(U.map(o), Keys.FILE)).toString()); return Resp.ok(U.obj(Keys.OK, true)); }
+                if (U.str(U.map(o), Keys.ID).equals(id)) { U.run("open", "-R", Config.ud().resolve(U.str(U.map(o), Keys.FILE)).toString()); return Resp.ok(U.obj(Keys.OK, true)); }
         }
         return Resp.err(404, "That saved version isn't there any more.");
     }
@@ -77,8 +77,8 @@ public final class ReelExportServiceImpl implements ReelExportService {
     /** The edit made into a video: the Final video (saveName null: ⬇ Export) or a saved version (💾 Save). */
     private Resp renderReel(String rid, String saveName) throws IOException {
         String key = "reel:" + rid;
-        if (FilmProgress.PROGRESS.containsKey(key) || !FilmProgress.BUSY.add(key)) return Resp.err(409, "It's already busy (getting scenes ready or exporting).");
-        try { return renderReel(rid, saveName, key); } finally { FilmProgress.BUSY.remove(key); }
+        if (FilmProgress.PROGRESS.containsKey(key) || !FilmProgress.claim(key)) return Resp.err(409, "It's already busy (getting scenes ready or exporting).");
+        try { return renderReel(rid, saveName, key); } finally { FilmProgress.release(key); }
     }
 
     private Resp renderReel(String rid, String saveName, String key) throws IOException {
@@ -107,10 +107,10 @@ public final class ReelExportServiceImpl implements ReelExportService {
             Map<String, Path> files = new LinkedHashMap<>();
             for (FilmScene s : scenes) files.put(s.cid(), s.file());
             if (saveName == null) {
-                out = VideoDao.dir(reel).resolve("post-production.mp4");
-                tmp = VideoDao.dir(reel).resolve(".post-production-" + U.hex(3) + ".making.mp4");
+                out = VideoFiles.get().dir(reel).resolve("post-production.mp4");
+                tmp = VideoFiles.get().dir(reel).resolve(".post-production-" + U.hex(3) + ".making.mp4");
             } else {
-                Path dir = VideoDao.dir(reel).resolve("post-production-saves");
+                Path dir = VideoFiles.get().dir(reel).resolve("post-production-saves");
                 Files.createDirectories(dir);
                 String n = U.slug(saveName.isEmpty() ? "version" : saveName, "version");
                 out = dir.resolve(n + "-" + U.hex(3) + ".mp4");
@@ -120,10 +120,10 @@ public final class ReelExportServiceImpl implements ReelExportService {
         }
         RenderJob job;
         try { job = FilmExportJob.job(doc, srcs, tmp); } catch (IllegalArgumentException e) { return Resp.err(400, e.getMessage()); } catch (java.io.UncheckedIOException e) { return Resp.err(500, "A shape couldn't be made: " + e.getMessage()); }
-        FilmProgress.PROGRESS.put(key, U.obj(Keys.STATE, "working", Keys.NOW, saveName == null ? "Exporting" : "Saving", Keys.PERCENT, 0.0));
+        FilmProgress.put(key, U.obj(Keys.STATE, "working", Keys.NOW, saveName == null ? "Exporting" : "Saving", Keys.PERCENT, 0.0));
         try { FilmRender.run(job, key); }
         catch (RuntimeException e) { U.deleteQuietly(tmp); return Resp.err(500, (saveName == null ? "The export" : "Saving") + " failed: " + e.getMessage()); }
-        finally { FilmProgress.PROGRESS.remove(key); }
+        finally { FilmProgress.remove(key); }
         synchronized (Store.LOCK) {
             Map<String, Object> reel = Store.REELS.get(rid);
             if (reel == null) { U.deleteQuietly(tmp); return Resp.err(409, "The video was deleted while it was exported."); }
@@ -174,7 +174,7 @@ public final class ReelExportServiceImpl implements ReelExportService {
             if (reel == null) return Resp.err(404, "That video isn't there any more.");
             Map<String, Object> post = U.map(reel.get(Keys.POST));
             if (edited) {
-                if (!U.truthy(post, Keys.FILE) || !Files.isRegularFile(Config.UD.resolve(U.str(post, Keys.FILE)))) return Resp.err(400, "There's no edited video yet: export it first.");
+                if (!U.truthy(post, Keys.FILE) || !Files.isRegularFile(Config.ud().resolve(U.str(post, Keys.FILE)))) return Resp.err(400, "There's no edited video yet: export it first.");
                 useEdited(reel);
             } else {
                 Map<String, Object> c = U.map(reel.get(Keys.FINAL_COMPILED));

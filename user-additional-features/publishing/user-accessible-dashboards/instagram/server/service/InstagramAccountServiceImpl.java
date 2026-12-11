@@ -48,7 +48,7 @@ public final class InstagramAccountServiceImpl implements InstagramAccountServic
         try {
             me = Instagram.test(aid);
         } catch (Net.PubError e) {
-            PublishingHost.signIns.problem("instagram", aid, e);
+            PublishingHost.signIns().problem("instagram", aid, e);
             return Resp.err(400, e.getMessage() + " (The account was saved; fix the token and press Save & test again.)");
         }
         return saved(aid, me);
@@ -66,7 +66,7 @@ public final class InstagramAccountServiceImpl implements InstagramAccountServic
             newIg.put(Keys.USERNAME, U.str(me, Keys.USERNAME));
             newIg.put(PublishingKeys.CHECKED, U.stamp());
             Accounts.save("instagram", newIg);
-            PublishingHost.accounts.linkToUnlinkedProjects("instagram", aid);
+            PublishingHost.accounts().linkToUnlinkedProjects("instagram", aid);
         }
         return saved(aid, me);
     }

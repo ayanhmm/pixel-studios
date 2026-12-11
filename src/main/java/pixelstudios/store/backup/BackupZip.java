@@ -61,8 +61,8 @@ final class BackupZip {
     static boolean safe(String rel) {
         if (rel == null || rel.isEmpty() || rel.startsWith("/") || rel.contains("\\") || rel.contains(":") || rel.contains("\0")) return false;
         for (String bit : rel.split("/")) if (bit.isEmpty() || bit.equals("..") || bit.equals(".")) return false;
-        Path p = Config.UD.resolve(rel).normalize();
-        return p.startsWith(Config.UD.normalize());
+        Path p = Config.ud().resolve(rel).normalize();
+        return p.startsWith(Config.ud().normalize());
     }
 
     static boolean skip(Path f) {

@@ -41,7 +41,7 @@ public final class WatermarkServiceImpl implements WatermarkService {
         if (body.containsKey(Keys.FOLDER)) next.put(Keys.FOLDER, U.str(body, Keys.FOLDER).strip());
         if (body.containsKey(Keys.PLACE)) next.put(Keys.PLACE, body.get(Keys.PLACE));
         if (body.containsKey(Keys.PLACES)) next.put(Keys.PLACES, body.get(Keys.PLACES) == null ? U.obj() : body.get(Keys.PLACES));
-        Store.WATERMARKS.put(U.str(next, Keys.ID), next);
+        Store.putWatermark(U.str(next, Keys.ID), next);
         WatermarkDao.save(next);
         return Resp.ok(Brand.out(next));
     }
@@ -69,7 +69,7 @@ public final class WatermarkServiceImpl implements WatermarkService {
     }
 
     @Override public Resp delete(Map<String, Object> w) {
-        Store.WATERMARKS.remove(U.str(w, Keys.ID));   // into Recently deleted
+        Store.removeWatermark(U.str(w, Keys.ID));   // into Recently deleted
         WatermarkDao.toBin(w);
         return Resp.ok(U.obj(Keys.OK, true));
     }

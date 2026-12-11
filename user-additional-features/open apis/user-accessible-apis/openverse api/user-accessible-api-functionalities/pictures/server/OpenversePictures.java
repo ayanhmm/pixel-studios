@@ -1,8 +1,8 @@
 package pixelstudios.addons.openapis.openverse.pictures;
 
+import pixelstudios.catalog.api.CatalogFiles;
 import pixelstudios.addons.openapis.api.OpenApiKeys;
 import pixelstudios.util.Keys;
-import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.openapis.openverse.Openverse;
 import pixelstudios.catalog.Images;
@@ -99,7 +99,7 @@ final class OpenversePictures {
             Net.copyCapped(r.body(), tmp, limit, "over " + (limit / 1_000_000) + " MB");
             synchronized (Store.LOCK) {
                 String name = U.str(o, Keys.TITLE).length() > 80 ? U.str(o, Keys.TITLE).substring(0, 80) : U.str(o, Keys.TITLE);
-                String saved = svg ? Images.saveSvg(CatalogDao.libraryPictures(), Files.readString(tmp), name) : Images.save(tmp, "x" + ext, "library", name, 2048);
+                String saved = svg ? Images.saveSvg(CatalogFiles.get().libraryPictures(), Files.readString(tmp), name) : Images.save(tmp, "x" + ext, "library", name, 2048);
                 Map<String, Object> img = MediaStore.addImage(name, saved, "openverse", tags);
                 for (String k : List.of("license", "license_url", "creator", "landing")) img.put(k, o.get(k));
                 img.put(OpenApiKeys.LICENSE_NAME, U.str(o, OpenApiKeys.LICENSE).toUpperCase(Locale.ROOT) + (U.str(o, OpenApiKeys.LICENSE_VERSION).isEmpty() ? "" : " " + U.str(o, OpenApiKeys.LICENSE_VERSION)));

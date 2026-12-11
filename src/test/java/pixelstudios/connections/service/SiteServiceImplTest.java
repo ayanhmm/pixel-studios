@@ -23,6 +23,6 @@ public final class SiteServiceImplTest {
         check(Files.isRegularFile(SiteDao.file("unit-site")), "and in its file");
         eq((long) sites.remove("no-such-site").status(), 400L);
         eq((long) sites.saveWatermarks("no-such-site", U.obj()).status(), 404L);
-        Store.CUSTOM_SITES.remove("unit-site");
+        Store.removeCustomSite("unit-site");
     }
 }

@@ -113,7 +113,7 @@ public final class Videos {
     public static Map<String, Object> add(String name, Map<String, Object> made, String source, List<Object> tags) {
         Map<String, Object> e = U.obj(Keys.ID, U.newId("vid"), Keys.NAME, name, Keys.SOURCE, source, Keys.TAGS, tags, Keys.CREATED, U.stamp());
         e.putAll(made);
-        Store.VIDEOS.put(U.str(e, Keys.ID), e);
+        Store.putVideo(U.str(e, Keys.ID), e);
         save(e);
         return e;
     }
@@ -145,7 +145,7 @@ public final class Videos {
                 if (!U.truthy(x, Keys.NAME) && !Store.VIDEOS.containsKey(U.str(x, Keys.VIDEO))) return "each video card needs a name";
                 if (U.str(x, Keys.NAME).strip().length() > 60 || U.str(x, Keys.NOTES).length() > 1000) return "a video card's name is at most 60 characters and its notes 1,000";   // (2026-12-02 #20d) as image cards
                 if (U.truthy(x, Keys.VIDEO) && !Store.VIDEOS.containsKey(U.str(x, Keys.VIDEO))) return "no video '" + U.str(x, Keys.VIDEO) + "' in Catalog → Videos";
-                if (x.get(Keys.GEN) != null) { String bad = CatalogNeeds.generation.specError(x.get(Keys.GEN), "video", ""); if (bad != null) return bad; }
+                if (x.get(Keys.GEN) != null) { String bad = CatalogNeeds.generation().specError(x.get(Keys.GEN), "video", ""); if (bad != null) return bad; }
             } else if (!Store.VIDEOS.containsKey(String.valueOf(o)) && !String.valueOf(o).startsWith("v-")) return "no video '" + o + "' in Catalog → Videos";
         }
         return null;
@@ -165,7 +165,7 @@ public final class Videos {
                 c.put(Keys.NAME, U.truthy(x, Keys.NAME) ? U.str(x, Keys.NAME).strip() : U.str(Store.VIDEOS.get(U.str(x, Keys.VIDEO)), Keys.NAME));
                 c.put(Keys.NOTES, U.str(x, Keys.NOTES));
                 c.put(Keys.VIDEO, U.str(x, Keys.VIDEO));
-                if (x.containsKey(Keys.GEN)) { if (x.get(Keys.GEN) == null) c.remove(Keys.GEN); else c.put(Keys.GEN, CatalogNeeds.generation.cleanSpec(x.get(Keys.GEN), U.map(c.get(Keys.GEN)))); }   // got from a prompt (Generate)
+                if (x.containsKey(Keys.GEN)) { if (x.get(Keys.GEN) == null) c.remove(Keys.GEN); else c.put(Keys.GEN, CatalogNeeds.generation().cleanSpec(x.get(Keys.GEN), U.map(c.get(Keys.GEN)))); }   // got from a prompt (Generate)
                 out.add(c);
             } else {
                 String id = String.valueOf(o);

@@ -116,7 +116,7 @@ public final class GenerateRun {
             } else {
                 card.put(Keys.LIBRARY, id);   // which of your images it is
                 if (U.truthy(kept, Keys.VARIANT)) card.put(Keys.VARIANT, U.str(kept, Keys.VARIANT)); else card.remove(Keys.VARIANT);   // (2026-12-03) its no-background variant
-                Story.setPicture(new Story.Owner(isReel ? owner : null, isReel ? null : owner), card, Config.UD.resolve(U.str(kept, Keys.FILE)), Path.of(U.str(kept, Keys.FILE)).getFileName().toString());
+                Story.setPicture(new Story.Owner(isReel ? owner : null, isReel ? null : owner), card, Config.ud().resolve(U.str(kept, Keys.FILE)), Path.of(U.str(kept, Keys.FILE)).getFileName().toString());
             }
             if (isReel) StoreChanges.touchReel(owner);
             return Resp.ok(U.obj(Keys.ID, id, Keys.NAME, U.str(kept, Keys.NAME), Keys.CARD, U.str(card, Keys.ID), AiKeys.PASSED, passed, AiKeys.ATTEMPTS, attempts));

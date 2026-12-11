@@ -37,7 +37,7 @@ public final class Bin {
             for (Path p : paths) {
                 if (p == null) continue;
                 Path abs = p.toAbsolutePath().normalize();
-                Path root = Config.UD.toAbsolutePath().normalize(), bin = dir().toAbsolutePath().normalize();
+                Path root = Config.ud().toAbsolutePath().normalize(), bin = dir().toAbsolutePath().normalize();
                 if (!abs.startsWith(root) || abs.equals(root) || abs.startsWith(bin) || bin.startsWith(abs) || !Files.exists(abs)) continue;   // only things inside user-data, never a folder holding the bin
                 String rel = Store.udRel(abs);
                 if (moved.contains(rel)) continue;
@@ -68,7 +68,7 @@ public final class Bin {
     }
 
     /** A file named by its path inside user-data/, or null when there's none. */
-    public static Path ud(String rel) { return rel == null || rel.isBlank() ? null : Config.UD.resolve(rel); }
+    public static Path ud(String rel) { return rel == null || rel.isBlank() ? null : Config.ud().resolve(rel); }
 
 
     public static List<Map<String, Object>> items() {

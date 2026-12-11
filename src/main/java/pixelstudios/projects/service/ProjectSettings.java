@@ -71,7 +71,7 @@ final class ProjectSettings {
         if (p.get(Keys.FOLDER) instanceof String f && !f.trim().isEmpty() && !U.list(Store.LAYOUT.get(Keys.FOLDERS)).contains(f.trim())) {
             List<Object> names = new ArrayList<>(U.list(Store.LAYOUT.get(Keys.FOLDERS)));
             names.add(f.trim());
-            Store.LAYOUT.put(Keys.FOLDERS, names);
+            Store.putLayout(Keys.FOLDERS, names);
             Store.saveLayout();
         }
     }

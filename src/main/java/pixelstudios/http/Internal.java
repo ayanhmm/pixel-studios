@@ -14,7 +14,9 @@ public final class Internal {
     }
 
     /** The studio's routes; set when it starts. */
-    public static Routes studio;
+    private static Routes studio;
+
+    public static void use(Routes routes) { studio = routes; }
 
     public static Resp call(String method, Map<String, Object> body, String... parts) throws IOException {
         return studio.answer(new Req(method, List.of(parts), body, new byte[0], null, ""));

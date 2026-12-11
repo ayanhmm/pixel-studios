@@ -33,7 +33,7 @@ public final class AddOnData {
     }
     /** The user-data paths (relative, "/") under which an installed add-on's backed-up catalog may be written back. */
     public static List<String> backupRels() {
-        Path ud = Config.UD.toAbsolutePath().normalize();
+        Path ud = Config.ud().toAbsolutePath().normalize();
         List<String> out = new ArrayList<>();
         for (Path p : backupDirs()) { Path n = p.toAbsolutePath().normalize(); if (n.startsWith(ud) && !n.equals(ud)) out.add(ud.relativize(n).toString().replace('\\', '/') + "/"); }
         return out;
@@ -41,7 +41,7 @@ public final class AddOnData {
     /** (2026-12-08) The top folders of user-data the installed add-ons keep their files in (from what they serve), e.g. "film-editor". */
     public static java.util.Set<String> dataRoots() {
         java.util.Set<String> out = new java.util.TreeSet<>();
-        Path ud = Config.UD.toAbsolutePath().normalize();
+        Path ud = Config.ud().toAbsolutePath().normalize();
         for (AddOns.AddOn a : AddOns.ON.values()) if (a.server() != null && a.problem() == null)
             for (Path p : a.server().served().values()) {
                 Path n = p.toAbsolutePath().normalize();

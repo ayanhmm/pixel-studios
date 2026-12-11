@@ -7,7 +7,7 @@ be used stops the start, naming the file and the field. Every outside web addres
 
 ## Classes
 
-- `Config`: the folders, and what the config files say (`get`, `BUILTIN_SITES`, `siteLimits`, `siteWatermarks`, `providers`).
+- `Config`: the folders and the port (`app()`, `ud()`, `port()`…), and what the config files say (`get`, `BUILTIN_SITES`, `siteLimits`, `siteWatermarks`, `providers`).
 - `ConfigRegistry`: loads every file once, the studio's first, then the add-ons' in folder order.
 - `ConfigFolder`: one configs folder with its overrides over it.
 - `ConfigObject`: reads a JSON object field by field, with errors naming the file and field.

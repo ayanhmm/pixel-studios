@@ -45,7 +45,7 @@ public final class Scenes {
     /** Suggestions shown in the page (voices, templates, music moods, camera moves, languages). */
     public static synchronized Map<String, Object> options() {
         if (options == null) {
-            options = StoreFiles.readJson(Config.OPTIONS.resolve("render-options.json"), new LinkedHashMap<>());
+            options = StoreFiles.readJson(Config.options().resolve("render-options.json"), new LinkedHashMap<>());
             options.remove(Keys._NOTE);
         }
         return options;

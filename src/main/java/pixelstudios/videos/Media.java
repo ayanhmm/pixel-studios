@@ -142,7 +142,7 @@ public final class Media {
         if (move) Files.move(src, incoming, StandardCopyOption.REPLACE_EXISTING);
         else Files.copy(src, incoming, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
         if (U.truthy(clip, Keys.ORIGINAL)) {   // a new video for this clip replaces its old one
-            Path old = Config.UD.resolve(U.str(clip, Keys.ORIGINAL));
+            Path old = Config.ud().resolve(U.str(clip, Keys.ORIGINAL));
             if (Files.exists(old) && !old.toAbsolutePath().normalize().equals(src.toAbsolutePath().normalize()))
                 Bin.put(Keys.FILE, "A replaced video of “" + U.str(reel, Keys.TITLE) + "”", List.of(old), U.obj(Keys.REEL, U.str(reel, Keys.ID), Keys.CLIP, U.str(clip, Keys.ID)));
         }
@@ -194,7 +194,7 @@ public final class Media {
             reel = Store.REELS.get(rid);
             clip = reel == null ? null : Records.findClip(reel, cid);
             if (clip == null || !U.truthy(clip, Keys.ORIGINAL)) return;
-            src = Config.UD.resolve(U.str(clip, Keys.ORIGINAL));
+            src = Config.ud().resolve(U.str(clip, Keys.ORIGINAL));
         }
         double d = Probe.duration(src);
         int[] wh = dims(src);

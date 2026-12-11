@@ -1,7 +1,7 @@
 package pixelstudios.projects;
 
+import pixelstudios.videos.api.VideoFiles;
 import pixelstudios.util.Keys;
-import pixelstudios.store.dao.VideoDao;
 import pixelstudios.catalog.Story;
 import pixelstudios.catalog.Images;
 import pixelstudios.templates.TemplateNeeds;
@@ -87,12 +87,12 @@ public final class ToProject {
     /** An image card's own picture, kept in the video's folder, moves to the project's (a Catalog picture stays). */
     public static void movePicture(Map<String, Object> reel, Map<String, Object> p, Map<String, Object> card) throws IOException {
         Path pic = Images.owned(U.str(card, Keys.IMAGE));
-        if (pic == null || !Files.isRegularFile(pic) || !pic.startsWith(VideoDao.dir(reel).toAbsolutePath().normalize())) return;
+        if (pic == null || !Files.isRegularFile(pic) || !pic.startsWith(VideoFiles.get().dir(reel).toAbsolutePath().normalize())) return;
         Path dir = new Story.Owner(null, p).dir();
         Files.createDirectories(dir);
         Path to = dir.resolve(pic.getFileName().toString());
         for (int k = 2; Files.exists(to); k++) to = dir.resolve(k + "-" + pic.getFileName());
         Files.move(pic, to);
-        card.put(Keys.IMAGE, Config.UD.toAbsolutePath().normalize().relativize(to.toAbsolutePath().normalize()).toString().replace('\\', '/'));
+        card.put(Keys.IMAGE, Config.ud().toAbsolutePath().normalize().relativize(to.toAbsolutePath().normalize()).toString().replace('\\', '/'));
     }
 }

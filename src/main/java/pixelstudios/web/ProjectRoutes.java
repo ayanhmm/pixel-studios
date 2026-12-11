@@ -7,8 +7,12 @@ import java.util.Map;
 
 /** Projects: new and edit. */
 public final class ProjectRoutes {
-    /** Set by app.Main. */
-    public static ProjectService service;
+    private static ProjectService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(ProjectService service) {
+        ProjectRoutes.service = service;
+    }
 
     public static Resp projects(Req q) {
         Map<String, Object> body = q.body();

@@ -21,7 +21,7 @@ public final class CaptionServiceImpl implements CaptionService {
     /** (code review 2026-12-02 #8) into Recently deleted. */
     @Override public Resp remove(Map<String, Object> reel) {
         Map<String, Object> cap = U.map(reel.get(Keys.CAPTIONED));
-        if (U.truthy(cap, Keys.FILE)) Bin.put(Keys.FILE, "Captioned version of “" + U.str(reel, Keys.TITLE) + "”", List.of(Config.UD.resolve(U.str(cap, Keys.FILE))), U.obj(Keys.REEL, U.str(reel, Keys.ID)));
+        if (U.truthy(cap, Keys.FILE)) Bin.put(Keys.FILE, "Captioned version of “" + U.str(reel, Keys.TITLE) + "”", List.of(Config.ud().resolve(U.str(cap, Keys.FILE))), U.obj(Keys.REEL, U.str(reel, Keys.ID)));
         reel.remove(Keys.CAPTIONED);
         StoreSaves.saveReel(reel);
         return Resp.ok(Model.reelOut(reel));

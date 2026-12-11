@@ -1,9 +1,9 @@
 package pixelstudios.addons.openapis.commons.pictures;
 
+import pixelstudios.catalog.api.CatalogFiles;
 import pixelstudios.addons.openapis.commons.CommonsSettings;
 import pixelstudios.addons.openapis.api.OpenApiKeys;
 import pixelstudios.util.Keys;
-import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.openapis.commons.Commons;
 import pixelstudios.catalog.Images;
@@ -73,7 +73,7 @@ final class CommonsPictures {
             long limit = svg ? Images.SVG_MAX : MAX_BYTES;
             Net.copyCapped(r.body(), tmp, limit, "over " + (limit / 1_000_000) + " MB");
             synchronized (Store.LOCK) {
-                String saved = svg ? Images.saveSvg(CatalogDao.libraryPictures(), Files.readString(tmp), U.str(o, Keys.NAME))   // its code, cleaned
+                String saved = svg ? Images.saveSvg(CatalogFiles.get().libraryPictures(), Files.readString(tmp), U.str(o, Keys.NAME))   // its code, cleaned
                         : Images.save(tmp, "x" + ext, "library", U.str(o, Keys.NAME), 2048);
                 Map<String, Object> img = MediaStore.addImage(U.str(o, Keys.NAME), saved, "commons", tags);
                 for (String k : List.of("license", "license_name", "license_url", "creator", "credit", "landing")) img.put(k, o.get(k));

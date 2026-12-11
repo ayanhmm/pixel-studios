@@ -1,10 +1,10 @@
 package pixelstudios.catalog;
 
+import pixelstudios.videos.api.VideoFiles;
 import pixelstudios.catalog.api.CatalogKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.store.dao.CatalogDao;
-import pixelstudios.store.dao.VideoDao;
 import pixelstudios.store.SiteData;
 import java.util.ArrayList;
 import pixelstudios.util.FileTypes;
@@ -68,7 +68,7 @@ public final class Images {
      *  afresh), the one before kept in media/images/originals/ (edited {previous, at, times}: undo puts it back), its
      *  old file gone, its measurements and crop dropped (it's measured again). */
     public static void replaceSvg(Map<String, Object> e, String svg) throws IOException {
-        Path lib = CatalogDao.libraryPictures(), old = Config.UD.resolve(U.str(e, Keys.FILE));
+        Path lib = CatalogDao.libraryPictures(), old = Config.ud().resolve(U.str(e, Keys.FILE));
         String saved = saveSvg(lib, svg, U.str(e, Keys.NAME));   // checked and cleaned like any SVG code
         String stem = old.getFileName().toString().replaceFirst("(?i)\\.svg$", "");
         if (stem.length() > 40) stem = U.head(stem, 40).strip();   // (a file name is at most 60: the date must fit)
@@ -82,7 +82,7 @@ public final class Images {
     }
 
     public static void crop(Map<String, Object> e, double x, double y, double w, double h) throws IOException {
-        Path file = Config.UD.resolve(U.str(e, Keys.FILE)), keep = CatalogDao.originals().resolve(file.getFileName());
+        Path file = Config.ud().resolve(U.str(e, Keys.FILE)), keep = CatalogDao.originals().resolve(file.getFileName());
         Files.createDirectories(keep.getParent());
         if (!Files.exists(keep)) Files.copy(file, keep);
         if (U.str(e, Keys.FILE).toLowerCase(Locale.ROOT).endsWith(".png")) {
@@ -203,13 +203,13 @@ public final class Images {
     /** A picture this app saved, as a path (only inside the folders it saves pictures in), or null. */
     public static Path owned(String udPath) {
         if (udPath == null || udPath.isEmpty()) return null;
-        Path p = Config.UD.resolve(udPath).toAbsolutePath().normalize();
+        Path p = Config.ud().resolve(udPath).toAbsolutePath().normalize();
         return pictureRoots().stream().noneMatch(r -> p.startsWith(r.toAbsolutePath().normalize())) || !EXT.contains(FileTypes.ext(p)) ? null : p;
     }
 
     /** Where the app keeps pictures: images/, watermark pictures, site icons, and story pictures inside a video's folder. */
     public static List<Path> pictureRoots() {
-        return List.of(CatalogDao.picturesDir(), Brand.picturesDir(), SiteData.iconsDir(), VideoDao.root(), Videos.filesDir());   // a catalog video's still too
+        return List.of(CatalogDao.picturesDir(), Brand.picturesDir(), SiteData.iconsDir(), VideoFiles.get().root(), Videos.filesDir());   // a catalog video's still too
     }
 
     public static boolean served(Path p) { return SERVED.contains(FileTypes.ext(p).toLowerCase(Locale.ROOT)); }

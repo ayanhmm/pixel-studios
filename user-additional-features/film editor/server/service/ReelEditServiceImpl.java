@@ -56,7 +56,7 @@ public final class ReelEditServiceImpl implements ReelEditService {
                 Map<String, Object> project = Records.project(reel);
                 List<Map<String, Object>> rd = FilmReelDocument.ready(reel);
                 List<VideoBuild.Part> pts = new ArrayList<>();
-                for (Map<String, Object> c : rd) pts.add(new VideoBuild.Part(Config.UD.resolve(U.str(c, Keys.ORIGINAL)), Media.crop(project, reel, c), U.num(c, Keys.DURATION), Brand.effective(project, reel, c), U.map(c.get(Keys.EDIT))));
+                for (Map<String, Object> c : rd) pts.add(new VideoBuild.Part(Config.ud().resolve(U.str(c, Keys.ORIGINAL)), Media.crop(project, reel, c), U.num(c, Keys.DURATION), Brand.effective(project, reel, c), U.map(c.get(Keys.EDIT))));
                 Map<String, String> names = new HashMap<>();
                 Map<String, Double> lens = new HashMap<>();
                 for (FilmScene s : scenes) { names.put(s.cid(), s.name()); lens.put(s.cid(), s.len()); }

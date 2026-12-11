@@ -25,7 +25,7 @@ public final class Captions {
         Path dst = VideoDao.dir(reel).resolve("captioned-" + U.hex(3) + ext);
         Files.move(src, dst, StandardCopyOption.REPLACE_EXISTING);
         if (U.truthy(cap, Keys.FILE) && !U.str(cap, Keys.FILE).equals(UserData.relative(dst)))   // the one it replaces: into Recently deleted (2026-12-02)
-            Bin.put(Keys.FILE, "Captioned version of “" + U.str(reel, Keys.TITLE) + "”", List.of(Config.UD.resolve(U.str(cap, Keys.FILE))), U.obj(Keys.REEL, U.str(reel, Keys.ID)));
+            Bin.put(Keys.FILE, "Captioned version of “" + U.str(reel, Keys.TITLE) + "”", List.of(Config.ud().resolve(U.str(cap, Keys.FILE))), U.obj(Keys.REEL, U.str(reel, Keys.ID)));
         cap.put(Keys.FILE, UserData.relative(dst));
         cap.put(Keys.SITE, site);
         cap.put(Keys.STATUS, "ready");
@@ -51,8 +51,8 @@ public final class Captions {
     /** The file that's posted: the captioned version when it's there, chosen and current (and captions aren't off); otherwise final.mp4. */
     public static Path postFile(Map<String, Object> reel) {
         Map<String, Object> cap = U.map(reel.get(Keys.CAPTIONED));
-        if (!captionsOff(reel) && U.truthy(cap, Keys.USE) && U.truthy(cap, Keys.FILE) && !U.truthy(cap, Keys.STALE) && Files.isRegularFile(Config.UD.resolve(U.str(cap, Keys.FILE))))
-            return Config.UD.resolve(U.str(cap, Keys.FILE));
-        return Config.UD.resolve(U.str(reel, Keys.FINAL));
+        if (!captionsOff(reel) && U.truthy(cap, Keys.USE) && U.truthy(cap, Keys.FILE) && !U.truthy(cap, Keys.STALE) && Files.isRegularFile(Config.ud().resolve(U.str(cap, Keys.FILE))))
+            return Config.ud().resolve(U.str(cap, Keys.FILE));
+        return Config.ud().resolve(U.str(reel, Keys.FINAL));
     }
 }

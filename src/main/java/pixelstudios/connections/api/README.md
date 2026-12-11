@@ -8,6 +8,7 @@ The records of what is sent when a site is added or changed, and the interfaces 
 - `WatermarkArea`: a box where a site puts a watermark.
 - `SiteService`: add, change or remove a site, and save its watermarks.
 - `SiteExtrasService`: a site's limit, usage and icon, and an open API's Test.
+- `SiteFiles`: where the record of a site the owner added is on disk, for other features.
 - `ConnectionKeys`: names of the saved and sent fields only `connections` uses.
 
 ## Depends on
@@ -16,7 +17,7 @@ The records of what is sent when a site is added or changed, and the interfaces 
 
 ## Used by
 
-`connections`, `connections.service`, `connections.validation`, `web`.
+`app`, `bin.service`, `connections`, `connections.service`, `connections.validation`, `web`.
 
 ## Tests
 

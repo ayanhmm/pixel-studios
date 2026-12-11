@@ -118,7 +118,7 @@ public final class ModelTests {
     }
 
     static Map<String, Object> testTiming(Map<String, Object> e, Map<String, Object> body) throws IOException, InterruptedException {
-        Path sample = Config.APP.resolve("src/main/python/model-hosts/samples").resolve("hello.wav");
+        Path sample = Config.app().resolve("src/main/python/model-hosts/samples").resolve("hello.wav");
         HttpResponse<byte[]> r = post(e, "/timings", Files.readAllBytes(sample), "audio/wav", Map.of("X-Language", "en"), 300);
         if (r.statusCode() != 200) return U.obj(Keys.OK, false, Keys.MESSAGE, "/timings: " + errorText(r));
         Object v = Json.parse(new String(r.body(), StandardCharsets.UTF_8));
@@ -132,7 +132,7 @@ public final class ModelTests {
     /** A cut-out host's Test: the sample picture (a drawn apple on a soft background) sent to POST /cutout; a PNG with
      *  a see-through background must come back. */
     static Map<String, Object> testCutout(Map<String, Object> e) throws IOException, InterruptedException {
-        byte[] pic = Files.readAllBytes(Config.APP.resolve("src/main/python/model-hosts/samples").resolve("cutout-sample.jpg"));
+        byte[] pic = Files.readAllBytes(Config.app().resolve("src/main/python/model-hosts/samples").resolve("cutout-sample.jpg"));
         HttpResponse<byte[]> r = post(e, "/cutout", pic, "image/jpeg", Map.of(), 120);
         if (r.statusCode() != 200) return U.obj(Keys.OK, false, Keys.MESSAGE, "/cutout: " + errorText(r));
         Path f = LocalModels.testsDir().resolve(U.str(e, Keys.ID) + "-cutout.png");
@@ -143,7 +143,7 @@ public final class ModelTests {
     }
 
     static Map<String, Object> testRender(Map<String, Object> e) throws IOException, InterruptedException {
-        String html = Files.readString(Config.APP.resolve("src/main/python/model-hosts/samples").resolve("scene.html"));
+        String html = Files.readString(Config.app().resolve("src/main/python/model-hosts/samples").resolve("scene.html"));
         byte[] req = Json.write(U.obj(Keys.HTML, html, Keys.WIDTH, 540L, Keys.HEIGHT, 960L, Keys.FPS, 24L, Keys.DURATION, 2L)).getBytes(StandardCharsets.UTF_8);
         HttpResponse<byte[]> r = post(e, "/render", req, "application/json", Map.of(), 600);
         if (r.statusCode() != 200) return U.obj(Keys.OK, false, Keys.MESSAGE, "/render: " + errorText(r));

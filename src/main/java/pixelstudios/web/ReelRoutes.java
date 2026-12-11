@@ -9,8 +9,12 @@ import java.util.Map;
 
 /** Videos and their clips. */
 public final class ReelRoutes {
-    /** Set by app.Main. */
-    public static VideoService service;
+    private static VideoService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(VideoService service) {
+        ReelRoutes.service = service;
+    }
 
 
     // ------------------------------------------------------------ videos (reels) and their clips

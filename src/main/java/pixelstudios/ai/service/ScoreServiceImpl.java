@@ -44,7 +44,7 @@ public final class ScoreServiceImpl implements ScoreService {
             return Resp.err(400, U.str(site, Keys.NAME) + " scores " + String.join(" and ", Config.siteMedia(site)) + ", not " + (medium.equals("image") ? "pictures" : medium.equals("audio") ? "sounds" : "videos") + ".");
         Map<String, Object> entry;
         if (local != null && U.str(local, Keys.ROLE).equals("score")) {
-            Path file = Config.UD.resolve(U.str(item, Keys.FILE));
+            Path file = Config.ud().resolve(U.str(item, Keys.FILE));
             String what = kind.equals("images") ? "image" : kind.equals("audio") ? "audio" : "video";
             Map<String, Object> ask = U.obj(Keys.KIND, what, Keys.TITLE, title, Keys.DESCRIPTION, description, Keys.TEXT, (title + (description.isBlank() ? "" : ". " + description)).strip(),
                     Keys.FILE, file.toString(), Keys.MIME, Scores.mime(file));

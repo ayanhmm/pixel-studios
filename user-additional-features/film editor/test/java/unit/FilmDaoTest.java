@@ -12,9 +12,9 @@ public final class FilmDaoTest {
     private FilmDaoTest() {}
 
     public static void run() {
-        eq(FilmDao.home().toString(), Config.UD.resolve("film-editor").toString());
-        eq(FilmDao.projectFile("fp-000001").toString(), Config.UD.resolve("film-editor/fp-000001/project.json").toString());
-        eq(FilmDao.media("video-r1").toString(), Config.UD.resolve("film-editor/video-r1/media").toString());
+        eq(FilmDao.home().toString(), Config.ud().resolve("film-editor").toString());
+        eq(FilmDao.projectFile("fp-000001").toString(), Config.ud().resolve("film-editor/fp-000001/project.json").toString());
+        eq(FilmDao.media("video-r1").toString(), Config.ud().resolve("film-editor/video-r1/media").toString());
         eq(FilmDao.url(FilmDao.frames("fp-000001").resolve("a.png")), "user-data/film-editor/fp-000001/frames/a.png");
         FilmDao.write(FilmDao.projectFile("fp-000001"), U.obj("name", "Kept"));
         eq(U.str(FilmDao.read(FilmDao.projectFile("fp-000001")), "name"), "Kept");

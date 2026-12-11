@@ -45,8 +45,8 @@ public final class ProjectServiceImpl implements ProjectService {
             if (!order.contains(U.str(p, Keys.ID))) order.add(U.str(p, Keys.ID));
         }
         for (String id : Store.PROJECTS.keySet()) if (!order.contains(id)) order.add(id);
-        Store.LAYOUT.put(Keys.FOLDERS, names);
-        Store.LAYOUT.put(Keys.ORDER, order);
+        Store.putLayout(Keys.FOLDERS, names);
+        Store.putLayout(Keys.ORDER, order);
         Store.saveLayout();
         return Resp.ok(U.obj(Keys.FOLDERS, ProjectFolders.all(), Keys.ORDER, order));
     }
@@ -68,7 +68,7 @@ public final class ProjectServiceImpl implements ProjectService {
         }
         Map<String, Object> before = Json.copy(p);   // what its existing videos have been using
         ProjectSettings.apply(p, body);
-        Store.PROJECTS.put(pid, p);
+        Store.putProject(pid, p);
         StoreSaves.saveProject(p);
         int kept = before.containsKey(Keys.ID) ? Model.freezeForVideos(before, p) : 0;   // existing videos keep their settings; new ones get the new defaults
         return Resp.ok(answer(p, kept));
@@ -85,7 +85,7 @@ public final class ProjectServiceImpl implements ProjectService {
     @Override public Resp delete(String pid) {
         for (Map<String, Object> r : Store.REELS.values())
             if (U.str(r, Keys.PROJECT).equals(pid)) return Resp.err(400, "Delete this project's reels first.");
-        Map<String, Object> gone = Store.PROJECTS.remove(pid);
+        Map<String, Object> gone = Store.removeProject(pid);
         if (gone != null) {
             List<Path> files = new ArrayList<>(java.util.Arrays.asList(ProjectDao.file(pid), Images.picture(U.str(gone, Keys.PICTURE))));   // into Recently deleted
             for (Map<String, Object> x : U.maps(gone.get(Keys.IMAGES))) files.add(Images.picture(U.str(x, Keys.IMAGE)));
@@ -101,7 +101,7 @@ public final class ProjectServiceImpl implements ProjectService {
         try {
             Map<String, Object> before = Json.copy(p);   // its existing videos keep the template they had
             Map<String, Object> tpl = U.map(p.get(Keys.YT_THUMB));
-            String saved = Images.save(Config.UD.resolve(U.str(img, Keys.FILE)), U.str(img, Keys.FILE), "thumbs", U.str(p, Keys.NAME) + " template", 1920);
+            String saved = Images.save(Config.ud().resolve(U.str(img, Keys.FILE)), U.str(img, Keys.FILE), "thumbs", U.str(p, Keys.NAME) + " template", 1920);
             if (!Model.hasVideos(p)) Images.delete(U.str(tpl, Keys.IMAGE));
             tpl.put(Keys.IMAGE, saved);
             if (!tpl.containsKey(Keys.AUTO)) tpl.put(Keys.AUTO, true);

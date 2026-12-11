@@ -32,11 +32,11 @@ public final class VoiceServiceImpl implements VoiceService {
     }
 
     @Override public Resp preview(Map<String, Object> plan) throws IOException, InterruptedException {
-        Autotune.FOUND.set(new ArrayList<>());
+        Autotune.noteKeys();
         try {
             Path out = VoiceRenderChain.render(plan);
-            return Resp.ok(U.obj(Keys.URL, StudioFiles.url(out), Keys.DURATION, Probe.duration(out), Keys.KEYS, new ArrayList<Object>(Autotune.FOUND.get())));   // the keys autotune found
-        } finally { Autotune.FOUND.remove(); }
+            return Resp.ok(U.obj(Keys.URL, StudioFiles.url(out), Keys.DURATION, Probe.duration(out), Keys.KEYS, new ArrayList<Object>(Autotune.keysFound())));   // the keys autotune found
+        } finally { Autotune.stopNoting(); }
     }
 
     @Override public Resp save(Map<String, Object> body) throws IOException, InterruptedException { return VoiceSaving.save(body); }

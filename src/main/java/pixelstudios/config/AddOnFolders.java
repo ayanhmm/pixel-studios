@@ -17,7 +17,7 @@ public final class AddOnFolders {
     /** Where they live (tests point it elsewhere: PIXEL_STUDIOS_ADDONS). */
     public static Path dir() {
         String env = System.getenv("PIXEL_STUDIOS_ADDONS");
-        return env != null && !env.isBlank() ? Path.of(env) : Config.APP.resolve("user-additional-features");
+        return env != null && !env.isBlank() ? Path.of(env) : Config.app().resolve("user-additional-features");
     }
     /** The folders that are add-ons, only in their proper places: directly in user-additional-features/ with an
      *  addon.json; or, where such an add-on names a folder of its own in "holds" (user-accessible-…), directly in that

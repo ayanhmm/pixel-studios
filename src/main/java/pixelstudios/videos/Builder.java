@@ -70,7 +70,7 @@ public final class Builder {
     }
 
     private static void loop() {
-        U.ON_START.set((pr) -> { Builds.process = pr; if (Builds.cancelled) pr.destroy(); });   // ffmpeg's process, so a running build can be stopped (at once, if Cancel came first)
+        U.onStart((pr) -> { Builds.process = pr; if (Builds.cancelled) pr.destroy(); });   // ffmpeg's process, so a running build can be stopped (at once, if Cancel came first)
         while (true) {
             Path job = next();
             if (job == null) {

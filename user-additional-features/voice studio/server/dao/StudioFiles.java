@@ -48,7 +48,7 @@ public final class StudioFiles {
         Map<String, Object> a;
         synchronized (Store.LOCK) { a = Store.AUDIO.get(U.str(x, Keys.AUDIO)); }
         if (a == null) throw new IllegalArgumentException("There's no audio '" + U.str(x, Keys.AUDIO) + "' in Catalog → Audios.");
-        return Config.UD.resolve(U.str(a, Keys.FILE));
+        return Config.ud().resolve(U.str(a, Keys.FILE));
     }
 
     /** The studio's working files older than a day: takes and previews nobody saved. */

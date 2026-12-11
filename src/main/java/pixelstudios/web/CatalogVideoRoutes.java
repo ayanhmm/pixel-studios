@@ -10,8 +10,12 @@ import java.util.List;
 public final class CatalogVideoRoutes {
     private CatalogVideoRoutes() {}
 
-    /** Set by app.Main. */
-    public static CatalogVideoService service;
+    private static CatalogVideoService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(CatalogVideoService service) {
+        CatalogVideoRoutes.service = service;
+    }
 
     // ------------------------------------------------------------ bringing videos in (outside the lock)
     static Resp upload(Req q) {

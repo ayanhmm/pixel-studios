@@ -9,8 +9,12 @@ import java.util.List;
 public final class CardRoutes {
     private CardRoutes() {}
 
-    /** Set by app.Main. */
-    public static VideoCardService service;
+    private static VideoCardService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(VideoCardService service) {
+        CardRoutes.service = service;
+    }
 
     /** /reels/<rid>/videos… and /projects/<pid>/videos… (cards). Under the lock. */
     public static Resp route(Req q) {

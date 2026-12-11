@@ -1,8 +1,8 @@
 package pixelstudios.projects.service;
 
+import pixelstudios.videos.api.VideoFiles;
 import pixelstudios.projects.api.ProjectKeys;
 import pixelstudios.util.Keys;
-import pixelstudios.store.dao.VideoDao;
 import pixelstudios.http.Resp;
 import pixelstudios.catalog.Story;
 import pixelstudios.catalog.Cards;
@@ -53,7 +53,7 @@ public final class ToProjectServiceImpl implements ToProjectService {
             for (Map<String, Object> c : U.maps(reel.get(Keys.CLIPS))) if (ToProject.swap(c, kind, card, same)) StoreSaves.saveClip(reel, c);
             if (kind.equals("images")) {
                 Path pic = Images.owned(U.str(card, Keys.IMAGE));
-                if (pic != null && !pic.startsWith(VideoDao.dir(reel).toAbsolutePath().normalize())) pic = null;   // only its own picture
+                if (pic != null && !pic.startsWith(VideoFiles.get().dir(reel).toAbsolutePath().normalize())) pic = null;   // only its own picture
                 Bin.put(Keys.CARD, name, pic == null ? List.of() : List.of(pic), U.obj(Keys.OWNER, "reel", Keys.OWNER_ID, rid, Keys.CARD, new LinkedHashMap<>(card)));
             } else if (kind.equals("videos")) Bin.put("video-card", name, List.of(), U.obj(Keys.OWNER, "reel", Keys.OWNER_ID, rid, Keys.CARD, new LinkedHashMap<>(card)));
         } else {

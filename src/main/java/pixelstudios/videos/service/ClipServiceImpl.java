@@ -86,7 +86,7 @@ public final class ClipServiceImpl implements ClipService {
     @Override public Resp reveal(Map<String, Object> reel, Map<String, Object> body) throws IOException {
         String which = body.containsKey(Keys.WHAT) ? U.str(body, Keys.WHAT) : "final";
         Path target = switch (which) {
-            case "final" -> U.truthy(reel, Keys.FINAL) ? Config.UD.resolve(U.str(reel, Keys.FINAL)) : VideoDao.dir(reel);
+            case "final" -> U.truthy(reel, Keys.FINAL) ? Config.ud().resolve(U.str(reel, Keys.FINAL)) : VideoDao.dir(reel);
             case "downloads" -> VideoDao.downloads(reel);
             default -> VideoDao.dir(reel);
         };

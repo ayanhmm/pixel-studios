@@ -8,7 +8,7 @@ Where the film editor's files are (`user-data/film-editor/` for projects and bro
 
 ## Depends on
 
-The studio's `store`, `store.dao`, `config`.
+The studio's `store`, `store.dao`, `videos.api`, `config`.
 
 ## Used by
 

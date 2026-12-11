@@ -17,7 +17,7 @@ public final class BinDao {
     public static Path filesDir(String id) { return itemDir(id).resolve("files"); }
 
     /** The place under user-data/ a deleted file had. */
-    public static Path original(String relative) { return Config.UD.resolve(relative); }
+    public static Path original(String relative) { return Config.ud().resolve(relative); }
 
     /** The voice studio's "your voices". */
     public static Path voicePresetsFile() { return SettingsDao.file().getParent().resolve("voice-studio-voices.json"); }

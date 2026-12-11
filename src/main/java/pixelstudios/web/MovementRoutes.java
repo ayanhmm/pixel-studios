@@ -9,8 +9,12 @@ import java.util.List;
 public final class MovementRoutes {
     private MovementRoutes() {}
 
-    /** app.Main fills this in before anything runs. */
-    public static MovementService movements;
+    private static MovementService movements;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(MovementService movements) {
+        MovementRoutes.movements = movements;
+    }
 
     public static Resp route(Req q) {
         List<String> p = q.parts();

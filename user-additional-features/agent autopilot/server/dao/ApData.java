@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot.dao;
 
+import java.util.Collections;
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.addons.autopilot.api.ToolGroup;
 import pixelstudios.util.Keys;
@@ -37,9 +38,9 @@ public final class ApData {
     public static Path dir() {
         String env = System.getenv("PIXEL_STUDIOS_AUTOPILOT_DATA");
         if (env != null && !env.isBlank()) return Path.of(env);
-        Path real = Config.APP.resolve("user-data").toAbsolutePath().normalize();
-        if (Config.UD.toAbsolutePath().normalize().equals(real)) return AddOns.folder("agent-autopilot").resolve("user-data").resolve("autopilot");
-        return Config.UD.resolve("autopilot");
+        Path real = Config.app().resolve("user-data").toAbsolutePath().normalize();
+        if (Config.ud().toAbsolutePath().normalize().equals(real)) return AddOns.folder("agent-autopilot").resolve("user-data").resolve("autopilot");
+        return Config.ud().resolve("autopilot");
     }
 
     public static Map<String, Object> read(String name) {
@@ -153,13 +154,14 @@ public final class ApData {
 
     // ------------------------------------------------------------ settings
     public static final List<String> JOBS = List.of("talking", "writing", "reading", "pictures", "summarising");
-    public static final Map<String, String> JOB_NAMES = new LinkedHashMap<>();
+    private static final Map<String, String> jobNames = new LinkedHashMap<>();
+    public static final Map<String, String> JOB_NAMES = Collections.unmodifiableMap(jobNames);
     static {
-        JOB_NAMES.put(AutopilotKeys.TALKING, "Talking and planning");
-        JOB_NAMES.put(AutopilotKeys.WRITING, "Writing video documents");
-        JOB_NAMES.put(AutopilotKeys.READING, "Reading and checking");
-        JOB_NAMES.put(AutopilotKeys.PICTURES, "Looking at pictures");
-        JOB_NAMES.put(AutopilotKeys.SUMMARISING, "Summarising");
+        jobNames.put(AutopilotKeys.TALKING, "Talking and planning");
+        jobNames.put(AutopilotKeys.WRITING, "Writing video documents");
+        jobNames.put(AutopilotKeys.READING, "Reading and checking");
+        jobNames.put(AutopilotKeys.PICTURES, "Looking at pictures");
+        jobNames.put(AutopilotKeys.SUMMARISING, "Summarising");
     }
 
     /** settings.json with every default filled in: jobs {job: ["provider/model", …]}, permissions {group or tool: allowed |

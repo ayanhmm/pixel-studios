@@ -61,7 +61,7 @@ public final class AutopilotServiceImpl implements AutopilotService {
         for (ApRouter.Pick p : ApRouter.allPicks()) models.add(U.obj(AutopilotKeys.PM, p.pm(), Keys.LABEL, ApRouter.label(p), AutopilotKeys.PAID, p.paid(), Keys.LOCAL, ApData.local(p.provider()),
                 AutopilotKeys.VISION, U.truthy(p.model(), AutopilotKeys.VISION), AutopilotKeys.TOOLS, !p.model().containsKey(AutopilotKeys.TOOLS) || U.truthy(p.model(), AutopilotKeys.TOOLS), AutopilotKeys.READY, ApData.local(p.provider()) || ApData.hasKey(U.str(p.provider(), Keys.ID))));
         return U.obj(Keys.SETTINGS, s, AutopilotKeys.PROVIDERS, providers, Keys.PRESETS, presets(), AutopilotKeys.TOOLS, tools, AutopilotKeys.GROUPS, groups, Keys.JOBS, jobs, AutopilotKeys.HIDDEN_PAGE, ApPageRunner.status(), Keys.MODELS, models,
-                AutopilotKeys.CHATS, ApChat.list(), AutopilotKeys.RUNNING, ApChat.running, AutopilotKeys.PAGE_JOBS, ApPageJobs.waitingJobs(),
+                AutopilotKeys.CHATS, ApChat.list(), AutopilotKeys.RUNNING, ApChat.running(), AutopilotKeys.PAGE_JOBS, ApPageJobs.waitingJobs(),
                 AutopilotKeys.TODAY, U.obj(AutopilotKeys.TOKENS, ApData.tokensToday(), AutopilotKeys.COST, ApData.spentToday()), Keys.DATA, ApData.dir().toString(), AutopilotKeys.RULES, ApData.rules());
     }
 

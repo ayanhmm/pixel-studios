@@ -51,7 +51,7 @@ public final class ClipExport {
                 int n = clips.indexOf(c) + 1;
                 dst = freeName(dir, title + " - clip " + n + fast);
                 made = dir.resolve("." + U.hex(6) + ".mp4");
-                parts = List.of(new VideoBuild.Part(Config.UD.resolve(U.str(c, Keys.ORIGINAL)), Media.crop(project, reel, c), U.num(c, Keys.DURATION),
+                parts = List.of(new VideoBuild.Part(Config.ud().resolve(U.str(c, Keys.ORIGINAL)), Media.crop(project, reel, c), U.num(c, Keys.DURATION),
                         Brand.effective(project, reel, c), new java.util.LinkedHashMap<>(U.map(c.get(Keys.EDIT)))));
                 size = Model.SIZES.get(Records.projectFormat(project));
                 if (AddOns.watermarks() == null && !parts.get(0).brand().isEmpty()) warning = "This copy has no watermark: the clip is set to carry one. " + AddOns.NO_WATERMARKS;
@@ -61,12 +61,12 @@ public final class ClipExport {
                 if (Brand.stale(reel)) return Resp.err(400, "The last build has no watermark. Rebuild first, so the copy has it.");
                 if (Brand.unmarked(reel)) warning = Brand.warning();
                 String name;
-                if (what.equals("final")) { src = Config.UD.resolve(U.str(reel, Keys.FINAL)); name = title; }
+                if (what.equals("final")) { src = Config.ud().resolve(U.str(reel, Keys.FINAL)); name = title; }
                 else {
                     Map<String, Object> b = U.map(U.map(reel.get(VideoKeys.FINAL_VERSIONS)).get(what));
                     Map<String, Object> v = Model.versions(project).stream().filter(x -> U.str(x, Keys.ID).equals(what)).findFirst().orElse(null);
                     if (!U.truthy(b, Keys.FILE) || v == null) return Resp.err(400, "That format isn't built yet. Rebuild first.");
-                    src = Config.UD.resolve(U.str(b, Keys.FILE));
+                    src = Config.ud().resolve(U.str(b, Keys.FILE));
                     name = title + " - " + U.str(v, Keys.NAME).replaceAll("[/\\\\:*?\"<>|\\p{Cntrl}]+", " ").strip();
                     Map<String, Object> post = U.map(reel.get(Keys.POST));   // (2026-12-08) the formats are built at Compile: the edit isn't in them
                     if (U.truthy(post, Keys.USE) && U.str(reel, Keys.FINAL).equals(U.str(post, Keys.FILE)))

@@ -101,10 +101,10 @@ public final class ApProp3dTools implements AddOns.Server, ApTools.Part {
             return job("movement3d", nm, "The movement waits for an Auto-pilot page to make it", U.clean(U.obj(Keys.MODEL, model, Keys.KIND, U.str(a, Keys.KIND), Keys.VALUES, a.get(Keys.VALUES))), a);
         }
         String file = U.str(a, Keys.FILE);
-        Path p = Config.UD.resolve(file).normalize();
-        if (file.isBlank() || !file.toLowerCase(java.util.Locale.ROOT).endsWith(".glb") || !p.startsWith(Config.UD.normalize()) || !Files.isRegularFile(p)) return ApTools.Out.err("file must be a .glb that is already in the studio's user data.");
+        Path p = Config.ud().resolve(file).normalize();
+        if (file.isBlank() || !file.toLowerCase(java.util.Locale.ROOT).endsWith(".glb") || !p.startsWith(Config.ud().normalize()) || !Files.isRegularFile(p)) return ApTools.Out.err("file must be a .glb that is already in the studio's user data.");
         if (Files.size(p) > 8_000_000) return ApTools.Out.err("A clip file is at most 8 MB.");
-        return job("movement3d", nm, "The clip waits for an Auto-pilot page to fit it", U.clean(U.obj(Keys.MODEL, model, Keys.FILE, Config.UD.normalize().relativize(p).toString(), Keys.ONCE, a.get(Keys.ONCE))), a);
+        return job("movement3d", nm, "The clip waits for an Auto-pilot page to fit it", U.clean(U.obj(Keys.MODEL, model, Keys.FILE, Config.ud().normalize().relativize(p).toString(), Keys.ONCE, a.get(Keys.ONCE))), a);
     }
 
     private static ApTools.Out job(String kind, String title, String say, Map<String, Object> spec, Map<String, Object> a) {

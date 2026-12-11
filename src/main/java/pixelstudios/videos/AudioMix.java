@@ -194,7 +194,7 @@ public final class AudioMix {
         StringBuilder mixIn = new StringBuilder("[a0]");
         int k = 0;
         for (Map<String, Object> t : ts) {
-            Path file = Config.UD.resolve(U.str(Store.AUDIO.get(U.str(t, Keys.ID)), Keys.FILE));
+            Path file = Config.ud().resolve(U.str(Store.AUDIO.get(U.str(t, Keys.ID)), Keys.FILE));
             if (U.truthy(t, Keys.LOOP)) inputs.addAll(List.of("-stream_loop", "-1"));
             inputs.addAll(List.of("-i", file.toString()));
             long delay = Math.round(U.num(t, Keys.START) * 1000);

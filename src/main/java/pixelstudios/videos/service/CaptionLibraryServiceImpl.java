@@ -34,13 +34,13 @@ public final class CaptionLibraryServiceImpl implements CaptionLibraryService {
         x.put(Keys.NAME, name);
         x.put(Keys.TEXT, text);
         if (body.containsKey(Keys.DEMO)) { if (U.truthy(body, Keys.DEMO)) x.put(Keys.DEMO, true); else x.remove(Keys.DEMO); }   // an example the studio started with
-        Store.LIBRARY.put(U.str(x, Keys.ID), x);
+        Store.putCaptionCard(U.str(x, Keys.ID), x);
         StoreFiles.writeJson(Extras.libDir().resolve(U.str(x, Keys.ID) + ".json"), x);
         return Resp.ok(x);
     }
 
     @Override public Resp remove(String id) throws IOException {
-        Map<String, Object> x = Store.LIBRARY.remove(id);
+        Map<String, Object> x = Store.removeCaptionCard(id);
         if (x == null) return Resp.err(404, "Not in the library.");
         Bin.put(Keys.LIBRARY, U.str(x, Keys.NAME), List.of(Extras.libDir().resolve(id + ".json")), U.obj(Keys.ID, id));   // into Recently deleted (2026-12-02)
         StoreChanges.touch(Extras.libDir().resolve(id + ".json"));

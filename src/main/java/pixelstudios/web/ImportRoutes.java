@@ -9,8 +9,12 @@ import java.util.Map;
 
 /** Importing a video or a project from JSON, and exporting a video. */
 public final class ImportRoutes {
-    /** Set by app.Main. */
-    public static ImportService service;
+    private static ImportService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(ImportService service) {
+        ImportRoutes.service = service;
+    }
 
     /** GET /reels/&lt;rid&gt;/export; POST /reels/&lt;rid&gt;/import. */
     public static Resp reel(Req q, Map<String, Object> reel, List<String> sub) throws IOException {

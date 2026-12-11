@@ -1,5 +1,6 @@
 package pixelstudios.addons.voicestudio.api;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,7 +14,8 @@ public final class Moods {
     public static final List<String> INSTRUMENTS = List.of("tanpura", "pad", "flute", "tabla", "bass", "piano");
     public static final List<String> MOOD_IDS = List.of("calm", "tense", "epic", "playful", "devotional");
 
-    public static final Map<String, Mood> MOODS = new LinkedHashMap<>();
+    private static final Map<String, Mood> moods = new LinkedHashMap<>();
+    public static final Map<String, Mood> MOODS = Collections.unmodifiableMap(moods);
     static {
         add(new Mood("calm", "Calm", "A soft tanpura and a warm pad over slow chords: for narration that needs to breathe.", new int[]{0, 2, 4, 7, 9},
                 new int[][]{{0, 4, 7, 11}, {9, 0, 4, 7}, {5, 9, 0, 4}, {7, 11, 2, 5}}, 2, "D...n...", 0.34, 60, 0, List.of("tanpura", "pad"), 0.18));
@@ -26,5 +28,5 @@ public final class Moods {
         add(new Mood("devotional", "Devotional", "A tanpura on Sa and Pa, a drone pad, a gentle flute and a slow tabla: prayer, temples, stories of the old days.", new int[]{0, 1, 4, 5, 7, 8, 11},
                 new int[][]{{0, 7, 12}, {0, 5, 7}, {0, 7, 12}, {0, 4, 7}}, 2, "D.n.g.n.", 0.36, 66, 5, List.of("tanpura", "pad", "flute", "tabla"), 0.2));
     }
-    private static void add(Mood m) { MOODS.put(m.id(), m); }
+    private static void add(Mood m) { moods.put(m.id(), m); }
 }

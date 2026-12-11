@@ -16,7 +16,13 @@ public final class StoreChanges {
     // ------------------------------------------------------------ change counter (for GET /api/outline?since=)
     /** Starts at the start time, so a page that saw an earlier run always gets everything again. */
     public static final long START = System.currentTimeMillis() * 100;
-    public static final AtomicLong REV = new AtomicLong(START);
+    private static final AtomicLong REV = new AtomicLong(START);
+
+    /** The number of the latest change. */
+    public static long rev() { return REV.get(); }
+
+    /** Counts a change, so pages ask again. */
+    public static long bump() { return REV.incrementAndGet(); }
     private static final Map<String, Long> TOUCHED = new HashMap<>();   // "reel:<folder>" -> rev of its last change
     private static volatile long globalRev = START;                      // last change to projects, sites, accounts or settings
 
@@ -44,7 +50,10 @@ public final class StoreChanges {
 
     // ------------------------------------------------------------ saving now, or on Save / autosave
     /** True while handling a page edit that should wait for Save (header X-Defer: 1). */
-    public static final ThreadLocal<Boolean> DEFER = ThreadLocal.withInitial(() -> false);
+    static final ThreadLocal<Boolean> DEFER = ThreadLocal.withInitial(() -> false);
+
+    /** Whether this thread's saves wait for Save from now on. */
+    public static void defer(boolean wait) { DEFER.set(wait); }
     record Pending(boolean json, Object body, long since) {}
     static final Map<Path, Pending> PENDING = new LinkedHashMap<>();   // guarded by LOCK
     /** What each file last held (body without stamps), so unchanged writes are skipped without reading the file back. */

@@ -1,5 +1,6 @@
 package pixelstudios.instructions;
 
+import java.util.Collections;
 import pixelstudios.util.Keys;
 import pixelstudios.catalog.CardLibrary;
 import pixelstudios.store.Store;
@@ -48,7 +49,7 @@ public final class Styles {
             }
         };
     }
-    public static final Map<String, Map<String, Object>> ALL = LIB.all;
+    public static final Map<String, Map<String, Object>> ALL = Collections.unmodifiableMap(LIB.all);   // (LIB.all itself)
 
     public static Path textPath() { return LIB.dir().getParent().resolve("creation-styles.md"); }
     public static void load() { LIB.load(); }

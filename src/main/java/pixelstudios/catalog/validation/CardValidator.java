@@ -16,7 +16,7 @@ public final class CardValidator {
         if (!Story.KINDS.contains(kind)) return "kind must be one of " + Story.KINDS + ".";
         if (notes.length() > 1000) return "Notes are at most 1000 characters.";
         if (body.containsKey(Keys.GEN) && body.get(Keys.GEN) != null) {   // its picture got from a prompt (Generate)
-            String bad = CatalogNeeds.generation.specError(body.get(Keys.GEN), "image", kind);
+            String bad = CatalogNeeds.generation().specError(body.get(Keys.GEN), "image", kind);
             if (bad != null) return bad;
         }
         return null;

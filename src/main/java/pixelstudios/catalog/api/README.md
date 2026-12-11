@@ -10,6 +10,7 @@ What can be asked of the Catalog, and the records of what is sent to change it.
 - Moving drawings: `MovementService`, `PoseService`, `AspectService`.
 - Cards: `CardLibraryService` (one library of cards in folders), `StoryService` (a story's characters, places and things), `VideoCardService` (video cards).
 - Tabs: `LibraryTabsService`, `LibraryTab` (one of the owner's tabs beside "All …").
+- `CatalogFiles`: where entries, sounds and pictures are on disk, for other features.
 - `CatalogKeys`: names of the saved and sent fields only `catalog` uses.
 
 ## Depends on
@@ -18,7 +19,7 @@ What can be asked of the Catalog, and the records of what is sent to change it.
 
 ## Used by
 
-`catalog`, `catalog.service`, `catalog.validation`, `web`.
+`app`, `bin.service`, `catalog`, `catalog.service`, `catalog.validation`, `voices`, `web`. Add-ons: `addons.openapis`, `addons.player3d`.
 
 ## Tests
 

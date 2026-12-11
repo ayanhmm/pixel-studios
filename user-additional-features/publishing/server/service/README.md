@@ -13,7 +13,7 @@ The implementations of the interfaces in `api`.
 
 ## Depends on
 
-`api`, `channel`, `validation`, and the studio's `addons`, `connections`, `http`, `store`, `store.dao`, `util`, `videos`.
+`api`, `channel`, `validation`, and the studio's `addons`, `connections`, `http`, `store`, `util`, `videos`, `videos.api`.
 
 ## Used by
 

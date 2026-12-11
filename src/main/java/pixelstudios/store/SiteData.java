@@ -15,7 +15,9 @@ public final class SiteData {
     private SiteData() {}
 
     /** The models on this Mac, as sites; the studio sets this when it starts. */
-    public static Supplier<Map<String, Map<String, Object>>> localSites = Map::of;
+    private static Supplier<Map<String, Map<String, Object>>> localSites = Map::of;
+
+    public static void useLocalSites(Supplier<Map<String, Map<String, Object>>> sites) { localSites = sites; }
 
     /** Where each built-in site puts its watermark, from its config file ({site id: {areas, note, times, times_note}}). */
     public static Map<String, Object> watermarkDefaults() { return Config.siteWatermarks(); }

@@ -23,7 +23,7 @@ public final class SavedAnimations {
     /** A saved animation file (a path inside user-data/), or null when it isn't one. */
     public static Path owned(String udPath) {
         if (udPath == null || udPath.isEmpty()) return null;
-        Path p = Config.UD.resolve(udPath).toAbsolutePath().normalize();
+        Path p = Config.ud().resolve(udPath).toAbsolutePath().normalize();
         return served(p) ? p : null;
     }
 }

@@ -50,7 +50,7 @@ public final class VideoServiceImpl implements VideoService {
         SceneElementFields.applyLists(reel, body, true);
         Scenes.linkStory(reel, body.get(Keys.IMAGES));   // its characters, places and things, matched to each scene
         AudioMix.assignPicks(project, reel);   // the next music and thumbnail picture from the project's pools
-        Store.REELS.put(rid, reel);
+        Store.putReel(rid, reel);
         for (Map<String, Object> c : U.maps(clips)) StoreSaves.saveClip(reel, c);
         StoreSaves.saveReel(reel);
         StoreSaves.saveScript(reel);
@@ -91,7 +91,7 @@ public final class VideoServiceImpl implements VideoService {
     }
 
     @Override public Resp delete(Map<String, Object> reel) throws IOException {
-        Store.REELS.remove(U.str(reel, Keys.ID));
+        Store.removeReel(U.str(reel, Keys.ID));
         List<Path> files = new ArrayList<>(List.of(VideoDao.dir(reel))), siteDirs = new ArrayList<>();
         try (var sites = Files.newDirectoryStream(VideoDao.downloadsRoot(), Files::isDirectory)) {
             for (Path siteDir : sites) {   // its originals, under whichever site

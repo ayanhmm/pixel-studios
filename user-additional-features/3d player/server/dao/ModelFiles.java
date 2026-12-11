@@ -1,6 +1,6 @@
 package pixelstudios.addons.player3d.dao;
 
-import pixelstudios.store.dao.CatalogDao;
+import pixelstudios.catalog.api.CatalogFiles;
 import pixelstudios.addons.player3d.api.Player3dKeys;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -11,7 +11,7 @@ import java.util.Base64;
 public final class ModelFiles {
     private ModelFiles() {}
 
-    public static Path modelsDir() { return CatalogDao.picturesDir().resolve(Player3dKeys.MODELS_FOLDER); }
+    public static Path modelsDir() { return CatalogFiles.get().picturesDir().resolve(Player3dKeys.MODELS_FOLDER); }
 
     /** A file squeezed (gzip) and written as base64: the renderer takes at most 20 MB, and a dressed character is 4 to 6 MB. */
     public static String packed(Path f) throws IOException {

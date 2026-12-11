@@ -1,8 +1,8 @@
 package pixelstudios.web;
 
+import pixelstudios.videos.api.VideoFiles;
+import pixelstudios.catalog.api.CatalogFiles;
 import pixelstudios.util.Keys;
-import pixelstudios.store.dao.CatalogDao;
-import pixelstudios.store.dao.VideoDao;
 import pixelstudios.addons.AddOnData;
 import pixelstudios.util.FileTypes;
 import pixelstudios.ai.LocalModels;
@@ -36,14 +36,14 @@ final class FileServing {
         if (path.startsWith("/user-data/")) {
             // only videos inside reels/ and downloads/, and pictures in the picture folders (Images.pictureRoots), are ever served; never JSON, settings or tokens
             if (!HttpDoor.localOnly(ex)) { HttpDoor.sendJson(ex, 403, U.obj(Keys.ERROR, "Local use only.")); return; }
-            Path target = Config.UD.resolve(path.substring("/user-data/".length()));
+            Path target = Config.ud().resolve(path.substring("/user-data/".length()));
             Path own = AddOnData.served(FileTypes.ext(target));   // (2026-12-08) inside an add-on's own folder (the film editor's files): its kinds only
             if (own != null && target.toAbsolutePath().normalize().startsWith(own.toAbsolutePath().normalize())) file(ex, target, List.of(own));
-            else if (FileTypes.VIDEO_EXT.contains(FileTypes.ext(target))) file(ex, target, List.of(VideoDao.root(), Config.UD.resolve("downloads"), LocalModels.testsDir(), Videos.filesDir()));
+            else if (FileTypes.VIDEO_EXT.contains(FileTypes.ext(target))) file(ex, target, List.of(VideoFiles.get().root(), Config.ud().resolve("downloads"), LocalModels.testsDir(), Videos.filesDir()));
             else if (FileTypes.ext(target).equals(".png") && target.normalize().startsWith(LocalModels.testsDir().normalize())) file(ex, target, List.of(LocalModels.testsDir()));   // a background remover's Test result
             else if (Images.served(target)) file(ex, target, Images.pictureRoots());
             else if (SavedAnimations.served(target)) file(ex, target, List.of(SavedAnimations.dir()));   // saved LottieFiles animations (their JSON, nothing else)
-            else if (Library.AUDIO_EXT.contains(FileTypes.ext(target))) file(ex, target, List.of(CatalogDao.audioFiles(), LocalModels.testsDir()));
+            else if (Library.AUDIO_EXT.contains(FileTypes.ext(target))) file(ex, target, List.of(CatalogFiles.get().audioFiles(), LocalModels.testsDir()));
             else if (AddOnData.served(FileTypes.ext(target)) != null) file(ex, target, List.of(AddOnData.served(FileTypes.ext(target))));   // an add-on's files (the 3D player's models)
             else HttpDoor.sendJson(ex, 403, U.obj(Keys.ERROR, "Forbidden"));
             return;
@@ -59,16 +59,16 @@ final class FileServing {
             return;
         }
         if (path.startsWith("/selftest/")) {   // the page's own checks, loaded with ?selftest=1; they are kept with the tests
-            Path checks = Config.APP.resolve("src/test/frontend/selftest");
+            Path checks = Config.app().resolve("src/test/frontend/selftest");
             file(ex, checks.resolve(path.substring("/selftest/".length())), List.of(checks));
             return;
         }
         if (path.equals("/index.html")) { HttpDoor.redirect(ex, "/"); return; }
         if (path.equals("/intro.html")) { HttpDoor.redirect(ex, "/intro"); return; }
         String name = path.equals("/") ? "index.html" : path.equals("/intro") || path.equals("/intro/") ? "intro.html" : path.substring(1);
-        Path target = Config.STATIC.resolve(name);
-        if (!Files.isRegularFile(target) && FileTypes.ext(target).isEmpty()) target = Config.STATIC.resolve("index.html");
-        file(ex, target, List.of(Config.STATIC));
+        Path target = Config.staticDir().resolve(name);
+        if (!Files.isRegularFile(target) && FileTypes.ext(target).isEmpty()) target = Config.staticDir().resolve("index.html");
+        file(ex, target, List.of(Config.staticDir()));
     }
 
     private static void file(HttpExchange ex, Path target, List<Path> bases) throws IOException {

@@ -8,6 +8,7 @@ Interfaces that the routes and the Catalog call without depending on the code be
 - `CutoutService`, `ScoreService`, `GenerateService`: remove background, accuracy score, a card's file from a prompt.
 - `ReviewService`, `IdeaService`: a video's reviews, the Idea Board.
 - `LocalModelService`: tools and models hosted on this Mac.
+- `IdeaFiles`: where an idea's record is on disk, for other features.
 - `AiKeys`: names of the saved and sent fields only `ai` uses.
 
 ## Depends on
@@ -16,7 +17,7 @@ Interfaces that the routes and the Catalog call without depending on the code be
 
 ## Used by
 
-`ai`, `ai.service`, `catalog`, `web`. The Catalog gets its `CardGeneration` through `catalog.CatalogNeeds`, which `app.Main` fills in.
+`ai`, `ai.service`, `app`, `bin.service`, `catalog`, `web`. The Catalog gets its `CardGeneration` through `catalog.CatalogNeeds`, which `app.Main` fills in.
 
 ## Tests
 

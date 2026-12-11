@@ -29,14 +29,14 @@ public final class ImageDrawingServiceImpl implements ImageDrawingService {
         String svg;
         if (Boolean.TRUE.equals(body.get(CatalogKeys.UNDO))) {   // back to the drawing before the last change
             String prev = U.str(U.map(e.get(Keys.EDITED)), CatalogKeys.PREVIOUS);
-            if (prev.isEmpty() || !Files.exists(Config.UD.resolve(prev))) return Resp.err(400, "There's no earlier drawing to go back to.");
-            svg = Files.readString(Config.UD.resolve(prev));
+            if (prev.isEmpty() || !Files.exists(Config.ud().resolve(prev))) return Resp.err(400, "There's no earlier drawing to go back to.");
+            svg = Files.readString(Config.ud().resolve(prev));
         } else svg = U.str(body, Keys.SVG);
         try { Images.replaceSvg(e, svg); }
         catch (IllegalArgumentException x) { return Resp.err(400, x.getMessage()); }
-        Images.noteRig(e, Config.UD.resolve(U.str(e, Keys.FILE)));
+        Images.noteRig(e, Config.ud().resolve(U.str(e, Keys.FILE)));
         LibraryRigs.syncRig(e);
-        Transparency.note(e, Config.UD.resolve(U.str(e, Keys.FILE)));
+        Transparency.note(e, Config.ud().resolve(U.str(e, Keys.FILE)));
         e.put(Keys.UPDATED, U.stamp());
         MediaStore.saveImageAndIndex(e);
         return Resp.ok(Library.imageOut(e));

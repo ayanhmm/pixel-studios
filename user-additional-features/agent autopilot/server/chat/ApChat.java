@@ -33,7 +33,9 @@ public final class ApChat {
     static final Map<String, Map<String, Object>> CHATS = new LinkedHashMap<>();   // loaded chats (under ApData.LOCK)
     static final LinkedBlockingQueue<String> QUEUE = new LinkedBlockingQueue<>();
     static final Set<String> STOP = java.util.concurrent.ConcurrentHashMap.newKeySet();
-    public static volatile String running = "";
+    static volatile String running = "";
+    /** The chat being answered now, or "". */
+    public static String running() { return running; }
     private static Thread worker;
 
     public static synchronized void start() {

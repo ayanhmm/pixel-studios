@@ -28,7 +28,7 @@ public final class VariantAddServiceImpl implements VariantAddService {
         try { saved = Images.saveSvg(CatalogDao.libraryPictures(), U.str(body, Keys.SVG), U.str(img, Keys.NAME) + " " + U.str(body, Keys.NAME).strip()); }
         catch (IllegalArgumentException x) { return Resp.err(400, x.getMessage()); }
         String rb = Variants.rigError(img, saved);
-        if (rb != null) { U.deleteQuietly(Config.UD.resolve(saved)); return Resp.err(400, rb); }
+        if (rb != null) { U.deleteQuietly(Config.ud().resolve(saved)); return Resp.err(400, rb); }
         Map<String, Object> nv = Variants.add(img, U.str(body, Keys.NAME), saved, "drawn");
         Variants.applyDetails(nv, body, "description", "tags");
         Variants.save(img);
@@ -47,7 +47,7 @@ public final class VariantAddServiceImpl implements VariantAddService {
         try { saved = Images.save(upload, filename, "library", U.str(img, Keys.NAME) + " " + name, 2048); }
         catch (IllegalArgumentException x) { return Resp.err(400, x.getMessage()); }
         String rb = Variants.rigError(img, saved);
-        if (rb != null) { U.deleteQuietly(Config.UD.resolve(saved)); return Resp.err(400, rb); }
+        if (rb != null) { U.deleteQuietly(Config.ud().resolve(saved)); return Resp.err(400, rb); }
         Map<String, Object> nv = Variants.add(img, name, saved, "upload");
         Map<String, Object> qd = new LinkedHashMap<>();   // ?description= and ?tags= (2026-12-03)
         if (query.containsKey(Keys.DESCRIPTION)) qd.put(Keys.DESCRIPTION, query.get(Keys.DESCRIPTION));

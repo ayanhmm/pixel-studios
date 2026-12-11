@@ -36,7 +36,7 @@ public final class AudioServiceImpl implements AudioService {
                 Keys.CREATED, U.stamp(), Keys.NOTE, "");
         List<Object> tg = MediaDetails.tags(List.of(query.getOrDefault(Keys.TAGS, "").split(",")).stream().map(String::strip).filter(x -> !x.isEmpty()).map(x -> (Object) x).toList());
         if (tg != null && !tg.isEmpty()) a.put(Keys.TAGS, tg);   // (2026-12-02) e.g. "uploaded voice"
-        Store.AUDIO.put(U.str(a, Keys.ID), a);
+        Store.putAudio(U.str(a, Keys.ID), a);
         MediaStore.saveAudio(a);
         return Resp.ok(Library.audioOut(a));
     }
@@ -60,7 +60,7 @@ public final class AudioServiceImpl implements AudioService {
         // saves would be refused after). A scene's own voice isn't counted: a missing voice is shown and made again.
         List<String> users = MediaStore.usesOf(U.str(a, Keys.ID), "", true);
         if (!users.isEmpty()) return Resp.err(400, MediaStore.inUse(users));
-        MediaDetails.toBin(Store.AUDIO, "audio", a, Library.audioDir().resolve(U.str(a, Keys.ID) + ".json"), Bin.ud(U.str(a, Keys.FILE)));
+        MediaDetails.toBin(Store::removeAudio, "audio", a, Library.audioDir().resolve(U.str(a, Keys.ID) + ".json"), Bin.ud(U.str(a, Keys.FILE)));
         return Resp.ok(U.obj(Keys.OK, true));
     }
 

@@ -8,8 +8,12 @@ import java.util.List;
 
 /** The Idea Board, under {@code /ideas}. Under the lock. */
 public final class IdeaRoutes {
-    /** Set by app.Main. */
-    public static IdeaService service;
+    private static IdeaService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(IdeaService service) {
+        IdeaRoutes.service = service;
+    }
 
     static Resp route(Req q) throws IOException {
         List<String> p = q.parts();

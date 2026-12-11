@@ -30,8 +30,16 @@ public final class VideoDao {
     public static Path exportsDir() { return Layout.dir("exports"); }
 
     /** The folder holding each site's downloaded originals. */
-    public static Path downloadsRoot() { return Config.UD.resolve("downloads"); }
+    public static Path downloadsRoot() { return Config.ud().resolve("downloads"); }
 
     /** The build queue. */
     public static Path buildsDir() { return Layout.dir("builds"); }
+
+    /** Pictures made as videos' thumbnails. */
+    public static Path thumbs() { return Layout.dir("images").resolve("thumbs"); }
+
+    /** The caption and hashtag library. */
+    public static Path captionsDir() { return Layout.dir("library"); }
+
+    public static Path captionFile(String id) { return captionsDir().resolve(id + ".json"); }
 }

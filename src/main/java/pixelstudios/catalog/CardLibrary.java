@@ -1,5 +1,6 @@
 package pixelstudios.catalog;
 
+import java.util.Collections;
 import pixelstudios.catalog.api.CatalogKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.CatalogDao;
@@ -33,8 +34,10 @@ public final class CardLibrary {
     final int textMax;   // 0: no limit (both libraries since 2026-12-01: the owner wants cards as long as they need)
     /** true: removing a folder moves its cards to "Other"; false: a folder is removed only when it's empty. */
     public final boolean moveOnRemove;
-    public final Map<String, Map<String, Object>> all = new LinkedHashMap<>();
-    public final List<String> own = new ArrayList<>();
+    private final Map<String, Map<String, Object>> cards = new LinkedHashMap<>();
+    private final List<String> own = new ArrayList<>();
+    /** The cards by id. Read-only: changed with putCard and removeCard. */
+    public final Map<String, Map<String, Object>> all = Collections.unmodifiableMap(cards);
     /** What a new card starts as. */
     public final Map<String, Object> fresh;
     /** After any change: write the Markdown copies again. */
@@ -66,12 +69,28 @@ public final class CardLibrary {
         return t.isBlank() || t.strip().length() > 40 || t.chars().anyMatch(Character::isISOControl) ? "A " + folder + "'s name is 1 to 40 characters." : null;
     }
 
+    public void putCard(String id, Map<String, Object> card) { cards.put(id, card); }
+
+    /** What was there, or null. */
+    public Map<String, Object> removeCard(String id) { return cards.remove(id); }
+
+    /** A new folder of the owner's own, after the others. */
+    public void addFolder(String name) { own.add(name); }
+
+    /** In the owner's list, in its old place; added at the end if it wasn't one of theirs. */
+    public void renameFolder(String from, String to) {
+        int at = own.indexOf(from);
+        if (at >= 0) own.set(at, to); else own.add(to);
+    }
+
+    public void removeFolder(String name) { own.remove(name); }
+
     public void load() {
-        all.clear();
+        cards.clear();
         own.clear();
         for (Object o : U.list(U.map(StoreFiles.readJson(foldersPath())).get(foldersKey))) if (folderError(String.valueOf(o)) == null) own.add(String.valueOf(o).strip());
         try { Files.createDirectories(dir()); } catch (IOException e) { System.err.println("Couldn't read " + api + ": " + e.getMessage()); }
-        StoreLoader.loadDir(dir(), "id", all, api);
+        StoreLoader.loadDir(dir(), "id", cards, api);
         changed.run();
     }
 

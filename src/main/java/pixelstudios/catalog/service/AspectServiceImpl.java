@@ -53,14 +53,14 @@ public final class AspectServiceImpl implements AspectService {
             if (clean.isEmpty()) m.remove(CatalogKeys.POSITIONS); else m.put(CatalogKeys.POSITIONS, clean);
         }
         m.put(Keys.UPDATED, U.stamp());
-        Aspects.MINE.put(id, m);
+        Aspects.putMine(id, m);
         StoreFiles.writeJson(Aspects.dir().resolve(id + ".json"), m);
         return Resp.ok(Aspects.get(id));
     }
 
     @Override public Resp delete(String id) {
         if (!Aspects.MINE.containsKey(id)) return Resp.err(Aspects.builtin(id) != null ? 400 : 404, Aspects.builtin(id) != null ? "It's as built: a built-in part can't be removed." : "No such part.");
-        Map<String, Object> gone = Aspects.MINE.remove(id);
+        Map<String, Object> gone = Aspects.removeMine(id);
         if (Aspects.builtin(id) != null) {   // a changed built-in part: back to as built
             Bin.put(CatalogKeys.ASPECT, "Changes to “" + U.str(gone, Keys.NAME) + "”", List.of(Aspects.dir().resolve(id + ".json")), U.obj(Keys.ID, id));   // into Recently deleted (2026-12-02)
             StoreChanges.touch(Aspects.dir().resolve(id + ".json"));

@@ -58,7 +58,7 @@ public final class Facing {
 
     // ------------------------------------------------------------ the one-time conversion
 
-    private static Path marker() { return Config.UD.resolve("work").resolve("migrations").resolve("faces-2026-12-03.done"); }
+    private static Path marker() { return Config.ud().resolve("work").resolve("migrations").resolve("faces-2026-12-03.done"); }
 
     /** Whether a template's layout arranges the cast itself (Custom: it never turned the second one). */
     static boolean custom(Map<String, Object> tpl, Map<String, Object> clip) {

@@ -22,7 +22,7 @@ public final class ShapeLibraryTest {
 
     public static void run() {
         try {
-            Path root = Files.createTempDirectory(Config.UD, "packs-");
+            Path root = Files.createTempDirectory(Config.ud(), "packs-");
             String svg = "<svg xmlns=\"http://www.w3.org/2000/svg\"><g data-desk-layer=\"main\"><rect fill=\"#112233\" width=\"5\" height=\"5\"/></g></svg>";
             Path pack = root.resolve("things.json");
             Files.writeString(pack, Json.write(U.obj("name", "Things", "for", List.of("object"),

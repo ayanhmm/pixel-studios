@@ -137,7 +137,7 @@ public final class VoiceMaker {
                 Map<String, Object> old = U.map(clip.get(Keys.VOICE));
                 Map<String, Object> was = Store.AUDIO.get(U.str(old, Keys.AUDIO));
                 if (was != null) {   // made again: the old one goes to Recently deleted
-                    Store.AUDIO.remove(U.str(was, Keys.ID));
+                    Store.removeAudio(U.str(was, Keys.ID));
                     Bin.put(Keys.AUDIO, U.str(was, Keys.NAME), java.util.Arrays.asList(Bin.ud(U.str(was, Keys.FILE)), Library.audioDir().resolve(U.str(was, Keys.ID) + ".json")), U.obj(Keys.ID, U.str(was, Keys.ID)));
                     StoreChanges.touch(Library.audioDir().resolve(U.str(was, Keys.ID) + ".json"));
                 }
@@ -147,7 +147,7 @@ public final class VoiceMaker {
                 Map<String, Object> a = U.obj(Keys.ID, U.newId("aud"), Keys.NAME, name, Keys.KIND, "voice", Keys.FILE, UserData.relative(dst), Keys.DURATION, dur,
                         Keys.CREATED, U.stamp(), Keys.NOTE, (expressive ? "Expressive voice" : "Voice") + " made by " + U.str(e, Keys.NAME) + (voice.isBlank() ? "" : " (" + voice + ")"),
                         Keys.REEL, rid, Keys.CLIP, cid, Keys.SCENE, (long) index, Keys.TAGS, new ArrayList<Object>(List.of("generated voice")));
-                Store.AUDIO.put(U.str(a, Keys.ID), a);
+                Store.putAudio(U.str(a, Keys.ID), a);
                 MediaStore.saveAudio(a);
                 Map<String, Object> v = U.obj(Keys.AUDIO, U.str(a, Keys.ID), Keys.FILE, UserData.relative(dst), Keys.DURATION, dur, Keys.STYLE, expressive ? "expressive" : "plain",
                         Keys.MODEL, U.str(e, Keys.ID), Keys.VOICE, voice, Keys.LANGUAGE, lang, Keys.LINES, (long) pcs.size(), Keys.MADE, U.stamp(), Keys.VOICE_NAME, U.str(body, Keys._VOICE_NAME));
@@ -169,7 +169,7 @@ public final class VoiceMaker {
                 if (U.truthy(reel, Keys.FINAL)) reel.put(Keys.FINAL_STALE, true);
                 StoreSaves.saveClip(reel, clip);   // (2026-12-01) the scene's own file too: saved only in the video's, its new voice was lost at a restart
                 StoreSaves.saveReel(reel);
-                return Resp.ok(VoicesNeeds.clips.clipOut(reel, clip));
+                return Resp.ok(VoicesNeeds.clips().clipOut(reel, clip));
             }
         } catch (IOException ex) {
             return Resp.err(502, "Making the voice didn't work: " + ex.getMessage());

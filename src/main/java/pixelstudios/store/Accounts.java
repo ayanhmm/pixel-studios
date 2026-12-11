@@ -30,11 +30,11 @@ import java.util.Map;
 public final class Accounts {
     private Accounts() {}
 
-    static Path dir(String platform) { return Config.UD.resolve("accounts").resolve(platform); }
+    static Path dir(String platform) { return Config.ud().resolve("accounts").resolve(platform); }
 
     static Path path(String platform, String id) { return dir(platform).resolve(id + ".json"); }
 
-    public static Path clientPath() { return Config.UD.resolve("youtube-client.json"); }
+    public static Path clientPath() { return Config.ud().resolve("youtube-client.json"); }
 
     public static String name(String platform) { return platform.equals("instagram") ? "Instagram" : "YouTube"; }
 
@@ -104,7 +104,7 @@ public final class Accounts {
     /** user-data/instagram.json and youtube.json (one connection each) become accounts; the Google app moves to youtube-client.json. */
     public static void migrateSingleConnections() {
         for (String p : Store.PLATFORMS) {
-            Path old = Config.UD.resolve(p + ".json");
+            Path old = Config.ud().resolve(p + ".json");
             Map<String, Object> c = U.clean(StoreFiles.readJson(old, Map.of()));
             if (!Files.exists(old)) continue;
             if (p.equals("youtube") && U.truthy(c, Keys.CLIENT_ID) && !U.truthy(U.clean(StoreFiles.readJson(clientPath(), Map.of())), Keys.CLIENT_ID)) {

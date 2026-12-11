@@ -133,7 +133,7 @@ public final class Variants {
         if (!file.toLowerCase(Locale.ROOT).endsWith(".svg"))
             return "“" + U.str(img, Keys.NAME) + "” is rigged (its parts move), so a variant must be an SVG drawing with the same parts (" + String.join(", ", missing(img, List.of())) + "), so its movements work on it too.";
         List<String> have;
-        try { have = Images.rigParts(Files.readString(Config.UD.resolve(file))); } catch (IOException e) { have = List.of(); }
+        try { have = Images.rigParts(Files.readString(Config.ud().resolve(file))); } catch (IOException e) { have = List.of(); }
         List<String> miss = missing(img, have);
         return miss.isEmpty() ? null : "This drawing lacks parts the default has: " + String.join(", ", miss) + ". A rigged picture's variants keep its parts (ids ps-<part>), so its movements work on every variant; give them the same ids.";
     }
@@ -141,8 +141,8 @@ public final class Variants {
     /** A new variant from a file kept in user-data (moved into the image's folder already). Under the lock. */
     public static Map<String, Object> add(Map<String, Object> img, String name, String saved, String source) throws IOException {
         Map<String, Object> v = U.obj(Keys.ID, U.newId("v"), Keys.NAME, name.strip(), Keys.FILE, saved, Keys.SOURCE, source, Keys.CREATED, U.stamp());
-        Transparency.note(v, Config.UD.resolve(saved));
-        if (saved.toLowerCase(Locale.ROOT).endsWith(".svg")) Images.noteRig(v, Config.UD.resolve(saved));
+        Transparency.note(v, Config.ud().resolve(saved));
+        if (saved.toLowerCase(Locale.ROOT).endsWith(".svg")) Images.noteRig(v, Config.ud().resolve(saved));
         defaultId(img);
         List<Object> vs = new ArrayList<>(U.list(img.get(Keys.VARIANTS)));
         vs.add(v);

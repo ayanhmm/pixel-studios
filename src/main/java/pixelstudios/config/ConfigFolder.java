@@ -56,6 +56,6 @@ final class ConfigFolder {
     /** A file as messages name it: from the app folder when it's inside it. */
     static String name(Path file) {
         Path f = file.toAbsolutePath().normalize();
-        return Config.APP != null && f.startsWith(Config.APP) ? Config.APP.relativize(f).toString() : f.toString();
+        return Config.app() != null && f.startsWith(Config.app()) ? Config.app().relativize(f).toString() : f.toString();
     }
 }

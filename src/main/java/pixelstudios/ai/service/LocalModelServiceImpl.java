@@ -50,7 +50,7 @@ public final class LocalModelServiceImpl implements LocalModelService {
         String bad = LocalModels.error(e, id);
         if (bad != null) return Resp.err(400, bad);
         if (was == null) { e.put(Keys.ID, U.newId("lm")); e.put(Keys.CREATED, U.stamp()); }
-        LocalModels.ALL.put(U.str(e, Keys.ID), e);
+        LocalModels.put(U.str(e, Keys.ID), e);
         StoreFiles.writeJson(LocalModels.path(U.str(e, Keys.ID)), e);
         return Resp.ok(LocalModels.out(e));
     }
@@ -60,7 +60,7 @@ public final class LocalModelServiceImpl implements LocalModelService {
         if (e == null) return Resp.err(404, "No such entry.");
         if (LocalModels.usedBy(id) != null) return Resp.err(400, "The project “" + LocalModels.usedBy(id) + "” makes its videos with this. Change that project's site first.");
         ModelRunner.stop(id);
-        LocalModels.ALL.remove(id);
+        LocalModels.remove(id);
         Bin.put("local-model", U.str(e, Keys.NAME), List.of(LocalModels.path(id)), U.obj(Keys.ID, id));   // into Recently deleted (2026-12-02)
         StoreChanges.touch(LocalModels.path(id));
         return Resp.ok(U.obj(Keys.OK, true));   // its model folder is the owner's: left as it is
@@ -76,8 +76,8 @@ public final class LocalModelServiceImpl implements LocalModelService {
             case "check" -> {
                 Map<String, Object> e = ModelRunner.entry(id);
                 boolean up = ModelRunner.healthy(e);
-                if (up) { LocalModels.RUNNING.putIfAbsent(id, new LocalModels.Run(null, System.currentTimeMillis(), new long[]{System.currentTimeMillis()})); ModelRunner.setStatus(id, "running", null); }
-                else if (LocalModels.RUNNING.get(id) == null || LocalModels.RUNNING.get(id).process() == null) { LocalModels.RUNNING.remove(id); ModelRunner.setStatus(id, "stopped", null); }
+                if (up) { LocalModels.seenRunning(id, new LocalModels.Run(null, System.currentTimeMillis(), new long[]{System.currentTimeMillis()})); ModelRunner.setStatus(id, "running", null); }
+                else if (LocalModels.RUNNING.get(id) == null || LocalModels.RUNNING.get(id).process() == null) { LocalModels.notRunning(id); ModelRunner.setStatus(id, "stopped", null); }
                 yield Resp.ok(LocalModels.out(e));
             }
             case "test" -> ModelTests.test(id, body);

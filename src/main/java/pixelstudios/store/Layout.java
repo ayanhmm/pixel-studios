@@ -57,7 +57,7 @@ public final class Layout {
             new String[]{"^media/images/story(/|$)", "media/images/project-images$1"});
 
     /** user-data/'s path for a kind of thing, by its old top-level name ("reels", "settings.json", "models"…). */
-    public static Path dir(String name) { return Config.UD.resolve(rel(name)); }
+    public static Path dir(String name) { return Config.ud().resolve(rel(name)); }
 
     /** Its path inside user-data/, e.g. "reels" → "work/reels". */
     static String rel(String name) { return PLACES.getOrDefault(name, name); }
@@ -95,7 +95,7 @@ public final class Layout {
 
     /** Move an older user-data/ into this layout. Safe to run every start: does nothing once it's done. */
     static void migrate() throws IOException {
-        Path ud = Config.UD;
+        Path ud = Config.ud();
         if (!Files.isDirectory(ud)) return;
         boolean moved = false;
         for (String n : CONNECTIONS) {   // layout 2 → 3: catalog/ is connections/ (before templates/ becomes catalog/)
@@ -156,7 +156,7 @@ public final class Layout {
             Object o = Json.parse(text);
             boolean[] changed = {false};
             Object out = walk(o, changed);
-            String what = whatIs(Config.UD.relativize(f).toString().replace('\\', '/'));
+            String what = whatIs(Config.ud().relativize(f).toString().replace('\\', '/'));
             if (out instanceof Map<?, ?> m && !what.isEmpty()) { Map<String, Object> x = U.map(m); if (renameKeys(x, what)) { changed[0] = true; out = x; } }
             if (!changed[0]) return false;
             StoreFiles.writeFileNow(f, Json.pretty(out));
@@ -228,7 +228,7 @@ public final class Layout {
         }
         if (o instanceof String s && s.indexOf('/') > 0 && !s.contains("://")) {   // a path, never a plain word like "audio"
             String bare = s.replaceAll("[?#].*$", ""), now = newRel(bare);
-            if (!now.equals(bare) && Files.exists(Config.UD.resolve(now))) { changed[0] = true; return now + s.substring(bare.length()); }
+            if (!now.equals(bare) && Files.exists(Config.ud().resolve(now))) { changed[0] = true; return now + s.substring(bare.length()); }
         }
         return o;
     }

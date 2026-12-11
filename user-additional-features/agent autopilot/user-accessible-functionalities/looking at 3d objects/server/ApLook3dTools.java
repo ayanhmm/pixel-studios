@@ -47,11 +47,11 @@ public final class ApLook3dTools implements AddOns.Server, ApTools.Part {
         Path png = LocalModels.testsDir().resolve("ap-look-" + U.hex(4) + ".png"), log = Files.createTempFile("ap-look3d-", ".txt");
         try {
             ProcessBuilder pb = new ProcessBuilder(node, script.toString(), id, views, png.toString()).redirectErrorStream(true).redirectOutput(log.toFile());
-            pb.environment().put(AutopilotKeys.PIXEL_STUDIOS_PORT, String.valueOf(Config.PORT));
+            pb.environment().put(AutopilotKeys.PIXEL_STUDIOS_PORT, String.valueOf(Config.port()));
             Process pr = pb.start();
             if (!pr.waitFor(100, TimeUnit.SECONDS)) { pr.destroyForcibly(); return ApTools.Out.err("It took too long to draw."); }
             if (pr.exitValue() != 0 || !Files.isRegularFile(png)) return ApTools.Out.err("It couldn't be drawn: " + U.cut(Files.readString(log).strip(), 300));
-            ctx.picture("/user-data/" + Config.UD.normalize().relativize(png.normalize()), what + " (" + views + ")");
+            ctx.picture("/user-data/" + Config.ud().normalize().relativize(png.normalize()), what + " (" + views + ")");
             if (Files.size(png) > 4_500_000) return ApTools.Out.err("The picture is too big to send to a model; ask for fewer views.");
             return ctx.look(U.obj(Keys.MIME, "image/png", AutopilotKeys.B64, Base64.getEncoder().encodeToString(Files.readAllBytes(png))),
                     "A 3D object (" + what + ") seen from these sides, one labelled panel each: " + views + ". " + U.str(a, AutopilotKeys.QUESTION));

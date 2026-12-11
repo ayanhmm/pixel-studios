@@ -30,7 +30,7 @@ public final class VariantsFromCutouts {
             vs.add(v);
             parent.put(Keys.VARIANTS, vs);
             MediaStore.saveImage(parent);
-            Store.IMAGES.remove(U.str(x, Keys.ID));
+            Store.removeImage(U.str(x, Keys.ID));
             U.deleteQuietly(Library.imageDir().resolve(U.str(x, Keys.ID) + ".json"));
             moved.put(U.str(x, Keys.ID), new String[]{U.str(parent, Keys.ID), U.str(v, Keys.ID)});
         }

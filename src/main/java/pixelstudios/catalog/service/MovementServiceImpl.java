@@ -34,8 +34,8 @@ public final class MovementServiceImpl implements MovementService {
         String bad = MovementValidator.builtinError(body);
         if (bad != null) return Resp.err(400, bad);
         List<Object> vs = Movements.cleanVariants(body.get(Keys.VARIANTS));
-        if (vs.isEmpty()) { Movements.MINE.remove(id); Bin.put(Keys.MOVEMENT, "Ways of “" + U.str(Movements.get(id), Keys.NAME) + "”", List.of(Movements.dir().resolve(id + ".json")), U.obj(Keys.ID, id)); StoreChanges.touch(Movements.dir().resolve(id + ".json")); }   // into Recently deleted (2026-12-02)
-        else { Map<String, Object> ov = U.obj(Keys.ID, id, CatalogKeys.OVERLAY, true, Keys.VARIANTS, vs, Keys.UPDATED, U.stamp()); Movements.MINE.put(id, ov); StoreFiles.writeJson(Movements.dir().resolve(id + ".json"), ov); }
+        if (vs.isEmpty()) { Movements.removeMine(id); Bin.put(Keys.MOVEMENT, "Ways of “" + U.str(Movements.get(id), Keys.NAME) + "”", List.of(Movements.dir().resolve(id + ".json")), U.obj(Keys.ID, id)); StoreChanges.touch(Movements.dir().resolve(id + ".json")); }   // into Recently deleted (2026-12-02)
+        else { Map<String, Object> ov = U.obj(Keys.ID, id, CatalogKeys.OVERLAY, true, Keys.VARIANTS, vs, Keys.UPDATED, U.stamp()); Movements.putMine(id, ov); StoreFiles.writeJson(Movements.dir().resolve(id + ".json"), ov); }
         return Resp.ok(Movements.typed(Movements.get(id)));
     }
 
@@ -87,7 +87,7 @@ public final class MovementServiceImpl implements MovementService {
             if (vs.isEmpty()) m.remove(Keys.VARIANTS); else m.put(Keys.VARIANTS, vs);
         } else if (from != null && from.get(Keys.VARIANTS) != null) m.put(Keys.VARIANTS, from.get(Keys.VARIANTS));
         m.put(Keys.UPDATED, U.stamp());
-        Movements.MINE.put(U.str(m, Keys.ID), m);
+        Movements.putMine(U.str(m, Keys.ID), m);
         StoreFiles.writeJson(Movements.dir().resolve(U.str(m, Keys.ID) + ".json"), m);
         Map<String, Object> o = new LinkedHashMap<>(m); o.put(Keys.BUILTIN, false);
         return Resp.ok(o);
@@ -99,7 +99,7 @@ public final class MovementServiceImpl implements MovementService {
         if (gone == null) return Resp.err(404, "No such movement.");
         List<String> users = usersOf(id);
         if (!users.isEmpty()) return Resp.err(400, "It's used by " + String.join(", ", users.subList(0, Math.min(5, users.size()))) + (users.size() > 5 ? "…" : "") + ". Take it off them first.");
-        Movements.MINE.remove(id);
+        Movements.removeMine(id);
         Bin.put(Keys.MOVEMENT, U.str(gone, Keys.NAME), List.of(Movements.dir().resolve(id + ".json")), U.obj(Keys.ID, id));
         StoreChanges.touch(Movements.dir().resolve(id + ".json"));
         return Resp.ok(U.obj(Keys.OK, true));

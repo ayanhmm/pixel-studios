@@ -1,12 +1,12 @@
 package pixelstudios.addons.player3d.service;
 
+import pixelstudios.catalog.api.CatalogFiles;
 import pixelstudios.util.Keys;
 import pixelstudios.util.U;
 import pixelstudios.util.FileTypes;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.store.dao.UserData;
-import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.MediaStore;
 import pixelstudios.catalog.Variants;
@@ -33,9 +33,9 @@ public final class ModelServiceImpl implements ModelService {
         synchronized (Store.LOCK) {
             for (Map<String, Object> e : Store.IMAGES.values()) {
                 if (!U.truthy(e, Keys.MODEL) || !(e.get(Keys.CROPPED) instanceof Map<?, ?> c)) continue;
-                Path was = Config.UD.resolve(U.str(U.map(c), Keys.ORIGINAL)).normalize(), now = Config.UD.resolve(U.str(e, Keys.FILE)).normalize();
+                Path was = Config.ud().resolve(U.str(U.map(c), Keys.ORIGINAL)).normalize(), now = Config.ud().resolve(U.str(e, Keys.FILE)).normalize();
                 try {
-                    if (!Files.isRegularFile(was) || !now.startsWith(CatalogDao.picturesDir().normalize())) continue;
+                    if (!Files.isRegularFile(was) || !now.startsWith(CatalogFiles.get().picturesDir().normalize())) continue;
                     Files.copy(was, now, StandardCopyOption.REPLACE_EXISTING);
                     e.remove(Keys.CROPPED); e.remove(Keys.FIT);
                     MediaStore.saveImage(e);
@@ -66,7 +66,7 @@ public final class ModelServiceImpl implements ModelService {
 
     @Override public Resp add(Map<String, Object> b) throws IOException {
         String title = U.str(b, Keys.NAME).strip(), file = U.str(b, Keys.FILE), poster = U.str(b, Keys.POSTER);
-        Path glb = Config.UD.resolve(file).normalize();
+        Path glb = Config.ud().resolve(file).normalize();
         if (!glb.startsWith(ModelFiles.modelsDir().normalize()) || !Files.isRegularFile(glb)) return Resp.err(400, "Upload the model first (POST /api/3d-player/upload).");
         if (glb.startsWith(ModelFiles.modelsDir().resolve("previews").normalize())) {   // (code review 2026-12-08 #48) a builder's preview is removed after a day: the model gets its own copy
             Path own = ModelFiles.modelsDir().resolve(U.slug(title, "model") + "-" + U.hex(3) + ".glb");
@@ -78,7 +78,7 @@ public final class ModelServiceImpl implements ModelService {
         byte[] png = ModelValidator.png(poster);
         List<Object> tags = new ArrayList<>(List.of("3d"));
         for (Object t : U.list(b.get(Keys.TAGS))) if (t instanceof String s && !s.isBlank() && !tags.contains(s.strip()) && tags.size() < 12) tags.add(s.strip());
-        Path lib = CatalogDao.libraryPictures();
+        Path lib = CatalogFiles.get().libraryPictures();
         Files.createDirectories(lib);
         Path out = lib.resolve(U.slug(title, "model") + "-" + U.hex(3) + ".png");
         Files.write(out, png);
@@ -98,7 +98,7 @@ public final class ModelServiceImpl implements ModelService {
                 } else {
                     v = Variants.byId(old, variant);
                     if (v == null) { Files.deleteIfExists(out); return refused(glb, file, 404, "No such variant of that model."); }
-                    Path oldPoster = Config.UD.resolve(U.str(v, Keys.FILE)).normalize(), oldGlb = Config.UD.resolve(U.str(v, Keys.MODEL)).normalize();
+                    Path oldPoster = Config.ud().resolve(U.str(v, Keys.FILE)).normalize(), oldGlb = Config.ud().resolve(U.str(v, Keys.MODEL)).normalize();
                     v.put(Keys.FILE, UserData.relative(out));
                     v.put(Keys.MODEL, file);
                     if (b.get(Keys.META) instanceof Map<?, ?> m) v.put(Player3dKeys.MODEL_META, U.map(m));
@@ -112,7 +112,7 @@ public final class ModelServiceImpl implements ModelService {
                 return Resp.ok(Library.imageOut(old));
             }
             if (old != null) {
-                Path oldPoster = Config.UD.resolve(U.str(old, Keys.FILE)).normalize(), oldGlb = Config.UD.resolve(U.str(old, Keys.MODEL)).normalize();
+                Path oldPoster = Config.ud().resolve(U.str(old, Keys.FILE)).normalize(), oldGlb = Config.ud().resolve(U.str(old, Keys.MODEL)).normalize();
                 old.put(Keys.FILE, UserData.relative(out)); old.put(Keys.MODEL, file); old.remove(Keys.FIT); old.remove(Keys.TRANSPARENT);
                 Transparency.note(old, out);
                 if (Boolean.TRUE.equals(b.get(Player3dKeys.RENAME))) old.put(Keys.NAME, title);
@@ -139,7 +139,7 @@ public final class ModelServiceImpl implements ModelService {
      *  in their own folders, never the new .glb, nor one another picture or variant still uses). */
     private static void dropReplaced(Path oldPoster, Path oldGlb, Path glb, String name) {
         List<Path> out = new ArrayList<>();
-        if (oldPoster.startsWith(CatalogDao.libraryPictures().normalize()) && !modelInUse(UserData.relative(oldPoster))) out.add(oldPoster);
+        if (oldPoster.startsWith(CatalogFiles.get().libraryPictures().normalize()) && !modelInUse(UserData.relative(oldPoster))) out.add(oldPoster);
         if (oldGlb.startsWith(ModelFiles.modelsDir().normalize()) && !oldGlb.equals(glb) && !modelInUse(UserData.relative(oldGlb))) out.add(oldGlb);
         if (!out.isEmpty()) Bin.put(Keys.FILE, "Earlier 3D model of “" + name + "”", out, U.obj());
     }

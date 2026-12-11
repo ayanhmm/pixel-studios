@@ -9,8 +9,12 @@ import java.util.Map;
 
 /** A video's card moved to its project: POST /reels/&lt;rid&gt;/to-project. */
 public final class ToProjectRoutes {
-    /** Set by app.Main. */
-    public static ToProjectService service;
+    private static ToProjectService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(ToProjectService service) {
+        ToProjectRoutes.service = service;
+    }
 
     public static Resp route(Req q, Map<String, Object> reel, List<String> sub) throws IOException {
         if (sub.size() != 1 || !sub.get(0).equals("to-project") || !q.method().equals("POST")) return null;

@@ -45,7 +45,7 @@ public final class VoiceRetime {
             if (U.truthy(reel, Keys.FINAL)) reel.put(Keys.FINAL_STALE, true);
             StoreSaves.saveClip(reel, clip);
             StoreSaves.saveReel(reel);
-            return Resp.ok(VoicesNeeds.clips.clipOut(reel, clip));
+            return Resp.ok(VoicesNeeds.clips().clipOut(reel, clip));
         }
     }
 
@@ -59,7 +59,7 @@ public final class VoiceRetime {
             if (clip == null || reel == null) return Resp.err(404, "That scene isn't there any more.");
             Map<String, Object> v = U.map(clip.get(Keys.VOICE));
             if (!U.truthy(v, Keys.FILE)) return Resp.err(400, "This scene has no voice yet.");
-            file = Config.UD.resolve(U.str(v, Keys.FILE));
+            file = Config.ud().resolve(U.str(v, Keys.FILE));
             text = spokenText(clip);
             lang = U.str(v, Keys.LANGUAGE).isBlank() ? "hinglish" : U.str(v, Keys.LANGUAGE);
             pick = U.str(Store.PROJECTS.getOrDefault(U.str(reel, Keys.PROJECT), U.obj()), Keys.TIMING_MODEL);
@@ -89,7 +89,7 @@ public final class VoiceRetime {
             if (U.truthy(reel, Keys.FINAL)) reel.put(Keys.FINAL_STALE, true);
             StoreSaves.saveClip(reel, clip);
             StoreSaves.saveReel(reel);
-            return Resp.ok(VoicesNeeds.clips.clipOut(reel, clip));
+            return Resp.ok(VoicesNeeds.clips().clipOut(reel, clip));
         }
     }
 

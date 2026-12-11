@@ -41,7 +41,7 @@ public final class ModelRunner {
 
     public static void setStatus(String id, String status, String error) {
         String was = LocalModels.STATUS.put(id, status), werr = error == null ? LocalModels.ERROR.remove(id) : LocalModels.ERROR.put(id, error);
-        if (!status.equals(was) || (error != null && !error.equals(werr))) StoreChanges.REV.incrementAndGet();
+        if (!status.equals(was) || (error != null && !error.equals(werr))) StoreChanges.bump();
     }
 
     public static void used(String id) { LocalModels.Run r = LocalModels.RUNNING.get(id); if (r != null) r.lastUsed()[0] = System.currentTimeMillis(); }
@@ -51,7 +51,7 @@ public final class ModelRunner {
         Map<String, Object> e = entry(id);
         if (e == null) return "No such entry.";
         if (healthy(e)) {
-            LocalModels.RUNNING.putIfAbsent(id, new LocalModels.Run(null, System.currentTimeMillis(), new long[]{System.currentTimeMillis()}));
+            LocalModels.running.putIfAbsent(id, new LocalModels.Run(null, System.currentTimeMillis(), new long[]{System.currentTimeMillis()}));
             used(id);
             setStatus(id, "running", null);
             return null;
@@ -70,11 +70,11 @@ public final class ModelRunner {
             pb.environment().put(AiKeys.PIXEL_STUDIOS_MODEL, "1");
             Files.writeString(LocalModels.logPath(id), "\n--- " + U.stamp() + " starting: " + cmd + "\n", StandardCharsets.UTF_8, java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
             Process proc = pb.start();
-            LocalModels.RUNNING.put(id, new LocalModels.Run(proc, System.currentTimeMillis(), new long[]{System.currentTimeMillis()}));
+            LocalModels.running.put(id, new LocalModels.Run(proc, System.currentTimeMillis(), new long[]{System.currentTimeMillis()}));
             setStatus(id, "starting", null);
             long until = System.currentTimeMillis() + (long) (U.num(e, AiKeys.START_TIMEOUT) * 1000);
             while (System.currentTimeMillis() < until) {
-                if (!proc.isAlive()) { LocalModels.RUNNING.remove(id); setStatus(id, "error", "It stopped while starting (exit " + proc.exitValue() + "). Last lines of its log:\n" + logTail(id, 15)); return LocalModels.ERROR.get(id); }
+                if (!proc.isAlive()) { LocalModels.running.remove(id); setStatus(id, "error", "It stopped while starting (exit " + proc.exitValue() + "). Last lines of its log:\n" + logTail(id, 15)); return LocalModels.ERROR.get(id); }
                 if (healthy(e)) { used(id); setStatus(id, "running", null); return null; }
                 U.sleep(0.5);
             }
@@ -94,9 +94,9 @@ public final class ModelRunner {
 
     /** Stop it if the studio started it (its whole process tree). Something started elsewhere is left running. */
     public static String stop(String id) {
-        LocalModels.Run r = LocalModels.RUNNING.remove(id);
+        LocalModels.Run r = LocalModels.running.remove(id);
         if (r == null) { setStatus(id, "stopped", null); return null; }
-        if (r.process() == null) { setStatus(id, "running", null); LocalModels.RUNNING.put(id, r); return "It was started outside the studio: stop it where it was started."; }
+        if (r.process() == null) { setStatus(id, "running", null); LocalModels.running.put(id, r); return "It was started outside the studio: stop it where it was started."; }
         r.process().descendants().forEach(ProcessHandle::destroy);
         r.process().destroy();
         try { if (!r.process().waitFor(5, java.util.concurrent.TimeUnit.SECONDS)) { r.process().descendants().forEach(ProcessHandle::destroyForcibly); r.process().destroyForcibly(); } }
@@ -118,14 +118,14 @@ public final class ModelRunner {
                         String id = U.str(e, Keys.ID);
                         LocalModels.Run r = LocalModels.RUNNING.get(id);
                         if (r != null && r.process() != null) {
-                            if (!r.process().isAlive()) { LocalModels.RUNNING.remove(id); setStatus(id, "stopped", "It stopped by itself. Last lines of its log:\n" + logTail(id, 10)); continue; }
+                            if (!r.process().isAlive()) { LocalModels.running.remove(id); setStatus(id, "stopped", "It stopped by itself. Last lines of its log:\n" + logTail(id, 10)); continue; }
                             double idle = U.num(e, AiKeys.IDLE_MINUTES);
                             if (idle > 0 && System.currentTimeMillis() - r.lastUsed()[0] > idle * 60_000 && !"busy".equals(LocalModels.STATUS.get(id))) { stop(id); continue; }
                         }
                         if (!"starting".equals(LocalModels.STATUS.get(id)) && !"busy".equals(LocalModels.STATUS.get(id))) {
                             boolean up = healthy(e);
-                            if (up && !"running".equals(LocalModels.STATUS.get(id))) { LocalModels.RUNNING.putIfAbsent(id, new LocalModels.Run(null, System.currentTimeMillis(), new long[]{System.currentTimeMillis()})); setStatus(id, "running", null); }
-                            if (!up && "running".equals(LocalModels.STATUS.get(id))) { LocalModels.RUNNING.remove(id); setStatus(id, "stopped", null); }
+                            if (up && !"running".equals(LocalModels.STATUS.get(id))) { LocalModels.running.putIfAbsent(id, new LocalModels.Run(null, System.currentTimeMillis(), new long[]{System.currentTimeMillis()})); setStatus(id, "running", null); }
+                            if (!up && "running".equals(LocalModels.STATUS.get(id))) { LocalModels.running.remove(id); setStatus(id, "stopped", null); }
                         }
                     }
                 } catch (RuntimeException ex) { System.err.println("local models: " + ex); }

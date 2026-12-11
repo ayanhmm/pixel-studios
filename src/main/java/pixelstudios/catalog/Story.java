@@ -1,8 +1,8 @@
 package pixelstudios.catalog;
 
+import pixelstudios.videos.api.VideoFiles;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.CatalogDao;
-import pixelstudios.store.dao.VideoDao;
 import pixelstudios.catalog.Cards;
 import pixelstudios.store.Records;
 import pixelstudios.catalog.Images;
@@ -35,11 +35,11 @@ public final class Story {
     /** Whose items: a video's own (reel) or a project's common ones (project). */
     public record Owner(Map<String, Object> reel, Map<String, Object> project) {
         public Map<String, Object> map() { return reel != null ? reel : project; }
-        public Path dir() { return reel != null ? VideoDao.dir(reel).resolve("images") : CatalogDao.picturesDir().resolve("project-images").resolve(U.str(project, Keys.ID)); }
+        public Path dir() { return reel != null ? VideoFiles.get().dir(reel).resolve("images") : CatalogDao.picturesDir().resolve("project-images").resolve(U.str(project, Keys.ID)); }
         public void save() { if (reel != null) StoreSaves.saveReel(reel); else StoreSaves.saveProject(project); }
     }
 
-    static Path dir(Map<String, Object> reel) { return VideoDao.dir(reel).resolve("images"); }
+    static Path dir(Map<String, Object> reel) { return VideoFiles.get().dir(reel).resolve("images"); }
 
     public static Map<String, Object> own(Map<String, Object> owner, String id) {
         for (Map<String, Object> x : U.maps(owner.get(Keys.IMAGES))) if (U.str(x, Keys.ID).equals(id)) return x;
@@ -136,7 +136,7 @@ public final class Story {
     public static Map<String, Object> out(Map<String, Object> x) {
         Map<String, Object> o = new LinkedHashMap<>(x);
         o.put(Keys.FILE, U.truthy(x, Keys.IMAGE) ? "user-data/" + U.str(x, Keys.IMAGE) : "");
-        if (x.get(Keys.GEN) instanceof Map) o.put(Keys.GEN_DUE, CatalogNeeds.generation.cardDue(x, "image"));
+        if (x.get(Keys.GEN) instanceof Map) o.put(Keys.GEN_DUE, CatalogNeeds.generation().cardDue(x, "image"));
         return o;
     }
 

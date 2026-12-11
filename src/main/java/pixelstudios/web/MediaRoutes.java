@@ -13,12 +13,20 @@ import java.util.List;
 
 /** The /api/audio and /api/images routes. */
 public final class MediaRoutes {
-    /** app.Main fills these in before anything runs. */
-    public static LibraryTabsService tabs;
-    public static AudioService audio;
-    public static ImageService images;
-    public static ImageDetailsService imageDetails;
-    public static ImageDrawingService drawings;
+    private static LibraryTabsService tabs;
+    private static AudioService audio;
+    private static ImageService images;
+    private static ImageDetailsService imageDetails;
+    private static ImageDrawingService drawings;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(LibraryTabsService tabs, AudioService audio, ImageService images, ImageDetailsService imageDetails, ImageDrawingService drawings) {
+        MediaRoutes.tabs = tabs;
+        MediaRoutes.audio = audio;
+        MediaRoutes.images = images;
+        MediaRoutes.imageDetails = imageDetails;
+        MediaRoutes.drawings = drawings;
+    }
 
     // ------------------------------------------------------------ /api/audio, /api/images
     public static Resp route(Req q) throws IOException {

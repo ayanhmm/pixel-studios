@@ -1,7 +1,7 @@
 package pixelstudios.web;
 
+import pixelstudios.videos.api.VideoFiles;
 import pixelstudios.util.Keys;
-import pixelstudios.store.dao.VideoDao;
 import pixelstudios.projects.ProjectFolders;
 import pixelstudios.addons.AddOnData;
 import pixelstudios.store.SiteData;
@@ -66,7 +66,7 @@ public final class ApiState {
     /** When the page's code last changed (static/js/): an open page that loaded older code offers to reload. */
     static long pageVersion() {
         long newest = 0;
-        for (Path root : List.of(Config.STATIC.resolve("js"))) {
+        for (Path root : List.of(Config.staticDir().resolve("js"))) {
             if (!Files.exists(root)) continue;
             try (var files = Files.walk(root)) {
                 for (Path f : files.filter(Files::isRegularFile).toList()) newest = Math.max(newest, Files.getLastModifiedTime(f).toMillis());
@@ -146,7 +146,7 @@ public final class ApiState {
         st.put(Keys.CONFIG, U.obj(Keys.WATCH_FOLDERS, s.get(Keys.WATCH_FOLDERS), Keys.FFMPEG_THREADS, s.get(Keys.FFMPEG_THREADS),
                 Keys.ACCEPT_UNKNOWN_SOURCE, s.getOrDefault(Keys.ACCEPT_UNKNOWN_SOURCE, true), Keys.AUTOSAVE, s.get(Keys.AUTOSAVE),
                 Keys.CUSTOM_SIZES, U.list(s.get(Keys.CUSTOM_SIZES)), Keys.UNSAVED, (long) StoreChanges.unsaved(), Keys.SAVED_AT, StoreChanges.savedAt(),
-                Keys.INBOX, VideoDao.downloads(null).toString(), Keys.USER_DATA, Config.UD.toString(), Keys.APP_DIR, Config.APP.toString(), Keys.PAGE_VERSION, pageVersion()));
+                Keys.INBOX, VideoFiles.get().downloads(null).toString(), Keys.USER_DATA, Config.ud().toString(), Keys.APP_DIR, Config.app().toString(), Keys.PAGE_VERSION, pageVersion()));
         U.map(st.get(Keys.CONFIG)).putAll(AddOnData.config());   // what add-ons add (the script inbox's count)
         return st;
     }
@@ -157,7 +157,7 @@ public final class ApiState {
      * and otherwise only the videos that changed (reel_ids lists them all, in order, so the page can drop deleted ones).
      */
     static Map<String, Object> outline(String sinceText) {
-        long rev = StoreChanges.REV.get(), since;
+        long rev = StoreChanges.rev(), since;
         try { since = sinceText == null ? 0 : Long.parseLong(sinceText); } catch (NumberFormatException e) { since = 0; }
         if (since == rev) return U.obj(Keys.SAME, true, Keys.REV, rev);
         boolean full = since < StoreChanges.START || since > rev || since < StoreChanges.globalRev();

@@ -7,8 +7,12 @@ import java.util.List;
 
 /** Accuracy score: {@code POST /<images|audio|videos>/<id>/score {via, output?}}. Outside the lock. */
 public final class ScoreRoutes {
-    /** Set by app.Main. */
-    public static ScoreService service;
+    private static ScoreService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(ScoreService service) {
+        ScoreRoutes.service = service;
+    }
 
     static Resp route(Req q) {
         List<String> p = q.parts();

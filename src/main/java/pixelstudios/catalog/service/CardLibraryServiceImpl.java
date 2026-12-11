@@ -30,14 +30,14 @@ public final class CardLibraryServiceImpl implements CardLibraryService {
         if (bad != null) return Resp.err(400, bad);
         if (was == null) { x.put(Keys.ID, U.newId(lib.idPrefix)); x.put(Keys.CREATED, U.stamp()); }
         x.put(Keys.UPDATED, U.stamp());
-        lib.all.put(U.str(x, Keys.ID), x);
+        lib.putCard(U.str(x, Keys.ID), x);
         lib.save(x);
         lib.changed.run();
         return Resp.ok(x);
     }
 
     @Override public Resp delete(String id) {
-        Map<String, Object> gone = lib.all.remove(id);
+        Map<String, Object> gone = lib.removeCard(id);
         if (gone == null) return Resp.err(404, "No such " + noun() + ".");
         lib.cardGone.accept(id, null);
         Bin.put(lib.binKind, U.str(gone, Keys.TITLE), List.of(lib.dir().resolve(id + ".json")), U.obj(Keys.ID, id));   // into Recently deleted
@@ -53,7 +53,7 @@ public final class CardLibraryServiceImpl implements CardLibraryService {
             String t = U.str(body, Keys.NAME).strip(), bad = lib.folderError(t);
             if (bad != null) return Resp.err(400, bad);
             if (lib.folders().contains(t)) return Resp.err(400, "There's already a " + lib.folder + " called “" + t + "”.");
-            lib.own.add(t); lib.saveFolders();
+            lib.addFolder(t); lib.saveFolders();
             return Resp.ok(U.obj(lib.foldersKey, lib.folders()));
         }
         if (!action.equals("rename") && !action.equals("remove")) return null;
@@ -69,8 +69,7 @@ public final class CardLibraryServiceImpl implements CardLibraryService {
         for (Map<String, Object> x : lib.all.values())
             if (U.str(x, lib.key).equals(from)) { x.put(lib.key, to); x.put(Keys.UPDATED, U.stamp()); lib.save(x); }
         if (action.equals("rename")) lib.folderRenamed.accept(from, to);
-        int at = lib.own.indexOf(from);
-        if (action.equals("rename")) { if (at >= 0) lib.own.set(at, to); else lib.own.add(to); } else lib.own.remove(from);
+        if (action.equals("rename")) lib.renameFolder(from, to); else lib.removeFolder(from);
         lib.saveFolders(); lib.changed.run();
         return Resp.ok(U.obj(lib.foldersKey, lib.folders()));
     }

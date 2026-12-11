@@ -53,8 +53,8 @@ public final class VariantServiceImpl implements VariantService {
         List<Object> vs = new ArrayList<>(U.list(img.get(Keys.VARIANTS)));
         vs.removeIf(o -> U.str(U.map(o), Keys.ID).equals(vid));
         if (vs.isEmpty()) img.remove(Keys.VARIANTS); else img.put(Keys.VARIANTS, vs);
-        List<Path> gone = new ArrayList<>(List.of(Config.UD.resolve(U.str(v, Keys.FILE))));
-        if (U.truthy(v, Keys.MODEL)) gone.add(Config.UD.resolve(U.str(v, Keys.MODEL)));
+        List<Path> gone = new ArrayList<>(List.of(Config.ud().resolve(U.str(v, Keys.FILE))));
+        if (U.truthy(v, Keys.MODEL)) gone.add(Config.ud().resolve(U.str(v, Keys.MODEL)));
         Bin.put(Keys.VARIANT, U.str(img, Keys.NAME) + " – " + U.str(v, Keys.NAME), gone, U.obj(Keys.IMAGE, U.str(img, Keys.ID), Keys.VARIANT, new LinkedHashMap<>(v)));
         Variants.save(img);
         return Resp.ok(Library.imageOut(img));

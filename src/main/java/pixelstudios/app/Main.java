@@ -124,53 +124,50 @@ public final class Main {
     private Main() {}
 
     public static void main(String[] args) throws Exception {
+        FeatureWiring.files();   // first: features ask each other where files are
         Config.load();
-        Internal.studio = StudioRoutes::locked;
-        Api.watcherScans = Watcher.SCANS::get;
-        CatalogNeeds.generation = new CardGenerationImpl();
-        MediaRoutes.tabs = new LibraryTabsServiceImpl();
-        MediaRoutes.audio = new AudioServiceImpl();
-        MediaRoutes.images = new ImageServiceImpl();
-        MediaRoutes.imageDetails = new ImageDetailsServiceImpl();
-        MediaRoutes.drawings = new ImageDrawingServiceImpl();
-        VariantRoutes.variants = new VariantServiceImpl();
-        VariantRoutes.additions = new VariantAddServiceImpl();
-        VariantRoutes.edits = new VariantEditServiceImpl();
-        MovementRoutes.movements = new MovementServiceImpl();
-        ProjectRoutes.service = new ProjectServiceImpl();
-        SiteRoutes.service = new SiteServiceImpl();
-        VoicesNeeds.clips = new ClipViewsImpl();
-        ReelRoutes.service = new VideoServiceImpl();
-        TemplateRoutes.service = new TemplateServiceImpl();
-        BinRoutes.service = new BinServiceImpl();
-        BuildRoutes.service = new BuildQueueServiceImpl();
-        ClipRoutes.service = new ClipServiceImpl();
-        ClipRoutes.scenes = new SceneServiceImpl();
-        ClipRoutes.videos = new ClipVideoServiceImpl();
-        ThumbRoutes.service = new ThumbnailServiceImpl();
-        CaptionRoutes.service = new CaptionServiceImpl();
-        ToProjectRoutes.service = new ToProjectServiceImpl();
-        StoryRoutes.service = new StoryServiceImpl();
-        ImportRoutes.service = new ImportServiceImpl();
-        CutoutRoutes.service = new CutoutServiceImpl();
-        ScoreRoutes.service = new ScoreServiceImpl();
-        GenerateRoutes.service = new GenerateServiceImpl();
-        ReviewRoutes.service = new ReviewServiceImpl();
-        IdeaRoutes.service = new IdeaServiceImpl();
-        LocalModelRoutes.service = new LocalModelServiceImpl();
-        SceneRoutes.service = new SceneRenderServiceImpl();
-        SiteExtraRoutes.service = new SiteExtrasServiceImpl();
-        CardRoutes.service = new VideoCardServiceImpl();
-        CatalogVideoRoutes.service = new CatalogVideoServiceImpl();
-        PoseRoutes.service = new PoseServiceImpl();
-        AspectRoutes.service = new AspectServiceImpl();
-        InstructionRoutes.service = new InstructionServiceImpl();
-        InstructionRoutes.instructionCards = new CardLibraryServiceImpl(Instructions.LIB);
-        InstructionRoutes.styleCards = new CardLibraryServiceImpl(Styles.LIB);
-        InstructionRoutes.guideCards = new CardLibraryServiceImpl(Guides.LIB);
-        BackupRoutes.service = new BackupServiceImpl();
-        CaptionLibraryRoutes.service = new CaptionLibraryServiceImpl();
-        SiteData.localSites = LocalModels::asSites;   // the models on this Mac are sites too
+        Internal.use(StudioRoutes::locked);
+        Api.useWatcherScans(Watcher.SCANS::get);
+        CatalogNeeds.use(new CardGenerationImpl());
+        MediaRoutes.use(new LibraryTabsServiceImpl(),
+                new AudioServiceImpl(),
+                new ImageServiceImpl(),
+                new ImageDetailsServiceImpl(),
+                new ImageDrawingServiceImpl());
+        VariantRoutes.use(new VariantServiceImpl(), new VariantAddServiceImpl(), new VariantEditServiceImpl());
+        MovementRoutes.use(new MovementServiceImpl());
+        ProjectRoutes.use(new ProjectServiceImpl());
+        SiteRoutes.use(new SiteServiceImpl());
+        VoicesNeeds.use(new ClipViewsImpl());
+        ReelRoutes.use(new VideoServiceImpl());
+        TemplateRoutes.use(new TemplateServiceImpl());
+        BinRoutes.use(new BinServiceImpl());
+        BuildRoutes.use(new BuildQueueServiceImpl());
+        ClipRoutes.use(new ClipServiceImpl(), new SceneServiceImpl(), new ClipVideoServiceImpl());
+        ThumbRoutes.use(new ThumbnailServiceImpl());
+        CaptionRoutes.use(new CaptionServiceImpl());
+        ToProjectRoutes.use(new ToProjectServiceImpl());
+        StoryRoutes.use(new StoryServiceImpl());
+        ImportRoutes.use(new ImportServiceImpl());
+        CutoutRoutes.use(new CutoutServiceImpl());
+        ScoreRoutes.use(new ScoreServiceImpl());
+        GenerateRoutes.use(new GenerateServiceImpl());
+        ReviewRoutes.use(new ReviewServiceImpl());
+        IdeaRoutes.use(new IdeaServiceImpl());
+        LocalModelRoutes.use(new LocalModelServiceImpl());
+        SceneRoutes.use(new SceneRenderServiceImpl());
+        SiteExtraRoutes.use(new SiteExtrasServiceImpl());
+        CardRoutes.use(new VideoCardServiceImpl());
+        CatalogVideoRoutes.use(new CatalogVideoServiceImpl());
+        PoseRoutes.use(new PoseServiceImpl());
+        AspectRoutes.use(new AspectServiceImpl());
+        InstructionRoutes.use(new InstructionServiceImpl(),
+                new CardLibraryServiceImpl(Instructions.LIB),
+                new CardLibraryServiceImpl(Styles.LIB),
+                new CardLibraryServiceImpl(Guides.LIB));
+        BackupRoutes.use(new BackupServiceImpl());
+        CaptionLibraryRoutes.use(new CaptionLibraryServiceImpl());
+        SiteData.useLocalSites(LocalModels::asSites);   // the models on this Mac are sites too
         for (String tool : List.of("ffmpeg", "ffprobe")) {
             if (U.run(tool, "-version").code() != 0) {
                 System.err.println(tool + " not found. Install it with:  brew install ffmpeg");
@@ -179,7 +176,7 @@ public final class Main {
         }
         StoreSaves.seedDefaults();
         if (!Config.tool()) Accounts.migrateSingleConnections();   // one Instagram/YouTube connection each -> accounts
-        Config.UD = Config.UD.toRealPath();   // the true path (macOS /var is a link to /private/var)
+        Config.useData(Config.ud().toRealPath());   // the true path (macOS /var is a link to /private/var)
         StartUp.loadAll();
         Uploads.dropStale();
         AddOns.load();   // (2026-12-03) the add-ons in user-additional-features/ (the voice studio, the drawing desk)
@@ -198,8 +195,8 @@ public final class Main {
         }
         if (Config.tool()) {   // (2026-12-03) one tool on its own (its start.sh): what it uses, nothing written at start
             synchronized (Store.LOCK) { Movements.load(); Aspects.load(); Poses.load(); }
-            if (Config.TOOL.equals("drawing-desk")) Transparency.start();
-            System.out.println("Only " + Config.TOOL + " (its own user-data/ keeps only what it uses)");
+            if (Config.toolName().equals("drawing-desk")) Transparency.start();
+            System.out.println("Only " + Config.toolName() + " (its own user-data/ keeps only what it uses)");
         } else {
         synchronized (Store.LOCK) { Accounts.linkMigrated(); }
         Posts.markInterrupted();
@@ -216,7 +213,7 @@ public final class Main {
         }
         StoreChanges.startAutosave();
         Runtime.getRuntime().addShutdownHook(new Thread(StoreChanges::flush));   // Ctrl+C or a normal stop saves what's waiting
-        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", Config.PORT), 0);
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", Config.port()), 0);
         // (code review 2026-12-08 #44) Requests that change something (POST and the rest) can wait a long time (a build
         // with wait=1, a scene rendering, a voice or score waiting its turn on a model, the folder window): they run on
         // their own pool, which grows as needed, so the 16 threads for reading (the page's state, files) are never all
@@ -229,7 +226,7 @@ public final class Main {
         server.setExecutor(Executors.newFixedThreadPool(16, r -> { Thread t = new Thread(r); t.setDaemon(true); return t; }));
         server.start();
         String url = Config.siteUrl();
-        System.out.println("Pixel Studios running at " + url + "   user data: " + Config.UD + "   (Ctrl+C to stop)");
+        System.out.println("Pixel Studios running at " + url + "   user data: " + Config.ud() + "   (Ctrl+C to stop)");
         if (List.of(args).contains("--open")) U.daemon(() -> { U.sleep(0.8); U.run("open", url); });
     }
 }

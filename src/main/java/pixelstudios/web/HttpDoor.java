@@ -147,7 +147,7 @@ public final class HttpDoor {
         try {
             java.net.URI u = java.net.URI.create(origin.trim());
             int port = u.getPort() == -1 ? ("https".equalsIgnoreCase(u.getScheme()) ? 443 : 80) : u.getPort();
-            return "http".equalsIgnoreCase(u.getScheme()) && ourName(u.getHost()) && port == Config.PORT;
+            return "http".equalsIgnoreCase(u.getScheme()) && ourName(u.getHost()) && port == Config.port();
         } catch (IllegalArgumentException e) { return false; }
     }
     static void sendJson(HttpExchange ex, int status, Object body) throws IOException {

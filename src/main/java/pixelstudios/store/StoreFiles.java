@@ -154,7 +154,7 @@ public final class StoreFiles {
         synchronized (Store.LOCK) {   // nothing waiting may bring a deleted file back
             StoreChanges.PENDING.keySet().removeIf(k -> k.startsWith(p));
             StoreChanges.LAST.keySet().removeIf(k -> k.startsWith(p));
-            StoreChanges.REV.incrementAndGet();
+            StoreChanges.bump();
         }
     }
 

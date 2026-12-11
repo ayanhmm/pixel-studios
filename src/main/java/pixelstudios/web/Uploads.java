@@ -9,9 +9,9 @@ import java.nio.file.Path;
 public final class Uploads {
     private Uploads() {}
 
-    /** Where an upload is written while it arrives: downloads/, or for one tool on its own (Config.TOOL) media/.uploads/
+    /** Where an upload is written while it arrives: downloads/, or for one tool on its own (Config.toolName()) media/.uploads/
      *  (2026-12-03: its user-data/ keeps only what it uses). */
-    static Path dir() { return Config.tool() ? Config.UD.resolve("media").resolve(".uploads") : Config.UD.resolve("downloads"); }
+    static Path dir() { return Config.tool() ? Config.ud().resolve("media").resolve(".uploads") : Config.ud().resolve("downloads"); }
 
     /** (code review 2026-12-02 #33) upload parts left when the studio stopped mid-upload: unfinished copies, never a whole file. */
     public static void dropStale() {

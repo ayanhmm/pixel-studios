@@ -57,10 +57,10 @@ public final class MediaStore {
     /** A new picture in the image library, from a file saved in user-data/; an SVG's rig parts are noted. */
     public static Map<String, Object> addImage(String title, String saved, String source, List<Object> tags) throws IOException {
         Map<String, Object> e = U.obj(Keys.ID, U.newId("img"), Keys.NAME, title, Keys.FILE, saved, Keys.SOURCE, source, Keys.TAGS, tags, Keys.CREATED, U.stamp());
-        Transparency.note(e, Config.UD.resolve(saved));   // no background: it can be a prop
-        if (saved.endsWith(".svg")) Images.noteRig(e, Config.UD.resolve(saved));
+        Transparency.note(e, Config.ud().resolve(saved));   // no background: it can be a prop
+        if (saved.endsWith(".svg")) Images.noteRig(e, Config.ud().resolve(saved));
         LibraryRigs.syncRig(e);   // a rigged drawing is tagged "rigged"
-        Store.IMAGES.put(U.str(e, Keys.ID), e);
+        Store.putImage(U.str(e, Keys.ID), e);
         saveImageAndIndex(e);
         return e;
     }
@@ -119,7 +119,7 @@ public final class MediaStore {
         Files.move(wav, dst, StandardCopyOption.REPLACE_EXISTING);
         Map<String, Object> a = U.obj(Keys.ID, U.newId("aud"), Keys.NAME, name, Keys.KIND, kind, Keys.FILE, UserData.relative(dst), Keys.DURATION, Probe.duration(dst),
                 Keys.CREATED, U.stamp(), Keys.NOTE, note, Keys.TAGS, new ArrayList<>(tags));
-        Store.AUDIO.put(U.str(a, Keys.ID), a);
+        Store.putAudio(U.str(a, Keys.ID), a);
         saveAudio(a);
         return a;
     }
@@ -148,7 +148,7 @@ public final class MediaStore {
         Files.copy(src, dst);
         Map<String, Object> e = U.obj(Keys.ID, U.newId("img"), Keys.NAME, name, Keys.FILE, UserData.relative(dst), Keys.SOURCE, source, Keys.CREATED, U.stamp());
         Transparency.note(e, dst);
-        Store.IMAGES.put(U.str(e, Keys.ID), e);
+        Store.putImage(U.str(e, Keys.ID), e);
         saveImageAndIndex(e);
         return e;
     }

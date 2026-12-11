@@ -61,7 +61,7 @@ public final class TemplateServiceImpl implements TemplateService {
         b.put(Keys.NAME, name);
         b.put(Keys.NOTE, body.containsKey(Keys.NOTE) ? U.str(body, Keys.NOTE).strip() : mine != null ? U.str(mine, Keys.NOTE) : U.str(from, Keys.NOTE));
         b.put(Keys.VALUES, values);
-        TemplateData.MY_BLOCKS.put(U.str(b, Keys.ID), b);
+        TemplateData.putBlock(U.str(b, Keys.ID), b);
         StoreFiles.writeJson(Templates.blockPath(kind, U.str(b, Keys.ID)), b);
         return Resp.ok(Templates.block(U.str(b, Keys.ID)));
     }
@@ -71,7 +71,7 @@ public final class TemplateServiceImpl implements TemplateService {
         if (mine == null) return Resp.err(400, Templates.builtinBlock(id) != null ? "Built-in blocks can't be removed." : "No such block.");
         List<String> uses = TemplateSettingsChecks.usesOfBlock(id);
         if (!uses.isEmpty()) return Resp.err(400, "It's used by " + String.join(", ", uses) + ". Change those first.");
-        TemplateData.MY_BLOCKS.remove(id);
+        TemplateData.removeBlock(id);
         Path f = Templates.blockPath(U.str(mine, Keys.KIND), id);
         Bin.put(Keys.BLOCK, U.str(mine, Keys.NAME), List.of(f), U.obj(Keys.ID, id));   // into Recently deleted
         StoreChanges.touch(f);
@@ -87,7 +87,7 @@ public final class TemplateServiceImpl implements TemplateService {
         if (!TemplateData.MY_TEMPLATES.containsKey(id)) return Resp.err(404, "No such template.");
         List<String> uses = TemplateSettingsChecks.usesOfTemplate(id);
         if (!uses.isEmpty()) return Resp.err(400, "It's used by " + String.join(", ", uses) + ". Change those first.");
-        Bin.put(Keys.TEMPLATE, U.str(TemplateData.MY_TEMPLATES.remove(id), Keys.NAME), List.of(Templates.templatePath(id)), U.obj(Keys.ID, id));   // into Recently deleted
+        Bin.put(Keys.TEMPLATE, U.str(TemplateData.removeTemplate(id), Keys.NAME), List.of(Templates.templatePath(id)), U.obj(Keys.ID, id));   // into Recently deleted
         StoreChanges.touch(Templates.templatePath(id));
         return Resp.ok(U.obj(Keys.OK, true));
     }

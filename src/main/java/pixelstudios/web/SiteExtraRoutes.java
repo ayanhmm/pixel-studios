@@ -10,8 +10,12 @@ import java.util.List;
 public final class SiteExtraRoutes {
     private SiteExtraRoutes() {}
 
-    /** Set by app.Main. */
-    public static SiteExtrasService service;
+    private static SiteExtrasService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(SiteExtrasService service) {
+        SiteExtraRoutes.service = service;
+    }
 
     /** POST /sites/&lt;id&gt;/test. Called outside the studio's lock (a slow answer must not hold it up). */
     static Resp test(Req q) {

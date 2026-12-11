@@ -67,9 +67,9 @@ public final class VariantEditServiceImpl implements VariantEditService {
         }
         try { Images.replaceSvg(target, svg); }
         catch (IllegalArgumentException x) { return Resp.err(400, x.getMessage()); }
-        Images.noteRig(target, Config.UD.resolve(U.str(target, Keys.FILE)));
+        Images.noteRig(target, Config.ud().resolve(U.str(target, Keys.FILE)));
         if (isDefault) LibraryRigs.syncRig(img);
-        Transparency.note(target, Config.UD.resolve(U.str(target, Keys.FILE)));
+        Transparency.note(target, Config.ud().resolve(U.str(target, Keys.FILE)));
         return null;
     }
 }

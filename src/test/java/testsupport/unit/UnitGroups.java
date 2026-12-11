@@ -1,5 +1,6 @@
 package testsupport.unit;
 
+import pixelstudios.app.FeatureWiring;
 import addontests.autopilot.unit.AutopilotUnitTests;
 import addontests.covermaker.unit.CoverTemplatesTest;
 import addontests.covermaker.unit.CoverValidatorsTest;
@@ -43,8 +44,9 @@ public final class UnitGroups {
     }
 
     static void unit(Ctx ctx) throws IOException {
-        Path before = Config.UD, data = Files.createTempDirectory(ctx.tmp(), "unit-");
-        Config.UD = data.toRealPath();
+        Path before = Config.ud(), data = Files.createTempDirectory(ctx.tmp(), "unit-");
+        Config.useData(data.toRealPath());
+        FeatureWiring.files();
         try {
             DaoPathsTest.run();
             SiteValidatorsTest.run();
@@ -71,7 +73,7 @@ public final class UnitGroups {
             WatermarkServicesTest.run();
             WatermarkValidatorTest.run();
         } finally {
-            Config.UD = before;
+            Config.useData(before);
         }
     }
 }

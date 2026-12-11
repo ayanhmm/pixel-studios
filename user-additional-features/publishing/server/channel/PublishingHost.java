@@ -7,7 +7,16 @@ import pixelstudios.addons.publishing.api.SignInHealthService;
 public final class PublishingHost {
     private PublishingHost() {}
 
-    /** Both set by the publishing add-on when it is made. */
-    public static SignInHealthService signIns;
-    public static AccountService accounts;
+    private static SignInHealthService signIns;
+    private static AccountService accounts;
+
+    /** The publishing add-on calls this when it is made. */
+    public static void use(SignInHealthService health, AccountService linking) {
+        signIns = health;
+        accounts = linking;
+    }
+
+    public static SignInHealthService signIns() { return signIns; }
+
+    public static AccountService accounts() { return accounts; }
 }

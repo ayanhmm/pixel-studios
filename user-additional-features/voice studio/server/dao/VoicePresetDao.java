@@ -1,7 +1,7 @@
 package pixelstudios.addons.voicestudio.dao;
 
 import pixelstudios.store.StoreFiles;
-import pixelstudios.store.dao.SettingsDao;
+import pixelstudios.store.dao.UserData;
 import pixelstudios.util.Keys;
 import pixelstudios.util.U;
 import java.nio.file.Path;
@@ -12,7 +12,7 @@ import java.util.Map;
 public final class VoicePresetDao {
     private VoicePresetDao() {}
 
-    public static Path file() { return SettingsDao.file().getParent().resolve("voice-studio-voices.json"); }
+    public static Path file() { return UserData.settingsFolder().resolve("voice-studio-voices.json"); }
     public static List<Map<String, Object>> list() { return U.maps(StoreFiles.readJson(file(), U.obj(Keys.VOICES, List.of())).get(Keys.VOICES)); }
     public static void write(List<Map<String, Object>> all) { StoreFiles.writeJson(file(), U.obj(Keys.VOICES, all)); }
 }

@@ -10,7 +10,7 @@ The work behind `projects.api`.
 
 ## Depends on
 
-`catalog`, `config`, `http`, `projects`, `projects.api`, `projects.validation`, `scenes`, `store`, `store.dao`, `util`, `videos`, `voices`.
+`catalog`, `config`, `http`, `projects`, `projects.api`, `projects.validation`, `scenes`, `store`, `store.dao`, `util`, `videos`, `videos.api`, `voices`.
 
 ## Used by
 

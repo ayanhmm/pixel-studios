@@ -1,5 +1,6 @@
 package pixelstudios.templates;
 
+import java.util.function.BiConsumer;
 import pixelstudios.templates.api.TemplateKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.TemplateDao;
@@ -51,7 +52,7 @@ public final class Templates {
     public static Path templatePath(String id) { return TemplateDao.templateFile(id); }
 
     /** One set of blocks and templates, the app's or the owner's: blocks/&lt;kind&gt;/&lt;id&gt;.json and templates/&lt;id&gt;.json. */
-    private static void readSet(Path root, Map<String, Map<String, Object>> blocks, Map<String, Map<String, Object>> templates) {
+    private static void readSet(Path root, BiConsumer<String, Map<String, Object>> blocks, BiConsumer<String, Map<String, Object>> templates) {
         for (String kind : BLOCK_KINDS) StoreLoader.loadDir(root.resolve("blocks").resolve(kind), blocks);
         StoreLoader.loadDir(root.resolve("templates"), templates);
     }
@@ -68,13 +69,13 @@ public final class Templates {
     public static synchronized void load() {
         if (loaded) return;
         loaded = true;
-        Path app = Config.APP.resolve("src/main/resources/templates");
+        Path app = Config.app().resolve("src/main/resources/templates");
         kindsFile = StoreFiles.readJson(app.resolve("kinds.json"), U.obj());
         Map<String, Map<String, Object>> blocks = new LinkedHashMap<>(), templates = new LinkedHashMap<>();
-        readSet(app, blocks, templates);
+        readSet(app, blocks::put, templates::put);
         builtinBlockList = inOrder(blocks);
         builtinTemplateList = inOrder(templates);
-        readSet(dir(), TemplateData.MY_BLOCKS, TemplateData.MY_TEMPLATES);
+        readSet(dir(), TemplateData::putBlock, TemplateData::putTemplate);
         for (Map<String, Object> t : builtinTemplateList) fillSlots(t);
         for (Map<String, Object> t : TemplateData.MY_TEMPLATES.values()) fillSlots(t);
     }
@@ -87,7 +88,7 @@ public final class Templates {
         if (added) t.put(Keys.SLOTS, slots);
     }
 
-    public static synchronized void reload() { loaded = false; TemplateData.MY_BLOCKS.clear(); TemplateData.MY_TEMPLATES.clear(); TAGS = null; load(); }
+    public static synchronized void reload() { loaded = false; TemplateData.clear(); TAGS = null; load(); }
 
     // ------------------------------------------------------------ the owner's tags on templates and blocks (built-in ones too)
     // user-data/templates/tags.json = {template or block id: [tag, ...]}, filtered by in Catalog → Templates / Motion Instructions.

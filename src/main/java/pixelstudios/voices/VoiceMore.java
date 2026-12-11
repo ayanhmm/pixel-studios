@@ -105,7 +105,7 @@ public final class VoiceMore {
             if (x.get(Keys.OFFSET) != null && U.num(x, Keys.OFFSET) != 0) p.put(Keys.OFFSET, U.round3(U.num(x, Keys.OFFSET)));
             String text = U.str(x, Keys.TEXT).strip();
             if (!text.isEmpty()) p.put(Keys.TEXT, text);
-            Path file = Config.UD.resolve(U.str(au, Keys.FILE));
+            Path file = Config.ud().resolve(U.str(au, Keys.FILE));
             double dur = U.num(au, Keys.DURATION) > 0 ? U.num(au, Keys.DURATION) : Probe.duration(file);
             p.put(Keys.DURATION, U.round3(dur));
             if (!text.isEmpty()) {
@@ -125,7 +125,7 @@ public final class VoiceMore {
             if (U.truthy(reel, Keys.FINAL)) reel.put(Keys.FINAL_STALE, true);
             StoreSaves.saveClip(reel, clip);
             StoreSaves.saveReel(reel);
-            return Resp.ok(VoicesNeeds.clips.clipOut(reel, clip));
+            return Resp.ok(VoicesNeeds.clips().clipOut(reel, clip));
         }
     }
 

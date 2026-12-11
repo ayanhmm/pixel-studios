@@ -16,7 +16,7 @@ Makes the spoken voice of a scene on this Mac, or takes the owner's own recordin
 
 ## Depends on
 
-`addons`, `ai`, `catalog`, `config`, `http`, `store`, `store.dao`, `util`, `videos.api`.
+`addons`, `ai`, `catalog`, `catalog.api`, `config`, `http`, `store`, `store.dao`, `util`, `videos.api`.
 
 ## Used by
 

@@ -1,5 +1,6 @@
 package pixelstudios.addons.voicestudio.render;
 
+import java.util.ArrayList;
 import pixelstudios.addons.voicestudio.dao.StudioFiles;
 import pixelstudios.voices.VoiceEffects;
 import pixelstudios.util.U;
@@ -19,7 +20,15 @@ public final class Autotune {
     private Autotune() {}
     static final List<String> KEYS = VoiceEffects.KEYS.subList(0, 12);   // the notes (without "auto")
     /** The keys found while rendering (for the page to say which), per request. */
-    public static final ThreadLocal<List<String>> FOUND = new ThreadLocal<>();
+    private static final ThreadLocal<List<String>> FOUND = new ThreadLocal<>();
+
+    /** From now on this thread's renders note the keys they find. */
+    public static void noteKeys() { FOUND.set(new ArrayList<>()); }
+
+    /** The keys noted on this thread since noteKeys. */
+    public static List<String> keysFound() { return FOUND.get(); }
+
+    public static void stopNoting() { FOUND.remove(); }
     static final int RATE = 16000, WIN = 1024, HOP = 320;
 
     public static Path tune(Path in, String pre, boolean hard, String key, String scale, String name) throws IOException, InterruptedException {

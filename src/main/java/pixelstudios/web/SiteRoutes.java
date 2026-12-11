@@ -7,8 +7,12 @@ import java.util.Map;
 
 /** The owner's own sites. */
 public final class SiteRoutes {
-    /** Set by app.Main. */
-    public static SiteService service;
+    private static SiteService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(SiteService service) {
+        SiteRoutes.service = service;
+    }
 
     // ------------------------------------------------------------ the user's own sites (built-in ones are config files)
 

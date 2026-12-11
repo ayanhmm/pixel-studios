@@ -29,7 +29,7 @@ public final class YouTubeSignIn {
     public static Map<String, Object> client() { return U.clean(StoreFiles.readJson(Accounts.clientPath(), Map.of())); }
     static void saveClient(Map<String, Object> c) { StoreFiles.writeJson(Accounts.clientPath(), c, true); }
     /** Where Google sends the browser back after YouTube sign-in (a "Desktop app" loopback address). */
-    public static String redirectUri() { return "http://127.0.0.1:" + Config.PORT; }   // Google sign-in comes back to the loopback address
+    public static String redirectUri() { return "http://127.0.0.1:" + Config.port(); }   // Google sign-in comes back to the loopback address
     static String authUrl(String accountId, String name) throws Net.PubError {
         Map<String, Object> client = client();
         if (!U.truthy(client, Keys.CLIENT_ID)) throw new Net.PubError("Add your Google Cloud app's client ID and secret first (Dashboards → YouTube).");
@@ -115,7 +115,7 @@ public final class YouTubeSignIn {
             acc.put(PublishingKeys.CHECKED, U.stamp());
             acc.remove(Keys.PROBLEM);
             Accounts.save("youtube", acc);
-            if (isNew) PublishingHost.accounts.linkToUnlinkedProjects("youtube", U.str(acc, Keys.ID));
+            if (isNew) PublishingHost.accounts().linkToUnlinkedProjects("youtube", U.str(acc, Keys.ID));
             return acc;
         }
     }
@@ -165,7 +165,7 @@ public final class YouTubeSignIn {
                 Accounts.save("youtube", yt);
             }
         }
-        PublishingHost.signIns.ok("youtube", accountId);
+        PublishingHost.signIns().ok("youtube", accountId);
         return U.obj(Keys.CHANNEL_ID, id, Keys.CHANNEL_TITLE, title);
     }
     /** Revoke the channel's sign-in at Google (best effort). The caller removes the account. */

@@ -1,5 +1,6 @@
 package pixelstudios.store;
 
+import java.util.Collections;
 import pixelstudios.util.Keys;
 import pixelstudios.config.Config;
 import pixelstudios.util.U;
@@ -34,11 +35,11 @@ import java.util.Map;
  * </pre>
  *
  * <p>Saving: a page edit sent with the header {@code X-Defer: 1} (typing a title, a caption, a clip idea, pinning…) changes the
- * model at once but its files wait in {@link #PENDING} until the user presses Save, autosave runs, or any real action
+ * model at once but its files wait in {@code StoreChanges} until the user presses Save, autosave runs, or any real action
  * (create, build, upload, delete, …) arrives: that saves everything waiting first. Background work (downloads, uploads,
  * sign-ins) and API calls without the header write straight away. Private files never wait.
  *
- * <p>Changes: every change bumps {@link #REV}; {@code GET /api/outline?since=<rev>} uses it to send only what changed.
+ * <p>Changes: every change bumps {@link StoreChanges#rev()}; {@code GET /api/outline?since=<rev>} uses it to send only what changed.
  */
 public final class Store {
     private Store() {}
@@ -49,40 +50,59 @@ public final class Store {
     /** One lock for the whole model, like the original's single RLock (Java monitors are re-entrant). */
     public static final Object LOCK = new Object();
 
-    public static final Map<String, Map<String, Object>> PROJECTS = new LinkedHashMap<>();
+    private static final Map<String, Map<String, Object>> projects = new LinkedHashMap<>();
+    public static final Map<String, Map<String, Object>> PROJECTS = Collections.unmodifiableMap(projects);
     /** id -> reel; reel.clips = list of clips in order, reel.publish = {platform: {account id: record}}, plus folder and script. */
-    public static final Map<String, Map<String, Object>> REELS = new LinkedHashMap<>();
-    public static final Map<String, Map<String, Object>> CUSTOM_SITES = new LinkedHashMap<>();
+    private static final Map<String, Map<String, Object>> reels = new LinkedHashMap<>();
+    public static final Map<String, Map<String, Object>> REELS = Collections.unmodifiableMap(reels);
+    private static final Map<String, Map<String, Object>> customSites = new LinkedHashMap<>();
+    public static final Map<String, Map<String, Object>> CUSTOM_SITES = Collections.unmodifiableMap(customSites);
     /** The Idea Board: id -> idea (user-data/work/ideas/<id>.json). */
-    public static final Map<String, Map<String, Object>> IDEAS = new LinkedHashMap<>();
+    private static final Map<String, Map<String, Object>> ideas = new LinkedHashMap<>();
+    public static final Map<String, Map<String, Object>> IDEAS = Collections.unmodifiableMap(ideas);
     /** {folders: [names in menu order, empty ones too], order: [project ids in menu order]}; the folder itself is on each project. */
-    public static final Map<String, Object> LAYOUT = new LinkedHashMap<>();
+    private static final Map<String, Object> layout = new LinkedHashMap<>();
+    public static final Map<String, Object> LAYOUT = Collections.unmodifiableMap(layout);
     /** site id -> the watermark areas the user set for it: [{label, x, y, w, h}] in % of the picture. */
-    public static final Map<String, List<Object>> SITE_MARKS = new LinkedHashMap<>();
+    private static final Map<String, List<Object>> siteMarks = new LinkedHashMap<>();
+    public static final Map<String, List<Object>> SITE_MARKS = Collections.unmodifiableMap(siteMarks);
     /** site id -> {shape: areas} where its watermark sits elsewhere in that shape of video (a landscape download, say). */
-    public static final Map<String, Map<String, Object>> SITE_SHAPE_MARKS = new LinkedHashMap<>();
+    private static final Map<String, Map<String, Object>> siteShapeMarks = new LinkedHashMap<>();
+    public static final Map<String, Map<String, Object>> SITE_SHAPE_MARKS = Collections.unmodifiableMap(siteShapeMarks);
     /** site id -> {start, end}: seconds the site's videos carry a mark at their start / end (an intro logo, an end card). */
-    public static final Map<String, Map<String, Object>> SITE_TRIMS = new LinkedHashMap<>();
+    private static final Map<String, Map<String, Object>> siteTrims = new LinkedHashMap<>();
+    public static final Map<String, Map<String, Object>> SITE_TRIMS = Collections.unmodifiableMap(siteTrims);
     /** The owner's own watermarks (Brand): id -> {id, name, kind, image, text, color, created}. */
-    public static final Map<String, Map<String, Object>> WATERMARKS = new LinkedHashMap<>();
+    private static final Map<String, Map<String, Object>> watermarks = new LinkedHashMap<>();
+    public static final Map<String, Map<String, Object>> WATERMARKS = Collections.unmodifiableMap(watermarks);
     /** The watermark folders in order, empty ones too (user-data/branding/watermark-folders.json); the folder itself is on each watermark. */
-    public static final List<Object> WM_FOLDERS = new ArrayList<>();
+    private static final List<Object> wmFolders = new ArrayList<>();
+    public static final List<Object> WM_FOLDERS = Collections.unmodifiableList(wmFolders);
     /** Sites: site id -> the owner's own limit and icon (Sites), and -> {times: [epoch seconds]} of what came from it. */
-    public static final Map<String, Map<String, Object>> SITE_SETTINGS = new LinkedHashMap<>(), SITE_USAGE = new LinkedHashMap<>();
+    private static final Map<String, Map<String, Object>> siteSettings = new LinkedHashMap<>();
+    public static final Map<String, Map<String, Object>> SITE_SETTINGS = Collections.unmodifiableMap(siteSettings);
+    private static final Map<String, Map<String, Object>> siteUsage = new LinkedHashMap<>();
+    public static final Map<String, Map<String, Object>> SITE_USAGE = Collections.unmodifiableMap(siteUsage);
     /** The caption &amp; hashtag library (Extras): id -> {id, kind, name, text}. */
-    public static final Map<String, Map<String, Object>> LIBRARY = new LinkedHashMap<>();
+    private static final Map<String, Map<String, Object>> library = new LinkedHashMap<>();
+    public static final Map<String, Map<String, Object>> LIBRARY = Collections.unmodifiableMap(library);
     /** The owner's audio and pictures in Connections (Library): id -> entry. */
-    public static final Map<String, Map<String, Object>> AUDIO = new LinkedHashMap<>(), IMAGES = new LinkedHashMap<>(), VIDEOS = new LinkedHashMap<>();
+    private static final Map<String, Map<String, Object>> audio = new LinkedHashMap<>();
+    public static final Map<String, Map<String, Object>> AUDIO = Collections.unmodifiableMap(audio);
+    private static final Map<String, Map<String, Object>> images = new LinkedHashMap<>();
+    public static final Map<String, Map<String, Object>> IMAGES = Collections.unmodifiableMap(images);
+    private static final Map<String, Map<String, Object>> videos = new LinkedHashMap<>();
+    public static final Map<String, Map<String, Object>> VIDEOS = Collections.unmodifiableMap(videos);
     public static Path siteMarksPath(String siteId) { return Layout.dir("site-marks").resolve(siteId + ".json"); }
     public static Path layoutPath() { return Layout.dir("project-layout.json"); }
     public static void saveLayout() { StoreFiles.writeJson(layoutPath(), LAYOUT); }
 
     static final DateTimeFormatter VERSION_NAME = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
-    public static final Map<String, Object> DEFAULT_SETTINGS =
+    static final Map<String, Object> DEFAULT_SETTINGS =
             U.obj(Keys.WATCH_FOLDERS, new ArrayList<>(), Keys.FFMPEG_THREADS, 2L, Keys.ACCEPT_UNKNOWN_SOURCE, true, Keys.AUTOSAVE, 60L);
 
     // ------------------------------------------------------------ paths
-    public static Path ud() { return Config.UD; }
+    public static Path ud() { return Config.ud(); }
     public static Path settingsPath() { return Layout.dir("settings.json"); }
     public static Path projectPath(String id) { return Layout.dir("projects").resolve(fileId(id) + ".json"); }
     public static Path customSitePath(String id) { return Layout.dir("sites").resolve(fileId(id) + ".json"); }
@@ -118,4 +138,73 @@ public final class Store {
     }
 
     public static String udRel(Path p) { return ud().relativize(p.toAbsolutePath().normalize()).toString().replace('\\', '/'); }
+
+    // ------------------------------------------------------------ changing the model (under LOCK)
+    // The collections above are read-only views (never copies) of what these change.
+    public static void putProject(String id, Map<String, Object> value) { projects.put(id, value); }
+    /** What was there, or null. */
+    public static Map<String, Object> removeProject(String id) { return projects.remove(id); }
+    public static void putReel(String id, Map<String, Object> value) { reels.put(id, value); }
+    /** What was there, or null. */
+    public static Map<String, Object> removeReel(String id) { return reels.remove(id); }
+    public static void putCustomSite(String id, Map<String, Object> value) { customSites.put(id, value); }
+    /** What was there, or null. */
+    public static Map<String, Object> removeCustomSite(String id) { return customSites.remove(id); }
+    public static void putIdea(String id, Map<String, Object> value) { ideas.put(id, value); }
+    /** What was there, or null. */
+    public static Map<String, Object> removeIdea(String id) { return ideas.remove(id); }
+    public static void putWatermark(String id, Map<String, Object> value) { watermarks.put(id, value); }
+    /** What was there, or null. */
+    public static Map<String, Object> removeWatermark(String id) { return watermarks.remove(id); }
+    public static void putCaptionCard(String id, Map<String, Object> value) { library.put(id, value); }
+    /** What was there, or null. */
+    public static Map<String, Object> removeCaptionCard(String id) { return library.remove(id); }
+    public static void putAudio(String id, Map<String, Object> value) { audio.put(id, value); }
+    /** Only if there is none yet. */
+    public static void addAudio(String id, Map<String, Object> value) { audio.putIfAbsent(id, value); }
+    /** What was there, or null. */
+    public static Map<String, Object> removeAudio(String id) { return audio.remove(id); }
+    public static void putImage(String id, Map<String, Object> value) { images.put(id, value); }
+    /** Only if there is none yet. */
+    public static void addImage(String id, Map<String, Object> value) { images.putIfAbsent(id, value); }
+    /** What was there, or null. */
+    public static Map<String, Object> removeImage(String id) { return images.remove(id); }
+    public static void putVideo(String id, Map<String, Object> value) { videos.put(id, value); }
+    /** Only if there is none yet. */
+    public static void addVideo(String id, Map<String, Object> value) { videos.putIfAbsent(id, value); }
+    /** What was there, or null. */
+    public static Map<String, Object> removeVideo(String id) { return videos.remove(id); }
+    public static void putSiteMarks(String id, List<Object> value) { siteMarks.put(id, value); }
+    /** Only if there is none yet. */
+    public static void addSiteMarks(String id, List<Object> value) { siteMarks.putIfAbsent(id, value); }
+    /** What was there, or null. */
+    public static List<Object> removeSiteMarks(String id) { return siteMarks.remove(id); }
+    public static void putSiteShapeMarks(String id, Map<String, Object> value) { siteShapeMarks.put(id, value); }
+    /** Only if there is none yet. */
+    public static void addSiteShapeMarks(String id, Map<String, Object> value) { siteShapeMarks.putIfAbsent(id, value); }
+    /** What was there, or null. */
+    public static Map<String, Object> removeSiteShapeMarks(String id) { return siteShapeMarks.remove(id); }
+    public static void putSiteTrim(String id, Map<String, Object> value) { siteTrims.put(id, value); }
+    /** Only if there is none yet. */
+    public static void addSiteTrim(String id, Map<String, Object> value) { siteTrims.putIfAbsent(id, value); }
+    /** What was there, or null. */
+    public static Map<String, Object> removeSiteTrim(String id) { return siteTrims.remove(id); }
+    public static void putSiteSettings(String id, Map<String, Object> value) { siteSettings.put(id, value); }
+    /** Only if there is none yet. */
+    public static void addSiteSettings(String id, Map<String, Object> value) { siteSettings.putIfAbsent(id, value); }
+    public static void putSiteUsage(String id, Map<String, Object> value) { siteUsage.put(id, value); }
+    public static void putLayout(String key, Object value) { layout.put(key, value); }
+    public static void putAllLayout(Map<String, Object> saved) { layout.putAll(saved); }
+    public static void addWatermarkFolder(String name) { wmFolders.add(name); }
+    /** The whole list, in its new order. */
+    public static void setWatermarkFolders(List<?> names) {
+        wmFolders.clear();
+        wmFolders.addAll(names);
+    }
+    /** Everything out of memory, before it is read again. */
+    public static void clearAll() {
+        projects.clear(); reels.clear(); customSites.clear(); ideas.clear(); layout.clear();
+        siteMarks.clear(); siteShapeMarks.clear(); siteTrims.clear(); watermarks.clear(); wmFolders.clear();
+        siteSettings.clear(); siteUsage.clear(); library.clear(); audio.clear(); images.clear(); videos.clear();
+    }
 }

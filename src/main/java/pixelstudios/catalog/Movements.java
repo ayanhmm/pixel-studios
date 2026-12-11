@@ -1,5 +1,6 @@
 package pixelstudios.catalog;
 
+import java.util.Collections;
 import pixelstudios.catalog.api.CatalogKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.addons.AddOnData;
@@ -51,7 +52,7 @@ public final class Movements {
     /** Once (2026-12-03, Ayan): movements of the other type are taken off pictures (they stay in the catalog). What was taken
      *  off, with its settings, is listed in settings/movement-types.json (the marker) and in the log. Under the lock. */
     public static void splitTypes() {
-        Path marker = Config.UD.resolve("settings").resolve("movement-types.json");
+        Path marker = Config.ud().resolve("settings").resolve("movement-types.json");
         if (Files.exists(marker)) return;
         List<Object> removed = new ArrayList<>();
         for (Map<String, Object> img : Store.IMAGES.values()) {
@@ -118,9 +119,16 @@ public final class Movements {
         if (x.get(Keys.AMOUNT) != null && (!(x.get(Keys.AMOUNT) instanceof Number n) || n.doubleValue() < 0 || n.doubleValue() > 3)) return "amount is 0 to 3" + hint;
         return null;
     }
-    public static final Map<String, Map<String, Object>> MINE = new LinkedHashMap<>();
+    private static final Map<String, Map<String, Object>> own = new LinkedHashMap<>();
+    /** The owner's own, by id, as loaded. Read-only: changed with putMine and removeMine. */
+    public static final Map<String, Map<String, Object>> MINE = Collections.unmodifiableMap(own);
 
-    public static Path dir() { return Config.UD.resolve("catalog").resolve("movements"); }
+    public static void putMine(String id, Map<String, Object> entry) { own.put(id, entry); }
+
+    /** What was there, or null. */
+    public static Map<String, Object> removeMine(String id) { return own.remove(id); }
+
+    public static Path dir() { return Config.ud().resolve("catalog").resolve("movements"); }
 
 
 
@@ -132,8 +140,8 @@ public final class Movements {
     }
 
     public static void load() {
-        MINE.clear();
-        StoreLoader.loadDir(dir(), "id", MINE, "the movements");
+        own.clear();
+        StoreLoader.loadDir(dir(), "id", own, "the movements");
     }
 
     /** A built-in movement with the owner's ways for kinds of picture added (kept in a file of its id). */

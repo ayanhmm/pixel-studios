@@ -6,5 +6,9 @@ import pixelstudios.ai.api.CardGeneration;
 public final class CatalogNeeds {
     private CatalogNeeds() {}
 
-    public static CardGeneration generation;
+    private static CardGeneration generation;
+
+    public static void use(CardGeneration cards) { generation = cards; }
+
+    public static CardGeneration generation() { return generation; }
 }

@@ -12,10 +12,16 @@ import java.io.IOException;
 public final class VariantRoutes {
     private VariantRoutes() {}
 
-    /** app.Main fills these in before anything runs. */
-    public static VariantService variants;
-    public static VariantAddService additions;
-    public static VariantEditService edits;
+    private static VariantService variants;
+    private static VariantAddService additions;
+    private static VariantEditService edits;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(VariantService variants, VariantAddService additions, VariantEditService edits) {
+        VariantRoutes.variants = variants;
+        VariantRoutes.additions = additions;
+        VariantRoutes.edits = edits;
+    }
 
     public static Resp route(Req q) throws IOException {
         List<String> p = q.parts();

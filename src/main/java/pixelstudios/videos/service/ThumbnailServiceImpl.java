@@ -37,7 +37,7 @@ public final class ThumbnailServiceImpl implements ThumbnailService {
     @Override public Resp keep(Map<String, Object> reel) throws IOException {
         Map<String, Object> t = U.map(reel.get(Keys.THUMB));
         if (!U.truthy(t, Keys.FILE)) return Resp.err(400, "There's no thumbnail to keep.");
-        Map<String, Object> e = MediaStore.keepImage(Config.UD.resolve(U.str(t, Keys.FILE)), "Thumbnail: " + U.str(reel, Keys.TITLE), "thumbnail");
+        Map<String, Object> e = MediaStore.keepImage(Config.ud().resolve(U.str(t, Keys.FILE)), "Thumbnail: " + U.str(reel, Keys.TITLE), "thumbnail");
         return Resp.ok(Library.imageOut(e));
     }
 
@@ -47,7 +47,7 @@ public final class ThumbnailServiceImpl implements ThumbnailService {
             if (U.truthy(body, Keys.IMAGE)) {   // a picture from Catalog → Images (a copy, sized for YouTube)
                 Map<String, Object> img = Store.IMAGES.get(U.str(body, Keys.IMAGE));
                 if (img == null) return Resp.err(404, "That picture isn't in Catalog → Images.");
-                was = Extras.setThumb(reel, Images.save(Config.UD.resolve(U.str(img, Keys.FILE)), U.str(img, Keys.FILE), "thumbs", U.str(reel, Keys.TITLE), 1280), "image", null);
+                was = Extras.setThumb(reel, Images.save(Config.ud().resolve(U.str(img, Keys.FILE)), U.str(img, Keys.FILE), "thumbs", U.str(reel, Keys.TITLE), 1280), "image", null);
             }
             else if (U.truthy(body, Keys.PROJECT)) was = Extras.setThumb(reel, Extras.fromTemplate(reel, Records.project(reel)), "project", null);
             else if (body.get(Keys.FRAME) instanceof Number) {

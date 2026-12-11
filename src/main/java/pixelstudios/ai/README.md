@@ -12,6 +12,7 @@ Talks to AI models and tools, and holds what is made with their help: pictures f
 - `ModelRunner`: starts, stops and checks a model.
 - `ModelTests`: the Test button for a model.
 - `Ideas`: the Idea Board's notes.
+- `IdeaFilesImpl`: where an idea's record is, for other features (`api.IdeaFiles`).
 - `Reviews`: comments pinned to a time in a video.
 
 ## Depends on

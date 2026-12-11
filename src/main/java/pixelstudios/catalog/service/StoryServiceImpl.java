@@ -52,7 +52,7 @@ public final class StoryServiceImpl implements StoryService {
         if (refused != null) return Resp.err(400, refused);
         if (x == null) { x = U.obj(Keys.ID, U.newId("s"), Keys.CREATED, U.stamp(), Keys.IMAGE, ""); items.add(x); }
         x.put(Keys.KIND, kind); x.put(Keys.NAME, name); x.put(Keys.NOTES, notes);
-        if (body.containsKey(Keys.GEN)) { if (body.get(Keys.GEN) == null) x.remove(Keys.GEN); else x.put(Keys.GEN, CatalogNeeds.generation.cleanSpec(body.get(Keys.GEN), U.map(x.get(Keys.GEN)))); }
+        if (body.containsKey(Keys.GEN)) { if (body.get(Keys.GEN) == null) x.remove(Keys.GEN); else x.put(Keys.GEN, CatalogNeeds.generation().cleanSpec(body.get(Keys.GEN), U.map(x.get(Keys.GEN)))); }
         reel.put(Keys.IMAGES, items);
         owner.save();
         return Resp.ok(Story.out(x));
@@ -92,7 +92,7 @@ public final class StoryServiceImpl implements StoryService {
             String want = query.getOrDefault(Keys.VARIANT, U.str(body, Keys.VARIANT));
             Map<String, Object> var = want.isBlank() ? null : Variants.find(img, want);   // (2026-12-03) the card's own variant
             if (!want.isBlank() && var == null) return Resp.err(400, "“" + U.str(img, Keys.NAME) + "” has no variant '" + want + "'" + Variants.variantsHint(img) + ".");
-            Path src = Config.UD.resolve(var != null ? U.str(var, Keys.FILE) : U.str(img, Keys.FILE));
+            Path src = Config.ud().resolve(var != null ? U.str(var, Keys.FILE) : U.str(img, Keys.FILE));
             if (!Files.isRegularFile(src)) return Resp.err(400, "That picture's file is missing.");
             if (var != null && !U.truthy(var, Keys.DEFAULT)) x.put(Keys.VARIANT, U.str(var, Keys.ID)); else x.remove(Keys.VARIANT);
             x.put(Keys.LIBRARY, fromImage);   // which of your images it is, so a scene's Images tab can offer it

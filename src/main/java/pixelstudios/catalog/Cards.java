@@ -104,7 +104,7 @@ public final class Cards {
 
     public static Map<String, Object> out(Map<String, Object> c) {
         Map<String, Object> o = new LinkedHashMap<>(c);
-        if (c.get(Keys.GEN) instanceof Map) o.put(Keys.GEN_DUE, CatalogNeeds.generation.cardDue(c, "video"));
+        if (c.get(Keys.GEN) instanceof Map) o.put(Keys.GEN_DUE, CatalogNeeds.generation().cardDue(c, "video"));
         return o;
     }
 

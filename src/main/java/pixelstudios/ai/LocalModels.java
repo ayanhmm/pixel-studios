@@ -1,5 +1,6 @@
 package pixelstudios.ai;
 
+import java.util.Collections;
 import pixelstudios.ai.api.AiKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.ModelDao;
@@ -47,17 +48,21 @@ public final class LocalModels {
 
     static final List<String> ROLES = List.of("voice", "timing", "render", "image", "music", "score", "cutout", "other");   // cutout: cuts a picture's subject out (Connections → Background removal)   // score: rates a generation against its prompt (shown in Connections → Scoring; not used by projects yet)
     static final List<String> TYPES = List.of("service", "page");
-    public static final Map<String, Map<String, Object>> ALL = new LinkedHashMap<>();   // guarded by Store.LOCK
+    private static final Map<String, Map<String, Object>> entries = new LinkedHashMap<>();   // guarded by Store.LOCK
+    /** The entries by id. Read-only: changed with put and remove. Guarded by Store.LOCK. */
+    public static final Map<String, Map<String, Object>> ALL = Collections.unmodifiableMap(entries);
     /** What's running: the process the studio started (or null when it was started elsewhere), when it was last used. */
     public record Run(Process process, long started, long[] lastUsed) {}
-    public static final Map<String, Run> RUNNING = new ConcurrentHashMap<>();
+    static final Map<String, Run> running = new ConcurrentHashMap<>();   // this package starts and stops them
+    /** What is running, by id. Read-only. */
+    public static final Map<String, Run> RUNNING = Collections.unmodifiableMap(running);
     static final Map<String, String> STATUS = new ConcurrentHashMap<>(), ERROR = new ConcurrentHashMap<>();
     static final Map<String, Map<String, Object>> LAST_TEST = new ConcurrentHashMap<>();
     public static final Object JOB = new Object();   // one test (heavy job) at a time
     static final HttpClient CLIENT = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
 
     static Path dir() { return ModelDao.dir(); }
-    static Path modelsDir() { return Config.UD.resolve("models"); }
+    static Path modelsDir() { return Config.ud().resolve("models"); }
     public static Path path(String id) { return dir().resolve(id + ".json"); }
     static Path logPath(String id) { return dir().resolve("logs").resolve(id + ".log"); }
     public static Path testsDir() { return dir().resolve("tests"); }
@@ -66,8 +71,8 @@ public final class LocalModels {
     public static void load() {
         try { Files.createDirectories(modelsDir()); } catch (IOException ignored) { /* best effort */ }
         synchronized (Store.LOCK) {
-            ALL.clear();
-            StoreLoader.loadDir(dir(), ALL);
+            entries.clear();
+            StoreLoader.loadDir(dir(), entries);
         }
     }
 
@@ -78,8 +83,8 @@ public final class LocalModels {
         if (s.startsWith("~/")) s = System.getProperty("user.home") + s.substring(1);
         Path p = Path.of(s);
         p = (p.isAbsolute() ? p : modelsDir().resolve(p)).normalize();
-        Path old = Config.APP.resolve(OLD_HOSTS);   // an entry saved while the app's hosts were there still finds them
-        return p.startsWith(old) && !Files.exists(p) ? Config.APP.resolve(HOSTS).resolve(old.relativize(p)).normalize() : p;
+        Path old = Config.app().resolve(OLD_HOSTS);   // an entry saved while the app's hosts were there still finds them
+        return p.startsWith(old) && !Files.exists(p) ? Config.app().resolve(HOSTS).resolve(old.relativize(p)).normalize() : p;
     }
 
     /** Where the hosts that come with the app are, and where they were until 2026-12-11. */
@@ -87,7 +92,7 @@ public final class LocalModels {
 
     /** A saved start command that names a host by its old place in the app, pointed at its new one. */
     static String movedHosts(String command) {
-        return Files.exists(Config.APP.resolve(OLD_HOSTS)) ? command : command.replace(OLD_HOSTS + "/", HOSTS + "/");
+        return Files.exists(Config.app().resolve(OLD_HOSTS)) ? command : command.replace(OLD_HOSTS + "/", HOSTS + "/");
     }
 
     static String base(Map<String, Object> e) { return "http://127.0.0.1:" + (long) U.num(e, Keys.PORT); }
@@ -135,7 +140,7 @@ public final class LocalModels {
         if (!TYPES.contains(U.str(e, Keys.TYPE))) return "type must be service (answers the endpoints) or page (has a web page).";
         if (!(e.get(Keys.PORT) instanceof Number) || U.num(e, Keys.PORT) != Math.floor(U.num(e, Keys.PORT)) || U.num(e, Keys.PORT) < 1024 || U.num(e, Keys.PORT) > 65535)
             return "port must be a whole number from 1024 to 65535 (the studio uses 127.0.0.1 only).";
-        if ((long) U.num(e, Keys.PORT) == Config.PORT) return "That's the studio's own port.";
+        if ((long) U.num(e, Keys.PORT) == Config.port()) return "That's the studio's own port.";
         for (Map<String, Object> o : ALL.values())
             if (!U.str(o, Keys.ID).equals(id) && (long) U.num(o, Keys.PORT) == (long) U.num(e, Keys.PORT)) return "“" + U.str(o, Keys.NAME) + "” already uses port " + (long) U.num(e, Keys.PORT) + ".";
         Path f = folderOf(U.str(e, Keys.FOLDER));
@@ -205,4 +210,13 @@ public final class LocalModels {
     public static String defaultSection(String role) {
         return switch (role) { case "voice", "music" -> "audio"; case "timing" -> "captions"; case "image" -> "images"; case "score" -> "scoring"; case "cutout" -> "background-removal"; case "render" -> "render"; default -> "video"; };
     }
+
+    public static void put(String id, Map<String, Object> entry) { entries.put(id, entry); }
+
+    public static void remove(String id) { entries.remove(id); }
+
+    /** Found answering at its address, though not started here (nothing changes if it is already known). */
+    public static void seenRunning(String id, Run run) { running.putIfAbsent(id, run); }
+
+    public static void notRunning(String id) { running.remove(id); }
 }

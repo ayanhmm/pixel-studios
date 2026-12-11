@@ -22,7 +22,7 @@ public final class LibraryRigs {
         boolean changed = false;
         if (U.str(e, Keys.FILE).toLowerCase(Locale.ROOT).endsWith(".svg") && U.str(e, Keys.LOTTIE).isEmpty()) {
             List<String> rig;
-            try { rig = Images.rigParts(Files.readString(Config.UD.resolve(U.str(e, Keys.FILE)))); } catch (IOException | RuntimeException x) { rig = null; }
+            try { rig = Images.rigParts(Files.readString(Config.ud().resolve(U.str(e, Keys.FILE)))); } catch (IOException | RuntimeException x) { rig = null; }
             if (rig != null) {
                 if (rig.isEmpty() && e.containsKey(Keys.RIG)) { e.remove(Keys.RIG); changed = true; }
                 else if (!rig.isEmpty() && !rig.equals(U.list(e.get(Keys.RIG)))) { e.put(Keys.RIG, new ArrayList<Object>(rig)); changed = true; }

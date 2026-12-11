@@ -49,8 +49,7 @@ public final class WatermarkFolderServiceImpl implements WatermarkFolderService 
     }
 
     private static Resp keep(List<String> list) {
-        Store.WM_FOLDERS.clear();
-        Store.WM_FOLDERS.addAll(list);
+        Store.setWatermarkFolders(list);
         WatermarkDao.saveFolders(list);
         return Resp.ok(U.obj(Keys.FOLDERS, new ArrayList<Object>(list)));
     }

@@ -9,7 +9,7 @@ Restoring and deleting for good, behind the interface in `bin.api`.
 
 ## Depends on
 
-`ai`, `bin.api`, `catalog`, `config`, `http`, `instructions`, `store`, `store.dao`, `templates`, `util`, `videos`.
+`ai`, `ai.api`, `bin.api`, `catalog`, `catalog.api`, `config`, `connections.api`, `http`, `instructions`, `projects.api`, `store`, `store.dao`, `templates`, `util`, `videos`, `videos.api`.
 
 ## Used by
 

@@ -4,7 +4,7 @@ Loads and saves everything in `user-data/` as small JSON files (one per thing, w
 
 ## Classes
 
-- `Store`: the loaded data and the lock that guards it.
+- `Store`: the loaded data and the lock that guards it. Its maps are read-only views; they are changed with its methods (`putReel`, `removeReel`, …), under the lock.
 - `StoreLoader`, `StoreSaves`, `StoreFiles`, `StoreChanges`: loading at start, saving projects, videos and clips, reading and writing JSON files, the change counter and autosave.
 - `Layout`: where each kind of thing lives inside `user-data/`.
 - `Records`: small questions about saved projects and videos.

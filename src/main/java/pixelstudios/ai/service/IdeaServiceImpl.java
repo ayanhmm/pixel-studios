@@ -77,7 +77,7 @@ public final class IdeaServiceImpl implements IdeaService {
         if (U.truthy(body, AiKeys.EXPECT_PICTURES)) b.put(AiKeys._ALLOW_EMPTY, true);   // pictures follow in the next requests
         Resp err = apply(idea, b);
         if (err != null) return err;
-        Store.IDEAS.put(U.str(idea, Keys.ID), idea);
+        Store.putIdea(U.str(idea, Keys.ID), idea);
         Ideas.save(idea);
         return Resp.ok(idea);
     }
@@ -95,7 +95,7 @@ public final class IdeaServiceImpl implements IdeaService {
         Map<String, Object> idea = Store.IDEAS.get(id);
         List<Path> files = new java.util.ArrayList<>(List.of(IdeaDao.file(U.str(idea, Keys.ID))));   // into Recently deleted
         for (Map<String, Object> img : U.maps(idea.get(Keys.IMAGES))) files.add(Images.picture(U.str(img, Keys.FILE)));
-        Store.IDEAS.remove(U.str(idea, Keys.ID));
+        Store.removeIdea(U.str(idea, Keys.ID));
         String t = U.str(idea, Keys.TITLE).isBlank() ? U.str(idea, Keys.TEXT).replaceAll("\\s+", " ").strip() : U.str(idea, Keys.TITLE);
         Bin.put(Keys.IDEA, t.length() > 80 ? U.head(t, 80) + "…" : t, files, U.obj(Keys.ID, U.str(idea, Keys.ID)));
         return Resp.ok(U.obj(Keys.OK, true));

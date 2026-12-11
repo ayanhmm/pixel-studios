@@ -30,14 +30,14 @@ public final class VideoCardServiceImpl implements VideoCardService {
         if (U.str(body, Keys.NOTES).length() > 1000) return Resp.err(400, "Notes are at most 1000 characters.");
         if (body.containsKey(Keys.VIDEO) && !U.str(body, Keys.VIDEO).isEmpty() && !Store.VIDEOS.containsKey(U.str(body, Keys.VIDEO))) return Resp.err(400, "There's no such video in Catalog → Videos.");
         if (body.containsKey(Keys.GEN) && body.get(Keys.GEN) != null) {
-            String bad = CatalogNeeds.generation.specError(body.get(Keys.GEN), "video", "");
+            String bad = CatalogNeeds.generation().specError(body.get(Keys.GEN), "video", "");
             if (bad != null) return Resp.err(400, bad);
         }
         if (c == null) { c = U.obj(Keys.ID, U.newId("v"), Keys.VIDEO, "", Keys.NOTES, "", Keys.CREATED, U.stamp()); list.add(c); }
         c.put(Keys.NAME, name);
         if (body.containsKey(Keys.NOTES)) c.put(Keys.NOTES, U.str(body, Keys.NOTES).strip());
         if (body.containsKey(Keys.VIDEO)) c.put(Keys.VIDEO, U.str(body, Keys.VIDEO));
-        if (body.containsKey(Keys.GEN)) { if (body.get(Keys.GEN) == null) c.remove(Keys.GEN); else c.put(Keys.GEN, CatalogNeeds.generation.cleanSpec(body.get(Keys.GEN), U.map(c.get(Keys.GEN)))); }
+        if (body.containsKey(Keys.GEN)) { if (body.get(Keys.GEN) == null) c.remove(Keys.GEN); else c.put(Keys.GEN, CatalogNeeds.generation().cleanSpec(body.get(Keys.GEN), U.map(c.get(Keys.GEN)))); }
         owner.put(Keys.VIDEOS, list);
         Cards.save(owner, reel);
         return Resp.ok(Cards.out(c));

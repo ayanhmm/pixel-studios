@@ -1,11 +1,11 @@
 package pixelstudios.addons.publishing.service;
 
+import pixelstudios.videos.api.VideoFiles;
 import pixelstudios.addons.publishing.api.PublishingKeys;
 import pixelstudios.addons.publishing.api.SignInHealthService;
 import pixelstudios.addons.publishing.api.UploadService;
 import pixelstudios.addons.publishing.channel.Channel;
 import pixelstudios.util.Keys;
-import pixelstudios.store.dao.VideoDao;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.AddOns;
 import pixelstudios.store.Accounts;
@@ -109,7 +109,7 @@ public final class UploadServiceImpl implements UploadService {
      *  new folder where the deleted video was (that blocked its restore). Under the lock. */
     private static void save(Map<String, Object> reel, String platform, String accountId, String rid) {
         if (Store.REELS.get(rid) == reel) { StoreSaves.savePublish(reel, platform, accountId); return; }
-        Path in = Bin.binned(VideoDao.publishFile(reel, platform, accountId));
+        Path in = Bin.binned(VideoFiles.get().publishFile(reel, platform, accountId));
         if (in != null) StoreFiles.writeJson(in, U.map(U.map(U.map(reel.get(Keys.PUBLISH)).get(platform)).get(accountId)));
     }
 }

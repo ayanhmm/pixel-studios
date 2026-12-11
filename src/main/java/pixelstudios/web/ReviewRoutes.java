@@ -8,8 +8,12 @@ import java.util.List;
 
 /** A video's reviews, under {@code /reels/<id>/reviews} (the list of them is in {@code ai.Reviews}). Under the lock. */
 public final class ReviewRoutes {
-    /** Set by app.Main. */
-    public static ReviewService service;
+    private static ReviewService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(ReviewService service) {
+        ReviewRoutes.service = service;
+    }
 
     static Resp route(Req q) {
         List<String> p = q.parts();

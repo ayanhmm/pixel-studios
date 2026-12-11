@@ -9,8 +9,12 @@ import java.util.Map;
 
 /** A video's thumbnail. */
 public final class ThumbRoutes {
-    /** Set by app.Main. */
-    public static ThumbnailService service;
+    private static ThumbnailService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(ThumbnailService service) {
+        ThumbRoutes.service = service;
+    }
 
     /** /reels/&lt;id&gt;/thumbnail: POST {frame: seconds} or {project: true}; POST …/thumbnail/upload (raw picture); DELETE. Under the lock. */
     public static Resp route(Req q, Map<String, Object> reel, List<String> sub) throws IOException {

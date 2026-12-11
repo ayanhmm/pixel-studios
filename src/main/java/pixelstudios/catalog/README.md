@@ -9,11 +9,12 @@ What videos are made from: pictures, sounds, videos, cards, movements, poses and
 - Cards: `Cards`, `CardLibrary` (cards in named folders), `Story` (a story's characters, places and things).
 - Moving drawings: `LibraryRigs`, `Movements`, `BuiltinMovements`, `Poses`, `Aspects` (the named parts a drawing can have), `SavedAnimations`.
 - `Brand`: the owner's own watermarks.
+- `CatalogFilesImpl`: where the Catalog's files are, for other features (`api.CatalogFiles`).
 - `CatalogNeeds`: what the Catalog needs from other packages; `app.Main` fills it in.
 
 ## Depends on
 
-`addons`, `ai.api`, `catalog.api`, `config`, `store`, `store.dao`, `util`.
+`addons`, `ai.api`, `catalog.api`, `config`, `store`, `store.dao`, `util`, `videos.api`.
 
 ## Used by
 

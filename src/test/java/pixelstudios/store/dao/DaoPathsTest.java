@@ -11,12 +11,12 @@ import static testsupport.helpers.Check.fail;
 public final class DaoPathsTest {
     private DaoPathsTest() {}
 
-    private static String rel(java.nio.file.Path p) { return Config.UD.relativize(p).toString(); }
+    private static String rel(java.nio.file.Path p) { return Config.ud().relativize(p).toString(); }
 
     public static void run() {
         for (java.nio.file.Path p : new java.nio.file.Path[]{ProjectDao.file("p1"), SiteDao.file("s1"), CatalogDao.audioFile("a1"), IdeaDao.file("i1"),
                 TemplateDao.templateFile("t1"), SettingsDao.file(), VideoDao.dir(Map.of("folder", "v1"))})
-            check(p.startsWith(Config.UD), "saved inside user-data", p);
+            check(p.startsWith(Config.ud()), "saved inside user-data", p);
         check(rel(ProjectDao.file("p1")).endsWith("p1.json"), rel(ProjectDao.file("p1")));
         eq(rel(VideoDao.clipFile(Map.of("folder", "v1"), "c1")), rel(VideoDao.dir(Map.of("folder", "v1"))) + "/clips/c1.json");
         eq(CatalogDao.libraryPictures(), CatalogDao.picturesDir().resolve("library"));

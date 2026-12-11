@@ -5,6 +5,7 @@ Everything about a video: its clips, thumbnail and captions, and joining the cli
 ## Classes
 
 - Clips: `ClipExport`, `ClipCopies`, `ClipViewsImpl` (a scene as the page is told about it).
+- `VideoFilesImpl`: where videos' files are, for other features (`api.VideoFiles`).
 - `Model`: rules about phases and what will be sent.
 - `Extras`: thumbnails, and the caption and hashtag library.
 - `SceneRenderer`: makes a scene on this Mac.

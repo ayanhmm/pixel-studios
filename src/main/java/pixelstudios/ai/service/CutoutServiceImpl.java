@@ -80,7 +80,7 @@ public final class CutoutServiceImpl implements CutoutService {
 
     /** With a remover on this Mac: done at once. */
     private static Resp removeHere(String id, Map<String, Object> parent, Map<String, Object> local, String via) throws IOException {
-        Path src = Config.UD.resolve(U.str(parent, Keys.FILE));
+        Path src = Config.ud().resolve(U.str(parent, Keys.FILE));
         if (U.str(parent, Keys.FILE).toLowerCase(Locale.ROOT).endsWith(".svg")) return Resp.err(400, "It's an SVG drawing: give its shapes no background in the drawing itself.");
         Path tmp = null;
         try {

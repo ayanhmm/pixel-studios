@@ -7,8 +7,12 @@ import java.util.List;
 
 /** Locally hosted tools and models, under {@code /local-models}. */
 public final class LocalModelRoutes {
-    /** Set by app.Main. */
-    public static LocalModelService service;
+    private static LocalModelService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(LocalModelService service) {
+        LocalModelRoutes.service = service;
+    }
 
     /** Under the lock: POST /local-models {id?, name, role, type, folder?, port, start?, health?, page_path?, idle_minutes?,
      *  start_timeout?, languages?, voices?, note?}; DELETE /local-models/&lt;id&gt;; POST /local-models/read-folder {folder};

@@ -7,8 +7,12 @@ import java.util.List;
 
 /** The build queue. Runs outside Store.LOCK. */
 public final class BuildRoutes {
-    /** Set by app.Main. */
-    public static BuildQueueService service;
+    private static BuildQueueService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(BuildQueueService service) {
+        BuildRoutes.service = service;
+    }
 
     /** GET /builds → {jobs}; DELETE /builds/&lt;id&gt; cancels one (waiting: taken out of line; building: stopped, the old video kept). */
     public static Resp route(Req q) {

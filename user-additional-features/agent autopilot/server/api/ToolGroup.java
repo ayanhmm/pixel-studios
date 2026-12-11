@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot.api;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +38,11 @@ public record ToolGroup(String id, String name, String mode, String what) {
         new ToolGroup("publishing", "Publishing to Instagram and YouTube", "never", "Set captions and details, post or schedule videos to your linked accounts, and read their numbers."),
         new ToolGroup("settings", "Settings, sign-ins and backups", "never", "Change the studio's settings, sign-ins, accounts, connections, add-ons and backups."));
     /** Each group's id → its default mode (allowed, ask or never). */
-    public static final Map<String, String> DEFAULTS = new LinkedHashMap<>();
-    static { for (ToolGroup g : ALL) DEFAULTS.put(g.id(), g.mode()); }
+    public static final Map<String, String> DEFAULTS = Collections.unmodifiableMap(defaults());
+
+    private static Map<String, String> defaults() {
+        Map<String, String> out = new LinkedHashMap<>();
+        for (ToolGroup g : ALL) out.put(g.id(), g.mode());
+        return out;
+    }
 }

@@ -1,5 +1,6 @@
 package pixelstudios.catalog;
 
+import java.util.Collections;
 import pixelstudios.catalog.api.CatalogKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.addons.AddOnData;
@@ -29,9 +30,16 @@ import java.nio.file.Path;
 public final class Poses {
     private Poses() {}
 
-    public static final Map<String, Map<String, Object>> MINE = new LinkedHashMap<>();
+    private static final Map<String, Map<String, Object>> own = new LinkedHashMap<>();
+    /** The owner's own, by id, as loaded. Read-only: changed with putMine and removeMine. */
+    public static final Map<String, Map<String, Object>> MINE = Collections.unmodifiableMap(own);
 
-    public static Path dir() { return Config.UD.resolve("catalog").resolve("poses"); }
+    public static void putMine(String id, Map<String, Object> entry) { own.put(id, entry); }
+
+    /** What was there, or null. */
+    public static Map<String, Object> removeMine(String id) { return own.remove(id); }
+
+    public static Path dir() { return Config.ud().resolve("catalog").resolve("poses"); }
 
     /** A joint: the part held at these angles. */
     public static Map<String, Object> joint(String part, double deg) { return joint(part, deg, 0, 0); }
@@ -81,8 +89,8 @@ public final class Poses {
     }
 
     public static void load() {
-        MINE.clear();
-        StoreLoader.loadDir(dir(), "id", MINE, "the poses");
+        own.clear();
+        StoreLoader.loadDir(dir(), "id", own, "the poses");
     }
 
     public static Map<String, Object> get(String id) {

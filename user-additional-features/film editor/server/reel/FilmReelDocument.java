@@ -48,7 +48,7 @@ public final class FilmReelDocument {
             clips = new ArrayList<>();
             for (Map<String, Object> c : ready(reel)) {
                 clips.add(Json.copy(c));
-                VideoBuild.Part pt = new VideoBuild.Part(Config.UD.resolve(U.str(c, Keys.ORIGINAL)), Media.crop(project, reel, c), U.num(c, Keys.DURATION), Brand.effective(project, reel, c), U.map(c.get(Keys.EDIT)));
+                VideoBuild.Part pt = new VideoBuild.Part(Config.ud().resolve(U.str(c, Keys.ORIGINAL)), Media.crop(project, reel, c), U.num(c, Keys.DURATION), Brand.effective(project, reel, c), U.map(c.get(Keys.EDIT)));
                 parts.add(pt);
                 keys.add(hash(Json.write(U.obj(FilmEditorKeys.O, c.get(Keys.ORIGINAL), FilmEditorKeys.D, c.get(Keys.DURATION), FilmEditorKeys.C, pt.crop(), Keys.B, pt.brand(), FilmEditorKeys.E, pt.edit(), FilmEditorKeys.WH, wh[0] + "x" + wh[1], FilmEditorKeys.WM, AddOns.watermarks() != null))));
             }
@@ -64,7 +64,7 @@ public final class FilmReelDocument {
                 Path f = dir.resolve("scene-" + cid + "-" + keys.get(i) + ".mp4");
                 if (!Files.isRegularFile(f)) {
                     Map<String, Object> pr = U.obj(Keys.STATE, "working", Keys.NOW, "Getting scene " + (i + 1) + " of " + clips.size() + " ready", Keys.PERCENT, 100.0 * i / clips.size());
-                    if (mine) FilmProgress.PROGRESS.put(pk, pr); else mine = FilmProgress.PROGRESS.putIfAbsent(pk, pr) == null;
+                    if (mine) FilmProgress.put(pk, pr); else mine = FilmProgress.putIfAbsent(pk, pr) == null;
                     Path tmp = dir.resolve(".scene-" + cid + "-" + U.hex(3) + ".making.mp4");   // its own name: two at once don't share a file
                     VideoBuild.build(List.of(parts.get(i)), wh, tmp);
                     Files.move(tmp, f, StandardCopyOption.REPLACE_EXISTING);
@@ -76,7 +76,7 @@ public final class FilmReelDocument {
                 double full = pt.duration() > 0 ? pt.duration() : Math.max(0.1, Probe.duration(pt.src()));
                 out.add(new FilmScene(cid, U.truthy(c, Keys.NAME) ? U.str(c, Keys.NAME) : "Scene " + (i + 1), f, pt.length(full), Media.hasAudio(f)));
             }
-        } finally { if (mine) FilmProgress.PROGRESS.remove(pk); }
+        } finally { if (mine) FilmProgress.remove(pk); }
         return out;
     }
 
@@ -106,7 +106,7 @@ public final class FilmReelDocument {
         for (Map<String, Object> c : ready(reel))
             for (FilmScene s : scenes) if (s.cid().equals(U.str(c, Keys.ID))) {
                 ready.add(c);
-                parts.add(new VideoBuild.Part(Config.UD.resolve(U.str(c, Keys.ORIGINAL)), Media.crop(project, reel, c), U.num(c, Keys.DURATION), Brand.effective(project, reel, c), U.map(c.get(Keys.EDIT))));
+                parts.add(new VideoBuild.Part(Config.ud().resolve(U.str(c, Keys.ORIGINAL)), Media.crop(project, reel, c), U.num(c, Keys.DURATION), Brand.effective(project, reel, c), U.map(c.get(Keys.EDIT))));
             }
         Map<String, Object> eff = Records.effective(project, reel);
         double voiceVol = eff.get(Keys.VOICE_VOLUME) instanceof Number n ? n.doubleValue() : 100;
@@ -158,6 +158,6 @@ public final class FilmReelDocument {
     }
 
     public static double audioLen(Map<String, Object> a) {
-        return U.num(a, Keys.DURATION) > 0 ? U.num(a, Keys.DURATION) : Math.max(0.1, Probe.duration(Config.UD.resolve(U.str(a, Keys.FILE))));
+        return U.num(a, Keys.DURATION) > 0 ? U.num(a, Keys.DURATION) : Math.max(0.1, Probe.duration(Config.ud().resolve(U.str(a, Keys.FILE))));
     }
 }

@@ -12,12 +12,16 @@ import java.util.Map;
 
 /** Routes under /api/reels/&lt;id&gt;/…: clips, order, build, reveal. Runs under Store.LOCK. */
 public final class ClipRoutes {
-    /** Set by app.Main. */
-    public static ClipService service;
-    /** Set by app.Main. */
-    public static SceneService scenes;
-    /** Set by app.Main. */
-    public static ClipVideoService videos;
+    private static ClipService service;
+    private static SceneService scenes;
+    private static ClipVideoService videos;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(ClipService service, SceneService scenes, ClipVideoService videos) {
+        ClipRoutes.service = service;
+        ClipRoutes.scenes = scenes;
+        ClipRoutes.videos = videos;
+    }
 
     public static Resp route(Req q, Map<String, Object> reel, List<String> sub) throws IOException {
         Map<String, Object> body = q.body();

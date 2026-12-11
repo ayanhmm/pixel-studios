@@ -35,7 +35,7 @@ public final class SiteServiceImpl implements SiteService {
         StoreFiles.writeJson(SiteDao.file(sid), site);
         Map<String, Object> mem = new LinkedHashMap<>(site);
         mem.put(Keys.CUSTOM, true);
-        Store.CUSTOM_SITES.put(sid, mem);
+        Store.putCustomSite(sid, mem);
         return Resp.ok(mem);
     }
 
@@ -50,14 +50,14 @@ public final class SiteServiceImpl implements SiteService {
             areas.addAll(SiteData.siteAreas(sid));
         String badAreas = WatermarkAreaValidator.clean(U.list(body.get(Keys.AREAS)), areas);
         if (badAreas != null) return Resp.err(400, badAreas);
-        Store.SITE_MARKS.put(sid, areas);
+        Store.putSiteMarks(sid, areas);
         List<Object> times;
         if (body.get(Keys.TIMES) != null) times = SiteData.cleanTimes(U.list(body.get(Keys.TIMES)));
         else if (body.get(Keys.TRIM_START) != null || body.get(Keys.TRIM_END) != null) {   // the older form: the first / last seconds
             double[] tr = SiteData.siteTrim(sid);
             times = Config.timesFromTrim(body.get(Keys.TRIM_START) != null ? U.num(body, Keys.TRIM_START) : tr[0], body.get(Keys.TRIM_END) != null ? U.num(body, Keys.TRIM_END) : tr[1]);
         } else times = SiteData.siteTimes(sid);
-        Store.SITE_TRIMS.put(sid, U.obj(Keys.TIMES, times));
+        Store.putSiteTrim(sid, U.obj(Keys.TIMES, times));
         saveSiteMarks(sid);
         double[] tr = SiteData.siteTrim(sid);
         return Resp.ok(U.obj(Keys.AREAS, areas, ConnectionKeys.OWN, true, Keys.TIMES, times, Keys.TRIM_START, tr[0], Keys.TRIM_END, tr[1]));
@@ -65,9 +65,9 @@ public final class SiteServiceImpl implements SiteService {
 
     /** Back to the defaults: everything the owner set for this site is dropped. */
     private static Resp reset(String sid) {
-        Store.SITE_MARKS.remove(sid);
-        Store.SITE_TRIMS.remove(sid);
-        Store.SITE_SHAPE_MARKS.remove(sid);
+        Store.removeSiteMarks(sid);
+        Store.removeSiteTrim(sid);
+        Store.removeSiteShapeMarks(sid);
         U.deleteQuietly(SiteDao.marksFile(sid));
         StoreChanges.touch(SiteDao.marksFile(sid));
         return Resp.ok(U.obj(Keys.AREAS, U.list(U.map(SiteData.watermarkDefaults().get(sid)).get(Keys.AREAS)), ConnectionKeys.OWN, false));
@@ -85,7 +85,7 @@ public final class SiteServiceImpl implements SiteService {
             if (bad != null) return Resp.err(400, bad);
             by.put(shape, got);
         }
-        if (by.isEmpty()) Store.SITE_SHAPE_MARKS.remove(sid); else Store.SITE_SHAPE_MARKS.put(sid, by);
+        if (by.isEmpty()) Store.removeSiteShapeMarks(sid); else Store.putSiteShapeMarks(sid, by);
         saveSiteMarks(sid);
         return Resp.ok(U.obj(Keys.BY_SHAPE, by, Keys.AREAS, SiteData.siteAreas(sid)));
     }
@@ -94,7 +94,7 @@ public final class SiteServiceImpl implements SiteService {
         if (!Store.CUSTOM_SITES.containsKey(sid)) return Resp.err(400, "Only your own sites can be removed here; built-in ones are config files in src/main/resources/configs/sites.");
         for (Map<String, Object> p : Store.PROJECTS.values())
             if (U.str(p, Keys.SITE).equals(sid)) return Resp.err(400, "A project uses this site. Change or delete that project first.");
-        Map<String, Object> gone = Store.CUSTOM_SITES.remove(sid);
+        Map<String, Object> gone = Store.removeCustomSite(sid);
         Bin.put(Keys.SITE, U.str(gone, Keys.NAME), List.of(SiteDao.file(sid)), U.obj(Keys.ID, sid));   // (code review 2026-12-08 #7) to Recently deleted
         return Resp.ok(U.obj(Keys.OK, true));
     }

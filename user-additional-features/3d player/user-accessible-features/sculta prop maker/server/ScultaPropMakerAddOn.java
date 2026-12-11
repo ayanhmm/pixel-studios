@@ -39,7 +39,7 @@ public final class ScultaPropMakerAddOn implements AddOns.Server {
     }
 
     /** The owner's recipes (drawn from scratch), in the studio's user data. */
-    private static Path own() { return Config.UD.resolve("sculta-prop-maker").resolve("recipes"); }
+    private static Path own() { return Config.ud().resolve("sculta-prop-maker").resolve("recipes"); }
 
     private static synchronized Resp keep(Map<String, Object> r) {
         try {

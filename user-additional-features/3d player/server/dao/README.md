@@ -8,7 +8,7 @@ Where the 3D models are (`media/images/models/` in user-data), and a file read t
 
 ## Depends on
 
-`player3d.api`; the studio's `store.dao`.
+`player3d.api`; the studio's `catalog.api`.
 
 ## Used by
 

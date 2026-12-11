@@ -8,8 +8,12 @@ import java.util.List;
 
 /** The caption and hashtag library: POST /library, DELETE /library/&lt;id&gt;. */
 public final class CaptionLibraryRoutes {
-    /** Set by app.Main. */
-    public static CaptionLibraryService service;
+    private static CaptionLibraryService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(CaptionLibraryService service) {
+        CaptionLibraryRoutes.service = service;
+    }
 
     public static Resp route(Req q) throws IOException {
         List<String> parts = q.parts();

@@ -11,9 +11,17 @@ import java.util.List;
 public final class InstructionRoutes {
     private InstructionRoutes() {}
 
-    /** Set by app.Main: the three lists, and the cards of each. */
-    public static InstructionService service;
-    public static CardLibraryService instructionCards, styleCards, guideCards;
+    /** The three lists, and the cards of each. */
+    private static InstructionService service;
+    private static CardLibraryService instructionCards, styleCards, guideCards;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(InstructionService service, CardLibraryService instructionCards, CardLibraryService styleCards, CardLibraryService guideCards) {
+        InstructionRoutes.service = service;
+        InstructionRoutes.instructionCards = instructionCards;
+        InstructionRoutes.styleCards = styleCards;
+        InstructionRoutes.guideCards = guideCards;
+    }
 
     static Resp instructions(Req q) {
         List<String> p = q.parts();

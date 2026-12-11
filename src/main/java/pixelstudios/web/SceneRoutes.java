@@ -7,8 +7,12 @@ import java.util.List;
 
 /** Making a scene and its voice: {@code POST /reels/<rid>/clips/<cid>/…}. Outside the lock. */
 public final class SceneRoutes {
-    /** Set by app.Main. */
-    public static SceneRenderService service;
+    private static SceneRenderService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(SceneRenderService service) {
+        SceneRoutes.service = service;
+    }
 
     static Resp route(Req q) {
         List<String> p = q.parts();

@@ -15,7 +15,7 @@ import java.util.Map;
 public final class CoverTemplateDao {
     private CoverTemplateDao() {}
 
-    public static Path dir() { return Config.UD.resolve("cover-maker").resolve("templates"); }
+    public static Path dir() { return Config.ud().resolve("cover-maker").resolve("templates"); }
     private static Path file(String id) { return dir().resolve(id + ".json"); }
 
     /** Every template file, by its id, into the map. */

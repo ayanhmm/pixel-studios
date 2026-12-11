@@ -10,8 +10,12 @@ import java.util.List;
 
 /** Remove background: {@code POST /images/<id>/cutout[/upload|/cancel]}. Outside the lock. */
 public final class CutoutRoutes {
-    /** Set by app.Main. */
-    public static CutoutService service;
+    private static CutoutService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(CutoutService service) {
+        CutoutRoutes.service = service;
+    }
 
     static Resp route(Req q) throws IOException {
         List<String> p = q.parts();

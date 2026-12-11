@@ -9,8 +9,12 @@ import java.util.Map;
 
 /** The template routes. */
 public final class TemplateRoutes {
-    /** Set by app.Main. */
-    public static TemplateService service;
+    private static TemplateService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(TemplateService service) {
+        TemplateRoutes.service = service;
+    }
 
     // ------------------------------------------------------------ routes
     /** POST /templates/blocks {id?, from, name, note?, values?}; DELETE /templates/blocks/&lt;id&gt;;

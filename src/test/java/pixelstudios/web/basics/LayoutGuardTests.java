@@ -1,5 +1,7 @@
 package pixelstudios.web.basics;
 
+import pixelstudios.web.basics.layout.SharedState;
+import pixelstudios.web.basics.layout.FeatureData;
 import pixelstudios.web.basics.layout.Sources;
 import pixelstudios.web.basics.layout.Sources.Source;
 import testsupport.helpers.Ctx;
@@ -35,6 +37,33 @@ final class LayoutGuardTests {
                 /* pixelstudios.commented.Too */
                 class A { String s = "pixelstudios.quoted.Text"; Object o = pixelstudios.http.Req.class; }
                 """).stream().toList(), List.of("http", "store.backup", "util"));
+        // …and it sees a feature using another's DAO, and shared state that can be changed
+        String asks = "import pixelstudios.store.dao.VideoDao; import pixelstudios.store.dao.UserData;";
+        eq((long) FeatureData.of("A.java", "videos.service", asks).size(), 0L);
+        eq((long) FeatureData.of("A.java", "app", asks).size(), 0L);
+        eq((long) FeatureData.of("A.java", "catalog", asks).size(), 1L);
+        eq((long) FeatureData.of("A.java", "addons.x.dao", asks).size(), 1L);
+        eq((long) SharedState.of("A.java", """
+                class A {
+                    public static final int N = 1, M = 2;
+                    public static final List<String> L = List.of("a", "b");
+                    public static final Map<String, int[]> V = Collections.unmodifiableMap(inside);
+                    public static final Object LOCK = new Object();
+                    static final Map<String, String> own = new HashMap<>();
+                    private static int count;
+                    public static String name() { return ""; }
+                    public static <T> Map<T, T> none(Map<T, T> in) { return in; }
+                    public static final class B {}
+                }
+                interface C { List<String> OK = List.of(); String S = "s"; default int n() { int[] a = {1}; return a[0]; } }
+                """).size(), 0L);
+        for (String bad : List.of("public static int count;", "public static volatile String now = \"\";", "static public Runnable then;",
+                "public static final Map<String, List<String>> M = new LinkedHashMap<>();", "public static final java.util.List<String> L = new java.util.ArrayList<>();",
+                "public static final int[] SIZES = {1, 2};", "public static final String NAMES[] = {};", "public static final AtomicLong REV = new AtomicLong(1);",
+                "public static final Set<String> BUSY = ConcurrentHashMap.newKeySet();"))
+            eq((long) SharedState.of("A.java", "class A { " + bad + " }").size(), 1L, bad);
+        eq((long) SharedState.of("A.java", "class A { public static final Map<String, String> A = new HashMap<>(), B = Map.of(), C = new HashMap<>(); }").size(), 2L);
+        eq((long) SharedState.of("A.java", "interface A { List<String> L = new ArrayList<>(); }").size(), 1L);
 
         List<Source> java = Sources.core();
         check(java.size() > 100, "the sources weren't found", java.size());
@@ -84,6 +113,8 @@ final class LayoutGuardTests {
             problems.add(path + " works out a path under user-data/ itself; ask a class in store.dao");
         for (String path : Sources.routingOutsideWeb())
             problems.add(path + " routes requests; a request is matched in web and handled by a service");
+        problems.addAll(FeatureData.problems());
+        problems.addAll(SharedState.problems());
         Sources.live().forEach((path, lines) -> {
             if (lines > MOST_LINES) problems.add(path + " is " + lines + " lines; split it (at most " + MOST_LINES + ")");
         });

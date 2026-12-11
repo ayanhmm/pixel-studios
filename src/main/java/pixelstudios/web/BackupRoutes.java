@@ -10,8 +10,12 @@ import java.util.List;
 public final class BackupRoutes {
     private BackupRoutes() {}
 
-    /** Set by app.Main. */
-    public static BackupService service;
+    private static BackupService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(BackupService service) {
+        BackupRoutes.service = service;
+    }
 
     static Resp route(Req q) throws IOException {
         List<String> p = q.parts();

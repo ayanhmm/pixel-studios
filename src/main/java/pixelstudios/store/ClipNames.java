@@ -45,7 +45,7 @@ public final class ClipNames {
         return named;
     }
 
-    private static Path marker() { return Config.UD.resolve("work").resolve("migrations").resolve("clip-names-2026-12-08.done"); }
+    private static Path marker() { return Config.ud().resolve("work").resolve("migrations").resolve("clip-names-2026-12-08.done"); }
 
     /** Once: every video's unnamed clips get the label they show now, written in. */
     public static void migrate() {

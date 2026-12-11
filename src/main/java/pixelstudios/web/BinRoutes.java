@@ -11,8 +11,12 @@ import java.util.List;
 public final class BinRoutes {
     private BinRoutes() {}
 
-    /** Set by app.Main. */
-    public static BinService service;
+    private static BinService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(BinService service) {
+        BinRoutes.service = service;
+    }
 
     public static Resp route(Req q) {
         List<String> p = q.parts();

@@ -1,5 +1,6 @@
 package pixelstudios.catalog;
 
+import java.util.Collections;
 import pixelstudios.catalog.api.CatalogKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.addons.AddOnData;
@@ -29,9 +30,16 @@ public final class Aspects {
 
     public static final List<String> KINDS = List.of("character", "place", "thing");
     public static final List<String> PIVOTS = List.of("top", "bottom", "centre", "left", "right");
-    public static final Map<String, Map<String, Object>> MINE = new LinkedHashMap<>();
+    private static final Map<String, Map<String, Object>> own = new LinkedHashMap<>();
+    /** The owner's own, by id, as loaded. Read-only: changed with putMine and removeMine. */
+    public static final Map<String, Map<String, Object>> MINE = Collections.unmodifiableMap(own);
 
-    public static Path dir() { return Config.UD.resolve("catalog").resolve("aspects"); }
+    public static void putMine(String id, Map<String, Object> entry) { own.put(id, entry); }
+
+    /** What was there, or null. */
+    public static Map<String, Object> removeMine(String id) { return own.remove(id); }
+
+    public static Path dir() { return Config.ud().resolve("catalog").resolve("aspects"); }
 
     private static Map<String, Object> a(String id, String name, String description, List<Object> tags, String pivot, List<Object> positions) {
         Map<String, Object> m = U.obj(Keys.ID, id, Keys.NAME, name, Keys.DESCRIPTION, description, Keys.TAGS, tags, Keys.PIVOT, pivot, Keys.BUILTIN, true);
@@ -67,8 +75,8 @@ public final class Aspects {
         a("flame", "Flame", "Flickers: a candle, a fire, a torch.", List.of("thing", "place"), "bottom", null));
 
     public static void load() {
-        MINE.clear();
-        StoreLoader.loadDir(dir(), "id", MINE, "the movable aspects");
+        own.clear();
+        StoreLoader.loadDir(dir(), "id", own, "the movable aspects");
     }
 
     /** The studio's own parts, and the installed add-ons' (the 3D player's, of type "3d"). */

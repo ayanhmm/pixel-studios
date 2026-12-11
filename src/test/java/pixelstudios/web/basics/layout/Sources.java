@@ -36,6 +36,9 @@ public final class Sources {
     private static final Set<String> SKIPPED_FOLDERS = Set.of("user-data", "build", "deprecated-python-based", "data", "sculta", "vendor",
             "__pycache__", ".git", "node_modules");
 
+    /** Java source with its comments and text taken out. */
+    static String code(String javaText) { return NOT_CODE.matcher(javaText).replaceAll(" "); }
+
     public static Set<String> uses(String javaText) {
         Set<String> found = new TreeSet<>();
         Matcher m = USED.matcher(NOT_CODE.matcher(javaText).replaceAll(" "));

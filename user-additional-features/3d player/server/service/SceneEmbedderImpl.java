@@ -32,7 +32,7 @@ public final class SceneEmbedderImpl implements SceneEmbedder {
         while (m.find()) {
             String url = m.group(1);
             String rel = java.net.URLDecoder.decode(url.replaceFirst("^/?user-data/", "").replace("+", "%2B"), StandardCharsets.UTF_8);
-            Path f = Config.UD.resolve(rel).normalize();
+            Path f = Config.ud().resolve(rel).normalize();
             if (!f.startsWith(ModelFiles.modelsDir().normalize()) || !Files.isRegularFile(f)) { m.appendReplacement(out, Matcher.quoteReplacement(m.group())); continue; }
             String key = keys.computeIfAbsent(f.toString(), k -> "m" + keys.size());
             m.appendReplacement(out, Matcher.quoteReplacement("data-ps3d=\"" + key + "\""));

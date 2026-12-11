@@ -85,7 +85,7 @@ public final class Stamp {
                         + ":x='max(0,min(w-text_w,w*%.4f-text_w/2))':y='max(0,min(h-text_h,h*%.4f-text_h/2))'%s",
                         cur, Media.q(Fonts.file(U.str(mark, WatermarkKeys.FONT))), Media.q(t.toString()), fs, color, op, style, x / 100, y / 100, to));
             } else {
-                Path img = Config.UD.resolve(U.str(mark, Keys.IMAGE));
+                Path img = Config.ud().resolve(U.str(mark, Keys.IMAGE));
                 if (!Files.isRegularFile(img)) { f.append(cur).append("null").append(to); cur = to; continue; }
                 inputs.addAll(List.of("-loop", "1", "-i", img.toString()));
                 int input = next + pics++;

@@ -6,5 +6,9 @@ import pixelstudios.videos.api.ClipViews;
 public final class VoicesNeeds {
     private VoicesNeeds() {}
 
-    public static ClipViews clips;
+    private static ClipViews clips;
+
+    public static void use(ClipViews views) { clips = views; }
+
+    static ClipViews clips() { return clips; }
 }

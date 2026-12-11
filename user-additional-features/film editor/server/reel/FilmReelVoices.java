@@ -74,7 +74,7 @@ public final class FilmReelVoices {
         Map<String, Object> project = Records.project(reel);
         List<Map<String, Object>> ready = FilmReelDocument.ready(reel);
         List<VideoBuild.Part> parts = new ArrayList<>();
-        for (Map<String, Object> c : ready) parts.add(new VideoBuild.Part(Config.UD.resolve(U.str(c, Keys.ORIGINAL)), Media.crop(project, reel, c), U.num(c, Keys.DURATION), Brand.effective(project, reel, c), U.map(c.get(Keys.EDIT))));
+        for (Map<String, Object> c : ready) parts.add(new VideoBuild.Part(Config.ud().resolve(U.str(c, Keys.ORIGINAL)), Media.crop(project, reel, c), U.num(c, Keys.DURATION), Brand.effective(project, reel, c), U.map(c.get(Keys.EDIT))));
         List<Voc> vs = voices(ready, parts);
         boolean known = doc.get(FilmEditorKeys.VOICES_SEEN) instanceof List;
         Set<String> seen = new HashSet<>(), onIt = new HashSet<>();

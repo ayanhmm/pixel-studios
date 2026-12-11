@@ -9,8 +9,12 @@ import java.util.Map;
 
 /** A video's captioned version. */
 public final class CaptionRoutes {
-    /** Set by app.Main. */
-    public static CaptionService service;
+    private static CaptionService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(CaptionService service) {
+        CaptionRoutes.service = service;
+    }
 
     /** /reels/&lt;id&gt;/captions: POST {site} (waiting for it from that site) or {use}; POST …/captions/upload; DELETE. Under the lock. */
     public static Resp route(Req q, Map<String, Object> reel, List<String> sub) throws IOException {

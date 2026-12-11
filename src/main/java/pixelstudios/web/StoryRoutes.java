@@ -9,8 +9,12 @@ import java.util.Map;
 
 /** A story's characters, places and things: a video's own, and a project's common ones. */
 public final class StoryRoutes {
-    /** Set by app.Main. */
-    public static StoryService service;
+    private static StoryService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(StoryService service) {
+        StoryRoutes.service = service;
+    }
 
     /** reels/&lt;rid&gt;/story…: POST story {id?, kind, name, notes}; DELETE story/&lt;sid&gt;; POST story/&lt;sid&gt;/image (raw);
      *  POST story/&lt;sid&gt;/await {site}; POST story/&lt;sid&gt;/cancel. */

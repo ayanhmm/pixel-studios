@@ -40,7 +40,7 @@ public final class StudioRoutes {
 
         if (q.is("GET", "docs", "human")) {   // the guide shown in Instructions (the other guides that are files of their own are add-ons')
             String name = "README.md";
-            Path f = Config.APP.resolve(name);
+            Path f = Config.app().resolve(name);
             boolean exists = Files.exists(f);
             return Resp.ok(U.obj(Keys.NAME, name, Keys.TEXT, exists ? Files.readString(f) : "",
                     Keys.UPDATED, exists ? U.stamp(Files.getLastModifiedTime(f).toMillis()) : U.stamp()));
@@ -82,7 +82,7 @@ public final class StudioRoutes {
             return Resp.ok(U.map(ApiState.publicState().get(Keys.CONFIG)));
         }
         if (q.is("POST", "reveal-data")) {
-            U.run("open", Config.UD.toString());
+            U.run("open", Config.ud().toString());
             return Resp.ok(U.obj(Keys.OK, true));
         }
 

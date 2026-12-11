@@ -66,6 +66,6 @@ public final class ScriptInboxDao {
         } else {
             Files.move(f, target, StandardCopyOption.REPLACE_EXISTING);
         }
-        StoreChanges.REV.incrementAndGet();
+        StoreChanges.bump();
     }
 }

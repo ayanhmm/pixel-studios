@@ -1,5 +1,11 @@
 package pixelstudios.bin.service;
 
+import java.util.function.BiConsumer;
+import pixelstudios.connections.api.SiteFiles;
+import pixelstudios.projects.api.ProjectFiles;
+import pixelstudios.ai.api.IdeaFiles;
+import pixelstudios.videos.api.VideoFiles;
+import pixelstudios.catalog.api.CatalogFiles;
 import pixelstudios.util.Keys;
 import pixelstudios.ai.Ideas;
 import pixelstudios.ai.LocalModels;
@@ -18,11 +24,6 @@ import pixelstudios.store.StoreFiles;
 import pixelstudios.store.StoreLoader;
 import pixelstudios.store.StoreSaves;
 import pixelstudios.store.dao.BinDao;
-import pixelstudios.store.dao.CatalogDao;
-import pixelstudios.store.dao.IdeaDao;
-import pixelstudios.store.dao.ProjectDao;
-import pixelstudios.store.dao.SiteDao;
-import pixelstudios.store.dao.VideoDao;
 import pixelstudios.templates.Templates;
 import pixelstudios.util.U;
 import pixelstudios.videos.Extras;
@@ -41,16 +42,16 @@ final class Reread {
         Map<String, Object> meta = U.map(x.get(Keys.META));
         String id = U.str(meta, Keys.ID);
         switch (U.str(x, Keys.KIND)) {
-            case "image" -> { readInto(Store.IMAGES, CatalogDao.imageEntryFile(id)); MediaStore.writeIndex(); }
-            case "audio" -> readInto(Store.AUDIO, CatalogDao.audioFile(id));
-            case "catalog-video" -> readInto(Store.VIDEOS, CatalogDao.videoFile(id));
-            case "idea" -> readInto(Store.IDEAS, IdeaDao.file(id));
-            case "watermark" -> readInto(Store.WATERMARKS, CatalogDao.watermarkFile(id));
-            case "project" -> readInto(Store.PROJECTS, ProjectDao.file(id));
+            case "image" -> { readInto(Store::putImage, CatalogFiles.get().imageEntryFile(id)); MediaStore.writeIndex(); }
+            case "audio" -> readInto(Store::putAudio, CatalogFiles.get().audioFile(id));
+            case "catalog-video" -> readInto(Store::putVideo, CatalogFiles.get().videoFile(id));
+            case "idea" -> readInto(Store::putIdea, IdeaFiles.get().file(id));
+            case "watermark" -> readInto(Store::putWatermark, CatalogFiles.get().watermarkFile(id));
+            case "project" -> readInto(Store::putProject, ProjectFiles.get().file(id));
             case "card" -> restoreCard(meta, "images");   // a video's or project's card: back into its list (the scenes that named it don't name it again)
             case "video-card" -> restoreCard(meta, "videos");   // (2026-12-02) a video card: back into its owner's Videos
             case "variant" -> Variants.restore(meta);   // (2026-12-03) back into its picture
-            case "library" -> readInto(Store.LIBRARY, CatalogDao.captionFile(id));   // a caption or hashtag card
+            case "library" -> readInto(Store::putCaptionCard, VideoFiles.get().captionFile(id));   // a caption or hashtag card
             case "local-model" -> LocalModels.load();
             case "instruction" -> Instructions.load();
             case "style" -> Styles.load();
@@ -60,12 +61,12 @@ final class Reread {
             case "aspect" -> Aspects.load();
             case "template", "block" -> Templates.reload();
             case "video" -> {
-                Map<String, Object> r = StoreLoader.readReel(VideoDao.folder(U.str(meta, Keys.FOLDER)));
-                if (r != null) { Store.REELS.put(U.str(r, Keys.ID), r); StoreChanges.touchReel(r); }
+                Map<String, Object> r = StoreLoader.readReel(VideoFiles.get().folder(U.str(meta, Keys.FOLDER)));
+                if (r != null) { Store.putReel(U.str(r, Keys.ID), r); StoreChanges.touchReel(r); }
             }
             case "clip" -> {
                 Map<String, Object> reel = Store.REELS.get(U.str(meta, Keys.REEL));
-                Map<String, Object> c = reel == null ? null : StoreFiles.readJson(VideoDao.clipFile(reel, id));
+                Map<String, Object> c = reel == null ? null : StoreFiles.readJson(VideoFiles.get().clipFile(reel, id));
                 if (c == null) return;
                 List<Object> clips = U.list(reel.get(Keys.CLIPS));
                 clips.removeIf(o -> U.str(U.map(o), Keys.ID).equals(id));
@@ -75,11 +76,11 @@ final class Reread {
                 StoreChanges.touchReel(reel);
             }
             case "site" -> {   // (code review 2026-12-08 #7) your own site or open API, as startup reads it
-                Map<String, Object> s = StoreFiles.readJson(SiteDao.file(id));
+                Map<String, Object> s = StoreFiles.readJson(SiteFiles.get().file(id));
                 if (s == null) return;
                 Map<String, Object> site = U.clean(s);
                 site.put(Keys.CUSTOM, true);
-                Store.CUSTOM_SITES.put(id, site);
+                Store.putCustomSite(id, site);
             }
             case "voice-preset" -> {   // (code review 2026-12-08 #7) one of the voice studio's "your voices": back in its list
                 Map<String, Object> v = U.map(meta.get(Keys.VOICE));
@@ -138,5 +139,5 @@ final class Reread {
             StoreSaves.saveClip(r, c);
         }
     }
-    private static void readInto(Map<String, Map<String, Object>> map, Path f) { StoreLoader.loadFile(f, "id", map); }
+    private static void readInto(BiConsumer<String, Map<String, Object>> put, Path f) { StoreLoader.loadFile(f, "id", put); }
 }

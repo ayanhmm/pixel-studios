@@ -1,5 +1,6 @@
 package pixelstudios.catalog;
 
+import java.util.function.Consumer;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.store.Bin;
@@ -95,8 +96,8 @@ public final class MediaDetails {
     }
 
     /** A Catalog image, audio or video into Recently deleted (to restore or delete for good): off its map, then its files and its .json into the bin. */
-    public static void toBin(Map<String, Map<String, Object>> map, String kind, Map<String, Object> e, Path json, Path... files) {
-        map.remove(U.str(e, Keys.ID));
+    public static void toBin(Consumer<String> remove, String kind, Map<String, Object> e, Path json, Path... files) {
+        remove.accept(U.str(e, Keys.ID));
         List<Path> paths = new ArrayList<>(java.util.Arrays.asList(files));
         paths.add(json);
         Bin.put(kind, U.str(e, Keys.NAME), paths, U.obj(Keys.ID, U.str(e, Keys.ID)));

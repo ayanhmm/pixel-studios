@@ -9,8 +9,12 @@ import java.util.List;
 public final class AspectRoutes {
     private AspectRoutes() {}
 
-    /** Set by app.Main. */
-    public static AspectService service;
+    private static AspectService service;
+
+    /** app.Main calls this before anything runs. */
+    public static void use(AspectService service) {
+        AspectRoutes.service = service;
+    }
 
     static Resp route(Req q) {
         List<String> p = q.parts();

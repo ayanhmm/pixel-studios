@@ -35,7 +35,7 @@ final class BuildPlan {
             if (U.str(c, Keys.STATUS).equals("ready") && U.truthy(c, Keys.ORIGINAL) && !U.truthy(U.map(c.get(Keys.EDIT)), Keys.SKIP)) ready.add(c);
         List<VideoBuild.Part> parts = new ArrayList<>();
         for (Map<String, Object> c : ready)   // the clip's own crop and watermark win over the video's, which win over the project's
-            parts.add(new VideoBuild.Part(Config.UD.resolve(U.str(c, Keys.ORIGINAL)), Media.crop(project, reel, c), U.num(c, Keys.DURATION), Brand.effective(project, reel, c),
+            parts.add(new VideoBuild.Part(Config.ud().resolve(U.str(c, Keys.ORIGINAL)), Media.crop(project, reel, c), U.num(c, Keys.DURATION), Brand.effective(project, reel, c),
                     U.map(c.get(Keys.EDIT))));
         Map<String, Object> eff = Records.effective(project, reel);
         double voiceVol = eff.get(Keys.VOICE_VOLUME) instanceof Number n ? n.doubleValue() : 100;   // (2026-12-02) the video's voice volume

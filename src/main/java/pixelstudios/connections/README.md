@@ -6,6 +6,7 @@ What the studio keeps about outside sites: their settings, limits and icons, and
 
 - `Sites`: each site's limit, how much was used, and its icon.
 - `SiteSettings`: the owner's own settings of a site.
+- `SiteFilesImpl`: where a site's record is, for other features (`api.SiteFiles`).
 - `Posts`: records of posting, uploads cut off by a quit, and the clock for scheduled posts.
 
 ## Depends on

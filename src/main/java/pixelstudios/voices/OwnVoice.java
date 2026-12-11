@@ -57,7 +57,7 @@ public final class OwnVoice {
             if (clip == null || reel == null) return Resp.err(409, "The scene was deleted meanwhile, so nothing was saved.");
             Map<String, Object> was = Store.AUDIO.get(U.str(U.map(clip.get(Keys.VOICE)), Keys.AUDIO));
             if (was != null) {   // the voice it had goes to Recently deleted
-                Store.AUDIO.remove(U.str(was, Keys.ID));
+                Store.removeAudio(U.str(was, Keys.ID));
                 Bin.put(Keys.AUDIO, U.str(was, Keys.NAME), java.util.Arrays.asList(Bin.ud(U.str(was, Keys.FILE)), Library.audioDir().resolve(U.str(was, Keys.ID) + ".json")), U.obj(Keys.ID, U.str(was, Keys.ID)));
                 StoreChanges.touch(Library.audioDir().resolve(U.str(was, Keys.ID) + ".json"));
             }
@@ -85,7 +85,7 @@ public final class OwnVoice {
             if (U.truthy(reel, Keys.FINAL)) reel.put(Keys.FINAL_STALE, true);
             StoreSaves.saveClip(reel, clip);
             StoreSaves.saveReel(reel);
-            return Resp.ok(U.obj(Keys.CLIP, VoicesNeeds.clips.clipOut(reel, clip), Keys.AUDIO, Library.audioOut(a)));
+            return Resp.ok(U.obj(Keys.CLIP, VoicesNeeds.clips().clipOut(reel, clip), Keys.AUDIO, Library.audioOut(a)));
         }
     }
 
