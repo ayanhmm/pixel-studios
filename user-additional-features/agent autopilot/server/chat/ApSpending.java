@@ -16,8 +16,9 @@ public final class ApSpending {
 
     static boolean paidOk(Map<String, Object> c) {
         if (U.truthy(c, AutopilotKeys.PAID_CHAT)) return true;
-        if (U.truthy(c, AutopilotKeys.PAID_ONCE)) { c.put(AutopilotKeys.PAID_ONCE, false); return true; }
-        return false;
+        // (review 2026-12-11) "Allow once" is used up only by a paid answer that is kept (count), not by a paid model that
+        // then fails or is rejected, so the router can still try the next one
+        return U.truthy(c, AutopilotKeys.PAID_ONCE);
     }
 
     static void askPaid(Map<String, Object> c, ApRouter.Pick p, String job, long tokensIn, int maxOut) {
@@ -39,6 +40,7 @@ public final class ApSpending {
     static String money(double v) { return String.format(java.util.Locale.ROOT, v > 0 && v < 0.01 ? "%.4f" : "%.2f", v); }
 
     static void count(Map<String, Object> c, ApRouter.Result r) {
+        if (r.pick().paid()) c.put(AutopilotKeys.PAID_ONCE, false);   // the paid answer "Allow once" was for
         Map<String, Object> u = U.map(c.get(AutopilotKeys.USAGE));
         double cost = (r.answer().tokensIn() * U.num(r.pick().model(), AutopilotKeys.PRICE_IN) + r.answer().tokensOut() * U.num(r.pick().model(), AutopilotKeys.PRICE_OUT)) / 1_000_000.0;
         u.put(AutopilotKeys.TOKENS_IN, (long) U.num(u, AutopilotKeys.TOKENS_IN) + r.answer().tokensIn());

@@ -37,6 +37,8 @@ public final class CommonsVideosAddOn implements AddOns.Server, AddOns.OpenApi {
                     U.obj(Keys.KEY, "length", Keys.LABEL, "Keep (s)", Keys.TYPE, "number", Keys.DEFAULT, "30", OpenApiKeys.TIP, "Only this much is kept: a background loops anyway."))));
     }
 
+    /** Generate may download from this API's own server (its stand-in or mirror too), as its own Save does. */
+    @Override public String server(String via) { return Commons.api(); }
     @Override public List<Map<String, Object>> searches() { return SEARCHES; }
 
     /** (code review 2026-12-08 #47) its website for the page's link, from addresses.json (commonsVideosSite). */

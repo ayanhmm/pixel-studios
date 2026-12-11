@@ -455,3 +455,9 @@ Ayan wants the code ready for the site to grow ("i am creating the website based
 - The handover and research moved into `docs/`, in git.
 - A per-caller rate limit; each feature owns its data; no shared changing state.
 - Not done on purpose: Spring Boot, Maven or any library; one central api package; fixed classes for all stored data; gRPC between features.
+
+## 2026-12-11: safe Generate downloads, owner-only key files, four small bugs (cloud session; branch `fix/review-2026-12-11-security`, for Ayan to review)
+Ayan: "fix all 3 mentioned before, on a second branch" (the review's security items 1 and 3 and its four smaller bugs).
+- Generate downloads a search result's file through `Net.fetchFile` (https only, nothing on this Mac or a private network except the API's own server, each redirect checked); an open API add-on names that server with the new `AddOns.OpenApi.server`. A file that can't or mustn't be downloaded is one failed try, not a failed Generate, and a refused answer's connection is closed.
+- Sign-in tokens (`StoreFiles`, private writes) and Auto-pilot's keys.json are created owner-only, not set so after they are written.
+- "Allow once" for a paid model is used up only by a paid answer that is kept; a page job reported done twice changes nothing the second time; the "No try passed" message's brackets.
