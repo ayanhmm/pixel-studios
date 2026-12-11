@@ -107,7 +107,9 @@ final class FileServing {
         long size = Files.size(t), start = 0, end = size - 1;
         String range = ex.getRequestHeaders().getFirst("Range");
         int status = 200;
-        if (range != null && size > 0) {
+        // Not bytes, or several ranges: the header is ignored and the whole file sent (RFC 9110 14.2: a unit the server
+        // doesn't know MUST be ignored, and several ranges MAY be served as the whole), never a 416.
+        if (range != null && size > 0 && range.startsWith("bytes=") && !range.contains(",")) {
             long[] r = byteRange(range, size);
             if (r == null) {   // a range we can't serve, so say what the file holds
                 ex.getResponseHeaders().set("Content-Range", "bytes */" + size);
