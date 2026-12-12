@@ -14,7 +14,7 @@ Works out a talking character's mouth shapes from its voice's timed words: the s
 
 ## Used by
 
-`videos` (a scene as sent to the page gets its words' shapes).
+`videos` (a scene as sent to the page gets its words' shapes), `catalog.service` (an audio deleted takes its saved shapes with it into Recently deleted).
 
 ## Tests
 

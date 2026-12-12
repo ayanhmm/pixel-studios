@@ -13,12 +13,14 @@ const LIP_GAP = 0.12;   // a pause at least this long between words closes the m
 const hasLipLayers = (parts = []) => "abcdefgh".split("").some((k) => parts.includes(`mouth-${k}`));
 
 /** The mouth's shapes over the scene from its said words: [{t, shape}], X before, between (in pauses) and after them.
- *  Words without shapes (spread evenly, not timed) open and close; a mute piece (no words) does too. null: none has shapes. */
-function lipCues(said) {
-  if (!said.some((w) => Array.isArray(w.mouth) && w.mouth.length)) return null;
+ *  Words without shapes (spread evenly, not timed) open and close; a mute piece (no words) does too. null: none has shapes.
+ *  even: every word just opens and closes (lip sync off, or no timing, on a drawing with no mouth-open to flap). */
+function lipCues(said, even = false) {
+  const shaped = (w) => !even && Array.isArray(w.mouth) && w.mouth.length;
+  if (!even && !said.some(shaped)) return null;
   const words = said.filter((w) => Number.isFinite(w.start) && Number.isFinite(w.end) && w.end > w.start).sort((a, b) => a.start - b.start), out = [{ t: 0, shape: "X" }];
   words.forEach((w, k) => {
-    const shapes = Array.isArray(w.mouth) && w.mouth.length ? w.mouth.filter((m) => LIP_SHAPES.includes(m.shape)).map((m) => ({ t: w.start + (Number(m.at) || 0), shape: m.shape }))
+    const shapes = shaped(w) ? w.mouth.filter((m) => LIP_SHAPES.includes(m.shape)).map((m) => ({ t: w.start + (Number(m.at) || 0), shape: m.shape }))
       : Array.from({ length: Math.max(1, Math.round((w.end - w.start) / 0.12)) }, (_, n) => ({ t: w.start + n * 0.12, shape: n % 2 ? "B" : "C" }));
     shapes.filter((c) => c.t < w.end).forEach((c) => out.push(c));
     const next = words[k + 1];

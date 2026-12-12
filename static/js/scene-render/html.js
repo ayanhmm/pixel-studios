@@ -66,7 +66,8 @@ function posLayers(parts, part) {
   return { rest: ids.length ? of(ids[0]) : null, all, of };
 }
 // hidden until shown: a layer that's a part's position other than its first (ps-mouth-open, ps-eyes-wide, ps-brows-angry…)
-const posHidden = (layer) => (S.aspects || []).some((a) => a.positions?.length > 1 && layer.startsWith(a.id + "-") && a.positions.slice(1).some((p) => `${a.id}-${p.id}` === layer));
+// (lip sync, Ayan's review) the mouth's lip-sync shapes start hidden even when an owner's mouth aspect doesn't list them
+const posHidden = (layer) => /^mouth-[a-hx]$/.test(layer) || (S.aspects || []).some((a) => a.positions?.length > 1 && layer.startsWith(a.id + "-") && a.positions.slice(1).some((p) => `${a.id}-${p.id}` === layer));
 // (code review 2026-12-08 #33) A drawing's own <style> applies only to that drawing: every selector is put under a
 // class on its <svg> (a leading "svg" becomes that svg itself), "#id" and url(#id) follow the new ids. Two characters
 // exported with the same .cls-1 keep their own colours, and a gradient named in the style text is still found.

@@ -5,9 +5,11 @@
 - Commit only with Ayan's approval; **never push unless he asks in that message**.
 - It is public: never commit keys, tokens, passwords, anything from `user-data/`, or details of his accounts. That includes these notes.
 
-## 2026-12-11: lip sync in plain Java (branch feature/lip-sync, its own PR; not merged)
+## 2026-12-11: lip sync in plain Java (PR #7, merged on Ayan's word)
 - Each timed word of a scene's voice gets Rhubarb-style mouth shapes, worked out by `pixelstudios.lipsync` and kept beside the voice's audio. Drawn characters need the mouth's lip-sync positions (a–h, x) drawn; 3D characters use their mouth-open and pucker shapes. See voice-and-sound.md "Lip sync".
+- Opt-in after Ayan's review (`lipsync: true` on a cast member or a scene's layer), per the rule that new big features are opt-in. Review fixes: lip layers always start hidden, mouth shapes never saved, lip layers flap without mouth-open, 3D rounding via raiseMorph, mouth file goes to Recently deleted with its audio.
 - To check on the Mac: a character with the nine mouths drawn, a voice timed by Whisper, a render.
+- Open: NOTICE lines for the CMU dictionary and Rhubarb's naming go in with PR #5 (the licence).
 
 ## 2026-12-11: suggested sounds from the script (PR #6, merged on Ayan's word)
 - A sound effect's trigger words (its own, or built-in English and Hindi ones) said in a scene offer it under Sound effects → Suggested sounds, at that word; nothing is added until ＋ Add. Details: voice-and-sound.md, history.md.

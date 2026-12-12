@@ -23,6 +23,15 @@ public final class LipSyncTest {
         sounds();
         shapes();
         cache();
+        neverSaved();
+    }
+
+    /** (Ayan's review) voice pieces sent back with their words' shapes are kept without them. */
+    static void neverSaved() {
+        Map<String, Object> w = U.obj(Keys.WORD, "hi", Keys.START, 0.0, Keys.END, 0.4, Keys.MOUTH, List.of(U.obj(Keys.AT, 0.0, "shape", "C")));
+        List<Object> kept = pixelstudios.voices.VoiceMore.withoutMouths(List.of(U.obj(Keys.AUDIO, "a-1", Keys.WORDS, List.of(w))));
+        Map<String, Object> k = U.map(U.list(U.map(kept.get(0)).get(Keys.WORDS)).get(0));
+        check(!k.containsKey(Keys.MOUTH) && U.str(k, Keys.WORD).equals("hi") && w.containsKey(Keys.MOUTH), kept);
     }
 
     private static List<String> s(String spaced) { return List.of(spaced.split(" ")); }

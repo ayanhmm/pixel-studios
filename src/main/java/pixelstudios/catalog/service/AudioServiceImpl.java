@@ -1,5 +1,6 @@
 package pixelstudios.catalog.service;
 
+import pixelstudios.lipsync.MouthCache;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.catalog.Library;
@@ -72,7 +73,9 @@ public final class AudioServiceImpl implements AudioService {
         // saves would be refused after). A scene's own voice isn't counted: a missing voice is shown and made again.
         List<String> users = MediaStore.usesOf(U.str(a, Keys.ID), "", true);
         if (!users.isEmpty()) return Resp.err(400, MediaStore.inUse(users));
-        MediaDetails.toBin(Store::removeAudio, "audio", a, Library.audioDir().resolve(U.str(a, Keys.ID) + ".json"), Bin.ud(U.str(a, Keys.FILE)));
+        Path file = Bin.ud(U.str(a, Keys.FILE));
+        // (lip sync, Ayan's review) its saved mouth shapes go with it, and come back if it's restored
+        MediaDetails.toBin(Store::removeAudio, "audio", a, Library.audioDir().resolve(U.str(a, Keys.ID) + ".json"), file, file == null ? null : MouthCache.fileFor(file));
         return Resp.ok(U.obj(Keys.OK, true));
     }
 

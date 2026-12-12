@@ -82,7 +82,10 @@ final class LocalVoiceTests {
         // a voice whose recording is gone is flagged (Compile makes it again; a build refuses until then)
         String va = run.scene1().get("voice").str("audio");
         check(!run.scene1().truthy("voice_missing"));
+        Path shapes = run.ctx.data.resolve(state().get("audio").byId(va).str("file") + ".mouth.json");   // (lip sync) its saved mouth shapes
+        check(Files.isRegularFile(shapes), shapes);
         eq(Http.call("DELETE", "/api/audio/" + va + "?force=1").status(), 200);
+        check(!Files.exists(shapes), "the mouth shapes go into Recently deleted with their audio", shapes);
         check(run.scene1().opt("voice_missing").isTrue());
         ok(clip, J.obj("narration", "दिल धड़कता है"));   // its words changed: Needs remake turns on by itself
         check(run.scene1().opt("voice_remake").isTrue());
