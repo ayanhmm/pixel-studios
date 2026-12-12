@@ -31,9 +31,9 @@ final class MovingFacesTests {
         check(m0.subList(0, 2).equals(List.of("closed", "open")) && m0.contains("laugh"), mouth);
         check(eyes.get("positions").get(0).str("id").equals("open") && eyes.get("positions").strs("id").containsAll(List.of("wide", "narrow", "happy", "closed")));
         check(brows.get("positions").strs("id").equals(List.of("rest", "raised", "angry", "worried")) && brows.get("tags").contains("character"));
-        J mine = ok("/api/aspects", J.obj("id", "test-visor", "name", "TEST visor", "tags", "character", "positions", positions(12)));
-        check(mine.get("positions").size() == 12);
-        check(Calls.post("/api/aspects", J.obj("id", "test-visor", "positions", positions(13))) == 400);
+        J mine = ok("/api/aspects", J.obj("id", "test-visor", "name", "TEST visor", "tags", "character", "positions", positions(20)));
+        check(mine.get("positions").size() == 20);
+        check(Calls.post("/api/aspects", J.obj("id", "test-visor", "positions", positions(21))) == 400);
         Api.delete("/api/aspects/test-visor");
         J mv = get("/api/movements").get("movements");
         for (String k : List.of("m-face-laugh", "m-face-smile", "m-face-angry", "m-face-shout", "m-face-surprised", "m-face-worried", "m-face-wince"))

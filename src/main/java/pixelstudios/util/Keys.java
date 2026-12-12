@@ -50,12 +50,12 @@ public final class Keys {
     public static final String ITERATIONS = "iterations", IV = "iv", JOBS = "jobs", KDF = "kdf", KEY = "key", KEYS = "keys", KIND = "kind";
     public static final String LABEL = "label", LANGUAGE = "language", LAST_TEST = "last_test", LAYERS = "layers", LAYOUT = "layout";
     public static final String LEFT = "left", LENGTH = "length", LENGTH_AUTO = "length_auto", LIBRARY = "library";
-    public static final String LIBRARY_EXAMPLES = "library_examples", LIFT = "lift", LIGHT = "light", LIKES = "likes", LINES = "lines";
+    public static final String LIBRARY_EXAMPLES = "library_examples", LIFT = "lift", LIGHT = "light", LIKES = "likes", LINES = "lines", LIPSYNC = "lipsync";
     public static final String LOCAL = "local", LOCAL_MODELS = "local_models", LOCK = "lock", LOG = "log", LOOP = "loop", LOTTIE = "lottie";
     public static final String LOUDNESS = "loudness", MADE = "made", MAKER = "maker", MAKER_EFFECTIVE = "maker_effective", MARK = "mark";
     public static final String MARKED_FILE = "marked_file", MATCH_DOMAINS = "match_domains", MAX = "max", MEDIA = "media", MEDIUM = "medium";
     public static final String MESSAGE = "message", META = "meta", MIME = "mime", MIN = "min", MISMATCH = "mismatch", MISSING = "missing";
-    public static final String MODE = "mode", MODEL = "model", MODELS = "models", MORE = "more", MORPHS = "morphs", MOTION = "motion";
+    public static final String MODE = "mode", MODEL = "model", MODELS = "models", MORE = "more", MORPHS = "morphs", MOTION = "motion", MOUTH = "mouth";
     public static final String MOVE = "move", MOVEMENT = "movement", MOVEMENTS = "movements", MOVES = "moves", MS = "ms";
     public static final String MUSIC_MOOD = "music_mood", MUTE = "mute", NAME = "name", NAMES = "names", NARRATION = "narration";
     public static final String NEEDS = "needs", NEUTRAL = "neutral", NEW_VIDEOS = "new_videos", NOTE = "note", NOTES = "notes", NOW = "now";

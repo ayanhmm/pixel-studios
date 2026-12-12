@@ -52,6 +52,9 @@ final class LocalVoiceTests {
         // the words are the script's, whisper only times them (it heard "Hello there": 2 words for 4, so spread over 0.1–0.9 s)
         J words = vo.get("words");
         check(words.strs("word").equals(List.of("One.", "Two!", "Three", "four")) && words.get(0).dbl("start") == 0.1 && words.get(-1).dbl("end") == 0.9, words);
+        // (2026-12-11) lip sync: each word as sent also has its mouth shapes, A to H and X ("Two": teeth together, then puckered)
+        check(words.all(w -> w.get("mouth").size() > 0 && w.get("mouth").all(m -> "ABCDEFGHX".contains(m.str("shape"))))
+                && words.get(1).get("mouth").strs("shape").equals(List.of("B", "F")), words);
         remake(run, clip);
         LocalMixTests.builtVoice(run);
         expressive(run, clip, video, audio);
@@ -79,13 +82,17 @@ final class LocalVoiceTests {
         // a voice whose recording is gone is flagged (Compile makes it again; a build refuses until then)
         String va = run.scene1().get("voice").str("audio");
         check(!run.scene1().truthy("voice_missing"));
+        Path shapes = run.ctx.data.resolve(state().get("audio").byId(va).str("file") + ".mouth.json");   // (lip sync) its saved mouth shapes
+        check(Files.isRegularFile(shapes), shapes);
         eq(Http.call("DELETE", "/api/audio/" + va + "?force=1").status(), 200);
+        check(!Files.exists(shapes), "the mouth shapes go into Recently deleted with their audio", shapes);
         check(run.scene1().opt("voice_missing").isTrue());
         ok(clip, J.obj("narration", "दिल धड़कता है"));   // its words changed: Needs remake turns on by itself
         check(run.scene1().opt("voice_remake").isTrue());
         ok(clip, J.obj("narration", "दिल धड़कता", "voice_remake", false));   // unless the edit says otherwise
         check(!run.scene1().has("voice_remake"));
-        eq(vw, J.arr(J.obj("word", "दिल", "start", 0.1, "end", 0.5), J.obj("word", "धड़कता", "start", 0.5, "end", 0.9)), vw);
+        eq(J.of(vw.map(w -> w.without("mouth"))), J.arr(J.obj("word", "दिल", "start", 0.1, "end", 0.5), J.obj("word", "धड़कता", "start", 0.5, "end", 0.9)), vw);   // (lip sync's shapes aside)
+        check(!Text.json(cf).get("voice").get("words").get(0).has("mouth"), cf);   // (2026-12-11) the shapes are only sent, never kept in the scene
     }
 
     /** Line by line with emotions and pauses, and the scene's length following its voice. */

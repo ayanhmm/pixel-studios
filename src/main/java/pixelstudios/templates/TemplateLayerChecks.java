@@ -117,10 +117,11 @@ public final class TemplateLayerChecks {
             if (!k.matches("(characters|things)\\.\\d{1,2}")) return "layers: no picture '" + k + "' (characters.<n>, things.<n>, text or captions)";
             if (!(e.getValue() instanceof Map)) return "layers → " + k + " must be an object";
             Map<String, Object> x = U.map(e.getValue());
-            for (String f : x.keySet()) if (!List.of("x", "y", "size", "rotate", "opacity", "z", "hide", "overlap_ok", "carry", "faces", "talks").contains(f)) return "layers → " + k + ": unknown setting '" + f + "' (x, y, size, rotate, opacity, z, hide, overlap_ok, carry, faces, talks)";
+            for (String f : x.keySet()) if (!List.of("x", "y", "size", "rotate", "opacity", "z", "hide", "overlap_ok", "carry", "faces", "talks", "lipsync").contains(f)) return "layers → " + k + ": unknown setting '" + f + "' (x, y, size, rotate, opacity, z, hide, overlap_ok, carry, faces, talks, lipsync)";
             String badFaces = Facing.error(x.get(TemplateKeys.FACES));   // (2026-12-03) which way it looks in this scene
             if (badFaces != null) return "layers → " + k + ": " + badFaces;
             if (x.get(Keys.TALKS) != null && (!ch || !(x.get(Keys.TALKS) instanceof Boolean))) return "layers → " + k + ": talks is true or false, for a character";
+            if (x.get(Keys.LIPSYNC) != null && (!ch || !(x.get(Keys.LIPSYNC) instanceof Boolean))) return "layers → " + k + ": lipsync is true or false, for a character";
             // a character's loops across a cut (2026-12-01): go on from the scene before when the place does (place,
             // the default), at any cut (any), or start fresh (never)
             if (x.get(Keys.CARRY) != null && (!k.startsWith("characters.") || !List.of("place", "any", "never").contains(U.str(x, Keys.CARRY)))) return "layers → " + k + ": carry is place, any or never (a character's loops going on from the scene before)";

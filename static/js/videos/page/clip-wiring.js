@@ -101,12 +101,12 @@ function wireClipPictures(k) {
     $$(".spv-del", box).forEach((b) => b.onclick = () => saveVar(box, (cur) => { cur.switch = swOf(box).filter((_, k) => k !== Number(b.closest(".spv-row").dataset.k)); }, "Removed a variant change"));
   });
   $$(".sp-var-edit", el).forEach((b) => b.onclick = () => mediaEdit("images", b.dataset.img, "variants"));
-  $$(".sp-faces, .sp-talks", el).forEach((sel) => sel.addEventListener("change", () => {   // (2026-12-03) which way it looks, who talks: this scene's layer
-    const own = c.images || {}, layers = { ...(own.layers || {}) }, key = sel.dataset.key, l = { ...(layers[key] || {}) }, f = sel.matches(".sp-faces") ? "faces" : "talks";
-    if (!sel.value) delete l[f]; else l[f] = f === "talks" ? sel.value === "yes" : sel.value;
+  $$(".sp-faces, .sp-talks, .sp-lipsync", el).forEach((sel) => sel.addEventListener("change", () => {   // (2026-12-03) which way it looks, who talks: this scene's layer
+    const own = c.images || {}, layers = { ...(own.layers || {}) }, key = sel.dataset.key, l = { ...(layers[key] || {}) }, f = sel.matches(".sp-faces") ? "faces" : sel.matches(".sp-lipsync") ? "lipsync" : "talks";
+    if (!sel.value) delete l[f]; else l[f] = f === "faces" ? sel.value : sel.value === "yes";
     if (Object.keys(l).length) layers[key] = l; else delete layers[key];
     KEEP_OPEN.add("cs-pics");
-    editStep(`Changed how ${key.replace("characters.", "character ").replace("things.", "thing ")} ${f === "faces" ? "faces" : "talks"} in ${clipLabel(c, i)}`, base, { images: { ...own, layers } }, { images: own }, pagePath(), false).catch(() => {});
+    editStep(`Changed how ${key.replace("characters.", "character ").replace("things.", "thing ")} ${f === "faces" ? "faces" : f === "lipsync" ? "lip-syncs" : "talks"} in ${clipLabel(c, i)}`, base, { images: { ...own, layers } }, { images: own }, pagePath(), false).catch(() => {});
   }));
   $$(".sp-carry", el).forEach((sel) => sel.addEventListener("change", () => {   // a character's loops across the cut (kept in the scene's layers)
     const own = c.images || {}, layers = { ...(own.layers || {}) }, key = `characters.${sel.dataset.i}`, l = { ...(layers[key] || {}) };

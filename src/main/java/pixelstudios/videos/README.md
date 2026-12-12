@@ -14,7 +14,7 @@ Everything about a video: its clips, thumbnail and captions, and joining the cli
 
 ## Depends on
 
-`addons`, `ai`, `catalog`, `config`, `connections`, `http`, `scenes`, `store`, `store.dao`, `util`, `videos.api`, `voices`.
+`addons`, `ai`, `catalog`, `config`, `connections`, `http`, `lipsync`, `scenes`, `store`, `store.dao`, `util`, `videos.api`, `voices`.
 
 ## Used by
 

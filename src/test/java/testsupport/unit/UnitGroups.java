@@ -25,6 +25,7 @@ import pixelstudios.catalog.validation.CatalogValidatorsTest;
 import pixelstudios.config.Config;
 import pixelstudios.connections.service.SiteServiceImplTest;
 import pixelstudios.connections.validation.SiteValidatorsTest;
+import pixelstudios.lipsync.LipSyncTest;
 import pixelstudios.projects.validation.ProjectValidatorsTest;
 import pixelstudios.store.dao.DaoPathsTest;
 import pixelstudios.util.ImageToolTest;
@@ -62,6 +63,7 @@ public final class UnitGroups {
             FileServingTest.run();
             ModelRunnerTest.run();
             ImageToolTest.run(ctx.tmp());
+            LipSyncTest.run();
             AutopilotUnitTests.run();
             CoverTemplatesTest.run();
             CoverValidatorsTest.run();

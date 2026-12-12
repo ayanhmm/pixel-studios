@@ -1,0 +1,92 @@
+package pixelstudios.lipsync;
+
+import pixelstudios.util.Json;
+import pixelstudios.util.Keys;
+import pixelstudios.util.U;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * (2026-12-11, Ayan) A voice's mouth shapes, worked out once and kept in a small file beside its audio
+ * (&lt;audio file&gt;.mouth.json: {sig, words: [[{at, shape}…] per word]}). sig names the words, their times, the language
+ * and the rules' version, so a voice timed again, or new rules, work them out afresh. The last few are also kept in
+ * memory, since a video's page asks for its scenes often.
+ */
+public final class MouthCache {
+    private MouthCache() {}
+
+    /** The file beside an audio file. */
+    public static Path fileFor(Path audio) { return audio.resolveSibling(audio.getFileName() + ".mouth.json"); }
+
+    private static final int KEEP = 400;
+    private static final Map<String, List<Object>> recent = new LinkedHashMap<>(64, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, List<Object>> e) { return size() > KEEP; }
+    };
+
+    /** The words with their shapes under "mouth" (a new list; the one given is left as it was). The saved file is
+     *  used when it matches, else written afresh (a file that can't be written only means working them out again). */
+    public static List<Map<String, Object>> words(Path audio, List<Map<String, Object>> words, String language) {
+        if (words.isEmpty()) return List.of();
+        String sig = sig(words, language);
+        List<Object> shapes;
+        synchronized (recent) { shapes = recent.get(audio + "\n" + sig); }
+        if (shapes == null) shapes = read(fileFor(audio), sig, words.size());
+        if (shapes == null) {
+            shapes = new ArrayList<>();
+            for (Map<String, Object> w : MouthShapes.words(words, language, null)) shapes.add(w.get(Keys.MOUTH));
+            write(fileFor(audio), sig, shapes);
+        }
+        synchronized (recent) { recent.put(audio + "\n" + sig, shapes); }
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (int i = 0; i < words.size(); i++) {
+            Map<String, Object> w = new LinkedHashMap<>(words.get(i));
+            w.put(Keys.MOUTH, shapes.get(i));
+            out.add(w);
+        }
+        return out;
+    }
+
+    /** What the words' shapes depend on. */
+    static String sig(List<Map<String, Object>> words, String language) {
+        StringBuilder sb = new StringBuilder("v").append(MouthShapes.VERSION).append('|').append(language);
+        for (Map<String, Object> w : words)
+            sb.append('|').append(U.truthy(w, Keys.WORD) ? U.str(w, Keys.WORD) : U.str(w, Keys.TEXT)).append('@').append(U.num(w, Keys.START)).append('-').append(U.num(w, Keys.END));
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(sb.toString().getBytes(StandardCharsets.UTF_8))).substring(0, 24);
+        } catch (NoSuchAlgorithmException e) {
+            return Integer.toHexString(sb.toString().hashCode());
+        }
+    }
+
+    private static List<Object> read(Path f, String sig, int n) {
+        try {
+            if (!Files.isRegularFile(f) || Files.size(f) > 2_000_000) return null;
+            Map<String, Object> m = Json.parseObject(Files.readString(f));
+            List<Object> shapes = U.list(m.get(Keys.WORDS));
+            return sig.equals(U.str(m, Keys.SIG)) && shapes.size() == n ? shapes : null;
+        } catch (IOException | RuntimeException e) {
+            return null;   // unreadable: worked out again
+        }
+    }
+
+    private static void write(Path f, String sig, List<Object> shapes) {
+        try {
+            Path tmp = f.resolveSibling(f.getFileName() + ".tmp");
+            Files.writeString(tmp, Json.write(U.obj(Keys.SIG, sig, Keys.WORDS, shapes)));
+            Files.move(tmp, f, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException | RuntimeException e) {
+            // not kept: the next asking works them out again
+        }
+    }
+}

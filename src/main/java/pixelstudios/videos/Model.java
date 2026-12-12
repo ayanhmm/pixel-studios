@@ -20,6 +20,7 @@ import pixelstudios.voices.VoiceRetime;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
+import pixelstudios.lipsync.MouthCache;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -129,12 +130,35 @@ public final class Model {
         // (2026-12-01) its voice recording or its made video is gone (Recently deleted, or the file missing): made again at Compile
         if (!vo.isEmpty()) { Map<String, Object> a = Store.AUDIO.get(U.str(vo, Keys.AUDIO)); if (a == null || !java.nio.file.Files.isRegularFile(Config.ud().resolve(U.str(a, Keys.FILE)))) out.put(VideoKeys.VOICE_MISSING, true); }
         if (U.truthy(clip, Keys.ORIGINAL) && !java.nio.file.Files.isRegularFile(Config.ud().resolve(U.str(clip, Keys.ORIGINAL)))) out.put(VideoKeys.FILE_MISSING, true);
+        if (!vo.isEmpty()) lipSync(out, vo);
         String camera = U.str(out, Keys.CAMERA_EFFECTIVE).strip();
         out.put(VideoKeys.FULL_PROMPT, isClipping(project) ? clippingPrompt(reel, project, U.str(clip, Keys.PROMPT))
                 : fullPrompt(project, U.str(clip, Keys.PROMPT)) + (story.isEmpty() ? "" : ". " + story) + (camera.isEmpty() ? "" : ". Camera: " + camera));
         out.put(Keys.FILE, U.truthy(clip, Keys.ORIGINAL) ? "user-data/" + U.str(clip, Keys.ORIGINAL) : "");   // the clip as downloaded; it's cropped at Build
         out.put(VideoKeys.ORIGINAL_FILE, U.truthy(clip, Keys.ORIGINAL) ? "user-data/" + U.str(clip, Keys.ORIGINAL) : "");
         return out;
+    }
+
+    /** (2026-12-11, Ayan) Lip sync: each timed word of the scene's voice, and of its voice pieces, gets its mouth shapes
+     *  (under "mouth"), worked out once and kept beside the voice's audio. Only the copy sent out has them. */
+    private static void lipSync(Map<String, Object> out, Map<String, Object> vo) {
+        String lang = U.truthy(vo, Keys.LANGUAGE) ? U.str(vo, Keys.LANGUAGE) : "hinglish";
+        if (U.truthy(vo, Keys.FILE) && !U.maps(vo.get(Keys.WORDS)).isEmpty()) {
+            Map<String, Object> v = new LinkedHashMap<>(vo);
+            v.put(Keys.WORDS, MouthCache.words(Config.ud().resolve(U.str(vo, Keys.FILE)), U.maps(vo.get(Keys.WORDS)), lang));
+            out.put(Keys.VOICE, v);
+        }
+        List<Object> more = new ArrayList<>();
+        boolean any = false;
+        for (Map<String, Object> p : U.maps(out.get(Keys.VOICE_MORE))) {
+            Map<String, Object> a = Store.AUDIO.get(U.str(p, Keys.AUDIO));
+            if (a == null || !U.truthy(a, Keys.FILE) || U.maps(p.get(Keys.WORDS)).isEmpty()) { more.add(p); continue; }
+            Map<String, Object> q = new LinkedHashMap<>(p);
+            q.put(Keys.WORDS, MouthCache.words(Config.ud().resolve(U.str(a, Keys.FILE)), U.maps(p.get(Keys.WORDS)), lang));
+            more.add(q);
+            any = true;
+        }
+        if (any) out.put(Keys.VOICE_MORE, more);
     }
 
     /** Where the video itself is: script, in progress (clips being made / not built), ready (built and current). */
