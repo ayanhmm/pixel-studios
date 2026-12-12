@@ -12,3 +12,4 @@ Run by opening the page with `?selftest=1` (test group `page_checks`). `index.js
 - `rig-names.js`: the names table in the drawing desk's Paste SVG pop-up, read from the catalog (2026-12-11)
 - `svg-movements.js`: Make an SVG movement: the three ways (skeleton sliders, poses, import) build the right steps (2026-12-11)
 - `smooth.js`: no jumps when movements start, end, overlap or loop (drawn, drawn things, 3D characters and props)
+- `batch-fixes.js`: the fixes of 2026-12-12: several tags in a filter, a closed error box catches no clicks, stand-in lip-sync mouths, 🧍 Edit character on a 3D character

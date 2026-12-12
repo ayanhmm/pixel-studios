@@ -37,7 +37,8 @@ function errorBox(msg, full = msg) {
   box.innerHTML = `<span class="eb-ic" aria-hidden="true">!</span><div class="eb-txt"><b>That didn't work</b><span>${esc(msg)}</span></div><button type="button" class="eb-x" aria-label="Close">×</button>`;
   onTop(box);
   box.classList.add("show");
-  $(".eb-x", box).onclick = () => { box.classList.remove("show"); setTimeout(() => { try { box.hidePopover(); } catch { /* not a popover */ } }, 200); };
+  clearTimeout(errorBox.closing);   // (2026-12-12) a close still fading must not hide this new error
+  $(".eb-x", box).onclick = () => { clearTimeout(errorBox.t); box.classList.remove("show"); clearTimeout(errorBox.closing); errorBox.closing = setTimeout(() => { if (!box.classList.contains("show")) try { box.hidePopover(); } catch { /* not a popover */ } }, 200); };
   $(".eb-x", box).insertAdjacentHTML("beforebegin", `<button type="button" class="eb-copy" data-tip="Copy the whole error (what it said, the request and the studio's answer) to paste somewhere">⧉ Copy</button>`);
   $(".eb-copy", box).onclick = () => { clearTimeout(errorBox.t); copyText(full, $(".eb-copy", box)); };
   box.onmouseenter = () => clearTimeout(errorBox.t);   // it stays while the pointer is on it

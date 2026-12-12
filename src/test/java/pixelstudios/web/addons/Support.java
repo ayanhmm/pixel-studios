@@ -109,7 +109,7 @@ public final class Support {
                     return FileVisitResult.CONTINUE;
                 }
                 @Override public FileVisitResult visitFile(Path f, BasicFileAttributes a) throws IOException {
-                    if (!skip.test(f)) copy(f, to.resolve(from.relativize(f)));
+                    if (!skip.test(f) && Files.exists(f)) copy(f, to.resolve(from.relativize(f)));   // not a link to nothing (an open Chrome profile has them)
                     return FileVisitResult.CONTINUE;
                 }
             });

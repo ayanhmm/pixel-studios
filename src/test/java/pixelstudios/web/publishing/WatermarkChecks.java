@@ -98,7 +98,8 @@ final class WatermarkChecks {
 
     void absent(int port, Path data, J s) throws IOException {
         check(s.get("addons").strs("id").stream().filter(a -> !a.startsWith("autopilot-")).toList().equals(List.of("agent-autopilot")), s.get("addons"));
-        check(s.get("watermarks").strs("id").containsAll(List.of(mark, waiting)) && s.get("watermark_folders").is(List.of()) && s.truthy("watermark_fonts"), s.get("watermarks"));
+        check(s.get("watermarks").strs("id").containsAll(List.of(mark, waiting)) && s.get("watermark_folders").is(List.of())
+                && s.get("watermark_fonts").is(Api.state().get("watermark_fonts")), s.get("watermarks"), s.get("watermark_fonts"));   // (the fonts this computer has: none off a Mac)
         Map<String, String> before = savedFiles();
         for (Route x : List.of(new Route("GET", "/api/watermarks", null), new Route("POST", "/api/watermarks", J.obj("name", "x")),
                 new Route("POST", "/api/watermarks/" + mark, J.obj()), new Route("DELETE", "/api/watermarks/" + mark, null),

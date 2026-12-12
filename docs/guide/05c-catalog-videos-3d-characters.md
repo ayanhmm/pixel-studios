@@ -80,6 +80,8 @@ A `.glb` you already have goes in with **Add images → Upload files → Choose 
 
 **The angle scenes use:** ✎ Edit → **🧊 View angle**, set Horizontal and Vertical, and save.
 
+**Editing a 3D character** (2026-12-12): a character built in the Pixel Studios 3D character maker has **🧍 Edit character** in its ✎ Edit pop-up (Details tab), next to 🧊 View angle, the way a drawing has **🎨 Edit drawing**: it opens the maker with that character's body, face, clothes, pieces and ornaments, and saving changes the same image. A variant opens the same way from ✎ Edit → Variants → 🧍. A 3D model brought in as a .glb file has no maker settings, so it has no Edit character (its name, tags, variants, movements and view angle still change in ✎ Edit).
+
 **Ask an AI agent:** it can make props and movements (Auto-pilot asks you first, as your permissions say) and look at a 3D object from any side before using it.
 
 ### SVG characters: rigged, so they talk, blink, wave and walk

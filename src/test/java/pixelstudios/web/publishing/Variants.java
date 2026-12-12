@@ -49,7 +49,11 @@ final class Variants {
         }
     }
 
-    /** Copy a folder, leaving out every file or folder with one of these names (and, with "*.tmp", every .tmp). */
+    /**
+     * Copy a folder, leaving out every file or folder with one of these names (and, with "*.tmp", every .tmp), and every link
+     * that points nowhere. (2026-12-12) Chrome keeps such links in a profile it has open (RunningChromeVersion, SingletonLock…),
+     * and copying one failed the whole test.
+     */
     static void copyTree(Path from, Path to, String... ignore) {
         Set<String> out = Set.of(ignore);
         try {
@@ -64,7 +68,7 @@ final class Variants {
                     return FileVisitResult.CONTINUE;
                 }
                 @Override public FileVisitResult visitFile(Path f, BasicFileAttributes a) {
-                    if (!left(f)) copy(f, to.resolve(from.relativize(f)));
+                    if (!left(f) && !nowhere(f)) copy(f, to.resolve(from.relativize(f)));
                     return FileVisitResult.CONTINUE;
                 }
             });
@@ -75,17 +79,18 @@ final class Variants {
 
     /**
      * The studio built (run.sh) with only these publishing platforms (null: no publishing folder at all), beside the agent
-     * autopilot, on a copy of the seeded data; look.at(port, data, state) while it runs.
+     * autopilot, on a copy of the seeded data; look.at(port, data, state) while it runs. The add-ons are copied without
+     * their user-data folders: those hold the owner's own files (auto-pilot's chats, its hidden page's Chrome profile).
      */
     static void publishing(Ctx ctx, String name, List<String> platforms, Path seed, Look look) throws Exception {
         Path base = ctx.tmp().resolve("publishing-" + name);
         Path addons = base.resolve("addons"), app = base.resolve("app"), data = base.resolve("data");
         Path real = Env.ROOT.resolve("user-additional-features");
-        copyTree(real.resolve("agent autopilot"), addons.resolve("agent autopilot"));
+        copyTree(real.resolve("agent autopilot"), addons.resolve("agent autopilot"), "user-data");
         if (platforms != null) {
-            copyTree(real.resolve("publishing"), addons.resolve("publishing"), "user-accessible-dashboards");
+            copyTree(real.resolve("publishing"), addons.resolve("publishing"), "user-accessible-dashboards", "user-data");
             for (String p : platforms)
-                copyTree(real.resolve("publishing/user-accessible-dashboards").resolve(p), addons.resolve("publishing/user-accessible-dashboards").resolve(p));
+                copyTree(real.resolve("publishing/user-accessible-dashboards").resolve(p), addons.resolve("publishing/user-accessible-dashboards").resolve(p), "user-data");
         }
         copyApp(app);
         copyTree(seed, data);
@@ -97,10 +102,15 @@ final class Variants {
         Path base = ctx.tmp().resolve("watermarks-" + name);
         Path addons = base.resolve("addons"), app = base.resolve("app");
         Path real = Env.ROOT.resolve("user-additional-features");
-        copyTree(real.resolve("agent autopilot"), addons.resolve("agent autopilot"));
-        if (there) copyTree(real.resolve("watermarks"), addons.resolve("watermarks"));
+        copyTree(real.resolve("agent autopilot"), addons.resolve("agent autopilot"), "user-data");
+        if (there) copyTree(real.resolve("watermarks"), addons.resolve("watermarks"), "user-data");
         copyApp(app);
         run(ctx, base, data, name + " watermarks server start", Map.of(), look);
+    }
+
+    /** A link to nothing (or a file that went away since its folder was listed): there's nothing to copy. */
+    static boolean nowhere(Path f) {
+        return !Files.exists(f);
     }
 
     private static void copyApp(Path app) {

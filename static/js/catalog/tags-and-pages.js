@@ -1,25 +1,31 @@
 // Tag filters, your own tags, and lists shown in pages.
 const TAGF_NOT = {};   // key → tags left out (⊘ on a tag: "not rigged")
+// TAGF[key] = the tags picked (a list; [] = all). Each tag picked narrows the list: what's shown has every one of them.
+// (2026-12-12, Ayan: several tags at once; before, picking a second tag replaced the first.)
+const tfPicked = (key) => { const v = TAGF[key]; return Array.isArray(v) ? v : v ? [v] : []; };
 function tagFilter(key, items, tagsOf) {
   const count = {};
   items.forEach((x) => new Set(tagsOf(x)).forEach((t) => { count[t] = (count[t] || 0) + 1; }));
   const tags = Object.keys(count).sort((a, b) => count[b] - count[a] || a.localeCompare(b));
-  if (TAGF[key] && !count[TAGF[key]]) TAGF[key] = "";
-  const on = TAGF[key] || "", not = (TAGF_NOT[key] ||= new Set());
+  const on = tfPicked(key).filter((t) => count[t]), not = (TAGF_NOT[key] ||= new Set());
+  TAGF[key] = on;
   [...not].forEach((t) => { if (!count[t]) not.delete(t); });
   const kept = items.filter((x) => !tagsOf(x).some((t) => not.has(t)));
-  return { on, not, list: on ? kept.filter((x) => tagsOf(x).includes(on)) : kept,
-    html: tags.length ? `<details class="im-filter" data-tf="${esc(key)}" ${TAGF_OPEN[key] ? "open" : ""}><summary>🏷 Filter by tag: <b>${on ? esc(on) : "All"}</b>${not.size ? ` <b class="tf-not-sum">not ${[...not].map(esc).join(", not ")}</b>` : ""} <span class="muted">${on ? kept.filter((x) => tagsOf(x).includes(on)).length : kept.length}</span>${on || not.size ? `<button type="button" class="ghost small im-filter-clear" data-tip="Show all again">✕ Clear</button>` : ""}</summary>
-      <div class="im-tagbar">${tagFind(tags.length)}<button type="button" class="tog" data-tftag="" aria-pressed="${!on}">All <span class="muted">${items.length}</span></button>${tags.map((t) => `<span class="tf-pair ${not.has(t) ? "is-not" : ""}"><button type="button" class="tog" data-tftag="${esc(t)}" aria-pressed="${on === t}">${esc(t)} <span class="muted">${count[t]}</span></button><button type="button" class="tf-not" data-tfnot="${esc(t)}" aria-pressed="${not.has(t)}" data-tip="${not.has(t) ? `Show “${esc(t)}” again` : `Leave out everything tagged “${esc(t)}”`}" aria-label="Leave out ${esc(t)}">⊘</button></span>`).join("")}</div>
-      <div class="muted" style="font-size:11px;margin-top:4px">⊘ leaves a tag out (not rigged, not voiceover). In searches, “-word” or “not word” leaves it out too.</div></details>` : "" };
+  const list = on.length ? kept.filter((x) => { const ts = tagsOf(x); return on.every((t) => ts.includes(t)); }) : kept;
+  return { on, not, list,
+    html: tags.length ? `<details class="im-filter" data-tf="${esc(key)}" ${TAGF_OPEN[key] ? "open" : ""}><summary>🏷 Filter by tag: <b>${on.length ? on.map(esc).join(" + ") : "All"}</b>${not.size ? ` <b class="tf-not-sum">not ${[...not].map(esc).join(", not ")}</b>` : ""} <span class="muted">${list.length}</span>${on.length || not.size ? `<button type="button" class="ghost small im-filter-clear" data-tip="Show all again">✕ Clear</button>` : ""}</summary>
+      <div class="im-tagbar">${tagFind(tags.length)}<button type="button" class="tog" data-tftag="" aria-pressed="${!on.length}">All <span class="muted">${items.length}</span></button>${tags.map((t) => `<span class="tf-pair ${not.has(t) ? "is-not" : ""}"><button type="button" class="tog" data-tftag="${esc(t)}" aria-pressed="${on.includes(t)}" data-tip="${on.includes(t) ? `Stop filtering by “${esc(t)}”` : on.length ? `Also only “${esc(t)}”` : `Only “${esc(t)}”`}">${esc(t)} <span class="muted">${count[t]}</span></button><button type="button" class="tf-not" data-tfnot="${esc(t)}" aria-pressed="${not.has(t)}" data-tip="${not.has(t) ? `Show “${esc(t)}” again` : `Leave out everything tagged “${esc(t)}”`}" aria-label="Leave out ${esc(t)}">⊘</button></span>`).join("")}</div>
+      <div class="muted" style="font-size:11px;margin-top:4px">Pick several tags to see only what has all of them; click a picked tag again to take it off. ⊘ leaves a tag out (not rigged, not voiceover). In searches, “-word” or “not word” leaves it out too.</div></details>` : "" };
 }
 function wireTagFilter(key, redraw) {
   const d = $(`.im-filter[data-tf="${CSS.escape(key)}"]`);
   if (!d) return;
-  const pick = (t) => { TAGF[key] = t; TAGF_OPEN[key] = false; redraw(); };
-  $$("[data-tftag]", d).forEach((b) => b.onclick = () => pick(b.dataset.tftag));
-  $$("[data-tfnot]", d).forEach((b) => b.onclick = () => { const not = (TAGF_NOT[key] ||= new Set()), t = b.dataset.tfnot; if (not.has(t)) not.delete(t); else { not.add(t); if (TAGF[key] === t) TAGF[key] = ""; } TAGF_OPEN[key] = true; redraw(); });
-  $(".im-filter-clear", d)?.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); TAGF_NOT[key]?.clear(); pick(""); });
+  // a tag adds itself to the ones picked (or takes itself off) and the list stays open for the next; All shows everything and folds it
+  const toggle = (t) => { const on = tfPicked(key); TAGF[key] = on.includes(t) ? on.filter((x) => x !== t) : [...on, t]; TAGF_NOT[key]?.delete(t); TAGF_OPEN[key] = true; redraw(); };
+  const all = () => { TAGF[key] = []; TAGF_OPEN[key] = false; redraw(); };
+  $$("[data-tftag]", d).forEach((b) => b.onclick = () => b.dataset.tftag ? toggle(b.dataset.tftag) : all());
+  $$("[data-tfnot]", d).forEach((b) => b.onclick = () => { const not = (TAGF_NOT[key] ||= new Set()), t = b.dataset.tfnot; if (not.has(t)) not.delete(t); else { not.add(t); TAGF[key] = tfPicked(key).filter((x) => x !== t); } TAGF_OPEN[key] = true; redraw(); });
+  $(".im-filter-clear", d)?.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); TAGF_NOT[key]?.clear(); all(); });
   d.addEventListener("toggle", () => { TAGF_OPEN[key] = d.open; });
 }
 // Your own tags on something (an image, audio, a template or block): a pop-up; save(text) saves "a, b, c".
@@ -35,7 +41,7 @@ const IMG_AUTO = ["picture", "svg", "animation", "rigged", "hidden", "wikimedia 
 const imgTagsOf = (x) => [x.kind === "svg" ? "svg" : x.kind === "lottie" ? "animation" : "picture", ...(x.rig ? ["rigged"] : []), ...(x.hidden ? ["hidden"] : []),
   ...(x.source && SOURCE_NAMES[x.source] ? [SOURCE_NAMES[x.source].toLowerCase()] : []), ...(x.tags || [])];   // where it came from is its source, shown as a tag here
 let SHOW_HIDDEN = false;   // Catalog → Images: also the hidden ones (pictures without their background, made from another)
-const userTag = (t, auto) => t && !auto.includes(t) ? t : "";   // a tag picked in the filter that new files can get
+const userTag = (t, auto) => (Array.isArray(t) ? t : t ? [t] : []).filter((x) => !auto.includes(x)).join(", ");   // the tags picked in the filter that new files can get ("a, b")
 // Long lists come in pages of 20 (images per section, audio, templates, each folder of Template blocks): only that
 // page's cards are put on the page (and their pictures loaded); changing page lets the old ones go. PG = {list key: page}.
 const PER_PAGE = 20;

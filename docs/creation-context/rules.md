@@ -20,7 +20,7 @@ Ayan's general rules for every app are in `../app creation via claude/rules/` (n
 - **Test the UI the way Ayan uses it:** real clicks, Enter in fields, pop-ups opened twice, on a scratch copy.
 - **His data only in `user-data/`. Outside addresses only in config files** (`src/main/resources/configs/`, an add-on's `resources/configs/`, overrides in `user-data/configs/`). The app's own icons, logos, samples and host recipes live with the app (`static/`, `src/main/resources/`, `src/main/python/`), never in user data.
 - **One name everywhere**: what the screen calls a thing is its name in the API, the stored fields and the folder (layout 3, 2026-11-29). Renames move folders and fields with a migration, and old names keep working.
-- **Keep backend changes generic** (roles, kinds, formats, never a particular model or site in code). New big features are opt-in.
+- **Keep backend changes generic** (roles, kinds, formats, never a particular model or site in code). New big features are opt-in. Exception (Ayan, 2026-12-12): lip sync is on by default (`lipsync: false` turns it off).
 - **Every left-menu entry and tab has an icon.** No emojis in section, tab or collapsible names. Dropdown menus show names only. Pop-ups use tabs along the top, not ⋮ menus, and keep a band at the top for their × (nothing under it).
 - **Every change updates**: the user guide (the `README.md` front page and `docs/guide/`), the agents' guide (`agents/ (main.md)`), Ayan's preferences folder (new preferences, dated), and **this folder** (status, history, the topic file).
 - **He reviews before commits.** End a round with what changed, what's verified, what isn't, and ask before committing.
