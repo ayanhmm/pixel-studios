@@ -9,6 +9,7 @@
     "page/board/tools.js",
     "page/board/export.js",
     "page/dialogs.js",
+    "page/svg-movement.js",
     "page/edit-and-sheet.js"
   ],
   "styles": [

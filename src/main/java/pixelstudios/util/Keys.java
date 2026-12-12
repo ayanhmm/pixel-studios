@@ -50,12 +50,12 @@ public final class Keys {
     public static final String ITERATIONS = "iterations", IV = "iv", JOBS = "jobs", KDF = "kdf", KEY = "key", KEYS = "keys", KIND = "kind";
     public static final String LABEL = "label", LANGUAGE = "language", LAST_TEST = "last_test", LAYERS = "layers", LAYOUT = "layout";
     public static final String LEFT = "left", LENGTH = "length", LENGTH_AUTO = "length_auto", LIBRARY = "library";
-    public static final String LIBRARY_EXAMPLES = "library_examples", LIFT = "lift", LIGHT = "light", LIKES = "likes", LINES = "lines";
+    public static final String LIBRARY_EXAMPLES = "library_examples", LIFT = "lift", LIGHT = "light", LIKES = "likes", LINES = "lines", LIPSYNC = "lipsync";
     public static final String LOCAL = "local", LOCAL_MODELS = "local_models", LOCK = "lock", LOG = "log", LOOP = "loop", LOTTIE = "lottie";
     public static final String LOUDNESS = "loudness", MADE = "made", MAKER = "maker", MAKER_EFFECTIVE = "maker_effective", MARK = "mark";
     public static final String MARKED_FILE = "marked_file", MATCH_DOMAINS = "match_domains", MAX = "max", MEDIA = "media", MEDIUM = "medium";
     public static final String MESSAGE = "message", META = "meta", MIME = "mime", MIN = "min", MISMATCH = "mismatch", MISSING = "missing";
-    public static final String MODE = "mode", MODEL = "model", MODELS = "models", MORE = "more", MORPHS = "morphs", MOTION = "motion";
+    public static final String MODE = "mode", MODEL = "model", MODELS = "models", MORE = "more", MORPHS = "morphs", MOTION = "motion", MOUTH = "mouth";
     public static final String MOVE = "move", MOVEMENT = "movement", MOVEMENTS = "movements", MOVES = "moves", MS = "ms";
     public static final String MUSIC_MOOD = "music_mood", MUTE = "mute", NAME = "name", NAMES = "names", NARRATION = "narration";
     public static final String NEEDS = "needs", NEUTRAL = "neutral", NEW_VIDEOS = "new_videos", NOTE = "note", NOTES = "notes", NOW = "now";
@@ -94,7 +94,7 @@ public final class Keys {
     public static final String TIMING_MODEL = "timing_model", TITLE = "title", TO = "to", TOKEN = "token", TOP = "top", TRACK = "track";
     public static final String TRACKS = "tracks", TRANSPARENT = "transparent", TRIM = "trim", TRIM_END = "trim_end", TRIM_OWN = "trim_own";
     public static final String TRIM_START = "trim_start", TWIST = "twist", TYPE = "type", UNSAVED = "unsaved", UPDATED = "updated", URL = "url";
-    public static final String USE = "use", USED = "used", USED_BY = "used_by", USERNAME = "username", USER_DATA = "user_data", V = "v";
+    public static final String UNREADABLE = "unreadable", USE = "use", USED = "used", USED_BY = "used_by", USERNAME = "username", USER_DATA = "user_data", V = "v";
     public static final String VALUE = "value", VALUES = "values", VARIANT = "variant", VARIANTS = "variants", VARIANT_ID = "variant_id";
     public static final String VARIANT_NAME = "variant_name", VERSION = "version", VIA = "via", VIDEO = "video", VIDEOS = "videos";
     public static final String VIDEO_FOLDERS = "video_folders", VIDEO_ID = "video_id", VIDEO_PROJECTS = "video_projects";

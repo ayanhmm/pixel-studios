@@ -16,6 +16,9 @@ import java.util.zip.Deflater;
 public final class Media {
     private Media() {}
 
+    /** Whether macOS's own picture and tag tools are here (sips, plutil, xattr); elsewhere Java does their jobs. */
+    static final boolean MAC = Files.isExecutable(Path.of("/usr/bin/sips")) && Files.isExecutable(Path.of("/usr/bin/plutil")) && Files.isExecutable(Path.of("/usr/bin/xattr"));
+
     /** ffmpeg -y -v error …; it must succeed. */
     public static void ffmpeg(Object... args) {
         Proc.must("ffmpeg", "-y", "-v", "error", List.of(args));
@@ -46,6 +49,15 @@ public final class Media {
 
     /** A picture's width and height. */
     public static List<Integer> imageSize(Path p) {
+        if (!MAC) {   // no sips (Linux): Java reads the picture itself
+            try {
+                java.awt.image.BufferedImage img = javax.imageio.ImageIO.read(p.toFile());
+                if (img == null) throw new AssertionError("not a picture: " + p);
+                return List.of(img.getWidth(), img.getHeight());
+            } catch (IOException e) {
+                throw new AssertionError("could not read " + p + ": " + e);
+            }
+        }
         return Proc.run("sips", "-g", "pixelWidth", "-g", "pixelHeight", p).stdout().lines().skip(1).limit(2)
                 .map(l -> Integer.parseInt(l.split(":")[1].strip())).toList();
     }
@@ -58,6 +70,16 @@ public final class Media {
 
     /** Set the macOS "where from" tag a browser puts on a download. */
     public static void tag(Path file, String... urls) {
+        if (!MAC) {   // Linux: the names browsers use there (the file's address, then the page), which the studio reads
+            try {
+                java.nio.file.attribute.UserDefinedFileAttributeView v = Files.getFileAttributeView(file, java.nio.file.attribute.UserDefinedFileAttributeView.class);
+                String[] names = {"xdg.origin.url", "xdg.referrer.url"};
+                for (int i = 0; i < urls.length && i < names.length; i++) v.write(names[i], java.nio.ByteBuffer.wrap(urls[i].getBytes(StandardCharsets.UTF_8)));
+                return;
+            } catch (IOException | RuntimeException e) {
+                throw new AssertionError("could not tag " + file + ": " + e);
+            }
+        }
         StringBuilder x = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><array>");
         for (String u : urls) x.append("<string>").append(u.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")).append("</string>");
         x.append("</array></plist>");

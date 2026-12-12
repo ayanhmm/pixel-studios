@@ -99,6 +99,8 @@ The first position is the rest; the studio hides the others until a movement sho
 
 Read **[templates.md](templates.md)** (the one full guide): slots and blocks, the cast per character and per thing (place, turn, see-through, order, ways in and out with easing, paths that face the way they go, movements during each phase), the template's **📐 Layers** part, per-scene changes and making your own. In a document, a scene names its template by name; templates themselves are made with `POST /api/templates` (not in the video format).
 
+**Motion that reads well (2026-12-11):** one big movement per limb at a time (movements on a part add up, and `moves` and `path.moves` run the whole time); start an action after the way in ends; a walking character's path keeps `y` at 0; use `mode: once` to go somewhere, `pingpong` to pace, `loop` only to go round. The studio already eases every start, end and loop ([templates.md](templates.md) → 4g).
+
 ## A scene's own pictures and layers
 
 A scene's `images` is `{place?, characters?: [up to 20], things?: [up to 30], thing_sizes?: [50–200 % each, 100 = as the template], morphs?, layers?}` (each picture a card or a Catalog image). Characters beyond the template's count are drawn too (more than 3 spread evenly and a little smaller); things beyond the block's count are spread out as best they fit.
@@ -175,6 +177,7 @@ A picture's **variants** are named versions of it (Catalog → Images → ✎ �
 - `flip` on a cast member is **refused** by the API, and an import takes it out with a note: say `faces`.
 - **Existing videos were written out on 2026-12-03** (start of the studio): each saved template's and scene's cast had its flips turned into `faces`, and a scene whose second character was turned by the old rule got `images.layers["characters.1"].faces: "left"`, so nothing turned (checked on all 385 characters of the owner's videos).
 - **`talks`** (true / false), on a cast character or a scene's character layer: its mouth moves with the words. When no character in the scene says, the first one talks, when its Characters block talks, waves or walks in.
+- **`lipsync`** (true / false; left out = off), on a cast character or a scene's character layer (2026-12-11): true shapes its mouth to each sound of its timed voice, for a drawing with the nine lip-sync mouths (`ps-mouth-a` … `ps-mouth-h`, `ps-mouth-x`; Movable aspects → mouth → Lip sync A to X) or a 3D face. Off, the mouth only opens and closes. Lip sync is opt-in: set `lipsync: true` only where the owner asks for it or the cast already has it.
 
 **What the studio still decides by itself** (each with the field that overrides it; say them when they matter):
 - **Where each character stands** from the layout block (one in the middle; two facing each other at the gap; more spread evenly; 3+ drawn a little smaller): set `x` / `lift` / `size` in the cast or the scene's `layers`, or use the **Custom** layout (`custom-cast`) to place everyone yourself.

@@ -27,7 +27,7 @@ import java.util.Set;
 public final class Library {
     private Library() {}
 
-    public static final Set<String> AUDIO_EXT = Set.of(".mp3", ".m4a", ".wav", ".aac", ".ogg", ".flac");
+    public static final Set<String> AUDIO_EXT = Set.copyOf(pixelstudios.util.FileTypes.AUDIO_EXT);
 
     public static Path audioDir() { return CatalogDao.audioDir(); }
     public static Path imageDir() { return CatalogDao.imageEntriesDir(); }
@@ -41,6 +41,8 @@ public final class Library {
     public static Map<String, Object> audioOut(Map<String, Object> a) {
         Map<String, Object> o = new java.util.LinkedHashMap<>(a);
         o.put(Keys.URL, "user-data/" + U.str(a, Keys.FILE));
+        SoundTriggers.Triggers t = SoundTriggers.dictionary().triggersOf(a);
+        if (!t.own() && !t.words().isEmpty()) o.put(CatalogKeys.BUILT_IN_TRIGGERS, t.words());   // (2026-12-11) what suggests it when it has no own trigger words
         return o;
     }
 

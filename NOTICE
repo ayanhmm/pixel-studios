@@ -19,6 +19,12 @@ which is kept beside it:
   GPL-3.0-or-later. Licence: LICENSE in that folder. The Sculta prop maker
   add-on is optional and kept in its own folder; see its README.md about
   sharing it.
+- src/main/resources/lipsync/cmudict.txt.gz : the CMU Pronouncing Dictionary,
+  BSD-style licence, Copyright (C) 1993-2015 Carnegie Mellon University.
+  Licence: src/main/resources/lipsync/LICENSE
+
+The lip-sync mouth shapes (A to H, X) follow the naming of Rhubarb Lip Sync by
+Daniel Wolf (MIT). None of its code is used or copied.
 
 The site logos in static/site-logos/ belong to their companies and are shown
 only to name each site. They are not covered by this project's licence.

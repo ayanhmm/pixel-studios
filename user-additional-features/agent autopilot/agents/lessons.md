@@ -19,13 +19,15 @@ Learned while making real videos with the studio; follow them so the owner doesn
 - **Pick pictures that look right at any size:** transparent PNGs, SVGs or LottieFiles animations. A picture with a solid background (a white card) is shown whole, card and all. An SVG with no moving parts, or an animation, that draws outside its own frame is clipped to it, so only part of it shows: choose another (for example "DNA double helix" from Wikimedia does this). An animation whose drawing is small inside its frame (thin dots) looks small even at a fair size.
 - **Measure before judging:** sizes are auto-trimmed to each picture's drawing (`fit`); `fit.blank` ≥ 0.25 means an animation shows next to nothing for a quarter of its loop (use `plays: once` or `still`).
 
+- **The "teleporting" 3D character (2026-12-11).** One scene gave a character a walk-in, a dance along its path and a cigarette throw at the same time (tangled arms), a path rising 0, 18, 0, 18 (it floated), and `mode: loop` (it snapped back; the studio now glides). The snapping is fixed in the studio; stacked movements and floating paths are the script's to avoid: see [templates.md](templates.md) → 4g.
+
 **Voices and words**
 - Make voices with `POST .../voice` (or `?make=all`), not `/speak` yourself. Build mixes them in at their scenes and each scene's length follows its voice: never add voice tracks or set lengths by hand for that (since 2026-11-28; before that, voices had to be added as tracks). `clip.voice.words` are the **script's own words**; whisper only times them (it writes Hinglish in Urdu script or misspelt). Never put whisper's own text into subtitles. Voices made before 2026-11-28 may still hold whisper's text: make them again.
 - New projects are **Expressive**; write short lines with fitting emotions and `[pause 0.6]` where a breath helps. **Write `lines` with emotions in every scene of every script, even when the project is Plain** (the owner reads them in the Voice tab and expects them; 2026-11-29), and make a video document's `script` the scene-by-scene script (see **A complete video document** in [video-json.md](video-json.md)), never only notes. Don't change a project's `voice_style` or emotion table unless asked.
 
 **Making and building**
 - Make all of a video's scenes with **`/<project>/<video>?make=all`** (see **Making every scene at once** in [local-models.md](local-models.md)), then Build. Build answers 409 while a scene is still being made: wait and build again; never build around a missing scene.
-- After a change to the studio's code, a **re-render** is enough: scenes and voices already made are kept (`again=1` remakes them).
+- After a change to the studio's code, a **re-render** is enough: scenes and voices already made are kept (`again=1` remakes them). A scene's video made before the change still moves the old way, and Compile doesn't remake it by itself.
 - **Check the frames** after building (a contact sheet of a few seconds into each scene): text readable, nothing overlapping, pictures evenly spread, the main picture biggest.
 
 **Working with the owner and other sessions**

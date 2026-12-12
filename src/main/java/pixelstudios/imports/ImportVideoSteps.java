@@ -1,12 +1,12 @@
 package pixelstudios.imports;
 
+import pixelstudios.videos.validation.VideoTextValidator;
 import pixelstudios.util.Keys;
 import pixelstudios.scenes.validation.SceneListsValidator;
 import pixelstudios.videos.Model;
 import pixelstudios.ai.Generate;
 import pixelstudios.catalog.Brand;
 import pixelstudios.catalog.Cards;
-import pixelstudios.projects.validation.ProjectValidator;
 import pixelstudios.voices.ProjectVoices;
 import pixelstudios.scenes.SceneElementFields;
 import pixelstudios.scenes.Scenes;
@@ -44,12 +44,12 @@ final class ImportVideoSteps {
     /** Its title and script. */
     static void videoText(ImportRun.Run imp, Map<String, Object> b, List<String> changed) {
         if (imp.doc.containsKey(Keys.TITLE)) {
-            String bad = ProjectValidator.reelTextError(U.obj(Keys.TITLE, imp.doc.get(Keys.TITLE)), false);
+            String bad = VideoTextValidator.reelTextError(U.obj(Keys.TITLE, imp.doc.get(Keys.TITLE)), false);
             if (bad != null) imp.note("title", "title", bad + ": the video keeps its own.");
             else { b.put(Keys.TITLE, U.str(imp.doc, Keys.TITLE).strip()); changed.add("title"); }
         }
         if (imp.doc.containsKey(Keys.SCRIPT)) {
-            String bad = ProjectValidator.reelTextError(U.obj(Keys.SCRIPT, imp.doc.get(Keys.SCRIPT)), false);
+            String bad = VideoTextValidator.reelTextError(U.obj(Keys.SCRIPT, imp.doc.get(Keys.SCRIPT)), false);
             if (bad != null) imp.note("script", "script", bad + ": left out.");
             else { b.put(Keys.SCRIPT, imp.doc.get(Keys.SCRIPT)); changed.add("script"); }
         }

@@ -1,5 +1,27 @@
 # Status
 
+## 2026-12-11: the repo is public on GitHub
+- Remote `origin` = https://github.com/ayanhmm/pixel-studios (branch master; up to `718a978` when it was set up, on Ayan's request).
+- Commit only with Ayan's approval; **never push unless he asks in that message**.
+- It is public: never commit keys, tokens, passwords, anything from `user-data/`, or details of his accounts. That includes these notes.
+
+## 2026-12-11: lip sync in plain Java (PR #7, merged on Ayan's word)
+- Each timed word of a scene's voice gets Rhubarb-style mouth shapes, worked out by `pixelstudios.lipsync` and kept beside the voice's audio. Drawn characters need the mouth's lip-sync positions (a–h, x) drawn; 3D characters use their mouth-open and pucker shapes. See voice-and-sound.md "Lip sync".
+- Opt-in after Ayan's review (`lipsync: true` on a cast member or a scene's layer), per the rule that new big features are opt-in. Review fixes: lip layers always start hidden, mouth shapes never saved, lip layers flap without mouth-open, 3D rounding via raiseMorph, mouth file goes to Recently deleted with its audio.
+- To check on the Mac: a character with the nine mouths drawn, a voice timed by Whisper, a render.
+- NOTICE names the CMU dictionary and Rhubarb's naming (added with PR #5).
+
+## 2026-12-11: suggested sounds from the script (PR #6, merged on Ayan's word)
+- A sound effect's trigger words (its own, or built-in English and Hindi ones) said in a scene offer it under Sound effects → Suggested sounds, at that word; nothing is added until ＋ Add. Details: voice-and-sound.md, history.md.
+- Ayan's review fixes: trigger words split on commas too, a timed word with no start keeps its place, a failed request shows its error, the ending ियाँ (never reached) removed.
+
+## 2026-12-11: Make an SVG movement (item 2, Ayan approved; not committed)
+- Three ways under Make an SVG: from skeleton (sliders), from poses, import a movement file. Page checks svg-movements.js; page_checks passes. Changed tests: see history.md. Not committed.
+
+## 2026-12-11: Paste SVG names table (item 1.4; not committed)
+- The Add SVG code pop-up lists the part names a rigged SVG must use, read from the catalog and the built-in actions. Page check `rig-names.js`. Tests: 163 changed groups pass; `addons_3d` fails in the 3D look tool's temp-folder step (not from this change; see history.md). Not committed.
+- Waiting: Ayan's yes on item 2 (Make an SVG movement), proposal in the chat.
+
 ## 2026-12-11: layered layout (layers-plan-2026-12-11.md), committed locally group by group; not pushed
 - Done: steps 1–15 (layers, add-ons in the same shape), 21 (tests in `src/test/`, `src/test/run.sh`), a disk-read test, 22 (`settings.txt` → JSON configs; `defaults/` and `templates/` → `src/main/resources/`, `src/main/python/`), 23 (this folder now `docs/creation-context/`, in git; `docs/research/`).
 - Also done: 16–17 (per-caller rate limit), 18–19 (each feature owns its data; no shared changing state), 20 (these notes). 165 test groups pass, 52 add-ons load.

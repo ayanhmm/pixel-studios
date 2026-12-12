@@ -66,7 +66,7 @@ A template in `/state` looks like this: `{id, name, note, slots: {slot: block id
 | `enter` | `{style, duration 0.1–10, ease?, moves?}` | Its way in |
 | `exit` | `{style, at: s before the end 0–60, duration, ease?, moves?}` | Its way out |
 | `hide` | `[part names]` (characters and things, at most 40) | Parts of its picture hidden in this place, whatever its movements do (a rider in a chariot: `["leg-l","leg-r","shin-l","shin-r"]`); a part inside one goes with it. |
-| `path` | `{points: [{x, y}] 2–8 (each -150–250: off screen is fine, so a wide picture can start and end fully outside), duration 0.5–60, mode: once / loop / pingpong, start 0–60, ease?, face?, moves?}` | Moves across the frame. For characters, `y` is how far it's raised. |
+| `path` | `{points: [{x, y}] 2–8 (each -150–250: off screen is fine, so a wide picture can start and end fully outside), duration 0.5–60, mode: once / loop / pingpong, start 0–60, ease?, face?, moves?}` | Moves across the frame; `loop` glides from the last point back to the first and goes again. For characters, `y` is how far it's raised. |
 | `rotate`, `opacity`, `z` | -180–180, 5–100, 0–99 | Turn, see-through, order (higher is in front) |
 
 **`cast.things`** = `{count 0–30, size 25–300, max 0–30, items: [...]}`. Each item goes with the scene's `images.things[n]`:
@@ -154,6 +154,22 @@ For characters with joints (`ps-arm-r` holding a nested `ps-forearm-r`, `ps-leg-
 - **The Custom layout** (`layout: "custom-cast"`): no arrangement of its own; every member stands where the cast's Layers put it. Use it when you place each one yourself.
 - **Variants in scenes:** which version of each picture a scene shows, and when it changes, is the scene's `images.variants` (see [video-json.md](video-json.md) → *Variants in a video document*); a background element can belong to one variant of the place (`elements[n].variant`). A change can cut, fade or flash; `variant:<key>.<k>` / `variant:all.<k>` are moments for SFX, camera moves and actions.
 
+## 4g. Smooth motion: what the studio does, and what you must plan (2026-12-11)
+
+**The studio does this itself** (drawn characters, rigged things, 3D characters and 3D props), so don't add keys just to avoid a snap:
+
+- A movement that starts, ends or comes round away from rest is eased over a quarter of a second. `hold: true` stays at its last key.
+- A path with `mode: loop` glides from its last point back to its first (0.4 to 1.5 s). A path that starts with the entrance, or within a second of it, has the character on its first point from the start; after a longer wait it stands at its own `x`, then glides over.
+- In a short scene, a way out waits for the way in to finish.
+
+**You must plan this**, because the studio plays exactly what you ask for:
+
+- **One big movement per limb at a time.** Movements on the same part **add up**: a walk, a dance and a gesture together tangle the arms and bend the legs wrongly. `path.moves` and cast `moves` run the whole time, so an action on the same limbs lands on top of them.
+- **Act after arriving.** Give an action an `offset` later than the way in ends (its `delay` plus `enter.duration`).
+- **Keep a walking character's path `y` at 0.** `y` lifts it off the ground; points going 0, 18, 0, 18 look like floating unless a jump movement goes with them.
+- **Choose the path's mode on purpose:** `once` (it stays at the end) for going somewhere, `pingpong` for pacing, `loop` only when going round is the point.
+- **Look at frames** during the way in, where two movements meet, and where the path comes round.
+
 ## 5. Changing a template for one scene only
 
 **The owner's way:** the scene's ✎ pop-up is **the same editor as the template's page** (parts, 🎭 Staging with its Cast, Layers and Element-wise tabs, 🔊 Sound with SFX), started from the template; what differs is saved on the scene.
@@ -224,6 +240,7 @@ Everything below lives on the clip, in `POST /api/reels/<rid>/clips/<cid>` or in
 3. Every place is 9:16.
 4. Each scene's `needs` is met.
 5. Import the document without `apply` and handle every issue.
+   Then check no character has two big movements on the same limbs at once, and no walking path lifts it off the ground (section 4g).
 6. For each cast, check where faces land against the subtitle, label and big-text bands (section 7, Framing).
 7. Work out every member's box (section 7) and check it against the scene's Idea, the other members and the text bands. Props are sized to read (main 30–45, never under 20), and no prop repeats what the place shows. Bold props with a glow part get about 1.7× those sizes.
 8. **Look at how the main things will really draw, cheaply.** For each scene's main prop, render it once (`rsvg-convert` to a small PNG) to see how much of its frame is halo or margin. For big text, check its letter count against the template's line length. One small sheet for the whole video is enough.

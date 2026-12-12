@@ -1,12 +1,12 @@
 package pixelstudios.imports;
 
+import pixelstudios.videos.validation.VideoTextValidator;
 import pixelstudios.imports.api.ImportKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.http.Internal;
 import pixelstudios.http.Resp;
 import pixelstudios.ai.Generate;
 import pixelstudios.catalog.Story;
-import pixelstudios.projects.validation.ProjectValidator;
 import pixelstudios.store.Store;
 import pixelstudios.util.U;
 import java.io.IOException;
@@ -219,7 +219,7 @@ public final class ProjectImport {
             for (int k = 0; k < vdocs.size(); k++) {
                 Map<String, Object> vd = vdocs.get(k);
                 int i = k < videoAt.size() ? videoAt.get(k) : k;   // its place in the document, as the check named it
-                String title = U.truthy(vd, Keys.TITLE) && U.str(vd, Keys.TITLE).length() <= ProjectValidator.MAX_TITLE ? U.str(vd, Keys.TITLE).strip() : "Video " + (i + 1);
+                String title = U.truthy(vd, Keys.TITLE) && U.str(vd, Keys.TITLE).length() <= VideoTextValidator.MAX_TITLE ? U.str(vd, Keys.TITLE).strip() : "Video " + (i + 1);
                 String stage = "script".equals(vd.get(Keys.STAGE)) ? "script" : "making";
                 Resp nr = Internal.call("POST", U.obj(Keys.PROJECT_ID, pid, Keys.TITLE, title, Keys.STAGE, stage, Keys.PROMPTS, new ArrayList<Object>()), "reels");
                 if (nr == null || nr.status() != 200) { note("videos[" + i + "].apply", "video " + (i + 1), "Couldn't be made: " + (nr == null ? "no answer" : U.map(nr.body()).get(Keys.ERROR))); continue; }

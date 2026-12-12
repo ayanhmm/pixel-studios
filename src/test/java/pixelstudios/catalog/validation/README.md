@@ -4,7 +4,7 @@ Tests the Catalog's checks directly, with no running studio.
 
 ## Classes
 
-- `CatalogValidatorsTest`: the owner's Catalog tabs, and cropping a picture.
+- `CatalogValidatorsTest`: the owner's Catalog tabs, cropping a picture, and the words sent for Suggested sounds.
 
 ## Depends on
 

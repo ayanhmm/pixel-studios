@@ -25,7 +25,15 @@ import java.util.Map;
  */
 public final class ApProp3dTools implements AddOns.Server, ApTools.Part {
     static final List<String> SHAPES = List.of("box", "cylinder", "cone", "ball", "ring");
-    static final List<String> MOVES = List.of("walk", "run", "jump", "dodge", "crouch", "sword", "hit", "idle");
+    /** The movement maker's kinds: BoneDry's first, then the ones that write their own keys (2026-12-11). */
+    static final List<String> MOVES = List.of("walk", "run", "jump", "dodge", "crouch", "sword", "hit", "idle",
+            "raise", "wave", "point", "nod", "clap", "bow", "sit", "turn", "shrug", "reach", "pose");
+    static final String OWN_VALUES = "raise (a hand) {hand: right|left|both, high: 0-100, then: back|keep, stay: seconds}; wave {hand: right|left|both, speed: 0.5-2, times: 1-6}; "
+            + "point {way: right|left|forward|up (right and left are the screen's), hand: right|left, then: back|keep, stay}; nod {which: nod|shake, far: 5-40 degrees, times: 1-6}; "
+            + "clap {speed: 0.5-2.5, claps: 1-6, height: 0-100}; bow {depth: 10-80 degrees, stay: 0-5}; sit (down and stand up) {height: 0-100 seat height, stay: seconds, then: back (stands up)|keep (stays seated)}; "
+            + "turn {angle: -360 to 360, time: 0.3-4, then: keep|back, stay}; shrug {size: 0.3-1.3}; reach (and pick up) {level: low|middle|high, hand: right|left, then: keep (keeps holding it)|back}; "
+            + "pose (any parts) {parts: [{part: body|head|neck|spine|hips|arm-l|arm-r|forearm-l|forearm-r|hand-l|hand-r|fingers-l|fingers-r|leg-l|leg-r|shin-l|shin-r|foot-l|foot-r|toes-l|toes-r (-l is the screen's left, the character's own right), "
+            + "deg: [start, end], swing: [start, end], twist: [start, end] (body also x and y)}], length: 0.2-8 seconds, then: back|keep|loop}";
 
     static final List<ApTools.Tool> TOOLS = List.of(
         new ApTools.Tool("list_prop_recipes", "props3d", "The 3D prop recipes there are, by maker (engine builtin = Pixel Studios 3D props maker, sculta = Sculta prop maker), each with its sliders (the values make_3d_prop takes).", ApTools.schema()),
@@ -34,8 +42,8 @@ public final class ApProp3dTools implements AddOns.Server, ApTools.Part {
                 "description", "string", "What it shows, 20–2,000 characters", true, "tags", "array", "2–12 tags: thing first, then what it is, and 3d", true, "aliases", "array", "Other names", false)),
         new ApTools.Tool("save_prop_recipe", "props3d", "Keep a new prop recipe (a data file, no code) so it can be used again: {engine: builtin|sculta, recipe: {name (≤ 40), params: [up to 16 sliders {key, label, type: number|choice|color, def, …}], parts: [1–80 shapes], materials}}. Start from one list_prop_recipes shows.",
             ApTools.schema("engine", "string", "builtin or sculta", false, "recipe", "object", "The recipe", true)),
-        new ApTools.Tool("make_3d_movement", "props3d", "Make a 3D movement from sliders, fitted on one of the 3D characters, and save it as a movement. kind: walk, run, jump, dodge (roll), crouch (walk), sword (swing), hit (reaction) or idle (breathing); values: that kind's slider values (left out = its defaults). Then wait_for_page_jobs for the movement's id.",
-            ApTools.schema("name", "string", "The movement's name (≤ 80)", true, "model", "string", "A 3D character's picture id, to fit it on", true, "kind", "string", "walk, run, jump, dodge, crouch, sword, hit or idle", true, "values", "object", "Slider values", false)),
+        new ApTools.Tool("make_3d_movement", "props3d", "Make a 3D movement from sliders, fitted on one of the 3D characters, and save it as a movement. kind: walk, run, jump, dodge (roll), crouch (walk), sword (swing), hit (reaction), idle (breathing), or one of these with their values (hands are the character's own): " + OWN_VALUES + ". values: that kind's slider values (left out = its defaults; pose needs parts). Then wait_for_page_jobs for the movement's id.",
+            ApTools.schema("name", "string", "The movement's name (≤ 80)", true, "model", "string", "A 3D character's picture id, to fit it on", true, "kind", "string", "walk, run, jump, dodge, crouch, sword, hit, idle, raise, wave, point, nod, clap, bow, sit, turn, shrug, reach or pose", true, "values", "object", "Slider values", false)),
         new ApTools.Tool("import_3d_clip", "props3d", "Fit a rigged clip file (.glb, up to 8 MB and 20 s) that is already in the studio's user data onto a 3D character and save it as a movement. The file's bones must be named pelvis, head, thigh_L/R, shin_L/R, foot_L/R, upper_arm_L/R, forearm_L/R. The owner puts the file there; you can't download one.",
             ApTools.schema("name", "string", "The movement's name (≤ 80)", true, "model", "string", "A 3D character's picture id", true, "file", "string", "The .glb's path inside user-data", true, "once", "boolean", "Plays once (left out = loops if it ends where it began)", false)));
 

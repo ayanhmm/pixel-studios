@@ -4,8 +4,8 @@ Everything about a video: its clips, thumbnail and captions, and joining the cli
 
 ## Classes
 
-- Clips: `ClipExport`, `ClipCopies`, `ClipViewsImpl` (a scene as the page is told about it).
-- `VideoFilesImpl`: where videos' files are, for other features (`api.VideoFiles`).
+- Clips: `ClipExport`, `ClipCopies`, `ClipViewsImpl` (a scene as the page is told about it, for `voices.api.ClipViews`).
+- `VideoFilesImpl`: where videos' files are, for other features (`api.VideoFiles`, and the Catalog's `catalog.api.VideoFolders`).
 - `Model`: rules about phases and what will be sent.
 - `Extras`: thumbnails, and the caption and hashtag library.
 - `SceneRenderer`: makes a scene on this Mac.
@@ -14,11 +14,11 @@ Everything about a video: its clips, thumbnail and captions, and joining the cli
 
 ## Depends on
 
-`addons`, `ai`, `catalog`, `config`, `connections`, `http`, `scenes`, `store`, `store.dao`, `util`, `videos.api`, `voices`.
+`addons`, `ai`, `catalog`, `config`, `connections`, `http`, `lipsync`, `scenes`, `store`, `store.dao`, `util`, `videos.api`, `voices`.
 
 ## Used by
 
-`app`, `bin.service`, `imports`, `imports.service`, `projects.service`, `projects.validation`, `store.backup`, `videos.service`, `videos.validation`, `web`. Add-ons: `addons.autopilot`, `addons.filmeditor`, `addons.publishing`, `addons.watermarks`.
+`app`, `bin.service`, `imports`, `imports.service`, `projects.service`, `projects.validation`, `videos.service`, `videos.validation`, `web`. Add-ons: `addons.autopilot`, `addons.filmeditor`, `addons.publishing`, `addons.watermarks`.
 
 ## Tests
 

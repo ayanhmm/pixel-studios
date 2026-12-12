@@ -12,4 +12,7 @@ public final class CatalogKeys {
     public static final String POSITIONS = "positions", POSTER_URL = "poster_url", PREVIOUS = "previous", REACH = "reach", REMOVED = "removed";
     public static final String RIGGED = "rigged", SAMPLES = "samples", SEG = "seg", UNDO = "undo", VARIANT_DESCRIPTION = "variant_description";
     public static final String VARIANT_TAGS = "variant_tags";
+    // (2026-12-11) a sound effect's trigger words, and the effects a scene's spoken words suggest
+    public static final String BUILT_IN_TRIGGERS = "built_in_triggers", CONCEPTS = "concepts", EN = "en", HI = "hi", MATCH = "match", N = "n";
+    public static final String SUGGESTIONS = "suggestions", TRIGGER = "trigger", TRIGGERS = "triggers";
 }

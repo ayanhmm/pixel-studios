@@ -49,6 +49,9 @@ public final class ApPageJobs {
             j.put(Keys.STATE, "taken"); j.put(AutopilotKeys.TAKEN_MS, System.currentTimeMillis());
             log(c, "page_job", "An Auto-pilot page is making “" + U.str(j, Keys.TITLE) + "”", "job", jobId);
         } else if (state.equals("done") || state.equals("failed")) {
+            // (review 2026-12-11) a page that reports again (a retry after a lost answer) changes nothing the second time
+            String now = U.str(j, Keys.STATE);
+            if (now.equals("done") || now.equals("failed")) return j;
             Map<String, Object> rep = U.map(body.get(AutopilotKeys.REPORT));
             j.put(Keys.STATE, state); j.put(AutopilotKeys.REPORT, rep); j.put(Keys.FINISHED, U.stamp());
             String failed = U.list(rep.get(Keys.FAILED)).isEmpty() ? "" : ", failed: " + U.cut(String.join("; ", U.list(rep.get(Keys.FAILED)).stream().map(String::valueOf).toList()), 400);

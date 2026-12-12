@@ -59,8 +59,11 @@ final class Watcher {
         return folders;
     }
 
-    /** The addresses macOS recorded for a download (file address, then the page it came from). Empty if missing. */
+    /** The addresses the browser recorded for a download (file address, then the page it came from). Empty if missing.
+     *  macOS keeps them in its "where from" tag; elsewhere (Linux, where the tests also run) browsers write them as
+     *  user.xdg.origin.url and user.xdg.referrer.url, read when macOS's xattr tool isn't there. */
     static List<String> whereFrom(Path p) {
+        if (!MAC_TAGS) return xdgWhereFrom(p);
         U.Run hex = U.run("xattr", "-px", "com.apple.metadata:kMDItemWhereFroms", p.toString());
         if (hex.code() != 0) return List.of();
         try {
@@ -73,6 +76,27 @@ final class Watcher {
         } catch (RuntimeException e) {
             return List.of();
         }
+    }
+
+    private static final boolean MAC_TAGS = Files.isExecutable(Path.of("/usr/bin/xattr")) && Files.isExecutable(Path.of("/usr/bin/plutil"));
+
+    private static List<String> xdgWhereFrom(Path p) {
+        List<String> out = new ArrayList<>();
+        try {
+            java.nio.file.attribute.UserDefinedFileAttributeView v = Files.getFileAttributeView(p, java.nio.file.attribute.UserDefinedFileAttributeView.class);
+            if (v == null) return out;
+            List<String> names = v.list();
+            for (String name : List.of("xdg.origin.url", "xdg.referrer.url")) {
+                if (!names.contains(name)) continue;
+                java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(v.size(name));
+                v.read(name, b);
+                String u = new String(b.array(), 0, b.position(), java.nio.charset.StandardCharsets.UTF_8).strip();
+                if (!u.isEmpty()) out.add(u);
+            }
+        } catch (IOException | RuntimeException e) {
+            return List.of();
+        }
+        return out;
     }
 
     static Set<String> urlDomains(List<String> urls) {

@@ -77,7 +77,7 @@ public final class TemplateNeeds {
             for (Object o : U.list(c.get(Keys.CHARACTERS))) {
                 Map<String, Object> x = U.map(o);
                 if (x.containsKey(Keys.FLIP)) return "a character's flip is replaced by faces (2026-12-03): \"left\", \"right\" or \"as drawn\", which way it looks on screen, whatever its place in the cast (nothing is turned by itself any more)";
-                for (String k : x.keySet()) if (!List.of("x", "lift", "size", "faces", "talks", "delay", "block", "settings", "moves", "enter", "exit", "path", "rotate", "opacity", "z", "actions", "overlap_ok", "hide", "pose").contains(k)) return "a character has x, lift, size, faces, talks, delay, block, settings, moves, hide, actions, overlap_ok, enter, exit, path, rotate, opacity and z";
+                for (String k : x.keySet()) if (!List.of("x", "lift", "size", "faces", "talks", "lipsync", "delay", "block", "settings", "moves", "enter", "exit", "path", "rotate", "opacity", "z", "actions", "overlap_ok", "hide", "pose").contains(k)) return "a character has x, lift, size, faces, talks, lipsync, delay, block, settings, moves, hide, actions, overlap_ok, enter, exit, path, rotate, opacity and z";
                 String badLook = placeError(x, true, "lift");
                 if (badLook != null) return "a character's " + badLook;
                 String badMotion = motionError(x);
@@ -93,6 +93,7 @@ public final class TemplateNeeds {
                 String badFaces = Facing.error(x.get(TemplateKeys.FACES));
                 if (badFaces != null) return "a character's " + badFaces;
                 if (x.get(Keys.TALKS) != null && !(x.get(Keys.TALKS) instanceof Boolean)) return "a character's talks is true or false (its mouth moves with the words)";
+                if (x.get(Keys.LIPSYNC) != null && !(x.get(Keys.LIPSYNC) instanceof Boolean)) return "a character's lipsync is true or false (true: its mouth takes the shape of each sound; left out or false: it only opens and closes)";
                 if (U.truthy(x, Keys.BLOCK)) { Map<String, Object> b = Templates.block(U.str(x, Keys.BLOCK)); if (b == null || !U.str(b, Keys.KIND).equals("character")) return "a character's block is a Characters block"; }
             }
         }

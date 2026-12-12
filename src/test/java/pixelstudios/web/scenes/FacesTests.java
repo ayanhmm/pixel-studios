@@ -29,20 +29,21 @@ final class FacesTests {
         String tid = t.str("id");
         Http.Res d = Http.call("POST", "/api/templates", J.obj("id", tid, "cast", J.obj("characters", J.arr(J.obj(), J.obj("flip", true)))));
         check(d.status() == 400 && d.error().contains("faces"), d);
-        for (J bad : J.arr(J.obj("characters", J.arr(J.obj("faces", "up"))), J.obj("characters", J.arr(J.obj("talks", "yes"))),
+        for (J bad : J.arr(J.obj("characters", J.arr(J.obj("faces", "up"))), J.obj("characters", J.arr(J.obj("talks", "yes"))), J.obj("characters", J.arr(J.obj("lipsync", "off"))),
                 J.obj("things", J.obj("items", J.arr(J.obj("flip", true)))), J.obj("things", J.obj("items", J.arr(J.obj("faces", "back"))))))
             check(Calls.post("/api/templates", J.obj("id", tid, "cast", bad)) == 400, bad);
-        J t2 = ok("/api/templates", J.obj("id", tid, "cast", J.obj("characters", J.arr(J.obj("faces", "right", "talks", false), J.obj("faces", "left", "talks", true)),
+        J t2 = ok("/api/templates", J.obj("id", tid, "cast", J.obj("characters", J.arr(J.obj("faces", "right", "talks", false, "lipsync", false), J.obj("faces", "left", "talks", true)),
                 "things", J.obj("items", J.arr(J.obj("faces", "as drawn"))))));
         eq(t2.get("cast").get("characters").get(1), J.obj("faces", "left", "talks", true), t2.get("cast"));
+        eq(t2.get("cast").get("characters").get(0).get("lipsync"), J.of(false), t2.get("cast"));   // (2026-12-11) lip sync turned off for one
         J r = Api.newReel(pr.str("id"), "TEST faces v", List.of("a"));
         String rid = r.str("id");
         J a = ok("/api/reels/" + rid + "/images", J.obj("kind", "character", "name", "A", "notes", ""));
         J b = ok("/api/reels/" + rid + "/images", J.obj("kind", "character", "name", "B", "notes", ""));
         String cid = r.get("clips").get(0).str("id"), clip = "/api/reels/" + rid + "/clips/" + cid;
         J both = J.arr(a.str("id"), b.str("id"));
-        ok(clip, J.obj("images", J.obj("characters", both, "layers", J.obj("characters.1", J.obj("faces", "as drawn", "talks", true), "characters.0", J.obj("talks", false)))));
-        for (J bad : J.arr(J.obj("characters.0", J.obj("faces", "north")), J.obj("things.0", J.obj("talks", true))))
+        ok(clip, J.obj("images", J.obj("characters", both, "layers", J.obj("characters.1", J.obj("faces", "as drawn", "talks", true), "characters.0", J.obj("talks", false, "lipsync", false)))));
+        for (J bad : J.arr(J.obj("characters.0", J.obj("faces", "north")), J.obj("things.0", J.obj("talks", true)), J.obj("things.0", J.obj("lipsync", false)), J.obj("characters.0", J.obj("lipsync", "no"))))
             check(Calls.post(clip, J.obj("images", J.obj("characters", both, "layers", bad))) == 400, bad);
         // a picture says which way it's drawn looking
         J im = ok("/api/images/code", J.obj("name", "TEST faces pic", "svg", Fixtures.RIGGED, "tags", J.arr("character")));

@@ -1,6 +1,6 @@
 package pixelstudios.ai;
 
-import pixelstudios.ai.api.CardGeneration;
+import pixelstudios.catalog.api.CardGeneration;
 import java.util.Map;
 
 /** What the Catalog asks of Generate. */

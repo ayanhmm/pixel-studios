@@ -1,12 +1,13 @@
 package pixelstudios.videos;
 
+import pixelstudios.catalog.api.VideoFolders;
 import pixelstudios.videos.api.VideoFiles;
 import pixelstudios.store.dao.VideoDao;
 import java.nio.file.Path;
 import java.util.Map;
 
-/** VideoFiles, from VideoDao. */
-public final class VideoFilesImpl implements VideoFiles {
+/** VideoFiles, and the Catalog's VideoFolders, from VideoDao. */
+public final class VideoFilesImpl implements VideoFiles, VideoFolders {
     @Override public Path root() { return VideoDao.root(); }
 
     @Override public Path folder(String name) { return VideoDao.folder(name); }

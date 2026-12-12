@@ -18,7 +18,7 @@ What each request to change the Catalog does.
 
 ## Depends on
 
-`catalog`, `catalog.api`, `catalog.validation`, `config`, `http`, `store`, `store.dao`, `util`.
+`catalog`, `catalog.api`, `catalog.validation`, `config`, `http`, `lipsync`, `store`, `store.dao`, `util`.
 
 ## Used by
 
