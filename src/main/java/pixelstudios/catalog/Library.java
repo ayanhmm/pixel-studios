@@ -27,7 +27,7 @@ import java.util.Set;
 public final class Library {
     private Library() {}
 
-    public static final Set<String> AUDIO_EXT = Set.of(".mp3", ".m4a", ".wav", ".aac", ".ogg", ".flac");
+    public static final Set<String> AUDIO_EXT = Set.copyOf(pixelstudios.util.FileTypes.AUDIO_EXT);
 
     public static Path audioDir() { return CatalogDao.audioDir(); }
     public static Path imageDir() { return CatalogDao.imageEntriesDir(); }

@@ -4,7 +4,7 @@ Plain scripts, loaded in this order by the studio's page (`addon.json`), by `loo
 
 - `three-loader.js`
 - `skeleton-names.js`
-- `face-and-keys.js`
+- `face-and-keys.js`: face shapes, keys, kinds, and `PS3D.blend` (smooth starts, ends and loops)
 - `wearables.js`
 - `model.js`
 - `orbit.js`

@@ -33,6 +33,8 @@ public final class ApChat {
     static final Map<String, Map<String, Object>> CHATS = new LinkedHashMap<>();   // loaded chats (under ApData.LOCK)
     static final LinkedBlockingQueue<String> QUEUE = new LinkedBlockingQueue<>();
     static final Set<String> STOP = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** Chats queued while their own turn was still running: queued again when it ends (under ApData.LOCK). */
+    static final Set<String> AGAIN = java.util.concurrent.ConcurrentHashMap.newKeySet();
     static volatile String running = "";
     /** The chat being answered now, or "". */
     public static String running() { return running; }
@@ -49,7 +51,11 @@ public final class ApChat {
                 catch (RuntimeException e) {
                     synchronized (ApData.LOCK) { Map<String, Object> c = chat(id); if (c != null) { log(c, "error", "Auto-pilot stopped on an error: " + e); finish(c, "failed", "Stopped on an error"); } }
                     e.printStackTrace();
-                } finally { running = ""; STOP.remove(id); }
+                } finally {
+                    // (review 2026-12-11 #4) cleared under the lock the owner's actions hold, and a chat they queued while this
+                    // turn was ending (an approval answered between finish(…, "waiting") and here) goes back in line
+                    synchronized (ApData.LOCK) { running = ""; STOP.remove(id); if (AGAIN.remove(id)) queue(id); }
+                }
             }
         }, "autopilot");
         worker.setDaemon(true);
@@ -59,7 +65,10 @@ public final class ApChat {
         }
     }
 
-    static void queue(String id) { if (!QUEUE.contains(id) && !running.equals(id)) QUEUE.add(id); }
+    static void queue(String id) {
+        if (running.equals(id)) AGAIN.add(id);   // (review 2026-12-11 #4) not dropped: taken again once this turn ends
+        else if (!QUEUE.contains(id)) QUEUE.add(id);
+    }
 
     // ------------------------------------------------------------ files
     public static Map<String, Object> chat(String id) {
@@ -144,7 +153,7 @@ public final class ApChat {
     }
 
     /** Thrown when a model call needs the owner's yes to use a paid model (or a cap was reached): the tool call waits. */
-    static final class Wait extends RuntimeException {
+    static final class Wait extends pixelstudios.addons.autopilot.api.ChatPause {
         private static final long serialVersionUID = 1L;
         Wait(String m) { super(m); }
     }

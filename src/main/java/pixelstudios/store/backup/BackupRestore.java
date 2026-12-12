@@ -1,20 +1,16 @@
 package pixelstudios.store.backup;
 
+import pixelstudios.store.dao.VideoDao;
+import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.util.Keys;
 import pixelstudios.addons.AddOnData;
 import pixelstudios.http.Resp;
 import pixelstudios.store.Accounts;
-import pixelstudios.catalog.Brand;
-import pixelstudios.videos.Extras;
 import pixelstudios.store.Layout;
-import pixelstudios.catalog.Library;
-import pixelstudios.catalog.MediaStore;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreChanges;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.store.StoreLoader;
-import pixelstudios.templates.Templates;
-import pixelstudios.catalog.Videos;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
@@ -169,11 +165,12 @@ public final class BackupRestore {
                 }
             }
 
-            if (importedTemplates) Templates.reload();   // your own blocks and templates from the backup (ones with the same file are skipped)
+            if (importedTemplates) BackupHooks.templatesChanged();   // your own blocks and templates from the backup (ones with the same file are skipped)
             // into memory, the way startup reads them
-            for (String pid : newProjects) {
+            List<Object> unreadable = new ArrayList<>();   // (review 2026-12-11 #9) a project whose file couldn't be read isn't added
+            for (String pid : List.copyOf(newProjects)) {
                 Map<String, Object> pj = StoreFiles.readJson(Store.projectPath(pid));
-                if (pj == null) continue;
+                if (pj == null) { newProjects.remove(pid); unreadable.add(U.obj(Keys.ID, pid, Keys.NAME, U.str(names, pid))); continue; }
                 Store.putProject(pid, U.clean(pj));
                 StoreChanges.touch(Store.projectPath(pid));
             }
@@ -185,7 +182,7 @@ public final class BackupRestore {
                 StoreChanges.touchReel(r);
             }
             for (String wid : newMarks) {
-                Map<String, Object> w = StoreFiles.readJson(Brand.path(wid));
+                Map<String, Object> w = StoreFiles.readJson(CatalogDao.watermarkFile(wid));
                 if (w != null) Store.putWatermark(wid, U.clean(w));
             }
             if (extras) mergeWatermarkFolders(zip);
@@ -198,7 +195,7 @@ public final class BackupRestore {
                 StoreChanges.touch(Store.customSitePath(sid));
             }
             for (String lid : newLib) {
-                Map<String, Object> x = StoreFiles.readJson(Extras.libDir().resolve(lid + ".json"));
+                Map<String, Object> x = StoreFiles.readJson(VideoDao.captionsDir().resolve(lid + ".json"));
                 if (x != null) Store.putCaptionCard(lid, U.clean(x));
             }
             for (String kid : newCatalog) {   // (code review 2026-12-08 #1) into the Catalog, the way startup reads it
@@ -211,7 +208,7 @@ public final class BackupRestore {
                 else Store.addImage(id, U.clean(x));
                 StoreChanges.touch(f);
             }
-            if (newCatalog.stream().anyMatch(k -> k.startsWith("image:"))) MediaStore.writeIndex();
+            if (newCatalog.stream().anyMatch(k -> k.startsWith("image:"))) BackupHooks.imagesAdded();
 
             long conns = 0;
             if (signins != null) {
@@ -231,7 +228,7 @@ public final class BackupRestore {
             }
             return Resp.ok(U.obj(Keys.ADDED, U.obj(Keys.PROJECTS, (long) newProjects.size(), Keys.VIDEOS, (long) newReels.size(),
                     Keys.WATERMARKS, (long) newMarks.size(), Keys.SITES, (long) newSites.size(), Keys.LIBRARY, (long) newLib.size(), Keys.CATALOG, (long) newCatalog.size(), Keys.CONNECTIONS, conns),
-                    Keys.SKIPPED, skipped));
+                    Keys.SKIPPED, skipped, Keys.UNREADABLE, unreadable));
         } catch (java.util.zip.ZipException e) {
             return Resp.err(400, "That backup file is damaged.");
         }
@@ -243,7 +240,7 @@ public final class BackupRestore {
     }
 
     private static Path catalogPathFor(String kind, String id) {
-        return (kind.equals("audio") ? Library.audioDir() : kind.equals("video") ? Videos.dir() : Library.imageDir()).resolve(id + ".json");
+        return (kind.equals("audio") ? CatalogDao.audioDir() : kind.equals("video") ? CatalogDao.videosDir() : CatalogDao.imageEntriesDir()).resolve(id + ".json");
     }
 
     /** Imported projects go last in the left menu, and a folder they sit in appears there. */
@@ -252,8 +249,10 @@ public final class BackupRestore {
         List<Object> order = new ArrayList<>(U.list(Store.LAYOUT.get(Keys.ORDER)));
         List<Object> folders = new ArrayList<>(U.list(Store.LAYOUT.get(Keys.FOLDERS)));
         for (String pid : pids) {
+            Map<String, Object> project = Store.PROJECTS.get(pid);
+            if (project == null) continue;   // (review 2026-12-11 #9) its JSON couldn't be read, so it wasn't loaded: no place in the list
             if (!order.isEmpty() && !order.contains(pid)) order.add(pid);
-            if (Store.PROJECTS.get(pid).get(Keys.FOLDER) instanceof String f && !f.isBlank() && !folders.contains(f.trim())) folders.add(f.trim());
+            if (project.get(Keys.FOLDER) instanceof String f && !f.isBlank() && !folders.contains(f.trim())) folders.add(f.trim());
         }
         if (!order.isEmpty()) Store.putLayout(Keys.ORDER, order);
         Store.putLayout(Keys.FOLDERS, folders);
@@ -269,7 +268,7 @@ public final class BackupRestore {
         boolean changed = false;
         for (Object f : U.list(U.map(v).get(Keys.FOLDERS)))
             if (f instanceof String s && !s.isBlank() && !Store.WM_FOLDERS.contains(s)) { Store.addWatermarkFolder(s); changed = true; }
-        if (changed) StoreFiles.writeJson(Brand.foldersPath(), U.obj(Keys.FOLDERS, new ArrayList<Object>(Store.WM_FOLDERS)));
+        if (changed) StoreFiles.writeJson(CatalogDao.watermarkFoldersFile(), U.obj(Keys.FOLDERS, new ArrayList<Object>(Store.WM_FOLDERS)));
     }
 
     /** One site's watermark marks (as Store.loadAll reads them). */

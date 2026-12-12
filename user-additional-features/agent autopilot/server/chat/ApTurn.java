@@ -29,7 +29,9 @@ final class ApTurn {
     /** One turn: model, tools, model… until it answers, waits for the owner, or stops. */
     static void turn(String id) {
         Map<String, Object> c;
-        synchronized (ApData.LOCK) { c = chat(id); if (c == null) return; c.put(Keys.STATE, "working"); save(c); }
+        // (review 2026-12-11 #4, #5) only a chat that is still meant to work: one stopped (or answered) after it was queued,
+        // or queued again by a turn that has since finished its work, isn't run
+        synchronized (ApData.LOCK) { c = chat(id); if (c == null || !U.str(c, Keys.STATE).equals("working")) return; save(c); }
         ApCtx ctx = new ApChatCtx(c);
         for (;;) {
             if (stopping(c)) return;

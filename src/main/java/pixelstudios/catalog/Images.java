@@ -1,6 +1,6 @@
 package pixelstudios.catalog;
 
-import pixelstudios.videos.api.VideoFiles;
+import pixelstudios.catalog.api.VideoFolders;
 import pixelstudios.catalog.api.CatalogKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
@@ -8,6 +8,7 @@ import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.store.SiteData;
 import java.util.ArrayList;
 import pixelstudios.util.FileTypes;
+import pixelstudios.util.ImageTool;
 import pixelstudios.catalog.Transparency;
 import pixelstudios.store.Bin;
 import pixelstudios.catalog.Videos;
@@ -22,11 +23,11 @@ import java.util.Locale;
 import java.util.Set;
 
 /** Pictures the user adds (project pictures, Idea Board pictures), kept in user-data/media/images/.
- *  Resized with macOS's built-in sips, which also reads HEIC and WebP; PNGs stay PNG (transparency), the rest become JPEG. */
+ *  Resized by {@link ImageTool} (macOS's built-in sips, which also reads HEIC and WebP; ImageIO where sips is missing); PNGs stay PNG (transparency), the rest become JPEG. */
 public final class Images {
     private Images() {}
 
-    public static final Set<String> EXT = Set.of(".jpg", ".jpeg", ".png", ".gif", ".webp", ".heic", ".heif", ".tif", ".tiff", ".bmp", ".svg");
+    public static final Set<String> EXT = Set.copyOf(pixelstudios.util.FileTypes.IMAGE_EXT);
     static final Set<String> SERVED = Set.of(".jpg", ".jpeg", ".png", ".svg");
     public static final int SVG_MAX = 2_000_000;
 
@@ -48,12 +49,8 @@ public final class Images {
         boolean png = ext.equals(".png") || ((ext.equals(".webp") || ext.equals(".gif")) && Files.size(src) < 40_000_000 && Boolean.TRUE.equals(Transparency.ofBytes(Files.readAllBytes(src))));
         Files.createDirectories(dir);
         Path out = dir.resolve(U.slug(name, "picture") + "-" + U.hex(3) + (png ? ".png" : ".jpg"));
-        List<String> cmd = new java.util.ArrayList<>(List.of("sips", "-s", "format", png ? "png" : "jpeg"));
-        if (!png) cmd.addAll(List.of("-s", "formatOptions", "85"));
-        if (longestSide(src) > maxSide) cmd.addAll(List.of("-Z", String.valueOf(maxSide)));   // only ever shrink, never enlarge
-        cmd.addAll(List.of(src.toString(), "--out", out.toString()));
-        U.Run r = U.run(cmd, null);
-        if (r.code() != 0 || !Files.isRegularFile(out) || Files.size(out) == 0) {
+        boolean ok = ImageTool.convert(src, out, png, longestSide(src) > maxSide ? maxSide : 0);   // only ever shrink, never enlarge
+        if (!ok || !Files.isRegularFile(out) || Files.size(out) == 0) {
             Files.deleteIfExists(out);
             throw new IllegalArgumentException("That file couldn't be read as a picture.");
         }
@@ -175,15 +172,9 @@ public final class Images {
         return out;
     }
 
-    /** The picture's longest side in pixels (0 if sips can't tell, so it will be resized to be safe). */
+    /** The picture's longest side in pixels (the largest number if it can't be told, so it will be resized to be safe). */
     static int longestSide(Path p) {
-        int best = 0;
-        for (String line : U.run("sips", "-g", "pixelWidth", "-g", "pixelHeight", p.toString()).outText().split("\n")) {
-            String t = line.strip();
-            if (t.startsWith("pixelWidth:") || t.startsWith("pixelHeight:")) {
-                try { best = Math.max(best, Integer.parseInt(t.substring(t.indexOf(':') + 1).strip())); } catch (NumberFormatException ignored) { /* skip */ }
-            }
-        }
+        int best = ImageTool.longestSide(p);
         return best == 0 ? Integer.MAX_VALUE : best;
     }
 
@@ -209,7 +200,7 @@ public final class Images {
 
     /** Where the app keeps pictures: images/, watermark pictures, site icons, and story pictures inside a video's folder. */
     public static List<Path> pictureRoots() {
-        return List.of(CatalogDao.picturesDir(), Brand.picturesDir(), SiteData.iconsDir(), VideoFiles.get().root(), Videos.filesDir());   // a catalog video's still too
+        return List.of(CatalogDao.picturesDir(), Brand.picturesDir(), SiteData.iconsDir(), VideoFolders.get().root(), Videos.filesDir());   // a catalog video's still too
     }
 
     public static boolean served(Path p) { return SERVED.contains(FileTypes.ext(p).toLowerCase(Locale.ROOT)); }

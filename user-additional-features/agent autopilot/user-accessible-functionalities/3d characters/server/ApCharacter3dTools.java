@@ -46,11 +46,14 @@ public final class ApCharacter3dTools extends ApTools.RoutePart {
              "tints": {"skin": "#rrggbb", "<a clothes id>": "#rrggbb" (colours that piece of clothing)},
              "clothes": [clothes ids from "clothes"; one "covers": "full", or a "top" with a "bottom"; shoes too],
              "hair": a "hair" id, "eyebrows": an "eyebrows" id, "eyes": an "eyes" id, "skin": a "skins" id or "auto", "body": a "bodies" id,
-             "pieces": [{"piece": a "pieces" name, "color": "#rrggbb"}], "arms_down": degrees (24)}
+             "pieces": [{"piece": a "pieces" name, "color": "#rrggbb"}], "arms_down": degrees (24),
+             "ornaments": [{"prop": the picture id of a saved 3D prop (a 3D thing in Catalog → Images), "name": its name, "at": "head" | "face" | "neck" | "chest" | "back" | "waist" | "wrist" | "hand" | "ankle",
+                            "side": "l" | "r" (wrist, hand, ankle; "l" is the left of the screen), "size": 1 (fits the spot; 2 twice as big), "x", "y", "z": moved right / up / forward in % of the height (usually 0),
+                            "rx", "ry", "rz": turned, degrees (usually 0)}] (at most 12; they move with the body. A prop changed later shows only after the character is saved again)}
             Always choose "clothes" and "hair" yourself: left out, the builder puts on its defaults (a casual suit or T-shirt and jeans, long or short hair), whatever the brief says. Tint the clothes ("tints") to the brief's colours.
             Nothing in the lists below fits exactly (no saree, no bun)? Take the closest (a saree ≈ the long full skirt with a top, both tinted; a bun ≈ the ponytail or bob, in the hair colour) and say so; the owner's guide on adding new things to 3D characters says how more can be added.
             """;
-    static final java.util.Set<String> SPEC_KEYS = java.util.Set.of("name", "sliders", "colors", "tints", "clothes", "hair", "eyebrows", "eyelashes", "eyes", "skin", "body", "pieces", "arms_down", "outfit", "outfit_colors");
+    static final java.util.Set<String> SPEC_KEYS = java.util.Set.of("name", "sliders", "colors", "tints", "clothes", "hair", "eyebrows", "eyelashes", "eyes", "skin", "body", "pieces", "ornaments", "arms_down", "outfit", "outfit_colors");
 
     static String specProblem(Map<String, Object> spec) throws IOException {
         List<String> bad = new ArrayList<>();
@@ -76,6 +79,13 @@ public final class ApCharacter3dTools extends ApTools.RoutePart {
         }
         if (spec.get(AutopilotKeys.SKIN) != null && !"auto".equals(spec.get(AutopilotKeys.SKIN)) && !U.list(cat.get(AutopilotKeys.SKINS)).contains(String.valueOf(spec.get(AutopilotKeys.SKIN)))) bad.add("skin " + spec.get(AutopilotKeys.SKIN));
         for (Map<String, Object> p : U.maps(spec.get(Keys.PIECES))) if (!U.list(cat.get(Keys.PIECES)).contains(U.str(p, Keys.PIECE))) bad.add("piece " + U.str(p, Keys.PIECE));
+        if (!U.maps(spec.get("ornaments")).isEmpty()) {
+            java.util.Set<String> props = new java.util.HashSet<>();   // the saved 3D things (a character isn't worn)
+            Resp models = ApTools.api("GET", null, "3d-player", "models");
+            for (Map<String, Object> m : U.maps(U.map(models.body()).get(Keys.MODELS))) if (!U.truthy(m, "character_spec")) props.add(U.str(m, Keys.ID));
+            for (Map<String, Object> o : U.maps(spec.get("ornaments")))
+                if (!props.contains(U.str(o, "prop"))) bad.add("ornament prop " + U.str(o, "prop") + " (give the picture id of a saved 3D prop)");
+        }
         return bad.isEmpty() ? null : "Not in the builder's parts: " + bad + ". Use only what character_parts lists.";
     }
 
