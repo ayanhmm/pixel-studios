@@ -1,0 +1,226 @@
+# Basics: start, the left column, your data, backups
+
+## Start it
+
+![The Home page](/guide/home.jpg)
+
+Double-click **`start.command`** in Finder. The studio opens in your browser at **<http://pixelstudios.localhost:8765/>**. Any address ending in `.localhost` is your own Mac, so this needs no setup; `http://127.0.0.1:8765/` still works too. Pages have plain addresses you can bookmark: `/home`, `/inbox`, `/ideas`, `/all`, `/intro`, or a project and video (`/cinematic-nature/r-…`). The address and port are set in `src/main/resources/configs/server/server.json` (`host`, `port`).
+
+Because the address changed (from `127.0.0.1`), the browser treats it as a new site: your theme and which boxes were open are asked for afresh once.
+(The first time, macOS may block it: right-click → Open → Open.)
+
+Or from Terminal:
+
+```bash
+cd ~/Desktop/"Dream of Power/Pixel Studios" && ./run.sh --open
+```
+
+To stop it, close that Terminal window or press `Ctrl+C`.
+
+**Needs:** Java 21 or newer and ffmpeg. Both are already on this Mac. Elsewhere, install a JDK 21 (for example `brew install openjdk@21`) and `brew install ffmpeg`.
+
+The first start (and the first start after the Java code changes) builds the app into `build/`, which takes a few seconds. There's nothing else to install: no libraries, no Maven.
+
+Open the studio in **the browser where you're signed in to the video sites**, so they open with your account.
+
+---
+
+## The left column
+
+![The left menu: Resources holds Concepts, Connections, Captions & hashtags and Watermarks](/guide/left-menu.svg)
+
+| Section | What's there |
+|---|---|
+| **Home** | The front page (it opens first, and the logo at the top leads back to it): what the studio does, a few counts, and how to get started. **Take the tour** (or the **←** at the top left of any page) opens the intro page, `/intro`: the features with short clips, and **Start creating**. |
+| **Resources → Concepts** | One page with a menu at the top: **AI Scripts** (video scripts written by an AI agent, waiting for you to read, change and turn into videos) and the **Idea Board** (notes for later: a title, text, links and pictures; pin, colour-tag, search, turn one into a video). AI Scripts and User's instructions need the *agent autopilot* add-on. |
+| **Resources → Connections** (it was called Catalog) | One page with a menu at the top: **Video** (the 17 built-in AI sites that make video from your words, plus your own), **Clipping** (sites that cut a long video into shorts), **Captions** (sites that caption a finished video), **Audio** (music and voice sites, and voice models on this Mac; your own audio files are in Catalog → Audios) , **Images** (image sites and image models on this Mac; your own pictures are in Catalog → Images) and **Scoring** (sites and models that score what a model made against what it was meant to show; listed only for now), and **AI agents** (the AI models Auto-pilot talks to; the *agent autopilot* add-on's). It opens on the part you used last. |
+| **Resources → Branding** | One page with a menu at the top: **Hashtags** and **Captions** (texts you reuse) and **Watermarks** (your own). |
+| **Resources → Catalog** | How scenes the studio makes look and move: templates, and the blocks they're made of; your audios, images and videos. Shared by every project. |
+| **All generations** | Every video from every project, as cards in pages of 20 with a search: its thumbnail, where it is (script, in progress, built) and whether it's on Instagram and YouTube. Click a card to play it in the player on the right (or see that it isn't made yet); **✎** on a card edits the video and **📁** opens its project. |
+| **Compiling** | The build queue as a page: the video (or single scene made on this Mac, marked 🎞 with its scene) building now (its progress bar and what it's doing) and each one waiting, with its place in line, its project, when it was asked, a link to its editor and **Cancel**. It stays current while it's open. |
+| **Auto-pilot** | Chat with an AI model you connect (Connections → AI agents) and it makes things in the studio for you: writes video documents, makes videos and projects, builds them, with the tools you allow. See [Auto-pilot](06-ai-scripts-and-auto-pilot.md#auto-pilot-chat-with-an-ai-model-that-makes-things). Needs the *agent autopilot* add-on. |
+| **Projects** | Your projects. Each has one site, one shape and one look. Make new videos here. Projects without a folder sit at the top; the rest are grouped in **folders** (📁), which open and close like the groups. **Drag** a project to reorder it or to move it into a folder (drop it on the folder's name) or out of one (drop it among the top projects, or on *Drop here to take it out of its folder* at the bottom); drag a folder's name to reorder folders. Under the list, **＋** makes a new project and the **folder icon** a new folder; point at a folder's name for ✎ rename and × remove (its projects move to the top; nothing is deleted). You can also pick a folder in **Edit project → Folder**. Icon-only buttons show their name when you point at them. |
+| **Dashboards → Instagram / YouTube** | Everything to do with that platform: an account menu at the top (as many accounts and channels as you like), connecting each one, what's ready to post, captions and titles, uploading, and stats. |
+| **⚙ ▾ → How to use** (top right) | The guides, on a page of their own (no left menu): How to use (this guide), Connect Instagram, Clipping projects, Idea Board, AI Scripts and For AI agents (the `user-additional-features/agent autopilot/agents/` folder), switched with the row at the top, each as a header card and numbered chapters you open one at a time (a preview line under each title), with contents and search. **For AI agents** only hands the job over: a ready message for an AI agent such as Claude Code, **Copy this message** and **Copy the whole guide**. The guide itself is the `user-additional-features/agent autopilot/agents/` folder (the agent autopilot add-on): its `main.md` is the entry, and it points the agent to the one or two files its task needs (scripts, video JSON, connections, media, local models, the API…), plus the owner's instructions (`user-instructions.md` there) for every task. The **←** in the top bar takes you back to the page you were on. |
+
+The **←** at the top left, before the app's name, goes back to the page you were on (like the browser's Back button). On the first page you open, it goes to the intro page.
+
+Click a group's header (**Resources**, **Projects**, **Dashboards**) to fold it away or open it again. The studio remembers which ones you closed. A closed header still shows its count, and a small blue dot when the page you're on is inside it.
+
+**Folders inside folders.** Project folders can hold folders of their own: a folder's **📁+** makes a folder inside it, and dragging a folder onto the **middle** of another puts it inside (onto its top or bottom edge puts it before or after). A folder shows how many projects are in it and in its sub-folders. Removing a folder moves what's in it (projects and folders) up one level; nothing is deleted. In **Edit project → Folder** and the project pickers a folder inside another reads *Space / Rockets*.
+
+**☰** (top left, or `⌘\`) hides the whole left column to give the page more room, and brings it back. On a wide window the studio remembers your choice; on a narrow one the column floats over the page and closes by itself once you pick a page.
+
+**Everything folds like a dropdown, and starts closed.** On most pages each box (**Videos in this project**, a project's crop, defaults and images, the groups in AI Scripts and the Idea Board, a scene's extra fields, guide chapters, and the groups in the left column) has an arrow in the accent colour: › closed, ⌄ open. Click the heading to open or fold it. What you open stays open while you're on the page; a new page starts with everything closed again.
+
+**Videos load only when you ask.** Every video shows a **▶ Load video** button first, so opening a page never downloads a pile of videos. The last 6 you loaded stay loaded while you move around.
+
+**Messages fade by themselves.** Error and warning boxes under the top bar disappear after about 8 seconds (they wait while your pointer is on them; ✕ closes one at once) and don't come back until something changes. Lasting problems stay visible where they matter: the left column says "⚠ reconnect needed" and the account's card shows it. Only "Pixel Studios isn't responding" stays until the studio answers again.
+
+**⚙ ▾** (Settings, top right) is a small menu that shows just the names:
+- **⚙ Site Settings…**: a pop-up with **Appearance** (◐ Auto follows your Mac's light or dark, the default; ☀ Light and ☾ Dark fix it; remembered in the browser), **Autosave** (Off, or after 30 s, 1 min (the default) or 5 min) and **Time precision** (0.1, 0.01 (the default) or 0.001 s).
+- **Recently deleted…**: see **Recently deleted** below.
+- **Storage…**: your data folder, the downloads inbox, extra folders to watch.
+- **Export & import…**: a backup of your projects. See **Backups** below.
+
+- **How to use**: opens this guide.
+
+Point at anything in this menu to read what it does.
+
+### Opening and closing everything
+
+**⊟** in the top bar closes every section on the page you're on (cards, clips, guide parts); when everything is closed it shows **⊞**, which opens them all. The left menu isn't touched.
+
+### Undo and redo
+
+**↶** and **↷** next to **Save** (or **⌘Z** and **⇧⌘Z**) take back and redo your changes anywhere in the studio: renaming a video, its script, link or credit line, a clip's idea or description, moving a clip, adding a clip, starting a video or sending it back to script, making a video (while nothing has been downloaded for it), making or editing a project, its crop & formats, which accounts it posts to, moving projects and folders in the left menu, making, renaming or removing a folder, adding or editing your own site, editing, pinning or captioning an idea, and your custom sizes. Inside a text box ⌘Z first undoes the typing there, as usual.
+
+- **Every undo and redo says what it did** in a small box at the bottom left, for example "↶ Undid: Renamed “Snow leopards” to “Snow leopards at dawn”". Point at ↶ or ↷ to see what it would do.
+- **It never changes something out of sight.** If the change is on another page, the first press takes you there and says what it would do; press again to do it.
+- **Deleting isn't an undo step** (videos, scenes, projects, ideas, pictures, sites…): the studio asks first, and what's deleted goes to **Recently deleted** (⚙ ▾), from where it's restored (see **Recently deleted** below). Uploads, posts, builds and exports can't be undone.
+- The history is kept while the page is open (the last 100 steps) and starts empty when you reload.
+
+### Saving
+
+Small edits don't go to disk straight away: typing a video's title or script, a clip idea, a caption or YouTube title in a dashboard, pinning an idea, a picture caption, moving or adding a clip, ticking which accounts a project publishes to. The studio uses them at once, but saves them together, so the files and their kept versions aren't rewritten on every keystroke.
+
+- **Save** (top right, or `⌘S`) shows how many changes are waiting, for example **Save (3)**, and turns into **Saved** once they're on disk.
+- **Autosave** saves by itself once the oldest waiting change is that old. Turn it off in **⚙ ▾ → Autosave** if you'd rather only save by hand.
+- **Real actions save everything first**: *Create & start making clips*, *Save script for later*, *Save idea*, saving a project or site, building, uploading, importing a clip, deleting anything.
+- Stopping the studio normally (Ctrl+C, or closing its Terminal window) saves what's waiting. Only a crash or a forced quit loses unsaved edits.
+- Downloads being picked up, uploads, sign-ins and stats are always saved straight away.
+
+### Loading
+
+The page doesn't load everything at once. It keeps a short outline (titles, states, counts) and asks the studio every 2 seconds only *what changed*. The answer is tiny when nothing did. A video's clips, script and captions load when you open it (or open its **Edit** box in a dashboard), and an idea's full notes load when you press **Show all**. Searching the Idea Board searches the full notes. Long lists show 50 videos with **Show more**, and video previews load only when they scroll into view. The page checks less often after 5 idle minutes, and not at all while its tab is hidden.
+
+---
+
+## Where your data lives
+
+**Everything you make is kept in one folder, `user-data/`, and nowhere else.** The rest of this folder is the app. Back up or move `user-data/` and you have moved all your work. Delete it and the studio starts fresh with the example projects.
+
+Inside it, things are grouped into a few folders, and each thing has its own small file:
+
+```
+user-data/
+  settings/                        your choices
+      settings.json                which folders to pick up downloads from, and other settings
+      project-layout.json          how projects are grouped in the left menu
+      layout.json                  a small marker: which folder layout this is ({"layout": 3})
+  work/                            what you make
+      projects/<project>.json      one file per project
+      reels/<title>--<id>/         one folder per video
+          reel.json                title, project, stage, clip order, build details
+          script.md                its script (voiceover, on-screen text, notes), plain text
+          clips/<clip>.json        one file per clip: its idea, status and which videos belong to it
+          images/                  the pictures of its characters, places and things
+          final.mp4                the finished video: every clip cropped, fitted and joined
+          final--<format>.mp4      the same video in each of the project's other formats
+      builds/queued/<video>.json   the build queue: one file per video waiting to be built (who, when asked);
+                                   <video>--<clip>.json for one scene waiting to be made on this Mac
+      builds/building/<video>.json the one being built (deleted once it's done; found again after a restart)
+          publish/instagram/<account>.json   per Instagram account: its caption, upload state, link and stats
+          publish/youtube/<channel>.json     per YouTube channel: title, description, tags, visibility, upload state, link, stats
+      ideas/<idea>.json            one file per idea on the Idea Board
+      agent-scripts/               scripts AI agents hand you (done/ and discarded/ inside)
+      exports/                     exported clips and backups
+      bin/<id>/                    Recently deleted: what you deleted, until you restore it or delete it for good
+  branding/                        Branding in the left menu
+      library/<item>.json          your captions and hashtags
+      watermarks/<mark>.json       one file per watermark (pictures/ inside)
+      watermark-folders.json       how watermarks are sorted into folders
+  media/                           your files
+      audio/<id>.json, audio/files/   music and voiceovers (Catalog → Audios)
+      image-library/<id>.json      pictures in Catalog → Images
+      videos/<id>.json, videos/files/   videos in Catalog → Videos (each MP4 with a still beside it)
+      images/                      projects/ (pictures, 320 px), ideas/ (at most 1600 px), thumbs/, library/, project-images/<project>/ (a project's common images), lottie/ (saved animations) (never versioned)
+  connections/                     Connections
+      sites/<site>.json            one file per website or open API you added yourself
+      site-marks/, site-settings/, site-usage/, site-icons/   watermark areas, start/end marks, settings, counts and icons per site
+      local-models/<id>.json       locally hosted entries, with logs/ and tests/ (their last Test results)
+  catalog/                         Catalog → Templates and Template blocks
+      blocks/, templates/          your own blocks and templates
+      tags.json                    your tags on templates and blocks
+  models/<name>/                   local models, one folder each (see Local models)
+  downloads/                       inbox: set your browser to download here (see below)
+  downloads/<site>/<title>--<id>/  the original downloads, by site, then by video
+      <video title> - clip <n>.mp4   (renamed when picked up; the site's own file name is kept in the clip's record)
+  accounts/instagram/<account>.json   one file per Instagram account: user ID, token, name (readable only by you, never versioned)
+  accounts/youtube/<channel>.json     one file per YouTube channel: its sign-in, channel, name (readable only by you, never versioned)
+  youtube-client.json              the Google Cloud app every channel signs in through (readable only by you, never versioned)
+  versions/<file path>/<time>.json the last 20 earlier versions of every file above (not the connection files)
+```
+
+**Older user-data folders** (everything at the top: `projects/`, `reels/`, `images/`, `settings.json`…) are moved into these folders the first time the studio starts, and the paths saved inside their files are updated with them. Backups made before the move can still be brought back. `downloads/` stays where it was, so your browser's download folder keeps working.
+
+**Layout 3 (2026-11-29): the same names everywhere.** The screen, the files and the folders now use the same names. On start, the studio moves the old folders by itself: `catalog/` (sites, marks, settings, usage, icons, local models) becomes `connections/`, `templates/` becomes `catalog/`, a video's `story/` folder becomes `images/`, and `media/images/story/` becomes `media/images/project-images/`. Files keep their names; only the folders change, and the paths saved inside records are updated with them. `settings/layout.json` says the move is done. Older names still work: old page addresses open the new pages, older records and backups are renamed when they're read.
+
+- Every JSON file carries `"_v"` (format version) and `"_at"` (when it was written). Ids are random (`r-3f9a2c`, `c-k3f9q2`), so names never clash.
+- Saving writes only the file that changed, and the old copy goes to `versions/` first. Get a version back by copying it over the file while the studio is stopped.
+- A video's folders are named after its title when it is made, and keep that name even if you rename it.
+- `.gitignore` keeps `user-data/` out of git.
+
+**App files** (not your data): `src/main/java/pixelstudios/` (the server, in Java), `run.sh` and `start.command` (build and start), `src/main/resources/templates/` (the built-in templates and blocks), `static/` (the page), `user-additional-features/` (the add-ons, publishing and watermarks among them), `src/main/resources/seed/` (the example projects and captions copied in on first start), `src/main/resources/configs/options/` (the lists of suggested settings), `src/main/python/model-hosts/` (the hosts for local models), `src/main/resources/configs/` (the settings and built-in sites), `src/test/` (the test suite), this README and `user-additional-features/agent autopilot/agents/main.md`. `build/` holds the compiled app and can always be deleted.
+
+---
+
+
+**Local models** live in `user-data/models/`, one folder each (see **Local models**). Their Connections entries are in `user-data/connections/local-models/`, with each one's log and last Test result. Backups don't include models: they're big, and you can download them again.
+- **Anything V3** (anime pictures with Draw Things, offline; set up by the "script generation" session) is connected (2026-11-30): Connections → Image based → Generation, on this Mac (port 9106). ✨ Generate can use it as a picture model on this Mac. A picture takes about 45 s.
+
+## Lists in pages, with a search
+
+**One way everywhere (2026-12-01, a clean-up of repeated code):** every list with filters (All generations, the dashboards, ideas, scripts, the catalog…) has the same one-line bar (filter chips, project, sort, search) and the same numbered pages (20 a page; the dashboards used "Show more" before). Every picker (an image, a sound, a template, a card, a video) searches the same way, so "-word" and "not word" leave things out in all of them; a video card picks its video from a one-choice list. One sound plays at a time across the whole studio: starting one stops the other.
+
+Long lists come as cards, **20 to a page**, with **← Previous**, **Page n of N** (type one and press **Go**), **Next →**, and a **search box**: images (names and tags), audio (scene voices included), Catalog → Templates and each tab of Template blocks (lists in the Catalog and your files also have a **🏷 Filter by tag**, see **Tags: filtering every list in the Catalog**), a project's videos, All generations, and Recently deleted. Searching or changing a filter goes back to page 1.
+
+**Videos as cards with a player** (a project's **Videos in this project**, and **All generations**): each card shows the video's thumbnail (the YouTube thumbnail you chose, else a frame of the built video, else a placeholder picture). Click a card to play it in the **player** on the right (on a narrow window, above the list); a video not built yet says so there. Click it again, or **⏹ Stop**, to stop. Two small buttons on each card: **✎** edits the video, and **📁** (in All generations) opens its project. Posting is done in Dashboards.
+
+## Small things that changed after the code review (2026-12-08, findings 46–51)
+
+- **Compile's Details** stay open while the page redraws; the **writing desk** never brings back an old draft after ⌘S; **Replace all** puts in exactly what you typed (a `$` too); "Same as …" in a style's fields is no longer escaped twice; **Escape** closes a ⋮ menu; a refused move in the left menu goes back to where it was.
+- **Websites open in their own tab** without a link back to the studio (Captions → *Export & open* opens the tab first and closes it if the export fails).
+- **Open APIs' "see the site" links** (LottieFiles, Openverse, Wikimedia Commons) and LottieFiles' licence link and file hosts come from each add-on's own config files (`resources/configs/`), not the code.
+- **Downloads from open APIs** (Openverse, Wikimedia Commons, LottieFiles) take only https addresses (or the API's own server) and never follow a redirect to this Mac or the home network.
+- **Instagram**: when the connection drops while the post is being published, the error says it may already be up, so look on Instagram before posting again.
+- **Builds**: cancelling a video that was queued again stops it. **Project import**: when an entry in `videos` is left out, the later videos keep their own choices, and an untitled one is named by its place in the file (the 4th entry is "Video 4", as the import's notes call it). **3D**: a refused picture removes the .glb it brought; old previews go after a day.
+- **Film editor**: a frame name must be a real frame; export and save say which pieces were left out (⚠ "Left out 1 piece …").
+- **Import** checks a file's size before reading it (videos 2 MB of text, projects 8 MB).
+- **Names cut to length** (idea names in Recently deleted, imported names, copied scene names, downloaded video titles) never end half-way through an emoji.
+- **HyperFrames** (the HTML renderer) is pinned to version 0.9.102 with a lock file, so a reinstall gets the same version.
+
+## Small things that changed after the code review (2026-12-08, findings 28–45)
+
+- **Enter in a pop-up's text or number box presses Save** (it used to press the first button, often Cancel). Boxes that use Enter themselves (tags, names that keep their pop-up open) are as before.
+- **A video that can't be loaded** (the studio stopped, the Mac slept) says *couldn't be loaded* with **⟳ Retry**, instead of asking again and again in the background.
+- **↶ Undo from another page** now goes to the very page of the change (a Connections sub-page too), and the next ↶ undoes it.
+- **Voice cards** (a project's or video's Voices) show voices added meanwhile (by an agent, say) when you haven't changed the cards; your unsaved changes stay, and **Save voices** stays available after the page is drawn again.
+- **A see-through picture's automatic crop** no longer redraws the page while you type, and shows no error when it can't crop.
+- **＋ New movement → ＋ A step** adds one step (it added two or three after the form had been drawn a few times).
+- **An SVG's own style** stays in that drawing: two characters exported with the same class names keep their own colours, and a gradient named in the style is found.
+- **Shared drawing-desk packs** are cleaned like any SVG (no scripts, handlers or outside links; a viewBox is four numbers, else the problem is listed). A 3D character's spec takes only numbers for sliders and #rrggbb colours, and no markup. Numbers from LottieFiles, Openverse and Wikimedia Commons that aren't numbers are left out.
+- **3D previews** let go of their graphics as soon as they close (Chrome keeps only about 16 at once), and a model's file is fetched once for the previews that redraw it.
+- **Many waiting requests** (builds with wait, scenes rendering, voices or scores waiting their turn) no longer take every request thread: Save, Cancel and the page's own reading always get one.
+- **Keyboard and screen readers:** Shift+Tab leaves the writing desk (Tab still types spaces); the long searchable dropdowns announce the highlighted choice; focus shows in the ⚙ menu, notes and tag boxes; light-theme status badges and the intro page's button are easier to read; the intro page's clips have controls and don't start by themselves when the Mac asks for reduced motion.
+
+## Recently deleted: restore, or delete for good
+
+Deleting something in the studio doesn't remove it from your Mac at once: it moves to **⚙ ▾ → 🗑 Recently deleted…**. That covers videos (with their clips and downloads), single scenes, projects, ideas, pictures, audio, watermarks, your templates and blocks, and User's instructions; also (2026-12-02) caption and hashtag cards, video cards, local model entries, a clip's video when you attach a new one, a captioned version, a card's picture when you give it a new one, a built-in movement's ways and a changed built-in movable part; and (2026-12-08) a picture you remove from an idea, which goes back into its idea when you restore it. Also (code review 2026-12-08 #7–#9): your own websites and open APIs (Connections → Remove), one of the voice studio's own voices, a video's replaced thumbnail (↶ after changing a thumbnail brings the old one back from here), a watermark's replaced picture, the film editor's edit list when you start over, and a 3D model's old .glb and poster when it's remade. A removed video card comes back with its id, and the scenes that had it as their background get it back. A replaced file comes back as a file in its folder: link it again by hand if you want it back in use.
+
+- **↺ Restore** puts it back where it was. A video comes back into its project, and a scene back into its video at its old place. A video whose project is also deleted needs its project restored first.
+- **✕ Delete for good** removes it from your Mac. This can't be undone.
+- **Several at once:** tick them (or **All**; Shift-click ticks a range), then use **↺ Restore n** or **✕ Delete n for good**. Search and the kind filter narrow the list. Each deleted thing is a **card** (its kind, name, when it was deleted, its size), 20 to a page: click a card to tick it, or use its **⋮** for **↺ Restore** or **✕ Delete for good**.
+- Nothing is removed by itself: what's here stays until you restore it or delete it for good. It's kept in `user-data/work/bin/`.
+- **What's in use can't be deleted** (code review 2026-12-08 #10): a Catalog sound, picture or variant that a template, block, project, video, scene, another picture's movements or a movement uses is refused, and the message lists where it's used; take it off those first. (A scene's own voice isn't counted: deleting it marks the scene's voice missing, and Compile makes it again.) Characters blocks used by a template's or scene's cast, and movements used by a variant, are checked the same way.
+
+## Backups
+
+![⚙ ▾ → Export & import…](/guide/backup.jpg)
+
+**⚙ ▾ → Export & import…** makes a backup zip in `user-data/work/exports/` (shown in Finder) and reads one back.
+
+- **Export:** tick the projects (all, or some, grouped by folder). Each comes with its videos and their files, and (2026-12-08) with the Catalog things they use: every scene's voice and voice pieces, the sound effects, the music, and the Catalog videos and pictures its cards use. Untick **Videos and pictures too** for a small file with only the settings, scripts and texts. **The watermarks they use, your own sites, Captions & hashtags, your own templates and blocks, and your settings** come along unless you untick it.
+- **Sign-ins of every connection** (your Instagram accounts, YouTube channels and the Google app) come along only if you tick it and choose a **passphrase** (at least 8 characters). They're sealed in the zip (AES-256), so the zip alone can't be read for them; keep the passphrase somewhere safe, as the studio can't get it back.
+- **Import:** choose a backup. The studio shows what's in it first, and you tick what to add. It only **adds**: projects, videos, watermarks, sites, texts, voices, sounds, Catalog videos and pictures, and sign-ins already here are skipped, never replaced. Your settings and menu layout aren't changed; imported projects are added to the menu.
+- **Export as one file** (2026-12-09): **⬇ Export as one file** beside a project's **Edit project**, and **⬇** on each video's card, make the same backup zip for just that project, or just that one video (with its project's own settings and pictures, so another Mac can make the project if it hasn't got it), named after it (`Pixel Studios – <name> <date>.zip`), with its pictures, voices, sounds and the Catalog things it uses, your templates and the watermarks it uses. Sign-ins never go in. Bring it back on the other Mac with **⚙ ▾ → Export & import → Import**: a project that's already there can still be ticked when the file has videos it lacks, and only those are added.

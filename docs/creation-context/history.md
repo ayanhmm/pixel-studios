@@ -500,3 +500,11 @@ Ayan: "fix all 3 mentioned before, on a second branch" (the review's security it
 - 2026-12-11: Ayan picked the Apache License 2.0. Added LICENSE (the standard text, unchanged), NOTICE (copyright 2026
   ayanhmm, and the bundled third-party files with their own licences: lottie-web and three.js MIT, BoneDry MIT OR
   Apache-2.0, Sculta GPL-3.0-or-later; site logos belong to their companies) and a Licence part at the end of README.md.
+
+## 2026-12-11: README split, branch docs/readme-split (Claude, from the cloud; Ayan reviews the PR)
+- Ayan: "README: 291 KB, and could be split into per-feature guides … you may use /docs folder as well".
+- `README.md` is now a short front page (what it is, install and run, the guides, contributing). The guide itself is `docs/guide/` (17 files, numbered for order; the big Templates part split at its `###` parts). Nothing was dropped: README's opening plus the guides, each without its title line, are word for word the old README.
+- The app's How to use reads them joined (`web.HumanGuide`), so its pages that show one `## ` part still work. `docs/guide/README.md` says how.
+- Links that said "README → …" now say How to use or the guide file.
+- `archive/deprecated-python-based-tests/README.md` (renamed on master since): a note that those tests are frozen, may not match the code, and anyone may update them. The tests themselves are unchanged.
+- 2026-12-12, after Ayan's review: master's README changes since the split moved into the guide files (joined, they match master's README word for word); `rules.md` and `features.md` now name `docs/guide/` as the user guide; the test map runs `basics` for `docs/guide/**`; the Auto-pilot link in `01-basics.md` points at `06-ai-scripts-and-auto-pilot.md`, and How to use turns such a link into the heading on its own page.

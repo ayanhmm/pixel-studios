@@ -13,8 +13,6 @@ import pixelstudios.videos.Model;
 import pixelstudios.config.Config;
 import pixelstudios.util.U;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -38,12 +36,10 @@ public final class StudioRoutes {
         }
         if (q.is("GET", "ideas")) return Resp.ok(U.obj(Keys.IDS, Ideas.find(q.query().getOrDefault(Keys.Q, ""))));   // search all the notes
 
-        if (q.is("GET", "docs", "human")) {   // the guide shown in Instructions (the other guides that are files of their own are add-ons')
-            String name = "README.md";
-            Path f = Config.app().resolve(name);
-            boolean exists = Files.exists(f);
-            return Resp.ok(U.obj(Keys.NAME, name, Keys.TEXT, exists ? Files.readString(f) : "",
-                    Keys.UPDATED, exists ? U.stamp(Files.getLastModifiedTime(f).toMillis()) : U.stamp()));
+        if (q.is("GET", "docs", "human")) {   // the guide shown in Instructions: README.md and docs/guide/ (the other guides that are files of their own are add-ons')
+            long updated = HumanGuide.updated();
+            return Resp.ok(U.obj(Keys.NAME, HumanGuide.FRONT, Keys.TEXT, HumanGuide.text(),
+                    Keys.UPDATED, updated > 0 ? U.stamp(updated) : U.stamp()));
         }
 
         if (q.is("POST", "settings")) {

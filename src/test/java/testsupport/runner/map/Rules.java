@@ -40,6 +40,8 @@ final class Rules {
     /** Files with no line of their own (new files land here too). */
     static J patterns() {
         Map<String, Object> p = new LinkedHashMap<>();
+        // the user guide first: the studio serves docs/guide/ as its help page
+        p.put("docs/guide/**", J.obj("how", "named", "groups", List.of("basics"), "why", "the user guide the studio shows as its help page"));
         p.put("docs/**", J.obj("how", "none", "why", "research notes and the handover, not part of the studio"));
         p.put("archive/**", J.obj("how", "none", "why", "the old Python tests, kept but no longer run"));
         // the samples first: the first pattern that matches wins

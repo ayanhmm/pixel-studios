@@ -111,6 +111,9 @@ final class StartTests {
             J d = Api.get("/api/docs/" + doc[0]);
             check(d.str("text").contains(doc[1]) && d.str("name").endsWith(".md") && d.truthy("updated"), doc[0]);
         }
+        String guide = Api.get("/api/docs/human").str("text");   // README.md's opening, then docs/guide/ in order, without their own titles
+        check(guide.startsWith("# Pixel Studios") && guide.contains("\n## Start it") && guide.contains("\n## Connect YouTube") && guide.contains("\n## Add-ons")
+                && guide.indexOf("\n## Start it") < guide.indexOf("\n## Add-ons") && !guide.contains("\n## Install and run") && !guide.contains("\n# Basics"), "the joined guide");
         eq(Http.call("GET", "/api/docs/secret").status(), 404);
     }
 

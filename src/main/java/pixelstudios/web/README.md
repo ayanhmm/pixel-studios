@@ -12,6 +12,7 @@ Takes each request, finds the route for it, and replies. A request goes `HttpDoo
 | `RequestExecutor` | The one way into the API, for the browser and for add-ons. |
 | `Api` | Sends a request on, in the order that keeps slow work outside the lock. |
 | `StudioRoutes` | Routes that run under the lock; hands each area to its routes below. |
+| `HumanGuide` | The guide shown under How to use: `README.md`'s opening, then `docs/guide/*.md` in order. |
 | `NetworkRoutes` | The last routes asked, outside the lock: scenes, add-ons, local models. |
 | `ApiState` | What the page reads about the whole studio. |
 | `ProjectRoutes`, `ToProjectRoutes`, `StoryRoutes` | Projects; a video's card moved to its project; a story's characters, places and things. |

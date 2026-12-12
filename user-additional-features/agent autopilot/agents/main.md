@@ -1,6 +1,6 @@
 # Pixel Studios: guide for AI agents (start here)
 
-This folder is for AI coding agents (Claude Code and similar) that operate Pixel Studios for its owner. Humans should read `README.md`. This file is the entry: read it, then read **only the files your task needs** (the table below). `GET /api/docs/agents` returns the whole folder as one text (`{name, text, updated}`), this file first.
+This folder is for AI coding agents (Claude Code and similar) that operate Pixel Studios for its owner. Humans should read `README.md` and the guides in `docs/guide/`. This file is the entry: read it, then read **only the files your task needs** (the table below). `GET /api/docs/agents` returns the whole folder as one text (`{name, text, updated}`), this file first.
 
 **Where this is:** `user-additional-features/agent autopilot/agents/` in the Pixel Studios folder (the *agent autopilot* add-on). Paths such as `user-data/`, `src/` or `README.md` in these files are from the Pixel Studios folder.
 

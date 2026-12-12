@@ -1,6 +1,6 @@
 # Features: where they live and why
 
-How to *use* each one is in the user guide (`README.md`); the API is in `agents/ (main.md)`. This is the map for working on them.
+How to *use* each one is in the user guide (`docs/guide/`, with `README.md` as its front page); the API is in `agents/ (main.md)`. This is the map for working on them.
 
 | Feature | Where | Why / how |
 |---|---|---|

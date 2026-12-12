@@ -1,0 +1,99 @@
+# The Catalog: videos, 3D objects and SVG characters
+
+### Videos: backgrounds that move
+
+**Catalog → Videos** keeps short videos to play behind scenes. It's laid out like Catalog → Images: one list of cards (each shows its still and plays while the pointer is on it, with its length, quality, size and where it came from), a search box, **🏷 Filter by tag**, names you can change, tags (✎) and ✕ to remove (it asks first if a project, video or scene uses it; removed ones go to Recently deleted).
+- **New videos come in at** a **quality** you choose: **Original**, **1080p**, **720p** (good for most), **480p** (enough for a background that's darkened or blurred) or **360p** (smallest): the short side at most that many pixels. A background is usually darkened or softened anyway, so a lower quality looks the same in the scene and takes far less space. **From … s, keep … s** keeps only part of it (empty = all of it). Videos are kept as MP4 **without sound** (backgrounds play muted).
+- **Add video files…** adds MP4, MOV, WebM or M4V files from your Mac at that quality (converting can take a minute).
+- **＋ Add videos → Online libraries → Wikimedia Commons** searches Commons' free videos (time-lapses, clouds, the sea, space, cities, old films): each result shows its length, size, licence and the sizes Commons has ready. **Save at** picks the quality; Commons keeps smaller copies of every video, and the studio downloads the smallest one that's still good enough (a 98 MB 1080p clip saved at 480p, keeping 8 seconds, came in as a 0.6 MB file in about 4 seconds). Only free-to-use licences (CC0, public domain, CC BY; share-alike only when you choose it, and saving one asks first), with the credit line kept and the tag *wikimedia commons*.
+
+**Using them:** a project's **Default settings → Videos** and a video's **Components → Videos** list the videos they use (**＋ Add videos** opens a pop-up with a tick for each, ✕ takes one off). A scene's **BG** tab offers only those, so each project keeps its own set.
+
+**Using them in a video:** each character, place or thing in a video's **Components → Images** (or a project's **Images** tab) has **🖼**, which opens your images in a pop-up with the ones tagged with its kind first (*character*, *place*, *thing*); **＋ From your images** adds a new one straight from them. The picture is copied into the video's (or project's) images, and a rigged SVG stays rigged. A template's background block can also show one of your images (its **Picture** setting).
+
+**Wikimedia Commons** (**Catalog → Images → ＋ Add images → Online libraries → Wikimedia Commons**): search the free media library behind Wikipedia (over 100 million files) and **Save** what you need into your images. Filters:
+- **Kind of file:** SVG drawings (the default), PNG pictures, photos (JPEG), or any picture.
+- **Shape:** any, **tall** (fits 9:16 backgrounds), wide or square-ish.
+- **Licence:** only free-to-use ones are ever shown, and the **Licence** list narrows them: **Free to use** (CC0, public domain and CC BY; the default), **No credit needed** (CC0 and public domain), **CC0 only**, **Public domain only**, **CC BY only** (credit the author), **Share-alike only** (CC BY-SA, marked; saving one asks first), or **All free, with share-alike**. **Logos too** also shows files that look like a brand's **logo** (a logo can be a trademark even when the file is free), marked; saving one asks first. Files Commons marks as trademarked are never shown.
+- **Tags for what you save:** set tags once (for example *place, night*) and every file you save gets them, plus **wikimedia commons** (where it came from).
+- **More filters** (closed at first): **Quality** (quality images, or featured pictures: the very best), **At least** this many pixels wide or high (**Background preset**: a tall photo at least 1900 px high, quality images), a **Category** (and its sub-categories), what it **Shows** (type a name and press **Find**, then pick the one you mean from Wikidata's list; it's never picked for you, because its matches are loose), and **Leave out** diagrams, maps, charts and logos (on by default) or other words. Point at a result's name for its description and categories.
+- **Saving keeps it:** a WebP or GIF without a background is kept as a PNG (others become JPEGs), so it stays without a background.
+- **For props: Background-less only** (in More filters): only pictures without a background, to use as a scene's thing or character: SVG drawings, and PNGs whose edges are see-through. Each picture is checked once (the search is slower the first time) and the answer kept. Results show **no background** or **has background** when it's known.
+
+An SVG is saved as its **code** (cleaned like any other: no scripts, event handlers, outside links or processing instructions, 2026-12-08), never as a picture of it, so it stays sharp, shows in **SVG and code images**, and a drawn character can be rigged. Each saved file keeps its licence, author, **credit line** and source page. The thumbnails come straight from Wikimedia while you search.
+
+**Openverse: free photos and illustrations** (**Catalog → Images → ＋ Add images → Online libraries → Openverse**): search hundreds of millions of openly licensed pictures (Flickr, museums, Wikimedia and more). Filters: the **kind** (photos, illustrations, artwork), the **shape** (tall fits 9:16 backgrounds), the **size**, **All licences**, and under **More filters** the file type and which sources to use or leave out. Only CC0, Public Domain and CC BY are shown unless you tick All licences. **Save** puts it in your images with its licence, credit and tags (plus **openverse**); **more like this** under a result finds similar ones. **More filters** also has **Background-less only (for props)**, as Commons does (pick PNG or SVG as the file type for more of them); results show **no background** or **has background**. Your saved pictures remember it too: choosing a picture with a background for a scene's thing or character marks it **has background** in the picker (it would show as a box).
+
+**LottieFiles: free animations** (**Catalog → Images → ＋ Add images → Online libraries → LottieFiles**): search thousands of small vector animations made by real animators (a walking elephant, a spinning planet, a launching rocket) and **Save** what you need. Each result shows as a moving preview, with its size, its creator and how often it's been downloaded.
+- **Sort:** best match (the default), most downloaded or most liked. Search is fuzzy, so only the first results are usually on-topic: one animal or object per search works best.
+- **Left out unless you ask:** **user-interface animations** (loaders, spinners, buttons, progress bars; tick **UI animations too**), animations that look like a **brand, logo or famous character** (tick **Brands too**; they're marked and saving one asks first, because a file is only as safe as whoever uploaded it), and files over 3 MB.
+- **Tags for what you save:** like Commons; everything also gets **lottiefiles** and **animated**.
+- **More filters** (closed at first): the largest **File size** (smaller ones load and render faster), **Smoothness** (frames a second) and one **Animator**'s work only, for one style (or **only theirs** under a result). LottieFiles' search takes only words, so the studio works these out from the results. Each result shows its size, frame rate, downloads, likes and animator.
+- **What's kept:** a picture (its still, so it works anywhere a picture does: pickers, thumbnails, a video's images) plus its animation file, with its creator, licence and **credit line**. They show in their own **Animations** section of your images; point at one to play it.
+- **In a scene:** use it as a **thing**, and it plays, in the ▶ previews and in videos made on this Mac (the renderer draws every frame at its exact time). The Things block's size, place, entrance and **Moves** apply to it as to any thing. Many animations paint their own white or coloured background: the studio hides any shape that fills the whole frame, so the animal or object sits on your scene.
+- **Licence:** free LottieFiles animations use the **Lottie Simple License**: free in your videos, including monetised ones, and free to change; credit isn't required (the credit line is kept anyway, and it's kind to use it). The animator still owns it: you can't sell the animation itself as your own. Animations that need picture files kept outside them are refused.
+- The animations play with **lottie-web**'s light player, kept inside the app (`static/vendor/lottie/`), which never runs code from an animation file.
+
+**One index of every image.** The studio keeps **`user-data/media/image-index.json`** up to date: every image with its name, kind (SVG or picture), tags, rig, file, licence and credit, in one file. AI agents read it first and use an image that's already here instead of searching online or making a new one.
+
+**Demo catalog on this Mac.** Your images include 23 SVG examples, all in `user-data/media/images/library/` (your data, not the app's):
+- **Characters** (rigged; tags *character, person, rigged*, plus *kid*, *elder*, *science* or *space*): Aarav (boy, blue t-shirt), Meera (girl, yellow kurta), Dadi (grandmother, saree), Dadaji (grandfather, kurta), Astronaut, Scientist (lab coat).
+- **Places** (540×960, full-frame backgrounds; tags *place, background*, plus where): Moonlit sea, Beach at low tide, Village at dusk, City street, Classroom, Outer space, Forest, Mountains at sunrise.
+- **Things** (tags *thing*, plus what): Moon, Rocket, Telescope, Book, Diya lamp, Tree, Earth, Light bulb, Moon mirror and laser.
+
+**＋ → Draw a character / Draw a scene / Draw an object** opens a drawing board, with a faint guide you can hide:
+
+**★ Your SVGs** (2026-11-30, among the ready-made shapes' groups) lists your own SVG images (search them) to **reuse what's already made**: click one to add it. Drawing a character, a rigged one's parts (ps-head, ps-arm-l, ps-eyes…) go onto the layers of the same name (the rest onto Body); anything else comes in as one shape on the layer you're on, sized to fit, to move, resize, flip or recolour. Save components on their own (a hat, clothes, a weapon) so they can be added here later.
+- **Ready-made shapes** to start from, by category (click one to add it to its layer, then move, resize, flip or recolour it):
+  - **Character:** faces (round, oval, square, long, pointed chin), hair (short, spiky, side part, long, bob, braid, ponytail, bun, curly, bald on top, cap), eyes (dots, shiny, big, happy, sleepy), closed mouths (smile, straight, grin, smirk), open mouths for talking (open, big open, small o), face details (eyebrows, cross eyebrows, nose, button nose, round or square glasses, moustache, beard, bindi, rosy cheeks, freckles), bodies (t-shirt, kurta, dress, lab coat, hoodie, robot), both arms (short or long sleeves, bare, robot) and both legs (trousers, shorts, boots, robot).
+  - **Scene** (a 9:16 place): skies (day, sunset, night, a room's wall), sun, moon, cloud and birds, far away (mountains, hills, city skyline, the sea), the middle (tree, pine trees, house, hut, palm tree, street lamp), ground and water (grass, sand, sea, road, floor) and in front (bushes, flowers, fence, rocks).
+  - **Object** (a thing, 200 × 200): shapes (circle, square, triangle, star, heart, speech bubble, arrow) and things (ball, book, gift box, cup, apple, flower, key, bottle, light bulb).
+- **Layers:** a character's layers are its body parts (Hair behind, Leg left and right, Body, Arm left and right, Head and hair, Face details, Eyes, Mouth closed, Mouth open): whatever is on a layer moves as that part (🦴 marks the ones that move), and the open mouth only shows while talking (and while you draw on its layer). A scene's layers go from the back: Sky, Far away, Middle, Ground and water, In front. An object's: Behind, Main, Details, In front.
+- **Tools:** ↖ select and drag (Delete removes, arrow keys nudge, Shift for bigger steps); **↶ undo** and **↷ redo** (⌘Z, ⌘⇧Z or ⌘Y; click the drawing first), ◯ ellipse, ▭ rectangle, ▢ rounded box, ✎ freehand pen, ╱ line; fill colour, line colour and line width; for the selected shape **−/＋** smaller or bigger, **⇆** flip, ⧉ duplicate, ⤒ bring to front, 🗑 remove, and for a character **⇋ copy to the other side** (a left arm becomes the right arm, mirrored). A new colour changes the selected shape (for a ready-made one, its main colour).
+- **Start from a built character** puts the quick builder's shapes on the right layers, to change from there.
+- **The preview** shows a character waving and talking, a scene being revealed as a place, and an object on its own. **Add to my images** saves it as SVG code: a character rigged (each layer becomes its part, turning where it joins the body), a scene tagged *place, background*, an object tagged *thing*.
+
+**＋ → Build a character** is the quick way: a ready body (always the same shape and pose) where your choices swap the colours, hair, clothes and extras. It makes a rigged character without drawing: choose its skin, hair (short, long, braid, bun, curly, bald on top), hair colour, clothes (t-shirt, kurta, lab coat, top with a vest, saree drape, space suit) and their colours, and extras (shorts, glasses, bindi, moustache, beard). The preview beside the choices shows it waving and talking as it would in a scene. **Add to my images** keeps it in SVG and code images, tagged *character, person, rigged* (change the tags if you like).
+
+### 3D objects: make them, look round them, move them
+
+These need the **3D player** add-on (and the makers inside it).
+
+**Make one:** **Catalog → Images → Add images → Make a 3D model**. Each step has **← Back**.
+
+| Choose | Then | What you get |
+|---|---|---|
+| **Build from skeleton** | **Build a prop** | a ready prop (sword, shield, crown, lamp, pillar, throne…) that you change with sliders and colours |
+| | **Build a character** | a person: body, face, skin, hair, clothes |
+| **Draw from scratch** | **Draw a prop** | your own prop from boxes, cylinders, cones, balls and rings; **Sculta** can also cut one shape out of the others. Save it as a 3D thing, or as a recipe that then appears under Build a prop |
+| **Make a 3D movement** | **Build from skeleton** | from sliders: raise a hand, wave, point, nod, clap, bow, sit, turn, shrug, pick something up, walk, run, jump, fight and more, or **Pose it yourself**: pick body parts and say where each starts and ends |
+| | **Import a clip file** | a movement from a `.glb` file with the bone names the dialog lists |
+
+A `.glb` you already have goes in with **Add images → Upload files → Choose 3D models**.
+
+**Moving parts of a drawn prop:**
+1. In **Draw a prop**, give a shape a **Part name** (*lid*, *door*, *handle*). Shapes with the same name make one part.
+2. Choose what it **Turns around**: its middle, or its top, bottom, left or right edge, like a hinge.
+3. In **Catalog → Templates → Movements → ＋ Add a movement**, choose **3D objects**, and move the part by its name. A lid hinged at its left or right edge opens with **turn** (a minus value turns the other way); a door hinged at its left edge opens with **twist**.
+
+**Looking round a preview:** drag with one finger to turn it (across, or up and down to see it from above or below), or use the **Horizontal** and **Vertical** sliders under it. Swipe with two fingers, or hold Shift and drag, to move it. Pinch, or use a mouse wheel, to come closer. Double-click puts it back. The **?** on the preview says the same. This only changes the preview.
+
+**The angle scenes use:** ✎ Edit → **🧊 View angle**, set Horizontal and Vertical, and save.
+
+**Ask an AI agent:** it can make props and movements (Auto-pilot asks you first, as your permissions say) and look at a 3D object from any side before using it.
+
+### SVG characters: rigged, so they talk, blink, wave and walk
+
+A **rigged** SVG character is an SVG drawing whose moving parts are groups with these ids. The studio finds them (its card says *🦴 rigged: talks, blinks…*) and moves them in scenes made on this Mac; any part can be left out:
+
+| Part id | What it does | Turns around |
+|---|---|---|
+| `ps-head` | nods a little while talking | its bottom (the neck) |
+| `ps-eyes` (or `ps-eye-l` and `ps-eye-r`) | blinks every few seconds | its centre |
+| `ps-mouth-closed` | shown when it isn't speaking | |
+| `ps-mouth-open` | swapped with the closed mouth through each spoken word; give it `style="opacity:0"` so it's hidden in a still picture | |
+| `ps-mouth-a` … `ps-mouth-h`, `ps-mouth-x` | **lip sync** (optional): one mouth for each kind of sound, shown in time with the voice; hide them like the open mouth | |
+| `ps-arm-l`, `ps-arm-r` | wave, and swing while walking | its top (the shoulder) |
+| `ps-leg-l`, `ps-leg-r` | swing while walking | its top (the hip) |
+
+`-l` is the part on the **left of the picture**. To turn a part around another point, add `data-pivot="x y"` in the SVG's own units (for example `<g id="ps-arm-r" data-pivot="145 162">`). Draw the character standing, facing the viewer, with its feet at the bottom of the drawing; a tall shape works best (the demo ones are `viewBox="0 0 200 400"`). Ids inside are renamed when it's put in a scene, so two characters (or the same one twice) never mix.
