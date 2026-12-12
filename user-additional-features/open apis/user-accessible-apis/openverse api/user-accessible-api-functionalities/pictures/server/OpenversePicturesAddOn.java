@@ -32,6 +32,8 @@ public final class OpenversePicturesAddOn implements AddOns.Server, AddOns.OpenA
                     U.obj(Keys.KEY, "transparent", Keys.LABEL, "Background-less only (for props)", Keys.TYPE, "check", Keys.DEFAULT, false),
                     U.obj(Keys.KEY, "all", Keys.LABEL, "Other licences too (not only CC0, public domain, CC BY)", Keys.TYPE, "check", Keys.DEFAULT, false))));
 
+    /** Generate may download from this API's own server (its stand-in or mirror too), as its own Save does. */
+    @Override public String server(String via) { return Openverse.api(); }
     @Override public List<Map<String, Object>> searches() { return SEARCHES; }
 
     /** (code review 2026-12-08 #47) its website for the page's link, from addresses.json (openverseSite). */

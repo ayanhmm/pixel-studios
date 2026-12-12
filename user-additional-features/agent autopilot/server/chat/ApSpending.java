@@ -14,10 +14,19 @@ import java.util.Map;
 public final class ApSpending {
     private ApSpending() {}
 
-    static boolean paidOk(Map<String, Object> c) {
+    /**
+     * May the router call this paid model now? The router asks just before each paid call it makes, so "Allow once" is
+     * used up here, by that one call, whether it then answers, fails or is rejected (Ayan's review 2026-12-11: once means
+     * one paid call; a second paid model in the same turn asks again).
+     */
+    static boolean usePaid(Map<String, Object> c) {
         if (U.truthy(c, AutopilotKeys.PAID_CHAT)) return true;
-        if (U.truthy(c, AutopilotKeys.PAID_ONCE)) { c.put(AutopilotKeys.PAID_ONCE, false); return true; }
-        return false;
+        synchronized (ApData.LOCK) {
+            if (!U.truthy(c, AutopilotKeys.PAID_ONCE)) return false;
+            c.put(AutopilotKeys.PAID_ONCE, false);
+            save(c);
+            return true;
+        }
     }
 
     static void askPaid(Map<String, Object> c, ApRouter.Pick p, String job, long tokensIn, int maxOut) {

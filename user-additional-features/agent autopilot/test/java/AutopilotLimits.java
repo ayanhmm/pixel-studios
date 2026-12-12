@@ -28,6 +28,7 @@ final class AutopilotLimits {
         J far2 = moneyCap(loc2, p.gem());
         shortWait(loc2, far2);
         pinned(cid, loc2, far2);
+        payOnce();
         // 6. rename, delete; a provider removed takes its key with it
         ok(Ap.CHATS + "/" + cid + "/rename", J.obj("title", "Sunrise"));
         check(Api.get("/api/autopilot").get("chats").byId(cid).str("title").equals("Sunrise"));
@@ -97,6 +98,28 @@ final class AutopilotLimits {
         ok(Ap.SETTINGS, J.obj("jobs", J.obj("talking", J.arr(big, far2.str("id") + "/fake-p"))));
         ok(Ap.SETTINGS, J.obj("rules", "", "prompts", J.arr()));
         check(Api.get("/api/autopilot").str("rules").equals(""));
+    }
+
+    /**
+     * (Ayan's review 2026-12-11) "Allow once" pays for one paid call: the paid model it was for fails, and the next paid
+     * model in the same turn asks again instead of running on the same yes.
+     */
+    private static void payOnce() {
+        J far3 = ok(PROVIDERS, J.obj("name", "Far3", "style", "anthropic", "url", "http://127.0.0.1:" + Env.AP_REMOTE + "/v1", "plan", "paid",
+                "models", J.arr(J.obj("id", "fake-p", "price_in", 3, "price_out", 15), J.obj("id", "fake-q", "price_in", 3, "price_out", 15)))).get("provider");
+        ok(PROVIDERS + "/" + far3.str("id") + "/key", J.obj("key", "sk-test-THIRD-789"));
+        ok(Ap.SETTINGS, J.obj("paid", "ask", "caps", caps(0), "jobs", J.obj("talking", J.arr(far3.str("id") + "/fake-p", far3.str("id") + "/fake-q"))));
+        Ap.remote(J.obj("status", 500), Ap.say("ran on the same yes"));
+        J c = Ap.chat("six");
+        String cid = c.str("id"), first = Ap.open(c).get(0).str("id");
+        ok(Ap.CHATS + "/" + cid + "/answer", J.obj("approval", first, "how", "once"));
+        c = Ap.await(cid);
+        List<J> open = Ap.open(c);
+        check(Ap.remoteLog().size() == 1 && open.size() == 1 && open.get(0).str("kind").equals("paid") && !open.get(0).str("id").equals(first)
+                && !c.truthy("paid_once"), Ap.remoteLog().size(), open, Support.tail(c.get("log").list(), 4));
+        ok(Ap.CHATS + "/" + cid + "/answer", J.obj("approval", open.get(0).str("id"), "how", "deny"));
+        Ap.await(cid);
+        Api.delete(PROVIDERS + "/" + far3.str("id"));
     }
 
     /** (2026-12-09) pinned chats can't be deleted; a search looks in names and in what was said. */

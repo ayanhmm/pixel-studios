@@ -88,6 +88,9 @@ public final class AddOns {
             String url = U.str(x, Keys.THUMB), low = url.toLowerCase(java.util.Locale.ROOT);
             return new Found(url, U.str(x, Keys.NAME), low.contains(".png") ? ".png" : low.contains(".svg") ? ".svg" : ".jpg");
         }
+        /** The API's own server (as set in its config: the real site, a mirror or a stand-in), the one place Generate may
+         *  download a result's file from over plain http or a private address (Net.fetchFile); null for none. */
+        default String server(String via) { return null; }
         /** Saves a result into the Catalog the way its own Save does: {image: …} or {video: …}. */
         Resp keep(String via, Map<String, Object> x, String prompt, Map<String, Object> opts);
     }

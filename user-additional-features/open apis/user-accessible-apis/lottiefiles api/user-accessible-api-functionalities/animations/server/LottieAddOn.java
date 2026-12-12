@@ -24,6 +24,8 @@ public final class LottieAddOn implements AddOns.Server, AddOns.OpenApi {
                     U.obj(Keys.KEY, "maxkb", Keys.LABEL, "At most (KB)", Keys.TYPE, "number", Keys.DEFAULT, ""),
                     U.obj(Keys.KEY, "minfps", Keys.LABEL, "At least (frames a second)", Keys.TYPE, "number", Keys.DEFAULT, ""))));
 
+    /** Generate may download from this API's own server (its stand-in or mirror too), as its own Save does. */
+    @Override public String server(String via) { return Lottie.api(); }
     @Override public List<Map<String, Object>> searches() { return SEARCHES; }
 
     /** (code review 2026-12-08 #47) its website for the page's link, from addresses.json (lottieSite). */
