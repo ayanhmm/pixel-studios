@@ -94,7 +94,7 @@ function sceneThingBox(ctx, u, i, w, x, y, behind) {
   const tm = content.morphs?.things?.[i], tf = morphFilter(tm), fl = tf ? `filter:${tf} drop-shadow(0 .4cqh .8cqh rgba(0,0,0,.35));` : "";   // its own morph
   const sw = sceneSwitch(ctx, `t${i}`, content.switchThings?.[i], (u2, k, an) => {   // (2026-12-03) its other variants, at their moments
     const d2 = switchDrawing(ctx, u2, `${id}t${i}v${k}`, "xMidYMid meet");
-    return d2.rig ? `<div class="rig${d2.rig.parts.length ? "" : " plain"}" style="position:absolute;inset:0;${mv}${fl}${anims([f, an])}">${d2.rig.html}</div>` : `<img src="${esc(d2.url)}" alt="" style="position:absolute;inset:0;${mv}${fl}${anims([f, an])}">`;
+    return d2.rig ? `<div class="rig${d2.rig.parts.length ? "" : " plain"}" style="position:absolute;inset:0;${mv}${fl}${anims([...f, an])}">${d2.rig.html}</div>` : `<img src="${esc(d2.url)}" alt="" style="position:absolute;inset:0;${mv}${fl}${anims([...f, an])}">`;
   });
   // (2026-12-03) a 3D thing (the 3D player add-on): drawn over its poster, moved by its movements and playing its own animation
   const p3 = (() => {
@@ -105,8 +105,8 @@ function sceneThingBox(ctx, u, i, w, x, y, behind) {
     plan.sounds.forEach(([sfx, at]) => ctx.hear(sfx, at));
     return plan.attrs;
   })();
-  const look0 = (rig ? `<div class="rig${rig.parts.length ? "" : " plain"}" style="${mv}${fl}${anims([f, sw.base])}">${rig.html}</div>`
-    : lt ? `<div class="lt" data-lottie="${esc(lt)}" data-plays="${esc(plays)}" data-best="${ft?.best ?? 0.5}"${ft?.seg ? ` data-seg="${ft.seg.join(",")}"` : ""} style="${mv}${fl}${anims([f, sw.base])}"><img src="${esc(url)}" alt=""></div>` : `<img src="${esc(url)}" alt="" style="${mv}${fl}${anims([f, sw.base])}"${p3}>`) + sw.extra + sw.flash;
+  const look0 = (rig ? `<div class="rig${rig.parts.length ? "" : " plain"}" style="${mv}${fl}${anims([...f, sw.base])}">${rig.html}</div>`
+    : lt ? `<div class="lt" data-lottie="${esc(lt)}" data-plays="${esc(plays)}" data-best="${ft?.best ?? 0.5}"${ft?.seg ? ` data-seg="${ft.seg.join(",")}"` : ""} style="${mv}${fl}${anims([...f, sw.base])}"><img src="${esc(url)}" alt=""></div>` : `<img src="${esc(url)}" alt="" style="${mv}${fl}${anims([...f, sw.base])}"${p3}>`) + sw.extra + sw.flash;
   const look = facesMirror(content.layers?.[`things.${i}`]?.faces ?? it.faces ?? "", content.thingDrawn?.[i] || "") !== !!tm?.flip ? `<div class="fx">${look0}</div>` : look0;   // faces (2026-12-03), and its morph's flip
   // a backing behind it (opt-in): a soft light, or a rounded card, round the drawing itself
   const bk = tv.backing || val("things", "backing") || "none", bc = String(tv.backing_colour || val("things", "backing_colour") || "#ffffff").replace(/[^#0-9a-fA-F]/g, "");   // only a colour (code review 2026-12-02 #2)
@@ -120,17 +120,17 @@ function sceneThingBox(ctx, u, i, w, x, y, behind) {
   const tm2 = ctx.castMotion(it, `t${i}`, d, (yy) => `top:${Number(yy).toFixed(1)}%`, true);   // its own way in, way out and path
   return { behind, html: `<div class="th t${i}" style="width:${w.toFixed(1)}cqw;left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;${zt}${anims([tm2.skip ? "" : a, ctx.CU("things", "th"), ...tm2.list])}">${r0}${back}${look}${r1}</div>` };
 }
-function sceneThingMove(ctx, i, d, own = "", tv = {}) {   // a thing's gentle move once it's in
+function sceneThingMove(ctx, i, d, own = "", tv = {}) {   // a thing's gentle move once it's in (its animations: sway eases in)
   const { A, val, num } = ctx;
   const old = num("things", "bob", 0), m0 = own || val("things", "move") || (old ? "float" : "still"), a = (Number.isFinite(Number(tv.amount)) && tv.amount !== "" && tv.amount != null ? Number(tv.amount) : num("things", "amount", old || 4)) / 4;
   const m = m0 === "auto" ? ["sway", "float", "breathe"][i % 3] : m0, t = d + 0.7, o = { iter: "infinite", fill: "none" }, k = 1 + i * 0.13;   // each thing a little out of step
-  return m === "float" ? A(`tf${i}`, `0%,100%{translate:0 0}50%{translate:0 -${(3 * a).toFixed(2)}%}`, 2.2 * k, t, o)
-    : m === "sway" ? A(`tf${i}`, `0%,100%{rotate:-${(3 * a).toFixed(2)}deg}50%{rotate:${(3 * a).toFixed(2)}deg}`, 2.6 * k, t, o)
+  if (m === "sway") return [A(`tf${i}`, `0%,100%{rotate:-${(3 * a).toFixed(2)}deg}50%{rotate:${(3 * a).toFixed(2)}deg}`, 2.6 * k, t, o), ...blendAnims(A, `tf${i}`, { at: t, d: 2.6 * k, iter: "infinite", first: { rotate: -3 * a }, last: { rotate: -3 * a } })];
+  return [m === "float" ? A(`tf${i}`, `0%,100%{translate:0 0}50%{translate:0 -${(3 * a).toFixed(2)}%}`, 2.2 * k, t, o)
     : m === "wiggle" ? A(`tf${i}`, `0%,36%,100%{rotate:0deg}6%,18%,30%{rotate:${(5 * a).toFixed(2)}deg}12%,24%{rotate:-${(5 * a).toFixed(2)}deg}`, 2.4 * k, t, o)
     : m === "breathe" ? A(`tf${i}`, `0%,100%{scale:1}50%{scale:${(1 + 0.03 * a).toFixed(3)}}`, 2.6 * k, t, o)
     : m === "spin" ? A(`tf${i}`, "from{rotate:0deg}to{rotate:360deg}", 10 / a, t, { ...o, easing: "linear" })
     : m === "tilt" ? A(`tf${i}`, `0%,100%{rotate:0deg}50%{rotate:${(7 * a).toFixed(2)}deg}`, 0.5 * k, t, o)
-    : m === "pulse" ? A(`tf${i}`, `0%,40%,100%{scale:1}10%{scale:${(1 + 0.06 * a).toFixed(3)}}20%{scale:1}30%{scale:${(1 + 0.04 * a).toFixed(3)}}`, 1.3 * k, t, o) : "";
+    : m === "pulse" ? A(`tf${i}`, `0%,40%,100%{scale:1}10%{scale:${(1 + 0.06 * a).toFixed(3)}}20%{scale:1}30%{scale:${(1 + 0.04 * a).toFixed(3)}}`, 1.3 * k, t, o) : ""];
 }
 function thingMoveOrigin(m, f) {   // around the drawing itself (its foot for sway and wiggle, a back corner for tilt), not the picture's margins
   const ox = (k) => ((f ? f.x + f.w * k : k) * 100).toFixed(1), oy = (k) => ((f ? f.y + f.h * k : k) * 100).toFixed(1);
@@ -146,7 +146,7 @@ function thingFitPlace(f) {
 function sceneThingParts(ctx, rig, i, d, mv = {}) {   // the named parts of a drawn thing, each with its own small loop (✎ Edit → Movements: idle, moves of its own)
   const { A, anims, said, partCss, S_, hear } = ctx;
   const t = d + 0.6, o = { iter: "infinite", fill: "none" }, k = (1 + i * 0.11) / (Number(mv.moves?.idle?.speed) || 1), PA = {}, P = (part, list) => { if (rig.parts.includes(part) || part === "whole") (PA[part] ||= []).push(...list); };
-  if (mv.moves?.idle?.on !== false) Object.entries(THING_PARTS).forEach(([part, [frames, dur, easing]]) => P(part, [A(`tp${part}${i}`, frames, dur * k, t, { ...o, easing: easing || "ease-in-out" })]));
+  if (mv.moves?.idle?.on !== false) Object.entries(THING_PARTS).forEach(([part, [frames, dur, easing]]) => P(part, [A(`tp${part}${i}`, frames, dur * k, t, { ...o, easing: easing || "ease-in-out" }), ...idleBlend(A, `tp${part}${i}`, part, t, dur * k)]));
   const idle = mv.moves?.idle?.on !== false && Object.entries(THING_PARTS).find(([part]) => rig.parts.includes(part));   // its first idle loop times its idle sounds
   if (idle) hear(mv.moves?.idle?.sfx, { start: t, cycle: idle[1][1] * k });
   ownMoves(mv, rig.parts, `t${i}`, t, said, P, A, tagsOfPic(mv._pic), hear);

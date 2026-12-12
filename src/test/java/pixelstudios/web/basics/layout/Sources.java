@@ -33,7 +33,7 @@ public final class Sources {
             "//[^\\n]*|/\\*.*?\\*/|\"\"\".*?\"\"\"|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])+'", Pattern.DOTALL);
     private static final Pattern CODE_FILE = Pattern.compile(".*\\.(java|js|mjs|css|html|py|sh)");
     /** Not ours to split: the user's data, the old Python tests, and code copied in from elsewhere. */
-    private static final Set<String> SKIPPED_FOLDERS = Set.of("user-data", "build", "deprecated-python-based", "data", "sculta", "vendor",
+    private static final Set<String> SKIPPED_FOLDERS = Set.of("user-data", "build", "deprecated-python-based-tests", "data", "sculta", "vendor",
             "__pycache__", ".git", "node_modules");
 
     /** Java source with its comments and text taken out. */

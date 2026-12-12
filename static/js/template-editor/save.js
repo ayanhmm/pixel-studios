@@ -110,7 +110,11 @@ function sceneTplDialog(r, c, i, base, keep = null) {   // keep: {st, ly, dirty}
   const words = String(c.narration || "").split(/\s+/).filter(Boolean).slice(0, 120);
   ui.words = words;   // the cast's ⚡ Actions can start on a word
   ui.varMoments = variantMoments(r, c);   // (2026-12-03) its variant changes, as moments to follow
-  const ed = { mode: "scene", id: c.id, st, ro: false, ui, base: t, words,
+  // (2026-12-11) the words as said, timed by the timing model when its voice has been made (a scene's time: the voice
+  // starts 0.15 s in), for Suggested sounds; word n is the moment word:n, as the render counts them, so a word the
+  // timing model gave no start keeps its place with a null start (dropping it would pin every later sound a word late)
+  const spoken = c.voice?.words?.length ? c.voice.words.map((w) => ({ word: String(w.word || w.text || ""), start: w.start != null && Number.isFinite(Number(w.start)) ? Math.round((Number(w.start) + 0.15) * 100) / 100 : null })) : words;
+  const ed = { mode: "scene", id: c.id, st, ro: false, ui, base: t, words, spoken,
     // the video's and project's own pictures (Catalog ids their cards use), for a block's picture settings (2026-12-02)
     ownPics: () => { const seen = new Set(); return cardsOf(r).images.filter((x) => x.library && !seen.has(x.library) && seen.add(x.library)).map((x) => ({ id: x.library, name: x.name })); },
     compEls: () => [...(r.elements || []).map((x) => ({ ...x, group: "This video" })), ...(projectOf(r.project)?.elements || []).map((x) => ({ ...x, group: `The project (${projectOf(r.project)?.name || ""})` }))],
@@ -154,7 +158,7 @@ function sceneTplDialog(r, c, i, base, keep = null) {   // keep: {st, ly, dirty}
     const lock = (el) => { if (!dels.length || !el) return el; el.inert = true; el.classList.add("stp-locked");
       const n = document.createElement("p"); n.className = "muted stp-lock-note"; n.style.fontSize = "12px"; n.textContent = "🔒 Save this scene first to change its pictures here: a delete isn't saved yet."; return [n, el]; };
     // how one faces, talks and goes on across the cut are set here at once: the pop-up's draft of the layers follows
-    new Set([...Object.keys(lv), ...Object.keys(ed.layers.all())]).forEach((k) => ["faces", "talks", "carry"].forEach((f) => ed.layers.put(k, f, lv[k]?.[f] ?? null)));
+    new Set([...Object.keys(lv), ...Object.keys(ed.layers.all())]).forEach((k) => ["faces", "talks", "lipsync", "carry"].forEach((f) => ed.layers.put(k, f, lv[k]?.[f] ?? null)));
     const inner = (html) => { const tp = document.createElement("template"); tp.innerHTML = html; const d = tp.content.querySelector("details"); d.querySelector(":scope > summary")?.remove(); return d; };
     const allVars = (d) => d.querySelector(".spv[data-key='all']");
     if (hb) {

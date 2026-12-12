@@ -1,15 +1,13 @@
 package pixelstudios.store.backup;
 
+import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.util.Keys;
 import pixelstudios.addons.AddOnData;
 import pixelstudios.http.Resp;
 import pixelstudios.store.Accounts;
-import pixelstudios.catalog.Brand;
 import pixelstudios.store.Layout;
-import pixelstudios.catalog.Library;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreChanges;
-import pixelstudios.catalog.Videos;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
@@ -137,10 +135,10 @@ public final class BackupExport {
         if (extras) {
             for (String wid : marks) {
                 Map<String, Object> w = Store.WATERMARKS.get(wid);
-                add(files, Brand.path(wid), "watermark:" + wid, media);
+                add(files, CatalogDao.watermarkFile(wid), "watermark:" + wid, media);
                 refs(w, "watermark:" + wid, files, media);
             }
-            add(files, Brand.foldersPath(), "extra", media);
+            add(files, CatalogDao.watermarkFoldersFile(), "extra", media);
             for (Path f : BackupZip.listFiles(Layout.dir("sites"))) add(files, f, "site:" + BackupZip.stem(f), media);
             for (Path f : BackupZip.listFiles(Layout.dir("library"))) add(files, f, "library:" + BackupZip.stem(f), media);
             for (String d : List.of("site-marks", "site-settings", "site-icons", "templates")) addTree(files, Layout.dir(d), "extra", media);   // templates: your own blocks and templates
@@ -292,7 +290,7 @@ public final class BackupExport {
     }
 
     private static Path catalogPath(String id) {
-        Path dir = Store.AUDIO.containsKey(id) ? Library.audioDir() : Store.VIDEOS.containsKey(id) ? Videos.dir() : Library.imageDir();
+        Path dir = Store.AUDIO.containsKey(id) ? CatalogDao.audioDir() : Store.VIDEOS.containsKey(id) ? CatalogDao.videosDir() : CatalogDao.imageEntriesDir();
         return dir.resolve(id + ".json");
     }
 }

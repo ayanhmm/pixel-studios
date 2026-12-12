@@ -13,9 +13,9 @@ public final class ProjectValidatorsTest {
     public static void run() {
         eq(ProjectValidator.projectError(U.obj("name", "Space")), null);
         eq(ProjectValidator.projectError(U.obj("name", "x".repeat(81))), "Names are at most 80 characters");
-        eq(ProjectValidator.reelTextError(U.obj("title", ""), true), null);
-        eq(ProjectValidator.reelTextError(U.obj("title", ""), false), "The title must be text of 1 to 200 characters");
-        eq(ProjectValidator.reelTextError(U.obj("script", 5L), true), "The script must be text");
+        eq(pixelstudios.videos.validation.VideoTextValidator.reelTextError(U.obj("title", ""), true), null);
+        eq(pixelstudios.videos.validation.VideoTextValidator.reelTextError(U.obj("title", ""), false), "The title must be text of 1 to 200 characters");
+        eq(pixelstudios.videos.validation.VideoTextValidator.reelTextError(U.obj("script", 5L), true), "The script must be text");
 
         List<Object> names = new ArrayList<>();
         eq(ProjectLayoutValidator.cleanFolders(List.of("Space/Rockets"), names), null);

@@ -56,6 +56,9 @@ public final class ApData {
         try {
             Files.createDirectories(p.getParent());
             Path tmp = p.resolveSibling(p.getFileName() + ".tmp-" + U.hex(3));
+            // (review 2026-12-11) the keys' file is owner-only from the moment it exists, before any key is written into it
+            if (priv && tmp.getFileSystem().supportedFileAttributeViews().contains("posix"))
+                Files.createFile(tmp, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
             Files.writeString(tmp, Json.pretty(obj));
             if (priv) try { Files.setPosixFilePermissions(tmp, PosixFilePermissions.fromString("rw-------")); } catch (UnsupportedOperationException ignored) { /* not a POSIX disk */ }
             Files.move(tmp, p, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);

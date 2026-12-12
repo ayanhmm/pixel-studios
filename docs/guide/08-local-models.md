@@ -66,7 +66,7 @@ user-data/models/goonj-voice/
 |---|---|
 | `role` | `voice`, `timing`, `render`, `image`, `music` or `other` |
 | `type` | `service` (answers the role's address) or `page` (has a web page; add `"page_path": "/"`) |
-| `start` | The command that starts it, run inside its folder. `{port}` is replaced with its port. Leave it empty if you start it yourself. |
+| `start` | The command that starts it, run inside its folder. `{port}` is replaced with its port, and `{folder}` with its folder (also in `$PS_FOLDER`), which works inside quotes too, as in `"{folder}/venv/bin/python" serve.py`. Leave it empty if you start it yourself. |
 | `port` | Its port on `127.0.0.1` (1024–65535), fixed and yours to choose. If something else is using it, the card says so: change it here. |
 | `health` | The address that says it's ready, usually `/health` |
 | `idle_minutes` | Stop it after this long unused (0 = never) |

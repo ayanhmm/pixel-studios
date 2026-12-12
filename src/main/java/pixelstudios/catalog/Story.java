@@ -1,6 +1,6 @@
 package pixelstudios.catalog;
 
-import pixelstudios.videos.api.VideoFiles;
+import pixelstudios.catalog.api.VideoFolders;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.catalog.Cards;
@@ -35,11 +35,11 @@ public final class Story {
     /** Whose items: a video's own (reel) or a project's common ones (project). */
     public record Owner(Map<String, Object> reel, Map<String, Object> project) {
         public Map<String, Object> map() { return reel != null ? reel : project; }
-        public Path dir() { return reel != null ? VideoFiles.get().dir(reel).resolve("images") : CatalogDao.picturesDir().resolve("project-images").resolve(U.str(project, Keys.ID)); }
+        public Path dir() { return reel != null ? VideoFolders.get().dir(reel).resolve("images") : CatalogDao.picturesDir().resolve("project-images").resolve(U.str(project, Keys.ID)); }
         public void save() { if (reel != null) StoreSaves.saveReel(reel); else StoreSaves.saveProject(project); }
     }
 
-    static Path dir(Map<String, Object> reel) { return VideoFiles.get().dir(reel).resolve("images"); }
+    static Path dir(Map<String, Object> reel) { return VideoFolders.get().dir(reel).resolve("images"); }
 
     public static Map<String, Object> own(Map<String, Object> owner, String id) {
         for (Map<String, Object> x : U.maps(owner.get(Keys.IMAGES))) if (U.str(x, Keys.ID).equals(id)) return x;

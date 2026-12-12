@@ -173,7 +173,7 @@ function backupDialog(tab = "export") {
       if (!r) return;
       m.close();
       const a = r.added || {};
-      toast(`Imported ${a.projects || 0} project${a.projects === 1 ? "" : "s"}, ${a.videos || 0} video${a.videos === 1 ? "" : "s"}${a.connections ? `, ${a.connections} sign-in${a.connections === 1 ? "" : "s"}` : ""}${(r.skipped || []).length ? ` · ${r.skipped.length} already here, skipped` : ""}`);
+      toast(`Imported ${a.projects || 0} project${a.projects === 1 ? "" : "s"}, ${a.videos || 0} video${a.videos === 1 ? "" : "s"}${a.connections ? `, ${a.connections} sign-in${a.connections === 1 ? "" : "s"}` : ""}${(r.skipped || []).length ? ` · ${r.skipped.length} already here, skipped` : ""}${(r.unreadable || []).length ? ` · ${r.unreadable.length} project${r.unreadable.length === 1 ? "" : "s"} couldn't be read, left out` : ""}`);
       refresh(true);
     };
   });

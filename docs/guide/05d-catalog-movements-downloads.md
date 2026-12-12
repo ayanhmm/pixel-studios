@@ -24,6 +24,25 @@ Add `data-pivot="x y"` (in the SVG's own units) to turn a part around another po
 
 **The first character in a scene speaks.** Its mouth moves through each word of the scene's narration (spread over the scene for now; with word timings from a timing model, it will follow the voice). The second character of a two-character layout is drawn mirrored, facing the first.
 
+**Lip sync** (2026-12-11, off unless you turn it on): with a timed voice, a talking character's mouth takes the shape of each sound instead of only opening and closing. The studio works out the sounds of each word itself (English from the CMU pronouncing dictionary that ships with it; Hindi in Devanagari or in Latin letters by its spelling), turns them into nine mouth shapes, and keeps them in a small file beside the voice's audio (`<audio>.mouth.json`), so Compile reuses them. The nine shapes follow Rhubarb Lip Sync's naming:
+
+| Shape | Layer | Mouth | Sounds |
+|---|---|---|---|
+| A | `ps-mouth-a` | lips pressed together | M, B, P |
+| B | `ps-mouth-b` | a little open, teeth together | K, S, T, EE and most consonants |
+| C | `ps-mouth-c` | open | EH, AE (bed, cat) |
+| D | `ps-mouth-d` | wide open | AA (father) |
+| E | `ps-mouth-e` | a little rounded | AO, ER (thought, bird) |
+| F | `ps-mouth-f` | puckered | OO, W |
+| G | `ps-mouth-g` | upper teeth on the lower lip | F, V |
+| H | `ps-mouth-h` | tongue up behind the teeth | L |
+| X | `ps-mouth-x` | at rest | the pauses between words |
+
+- **Drawn characters:** draw the mouth's lip-sync positions (Catalog → Templates → Movable aspects → Mouth: *Lip sync A* to *Lip sync X*) as layers inside `ps-head`. With lip sync on, a character with at least one of A to H speaks with them; a shape it hasn't got is shown by the nearest one it has (C for D, B for G…), then by the open or closed mouth. A character with none keeps the open-and-closed mouth. These layers stay hidden whenever it isn't speaking with them (with lip sync off, a drawing that has them but no `ps-mouth-open` opens and closes with them).
+- **3D characters:** the mouth opens as wide as each shape and rounds its lips for E and F (with a pucker shape such as `mouthPucker`, `viseme_O` or `viseme_U`, or the studio's own `f-mouth-pursing`). A model with only a mouth-open shape still opens and closes in time with the sounds.
+- **Turning it on:** it's off by default, for 2D and 3D characters alike. A template's cast (**Lip sync: On**) turns it on for a character in every scene made from it; a scene's Pictures tab (**Lip sync**: As its cast says, On, Off) turns it on or off for one character in that scene. Off, its mouth only opens and closes.
+- Words not timed (no timing model) keep the old open-and-closed mouth.
+
 **Making your own:**
 1. **In the studio:** Catalog → Images → **＋** → **Build a character** (quick) or **Draw a character** (from scratch), above.
 2. **In a design app:** draw the character in layers, name the layers (groups) `ps-head`, `ps-eyes`, `ps-mouth-closed`, `ps-mouth-open`, `ps-arm-l`, `ps-arm-r`, `ps-leg-l`, `ps-leg-r`, export as SVG with layer names as ids, and add the file in **Catalog → Images**. Tag it *character*.

@@ -1,0 +1,99 @@
+package pixelstudios.lipsync;
+
+import pixelstudios.util.Keys;
+import pixelstudios.util.U;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * (2026-12-11, Ayan) A spoken word's mouth shapes, in time with the voice. The shapes are the nine of Rhubarb Lip Sync's
+ * scheme (MIT licence; only its naming is followed here, none of its code): A lips together (M, B, P), B slightly open
+ * with the teeth together (most consonants, EE), C open (EH, AE), D wide open (AA), E slightly round (AO, ER), F puckered
+ * (OO, W), G teeth on the lower lip (F, V), H the tongue up (L), X at rest (silence). A word's sounds share its time, a
+ * vowel twice as long as a consonant; a vowel that glides (AY, OW…) is two shapes. Each word gets its shapes as
+ * {at, shape}, at in seconds from the word's start, so the shapes move with the word wherever it is placed; the pages
+ * close the mouth (X) in the pauses between words.
+ */
+public final class MouthShapes {
+    private MouthShapes() {}
+
+    /** The shapes, in Rhubarb's order. */
+    public static final List<String> SHAPES = List.of("A", "B", "C", "D", "E", "F", "G", "H", "X");
+    /** The shortest a shape is shown; a shorter one is left out (one frame at 30 a second). */
+    public static final double SHORTEST = 1.0 / 30;
+    /** Bump this when the rules change, so the saved shapes are worked out again. */
+    public static final int VERSION = 1;
+    private static final Set<String> VOWELS = Set.of("AA", "AE", "AH", "AO", "AW", "AY", "EH", "ER", "EY", "IH", "IY", "OW", "OY", "UH", "UW");
+
+    /** The shape (or two, for a vowel that glides) of one sound; "" for one shaped by the sound after it (HH). */
+    static String[] shapesOf(String sound) {
+        return switch (sound) {
+            case "P", "B", "M" -> new String[]{"A"};
+            case "F", "V" -> new String[]{"G"};
+            case "L" -> new String[]{"H"};
+            case "W", "UW", "UH" -> new String[]{"F"};
+            case "AO", "ER" -> new String[]{"E"};
+            case "OW" -> new String[]{"E", "F"};
+            case "OY" -> new String[]{"E", "B"};
+            case "AA" -> new String[]{"D"};
+            case "AW" -> new String[]{"D", "F"};
+            case "AY" -> new String[]{"D", "B"};
+            case "AE", "AH", "EH" -> new String[]{"C"};
+            case "EY" -> new String[]{"C", "B"};
+            case "HH" -> new String[]{""};
+            default -> new String[]{"B"};   // IY, IH, Y, R and the other consonants: teeth near together
+        };
+    }
+
+    /** One word's shapes over its length in seconds: [{at, shape}], at from the word's start. No sounds: open and close. */
+    public static List<Map<String, Object>> word(List<String> sounds, double length) {
+        List<String> shapes = new ArrayList<>();
+        List<Integer> weight = new ArrayList<>();
+        for (String s : sounds) {
+            String[] sh = shapesOf(s);
+            int w = VOWELS.contains(s) ? 2 : 1;
+            for (String x : sh) { shapes.add(x); weight.add(sh.length == 2 ? 1 : w); }
+        }
+        if (shapes.isEmpty()) { shapes.addAll(List.of("C", "B")); weight.addAll(List.of(1, 1)); }
+        for (int i = shapes.size() - 1; i >= 0; i--)   // an H sound takes the shape of what follows it (or before, at the end)
+            if (shapes.get(i).isEmpty()) shapes.set(i, i + 1 < shapes.size() ? shapes.get(i + 1) : i > 0 ? shapes.get(i - 1) : "C");
+        int total = weight.stream().mapToInt(Integer::intValue).sum();
+        double len = Math.max(0, length), unit = len / Math.max(1, total), t = 0;
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (int i = 0; i < shapes.size(); i++) {
+            double dur = unit * weight.get(i);
+            String sh = shapes.get(i);
+            Map<String, Object> last = out.isEmpty() ? null : out.get(out.size() - 1);
+            if (last != null && sh.equals(last.get(Keys.SHAPE))) { t += dur; continue; }   // the same shape goes on
+            if (last != null && dur < SHORTEST && i < shapes.size() - 1) { t += dur; continue; }   // too short to see (the last one always shows)
+            out.add(cue(t, sh));
+            t += dur;
+        }
+        // the last shape too short to see: the one before it goes on instead (a word is never left without a shape)
+        if (out.size() > 1 && len - U.num(out.get(out.size() - 1), Keys.AT) < SHORTEST) out.remove(out.size() - 1);
+        return out;
+    }
+
+    private static Map<String, Object> cue(double at, String shape) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put(Keys.AT, Math.round(at * 1000) / 1000.0);
+        m.put(Keys.SHAPE, shape);
+        return m;
+    }
+
+    /** Timed words ({word, start, end}) with each one's shapes added under "mouth"; the list itself is left as it was. */
+    public static List<Map<String, Object>> words(List<Map<String, Object>> words, String language, Map<String, String[]> dict) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Map<String, Object> w : words) {
+            Map<String, Object> copy = new LinkedHashMap<>(w);
+            String said = U.truthy(w, Keys.WORD) ? U.str(w, Keys.WORD) : U.str(w, Keys.TEXT);
+            copy.put(Keys.MOUTH, word(Phonemes.of(said, language, dict), U.num(w, Keys.END) - U.num(w, Keys.START)));
+            out.add(copy);
+        }
+        return out;
+    }
+}

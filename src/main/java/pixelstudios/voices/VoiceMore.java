@@ -60,6 +60,25 @@ public final class VoiceMore {
         return null;
     }
 
+    /** The pieces as kept: a word's lip-sync shapes (mouth, added only to what is sent out) are never saved, so a page
+     *  that sends the pieces back as it got them stores them without (Ayan's review of lip sync). */
+    public static List<Object> withoutMouths(List<Object> pieces) {
+        List<Object> out = new ArrayList<>();
+        for (Object o : pieces) {
+            if (!(o instanceof Map<?, ?>)) { out.add(o); continue; }
+            Map<String, Object> p = new LinkedHashMap<>(U.map(o));
+            if (p.get(Keys.WORDS) instanceof List<?> ws) {
+                List<Object> kept = new ArrayList<>();
+                for (Object w : ws) {
+                    if (w instanceof Map<?, ?>) { Map<String, Object> c = new LinkedHashMap<>(U.map(w)); c.remove(Keys.MOUTH); kept.add(c); } else kept.add(w);
+                }
+                p.put(Keys.WORDS, kept);
+            }
+            out.add(p);
+        }
+        return out;
+    }
+
     static String wordsError(Object v) {
         if (!(v instanceof List) || U.list(v).size() > MAX_WORDS) return "a voice piece's words are a list of at most " + MAX_WORDS;
         for (Object o : U.list(v)) { Map<String, Object> w = U.map(o);

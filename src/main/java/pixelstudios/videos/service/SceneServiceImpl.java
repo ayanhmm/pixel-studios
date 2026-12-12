@@ -45,7 +45,7 @@ public final class SceneServiceImpl implements SceneService {
         Scenes.applyScene(clip, body);   // narration, on-screen text, camera, length, maker
         for (String k : List.of("prompt", "crop", "description", "brand", "edit", "name", "image_refs")) if (body.containsKey(k)) clip.put(k, body.get(k));
         if (body.containsKey(Keys.VOICE_PICK)) { if (U.str(body, Keys.VOICE_PICK).isEmpty()) clip.remove(Keys.VOICE_PICK); else clip.put(Keys.VOICE_PICK, U.str(body, Keys.VOICE_PICK)); }
-        if (body.containsKey(Keys.VOICE_MORE)) { List<Object> vm = body.get(Keys.VOICE_MORE) == null ? List.of() : U.list(body.get(Keys.VOICE_MORE)); if (vm.isEmpty()) { clip.remove(Keys.VOICE_MORE); clip.remove(Keys.VOICE_TIMES); } else { clip.put(Keys.VOICE_MORE, new ArrayList<>(vm)); VoiceMore.pruneTimes(clip); } }
+        if (body.containsKey(Keys.VOICE_MORE)) { List<Object> vm = body.get(Keys.VOICE_MORE) == null ? List.of() : U.list(body.get(Keys.VOICE_MORE)); if (vm.isEmpty()) { clip.remove(Keys.VOICE_MORE); clip.remove(Keys.VOICE_TIMES); } else { clip.put(Keys.VOICE_MORE, VoiceMore.withoutMouths(vm)); VoiceMore.pruneTimes(clip); } }
         // (2026-12-01) its voice is made again (at Compile, or making every scene) only when this is on; it goes off once it's made
         if (body.containsKey(Keys.VOICE_REMAKE)) { if (Boolean.TRUE.equals(body.get(Keys.VOICE_REMAKE))) clip.put(Keys.VOICE_REMAKE, true); else clip.remove(Keys.VOICE_REMAKE); }
         // (2026-12-01) what it says changed (its words, lines, emotion, speed, pause or voice) and it has a voice: Needs

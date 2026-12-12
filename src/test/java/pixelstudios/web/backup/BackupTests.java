@@ -85,6 +85,7 @@ final class BackupTests {
         try {
             roundTrip(ctx, new Made(pid, r, voiceId, catalog), fakes);
             outsideRefused(data);
+            damagedProject(data);
         } finally {
             for (Path f : fakes.keySet())
                 if (Files.exists(f)) delete(f);
@@ -192,5 +193,26 @@ final class BackupTests {
         eq(ins2.status(), 200, ins2);
         Http.Res e = Http.call("POST", "/api/backup/import", J.obj("token", ins2.json().get("token")));
         check(e.status() == 400 && !Files.exists(data.getParent().resolve("evil.txt")), e);
+    }
+
+    /** (review 2026-12-11 #9) a backup whose project file is damaged: the others come back, that one is named as unreadable, nothing crashes */
+    private static void damagedProject(Path data) {
+        String bad = ok("/api/projects", J.obj("name", "Damaged in backup", "site", "kling", "folder", "Damage test")).str("id");
+        String fine = ok("/api/projects", J.obj("name", "Fine in backup", "site", "kling")).str("id");
+        J d = ok("/api/backup/export", J.obj("projects", J.arr(bad, fine), "media", false));
+        ZipFiles z = ZipFiles.open(data.resolve(d.str("file")));
+        Map<String, String> files = new LinkedHashMap<>();
+        for (String n : z.names()) files.put(n, n.equals("work/projects/" + bad + ".json") ? "{ not json" : z.text(n));
+        testsupport.helpers.Api.delete("/api/projects/" + bad);
+        testsupport.helpers.Api.delete("/api/projects/" + fine);
+        Http.Res ins = Http.raw("POST", "/api/backup/inspect", ZipFiles.make(files), Map.of("X-Filename", "damaged.zip"));
+        eq(ins.status(), 200, ins);
+        J got = ok("/api/backup/import", J.obj("token", ins.json().get("token")));
+        check(got.get("added").num("projects") == 1 && got.get("unreadable").size() == 1 && got.get("unreadable").get(0).str("id").equals(bad), got);
+        J s = state();
+        check(s.get("projects").any(x -> x.str("id").equals(fine)) && !s.get("projects").any(x -> x.str("id").equals(bad)), s.get("projects"));
+        testsupport.helpers.Api.delete("/api/projects/" + fine);
+        Path left = data.resolve("work/projects/" + bad + ".json");   // the damaged file the import wrote: not for later groups
+        if (Files.exists(left)) delete(left);
     }
 }

@@ -1,6 +1,6 @@
 package pixelstudios.videos;
 
-import pixelstudios.videos.api.ClipViews;
+import pixelstudios.voices.api.ClipViews;
 import java.util.Map;
 
 /** Scenes as the page is told about them. */

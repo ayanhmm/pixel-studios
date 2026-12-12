@@ -3,6 +3,15 @@
 .p3m-tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 6px 12px; cursor: pointer; color: var(--muted); }
 .p3m-tab.on { color: var(--text); border-bottom-color: var(--accent, #6c8cff); }
 .p3m-view { height: 300px; border-radius: 10px; background: repeating-conic-gradient(var(--line) 0 25%, transparent 0 50%) 0 0/16px 16px; position: relative; overflow: hidden; }
+.p3m-view:has(> .p3m-stage) { height: 370px; }
+.p3m-stage { position: absolute; inset: 78px 0 6px; }
+.p3m-view.p3m-stays:has(> .p3m-stage) { position: sticky; bottom: 0; z-index: 3; height: 270px; background-color: var(--panel); border: 1px solid var(--line); }
+.p3m-view.p3m-stays > .p3m-stage { top: 52px; }
+.p3p-pick select { margin-top: 2px; }
+.p3p-part { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin: 6px 0; }
+.p3p-part summary { cursor: pointer; font-weight: 600; }
+.p3p-axis { margin: 8px 0; }
+.p3p-part .p3p-del { margin-top: 4px; }
 .p3m-bones { margin: 6px 0 12px; }
 .p3m-bonetable { border-collapse: collapse; font-size: 13px; }
 .p3m-bonetable th, .p3m-bonetable td { text-align: left; padding: 2px 14px 2px 0; }

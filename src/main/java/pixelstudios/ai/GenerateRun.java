@@ -26,9 +26,6 @@ import java.nio.file.Path;
 import java.nio.file.Files;
 import java.nio.charset.StandardCharsets;
 import java.net.http.HttpResponse;
-import java.net.http.HttpRequest;
-import java.net.http.HttpClient;
-import java.net.URI;
 import java.io.InputStream;
 import java.io.IOException;
 
@@ -37,7 +34,6 @@ public final class GenerateRun {
     private GenerateRun() {}
 
     static final String UA = "PixelStudios/1.0 (local video studio app)";
-    private static final HttpClient CLIENT = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(20)).build();
     record Cand(String name, Path file, Map<String, Object> ref) {}
     public static Resp run(Map<String, Object> owner, boolean isReel, Map<String, Object> card, String key, Map<String, Object> spec, List<Path> temps) throws IOException, InterruptedException {
         String usedSig = Generate.sig(spec);   // (code review 2026-12-02 #14) what it's made from: these settings, even if the card changes meanwhile
@@ -57,7 +53,12 @@ public final class GenerateRun {
             Cand c;
             if (U.str(gen, Keys.KIND).equals("search")) {
                 if (i >= results.size()) break;   // no more results to try
-                c = download(via, results.get(i), temps);
+                try {
+                    c = download(via, results.get(i), temps);
+                } catch (IOException e) {   // (review 2026-12-11) a file that couldn't or mustn't be downloaded is one failed try
+                    attempts.add(U.obj(Keys.NAME, U.str(results.get(i), Keys.NAME), Keys.OK, false, Keys.NOTE, String.valueOf(e.getMessage())));
+                    continue;
+                }
             } else c = fromModel(via, prompt, key, temps);
             Map<String, Object> at = U.obj(Keys.NAME, c.name());
             Path useFile = c.file(), cutFile = null;
@@ -92,7 +93,7 @@ public final class GenerateRun {
         }
         if (chosen == null) {
             if (last == null || U.str(spec, AiKeys.ON_FAIL).equals("fail"))
-                return Resp.err(422, "No try passed for “" + U.str(card, Keys.NAME) + "” (" + prompt + ") ; " + attempts.size() + " tried" + (score.isEmpty() ? "" : ", needing a score of at least " + U.num(score, AiKeys.THRESHOLD)) + "). Change the prompt, lower the score, or allow more tries.");
+                return Resp.err(422, "No try passed for “" + U.str(card, Keys.NAME) + "” (" + prompt + "; " + attempts.size() + " tried" + (score.isEmpty() ? "" : ", needing a score of at least " + U.num(score, AiKeys.THRESHOLD)) + "). Change the prompt, lower the score, or allow more tries.");
             chosen = last; chosenCut = lastCut;
         }
         // keep it in the Catalog, then link the card to it
@@ -159,8 +160,15 @@ public final class GenerateRun {
         if (!url.startsWith("http")) throw new IOException("no file for “" + name + "”");
         Path tmp = Files.createTempFile("pixel-gen-", ext);
         temps.add(tmp);
-        HttpResponse<InputStream> r = CLIENT.send(HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofMinutes(5)).header("User-Agent", UA).GET().build(), HttpResponse.BodyHandlers.ofInputStream());
-        if (r.statusCode() != 200) throw new IOException("“" + name + "” couldn't be downloaded (" + r.statusCode() + ")");
+        // (review 2026-12-11) through the studio's safe download: https only, nothing on this Mac or a private network (but
+        // the API's own server), each redirect checked
+        HttpResponse<InputStream> r;
+        try { r = Net.fetchFile(url, api.server(via), Map.of("User-Agent", UA), Duration.ofMinutes(5)); }
+        catch (IllegalArgumentException e) { throw new IOException("“" + name + "”: " + e.getMessage(), e); }
+        if (r.statusCode() != 200) {
+            r.body().close();   // (review 2026-12-11) let the connection go
+            throw new IOException("“" + name + "” couldn't be downloaded (" + r.statusCode() + ")");
+        }
         Net.copyCapped(r.body(), tmp, 150L * 1024 * 1024, "over 150 MB");
         return new Cand(name, tmp, x);
     }

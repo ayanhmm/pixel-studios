@@ -66,7 +66,7 @@ These need the **3D player** add-on (and the makers inside it).
 | **Build from skeleton** | **Build a prop** | a ready prop (sword, shield, crown, lamp, pillar, throne…) that you change with sliders and colours |
 | | **Build a character** | a person: body, face, skin, hair, clothes |
 | **Draw from scratch** | **Draw a prop** | your own prop from boxes, cylinders, cones, balls and rings; **Sculta** can also cut one shape out of the others. Save it as a 3D thing, or as a recipe that then appears under Build a prop |
-| **Make a 3D movement** | **Build from skeleton** | a walk, run, jump, dodge roll, crouch-walk, sword swing, hit reaction or idle breathing, from sliders |
+| **Make a 3D movement** | **Build from skeleton** | from sliders: raise a hand, wave, point, nod, clap, bow, sit, turn, shrug, pick something up, walk, run, jump, fight and more, or **Pose it yourself**: pick body parts and say where each starts and ends |
 | | **Import a clip file** | a movement from a `.glb` file with the bone names the dialog lists |
 
 A `.glb` you already have goes in with **Add images → Upload files → Choose 3D models**.
@@ -92,6 +92,7 @@ A **rigged** SVG character is an SVG drawing whose moving parts are groups with 
 | `ps-eyes` (or `ps-eye-l` and `ps-eye-r`) | blinks every few seconds | its centre |
 | `ps-mouth-closed` | shown when it isn't speaking | |
 | `ps-mouth-open` | swapped with the closed mouth through each spoken word; give it `style="opacity:0"` so it's hidden in a still picture | |
+| `ps-mouth-a` … `ps-mouth-h`, `ps-mouth-x` | **lip sync** (optional): one mouth for each kind of sound, shown in time with the voice; hide them like the open mouth | |
 | `ps-arm-l`, `ps-arm-r` | wave, and swing while walking | its top (the shoulder) |
 | `ps-leg-l`, `ps-leg-r` | swing while walking | its top (the hip) |
 

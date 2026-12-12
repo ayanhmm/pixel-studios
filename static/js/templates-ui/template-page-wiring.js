@@ -162,6 +162,7 @@ function wireCastPanel(root, st, ro, needs, changed, redraw, ui = TPED, reset = 
       if (t.classList.contains("cc-op")) { if (Number(t.value) < 100) o.opacity = Number(t.value); else delete o.opacity; }
       if (t.classList.contains("cc-faces")) { if (t.value) o.faces = t.value; else delete o.faces; }   // (2026-12-03) faces, not flip
       if (t.classList.contains("cc-talks")) { if (t.value) o.talks = t.value === "yes"; else delete o.talks; }
+      if (t.classList.contains("cc-lipsync")) { if (t.value === "yes") o.lipsync = true; else delete o.lipsync; }   // (2026-12-11) lip sync is opt-in: off unless turned on
       if (t.classList.contains("cc-pose")) { if (t.value) o.pose = t.value; else delete o.pose; }
       if (t.classList.contains("cc-mv-add")) { if (t.value) { o.moves = [...(o.moves || []), t.value]; putBack(m); tidy(); changed(); redraw(); } return; }
       if (t.hasAttribute("data-ccs")) { const b = blockOf(o.block) || blockOf(st.slots.character), sdef = (b?.settings || []).find((x) => x.key === t.dataset.ccs); if (sdef) { o.settings = { ...(o.settings || {}) }; o.settings[sdef.key] = sdef.type === "number" ? Number(t.value) : t.value; } }

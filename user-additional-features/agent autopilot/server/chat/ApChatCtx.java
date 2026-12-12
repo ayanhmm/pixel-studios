@@ -26,9 +26,12 @@ final class ApChatCtx extends ApCtx {
         String capped = moneyCap(c);   // a spending cap reached: free models and ones on this Mac go on (2026-12-09)
         if (capped != null && !capped.equals(U.str(c, AutopilotKeys.CAP_NOTED))) synchronized (ApData.LOCK) { log(c, "note", capped + " Only free models and ones on this Mac from now on."); c.put(AutopilotKeys.CAP_NOTED, capped); save(c); }
         long tokens = estimate(ask.system(), ask.messages(), ask.tools());
-        ApRouter.Result r = ApRouter.call(job, ask, tokens,
-                (kind, text) -> { synchronized (ApData.LOCK) { if (kind.equals("served")) c.put(Keys.MODEL, text.replaceFirst(" · \\d+ ms$", "")); else log(c, kind, text, "job", job); save(c); } },
-                p -> paidOk(c), capped != null ? "never" : choices.paid(), choices.maxSwitches(), check);
+        ApRouter.Notes notes = new ApRouter.Notes() {
+            @Override public void note(String kind, String text) { synchronized (ApData.LOCK) { if (kind.equals("served")) c.put(Keys.MODEL, text.replaceFirst(" · \\d+ ms$", "")); else log(c, kind, text, "job", job); save(c); } }
+            // (review 2026-12-11 #3) every billed answer counts against this chat's caps, the rejected ones too
+            @Override public void used(ApRouter.Pick p, long tokensIn, long tokensOut, double cost) { synchronized (ApData.LOCK) { addUsed(c, tokensIn, tokensOut, cost); } }
+        };
+        ApRouter.Result r = ApRouter.call(job, ask, tokens, notes, p -> usePaid(c), capped != null ? "never" : choices.paid(), choices.maxSwitches(), check);
         if ("paid".equals(r.need())) {
             synchronized (ApData.LOCK) { askPaid(c, r.needPick(), job, tokens, ask.maxTokens()); }
             throw new Wait("needs a yes for a paid model");

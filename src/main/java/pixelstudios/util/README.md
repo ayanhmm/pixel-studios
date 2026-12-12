@@ -11,6 +11,7 @@ Small tools used everywhere. This package uses nothing else in the studio.
 - `FileTypes`: what kind of file a path is.
 - `Fonts`: the Mac fonts the studio draws text in.
 - `Probe`: asks `ffprobe` about a media file.
+- `ImageTool`: a picture's size, and saving it again as JPEG or PNG, shrunk. macOS's `sips` on the Mac; Java's ImageIO (with `ffmpeg` for WebP and HEIC) where `sips` is missing.
 - `Ranges`: whether a number is in its range.
 
 ## Depends on
@@ -23,4 +24,4 @@ No other package of the studio.
 
 ## Tests
 
-No tests of its own. It is exercised by all the other tests.
+`ImageToolTest` (in `src/test/java/pixelstudios/util/`, run with `src/test/run.sh unit`) checks `ImageTool`'s ImageIO way. The rest is exercised by all the other tests.

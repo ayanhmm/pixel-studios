@@ -8,7 +8,7 @@ What each request about a JSON document does.
 
 ## Depends on
 
-`http`, `imports`, `imports.api`, `imports.validation`, `projects.validation`, `store`, `util`, `videos`.
+`http`, `imports`, `imports.api`, `imports.validation`, `store`, `util`, `videos`, `videos.validation`.
 
 ## Used by
 

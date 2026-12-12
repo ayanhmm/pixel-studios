@@ -44,7 +44,7 @@ const M3D = [
     { k: "prop", ic: "🧱", t: "Draw a prop", d: "Boxes, cylinders, cones, balls and rings, placed and coloured by you. Save it as a 3D thing, or as a recipe to use again.", kids: m3dProp("prop", "draw") }] },
   { k: "movement", ic: "🎞", t: "Make a 3D movement", d: "How a 3D character moves: a walk, a jump, a sword swing…", kids: [
     { k: "skeleton", ic: "🦴", t: "Build from skeleton", d: "Pick a kind of movement and set it up with sliders.", kids: [
-      { k: "maker", ic: "🎞", t: "Pixel Studios 3D movements maker", d: "Walk, run, jump, dodge roll, crouch-walk, sword swing, hit reaction, idle breathing. Based on BoneDry.", needs: ["3d-player", "movement-maker"], run: () => m3dPlayer().makeMovement({ mode: "make" }) }] },
+      { k: "maker", ic: "🎞", t: "Pixel Studios 3D movements maker", d: "Wave, point, clap, sit, bow, turn, raise a hand, walk, run, jump and more, or pose it yourself. Walking and fighting: Based on BoneDry.", needs: ["3d-player", "movement-maker"], run: () => m3dPlayer().makeMovement({ mode: "make" }) }] },
     { k: "import", ic: "⬆", t: "Import a clip file", d: "A .glb animation from your Mac, fitted onto your 3D character.", needs: ["3d-player", "movement-maker"], run: () => m3dPlayer().makeMovement({ mode: "import" }) }] },
 ];
 function model3dDialog(path = []) {
