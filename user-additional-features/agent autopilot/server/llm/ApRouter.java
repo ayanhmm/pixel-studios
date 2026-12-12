@@ -155,11 +155,10 @@ public final class ApRouter {
                 if (bad.startsWith("resting") && left > 0 && left <= SHORT_WAIT_MS) shortest = Math.min(shortest, left);
                 why.add(label(p) + ": " + bad); continue;
             }
-            if (p.paid()) {
-                if (paidMode.equals("never")) { why.add(label(p) + ": paid models are switched off"); continue; }
-                if (!paidMode.equals("allowed") && !gate.allowed(p)) return new Result(null, null, null, "paid", p);
-            }
+            if (p.paid() && paidMode.equals("never")) { why.add(label(p) + ": paid models are switched off"); continue; }
             if (attempts >= maxSwitches) { why.add("stopped after " + maxSwitches + " tries"); break; }
+            // asked last, just before the call: the gate may use up a one-time yes (ApSpending.usePaid)
+            if (p.paid() && !paidMode.equals("allowed") && !gate.allowed(p)) return new Result(null, null, null, "paid", p);
             if (tried != null) notes.note("switch", "Switched from " + label(tried) + " to " + label(p) + ": " + why.get(why.size() - 1).replaceFirst("^[^:]*: ", ""));
             attempts++;
             tried = p;

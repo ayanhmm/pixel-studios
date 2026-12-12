@@ -14,11 +14,19 @@ import java.util.Map;
 public final class ApSpending {
     private ApSpending() {}
 
-    static boolean paidOk(Map<String, Object> c) {
+    /**
+     * May the router call this paid model now? The router asks just before each paid call it makes, so "Allow once" is
+     * used up here, by that one call, whether it then answers, fails or is rejected (Ayan's review 2026-12-11: once means
+     * one paid call; a second paid model in the same turn asks again).
+     */
+    static boolean usePaid(Map<String, Object> c) {
         if (U.truthy(c, AutopilotKeys.PAID_CHAT)) return true;
-        // (review 2026-12-11) "Allow once" is used up only by a paid answer that is kept (count), not by a paid model that
-        // then fails or is rejected, so the router can still try the next one
-        return U.truthy(c, AutopilotKeys.PAID_ONCE);
+        synchronized (ApData.LOCK) {
+            if (!U.truthy(c, AutopilotKeys.PAID_ONCE)) return false;
+            c.put(AutopilotKeys.PAID_ONCE, false);
+            save(c);
+            return true;
+        }
     }
 
     static void askPaid(Map<String, Object> c, ApRouter.Pick p, String job, long tokensIn, int maxOut) {
@@ -40,7 +48,6 @@ public final class ApSpending {
     static String money(double v) { return String.format(java.util.Locale.ROOT, v > 0 && v < 0.01 ? "%.4f" : "%.2f", v); }
 
     static void count(Map<String, Object> c, ApRouter.Result r) {
-        if (r.pick().paid()) c.put(AutopilotKeys.PAID_ONCE, false);   // the paid answer "Allow once" was for
         Map<String, Object> u = U.map(c.get(AutopilotKeys.USAGE));
         double cost = (r.answer().tokensIn() * U.num(r.pick().model(), AutopilotKeys.PRICE_IN) + r.answer().tokensOut() * U.num(r.pick().model(), AutopilotKeys.PRICE_OUT)) / 1_000_000.0;
         u.put(AutopilotKeys.TOKENS_IN, (long) U.num(u, AutopilotKeys.TOKENS_IN) + r.answer().tokensIn());

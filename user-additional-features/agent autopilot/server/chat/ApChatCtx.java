@@ -28,7 +28,7 @@ final class ApChatCtx extends ApCtx {
         long tokens = estimate(ask.system(), ask.messages(), ask.tools());
         ApRouter.Result r = ApRouter.call(job, ask, tokens,
                 (kind, text) -> { synchronized (ApData.LOCK) { if (kind.equals("served")) c.put(Keys.MODEL, text.replaceFirst(" · \\d+ ms$", "")); else log(c, kind, text, "job", job); save(c); } },
-                p -> paidOk(c), capped != null ? "never" : choices.paid(), choices.maxSwitches(), check);
+                p -> usePaid(c), capped != null ? "never" : choices.paid(), choices.maxSwitches(), check);
         if ("paid".equals(r.need())) {
             synchronized (ApData.LOCK) { askPaid(c, r.needPick(), job, tokens, ask.maxTokens()); }
             throw new Wait("needs a yes for a paid model");
