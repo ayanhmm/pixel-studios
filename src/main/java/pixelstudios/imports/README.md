@@ -14,7 +14,7 @@ Turns one JSON document into a video or a whole project, and writes a video out 
 
 ## Depends on
 
-`addons`, `ai`, `catalog`, `config`, `http`, `imports.api`, `instructions`, `projects.validation`, `scenes`, `scenes.validation`, `store`, `templates`, `util`, `videos`, `voices`.
+`addons`, `ai`, `catalog`, `config`, `http`, `imports.api`, `instructions`, `projects.validation`, `scenes`, `scenes.validation`, `store`, `templates`, `util`, `videos`, `videos.validation`, `voices`.
 
 ## Used by
 

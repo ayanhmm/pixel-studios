@@ -16,7 +16,7 @@ Checks each request about a video before anything is changed.
 
 ## Used by
 
-`videos.service`, `web`.
+`imports`, `imports.service`, `videos.service`, `web`.
 
 ## Tests
 
