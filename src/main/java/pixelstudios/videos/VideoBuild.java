@@ -67,6 +67,10 @@ public final class VideoBuild {
      * sound gets silence.
      */
     public static void build(List<Part> parts, int[] wh, Path dst) { build(parts, wh, dst, null); }
+    /** A clip's whole length: as recorded, else measured from its file (never the 1 s guess, which made the mix, the
+     *  closing fade and the progress bar far too short). */
+    static double fullLength(Part p) { return p.duration() > 0 ? p.duration() : Math.max(0.1, Probe.duration(p.src())); }
+
     /** As above, then mixes the video's audio tracks (Library.mix) into the joined sound. */
     static void build(List<Part> parts, int[] wh, Path dst, Map<String, Object> audio) { build(parts, wh, dst, audio, null); }
     /** onTime: told how many seconds of the finished video are made so far, as ffmpeg goes (for a progress bar). */
@@ -80,7 +84,7 @@ public final class VideoBuild {
         AddOns.Watermarks marks = AddOns.watermarks();   // without it a build is made without them (and says so)
         for (int i = 0; i < parts.size(); i++) {
             Part p = parts.get(i);
-            double full = p.duration() > 0 ? p.duration() : Math.max(0.1, Probe.duration(p.src()));
+            double full = fullLength(p);
             double s0 = Math.min(p.start(), Math.max(0, full - 0.3)), s1 = p.end(full), sp = p.speed();
             double d = p.length(full);   // its length in the finished video
             // the clip's edit (trim, cuts from the middle, speed) first, then crop and fit
@@ -115,7 +119,7 @@ public final class VideoBuild {
         for (int i = 0; i < parts.size(); i++) f.append("[v").append(i).append("][a").append(i).append(']');
         f.append("concat=n=").append(parts.size()).append(":v=1:a=1[v][a]");
         double total = 0;
-        for (Part p : parts) total += p.length(p.duration() > 0 ? p.duration() : 1);
+        for (Part p : parts) total += p.length(fullLength(p));   // (review 2026-12-11 #8) the same length each clip is cut to, not 1 s for an unrecorded one
         String mix = AudioMix.mix(audio, total, silent, extra);
         if (mix != null) f.append(';').append(mix);
         cmd.addAll(silent);

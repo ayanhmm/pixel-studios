@@ -1,0 +1,21 @@
+# Unit tests: the Catalog
+
+Tests the Catalog's classes directly, with no running studio.
+
+## Classes
+
+- `SoundTriggersTest`: sound effects' trigger words in English and Hindi, and the effects a scene's spoken words suggest (2026-12-11).
+
+Sub-packages: `validation` (the Catalog's checks).
+
+## Depends on
+
+`catalog`, `store`, `testsupport.helpers`, `util`.
+
+## Used by
+
+`testsupport.unit`.
+
+## Tests
+
+These are unit tests. Run them with `src/test/run.sh unit`; `testsupport.unit.UnitGroups` calls them. The code they test is in `src/main/java/pixelstudios/catalog/`.

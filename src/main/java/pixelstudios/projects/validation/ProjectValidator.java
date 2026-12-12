@@ -26,21 +26,12 @@ public final class ProjectValidator {
         out.addAll(List.of("source_url", "credit"));
         return out;
     }
-    public static final int MAX_PROJECT_NAME = 80, MAX_PROJECT_TEXT = 5000, MAX_TITLE = 200, MAX_SCRIPT = 100_000;
+    public static final int MAX_PROJECT_NAME = 80, MAX_PROJECT_TEXT = 5000;
 
     /** A project's name and text settings, as far as they're sent: the problem, or null. */
     public static String projectError(Map<String, Object> body) {
         if (body.get(Keys.NAME) != null && (!(body.get(Keys.NAME) instanceof String s) || s.strip().length() > MAX_PROJECT_NAME)) return "Names are at most " + MAX_PROJECT_NAME + " characters";
         for (String k : projectText()) if (body.get(k) != null && (!(body.get(k) instanceof String v) || v.length() > MAX_PROJECT_TEXT)) return k + " must be text (at most 5,000 characters)";
-        return null;
-    }
-
-    /** A video's title (1 to 200 characters; a new one's may be left blank: "Untitled reel") and script (at most 100,000), as far as they're sent: the problem, or null. */
-    public static String reelTextError(Map<String, Object> body, boolean isNew) {
-        if (body.containsKey(Keys.TITLE) && !(isNew && (body.get(Keys.TITLE) == null || "".equals(U.str(body, Keys.TITLE).strip())))
-                && (!(body.get(Keys.TITLE) instanceof String t) || t.isBlank() || t.length() > MAX_TITLE)) return "The title must be text of 1 to 200 characters";
-        if (body.get(Keys.SCRIPT) != null && !(body.get(Keys.SCRIPT) instanceof String)) return "The script must be text";
-        if (U.str(body, Keys.SCRIPT).length() > MAX_SCRIPT) return "The script is over 100,000 characters";
         return null;
     }
 

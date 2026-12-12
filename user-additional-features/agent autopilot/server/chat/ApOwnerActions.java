@@ -49,8 +49,11 @@ public final class ApOwnerActions {
     }
 
     public static void stop(Map<String, Object> c) {
-        STOP.add(U.str(c, Keys.ID));
+        // (review 2026-12-11 #5) only a running turn reads STOP and clears it: marking an idle or waiting chat made its next
+        // message stop at once
+        if (running.equals(U.str(c, Keys.ID))) STOP.add(U.str(c, Keys.ID));
         QUEUE.remove(U.str(c, Keys.ID));
+        AGAIN.remove(U.str(c, Keys.ID));
         for (Map<String, Object> a : openApprovals(c)) a.put(Keys.STATE, "deny");
         for (Map<String, Object> p : U.maps(c.get(AutopilotKeys.PENDING))) toolResult(c, p, "Stopped by the owner before it ran.");
         c.put(AutopilotKeys.PENDING, new ArrayList<>());

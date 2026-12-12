@@ -20,11 +20,15 @@ if (!(await fetch(base).then((r) => r.ok).catch(() => false))) stop("The studio 
 const file = resolve(out || join(dirname(fileURLToPath(import.meta.url)), "..", "user-data", "looks", model.replace(/[^A-Za-z0-9._-]/g, "-") + ".png"));
 
 const profile = mkdtempSync(join(tmpdir(), "ps-look-"));
-const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--enable-unsafe-swiftshader", "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--enable-unsafe-swiftshader", "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"], detached: true });
 const done = async (code, say) => {
-  chrome.kill();
+  // Chrome runs in its own process group so its helpers stop with it; otherwise they keep writing to the profile.
+  try { process.kill(-chrome.pid, "SIGTERM"); } catch { chrome.kill(); }
   await new Promise((ok) => (chrome.exitCode !== null || chrome.signalCode ? ok() : chrome.once("exit", ok)));
-  rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
+  await new Promise((ok) => setTimeout(ok, 300));
+  // Chrome's helper processes can still be writing into the profile for a moment after it exits (ENOTEMPTY,
+  // 2026-12-11): retry with a pause, and never let a leftover temp folder turn a good picture into a failure.
+  try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch { /* the OS clears tmp */ }
   (code ? console.error : console.log)(say);
   process.exit(code);
 };

@@ -136,8 +136,16 @@ public final class StoreFiles {
     private static void atomicWrite(Path p, String text, boolean priv) throws IOException {
         Files.createDirectories(p.getParent());
         Path tmp = p.resolveSibling(p.getFileName() + ".tmp");
-        try (java.nio.channels.FileChannel ch = java.nio.channels.FileChannel.open(tmp, java.nio.file.StandardOpenOption.CREATE,
-                java.nio.file.StandardOpenOption.TRUNCATE_EXISTING, java.nio.file.StandardOpenOption.WRITE)) {
+        java.util.Set<java.nio.file.OpenOption> how = java.util.Set.of(java.nio.file.StandardOpenOption.CREATE,
+                java.nio.file.StandardOpenOption.TRUNCATE_EXISTING, java.nio.file.StandardOpenOption.WRITE);
+        java.nio.file.attribute.FileAttribute<?>[] made = {};
+        if (priv) {   // (review 2026-12-11) owner-only from the moment it exists, not only once it's written
+            Files.deleteIfExists(tmp);   // a leftover from a crash would keep its own permissions
+            how = java.util.Set.of(java.nio.file.StandardOpenOption.CREATE_NEW, java.nio.file.StandardOpenOption.WRITE);
+            if (tmp.getFileSystem().supportedFileAttributeViews().contains("posix"))
+                made = new java.nio.file.attribute.FileAttribute<?>[] { PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")) };
+        }
+        try (java.nio.channels.FileChannel ch = java.nio.channels.FileChannel.open(tmp, how, made)) {
             ch.write(java.nio.ByteBuffer.wrap(text.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
             ch.force(true);   // (code review 2026-12-02 #15) on the disk before it replaces the file
         }

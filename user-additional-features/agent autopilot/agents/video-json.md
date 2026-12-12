@@ -99,6 +99,8 @@ The first position is the rest; the studio hides the others until a movement sho
 
 Read **[templates.md](templates.md)** (the one full guide): slots and blocks, the cast per character and per thing (place, turn, see-through, order, ways in and out with easing, paths that face the way they go, movements during each phase), the template's **📐 Layers** part, per-scene changes and making your own. In a document, a scene names its template by name; templates themselves are made with `POST /api/templates` (not in the video format).
 
+**Motion that reads well (2026-12-11):** one big movement per limb at a time (movements on a part add up, and `moves` and `path.moves` run the whole time); start an action after the way in ends; a walking character's path keeps `y` at 0; use `mode: once` to go somewhere, `pingpong` to pace, `loop` only to go round. The studio already eases every start, end and loop ([templates.md](templates.md) → 4g).
+
 ## A scene's own pictures and layers
 
 A scene's `images` is `{place?, characters?: [up to 20], things?: [up to 30], thing_sizes?: [50–200 % each, 100 = as the template], morphs?, layers?}` (each picture a card or a Catalog image). Characters beyond the template's count are drawn too (more than 3 spread evenly and a little smaller); things beyond the block's count are spread out as best they fit.

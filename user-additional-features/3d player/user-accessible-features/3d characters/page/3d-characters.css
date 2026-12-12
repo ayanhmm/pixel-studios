@@ -8,3 +8,11 @@
 .c3-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
 .c3-pick { display: flex; flex-direction: column; gap: 3px; font-size: 12px; margin: 0; }
 .c3-body input[type=color].c3-col { align-self: flex-start; }
+/* ornaments (2026-12-11) */
+.c3o-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; margin-top: 8px; max-height: 230px; overflow: auto; }
+button.c3o-prop { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; font-size: 12px; overflow: hidden; }
+.c3o-prop img { width: 100%; height: 60px; object-fit: contain; }
+.c3o-prop span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c3o-item { border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; margin-top: 8px; }
+.c3o-item summary { display: flex; align-items: center; gap: 8px; padding: 7px 0; cursor: pointer; }
+.c3o-item summary img { width: 28px; height: 28px; object-fit: contain; }

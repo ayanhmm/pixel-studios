@@ -74,7 +74,9 @@ public final class Builder {
         while (true) {
             Path job = next();
             if (job == null) {
-                synchronized (Builds.WAKE) { try { Builds.WAKE.wait(1000); } catch (InterruptedException e) { return; } }
+                // (review 2026-12-11 #1) an interrupt here is a late stop from watch() for the build that just ended: clear it and
+                // keep waiting; returning would end the builder and leave every later Compile queued until a restart
+                synchronized (Builds.WAKE) { try { Builds.WAKE.wait(1000); } catch (InterruptedException e) { Thread.interrupted(); } }
                 continue;
             }
             String rid = job.getFileName().toString().replaceFirst("\\.json$", "");
@@ -86,8 +88,10 @@ public final class Builder {
             catch (RuntimeException e) { Progress.finish(rid, Builds.stuck != null ? Builds.stuck : String.valueOf(e.getMessage())); }
             catch (Error e) { Progress.finish(rid, "The builder hit an error: " + e); }   // keep the builder going for the next ones
             finally {
-                Thread.interrupted();   // a stuck stop's interrupt doesn't carry over to the next build
-                synchronized (Builds.class) { U.deleteQuietly(job); Builds.current = ""; Builds.currentScene = false; Builds.cancelled = false; Builds.stuck = null; Builds.process = null; }
+                // a stuck stop's interrupt doesn't carry over to the next build. (review 2026-12-11 #1) Cleared inside the lock,
+                // after current is reset: watch() interrupts only while holding it and seeing this build as current, so no
+                // interrupt can land after this point any more.
+                synchronized (Builds.class) { U.deleteQuietly(job); Builds.current = ""; Builds.currentScene = false; Builds.cancelled = false; Builds.stuck = null; Builds.process = null; Thread.interrupted(); }
                 Builds.positions();
             }
         }
@@ -149,7 +153,7 @@ public final class Builder {
         try {
             double[] ends = new double[plan.parts().size()];
             double total = 0;
-            for (int k = 0; k < plan.parts().size(); k++) { VideoBuild.Part pt = plan.parts().get(k); total += pt.length(pt.duration() > 0 ? pt.duration() : 1); ends[k] = total; }
+            for (int k = 0; k < plan.parts().size(); k++) { VideoBuild.Part pt = plan.parts().get(k); total += pt.length(VideoBuild.fullLength(pt)); ends[k] = total; }
             final double whole = total, share = 100.0 / (1 + plan.versions().size());
             Progress.at(rid, plan.stepOf().get(0), "Scene 1 of " + plan.parts().size() + ": starting", 0);
             VideoBuild.build(plan.parts(), Model.SIZES.get(plan.fmt()), out, plan.sound(), (t) -> {

@@ -27,7 +27,7 @@ final class MovementMakerTests {
         Map<String, J> by = Support.by(st.get("addons"), "id");
         check(by.containsKey("movement-maker") && !by.get("movement-maker").truthy("problem"), by.keySet());
         J scripts = by.get("movement-maker").get("scripts");
-        check(scripts.is(List.of("/addons/movement-maker/page/clip-retarget.js", "/addons/movement-maker/page/bonedry-web.js", "/addons/movement-maker/page/movement-maker.js")), scripts);
+        check(scripts.is(List.of("clip-retarget.js", "bonedry-web.js", "gesture-poses.js", "gesture-kinds.js", "pose-yourself.js", "movement-maker.js").stream().map(n -> "/addons/movement-maker/page/" + n).toList()), scripts);
         List<String> served = new ArrayList<>(scripts.strs());
         served.addAll(List.of("/addons/movement-maker/wasm/bonedry.wasm", "/addons/movement-maker/clips/starter-clips.json"));
         for (String u : served) check(Support.status(u) == 200, u);
@@ -42,6 +42,8 @@ final class MovementMakerTests {
         check(Support.status("DELETE", "/api/movements/m3d-clip-run", null) == 400);
         Support.nodeTest(Env.ROOT.resolve("user-additional-features/3d player/user-accessible-features/movement maker/test/frontend/movement_maker_test.mjs"), 180,
                 "the movement maker's importer and generators (no node)");
+        Support.nodeTest(Env.ROOT.resolve("user-additional-features/3d player/user-accessible-features/movement maker/test/frontend/gestures_test.mjs"), 60,
+                "the movement maker's own kinds: raise a hand to pose it yourself (no node)");
 
         PlayerVariant.run(ctx, "alone", List.of(), (studio, state) -> {
             Set<String> ids = Support.set(state.get("addons"), "id");

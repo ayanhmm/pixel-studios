@@ -4,7 +4,7 @@ Whether the fields sent for a project or video can be kept.
 
 ## Classes
 
-- `ProjectValidator`: names and texts, video titles and scripts, extra crop versions.
+- `ProjectValidator`: a project's fields and texts, and its extra crop versions. (Video titles and scripts are checked in `videos.validation`.)
 - `ProjectBodyValidator`: every check of a New project or Edit project request, in order.
 - `ProjectLayoutValidator`: the left menu's folder names and the projects in them.
 - `ToProjectValidator`: whether a request to move a video's card to its project makes sense.
@@ -15,7 +15,7 @@ Whether the fields sent for a project or video can be kept.
 
 ## Used by
 
-`imports`, `imports.service`, `projects.service`, `videos.validation`.
+`imports`, `projects.service`.
 
 ## Tests
 

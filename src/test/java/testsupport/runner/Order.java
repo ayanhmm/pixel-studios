@@ -18,10 +18,10 @@ public final class Order {
             "card_lengths", "elements_components", "keys_actions", "compile_stall", "overlaps_crop", "compile_stuck", "faces", "moving_faces", "desk_edit", "carry",
             "camera_when", "library_tags", "scene_elements", "element_carry", "own_only", "off_screen", "cast_hide", "guides", "refused_saves",
             "examples_kept", "web_safety", "damaged_scene", "import_rules", "deep_json", "page_checks", "video_voice_and_layout",
-            "voice_studio", "voice_studio_own_voices", "music_beds", "sound_recipes", "sfxr_text", "abc_tunes", "film_editor", "film_editor_review",
+            "voice_studio", "voice_studio_own_voices", "music_beds", "sound_recipes", "sound_suggestions", "sfxr_text", "abc_tunes", "film_editor", "film_editor_review",
             "film_editor_tracks", "video_doc_voices", "variants", "variants_migrate", "faces_migrate", "addons", "publishing_addon",
             "watermarks_addon", "addons_3d", "movement_types", "tool_only", "bin_sites_and_voices", "bin_thumbnail", "bin_video_card", "delete_in_use", "delete_while_processing", "refused_video_edit", "film_freeze_frame", "film_square_corners", "rotated_video_crop",
             "film_remade_scene", "voice_followers", "voice_piece_removed", "import_own_settings", "import_hindi_names", "import_many_video_cards", "template_copy", "upload_while_scheduled", "delete_while_uploading", "failed_youtube_schedule", "deleted_instagram_post", "no_outside_markup", "model_queue_threads", "lost_post_answer", "cancel_requeued_build", "film_stills", "reprocess_and_thumbnail",
             "addon_start_scripts", "idea_bin_name", "bin_replaced_files", "builder_preview_cleanup", "intro_reduced_motion", "turn_axis", "video_reviews", "cover_field", "one_file", "poses",
-            "cover_maker", "movement_maker", "prop_maker", "sculta_prop_maker", "autopilot", "autopilot_missing_group", "disk_reads", "rate_limit", "unit", "layout_guard", "test_map");
+            "cover_maker", "ornaments", "movement_maker", "prop_maker", "sculta_prop_maker", "autopilot", "autopilot_missing_group", "disk_reads", "rate_limit", "unit", "layout_guard", "test_map");
 }
