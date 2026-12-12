@@ -35,6 +35,10 @@ final class SoundSuggestionsTests {
         // already pinned at that word: not offered again; untimed words: no time
         check(!ok("/api/audio/suggest", J.obj("words", words, "sfx", J.arr(J.obj("audio", cid, "when", "word:2")))).get("suggestions").any(x -> x.str("audio").equals(cid)), "pinned");
         check(!ok("/api/audio/suggest", J.obj("words", J.arr("the", "conch"))).get("suggestions").find(x -> x.str("audio").equals(cid)).has("at"), "no time");
+        // a word the timing model gave no start keeps its place (null start): the conch is still word 2, with its time
+        J gap = J.arr(J.obj("word", "अर्जुन", "start", null), J.obj("word", "ने", "start", 0.8), J.obj("word", "शंख", "start", 1.1));
+        J g = ok("/api/audio/suggest", J.obj("words", gap)).get("suggestions").find(x -> x.str("audio").equals(cid));
+        check(g.num("n") == 2 && g.get("at").is(1.1), g);
         for (Object bad : java.util.List.of(J.obj("words", "conch"), J.obj("words", J.arr(5)), J.obj("words", J.arr(J.obj("word", "x", "start", -2))), J.obj()))
             eq(Calls.post("/api/audio/suggest", bad), 400, bad);
 

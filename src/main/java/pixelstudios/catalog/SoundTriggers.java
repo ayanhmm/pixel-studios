@@ -35,7 +35,7 @@ public final class SoundTriggers {
     static final int HIT_VOLUME = 12;
     /** Endings a spoken word may have after a trigger of 4+ letters (Roman) or 2+ letters (Devanagari): bells, blowing, शंखों. */
     static final List<String> ENDINGS = List.of("s", "es", "ed", "d", "ing", "n", "en", "on", "e", "o");
-    static final List<String> HINDI_ENDINGS = List.of("ों", "ें", "े", "ो", "ा", "ी", "ियाँ", "ियां", "ियों", "ाएं");
+    static final List<String> HINDI_ENDINGS = List.of("ों", "ें", "े", "ो", "ा", "ी", "ियां", "ियों", "ाएं");
 
     record Concept(String id, List<String> match, List<String> words, int volume) {}
     /** An effect's trigger words (as written), the level offered with them, and whether they are its own. */

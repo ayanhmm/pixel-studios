@@ -111,8 +111,9 @@ function sceneTplDialog(r, c, i, base, keep = null) {   // keep: {st, ly, dirty}
   ui.words = words;   // the cast's ⚡ Actions can start on a word
   ui.varMoments = variantMoments(r, c);   // (2026-12-03) its variant changes, as moments to follow
   // (2026-12-11) the words as said, timed by the timing model when its voice has been made (a scene's time: the voice
-  // starts 0.15 s in), for Suggested sounds; word n is the moment word:n, as the render counts them
-  const spoken = c.voice?.words?.length ? c.voice.words.map((w) => ({ word: String(w.word || w.text || ""), start: Math.round((Number(w.start) + 0.15) * 100) / 100 })).filter((w) => Number.isFinite(w.start)) : words;
+  // starts 0.15 s in), for Suggested sounds; word n is the moment word:n, as the render counts them, so a word the
+  // timing model gave no start keeps its place with a null start (dropping it would pin every later sound a word late)
+  const spoken = c.voice?.words?.length ? c.voice.words.map((w) => ({ word: String(w.word || w.text || ""), start: w.start != null && Number.isFinite(Number(w.start)) ? Math.round((Number(w.start) + 0.15) * 100) / 100 : null })) : words;
   const ed = { mode: "scene", id: c.id, st, ro: false, ui, base: t, words, spoken,
     // the video's and project's own pictures (Catalog ids their cards use), for a block's picture settings (2026-12-02)
     ownPics: () => { const seen = new Set(); return cardsOf(r).images.filter((x) => x.library && !seen.has(x.library) && seen.add(x.library)).map((x) => ({ id: x.library, name: x.name })); },

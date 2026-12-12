@@ -90,8 +90,10 @@ function sfxPanel(ed, needs) {
 async function sfxSuggest(box, ed, changed) {
   const list = $(".sfx-sug-list", box);
   if (!list) return;
-  const d = await call("POST", "audio/suggest", { words: ed.spoken, sfx: ed.st.sfx || [] }).catch(() => null);
+  let failed = "";
+  const d = await call("POST", "audio/suggest", { words: ed.spoken, sfx: ed.st.sfx || [] }).catch((e) => { failed = String(e?.message || e || "the request failed"); return null; });
   if (!list.isConnected) return;
+  if (failed) { list.classList.add("muted"); list.textContent = `Couldn't look for suggested sounds: ${failed}`; list.onclick = null; return; }
   const xs = d?.suggestions || [], full = (ed.st.sfx || []).length >= 12;
   list.classList.toggle("muted", !xs.length);
   list.innerHTML = xs.length ? xs.map((x, k) => `<div class="sfx-sug-row" data-k="${k}"><span class="grow">On “${esc(short(x.word, 24))}” <span class="muted">${Number.isFinite(x.at) ? `at ${secs(x.at)} s` : `(word ${x.n + 1})`}</span>: <b>${esc(x.name)}</b> <span class="muted">at ${x.volume} %</span></span>
