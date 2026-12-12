@@ -63,6 +63,47 @@
   };
   PS3D.keyAt = keyAt;
 
+  // (2026-12-11) smooth switches, as on a drawn character (static/js/scene-render/blend.js): a movement that starts, ends
+  // or comes round away from rest would make the model jump. What it is away by is taken off and let back in over
+  // BLEND_SECS, so its own motion is untouched, one that starts and ends at rest is exactly as before, and any time can
+  // be asked for on its own (nothing is remembered between frames).
+  PS3D.BLEND_SECS = 0.25;
+  const ANGLES = ["deg", "swing", "twist", "spin"], FIELDS = [...ANGLES, "across", "up", "scale"];
+  const smooth = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
+  const part = (v, f) => f === "scale" ? (v.scale || 1) - 1 : v[f] || 0;
+  const away = (v, f) => ANGLES.includes(f) ? part(v, f) - 360 * Math.round(part(v, f) / 360) : part(v, f);   // an angle the short way
+  /** One movement step's values at time t, blended; null while it isn't playing. s: {start, delay, lag (its phase in
+   *  seconds), dur, end (Infinity: goes on), loop (false: once, or held), fresh}; at(p): its values at p (0 to 1) of a
+   *  time round. → {v, p} */
+  PS3D.blend = (t, s, at) => {
+    const first = s.start + s.delay + s.lag;   // when its first time round begins
+    // as drawn: one that goes on for ever starts a time round early when it lags, so it's already in step
+    const begin = Math.max(s.start, s.loop && s.end === Infinity && s.lag ? first - s.dur : first);
+    if (t < begin - 1e-9 || t > s.end) return null;
+    const r = Math.min(PS3D.BLEND_SECS, (s.end - begin) / 3), turn = Math.min(PS3D.BLEND_SECS, s.dur / 3);
+    const ends = {};   // its values as a time round begins and ends
+    const edge = (p) => (ends[p] ||= at(p));
+    const sample = (time, leaving = false) => {   // as it is at `time` (leaving: at a loop's seam, the round that's ending)
+      const raw = (time - first) / s.dur, n = Math.floor(raw + (leaving ? -1e-7 : 1e-7));
+      const p = s.loop ? Math.max(0, Math.min(1, raw - n)) : Math.max(0, Math.min(1, raw)), v = at(p), out = {};
+      for (const f of FIELDS) out[f] = part(v, f);
+      const since = (raw - n) * s.dur;
+      if (s.loop && since < turn && first + n * s.dur > begin + 1e-6) {   // just come round: glide from where the last round ended
+        const jump = {};
+        for (const f of FIELDS) jump[f] = part(edge(1), f) - part(edge(0), f);
+        for (const f of FIELDS) out[f] += away(f === "scale" ? { scale: 1 + jump.scale } : jump, f) * (1 - smooth(since / turn));
+      }
+      return { out, p };
+    };
+    const now = sample(t, t >= s.end - 1e-9), v = now.out;
+    const off = (time, k, leaving) => { const e = sample(time, leaving).out; for (const f of FIELDS) v[f] -= away({ ...e, scale: 1 + e.scale }, f) * k; };
+    const inK = (begin > 0.02 || (s.fresh && begin > -0.02)) && t < begin + r ? 1 - smooth((t - begin) / r) : 0;
+    const outK = s.end !== Infinity && t > s.end - r ? smooth((t - (s.end - r)) / r) : 0;
+    if (inK) off(begin, inK, false);
+    if (outK) off(s.end, outK, true);
+    return { v: { ...v, scale: 1 + v.scale }, p: now.p };
+  };
+
   // the kinds a movement step can have, as a value at time t: [turn in degrees, move across (% of the height), move up, scale, spin]
   const KINDS = {
     swing: (a, p) => ({ deg: 12 * a * Math.sin(p * 2 * Math.PI), dur: 1.2 }),

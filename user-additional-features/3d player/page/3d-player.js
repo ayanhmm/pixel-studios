@@ -114,7 +114,9 @@ function p3Plan(c) {
     // what moves the legs without being a walk (a kick, a kneel) waits until it has walked in
     if (walking && when === "always" && m.from == null && !p3IsWalk(ms.steps) && (ms.steps || []).some((s) => /^(leg|shin|foot)-/.test(s.part))) time.start = Math.max(time.start, arrive);
     const once = moment || (m.once ?? ms.once);
-    add(ms.steps || [], m.speed || 1, m.amount ?? 1, { ...time, ...(once ? { once: true } : {}), ...(moment ? { end: time.start + Math.max(0.2, ...(ms.steps || []).map((s) => (Number(s.duration) || 1.2) / (Number(m.speed) || 1))) } : {}) });
+    // an action lasts until its last step is done, with that step's delay and phase, as drawn (actionSecs)
+    const lasts = (s) => { const d = (Number(s.duration) || (s.kind === "show" ? 1.5 : PS3D.parts.KINDS[s.kind]?.(1, 0).dur || 1.2)) / ((Number(s.speed) || 1) * (Number(m.speed) || 1)); return (Number(s.delay) || 0) + ((Number(s.phase) || 0) % 1) * d + d; };
+    add(ms.steps || [], m.speed || 1, m.amount ?? 1, { ...time, ...(once ? { once: true } : {}), ...(m.fresh ? { fresh: true } : {}), ...(moment ? { end: time.start + Math.max(0.2, ...(ms.steps || []).map(lasts)) } : {}) });
     heard(ms.steps, m.sfx, time.start, (Number(ms.steps?.[0]?.duration) || 1.2) / (Number(m.speed) || 1), m.once ?? ms.once);
   });
   return { steps, sounds, said: c.speaks && on("talk") ? said : [], opts: { ...(on("idle") ? {} : { idle: false }), ...(on("blink") ? {} : { blink: false }) } };
@@ -157,7 +159,13 @@ async function p3Play(box, pic, moves, motion = "talk") {
       if (box._p3 !== live) return st.dispose();
       live.stage = st; if (live.set) st.set(live.set);
       PS3D.orbit(host, live.view, () => st.set(live.view), { after: box });   // (the box is a 9:16 frame: sliders inside it were cut off)
-      const tick = () => { if (box._p3 !== live || !host.isConnected) { st.dispose(); return; } const t = (performance.now() - live.t0) / 1000; st.seek(live.again ? t % live.again : t); requestAnimationFrame(tick); };
+      const tick = () => {
+        if (box._p3 !== live || !host.isConnected) { st.dispose(); return; }
+        const t = (performance.now() - live.t0) / 1000, now = live.again ? t % live.again : t;
+        st.seek(now);
+        host.style.opacity = live.again ? Math.max(0, Math.min(1, (live.again - now) / 0.2, t < live.again ? 1 : now / 0.2)) : 1;   // starting over: fades out and in, no snap
+        requestAnimationFrame(tick);
+      };
       requestAnimationFrame(tick);
     }).catch((e) => { host.textContent = "This model couldn't be shown: " + String(e?.message || e).slice(0, 160); });
   }

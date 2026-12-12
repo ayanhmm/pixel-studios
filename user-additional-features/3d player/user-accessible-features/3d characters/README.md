@@ -18,6 +18,29 @@ Skin textures (young, middle-aged, old; African, Asian, Caucasian; female, male)
 4 proxy bodies (lighter or muscular), 17 clothes and shoes: all picked from MakeHuman's CC0 packs into `user-data/makehuman-source/packs/<pack>/`.
 Drop another MakeHuman clothes or hair folder there and the builder offers it (`tools/wear.py` fits `.mhclo` files). Without the packs a body is plain.
 
+## Ornaments: saved 3D props worn on the character (2026-12-11)
+
+The builder's **Ornaments** tab (`page/ornaments.js`): **＋ Add ornament** picks any saved 3D prop (a 3D thing with no skeleton);
+**Where** is head, face, neck, chest, back, waist, wrist, hand or ankle (**Which side** for the last three); sliders move it, turn it
+and size it. Up to 12. In the spec: `ornaments: [{prop (its picture id), name, at, side: "l"|"r" ("l" is the screen's left),
+x, y, z (right, up, forward, % of the height), rx, ry, rz (degrees), size (1 fits the spot)}]`.
+
+- **Copied into the model, not attached while playing.** The converter (`tools/body_ornaments.py`, `tools/glb_merge.py`) copies the
+  prop's shapes, materials and pictures into the character's `.glb` as a child of one bone. So previews, posters, rendered scenes and
+  a studio without this add-on all show it with no change to the player, and characters without ornaments are made as before. The price:
+  a prop changed later shows only after the character is saved again; the model grows by the prop's size.
+- **Where it starts is measured on that body** (head width, how far the chest comes out, how thick the wrist is, hair height), so the
+  same ornament fits a child and a tall man. A prop you can see through the middle of (a ring, a bangle) goes **round** a neck, waist,
+  wrist or ankle; anything else sits on the surface (at the neck, as a pendant). In a hand a long thing (a sword) points forward;
+  anything else stays upright.
+- **Sliders** move the node in the preview directly (the node keeps what that needs: `extras.psOrnament`); adding one or changing
+  where it is makes the body again, and so does Save.
+- **Remembered places:** saving a character keeps where each prop sat, per spot, in the studio's
+  `user-data/3d-characters/ornament-places.json` (`GET /api/3d-characters/ornament-places`). The same prop added to another character
+  starts there (on the other wrist or ankle: mirrored).
+- A prop that was deleted is left off the body (the build says `missing_ornaments`) but stays listed, so restoring it and saving
+  brings it back.
+
 ## What it needs
 
 - **Python 3 with numpy and Pillow** (`pip3 install numpy pillow`): the converter `tools/make-body.py`. The studio looks for one with numpy
@@ -41,7 +64,8 @@ Drop another MakeHuman clothes or hair folder there and the builder offers it (`
 
 `make-body.py` builds the body; `body_data.py` reads MakeHuman's data, `body_sliders.py` turns sliders into shapes, `body_pieces.py` makes garments and pieces. Loading `make-body.py` still gives every name, so a script of your own can use or replace them.
 
-`python3 make-body.py spec.json out.glb` (spec: `{name, sliders, colors, outfit, outfit_colors, pieces}`; `--catalog` lists the sliders).
+`python3 make-body.py spec.json out.glb` (spec: `{name, sliders, colors, outfit, outfit_colors, pieces, ornaments}`; `--catalog` lists the sliders;
+`--props=file.json` says which `.glb` each ornament's prop is).
 The base mesh is shaped by blending target files (macro weights from the sliders, then each detail slider), the skeleton's joints are found on the
 shaped mesh, the skin weights keep the 4 strongest bones per vertex, the face shapes are written as morph targets, clothes are cut from the body's
 own triangles and pushed out a little, pieces are simple shapes on a bone. Parsed targets are cached in `user-data/cache/`. The spec is also written

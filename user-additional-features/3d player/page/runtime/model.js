@@ -117,6 +117,8 @@
     };
     // morph targets: a name's weight from several shapes at once
     const setMorph = (list, v) => { for (const s of list || []) s.mesh.morphTargetInfluences[s.idx] = Math.max(0, Math.min(1, v)); };
+    // two movements on one face shape: the stronger shows (the later one's start doesn't wipe the earlier's)
+    const raiseMorph = (list, v) => { for (const s of list || []) s.mesh.morphTargetInfluences[s.idx] = Math.max(s.mesh.morphTargetInfluences[s.idx], Math.max(0, Math.min(1, v))); };
     const resetMorphs = () => { for (const m of face.all) if (m.morphTargetInfluences) m.morphTargetInfluences.fill(0); };
     const curl = (part, deg) => { for (const key of groups[part] || (chains[part] ? [part] : [])) for (const b of chains[key]) turnBone(b, curlAt[key], deg * (key.startsWith("thumb") ? 0.6 : 0.95)); };
     const turnBone = (bone, axisWorld, deg) => {   // turn a bone about a world axis at its own joint, on top of how it stands now
@@ -150,7 +152,7 @@
 
     const pose = (t) => {
       things.prepare(state.moves);
-      for (const b of bones) { const r = rest.get(b); b.quaternion.copy(r.q); b.position.copy(r.p); b.scale.copy(r.s); }
+      for (const b of movable) { const r = rest.get(b); b.quaternion.copy(r.q); b.position.copy(r.p); b.scale.copy(r.s); }   // (a prop's named parts too: left as they were, each frame turned them further)
       root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.scale.set(1, 1, 1);
       if (mixer) {
         const name = state.clip || gltf.animations[0].name, clip = clipsByName[name] || gltf.animations[0];
@@ -183,10 +185,10 @@
       for (const m of state.moves) {
         const st = m, a = Number(st.amount ?? 1) * (st.mirror ? -1 : 1), speed = Number(st.speed || 1);
         const start = Number(st.start) || 0;
-        if (t < start || (st.end != null && t > Number(st.end))) continue;
-        if (st.kind === "show") {   // a face position: held while it plays (once: for its duration)
+        if (st.kind === "show") {   // a face position: held while it plays (once: for its duration); a switch, not blended
+          if (t < start || (st.end != null && t > Number(st.end))) continue;
           const from = start + (Number(st.delay) || 0), len = (Number(st.duration) || 1.5) / speed;
-          if (t >= from && (!st.once || t < from + len)) setMorph(String(st.part).startsWith("f-") ? face.units[st.part] : face[SHOW[st.position]], 1);
+          if (t >= from && (!st.once || t < from + len)) raiseMorph(String(st.part).startsWith("f-") ? face.units[st.part] : face[SHOW[st.position]], 1);
           continue;
         }
         if ((st.grown || PS3D.GROWN.test(String(st.part))) && !grown) continue;
@@ -194,14 +196,19 @@
         const k = KINDS[st.kind], keyed = st.kind === "keys" && Array.isArray(st.keys) && st.keys.length;
         if (!k && !keyed) continue;
         const dur = (keyed ? Number(st.duration) || 1.2 : Number(st.duration) || k(a, 0).dur) / speed;
-        let p = (((t - start - (Number(st.delay) || 0)) / dur) - (Number(st.phase) || 0));
-        p = (st.once || st.hold) && p >= 1 ? 1 : p - Math.floor(p);   // (hold: a turn to an angle that stays)
-        const v = keyed ? { deg: keyAt(st.keys, p, "deg", st.hold) * a, swing: keyAt(st.keys, p, "swing", st.hold) * a, twist: keyAt(st.keys, p, "twist", st.hold) * a, across: keyAt(st.keys, p, "x") * a, up: -keyAt(st.keys, p, "y") * Number(st.amount ?? 1) } : k(a, p);   // (#34: x mirrored and scaled, y scaled, as drawn)
-        const part = String(st.part || "");
-        if (part === "belt" || part === "collar") { if ((v.deg || 0) >= 0.5) wear[part] = true; continue; }
+        const part = String(st.part || ""), face_ = part.startsWith("f-");
+        const at = (p) => keyed ? { deg: keyAt(st.keys, p, "deg", st.hold) * a, swing: keyAt(st.keys, p, "swing", st.hold) * a, twist: keyAt(st.keys, p, "twist", st.hold) * a, across: keyAt(st.keys, p, "x") * a, up: -keyAt(st.keys, p, "y") * Number(st.amount ?? 1) }   // (#34: x mirrored and scaled, y scaled, as drawn)
+          : face_ ? { deg: 100 * Math.min(1, Math.abs(a)) * Math.sin(p * Math.PI) } : k(a, p);
+        // when it plays, and its values with the way in and out blended (face-and-keys.js). hold: a turn to an angle that
+        // stays, also after its time, as drawn
+        const now = PS3D.blend(t, { start, delay: Number(st.delay) || 0, lag: ((Number(st.phase) || 0) % 1) * dur, dur,
+          end: st.end == null || st.hold ? Infinity : Number(st.end), loop: !(st.once || st.hold), fresh: !!st.fresh }, at);
+        if (!now) continue;
+        const { v, p } = now;
+        if (part === "belt" || part === "collar") { if ((at(p).deg || 0) >= 0.5) wear[part] = true; continue; }   // (on or off: not blended)
         if (part === "scarf") { if (keyed) scarfed = { st, p }; continue; }
         if (part === "cigarette") { if (keyed) burning = { st, p, dur, begin: start + (Number(st.delay) || 0) }; continue; }
-        if (part.startsWith("f-")) { setMorph(face.units[part], keyed ? Math.abs(v.deg || 0) / 100 : Math.min(1, Math.abs(a)) * Math.sin(p * Math.PI)); continue; }   // a face shape: how much
+        if (face_) { raiseMorph(face.units[part], Math.abs(v.deg || 0) / 100); continue; }   // a face shape: how much
         if ((part === "body" || part === "whole") && st.axis && (keyed || st.kind === "spin")) {   // (2026-12-09) a turn about an axis: round, forward (tips forward or back), sideways (over to a side)
           const turnBy = (v.deg || 0) + (v.spin || 0);
           if (st.axis === "forward") pitch += turnBy; else if (st.axis === "sideways") roll += turnBy; else spin += turnBy;
@@ -213,7 +220,7 @@
         if (part === "whole") { up += v.up || 0; across += v.across || 0; scale *= v.scale || 1; spin += v.spin || 0; if (v.deg) spin += v.deg; continue; }
         const bone = joints[part] || named[part];
         if (bone) { turn(bone, Z, -(v.deg || 0) - (v.spin || 0)); turn(bone, X, v.swing || 0); twist(bone, v.twist || 0); }
-        else if (part === "mouth" || part === "mouth-open") setMorph(face.mouth, Math.abs(v.deg || v.scale - 1 || 0) / 10);
+        else if (part === "mouth" || part === "mouth-open") raiseMorph(face.mouth, Math.abs(v.deg || v.scale - 1 || 0) / 10);
       }
       soften(push, X, Z);
       // talking: the mouth opens and shuts while a word is said (a seeded rhythm, about 7 openings a second)

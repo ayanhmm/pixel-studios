@@ -11,6 +11,7 @@ The interfaces the routes call, and the names and fixed lists every layer shares
 - `AgentGuideService`: the guide for AI agents.
 - `ToolGroup`: a permission group of tools, and the list of all of them.
 - `AutopilotKeys`: the names of the add-on's fields in saved JSON, requests and replies.
+- `ChatPause`: thrown to pause a chat until the owner answers; a tool's own error handling lets it through.
 
 ## Depends on
 

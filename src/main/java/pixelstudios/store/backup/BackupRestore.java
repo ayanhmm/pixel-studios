@@ -171,9 +171,10 @@ public final class BackupRestore {
 
             if (importedTemplates) Templates.reload();   // your own blocks and templates from the backup (ones with the same file are skipped)
             // into memory, the way startup reads them
-            for (String pid : newProjects) {
+            List<Object> unreadable = new ArrayList<>();   // (review 2026-12-11 #9) a project whose file couldn't be read isn't added
+            for (String pid : List.copyOf(newProjects)) {
                 Map<String, Object> pj = StoreFiles.readJson(Store.projectPath(pid));
-                if (pj == null) continue;
+                if (pj == null) { newProjects.remove(pid); unreadable.add(U.obj(Keys.ID, pid, Keys.NAME, U.str(names, pid))); continue; }
                 Store.putProject(pid, U.clean(pj));
                 StoreChanges.touch(Store.projectPath(pid));
             }
@@ -231,7 +232,7 @@ public final class BackupRestore {
             }
             return Resp.ok(U.obj(Keys.ADDED, U.obj(Keys.PROJECTS, (long) newProjects.size(), Keys.VIDEOS, (long) newReels.size(),
                     Keys.WATERMARKS, (long) newMarks.size(), Keys.SITES, (long) newSites.size(), Keys.LIBRARY, (long) newLib.size(), Keys.CATALOG, (long) newCatalog.size(), Keys.CONNECTIONS, conns),
-                    Keys.SKIPPED, skipped));
+                    Keys.SKIPPED, skipped, Keys.UNREADABLE, unreadable));
         } catch (java.util.zip.ZipException e) {
             return Resp.err(400, "That backup file is damaged.");
         }
@@ -252,8 +253,10 @@ public final class BackupRestore {
         List<Object> order = new ArrayList<>(U.list(Store.LAYOUT.get(Keys.ORDER)));
         List<Object> folders = new ArrayList<>(U.list(Store.LAYOUT.get(Keys.FOLDERS)));
         for (String pid : pids) {
+            Map<String, Object> project = Store.PROJECTS.get(pid);
+            if (project == null) continue;   // (review 2026-12-11 #9) its JSON couldn't be read, so it wasn't loaded: no place in the list
             if (!order.isEmpty() && !order.contains(pid)) order.add(pid);
-            if (Store.PROJECTS.get(pid).get(Keys.FOLDER) instanceof String f && !f.isBlank() && !folders.contains(f.trim())) folders.add(f.trim());
+            if (project.get(Keys.FOLDER) instanceof String f && !f.isBlank() && !folders.contains(f.trim())) folders.add(f.trim());
         }
         if (!order.isEmpty()) Store.putLayout(Keys.ORDER, order);
         Store.putLayout(Keys.FOLDERS, folders);
