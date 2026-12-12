@@ -10,10 +10,13 @@ What a tool is, which tools a chat is offered, and what the tool groups share. E
 - `ApRouteTools`: tools that are one studio route.
 - `ApResources`: guides and studio resources as text for a model.
 - `ApDocFixes`: checks and repairs of a video document a model wrote.
+- `ApCatalogMatch`: whole-word and tag matching for Catalog searches (plurals, stop words, scores).
+- `ApVideoWarnings`: a video's ⚠ Warnings worked out on the server, for `video_warnings`, `create_video`, `update_video` and `build_video`.
+- `ApVariantFollowUp`: after a picture's drawing changes, the variants still to change, and one reminder.
 
 ## Depends on
 
-`llm`, `dao`, `api`; the studio's `addons`, `catalog`, `http`, `instructions`, `store`, `store.dao`, `util`, `web`.
+`llm`, `dao`, `api`; the studio's `addons`, `catalog`, `config`, `http`, `instructions`, `store`, `store.dao`, `templates.api`, `util`, `videos.api`, `web`.
 
 ## Used by
 
@@ -21,4 +24,4 @@ What a tool is, which tools a chat is offered, and what the tool groups share. E
 
 ## Tests
 
-`test/AutopilotRouteTools.java`, `test/AutopilotCatalog.java`, `test/AutopilotMissingGroupTests.java`.
+`test/AutopilotRouteTools.java`, `test/AutopilotCatalog.java`, `test/AutopilotFixes.java`, `test/AutopilotMissingGroupTests.java`.

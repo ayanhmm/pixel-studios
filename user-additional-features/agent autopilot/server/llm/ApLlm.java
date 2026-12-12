@@ -1,6 +1,7 @@
 package pixelstudios.addons.autopilot.llm;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.addons.autopilot.api.StopSignal;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Json;
 import pixelstudios.util.Net;
@@ -121,7 +122,18 @@ public final class ApLlm {
                     .method(method, body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8));
             if (body != null) b.header("Content-Type", "application/json");
             h.forEach(b::header);
-            r = CLIENT.send(b.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            // (2026-12-12, Ayan: Stop didn't stop) asked without blocking, so Stop cancels a call that would run for minutes
+            java.util.concurrent.CompletableFuture<HttpResponse<String>> f = CLIENT.sendAsync(b.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            while (true) {
+                if (StopSignal.stopped()) { f.cancel(true); throw new Fail("stopped", 0, "Stopped", 0, null); }
+                try { r = f.get(250, java.util.concurrent.TimeUnit.MILLISECONDS); break; }
+                catch (java.util.concurrent.TimeoutException wait) { /* still waiting: look at Stop again */ }
+                catch (java.util.concurrent.ExecutionException e) {
+                    Throwable c = e.getCause() == null ? e : e.getCause();
+                    if (c instanceof java.net.http.HttpTimeoutException) throw new IOException("timed out after " + timeout + " s");
+                    throw c instanceof IOException io ? io : new IOException(c.getMessage() == null ? c.getClass().getSimpleName() : c.getMessage());
+                }
+            }
             r.headers().map().forEach((k, v) -> { if (!v.isEmpty()) headers.put(k.toLowerCase(Locale.ROOT), v.get(0)); });
         } catch (IOException | IllegalArgumentException e) {
             throw new Fail("network", 0, "Couldn't reach it: " + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()), 0, null);

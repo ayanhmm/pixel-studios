@@ -104,34 +104,54 @@
     const box = $("#ap-main");
     if (!box || AP.renaming) return;
     const c = AP.chat, keepText = $("#ap-input")?.value ?? AP.draft;
-    const scrolled = $("#ap-log"), atEnd = !scrolled || scrolled.scrollHeight - scrolled.scrollTop - scrolled.clientHeight < 40;
-    const working = c && (c.state === "working" || c.queued);
-    box.innerHTML = `<div class="ap-top row between">${c ? `<span class="row ap-title-row">${c.pinned ? `<span aria-label="pinned" data-tip="Pinned: kept at the top">📌</span>` : ""}<b class="ap-title" data-tip="Double-click to rename">${esc(c.title)}</b></span>
+    const scrolled = $("#ap-log"), atEnd = !scrolled || scrolled.scrollHeight - scrolled.scrollTop - scrolled.clientHeight < 40, prevTop = scrolled ? scrolled.scrollTop : 0;
+    const working = c && (c.state === "working" || c.queued), stopping = working && !!c.stopping;
+    const top = c ? `<span class="row ap-title-row">${c.pinned ? `<span aria-label="pinned" data-tip="Pinned: kept at the top">📌</span>` : ""}<b class="ap-title" data-tip="Double-click to rename">${esc(c.title)}</b></span>
         <span class="row" style="gap:6px">${c.model ? `<span class="badge" data-tip="The model that answered last">${esc(c.model)}</span>` : ""}
-          <span class="ap-status ${esc(c.state)}">${working ? `<span class="ap-spin"></span>` : ""}${esc(c.status || c.state)}</span></span>` : `<b>New chat</b><span class="muted" style="font-size:12px">Say what you'd like made.</span>`}</div>
-      <div class="ap-log" id="ap-log">${c ? AP.log.map(entry).join("") : `<div class="ap-hello muted">For example: “Write a 30-second video about why cats purr for Funny Animals, then build it.” It asks before anything you set to Ask me (building and deleting at first).</div>`}</div>
+          <span class="ap-status ${esc(c.state)}">${working ? `<span class="ap-spin"></span>` : ""}${esc(c.status || c.state)}</span></span>` : `<b>New chat</b><span class="muted" style="font-size:12px">Say what you'd like made.</span>`;
+    const logHtml = c ? AP.log.map(entry).join("") : `<div class="ap-hello muted">For example: “Write a 30-second video about why cats purr for Funny Animals, then build it.” It asks before anything you set to Ask me (building and deleting at first).</div>`;
+    // (2026-12-12, Ayan: "stop button not working") the input row and its buttons are drawn once per chat and only changed
+    // when what they show changes: redrawing them every second while a chat works swallowed clicks on Stop
+    const sig = [working ? 1 : 0, stopping ? 1 : 0, c && ["stopped", "failed"].includes(c.state) ? 1 : 0].join("");
+    const cid = c?.id || "";
+    if (box.dataset.cid !== cid || !$("#ap-log", box) || !$("#ap-input", box)) {
+      box.dataset.cid = cid; box.dataset.sig = "";
+      box.innerHTML = `<div class="ap-top row between"></div><div class="ap-log" id="ap-log"></div>
       <button type="button" class="small ap-down" id="ap-down" hidden>↓ Newest</button>
       <div class="ap-slash" id="ap-slash" hidden></div>
-      <div class="ap-input-row"><textarea id="ap-input" rows="2" placeholder="Message Auto-pilot (Enter sends, Shift+Enter for a new line, / for a saved prompt)" aria-label="Message">${esc(keepText)}</textarea>
-        <div class="ap-btns">${working ? `<button type="button" class="ghost" id="ap-stop" data-tip="Stop after the step under way">Stop</button>` : ""}
+      <div class="ap-input-row"><textarea id="ap-input" rows="2" placeholder="Message Auto-pilot (Enter sends, Shift+Enter for a new line, / for a saved prompt)" aria-label="Message"></textarea>
+        <div class="ap-btns"></div></div>`;
+      $("#ap-input", box).value = keepText;
+      const input = $("#ap-input", box);
+      input.oninput = () => { AP.draft = input.value; setDraft(input.value); slashHints(); };
+      input.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } };
+      slashHints();
+    }
+    $(".ap-top", box).innerHTML = top;
+    $("#ap-log", box).innerHTML = logHtml;
+    if (box.dataset.sig !== sig) {
+      box.dataset.sig = sig;
+      const btns = $(".ap-btns", box);
+      btns.innerHTML = `${working ? `<button type="button" class="ghost" id="ap-stop" data-tip="Stop now: a model's answer or a wait ends at once; a tool already running finishes first" ${stopping ? "disabled" : ""}>${stopping ? "Stopping…" : "Stop"}</button>` : ""}
           ${c && ["stopped", "failed"].includes(c.state) ? `<button type="button" class="ghost" id="ap-cont" data-tip="Go on from where it stopped">Continue</button>` : ""}
-          <button type="button" id="ap-send" ${working ? "disabled" : ""}>Send</button></div></div>`;
+          <button type="button" id="ap-send" ${working ? "disabled" : ""}>Send</button>`;
+      $("#ap-send", btns).onclick = send;
+      const stopBtn = $("#ap-stop", btns);
+      // on pointerdown too, so a redraw between press and release can't lose it; shown as Stopping… at once
+      if (stopBtn) stopBtn.onclick = stopBtn.onpointerdown = (e) => { if (e.type === "pointerdown" && e.button !== 0) return; if (stopBtn.disabled) return; stopBtn.disabled = true; stopBtn.textContent = "Stopping…"; apAct("stop"); };
+      $("#ap-cont", btns) && ($("#ap-cont", btns).onclick = () => apAct("continue"));
+      a11y(btns);
+    }
     const lg = $("#ap-log");
-    if (atEnd) { lg.scrollTop = lg.scrollHeight; AP.newBelow = false; } else { if (scrolled) lg.scrollTop = scrolled.scrollTop; if (AP.log.length > (AP.seenLen || 0)) AP.newBelow = true; }
+    if (atEnd) { lg.scrollTop = lg.scrollHeight; AP.newBelow = false; } else { if (scrolled) lg.scrollTop = prevTop; if (AP.log.length > (AP.seenLen || 0)) AP.newBelow = true; }
     AP.seenLen = AP.log.length;
     const down = $("#ap-down"), showDown = () => { const far = lg.scrollHeight - lg.scrollTop - lg.clientHeight > 80; down.hidden = !far; if (!far) AP.newBelow = false; down.textContent = AP.newBelow ? "↓ New messages" : "↓ Newest"; };
     lg.onscroll = showDown; showDown();
     down.onclick = () => { lg.scrollTo({ top: lg.scrollHeight, behavior: "smooth" }); AP.newBelow = false; };
     $$("[data-copy]", box).forEach((b) => b.onclick = () => { const l = AP.log.find((x) => x.n === +b.dataset.copy); if (l) copyToast(l.text, "Copied."); });
-    const input = $("#ap-input");
-    input.oninput = () => { AP.draft = input.value; setDraft(input.value); };
-    input.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } };
-    $("#ap-send").onclick = send;
     const titleEl = $(".ap-title", box);
     // (2026-12-09, Ayan) the title renames on a double-click; Rename, Pin, Export and Delete are in the side panel's This chat
     if (titleEl && c) titleEl.ondblclick = () => renameInline($(".ap-title-row", box), c.id, c.title);
-    $("#ap-stop") && ($("#ap-stop").onclick = () => apAct("stop"));
-    $("#ap-cont") && ($("#ap-cont").onclick = () => apAct("continue"));
     $$("details.ap-step", box).forEach((d) => d.addEventListener("toggle", () => { const n = +d.dataset.n; d.open ? AP.openSteps.add(n) : AP.openSteps.delete(n); }));
     $$(".ap-ask.open", box).forEach((card) => {
       const id = card.dataset.ap;
@@ -143,9 +163,7 @@
         else b.onclick = () => answer(id, b.dataset.how, card);
       });
     });
-    input.addEventListener("input", slashHints);
-    slashHints();
-    a11y(box);
+    a11y($("#ap-log", box)); a11y($(".ap-top", box));
     if (c) drawSide();
   }
   // A button that only acts once held down for a moment (deleting).

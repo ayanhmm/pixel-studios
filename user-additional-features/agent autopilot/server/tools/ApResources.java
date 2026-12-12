@@ -4,6 +4,7 @@ import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import static pixelstudios.addons.autopilot.tools.ApTools.*;
 import static pixelstudios.addons.autopilot.tools.ApDocFixes.*;
 import pixelstudios.util.Keys;
+import pixelstudios.imports.api.ImportKeys;
 import pixelstudios.addons.AddOns;
 import pixelstudios.store.Store;
 import pixelstudios.instructions.Instructions;
@@ -37,7 +38,14 @@ public final class ApResources {
     /** The studio's format guides the writing model may ask for by name, besides video-json.md and rules.md it always gets. */
     public static final List<String> FORMAT_GUIDES = List.of("templates.md", "media.md", "local-models.md", "scripts.md", "lessons.md", "main.md");
 
-    public static String studioResources(String pid) throws IOException {
+    public static String studioResources(String pid) throws IOException { return studioResources(pid, ""); }
+
+    /**
+     * (2026-12-12, Ayan: "not even able to find already existing assets and ends up recreating them") the Catalog pictures
+     * the project's videos already use come first, then the ones that match the brief (ApCatalogMatch), then the rest: the
+     * list stops at 300, and it used to be the first 300 in the Catalog's own order, so a big Catalog hid what fit.
+     */
+    public static String studioResources(String pid, String brief) throws IOException {
         Map<String, Object> st = U.map(api("GET", null, "state").body());
         StringBuilder b = new StringBuilder();
         Map<String, Object> t = U.map(st.get(Keys.TEMPLATES));
@@ -55,7 +63,8 @@ public final class ApResources {
             if (U.maps(p.get(Keys.VOICES)).isEmpty()) b.append("(none: scenes use the project's default voice; leave voice_pick out)\n");
             b.append("This project's cards (characters, places, things): ");
             List<String> cards = new ArrayList<>();
-            for (Map<String, Object> i : U.maps(p.get(Keys.IMAGES))) cards.add(U.str(i, Keys.ID) + " " + U.str(i, Keys.NAME) + " (" + U.str(i, Keys.KIND) + ")");
+            for (Map<String, Object> i : U.maps(p.get(Keys.IMAGES))) cards.add(U.str(i, Keys.ID) + " " + U.str(i, Keys.NAME) + " (" + U.str(i, Keys.KIND)
+                    + (U.truthy(i, Keys.IMAGE) ? "" : i.get(Keys.GEN) instanceof Map ? ", generated at Compile" : ", no picture yet") + ")");
             b.append(cards.isEmpty() ? "none" : String.join("; ", cards)).append("\n");
         }
         b.append("\n## Voice emotions (a scene's emotion)\n").append(String.join(", ", U.map(st.get(Keys.VOICE_EMOTIONS)).keySet())).append("\n");
@@ -77,8 +86,8 @@ public final class ApResources {
         b.append("\n## Movable aspects (named parts a drawing may have)\n").append(String.join(", ", asp)).append("\n");
         b.append("\n## Catalog → Images (Catalog image ids; 3D = a .glb model, rigged = has movable parts, icon = emoji-like, don't use)\n");
         int n = 0;
-        for (Map<String, Object> x : U.maps(st.get(Keys.IMAGES))) {
-            if (n++ >= 300) { b.append("… and more: search_catalog finds them\n"); break; }
+        for (Map<String, Object> x : ranked(st, pid, brief)) {
+            if (n++ >= 300) { b.append("… and more: search_catalog finds them (by words and tags)\n"); break; }
             List<String> flags = new ArrayList<>();
             if (U.truthy(x, Keys.MODEL)) flags.add("3D");
             if (!U.list(x.get(Keys.RIG)).isEmpty()) flags.add("rigged");
@@ -111,6 +120,24 @@ public final class ApResources {
         return b.toString();
     }
 
+    /** Catalog pictures, best for this project and brief first: the ones its cards and its videos' cards use, then by how
+     *  well they match the brief's words, then the rest in the Catalog's order. Hidden ones are left out. */
+    static List<Map<String, Object>> ranked(Map<String, Object> st, String pid, String brief) {
+        java.util.Set<String> used = new java.util.HashSet<>();
+        for (Map<String, Object> p : U.maps(st.get(Keys.PROJECTS))) if (U.str(p, Keys.ID).equals(pid)) for (Map<String, Object> c : U.maps(p.get(Keys.IMAGES))) used.add(U.str(c, Keys.LIBRARY));
+        for (Map<String, Object> r : U.maps(st.get(Keys.REELS))) if (!pid.isBlank() && U.str(r, Keys.PROJECT_ID).equals(pid)) for (Map<String, Object> c : U.maps(r.get(Keys.IMAGES))) used.add(U.str(c, Keys.LIBRARY));
+        List<String> words = ApCatalogMatch.words(brief);
+        List<Map<String, Object>> all = new ArrayList<>();
+        Map<Map<String, Object>, Integer> score = new java.util.IdentityHashMap<>();
+        for (Map<String, Object> x : U.maps(st.get(Keys.IMAGES))) {
+            if (U.truthy(x, Keys.HIDDEN)) continue;
+            all.add(x);
+            score.put(x, (used.contains(U.str(x, Keys.ID)) ? 1000 : 0) + ApCatalogMatch.score(x, words));
+        }
+        all.sort((p, q) -> score.get(q) - score.get(p));   // stable: equal ones keep the Catalog's order
+        return all;
+    }
+
     /** (2026-12-09, Ayan) The owner's own guides as an index only (id, group, title, when to use it): the models get this
      *  and ask for a guide when they need it (read_guide, or the writing model's need_guides), instead of every guide's text. */
     public static String guideIndex() {
@@ -140,12 +167,30 @@ public final class ApResources {
         if (body.containsKey(Keys.BLOCKED)) o.put(Keys.BLOCKED, body.get(Keys.BLOCKED));
         // (2026-12-09, found testing: a model rewrote a draft four times for issues that had default fixes, then never created it)
         int lost = lossy(body).size(), all = U.maps(body.get(Keys.ISSUES)).size();
+        List<String> empty = emptyCards(body);
         Object blk = body.get(Keys.BLOCKED);
         String note = !(blk == null || blk.equals(Boolean.FALSE) || String.valueOf(blk).isBlank()) ? "\nSomething blocks creating it (blocked): fix that first."
                 : all == 0 ? "\nNo issues: it can be created."
                 : (lost > 0 ? "\n" + lost + " issue(s) would leave something out (their problem ends “left out”): fix those with write_video_document (draft_id + fix) unless losing it is fine. " : "\n")
-                  + (all - lost > 0 ? (all - lost) + " issue(s) have a default fix that create_video applies; they don't block creating." : "");
+                  + (all - lost - empty.size() > 0 ? (all - lost - empty.size()) + " issue(s) have a default fix that create_video applies; they don't block creating." : "");
+        // (2026-12-12, Ayan: "so many video generations refer to not existing assets") the default fix for a picture the
+        // video and project don't have adds a card with no picture: the scene is then made without it
+        if (!empty.isEmpty()) note += "\n" + empty.size() + " picture(s) a scene names aren't the video's or project's (" + String.join(", ", empty)
+                + "): the default adds an EMPTY card (no picture), so the scene would be made without it. Before creating, fix the draft (write_video_document draft_id + fix): "
+                + "use a card the project has, a Catalog picture id (search_catalog by name and tags), or a card with Generate settings. After creating, video_warnings shows what's still missing.";
         return part(json(o), Map.of()) + note;
+    }
+
+    /** The names of pictures an import would add as cards with no picture ("“X” isn't one of this video's or project's images", left at add). */
+    public static List<String> emptyCards(Map<String, Object> body) {
+        List<String> out = new ArrayList<>();
+        for (Map<String, Object> i : U.maps(body.get(Keys.ISSUES))) {
+            String pr = U.str(i, Keys.PROBLEM);
+            if (!pr.contains("isn't one of this video's or project's images") || !"add".equals(U.str(i, ImportKeys.CHOSEN).isBlank() ? "add" : U.str(i, ImportKeys.CHOSEN))) continue;
+            int a = pr.indexOf('“'), b = pr.indexOf('”');
+            out.add(a >= 0 && b > a ? pr.substring(a + 1, b) : U.str(i, Keys.ID));
+        }
+        return out;
     }
 
     /** issue id → choice, from a tool's choices_json (empty when missing or unreadable). */

@@ -47,6 +47,8 @@ public final class ApChat {
                 String id;
                 try { id = QUEUE.take(); } catch (InterruptedException e) { return; }
                 running = id;
+                final String cid = id;
+                pixelstudios.addons.autopilot.api.StopSignal.set(() -> STOP.contains(cid));   // (2026-12-12) a model call or a wait ends as soon as Stop is pressed
                 try { turn(id); }
                 catch (RuntimeException e) {
                     synchronized (ApData.LOCK) { Map<String, Object> c = chat(id); if (c != null) { log(c, "error", "Auto-pilot stopped on an error: " + e); finish(c, "failed", "Stopped on an error"); } }
@@ -54,6 +56,7 @@ public final class ApChat {
                 } finally {
                     // (review 2026-12-11 #4) cleared under the lock the owner's actions hold, and a chat they queued while this
                     // turn was ending (an approval answered between finish(…, "waiting") and here) goes back in line
+                    pixelstudios.addons.autopilot.api.StopSignal.clear();
                     synchronized (ApData.LOCK) { running = ""; STOP.remove(id); if (AGAIN.remove(id)) queue(id); }
                 }
             }
@@ -118,7 +121,7 @@ public final class ApChat {
     /** What the page sees of a chat: everything but the model's messages, drafts and snapshots; log items after since. */
     public static Map<String, Object> out(Map<String, Object> c, long since) {
         Map<String, Object> o = new LinkedHashMap<>();
-        for (String k : List.of("id", "title", "state", "status", "created", "updated", "model", "usage", "made", "pinned", "approvals", "page_jobs", "allow", "paid_chat")) if (c.containsKey(k)) o.put(k, c.get(k));
+        for (String k : List.of("id", "title", "state", "status", "created", "updated", "model", "usage", "made", "pinned", "approvals", "page_jobs", "allow", "paid_chat", "stopping")) if (c.containsKey(k)) o.put(k, c.get(k));
         List<Object> log = new ArrayList<>();
         for (Map<String, Object> l : U.maps(c.get(Keys.LOG))) if (U.num(l, AutopilotKeys.N) > since) log.add(l);
         o.put(Keys.LOG, log);
@@ -141,6 +144,7 @@ public final class ApChat {
     }
 
     static void finish(Map<String, Object> c, String state, String status) {
+        c.remove(AutopilotKeys.STOPPING);
         c.put(Keys.STATE, state);
         c.put(Keys.STATUS, status);
         save(c);

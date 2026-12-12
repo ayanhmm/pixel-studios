@@ -2,6 +2,7 @@ package pixelstudios.addons.autopilot.building;
 
 import pixelstudios.addons.autopilot.tools.ApCtx;
 import pixelstudios.addons.autopilot.tools.ApTools;
+import pixelstudios.addons.autopilot.tools.ApVideoWarnings;
 import pixelstudios.util.Keys;
 import pixelstudios.http.Resp;
 import pixelstudios.util.U;
@@ -18,13 +19,14 @@ import java.util.Map;
  * open, ApPageRunner); the rest are routes.
  */
 public final class ApBuildTools extends ApTools.RoutePart {
-    static final ApTools.Tool BUILD = new ApTools.Tool("build_video", "building", "Make the video's scenes on this Mac (voices, generated cards) and compile it. An Auto-pilot page does it (the studio opens a hidden one itself when none is open); the build then waits its turn in the build queue. Check build_status after.", ApTools.schema("video_id", "string", "The video", true));
+    static final ApTools.Tool BUILD = new ApTools.Tool("build_video", "building", "Make the video's scenes on this Mac (voices, generated cards) and compile it. An Auto-pilot page does it (the studio opens a hidden one itself when none is open); the build then waits its turn in the build queue. Check build_status after. It first reads the video's warnings (video_warnings) and isn't started while a scene names a picture that's missing or not shown, or has no template: fix those first, or pass anyway: true when the owner wants it built as it is.", ApTools.schema("video_id", "string", "The video", true, "anyway", "boolean", "true only when the owner wants it built despite its warnings", false));
     static final List<ApTools.RouteTool> ROUTES = List.of(
         ApTools.rt("save_video_copy", "building", "Saved a copy of", "Save a copy of a built video ({what: final | a format id | clip:<scene id>, speed?: 1–3, quiet?}).", "POST", "reels/{video_id}/export", null,
             "video_id", "string", "The video's id", true, "fields", "object", "{what, speed?, quiet?}", true),
         ApTools.rt("render_scene", "building", "Rendered a scene of", "Render one scene on a local renderer (a scene whose maker is a local model).", "POST", "reels/{video_id}/clips/{scene_id}/render", "video",
             "video_id", "string", "The video's id", true, "scene_id", "string", "The scene's id", true, "fields", "object", "Options (optional)", false),
         ApTools.rt("cancel_build", "building", "Cancelled the build of", "Cancel a video's build at any stage.", "DELETE", "builds/{video_id}", null, "video_id", "string", "The video's id", true));
+    static final String ANYWAY = "anyway";
     @Override public List<ApTools.RouteTool> routes() { return ROUTES; }
     @Override public List<ApTools.Tool> tools() { List<ApTools.Tool> l = new ArrayList<>(List.of(BUILD)); l.addAll(super.tools()); return l; }
 
@@ -35,8 +37,13 @@ public final class ApBuildTools extends ApTools.RoutePart {
         String rid = U.str(a, Keys.VIDEO_ID);
         Resp r = ApTools.api("GET", null, "reels", rid);
         if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
+        // (2026-12-12, Ayan: "it should be able to read warnings while creating video") read before building, not after
+        List<ApVideoWarnings.Warning> ws = ApVideoWarnings.of(rid);
+        if (ApVideoWarnings.missing(ws) > 0 && !U.truthy(a, ANYWAY))
+            return ApTools.Out.err("Not started: " + ApVideoWarnings.text(rid) + "Fix these (the scene would be made without them), then build again. Only if the owner wants it built as it is, pass anyway: true.");
+        String warn = ws == null || ws.isEmpty() ? "" : "\n" + ApVideoWarnings.text(rid);
         return new ApTools.Out("Asked for. An Auto-pilot page makes the scenes (voices, generated cards) and compiles the video; "
-                + "when none is open the studio opens a hidden one by itself. Check build_status in a while.", false, null,
+                + "when none is open the studio opens a hidden one by itself. Check build_status in a while." + warn, false, null,
                 U.obj(Keys.KIND, "build", Keys.VIDEO, rid, Keys.TITLE, U.str(U.map(r.body()), Keys.TITLE)));
     }
 }

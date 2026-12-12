@@ -7,6 +7,7 @@ import pixelstudios.addons.autopilot.llm.ApLlm;
 import pixelstudios.addons.autopilot.llm.ApRouter;
 import pixelstudios.addons.autopilot.tools.ApCtx;
 import pixelstudios.addons.autopilot.tools.ApToolOffering;
+import pixelstudios.addons.autopilot.tools.ApVariantFollowUp;
 import pixelstudios.addons.autopilot.tools.ApTools;
 import pixelstudios.addons.autopilot.chat.ApChat.Wait;
 import static pixelstudios.addons.autopilot.chat.ApChat.*;
@@ -37,7 +38,7 @@ final class ApTurn {
             if (stopping(c)) return;
             ApChoices choices = ApChoices.load();
             Map<String, Object> s = choices.all();
-            if (choices.paused()) { synchronized (ApData.LOCK) { finish(c, "waiting", "Paused: turn Pause off, then Continue"); } return; }
+            if (choices.paused()) { paused(c); return; }
             if (!U.maps(c.get(AutopilotKeys.PENDING)).isEmpty()) { if (!runPending(c, ctx, s)) return; continue; }
             synchronized (ApData.LOCK) {
                 for (Object n : U.list(c.get(Keys.NOTES))) U.list(c.get(AutopilotKeys.MESSAGES)).add(U.obj(Keys.ROLE, "user", Keys.TEXT, "(A note from the studio, not the owner) " + n));
@@ -56,6 +57,7 @@ final class ApTurn {
                 synchronized (ApData.LOCK) { if (!w.getMessage().startsWith("needs a yes")) log(c, "note", w.getMessage()); finish(c, openApprovals(c).isEmpty() ? "stopped" : "waiting", openApprovals(c).isEmpty() ? w.getMessage() : "Waiting for you"); }
                 return;
             } catch (IllegalStateException e) {
+                if (stopping(c)) return;   // (2026-12-12) Stop ended the model call: stopped, not failed
                 synchronized (ApData.LOCK) { log(c, "error", e.getMessage()); finish(c, "failed", "No model could answer: see the chat"); }
                 return;
             }
@@ -65,7 +67,11 @@ final class ApTurn {
                 if (a.raw() != null && !a.raw().isEmpty()) { m.put(AutopilotKeys.RAW, a.raw()); m.put(AutopilotKeys.RAW_STYLE, U.str(c, AutopilotKeys.MODEL_STYLE)); m.put(AutopilotKeys.RAW_MODEL, U.str(c, AutopilotKeys.MODEL_ID)); }
                 U.list(c.get(AutopilotKeys.MESSAGES)).add(m);
                 if (!a.text().isBlank()) log(c, "assistant", a.text(), "model", U.str(c, Keys.MODEL));
-                if (a.calls().isEmpty()) { finish(c, "done", "Done"); return; }
+                if (a.calls().isEmpty()) {
+                    String left = ApVariantFollowUp.nudge(c);   // (2026-12-12, Ayan: side views left as they were) once per message
+                    if (left != null) { c.put(Keys.NOTES, new ArrayList<Object>(List.of(left))); log(c, "note", left); save(c); continue; }
+                    finish(c, "done", "Done"); return;
+                }
                 c.put(AutopilotKeys.PENDING, new ArrayList<Object>(a.calls()));
                 save(c);
             }
@@ -80,9 +86,19 @@ final class ApTurn {
     }
 
     /** Runs the waiting tool calls in order; false when one waits for the owner (or the chat stopped). */
+    /**
+     * (2026-12-12, Ayan: "stop/pause button not working") Pause stops a chat before its next step or tool, as Stopped, so
+     * its Continue button shows (it used to wait as "waiting", which has no Continue, so a paused chat could never go on).
+     * The tool calls not run yet stay, and run on Continue.
+     */
+    static void paused(Map<String, Object> c) {
+        synchronized (ApData.LOCK) { log(c, "note", "Paused (Settings → Permissions → Pause). Turn Pause off, then press Continue."); finish(c, "stopped", "Paused: turn Pause off, then Continue"); }
+    }
+
     static boolean runPending(Map<String, Object> c, ApCtx ctx, Map<String, Object> s) {
         for (;;) {
             if (stopping(c)) return false;
+            if (ApChoices.load().paused()) { paused(c); return false; }
             Map<String, Object> call;
             synchronized (ApData.LOCK) {
                 List<Map<String, Object>> pending = U.maps(c.get(AutopilotKeys.PENDING));
@@ -124,7 +140,8 @@ final class ApTurn {
             }
             synchronized (ApData.LOCK) {
                 String edit = U.truthy(call, Keys.EDITED) ? "(The owner changed your input before it ran. It ran with: " + U.cut(Json.write(args), 2000) + ")\n" : "";
-                toolResult(c, call, edit + (out.error() ? "Error: " + out.text() : out.text()));
+                String more = ApVariantFollowUp.after(c, name, args, !out.error());   // (2026-12-12) its side view and other variants follow
+                toolResult(c, call, edit + (out.error() ? "Error: " + out.text() : out.text() + more));
                 log(c, "step", sum, "tool", name, "ok", !out.error(), "detail", U.cut(out.text(), 1500));
                 if (out.made() != null) { U.list(c.get(Keys.MADE)).add(new LinkedHashMap<>(out.made())); }
                 if (out.pageJob() != null) {
