@@ -37,7 +37,7 @@ final class AddonStartTests {
                     return FileVisitResult.CONTINUE;
                 }
                 @Override public FileVisitResult visitFile(Path f, BasicFileAttributes a) throws IOException {
-                    if (!leaveOut.contains(f.getFileName().toString()))
+                    if (!leaveOut.contains(f.getFileName().toString()) && Files.exists(f))   // not a link to nothing (an open Chrome profile has them)
                         Files.copy(f, to.resolve(from.relativize(f)), StandardCopyOption.COPY_ATTRIBUTES);
                     return FileVisitResult.CONTINUE;
                 }

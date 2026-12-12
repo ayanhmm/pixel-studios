@@ -123,7 +123,7 @@ function wireTagEditors(root, known = knownTags) {
 // and move). Every image can have tags (character, place, thing…), and the bar above filters by tag.
 const IMG_TAGS = ["character", "place", "thing", "person", "kid", "elder", "animal", "vehicle", "building", "nature", "city", "village",
   "space", "sky", "sea", "night", "day", "indoor", "outdoor", "science", "food", "prop", "background", "rigged"];
-// A dropdown that filters a list to one tag (images, audio, templates, Template blocks): automatic tags (what a thing
-// is, yours or built in, what a template needs) and your own. TAGF[key] = the tag picked ("" = all); it folds again after
-// picking. tagsOf(x) = all of a thing's tags.
+// A dropdown that filters a list by tags (images, audio, templates, Template blocks): automatic tags (what a thing
+// is, yours or built in, what a template needs) and your own. TAGF[key] = the tags picked ([] = all, each one narrows the
+// list); it stays open while you pick and folds on All. tagsOf(x) = all of a thing's tags.
 const TAGF = {}, TAGF_OPEN = {};

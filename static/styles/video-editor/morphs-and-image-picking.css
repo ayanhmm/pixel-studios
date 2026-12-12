@@ -27,6 +27,11 @@
   display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: var(--bad-bg); border: 1px solid var(--bad-line);
   color: var(--text); box-shadow: 0 8px 24px rgba(0,0,0,.35); opacity: 0; transition: opacity .2s; overflow: visible; z-index: 1000; }
 #errbox.show { opacity: 1; }
+/* (2026-12-12) Closed, it takes no clicks and takes no room: its display:flex above beat the browser's own "a closed pop-up isn't
+   shown", so after it faded it stayed as an invisible box under the top bar that swallowed clicks on the tabs and on the
+   alerts' × there until the page was reloaded. */
+#errbox:not(.show) { pointer-events: none; }
+#errbox[popover]:not(:popover-open) { display: none; }
 #errbox .eb-ic { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--bad); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 13px; }
 #errbox .eb-txt { display: flex; flex-direction: column; gap: 2px; font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
 #errbox .eb-x { flex: none; background: none; border: 0; color: var(--muted); font-size: 18px; line-height: 1; padding: 0 2px; cursor: pointer; }

@@ -1,5 +1,13 @@
 # Status
 
+## 2026-12-12: six fixes in one PR (branch `fix/batch-2026-12-12`, for Ayan to review)
+- Tests `publishing_addon` and `watermarks_addon` no longer copy an add-on's `user-data/` (an open Chrome profile there has links to nothing, like `RunningChromeVersion`); copies skip links to nothing.
+- 🏷 Filter by tag takes several tags (a list shows what has all of them).
+- The error box no longer stays as an invisible layer catching clicks after it fades (alerts' ✕ and the top tabs stopped working until a reload).
+- Lip sync is on by default (Ayan's exception to the opt-in rule, rules.md); default mouth shapes for drawings without the nine lip-sync mouths; a 3D model without mouth shapes drops its jaw.
+- 3D characters built in the maker have 🧍 Edit character in ✎ Edit (Details), like 🎨 Edit drawing.
+- To check on the Mac: the page checks (needs Chrome), a render with lip sync, the error box and tabs after an error.
+
 ## 2026-12-11: the repo is public on GitHub
 - Remote `origin` = https://github.com/ayanhmm/pixel-studios (branch master; up to `718a978` when it was set up, on Ayan's request).
 - Commit only with Ayan's approval; **never push unless he asks in that message**.

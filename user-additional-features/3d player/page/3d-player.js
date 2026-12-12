@@ -85,12 +85,12 @@ function p3Grown(model) {
   return false;
 }
 /** What a scene's 3D character does: its built-in actions and its movements as timed steps. c: {mv (its Movements), tags, said:
- *  [{start, end, mouth?}], speaks, lipsync (true: the mouth takes each sound's shape; else it only opens and shuts), motion (the template's), x, i, start (when its loops begin), delay, enter, walk, grown (p3Grown)}. */
+ *  [{start, end, mouth?}], speaks, lipsync (false: the mouth only opens and shuts; else, by default since 2026-12-12, it takes each sound's shape), motion (the template's), x, i, start (when its loops begin), delay, enter, walk, grown (p3Grown)}. */
 function p3Plan(c) {
   // (2026-12-09) its pose (Catalog → Templates → Poses; the scene's character's, else the picture's) is held first, under its movements
   const pz = typeof poseEntry === "function" ? poseEntry(c.pose || c.mv?.pose, "3d") : null;
   const mv = pz ? { ...(c.mv || {}), custom: [pz, ...(c.mv?.custom || [])] } : c.mv || {}, on = (a) => mv.moves?.[a]?.on !== false, sp = (a) => Number(mv.moves?.[a]?.speed) || 1, am = (a) => mv.moves?.[a]?.amount ?? 1;
-  const said = (c.said || []).map((w) => ({ start: w.start, end: w.end, ...(c.lipsync === true && Array.isArray(w.mouth) && w.mouth.length ? { mouth: w.mouth } : {}) })), s0 = said[0]?.start ?? 0, s1 = said.at(-1)?.end ?? 0, steps = [], sounds = [];
+  const said = (c.said || []).map((w) => ({ start: w.start, end: w.end, ...(c.lipsync !== false && Array.isArray(w.mouth) && w.mouth.length ? { mouth: w.mouth } : {}) })), s0 = said[0]?.start ?? 0, s1 = said.at(-1)?.end ?? 0, steps = [], sounds = [];
   // A movement of the chest, seat or pelvis is marked whole: the player plays none of it on a character that isn't grown up, so
   // it makes no sound there either.
   const heard = (list, sfx, start, cycle, once) => { if ((sfx || []).length && (c.grown || !p3Soft(list))) sounds.push([sfx, { start, cycle: Math.max(0.1, cycle), ...(once ? { iter: 1 } : {}) }]); };

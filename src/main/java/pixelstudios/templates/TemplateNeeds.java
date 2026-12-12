@@ -93,7 +93,7 @@ public final class TemplateNeeds {
                 String badFaces = Facing.error(x.get(TemplateKeys.FACES));
                 if (badFaces != null) return "a character's " + badFaces;
                 if (x.get(Keys.TALKS) != null && !(x.get(Keys.TALKS) instanceof Boolean)) return "a character's talks is true or false (its mouth moves with the words)";
-                if (x.get(Keys.LIPSYNC) != null && !(x.get(Keys.LIPSYNC) instanceof Boolean)) return "a character's lipsync is true or false (true: its mouth takes the shape of each sound; left out or false: it only opens and closes)";
+                if (x.get(Keys.LIPSYNC) != null && !(x.get(Keys.LIPSYNC) instanceof Boolean)) return "a character's lipsync is true or false (left out or true: its mouth takes the shape of each sound; false: it only opens and closes)";
                 if (U.truthy(x, Keys.BLOCK)) { Map<String, Object> b = Templates.block(U.str(x, Keys.BLOCK)); if (b == null || !U.str(b, Keys.KIND).equals("character")) return "a character's block is a Characters block"; }
             }
         }

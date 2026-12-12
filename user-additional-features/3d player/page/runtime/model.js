@@ -122,12 +122,16 @@
     // (2026-12-11, Ayan) lip sync: how open and how round the lips are for each of the nine mouth shapes (Rhubarb's A to
     // H, X at rest), eased into over 60 ms from the shape before; round uses a pucker shape, else the studio's f-mouth-pursing
     const LIP_OPEN = { A: 0, B: 0.12, C: 0.45, D: 0.85, E: 0.5, F: 0.25, G: 0.1, H: 0.35, X: 0 }, LIP_ROUND = { E: 0.45, F: 1 };
+    // (2026-12-12, Ayan: lip sync on by default) a model with no mouth-open face shape opens its jaw bone instead, if it has
+    // one (turned down about its joint, up to 14°), so its mouth still moves with the sounds
+    const jaw = bones.find((b) => /jaw/i.test(b.name) && !/end|tip|_end$/i.test(b.name)), JAW_AXIS = new THREE.Vector3(1, 0, 0);
+    const openMouth = (v) => { if (face.mouth?.length) setMorph(face.mouth, v); else if (jaw && v > 0) turnBone(jaw, JAW_AXIS, 14 * Math.min(1, v)); };
     const lipShape = (dt, cues) => {
       let k = 0;
       for (let j = 0; j < cues.length; j++) if ((Number(cues[j].at) || 0) <= dt) k = j;
       const cur = cues[k].shape, was = k > 0 ? cues[k - 1].shape : "X", f = Math.min(1, (dt - (Number(cues[k].at) || 0)) / 0.06);
       const mix = (m) => (m[was] || 0) + ((m[cur] || 0) - (m[was] || 0)) * f;
-      setMorph(face.mouth, mix(LIP_OPEN));
+      openMouth(mix(LIP_OPEN));
       raiseMorph(face.round || face.units["f-mouth-pursing"], mix(LIP_ROUND));   // raised, so a pursing movement stays
     };
     const resetMorphs = () => { for (const m of face.all) if (m.morphTargetInfluences) m.morphTargetInfluences.fill(0); };
@@ -238,7 +242,7 @@
       for (const w of state.said) if (t >= w.start && t <= w.end) {
         if (Array.isArray(w.mouth) && w.mouth.length) lipShape(t - w.start, w.mouth);   // (2026-12-11, Ayan) lip sync: the shape of each sound
         else { const n = Math.floor((t - w.start) * 7), f = ((t - w.start) * 7) % 1;
-          setMorph(face.mouth, (0.25 + 0.75 * hash(n + Math.round(w.start * 100))) * Math.sin(f * Math.PI)); }
+          openMouth((0.25 + 0.75 * hash(n + Math.round(w.start * 100))) * Math.sin(f * Math.PI)); }
         // (2026-12-03) a slow, soft nod with the words, not a 7-a-second shake: the models have no mouth shapes to show syllables
         if (joints.head) turn(joints.head, X, -1.5 * (0.5 - 0.5 * Math.cos(2 * Math.PI * 2.4 * (t - w.start))) * (0.5 + 0.5 * hash(Math.floor((t - w.start) * 2))));
       }
