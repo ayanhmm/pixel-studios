@@ -30,7 +30,11 @@ public final class ApRouter {
     public record Result(ApLlm.Answer answer, Pick pick, String failure, String need, Pick needPick) {}
 
     /** Told about each switch and skip, for the chat. */
-    public interface Notes { void note(String kind, String text); }
+    public interface Notes {
+        void note(String kind, String text);
+        /** (review 2026-12-11 #3) every answer billed, kept or rejected by check, as counted in the day's usage. */
+        default void used(Pick p, long tokensIn, long tokensOut, double cost) { /* only a chat counts it */ }
+    }
 
     /** Whether a paid model may be used now (the chat's answer to "use a paid model?"). */
     public interface PaidGate { boolean allowed(Pick p); }
@@ -168,7 +172,9 @@ public final class ApRouter {
                 ApLlm.Answer a = callWithKeys(p.provider(), U.str(p.model(), Keys.ID), ask, 300);
                 ApRouterNotes.learn(p.pm(), a.headers());
                 double cost = (a.tokensIn() * U.num(p.model(), AutopilotKeys.PRICE_IN) + a.tokensOut() * U.num(p.model(), AutopilotKeys.PRICE_OUT)) / 1_000_000.0;
-                ApData.addUsage(p.pm(), job, a.tokensIn() > 0 ? a.tokensIn() : tokens, a.tokensOut(), cost);
+                long in = a.tokensIn() > 0 ? a.tokensIn() : tokens;   // a provider that reports no usage: the estimate
+                ApData.addUsage(p.pm(), job, in, a.tokensOut(), cost);
+                notes.used(p, in, a.tokensOut(), cost);
                 ApRouterNotes.clearHits(p.pm());
                 String wrong = check == null ? null : check.apply(a);
                 if (wrong != null) { score(p.pm(), job, false); why.add(label(p) + ": " + wrong); continue; }

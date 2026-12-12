@@ -67,6 +67,9 @@ public final class YouTube {
                     res = Net.request("PUT", session, Map.of("Authorization", "Bearer " + YouTubeSignIn.accessToken(accountId), "Content-Type", "video/mp4",
                             "Content-Range", "bytes " + sent + "-" + end + "/" + total), Net.bytes(chunk), 300);
                 } catch (Net.PubError e) {
+                    // (review 2026-12-11 #7) an expired or revoked sign-in (from accessToken) is said as one, so the channel is
+                    // marked "reconnect"; only a dropped connection counts as a failure to retry
+                    if (e.auth) throw e;
                     res = new Net.Res(503, Map.of(), new byte[0]);
                 }
                 if (res.status() == 200 || res.status() == 201) return U.map(Json.parse(new String(res.body(), StandardCharsets.UTF_8)));
@@ -84,6 +87,7 @@ public final class YouTube {
                         q = Net.request("PUT", session, Map.of("Authorization", "Bearer " + YouTubeSignIn.accessToken(accountId), "Content-Range", "bytes */" + total),
                                 Net.bytes(new byte[0]), 60);
                     } catch (Net.PubError e) {
+                        if (e.auth) throw e;   // (review 2026-12-11 #7) as above
                         continue;
                     }
                     if (q.status() == 200 || q.status() == 201) return U.map(Json.parse(new String(q.body(), StandardCharsets.UTF_8)));

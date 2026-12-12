@@ -130,17 +130,18 @@ public final class Extras {
             Map<String, Object> img = Store.IMAGES.get(U.str(reel, VideoKeys.THUMB_PICK));
             if (img == null) return null;
             try {
-                setThumb(reel, Images.save(Config.ud().resolve(U.str(img, Keys.FILE)), U.str(img, Keys.FILE), "thumbs", U.str(reel, Keys.TITLE), 1280), "pool", null);
-                return Config.ud().resolve(U.str(U.map(reel.get(Keys.THUMB)), Keys.FILE));
+                String f = Images.save(Config.ud().resolve(U.str(img, Keys.FILE)), U.str(img, Keys.FILE), "thumbs", U.str(reel, Keys.TITLE), 1280);
+                synchronized (Store.LOCK) { setThumb(reel, f, "pool", null); }   // (review 2026-12-11 #6) the reel changes under the lock (an upload calls this without it)
+                return Config.ud().resolve(f);
             } catch (IOException | RuntimeException e) { return null; }
         }
         Map<String, Object> tpl = U.map(project.get(Keys.YT_THUMB));
         if (!U.truthy(tpl, Keys.IMAGE)) return null;
         try {
             String f = fromTemplate(reel, project);
-            setThumb(reel, f, "project", null);
+            synchronized (Store.LOCK) { setThumb(reel, f, "project", null); }   // (review 2026-12-11 #6) under the lock, as above
             return Config.ud().resolve(f);
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {   // (review 2026-12-11 #6) any failure is "no thumbnail", never a dead upload
             return null;
         }
     }

@@ -94,7 +94,7 @@ public final class Keys {
     public static final String TIMING_MODEL = "timing_model", TITLE = "title", TO = "to", TOKEN = "token", TOP = "top", TRACK = "track";
     public static final String TRACKS = "tracks", TRANSPARENT = "transparent", TRIM = "trim", TRIM_END = "trim_end", TRIM_OWN = "trim_own";
     public static final String TRIM_START = "trim_start", TWIST = "twist", TYPE = "type", UNSAVED = "unsaved", UPDATED = "updated", URL = "url";
-    public static final String USE = "use", USED = "used", USED_BY = "used_by", USERNAME = "username", USER_DATA = "user_data", V = "v";
+    public static final String UNREADABLE = "unreadable", USE = "use", USED = "used", USED_BY = "used_by", USERNAME = "username", USER_DATA = "user_data", V = "v";
     public static final String VALUE = "value", VALUES = "values", VARIANT = "variant", VARIANTS = "variants", VARIANT_ID = "variant_id";
     public static final String VARIANT_NAME = "variant_name", VERSION = "version", VIA = "via", VIDEO = "video", VIDEOS = "videos";
     public static final String VIDEO_FOLDERS = "video_folders", VIDEO_ID = "video_id", VIDEO_PROJECTS = "video_projects";

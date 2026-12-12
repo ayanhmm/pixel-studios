@@ -19,6 +19,7 @@ import addontests.voicestudio.unit.VoiceStudioServicesTest;
 import addontests.voicestudio.unit.VoiceStudioValidatorsTest;
 import addontests.watermarks.unit.WatermarkServicesTest;
 import addontests.watermarks.unit.WatermarkValidatorTest;
+import pixelstudios.ai.ModelRunnerTest;
 import pixelstudios.catalog.validation.CatalogValidatorsTest;
 import pixelstudios.config.Config;
 import pixelstudios.connections.service.SiteServiceImplTest;
@@ -26,6 +27,7 @@ import pixelstudios.connections.validation.SiteValidatorsTest;
 import pixelstudios.projects.validation.ProjectValidatorsTest;
 import pixelstudios.store.dao.DaoPathsTest;
 import pixelstudios.videos.validation.ProgressReportValidatorTest;
+import pixelstudios.web.FileServingTest;
 import testsupport.helpers.Ctx;
 import testsupport.helpers.Group;
 
@@ -54,6 +56,8 @@ public final class UnitGroups {
             CatalogValidatorsTest.run();
             ProjectValidatorsTest.run();
             ProgressReportValidatorTest.run();
+            FileServingTest.run();
+            ModelRunnerTest.run();
             AutopilotUnitTests.run();
             CoverTemplatesTest.run();
             CoverValidatorsTest.run();
