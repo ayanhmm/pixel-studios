@@ -39,6 +39,16 @@
     if (!player?.retargetClip) throw new Error("The movement maker add-on isn't installed. Contact the app administrator to get it.");
     const m = ((await call("GET", "state")).images || []).find((x) => x.id === s.model);
     if (!m?.model) throw new Error("That 3D character isn't there any more.");
+    const own = !s.file && player.stepKinds?.[s.kind];
+    const save = async (steps, once, from) => {
+      const d = await call("POST", "movements", { name: j.title, description: `3D: ${from}. Edit its steps like any movement.`, tags: ["3d", "made"], type: "3d", steps, when: "always", ...(once ? { once: true } : {}) });
+      const id = d?.id || d?.movement?.id || "";
+      return { made: [id], failed: [], movement: id };
+    };
+    if (own) {   // (2026-12-11) a kind that writes its own keys (raise a hand, wave, sit…): nothing to fit
+      const made = player.makeSteps(s.kind, s.values || {}, p3Parts(m));
+      return save(made.steps, !made.loops, `made with the movement maker (${own.label})`);
+    }
     let buf, once = s.once, from;
     if (s.file) {
       const r = await fetch("/user-data/" + s.file.split("/").map(encodeURIComponent).join("/"));
@@ -46,6 +56,7 @@
       buf = await r.arrayBuffer(); from = "imported from a clip file";
     } else {
       const kind = P3B_TYPES[s.kind], values = {};
+      if (!kind) throw new Error("The movement maker doesn't make that kind of movement.");
       for (const p of kind.params) values[p.key] = p.def;
       if (kind.length) values.length = kind.length.def;
       buf = await player.makeClip(s.kind, { ...values, ...(s.values || {}) }); once = kind.once; from = `made with the movement maker (${kind.label}, BoneDry)`;
@@ -57,9 +68,7 @@
     try {
       stage = await PS3D.stage(host, { buffer: `/user-data/${m.model}`, view: m.model_meta?.view });
       const res = await player.retargetClip(buf, stage, { once });
-      const d = await call("POST", "movements", { name: j.title, description: `3D: ${from}, fitted on a 3D character. Edit its steps like any movement.`, tags: ["3d", "made"], type: "3d", steps: res.steps, when: "always", ...(res.loops ? {} : { once: true }) });
-      const id = d?.id || d?.movement?.id || "";
-      return { made: [id], failed: [], movement: id };
+      return await save(res.steps, !res.loops, `${from}, fitted on a 3D character`);
     } finally { stage?.dispose(); host.remove(); }
   }
   async function runJob(j) {

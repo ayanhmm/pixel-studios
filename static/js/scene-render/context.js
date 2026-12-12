@@ -39,7 +39,7 @@ function sceneCtx(slots, settings, content, opts) {
   const size = num("layout", "size", 55) * (n > 3 ? Math.max(0.4, Math.sqrt(3 / n)) : 1);   // more than 3: a little smaller each
   const kf = [];   // @keyframes, named after this scene so two scenes on one page never mix
   const A = (name, frames, dur, delay = 0, o = {}) => { const nm = `${id}-${name}`; kf.push(`@keyframes ${nm}{${frames}}`); return `${nm} ${Math.max(0.01, dur).toFixed(3)}s ${o.easing || "ease-in-out"} ${(o.neg ? delay : Math.max(0, delay)).toFixed(3)}s ${o.iter || 1} ${o.fill || "both"}${o.dir ? " " + o.dir : ""}`; };
-  const anims = (list) => list.filter(Boolean).length ? `animation:${list.filter(Boolean).join(",")};` : "";
+  const anims = animCss;   // (blend.js: which are added to the others)
   // the words, and when each is said: from a timing model (content.words), else spread evenly over the scene
   const said = content.words?.length ? content.words.map((w) => ({ ...w })) : (() => {
     const vEnd = (content.voiceMore || []).length && content.voiceEnd > 1 ? content.voiceEnd : 0;   // with pieces after it: over the first voice only
@@ -97,18 +97,25 @@ function sceneCastMotion(ctx, o, name, delay, yProp, thing = false) {
   const T = (frames) => thing ? frames.replace(/translate:(-?[\d.]+)%? (-?[\d.]+)%?/g, (_, a, b) => `translate:${Number(a) - 50}% ${Number(b) - 50}%`) : frames;
   let skip = false;
   if (o.enter?.style && o.enter.style !== "block") { skip = true; if (CAST_ENTER[o.enter.style]) out.push(A(`en${name}`, T(CAST_ENTER[o.enter.style]), Number(o.enter.duration) || 0.7, delay, { easing: EASES[o.enter.ease] || (o.enter.style === "bounce" ? "linear" : "cubic-bezier(.2,.8,.3,1)") })); }
-  if (o.exit?.style && CAST_EXIT[o.exit.style]) { const du = Number(o.exit.duration) || 0.6, at = Number(o.exit.at) || 0; exitsAt.push(D - at - du); out.push(A(`ex${name}`, T(CAST_EXIT[o.exit.style]), du, Math.max(0, D - at - du), { easing: EASES[o.exit.ease] || "ease-in", fill: "forwards" })); }
+  if (o.exit?.style && CAST_EXIT[o.exit.style]) { const du = Number(o.exit.duration) || 0.6, at = Number(o.exit.at) || 0;
+    const arrived = skip && o.enter.style !== "none" ? delay + (Number(o.enter.duration) || 0.7) : 0, from = Math.max(0, D - at - du, Math.min(arrived, D - 0.2));   // (never before it has come in: in a short scene it jumped)
+    exitsAt.push(from); out.push(A(`ex${name}`, T(CAST_EXIT[o.exit.style]), du, from, { easing: EASES[o.exit.ease] || "ease-in", fill: "forwards" })); }
   const pts = o.path?.points || [];
   if (pts.length >= 2) {
     const n = pts.length - 1, mode = o.path.mode || "once", du = Number(o.path.duration) || 4, st = o.path.start ?? delay;
-    out.push(A(`pa${name}`, pts.map((p, k) => `${(k / n * 100).toFixed(1)}%{left:${p.x}%;${yProp(p.y)}}`).join(""), du, st, { easing: EASES[o.path.ease] || "ease-in-out", iter: mode === "once" ? 1 : "infinite", fill: mode === "once" ? "forwards" : "none", dir: mode === "pingpong" ? "alternate" : "" }));
+    const waits = st > delay + 1;   // (a long wait: seen standing first, then it glides over; else it's on the first point from the start)
+    if (waits) out.push(A(`pg${name}`, `to{left:${pts[0].x}%;${yProp(pts[0].y)}}`, 0.3, st - 0.3, { easing: "ease-in-out", fill: "none" }));
+    // over and over: one more stretch glides from the last point back to the first (none when they're the same spot)
+    const back = mode === "loop" && (pts[n].x !== pts[0].x || pts[n].y !== pts[0].y) ? Math.min(1.5, Math.max(0.4, du / n)) : 0;
+    const cycle = du + back, route = back ? [...pts, pts[0]] : pts, until = (k) => k <= n ? k / n * du / cycle * 100 : 100;
+    out.push(A(`pa${name}`, route.map((p, k) => `${until(k).toFixed(1)}%{left:${p.x}%;${yProp(p.y)}}`).join(""), cycle, st, { easing: EASES[o.path.ease] || "ease-in-out", iter: mode === "once" ? 1 : "infinite", fill: mode === "once" ? (waits ? "forwards" : "both") : waits ? "none" : "backwards", dir: mode === "pingpong" ? "alternate" : "" }));
     if (o.path.face) {   // it faces the way it goes: mirrored on each stretch that goes left (keyframe times match the path's)
       let s0 = 1;
-      const dirs = pts.slice(1).map((p, k) => (s0 = p.x < pts[k].x ? -1 : p.x > pts[k].x ? 1 : s0));
+      const dirs = route.slice(1).map((p, k) => (s0 = p.x < route[k].x ? -1 : p.x > route[k].x ? 1 : s0));
       const seg = (from, to, sc) => `${from.toFixed(2)}%{scale:${sc} 1}${Math.max(from, to - 0.01).toFixed(2)}%{scale:${sc} 1}`;
-      const fwd = (k0, k1) => dirs.map((sc, k) => seg(k0 + (k1 - k0) * k / n, k0 + (k1 - k0) * (k + 1) / n, sc)).join("");
-      const frames = mode === "pingpong" ? fwd(0, 50) + dirs.map((sc, k) => seg(50 + 50 * (n - k - 1) / n, 50 + 50 * (n - k) / n, -sc)).reverse().join("") : fwd(0, 100);
-      out.push(A(`fa${name}`, frames, mode === "pingpong" ? du * 2 : du, st, { easing: "linear", iter: mode === "once" ? 1 : "infinite", fill: mode === "once" ? "forwards" : "none" }));
+      const frames = mode === "pingpong" ? dirs.map((sc, k) => seg(50 * k / n, 50 * (k + 1) / n, sc)).join("") + dirs.map((sc, k) => seg(50 + 50 * (n - k - 1) / n, 50 + 50 * (n - k) / n, -sc)).reverse().join("")
+        : dirs.map((sc, k) => seg(until(k), until(k + 1), sc)).join("");
+      out.push(A(`fa${name}`, frames, mode === "pingpong" ? du * 2 : cycle, st, { easing: "linear", iter: mode === "once" ? 1 : "infinite", fill: mode === "once" ? "forwards" : "none" }));
     }
   }
   return { list: out, skip };

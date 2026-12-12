@@ -1,5 +1,17 @@
 # Status
 
+## 2026-12-11: the repo is public on GitHub
+- Remote `origin` = https://github.com/ayanhmm/pixel-studios (branch master; up to `718a978` when it was set up, on Ayan's request).
+- Commit only with Ayan's approval; **never push unless he asks in that message**.
+- It is public: never commit keys, tokens, passwords, anything from `user-data/`, or details of his accounts. That includes these notes.
+
+## 2026-12-11: Make an SVG movement (item 2, Ayan approved; not committed)
+- Three ways under Make an SVG: from skeleton (sliders), from poses, import a movement file. Page checks svg-movements.js; page_checks passes. Changed tests: see history.md. Not committed.
+
+## 2026-12-11: Paste SVG names table (item 1.4; not committed)
+- The Add SVG code pop-up lists the part names a rigged SVG must use, read from the catalog and the built-in actions. Page check `rig-names.js`. Tests: 163 changed groups pass; `addons_3d` fails in the 3D look tool's temp-folder step (not from this change; see history.md). Not committed.
+- Waiting: Ayan's yes on item 2 (Make an SVG movement), proposal in the chat.
+
 ## 2026-12-11: layered layout (layers-plan-2026-12-11.md), committed locally group by group; not pushed
 - Done: steps 1–15 (layers, add-ons in the same shape), 21 (tests in `src/test/`, `src/test/run.sh`), a disk-read test, 22 (`settings.txt` → JSON configs; `defaults/` and `templates/` → `src/main/resources/`, `src/main/python/`), 23 (this folder now `docs/creation-context/`, in git; `docs/research/`).
 - Also done: 16–17 (per-caller rate limit), 18–19 (each feature owns its data; no shared changing state), 20 (these notes). 165 test groups pass, 52 add-ons load.

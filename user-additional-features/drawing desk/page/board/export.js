@@ -84,5 +84,9 @@ const NSV = {
     ["draw", "🧑‍🎨", "Draw a character", "Faces, hair, eyes, mouths, bodies, arms, legs and a held item, each on its own layer. The layers become the rig, so it moves too."],
     ["scene", "🏞", "Draw a scene", "A 9:16 place: skies, sun and moon, mountains, houses, trees, ground and water, in layers from the back to the front."],
     ["object", "🎁", "Draw an object", "A thing for scenes: shapes (star, heart, arrow, speech bubble) and things (ball, book, gift, cup, apple, flower, key…)."]]],
-  code: ["&lt;/&gt;", "Paste SVG code", "A drawing from a design app, an AI agent, or written by hand: a place, a thing, a logo, or your own rigged character.", null],
+  movement: ["🎞", "Make an SVG movement", "How a drawn character moves: a walk, a wave, a sword cut. From a skeleton with sliders, from ready poses, or from a movement file.", [
+    ["mv-skeleton", "🦴", "Build from skeleton", "Pick the parts that move and set their start, middle and end positions with sliders, the length, and whether it loops."],
+    ["mv-poses", "🧍", "From poses", "Put two or more ready poses (or your own) in order: the movement goes from one pose to the next, evenly spread over its length."],
+    ["mv-import", "⬆", "Import a movement file", "A movement saved as a .json file: its name, what it's for, and its steps. Checked by the studio before it's saved."]]],
+  code: ["&lt;/&gt;", "Paste SVG code","A drawing from a design app, an AI agent, or written by hand: a place, a thing, a logo, or your own rigged character.", null],
 };

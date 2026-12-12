@@ -22,4 +22,4 @@ What is where:
 - `test-map/`: which groups a change needs (generated).
 - `run.sh`: builds the test code into a temporary folder and runs it.
 
-An add-on's tests are in its own folder: `test/java/`, `test/resources/` and `test/frontend/`. The earlier Python tests are in `archive/deprecated-python-based/` at the top, kept as they were and not run any more.
+An add-on's tests are in its own folder: `test/java/`, `test/resources/` and `test/frontend/`. The earlier Python tests are in `archive/deprecated-python-based-tests/` at the top, kept as they were and not run any more.

@@ -106,7 +106,8 @@ function sceneCharacter(ctx, x, pic, i) {
     const model = url && (URL_MODEL[url] || (S.images || []).find((o) => o.model && "/" + o.url === url)?.model), pl = model && addOn("3d-player");
     if (!pl) return "";
     const talks = content.layers?.[`characters.${i}`]?.talks ?? castC[i]?.talks;
-    const cast = [...(cc.moves || []).map((m) => ({ movement: m })), ...phaseMoves(cc, delay, enter, ctx.D, ctx, `characters.${i}`)];   // the template's or scene's movements for it: all along, in its ways in and out, along its path, its actions
+    // (carried on from the scene before: each goes on from its own time, a new one eases in now, as on a drawn character)
+    const cast = [...(cc.moves || []).map((m) => ({ movement: m, ...(!cr ? {} : cr.mt?.[m] != null ? { from: -cr.mt[m] } : { from: 0, fresh: true }) })), ...phaseMoves(cc, delay, enter, ctx.D, ctx, `characters.${i}`)];   // the template's or scene's movements for it: all along, in its ways in and out, along its path, its actions
     const plan = pl.scene(model, { mv: cast.length ? { ...mv, custom: [...(mv.custom || []), ...cast] } : mv, tags: ptags, said: ctx.said || [], speaks: talks !== undefined ? !!talks : i === 0, motion: ch.motion, x, i, start: T, delay, enter, walk, pose: cc.pose });
     plan.sounds.forEach(([sfx, at]) => ctx.hear(sfx, at));   // its movements' sounds, timed as a drawn character's
     return plan.attrs;
@@ -150,7 +151,8 @@ function sceneCharRig(ctx, c) {
   if (walk && on("walk") && !ovr("walk")) {   // legs and arms swing while it comes in, then it stands
     const step = 0.5 / sp("walk"), n = Math.max(1, Math.round(enter / step)), deg = 22 * am("walk");
     if (["leg-l", "leg-r"].some((p) => rig.parts.includes(p))) hear(snd("walk"), { start: delay, cycle: step, iter: n });
-    const swing = (part, sign) => P(part, [A(`wk${part}${i}`, `0%,100%{transform:rotate(${(sign * deg).toFixed(1)}deg)}50%{transform:rotate(${(-sign * deg).toFixed(1)}deg)}`, step, delay, { iter: n, fill: "none" })]);
+    const swing = (part, sign) => P(part, [A(`wk${part}${i}`, `0%,100%{transform:rotate(${(sign * deg).toFixed(1)}deg)}50%{transform:rotate(${(-sign * deg).toFixed(1)}deg)}`, step, delay, { iter: n, fill: "none" }),
+      ...blendAnims(A, `wk${part}${i}`, { at: delay, d: step, iter: n, first: { turn: sign * deg }, last: { turn: sign * deg } })]);   // into the first stride, and out of the last
     swing("leg-l", 1); swing("leg-r", -1); swing("arm-l", -0.7); swing("arm-r", 0.7);
   }
   [["blink", "always", true], ["talk", "talking", talks], ["nod", "talking", talks], ["wave", "always", ch.motion === "wave"], ["walk", "always", walk], ["idle", "always", true]].forEach(([a, when, ok]) => {
@@ -160,14 +162,14 @@ function sceneCharRig(ctx, c) {
   if (on("idle") && !ovr("idle")) Object.entries(THING_PARTS).forEach(([part, [frames, dur, easing]]) => {   // its own parts' loops (a tail wags…), beyond the ones above
     if (["eyes", "eye-l", "eye-r", "head", "leg-l", "leg-r"].includes(part) || PA[part]) return;
     if (rig.parts.includes(part) && !idleCycle) idleCycle = dur / sp("idle");
-    P(part, [A(`ip${part}${i}`, frames, dur / sp("idle"), T, { iter: "infinite", fill: "none", easing: easing || "ease-in-out", neg: true })]);
+    P(part, [A(`ip${part}${i}`, frames, dur / sp("idle"), T, { iter: "infinite", fill: "none", easing: easing || "ease-in-out", neg: true }), ...idleBlend(A, `ip${part}${i}`, part, T, dur / sp("idle"))]);
   });
   if (idleCycle) hear(snd("idle"), { start: Math.max(0, T), cycle: idleCycle });
   ownMoves(mv, rig.parts, `c${i}`, T, said, P, A, ptags, hear);
   // the template's (or scene's) movements for this character; carried on: each one the scene before gave it goes on from
   // its own time, a new one starts now
   if (!cr && (cc.moves || []).length) ownMoves({ custom: cc.moves.map((m) => ({ movement: m })) }, rig.parts, `c${i}k`, T, said, P, A, ptags);
-  if (cr) (cc.moves || []).forEach((m, k) => ownMoves({ custom: [{ movement: m }] }, rig.parts, `c${i}k${k}`, cr.mt?.[m] != null ? -cr.mt[m] : 0, said, P, A, ptags));
+  if (cr) (cc.moves || []).forEach((m, k) => ownMoves({ custom: [{ movement: m, fresh: cr.mt?.[m] == null }] }, rig.parts, `c${i}k${k}`, cr.mt?.[m] != null ? -cr.mt[m] : 0, said, P, A, ptags));
   const ph = phaseMoves(cc, delay, enter, D, ctx, `characters.${i}`);   // … and while it comes in, goes out or moves across, and its actions
   if (ph.length) ownMoves({ custom: ph }, rig.parts, `c${i}p`, Math.max(0, T), said, P, A, ptags);   // moves of its own
   Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .c${i} ${partSel(part)}{${anims(list)}}`));

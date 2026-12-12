@@ -1,6 +1,7 @@
 package pixelstudios.addons.autopilot.tools;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.addons.autopilot.api.ChatPause;
 import static pixelstudios.addons.autopilot.tools.ApRouteTools.*;
 import static pixelstudios.addons.autopilot.tools.ApToolOffering.*;
 import pixelstudios.util.Keys;
@@ -129,6 +130,8 @@ public final class ApTools {
             if (name.equals(LOAD.name())) return loadTools(ctx, a);
             Part p = partOf(name);
             return p == null ? Out.err("No tool " + name) : p.run(ctx, name, a);
+        } catch (ChatPause pause) {
+            throw pause;   // (review 2026-12-11 #2) the chat waits for the owner (a paid model's yes, a cap): not a failed tool
         } catch (IOException | RuntimeException e) {
             return Out.err("It failed: " + e.getMessage());
         }

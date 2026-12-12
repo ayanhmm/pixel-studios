@@ -5,9 +5,9 @@
 **What Pixel Studios is:** a local website that runs only on Ayan's Mac (<http://pixelstudios.localhost:8765>). It brings free AI video sites into one place: write a video (script, scenes), make each scene on a site by hand or on the Mac itself (voices, a renderer), and the studio picks up each download, crops the site's watermark, joins the scenes with voices, music, captions and watermarks (**Compile**), and posts to Instagram Reels and YouTube through their official APIs. It's **not part of Dream of Power** (Ayan's story); only the Mac is shared. Started 2026-11-26.
 
 **Where things are:**
-- Code: `/Users/ayanmahajan/Desktop/Dream of Power/Pixel Studios/` (its own local git repo; **never pushed**; commits only when Ayan says "commit").
+- Code: this repository (`Pixel Studios/`; public on GitHub as `ayanhmm/pixel-studios` since 2026-12-11; commits only when Ayan says "commit", pushes only when he asks).
 - The user guide: `README.md` in that folder (also in the app under ⚙ ▾ → How to use). The agents' guide and full API: `user-additional-features/agent autopilot/agents/` (main.md). **Don't repeat them here**: this folder says why and how it fits; they say how to use it.
-- Ayan's taste and rules for every app: `/Users/ayanmahajan/Desktop/Dream of Power/app creation via claude/` (the skill *create-an-app-based-on-ayans-preference* points to it); its `projects/pixel-studios/` has the developer's notes this folder grew from.
+- Ayan's taste and rules for every app: `../app creation via claude/` (next to this project, outside the repo) (the skill *create-an-app-based-on-ayans-preference* points to it); its `projects/pixel-studios/` has the developer's notes this folder grew from.
 - **Add-ons** (2026-12-03): optional tools in `Pixel Studios/user-additional-features/<folder>/` (the 🎙 voice studio, the 🎨 drawing desk, the 🧊 3D player and the 🧍 3D characters), each with its own README, `start.sh` (runs it on its own) and `user-standalone-launch-instructions.md` (short launch steps for people); see [architecture.md](architecture.md) and [features.md](features.md).
 - This folder is `docs/creation-context/`, saved in git since 2026-12-11 (before that it was in `user-data/`). The app never reads it. Never put keys, tokens or passwords in it.
 

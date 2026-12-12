@@ -7,7 +7,7 @@ function newSvgDialog(group = "") {
   $$("[data-nsv]", $("#modal-body")).forEach((b) => b.onclick = () => {
     const k = b.dataset.nsv;
     if (NSV[k]?.[3]) return newSvgDialog(k);   // a group: its own choices
-    openWithBack(() => newSvgDialog(group), () => k === "code" ? svgCodeDialog() : k === "draw" ? drawBoard("character") : k === "scene" ? drawBoard("scene") : k === "scenebuild" ? drawBoard("scene", { build: true }) : k === "object" ? drawBoard("object") : characterBuilder(k === "jointed"));
+    openWithBack(() => newSvgDialog(group), () => k === "mv-skeleton" ? svgSkeletonMoveDialog() : k === "mv-poses" ? svgPoseMoveDialog() : k === "mv-import" ? svgImportMoveDialog() : k === "code" ? svgCodeDialog() :k === "draw" ? drawBoard("character") : k === "scene" ? drawBoard("scene") : k === "scenebuild" ? drawBoard("scene", { build: true }) : k === "object" ? drawBoard("object") : characterBuilder(k === "jointed"));
   });
 }
 // Build a character: choices on the left, the character talking on the right (the same as in a scene). jointed: its arms
@@ -72,6 +72,43 @@ function characterBuilder(jointed = false) {
   root.addEventListener("input", () => pv.refresh());
   root.addEventListener("change", () => pv.refresh());
 }
+// The part names a rigged SVG must use (2026-12-11, Ayan: "make the names table like the clip one"). Read from the studio's own
+// catalog (Movable aspects: name, what it moves, positions) and from the built-in actions' "Needs ps-…" text, so the table
+// can't drift from the code. Returns one row per 2D part: its names, what it moves, and the actions that need it.
+function rigNameRows(aspects = S.aspects || [], actions = (S.movements || []).filter((m) => m.action)) {
+  const needs = actions.map((m) => ({ name: m.name, clause: (String(m.description || "").match(/Needs (.*?)\.(?:\s|$)/) || [])[1] || "" }))
+    .map((n) => ({ ...n, parts: [...n.clause.matchAll(/ps-([a-z0-9-]+)/g)].map((x) => x[1]) }));
+  return aspects.filter((a) => (a.type || "rigged-2d") === "rigged-2d").map((a) => {
+    // a position's layer: the one its note names ("the layer ps-eyes"), else ps-<part>-<position>; a part with no positions is ps-<part>
+    const names = a.positions?.length ? a.positions.map((p) => (String(p.note || "").match(/layer (ps-[a-z0-9-]+)/) || [])[1] || `ps-${a.id}-${p.id}`) : [`ps-${a.id}`];
+    // what each name is called on screen: the part, and its position where it has one (Mouth · Open)
+    const labels = a.positions?.length ? a.positions.map((p) => `${a.name || a.id} · ${p.name || p.id}`) : [a.name || a.id];
+    return { id: a.id, names, labels, what: a.description || a.name || a.id,
+      needed: needs.filter((n) => n.parts.some((p) => names.includes(`ps-${p}`))).map((n) => `${n.name}: ${n.clause}`) };
+  });
+}
+// The rig dropdown's parts (2026-12-11, Ayan: read from the catalog, sharing rigNameRows): [{part, label}] for each name a
+// layer can have. The 8 parts the dropdown always had come first, in their order; the rest follow in catalog order. If the
+// catalog can't be read, the 8 are used as they were.
+const RIG_PARTS_FIRST = ["head", "eyes", "mouth-closed", "mouth-open", "arm-l", "arm-r", "leg-l", "leg-r"];
+const RIG_PARTS_FALLBACK = [["head", "Head (nods; turns at its bottom)"], ["eyes", "Eyes (blink)"], ["mouth-closed", "Mouth, closed"], ["mouth-open", "Mouth, open (shown while talking)"],
+  ["arm-l", "Arm on the left (waves; turns at its top)"], ["arm-r", "Arm on the right"], ["leg-l", "Leg on the left (walks)"], ["leg-r", "Leg on the right"]];
+function rigPartList(aspects = S.aspects || []) {
+  let all = [];
+  try {
+    all = rigNameRows(aspects).flatMap((r) => r.names.map((n, i) => ({ part: n.replace(/^ps-/, ""), label: r.labels[i] || n })));
+  } catch { all = []; }
+  const seen = new Set(), list = all.filter((x) => (seen.has(x.part) ? false : seen.add(x.part)));
+  if (!list.length) return RIG_PARTS_FALLBACK.map(([part, label]) => ({ part, label }));
+  const first = RIG_PARTS_FIRST.map((p) => list.find((x) => x.part === p)).filter(Boolean);
+  return [...first, ...list.filter((x) => !RIG_PARTS_FIRST.includes(x.part))];
+}
+function rigNamesTable() {
+  const rows = rigNameRows();
+  return `<div class="rig-names"><div class="muted" style="font-size:12px;margin:4px 0">The names a rigged SVG's layers must use (give a layer its name as its id, e.g. <code>ps-head</code>). A part marked <b>needed</b> is what a built-in action plays with; the others are optional and only add movement.</div>
+    <table class="rig-names-table"><tr><th>Name it must be</th><th>What it moves</th><th>Needed for</th></tr>
+    ${rows.map((r) => `<tr><td>${r.names.map((n) => `<code>${esc(n)}</code>`).join(" ")}</td><td>${esc(r.what)}</td><td>${r.needed.length ? esc(r.needed.join("; ")) : '<span class="muted">optional</span>'}</td></tr>`).join("")}</table></div>`;
+}
 // ＋ SVG code: paste a drawing made in code (or a rigged character); it's cleaned of anything that could run.
 function svgCodeDialog() {
   let layers = [];   // the pasted SVG's layers (ids and groups), for the rig step
@@ -83,6 +120,7 @@ function svgCodeDialog() {
       <label>SVG code</label><textarea name="svg" rows="11" required placeholder="<svg viewBox=&quot;0 0 200 400&quot; …>…</svg>" style="font-family:ui-monospace,Menlo,monospace;font-size:11px"></textarea>
       <details class="clip-prompt rig-box"><summary>🦴 Make it move (rig) <span class="ep-hint rig-state">paste a character first</span></summary>
         <div class="muted" style="font-size:12px;margin:4px 0">A rigged character talks, blinks, nods, waves and walks in scenes. Point each part at the layer (group) of your drawing that is that part; leave the rest on “—”. Layers already named <code>ps-head</code>, <code>ps-eyes</code>… are found by themselves.</div>
+        ${rigNamesTable()}
         <div class="ss-grid rig-parts"></div></details></div>
       <div><label>Looks like</label><div class="svg-pv"><span class="muted">Paste code to see it</span></div><div class="muted svg-rig" style="font-size:12px;margin-top:6px"></div></div></div>
     <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Add</button></div>`,
@@ -114,7 +152,7 @@ function svgCodeDialog() {
     const code = ta.value.trim(), ok = /^<svg[\s>][\s\S]*<\/svg>$/i.test(code.replace(/^<\?xml[\s\S]*?\?>\s*/i, ""));
     $(".svg-pv", root).innerHTML = ok ? `<img alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(code)}">` : `<span class="muted">${code ? "That doesn't look like SVG code yet (it starts with <svg and ends with </svg>)." : "Paste code to see it"}</span>`;
     layers = ok ? svgLayers(code).layers : [];
-    $(".rig-parts", root).innerHTML = layers.length ? RIG_PARTS.map(([part, label]) => `<label>${esc(label)}</label><select data-rig="${part}"><option value="">—</option>${layers.map((l) => `<option value="${l.key}" ${l.part === part ? "selected" : ""}>${esc(l.label)}</option>`).join("")}</select>`).join("")
+    $(".rig-parts", root).innerHTML = layers.length ? rigPartList().map(({ part, label }) => `<label>${esc(label)}</label><select data-rig="${part}"><option value="">—</option>${layers.map((l) => `<option value="${l.key}" ${l.part === part ? "selected" : ""}>${esc(l.label)}</option>`).join("")}</select>`).join("")
       : `<span class="muted" style="font-size:12px">${ok ? "This drawing has no named layers or groups to move." : ""}</span>`;
     showRig();
   });
