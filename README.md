@@ -1739,3 +1739,8 @@ pictures (Movements, variants, scenes).
 **📝 Sounds from text** (2026-12-09, voice studio add-on): retro effects written in the existing sfxr / jsfxr format (a JSON of named numbers): paste one or 🎲 draw a coin, laser, explosion, power-up, hit, jump or blip; ▶ Hear it, 💾 Save to Catalog → Audios. Parameters only, checked, never run as code.
 
 **🎵 ABC tunes in music beds** (2026-12-09, voice studio add-on): write a melody in ABC notation (the standard text format); its chord symbols drive the pad and bass. **Thumbnail maker:** each character can be turned by an angle (-180 to 180°), and a character's settings are one form at a time chosen from a menu.
+
+## Licence
+
+Pixel Studios is under the [Apache License 2.0](LICENSE). Bundled third-party files keep their own licences, listed in
+[NOTICE](NOTICE).

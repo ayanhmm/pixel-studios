@@ -1,0 +1,30 @@
+Pixel Studios
+Copyright 2026 ayanhmm
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository also includes third-party files. Each keeps its own licence,
+which is kept beside it:
+
+- static/vendor/lottie/ : lottie-web (lottie_light.min.js), MIT,
+  Copyright (c) 2015 Bodymovin. Licence: static/vendor/lottie/LICENSE.md
+- user-additional-features/3d player/page/vendor/ : three.js 0.170.0
+  (three.module.js, GLTFLoader.js, BufferGeometryUtils.js), MIT,
+  Copyright 2010-2024 three.js authors. Licence: LICENSE in that folder.
+- user-additional-features/3d player/user-accessible-features/movement maker/wasm/ :
+  BoneDry (bonedry-3d 0.2.0, bonedry.wasm) by wrong-nebula, MIT OR Apache-2.0,
+  as its package.json (bonedry-package.json) declares.
+- user-additional-features/3d player/user-accessible-features/sculta prop maker/sculta/ :
+  Sculta (sculta-3d 0.4.6, sculta.wasm and edge.js) by wrong-nebula,
+  GPL-3.0-or-later. Licence: LICENSE in that folder. The Sculta prop maker
+  add-on is optional and kept in its own folder; see its README.md about
+  sharing it.
+- src/main/resources/lipsync/cmudict.txt.gz : the CMU Pronouncing Dictionary,
+  BSD-style licence, Copyright (C) 1993-2015 Carnegie Mellon University.
+  Licence: src/main/resources/lipsync/LICENSE
+
+The lip-sync mouth shapes (A to H, X) follow the naming of Rhubarb Lip Sync by
+Daniel Wolf (MIT). None of its code is used or copied.
+
+The site logos in static/site-logos/ belong to their companies and are shown
+only to name each site. They are not covered by this project's licence.
