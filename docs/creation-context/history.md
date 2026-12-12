@@ -491,3 +491,5 @@ Ayan: "fix all 3 mentioned before, on a second branch" (the review's security it
 - `util.ImageTool`: macOS's sips on the Mac as before; Java's ImageIO (ffmpeg for WebP and HEIC) where sips is missing. The watcher reads Linux browsers' `user.xdg.origin.url` / `user.xdg.referrer.url` where macOS's xattr and plutil are missing. The tests' picture size and "where from" tag do the same, so most groups also run on Linux. New unit test `ImageToolTest`.
 - Not done (left for Ayan to decide): dated comments, README trim, `archive/`, the one global lock, rate limits.
 - Test map not rebuilt (the tracer only starts on the Mac): run `src/test/run.sh --make-map` there.
+
+- 2026-12-11: sound effects matched to the script (Ayan, branch feature/sound-suggestions): trigger words in English and Hindi for each sound effect (built in from its name, or its own in ✎ Edit), `POST /api/audio/suggest`, and a Suggested sounds box in a scene's Sound effects that adds one at its word only on ＋ Add. See voice-and-sound.md.

@@ -5,6 +5,10 @@
 - Commit only with Ayan's approval; **never push unless he asks in that message**.
 - It is public: never commit keys, tokens, passwords, anything from `user-data/`, or details of his accounts. That includes these notes.
 
+## 2026-12-11: suggested sounds from the script (PR #6, merged on Ayan's word)
+- A sound effect's trigger words (its own, or built-in English and Hindi ones) said in a scene offer it under Sound effects → Suggested sounds, at that word; nothing is added until ＋ Add. Details: voice-and-sound.md, history.md.
+- Ayan's review fixes: trigger words split on commas too, a timed word with no start keeps its place, a failed request shows its error, the ending ियाँ (never reached) removed.
+
 ## 2026-12-11: Make an SVG movement (item 2, Ayan approved; not committed)
 - Three ways under Make an SVG: from skeleton (sliders), from poses, import a movement file. Page checks svg-movements.js; page_checks passes. Changed tests: see history.md. Not committed.
 

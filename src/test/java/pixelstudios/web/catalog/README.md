@@ -13,6 +13,7 @@ Tests the Catalog, Recently deleted, ideas and generating files.
 - `RiggedPicturesTests`: groups `rigged_pictures`, `movements_catalog`.
 - `VideosTests`: group `videos`.
 - `MediaDetailsTests`, `MediaModelChecks`: group `media_details`.
+- `SoundSuggestionsTests`: group `sound_suggestions` (sound effects' trigger words, and Suggested sounds at a scene's words; 2026-12-11).
 - `GenerateTests`, `IdeasTests`: groups `generate`, `ideas`.
 - `CommonsTests`, `OpenverseTests`, `LottieTests`: groups `commons` and `transparency`, `openverse`, `lottie`.
 - Helpers: `Calls` (short forms of common calls), `SecondStudio` (a separate studio for one test), `StandInModels` (pretend local models).

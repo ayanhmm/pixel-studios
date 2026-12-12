@@ -20,6 +20,7 @@ import addontests.voicestudio.unit.VoiceStudioValidatorsTest;
 import addontests.watermarks.unit.WatermarkServicesTest;
 import addontests.watermarks.unit.WatermarkValidatorTest;
 import pixelstudios.ai.ModelRunnerTest;
+import pixelstudios.catalog.SoundTriggersTest;
 import pixelstudios.catalog.validation.CatalogValidatorsTest;
 import pixelstudios.config.Config;
 import pixelstudios.connections.service.SiteServiceImplTest;
@@ -55,6 +56,7 @@ public final class UnitGroups {
             SiteValidatorsTest.run();
             SiteServiceImplTest.run();
             CatalogValidatorsTest.run();
+            SoundTriggersTest.run();
             ProjectValidatorsTest.run();
             ProgressReportValidatorTest.run();
             FileServingTest.run();

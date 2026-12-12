@@ -9,6 +9,7 @@ Whether what a request sends can be kept. Each check gives the problem in the wo
 - `VariantEditValidator`: a variant's new name, movements and details.
 - `MovementValidator`, `PoseJointsValidator`, `AspectPositionsValidator`: a movement, a pose's joints, a movable aspect's positions.
 - `CardValidator`: a story's character, place or thing.
+- `SoundSuggestValidator`: a scene's spoken words, sent for Suggested sounds (2026-12-11).
 
 ## Depends on
 
