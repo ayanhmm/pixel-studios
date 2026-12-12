@@ -507,3 +507,4 @@ Ayan: "fix all 3 mentioned before, on a second branch" (the review's security it
 - The app's How to use reads them joined (`web.HumanGuide`), so its pages that show one `## ` part still work. `docs/guide/README.md` says how.
 - Links that said "README → …" now say How to use or the guide file.
 - `archive/deprecated-python-based-tests/README.md` (renamed on master since): a note that those tests are frozen, may not match the code, and anyone may update them. The tests themselves are unchanged.
+- 2026-12-12, after Ayan's review: master's README changes since the split moved into the guide files (joined, they match master's README word for word); `rules.md` and `features.md` now name `docs/guide/` as the user guide; the test map runs `basics` for `docs/guide/**`; the Auto-pilot link in `01-basics.md` points at `06-ai-scripts-and-auto-pilot.md`, and How to use turns such a link into the heading on its own page.

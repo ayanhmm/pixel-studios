@@ -35,7 +35,8 @@ function docSection(text, name) {
 function inlineMd(t) {
   const codes = [];
   t = esc(t).replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
-  t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, txt, url) => `<a href="${url}" ${/^https?:/.test(url) ? 'target="_blank" rel="noopener"' : ""}>${txt}</a>`)
+  // a link to a heading in another docs/guide/ file ("06-x.md#part") points at that heading on this same joined page here
+  t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, txt, url) => `<a href="${url.replace(/^[\w-]+\.md(?=#)/, "")}" ${/^https?:/.test(url) ? 'target="_blank" rel="noopener"' : ""}>${txt}</a>`)
     .replace(/&lt;(https?:\/\/[^\s&]+)&gt;/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
     .replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>")

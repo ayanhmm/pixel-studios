@@ -22,7 +22,7 @@ Ayan's general rules for every app are in `../app creation via claude/rules/` (n
 - **One name everywhere**: what the screen calls a thing is its name in the API, the stored fields and the folder (layout 3, 2026-11-29). Renames move folders and fields with a migration, and old names keep working.
 - **Keep backend changes generic** (roles, kinds, formats, never a particular model or site in code). New big features are opt-in.
 - **Every left-menu entry and tab has an icon.** No emojis in section, tab or collapsible names. Dropdown menus show names only. Pop-ups use tabs along the top, not ⋮ menus, and keep a band at the top for their × (nothing under it).
-- **Every change updates**: the user guide (`README.md`), the agents' guide (`agents/ (main.md)`), Ayan's preferences folder (new preferences, dated), and **this folder** (status, history, the topic file).
+- **Every change updates**: the user guide (the `README.md` front page and `docs/guide/`), the agents' guide (`agents/ (main.md)`), Ayan's preferences folder (new preferences, dated), and **this folder** (status, history, the topic file).
 - **He reviews before commits.** End a round with what changed, what's verified, what isn't, and ask before committing.
 
 ## The other session ("script generation")
