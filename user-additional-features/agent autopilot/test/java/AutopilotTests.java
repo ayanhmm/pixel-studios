@@ -52,6 +52,7 @@ final class AutopilotTests {
         AutopilotMaking.makingAVideo();
         AutopilotRules.Made made = AutopilotRules.rulesAndReviews(p.gem());
         AutopilotCatalog.catalogAndDrafts(made.cid(), made.still());
+        AutopilotFixes.fixes(made.cid());
         AutopilotLimits.cardsAndLimits(made.cid(), made.loc2(), p);
     }
 

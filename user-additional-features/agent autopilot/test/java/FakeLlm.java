@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * A stand-in AI provider answering in the OpenAI, Anthropic and Gemini shapes. Each server's queue holds the next
- * answers: {text?, calls?: [{name, args}], status?, headers?}; with nothing queued it says OK. Every request is kept.
+ * answers: {text?, calls?: [{name, args}], status?, headers?, delay? (ms)}; with nothing queued it says OK. Every request is kept.
  */
 public final class FakeLlm extends StandIn {
     private static final Map<Integer, List<J>> QUEUES = new ConcurrentHashMap<>(), LOGS = new ConcurrentHashMap<>();
@@ -83,6 +83,9 @@ public final class FakeLlm extends StandIn {
         for (String name : List.of("authorization", "x-api-key", "x-goog-api-key", "content-type"))
             if (r.header(name) != null) sent.put(name, r.header(name));
         J reply = take(port, J.obj("path", path, "headers", sent, "body", r.json()));
+        if (reply.has("delay")) {   // a slow model (ms): Stop has to end the chat without waiting for it
+            try { Thread.sleep(reply.get("delay").intValue()); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        }
         if (reply.truthy("status")) {
             J body = reply.has("body") ? reply.get("body") : J.obj("error", J.obj("message", "scripted error"));
             r.send(body, reply.get("status").intValue(), headers(reply));

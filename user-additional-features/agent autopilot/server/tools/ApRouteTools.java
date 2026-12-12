@@ -76,7 +76,7 @@ public final class ApRouteTools {
         String path = r.path(), q = "";
         int qi = path.indexOf('?');
         if (qi >= 0) { q = path.substring(qi + 1); path = path.substring(0, qi); }
-        java.util.Set<String> used = new java.util.HashSet<>(List.of("fields", "part"));
+        java.util.Set<String> used = new java.util.HashSet<>(List.of("fields", "part", NEW_ANYWAY));   // (new_anyway is Auto-pilot's own, not the studio's)
         List<String> parts = new ArrayList<>();
         for (String seg : path.split("/")) {
             if (seg.startsWith("{") && seg.endsWith("}")) {
@@ -135,6 +135,8 @@ public final class ApRouteTools {
             for (Map<String, Object> x : Store.IMAGES.values()) if (!want.isEmpty() && U.str(x, Keys.NAME).equalsIgnoreCase(want))
                 return "Nothing saved: a picture called “" + U.str(x, Keys.NAME) + "” is already in the Catalog (" + U.str(x, Keys.ID) + "). To fix or redo it, use change_drawing (or compose_from_shapes with image_id) on " + U.str(x, Keys.ID) + "; for a different picture, give it a name of its own.";
         }
+        String similar = similarFirst(a);
+        if (similar != null) return similar;
         if (ctx == null || !r.tool().name().equals("draw_picture")) return null;
         List<String> tags = new ArrayList<>();
         for (Object o : U.list(a.get(Keys.TAGS))) tags.add(String.valueOf(o).toLowerCase(java.util.Locale.ROOT));
@@ -150,6 +152,44 @@ public final class ApRouteTools {
             for (Map<String, Object> k : U.maps(m.get(AutopilotKeys.CALLS))) if (U.str(k, Keys.NAME).equals("read_guide") && ids.contains(U.str(U.map(k.get(AutopilotKeys.ARGS)), Keys.NAME).isBlank() ? U.str(U.map(k.get(AutopilotKeys.ARGS)), Keys.ID) : U.str(U.map(k.get(AutopilotKeys.ARGS)), Keys.NAME))) return null;
         return "Nothing saved yet. Before drawing " + (group.startsWith("Animals") ? "an animal" : "a character") + ", read the owner's guide for it with read_guide: " + String.join(", ", lines)
                 + ". It gives the joints, how the parts nest and where each pivot goes; then draw it that way. Or, often better looking: put it together from the drawing desk's ready-made pieces (drawing_shapes, then compose_from_shapes), already on the rig.";
+    }
+
+    static final String NEW_ANYWAY = "new_anyway";
+
+    /**
+     * (2026-12-12, Ayan: "so many times the autopilot is not even able to find already existing assets and ends up recreating
+     * them") a new picture whose name matches pictures already in the Catalog (a word of its name in theirs, and the same
+     * kind: character, place or thing) isn't saved until the model has looked at them: it reuses one, makes a variant of one,
+     * or passes new_anyway: true when none fits. Redoing a picture (image_id) isn't checked.
+     */
+    static String similarFirst(Map<String, Object> a) {
+        if (U.truthy(a, NEW_ANYWAY) || !U.str(a, Keys.IMAGE_ID).isBlank()) return null;
+        List<String> words = new ArrayList<>();   // words of three letters or more ("AP sun" isn't "AP moon")
+        for (String w : ApCatalogMatch.words(U.str(a, Keys.NAME))) if (w.length() >= 3) words.add(w);
+        for (Object al : U.list(a.get(Keys.ALIASES))) for (String w : ApCatalogMatch.words(String.valueOf(al))) if (w.length() >= 3) words.add(w);
+        if (words.isEmpty()) return null;
+        String kind = "";
+        for (Object t : U.list(a.get(Keys.TAGS))) { String k = String.valueOf(t).toLowerCase(java.util.Locale.ROOT); if (List.of("character", "place", "thing").contains(k)) { kind = k; break; } }
+        if (kind.isEmpty() && U.str(a, Keys.KIND).equals("character")) kind = "character";
+        List<Map<String, Object>> hits = new ArrayList<>();
+        synchronized (Store.LOCK) {
+            for (Map<String, Object> x : Store.IMAGES.values()) {
+                if (U.truthy(x, Keys.HIDDEN) || !kind.isEmpty() && !ApCatalogMatch.hasTag(x, kind)) continue;
+                java.util.Set<String> own = new java.util.HashSet<>(ApCatalogMatch.words(U.str(x, Keys.NAME)));
+                for (Object al : U.list(x.get(Keys.ALIASES))) own.addAll(ApCatalogMatch.words(String.valueOf(al)));
+                if (words.stream().anyMatch(own::contains)) hits.add(x);
+            }
+        }
+        if (hits.isEmpty()) return null;
+        hits.sort((p, q) -> ApCatalogMatch.score(q, words) - ApCatalogMatch.score(p, words));
+        List<String> lines = new ArrayList<>();
+        for (Map<String, Object> x : hits.subList(0, Math.min(6, hits.size()))) {
+            List<String> vs = new ArrayList<>();
+            for (Map<String, Object> v : U.maps(x.get(Keys.VARIANTS))) vs.add(U.str(v, Keys.NAME));
+            lines.add(U.str(x, Keys.ID) + " “" + U.str(x, Keys.NAME) + "”" + (U.list(x.get(Keys.TAGS)).isEmpty() ? "" : " tags " + U.list(x.get(Keys.TAGS))) + (vs.isEmpty() ? "" : " variants " + vs));
+        }
+        return "Nothing saved yet: the Catalog already has " + (kind.isEmpty() ? "pictures" : kind + "s") + " with this name: " + String.join("; ", lines)
+                + ". Look at the closest (look_at_picture) and reuse it, or add a variant to it (add_variant) for another look. Only if none of them is what's wanted, call this again with new_anyway: true.";
     }
 
     /** (2026-12-09, found testing: new characters were drawn from nothing and looked like mannequins) a drawing's SVG text, to start from. */

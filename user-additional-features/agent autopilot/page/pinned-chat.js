@@ -45,7 +45,7 @@
       $("#apd-full").onclick = () => { go("autopilot", AP.cid || ""); };
       $("#apd-chat").onchange = (e) => { openChat(e.target.value); };
       $("#apd-ctx").onchange = (e) => { DOCK.ctx = e.target.checked; saveDock(); };
-      $("#apd-stop").onclick = () => apAct("stop");
+      $("#apd-stop").onclick = () => { const b = $("#apd-stop"); if (b.disabled) return; b.disabled = true; b.dataset.tip = "Stopping…"; apAct("stop"); };
       const inp = $("#apd-input"); inp.value = AP.draft || "";
       inp.oninput = () => { AP.draft = inp.value; setDraft(inp.value); };
       inp.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); dockSend(); } };
@@ -54,7 +54,7 @@
     }
     $(".apd-status", d).innerHTML = status;
     $(".apd-title", d).textContent = c?.title || "Auto-pilot";
-    $("#apd-stop") && ($("#apd-stop").hidden = !working);
+    $("#apd-stop") && ($("#apd-stop").hidden = !working, $("#apd-stop").disabled = !!(working && c?.stopping), $("#apd-stop").dataset.tip = working && c?.stopping ? "Stopping…" : "Stop now");
     $("#apd-send") && ($("#apd-send").disabled = !!working);
     const lg = $("#apd-log"); if (!lg) return;
     const atEnd = lg.dataset.fresh === "1" || lg.scrollHeight - lg.scrollTop - lg.clientHeight < 40;

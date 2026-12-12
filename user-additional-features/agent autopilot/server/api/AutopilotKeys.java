@@ -24,7 +24,7 @@ public final class AutopilotKeys {
     public static final String HITS = "hits", HOW = "how", IMAGE_URL = "image_url", INLINE_DATA = "inlineData", INPUT = "input";
     public static final String INPUT_SCHEMA = "input_schema", INPUT_TOKENS = "input_tokens", INSTALLED = "installed", JOB = "job";
     public static final String KEYS_AT = "keys_at", KEY_COUNT = "key_count", LAST = "last", LIMIT_REQUESTS = "limit_requests", LOG_N = "log_n";
-    public static final String MAX_OUTPUT_TOKENS = "maxOutputTokens", MAX_STEPS = "max_steps", MAX_SWITCHES = "max_switches";
+    public static final String MATCH = "match", MAX_OUTPUT_TOKENS = "maxOutputTokens", MAX_STEPS = "max_steps", MAX_SWITCHES = "max_switches";
     public static final String MAX_TOKENS = "max_tokens", MEDIA_TYPE = "media_type", MESSAGES = "messages", MIME_TYPE = "mimeType";
     public static final String MODEL_ID = "model_id", MODEL_STYLE = "model_style", MODIFIED = "modified", MOVABLE_PARTS = "movable_parts";
     public static final String N = "n", NEED_GUIDES = "need_guides", ON_THIS_MAC = "on_this_mac", OUTLOOK = "outlook";
@@ -43,13 +43,14 @@ public final class AutopilotKeys {
     public static final String RPD = "rpd", RULES = "rules", RUNNER = "runner", RUNNING = "running", RUNS_OUT_AT = "runs_out_at";
     public static final String SAVE_RECIPE = "save_recipe", SCHEMA = "schema", SCORES = "scores", SEEN = "seen", SKIN = "skin", SKINS = "skins";
     public static final String SLIDERS = "sliders", SLIM = "slim", SNAPSHOT = "snapshot", SNAPSHOTS = "snapshots", START_WITH = "start_with";
-    public static final String STOP_REASON = "stop_reason", SUMMARISING = "summarising";
+    public static final String STOP_REASON = "stop_reason", STOPPING = "stopping", SUMMARISING = "summarising";
     public static final String SUPPORTED_GENERATION_METHODS = "supportedGenerationMethods", SYSTEM = "system";
     public static final String SYSTEM_INSTRUCTION = "systemInstruction", TAKEN_MS = "taken_ms", TALKING = "talking", THOUGHT = "thought";
     public static final String THOUGHTS_TOKEN_COUNT = "thoughtsTokenCount", THOUGHT_SIGNATURE = "thoughtSignature", TODAY = "today";
     public static final String TOKENS = "tokens", TOKENS_IN = "tokens_in", TOKENS_OUT = "tokens_out", TOOL = "tool", TOOLS = "tools";
     public static final String TOOL_CALLS = "tool_calls", TOOL_CALL_ID = "tool_call_id", TOOL_GROUPS = "tool_groups";
     public static final String TOOL_USE_ID = "tool_use_id", TOPIC = "topic", TURN_STEPS = "turn_steps", UNTIL = "until", USAGE = "usage";
+    public static final String VARIANTS_TODO = "variants_todo";
     public static final String USAGE_METADATA = "usageMetadata", VISION = "vision", WEBSITES_THE_OWNER_RUNS = "websites_the_owner_runs";
     public static final String WRITING = "writing", YOUTUBE_DESCRIPTION = "youtube_description", YOUTUBE_TAGS = "youtube_tags";
     public static final String YOUTUBE_TITLE = "youtube_title", _UNREADABLE = "_unreadable";

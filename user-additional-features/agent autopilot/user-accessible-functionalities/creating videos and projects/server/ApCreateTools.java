@@ -5,6 +5,7 @@ import pixelstudios.addons.autopilot.tools.ApCtx;
 import pixelstudios.addons.autopilot.tools.ApDocFixes;
 import pixelstudios.addons.autopilot.tools.ApResources;
 import pixelstudios.addons.autopilot.tools.ApTools;
+import pixelstudios.addons.autopilot.tools.ApVideoWarnings;
 import pixelstudios.util.Keys;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.AddOns;
@@ -73,7 +74,7 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
         Resp r = ApTools.api("POST", U.obj(Keys.PROJECT_ID, U.str(a, Keys.PROJECT_ID), Keys.DOC, d, Keys.APPLY, true, Keys.CHOICES, ApResources.choices(a)), "reels", "import");
         if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
         Map<String, Object> reel = U.map(U.map(r.body()).get(Keys.REEL));
-        return new ApTools.Out("Made video " + U.str(reel, Keys.ID) + " (“" + U.str(reel, Keys.TITLE) + "”). " + ApResources.issues(U.map(r.body())), false,
+        return new ApTools.Out("Made video " + U.str(reel, Keys.ID) + " (“" + U.str(reel, Keys.TITLE) + "”). " + ApResources.issues(U.map(r.body())) + "\n\n" + ApVideoWarnings.text(U.str(reel, Keys.ID)), false,
                 U.obj(Keys.KIND, "video", Keys.ID, U.str(reel, Keys.ID), Keys.NAME, U.str(reel, Keys.TITLE), Keys.PROJECT, U.str(reel, Keys.PROJECT_ID), Keys.ACTION, "created"), null);
     }
 
@@ -89,7 +90,7 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
         String snap = ctx.keepSnapshot(rid, U.map(before.body()));
         Resp r = ApTools.api("POST", U.obj(Keys.DOC, d, Keys.APPLY, true, Keys.MODE, mode, Keys.CHOICES, ApResources.choices(a)), "reels", rid, "import");
         if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
-        return new ApTools.Out("Imported into video " + rid + ". " + ApResources.issues(U.map(r.body())), false,
+        return new ApTools.Out("Imported into video " + rid + ". " + ApResources.issues(U.map(r.body())) + "\n\n" + ApVideoWarnings.text(rid), false,
                 U.obj(Keys.KIND, "video", Keys.ID, rid, Keys.NAME, U.str(U.map(before.body()), Keys.TITLE), Keys.ACTION, "changed", AutopilotKeys.SNAPSHOT, snap), null);
     }
 

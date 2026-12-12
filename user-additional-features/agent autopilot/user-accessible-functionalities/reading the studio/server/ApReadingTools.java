@@ -3,7 +3,9 @@ package pixelstudios.addons.autopilot.reading;
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.addons.autopilot.chat.ApSpending;
 import pixelstudios.addons.autopilot.dao.ApData;
+import pixelstudios.addons.autopilot.tools.ApCatalogMatch;
 import pixelstudios.addons.autopilot.tools.ApCtx;
+import pixelstudios.addons.autopilot.tools.ApVideoWarnings;
 import pixelstudios.addons.autopilot.tools.ApDocFixes;
 import pixelstudios.addons.autopilot.tools.ApResources;
 import pixelstudios.addons.autopilot.tools.ApTools;
@@ -30,7 +32,9 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
         new ApTools.Tool("studio_overview", "reading", "The studio now: each project (id, name, topic, its site, voices) and its videos (id, title, stage, scene count), and how much is in the Catalog. Start here.", ApTools.schema()),
         new ApTools.Tool("open_video", "reading", "One video as its whole video document (the JSON the importer takes). Long: pass part to read the rest.", ApTools.schema("video_id", "string", "The video's id", true, "part", "integer", "Which part of a long answer (1, 2…)", false)),
         new ApTools.Tool("open_project", "reading", "One project's settings, voices, images (cards), videos, and its own instructions and creation style (project_instructions: follow them for this project; where they differ from the owner's general instructions, the project's win).", ApTools.schema("project_id", "string", "The project's id", true)),
-        new ApTools.Tool("search_catalog", "reading", "Search the Catalog by words: images (characters, places, things, with variants), audio, videos. Reuse what's there before asking for new pictures, but look at a found picture (look_at_picture) before you rely on it matching what was asked; when the owner asks for a new one, make it.", ApTools.schema("query", "string", "Words to look for", true, "kind", "string", "images, audio or videos (all when left out)", false)),
+        new ApTools.Tool("search_catalog", "reading", "Search the Catalog (images: characters, places, things, with variants; audio; videos) by words and/or tags, best match first. Do this before drawing, generating or saving anything new: search by the thing's name and by its kind of tags (catalog_tags lists every tag), and look at a found picture (look_at_picture) before you rely on it matching what was asked; when the owner asks for a new one, make it. Words match whole words (plurals too) in names, tags, descriptions, aliases and variants; tags must all match.", ApTools.schema("query", "string", "Words to look for (optional when tags are given)", false, "tags", "array", "Tags the item must all have (whole tags, for example [\"character\", \"rigged\"]); catalog_tags lists them", false, "match", "string", "any (default: an item matching any word counts, best first) or all (every word must match)", false, "kind", "string", "images, audio or videos (all when left out)", false)),
+        new ApTools.Tool("catalog_tags", "reading", "Every tag used in the Catalog with how many items have it (images, audio or videos), most used first: pick tags here for search_catalog.", ApTools.schema("kind", "string", "images, audio or videos (all when left out)", false)),
+        new ApTools.Tool("video_warnings", "reading", "The studio's warnings about a video, scene by scene, as its Warnings button shows them: pictures that don't exist or have no picture yet (missing from the video), pictures that aren't the video's or project's, scenes with no template, unknown movements or poses, missing background videos, sounds or voices. Read it after creating or changing a video and before building it, and fix what it says.", ApTools.schema("video_id", "string", "The video's id", true)),
         new ApTools.Tool("list_scorers", "reading", "The scorers that can give a Catalog item an accuracy score (how well the file matches its words): models on this Mac (score_catalog_item runs them) and scoring websites (the owner runs those and gives you their answer).", ApTools.schema()),
         new ApTools.Tool("accuracy_scores", "reading", "All the accuracy scores kept for one Catalog item (newest first, at most 10): who scored it, when, the score and the scorer's answer.", ApTools.schema("kind", "string", "images, audio or videos", true, "id", "string", "The item's id", true)),
         new ApTools.Tool("studio_resources", "reading", "Everything a video can use, in short lines: templates and blocks, a project's voice cards and cards, voice emotions, movements, movable aspects, Catalog pictures (3D, rigged, variants), sounds and music, background videos, watermarks, generators, models on this Mac. The writing model gets the same list.", ApTools.schema("project_id", "string", "A project, for its voice cards and cards (optional)", false, "part", "integer", "Which part of a long answer", false)),
@@ -43,7 +47,9 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
             case "studio_overview" -> "Looked at the studio";
             case "open_video" -> "Opened video " + U.str(a, Keys.VIDEO_ID);
             case "open_project" -> "Opened project " + U.str(a, Keys.PROJECT_ID);
-            case "search_catalog" -> "Searched the Catalog for “" + U.cut(U.str(a, Keys.QUERY), 60) + "”";
+            case "search_catalog" -> "Searched the Catalog for “" + U.cut(U.str(a, Keys.QUERY), 60) + "”" + (U.list(a.get(Keys.TAGS)).isEmpty() ? "" : " tagged " + U.list(a.get(Keys.TAGS)));
+            case "catalog_tags" -> "Read the Catalog's tags";
+            case "video_warnings" -> "Read the warnings of video " + U.str(a, Keys.VIDEO_ID);
             case "build_status" -> "Checked the build of " + U.str(a, Keys.VIDEO_ID);
             case "studio_resources" -> "Read the studio's resources";
             case "list_scorers" -> "Read the scorers";
@@ -65,7 +71,9 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
                 yield r.status() == 200 ? ApTools.Out.ok(ApTools.part(ApTools.json(r.body()), a)) : ApTools.Out.err(ApTools.bad(r));
             }
             case "open_project" -> openProject(U.str(a, Keys.PROJECT_ID));
-            case "search_catalog" -> search(U.str(a, Keys.QUERY), U.str(a, Keys.KIND));
+            case "search_catalog" -> search(U.str(a, Keys.QUERY), U.str(a, Keys.KIND), tagList(a.get(Keys.TAGS)), U.str(a, AutopilotKeys.MATCH));
+            case "catalog_tags" -> tags(U.str(a, Keys.KIND));
+            case "video_warnings" -> ApTools.Out.ok(ApVideoWarnings.text(U.str(a, Keys.VIDEO_ID)));
             case "build_status" -> {
                 Resp r = ApTools.api("GET", null, "reels", U.str(a, Keys.VIDEO_ID), "progress");
                 yield r.status() == 200 ? ApTools.Out.ok(ApTools.json(r.body())) : ApTools.Out.err(ApTools.bad(r));
@@ -152,29 +160,37 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
         return ApTools.Out.err("No project " + pid + ". studio_overview lists them.");
     }
 
-    /** (2026-12-09, found testing: "hanuman bheem bhima" found nothing, so the model searched ten times) any word counts;
-     *  a word in the name counts twice; best first. */
-    private static int score(Map<String, Object> x, List<String> words) {
-        String name = U.str(x, Keys.NAME).toLowerCase(Locale.ROOT);
-        StringBuilder vs = new StringBuilder();
-        for (Map<String, Object> v : U.maps(x.get(Keys.VARIANTS))) vs.append(' ').append(U.str(v, Keys.NAME));
-        String hay = (U.str(x, Keys.DESCRIPTION) + " " + U.str(x, Keys.TAGS) + " " + U.str(x, Keys.ALIASES) + " " + U.str(x, Keys.VARIANT_NAME) + vs).toLowerCase(Locale.ROOT);
-        int n = 0;
-        for (String w : words) n += name.contains(w) ? 2 : hay.contains(w) ? 1 : 0;
-        return n;
+    /** tags as a list: an array, or one string with commas (models send both). */
+    static List<String> tagList(Object v) {
+        List<String> out = new ArrayList<>();
+        if (v instanceof List<?> l) { for (Object o : l) if (!String.valueOf(o).isBlank()) out.add(String.valueOf(o).trim()); }
+        else if (v != null) for (String t : String.valueOf(v).split(",")) if (!t.isBlank()) out.add(t.trim());
+        return out;
     }
 
-    private static ApTools.Out search(String query, String kind) throws IOException {
-        List<String> words = new ArrayList<>();
-        for (String w : query.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}-]+")) if (w.length() > 1) words.add(w);
+    private static List<String> kinds(String kind) {
+        List<String> out = new ArrayList<>();
+        for (String k : List.of("images", "audio", "videos")) if (kind.isBlank() || kind.equals(k) || (kind.equals("image") && k.equals("images")) || (kind.equals("video") && k.equals("videos"))) out.add(k);
+        return out;
+    }
+
+    /** (2026-12-09, found testing: "hanuman bheem bhima" found nothing, so the model searched ten times) any word counts, best
+     *  first; (2026-12-12, Ayan) whole words with plurals, tags (all must match), match all, variants' tags and descriptions. */
+    private static ApTools.Out search(String query, String kind, List<String> tags, String match) throws IOException {
+        List<String> words = ApCatalogMatch.words(query);
+        if (words.isEmpty() && tags.isEmpty()) return ApTools.Out.err("Give words (query), tags, or both. catalog_tags lists the tags.");
+        boolean all = "all".equals(match);
         Map<String, Object> st = U.map(ApTools.api("GET", null, "state").body());
         Map<String, Object> out = new LinkedHashMap<>();
-        for (String k : List.of("images", "audio", "videos")) {
-            if (!kind.isBlank() && !kind.equals(k) && !(kind.equals("image") && k.equals("images"))) continue;
+        for (String k : kinds(kind)) {
             List<Object> hits = new ArrayList<>();
             List<Map<String, Object>> ranked = new ArrayList<>();
-            for (Map<String, Object> x : U.maps(st.get(k))) if (!U.truthy(x, Keys.HIDDEN) && (words.isEmpty() || score(x, words) > 0)) ranked.add(x);
-            ranked.sort((p, q) -> score(q, words) - score(p, words));
+            for (Map<String, Object> x : U.maps(st.get(k))) {
+                if (U.truthy(x, Keys.HIDDEN) || !ApCatalogMatch.hasTags(x, tags)) continue;
+                if (!words.isEmpty() && (all ? ApCatalogMatch.hits(x, words) < words.size() : ApCatalogMatch.score(x, words) == 0)) continue;
+                ranked.add(x);
+            }
+            ranked.sort((p, q) -> ApCatalogMatch.score(q, words) - ApCatalogMatch.score(p, words));
             for (Map<String, Object> x : ranked) {
                 // (2026-12-09, found testing) the movable parts themselves (what movements can move), 3D models marked; no empty fields
                 Map<String, Object> h = new java.util.LinkedHashMap<>(U.obj(Keys.ID, U.str(x, Keys.ID), Keys.NAME, U.str(x, Keys.NAME)));
@@ -192,11 +208,29 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
                 if (hits.size() >= 25) break;
             }
             out.put(k, hits);
+            if (ranked.size() > hits.size()) out.put(k + "_more", (long) (ranked.size() - hits.size()) + " more match: add words or tags to narrow it");
         }
         // (2026-12-09, found testing: a model searched the Catalog for a project's name five times, getting {} each time)
         if (out.values().stream().allMatch(v -> U.list(v).isEmpty()))
-            return ApTools.Out.ok("Nothing in the Catalog matches “" + query + "”" + (kind.isBlank() ? "" : " (" + kind + ")")
+            return ApTools.Out.ok("Nothing in the Catalog matches “" + query + "”" + (tags.isEmpty() ? "" : " tagged " + tags) + (kind.isBlank() ? "" : " (" + kind + ")")
+                    + (tags.isEmpty() ? "" : ". Tags must match whole tags: catalog_tags lists them; try fewer tags")
                     + ". The Catalog holds pictures, sounds and videos only: projects and their videos are in studio_overview and open_project. Try other words, or make it new.");
         return ApTools.Out.ok(ApTools.part(ApTools.json(out), Map.of()));
+    }
+
+    /** (2026-12-12, Ayan) every tag in the Catalog with its count, most used first. */
+    private static ApTools.Out tags(String kind) throws IOException {
+        Map<String, Object> st = U.map(ApTools.api("GET", null, "state").body());
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (String k : kinds(kind)) {
+            Map<String, Long> n = new java.util.HashMap<>();
+            for (Map<String, Object> x : U.maps(st.get(k))) if (!U.truthy(x, Keys.HIDDEN)) for (String t : ApCatalogMatch.tags(x)) n.merge(t, 1L, Long::sum);
+            List<Map.Entry<String, Long>> es = new ArrayList<>(n.entrySet());
+            es.sort((p, q) -> !p.getValue().equals(q.getValue()) ? Long.compare(q.getValue(), p.getValue()) : p.getKey().compareTo(q.getKey()));
+            Map<String, Object> m = new LinkedHashMap<>();
+            for (Map.Entry<String, Long> e : es) { if (m.size() >= 300) break; m.put(e.getKey(), e.getValue()); }
+            out.put(k, m);
+        }
+        return ApTools.Out.ok(ApTools.part(ApTools.json(out), Map.of()) + "\nSearch by tags with search_catalog {tags: [...]} (all must match), with or without words.");
     }
 }

@@ -1,6 +1,6 @@
 # Auto-pilot: building videos
 
-Auto-pilot's "Building videos" tools: build a video (a page job), save a copy of a built video, render one scene, cancel a build.
+Auto-pilot's "Building videos" tools: build a video (a page job; held back while its warnings say pictures are missing or a scene is left out, unless `anyway`), save a copy of a built video, render one scene, cancel a build.
 
 A folder taken away takes its tools with it: Auto-pilot isn't offered them, and Settings → Permissions lists the group under Not available.
 
