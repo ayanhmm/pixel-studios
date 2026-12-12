@@ -29,7 +29,7 @@ import java.util.Map;
  *     src/test/run.sh --keep basics       # keep the temporary folder
  *     src/test/run.sh --make-map          # rebuild the test map (runner/map/MakeMap.java)
  *
- * Needs: Java 21+, ffmpeg/ffprobe, macOS xattr. Never touches user-data/ or real accounts.
+ * Needs: Java 21+, ffmpeg/ffprobe (on a Mac also its own sips, plutil and xattr; elsewhere Java stands in for them). Never touches user-data/ or real accounts.
  */
 public final class Main {
     private Main() {}

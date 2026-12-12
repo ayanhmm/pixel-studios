@@ -11,6 +11,8 @@ What can be asked of the Catalog, and the records of what is sent to change it.
 - Cards: `CardLibraryService` (one library of cards in folders), `StoryService` (a story's characters, places and things), `VideoCardService` (video cards).
 - Tabs: `LibraryTabsService`, `LibraryTab` (one of the owner's tabs beside "All …").
 - `CatalogFiles`: where entries, sounds and pictures are on disk, for other features.
+- `CardGeneration`: a card's "get its file from a prompt" settings, as the Catalog needs them; `ai` answers it (`ai.CardGenerationImpl`), set through `catalog.CatalogNeeds`.
+- `VideoFolders`: where videos keep their pictures, as the Catalog needs it; `videos` answers it (`videos.VideoFilesImpl`), set in `app.FeatureWiring`.
 - `CatalogKeys`: names of the saved and sent fields only `catalog` uses.
 
 ## Depends on
@@ -19,7 +21,7 @@ What can be asked of the Catalog, and the records of what is sent to change it.
 
 ## Used by
 
-`app`, `bin.service`, `catalog`, `catalog.service`, `catalog.validation`, `voices`, `web`. Add-ons: `addons.openapis`, `addons.player3d`.
+`ai`, `app`, `bin.service`, `catalog`, `catalog.service`, `catalog.validation`, `videos`, `voices`, `web`. Add-ons: `addons.openapis`, `addons.player3d`.
 
 ## Tests
 

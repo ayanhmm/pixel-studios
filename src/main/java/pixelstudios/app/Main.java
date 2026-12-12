@@ -21,6 +21,7 @@ import pixelstudios.bin.service.BinServiceImpl;
 import pixelstudios.catalog.Aspects;
 import pixelstudios.catalog.CatalogNeeds;
 import pixelstudios.catalog.MediaStore;
+import pixelstudios.store.backup.BackupHooks;
 import pixelstudios.catalog.Movements;
 import pixelstudios.catalog.Poses;
 import pixelstudios.catalog.Transparency;
@@ -129,6 +130,7 @@ public final class Main {
         Internal.use(StudioRoutes::locked);
         Api.useWatcherScans(Watcher.SCANS::get);
         CatalogNeeds.use(new CardGenerationImpl());
+        BackupHooks.use(Templates::reload, MediaStore::writeIndex);   // a restore tells templates and the Catalog, so store calls neither
         MediaRoutes.use(new LibraryTabsServiceImpl(),
                 new AudioServiceImpl(),
                 new ImageServiceImpl(),

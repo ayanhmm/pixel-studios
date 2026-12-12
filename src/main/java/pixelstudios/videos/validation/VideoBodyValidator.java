@@ -1,10 +1,10 @@
 package pixelstudios.videos.validation;
 
+import pixelstudios.videos.validation.VideoTextValidator;
 import pixelstudios.util.Keys;
 import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.addons.AddOnData;
 import pixelstudios.catalog.Brand;
-import pixelstudios.projects.validation.ProjectValidator;
 import pixelstudios.scenes.Scenes;
 import pixelstudios.scenes.validation.SceneListsValidator;
 import pixelstudios.util.U;
@@ -19,7 +19,7 @@ public final class VideoBodyValidator {
 
     /** A new video: the 400 message, or null. */
     public static String newError(Map<String, Object> body) {
-        String badText = ProjectValidator.reelTextError(body, true);
+        String badText = VideoTextValidator.reelTextError(body, true);
         if (badText != null) return badText + ".";
         String stage = body.containsKey(Keys.STAGE) ? U.str(body, Keys.STAGE) : "making";
         if (!List.of("script", "making").contains(stage)) return "stage must be 'script' or 'making'";
@@ -32,7 +32,7 @@ public final class VideoBodyValidator {
 
     /** An edit of a video: the 400 message, or null. */
     public static String editError(Map<String, Object> body) {
-        String badText = ProjectValidator.reelTextError(body, false);
+        String badText = VideoTextValidator.reelTextError(body, false);
         if (badText != null) return badText + ".";
         if (body.get(Keys.STAGE) != null && !List.of("script", "making").contains(U.str(body, Keys.STAGE)))
             return "stage must be 'script' or 'making'";
