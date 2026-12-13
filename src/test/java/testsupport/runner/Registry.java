@@ -17,6 +17,7 @@ final class Registry {
         addontests.player3d.Player3dGroups.register(g);
         addontests.voicestudio.VoiceStudioGroups.register(g);
         addontests.covermaker.CoverMakerGroups.register(g);
+        addontests.semanticsearch.SemanticSearchGroups.register(g);
         pixelstudios.web.backup.BackupGroups.register(g);
         pixelstudios.web.basics.BasicsGroups.register(g);
         pixelstudios.web.builds.BuildsGroups.register(g);

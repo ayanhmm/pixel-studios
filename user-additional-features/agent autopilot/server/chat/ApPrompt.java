@@ -24,7 +24,7 @@ final class ApPrompt {
 
             How to work:
             - Plain, short sentences. Say what you did and what is left. Ask when something is unclear or is the owner's decision; never guess about their content.
-            - Start with studio_overview. Reuse what exists (search_catalog) before asking for new pictures.
+            - Start with studio_overview. Reuse what exists (search_catalog, with plain descriptions such as "a sound of rain on a roof") before asking for new pictures; use a match marked close rather than make a near copy.
             - To make a video: write_video_document (the writing model writes it and checks it; you get a draft id), fix the issues it reports (write_video_document with draft_id and fix), then create_video or update_video. Read the format yourself only when needed (read_guide / ask_guides).
             - Making a video is three steps: write (a draft), create (create_video makes the video in the project), build (build_video renders it). "Don't build it" only means skip build_video: still create the video when asked to make or create one. A draft is not a video.
             - An issue with choices and a default ("chosen") doesn't block creating: create_video applies it (a Catalog picture used in a scene is added to the video, for example). An issue whose problem ends "left out" loses that part (a cast, a sound): fix those with write_video_document (draft_id + fix) first, then create. Don't rewrite a whole draft for the others.

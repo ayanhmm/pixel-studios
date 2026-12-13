@@ -55,6 +55,14 @@ final class NoAddonsChecks {
             check(noAutopilot(a), path, a);
         }
         check(!s2.get("config").has("agent_scripts"), s2.get("config"));
+        // (2026-12-13) without semantic search: the Catalog search answers by words and says why; its tab's routes say who to ask
+        J byWords = SideStudio.json(s.call("GET", "/api/catalog/search?q=moon&by=meaning", null));
+        check(byWords.is("by", "words") && byWords.is("meaning", "missing") && byWords.str("note").contains("Ask the administrator"), byWords);
+        for (String[] g : new String[][] {{"GET", "/api/semantic-index"}, {"POST", "/api/semantic-index/rebuild"}}) {
+            a = s.call(g[0], g[1], g[0].equals("POST") ? J.obj() : null);
+            check(a.status() == 404 && SideStudio.json(a).str("error").startsWith("Search by meaning cannot connect."), g[1], a);
+        }
+        check(!s2.get("config").has("semantic-search"), s2.get("config"));
         for (String path : List.of("/api/docs/agents", "/api/agent-scripts")) {
             a = s.call("GET", path, null);
             check(noAutopilot(a), a);

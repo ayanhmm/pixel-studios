@@ -1,10 +1,10 @@
 // ---- Connections → Locally hosted: tools and models running on this Mac (127.0.0.1), added by you. The studio knows no
 // particular model, only roles and the endpoints each role answers (How to use → Local models). Models live in their
 // own folders (user-data/models/<name>/ by default) with a small host and a pixel-host.json describing them.
-const LM_ROLES = { voice: ["🎙", "Voice"], timing: ["⏱", "Word timing"], render: ["🎬", "Renderer"], image: ["🖼", "Image maker"], music: ["🎵", "Music maker"], score: ["⭐", "Scorer"], cutout: ["✂", "Background remover"], other: ["⚙", "Other"] };
+const LM_ROLES = { voice: ["🎙", "Voice"], timing: ["⏱", "Word timing"], render: ["🎬", "Renderer"], image: ["🖼", "Image maker"], music: ["🎵", "Music maker"], score: ["⭐", "Scorer"], cutout: ["✂", "Background remover"], embedder: ["🧭", "Embedder"], other: ["⚙", "Other"] };
 // Voices offered by locally hosted voice models, for the Voice suggestions ("hi_meera", …).
 const localVoices = () => [...new Set((S.local_models || []).filter((x) => x.role === "voice").flatMap((x) => x.voices || []))];
-const LM_SECTION = (role) => ({ voice: "audio", music: "audio", timing: "captions", image: "images", score: "scoring", cutout: "background-removal" })[role] || "video";   // the role decides where it's shown
+const LM_SECTION = (role) => ({ voice: "audio", music: "audio", timing: "captions", image: "images", score: "scoring", cutout: "background-removal", embedder: "semantic-index" })[role] || "video";   // the role decides where it's shown
 const LM_STATUS = { running: ["ready", "running"], starting: ["waiting", "starting…"], busy: ["waiting", "working…"], stopped: ["", "stopped"], error: ["error", "problem"] };
 const localList = (kind) => (S.local_models || []).filter((x) => x.show_in === kind && (!CONN_MEDIUM || (x.media?.length ? x.media : ["image"]).includes(CONN_MEDIUM)));
 function localSection(kind) {
@@ -47,7 +47,7 @@ function localCard(x) {
       </div>
       <div class="muted" style="font-size:12px;margin-top:8px">${x.idle_minutes ? `Stops by itself after ${x.idle_minutes} minutes idle.` : "Never stopped when idle."}</div>`)}
     ${pane("test", `<div class="row" style="gap:6px">
-      <button type="button" class="small lm-test" data-tip="${x.type === "page" ? "Check its page answers" : `Try it with a tiny sample (${x.role === "voice" ? "speaks a line" : x.role === "timing" ? "times the words of a short recording" : x.role === "render" ? "renders a 2-second scene" : "checks it answers"})`}">Test</button>
+      <button type="button" class="small lm-test" data-tip="${x.type === "page" ? "Check its page answers" : `Try it with a tiny sample (${x.role === "voice" ? "speaks a line" : x.role === "timing" ? "times the words of a short recording" : x.role === "render" ? "renders a 2-second scene" : x.role === "embedder" ? "reads three short texts and checks the two alike ones come out closest" : "checks it answers"})`}">Test</button>
       </div>
     ${t ? `<div class="lm-test-res ${t.ok ? "" : "bad"}"><div style="font-size:12px">${t.ok ? "✓" : "✗"} ${esc(t.message || "")} <span class="muted">· ${(t.ms / 1000).toFixed(1)} s</span></div>
       ${t.kind === "audio" && t.file ? `<audio controls preload="none" src="/user-data/${esc(t.file)}?t=${esc(t.at)}"></audio>` : ""}
@@ -113,7 +113,7 @@ function voiceTestDialog(x, go) {
 }
 // Add or change a locally hosted entry. "Read pixel-host.json" fills the fields from the model's folder.
 function localDialog(x, kind) {
-  const st = x || { name: "", role: kind === "audio" ? "voice" : kind === "captions" ? "timing" : kind === "images" ? "image" : kind === "scoring" ? "score" : kind === "background-removal" ? "cutout" : "render", type: "service", folder: "", port: "", start: "", health: "/health", page_path: "/", idle_minutes: 10, start_timeout: 120, languages: [], voices: [], note: "" };
+  const st = x || { name: "", role: kind === "audio" ? "voice" : kind === "captions" ? "timing" : kind === "images" ? "image" : kind === "scoring" ? "score" : kind === "background-removal" ? "cutout" : kind === "semantic-index" ? "embedder" : "render", type: "service", folder: "", port: "", start: "", health: "/health", page_path: "/", idle_minutes: 10, start_timeout: 120, languages: [], voices: [], note: "" };
   const m = $("#modal");
   modal(`<h2>${x ? `Edit “${esc(x.name)}”` : "Add a locally hosted tool or model"}</h2>
     <label>Folder <span class="muted" style="font-weight:400">(its own folder: a path, or a name inside user-data/models/)</span></label>
@@ -121,7 +121,7 @@ function localDialog(x, kind) {
     <div class="muted lm-read-note" style="font-size:12px"></div>
     <label>Name</label><input name="name" maxlength="60" required value="${esc(st.name)}">
     <div class="row" style="gap:10px;flex-wrap:wrap">
-      <div><label>Role ${help("What it does. This also decides where it's shown in Connections: voices and music in Audio, word timing in Captions, image makers in Images, scorers in Scoring, renderers and others in Video.")}</label><select name="role">${Object.entries(LM_ROLES).map(([k, [ic, l]]) => `<option value="${k}" ${k === st.role ? "selected" : ""}>${ic} ${l} · in ${esc(KIND_INFO[LM_SECTION(k)][0])}</option>`).join("")}</select></div>
+      <div><label>Role ${help("What it does. This also decides where it's shown in Connections: voices and music in Audio, word timing in Captions, image makers in Images, scorers in Scoring, embedders in AI agents → Semantic index, renderers and others in Video.")}</label><select name="role">${Object.entries(LM_ROLES).map(([k, [ic, l]]) => `<option value="${k}" ${k === st.role ? "selected" : ""}>${ic} ${l} · in ${esc(KIND_INFO[LM_SECTION(k)][0])}</option>`).join("")}</select></div>
       <div><label>Kind</label><select name="type"><option value="service" ${st.type === "service" ? "selected" : ""}>Service (answers the endpoints)</option><option value="page" ${st.type === "page" ? "selected" : ""}>Web page (open it in the browser)</option></select></div></div>
     <div class="row" style="gap:10px;flex-wrap:wrap">
       <div><label>Port <span class="muted" style="font-weight:400">(on 127.0.0.1)</span></label><input name="port" type="number" min="1024" max="65535" required value="${esc(st.port)}" style="width:110px"></div>

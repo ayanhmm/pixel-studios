@@ -192,6 +192,25 @@ public final class AddOns {
         return null;
     }
 
+    /** The semantic search add-on's (2026-12-13, Ayan): Catalog items found by what they mean, through an embedder chosen
+     *  in Connections → AI agents → Semantic index. The studio's one Catalog search ({@code catalog.CatalogSearch}) asks
+     *  it and falls back to words without it; Auto-pilot asks that search, never the add-on. */
+    public interface Meaning {
+        /** Whether an embedder is chosen, so searches can be by meaning. */
+        boolean ready();
+        /** The items closest in meaning to the words, best first: [{id, kind (images | audio | videos), score 0–1}]. Items
+         *  changed since they were read are read again first (only those). */
+        List<Map<String, Object>> nearest(String words, List<String> kinds, int most) throws IOException;
+        /** The score from which a match is close enough to use as it is, rather than make a near copy. */
+        default double close() { return 0.75; }
+    }
+
+    /** What a missing semantic search add-on says. */
+    public static final String NO_MEANING = "Search by meaning cannot connect. Ask the administrator.";
+
+    /** The installed semantic search add-on, or null. */
+    public static Meaning meaning() { return as("semantic-search", Meaning.class); }
+
     /** The 3D player's: a scene about to be rendered gets what its 3D characters need (the runtime, three.js, the models) put inside it. */
     public interface SceneHtml { String expand(String html) throws IOException; }
 

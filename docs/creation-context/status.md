@@ -1,5 +1,12 @@
 # Status
 
+## 2026-12-13: semantic search framework (branch feat/semantic-search, PR for Ayan; not merged)
+- Ayan: "for now we only set up the common layout - the connections tab - the functioning - etc". Add-on `user-additional-features/semantic search/` (id `semantic-search`); no model, host or download.
+- Core: `catalog.CatalogSearch` (one Catalog search for the Catalog box and Auto-pilot: by meaning through `AddOns.Meaning` when the add-on has an embedder, by words otherwise, with a note), `GET /api/catalog/search`, `ai.Embedders` (role `embedder`, `POST /embed`), the AI agents → Semantic index tab always listed (contact-admin box without the add-on, per Ayan's no-disappearing rule), 🧭 By meaning in Catalog → Images/Sounds/Videos.
+- Index: `user-data/semantic-index/` (apart from `user-data/models/`), one per embedder, entries tied to Catalog id and list with a fingerprint of the text read; edits re-read one item, deletes drop it.
+- Overlaps the local-models-add-on PR (LocalModels, ModelTests, Locally hosted cards): rebase whichever merges second. Auto-pilot's change is a one-line hook (`ApMeaningSearch`) to ease PR #9.
+- To check on the Mac: a real embedder (e.g. all-MiniLM behind `POST /embed`), the page in Safari/Chrome, `src/test/run.sh --make-map` and the full suite.
+
 ## 2026-12-11: the repo is public on GitHub
 - Remote `origin` = https://github.com/ayanhmm/pixel-studios (branch master; up to `718a978` when it was set up, on Ayan's request).
 - Commit only with Ayan's approval; **never push unless he asks in that message**.

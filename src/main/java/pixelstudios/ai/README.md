@@ -9,6 +9,7 @@ Talks to AI models and tools, and holds what is made with their help: pictures f
 - `Cutout`: remove a picture's background.
 - `Scores`: how well a picture, sound or video matches its description.
 - `LocalModels`: tools and models running on this Mac.
+- `Embedders`: a locally hosted model with the role embedder: texts in, numbers out (`POST /embed`), and its Test.
 - `ModelRunner`: starts, stops and checks a model.
 - `ModelTests`: the Test button for a model.
 - `Ideas`: the Idea Board's notes.

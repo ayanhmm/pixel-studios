@@ -46,7 +46,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class LocalModels {
     private LocalModels() {}
 
-    static final List<String> ROLES = List.of("voice", "timing", "render", "image", "music", "score", "cutout", "other");   // cutout: cuts a picture's subject out (Connections → Background removal)   // score: rates a generation against its prompt (shown in Connections → Scoring; not used by projects yet)
+    static final List<String> ROLES = List.of("voice", "timing", "render", "image", "music", "score", "cutout", "embedder", "other");   // cutout: cuts a picture's subject out (Connections → Background removal)   // score: rates a generation against its prompt (shown in Connections → Scoring; not used by projects yet)
     static final List<String> TYPES = List.of("service", "page");
     private static final Map<String, Map<String, Object>> entries = new LinkedHashMap<>();   // guarded by Store.LOCK
     /** The entries by id. Read-only: changed with put and remove. Guarded by Store.LOCK. */
@@ -157,12 +157,12 @@ public final class LocalModels {
 
     /** Each locally hosted entry with a role that makes something, as a site of its Connections kind, so every place that
      *  picks a site (a project's site, who makes scenes, caption, audio and image sites) can pick it too. The id is the
-     *  entry's id; "local": true marks it. Role "other" isn't offered anywhere. */
+     *  entry's id; "local": true marks it. Roles "other" and "embedder" aren't offered anywhere. */
     public static Map<String, Map<String, Object>> asSites() {
         Map<String, Map<String, Object>> out = new LinkedHashMap<>();
         synchronized (Store.LOCK) {
             for (Map<String, Object> e : ALL.values()) {
-                if (U.str(e, Keys.ROLE).equals("other")) continue;
+                if (List.of("other", Embedders.ROLE).contains(U.str(e, Keys.ROLE))) continue;   // an embedder makes nothing: the semantic search add-on asks it (Embedders)
                 String id = U.str(e, Keys.ID);
                 String page = U.str(e, Keys.TYPE).equals("page") ? U.str(e, AiKeys.PAGE_PATH) : "/";
                 out.put(id, U.obj(Keys.ID, id, Keys.NAME, U.str(e, Keys.NAME), Keys.URL, "http://127.0.0.1:" + (long) U.num(e, Keys.PORT) + (page.isEmpty() ? "/" : page),
@@ -206,9 +206,9 @@ public final class LocalModels {
         }
     }
 
-    /** Connections section a role is shown in: voices and music in Audio, word timing in Captions, image makers in Images, scorers in Scoring, the rest in Video. */
+    /** Connections section a role is shown in: voices and music in Audio, word timing in Captions, image makers in Images, scorers in Scoring, embedders in AI agents → Semantic index, the rest in Video. */
     public static String defaultSection(String role) {
-        return switch (role) { case "voice", "music" -> "audio"; case "timing" -> "captions"; case "image" -> "images"; case "score" -> "scoring"; case "cutout" -> "background-removal"; case "render" -> "render"; default -> "video"; };
+        return switch (role) { case "voice", "music" -> "audio"; case "timing" -> "captions"; case "image" -> "images"; case "score" -> "scoring"; case "cutout" -> "background-removal"; case "render" -> "render"; case "embedder" -> "semantic-index"; default -> "video"; };
     }
 
     public static void put(String id, Map<String, Object> entry) { entries.put(id, entry); }

@@ -61,6 +61,8 @@ public final class Api {
             if (q.is("POST", "videos", "upload")) return CatalogVideoRoutes.upload(q);   // Catalog → Videos: converting takes a while, so outside the lock
             Resp cut = CutoutRoutes.route(q);   // Remove background (a local model takes a moment; a site is waited for): outside the lock
             if (cut != null) return cut;
+            Resp cs = CatalogSearchRoutes.route(q);   // the Catalog's one search: by meaning waits on the embedder, so outside the lock
+            if (cs != null) return cs;
             Resp sc = ScoreRoutes.route(q);   // Accuracy score: outside the lock
             if (sc != null) return sc;
             Resp gn = GenerateRoutes.route(q);   // a card's file got from a prompt (searching, downloading, scoring): outside the lock
@@ -85,6 +87,7 @@ public final class Api {
             if (r != null) return r;
             if (needsPublishing(q)) return Resp.err(404, AddOns.NO_PUBLISH);   // the publishing add-on, or that platform of it, isn't there
             if (!pp.isEmpty() && pp.get(0).equals("watermarks") && AddOns.watermarks() == null) return Resp.err(404, AddOns.NO_WATERMARKS);
+            if (!pp.isEmpty() && pp.get(0).equals("semantic-index") && AddOns.meaning() == null) return Resp.err(404, AddOns.NO_MEANING);   // the semantic search add-on isn't there
             if (!pp.isEmpty() && (pp.get(0).equals("agent-scripts") || q.is("GET", "docs", "agents"))) return Resp.err(404, AddOns.NO_AGENT);   // the agent autopilot add-on isn't there
             if (q.method().equals("GET") && pp.size() == 2 && pp.get(0).equals("docs")) return Resp.err(404, "No such guide");
             return Resp.err(404, "No route " + q.method() + " /api/" + String.join("/", q.parts()));

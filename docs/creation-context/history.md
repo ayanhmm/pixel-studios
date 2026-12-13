@@ -508,3 +508,11 @@ Ayan: "fix all 3 mentioned before, on a second branch" (the review's security it
 - Links that said "README → …" now say How to use or the guide file.
 - `archive/deprecated-python-based-tests/README.md` (renamed on master since): a note that those tests are frozen, may not match the code, and anyone may update them. The tests themselves are unchanged.
 - 2026-12-12, after Ayan's review: master's README changes since the split moved into the guide files (joined, they match master's README word for word); `rules.md` and `features.md` now name `docs/guide/` as the user guide; the test map runs `basics` for `docs/guide/**`; the Auto-pilot link in `01-basics.md` points at `06-ai-scripts-and-auto-pilot.md`, and How to use turns such a link into the heading on its own page.
+
+## 2026-12-13: semantic search framework, branch feat/semantic-search (Claude, from the cloud; Ayan reviews the PR)
+- Ayan asked for search by meaning as an add-on with a Connections → AI agents → Semantic index tab, the framework only ("instead of getting the download, for now we only set up the common layout"), and that nothing disappears without it ("we show a 'contact admin' message box").
+- Core: `CatalogSearch` + `CatalogSearchRoutes` (`GET /api/catalog/search?q=&kind=&tags=&by=&limit=`), `AddOns.Meaning`, `Embedders` and the `embedder` role (LocalModels, ModelTests' Test), the AI agents group listed by core (addOnConnGroup now merges a second add-on's sections into an existing group), `connections/semantic-index.js`, `catalog/by-meaning.js`.
+- Add-on: `Indexer` (background check every 3 s when the Catalog changed, one before each search; fingerprints; Rebuild; lowest and close scores), `IndexDao`, `Vectors`, `IndexRoutes`, `page/semantic-index.js`.
+- Auto-pilot: search_catalog asks `GET /catalog/search?by=meaning` first (`ApMeaningSearch`), words as before otherwise; its instructions ask for plain descriptions and to use a close match rather than a near copy.
+- Tests: group `semantic_search` (stand-in embedder `fake_embedder.py`), `AutopilotMeaning` in `autopilot`, checks in `addons` (no add-ons), data copies skip `models/` and `semantic-index/`.
+

@@ -12,6 +12,7 @@ const ADDON_INFO = {
   "3d-characters": { name: "Pixel Studios 3D character maker", folder: "3d player/user-accessible-features/3d characters", what: "build 3D characters (body, face, outfit) from sliders, and keep each as a model the 3D player plays" },
   "cover-maker": { name: "Cover maker", folder: "cover maker", what: "make a video's YouTube thumbnail from its own frames, characters and title, laid out by cover templates (built in or your own), and save it as the video's thumbnail (undo brings the old one back)" },
   "film-editor": { name: "Film editor", folder: "film editor", what: "edit a finished video on a timeline (post production): trim, split, move, fade and speed up its scenes, voices, sound effects and music, then export it as the Final video" },
+  "semantic-search": { name: "Semantic search", folder: "semantic search", what: "search the Catalog by what things mean, not only by the words in their names (“rain on a roof” finds a sound named “storm patter”), through an embedder chosen in Connections → AI agents → Semantic index; Auto-pilot's Catalog search uses it too" },
 };
 const addOn = (id) => ADDONS[id] || null;
 // (2026-12-09, Ayan: an add-on's screens and connections live in the add-on) what an add-on's page part adds to the
@@ -25,9 +26,11 @@ function addOnPage(id, { label, icon, render }) {
   addOnReparse();
 }
 // [group, label, icon, [[page, address, label, kind, medium, icon, {render(), list()}]]]: list() gives the cards counted on its tabs
+// A group the studio already has (2026-12-13: AI agents, which the studio lists itself for its Semantic index tab) gets
+// the add-on's sections in front of its own.
 function addOnConnGroup([g, gl, gic, subs]) {
-  if (CONN_GROUPS.some(([x]) => x === g)) return;
-  CONN_GROUPS.push([g, gl, gic, subs]);
+  const had = CONN_GROUPS.find(([x]) => x === g);
+  if (had) { if (subs.some(([pg]) => CONN_PAGE[pg])) return; had[3].unshift(...subs); } else CONN_GROUPS.push([g, gl, gic, subs]);
   for (const [pg, sub, l, kind, medium, ic, fns = {}] of subs) {
     CONN_PAGE[pg] = { group: g, groupLabel: gl, groupIcon: gic, sub, label: l, kind, medium, icon: ic, render: fns.render, list: fns.list };
     CONN_ADDR[pg] = `${g}/${sub}`; ADDR_CONN[`${g}/${sub}`] = pg;
