@@ -5,6 +5,7 @@
 - Tag search (`search_catalog` tags/match/plurals, `catalog_tags`); a new picture named like a Catalog picture of the same kind is refused until `new_anyway`; the writer's Catalog list ranks the project's own pictures and the brief's matches first.
 - `video_warnings`; `create_video`/`update_video` answer with the warnings; `build_video` held back on missing pictures or left-out scenes unless `anyway`; the import's "add" default for an unknown picture name now says it makes an empty card.
 - A changed drawing names the picture's variants still to change; one reminder if the chat ends without them.
+- Second commit (Ayan, same day): New chat works on the page and in the pinned chat; `ApFinalCheck` (look at drawings, read warnings before done; scene tools answer with warnings); instructions on checking and batching steps; batched trimming so prompt caches match, ids kept; lighter saving and a cached chat list.
 - Waiting on Ayan: merge; trying Stop on a real slow model on his Mac. Semantic search: options sent to Ayan with the PR report, no pick yet.
 
 ## 2026-12-11: the repo is public on GitHub

@@ -41,6 +41,7 @@ public final class ApOwnerActions {
         U.list(c.get(AutopilotKeys.MESSAGES)).add(U.obj(Keys.ROLE, "user", Keys.TEXT, text));
         log(c, "user", text);
         c.put(AutopilotKeys.TURN_STEPS, 0L);
+        c.remove(AutopilotKeys.CHECK_NUDGED);   // (2026-12-12) the check before it says done: once per message
         c.put(Keys.STATE, "working");
         c.put(Keys.STATUS, "Thinking…");
         save(c);
@@ -72,6 +73,7 @@ public final class ApOwnerActions {
         if (U.str(c, Keys.STATE).equals("working") || QUEUE.contains(U.str(c, Keys.ID))) return;
         if (!openApprovals(c).isEmpty()) throw new IllegalStateException("Answer the question in the chat first.");
         c.put(AutopilotKeys.TURN_STEPS, 0L);
+        c.remove(AutopilotKeys.CHECK_NUDGED);   // (2026-12-12) the check before it says done: once per message
         c.put(Keys.STATE, "working");
         c.put(Keys.STATUS, "Continuing…");
         log(c, "note", "Continued.");

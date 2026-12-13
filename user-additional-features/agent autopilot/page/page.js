@@ -36,7 +36,8 @@
     const ready = (st.models || []).some((m) => m.ready);
     // (2026-12-12, Ayan: "stop button not working") the studio redraws the page every 2 s while anything changes: the chat
     // itself (its Stop button, the box being typed in) is kept as it is and put back, so a press on it is never lost
-    const keepMain = $("#ap-main");
+    const keepMain = $("#ap-main"), active = document.activeElement, hadFocus = !!(keepMain && active && keepMain.contains(active));
+    const sel = hadFocus && "selectionStart" in active ? [active.selectionStart, active.selectionEnd] : null;
     $("#main").innerHTML = `<div class="ap-page">
       <div class="card ap-head"><div class="row between"><div class="row" style="gap:8px">${appIcon(AP_ICON, 26)}<h2>Auto-pilot</h2>
         ${help("Tell an AI model what you want and it makes it in the studio: it reads your projects and guides, writes video documents, makes videos and builds them, with the tools you allow (⚙ Settings → Permissions). Connect models under Connections → AI agents; Settings → Jobs says which model does what, and when one runs out it switches to the next and says so here. Your keys stay on this Mac; chats are kept in the add-on's user-data.")}</div>
@@ -54,12 +55,13 @@
         <div class="ap-main card" id="ap-main"></div>
         <div class="ap-side card" id="ap-side"></div>
       </div></div>`;
-    $("#ap-settings").onclick = () => apOpenSettings();
+    $("#ap-new").onclick = () => newChat();
     $("#ap-pin").onclick = () => { DOCK.open = true; saveDock(); toast("Pinned: the chat is at the bottom right of every other page"); go("home"); };
     $("#ap-settings").onclick = () => apOpenSettings();
     $(".ap-paused") && ($(".ap-paused").onclick = () => apOpenSettings("perm"));
     $("#ap-q").oninput = (e) => { clearTimeout(AP.qTimer); AP.qTimer = setTimeout(() => search(e.target.value), 250); };
     wireRows(st);
     if (keepMain) $("#ap-main").replaceWith(keepMain);
+    if (hadFocus && document.activeElement !== active) { active.focus(); if (sel) try { active.setSelectionRange(sel[0], sel[1]); } catch { /* not a text box */ } }   // (2026-12-12) taken out and put back: the box being typed in keeps the cursor
     drawChat(); drawSide();
   }

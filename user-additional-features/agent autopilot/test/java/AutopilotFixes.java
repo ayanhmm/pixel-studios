@@ -1,5 +1,6 @@
 package addontests.autopilot;
 
+import pixelstudios.web.addons.Support;
 import testsupport.helpers.Api;
 import testsupport.helpers.J;
 
@@ -11,7 +12,8 @@ import static testsupport.helpers.Check.check;
 /**
  * Part of the autopilot group (2026-12-12, Ayan's second batch): searching the Catalog by tags, a new picture with a name
  * already in the Catalog, a picture's variants following its change, a video's warnings (and a build held back by them),
- * Stop during a slow model call, and Pause ending as stopped so Continue picks it up.
+ * Stop during a slow model call, and Pause ending as stopped so Continue picks it up. Then (2026-12-12, Ayan: "accuracy and
+ * good output is the priority") the check before it says done, and a scene tool's answer carrying the video's warnings.
  */
 final class AutopilotFixes {
     private AutopilotFixes() {}
@@ -32,6 +34,7 @@ final class AutopilotFixes {
         similar(cid, lantern);
         variants(cid, horse);
         warnings(cid);
+        finalCheck(cid);
         stop(cid);
         pause(cid);
         for (String id : List.of(horse, barn, lantern)) Api.delete("/api/images/" + id);
@@ -100,6 +103,32 @@ final class AutopilotFixes {
         ok(Ap.CHATS + "/" + job.str("chat") + "/jobs/" + job.str("id"), J.obj("state", "failed", "report", J.obj("failed", J.arr("no page in the test"))));
         Ap.await(cid);
         ok(Ap.SETTINGS, J.obj("permissions", J.obj("building", "ask")));
+        Api.delete("/api/reels/" + rid);
+    }
+
+    /** The check before done: a drawing not looked at and a video left with warnings are named once, then the chat ends. */
+    private static void finalCheck(String cid) {
+        J r = Api.newReel("cinematic-nature", "AP checked", List.of("a ghost waves"));
+        String rid = r.str("id"), clip = "/api/reels/" + rid + "/clips/" + r.get("clips").get(0).str("id");
+        String ghost = ok("/api/reels/" + rid + "/images", J.obj("kind", "character", "name", "Ghost", "notes", "")).str("id");
+        ok(clip, J.obj("maker", "custom", "template", "story-card", "images", J.obj("characters", J.arr(ghost))));
+        String before = Api.get("/api/autopilot").get("settings").get("permissions").str("scenes");
+        ok(Ap.SETTINGS, J.obj("permissions", J.obj("scenes", "allowed")));
+        J kite = J.obj("name", "AP Zed kite", "svg", svg("#39c"), "description", "A blue diamond kite with a long tail.", "tags", J.arr("thing", "kite"), "new_anyway", true);
+        Ap.local(Ap.use("load_tools", J.obj("groups", J.arr("drawing", "scenes"))), Ap.use("draw_picture", kite),
+                Ap.use("add_scene", J.obj("video_id", rid, "prompt", "the ghost flies a kite")), Ap.say("All done."), Ap.say("The Ghost card still needs a picture: that's yours to give."));
+        J c = Ap.message(cid, "draw a kite and add a scene");
+        J add = Ap.lastOf(c, "add_scene");
+        String sentAll = Ap.allSent();
+        check(add.truthy("ok") && sentAll.contains("The video now has these warnings") && sentAll.contains("Ghost"), "a scene tool's answer has the warnings: " + add);
+        long asked = Support.last(c.get("log").filter(x -> x.str("kind").equals("user"))).num("n");
+        List<J> notes = c.get("log").filter(x -> x.num("n") > asked && x.str("text").startsWith("Before you finish"));
+        check(notes.size() == 1 && notes.get(0).str("text").contains("AP Zed kite") && notes.get(0).str("text").contains(rid), "one check, naming the drawing and the video: " + notes);
+        List<J> sent = Ap.localLog();
+        check(sent.get(sent.size() - 1).toString().contains("Before you finish"), "the check reaches the model");
+        check(c.str("state").equals("done") && c.get("log").any(x -> x.str("text").contains("yours to give")), "then the chat ends: " + c.str("state"));
+        ok(Ap.SETTINGS, J.obj("permissions", J.obj("scenes", before.isBlank() ? "ask" : before)));
+        for (J i : Api.get("/api/state").get("images").filter(x -> x.str("name").equals("AP Zed kite"))) Api.delete("/api/images/" + i.str("id"));
         Api.delete("/api/reels/" + rid);
     }
 

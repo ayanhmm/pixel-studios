@@ -51,6 +51,7 @@ public final class AutopilotKeys {
     public static final String TOOL_CALLS = "tool_calls", TOOL_CALL_ID = "tool_call_id", TOOL_GROUPS = "tool_groups";
     public static final String TOOL_USE_ID = "tool_use_id", TOPIC = "topic", TURN_STEPS = "turn_steps", UNTIL = "until", USAGE = "usage";
     public static final String VARIANTS_TODO = "variants_todo";
+    public static final String CHECK_TODO = "check_todo", CHECK_NUDGED = "check_nudged";
     public static final String USAGE_METADATA = "usageMetadata", VISION = "vision", WEBSITES_THE_OWNER_RUNS = "websites_the_owner_runs";
     public static final String WRITING = "writing", YOUTUBE_DESCRIPTION = "youtube_description", YOUTUBE_TAGS = "youtube_tags";
     public static final String YOUTUBE_TITLE = "youtube_title", _UNREADABLE = "_unreadable";

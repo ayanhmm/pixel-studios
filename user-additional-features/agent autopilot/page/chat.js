@@ -35,11 +35,20 @@
   }
   async function openChat(cid) {
     AP.cid = cid; prefs.apChat = cid; savePrefs();
-    AP.draft = drafts()[cid] || ""; const inp = $("#ap-input"); if (inp) inp.value = AP.draft;
+    AP.draft = drafts()[draftKey()] || ""; const inp = $("#ap-input"); if (inp) inp.value = AP.draft;
+    const dinp = $("#apd-input"); if (dinp) dinp.value = AP.draft;
     if (view.page === "autopilot" && location.pathname !== addr("autopilot", cid)) { history.replaceState(null, "", addr("autopilot", cid)); view = parseHash(); }   // each chat has its own address: /autopilot/<chat> (and the page's view follows it, 2026-12-09: else the 15-second refresh went back to the chat the page was opened on)
     AP.chat = null; AP.log = []; AP.since = 0; AP.openSteps.clear();
-    if (cid) await pollChat();
-    apDraw();
+    if (cid) await pollChat(); else { clearTimeout(AP.timer); AP.timer = 0; }
+    apDraw(); drawDock();   // (2026-12-12) the pinned chat too: it wasn't redrawn, so a chat picked there (or a new one) didn't show
+  }
+  // (2026-12-12, Ayan: "new chat button doesn't seem to work on both autopilot page and pinned chatbox") an empty chat to
+  // write in, on the page (＋ by Chats, which had no action) and in the pinned chat (＋, or ＋ New chat in its list);
+  // the chat is made when the first message is sent
+  function newChat() {
+    if (AP.cid || AP.chat) openChat("");
+    else { apDraw(); drawDock(); }
+    setTimeout(() => (onPage() ? $("#ap-input") : $("#apd-input"))?.focus(), 0);
   }
   async function pollChat() {
     clearTimeout(AP.timer);

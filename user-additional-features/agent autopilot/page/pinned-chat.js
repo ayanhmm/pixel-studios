@@ -33,6 +33,7 @@
       d.dataset.sig = sig;
       const chats = (AP.st?.chats || []);
       d.innerHTML = `<div class="apd-bar"><span class="apd-ic">🤖</span><b class="apd-title">Auto-pilot</b><span class="apd-status"></span><span class="grow"></span>
+          <button type="button" class="apd-btn" id="apd-new" data-tip="New chat" aria-label="New chat">＋</button>
           <button type="button" class="apd-btn" id="apd-full" data-tip="Open the full Auto-pilot page" aria-label="Open the Auto-pilot page">⤢</button>
           <button type="button" class="apd-btn" id="apd-min" data-tip="Collapse to the bottom of the screen" aria-label="Collapse the chat">▾</button></div>
         <div class="apd-body">
@@ -43,7 +44,8 @@
             <div class="apd-btns"><button type="button" class="apd-btn stop" id="apd-stop" data-tip="Stop after the step under way" aria-label="Stop" hidden>■</button><button type="button" class="apd-btn send" id="apd-send" data-tip="Send (Enter)" aria-label="Send">➤</button></div></div></div>`;
       $("#apd-min").onclick = () => { DOCK.open = false; saveDock(); drawDock(); };
       $("#apd-full").onclick = () => { go("autopilot", AP.cid || ""); };
-      $("#apd-chat").onchange = (e) => { openChat(e.target.value); };
+      $("#apd-new").onclick = () => newChat();
+      $("#apd-chat").onchange = (e) => { if (e.target.value) openChat(e.target.value); else newChat(); };
       $("#apd-ctx").onchange = (e) => { DOCK.ctx = e.target.checked; saveDock(); };
       $("#apd-stop").onclick = () => { const b = $("#apd-stop"); if (b.disabled) return; b.disabled = true; b.dataset.tip = "Stopping…"; apAct("stop"); };
       const inp = $("#apd-input"); inp.value = AP.draft || "";

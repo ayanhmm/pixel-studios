@@ -89,6 +89,9 @@ public final class ApChat {
         ChatDao.write(U.str(c, Keys.ID), c);
     }
 
+    /** A chat's row for the list as last read from its file, with the file's time then: {Long, Map}. */
+    private static final Map<String, Object[]> LIGHT = new java.util.concurrent.ConcurrentHashMap<>();
+
     /** Every chat, newest first, light (no messages). */
     public static List<Map<String, Object>> list() { return list(""); }
 
@@ -100,6 +103,14 @@ public final class ApChat {
         try {
             for (String f : ChatDao.fileNames()) {
                 String id = U.stem(f);
+                // (2026-12-12, Ayan: "improve the performance") a chat not open in memory is read from its file only when the
+                // file changed: the list (every 15 s, under the lock a working chat needs) used to read and parse every chat
+                long changed = 0;
+                if (!CHATS.containsKey(id) && words.isEmpty()) {
+                    try { changed = java.nio.file.Files.getLastModifiedTime(ChatDao.file(id)).toMillis() * 31 + java.nio.file.Files.size(ChatDao.file(id)); } catch (IOException e) { changed = 0; }
+                    Object[] seen = LIGHT.get(id);
+                    if (seen != null && changed != 0 && (long) seen[0] == changed) { out.add(new LinkedHashMap<>(U.map(seen[1]))); continue; }
+                }
                 Map<String, Object> c = CHATS.containsKey(id) ? CHATS.get(id) : ChatDao.read(f);
                 String hit = "";
                 if (!words.isEmpty()) {
@@ -110,8 +121,10 @@ public final class ApChat {
                     int at = low.indexOf(words.get(0));   // a bit of what matched, for the list
                     hit = all.substring(Math.max(0, at - 30), Math.min(all.length(), at + 70)).replaceAll("\\s+", " ").strip();
                 }
-                out.add(U.obj(Keys.ID, id, Keys.TITLE, U.str(c, Keys.TITLE), Keys.STATE, U.str(c, Keys.STATE), Keys.STATUS, U.str(c, Keys.STATUS), Keys.UPDATED, U.str(c, Keys.UPDATED), Keys.PINNED, U.truthy(c, Keys.PINNED), Keys.HIT, hit,
-                        Keys.WAITING, !openApprovals(c).isEmpty(), Keys.JOBS, U.maps(c.get(AutopilotKeys.PAGE_JOBS)).stream().filter(j -> !List.of("done", "failed").contains(U.str(j, Keys.STATE))).count()));
+                Map<String, Object> row = U.obj(Keys.ID, id, Keys.TITLE, U.str(c, Keys.TITLE), Keys.STATE, U.str(c, Keys.STATE), Keys.STATUS, U.str(c, Keys.STATUS), Keys.UPDATED, U.str(c, Keys.UPDATED), Keys.PINNED, U.truthy(c, Keys.PINNED), Keys.HIT, hit,
+                        Keys.WAITING, !openApprovals(c).isEmpty(), Keys.JOBS, U.maps(c.get(AutopilotKeys.PAGE_JOBS)).stream().filter(j -> !List.of("done", "failed").contains(U.str(j, Keys.STATE))).count());
+                if (changed != 0) LIGHT.put(id, new Object[] { changed, new LinkedHashMap<>(row) });
+                out.add(row);
             }
         } catch (IOException e) { System.err.println("Auto-pilot chats: " + e.getMessage()); }
         out.sort((a, b) -> U.str(b, Keys.UPDATED).compareTo(U.str(a, Keys.UPDATED)));
