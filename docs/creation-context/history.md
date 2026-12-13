@@ -508,3 +508,10 @@ Ayan: "fix all 3 mentioned before, on a second branch" (the review's security it
 - Links that said "README → …" now say How to use or the guide file.
 - `archive/deprecated-python-based-tests/README.md` (renamed on master since): a note that those tests are frozen, may not match the code, and anyone may update them. The tests themselves are unchanged.
 - 2026-12-12, after Ayan's review: master's README changes since the split moved into the guide files (joined, they match master's README word for word); `rules.md` and `features.md` now name `docs/guide/` as the user guide; the test map runs `basics` for `docs/guide/**`; the Auto-pilot link in `01-basics.md` points at `06-ai-scripts-and-auto-pilot.md`, and How to use turns such a link into the heading on its own page.
+
+## 2026-12-13: locally hosted models are an add-on (cloud session; branch `feature/locally-hosted-models`, for Ayan to review)
+- Ayan: "move them entirely since their code doesnt belong with core - only common code to access any model via addon should be in core".
+- Moved into `user-additional-features/locally hosted models/`: `LocalModels`, `ModelRunner`, `ModelTests`, `LocalModelServiceImpl`, `LocalModelService`, `LocalModelRoutes` (server/), the Locally hosted section (page/local-models.js, .css), `docs/guide/08-local-models.md` (guide/; `HumanGuide` reads an installed add-on's chapter in place of the core stub of the same name), the six hosts (user-accessible-models/), samples/, ModelRunnerTest (test/java/unit/).
+- Core: `ai.ModelRole`, `ai.Models`, `AddOns.ModelHost`; ~20 callers (SceneRenderer, Generate, GenerateRun, Cutout/Score services, VoiceTiming, OwnVoice, VoiceMaker, VoiceMore, VoiceRetime, ProjectVoices, ProjectBodyValidator, Main, Reread, ApiState, FileServing, Api) go through `Models`. `Models.tests()` (and `Models.dir()`) replace `LocalModels.testsDir()` for the files the page and the 3D look tool read.
+- Old start commands are pointed at the new hosts folder by `LocalModels.moved` (bare words quoted; unit-tested with /bin/sh).
+- Test map: patterns and entries renamed to the new paths; needs `--make-map` on the Mac.

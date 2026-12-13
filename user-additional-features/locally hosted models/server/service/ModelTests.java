@@ -1,12 +1,12 @@
-package pixelstudios.ai;
+package pixelstudios.addons.localmodels.service;
 
+import pixelstudios.ai.Models;
 import pixelstudios.ai.api.AiKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.util.Probe;
 import pixelstudios.http.Resp;
 import pixelstudios.catalog.Transparency;
-import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.U;
 import java.io.IOException;
@@ -56,15 +56,15 @@ public final class ModelTests {
         return U.truthy(res, Keys.OK) ? Resp.ok(res) : Resp.err(502, "The test didn't work: " + U.str(res, Keys.MESSAGE));
     }
 
-    private static HttpResponse<byte[]> post(Map<String, Object> e, String path, byte[] data, String type, Map<String, String> headers, int timeout) throws IOException, InterruptedException {
+    public static HttpResponse<byte[]> post(Map<String, Object> e, String path, byte[] data, String type, Map<String, String> headers, int timeout) throws IOException, InterruptedException {
         HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(LocalModels.base(e) + path)).timeout(Duration.ofSeconds(timeout)).header("Content-Type", type).POST(HttpRequest.BodyPublishers.ofByteArray(data));
         headers.forEach(b::header);
         return LocalModels.CLIENT.send(b.build(), HttpResponse.BodyHandlers.ofByteArray());
     }
 
     /** (2026-12-08) post, broken off (null) as soon as stop says so: the host then stops its work (the renderer kills its job). */
-    public static HttpResponse<byte[]> postStoppable(Map<String, Object> e, String path, byte[] data, int timeout, java.util.function.BooleanSupplier stop) throws IOException, InterruptedException {
-        HttpRequest rq = HttpRequest.newBuilder(URI.create(LocalModels.base(e) + path)).timeout(Duration.ofSeconds(timeout)).header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofByteArray(data)).build();
+    public static HttpResponse<byte[]> postStoppable(Map<String, Object> e, String path, byte[] data, String type, int timeout, java.util.function.BooleanSupplier stop) throws IOException, InterruptedException {
+        HttpRequest rq = HttpRequest.newBuilder(URI.create(LocalModels.base(e) + path)).timeout(Duration.ofSeconds(timeout)).header("Content-Type", type).POST(HttpRequest.BodyPublishers.ofByteArray(data)).build();
         var f = LocalModels.CLIENT.sendAsync(rq, HttpResponse.BodyHandlers.ofByteArray());
         while (true) {
             try { return f.get(300, java.util.concurrent.TimeUnit.MILLISECONDS); }
@@ -73,27 +73,7 @@ public final class ModelTests {
         }
     }
 
-    /** Calls a locally hosted model of a role (started if needed; one heavy job at a time): POST path with data; its answer's
-     *  bytes, or an IOException saying why not. Outside the lock. */
-    public static byte[] callRole(String id, String role, String path, byte[] data, String type, int timeout) throws IOException, InterruptedException {
-        Map<String, Object> e = ModelRunner.entry(id);
-        if (e == null || !role.equals(U.str(e, Keys.ROLE))) throw new IllegalArgumentException("That isn't a locally hosted " + role + " model.");
-        synchronized (LocalModels.JOB) {
-            String bad = ModelRunner.ensure(id);
-            if (bad != null) throw new IOException(bad);
-            ModelRunner.setStatus(id, "busy", null);
-            try {
-                HttpResponse<byte[]> r = post(e, path, data, type, Map.of(), timeout);
-                ModelRunner.used(id);
-                if (r.statusCode() != 200) throw new IOException(U.str(e, Keys.NAME) + ": " + errorText(r));
-                return r.body();
-            } finally {
-                ModelRunner.setStatus(id, "running", null);
-            }
-        }
-    }
-
-    public static String errorText(HttpResponse<byte[]> r) { String t = new String(r.body(), StandardCharsets.UTF_8); return "it answered " + r.statusCode() + (t.isBlank() ? "" : ": " + t.substring(0, Math.min(300, t.length()))); }
+    private static String errorText(HttpResponse<byte[]> r) { return Models.errorText(r); }
 
     static Map<String, Object> testVoice(Map<String, Object> e, Map<String, Object> body) throws IOException, InterruptedException {
         List<Object> langs = U.list(e.get(AiKeys.LANGUAGES));
@@ -118,7 +98,7 @@ public final class ModelTests {
     }
 
     static Map<String, Object> testTiming(Map<String, Object> e, Map<String, Object> body) throws IOException, InterruptedException {
-        Path sample = Config.app().resolve("src/main/python/model-hosts/samples").resolve("hello.wav");
+        Path sample = LocalModels.samples().resolve("hello.wav");
         HttpResponse<byte[]> r = post(e, "/timings", Files.readAllBytes(sample), "audio/wav", Map.of("X-Language", "en"), 300);
         if (r.statusCode() != 200) return U.obj(Keys.OK, false, Keys.MESSAGE, "/timings: " + errorText(r));
         Object v = Json.parse(new String(r.body(), StandardCharsets.UTF_8));
@@ -132,7 +112,7 @@ public final class ModelTests {
     /** A cut-out host's Test: the sample picture (a drawn apple on a soft background) sent to POST /cutout; a PNG with
      *  a see-through background must come back. */
     static Map<String, Object> testCutout(Map<String, Object> e) throws IOException, InterruptedException {
-        byte[] pic = Files.readAllBytes(Config.app().resolve("src/main/python/model-hosts/samples").resolve("cutout-sample.jpg"));
+        byte[] pic = Files.readAllBytes(LocalModels.samples().resolve("cutout-sample.jpg"));
         HttpResponse<byte[]> r = post(e, "/cutout", pic, "image/jpeg", Map.of(), 120);
         if (r.statusCode() != 200) return U.obj(Keys.OK, false, Keys.MESSAGE, "/cutout: " + errorText(r));
         Path f = LocalModels.testsDir().resolve(U.str(e, Keys.ID) + "-cutout.png");
@@ -143,7 +123,7 @@ public final class ModelTests {
     }
 
     static Map<String, Object> testRender(Map<String, Object> e) throws IOException, InterruptedException {
-        String html = Files.readString(Config.app().resolve("src/main/python/model-hosts/samples").resolve("scene.html"));
+        String html = Files.readString(LocalModels.samples().resolve("scene.html"));
         byte[] req = Json.write(U.obj(Keys.HTML, html, Keys.WIDTH, 540L, Keys.HEIGHT, 960L, Keys.FPS, 24L, Keys.DURATION, 2L)).getBytes(StandardCharsets.UTF_8);
         HttpResponse<byte[]> r = post(e, "/render", req, "application/json", Map.of(), 600);
         if (r.statusCode() != 200) return U.obj(Keys.OK, false, Keys.MESSAGE, "/render: " + errorText(r));

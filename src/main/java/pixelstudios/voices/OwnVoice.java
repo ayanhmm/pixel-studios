@@ -4,7 +4,8 @@ import pixelstudios.util.Keys;
 import pixelstudios.util.Probe;
 import pixelstudios.store.Records;
 import pixelstudios.http.Resp;
-import pixelstudios.ai.ModelRunner;
+import pixelstudios.ai.ModelRole;
+import pixelstudios.ai.Models;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.MediaStore;
 import pixelstudios.store.Bin;
@@ -46,9 +47,9 @@ public final class OwnVoice {
         List<Object> words = null, heard = null;
         List<double[]> sp = SpeechAlign.speech(wav, dur);   // where it speaks, from the sound itself
         Map<String, Object> tm = VoiceTiming.timingModel(pick);
-        if (tm != null && ModelRunner.ensure(U.str(tm, Keys.ID)) == null) {
-            HttpResponse<byte[]> r = VoiceTiming.post(tm, "/timings", Files.readAllBytes(wav), "audio/wav", Map.of("X-Language", lang));
-            ModelRunner.used(U.str(tm, Keys.ID));
+        if (tm != null && Models.ensure(U.str(tm, Keys.ID)) == null) {
+            HttpResponse<byte[]> r = VoiceTiming.post(tm, ModelRole.TIMING, Files.readAllBytes(wav), "audio/wav", Map.of("X-Language", lang));
+            Models.used(U.str(tm, Keys.ID));
             if (r.statusCode() == 200) heard = SpeechAlign.cleanHeard(U.list(U.map(Json.parse(new String(r.body(), StandardCharsets.UTF_8))).get(Keys.WORDS)));
         }
         if (!text.isBlank()) words = alignOwn(text, heard == null ? List.of() : heard, dur, sp);

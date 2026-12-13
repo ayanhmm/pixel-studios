@@ -11,6 +11,7 @@ const ADDON_INFO = {
   "sculta-prop-maker": { name: "Sculta prop maker", folder: "3d player/user-accessible-features/sculta prop maker", what: "make 3D props with Sculta, with real hollows and cut-outs" },
   "3d-characters": { name: "Pixel Studios 3D character maker", folder: "3d player/user-accessible-features/3d characters", what: "build 3D characters (body, face, outfit) from sliders, and keep each as a model the 3D player plays" },
   "cover-maker": { name: "Cover maker", folder: "cover maker", what: "make a video's YouTube thumbnail from its own frames, characters and title, laid out by cover templates (built in or your own), and save it as the video's thumbnail (undo brings the old one back)" },
+  "locally-hosted-models": { name: "Locally hosted models", folder: "locally hosted models", what: "add tools and models that run on this Mac (voices, word timing, a scene renderer, picture makers, scorers, background removers) to Connections, start, stop and test them, and use the hosts that come with the app" },
   "film-editor": { name: "Film editor", folder: "film editor", what: "edit a finished video on a timeline (post production): trim, split, move, fade and speed up its scenes, voices, sound effects and music, then export it as the Final video" },
 };
 const addOn = (id) => ADDONS[id] || null;

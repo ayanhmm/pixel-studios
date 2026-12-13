@@ -1,5 +1,12 @@
 # Status
 
+## 2026-12-13: locally hosted models moved into an add-on (branch `feature/locally-hosted-models`, PR for Ayan to review)
+- Ayan: "move them entirely since their code doesnt belong with core - only common code to access any model via addon should be in core".
+- Add-on `user-additional-features/locally hosted models/` (id `locally-hosted-models`): LocalModels, ModelRunner, ModelTests, LocalModelServiceImpl, the `/api/local-models` routes, the Locally hosted cards (page + CSS), the Local models guide chapter, hosts in `user-accessible-models/`, `samples/`, ModelRunnerTest.
+- Core keeps `ai.ModelRole` (roles and their addresses; add `embed` there) and `ai.Models` (find, ask, mark used; `NO_MODELS` when missing), reaching the add-on through `AddOns.ModelHost`. Missing add-on: Connections → Locally hosted stays with the contact-admin message, ＋ opens `needAddOn`, voice/timing/render/Generate/score/cutout from this Mac stop with that message.
+- Saved start commands naming `src/main/python/model-hosts/` or `defaults/local-model-hosts/` are pointed at the new folder (quoted, since it has spaces). `user-data/models/` and `user-data/connections/local-models/` are unchanged.
+- To check on the Mac: `src/test/run.sh --make-map`, a real model's Start and Test, Apple Vision cutout, 📂 Choose… (Finder).
+
 ## 2026-12-11: the repo is public on GitHub
 - Remote `origin` = https://github.com/ayanhmm/pixel-studios (branch master; up to `718a978` when it was set up, on Ayan's request).
 - Commit only with Ayan's approval; **never push unless he asks in that message**.

@@ -5,7 +5,7 @@ import pixelstudios.addons.autopilot.tools.ApCtx;
 import pixelstudios.addons.autopilot.tools.ApTools;
 import pixelstudios.util.Keys;
 import pixelstudios.addons.AddOns;
-import pixelstudios.ai.LocalModels;
+import pixelstudios.ai.Models;
 import pixelstudios.store.Store;
 import pixelstudios.config.Config;
 import pixelstudios.util.U;
@@ -43,8 +43,8 @@ public final class ApLook3dTools implements AddOns.Server, ApTools.Part {
         String node = null;
         for (String n : List.of("/opt/homebrew/bin/node", "/usr/local/bin/node", "/usr/bin/node")) if (node == null && Files.isExecutable(Path.of(n))) node = n;
         if (node == null) return ApTools.Out.err("Looking at 3D objects needs Node 22 or newer, which isn't installed.");
-        Files.createDirectories(LocalModels.testsDir());
-        Path png = LocalModels.testsDir().resolve("ap-look-" + U.hex(4) + ".png"), log = Files.createTempFile("ap-look3d-", ".txt");
+        Files.createDirectories(Models.tests());
+        Path png = Models.tests().resolve("ap-look-" + U.hex(4) + ".png"), log = Files.createTempFile("ap-look3d-", ".txt");
         try {
             ProcessBuilder pb = new ProcessBuilder(node, script.toString(), id, views, png.toString()).redirectErrorStream(true).redirectOutput(log.toFile());
             pb.environment().put(AutopilotKeys.PIXEL_STUDIOS_PORT, String.valueOf(Config.port()));

@@ -63,6 +63,14 @@ final class NoAddonsChecks {
             a = s.call("GET", path, null);
             check(a.status() == 200 && SideStudio.json(a).get("samples").is(J.arr()), path, a);
         }
+        // locally hosted models (2026-12-13): their routes say who to ask; nothing is listed, and Connections keeps no local site
+        String noModels = "Locally hosted models cannot connect. Ask the administrator.";
+        for (String[] g : new String[][] {{"POST", "/api/local-models"}, {"POST", "/api/local-models/read-folder"}, {"POST", "/api/local-models/x/start"}, {"GET", "/api/local-models/x/log"}}) {
+            a = s.call(g[0], g[1], g[0].equals("POST") ? J.obj("name", "x", "role", "voice") : null);
+            check(a.status() == 404 && SideStudio.json(a).str("error").equals(noModels), g[1], a);
+        }
+        check(s2.get("local_models").is(J.arr()), s2.get("local_models"));
+        check(s2.get("sites").filter(x -> x.truthy("local")).isEmpty(), "a local model listed without its add-on");
         J pr = SideStudio.json(s.call("POST", "/api/projects", J.obj("name", "No add-ons", "topic", "t", "site", "kling", "format", "vertical")));
         a = s.call("POST", "/api/projects", J.obj("id", pr.str("id"), "voices", J.arr(J.obj("name", "Deep", "effects", J.obj("voice", J.obj("pitch", 40))))));
         check(a.status() == 400 && SideStudio.json(a).str("error").contains("pitch"), a);   // still checked

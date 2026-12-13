@@ -5,7 +5,8 @@ import pixelstudios.util.Probe;
 import pixelstudios.util.FileTypes;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
-import pixelstudios.ai.ModelRunner;
+import pixelstudios.ai.ModelRole;
+import pixelstudios.ai.Models;
 import pixelstudios.catalog.Library;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreSaves;
@@ -65,11 +66,12 @@ public final class VoiceRetime {
             pick = U.str(Store.PROJECTS.getOrDefault(U.str(reel, Keys.PROJECT), U.obj()), Keys.TIMING_MODEL);
         }
         Map<String, Object> tm = VoiceTiming.timingModel(pick);
+        if (tm == null && !Models.installed()) return Resp.err(404, Models.NO_MODELS);   // (2026-12-13) the locally hosted models add-on isn't there
         if (tm == null) return Resp.err(400, "There's no word-timing model (add Whisper in Connections → Audio based → Captions, and pick it in the project's Default settings → Captions).");
-        String bad = ModelRunner.ensure(U.str(tm, Keys.ID));
+        String bad = Models.ensure(U.str(tm, Keys.ID));
         if (bad != null) return Resp.err(502, bad);
-        HttpResponse<byte[]> r = VoiceTiming.post(tm, "/timings", Files.readAllBytes(file), "audio/wav", Map.of("X-Language", lang));
-        ModelRunner.used(U.str(tm, Keys.ID));
+        HttpResponse<byte[]> r = VoiceTiming.post(tm, ModelRole.TIMING, Files.readAllBytes(file), "audio/wav", Map.of("X-Language", lang));
+        Models.used(U.str(tm, Keys.ID));
         if (r.statusCode() != 200) return Resp.err(502, "The word-timing model couldn't time it (" + r.statusCode() + ").");
         List<Object> heard = SpeechAlign.cleanHeard(U.list(U.map(Json.parse(new String(r.body(), StandardCharsets.UTF_8))).get(Keys.WORDS)));
         List<double[]> sp = SpeechAlign.speech(file, Probe.duration(file));

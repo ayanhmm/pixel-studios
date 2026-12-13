@@ -12,7 +12,7 @@ How to use Pixel Studios, one file per part. Start with the studio's front page,
 - [Catalog: movements and downloads](05d-catalog-movements-downloads.md): things that move; where downloads go.
 - [AI Scripts and Auto-pilot](06-ai-scripts-and-auto-pilot.md): scripts from AI agents; chatting with a model that makes things.
 - [Project defaults, editing and sound](07-video-settings.md): defaults, editing, scheduling, thumbnails, scene voices, music.
-- [Local models](08-local-models.md): tools and models on your own Mac, step by step.
+- [Local models](08-local-models.md): tools and models on your own Mac; the locally hosted models add-on, whose own guide takes this chapter's place while it's installed.
 - [Openverse, captions and hashtags](09-openverse-captions-hashtags.md).
 - [Your instructions and the Idea Board](10-instructions-and-ideas.md): rules for AI agents, creation styles, ideas.
 - [Publishing](11-publishing.md): Dashboards, connecting Instagram and YouTube.
@@ -28,3 +28,4 @@ Under **⚙ ▾ → How to use** the studio shows one guide: the opening lines o
 - Start each file with one `# ` title line and an empty line; the parts go under `## ` headings.
 - Renaming a `## ` heading that `static/js/pages/guides.js` names (`DOC_PAGES`) breaks that page: change both.
 - Pictures are written `/guide/<file>`: the app serves them from `static/guide/`.
+- A chapter that is an add-on's (2026-12-13: `08-local-models.md`, the locally hosted models add-on's) is read from that add-on's `guide/` folder, the same file name, while the add-on is installed. The short file here is what shows without it.

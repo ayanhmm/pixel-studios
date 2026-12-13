@@ -1,11 +1,8 @@
-package pixelstudios.ai.service;
+package pixelstudios.addons.localmodels.service;
 
 import pixelstudios.ai.api.AiKeys;
 import pixelstudios.util.Keys;
-import pixelstudios.ai.LocalModels;
-import pixelstudios.ai.ModelRunner;
-import pixelstudios.ai.ModelTests;
-import pixelstudios.ai.api.LocalModelService;
+import pixelstudios.addons.localmodels.api.LocalModelService;
 import pixelstudios.config.Config;
 import pixelstudios.http.Resp;
 import pixelstudios.store.Bin;

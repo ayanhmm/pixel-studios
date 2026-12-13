@@ -161,7 +161,7 @@ user-data/
 - A video's folders are named after its title when it is made, and keep that name even if you rename it.
 - `.gitignore` keeps `user-data/` out of git.
 
-**App files** (not your data): `src/main/java/pixelstudios/` (the server, in Java), `run.sh` and `start.command` (build and start), `src/main/resources/templates/` (the built-in templates and blocks), `static/` (the page), `user-additional-features/` (the add-ons, publishing and watermarks among them), `src/main/resources/seed/` (the example projects and captions copied in on first start), `src/main/resources/configs/options/` (the lists of suggested settings), `src/main/python/model-hosts/` (the hosts for local models), `src/main/resources/configs/` (the settings and built-in sites), `src/test/` (the test suite), this README and `user-additional-features/agent autopilot/agents/main.md`. `build/` holds the compiled app and can always be deleted.
+**App files** (not your data): `src/main/java/pixelstudios/` (the server, in Java), `run.sh` and `start.command` (build and start), `src/main/resources/templates/` (the built-in templates and blocks), `static/` (the page), `user-additional-features/` (the add-ons, publishing and watermarks among them), `src/main/resources/seed/` (the example projects and captions copied in on first start), `src/main/resources/configs/options/` (the lists of suggested settings), `user-additional-features/locally hosted models/user-accessible-models/` (the hosts for local models, in that add-on), `src/main/resources/configs/` (the settings and built-in sites), `src/test/` (the test suite), this README and `user-additional-features/agent autopilot/agents/main.md`. `build/` holds the compiled app and can always be deleted.
 
 ---
 

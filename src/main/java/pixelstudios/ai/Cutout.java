@@ -6,7 +6,6 @@ import pixelstudios.catalog.MediaStore;
 import pixelstudios.catalog.Variants;
 import pixelstudios.store.SiteData;
 import pixelstudios.util.FileTypes;
-import pixelstudios.ai.ModelRunner;
 import pixelstudios.store.Store;
 import pixelstudios.util.U;
 import java.io.IOException;
@@ -58,7 +57,7 @@ public final class Cutout {
 
     static String removerName(String via) {
         Map<String, Object> site = SiteData.allSites().get(via);
-        return site != null ? U.str(site, Keys.NAME) : ModelRunner.entry(via) != null ? U.str(ModelRunner.entry(via), Keys.NAME) : "";
+        return site != null ? U.str(site, Keys.NAME) : Models.name(via);
     }
 
     /** Cut-outs made before 2026-11-29 (evening) carried the remover's name as a tag: it's their source now. Once, on load. */

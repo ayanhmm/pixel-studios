@@ -1,9 +1,11 @@
-package pixelstudios.ai;
+package pixelstudios.addons.localmodels.service;
 
 import java.util.Collections;
+import pixelstudios.addons.AddOns;
+import pixelstudios.ai.ModelRole;
+import pixelstudios.ai.Models;
 import pixelstudios.ai.api.AiKeys;
 import pixelstudios.util.Keys;
-import pixelstudios.store.dao.ModelDao;
 import pixelstudios.http.Resp;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreFiles;
@@ -46,7 +48,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class LocalModels {
     private LocalModels() {}
 
-    static final List<String> ROLES = List.of("voice", "timing", "render", "image", "music", "score", "cutout", "other");   // cutout: cuts a picture's subject out (Connections → Background removal)   // score: rates a generation against its prompt (shown in Connections → Scoring; not used by projects yet)
+    static final List<String> ROLES = ModelRole.ids();   // the studio's roles (pixelstudios.ai.ModelRole): cutout cuts a picture's subject out (Connections → Background removal), score rates a generation against its prompt (Connections → Scoring)
     static final List<String> TYPES = List.of("service", "page");
     private static final Map<String, Map<String, Object>> entries = new LinkedHashMap<>();   // guarded by Store.LOCK
     /** The entries by id. Read-only: changed with put and remove. Guarded by Store.LOCK. */
@@ -61,11 +63,11 @@ public final class LocalModels {
     public static final Object JOB = new Object();   // one test (heavy job) at a time
     static final HttpClient CLIENT = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
 
-    static Path dir() { return ModelDao.dir(); }
+    static Path dir() { return Models.dir(); }
     static Path modelsDir() { return Config.ud().resolve("models"); }
     public static Path path(String id) { return dir().resolve(id + ".json"); }
     static Path logPath(String id) { return dir().resolve("logs").resolve(id + ".log"); }
-    public static Path testsDir() { return dir().resolve("tests"); }
+    public static Path testsDir() { return Models.tests(); }
 
     /** Read every entry (at start). */
     public static void load() {
@@ -83,16 +85,64 @@ public final class LocalModels {
         if (s.startsWith("~/")) s = System.getProperty("user.home") + s.substring(1);
         Path p = Path.of(s);
         p = (p.isAbsolute() ? p : modelsDir().resolve(p)).normalize();
-        Path old = Config.app().resolve(OLD_HOSTS);   // an entry saved while the app's hosts were there still finds them
-        return p.startsWith(old) && !Files.exists(p) ? Config.app().resolve(HOSTS).resolve(old.relativize(p)).normalize() : p;
+        for (String was : OLD_HOSTS) {   // an entry saved while the app's hosts were somewhere else still finds them
+            Path old = Config.app().resolve(was);
+            if (p.startsWith(old) && !Files.exists(p)) return hosts().resolve(old.relativize(p)).normalize();
+        }
+        return p;
     }
 
-    /** Where the hosts that come with the app are, and where they were until 2026-12-11. */
-    private static final String HOSTS = "src/main/python/model-hosts", OLD_HOSTS = "defaults/local-model-hosts";
+    /** Where the hosts that come with the app are: this add-on's user-accessible-models/ (2026-12-13). */
+    public static Path hosts() { return AddOns.folder(Models.ADDON).resolve("user-accessible-models"); }
 
-    /** A saved start command that names a host by its old place in the app, pointed at its new one. */
+    /** Where they were: defaults/local-model-hosts until 2026-12-11, src/main/python/model-hosts until 2026-12-13. */
+    static final List<String> OLD_HOSTS = List.of("defaults/local-model-hosts", "src/main/python/model-hosts");
+
+    /** The small files a Test sends (a sound, a picture, a scene). */
+    static Path samples() { return AddOns.folder(Models.ADDON).resolve("samples"); }
+
+    /** A saved start command that names a host by an old place in the app, pointed at its new one. The new place has
+     *  spaces in it, so where the old one stood outside quotes, its whole word gets double quotes. */
     static String movedHosts(String command) {
-        return Files.exists(Config.app().resolve(OLD_HOSTS)) ? command : command.replace(OLD_HOSTS + "/", HOSTS + "/");
+        String to = Config.app().relativize(hosts()).toString().replace('\\', '/') + "/";
+        for (String was : OLD_HOSTS) if (!Files.exists(Config.app().resolve(was))) command = moved(command, was + "/", to);
+        return command;
+    }
+
+    /** command with each from turned into to; a bare word holding it is put in double quotes when to has a space. */
+    public static String moved(String command, String from, String to) {
+        StringBuilder out = new StringBuilder(command.length() + 16);
+        char quote = 0;
+        int i = 0;
+        while (i < command.length()) {
+            char c = command.charAt(i);
+            if (quote == 0 && !Character.isWhitespace(c) && c != '"' && c != '\'' && wordHas(command, i, from)) {
+                int end = i;
+                while (end < command.length() && !Character.isWhitespace(command.charAt(end)) && command.charAt(end) != ';' && command.charAt(end) != '&' && command.charAt(end) != '|') end++;
+                String word = command.substring(i, end);
+                boolean plain = word.chars().noneMatch(ch -> ch == '"' || ch == '\'' || ch == '\\' || ch == '$' || ch == '`');
+                String home = word.startsWith("~/") ? "~/" : "";   // ~ stays outside the quotes, so it's still the home folder
+                String rest = word.substring(home.length()).replace(from, to);
+                out.append(plain && to.contains(" ") ? home + "\"" + rest + "\"" : home + rest);
+                i = end;
+                continue;
+            }
+            if (quote != 0 && command.startsWith(from, i)) { out.append(to); i += from.length(); continue; }
+            out.append(c);
+            if (c == '\\' && quote != '\'' && i + 1 < command.length()) { out.append(command.charAt(i + 1)); i += 2; continue; }
+            if (quote == 0 && (c == '"' || c == '\'')) quote = c;
+            else if (c == quote) quote = 0;
+            i++;
+        }
+        return out.toString();
+    }
+
+    /** Whether the bare word starting at i holds from. */
+    private static boolean wordHas(String command, int i, String from) {
+        if (i > 0 && !Character.isWhitespace(command.charAt(i - 1)) && ";&|".indexOf(command.charAt(i - 1)) < 0) return false;
+        int end = i;
+        while (end < command.length() && !Character.isWhitespace(command.charAt(end)) && ";&|".indexOf(command.charAt(end)) < 0) end++;
+        return command.substring(i, end).contains(from);
     }
 
     static String base(Map<String, Object> e) { return "http://127.0.0.1:" + (long) U.num(e, Keys.PORT); }
@@ -207,9 +257,7 @@ public final class LocalModels {
     }
 
     /** Connections section a role is shown in: voices and music in Audio, word timing in Captions, image makers in Images, scorers in Scoring, the rest in Video. */
-    public static String defaultSection(String role) {
-        return switch (role) { case "voice", "music" -> "audio"; case "timing" -> "captions"; case "image" -> "images"; case "score" -> "scoring"; case "cutout" -> "background-removal"; case "render" -> "render"; default -> "video"; };
-    }
+    public static String defaultSection(String role) { return ModelRole.sectionOf(role); }
 
     public static void put(String id, Map<String, Object> entry) { entries.put(id, entry); }
 

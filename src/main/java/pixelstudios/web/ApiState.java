@@ -9,7 +9,7 @@ import pixelstudios.http.Resp;
 import pixelstudios.addons.AddOns;
 import pixelstudios.ai.Generate;
 import pixelstudios.ai.Ideas;
-import pixelstudios.ai.LocalModels;
+import pixelstudios.ai.Models;
 import pixelstudios.catalog.Aspects;
 import pixelstudios.catalog.Brand;
 import pixelstudios.catalog.Cards;
@@ -119,7 +119,7 @@ public final class ApiState {
         st.put(Keys.ADDONS, AddOnData.out());   // (2026-12-03) the add-ons installed (user-additional-features/)
         st.put(Keys.VOICE_EMOTIONS, Voice.DEFAULT_EMOTIONS);   // the emotion table every project starts with
         st.put(Keys.TEMPLATES, Templates.out());
-        st.put(Keys.LOCAL_MODELS, LocalModels.list());
+        st.put(Keys.LOCAL_MODELS, Models.list());   // none without the locally hosted models add-on
         st.put(Keys.INSTRUCTIONS, Instructions.list());   // Concepts → User's instructions
         st.put(Keys.INSTRUCTION_TOPICS, Instructions.topics());
         st.put(Keys.STYLES, Styles.list());   // User's instructions → Creation style
