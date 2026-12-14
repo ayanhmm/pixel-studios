@@ -1,6 +1,7 @@
 package pixelstudios.addons.autopilot.chat;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.addons.autopilot.dao.ApChoices;
 import pixelstudios.addons.autopilot.dao.ChatDao;
 import pixelstudios.addons.autopilot.tools.ApTools;
 import static pixelstudios.addons.autopilot.chat.ApChat.*;
@@ -62,7 +63,8 @@ public final class ApPageJobs {
                         : picture ? (kind.equals("prop3d") ? "The 3D prop " : "The 3D character ") + title + " is saved to Catalog → Images as picture " + U.str(rep, Keys.IMAGE) + "."
                         : "The movement " + title + " is saved as movement " + U.str(rep, Keys.MOVEMENT) + ".")
                     : (state.equals("done") ? "Build of " : "Build failed for ") + title + ": made " + U.list(rep.get(Keys.MADE)).size() + " scene(s)" + failed
-                    + (U.truthy(rep, Keys.BUILT) ? ", compiled." : ", not compiled.");
+                    + (U.truthy(rep, Keys.BUILT) ? ", compiled." : ", not compiled.")
+                    + (kind.isBlank() || kind.equals("build") ? review(rep) : "");
             if (picture && state.equals("done") && !U.str(rep, Keys.IMAGE).isBlank())
                 U.list(c.get(Keys.MADE)).add(U.obj(Keys.KIND, "image", Keys.ID, U.str(rep, Keys.IMAGE), Keys.NAME, U.str(j, Keys.TITLE), Keys.ACTION, U.str(j, Keys.IMAGE).isBlank() ? "created" : "changed"));
             log(c, "page_job", text, "job", jobId, "ok", state.equals("done"));
@@ -70,6 +72,13 @@ public final class ApPageJobs {
         } else throw new IllegalArgumentException("state must be taken, done or failed");
         save(c);
         return j;
+    }
+
+    /** (2026-12-14) After a compile, when Auto-pilot reviews what it made: what to do before telling the owner it's done. */
+    static String review(Map<String, Object> rep) {
+        if (!U.truthy(rep, Keys.BUILT) || ApChoices.load().reviewRounds() < 1) return "";
+        int w = U.list(rep.get(AutopilotKeys.WARNINGS)).size();
+        return " The page lists " + w + " warning(s) about it. Review the compiled video with review_video before you tell the owner it's done.";
     }
 
     /** Puts back what this chat did, newest first: made videos and projects go to Recently deleted, changed videos get their earlier document back. */

@@ -97,7 +97,7 @@ public final class Keys {
     public static final String UNREADABLE = "unreadable", USE = "use", USED = "used", USED_BY = "used_by", USERNAME = "username", USER_DATA = "user_data", V = "v";
     public static final String VALUE = "value", VALUES = "values", VARIANT = "variant", VARIANTS = "variants", VARIANT_ID = "variant_id";
     public static final String VARIANT_NAME = "variant_name", VERSION = "version", VIA = "via", VIDEO = "video", VIDEOS = "videos";
-    public static final String VIDEO_FOLDERS = "video_folders", VIDEO_ID = "video_id", VIDEO_PROJECTS = "video_projects";
+    public static final String VIDEO_CHECKS = "video_checks", VIDEO_FOLDERS = "video_folders", VIDEO_ID = "video_id", VIDEO_PROJECTS = "video_projects";
     public static final String VIDEO_QUALITIES = "video_qualities", VIDEO_TABS = "video_tabs", VIEWS = "views", VISUAL = "visual";
     public static final String VOICE = "voice", VOICES = "voices", VOICE_EMOTIONS = "voice_emotions", VOICE_MODEL = "voice_model";
     public static final String VOICE_MORE = "voice_more", VOICE_NAME = "voice_name", VOICE_PICK = "voice_pick", VOICE_REMAKE = "voice_remake";

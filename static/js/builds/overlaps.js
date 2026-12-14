@@ -11,7 +11,16 @@ function picFootprint(r, url) {   // [x, y, w, h, ar] of what a scene's picture 
   const f = im?.fit || (u && FIT[fitKey(u)] && !(FIT[fitKey(u)] instanceof Promise) ? FIT[fitKey(u)] : null);
   return f ? [f.x, f.y, f.w, f.h, f.ar] : [0, 0, 1, 1, 0];
 }
-async function sceneOverlaps(r, c) {
+// Where a character's picture really is in a drawn scene: {key, name, x0, y0, x1, y1} in the stage's pixels.
+function charBox(r, c, parts, el, i, S0) {
+  const R = el.getBoundingClientRect(), fp = picFootprint(r, parts.content.chars?.[i]), ar = fp[4] > 0 ? fp[4] : 0.5;
+  const pic = el.querySelector(".rig, img"), flip = /scaleX\(-1\)/.test(pic?.getAttribute("style") || "");
+  const dh = ar <= R.width / R.height ? R.height : R.width / ar, dw = ar <= R.width / R.height ? R.height * ar : R.width, left = R.left + (R.width - dw) / 2, top = R.bottom - dh;
+  const fx = flip ? 1 - fp[0] - fp[2] : fp[0];
+  return { key: `characters.${i}`, name: picOf(r, (c.images?.characters || [])[i])?.name || `character ${i + 1}`, x0: left + fx * dw - S0.left, y0: top + fp[1] * dh - S0.top, x1: left + (fx + fp[2]) * dw - S0.left, y1: top + (fp[1] + fp[3]) * dh - S0.top };
+}
+// look (optional): told the drawn stage and its box before it goes, to measure more of the same drawing
+async function sceneOverlaps(r, c, look = null) {
   const parts = sceneParts(r, c);
   if (!parts) return [];
   const chars = await svgChars(parts.content.chars || []), things = await svgChars(parts.content.things || []);
@@ -34,11 +43,7 @@ async function sceneOverlaps(r, c) {
     stage.querySelectorAll(".c").forEach((el) => {
       const i = Number([...el.classList].find((k) => /^c\d+$/.test(k))?.slice(1)), key = `characters.${i}`;
       if (!Number.isInteger(i) || cast.characters?.[i]?.overlap_ok || LY[key]?.overlap_ok || LY[key]?.hide) return;
-      const R = el.getBoundingClientRect(), fp = picFootprint(r, parts.content.chars?.[i]), ar = fp[4] > 0 ? fp[4] : 0.5;
-      const pic = el.querySelector(".rig, img"), flip = /scaleX\(-1\)/.test(pic?.getAttribute("style") || "");
-      const dh = ar <= R.width / R.height ? R.height : R.width / ar, dw = ar <= R.width / R.height ? R.height * ar : R.width, left = R.left + (R.width - dw) / 2, top = R.bottom - dh;
-      const fx = flip ? 1 - fp[0] - fp[2] : fp[0];
-      boxes.push({ key, name: picOf(r, (c.images?.characters || [])[i])?.name || `character ${i + 1}`, x0: left + fx * dw - S0.left, y0: top + fp[1] * dh - S0.top, x1: left + (fx + fp[2]) * dw - S0.left, y1: top + (fp[1] + fp[3]) * dh - S0.top });
+      boxes.push(charBox(r, c, parts, el, i, S0));
     });
     stage.querySelectorAll(".th").forEach((el) => {   // things placed by hand (the rest are spread by their block, which keeps them apart)
       const i = Number([...el.classList].find((k) => /^t\d+$/.test(k))?.slice(1)), key = `things.${i}`, it = cast.things?.items?.[i] || {};
@@ -47,6 +52,7 @@ async function sceneOverlaps(r, c) {
       const R = el.getBoundingClientRect();
       boxes.push({ key, name: picOf(r, (c.images?.things || [])[i])?.name || `thing ${i + 1}`, x0: R.left - S0.left, y0: R.top - S0.top, x1: R.right - S0.left, y1: R.bottom - S0.top });
     });
+    if (look) await look(stage, S0);   // (2026-12-14) the finished-video checks measure the same drawing (video-checks.js)
     const out = [];
     for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) {
       const A = boxes[a], B = boxes[b], ox = Math.min(A.x1, B.x1) - Math.max(A.x0, B.x0), oy = Math.min(A.y1, B.y1) - Math.max(A.y0, B.y0);
@@ -75,8 +81,10 @@ async function stopPreparing(state, error = "") {
 // picture or BG element that isn't the video's or project's (not shown), characters and things covering each other, a
 // camera moment that wasn't there. Measured as the scenes are drawn; kept per scene until it changes.
 const WARN_CACHE = {};
-async function reelWarnings(r) {
-  const site = siteOf(reelProject(r)?.site), out = [];
+// (2026-12-14) with the video's "Check the video" on (or force, for Auto-pilot), also words cut off, too small or over a
+// face (video-checks.js), and what the studio measured in the compiled video
+async function reelWarnings(r, { force = false } = {}) {
+  const site = siteOf(reelProject(r)?.site), out = [], checks = force || videoChecksOn(r);
   for (const [i, c] of (r.clips || []).entries()) {
     if (c.edit?.skip) continue;
     const label = clipLabel(c, i);
@@ -89,7 +97,7 @@ async function reelWarnings(r) {
     if (c.voice_missing) out.push(W("Voice", "Its voice recording is missing (moved to Recently deleted, or its file is gone): Compile makes it again (a build stops until it's there)."));
     if (c.file_missing) out.push(W("Left out", c.rendered ? "Its made video is missing: Compile makes the scene again." : "Its video file is missing: download or add it again (📎), or it's left out."));
     if (c.voice && c.voice_stale && !c.voice_remake) out.push(W("Voice", "Its words changed since its voice was made, and the voice isn't marked Needs remake, so Compile keeps the old voice. Tick Needs remake in its Voice tab to make it again."));
-    const sig = sceneSig(parts), hit = WARN_CACHE[c.id];
+    const sig = sceneSig(parts) + (checks ? "+checks" : ""), hit = WARN_CACHE[c.id];
     if (hit?.sig === sig) { out.push(...hit.list); continue; }
     const list = [];
     if (parts.missing.length) list.push(W("Missing pictures", `${parts.missing.join(", ")} ${parts.missing.length === 1 ? "is" : "are"} missing, so it's made without ${parts.missing.length === 1 ? "it" : "them"}.`));
@@ -97,11 +105,12 @@ async function reelWarnings(r) {
     if (notOwn) list.push(W("Not this video's or project's", `${notOwn} of its pictures ${notOwn === 1 ? "isn't" : "aren't"} this video's or project's, so ${notOwn === 1 ? "it isn't" : "they aren't"} shown. Add ${notOwn === 1 ? "it" : "them"} to the video's Images.`));
     const tpl = tplOf(c.template_effective), elsOff = (c.elements || []).filter((e) => !elementOk(r, tpl, e)).length;
     if (elsOff) list.push(W("Not this video's or project's", `${elsOff} of its background elements ${elsOff === 1 ? "isn't" : "aren't"} the video's or project's ready ones, so ${elsOff === 1 ? "it isn't" : "they aren't"} shown. Add ${elsOff === 1 ? "it" : "them"} in Components → BG Elements.`));
-    const os = await sceneOverlaps(r, c).catch(() => []);   // characters and things covering each other by mistake (drawn and measured)
+    const os = await sceneOverlaps(r, c, checks ? (stage, S0) => sceneTextChecks(r, c, parts, stage, S0).forEach(([k, t]) => list.push(W(k, t))) : null).catch(() => []);   // characters and things covering each other by mistake (drawn and measured)
     os.forEach((o) => list.push(W("Overlapping", `${o.a} (${o.a_name}) overlaps ${o.b} (${o.b_name}) by ${o.across}% of the frame's width. Move them apart or make them smaller (✎ its template → 🎭 Staging → Layers), or mark it overlap_ok if it's meant.`)));
     WARN_CACHE[c.id] = { sig, list };
     out.push(...list);
   }
+  out.push(...await finishedWarnings(r, { force }).catch(() => []));
   return out;
 }
 // The ⚠ beside Import and Export: how many warnings, and a click lists them
@@ -120,7 +129,8 @@ async function refreshWarnBtn(r) {
       return `<details class="rw-scene" ${scenes.length <= 3 ? "open" : ""}><summary><b>${esc(sc)}</b><span class="badge rw-n2">${mine.length}</span></summary>
         ${kinds(sc).map((k) => { const xs = mine.filter((x) => x.kind === k);
           return `<details class="rw-kind" ${xs.length <= 2 ? "open" : ""}><summary>${esc(k)}<span class="badge rw-n2">${xs.length}</span></summary><ul class="cp-problems">${xs.map((x) => `<li>${esc(x.text)}</li>`).join("")}</ul></details>`; }).join("")}</details>`; }).join("")}</div>
-    <div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
+    <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px">${r.final ? `<button type="button" class="ghost rw-check" data-tip="Measure the compiled video now: how loud it is, the voice against the music, silence, black or still picture">Check the compiled video</button>` : ""}<button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
+  $("#modal-body .rw-check")?.addEventListener("click", (e) => checkFinishedNow(r, e.currentTarget));
 }
 const ordinal = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" })[n % 10] || "th"}`;
 // Follows a video's build until it's done, failed or cancelled, drawing its progress on the final video.

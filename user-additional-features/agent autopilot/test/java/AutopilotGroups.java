@@ -11,5 +11,6 @@ public final class AutopilotGroups {
     public static void register(Map<String, Group> groups) {
         groups.put("autopilot_missing_group", AutopilotMissingGroupTests::autopilotMissingGroup);
         groups.put("autopilot", AutopilotTests::autopilot);
+        groups.put("autopilot_review", AutopilotReviewTests::autopilotReview);
     }
 }

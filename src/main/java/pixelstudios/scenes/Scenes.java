@@ -83,6 +83,7 @@ public final class Scenes {
                 case "template" -> "".equals(v) || TemplateNeeds.resolve(v) != null ? null : "No template called “" + v + "” (Catalog → Templates)";
                 case "voice_volume" -> v instanceof Number n && n.doubleValue() >= 50 && n.doubleValue() <= 300 ? null : "voice_volume must be 50 to 300 (%)";
                 case "loudness" -> List.of("off", "normal").contains(String.valueOf(v)) || "".equals(v) ? null : "loudness must be off or normal";
+                case "video_checks" -> List.of("off", "on").contains(String.valueOf(v)) || "".equals(v) ? null : "video_checks must be off or on";
                 default -> text(body, k, 80);
             };
             if (bad != null) return bad;

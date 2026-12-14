@@ -113,7 +113,7 @@ A scene's `images` is `{place?, characters?: [up to 20], things?: [up to 30], th
 
 **2026-12-02 (import rules):** a scene id named twice: the second goes into the next scene; characters and things named for a scene are added to its own (up to 20 and 30); two video cards with one name: the second is left out; appending counts the video's scenes toward 200; a scene's block picture settings (a background's picture) must be the video's or project's own pictures (the import asks to add them). The layer rules in video-format.json now match the server (x −150…250; characters' y −30…60; things' y −150…250; `overlap_ok`, `carry`).
 
-**2026-12-02:** a video's settings also take `voice_volume` (50–300 %) and `loudness` (`off` or `normal`).
+**2026-12-02:** a video's settings also take `voice_volume` (50–300 %) and `loudness` (`off` or `normal`). **2026-12-14:** and `video_checks` (`off` or `on`): the compiled video is checked after each Compile (main.md → *checks of the finished video*).
 
 **2026-12-02:** `images.layers` also takes `text` and `captions` ({z, hide} only). A scene's `voice_pick` can name the video's own voices (its `voices`) or the project's. `bg.motion: []` keeps "no motion" over the template's own `bg_motion`.
 

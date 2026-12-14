@@ -22,6 +22,7 @@ owner allows (user guide: docs/guide/06-ai-scripts-and-auto-pilot.md → Auto-pi
   - `reading the studio/` (`ApReadingTools`): studio_overview, open_video, open_project, search_catalog (any word, best first; gives movable parts, 3D, variants; an empty search says so and where projects are), studio_resources, build_status, wait_for_page_jobs (waits up to 5 min for this chat's builds and 3D saves; gives a saved 3D character's picture id)
   - `reading the guides/` (`ApGuideTools`): list_guides, read_guide, ask_guides
   - `looking at pictures/` (`ApPictureTools`): look_at_picture (an SVG drawing, or one of its variants, is first drawn as a PNG by headless Chrome, else rsvg-convert, so Auto-pilot can check its own drawings)
+  - `watching compiled videos/` (`ApVideoReview`): review_video (2026-12-14): after a Compile, the studio's checks of the finished video, the page's warnings sent with the build, and three pictures of each scene judged against its words by the Looking at pictures model; capped per owner message by Settings → Reviews after a Compile (`review_rounds`, 0–3, 0 = only when asked)
   - `writing video documents/` (`ApDraftTools`): write_video_document, check_video_document, show_draft
   - `creating videos and projects/` (`ApCreateTools`): create_video, update_video, create_project
   - `building videos/` (`ApBuildTools`): build_video (a page job), save_video_copy, render_scene, cancel_build

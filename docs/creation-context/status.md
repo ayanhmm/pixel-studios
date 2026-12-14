@@ -1,5 +1,9 @@
 # Status
 
+## 2026-12-14: checks of the finished video, and Auto-pilot reviewing what it made (branch feat/finished-video-checks, PR waits on Ayan)
+- Opt-in video setting `video_checks` (off by default) and Auto-pilot setting `review_rounds` (0 by default). Details: features.md → Added 2026-12-14.
+- To check on the Mac: a real Compile with checks on (the warnings in the box), Safari's text measuring, `--make-map`, and review_video with a real model that sees.
+
 ## 2026-12-11: the repo is public on GitHub
 - Remote `origin` = https://github.com/ayanhmm/pixel-studios (branch master; up to `718a978` when it was set up, on Ayan's request).
 - Commit only with Ayan's approval; **never push unless he asks in that message**.

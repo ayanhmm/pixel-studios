@@ -110,6 +110,12 @@
     try { report = await window.pixelStudios.makeAllScenes(j.video, { build: true }); ok = !!report && !(report.failed || []).length; }
     catch (e) { report = { failed: [String(e.message || e)] }; }
     if (!report) report = { failed: ["Another make-all was running in this tab"] };
+    // (2026-12-14) the ⚠ Warnings about this video as the page sees them (text cut off or too small, captions over faces,
+    // overlaps), with the compiled video's own checks: Auto-pilot's review_video reads them from here
+    if (report.built && typeof reelWarnings === "function") try {
+      const r = (S.reels || []).find((x) => x.id === j.video) || await call("GET", `reels/${j.video}`);
+      report.warnings = (await reelWarnings(r, { force: true })).slice(0, 40).map((w) => ({ scene: w.scene, kind: w.kind, text: String(w.text).slice(0, 300) }));
+    } catch { /* the review reads the server's own checks without them */ }
     try { await api("POST", path, { state: ok ? "done" : "failed", report }); } catch { /* reported next time the chat is read */ }
     AP.jobBusy = "";
     if (onPage() && AP.cid === j.chat) pollChat();

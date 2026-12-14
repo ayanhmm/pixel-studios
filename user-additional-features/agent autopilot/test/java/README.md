@@ -7,6 +7,7 @@ The tests of this add-on. Most run against a test studio, with `FakeLlm` standin
 - `AutopilotGroups`: registers this folder's groups.
 - `AutopilotTests`: group `autopilot`.
 - `AutopilotMissingGroupTests`: group `autopilot_missing_group`.
+- `AutopilotReviewTests`: group `autopilot_review`: review_video on a compiled video, its cap per message, and the build note that asks for it.
 - `Ap`: talking to Auto-pilot's chats, and writing what the stand-in model answers.
 - `FakeLlm`: a stand-in AI provider answering in the OpenAI, Anthropic and Gemini shapes.
 - `AutopilotMaking`: part of `autopilot`: writing a video.

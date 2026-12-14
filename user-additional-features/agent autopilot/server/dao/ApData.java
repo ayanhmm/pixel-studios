@@ -169,7 +169,7 @@ public final class ApData {
 
     /** settings.json with every default filled in: jobs {job: ["provider/model", …]}, permissions {group or tool: allowed |
      *  ask | never}, caps {chat_tokens, day_tokens, chat_money, day_money} (0 = none), currency, paid (allowed | ask |
-     *  never), paused, max_steps, max_switches, prompts. */
+     *  never), paused, max_steps, max_switches, review_rounds (0–3), prompts. */
     public static Map<String, Object> settings() {
         Map<String, Object> s = read("settings.json");
         Map<String, Object> jobs = U.map(s.get(Keys.JOBS));
@@ -186,6 +186,7 @@ public final class ApData {
         if (!(s.get(AutopilotKeys.PAUSED) instanceof Boolean)) s.put(AutopilotKeys.PAUSED, false);
         if (U.num(s, AutopilotKeys.MAX_STEPS) < 1) s.put(AutopilotKeys.MAX_STEPS, 30L);
         if (U.num(s, AutopilotKeys.MAX_SWITCHES) < 1) s.put(AutopilotKeys.MAX_SWITCHES, 6L);
+        if (!(s.get(AutopilotKeys.REVIEW_ROUNDS) instanceof Number)) s.put(AutopilotKeys.REVIEW_ROUNDS, 0L);   // (2026-12-14) reviews of a compiled video per message: 0 = off
         if (!(s.get(Keys.PROMPTS) instanceof List<?>)) s.put(Keys.PROMPTS, new ArrayList<>());   // saved prompts [{name, text}]: /name in the chat
         return s;
     }

@@ -10,6 +10,7 @@ Everything about a video: its clips, thumbnail and captions, and joining the cli
 - `Extras`: thumbnails, and the caption and hashtag library.
 - `SceneRenderer`: makes a scene on this Mac.
 - Building: `Builds` (the queue), `Builder` (works through it in the background), `BuildPlan`, `Progress` (the progress bar).
+- `FinishedChecks`, `FinishedMeasure`: checks of the compiled video that need no model (loudness, voice over music, dead air, black or still picture), kept beside it; pictures of it at given moments (2026-12-14).
 - `Media`, `VideoBuild`, `AudioMix`, `Captions`: the `ffmpeg` work (taking in clips, joining them, mixing sound, adding captions).
 
 ## Depends on
