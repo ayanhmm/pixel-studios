@@ -60,7 +60,7 @@ public final class ApOwnerActions {
         c.put(AutopilotKeys.PENDING, new ArrayList<>());
         if (!running.equals(U.str(c, Keys.ID))) { log(c, "note", "Stopped."); finish(c, "stopped", "Stopped"); }
         else {
-            // (2026-12-12, Ayan: "stop button not working") seen at once: the chat says it's stopping (a model call or a
+            // (2026-12-12) seen at once: the chat says it's stopping (a model call or a
             // wait ends within a second; a tool already running finishes first)
             c.put(Keys.STATUS, "Stopping…");
             c.put(AutopilotKeys.STOPPING, true);

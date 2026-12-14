@@ -1,5 +1,6 @@
 package pixelstudios.lipsync;
 
+import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.Keys;
 import pixelstudios.util.U;
@@ -18,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * (2026-12-11, Ayan) A voice's mouth shapes, worked out once and kept in a small file beside its audio
+ * (2026-12-11, owner) A voice's mouth shapes, worked out once and kept in a small file beside its audio
  * (&lt;audio file&gt;.mouth.json: {sig, words: [[{at, shape}…] per word]}). sig names the words, their times, the language
  * and the rules' version, so a voice timed again, or new rules, work them out afresh. The last few are also kept in
  * memory, since a video's page asks for its scenes often.
@@ -26,8 +27,19 @@ import java.util.Map;
 public final class MouthCache {
     private MouthCache() {}
 
-    /** The file beside an audio file. */
-    public static Path fileFor(Path audio) { return audio.resolveSibling(audio.getFileName() + ".mouth.json"); }
+    /** The file beside an audio file (null for no audio, so a scene whose voice is gone passes it on safely). */
+    public static Path fileFor(Path audio) { return audio == null ? null : audio.resolveSibling(audio.getFileName() + ".mouth.json"); }
+
+    /** Only an audio that is there, inside user-data, gets a file beside it: a voice that's gone (in Recently deleted, or
+     *  missing) must not get a stray file left where it was, nor a scene's odd path one anywhere on the disk. */
+    private static boolean keepBeside(Path audio) {
+        try {
+            Path root = Config.ud() == null ? null : Config.ud().toAbsolutePath().normalize();
+            return Files.isRegularFile(audio) && (root == null || audio.toAbsolutePath().normalize().startsWith(root));
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
 
     private static final int KEEP = 400;
     private static final Map<String, List<Object>> recent = new LinkedHashMap<>(64, 0.75f, true) {
@@ -45,7 +57,7 @@ public final class MouthCache {
         if (shapes == null) {
             shapes = new ArrayList<>();
             for (Map<String, Object> w : MouthShapes.words(words, language, null)) shapes.add(w.get(Keys.MOUTH));
-            write(fileFor(audio), sig, shapes);
+            if (keepBeside(audio)) write(fileFor(audio), sig, shapes);
         }
         synchronized (recent) { recent.put(audio + "\n" + sig, shapes); }
         List<Map<String, Object>> out = new ArrayList<>();

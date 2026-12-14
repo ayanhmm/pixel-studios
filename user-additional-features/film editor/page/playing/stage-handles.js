@@ -1,4 +1,4 @@
-// ---- (2026-12-08, Ayan: "drag to re position + allow size adjustment of videos on the editor screen, maybe even crop in
+// ---- (2026-12-08, owner: "drag to re position + allow size adjustment of videos on the editor screen, maybe even crop in
 // different shapes") a piece on a video track: its place and size on the frame (box: fractions of it; none = the whole
 // frame), its edges cut off (crop: fractions of its own picture) and a shape. Drawn the way the export makes it
 // (FilmEditor.geo and shape): fit = all of what's left shows in its box, fill = it covers its box.

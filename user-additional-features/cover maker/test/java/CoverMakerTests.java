@@ -50,7 +50,7 @@ final class CoverMakerTests {
             Http.Res e = Support.post(TEMPLATES, bad);
             check(e.status() == 400, bad, e);
         }
-        // (2026-12-09, Ayan: "allow specifying a rotation angle") a character place may be turned: rot, -180 to 180 degrees
+        // (2026-12-09, owner: "allow specifying a rotation angle") a character place may be turned: rot, -180 to 180 degrees
         J c0 = lay.get("chars").get(0);
         for (Object badRot : new Object[] {181, -181, "30", true}) {
             Http.Res e = Support.post(TEMPLATES, J.obj("name", "TEST rot", "layout", lay.with("chars", J.arr(c0.with("rot", badRot)))));

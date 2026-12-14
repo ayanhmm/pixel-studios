@@ -67,7 +67,7 @@ function mediaEdit(kind, id, tab) {
   wireScorePanel($(".me-pane[data-mp=score]", root), kind, x);
 }
 
-// ---- Edit → Variants (2026-12-03, Ayan): versions of this picture as cards: its default (★, named), and the others
+// ---- Edit → Variants (2026-12-03, owner): versions of this picture as cards: its default (★, named), and the others
 // (an outfit, lamp on/off, day/night, without its background), each a file of its own. ★ makes another the default; a
 // rigged picture's variants keep its parts, so its movements work on every one (a variant may have its own: Movements).
 const VARIANT_IDEAS = { character: ["Royal outfit", "Battle armour", "Disguise", "Young", "Old", "Hurt", "Wet"], thing: ["On", "Off", "Lit", "Broken", "Decorated", "Open", "Closed"],

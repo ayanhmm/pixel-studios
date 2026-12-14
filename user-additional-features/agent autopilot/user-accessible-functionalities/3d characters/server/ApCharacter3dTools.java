@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Auto-pilot: 3D characters (2026-12-09, Ayan). One of Auto-pilot's groups of tools, in a folder of its own under the agent
+ * Auto-pilot: 3D characters (2026-12-09, owner). One of Auto-pilot's groups of tools, in a folder of its own under the agent
  * autopilot add-on's user-accessible-functionalities/. The parts list and a trial body are routes; saving needs the 3D
  * player's poster (drawn with WebGL), so it is a page job: an open Auto-pilot page saves it, or the hidden one the studio
  * opens by itself (ApPageRunner).

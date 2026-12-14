@@ -28,7 +28,7 @@ function wireTplLayers(root, st, ro, needs, changed, redraw, ui = TPED) {
   let t0 = 0;
   const lyEd = layerEditor($(".tpe-grid", root), {
     id: "tpl",
-    del: ro ? null : (key) => {   // (2026-12-08, Ayan) delete a character or thing
+    del: ro ? null : (key) => {   // (2026-12-08, owner) delete a character or thing
       if (!confirm(memberDeleteAsk(st, key))) return;
       const snap = { ...castSnap(st), ctab: ui.ctab }, moved = castDelete(st, needs, key);
       showingAfterDelete(ui, key);

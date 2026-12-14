@@ -1,4 +1,4 @@
-// Auto-pilot (2026-12-08, Ayan): chat with an AI model you connect (Connections → AI agents) and it makes things in the
+// Auto-pilot (2026-12-08, owner): chat with an AI model you connect (Connections → AI agents) and it makes things in the
 // studio with the tools you allow. The page part of the agent autopilot add-on; the server part is server/web/AutopilotRoutes.java
 // (routes under /api/autopilot). Split into the files addon.json lists, which share the page's one scope (see README.md here);
 // what the studio calls is put on ADDONS["agent-autopilot"] (autopilot, agentsPage, providers). The page, its left-menu
@@ -15,7 +15,7 @@
   const apNum = (n) => (+n || 0).toLocaleString();
   const MODES = [["allowed", "Allowed"], ["ask", "Ask me"], ["never", "Never"]];
   const SIDE = [["chat", "This chat"], ["usage", "Usage"]];
-  // (2026-12-09, Ayan) what every chat shares is in ⚙ Settings (a pop-up from the page's header), not the side panel
+  // (2026-12-09, owner) what every chat shares is in ⚙ Settings (a pop-up from the page's header), not the side panel
   const SETS = [["jobs", "Jobs"], ["perm", "Permissions"], ["rules", "Rules & prompts"], ["limits", "Caps"]];
 
   // (one load at a time: a second call waits for the one under way instead of returning at once)
@@ -42,7 +42,7 @@
     if (cid) await pollChat(); else { clearTimeout(AP.timer); AP.timer = 0; }
     apDraw(); drawDock();   // (2026-12-12) the pinned chat too: it wasn't redrawn, so a chat picked there (or a new one) didn't show
   }
-  // (2026-12-12, Ayan: "new chat button doesn't seem to work on both autopilot page and pinned chatbox") an empty chat to
+  // (2026-12-12) an empty chat to
   // write in, on the page (＋ by Chats, which had no action) and in the pinned chat (＋, or ＋ New chat in its list);
   // the chat is made when the first message is sent
   function newChat() {

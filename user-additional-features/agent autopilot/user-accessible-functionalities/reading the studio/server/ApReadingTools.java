@@ -23,7 +23,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Auto-pilot: reading the studio (2026-12-09, Ayan). One of Auto-pilot's groups of tools, in a folder of its own under the agent
+ * Auto-pilot: reading the studio (2026-12-09, owner). One of Auto-pilot's groups of tools, in a folder of its own under the agent
  * autopilot add-on's user-accessible-functionalities/. Without this folder the group has no tools, and Auto-pilot's
  * Permissions tab says to contact the app administrator. The shared helpers are in the add-on's ApTools.
  */
@@ -153,7 +153,7 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
             List<Object> vids = new ArrayList<>();
             for (Map<String, Object> r : U.maps(st.get(Keys.REELS))) if (U.str(r, Keys.PROJECT_ID).equals(pid)) vids.add(U.obj(Keys.ID, U.str(r, Keys.ID), Keys.TITLE, U.str(r, Keys.TITLE), Keys.STAGE, U.str(r, Keys.STAGE)));
             o.put(Keys.VIDEOS, vids);
-            String own = ApResources.projectInstructions(pid);   // (2026-12-09, Ayan) its own rules and style picks: follow them for this project
+            String own = ApResources.projectInstructions(pid);   // (2026-12-09, owner) its own rules and style picks: follow them for this project
             if (!own.isBlank()) o.put(AutopilotKeys.PROJECT_INSTRUCTIONS, own);
             return ApTools.Out.ok(ApTools.part(ApTools.json(o), Map.of()));
         }
@@ -175,7 +175,7 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
     }
 
     /** (2026-12-09, found testing: "hanuman bheem bhima" found nothing, so the model searched ten times) any word counts, best
-     *  first; (2026-12-12, Ayan) whole words with plurals, tags (all must match), match all, variants' tags and descriptions. */
+     *  first; (2026-12-12) whole words with plurals, tags (all must match), match all, variants' tags and descriptions. */
     private static ApTools.Out search(String query, String kind, List<String> tags, String match) throws IOException {
         List<String> words = ApCatalogMatch.words(query);
         if (words.isEmpty() && tags.isEmpty()) return ApTools.Out.err("Give words (query), tags, or both. catalog_tags lists the tags.");
@@ -200,7 +200,7 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
                 if (U.truthy(x, Keys.MODEL)) h.put("3d", true);
                 if (k.equals("images") && ApDocFixes.icon(x)) h.put(Keys.ICON, "emoji-like: the owner doesn't want these in videos");
                 if (x.get(Keys.DURATION) != null) h.put(Keys.DURATION, x.get(Keys.DURATION));
-                if (!U.maps(x.get(Keys.ACCURACY)).isEmpty()) h.put(Keys.ACCURACY, brief(U.maps(x.get(Keys.ACCURACY)).get(0)));   // (2026-12-10, Ayan) its latest score
+                if (!U.maps(x.get(Keys.ACCURACY)).isEmpty()) h.put(Keys.ACCURACY, brief(U.maps(x.get(Keys.ACCURACY)).get(0)));   // (2026-12-10, owner) its latest score
                 List<Object> vs = new ArrayList<>();
                 for (Map<String, Object> v : U.maps(x.get(Keys.VARIANTS))) vs.add(U.str(v, Keys.NAME));
                 if (!vs.isEmpty()) h.put(Keys.VARIANTS, vs);
@@ -218,7 +218,7 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
         return ApTools.Out.ok(ApTools.part(ApTools.json(out), Map.of()));
     }
 
-    /** (2026-12-12, Ayan) every tag in the Catalog with its count, most used first. */
+    /** (2026-12-12) every tag in the Catalog with its count, most used first. */
     private static ApTools.Out tags(String kind) throws IOException {
         Map<String, Object> st = U.map(ApTools.api("GET", null, "state").body());
         Map<String, Object> out = new LinkedHashMap<>();

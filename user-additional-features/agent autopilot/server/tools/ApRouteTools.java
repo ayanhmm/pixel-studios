@@ -30,7 +30,7 @@ public final class ApRouteTools {
     static final List<String> KINDS = List.of("character", "place", "thing");
 
     /**
-     * (2026-12-09, Ayan: whatever Catalog items Auto-pilot makes must have proper tags, description and the other fields)
+     * (2026-12-09, owner: whatever Catalog items Auto-pilot makes must have proper tags, description and the other fields)
      * a new Catalog picture is refused until it has a description (what it shows, 20–2,000 characters) and tags (2–12, each
      * at most 30; character, place or thing first, then what it is, e.g. animal, jointed, 3d), plus optional aliases.
      * Null when fine (or not a new picture).
@@ -157,8 +157,7 @@ public final class ApRouteTools {
     static final String NEW_ANYWAY = "new_anyway";
 
     /**
-     * (2026-12-12, Ayan: "so many times the autopilot is not even able to find already existing assets and ends up recreating
-     * them") a new picture whose name matches pictures already in the Catalog (a word of its name in theirs, and the same
+     * (2026-12-12) a new picture whose name matches pictures already in the Catalog (a word of its name in theirs, and the same
      * kind: character, place or thing) isn't saved until the model has looked at them: it reuses one, makes a variant of one,
      * or passes new_anyway: true when none fits. Redoing a picture (image_id) isn't checked.
      */

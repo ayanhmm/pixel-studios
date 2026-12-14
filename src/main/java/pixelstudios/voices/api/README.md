@@ -12,7 +12,7 @@ Nothing in the studio. An `api` package may use only `util` and `http`; the `lay
 
 ## Used by
 
-`app`, `videos`, `voices`.
+`videos`, `voices`.
 
 ## Tests
 

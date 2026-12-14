@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Auto-pilot: building videos (2026-12-09, Ayan). One of Auto-pilot's groups of tools, in a folder of its own under the agent
+ * Auto-pilot: building videos (2026-12-09, owner). One of Auto-pilot's groups of tools, in a folder of its own under the agent
  * autopilot add-on's user-accessible-functionalities/. Without this folder the group has no tools, and Auto-pilot's
  * Permissions tab says to contact the app administrator. The shared helpers are in the add-on's ApTools.
  * build_video is a page job (an open Auto-pilot page makes the scenes; the studio opens a hidden one itself when none is
@@ -37,7 +37,7 @@ public final class ApBuildTools extends ApTools.RoutePart {
         String rid = U.str(a, Keys.VIDEO_ID);
         Resp r = ApTools.api("GET", null, "reels", rid);
         if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
-        // (2026-12-12, Ayan: "it should be able to read warnings while creating video") read before building, not after
+        // (2026-12-12) read before building, not after
         List<ApVideoWarnings.Warning> ws = ApVideoWarnings.of(rid);
         if (ApVideoWarnings.missing(ws) > 0 && !U.truthy(a, ANYWAY))
             return ApTools.Out.err("Not started: " + ApVideoWarnings.text(rid) + "Fix these (the scene would be made without them), then build again. Only if the owner wants it built as it is, pass anyway: true.");

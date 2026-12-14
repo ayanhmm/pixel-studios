@@ -72,7 +72,7 @@ function characterBuilder(jointed = false) {
   root.addEventListener("input", () => pv.refresh());
   root.addEventListener("change", () => pv.refresh());
 }
-// The part names a rigged SVG must use (2026-12-11, Ayan: "make the names table like the clip one"). Read from the studio's own
+// The part names a rigged SVG must use (2026-12-11, owner: "make the names table like the clip one"). Read from the studio's own
 // catalog (Movable aspects: name, what it moves, positions) and from the built-in actions' "Needs ps-…" text, so the table
 // can't drift from the code. Returns one row per 2D part: its names, what it moves, and the actions that need it.
 function rigNameRows(aspects = S.aspects || [], actions = (S.movements || []).filter((m) => m.action)) {
@@ -87,7 +87,7 @@ function rigNameRows(aspects = S.aspects || [], actions = (S.movements || []).fi
       needed: needs.filter((n) => n.parts.some((p) => names.includes(`ps-${p}`))).map((n) => `${n.name}: ${n.clause}`) };
   });
 }
-// The rig dropdown's parts (2026-12-11, Ayan: read from the catalog, sharing rigNameRows): [{part, label}] for each name a
+// The rig dropdown's parts (2026-12-11, owner: read from the catalog, sharing rigNameRows): [{part, label}] for each name a
 // layer can have. The 8 parts the dropdown always had come first, in their order; the rest follow in catalog order. If the
 // catalog can't be read, the 8 are used as they were.
 const RIG_PARTS_FIRST = ["head", "eyes", "mouth-closed", "mouth-open", "arm-l", "arm-r", "leg-l", "leg-r"];

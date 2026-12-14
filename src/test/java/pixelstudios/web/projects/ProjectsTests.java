@@ -100,7 +100,7 @@ final class ProjectsTests {
     private static J nod(Object name) { return J.obj("name", name, "part", "head", "kind", "nod"); }
 
     /**
-     * 2026-12-08 (Ayan, item 9): each step of a movement can be named ("wind up"); the name is kept and shown in the
+     * 2026-12-08 (owner, item 9): each step of a movement can be named ("wind up"); the name is kept and shown in the
      * Step dropdown. A blank name, a non-text name or one over 40 characters is refused; steps without a name play as before.
      */
     static void stepNames(Ctx ctx) {

@@ -1,5 +1,5 @@
 // ---- A video's covers drawn from their designs (r.cover, r.covers): for Branding → YouTube thumbnail, which shows each
-// and lets you use one as the thumbnail (2026-12-09, Ayan: "option to select and see cover on Branding > YT thumbnail").
+// and lets you use one as the thumbnail (2026-12-09, owner: "option to select and see cover on Branding > YT thumbnail").
 async function renderDesign(r, d, cv) {
   const z = okSize(d.size), l = clone(d.layout), pics = reelPics(r), title = d.title ?? r.title ?? "";
   cv.width = z.w; cv.height = z.h;

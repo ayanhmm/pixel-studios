@@ -9,7 +9,7 @@ import java.util.Map;
 
 /** Removing a character or thing wherever it is used. */
 public final class TemplateMembers {
-    // ---- (2026-12-08, Ayan: deleting a character or thing in Staging → Layers) nothing left pointing at one that's gone ----
+    // ---- (2026-12-08, owner: deleting a character or thing in Staging → Layers) nothing left pointing at one that's gone ----
     static final java.util.regex.Pattern MEMBER_REF = java.util.regex.Pattern.compile("(enter|in|exit|path|pathend|action|actionend|variant):(characters|things)\\.(\\d{1,2})(?:\\.(\\d{1,2}))?");
 
     /** How many characters a cast has (-1: as its layout says, not known here) and how many things (as the page counts them). */

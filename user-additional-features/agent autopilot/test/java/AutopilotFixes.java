@@ -10,10 +10,9 @@ import static testsupport.helpers.Api.ok;
 import static testsupport.helpers.Check.check;
 
 /**
- * Part of the autopilot group (2026-12-12, Ayan's second batch): searching the Catalog by tags, a new picture with a name
+ * Part of the autopilot group (2026-12-12, second batch): searching the Catalog by tags, a new picture with a name
  * already in the Catalog, a picture's variants following its change, a video's warnings (and a build held back by them),
- * Stop during a slow model call, and Pause ending as stopped so Continue picks it up. Then (2026-12-12, Ayan: "accuracy and
- * good output is the priority") the check before it says done, and a scene tool's answer carrying the video's warnings.
+ * Stop during a slow model call, and Pause ending as stopped so Continue picks it up. Then (2026-12-12) the check before it says done, and a scene tool's answer carrying the video's warnings.
  */
 final class AutopilotFixes {
     private AutopilotFixes() {}

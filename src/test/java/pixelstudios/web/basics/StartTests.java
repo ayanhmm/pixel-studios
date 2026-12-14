@@ -100,7 +100,7 @@ final class StartTests {
         eq(Http.raw("POST", "/api/settings", "{bad".getBytes(StandardCharsets.UTF_8), Map.of("Content-Type", "application/json")).status(), 400);
     }
 
-    static void settings(Ctx ctx) {
+    static void settings(Ctx ctx) throws java.io.IOException {
         J c = ok("/api/settings", J.obj("watch_folders", J.arr(ctx.extraWatch, " "), "accept_unknown_source", false, "ffmpeg_threads", 99));
         eq(c.get("watch_folders"), J.arr(ctx.extraWatch));
         check(c.get("accept_unknown_source").isFalse());
@@ -114,6 +114,7 @@ final class StartTests {
         String guide = Api.get("/api/docs/human").str("text");   // README.md's opening, then docs/guide/ in order, without their own titles
         check(guide.startsWith("# Pixel Studios") && guide.contains("\n## Start it") && guide.contains("\n## Connect YouTube") && guide.contains("\n## Add-ons")
                 && guide.indexOf("\n## Start it") < guide.indexOf("\n## Add-ons") && !guide.contains("\n## Install and run") && !guide.contains("\n# Basics"), "the joined guide");
+        GuideChecks.run(guide);   // the parts guides.js names, and every link and picture of the guide files
         eq(Http.call("GET", "/api/docs/secret").status(), 404);
     }
 

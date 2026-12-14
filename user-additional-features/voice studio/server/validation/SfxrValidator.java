@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 📝 Sounds written as text in an existing format: sfxr / jsfxr (2026-12-09, Ayan: a code-based sound generator "in a strict
+ * 📝 Sounds written as text in an existing format: sfxr / jsfxr (2026-12-09, owner: a code-based sound generator "in a strict
  * format ... like SVG is for pictures ... some already existing format, not something new"). sfxr is Dr. Petter's well-known
  * retro sound-effect maker (public domain), and jsfxr writes a sound as a small JSON object of fixed parameters, which many
  * tools and AI agents already know: {@code {"wave_type": 0, "p_base_freq": 0.3, "p_env_decay": 0.4, …}}. It is a parameter

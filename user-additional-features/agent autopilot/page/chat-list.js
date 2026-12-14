@@ -30,7 +30,7 @@
       b.oncontextmenu = (e) => { if (!chat) return; e.preventDefault(); deleteChat(chat); };
     });
   }
-  // (2026-12-09, Ayan: "I don't see any option to delete chats") from This chat, This chat → Delete chat,
+  // (2026-12-09, owner: "I don't see any option to delete chats") from This chat, This chat → Delete chat,
   // or Delete / right-click on a chat in the list. A pinned chat must be unpinned first.
   async function deleteChat(c) {
     if (c.pinned) { toast("Unpin it first (📌 Unpin in This chat), then delete it."); return; }
@@ -110,7 +110,7 @@
         <span class="row" style="gap:6px">${c.model ? `<span class="badge" data-tip="The model that answered last">${esc(c.model)}</span>` : ""}
           <span class="ap-status ${esc(c.state)}">${working ? `<span class="ap-spin"></span>` : ""}${esc(c.status || c.state)}</span></span>` : `<b>New chat</b><span class="muted" style="font-size:12px">Say what you'd like made.</span>`;
     const logHtml = c ? AP.log.map(entry).join("") : `<div class="ap-hello muted">For example: “Write a 30-second video about why cats purr for Funny Animals, then build it.” It asks before anything you set to Ask me (building and deleting at first).</div>`;
-    // (2026-12-12, Ayan: "stop button not working") the input row and its buttons are drawn once per chat and only changed
+    // (2026-12-12) the input row and its buttons are drawn once per chat and only changed
     // when what they show changes: redrawing them every second while a chat works swallowed clicks on Stop
     const sig = [working ? 1 : 0, stopping ? 1 : 0, c && ["stopped", "failed"].includes(c.state) ? 1 : 0].join("");
     const cid = c?.id || "";
@@ -150,7 +150,7 @@
     down.onclick = () => { lg.scrollTo({ top: lg.scrollHeight, behavior: "smooth" }); AP.newBelow = false; };
     $$("[data-copy]", box).forEach((b) => b.onclick = () => { const l = AP.log.find((x) => x.n === +b.dataset.copy); if (l) copyToast(l.text, "Copied."); });
     const titleEl = $(".ap-title", box);
-    // (2026-12-09, Ayan) the title renames on a double-click; Rename, Pin, Export and Delete are in the side panel's This chat
+    // (2026-12-09, owner) the title renames on a double-click; Rename, Pin, Export and Delete are in the side panel's This chat
     if (titleEl && c) titleEl.ondblclick = () => renameInline($(".ap-title-row", box), c.id, c.title);
     $$("details.ap-step", box).forEach((d) => d.addEventListener("toggle", () => { const n = +d.dataset.n; d.open ? AP.openSteps.add(n) : AP.openSteps.delete(n); }));
     $$(".ap-ask.open", box).forEach((card) => {

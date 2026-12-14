@@ -1,6 +1,6 @@
-# Java packages: regrouping plan (2026-12-10, not started, waiting for Ayan's yes)
+# Java packages: regrouping plan (2026-12-10, not started, waiting for the owner's yes)
 
-Ayan: "the java backend is still mostly not properly organised in packages, look into that; also check if similar issue is present elsewhere in the codebase".
+The owner: "the java backend is still mostly not properly organised in packages, look into that; also check if similar issue is present elsewhere in the codebase".
 
 ## What I found
 
@@ -48,7 +48,7 @@ Each add-on gets its own package under `pixelstudios.addons.<name>`, e.g. `pixel
 3. Core, one package per batch, smallest-risk first (connections, voices, templates, imports, scenes, videos, catalog, ai, projects, store, app).
 4. Add-ons, one add-on per batch, with its addon.json.
 5. Styles renamed/split by use; move `tests/MapTracer.java` and `tests/p3_plan.js` into `tests/runner/` and `tests/helpers/`.
-6. Live restart, browser check, handover and preferences notes. Commits only when Ayan asks.
+6. Live restart, browser check, handover and preferences notes. Commits only when the owner asks.
 
 ## Done 2026-12-10
 All of it, with `Layout` → store; `Model`, `Media`, `Extras` → videos; `Aspects`, `Cutout` → catalog. 161 test groups pass. Not committed yet.

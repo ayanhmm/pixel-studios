@@ -1,4 +1,4 @@
-// ------------------------------------------------------------ 🔊 Sound effects from recipes (2026-12-09, asked by Ayan)
+// ------------------------------------------------------------ 🔊 Sound effects from recipes (2026-12-09, asked by the owner)
 // A sound effect is a short list of layers (a tone or noise, its pitch and glide, its shape, a filter, an echo, a repeat),
 // plain settings the studio checks and renders on this Mac: nothing anyone writes here is ever run as code. Start from a
 // ready recipe (a bell, a whoosh, a drum hit…) and change it. GET/POST voice-studio/sfx/…

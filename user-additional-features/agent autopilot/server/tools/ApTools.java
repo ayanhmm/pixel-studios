@@ -22,7 +22,7 @@ import java.util.Map;
  * (RequestExecutor.call), so it is checked and saved exactly as the page's own request is. Tools are grouped; the owner sets each
  * group (or one tool) to allowed, ask or never on the Auto-pilot page. A tool set to never isn't offered to the model at all.
  *
- * <p>(2026-12-09, Ayan) Each group's tools live in a folder of their own, under this add-on's
+ * <p>(2026-12-09, owner) Each group's tools live in a folder of their own, under this add-on's
  * {@code user-accessible-functionalities/} (like the open APIs' functionalities): a folder's server class is a {@link Part}.
  * A group whose folder isn't there has no tools, and the Permissions tab says to contact the app administrator.
  * What every group needs (the shared helpers below; the chat's context is {@link ApCtx}) stays in this package.
@@ -122,7 +122,12 @@ public final class ApTools {
 
     public static String json(Object o) { return Json.write(o); }
 
-    public static String bad(Resp r) { return "The studio said (" + r.status() + "): " + U.str(U.map(r.body()), Keys.ERROR); }
+    public static String bad(Resp r) {
+        String error = U.str(U.map(r.body()), Keys.ERROR);
+        // (2026-12-15) add-ons stay independent: a tool for a part of the studio whose add-on isn't installed finds no route there
+        if (r.status() == 404 && error.startsWith("No route ")) return "That part of the studio isn't installed here (its add-on is missing), so this tool can't work: tell the owner to contact the app administrator.";
+        return "The studio said (" + r.status() + "): " + error;
+    }
 
     public static Out run(ApCtx ctx, String name, Map<String, Object> a) {
         try {

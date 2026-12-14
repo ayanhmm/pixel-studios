@@ -10,8 +10,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Auto-pilot: how a Catalog item matches words and tags (2026-12-12, Ayan: "so many times the autopilot is not even able to
- * find already existing assets and ends up recreating them; let's allow it to search based on tags as a first step").
+ * Auto-pilot: how a Catalog item matches words and tags (2026-12-12).
  * search_catalog, the list of Catalog pictures the writing model gets, and the check before drawing a new picture all use it.
  * Words match whole words of the item (name, description, tags, aliases, variants' names, descriptions and tags), with
  * plurals and a few word endings taken off ("dragons" finds "dragon", "walking" finds "walk"), and words of four letters or

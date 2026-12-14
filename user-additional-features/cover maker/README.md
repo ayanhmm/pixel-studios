@@ -1,7 +1,7 @@
 # Cover maker (an add-on)
 
 Makes a video's YouTube thumbnail (1280×720) from the video's own frames, characters and title, laid out by a **cover
-template**. Added 2026-12-09 (Ayan: "cover maker: built from the video's own frames, characters and title, using the
+template**. Added 2026-12-09 (owner: "cover maker: built from the video's own frames, characters and title, using the
 template system. accessible via clips editor > branding > yt thumbnail").
 
 ## Where it is
@@ -24,7 +24,7 @@ template system. accessible via clips editor > branding > yt thumbnail").
    (`POST /api/reels/<id>/thumbnail/upload`) as an undoable step: ↶ brings the old thumbnail back (from Recently deleted),
    or removes the cover when there was none.
 
-**Two ways** (2026-12-09, Ayan: "allow both"), chosen at the top of the pop-up:
+**Two ways** (2026-12-09, owner: "allow both"), chosen at the top of the pop-up:
 
 - **🧩 A cover layout**: the steps above.
 - **🎬 From a scene template**: a still of one of the video's scenes (those made from a template), drawn by the studio's

@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.concurrent.LinkedBlockingQueue;
 
 /**
- * Auto-pilot's chats (2026-12-08, Ayan). The loop runs on the studio's server, not in the page, so it keeps going when
+ * Auto-pilot's chats (2026-12-08, owner). The loop runs on the studio's server, not in the page, so it keeps going when
  * the tab closes and keys never reach the browser: the owner's message → the Talking and planning model (with the
  * tools not set to never) → each tool it asks for (allowed: run; ask: a card in the chat waits for Allow once / Allow
  * for this chat / Deny; never: refused) → again, until it answers without tools. One chat works at a time (a queue).
@@ -103,7 +103,7 @@ public final class ApChat {
         try {
             for (String f : ChatDao.fileNames()) {
                 String id = U.stem(f);
-                // (2026-12-12, Ayan: "improve the performance") a chat not open in memory is read from its file only when the
+                // (2026-12-12) a chat not open in memory is read from its file only when the
                 // file changed: the list (every 15 s, under the lock a working chat needs) used to read and parse every chat
                 long changed = 0;
                 if (!CHATS.containsKey(id) && words.isEmpty()) {

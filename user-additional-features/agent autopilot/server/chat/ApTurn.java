@@ -72,8 +72,8 @@ final class ApTurn {
                 U.list(c.get(AutopilotKeys.MESSAGES)).add(m);
                 if (!a.text().isBlank()) log(c, "assistant", a.text(), "model", U.str(c, Keys.MODEL));
                 if (a.calls().isEmpty()) {
-                    String left = ApVariantFollowUp.nudge(c);   // (2026-12-12, Ayan: side views left as they were) once per message
-                    if (left == null) left = ApFinalCheck.nudge(c);   // (2026-12-12, Ayan: "accuracy and good output is the priority") unchecked drawings, warnings left
+                    String left = ApVariantFollowUp.nudge(c);   // (2026-12-12) once per message
+                    if (left == null) left = ApFinalCheck.nudge(c);   // (2026-12-12) unchecked drawings, warnings left
                     if (left != null) { c.put(Keys.NOTES, new ArrayList<Object>(List.of(left))); log(c, "note", left); save(c); continue; }
                     finish(c, "done", "Done"); return;
                 }
@@ -92,7 +92,7 @@ final class ApTurn {
 
     /** Runs the waiting tool calls in order; false when one waits for the owner (or the chat stopped). */
     /**
-     * (2026-12-12, Ayan: "stop/pause button not working") Pause stops a chat before its next step or tool, as Stopped, so
+     * (2026-12-12) Pause stops a chat before its next step or tool, as Stopped, so
      * its Continue button shows (it used to wait as "waiting", which has no Continue, so a paused chat could never go on).
      * The tool calls not run yet stay, and run on Continue.
      */
@@ -171,7 +171,7 @@ final class ApTurn {
      * SVG and guide part in full) tool answers older than the last three are cut to 1,200 characters, and long values in
      * older calls' arguments (a whole SVG) to 200; the model is told it can call again for the full text. Messages that carry
      * a provider's own copy (raw) are left alone.
-     * (2026-12-12, Ayan: "improve the performance of auto pilot") in batches: only once the older long parts add up to
+     * (2026-12-12) in batches: only once the older long parts add up to
      * SLIM_AT characters (or four of them wait). Cutting one each step changed the start of every request, so a provider's
      * prompt cache (Anthropic, OpenAI, Gemini keep an unchanged start for minutes, cheaper and faster) never matched past it.
      * A shortened answer keeps the ids it named (img-…, r-…), so the model doesn't guess them or search again.

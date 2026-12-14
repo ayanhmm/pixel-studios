@@ -41,7 +41,7 @@ public final class ApResources {
     public static String studioResources(String pid) throws IOException { return studioResources(pid, ""); }
 
     /**
-     * (2026-12-12, Ayan: "not even able to find already existing assets and ends up recreating them") the Catalog pictures
+     * (2026-12-12) the Catalog pictures
      * the project's videos already use come first, then the ones that match the brief (ApCatalogMatch), then the rest: the
      * list stops at 300, and it used to be the first 300 in the Catalog's own order, so a big Catalog hid what fit.
      */
@@ -138,7 +138,7 @@ public final class ApResources {
         return all;
     }
 
-    /** (2026-12-09, Ayan) The owner's own guides as an index only (id, group, title, when to use it): the models get this
+    /** (2026-12-09, owner) The owner's own guides as an index only (id, group, title, when to use it): the models get this
      *  and ask for a guide when they need it (read_guide, or the writing model's need_guides), instead of every guide's text. */
     public static String guideIndex() {
         try {
@@ -154,7 +154,7 @@ public final class ApResources {
         } catch (IOException | RuntimeException e) { return ""; }
     }
 
-    /** (2026-12-09, Ayan) A project's own instructions and its Creation style picks (its page → User instructions), as the
+    /** (2026-12-09, owner) A project's own instructions and its Creation style picks (its page → User instructions), as the
      *  agents' project-instructions/<id>.md has them; "" for no such project. */
     public static String projectInstructions(String pid) {
         if (pid == null || pid.isBlank()) return "";
@@ -173,7 +173,7 @@ public final class ApResources {
                 : all == 0 ? "\nNo issues: it can be created."
                 : (lost > 0 ? "\n" + lost + " issue(s) would leave something out (their problem ends “left out”): fix those with write_video_document (draft_id + fix) unless losing it is fine. " : "\n")
                   + (all - lost - empty.size() > 0 ? (all - lost - empty.size()) + " issue(s) have a default fix that create_video applies; they don't block creating." : "");
-        // (2026-12-12, Ayan: "so many video generations refer to not existing assets") the default fix for a picture the
+        // (2026-12-12) the default fix for a picture the
         // video and project don't have adds a card with no picture: the scene is then made without it
         if (!empty.isEmpty()) note += "\n" + empty.size() + " picture(s) a scene names aren't the video's or project's (" + String.join(", ", empty)
                 + "): the default adds an EMPTY card (no picture), so the scene would be made without it. Before creating, fix the draft (write_video_document draft_id + fix): "

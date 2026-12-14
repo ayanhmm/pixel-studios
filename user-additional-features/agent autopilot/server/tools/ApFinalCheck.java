@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Auto-pilot: a check before it says it's done (2026-12-12, Ayan: "accuracy and good output is the priority"). While it
+ * Auto-pilot: a check before it says it's done (2026-12-12). While it
  * works on one message of the owner's, the chat keeps what it drew and the videos it changed (check_todo). When the model
  * ends its turn, the studio looks at what is still unchecked: a drawing it made or changed and never looked at, a video that
  * still has warnings that make it show less than it says. If there is any, the model is told once for that message (the

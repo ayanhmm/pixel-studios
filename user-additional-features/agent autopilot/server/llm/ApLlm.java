@@ -20,7 +20,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Auto-pilot (2026-12-08, Ayan): one LLM call in the three API styles the providers speak. The chat keeps its messages
+ * Auto-pilot (2026-12-08, owner): one LLM call in the three API styles the providers speak. The chat keeps its messages
  * in one neutral form ({role: user | assistant | tool, text, calls: [{id, name, args}], call_id, images: [{mime, b64}]}),
  * so a chat can move from one provider to another between turns; each style turns it into its own request here.
  * Standard library only (java.net.http). Keys never leave this class except in the request's own header.
@@ -122,7 +122,7 @@ public final class ApLlm {
                     .method(method, body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8));
             if (body != null) b.header("Content-Type", "application/json");
             h.forEach(b::header);
-            // (2026-12-12, Ayan: Stop didn't stop) asked without blocking, so Stop cancels a call that would run for minutes
+            // (2026-12-12) asked without blocking, so Stop cancels a call that would run for minutes
             java.util.concurrent.CompletableFuture<HttpResponse<String>> f = CLIENT.sendAsync(b.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             while (true) {
                 if (StopSignal.stopped()) { f.cancel(true); throw new Fail("stopped", 0, "Stopped", 0, null); }

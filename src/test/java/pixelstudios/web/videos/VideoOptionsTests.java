@@ -22,7 +22,7 @@ final class VideoOptionsTests {
     private VideoOptionsTests() {}
 
     /**
-     * 2026-12-02 (Ayan's eight): a project's word-timing model; a video's own voice cards; a template's motion on top
+     * 2026-12-02 (owner's eight): a project's word-timing model; a video's own voice cards; a template's motion on top
      * and a scene's own (none kept); the big text and captions in Layers; the Custom layout.
      */
     static void videoVoiceAndLayout(Ctx ctx) {

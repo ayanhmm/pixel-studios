@@ -16,8 +16,7 @@ import java.util.Set;
 
 /**
  * Auto-pilot: the warnings a video's ⚠ Warnings button shows, worked out on the server so the model can read them
- * (2026-12-12, Ayan: "it should be able to read warnings while creating video: so many video generations refer to not
- * existing assets"). Like the page's reelWarnings: a scene's pictures that are missing (a card with no picture and nothing
+ * (2026-12-12). Like the page's reelWarnings: a scene's pictures that are missing (a card with no picture and nothing
  * to generate it, or a file that's gone), pictures that aren't the video's or project's, scenes with no template, plus what
  * the page finds only when it draws: movements and poses that don't exist, background videos and sounds that aren't there.
  * (Overlaps are measured by the page as it draws, so they aren't here.)

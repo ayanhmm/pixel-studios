@@ -142,7 +142,7 @@ function renderMovements() {
   });
   if (cur) play();
 }
-// Catalog → Templates → Poses (2026-12-09, Ayan): ready poses as one-click picks, only joint angles, so they fit every
+// Catalog → Templates → Poses (2026-12-09, owner): ready poses as one-click picks, only joint angles, so they fit every
 // jointed character (2D drawings with ps-arm-l…, 3D characters). Built in or yours (＋, ⧉ Duplicate, Delete into Recently
 // deleted). Each joint: a part held at deg (turn in the picture's plane; arm-l + lifts it outward, arm-r −), and for 3D
 // swing (forward −) and twist; x and y move it (% of the part). A picture's ✎ Edit → Movements → 🧍 Pose picks one, a

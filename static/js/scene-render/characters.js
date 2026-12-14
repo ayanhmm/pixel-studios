@@ -133,7 +133,7 @@ function sceneCharRig(ctx, c) {
   if (talks && on("talk") && !ovr("talk")) {   // the mouth opens and closes through each word; the head nods a little while speaking
     const flap = 0.22 / sp("talk"), op = [], cl = [];
     if (rig.parts.includes("mouth-open") || hasLipLayers(rig.parts)) hear(snd("talk"), { times: said.map((w) => w.start), end: said.at(-1).end });
-    // (2026-12-11, Ayan) lip sync: a drawing with the mouth's lip-sync layers shows the shape of each sound when its cast
+    // (2026-12-11, owner) lip sync: a drawing with the mouth's lip-sync layers shows the shape of each sound when its cast
     // or this scene turns lip sync on (it's opt-in); else the open and closed mouth flap as before, and a drawing with
     // lip-sync layers but no mouth-open flaps them evenly, so its mouth still moves
     const lsOn = (ctx.content.layers?.[`characters.${i}`]?.lipsync ?? ctx.castC[i]?.lipsync) === true, lips = hasLipLayers(rig.parts);

@@ -10,8 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Auto-pilot: a picture's other looks follow its change (2026-12-12, Ayan: "when auto pilot edits a character, it often
- * doesn't edit its side view, etc"). When a tool changes a picture's default drawing (change_drawing, or compose_from_shapes
+ * Auto-pilot: a picture's other looks follow its change (2026-12-12). When a tool changes a picture's default drawing (change_drawing, or compose_from_shapes
  * redoing a picture), its answer lists the picture's other variants (side view, back, outfits…) and asks for the same change
  * in each; the chat keeps them as to do (variants_todo) until change_variant gives each a new SVG. If the model ends its
  * turn with some left, the studio reminds it once (nudge) and forgets them: it does them or tells the owner why one shouldn't change.

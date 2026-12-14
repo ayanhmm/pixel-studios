@@ -24,7 +24,7 @@ Each one belongs to a feature, named below: only that feature, `app` and `store`
 
 ## Used by
 
-`ai`, `ai.service`, `app`, `bin.service`, `catalog`, `catalog.service`, `connections`, `connections.service`, `instructions.service`, `projects`, `projects.service`, `templates`, `videos`, `videos.service`, `voices`, `web`. Many of the add-ons (`pixelstudios.addons.<name>`, in `user-additional-features/`).
+`ai`, `ai.service`, `app`, `bin.service`, `catalog`, `catalog.service`, `connections`, `connections.service`, `instructions.service`, `projects`, `projects.service`, `store.backup`, `templates`, `videos`, `videos.service`, `voices`, `web`. Many of the add-ons (`pixelstudios.addons.<name>`, in `user-additional-features/`).
 
 ## Tests
 

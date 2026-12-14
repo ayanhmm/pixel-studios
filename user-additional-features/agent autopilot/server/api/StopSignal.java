@@ -3,8 +3,7 @@ package pixelstudios.addons.autopilot.api;
 import java.util.function.BooleanSupplier;
 
 /**
- * Auto-pilot: whether the owner pressed Stop on the chat this thread is working for (2026-12-12, Ayan: "stop/pause button
- * not working"). A chat's worker sets it for the length of a turn; the model call and the router's waits look at it every
+ * Auto-pilot: whether the owner pressed Stop on the chat this thread is working for (2026-12-12). A chat's worker sets it for the length of a turn; the model call and the router's waits look at it every
  * quarter second, so Stop ends a long call or a wait at once instead of after it. Threads that aren't a chat's worker never stop.
  * (Not Thread.interrupt: that would also break the studio's file writes on the same thread.)
  */

@@ -63,7 +63,7 @@ const stepRow = (x, ro = false) => `<div class="mf-step"><input class="mf-sname"
         ${help("Your own beats: each key says where the part is (turned some degrees, moved across x and down y in % of its own size) at a point of its cycle (at 0 to 1), and how it gets to the next. A strike: hold, wind back slowly, hit fast, settle. Part “whole” moves the whole picture (a dip on each step). Amount scales the keys.")}</div>
       <div class="mk-3d muted" style="font-size:12px;margin:4px 0">3D: <b>turn</b> tilts it sideways, in the screen's plane (on “body” it turns the whole character round: 90 faces right); <b>swing</b> bends it forward and back (minus: an arm or leg comes towards you; plus: the spine or head leans towards you); <b>twist</b> rotates it about its own length (head: looks left or right). <b>x</b> and <b>y</b> move only “body” and “whole”.</div>
       <div class="mf-keys">${(x.keys?.length ? x.keys : [{ at: 0 }, { at: 0.5, deg: 30 }, { at: 1 }]).map((k) => keyRow(k, ro)).join("")}</div>${ro ? "" : `<button type="button" class="ghost small mk-add">＋ A key</button>`}</div></div>`;
-// (2026-12-09, Ayan: "rotate a charater slowly around some axis") a whole character's spin or keys step: which way it turns,
+// (2026-12-09, owner: "rotate a charater slowly around some axis") a whole character's spin or keys step: which way it turns,
 // once round, or turn to an angle and hold
 const TURN_AXES = [["", "As before"], ["round", "Round (about its own up line)"], ["forward", "Forward / back (3D only)"], ["sideways", "Sideways (over to a side)"]];
 const turnFits = (part, kind) => (part === "whole" || part === "body") && (kind === "spin" || kind === "keys");
@@ -123,7 +123,7 @@ document.addEventListener("click", (e) => {
   if (del) { if ($$(".mf-key", r).length <= 2) return toast("A keys step has at least 2 keys"); del.closest(".mf-key").remove(); }
   r.dispatchEvent(new Event("input", { bubbles: true }));
 });
-// (2026-12-08, Ayan: "allow naming each step"; "wherever steps are listed, show them as a choose-from-dropdown with edit
+// (2026-12-08, owner: "allow naming each step"; "wherever steps are listed, show them as a choose-from-dropdown with edit
 // and add-new, like the cast") every list of steps shows one step at a time: a Step dropdown (its name, else its part and
 // move) above it; the shown one is edited in place, ＋ A step adds one and shows it. The other rows stay in the page
 // (hidden), so everything that reads the steps reads them all.

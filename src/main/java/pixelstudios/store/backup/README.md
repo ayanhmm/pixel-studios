@@ -17,7 +17,7 @@ Writes all the studio's data to a zip, looks inside one, and restores it. Privat
 
 ## Used by
 
-`store.backup.service`.
+`app`, `store.backup.service`.
 
 ## Tests
 

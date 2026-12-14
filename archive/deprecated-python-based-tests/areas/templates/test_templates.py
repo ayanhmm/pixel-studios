@@ -178,7 +178,7 @@ def t_morphs(ctx):
 
 
 def t_movement_types(ctx):
-    """2026-12-03 (Ayan): movements and movable aspects are 2D ("rigged-2d") or 3D; a picture takes only its own type, a
+    """2026-12-03 (owner): movements and movable aspects are 2D ("rigged-2d") or 3D; a picture takes only its own type, a
     picture with no named parts none; mismatches made before are taken off once on start, listed in a marker file."""
     mv = {m["id"]: m for m in state()["movements"]}
     assert mv["m-head-bob"]["type"] == "rigged-2d" and mv["talk"]["type"] == "rigged-2d" and mv["m3d-bow"]["type"] == "3d", [(k, v.get("type")) for k, v in mv.items()][:5]

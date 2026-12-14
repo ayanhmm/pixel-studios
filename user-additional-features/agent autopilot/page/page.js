@@ -7,7 +7,7 @@
     apDraw();
     if (AP.cid && !AP.chat) openChat(AP.cid);
   }
-  // (2026-12-09, Ayan: "allow renaming the chats") a chat's name typed in place: double-click or F2 on it in the list,
+  // (2026-12-09, owner: "allow renaming the chats") a chat's name typed in place: double-click or F2 on it in the list,
   // or the pencil next to its title. Enter or leaving the box saves, Esc puts it back. Nothing is redrawn while it's open.
   function renameInline(el, cid, title) {
     const inp = Object.assign(document.createElement("input"), { value: title, maxLength: 80, className: "ap-rename-in" });
@@ -34,7 +34,7 @@
     const st = AP.st;
     if (st.error) { $("#main").innerHTML = `<div class="card"><h2>Auto-pilot</h2><div class="err">${esc(st.error)}</div></div>`; return; }
     const ready = (st.models || []).some((m) => m.ready);
-    // (2026-12-12, Ayan: "stop button not working") the studio redraws the page every 2 s while anything changes: the chat
+    // (2026-12-12) the studio redraws the page every 2 s while anything changes: the chat
     // itself (its Stop button, the box being typed in) is kept as it is and put back, so a press on it is never lost
     const keepMain = $("#ap-main"), active = document.activeElement, hadFocus = !!(keepMain && active && keepMain.contains(active));
     const sel = hadFocus && "selectionStart" in active ? [active.selectionStart, active.selectionEnd] : null;

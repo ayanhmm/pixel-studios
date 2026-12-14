@@ -3,7 +3,7 @@ function finalInfo(r) {
   if (cp && (BUSY_BUILD(COMPILE.p.state) || !r.final)) return cp;
   return cp + finalInfoBody(r);
 }
-// (2026-12-08, Ayan) 🎞 Post production: the film editor (an add-on) on this video; what the Final video is (the edit or the compiled one)
+// (2026-12-08, owner) 🎞 Post production: the film editor (an add-on) on this video; what the Final video is (the edit or the compiled one)
 function postInfo(r) {
   const p = r.post, any = (r.clips || []).some((c) => c.status === "ready" && c.file);
   const btn = `<button type="button" class="ghost small re-post" ${any ? "" : "disabled"} data-tip="${any ? "Post production: edit this video on a timeline (its scenes, voices, sound effects and music: trim, split, move, fade, speed). Exporting makes the edit the Final video; the compiled one is kept" : "Make a scene first: post production edits the scenes"}">🎞 Post production</button>`;
@@ -73,7 +73,8 @@ const CARD_KINDS = {
         <button type="button" class="ghost small icon-only sc-gen ${x.gen ? "on" : ""}" data-tip="${x.gen ? `Generated from “${esc(short(x.gen.prompt, 60))}”: change it or generate now` : "Generate its picture from a prompt (searched or made, scored, its background removed): Compile makes it when it has none"}" aria-label="Generate">✨</button>`,
     delTip: "Remove it",
     addCard: `<div class="story-card story-add"><select class="sa-kind"><option value="character">👤 Character</option><option value="place">📍 Place</option><option value="thing">◆ Thing</option></select>
-        <input class="sa-name" maxlength="60" placeholder="Name"><button type="button" class="small sa-go">Add</button></div>`,
+        <input class="sa-name" maxlength="60" placeholder="Name"><button type="button" class="small sa-go">Add</button>
+        <button type="button" class="ghost small sa-cat" data-tip="Pick one of your Catalog → Images: the card gets its name, description and picture, so you needn't describe it again">Add from catalog</button></div>`,
     added: (box, name, whose) => [`Added “${name}” to the images of ${whose}`, { kind: $(".sa-kind", box).value, name, notes: "" }],
     renamed: (x, whose) => `Renamed “${x.name}” in the images of ${whose}`,
     // an image card moves to Recently deleted (the server keeps it there)
@@ -89,7 +90,8 @@ const CARD_KINDS = {
         <button type="button" class="ghost small icon-only vc-gen" data-tip="Generate its video from a prompt" aria-label="Generate">✨</button>`,
     delTip: "Remove the card (its video stays in the Catalog)",
     addCard: `<div class="story-card story-add"><input class="va-name" maxlength="60" placeholder="Name, e.g. Clouds over the sea"><button type="button" class="small va-go">Add</button>
-        <span class="muted" style="font-size:11px">then 🎬 link a video or ✨ generate one</span></div>`,
+        <button type="button" class="ghost small va-cat" data-tip="Pick one of your Catalog → Videos: the card gets its name, description and video, so you needn't describe it again">Add from catalog</button>
+        <span class="muted" style="font-size:11px">or 🎬 link a video, or ✨ generate one, after adding</span></div>`,
     added: (box, name, whose) => [`Added the video card “${name}” to ${whose}`, { name }],
     renamed: (x) => `Renamed the video card “${x.name}”`,
     // a video card is taken off at once, and Undo puts it back
@@ -105,7 +107,7 @@ const CARD_KINDS = {
       $(".vc-gen", card).onclick = () => cardGenDialog(path, x, "video");
     } },
 };
-// (2026-12-08, Ayan) ⇪ Add to project on each of a video's own cards (images, videos, BG elements): the card moves to the
+// (2026-12-08, owner) ⇪ Add to project on each of a video's own cards (images, videos, BG elements): the card moves to the
 // project's Components and leaves the video's; this video's scenes go on using it. When the project has one of that name,
 // a pop-up asks: use the project's (this video's scenes switch to it) or keep both (the moved one becomes "Name (2)").
 const toProjBtn = (rid, kind, key, name, icon = true) => `<button type="button" class="ghost small ${icon ? "icon-only " : ""}card-to-proj" data-rid="${esc(rid)}" data-kind="${kind}" data-key="${esc(String(key))}" data-name="${esc(name || "")}" data-tip="Add to project: it moves to the project's Components (every video in the project can use it) and leaves this video's. This video's scenes keep using it." aria-label="Add to project">${icon ? "⇪" : "⇪ Add to project"}</button>`;

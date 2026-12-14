@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The cover maker add-on (2026-12-09, Ayan: "cover maker: built from the video's own frames, characters and title, using
+ * The cover maker add-on (2026-12-09, owner: "cover maker: built from the video's own frames, characters and title, using
  * the template system"). The page draws a cover (a YouTube thumbnail, 1280×720) from a cover template: where the
  * background (a frame of the video or a scene's place), up to three of the video's characters and the title go, and how
  * the title looks. It saves the result as the video's thumbnail through the studio's own route (reels/&lt;id&gt;/thumbnail/upload),
@@ -24,7 +24,7 @@ import java.util.Map;
  * own, its start.sh: this folder's user-data/). GET /cover-maker/templates; POST /cover-maker/templates {id?, from?, name,
  * layout}; DELETE /cover-maker/templates/&lt;id&gt; (into Recently deleted).
  *
- * <p>(2026-12-09, Ayan: sizes, drag and drop, "make sure these settings are also present in import/export/duplicate…") A
+ * <p>(2026-12-09, owner: sizes, drag and drop, "make sure these settings are also present in import/export/duplicate…") A
  * video keeps its cover design as its own field {@code cover} (see {@code validation.CoverValidator}): what the cover maker opens with,
  * copied wherever the video goes. The studio asks the add-ons about a field it doesn't know (AddOns.videoFieldError).
  */
