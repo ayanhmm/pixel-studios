@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Auto-pilot's model choice (2026-12-08, Ayan: "assign priorities that which action should be done by which model, and
+ * Auto-pilot's model choice (2026-12-08, owner: "assign priorities that which action should be done by which model, and
  * if that model's token limit is reached then which to use"). Each job has an ordered list of "provider/model"; a call
  * tries them in turn. Ideas taken from FreeLLMAPI (read, not copied): a model rests after a limit, longer each time
  * the same day (2 min → 10 min → 1 h → until tomorrow) when the provider gives no time, and exactly the time it gives
@@ -58,7 +58,7 @@ public final class ApRouter {
     }
 
     /**
-     * (2026-12-09, Ayan: "auto" routing by job, as FreeLLMAPI's auto) with Settings → Jobs → "Order by recent success" on, the job's
+     * (2026-12-09, owner: "auto" routing by job, as FreeLLMAPI's auto) with Settings → Jobs → "Order by recent success" on, the job's
      * models are asked best first: the share of the last 20 answers each gave for this job that worked (a model with fewer than
      * 3 answers counts as 0.5, so new ones get a turn); ties keep the owner's order.
      */
@@ -106,7 +106,7 @@ public final class ApRouter {
         if (!ApData.local(p.provider()) && !ApData.hasKey(U.str(p.provider(), Keys.ID))) return "no key";
         if (needPictures && !U.truthy(p.model(), AutopilotKeys.VISION)) return "can't see pictures";
         if (needTools && p.model().containsKey(AutopilotKeys.TOOLS) && !U.truthy(p.model(), AutopilotKeys.TOOLS)) return "can't use tools";
-        // (2026-12-09, Ayan: know what each model can do before asking it) what an earlier refusal taught: kept for a week
+        // (2026-12-09, owner: know what each model can do before asking it) what an earlier refusal taught: kept for a week
         Map<String, Object> cant = U.map(ApRouterNotes.limit(p.pm()).get(AutopilotKeys.CANT));
         if (needTools && U.num(U.map(cant.get(AutopilotKeys.TOOLS)), AutopilotKeys.UNTIL) > U.now()) return "can't use tools (learned)";
         if (needPictures && U.num(U.map(cant.get(AutopilotKeys.VISION)), AutopilotKeys.UNTIL) > U.now()) return "can't see pictures (learned)";

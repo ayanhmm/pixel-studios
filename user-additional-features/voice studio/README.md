@@ -30,7 +30,7 @@ and the scene's voice say so); everything else works.
 own `user-data/`) and opens just the voice studio's page at <http://127.0.0.1:8791/addon/voice-studio?alone=1>
 (`./start.sh 8800` for another port; `NO_OPEN=1` not to open the browser): 🎙 Record a new voice, and your voices with
 🎙 Edit. What you save goes to that private studio's Catalog → Audios (in `user-data/media/`). There's no separate
-page any more (Ayan, 2026-12-03: "a completely start.sh based app"). This folder must sit directly in
+page any more (owner, 2026-12-03: "a completely start.sh based app"). This folder must sit directly in
 `user-additional-features/`.
 
 The same page opens inside the studio at `/addon/voice-studio`.

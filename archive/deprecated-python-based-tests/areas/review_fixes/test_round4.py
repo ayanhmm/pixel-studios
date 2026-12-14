@@ -342,7 +342,7 @@ def t_round_1130e(ctx):
 
 
 def t_round_1130f(ctx):
-    """2026-11-30 (Ayan's 4 points): any number of characters and things; Creation style (styles under headers, a
+    """2026-11-30 (owner's 4 points): any number of characters and things; Creation style (styles under headers, a
     project's picks, what agents read); a scene's layers (place, size, turn, see-through, front/back, hidden)."""
     # any number of characters and things (up to 20 and 30)
     t = ok("/api/templates", {"name": "TEST crowd", "from": "story-card"})
@@ -402,7 +402,7 @@ def t_round_1130f(ctx):
 
 
 def t_round_1130g(ctx):
-    """2026-11-30 (Ayan's 3 points): each cast member's own turn, see-through and order (the template's Layers), a thing's
+    """2026-11-30 (owner's 3 points): each cast member's own turn, see-through and order (the template's Layers), a thing's
     own block settings, more ways in and out, how they speed up, facing the way it goes."""
     t = ok("/api/templates", {"name": "TEST each", "from": "story-card"})
     for bad in ({"characters": [{"rotate": 200}]}, {"characters": [{"opacity": 0}]}, {"characters": [{"z": "front"}]}, {"things": {"items": [{"settings": {"size": 50}}]}},

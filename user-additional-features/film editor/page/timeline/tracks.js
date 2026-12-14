@@ -1,4 +1,4 @@
-// ---- (2026-12-08, Ayan's track functions) a track's own menu (⋯ or right-click on its header), its badges, dragging it
+// ---- (2026-12-08, the owner's track functions) a track's own menu (⋯ or right-click on its header), its badges, dragging it
 function feTrackBadges(t) {
   const b = [t.sync ? `<span data-tip="Sync lock on: closing a gap on a sync-locked track (⇧Delete) shifts this one too">⛓</span>` : "",
     (t.volume ?? 100) !== 100 ? `<span data-tip="Track volume">${Math.round(t.volume)}%</span>` : "",

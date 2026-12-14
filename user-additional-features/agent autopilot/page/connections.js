@@ -85,7 +85,7 @@
       try { const r = await api("POST", `/providers/${encodeURIComponent(p.id)}/models`, {}); readRows(); found = (r.models || []).filter((id) => !models.some((m) => m.id === id)); $("#pv-fetch-out", root).textContent = `${(r.models || []).length} found, ${found.length} not in your list yet.`; drawFound(); }
       catch (e) { $("#pv-fetch-out", root).textContent = e.message; }
     };
-    // (2026-12-09, Ayan) what Fetch found: tick the ones to add, or Add all (all shown, when filtered); Save keeps them
+    // (2026-12-09, owner) what Fetch found: tick the ones to add, or Add all (all shown, when filtered); Save keeps them
     let found = [];
     function drawFound() {
       const box = $("#pv-found", root);

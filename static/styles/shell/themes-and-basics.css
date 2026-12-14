@@ -1,5 +1,5 @@
 /* Themes: <html data-theme="light|dark">, or no attribute = follow the Mac (Auto). */
-/* Hidden means hidden (2026-12-03, Ayan). The browser's own rule for the `hidden` attribute is so weak that any style giving an
+/* Hidden means hidden (2026-12-03, owner). The browser's own rule for the `hidden` attribute is so weak that any style giving an
    element its own display (grid, flex…) beat it, and the thing "hidden" by the page stayed on screen. Said once, here, for
    the whole studio and its add-ons: never write a `[hidden]` rule of your own. */
 [hidden] { display: none !important; }

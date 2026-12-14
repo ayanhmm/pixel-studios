@@ -10,7 +10,7 @@ async function feSend(method, path, body) {   // like call(), without redrawing 
   try { r = await fetch("/api/" + path, { method, headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) }); }
   catch (e) { showError("Pixel Studios didn't answer, so that wasn't done. Is it still running?", { method, path, status: "no answer", answer: String(e?.message || e) }); throw e; }
   const raw = await r.text().catch(() => ""), d = (() => { try { return JSON.parse(raw); } catch { return {}; } })();
-  // (2026-12-08, Ayan: "cannot save") the bare "Not found" of a route the running studio doesn't have yet: it was started
+  // (2026-12-08, owner: "cannot save") the bare "Not found" of a route the running studio doesn't have yet: it was started
   // before the update that added it (the page is read from disk, so it's already new)
   const why = r.status === 404 && d.error === "Not found" ? "The running Pixel Studios doesn't have this yet: it was started before the update that added it. Restart Pixel Studios, then try again." : d.error;
   if (!r.ok) { showError(why || `Something went wrong (error ${r.status}).`, { method, path, status: r.status, answer: raw }); throw new Error(why); }

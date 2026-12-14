@@ -1,4 +1,4 @@
-// ---- Sizes (2026-12-09, Ayan: "allow specifying dimensions… give some existing dimensions for famous formats"): a list like
+// ---- Sizes (2026-12-09, owner: "allow specifying dimensions… give some existing dimensions for famous formats"): a list like
 // the video sizes' (groups that open and close), and a custom width × height. Everything in a layout is in % of the cover.
 const SIZE_GROUPS = [["YouTube", [["yt-thumb", "YouTube thumbnail", 1280, 720], ["yt-shorts", "YouTube Shorts / Reels cover", 1080, 1920]]],
   ["Instagram", [["ig-post", "Instagram post", 1080, 1080], ["ig-portrait", "Instagram portrait", 1080, 1350]]],

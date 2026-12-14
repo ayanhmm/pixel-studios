@@ -24,6 +24,7 @@ final class AutopilotLimits {
     private static String lastMessage() { return Ap.body(-1).get("messages").get(-1).toString(); }
 
     static void cardsAndLimits(String cid, J loc2, AutopilotTests.Providers p) {
+        stopWhenIdle(cid);
         approvalCards(cid);
         J far2 = moneyCap(loc2, p.gem());
         shortWait(loc2, far2);
@@ -37,6 +38,16 @@ final class AutopilotLimits {
         Api.delete(PROVIDERS + "/" + p.paid().str("id"));
         check(!Text.read(p.keys()).contains("SECRET"));
         for (J x : List.of(p.loc(), p.gem())) Api.delete(PROVIDERS + "/" + x.str("id"));
+    }
+
+    /** (review 2026-12-11 #5) Stop on a chat that isn't working marks nothing: its next message is answered, not stopped at once. */
+    private static void stopWhenIdle(String cid) {
+        Ap.local(Ap.say("First answer."));
+        J c = Ap.message(cid, "hello");
+        ok(Ap.CHATS + "/" + cid + "/stop", J.obj());
+        Ap.local(Ap.say("Second answer."));
+        c = Ap.message(cid, "and again");
+        check(c.str("state").equals("done") && Support.last(c.get("log").filter(x -> x.opt("kind").is("assistant"))).str("text").equals("Second answer."), c.str("state"), c.str("status"));
     }
 
     /** An Ask me card: run with the owner's values; then a deny with a reason. */
@@ -101,7 +112,7 @@ final class AutopilotLimits {
     }
 
     /**
-     * (Ayan's review 2026-12-11) "Allow once" pays for one paid call: the paid model it was for fails, and the next paid
+     * (owner's review 2026-12-11) "Allow once" pays for one paid call: the paid model it was for fails, and the next paid
      * model in the same turn asks again instead of running on the same yes.
      */
     private static void payOnce() {

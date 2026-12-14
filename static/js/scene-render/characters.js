@@ -105,7 +105,7 @@ function sceneCharacter(ctx, x, pic, i) {
   const p3 = (() => {
     const model = url && (URL_MODEL[url] || (S.images || []).find((o) => o.model && "/" + o.url === url)?.model), pl = model && addOn("3d-player");
     if (!pl) return "";
-    const talks = content.layers?.[`characters.${i}`]?.talks ?? castC[i]?.talks, lipsync = (content.layers?.[`characters.${i}`]?.lipsync ?? castC[i]?.lipsync) !== false;   // (2026-12-12, Ayan: lip sync is on unless turned off)
+    const talks = content.layers?.[`characters.${i}`]?.talks ?? castC[i]?.talks, lipsync = (content.layers?.[`characters.${i}`]?.lipsync ?? castC[i]?.lipsync) !== false;   // (2026-12-12, owner: lip sync is on unless turned off)
     // (carried on from the scene before: each goes on from its own time, a new one eases in now, as on a drawn character)
     const cast = [...(cc.moves || []).map((m) => ({ movement: m, ...(!cr ? {} : cr.mt?.[m] != null ? { from: -cr.mt[m] } : { from: 0, fresh: true }) })), ...phaseMoves(cc, delay, enter, ctx.D, ctx, `characters.${i}`)];   // the template's or scene's movements for it: all along, in its ways in and out, along its path, its actions
     const plan = pl.scene(model, { mv: cast.length ? { ...mv, custom: [...(mv.custom || []), ...cast] } : mv, tags: ptags, said: ctx.said || [], speaks: talks !== undefined ? !!talks : i === 0, lipsync, motion: ch.motion, x, i, start: T, delay, enter, walk, pose: cc.pose });
@@ -133,8 +133,8 @@ function sceneCharRig(ctx, c) {
   if (talks && on("talk") && !ovr("talk")) {   // the mouth opens and closes through each word; the head nods a little while speaking
     const flap = 0.22 / sp("talk"), op = [], cl = [];
     if (rig.parts.includes("mouth-open") || hasLipLayers(rig.parts)) hear(snd("talk"), { times: said.map((w) => w.start), end: said.at(-1).end });
-    // (2026-12-11, Ayan) lip sync: a drawing with the mouth's lip-sync layers shows the shape of each sound. (2026-12-12,
-    // Ayan) It's on unless its cast or this scene turns it off, and a drawing without lip-sync layers shows the shapes with
+    // (2026-12-11, owner) lip sync: a drawing with the mouth's lip-sync layers shows the shape of each sound. (2026-12-12,
+    // owner) It's on unless its cast or this scene turns it off, and a drawing without lip-sync layers shows the shapes with
     // its own open and rest mouth (lipFallbackAnims). Off, or with no timed words, the open and closed mouth flap as
     // before, and a drawing with lip-sync layers but no mouth-open flaps them evenly, so its mouth still moves
     const lsOn = (ctx.content.layers?.[`characters.${i}`]?.lipsync ?? ctx.castC[i]?.lipsync) !== false, lips = hasLipLayers(rig.parts);

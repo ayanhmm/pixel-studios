@@ -37,6 +37,8 @@ final class Addons3dTests {
         J st = state();
         Map<String, J> by = Support.by(st.get("addons"), "id");
         check(by.keySet().containsAll(Set.of("3d-player", "3d-characters")) && !by.get("3d-player").truthy("problem") && !by.get("3d-characters").truthy("problem"), st.get("addons"));
+        // looking at a model is the player's own route (Auto-pilot asks it; it names none of the player's files): a picture that isn't a 3D object is refused
+        check(testsupport.helpers.Http.call("POST", "/api/3d-player/look", J.obj("image_id", "img-nope")).status() == 404, "look at a missing model");
         String p = "/addons/3d-player/page/";
         check(by.get("3d-player").get("scripts").is(List.of(p + "runtime/three-loader.js", p + "runtime/skeleton-names.js", p + "runtime/face-and-keys.js", p + "runtime/wearables.js",
                 p + "runtime/model.js", p + "runtime/orbit.js", p + "runtime/scene-driver.js", p + "3d-player.js", p + "prop-form.js", p + "prop-draw.js")), by.get("3d-player").get("scripts"));

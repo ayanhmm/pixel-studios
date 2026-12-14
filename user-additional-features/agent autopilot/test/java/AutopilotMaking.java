@@ -28,7 +28,7 @@ final class AutopilotMaking {
     }
 
     /**
-     * 4a (2026-12-09, Ayan) the project's own instructions reach the writing model and open_project; the owner's guides go
+     * 4a (2026-12-09, owner) the project's own instructions reach the writing model and open_project; the owner's guides go
      * as an index only, and the writing model gets a guide's text when it asks for it (need_guides).
      */
     private static void projectInstructions(J doc) {

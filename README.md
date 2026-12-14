@@ -53,3 +53,7 @@ The full guide is in [docs/guide/](docs/guide/). The studio shows all of it in t
 - **How it got here and why:** [docs/](docs/README.md), starting with [docs/creation-context/](docs/creation-context/README.md).
 - **Guides:** when a change alters what someone sees or does in the studio, update the matching file in [docs/guide/](docs/guide/).
 - **Your own data** lives in `user-data/`, which is never committed. Never put keys, tokens or passwords in the repository.
+
+## Licence
+
+Pixel Studios is under the [Apache License 2.0](LICENSE). Bundled third-party files keep their own licences, listed in [NOTICE](NOTICE). One optional add-on (the Sculta prop maker, inside the 3D player) is GPL-3.0 and is kept apart: see [NOTICE](NOTICE) before sharing the whole folder.

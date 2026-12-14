@@ -1,11 +1,11 @@
-// 🎞 Film editor: an add-on of Pixel Studios (2026-12-08, asked by Ayan). Loaded by the studio's page after its own scripts when
+// 🎞 Film editor: an add-on of Pixel Studios (2026-12-08, asked by the owner). Loaded by the studio's page after its own scripts when
 // this folder is in Pixel Studios/user-additional-features/ (it uses the page's helpers: call, $, esc, toast, showError…).
 // On its own (start.sh) it's the same page, showing only /addon/film-editor: projects of any files from the Mac.
 // Post production for a studio video: its Final video → 🎞 Post production. A timeline like most video editors: the
 // preview at the top, the files (bin) on the left, the selected piece's settings on the right, and the tracks below
 // (video tracks above, sound tracks under them). Every piece can be trimmed (drag its edges), split (S), moved (drag; a
 // voice can run on past its scene's cut into the next), faded (drag the dots at its top corners), sped up or slowed down,
-// and turned up or down; a scene's own sound can be detached to move or trim it on its own (J and L cuts). Ayan's
+// and turned up or down; a scene's own sound can be detached to move or trim it on its own (J and L cuts). The owner's
 // choices: edits are a separate edit list (the scenes never change), exporting makes the edited video the Final video
 // (the compiled one is kept), and on its own it edits any files. The server exports with ffmpeg (server/).
 const FE = { ctx: null, doc: null, scenes: {}, urls: {}, catalog: {}, space: "", notes: [], post: null, compiled: null, saved: false,
@@ -13,7 +13,7 @@ const FE = { ctx: null, doc: null, scenes: {}, urls: {}, catalog: {}, space: "",
   els: new Map(), raf: 0, clip: null, binTab: "scenes", busy: "", menu: null };
 const FE_FPS = 30, FE_FRAME = 1 / 30;
 const FE_TRACK_H = { video: 58, audio: 46 };
-// (2026-12-08, Ayan's track functions) a track's height (size small | big) and colour label
+// (2026-12-08, the owner's track functions) a track's height (size small | big) and colour label
 const FE_TRACK_SIZES = { video: { small: 36, big: 96 }, audio: { small: 30, big: 80 } };
 const feTrackH = (t) => FE_TRACK_SIZES[t.kind][t.size] || FE_TRACK_H[t.kind];
 const FE_COLORS = { red: "#e0524f", orange: "#e8913a", yellow: "#e6c84a", green: "#4fb86a", teal: "#3fb3ad", blue: "#4f86e0", purple: "#9a6ae0", pink: "#e06aa8" };

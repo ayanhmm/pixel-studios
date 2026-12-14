@@ -1,7 +1,7 @@
 // Tag filters, your own tags, and lists shown in pages.
 const TAGF_NOT = {};   // key → tags left out (⊘ on a tag: "not rigged")
 // TAGF[key] = the tags picked (a list; [] = all). Each tag picked narrows the list: what's shown has every one of them.
-// (2026-12-12, Ayan: several tags at once; before, picking a second tag replaced the first.)
+// (2026-12-12, owner: several tags at once; before, picking a second tag replaced the first.)
 const tfPicked = (key) => { const v = TAGF[key]; return Array.isArray(v) ? v : v ? [v] : []; };
 function tagFilter(key, items, tagsOf) {
   const count = {};

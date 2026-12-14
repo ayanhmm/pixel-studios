@@ -1,4 +1,4 @@
-// (2026-12-11, Ayan) Lip sync: a talking character's mouth takes the shape of each sound. The studio works out each
+// (2026-12-11, owner) Lip sync: a talking character's mouth takes the shape of each sound. The studio works out each
 // timed word's shapes (its "mouth": [{at, shape}], at in seconds from the word's start; the nine shapes of Rhubarb Lip
 // Sync's scheme, A to H and X at rest). A drawn character shows them with its mouth's lip-sync layers (ps-mouth-a …
 // ps-mouth-x); a shape not drawn is shown by the nearest one that is, and the old open and closed mouth stand in last.
@@ -54,7 +54,7 @@ function lipSyncAnims(cues, parts, rest, D, kf, id) {
   return out;
 }
 
-// (2026-12-12, Ayan: lip sync is on by default, and a 2D character without its own mouth shapes gets default ones) A
+// (2026-12-12, owner: lip sync is on by default, and a 2D character without its own mouth shapes gets default ones) A
 // drawing without lip-sync layers shows each shape with its own mouth: the open mouth squashed or stretched about its
 // middle (nearly shut for B and G, wide for D, round and narrow for E and F), the rest mouth for A and X. A drawing with
 // only a rest mouth stretches that one instead. [width, height] of the open mouth for each shape; null: the rest mouth.

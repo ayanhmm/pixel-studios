@@ -51,7 +51,7 @@ final class AbcTunesTests {
     private static String hash(J r) { return Arrays.toString(Support.get("/" + r.str("url")).bytes()); }
 
     /**
-     * 2026-12-09 (Ayan: ABC notation, the standard text format for melodies, for music beds): a tune written in ABC is read
+     * 2026-12-09 (owner: ABC notation, the standard text format for melodies, for music beds): a tune written in ABC is read
      * strictly (key, tempo, repeats, chord symbols, ties, tuplets; anything unknown refused with its line), its notes play
      * at the right pitches as flute or piano, its chord symbols drive the pad and bass, nothing in it runs; saved beds
      * keep the text.

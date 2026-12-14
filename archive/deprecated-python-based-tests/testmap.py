@@ -18,7 +18,7 @@ METHODS = ROOT / "tests" / "test-map-methods.json"
 STAMP = ROOT / "build" / "test-stamp.json"
 SKIP_DIRS = {".git", "build", "user-data", "node_modules", "__pycache__", "models", ".claude"}
 ALL = "ALL"   # pick() answers this when everything has to run
-# Mostly the mapped groups, the whole suite once in a while (Ayan, 2026-12-09): --changed runs everything by itself
+# Mostly the mapped groups, the whole suite once in a while (owner, 2026-12-09): --changed runs everything by itself
 # when the last full pass is older than this many days, or this many --changed runs have passed since, whichever first.
 FULL_SUITE_EVERY = {"days": 7, "runs": 10}
 BODY = "(class body)"   # a Java file's fields, initialisers and class lines: everything outside its methods

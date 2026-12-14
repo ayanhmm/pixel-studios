@@ -1,4 +1,4 @@
-// ---- (2026-12-08, Ayan: "placing one video on another in the same track … should not be the case", for every track)
+// ---- (2026-12-08, owner: "placing one video on another in the same track … should not be the case", for every track)
 // never two pieces at once on one track: one put where another is goes to the nearest gap on its track that fits it
 const feClash = (track, at, len, skip) => FE.doc.items.some((y) => y.track === track && !skip.has(y.id) && y.at < at + len - 0.01 && feEnd(y) > at + 0.01);
 // the shift nearest d0 that puts every piece in ms ({track, at, len}: where it is before the shift) where nothing else is, or null
@@ -10,7 +10,7 @@ function feFreeShift(ms, d0, skip, reach = Infinity) {   // reach: how far from 
   cands.sort((a, b) => Math.abs(a - d0) - Math.abs(b - d0));
   return cands.find(ok) ?? null;
 }
-// (2026-12-08, Ayan: "if we wanna move a clip over another clip … allow shifting the other clips") pieces put where others
+// (2026-12-08, owner: "if we wanna move a clip over another clip … allow shifting the other clips") pieces put where others
 // are (moving, already at their new place): the others make room. On the lead piece's track, put on the first half of a
 // piece they go in before it, else after it; then on each track they're on, the pieces from there on move later by just
 // enough, the pieces linked to those move with them, and what that pushes into moves on too. Returns the pieces moved

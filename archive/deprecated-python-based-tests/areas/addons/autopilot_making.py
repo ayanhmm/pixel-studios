@@ -18,7 +18,7 @@ def making_a_video(c, cid, g, r):
     c = _ap_wait(ok("/api/autopilot/chats", {"text": "Make a sunrise video"})["id"])
     cid = c["id"]
     assert len(c["drafts"]) == 1 and "2 scenes" in next(x for x in c["log"] if x.get("tool") == "write_video_document")["detail"], c["log"]
-    # 4a (2026-12-09, Ayan) the project's own instructions reach the writing model and open_project; the owner's guides go
+    # 4a (2026-12-09, owner) the project's own instructions reach the writing model and open_project; the owner's guides go
     #    as an index only, and the writing model gets a guide's text when it asks for it (need_guides)
     gd = ok("/api/guides", {"title": "AP story beats", "group": "Story writing", "when": "writing a short story video", "text": "ZZ-GUIDE-BODY: hook, turn, payoff."})
     pin = ok("/api/instructions", {"title": "AP nature rule", "text": "ZZ-PROJECT-RULE: always end on a sunset.", "project": "cinematic-nature"})
@@ -36,7 +36,7 @@ def making_a_video(c, cid, g, r):
     assert gd["id"] in w and "project's own instructions" in w and "gd-nope00" not in w and len(c2["drafts"]) == 1, w
     ok(f"/api/autopilot/chats/{c2['id']}", method="DELETE"); ok(f"/api/guides/{gd['id']}", method="DELETE"); ok(f"/api/instructions/{pin['id']}", method="DELETE")
 
-    # 4b (2026-12-09, Ayan: "all functionalities that the website provides") the route tools: a drawing, a template, a
+    # 4b (2026-12-09, owner: "all functionalities that the website provides") the route tools: a drawing, a template, a
     #    movement, a watermark given that picture (sent as an upload), an idea, a scene changed and copied, a voice preset,
     #    a film project; an id with a slash is refused before any route; the writing model gets the studio's resources
     ok("/api/autopilot/settings", {"permissions": {"deleting": "allowed"}})

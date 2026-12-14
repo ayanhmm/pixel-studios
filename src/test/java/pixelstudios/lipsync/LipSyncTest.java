@@ -26,7 +26,7 @@ public final class LipSyncTest {
         neverSaved();
     }
 
-    /** (Ayan's review) voice pieces sent back with their words' shapes are kept without them. */
+    /** (owner's review) voice pieces sent back with their words' shapes are kept without them. */
     static void neverSaved() {
         Map<String, Object> w = U.obj(Keys.WORD, "hi", Keys.START, 0.0, Keys.END, 0.4, Keys.MOUTH, List.of(U.obj(Keys.AT, 0.0, "shape", "C")));
         List<Object> kept = pixelstudios.voices.VoiceMore.withoutMouths(List.of(U.obj(Keys.AUDIO, "a-1", Keys.WORDS, List.of(w))));
@@ -70,6 +70,9 @@ public final class LipSyncTest {
         eq(MouthShapes.word(s("S T IY"), 0.4).size(), 1);
         List<Map<String, Object>> quick = MouthShapes.word(s("B AA T"), 0.06);
         check(quick.size() <= 2 && quick.get(0).get(Keys.AT).equals(0.0), quick);
+        // (review 2026-12-15) a word too quick for every shape: its vowels' shapes carry it, not the first consonant's alone
+        eq(MouthShapes.word(s("P AH CH CH IY S"), 0.12).stream().map(c -> c.get(Keys.SHAPE)).toList(), List.of("C", "B"));
+        eq(MouthShapes.word(s("P AH CH CH IY S"), 0.6).stream().map(c -> c.get(Keys.SHAPE)).toList(), List.of("A", "C", "B"));
         // no sounds (a number, a sign): open and close
         eq(MouthShapes.word(List.of(), 0.4).stream().map(c -> c.get(Keys.SHAPE)).toList(), List.of("C", "B"));
         // every shape is one of the nine, in time order inside the word
@@ -106,5 +109,13 @@ public final class LipSyncTest {
         Files.writeString(kept, "{not json");
         eq(MouthCache.words(audio, words, "en"), b);
         eq(MouthCache.words(audio, List.of(), "en"), List.of());
+        // (review 2026-12-15) a voice that isn't there (gone to Recently deleted, or missing) gets no stray file where it was,
+        // and nor does one outside user-data; its shapes are still worked out
+        Path gone = audio.resolveSibling("gone.wav");
+        check(!MouthCache.words(gone, words, "en").isEmpty() && !Files.exists(MouthCache.fileFor(gone)), MouthCache.fileFor(gone));
+        Path elsewhere = Files.createTempDirectory("lipsync-outside").resolve("voice.wav");
+        Files.write(elsewhere, new byte[]{0});
+        check(!MouthCache.words(elsewhere, words, "en").isEmpty() && !Files.exists(MouthCache.fileFor(elsewhere)), elsewhere);
+        eq(MouthCache.fileFor(null), null);
     }
 }

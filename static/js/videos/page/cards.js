@@ -10,6 +10,7 @@ function wireCards(kind, box, path, items, whose) {
     let id = "";
     act(label, async () => { const x = await call("POST", path, body); id = x.id; }, () => call("DELETE", `${path}/${id}`)).catch(() => {});
   };
+  $(`.${K.add}-cat`, box)?.addEventListener("click", () => addFromCatalog(kind, box, path, whose));
   $$(`[data-${K.attr}]`, box).forEach((card) => {
     const x = items.find((y) => y.id === card.getAttribute(`data-${K.attr}`));
     const save = (k, v, label) => editStep(label, path, { id: x.id, [k]: v }, { id: x.id, [k]: K.undoBlank ? x[k] ?? "" : x[k] }, pagePath(), false).catch(() => {});
@@ -97,4 +98,27 @@ function renderTemplateMedia(tab) {
     ${audio ? audioLibrary() : imageLibrary()}`;
   if (audio) wireAudioLibrary(); else wireImageLibrary();
   foldCards(); lazyMedia();
+}
+
+// Add from catalog (2026-12-15), under a cards panel's Add: pick an item of the Catalog and the card is made already filled in
+// (name, description as its notes, kind, and its picture or video linked to the Catalog item): the server fills the blanks
+// (POST …/images {from_image, variant?} or …/videos {from_video}). A name typed in the Name box is kept. One undo step.
+async function addFromCatalog(kind, box, path, whose) {
+  const K = CARD_KINDS[kind], typed = $(`.${K.add}-name`, box).value.trim();
+  let body, what;
+  if (kind === "images") {
+    const sel = $(".sa-kind", box).value, got = await pickImage({ title: `Add a ${sel} from the catalog`, kind: sel }), pk = pickParts(got), im = pk.id && imageOf(pk.id);
+    if (!im) return;
+    const tagged = (im.tags || []).includes(sel), knows = ["character", "place", "thing"].some((k) => (im.tags || []).includes(k)) || (im.rig || []).length;
+    body = { from_image: pk.id, ...(pk.variant ? { variant: pk.variant } : {}), ...(typed ? { name: typed } : {}), ...(tagged || !knows ? { kind: sel } : {}) };
+    what = typed || im.name;
+  } else {
+    const id = await pickVideo("Add a video card from the catalog"), v = id && vidOf(id);
+    if (!v) return;
+    body = { from_video: id, ...(typed ? { name: typed } : {}) };
+    what = typed || v.name;
+  }
+  let made = "";
+  act(`Added “${short(what)}” from the catalog to ${whose}`, async () => { made = (await call("POST", path, body)).id; }, () => call("DELETE", `${path}/${made}`))
+    .then(() => toast(`“${short(what)}” added from the catalog: change it in its card if that's wrong`)).catch(() => {});
 }

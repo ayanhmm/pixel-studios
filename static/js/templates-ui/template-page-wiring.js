@@ -28,7 +28,7 @@ function wireTplLayers(root, st, ro, needs, changed, redraw, ui = TPED) {
   let t0 = 0;
   const lyEd = layerEditor($(".tpe-grid", root), {
     id: "tpl",
-    del: ro ? null : (key) => {   // (2026-12-08, Ayan) delete a character or thing
+    del: ro ? null : (key) => {   // (2026-12-08, owner) delete a character or thing
       if (!confirm(memberDeleteAsk(st, key))) return;
       const snap = { ...castSnap(st), ctab: ui.ctab }, moved = castDelete(st, needs, key);
       showingAfterDelete(ui, key);
@@ -162,7 +162,7 @@ function wireCastPanel(root, st, ro, needs, changed, redraw, ui = TPED, reset = 
       if (t.classList.contains("cc-op")) { if (Number(t.value) < 100) o.opacity = Number(t.value); else delete o.opacity; }
       if (t.classList.contains("cc-faces")) { if (t.value) o.faces = t.value; else delete o.faces; }   // (2026-12-03) faces, not flip
       if (t.classList.contains("cc-talks")) { if (t.value) o.talks = t.value === "yes"; else delete o.talks; }
-      if (t.classList.contains("cc-lipsync")) { if (t.value === "no") o.lipsync = false; else delete o.lipsync; }   // (2026-12-12, Ayan) lip sync is on unless turned off
+      if (t.classList.contains("cc-lipsync")) { if (t.value === "no") o.lipsync = false; else delete o.lipsync; }   // (2026-12-12, owner) lip sync is on unless turned off
       if (t.classList.contains("cc-pose")) { if (t.value) o.pose = t.value; else delete o.pose; }
       if (t.classList.contains("cc-mv-add")) { if (t.value) { o.moves = [...(o.moves || []), t.value]; putBack(m); tidy(); changed(); redraw(); } return; }
       if (t.hasAttribute("data-ccs")) { const b = blockOf(o.block) || blockOf(st.slots.character), sdef = (b?.settings || []).find((x) => x.key === t.dataset.ccs); if (sdef) { o.settings = { ...(o.settings || {}) }; o.settings[sdef.key] = sdef.type === "number" ? Number(t.value) : t.value; } }

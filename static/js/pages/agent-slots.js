@@ -1,7 +1,7 @@
 // RULE: every entry in the left menu has a logo. Pass one: appIcon("<name>") for the app's own pages
 // (a file in static/icons/, part of the website, never user data), avatar(project) for projects
 // (the only pictures the user sets), platformIcon(platform) for dashboards.
-// ---- Agent autopilot (2026-12-03, Ayan): the files an AI agent reads are an add-on; without it, what's for agents says so.
+// ---- Agent autopilot (2026-12-03, owner): the files an AI agent reads are an add-on; without it, what's for agents says so.
 const NO_AGENT = "Agent autopilot cannot connect. With it, an AI agent can write your scripts, build your videos and manage your library for you. Ask the administrator.";
 // Where a whole page or tab needs the add-on: what it is for and everything an agent can do with it (its agents/rules.md).
 const NO_AGENT_CAN = [["Write your video scripts", "scenes, narration and on-screen text, handed to you to review in AI Scripts"],

@@ -136,7 +136,7 @@ function p3mOpen(opts = {}) {
   else run();
 }
 
-// (2026-12-10, Ayan) the bone names a clip must use, so a person or an agent can rename theirs: read from the importer's own table
+// (2026-12-10, owner) the bone names a clip must use, so a person or an agent can rename theirs: read from the importer's own table
 const P3M_BONE_WHAT = { pelvis: "the hips (the root of the body)", head: "the head", thighL: "left upper leg", thighR: "right upper leg", shinL: "left lower leg", shinR: "right lower leg",
   footL: "left foot", footR: "right foot", armL: "left upper arm", armR: "right upper arm", forearmL: "left forearm", forearmR: "right forearm" };
 const P3M_MIXAMO = { pelvis: "mixamorig:Hips", head: "mixamorig:Head", thighL: "mixamorig:LeftUpLeg", thighR: "mixamorig:RightUpLeg", shinL: "mixamorig:LeftLeg", shinR: "mixamorig:RightLeg",
@@ -150,6 +150,6 @@ function p3mBoneHelp() {
 }
 
 if (typeof ADDONS !== "undefined" && ADDONS["3d-player"]) {
-  Object.assign(ADDONS["3d-player"], { makeMovement: p3mOpen, retargetClip: p3cRetarget, makeClip: p3bMake, makeSteps: p3gMake, stepKinds: P3G_KINDS });
+  Object.assign(ADDONS["3d-player"], { makeMovement: p3mOpen, retargetClip: p3cRetarget, makeClip: p3bMake, makeSteps: p3gMake, stepKinds: P3G_KINDS, clipKinds: P3B_TYPES });
   ADDONS["3d-player"].tools.push({ id: "movement-maker", label: "🎞 Make a movement", tip: "Make a 3D movement from sliders (walk, wave, point, clap, sit, pose it yourself…) or fit a rigged clip file (.glb), watch it on one of your characters and save it as a movement", open: () => p3mOpen({ saved: () => toast("Find it in Catalog → Templates → Movements") }) });
 }

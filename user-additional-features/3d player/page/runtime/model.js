@@ -119,7 +119,7 @@
     const setMorph = (list, v) => { for (const s of list || []) s.mesh.morphTargetInfluences[s.idx] = Math.max(0, Math.min(1, v)); };
     // two movements on one face shape: the stronger shows (the later one's start doesn't wipe the earlier's)
     const raiseMorph = (list, v) => { for (const s of list || []) s.mesh.morphTargetInfluences[s.idx] = Math.max(s.mesh.morphTargetInfluences[s.idx], Math.max(0, Math.min(1, v))); };
-    // (2026-12-11, Ayan) lip sync: how open and how round the lips are for each of the nine mouth shapes (Rhubarb's A to
+    // (2026-12-11, owner) lip sync: how open and how round the lips are for each of the nine mouth shapes (Rhubarb's A to
     // H, X at rest), eased into over 60 ms from the shape before; round uses a pucker shape, else the studio's f-mouth-pursing
     const LIP_OPEN = { A: 0, B: 0.12, C: 0.45, D: 0.85, E: 0.5, F: 0.25, G: 0.1, H: 0.35, X: 0 }, LIP_ROUND = { E: 0.45, F: 1 };
     // (2026-12-12, Ayan: lip sync on by default) a model with no mouth-open face shape opens its jaw bone instead, if it has
@@ -240,7 +240,7 @@
       soften(push, X, Z);
       // talking: the mouth opens and shuts while a word is said (a seeded rhythm, about 7 openings a second)
       for (const w of state.said) if (t >= w.start && t <= w.end) {
-        if (Array.isArray(w.mouth) && w.mouth.length) lipShape(t - w.start, w.mouth);   // (2026-12-11, Ayan) lip sync: the shape of each sound
+        if (Array.isArray(w.mouth) && w.mouth.length) lipShape(t - w.start, w.mouth);   // (2026-12-11, owner) lip sync: the shape of each sound
         else { const n = Math.floor((t - w.start) * 7), f = ((t - w.start) * 7) % 1;
           openMouth((0.25 + 0.75 * hash(n + Math.round(w.start * 100))) * Math.sin(f * Math.PI)); }
         // (2026-12-03) a slow, soft nod with the words, not a 7-a-second shake: the models have no mouth shapes to show syllables

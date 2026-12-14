@@ -17,7 +17,7 @@ public final class ApDocFixes {
     private ApDocFixes() {}
 
     /**
-     * (2026-12-09, Ayan: "make sure the agent has all the resources and proper instructions to write a complete script
+     * (2026-12-09, owner: "make sure the agent has all the resources and proper instructions to write a complete script
      * utilizing all of the resources") Everything a video document can name, in short lines: templates and blocks, the
      * project's voice cards and the voice emotions, movements and movable aspects, the Catalog's pictures (3D, rigged,
      * variants), sounds and music, background videos, watermarks, generators and the models on this Mac.
@@ -92,7 +92,7 @@ public final class ApDocFixes {
     }
 
     /** (2026-12-09, found testing) scenes that show characters but give none of them a movement or pose: a note for the draft's line. */
-    /** (2026-12-09, Ayan: write covers too) a note when the cover maker is installed and the document has no cover or covers. */
+    /** (2026-12-09, owner: write covers too) a note when the cover maker is installed and the document has no cover or covers. */
     public static String coverNote(Map<String, Object> doc) {
         if (!AddOns.has("cover-maker")) return "";
         boolean cover = doc.get(AutopilotKeys.COVER) instanceof Map<?, ?> m && !m.isEmpty(), more = !U.list(doc.get(AutopilotKeys.COVERS)).isEmpty();

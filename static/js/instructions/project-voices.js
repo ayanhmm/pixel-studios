@@ -32,7 +32,7 @@ function projectVoices(p, o = {}) {
         : `<div class="muted" style="font-size:12px">The project has no voices of its own.</div>`}` : ""}
     <div class="row" style="gap:8px;margin-top:6px"><button type="button" class="small pv-save" disabled>Save voices</button><span class="muted pv-state" style="font-size:12px"></span></div></div>`;
 }
-// (2026-12-02, Ayan) a voice card's studio effects, in a few words: the voice studio's own words when it's installed
+// (2026-12-02, owner) a voice card's studio effects, in a few words: the voice studio's own words when it's installed
 // (2026-12-03: an add-on); without it they're kept on the card but not put on its voices, and the card says so
 const fxSummary = (fx) => !fx ? "none" : addOn("voice-studio")?.summary ? addOn("voice-studio").summary(fx) : "set, not applied (the voice studio isn't installed)";
 function wireProjectVoices(p, o = {}) {

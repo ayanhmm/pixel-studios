@@ -36,7 +36,7 @@ import java.util.Map;
 public final class ReelExportServiceImpl implements ReelExportService {
     @Override public Resp export(String rid) throws IOException { return renderReel(rid, null); }
 
-    /** (2026-12-08, Ayan: "add a save option to the post production … visible on the clips editor > timeline > post
+    /** (2026-12-08, owner: "add a save option to the post production … visible on the clips editor > timeline > post
      *  production video, after the Final video"; he chose: keep versions, each can be deleted) POST
      *  /film-editor/reel/&lt;rid&gt;/save {name?}: the edit made into a video of its own, kept as a version
      *  (reel.post_saves, newest first: {id, name, file, duration, built}) in the video's post-production-saves/ folder.

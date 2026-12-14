@@ -1,4 +1,4 @@
-// Page checks: Make an SVG movement (2026-12-11, Ayan): the three ways in the drawing desk's Make an SVG menu. They build
+// Page checks: Make an SVG movement (2026-12-11, owner): the three ways in the drawing desk's Make an SVG menu. They build
 // steps only; nothing is saved here, the studio's movements route checks the steps when they are saved.
 import { wait } from "./helpers.js";
 

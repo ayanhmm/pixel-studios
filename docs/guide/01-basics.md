@@ -2,7 +2,7 @@
 
 ## Start it
 
-![The Home page](/guide/home.jpg)
+![The Home page](../../static/guide/home.jpg)
 
 Double-click **`start.command`** in Finder. The studio opens in your browser at **<http://pixelstudios.localhost:8765/>**. Any address ending in `.localhost` is your own Mac, so this needs no setup; `http://127.0.0.1:8765/` still works too. Pages have plain addresses you can bookmark: `/home`, `/inbox`, `/ideas`, `/all`, `/intro`, or a project and video (`/cinematic-nature/r-…`). The address and port are set in `src/main/resources/configs/server/server.json` (`host`, `port`).
 
@@ -27,7 +27,7 @@ Open the studio in **the browser where you're signed in to the video sites**, so
 
 ## The left column
 
-![The left menu: Resources holds Concepts, Connections, Captions & hashtags and Watermarks](/guide/left-menu.svg)
+![The left menu: Resources holds Concepts, Connections, Captions & hashtags and Watermarks](../../static/guide/left-menu.svg)
 
 | Section | What's there |
 |---|---|
@@ -216,7 +216,7 @@ Deleting something in the studio doesn't remove it from your Mac at once: it mov
 
 ## Backups
 
-![⚙ ▾ → Export & import…](/guide/backup.jpg)
+![⚙ ▾ → Export & import…](../../static/guide/backup.jpg)
 
 **⚙ ▾ → Export & import…** makes a backup zip in `user-data/work/exports/` (shown in Finder) and reads one back.
 

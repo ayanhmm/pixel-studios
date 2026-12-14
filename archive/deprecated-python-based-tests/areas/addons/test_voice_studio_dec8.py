@@ -9,7 +9,7 @@ from helpers.shared_2 import AP_LOCAL, AP_REMOTE, _tmpdir, import_and_wait, ok_r
 
 
 def t_voice_studio_dec8(ctx):
-    """2026-12-08 (Ayan): the voice studio's own voices (named Voice and Clean settings, in the Voice tab's dropdown:
+    """2026-12-08 (owner): the voice studio's own voices (named Voice and Clean settings, in the Voice tab's dropdown:
     added, renamed, changed, deleted, checked like a voice card's effects) and lyrics on a voice not for a scene (kept on
     the audio and its studio plan, each word timed; a scene's voice takes its words from the scene instead)."""
     tmp = _tmpdir("ps-vs8-")
@@ -63,7 +63,7 @@ def t_voice_studio_dec8(ctx):
 
 
 def t_film_editor_review(ctx):
-    """2026-12-08 (Ayan's review of the film editor): every voice of the video in the editor (a scene's own voice and the
+    """2026-12-08 (owner's review of the film editor): every voice of the video in the editor (a scene's own voice and the
     pieces after it, and ones added after the edit was made), never two pieces at once on a track, a piece placed,
     sized, cropped and cut into a shape on the frame (checked in the export's pixels), 💾 saved versions (kept, newest
     first, the Final video unchanged; deleted into Recently deleted and back), and a voice piece's words spoken."""
@@ -191,7 +191,7 @@ def t_film_editor_review(ctx):
 
 
 def t_film_editor_tracks(ctx):
-    """2026-12-08 (Ayan's track functions): a track's volume, opacity, colour, height and sync lock are checked and kept
+    """2026-12-08 (owner's track functions): a track's volume, opacity, colour, height and sync lock are checked and kept
     (100 % left out, as before), and the export uses them: a video track at 50 % opacity draws its picture half
     see-through, a sound track at 0 % is silent and at 100 % is heard."""
     tmp = ctx["data"].parent
@@ -256,7 +256,7 @@ def t_film_editor_tracks(ctx):
 
 
 def t_voice_studio(ctx):
-    """2026-12-02 (Ayan): a scene's voice uploaded or recorded in the voice studio: takes in, a plan rendered (trimmed,
+    """2026-12-02 (owner): a scene's voice uploaded or recorded in the voice studio: takes in, a plan rendered (trimmed,
     joined, cleaned, pitched, echoed, an effect mixed in, faded), saved to Catalog → Audios tagged "user recording", and
     as a scene's voice; a voice file uploaded for a scene ("uploaded voice"); text and captions moved in Layers."""
     tmp = _tmpdir("ps-vs-")

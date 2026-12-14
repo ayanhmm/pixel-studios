@@ -2,12 +2,12 @@
 // and each free source (Wikimedia Commons, Openverse, LottieFiles). It opens on the tab used last.
 const ADD_TABS = { images: [["upload", "Upload files"], ["svg", "Make an SVG"], ["model3d", "Make a 3D model"], ["free", "Online libraries"]],
   audio: [["upload", "Upload files"], ["studio", "🎙 Voiceover"], ["music", "🎼 Music bed"], ["sfx", "🔊 Sound effect"], ["free", "Online libraries"]], videos: [["upload", "Upload files"], ["free", "Online libraries"]] };
-// (2026-12-03, Ayan) the online libraries (open APIs) are one tab: a card each, then that library's search. Each library
+// (2026-12-03, owner) the online libraries (open APIs) are one tab: a card each, then that library's search. Each library
 // is an add-on in user-additional-features/open apis/; its page part lists what it offers in ADDONS[id].libraries:
 // [{kind: images | audio | videos, key, order, icon, name, what, box(), wire()}].
 const libraries = (kind) => Object.values(ADDONS).flatMap((a) => a.libraries || []).filter((l) => l.kind === kind).sort((a, b) => a.order - b.order);
 const ADD_ON = {}, ADD_LIB = {};   // the tab last open, and the library last open in Online libraries (per kind)
-const MORE_APIS = "If you want to add internally pre-installed open APIs, contact the administrator.";   // (2026-12-03, Ayan) the + beside the ?
+const MORE_APIS = "If you want to add internally pre-installed open APIs, contact the administrator.";   // (2026-12-03, owner) the + beside the ?
 function freeLibCards(kind) {
   const libs = libraries(kind);
   return `<div class="row" style="gap:8px;align-items:flex-start"><div class="muted grow" style="font-size:13px">Free files from open libraries on the web: pick one to search it, then save what you like into your ${kind === "audio" ? "audio" : kind}. Check each file's licence before posting.</div>
@@ -26,7 +26,7 @@ function addUploadBox(kind) {
     ${kind === "images" ? `<label class="add-drop add-3d" style="margin-top:10px">Choose 3D models (.glb files)…<input type="file" class="add-3d-file" accept=".glb,.gltf,model/gltf-binary" multiple hidden></label>` : ""}
     <div class="muted add-note" style="font-size:12px;margin-top:8px"></div></div>`;
 }
-// (2026-12-10, Ayan) Make a 3D model: cards inside cards. A card with "kids" opens its own cards (← Back goes up); a card with
+// (2026-12-10, owner) Make a 3D model: cards inside cards. A card with "kids" opens its own cards (← Back goes up); a card with
 // "run" opens a maker, which gets a ← Back to the cards it came from. "needs": the add-ons the maker is in; with one missing the
 // card still shows, and says who to ask for it.
 const m3dPlayer = () => ADDONS["3d-player"];
@@ -94,7 +94,7 @@ function addDialog(kind, tab) {
     wireNav();
     return;
   }
-  if (on === "model3d") return model3dDialog();   // (2026-12-03, Ayan) Make a 3D model: its own pop-up of cards, with these tabs above
+  if (on === "model3d") return model3dDialog();   // (2026-12-03, owner) Make a 3D model: its own pop-up of cards, with these tabs above
   const src = on === "free" ? libraries(kind).find((l) => l.key === ADD_LIB[kind]) : null;
   const body = on === "free" ? (src ? `<div class="row" style="gap:8px;margin-bottom:8px"><button type="button" class="ghost small lib-back">← All libraries</button><b>${esc(src.name)}</b></div>${src.box()}` : freeLibCards(kind)) : addUploadBox(kind);
   modal(`<h2>Add ${kind === "audio" ? "audio" : kind}</h2>${addNav(kind, on)}${body}<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide src-pop", nodirty: true });

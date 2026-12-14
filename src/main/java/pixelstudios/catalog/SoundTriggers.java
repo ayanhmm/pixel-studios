@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * (2026-12-11, Ayan) Sound effects matched to the script: each sound effect has trigger words in English and Hindi, and a
+ * (2026-12-11, owner) Sound effects matched to the script: each sound effect has trigger words in English and Hindi, and a
  * scene's spoken words suggest the effects whose triggers they say, at the word (its moment {@code word:<n>}).
  * An effect's own {@code triggers} (✎ Edit) win; else it takes the words of the concepts in
  * src/main/resources/configs/options/sound-triggers.json that its name, aliases or tags name. Nothing is written: a

@@ -10,7 +10,7 @@ function sfxMoments(st, needs, words, varMoments = []) {
       return acts.length ? [["Actions", acts]] : []; })(),
     ...(varMoments.length ? [["Variant changes", varMoments]] : [])];   // (2026-12-03) when a picture changes variant
 }
-// (2026-12-08, Ayan: the "after" list was hard to read) the moments an action can start at, grouped: this character or
+// (2026-12-08, owner: the "after" list was hard to read) the moments an action can start at, grouped: this character or
 // thing first (its previous action's end or start, its own coming in and going out, its earlier actions), then the
 // scene, its words, each other character and thing, and variant changes. [[group, [[when, label]]]]
 function actionMoments(st, needs, ui, key, k) {
@@ -26,7 +26,7 @@ function actionMoments(st, needs, ui, key, k) {
     return ns.map((j) => [`${word} ${j + 1}`, xs.filter(([w]) => w.split(":")[1].split(".")[1] === String(j)).map(([w, l]) => { const r = l.replace(new RegExp(`^${word} ${j + 1}('s)? `), ""); return [w, r.startsWith("action") ? `When its ${r}` : `When it ${r}`]; })]); };
   return [[me, own], ["The scene", get("The scene")], ["Its words", get("Its words")], ...group("characters", "Character"), ...group("things", "Thing"), ...(get("Variant changes").length ? [["Variant changes", get("Variant changes")]] : [])].filter(([, xs]) => xs.length);
 }
-// (2026-12-08, Ayan) a character's or thing's Visibility, in Staging → Layers: which parts of its picture show. A button
+// (2026-12-08, owner) a character's or thing's Visibility, in Staging → Layers: which parts of its picture show. A button
 // opens a searchable tick-list (10 rows tall, like the site's long dropdowns); unticking a part hides it there.
 function visRow(box, key, st, ro, needs, ui, onChange) {
   if (!box || !/^(characters|things)\.\d+$/.test(key)) return;
@@ -86,7 +86,7 @@ function sfxPanel(ed, needs) {
     ${ed.mode === "scene" && !ro && !sameJson(st.sfx || [], ed.base.sfx || []) ? `<button type="button" class="ghost small sfx-reset" style="margin-left:6px">↺ The template's sounds</button>` : ""}
     ${ed.mode === "scene" && !ro && (ed.spoken || []).length ? `<div class="sfx-sug"><div class="sfx-sug-head">Suggested sounds ${help("Sound effects whose trigger words this scene says (in English or Hindi), at the word, when the timing model has timed its voice. Nothing is added until you press ＋ Add. Each effect's trigger words are in Catalog → Audios → ✎ Edit.")}</div><div class="sfx-sug-list muted">Looking at its words…</div></div>` : ""}</div>`;
 }
-// (2026-12-11, Ayan) Suggested sounds: the effects this scene's spoken words name, offered at the word; added only on a click.
+// (2026-12-11, owner) Suggested sounds: the effects this scene's spoken words name, offered at the word; added only on a click.
 async function sfxSuggest(box, ed, changed) {
   const list = $(".sfx-sug-list", box);
   if (!list) return;

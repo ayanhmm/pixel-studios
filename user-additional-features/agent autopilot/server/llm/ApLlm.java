@@ -19,7 +19,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Auto-pilot (2026-12-08, Ayan): one LLM call in the three API styles the providers speak. The chat keeps its messages
+ * Auto-pilot (2026-12-08, owner): one LLM call in the three API styles the providers speak. The chat keeps its messages
  * in one neutral form ({role: user | assistant | tool, text, calls: [{id, name, args}], call_id, images: [{mime, b64}]}),
  * so a chat can move from one provider to another between turns; each style turns it into its own request here.
  * Standard library only (java.net.http). Keys never leave this class except in the request's own header.

@@ -26,7 +26,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** (2026-12-08, Ayan: "clip-level voice: several audios, each with a start"; he chose: a list, each starting after the
+/** (2026-12-08, owner: "clip-level voice: several audios, each with a start"; he chose: a list, each starting after the
  *  previous one with a gap, or at a moment of the scene plus seconds; captions and mouth follow.) A scene's voice stays
  *  {@code voice} (the first piece, as before); the pieces after it are {@code voice_more: [{audio, start: "after" |
  *  <a moment, like a sound's when>, offset?, text?, words?, duration}]}, at most {@value #MAX}. {@code audio} is one of
@@ -61,7 +61,7 @@ public final class VoiceMore {
     }
 
     /** The pieces as kept: a word's lip-sync shapes (mouth, added only to what is sent out) are never saved, so a page
-     *  that sends the pieces back as it got them stores them without (Ayan's review of lip sync). */
+     *  that sends the pieces back as it got them stores them without (owner's review of lip sync). */
     public static List<Object> withoutMouths(List<Object> pieces) {
         List<Object> out = new ArrayList<>();
         for (Object o : pieces) {
@@ -186,7 +186,7 @@ public final class VoiceMore {
         } finally { Files.deleteIfExists(wav); }
     }
 
-    /** (2026-12-08, Ayan: "each of the voices have all 3: ✨ Generate, Upload and Voiceover") POST
+    /** (2026-12-08, owner: "each of the voices have all 3: ✨ Generate, Upload and Voiceover") POST
      *  /reels/&lt;rid&gt;/clips/&lt;cid&gt;/voice-more/speak {text, pick?}: a voice piece's words spoken by a voice model with
      *  one of the video's or project's voices (pick: its id; empty = the scene's own), kept in Catalog → Audios as a
      *  generated voiceover. Returns {audio}: the page then makes it the piece's audio (POST …/voice-more). Outside the lock. */

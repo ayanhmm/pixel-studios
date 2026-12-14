@@ -104,7 +104,7 @@ def t_local_models(ctx):
     assert ov["mismatch"] is True and 0.1 <= ov["words"][0]["start"] < ov["words"][-1]["end"] <= 0.91, ov   # follows the speech, not the whole file
     used = ok(f"/api/reels/{vr['id']}/clips/{vr['clips'][1]['id']}/voice/use-heard", {"text": "Hello there"})
     assert used["narration"] == "Hello there" and not used["voice"].get("mismatch") and [w["end"] for w in used["voice"]["words"]] == [0.5, 0.9], used
-    # (2026-12-02, Ayan's clip) the model heard only the first second of a voice that speaks for 4.5 s: the words follow
+    # (2026-12-02, the owner's clip) the model heard only the first second of a voice that speaks for 4.5 s: the words follow
     # the voice's own stretches of speech (from its silences), and it isn't called "other words"
     gapped = wav.parent / "gapped.wav"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=200:duration=1", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono:d=1",
@@ -274,7 +274,7 @@ def t_local_models(ctx):
     assert ok("/api/builds", method="GET")["jobs"] == [] and not list((ctx["data"] / "work" / "builds").rglob("*--*.json"))
     ok(f"/api/reels/{qv['id']}", method="DELETE")
     ok(f"/api/reels/{qv2['id']}", method="DELETE")
-    # (2026-12-08, Ayan: "cancel build" in a clip's details) a scene being made is stopped midway: nothing is saved
+    # (2026-12-08, owner: "cancel build" in a clip's details) a scene being made is stopped midway: nothing is saved
     before = next(x for x in reel(rr["id"])["clips"] if x["id"] == c1)
     def ask_stop():   # (the queue videos above are gone: only the scene's own answer)
         got["stopped"] = call("POST", f"/api/reels/{rr['id']}/clips/{c1}/render", {"html": scene, "duration": 1})

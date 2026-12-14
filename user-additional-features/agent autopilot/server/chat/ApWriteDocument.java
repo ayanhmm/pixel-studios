@@ -39,7 +39,7 @@ final class ApWriteDocument {
         String owner = "";
         try { Path ui = Instructions.textPath(); if (Files.isRegularFile(ui)) owner = U.cut(Files.readString(ui), 40_000); } catch (IOException ignored) { /* none */ }
         if (!ApData.rules().isBlank()) owner += "\n\n# The owner's rules for Auto-pilot\n\n" + U.cut(ApData.rules(), 20_000);
-        // (2026-12-09, Ayan) the project's own instructions and creation style picks (a video given alone: its project's)
+        // (2026-12-09, owner) the project's own instructions and creation style picks (a video given alone: its project's)
         String forPid = pid;
         if (forPid.isBlank() && !rid.isBlank()) { Resp rr = ApTools.api("GET", null, "reels", rid); if (rr.status() == 200) forPid = U.str(U.map(rr.body()), Keys.PROJECT_ID); }
         String projectOwn = ApResources.projectInstructions(forPid);

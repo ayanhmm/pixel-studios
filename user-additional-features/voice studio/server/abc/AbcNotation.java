@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.regex.Matcher;
 
 /**
- * 🎼 ABC notation (2026-12-09, asked by Ayan: "Add ABC notation, the standard text format for melodies, for music beds"): the
+ * 🎼 ABC notation (2026-12-09, asked by the owner: "Add ABC notation, the standard text format for melodies, for music beds"): the
  * well-known plain-text format for tunes (abcnotation.com, standard 2.1). This is a strict reader of the part of it that
  * music beds use. It only ever reads text into notes and chords: nothing in it runs, and anything it does not know is
  * refused with its line (never guessed at).

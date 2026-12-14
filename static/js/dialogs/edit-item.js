@@ -55,7 +55,7 @@ function mediaEdit(kind, id, tab) {
   if ($(".mv-box, .p3mv", root)) wireMovesFor($(".me-pane[data-mp=moves]", root), x);
   if (canVar) wireVariantsPanel($(".me-pane[data-mp=variants]", root), x, root);
   $(".me-credit", root)?.addEventListener("click", () => copyToast(x.credit, "Credit copied"));
-  // (2026-12-12, Ayan) 3D characters get an Edit like drawings: both open their maker from the Details tab
+  // (2026-12-12, owner) 3D characters get an Edit like drawings: both open their maker from the Details tab
   $(".me-edit3d", root)?.addEventListener("click", () => { const mk = needAddOn("3d-characters"); if (!mk) return; MODAL.dirty = false; m.close(); setTimeout(() => mk.build({ image: x }), 0); });
   $(".me-desk", root)?.addEventListener("click", () => { const desk = needAddOn("drawing-desk"); if (!desk) return; MODAL.dirty = false; m.close(); setTimeout(() => desk.drawBoard(deskModeOf(x), { edit: x }), 0); });
   $(".me-del", root).onclick = async () => {
@@ -70,7 +70,7 @@ function mediaEdit(kind, id, tab) {
   wireScorePanel($(".me-pane[data-mp=score]", root), kind, x);
 }
 
-// ---- Edit → Variants (2026-12-03, Ayan): versions of this picture as cards: its default (★, named), and the others
+// ---- Edit → Variants (2026-12-03, owner): versions of this picture as cards: its default (★, named), and the others
 // (an outfit, lamp on/off, day/night, without its background), each a file of its own. ★ makes another the default; a
 // rigged picture's variants keep its parts, so its movements work on every one (a variant may have its own: Movements).
 const VARIANT_IDEAS = { character: ["Royal outfit", "Battle armour", "Disguise", "Young", "Old", "Hurt", "Wet"], thing: ["On", "Off", "Lit", "Broken", "Decorated", "Open", "Closed"],

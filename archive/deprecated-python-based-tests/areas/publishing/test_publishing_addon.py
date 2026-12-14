@@ -15,7 +15,7 @@ from helpers.shared_2 import built, call_on, ig_account, import_and_wait, posted
 
 
 def t_publishing_addon(ctx):
-    """2026-12-04 (Ayan): all publishing is an add-on (publishing/, a folder per platform). Absent, or with one platform
+    """2026-12-04 (owner): all publishing is an add-on (publishing/, a folder per platform). Absent, or with one platform
     only: it still builds; the missing places and routes say so; schedules that come due are marked failed; Mark as
     posted, thumbnails and posting history keep working; sign-ins stay untouched."""
     real = ROOT / "user-additional-features" / "publishing"
@@ -203,7 +203,7 @@ def watermarks_variant(ctx, name, there, data, check):
 
 
 def t_watermarks_addon(ctx):
-    """2026-12-04 (Ayan): the owner's own watermarks are an add-on (watermarks/). Present: stamped on, no warning. Absent:
+    """2026-12-04 (owner): the owner's own watermarks are an add-on (watermarks/). Present: stamped on, no warning. Absent:
     its routes say so, saved watermarks and settings stay as they are, a video set to carry some is built without them and
     says so until it's built with them or set to carry none, a waiting watermark keeps waiting. Back again: that video
     needs a rebuild."""

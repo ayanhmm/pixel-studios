@@ -69,7 +69,7 @@ def one_open_api_alone(ctx):
 
 
 def t_addons(ctx):
-    """2026-12-03 (Ayan): bigger tools are add-ons in user-additional-features/ (the voice studio). Installed: listed in
+    """2026-12-03 (owner): bigger tools are add-ons in user-additional-features/ (the voice studio). Installed: listed in
     the state, its page files served (never its server code). Absent: its routes say how to get it, voice cards keep
     their effects (checked, not applied), and the studio works."""
     st = state()
@@ -84,7 +84,7 @@ def t_addons(ctx):
     for i in ("wikimedia-commons", "wikimedia-commons-videos", "openverse", "openverse-images", "lottiefiles"):
         assert icons[i].startswith("/addons/") and urllib.request.urlopen(f"http://127.0.0.1:{PORT}{icons[i]}").status == 200, (i, icons.get(i))
     assert not any(w in (ROOT / "settings.txt").read_text() for w in ("commonsApi", "openverseApi", "lottieApi", "wikidataApi", "Openverse |", "LottieFiles |")), "an open API's line is back in settings.txt"
-    # (2026-12-10, Ayan: "make sure all open apis codes are only saved there") no built-in open API is listed outside the add-on
+    # (2026-12-10, owner: "make sure all open apis codes are only saved there") no built-in open API is listed outside the add-on
     assert not re.search(r"(?m)^\w*api\s*=", (ROOT / "settings.txt").read_text()), "an open API's line is back in settings.txt"
     by_name = {x["name"]: x for x in st["sites"]}
     for n, kind in (("Hugging Face Spaces API", "scoring"), ("RemBG", "background-removal"), ("MatAnyone", "background-removal"), ("Shotstack API", "render")):
@@ -104,7 +104,7 @@ def t_addons(ctx):
     # its ready-made shapes: packs in its folder (user-readymade-shapes/<pack>.json), read each time the desk opens
     pk = call("GET", "/api/drawing-desk/packs")[1]
     assert not pk["problems"], pk["problems"]
-    byname = {p["file"]: p for p in pk["packs"]}   # one file per pack (Ayan, 2026-12-03)
+    byname = {p["file"]: p for p in pk["packs"]}   # one file per pack (owner, 2026-12-03)
     assert set(byname) >= {"characters.json", "backgrounds.json", "objects.json", "animals.json"}, list(byname)
     cats = lambda f: [c["name"] for c in byname[f]["categories"]]
     assert "Skies" in cats("backgrounds.json") and "Ground and water" in cats("backgrounds.json") and "Expressions" in cats("characters.json"), (cats("backgrounds.json"), cats("characters.json"))
@@ -112,7 +112,7 @@ def t_addons(ctx):
     sh = byname["characters.json"]["categories"][0]["shapes"][0]
     assert sh["svg"].startswith("<svg") and "data-desk-layer" in sh["svg"], sh
     assert sum(len(c["shapes"]) for p in pk["packs"] for c in p["categories"]) >= 160
-    # (2026-12-09, Ayan: "add index files with each pack") an index per pack, kept beside it, not itself a pack; shapes by
+    # (2026-12-09, owner: "add index files with each pack") an index per pack, kept beside it, not itself a pack; shapes by
     # name; a character put together from pieces on the rig, jointed, recoloured, face under the hair
     ix = call("GET", "/api/drawing-desk/packs/index")[1]["packs"]   # every pack, names only: one short answer
     assert {p["pack"] + ".json" for p in ix} == set(byname) and len(json.dumps(ix)) < 12000, [p["pack"] for p in ix]

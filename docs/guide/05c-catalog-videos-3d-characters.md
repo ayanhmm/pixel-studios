@@ -94,7 +94,7 @@ A **rigged** SVG character is an SVG drawing whose moving parts are groups with 
 | `ps-eyes` (or `ps-eye-l` and `ps-eye-r`) | blinks every few seconds | its centre |
 | `ps-mouth-closed` | shown when it isn't speaking | |
 | `ps-mouth-open` | swapped with the closed mouth through each spoken word; give it `style="opacity:0"` so it's hidden in a still picture | |
-| `ps-mouth-a` … `ps-mouth-h`, `ps-mouth-x` | **lip sync** (optional): one mouth for each kind of sound, shown in time with the voice; hide them like the open mouth | |
+| `ps-mouth-a` … `ps-mouth-h`, `ps-mouth-x` | **lip sync** (optional: without them, lip sync, which is on by default, shapes the open mouth for each sound): one mouth for each kind of sound, shown in time with the voice; hide them like the open mouth | |
 | `ps-arm-l`, `ps-arm-r` | wave, and swing while walking | its top (the shoulder) |
 | `ps-leg-l`, `ps-leg-r` | swing while walking | its top (the hip) |
 

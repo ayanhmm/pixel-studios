@@ -6,7 +6,7 @@
 const ALERT_SECONDS = 8;
 const alertTimers = new Map();   // alert key -> timer
 const errorsList = [];   // [{id, msg, n, at, detail}]
-// (2026-12-02, Ayan: "in all error popups, give a copy full error button") everything about an error, as text to paste
+// (2026-12-02, owner: "in all error popups, give a copy full error button") everything about an error, as text to paste
 // into a chat or a note: what it said, the request and the studio's whole answer, where and when
 function errorText(msg, detail = {}, at = Date.now()) {
   const ans = String(detail.answer ?? "").trim();

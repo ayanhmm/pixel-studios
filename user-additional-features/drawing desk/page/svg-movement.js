@@ -1,4 +1,4 @@
-// 🎞 Make an SVG movement (2026-12-11, Ayan: "like Make a 3D movement, a Make an SVG movement option"): a movement for a
+// 🎞 Make an SVG movement (2026-12-11, owner: "like Make a 3D movement, a Make an SVG movement option"): a movement for a
 // drawn, rigged character, made three ways from the Make an SVG menu: from a skeleton with sliders, from ready poses in
 // order, or from a movement file (.json). It's saved with the studio's own movements route (POST /movements, rigged-2d),
 // which checks every step; these pop-ups only build the steps. Its helpers below are pure, so the page checks use them.

@@ -138,7 +138,7 @@ public final class VoiceMaker {
                 Map<String, Object> was = Store.AUDIO.get(U.str(old, Keys.AUDIO));
                 if (was != null) {   // made again: the old one goes to Recently deleted
                     Store.removeAudio(U.str(was, Keys.ID));
-                    Bin.put(Keys.AUDIO, U.str(was, Keys.NAME), java.util.Arrays.asList(Bin.ud(U.str(was, Keys.FILE)), Library.audioDir().resolve(U.str(was, Keys.ID) + ".json")), U.obj(Keys.ID, U.str(was, Keys.ID)));
+                    Bin.put(Keys.AUDIO, U.str(was, Keys.NAME), java.util.Arrays.asList(Bin.ud(U.str(was, Keys.FILE)), pixelstudios.lipsync.MouthCache.fileFor(Bin.ud(U.str(was, Keys.FILE))), Library.audioDir().resolve(U.str(was, Keys.ID) + ".json")), U.obj(Keys.ID, U.str(was, Keys.ID)));
                     StoreChanges.touch(Library.audioDir().resolve(U.str(was, Keys.ID) + ".json"));
                 }
                 String name = VoiceLines.cut(title, 50) + " · scene " + index + " voice";
@@ -165,7 +165,7 @@ public final class VoiceMaker {
                     clip.put(Keys.LENGTH_AUTO, true);
                 }
                 // (2026-12-02) the built video has the old voice mixed in: it's out of date until Compile builds it again
-                // (Ayan heard Meera in a built video after making a scene's voice again with another voice)
+                // (owner heard Meera in a built video after making a scene's voice again with another voice)
                 if (U.truthy(reel, Keys.FINAL)) reel.put(Keys.FINAL_STALE, true);
                 StoreSaves.saveClip(reel, clip);   // (2026-12-01) the scene's own file too: saved only in the video's, its new voice was lost at a restart
                 StoreSaves.saveReel(reel);

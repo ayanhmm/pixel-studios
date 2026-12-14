@@ -23,7 +23,7 @@ final class FilmEditorTracksTests {
     private static double loudest(Path path, double from, double seconds) { return AudioChecks.loudness(path, "max", from, seconds, -999.0); }
 
     /**
-     * 2026-12-08 (Ayan's track functions): a track's volume, opacity, colour, height and sync lock are checked and kept
+     * 2026-12-08 (owner's track functions): a track's volume, opacity, colour, height and sync lock are checked and kept
      * (100 % left out, as before), and the export uses them: a video track at 50 % opacity draws its picture half
      * see-through, a sound track at 0 % is silent and at 100 % is heard.
      */

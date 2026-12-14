@@ -111,7 +111,7 @@ public final class ApResources {
         return b.toString();
     }
 
-    /** (2026-12-09, Ayan) The owner's own guides as an index only (id, group, title, when to use it): the models get this
+    /** (2026-12-09, owner) The owner's own guides as an index only (id, group, title, when to use it): the models get this
      *  and ask for a guide when they need it (read_guide, or the writing model's need_guides), instead of every guide's text. */
     public static String guideIndex() {
         try {
@@ -127,7 +127,7 @@ public final class ApResources {
         } catch (IOException | RuntimeException e) { return ""; }
     }
 
-    /** (2026-12-09, Ayan) A project's own instructions and its Creation style picks (its page → User instructions), as the
+    /** (2026-12-09, owner) A project's own instructions and its Creation style picks (its page → User instructions), as the
      *  agents' project-instructions/<id>.md has them; "" for no such project. */
     public static String projectInstructions(String pid) {
         if (pid == null || pid.isBlank()) return "";
