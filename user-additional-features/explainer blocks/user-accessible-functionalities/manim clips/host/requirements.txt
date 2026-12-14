@@ -1,0 +1,3 @@
+# Manim Community Edition (MIT): the only thing the Manim clips host needs. Installed by the guide's steps into
+# user-data/explainer-blocks/manim/.venv, never by the studio. Equations also need LaTeX (BasicTeX on a Mac).
+manim>=0.18,<0.20

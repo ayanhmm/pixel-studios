@@ -11,6 +11,7 @@ const ADDON_INFO = {
   "sculta-prop-maker": { name: "Sculta prop maker", folder: "3d player/user-accessible-features/sculta prop maker", what: "make 3D props with Sculta, with real hollows and cut-outs" },
   "3d-characters": { name: "Pixel Studios 3D character maker", folder: "3d player/user-accessible-features/3d characters", what: "build 3D characters (body, face, outfit) from sliders, and keep each as a model the 3D player plays" },
   "cover-maker": { name: "Cover maker", folder: "cover maker", what: "make a video's YouTube thumbnail from its own frames, characters and title, laid out by cover templates (built in or your own), and save it as the video's thumbnail (undo brings the old one back)" },
+  "explainer-blocks": { name: "Explainer blocks", folder: "explainer blocks", what: "quizzes, timelines, charts, comic panels, maps and Manim maths clips drawn into a scene and timed to its moments (its words, its start), set per scene with 📊 Explainer blocks… and listed in Catalog → Templates → Explainer blocks" },
   "film-editor": { name: "Film editor", folder: "film editor", what: "edit a finished video on a timeline (post production): trim, split, move, fade and speed up its scenes, voices, sound effects and music, then export it as the Final video" },
 };
 const addOn = (id) => ADDONS[id] || null;
@@ -37,6 +38,13 @@ function addOnConnGroup([g, gl, gic, subs]) {
   addOnReparse();
 }
 function addOnReparse() { const v = parseHash(); if (v.page !== view.page || v.reelId !== view.reelId) view = v; }
+// (2026-12-13, Ayan: explainer blocks) what add-ons add to a scene, asked of every add-on in ADDONS: sceneSettings(r, c)
+// → settings added to the scene's (its own data, pictures as addresses); sceneReady(parts) → awaited before a scene is
+// made (files it needs, loaded once); and sceneLayer(ctx), drawn with the scene (scene-render/context.js). An add-on that
+// goes wrong leaves the scene as it was.
+const addOnsEach = (fn) => Object.entries(ADDONS).map(([id, a]) => { try { return fn(a); } catch (e) { console.warn(`Add-on ${id}:`, e); return null; } });
+const sceneAddOnSettings = (r, c) => Object.assign({}, ...addOnsEach((a) => a.sceneSettings?.(r, c)).filter(Boolean));
+const sceneAddOnsReady = (parts) => Promise.all(addOnsEach((a) => a.sceneReady?.(parts)).map((p) => Promise.resolve(p).catch(() => null)));
 const installed = (id) => (S.addons || []).some((a) => a.id === id && !a.problem);
 const ADDON_ASK = "Contact the app administrator to get it.";   // (2026-12-03, Ayan) what a missing add-on says: no folders or commands
 function needAddOn(id) {   // what it offers, or null after a pop-up saying who to ask for it

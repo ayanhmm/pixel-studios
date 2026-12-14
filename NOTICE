@@ -28,3 +28,12 @@ Daniel Wolf (MIT). None of its code is used or copied.
 
 The site logos in static/site-logos/ belong to their companies and are shown
 only to name each site. They are not covered by this project's licence.
+
+The Explainer blocks add-on (user-additional-features/explainer blocks/) bundles
+no third-party code or data. Its Manim clips part runs Manim Community Edition
+(MIT, Copyright 2018-2024 The Manim Community Developers; Copyright 2018
+3Blue1Brown LLC), which the owner installs into user-data by the guide's steps;
+host/pixel_manim.py only imports it. Its map outlines are files the owner puts in
+user-data; the guide suggests Natural Earth's, which are in the public domain.
+Its charts and timelines are our own code (ideas from Chart.js and D3; nothing
+copied).

@@ -1,5 +1,10 @@
 # Status
 
+## 2026-12-14: Explainer blocks add-on (PR open, not merged)
+- Quiz, timeline, chart, comic panels, map and Manim clip blocks per scene (📊 Explainer blocks… on a scene; Catalog → Templates → Explainer blocks). Details: history.md, features.md, docs/guide/14-add-ons.md.
+- To check on the Mac: a real render with blocks (HyperFrames), map outlines put in by the guide's steps, Manim set up and one clip of each recipe made, Safari preview.
+- Not done: the SFX menu doesn't list block moments yet (they work as `when` in a document or by typing); a Catalog video used only by a Manim block isn't counted in its "used by".
+
 ## 2026-12-11: the repo is public on GitHub
 - Remote `origin` = https://github.com/ayanhmm/pixel-studios (branch master; up to `718a978` when it was set up, on Ayan's request).
 - Commit only with Ayan's approval; **never push unless he asks in that message**.

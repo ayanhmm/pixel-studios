@@ -127,6 +127,7 @@ async function renderScene(r, c, i) {
   const parts = sceneParts(r, c);
   if (!parts) return null;
   await fitsReady(parts.content.things);
+  await sceneAddOnsReady(parts);   // (2026-12-13) what add-ons draw needs loaded first (an explainer map's outlines)
   await svgChars([...elementSvgs(parts.settings), ...svgPlace(parts.content.place), ...(parts.content.switchUrls || []), ...(parts.content.viewChars || []).flatMap((v) => Object.values(v || {}))]);   // rigged background elements and a moving place: their SVGs, so their parts move (and variants switched to)
   const doc = sceneDoc(parts.slots, parts.settings, { ...parts.content, chars: await svgChars(parts.content.chars), things: await svgChars(parts.content.things || []) }, { duration: parts.duration });
   const html = await withLottie(doc.html), duration = doc.duration;

@@ -109,7 +109,7 @@ function sceneParts(r, c, settingsNow = null, opts = {}) {
   if (!t) return null;
   const ov = c.overrides || {};
   const slots = { ...t.slots, ...ov };
-  const settings = settingsNow || { ...Object.fromEntries(TPL_SLOTS.map((k) => [k, { ...(ov[k] ? {} : t.settings?.[k] || {}), ...(c.template_settings?.[k] || {}) }])), ...(c.cast || t.cast ? { cast: castWithLayers(c.cast, t.cast) } : {}), ...((c.sfx ?? t.sfx)?.length ? { sfx: c.sfx ?? t.sfx } : {}), ...((c.elements ?? t.elements)?.length ? { elements: c.elements ? c.elements.filter((e) => elementOk(r, t, e)) : t.elements } : {}) };
+  const settings = { ...(settingsNow || { ...Object.fromEntries(TPL_SLOTS.map((k) => [k, { ...(ov[k] ? {} : t.settings?.[k] || {}), ...(c.template_settings?.[k] || {}) }])), ...(c.cast || t.cast ? { cast: castWithLayers(c.cast, t.cast) } : {}), ...((c.sfx ?? t.sfx)?.length ? { sfx: c.sfx ?? t.sfx } : {}), ...((c.elements ?? t.elements)?.length ? { elements: c.elements ? c.elements.filter((e) => elementOk(r, t, e)) : t.elements } : {}) }), ...sceneAddOnSettings(r, c) };   // (2026-12-13) and what add-ons add (explainer blocks)
   const all = [...(reelProject(r)?.images || []), ...(r.images || [])];
   const refs = (c.image_refs || []).map((id) => all.find((x) => x.id === id)).filter(Boolean);
   const bc = c.bg?.same ? bgClipOf(r, c) || c : c, bown = bc.images || {}, bbg = bc.bg?.same ? {} : bc.bg || {};   // where its background comes from

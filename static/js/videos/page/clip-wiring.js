@@ -22,6 +22,7 @@ function wireClipEdits(k, order, reorder) {
     editStep(`Changed the ${k.replace(/_/g, " ")} of ${clipLabel(c, i)} in “${short(r.title)}”`, base, { [k]: v }, { [k]: c[k] ?? null }, pagePath(), false).catch(() => {});
   }));
   $(".sc-tpl-ed", el)?.addEventListener("click", () => sceneTplDialog(r, c, i, base));
+  $(".sc-xb", el)?.addEventListener("click", () => needAddOn("explainer-blocks")?.edit(r, c, i));   // (2026-12-13) shown without the add-on too: it then says who to ask
   $$(".sc-open", el).forEach((b) => b.addEventListener("click", () => {   // the pop-up, at the scene's background or pictures
     const ui = STP_UI[c.id] ||= { slot: "layout", itab: "block", solo: false, ctab: "", ccomp: "" };
     if (b.dataset.open === "bg") { ui.slot = "background"; ui.itab = "scene"; }

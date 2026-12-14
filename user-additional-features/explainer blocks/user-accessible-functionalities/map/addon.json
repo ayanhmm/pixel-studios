@@ -1,0 +1,7 @@
+{
+  "id": "explainer-map",
+  "name": "Map",
+  "what": "A map fitted to up to 8 pins that pop in with their labels, with a route drawn from pin to pin if asked. Its land comes from outline files (Natural Earth's, public domain) the owner puts in user-data/explainer-blocks/maps/ once, by the guide's steps; without them it draws lines of latitude and longitude. Part of the explainer blocks add-on.",
+  "server": "pixelstudios.addons.explainerblocks.map.MapOutlinesAddOn",
+  "scripts": ["page/map.js"]
+}
