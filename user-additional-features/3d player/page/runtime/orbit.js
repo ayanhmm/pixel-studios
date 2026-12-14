@@ -4,7 +4,7 @@
   const PS3D = window.PS3D;
   // ---- turning it by hand: drag across to turn it, up or down to see it from above or below, Shift-drag (or right-drag) to ----
   // move it anywhere, scroll to come closer, double-click to face the front again; or set the two angles with the sliders.
-  // (2026-12-08, Ayan: "also allow to drag and reposition ... so that when we zoom in, we can see the body part we want to".
+  // (2026-12-08, owner: "also allow to drag and reposition ... so that when we zoom in, we can see the body part we want to".
   // 2026-12-10: "we can only rotate along the middle axis, unable to see the top views - add that", and set both angles.)
   /** el: what is dragged. view: {yaw, lift, zoom, panX, panY} (kept by the caller, so it lasts when the model is made again;
    *  yaw: turned, degrees; lift: seen from above (minus: below); panX/panY: how far the camera moved, in the model's heights).

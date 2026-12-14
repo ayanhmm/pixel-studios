@@ -62,11 +62,11 @@ Add `data-pivot="x y"` (in the SVG's own units) to turn a part around another po
 - **Each scene is checked against its template:** "needs 2 characters, has 1", "needs a place", "needs on-screen text", or "Krishna has no picture yet". **AI Scripts** shows the same check for each scene before you create the video.
 - A template in use can't be deleted; neither can a block one of your templates uses.
 
-![Resources → Templates](/guide/templates.jpg)
+![Resources → Templates](../../static/guide/templates.jpg)
 
-![A template on its own page: its blocks, the template playing, what it needs](/guide/template-editor.jpg)
+![A template on its own page: its blocks, the template playing, what it needs](../../static/guide/template-editor.jpg)
 
-![⑂ Split into clips: the script's parts become clips on the scene board](/guide/split-script.mp4)
+![⑂ Split into clips: the script's parts become clips on the scene board](../../static/guide/split-script.mp4)
 
 1. Pick a project → **＋** (beside **Edit project**) for a **New video**. Type a title, an optional **script** (voiceover, on-screen text, notes), and one clip idea per line (most videos are 3–6 clips of 5 seconds). Then either:
    - **Create & start making clips**, or
@@ -81,7 +81,7 @@ Add `data-pivot="x y"` (in the SVG's own units) to turn a part around another po
 
 **Resources → Branding → Watermarks** (the **watermarks add-on**: see **Add-ons**) is where watermarks are made, edited and sorted. Each is a **card** with its preview; the bar above filters them (text, pictures, waiting), searches and sorts. **Click a card** to edit it on **a page of its own**, laid out like the video editor: what it is on the left, a large canvas in the middle (the shapes above it), and where it sits on the right; **Save watermark** keeps it, and changes not saved yet wait while you look elsewhere. **✨ Make on a site** describes a logo and has an image site from Connections draw it: the prompt is copied, the site opens, and the first picture you download from it becomes the watermark (white made see-through if ticked). **Drag** a watermark onto a folder to move it in, or onto the list to take it out. **＋** opens the editor for a new one: a **picture** (a PNG with a see-through background works best; kept in `user-data/branding/watermarks/pictures/`, apart from Catalog → Images) or a line of **text** with a **font** (the Mac's own fonts), **colour** and **style** (shadow, outline, dark box or plain), with a live preview. **Where it sits** sets its default place, size and opacity for every video shape: pick a shape (9:16, 4:5, 1:1, 16:9, 2:3, 4:3) to see it there, and tick **Only for this shape** to give that shape its own place. Folders (the folder button; rename or remove on hover) group them; each watermark's folder menu moves it.
 
-![A watermark's own page: what it is, a large canvas, where it sits](/guide/watermark-editor.jpg)
+![A watermark's own page: what it is, a large canvas, where it sits](../../static/guide/watermark-editor.jpg)
 
 **One crop and watermark for the whole video.** The card **Crop & watermark for this video** sets them for this video only: choose **One crop for every clip of this video** and drag the box, so all its clips are cut to the same size, and pick its own watermark (or **None**). Both start as the project's (**The project's crop**, **Same as the project**).
 

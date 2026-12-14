@@ -1,7 +1,7 @@
 # Code review: Pixel Studios, uncommitted 3D changes (2026-12-04)
 
 ## Outcome (2026-12-04)
-Ayan: "skip 1, fix all others". **Fixed:** 2–9, and one more found while checking 2: the 3D player skipped a key value that was left out instead of taking it as 0, so a 3D movement made or duplicated in the form could stand still or move differently. **Skipped:** 1 (the age limit stays 18).
+The owner: "skip 1, fix all others". **Fixed:** 2–9, and one more found while checking 2: the 3D player skipped a key value that was left out instead of taking it as 0, so a 3D movement made or duplicated in the form could stand still or move differently. **Skipped:** 1 (the age limit stays 18).
 
 ## Summary
 The uncommitted work (swing and twist in the form, 25 new 3D movements, the grown-up parts rule, the rebuilt pretty walk and the preview loop) passes every test, but has two problems worth fixing before a commit: the age limit lets through a body that is still half child-shaped, and two of the new movements can't be duplicated. The preview change made for the pretty walk also broke two kinds of preview. Nothing here loses or damages data.
@@ -24,7 +24,7 @@ The uncommitted work (swing and twist in the form, 25 new 3D movements, the grow
 **Problem:** the rule allows age 18 and up, but the builder only reaches the fully adult body shape at age 25.
 **What goes wrong:** a character built at 18 is shaped as 50% MakeHuman "child" (age 11) and 50% "young" (25); at 21 still 29% child. Pec bounce, pelvic bounce and pretty walk play on it.
 **Evidence:** `AGES = [(1, "baby"), (11, "child"), (25, "young"), (90, "old")]`, blended linearly.
-**Fix:** require age 25 or more (the builder's default), in the player, the menus, the test and the docs. Ayan's four characters (25, 28, 34, 59) still qualify.
+**Fix:** require age 25 or more (the builder's default), in the player, the menus, the test and the docs. The owner's four characters (25, 28, 34, 59) still qualify.
 
 ### 2. Pretty walk and Crouch can't be duplicated (High, Confirmed)
 **Where:** `3d player/server/Player3dMovements.java:180`, `:196` (`prettyWalk()`); `src/main/java/pixelstudios/Movements.java:235`
@@ -82,4 +82,4 @@ The uncommitted work (swing and twist in the form, 25 new 3D movements, the grow
 - The pretty walk is built from whole waves, so its loop has no seam by construction.
 
 ## Checked and dropped
-2 candidates: swing / twist values surviving a change of a new draft from 3D to 2D (no way found for it to matter); new built-in names clashing with Ayan's own 37 movements (none clash).
+2 candidates: swing / twist values surviving a change of a new draft from 3D to 2D (no way found for it to matter); new built-in names clashing with the owner's own 37 movements (none clash).

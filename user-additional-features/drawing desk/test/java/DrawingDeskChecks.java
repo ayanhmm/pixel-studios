@@ -26,7 +26,7 @@ public final class DrawingDeskChecks {
     public static void readyShapes() {
         J pk = Support.get("/api/drawing-desk/packs").json();
         check(!pk.truthy("problems"), pk.get("problems"));
-        Map<String, J> byFile = Support.by(pk.get("packs"), "file");   // one file per pack (Ayan, 2026-12-03)
+        Map<String, J> byFile = Support.by(pk.get("packs"), "file");   // one file per pack (owner, 2026-12-03)
         check(byFile.keySet().containsAll(Set.of("characters.json", "backgrounds.json", "objects.json", "animals.json")), byFile.keySet());
         check(cats(byFile, "backgrounds.json").contains("Skies") && cats(byFile, "backgrounds.json").contains("Ground and water") && cats(byFile, "characters.json").contains("Expressions"),
                 cats(byFile, "backgrounds.json"), cats(byFile, "characters.json"));
@@ -36,7 +36,7 @@ public final class DrawingDeskChecks {
         int shapes = 0;
         for (J p : pk.get("packs")) for (J c : p.get("categories")) shapes += c.get("shapes").size();
         check(shapes >= 160);
-        // (2026-12-09, Ayan: "add index files with each pack") an index per pack, kept beside it, not itself a pack; shapes by
+        // (2026-12-09, owner: "add index files with each pack") an index per pack, kept beside it, not itself a pack; shapes by
         // name; a character put together from pieces on the rig, jointed, recoloured, face under the hair
         J ix = Support.get("/api/drawing-desk/packs/index").json().get("packs");   // every pack, names only: one short answer
         check(Set.copyOf(ix.map(p -> p.str("pack") + ".json")).equals(byFile.keySet()) && Support.asciiLength(ix) < 12000, ix.strs("pack"));

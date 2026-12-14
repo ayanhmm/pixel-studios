@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.concurrent.LinkedBlockingQueue;
 
 /**
- * Auto-pilot's chats (2026-12-08, Ayan). The loop runs on the studio's server, not in the page, so it keeps going when
+ * Auto-pilot's chats (2026-12-08, owner). The loop runs on the studio's server, not in the page, so it keeps going when
  * the tab closes and keys never reach the browser: the owner's message → the Talking and planning model (with the
  * tools not set to never) → each tool it asks for (allowed: run; ask: a card in the chat waits for Allow once / Allow
  * for this chat / Deny; never: refused) → again, until it answers without tools. One chat works at a time (a queue).

@@ -207,7 +207,7 @@ AP_LOCAL = free_port()   # (2026-12-09) ports the system picks: fixed ones clash
 AP_REMOTE = next(p for p in iter(free_port, None) if p != AP_LOCAL)   # stand-in models: one "on this Mac", one acting as a paid online provider (PIXEL_STUDIOS_AUTOPILOT_REMOTE_PORTS)
 
 
-# ---------- temp folders (Ayan, 2026-12-09: the disk filled up with old test folders) ----------
+# ---------- temp folders (owner, 2026-12-09: the disk filled up with old test folders) ----------
 _MINE = []   # helper folders this run made: removed at the end, even after Ctrl+C (atexit)
 
 

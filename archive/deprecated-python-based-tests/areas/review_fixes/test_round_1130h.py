@@ -317,7 +317,7 @@ def t_review_fixes_4(ctx):
 
 
 def t_studio_requests_dec2(ctx):
-    """2026-12-02 (Ayan's eight): a project's word-timing model; a video's own voice cards; a template's motion on top
+    """2026-12-02 (owner's eight): a project's word-timing model; a video's own voice cards; a template's motion on top
     and a scene's own (none kept); the big text and captions in Layers; the Custom layout."""
     pr = ok("/api/projects", {"name": "TEST dec2 p", "topic": "t", "site": "kling", "format": "vertical", "template": "story-card"})
     # word timing: "" (the first), "none", or a word-timing model

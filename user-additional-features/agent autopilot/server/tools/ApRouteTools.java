@@ -30,7 +30,7 @@ public final class ApRouteTools {
     static final List<String> KINDS = List.of("character", "place", "thing");
 
     /**
-     * (2026-12-09, Ayan: whatever Catalog items Auto-pilot makes must have proper tags, description and the other fields)
+     * (2026-12-09, owner: whatever Catalog items Auto-pilot makes must have proper tags, description and the other fields)
      * a new Catalog picture is refused until it has a description (what it shows, 20–2,000 characters) and tags (2–12, each
      * at most 30; character, place or thing first, then what it is, e.g. animal, jointed, 3d), plus optional aliases.
      * Null when fine (or not a new picture).

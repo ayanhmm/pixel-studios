@@ -41,7 +41,7 @@ final class FilmEditorTests {
     }
 
     /**
-     * 2026-12-08 (Ayan: a film editor add-on, post production from the Final video): its edit list round trip, checks,
+     * 2026-12-08 (owner: a film editor add-on, post production from the Final video): its edit list round trip, checks,
      * an export where a voice runs past a scene's cut (heard after the cut), two exports the same, the edited video as
      * the Final video and back, Compile again, a scene changed after the edit, and its own projects of any files.
      * Later 2026-12-08: Overlay above the scenes, a new scene pointed out once, captions following the Final video, the

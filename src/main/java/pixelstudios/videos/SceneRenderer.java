@@ -77,7 +77,7 @@ public final class SceneRenderer {
         if (fps < 1 || fps > 60) return Resp.err(400, "fps is 1 to 60.");
         String quality = List.of("draft", "standard", "high").contains(U.str(body, Keys.QUALITY)) ? U.str(body, Keys.QUALITY) : "standard";
         String id = U.str(e, Keys.ID);
-        // (2026-12-03, Ayan) it waits its turn in the build queue (Builds): never rendered while a video builds
+        // (2026-12-03, owner) it waits its turn in the build queue (Builds): never rendered while a video builds
         String title, scene;
         synchronized (Store.LOCK) {
             title = U.str(reel, Keys.TITLE);

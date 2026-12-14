@@ -1,4 +1,4 @@
-// (2026-12-11, Ayan) Lip sync: a talking character's mouth takes the shape of each sound. The studio works out each
+// (2026-12-11, owner) Lip sync: a talking character's mouth takes the shape of each sound. The studio works out each
 // timed word's shapes (its "mouth": [{at, shape}], at in seconds from the word's start; the nine shapes of Rhubarb Lip
 // Sync's scheme, A to H and X at rest). A drawn character shows them with its mouth's lip-sync layers (ps-mouth-a …
 // ps-mouth-x); a shape not drawn is shown by the nearest one that is, and the old open and closed mouth stand in last.

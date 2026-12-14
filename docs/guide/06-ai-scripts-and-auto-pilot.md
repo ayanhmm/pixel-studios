@@ -4,11 +4,11 @@
 
 > **Needs the *agent autopilot* add-on** (`user-additional-features/agent autopilot/`). Without it, this page says **"Agent autopilot cannot connect"**, with what an agent can do with it (write scripts, make and change videos and projects, look after the library, plan, render, publish when asked) and **Ask the administrator**; what you saved stays in `user-data/`.
 
-![AI Scripts: copy the message, your agent writes, you review and create](/guide/ai-scripts.svg)
+![AI Scripts: copy the message, your agent writes, you review and create](../../static/guide/ai-scripts.svg)
 
-![AI Scripts: a card per script, grouped by project](/guide/ai-scripts.jpg)
+![AI Scripts: a card per script, grouped by project](../../static/guide/ai-scripts.jpg)
 
-![Opening a script from its card](/guide/ai-scripts.mp4)
+![Opening a script from its card](../../static/guide/ai-scripts.mp4)
 
 Let an AI agent (such as Claude Code) write scripts, then decide yourself which become videos.
 

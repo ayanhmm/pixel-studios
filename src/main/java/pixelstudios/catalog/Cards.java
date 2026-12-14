@@ -42,7 +42,7 @@ public final class Cards {
     }
 
     // ------------------------------------------------------------ only the video's and its project's own (2026-12-01)
-    /** A scene's pictures, background video and background elements must be the video's or its project's own (Ayan:
+    /** A scene's pictures, background video and background elements must be the video's or its project's own (owner:
      *  "an element can only be added to clip if its card is either in project or in video"): a card by its id, or a
      *  Catalog id that one of those cards uses (older scenes name pictures so). */
     public static boolean ownPicture(Map<String, Object> reel, String id) { return ownPicture(reel, reel == null ? null : Records.project(reel), id); }

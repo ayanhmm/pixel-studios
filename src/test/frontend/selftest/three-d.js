@@ -35,7 +35,7 @@ export default async function (check) {
     return true;
   });
 
-  // (2026-12-10, Ayan) Make a 3D model: cards inside cards, each with ← Back; a maker opened from a card has a ← Back too
+  // (2026-12-10, owner) Make a 3D model: cards inside cards, each with ← Back; a maker opened from a card has a ← Back too
   await check("Make a 3D model's cards, their makers and the Back buttons", async () => {
     const wait = (ms) => new Promise((r) => setTimeout(r, ms)), body = () => document.querySelector("#modal-body");
     const titles = () => [...body().querySelectorAll("[data-m3d] b")].map((b) => b.textContent).join("|");

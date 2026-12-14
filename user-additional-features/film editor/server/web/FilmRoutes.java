@@ -12,9 +12,9 @@ import pixelstudios.addons.filmeditor.api.FilmFileService;
 import java.util.List;
 
 /**
- * 🎞 Film editor (2026-12-08, asked by Ayan; an add-on: Pixel Studios/user-additional-features/film editor). A video
+ * 🎞 Film editor (2026-12-08, asked by the owner; an add-on: Pixel Studios/user-additional-features/film editor). A video
  * editor with a timeline: video tracks above, sound tracks below. Each piece can be trimmed, split, moved (a voice can run
- * on past its scene's cut into the next), faded, sped up or slowed down, and turned up or down. Ayan's choices
+ * on past its scene's cut into the next), faded, sped up or slowed down, and turned up or down. The owner's choices
  * (2026-12-08): the timeline shows each scene's video (with its own sound, which can be detached) and separate tracks
  * for voices, sound effects and music. Post-production edits are a separate <b>edit list</b>, so the scenes themselves
  * never change. A scene rebuilt later keeps its place and trims where they still fit. Exporting makes the edited video

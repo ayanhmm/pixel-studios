@@ -195,7 +195,7 @@ function layerEditor(box, opts) {
   stage.addEventListener("pointerdown", (e) => {
     // (2026-12-02) the big text or the captions: found by where you press (they let clicks through to the scene)
     // by the letters themselves (each line's box), not the whole block: the big text's block spans the frame's width
-    // and could take a press meant for the captions under it (Ayan's clip 1: its big text moved instead)
+    // and could take a press meant for the captions under it (owner's clip 1: its big text moved instead)
     const onLetters = (el) => { const rg = document.createRange(); rg.selectNodeContents(el); return [...rg.getClientRects()].some((b) => b.width && e.clientX >= b.left - 4 && e.clientX <= b.right + 4 && e.clientY >= b.top - 4 && e.clientY <= b.bottom + 4); };
     const over = (el) => { const b = el.getBoundingClientRect(); return b.width && e.clientX >= b.left - 4 && e.clientX <= b.right + 4 && e.clientY >= b.top - 4 && e.clientY <= b.bottom + 4; };
     const tx = [...stage.querySelectorAll(".wm-mark")].find(over) || [...stage.querySelectorAll(".cap, .t")].find(onLetters);
@@ -249,11 +249,11 @@ function clipMaker(c, site) {
   if (s && !s.local) return { site: s, here: false };
   return { site: s, here: true, by: s ? s.name : m === "custom" ? "a custom scene written by Claude" : "the studio, from its template" };
 }
-// (2026-12-08, Ayan) this scene waiting in the build queue or being made on this Mac (its Clip details offer Cancel build)
+// (2026-12-08, owner) this scene waiting in the build queue or being made on this Mac (its Clip details offer Cancel build)
 const sceneJob = (r, c) => c.rendering || BUILDS.jobs.some((j) => j.kind === "scene" && j.video === r.id && j.clip === c.id);
 function clipInspector(r, c, i, projSite, scriptOnly) {
   const mk = clipMaker(c, projSite), site = mk.here ? null : mk.site;
-  // (2026-12-08, Ayan: "merge the clips editor's BG and Images tabs into the template editor's") a scene made here from a
+  // (2026-12-08, owner: "merge the clips editor's BG and Images tabs into the template editor's") a scene made here from a
   // template has them in its template pop-up (Backgrounds → This scene's; Staging → Element-wise → Picture); a scene
   // made at a site keeps them here (its pictures go into the prompt). Stored as before either way.
   const hosted = mk.here && !!tplOf(c.template_effective);

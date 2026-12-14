@@ -12,3 +12,4 @@ Run by opening the page with `?selftest=1` (test group `page_checks`). `index.js
 - `rig-names.js`: the names table in the drawing desk's Paste SVG pop-up, read from the catalog (2026-12-11)
 - `svg-movements.js`: Make an SVG movement: the three ways (skeleton sliders, poses, import) build the right steps (2026-12-11)
 - `smooth.js`: no jumps when movements start, end, overlap or loop (drawn, drawn things, 3D characters and props)
+- `catalog-cards.js`: Add from catalog under a cards panel's Add: what it asks the server for, one undo step (2026-12-15)

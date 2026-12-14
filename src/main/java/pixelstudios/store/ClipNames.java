@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** (2026-12-08, Ayan: "clip rearranging renames the default names of clips: do not rename those clips ever unless the
+/** (2026-12-08, owner: "clip rearranging renames the default names of clips: do not rename those clips ever unless the
  *  writer does that manually") Every clip keeps a saved name. A clip without one gets the label it shows at that moment
  *  ("Clip 3" at the third place) when no other clip has it, else the next free number; moving clips never changes a name.
  *  Clips made before this got their label then written in once, at start (marker work/migrations/clip-names-2026-12-08.done). */

@@ -8,7 +8,7 @@ import java.util.Map;
 /**
  * One permission group of Auto-pilot's tools. Every group Auto-pilot knows is in {@link #ALL}, in the Permissions tab's
  * order: id → {name, default, what it lets Auto-pilot do}.
- * Ayan: create and edit freely, ask before building and deleting; publishing, drawing and settings never.
+ * The owner: create and edit freely, ask before building and deleting; publishing, drawing and settings never.
  */
 public record ToolGroup(String id, String name, String mode, String what) {
     public static final List<ToolGroup> ALL = List.of(

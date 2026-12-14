@@ -54,7 +54,10 @@ public final class Net {
             headers.forEach(b::header);
             HttpResponse<java.io.InputStream> r = CLIENT.send(b.build(), HttpResponse.BodyHandlers.ofInputStream());
             String to = r.headers().firstValue("location").orElse("");
-            if (r.statusCode() / 100 != 3 || to.isEmpty()) return r;
+            if (r.statusCode() / 100 != 3 || to.isEmpty()) {
+                if (r.statusCode() / 100 != 2) r.body().close();   // (review 2026-12-15) an answer nobody reads lets its connection go
+                return r;
+            }
             r.body().close();
             url = u.resolve(to.strip()).toString();
         }
@@ -68,12 +71,32 @@ public final class Net {
         if (sameServer(u, api)) return u;
         if (!"https".equalsIgnoreCase(u.getScheme()) || u.getHost() == null || u.getHost().isEmpty())
             throw new IllegalArgumentException("Its file isn't on a secure (https) address, so it isn't downloaded.");
-        for (java.net.InetAddress a : java.net.InetAddress.getAllByName(u.getHost())) {
-            byte[] ip = a.getAddress();
-            if (a.isLoopbackAddress() || a.isAnyLocalAddress() || a.isSiteLocalAddress() || a.isLinkLocalAddress() || (ip.length == 16 && (ip[0] & 0xfe) == 0xfc))
-                throw new IllegalArgumentException("Its file points at this Mac or a private network, so it isn't downloaded.");
-        }
+        for (java.net.InetAddress a : java.net.InetAddress.getAllByName(u.getHost()))
+            if (notPublic(a)) throw new IllegalArgumentException("Its file points at this Mac or a private network, so it isn't downloaded.");
         return u;
+    }
+
+    /** (review 2026-12-15) Whether an address is this Mac or a network of its own: loopback, "this host", multicast, private
+     *  (10/8, 172.16/12, 192.168/16, fc00::/7), link-local (169.254/16, fe80::/10), the shared range carrier-grade NAT and
+     *  Tailscale use (100.64/10), benchmarking (198.18/15), reserved (240/4), and an IPv6 address that only wraps an IPv4 one
+     *  (::a.b.c.d, NAT64 64:ff9b::/96, 6to4 2002::/16), judged as the IPv4 address inside it. */
+    static boolean notPublic(java.net.InetAddress a) {
+        byte[] ip = a.getAddress();
+        if (a.isLoopbackAddress() || a.isAnyLocalAddress() || a.isSiteLocalAddress() || a.isLinkLocalAddress() || a.isMulticastAddress()) return true;
+        if (ip.length == 4) {
+            int b0 = ip[0] & 0xff, b1 = ip[1] & 0xff;
+            return b0 == 0 || (b0 == 100 && (b1 & 0xc0) == 64) || (b0 == 198 && (b1 & 0xfe) == 18) || b0 >= 240;
+        }
+        if ((ip[0] & 0xfe) == 0xfc) return true;
+        int inside = -1;   // where an IPv4 address sits inside this IPv6 one
+        boolean zeros = true;
+        for (int i = 0; i < 12; i++) if (ip[i] != 0) zeros = false;
+        if (zeros) inside = 12;
+        else if ((ip[0] & 0xff) == 0 && (ip[1] & 0xff) == 0x64 && (ip[2] & 0xff) == 0xff && (ip[3] & 0xff) == 0x9b) { inside = 12; for (int i = 4; i < 12; i++) if (ip[i] != 0) inside = -1; }
+        else if ((ip[0] & 0xff) == 0x20 && (ip[1] & 0xff) == 0x02) inside = 2;
+        if (inside < 0) return false;
+        try { return notPublic(java.net.InetAddress.getByAddress(java.util.Arrays.copyOfRange(ip, inside, inside + 4))); }
+        catch (java.net.UnknownHostException e) { return true; }
     }
 
     /** The same scheme, host and port as the API's own address. */

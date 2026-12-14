@@ -30,7 +30,7 @@
       b.oncontextmenu = (e) => { if (!chat) return; e.preventDefault(); deleteChat(chat); };
     });
   }
-  // (2026-12-09, Ayan: "I don't see any option to delete chats") from This chat, This chat → Delete chat,
+  // (2026-12-09, owner: "I don't see any option to delete chats") from This chat, This chat → Delete chat,
   // or Delete / right-click on a chat in the list. A pinned chat must be unpinned first.
   async function deleteChat(c) {
     if (c.pinned) { toast("Unpin it first (📌 Unpin in This chat), then delete it."); return; }
@@ -128,7 +128,7 @@
     input.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } };
     $("#ap-send").onclick = send;
     const titleEl = $(".ap-title", box);
-    // (2026-12-09, Ayan) the title renames on a double-click; Rename, Pin, Export and Delete are in the side panel's This chat
+    // (2026-12-09, owner) the title renames on a double-click; Rename, Pin, Export and Delete are in the side panel's This chat
     if (titleEl && c) titleEl.ondblclick = () => renameInline($(".ap-title-row", box), c.id, c.title);
     $("#ap-stop") && ($("#ap-stop").onclick = () => apAct("stop"));
     $("#ap-cont") && ($("#ap-cont").onclick = () => apAct("continue"));

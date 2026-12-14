@@ -7,7 +7,7 @@
     apDraw();
     if (AP.cid && !AP.chat) openChat(AP.cid);
   }
-  // (2026-12-09, Ayan: "allow renaming the chats") a chat's name typed in place: double-click or F2 on it in the list,
+  // (2026-12-09, owner: "allow renaming the chats") a chat's name typed in place: double-click or F2 on it in the list,
   // or the pencil next to its title. Enter or leaving the box saves, Esc puts it back. Nothing is redrawn while it's open.
   function renameInline(el, cid, title) {
     const inp = Object.assign(document.createElement("input"), { value: title, maxLength: 80, className: "ap-rename-in" });

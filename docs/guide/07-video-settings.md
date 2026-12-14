@@ -57,13 +57,13 @@ Explanations sit behind **?** buttons: point at one to read it, click it to keep
 
 **Videos in this project** shows each video as a card (a frame of it, its clips and where it's posted), with the same filters as All generations, a search box and a sort menu.
 
-![A project's videos as cards, with filters, search and sort](/guide/project-videos.jpg)
+![A project's videos as cards, with filters, search and sort](../../static/guide/project-videos.jpg)
 
 **AI Scripts** shows each script as a card in its project's group (filter: with clip ideas, with notes, no project, can't be read; search; sort): click one to open it in a pop-up. The **Idea Board** is laid out the same way: ideas as cards in their project's group (pinned first), with filters (pinned, with pictures, made into videos, not used yet), search and sort; click one to open it, ☆ pins it, and its **⋮** menu has Open, Make a video and Delete. **All generations** has a search box too.
 
 **Making something new is a ＋ button**, not a box on the page: a new video (beside Edit project), a new idea (Idea Board), asking an agent for scripts (AI Scripts), a caption or hashtag set, a watermark. Each opens a pop-up (the watermark, its page).
 
-![Making a new video: ＋ beside Edit project, then its title and clip ideas](/guide/new-video.mp4)
+![Making a new video: ＋ beside Edit project, then its title and clip ideas](../../static/guide/new-video.mp4)
 
 Hover labels and **?** explanations show over pop-ups too. Every pop-up has **×** at the top right. Closing one that has changes not saved yet (×, Esc or Cancel) asks first: **Save**, **Don't save** or **Keep editing**. Folding a section with changes not saved (a project's crop or defaults, say) asks the same.
 

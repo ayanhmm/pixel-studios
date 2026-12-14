@@ -46,7 +46,7 @@ function sceneCtx(slots, settings, content, opts) {
     const ws = String(content.narration || "").split(/\s+/).filter(Boolean), s0 = Math.min(0.4, D / 4), s1 = vEnd ? Math.max(s0 + 0.5, vEnd - 0.1) : Math.max(s0 + 0.5, D - 0.6), dt = (s1 - s0) / Math.max(1, ws.length);
     return ws.map((w, i) => ({ word: w, start: s0 + i * dt, end: s0 + (i + 1) * dt }));
   })();
-  // (2026-12-08, Ayan) the scene's voice pieces after the first: each starts after the one before (plus its gap) or at a
+  // (2026-12-08, owner) the scene's voice pieces after the first: each starts after the one before (plus its gap) or at a
   // moment of the scene (plus seconds; known from the first drawing); its words (timed when it was added, or spread over
   // it) join the others, so the captions and the talking mouth follow it. A piece with no text moves the mouth only.
   const voices = [], own = said.slice();   // its moments (a word…) are the first voice's words, as the menus list them

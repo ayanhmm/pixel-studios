@@ -1,13 +1,13 @@
 # Pixel Studios: creation context (handover)
 
-**Start here.** This folder is the handover for anyone (a new Claude chat, an agent, or Ayan) picking up work on **Pixel Studios**: what was built, why, how it fits together, the rules, and where it stands. Read this page, then open **only** the file for the part you'll touch.
+**Start here.** This folder is the handover for anyone (a new Claude chat, an agent, or the owner) picking up work on **Pixel Studios**: what was built, why, how it fits together, the rules, and where it stands. Read this page, then open **only** the file for the part you'll touch.
 
-**What Pixel Studios is:** a local website that runs only on Ayan's Mac (<http://pixelstudios.localhost:8765>). It brings free AI video sites into one place: write a video (script, scenes), make each scene on a site by hand or on the Mac itself (voices, a renderer), and the studio picks up each download, crops the site's watermark, joins the scenes with voices, music, captions and watermarks (**Compile**), and posts to Instagram Reels and YouTube through their official APIs. It's **not part of Dream of Power** (Ayan's story); only the Mac is shared. Started 2026-11-26.
+**What Pixel Studios is:** a local website that runs only on the owner's Mac (<http://pixelstudios.localhost:8765>). It brings free AI video sites into one place: write a video (script, scenes), make each scene on a site by hand or on the Mac itself (voices, a renderer), and the studio picks up each download, crops the site's watermark, joins the scenes with voices, music, captions and watermarks (**Compile**), and posts to Instagram Reels and YouTube through their official APIs. It's **not part of Dream of Power** (owner's story); only the Mac is shared. Started 2026-11-26.
 
 **Where things are:**
-- Code: this repository (`Pixel Studios/`; public on GitHub as `ayanhmm/pixel-studios` since 2026-12-11; commits only when Ayan says "commit", pushes only when he asks).
+- Code: this repository (`Pixel Studios/`; public on GitHub as `ayanhmm/pixel-studios` since 2026-12-11; commits only when the owner says "commit", pushes only when he asks).
 - The user guide: `README.md` (a short front page) and `docs/guide/` (one file per part) in that folder; the app shows them joined under ⚙ ▾ → How to use. The agents' guide and full API: `user-additional-features/agent autopilot/agents/` (main.md). **Don't repeat them here**: this folder says why and how it fits; they say how to use it.
-- Ayan's taste and rules for every app: `../app creation via claude/` (next to this project, outside the repo) (the skill *create-an-app-based-on-ayans-preference* points to it); its `projects/pixel-studios/` has the developer's notes this folder grew from.
+- The owner's taste and rules for every app: `../app creation via claude/` (next to this project, outside the repo) (the skill the owner's app-preferences skill points to it); its `projects/pixel-studios/` has the developer's notes this folder grew from.
 - **Add-ons** (2026-12-03): optional tools in `Pixel Studios/user-additional-features/<folder>/` (the 🎙 voice studio, the 🎨 drawing desk, the 🧊 3D player and the 🧍 3D characters), each with its own README, `start.sh` (runs it on its own) and `user-standalone-launch-instructions.md` (short launch steps for people); see [architecture.md](architecture.md) and [features.md](features.md).
 - This folder is `docs/creation-context/`, saved in git since 2026-12-11 (before that it was in `user-data/`). The app never reads it. Never put keys, tokens or passwords in it.
 
@@ -16,13 +16,13 @@
 | File | Read it when… |
 |---|---|
 | [status.md](status.md) | **Always, first.** Where it stands now: last commit, what's uncommitted, what's live, open threads. |
-| [rules.md](rules.md) | **Always, before changing anything.** Ayan's rules, how to work with him and with the other session, actions that are blocked. |
+| [rules.md](rules.md) | **Always, before changing anything.** the owner's rules, how to work with him and with the other session, actions that are blocked. |
 | [history.md](history.md) | You need to know *why* something is the way it is: every round in date order, with the reasons. |
 | [architecture.md](architecture.md) | Changing code: the Java files, routing and the lock, the build queue, the page's structure. |
 | [data-and-names.md](data-and-names.md) | Anything stored in `user-data/`, field names, site kinds, `settings.txt` lines, migrations. |
 | [features.md](features.md) | Working on a feature: where it lives, how it works, why it was built that way. |
 | [testing-and-running.md](testing-and-running.md) | Running, restarting, testing, checking in the browser on a scratch copy; gotchas. |
-| [guides-and-writing.md](guides-and-writing.md) | Writing a script or a guide: the story, dialogue, narration and picture guides (ids), Ayan's cards, the Kurukshetra example. |
+| [guides-and-writing.md](guides-and-writing.md) | Writing a script or a guide: the story, dialogue, narration and picture guides (ids), the owner's cards, the Kurukshetra example. |
 | [voice-and-sound.md](voice-and-sound.md) | Voices, Goonj findings, voice level, the synthesised sound-effects library, how effects are mixed and measured. |
 | [sessions.md](sessions.md) | Who else works on the studio (the "script generation" session) and how to talk to it. |
 | [pending.md](pending.md) | Planning: what's next, ideas kept for later, suggested, turned down. |

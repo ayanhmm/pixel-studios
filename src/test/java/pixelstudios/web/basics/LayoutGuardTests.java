@@ -1,5 +1,6 @@
 package pixelstudios.web.basics;
 
+import pixelstudios.web.basics.layout.AddOnIndependence;
 import pixelstudios.web.basics.layout.SharedState;
 import pixelstudios.web.basics.layout.FeatureData;
 import pixelstudios.web.basics.layout.Sources;
@@ -65,6 +66,16 @@ final class LayoutGuardTests {
         eq((long) SharedState.of("A.java", "class A { public static final Map<String, String> A = new HashMap<>(), B = Map.of(), C = new HashMap<>(); }").size(), 2L);
         eq((long) SharedState.of("A.java", "interface A { List<String> L = new ArrayList<>(); }").size(), 1L);
 
+        // …and an add-on naming a sibling add-on's folder, code or files (the independence rule), but not asking whether it is there
+        List<AddOnIndependence.Names> beside = List.of(new AddOnIndependence.Names("film editor", Set.of("film-editor"), Set.of("pixelstudios.addons.filmeditor")));
+        eq((long) AddOnIndependence.naming("a/B.java", "import pixelstudios.addons.filmeditor.api.FilmService;", beside).size(), 1L);
+        eq((long) AddOnIndependence.naming("a/B.java", "Path p = AddOns.folder(\"film-editor\").resolve(\"x\");", beside).size(), 1L);
+        eq((long) AddOnIndependence.naming("a/b.js", "fetch('/addons/film-editor/page/x.js')", beside).size(), 1L);
+        eq((long) AddOnIndependence.naming("a/b.sh", "cat ../film editor/README.md; ls user-additional-features/film editor/", beside).size(), 1L);
+        eq((long) AddOnIndependence.naming("a/addon.json", "{\"id\": \"x\", \"requires\": [\"film-editor\"]}", beside).size(), 1L);
+        eq((long) AddOnIndependence.naming("a/b.js", "if (!ADDONS[\"film-editor\"]) return; // user-additional-features/film editor/ is not read\n/* pixelstudios.addons.filmeditor */", beside).size(), 0L);
+        eq((long) AddOnIndependence.naming("a/B.java", "if (AddOns.has(\"film-editor\")) { fetch(\"/api/film-editor/projects\"); } pixelstudios.addons.autopilot.filmeditor.X x;", beside).size(), 0L);
+
         List<Source> java = Sources.core();
         check(java.size() > 100, "the sources weren't found", java.size());
         List<String> problems = new ArrayList<>();
@@ -94,8 +105,8 @@ final class LayoutGuardTests {
             uses.computeIfAbsent(s.declared(), k -> new TreeSet<>()).addAll(others);
             for (String other : others) {
                 String owner = ownerOf.get(other);
-                if (owner != null && !owner.equals(Sources.addOnOf(s)) && !isApi(other))
-                    problems.add(s.path() + " uses '" + other + "', inside the add-on " + owner + "; only its api package may be used");
+                if (owner != null && !owner.equals(Sources.addOnOf(s)))   // (2026-12-15) not even its api package: add-ons stay independent
+                    problems.add(s.path() + " uses '" + other + "', inside the add-on " + owner + "; separate add-ons never use each other's code");
                 if (isApi(s.declared()) && !FOR_API.contains(other))
                     problems.add(s.path() + " uses '" + other + "', but an api package may only use util and http");
             }
@@ -103,6 +114,7 @@ final class LayoutGuardTests {
         for (Source s : java)
             for (String other : s.uses())
                 if (ownerOf.containsKey(other)) problems.add(s.path() + " uses the add-on package '" + other + "'; the studio works without any add-on");
+        problems.addAll(AddOnIndependence.problems());
         for (String folder : Sources.withoutReadme())
             problems.add(folder + " has no README.md saying what is in it");
         for (String a : uses.keySet())

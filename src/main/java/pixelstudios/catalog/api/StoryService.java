@@ -16,7 +16,8 @@ public interface StoryService {
     /** The owner's own card with this id, or null. */
     Map<String, Object> find(Map<String, Object> reel, Map<String, Object> project, String id);
 
-    /** A new card, or a change to one: {id?, kind, name, notes, gen?}. */
+    /** A new card, or a change to one: {id?, kind, name, notes, gen?, from_image?, variant?}. from_image (a Catalog → Images id)
+     *  fills the name, kind and notes left blank and links the picture when the card has none (2026-12-15). */
     Resp save(Map<String, Object> reel, Map<String, Object> project, Map<String, Object> body);
 
     /** The card, into Recently deleted. */

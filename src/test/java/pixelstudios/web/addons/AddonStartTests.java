@@ -69,7 +69,7 @@ final class AddonStartTests {
         return b;
     }
     /**
-     * Code review 2026-12-08 #50: every add-on's start.sh, run as Ayan runs it, on a copy of the studio (so nothing is
+     * Code review 2026-12-08 #50: every add-on's start.sh, run as the owner runs it, on a copy of the studio (so nothing is
      * written into the real add-on folders): it builds, starts the studio as that one tool on the add-on's own
      * user-data/, which gets only its settings, and serves the tool's page; put one folder too deep and it says so.
      */

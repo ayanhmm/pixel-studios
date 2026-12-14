@@ -125,7 +125,7 @@ function dcWireLayers(b) {
   $(".dc-solo", root).addEventListener("change", () => { if (st.sel && $(".dc-solo", root).checked && st.sel.closest("g[data-layer]")?.dataset.layer !== st.layer) select(null); b.soloNow(); });
   // Reorder layers: drag a name; the top of the list is the front. A character's body keeps the rig's order (its added
   // movable parts can move among themselves).
-  const movable = () => true;   // (2026-12-01) every layer, a character's too (Ayan: a fixed body order gets in the way of drawing animals)
+  const movable = () => true;   // (2026-12-01) every layer, a character's too (owner: a fixed body order gets in the way of drawing animals)
   b.drawOrder = () => { const box = $(".dc-order-list", root); if (!box || box.dataset.dragging) return;
     box.innerHTML = [...LAYERS].reverse().map(([k, l]) => `<div class="dc-ord ${movable(k) ? "" : "fixed"}" data-k="${esc(k)}" ${movable(k) ? 'draggable="true"' : ""}><span class="dc-grip">${movable(k) ? "⠿" : "·"}</span>${esc(l)}<span class="muted" style="margin-left:auto;font-size:11px">${L(k)?.childElementCount || 0}</span></div>`).join("")
       + `<div class="muted" style="font-size:11px;margin-top:2px">↑ front · back ↓</div>`; };

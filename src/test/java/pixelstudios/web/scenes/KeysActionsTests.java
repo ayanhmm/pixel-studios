@@ -77,7 +77,7 @@ final class KeysActionsTests {
         String au = MoveSfxTests.effect(ctx, "clang.mp3", 880, "TEST%20clang").str("id");
         ok("/api/templates", J.obj("id", tid, "sfx", J.arr(J.obj("audio", au, "when", "action:characters.0.0", "offset", 0.45))));
         check(Calls.post("/api/templates", J.obj("id", tid, "sfx", J.arr(J.obj("audio", au, "when", "action:characters")))) == 400);
-        // (2026-12-08, Ayan: "after the previous action of this element", "when some action ... ends") an action after its
+        // (2026-12-08, owner: "after the previous action of this element", "when some action ... ends") an action after its
         // previous one ends or starts, or when another's action ends; a sound when an action ends; prev: only for actions
         J chain = J.obj("characters", J.arr(J.obj("actions", J.arr(act(mid, "start"), act(mid, "prev:end"), J.obj("move", mid, "when", "prev:start", "offset", 0.2))),
                 J.obj("actions", J.arr(act("m-head-bob", "actionend:characters.0.1")))));

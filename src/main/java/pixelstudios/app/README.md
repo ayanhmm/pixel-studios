@@ -11,7 +11,7 @@ Starts the program, connects the parts to each other, and runs the folder watche
 
 ## Depends on
 
-`addons`, `ai`, `ai.api`, `ai.service`, `bin.service`, `catalog`, `catalog.api`, `catalog.service`, `config`, `connections`, `connections.api`, `connections.service`, `http`, `imports.service`, `instructions`, `instructions.service`, `projects`, `projects.api`, `projects.service`, `store`, `store.backup.service`, `store.dao`, `templates`, `templates.service`, `util`, `videos`, `videos.api`, `videos.service`, `voices`, `web`.
+`addons`, `ai`, `ai.api`, `ai.service`, `bin.service`, `catalog`, `catalog.api`, `catalog.service`, `config`, `connections`, `connections.api`, `connections.service`, `http`, `imports.service`, `instructions`, `instructions.service`, `projects`, `projects.api`, `projects.service`, `store`, `store.backup`, `store.backup.service`, `store.dao`, `templates`, `templates.service`, `util`, `videos`, `videos.api`, `videos.service`, `voices`, `web`.
 
 ## Used by
 

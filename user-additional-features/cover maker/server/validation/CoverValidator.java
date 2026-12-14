@@ -41,7 +41,7 @@ public final class CoverValidator {
         } else if (U.str(c, CoverMakerKeys.WAY).equals("scene")) return "cover.scene says which scene and moment (way scene)";
         return null;
     }
-    /** (2026-12-09, Ayan: "multiple covers on the same video") covers: more designs of the video, each a cover with a name (at most 10). */
+    /** (2026-12-09, owner: "multiple covers on the same video") covers: more designs of the video, each a cover with a name (at most 10). */
     public static String coversError(Object v) {
         if (v == null) return null;
         if (!(v instanceof List<?> l) || l.size() > 10) return "covers is a list of at most 10 covers ({name, way, size, layout, …})";
