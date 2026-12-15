@@ -8,7 +8,7 @@ import pixelstudios.videos.api.VideoFiles;
 import pixelstudios.catalog.api.CatalogFiles;
 import pixelstudios.util.Keys;
 import pixelstudios.ai.Ideas;
-import pixelstudios.ai.LocalModels;
+import pixelstudios.ai.Models;
 import pixelstudios.catalog.Aspects;
 import pixelstudios.catalog.Cards;
 import pixelstudios.catalog.MediaStore;
@@ -52,7 +52,7 @@ final class Reread {
             case "video-card" -> restoreCard(meta, "videos");   // (2026-12-02) a video card: back into its owner's Videos
             case "variant" -> Variants.restore(meta);   // (2026-12-03) back into its picture
             case "library" -> readInto(Store::putCaptionCard, VideoFiles.get().captionFile(id));   // a caption or hashtag card
-            case "local-model" -> LocalModels.load();
+            case "local-model" -> Models.reload();   // the locally hosted models add-on reads its entries again
             case "instruction" -> Instructions.load();
             case "style" -> Styles.load();
             case "guide" -> Guides.load();

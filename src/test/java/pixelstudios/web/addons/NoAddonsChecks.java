@@ -63,7 +63,30 @@ final class NoAddonsChecks {
             a = s.call("GET", path, null);
             check(a.status() == 200 && SideStudio.json(a).get("samples").is(J.arr()), path, a);
         }
+        // locally hosted models (2026-12-13): their routes say who to ask; nothing is listed, and Connections keeps no local site
+        String noModels = "Locally hosted models cannot connect. Ask the administrator.";
+        for (String[] g : new String[][] {{"POST", "/api/local-models"}, {"POST", "/api/local-models/read-folder"}, {"POST", "/api/local-models/x/start"}, {"GET", "/api/local-models/x/log"}}) {
+            a = s.call(g[0], g[1], g[0].equals("POST") ? J.obj("name", "x", "role", "voice") : null);
+            check(a.status() == 404 && SideStudio.json(a).str("error").equals(noModels), g[1], a);
+        }
+        check(s2.get("local_models").is(J.arr()), s2.get("local_models"));
+        check(s2.get("sites").filter(x -> x.truthy("local")).isEmpty(), "a local model listed without its add-on");
         J pr = SideStudio.json(s.call("POST", "/api/projects", J.obj("name", "No add-ons", "topic", "t", "site", "kling", "format", "vertical")));
+        // (2026-12-13) a scene made on this Mac says who to ask; one made on an online site still says so; Generate from a picture model on this Mac too
+        J rr = SideStudio.json(s.call("POST", "/api/reels", J.obj("project_id", pr.str("id"), "title", "No models", "prompts", J.arr(J.obj("visual", "a sea", "maker", "render"), J.obj("visual", "a hill")))));
+        String render = "/api/reels/" + rr.str("id") + "/clips/";
+        a = s.call("POST", render + rr.get("clips").get(0).str("id") + "/render", J.obj("html", "<div></div>", "duration", 2));
+        check(a.status() == 404 && SideStudio.json(a).str("error").equals(noModels), a);
+        a = s.call("POST", render + rr.get("clips").get(1).str("id") + "/render", J.obj("html", "<div></div>", "duration", 2));
+        check(a.status() == 400 && SideStudio.json(a).str("error").contains("online site"), a);
+        String c0 = render + rr.get("clips").get(0).str("id");
+        check(s.call("POST", c0, J.obj("narration", "One two.")).status() == 200);
+        a = s.call("POST", c0 + "/voice", J.obj());   // a scene's voice is spoken by a model on this Mac
+        check(a.status() == 404 && SideStudio.json(a).str("error").equals(noModels), a);
+        String imgs = "/api/reels/" + rr.str("id") + "/images";
+        J card = SideStudio.json(s.call("POST", imgs, J.obj("kind", "place", "name", "The moon", "notes", "")));
+        a = s.call("POST", imgs, J.obj("id", card.str("id"), "gen", J.obj("prompt", "moon", "via", "lm-gone")));
+        check(a.status() == 400 && SideStudio.json(a).str("error").contains(noModels), a);
         a = s.call("POST", "/api/projects", J.obj("id", pr.str("id"), "voices", J.arr(J.obj("name", "Deep", "effects", J.obj("voice", J.obj("pitch", 40))))));
         check(a.status() == 400 && SideStudio.json(a).str("error").contains("pitch"), a);   // still checked
         a = s.call("POST", "/api/projects", J.obj("id", pr.str("id"), "voices", J.arr(J.obj("name", "Deep", "effects", J.obj("voice", J.obj("pitch", -3, "echo", "room"))))));

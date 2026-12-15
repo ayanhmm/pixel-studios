@@ -192,6 +192,34 @@ public final class AddOns {
         return null;
     }
 
+    /** The locally hosted models add-on's (user-additional-features/locally hosted models/, 2026-12-13): the models on
+     *  this Mac, started, stopped and asked by role. The studio reaches it only through {@link pixelstudios.ai.Models};
+     *  without it there are no local models, and every place that would use one says {@link pixelstudios.ai.Models#NO_MODELS}. */
+    public interface ModelHost {
+        /** An entry, as saved (a copy), or null. */
+        Map<String, Object> entry(String id);
+        /** Every entry, in order (copies). */
+        List<Map<String, Object>> entries();
+        /** Start it (if it isn't answering already) and wait for its health check: null when it's up, else why not. */
+        String ensure(String id);
+        /** It was just used (its idle time starts again). */
+        void used(String id);
+        /** Its state on its card: running, busy, stopped, error (with why). */
+        void status(String id, String status, String error);
+        /** POST to its host: its answer. Outside the lock. */
+        java.net.http.HttpResponse<byte[]> post(Map<String, Object> entry, String path, byte[] data, String type, Map<String, String> headers, int timeout) throws IOException, InterruptedException;
+        /** The same, broken off (null) as soon as stop says so. */
+        java.net.http.HttpResponse<byte[]> postStoppable(Map<String, Object> entry, String path, byte[] data, String type, int timeout, java.util.function.BooleanSupplier stop) throws IOException, InterruptedException;
+        /** What one heavy job at a time holds while it runs (a test, a render, a call). */
+        Object job();
+        /** Each entry that makes something, as a site of its Connections kind (id → site). */
+        Map<String, Map<String, Object>> asSites();
+        /** The entries as the page gets them (with their state). */
+        List<Object> list();
+        /** Read the entries again (one came back from Recently deleted). */
+        void reload();
+    }
+
     /** The 3D player's: a scene about to be rendered gets what its 3D characters need (the runtime, three.js, the models) put inside it. */
     public interface SceneHtml { String expand(String html) throws IOException; }
 

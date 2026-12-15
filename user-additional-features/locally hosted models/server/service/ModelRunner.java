@@ -1,4 +1,4 @@
-package pixelstudios.ai;
+package pixelstudios.addons.localmodels.service;
 
 import pixelstudios.ai.api.AiKeys;
 import pixelstudios.util.Keys;

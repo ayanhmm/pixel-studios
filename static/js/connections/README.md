@@ -2,4 +2,4 @@
 
 - `site-cards.js`: Connections cards
 - `watermark-areas.js`: where a site's watermark is
-- `local-models.js`: models on this Mac
+- `local-models.js`: the Locally hosted section of a Connections page: hands it to the locally hosted models add-on (`ADDONS["locally-hosted-models"]`), or shows it with "Locally hosted models cannot connect. Ask the administrator." and a ＋ that opens the contact-admin box

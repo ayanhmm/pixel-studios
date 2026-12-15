@@ -1,4 +1,4 @@
-package pixelstudios.ai.api;
+package pixelstudios.addons.localmodels.api;
 
 import pixelstudios.http.Resp;
 import java.util.Map;

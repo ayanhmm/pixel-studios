@@ -2,8 +2,8 @@ package pixelstudios.voices;
 
 import pixelstudios.util.Keys;
 import pixelstudios.store.Records;
-import pixelstudios.ai.LocalModels;
-import pixelstudios.ai.ModelRunner;
+import pixelstudios.ai.ModelRole;
+import pixelstudios.ai.Models;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreSaves;
 import pixelstudios.voices.Voice;
@@ -29,7 +29,7 @@ public final class ProjectVoices {
             if (badFx != null) return "“" + U.str(x, Keys.NAME) + "”: " + badFx;
             for (String k : x.keySet()) if (!List.of("id", "name", "model", "voice", "style", "speed", "language", "default", "note", "effects").contains(k)) return "a voice has id, name, model, voice, style, speed, language, default and note";
             if (U.str(x, Keys.NAME).isBlank() || U.str(x, Keys.NAME).length() > 40) return "each voice needs a name of at most 40 characters";
-            if (U.truthy(x, Keys.MODEL)) { Map<String, Object> e = ModelRunner.entry(U.str(x, Keys.MODEL)); if (e == null || !U.str(e, Keys.ROLE).equals("voice")) return "“" + U.str(x, Keys.NAME) + "”: its model must be a voice model in Connections"; }
+            if (U.truthy(x, Keys.MODEL) && Models.installed() && Models.entry(U.str(x, Keys.MODEL), ModelRole.VOICE) == null) return "“" + U.str(x, Keys.NAME) + "”: its model must be a voice model in Connections";   // (2026-12-13) without the locally hosted models add-on it's kept as it is
             if (U.str(x, Keys.VOICE).length() > 60 || U.str(x, Keys.NOTE).length() > 200) return "a voice's voice is at most 60 characters, its note 200";
             if (!U.str(x, Keys.STYLE).isEmpty() && !Voice.STYLES.contains(U.str(x, Keys.STYLE))) return "a voice's style is plain or expressive";
             if (x.get(Keys.SPEED) != null && (!(x.get(Keys.SPEED) instanceof Number n) || n.doubleValue() < 0.5 || n.doubleValue() > 2)) return "a voice's speed is 0.5 to 2";
@@ -95,8 +95,6 @@ public final class ProjectVoices {
     public static Map<String, Object> modelFor(Map<String, Object> reel, String asked) {
         Map<String, Object> eff = Records.effective(Records.project(reel), reel);
         String id = !asked.isBlank() ? asked : U.str(eff, Keys.VOICE_MODEL);
-        if (!id.isBlank()) { Map<String, Object> e = ModelRunner.entry(id); return e != null && U.str(e, Keys.ROLE).equals("voice") ? e : null; }
-        synchronized (Store.LOCK) { for (Map<String, Object> x : LocalModels.ALL.values()) if (U.str(x, Keys.ROLE).equals("voice")) return new LinkedHashMap<>(x); }
-        return null;
+        return !id.isBlank() ? Models.entry(id, ModelRole.VOICE) : Models.first(ModelRole.VOICE);
     }
 }

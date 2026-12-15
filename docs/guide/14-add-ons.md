@@ -27,6 +27,19 @@ no watermark** on its page, by its final video and where it's posted from, until
 none; a copy of such a video or clip says so too. A watermark waiting for a picture from your downloads keeps waiting.
 When the folder is back, those videos need a rebuild before they're posted or exported. See `watermarks/README.md`.
 
+**Locally hosted models** (`locally hosted models/`, 2026-12-13) is everything about models running on this Mac: the
+Locally hosted cards in Connections, starting, stopping and testing a model, the hosts that come with the app
+(`user-accessible-models/`, to copy into `user-data/models/`), the files Test sends (`samples/`) and the Local models
+chapter of this guide. The studio keeps only the common way to ask any model (`ModelRole` and `Models` in
+`src/main/java/pixelstudios/ai/`). Without the folder **Connections → Locally hosted** stays and says **"Locally hosted
+models cannot connect. Ask the administrator."**, its ＋ opens the same box, and making a voice, timing words, rendering a
+scene, or using a picture maker, scorer or background remover from this Mac stops with that message (Compile and
+Generate included). Your model folders (`user-data/models/`) and cards (`user-data/connections/local-models/`) stay, and
+work again as they were when the folder is back. See `locally hosted models/README.md`.
+
+**How to remove or put back locally hosted models:** stop the studio, move `user-additional-features/locally hosted models/`
+out of there, or back into that exact place, then start with `./run.sh`.
+
 **How to remove or put back watermarks:** stop the studio, move `user-additional-features/watermarks/` out of there, or
 back into that exact place, then start with `./run.sh`.
 

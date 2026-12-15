@@ -2,7 +2,8 @@ package pixelstudios.projects.validation;
 
 import pixelstudios.util.Keys;
 import pixelstudios.addons.AddOns;
-import pixelstudios.ai.ModelRunner;
+import pixelstudios.ai.ModelRole;
+import pixelstudios.ai.Models;
 import pixelstudios.catalog.Brand;
 import pixelstudios.config.Config;
 import pixelstudios.scenes.Scenes;
@@ -70,9 +71,9 @@ public final class ProjectBodyValidator {
             return "caption_site must be one of Connections → Captions, or \"none\" (no captions).";
         // (2026-12-02) which word-timing model times the voices for subtitles: "" the first one, "none" no timing (words spread
         // evenly), or a model's id (Connections → Audio based → Captions)
-        if (U.truthy(body, Keys.TIMING_MODEL) && !U.str(body, Keys.TIMING_MODEL).equals("none")) {
-            Map<String, Object> tm = ModelRunner.entry(U.str(body, Keys.TIMING_MODEL));
-            if (tm == null || !U.str(tm, Keys.ROLE).equals("timing")) return "timing_model must be a word-timing model in Connections → Audio based → Captions, \"none\", or empty (the first one).";
+        // (2026-12-13) without the locally hosted models add-on the pick is kept as it is: there are no models to check it against
+        if (U.truthy(body, Keys.TIMING_MODEL) && !U.str(body, Keys.TIMING_MODEL).equals("none") && Models.installed()) {
+            if (Models.entry(U.str(body, Keys.TIMING_MODEL), ModelRole.TIMING) == null) return "timing_model must be a word-timing model in Connections → Audio based → Captions, \"none\", or empty (the first one).";
         }
         if (body.get(Keys.THUMB_MODE) != null && !List.of("template", "pool", "none").contains(U.str(body, Keys.THUMB_MODE)))
             return "thumb_mode must be template, pool or none.";

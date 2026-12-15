@@ -2,7 +2,7 @@ package pixelstudios.addons.player3d.service;
 
 import pixelstudios.addons.AddOns;
 import pixelstudios.addons.player3d.api.LookService;
-import pixelstudios.ai.LocalModels;
+import pixelstudios.ai.Models;
 import pixelstudios.config.Config;
 import pixelstudios.http.Resp;
 import pixelstudios.store.Store;
@@ -32,8 +32,8 @@ public final class LookServiceImpl implements LookService {
         String node = null;
         for (String n : List.of("/opt/homebrew/bin/node", "/usr/local/bin/node", "/usr/bin/node")) if (node == null && Files.isExecutable(Path.of(n))) node = n;
         if (node == null) return Resp.err(400, "Looking at 3D objects needs Node 22 or newer, which isn't installed.");
-        Files.createDirectories(LocalModels.testsDir());
-        Path png = LocalModels.testsDir().resolve("ap-look-" + U.hex(4) + ".png"), log = Files.createTempFile("look3d-", ".txt");
+        Files.createDirectories(Models.tests());
+        Path png = Models.tests().resolve("ap-look-" + U.hex(4) + ".png"), log = Files.createTempFile("look3d-", ".txt");
         try {
             ProcessBuilder pb = new ProcessBuilder(node, script.toString(), id, views, png.toString()).redirectErrorStream(true).redirectOutput(log.toFile());
             pb.environment().put("PIXEL_STUDIOS_PORT", String.valueOf(Config.port()));
