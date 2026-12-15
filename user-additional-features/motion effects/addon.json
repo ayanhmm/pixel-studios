@@ -1,0 +1,16 @@
+{
+  "id": "motion-effects",
+  "name": "Motion effects",
+  "what": "Text and motion effects for scenes: letters that come in one by one, lines drawn on like a pen, shapes that melt into other shapes, and curves that text and cast members travel along and turn with. Each effect is a folder of its own in user-accessible-functionalities/, adds its settings to the blocks it works on, and is listed in Catalog → Templates → Motion effects. Self-built, after ideas from Anime.js (MIT); time-driven, so every export comes out the same.",
+  "holds": "user-accessible-functionalities",
+  "scripts": [
+    "core/timing.js",
+    "core/geometry.js",
+    "core/registry.js",
+    "page/catalog-tab.js",
+    "page/motion-effects.js"
+  ],
+  "styles": [
+    "page/motion-effects.css"
+  ]
+}

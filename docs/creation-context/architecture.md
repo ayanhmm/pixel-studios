@@ -77,3 +77,14 @@ The drawing desk's ready-made shapes are files in its own folder (`user-readymad
 
 - **3D player add-ons (2026-12-09):** the 3D player's addon.json has `"holds": "user-accessible-features"`; inside it `movement maker/` (id `movement-maker`, server `MovementMakerAddOn`), `prop maker/` (`prop-maker`, `PropMakerAddOn`, route `GET /api/prop-maker/recipes`) and `sculta prop maker/` (`sculta-prop-maker`, `ScultaPropMakerAddOn`, `GET /api/sculta-prop-maker/recipes`; GPL-3.0, imported by nothing outside its folder). The player's `page/prop-form.js` builds the Make a prop form from whichever engines registered in `ADDONS["3d-player"].propEngines` (`{id, label, recipes, build(recipe, values) → .glb}`); toolbar buttons register in `.tools`. A new prop is a new recipe JSON; no code.
 - **Make a 3D model menu (2026-12-10):** `M3D` in static/app.js (nodes with `kids` or `needs` + `run`); `openWithBack(back, open)` gives the next pop-up a ← Back. Prop engines may offer `fromShapes(shapes, name)`, `save(recipe)` and `holes` for Draw a prop (`3d player/page/prop-draw.js`). The character maker add-on is now nested in the 3D player; its start.sh and make-body.py paths go up four and three levels.
+
+**Add-on block settings and scene hooks (2026-12-15, for the Motion effects add-on, generic):** an add-on's `addon.json` may
+have `block_settings: {kind: [setting]}` (keys `fx_…`, types number, colour, select), listed in the add-ons' `order`. `AddOnData.blockSettings(kind, motion)` adds
+them to every block of that kind (except motions in a setting's `skip_motions`; worked out once per set of add-ons) (`Templates.block`, so `/state`, agents and the Settings tab see them, each with
+`addon` = its add-on's name) and `TemplateSettingsChecks` checks them; an `fx_` key no installed add-on knows is kept
+only as a plain value (number, text of 200 letters at most, true/false). On the page, `sceneTextFx` asks every `ADDONS[id].sceneText(ctx, part, info)` for big text and caption
+groups (letters, a wrap, more animations, whether the block's own motion stays), `sceneCastMotion` asks
+`ADDONS[id].castPath` for a cast path with `curve: "smooth"`, `ADDONS[id].castPathFields()` shows the path's two boxes,
+and `addOnTplTab(key, {icon, label, count, render})` adds a Catalog → Templates sub-tab. With no add-on, every scene is
+byte for byte what it was.
+

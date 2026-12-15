@@ -152,6 +152,23 @@ const textPos = (l) => { const x = Number.isFinite(l?.x) ? l.x : null, y = Numbe
   if (x == null && y == null) return "";
   return `${x != null ? `left:${(x - 44).toFixed(2)}%;right:auto;width:88%;` : ""}${y != null ? `top:${y.toFixed(2)}%;bottom:auto;translate:0 -50%;` : ""}`; };
 // big text
+// (2026-12-12) what installed add-ons do to a piece of text (the motion effects: letters one by one, a line drawn
+// on, a shape behind, a path to fly in along): each one's sceneText(ctx, part, info) → {inner?, words?, wrap?, anims?,
+// blockMotion?}. With none, or none that does anything, the text is drawn as before.
+function sceneTextFx(ctx, part, info) {
+  const out = { anims: [], wrap: (h) => h };
+  for (const a of Object.values(ADDONS)) {
+    if (!a.sceneText) continue;
+    const r = a.sceneText(ctx, part, info);
+    if (!r) continue;
+    if (r.inner != null) out.inner = r.inner;
+    if (r.words) out.words = r.words;
+    if (r.blockMotion === false) out.blockMotion = false;
+    if (r.wrap) { const w0 = out.wrap; out.wrap = (h) => r.wrap(w0(h)); }
+    out.anims.push(...(r.anims || []).filter(Boolean));
+  }
+  return out;
+}
 function sceneBigText(ctx) {
   const { content, bt, val, num, fontCss, A, anims, kf, id, EV, textAt } = ctx;
   const text = content.text || "";
@@ -161,8 +178,10 @@ function sceneBigText(ctx) {
     if (ctx.LY.text?.hide) return "";
     const d = num("big_text", "delay", 0.3), look = `${fontCss("big_text")};color:${val("big_text", "colour")};font-size:${num("big_text", "size", 6)}cqh;`;
     EV.text = d;
-    if (bt.motion === "lower-third") textHtml = `<div class="t lower" style="${look}${zt}background:${val("big_text", "bar")};${anims([A("t", "from{transform:translateX(-110%)}to{transform:none}", 0.6, 0.4, { easing: "cubic-bezier(.2,.8,.3,1)" })])}">${esc(text)}</div>`;
-    else {
+    if (bt.motion === "lower-third") {
+      const fx = sceneTextFx(ctx, "big_text", { text, start: 0.6, motion: bt.motion, lower: true });
+      textHtml = `<div class="t lower" style="${look}${zt}background:${val("big_text", "bar")};${anims([A("t", "from{transform:translateX(-110%)}to{transform:none}", 0.6, 0.4, { easing: "cubic-bezier(.2,.8,.3,1)" }), ...fx.anims])}">${fx.wrap(fx.inner ?? esc(text))}</div>`;
+    } else {
       const a = bt.motion === "fade" ? A("t", "from{opacity:0;transform:translateY(10%)}to{opacity:1;transform:none}", 0.8, d)
         : bt.motion === "punch" ? A("t", "0%{transform:scale(2.4);opacity:0}60%{transform:scale(.92);opacity:1}100%{transform:scale(1);opacity:1}", 0.6, 0.2) : "";
       // typewriter: letter by letter (whole letters, so a Hindi letter keeps its vowel signs), so text over several
@@ -174,7 +193,9 @@ function sceneBigText(ctx) {
         kf.push(`@keyframes ${id}-ty{from{opacity:0}to{opacity:1}}`);
         inner = letters.map((ch, i) => /\s/.test(ch) ? esc(ch) : `<i style="animation:${id}-ty .01s linear ${(0.3 + i * step).toFixed(3)}s both">${esc(ch)}</i>`).join("");
       }
-      textHtml = `<div class="t at-${textAt}" style="${look}${zt}${bt.motion === "punch" ? `-webkit-text-stroke:0.06em ${val("big_text", "outline")};paint-order:stroke fill;` : "text-shadow:0 0.06em 0.2em rgba(0,0,0,.55);"}${anims([a, ctx.CU("big_text", "bt")])}"><span>${inner}</span></div>`;
+      const fx = sceneTextFx(ctx, "big_text", { text, start: bt.motion === "punch" ? 0.2 : bt.motion === "type" ? 0.3 : d, motion: bt.motion });
+      if (fx.inner != null) inner = fx.inner;   // (an add-on's letters, instead of the typewriter's)
+      textHtml = `<div class="t at-${textAt}" style="${look}${zt}${bt.motion === "punch" ? `-webkit-text-stroke:0.06em ${val("big_text", "outline")};paint-order:stroke fill;` : "text-shadow:0 0.06em 0.2em rgba(0,0,0,.55);"}${anims([fx.blockMotion === false ? "" : a, ctx.CU("big_text", "bt"), ...fx.anims])}"><span>${fx.wrap(inner)}</span></div>`;
     }
   }
   return textHtml;
@@ -195,10 +216,11 @@ function sceneCaptions(ctx) {
     capHtml = `<div class="cap ${at}" style="${look}${zc}">${groups.map((g, gi) => {
       const st = g[0].start, en = gi + 1 < groups.length ? groups[gi + 1][0].start : D;
       const show = A(`g${gi}`, "0%,100%{opacity:1}", en - st, st, { easing: "linear", fill: "none" });
-      const inner = cap.motion === "words" ? g.map((w, wi) => `<span style="${anims([A(`w${gi}-${wi}`, `0%,100%{color:${val("captions", "highlight") || val("captions", "colour")}}`, w.end - w.start, w.start, { easing: "linear", fill: "none" })])}">${esc(w.word)}</span>`).join(" ")
-        : cap.motion === "karaoke" ? `<span class="k" style="--fill:${val("captions", "fill")};${anims([A(`k${gi}`, "from{background-size:0% 100%}to{background-size:100% 100%}", g.at(-1).end - st, st, { easing: "linear" })])}">${esc(g.map((w) => w.word).join(" "))}</span>`
-        : esc(g.map((w) => w.word).join(" "));
-      return `<div class="g" style="${anims([show])}">${inner}</div>`;
+      const fx = sceneTextFx(ctx, "captions", { words: g, start: st, end: en, mode: cap.motion, index: gi }), word = (w, wi) => fx.words?.[wi] ?? esc(w.word);   // (an add-on's letters)
+      const inner = cap.motion === "words" ? g.map((w, wi) => `<span style="${anims([A(`w${gi}-${wi}`, `0%,100%{color:${val("captions", "highlight") || val("captions", "colour")}}`, w.end - w.start, w.start, { easing: "linear", fill: "none" })])}">${word(w, wi)}</span>`).join(" ")
+        : cap.motion === "karaoke" ? `<span class="k" style="--fill:${val("captions", "fill")};${anims([A(`k${gi}`, "from{background-size:0% 100%}to{background-size:100% 100%}", g.at(-1).end - st, st, { easing: "linear" })])}">${g.map(word).join(" ")}</span>`
+        : g.map(word).join(" ");
+      return `<div class="g" style="${anims([show, ...fx.anims])}">${fx.wrap(inner)}</div>`;
     }).join("")}</div>`;
   }
   return capHtml;

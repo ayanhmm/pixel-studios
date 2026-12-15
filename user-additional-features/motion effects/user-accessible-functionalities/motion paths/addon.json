@@ -1,0 +1,14 @@
+{
+  "id": "motion-paths",
+  "name": "Motion paths",
+  "what": "Big text flies in along a curve (arc, wave, loop, swoop, zigzag or spiral), turned along the way, and lands in its place; a cast member's path can be one smooth curve that it turns along. Part of the motion effects add-on.",
+  "order": 40,
+  "scripts": ["page/motion-paths.js"],
+  "block_settings": {
+    "big_text": [
+      { "key": "fx_path", "label": "Flies in along", "type": "select", "default": "None", "options": ["None", "Arc", "Wave", "Loop", "Swoop in", "Zigzag", "Spiral in"], "skip_motions": ["none"] },
+      { "key": "fx_path_time", "label": "Flight takes", "type": "number", "default": 1.6, "min": 0.4, "max": 6, "step": 0.1, "unit": "s", "skip_motions": ["none"] },
+      { "key": "fx_path_turn", "label": "On the way it", "type": "select", "default": "Turns with it", "options": ["Turns with it", "Stays upright"], "skip_motions": ["none"] }
+    ]
+  }
+}

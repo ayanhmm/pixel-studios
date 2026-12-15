@@ -47,7 +47,8 @@ public final class TemplateServiceImpl implements TemplateService {
         String badName = TemplateBodyValidator.blockNameError(name);
         if (badName != null) return Resp.err(400, badName);
         Map<String, Object> values = new LinkedHashMap<>(mine != null ? U.map(mine.get(Keys.VALUES)) : U.obj());
-        if (mine == null) for (Map<String, Object> s : U.maps(from.get(Keys.SETTINGS))) values.put(U.str(s, Keys.KEY), s.get(Keys.DEFAULT));   // the copy starts as its source
+        Map<String, Object> fromVals = mine == null ? U.map(TemplateData.MY_BLOCKS.getOrDefault(U.str(from, Keys.ID), Map.of()).get(Keys.VALUES)) : Map.of();
+        if (mine == null) for (Map<String, Object> s : U.maps(from.get(Keys.SETTINGS))) if (!s.containsKey(Keys.ADDON) || fromVals.containsKey(U.str(s, Keys.KEY))) values.put(U.str(s, Keys.KEY), s.get(Keys.DEFAULT));   // the copy starts as its source (an add-on's setting only where the source set it, 2026-12-12)
         if (body.get(Keys.VALUES) != null) values.putAll(U.map(body.get(Keys.VALUES)));
         String bad = TemplateSettingsChecks.valuesError(base, values);
         if (bad != null) return Resp.err(400, bad);
