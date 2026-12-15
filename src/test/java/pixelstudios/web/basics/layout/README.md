@@ -7,6 +7,7 @@ Reads the source files so the `layout_guard` group can check the code's shape.
 - `Sources`: lists source files, their packages, what they use and how long they are.
 - `FeatureData`: finds a feature's DAO used by anyone else.
 - `SharedState`: finds a public static field that can be set again, or a collection others could change.
+- `AddOnIndependence`: finds an add-on's code naming a sibling add-on's folder, Java package or served files, or an `addon.json` that requires something (add-ons stay independent; only an add-on's own inner folders may need it).
 
 ## Depends on
 

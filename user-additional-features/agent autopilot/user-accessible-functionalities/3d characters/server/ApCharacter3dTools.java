@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Auto-pilot: 3D characters (2026-12-09, Ayan). One of Auto-pilot's groups of tools, in a folder of its own under the agent
+ * Auto-pilot: 3D characters (2026-12-09, owner). One of Auto-pilot's groups of tools, in a folder of its own under the agent
  * autopilot add-on's user-accessible-functionalities/. The parts list and a trial body are routes; saving needs the 3D
  * player's poster (drawn with WebGL), so it is a page job: an open Auto-pilot page saves it, or the hidden one the studio
  * opens by itself (ApPageRunner).
@@ -25,6 +25,7 @@ public final class ApCharacter3dTools extends ApTools.RoutePart {
             "description", "string", "What it shows, 20–2,000 characters: who it is, look, clothes, how it is meant to be used (required for a new one)", false, "tags", "array", "2–12 tags: character first, then what it is (girl, grandmother, village…), and 3d (required for a new one)", false, "aliases", "array", "Other names to find it by (optional)", false));
     static final List<ApTools.RouteTool> ROUTES = List.of(
         ApTools.rt("character_parts", "characters3d", "Read the 3D builder's parts", "The 3D character builder's parts: sliders, colours, clothes, hair, face shapes; what a spec may hold.", "GET", "3d-characters/catalog", null),
+        ApTools.rt("ornament_places", "characters3d", "Read where the worn props sat", "Where each saved 3D prop last sat on a character (places.<prop picture id>.spots.<spot>, a spot like head or wrist-l, with x y z rx ry rz size): copy those numbers into a spec's ornaments to wear it the same way on another character.", "GET", "3d-characters/ornament-places", null),
         ApTools.rt("try_3d_character", "characters3d", "Tried a 3D character", "Make a body from a spec to check it builds (nothing saved). Its answer is a .glb file, which can't be looked at: to see it, save it (save_3d_character), wait_for_page_jobs, then look_at_picture on the picture id.", "POST", "3d-characters/build", null, "spec", "object", "The builder's spec", true));
     @Override public List<ApTools.RouteTool> routes() { return ROUTES; }
     @Override public List<ApTools.Tool> tools() { List<ApTools.Tool> l = new ArrayList<>(super.tools()); l.add(SAVE); return l; }

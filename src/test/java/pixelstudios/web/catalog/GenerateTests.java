@@ -101,8 +101,37 @@ final class GenerateTests {
         J cv = cutimg.get("variants").byId(pcard.str("variant"));
         check(pcard.get("library").is(d.str("id")) && cv.get("transparent").isTrue() && cv.truthy("cutout_by") && cv.str("source").startsWith("background removal"), pcard, cutimg);
         videoCard(rid, cid, vsc);
+        hostileFiles(imgs);
         check(Calls.post(imgs + "/s-nope/generate", null) == 404);
         StandInModels.stopAndRemove(sc, vsc, cut);
+    }
+
+    /**
+     * (review 2026-12-11, 2026-12-15) A result's file is fetched only from the API's own server or over https from a public
+     * address, and a redirect is checked the same way: here the files are said to be on "localhost" (not the API's own
+     * 127.0.0.1) or sent there by a redirect, so none is fetched, each is one failed try, and the answer says why.
+     */
+    private static void hostileFiles(String imgs) {
+        J card = ok(imgs, J.obj("kind", "thing", "name", "Far away", "gen", J.obj("prompt", "moon", "via", "wikimedia-commons", "tries", 2, "on_fail", "fail")));
+        String url = imgs + "/" + card.str("id") + "/generate";
+        try {
+            FakeCommons.FILE_HOST = "localhost";
+            FakeCommons.SEEN.clear();
+            Http.Res r = Http.call("POST", url);
+            check(r.status() == 422 && r.error().contains("2 tried") && r.error().contains("secure (https)"), r);
+            check(FakeCommons.SEEN.stream().noneMatch(a -> a.startsWith("/files/")), FakeCommons.SEEN);
+            FakeCommons.FILE_HOST = null;
+            FakeCommons.REDIRECT = true;
+            FakeCommons.SEEN.clear();
+            r = Http.call("POST", url);
+            check(r.status() == 422 && r.error().contains("secure (https)"), r);
+            check(FakeCommons.SEEN.stream().anyMatch(a -> a.startsWith("/files/hop-")) && FakeCommons.SEEN.stream().noneMatch(a -> a.startsWith("/files/behind-")), FakeCommons.SEEN);
+        } finally {
+            FakeCommons.FILE_HOST = null;
+            FakeCommons.REDIRECT = false;
+        }
+        J ok = ok(url);   // and the stand-in's own files are still fetched
+        check(ok.get("passed").isTrue(), ok);
     }
 
     /** A video card, kept small and short; a scene's background names the card. */

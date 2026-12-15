@@ -88,7 +88,7 @@ function renderWatermarks() {
     : `<div class="no-agent"><p><b>${NO_WATERMARKS}</b></p><p class="muted">${WATERMARKS_DO}</p></div>`}</div>`;
   pageTabs();
 }
-// (2026-12-09, Ayan) Branding → 🖼 Thumbnails: the cover maker add-on's cover templates; without it, who to ask
+// (2026-12-09, owner) Branding → 🖼 Thumbnails: the cover maker add-on's cover templates; without it, who to ask
 function renderThumbnails() {
   const cm = installed("cover-maker") ? addOn("cover-maker") : null;
   if (cm?.thumbs) { cm.thumbs($("#main")).then(() => pageTabs(), () => pageTabs()); pageTabs(); return; }

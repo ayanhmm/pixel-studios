@@ -95,6 +95,72 @@ public final class AddOnData {
         for (AddOns.AddOn a : AddOns.ON.values()) if (a.server() != null && a.server().isUpload(method, parts)) return true;
         return false;
     }
+    /** (2026-12-12) What an add-on's settings on a block are called: a key that starts with this. A template or scene
+     *  keeps such a value, unchecked, while no installed add-on knows it (the studio draws it as before). */
+    public static final String SETTING_PREFIX = "fx_";
+    /** The settings the installed add-ons add to a kind of block (the motion effects' letters on big text…): each one's
+     *  addon.json "block_settings": {kind: [setting like a block's own: key (fx_…), label, type, default, min, max, step,
+     *  unit, options, skip_motions]}, in the add-ons' "order" (a number; without one, after, as loaded). Each copy names
+     *  its add-on (addon) for the Settings tab. A key a block or an earlier add-on has already: left out. Only number,
+     *  colour and select settings, with an fx_ key. skip_motions: the block motions it's left off (on "none", where
+     *  nothing is drawn, an effect does nothing). Worked out once per set of add-ons loaded (read-only copies). */
+    public static List<Map<String, Object>> blockSettings(String kind) { return cached().byKind.getOrDefault(kind, List.of()); }
+    /** The same for one block: those its motion (a block's "motion") isn't skipped for. */
+    public static List<Map<String, Object>> blockSettings(String kind, String motion) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Map<String, Object> s : blockSettings(kind)) if (!U.list(s.get(Keys.SKIP_MOTIONS)).contains(motion)) out.add(s);
+        return out;
+    }
+    /** Whether an installed add-on adds this setting to some kind of block. */
+    public static boolean knowsSetting(String key) { return cached().keys.contains(key); }
+    /** A block's settings with the installed add-ons' for its kind and motion after them (those it has already left out). */
+    public static List<Object> withBlockSettings(String kind, String motion, List<Map<String, Object>> own) {
+        List<Object> out = new ArrayList<>(own);
+        java.util.Set<String> keys = new java.util.HashSet<>();
+        for (Map<String, Object> s : own) keys.add(U.str(s, Keys.KEY));
+        for (Map<String, Object> s : blockSettings(kind, motion)) if (!keys.contains(U.str(s, Keys.KEY))) out.add(s);
+        return out;
+    }
+    /** (code review 2026-12-15 #4) A value of an add-on's setting that no installed add-on knows is kept unchecked, but only
+     *  as a plain value: a number, a short text or true/false. Its problem, or null. */
+    public static String unknownSettingError(Object v) {
+        if (v instanceof Number || v instanceof Boolean) return null;
+        if (v instanceof String t) return t.length() <= 200 ? null : "is too long (an add-on's setting is at most 200 letters)";
+        return "must be a number, a short text or true/false";
+    }
+
+    private record SettingsCache(List<AddOns.AddOn> of, Map<String, List<Map<String, Object>>> byKind, java.util.Set<String> keys) {}
+    private static volatile SettingsCache settingsCache = new SettingsCache(List.of(), Map.of(), java.util.Set.of());
+    /** (code review 2026-12-15 #11) the add-ons' block settings, worked out again only when the add-ons loaded change. */
+    private static SettingsCache cached() {
+        List<AddOns.AddOn> now = new ArrayList<>(AddOns.ON.values());
+        SettingsCache c = settingsCache;
+        boolean same = now.size() == c.of().size();
+        for (int i = 0; same && i < now.size(); i++) same = now.get(i) == c.of().get(i);
+        if (same) return c;
+        Map<String, List<Map<String, Object>>> byKind = new LinkedHashMap<>();
+        java.util.Set<String> keys = new java.util.HashSet<>();
+        List<AddOns.AddOn> ons = new ArrayList<>(now);
+        ons.sort(java.util.Comparator.comparingDouble(a -> a.manifest().get(Keys.ORDER) instanceof Number n ? n.doubleValue() : 1000));   // its "order", else as loaded
+        for (AddOns.AddOn a : ons) {
+            if (a.problem() != null) continue;
+            for (Map.Entry<String, Object> kinds : U.map(a.manifest().get(Keys.BLOCK_SETTINGS)).entrySet()) {
+                List<Map<String, Object>> list = byKind.computeIfAbsent(kinds.getKey(), k -> new ArrayList<>());
+                for (Map<String, Object> s : U.maps(kinds.getValue())) {
+                    String key = U.str(s, Keys.KEY);
+                    keys.add(key);
+                    if (!key.matches(SETTING_PREFIX + "[a-z0-9_]{1,40}") || !List.of("number", "colour", "select").contains(U.str(s, Keys.TYPE)) || list.stream().anyMatch(x -> U.str(x, Keys.KEY).equals(key))) continue;
+                    Map<String, Object> copy = new LinkedHashMap<>(s);
+                    copy.put(Keys.ADDON, a.name());
+                    list.add(java.util.Collections.unmodifiableMap(copy));
+                }
+            }
+        }
+        byKind.replaceAll((k, v) -> List.copyOf(v));
+        c = new SettingsCache(List.copyOf(now), Map.copyOf(byKind), java.util.Set.copyOf(keys));
+        settingsCache = c;
+        return c;
+    }
     /** For the page: each one, its scripts and styles to load. */
     public static List<Object> out() {
         List<Object> out = new ArrayList<>();
@@ -103,6 +169,7 @@ public final class AddOnData {
             for (Object s : U.list(a.manifest().get(Keys.SCRIPTS))) scripts.add("/addons/" + a.id() + "/" + s);
             for (Object s : U.list(a.manifest().get(Keys.STYLES))) styles.add("/addons/" + a.id() + "/" + s);
             Map<String, Object> o = U.obj(Keys.ID, a.id(), Keys.NAME, a.name(), Keys.FOLDER, AddOnFolders.dir().relativize(a.folder()).toString(), Keys.WHAT, U.str(a.manifest(), Keys.WHAT), Keys.SCRIPTS, scripts, Keys.STYLES, styles);
+            if (a.manifest().get(Keys.BLOCK_SETTINGS) instanceof Map<?, ?> bs && !bs.isEmpty()) o.put(Keys.BLOCK_SETTINGS, bs);   // (what it adds to blocks: agents read it here)
             if (a.problem() != null) o.put(Keys.PROBLEM, a.problem());
             out.add(o);
         }

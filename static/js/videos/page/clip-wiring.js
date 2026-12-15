@@ -168,7 +168,7 @@ function wireClipPictures(k) {
   });
 }
 // its voice: who speaks, making it here, playing it, its lines
-// (2026-12-08, Ayan: "clip-level voice: several audios, each with a start") More voice pieces after the scene's voice:
+// (2026-12-08, owner: "clip-level voice: several audios, each with a start") More voice pieces after the scene's voice:
 // each one of your audios (Catalog → Audios), starting after the one before (plus a gap) or at a moment of the scene
 // (plus seconds), with what it says (its words are timed once, so the captions and the mouth follow it). Saved at once.
 const VM_MAX = 5;
@@ -177,7 +177,7 @@ const VM_MAX = 5;
 const voiceChain = (c) => { let end = c.voice?.duration ? c.voice.duration + 0.15 : 0;
   return (c.voice_more || []).map((x) => { const off = Number(x.offset) || 0, at = Math.max(0, x.start === "start" ? off : end + Math.max(0, off)); end = at + (Number(x.duration) || 0); return { audio: x.audio, at: Math.round(at * 100) / 100 }; }); };
 const voiceMoreList = (c) => (c.voice_more || []).map(({ audio, start, offset, text }) => ({ audio, start, ...(offset ? { offset } : {}), ...(text ? { text } : {}) }));
-// (2026-12-08, Ayan: "each of the voices have all 3: ✨ Generate, Upload and Voiceover") how each piece gets its audio,
+// (2026-12-08, owner: "each of the voices have all 3: ✨ Generate, Upload and Voiceover") how each piece gets its audio,
 // like the scene's own voice: VM_WAY[clip:k] is the way shown under it (not saved); VM_DRAFT[clip] a piece being added
 // that has no audio yet (a row with its words and the three ways; saved once one of them gives it its audio)
 const VM_WAY = {}, VM_DRAFT = {};

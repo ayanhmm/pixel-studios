@@ -8,10 +8,11 @@ Fast tests of the add-on's files, checks and services. No studio is started; the
 - `AutopilotDaoTest`: chat files and the script inbox's files.
 - `AutopilotValidatorsTest`: settings, providers, keys, chat names, scripts.
 - `AutopilotServicesTest`: a provider's keys, the script inbox, a chat that isn't there.
+- `AutopilotFixesUnitTest`: word stems, tags, the same-name check, which warnings hold a build, the check before done, variants, Stop's signal, trimming old answers, the chat list's cache.
 
 ## Depends on
 
-The add-on's `api`, `dao`, `validation`, `service`; `testsupport.helpers`.
+The add-on's `api`, `dao`, `validation`, `service`, `tools`, `chat`; `testsupport.helpers`.
 
 ## Used by
 

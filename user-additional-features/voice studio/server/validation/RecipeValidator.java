@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * 🔊 Sound effects from recipes (2026-12-09, asked by Ayan: "can we have an option to add code pieces or something in the
+ * 🔊 Sound effects from recipes (2026-12-09, asked by the owner: "can we have an option to add code pieces or something in the
  * voice studio to create sound effects?"; he chose recipes over pasted code): a sound effect is a short list of layers,
  * plain settings the studio checks and then renders itself, so nothing anyone pastes ever runs. Like the music beds it is
  * Java only, no samples, no AI model; the same recipe always gives the same sound (noise is drawn from the recipe's seed).

@@ -4,4 +4,4 @@
 - `reel-wiring.js`: its buttons
 - `clip-wiring.js`: a clip's edits and pictures
 - `clip-voice.js`: voice, making, crop
-- `cards.js`: cards, template list
+- `cards.js`: cards, template list, Add from catalog

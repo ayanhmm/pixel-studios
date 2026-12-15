@@ -1,4 +1,4 @@
-// ---- Explainer blocks → Chart (2026-12-13, Ayan): a bar chart whose bars grow one by one, a line chart that draws
+// ---- Explainer blocks → Chart (2026-12-13, the owner): a bar chart whose bars grow one by one, a line chart that draws
 // itself point by point, or one big number that counts up. Each value can come at a moment of the scene (the word that
 // says it), else one after another. Drawn in HTML and SVG; ideas from Chart.js and D3 (both MIT), none of their code.
 const XB_CHART_KINDS = { bar: "Bars", line: "Line", number: "Big number" };

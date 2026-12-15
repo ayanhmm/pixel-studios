@@ -39,6 +39,9 @@ final class FilmEditorOwnChecks {
         J ex = ok(base + "/export", J.obj());
         check(Math.abs(ex.dbl("duration") - 2.5) < 0.15, ex);
         Media.checkSpec(ctx.data.resolve(ex.str("file")), 1920, 1080);
+        // (review 2026-12-11 #10) a second export (the same second or minute) keeps its own file; the first stays
+        J ex2 = ok(base + "/export", J.obj());
+        check(!ex2.str("file").equals(ex.str("file")) && java.nio.file.Files.isRegularFile(ctx.data.resolve(ex.str("file"))) && java.nio.file.Files.isRegularFile(ctx.data.resolve(ex2.str("file"))), ex.str("file"), ex2.str("file"));
         Api.delete(base);
         st = Support.status(base);
         check(st == 404);

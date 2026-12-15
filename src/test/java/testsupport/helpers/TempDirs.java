@@ -11,7 +11,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 
-/** Temporary folders (Ayan, 2026-12-09: the disk filled up with old test folders). */
+/** Temporary folders (owner, 2026-12-09: the disk filled up with old test folders). */
 public final class TempDirs {
     private TempDirs() {}
 

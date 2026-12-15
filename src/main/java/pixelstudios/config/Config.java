@@ -24,7 +24,7 @@ public final class Config {
     /** Built-in files in src/main/resources/: lists of choices, and the examples copied in on the first start. */
     private static Path options, seed;
     private static int port;
-    /** (2026-12-03, Ayan) One add-on on its own (its start.sh: "voice-studio", "drawing-desk"): its user-data/ keeps only
+    /** (2026-12-03, owner) One add-on on its own (its start.sh: "voice-studio", "drawing-desk"): its user-data/ keeps only
      *  what that tool uses, so no example projects, captions, guides or instructions, and none of the studio's own jobs. */
     private static String toolName = "";
     public static boolean tool() { return !toolName.isEmpty(); }

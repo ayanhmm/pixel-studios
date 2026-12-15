@@ -13,10 +13,6 @@
 .wd-ol-i .muted { font-size: 11px; }
 @media (max-width: 760px) { .wd-main { grid-template-columns: 1fr; } .wd-outline { max-height: 120px; } }
 
-/* ===== Local models as cards; the full card in a pop-up (2026-11-28) ===== */
-.lm-tile .lm-tile-ic { font-size: 34px; line-height: 1; margin: 4px 0 2px; }
-.lm-tile .st-used.err { color: var(--bad); }
-.lm-pop .lm-card { border: 0; padding: 0; background: transparent; }
 
 /* ===== The project page as tabs (2026-11-28) ===== */
 .pj-tabs { border: 1px solid var(--line); border-radius: 12px 12px 0 0; margin-bottom: -1px; }
@@ -38,7 +34,4 @@
 .tp-tick { cursor: pointer; }
 .tp-tick input { margin: 0; width: auto; }
 
-/* ===== The local model pop-up: a header and tabs (2026-11-28) ===== */
-.lm-pop .lm-head { padding-right: 36px; }
-.lm-tabs { margin: 12px 0 10px; border-radius: 10px 10px 0 0; }
 

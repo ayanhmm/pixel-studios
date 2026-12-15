@@ -100,7 +100,7 @@ async function binDialog(keep = {}) {
 // ------------------------------------------------------------ Export & import (⚙ ▾): a backup zip in user-data/work/exports/
 // Projects with their videos, the extras they use, and (only if ticked, with a passphrase) the sign-ins of every
 // Instagram account and YouTube channel, sealed so the zip alone can't be read. Importing only adds; nothing is replaced.
-// Export as one file (2026-12-09, Ayan): a project, or one video, with its pictures, voices and settings, as the same zip
+// Export as one file (2026-12-09, owner): a project, or one video, with its pictures, voices and settings, as the same zip
 // ⚙ ▾ → Export & import makes (so Import brings it back on another Mac). Sign-ins never go in.
 async function exportOneFile(what, label, btn) {
   if (btn) btn.disabled = true;

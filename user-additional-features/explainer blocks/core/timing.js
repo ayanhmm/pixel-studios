@@ -1,4 +1,4 @@
-// ---- Explainer blocks: timing (2026-12-13, Ayan). A scene is drawn as HTML and CSS with no scripts, and the renderer
+// ---- Explainer blocks: timing (2026-12-13, the owner). A scene is drawn as HTML and CSS with no scripts, and the renderer
 // asks for any frame on its own, so every movement of a block is an @keyframes timed from the scene's start: the same
 // time always gives the same frame. Times are seconds from the scene's start; a block's moments come from the scene's
 // own (its start, its words…) as ctx.at gives them.

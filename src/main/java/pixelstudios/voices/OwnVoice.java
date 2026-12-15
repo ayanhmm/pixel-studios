@@ -4,7 +4,8 @@ import pixelstudios.util.Keys;
 import pixelstudios.util.Probe;
 import pixelstudios.store.Records;
 import pixelstudios.http.Resp;
-import pixelstudios.ai.ModelRunner;
+import pixelstudios.ai.ModelRole;
+import pixelstudios.ai.Models;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.MediaStore;
 import pixelstudios.store.Bin;
@@ -46,9 +47,9 @@ public final class OwnVoice {
         List<Object> words = null, heard = null;
         List<double[]> sp = SpeechAlign.speech(wav, dur);   // where it speaks, from the sound itself
         Map<String, Object> tm = VoiceTiming.timingModel(pick);
-        if (tm != null && ModelRunner.ensure(U.str(tm, Keys.ID)) == null) {
-            HttpResponse<byte[]> r = VoiceTiming.post(tm, "/timings", Files.readAllBytes(wav), "audio/wav", Map.of("X-Language", lang));
-            ModelRunner.used(U.str(tm, Keys.ID));
+        if (tm != null && Models.ensure(U.str(tm, Keys.ID)) == null) {
+            HttpResponse<byte[]> r = VoiceTiming.post(tm, ModelRole.TIMING, Files.readAllBytes(wav), "audio/wav", Map.of("X-Language", lang));
+            Models.used(U.str(tm, Keys.ID));
             if (r.statusCode() == 200) heard = SpeechAlign.cleanHeard(U.list(U.map(Json.parse(new String(r.body(), StandardCharsets.UTF_8))).get(Keys.WORDS)));
         }
         if (!text.isBlank()) words = alignOwn(text, heard == null ? List.of() : heard, dur, sp);
@@ -58,7 +59,7 @@ public final class OwnVoice {
             Map<String, Object> was = Store.AUDIO.get(U.str(U.map(clip.get(Keys.VOICE)), Keys.AUDIO));
             if (was != null) {   // the voice it had goes to Recently deleted
                 Store.removeAudio(U.str(was, Keys.ID));
-                Bin.put(Keys.AUDIO, U.str(was, Keys.NAME), java.util.Arrays.asList(Bin.ud(U.str(was, Keys.FILE)), Library.audioDir().resolve(U.str(was, Keys.ID) + ".json")), U.obj(Keys.ID, U.str(was, Keys.ID)));
+                Bin.put(Keys.AUDIO, U.str(was, Keys.NAME), java.util.Arrays.asList(Bin.ud(U.str(was, Keys.FILE)), pixelstudios.lipsync.MouthCache.fileFor(Bin.ud(U.str(was, Keys.FILE))), Library.audioDir().resolve(U.str(was, Keys.ID) + ".json")), U.obj(Keys.ID, U.str(was, Keys.ID)));
                 StoreChanges.touch(Library.audioDir().resolve(U.str(was, Keys.ID) + ".json"));
             }
             Map<String, Object> a = MediaStore.keepAudio(wav, name, "voice", tags, (source.equals("upload") ? "Uploaded" : "Recorded in the voice studio") + " for “" + U.str(reel, Keys.TITLE) + "”");
@@ -95,7 +96,7 @@ public final class OwnVoice {
      *  evenly. With nothing heard: spread over the whole voice. */
     static List<Object> alignOwn(String text, List<Object> heard, double dur) { return alignOwn(text, heard, dur, null); }
     /** (2026-12-02) speech: where the voice speaks ({start, end} stretches, from its silences). When the model heard most
-     *  of that speech, its timings are used as above; when it heard little of it (Ayan's clip: whisper stopped after 2 s
+     *  of that speech, its timings are used as above; when it heard little of it (owner's clip: whisper stopped after 2 s
      *  of an 8.7 s recording, so every word was squeezed into those 2 s), the words are laid over the speech itself,
      *  by length, so each stretch of talking gets its share and silences stay silent. */
     static List<Object> alignOwn(String text, List<Object> heard, double dur, List<double[]> speech) {

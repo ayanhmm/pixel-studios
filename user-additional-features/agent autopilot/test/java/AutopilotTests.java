@@ -50,8 +50,11 @@ final class AutopilotTests {
         severalKeys(p);
         geminiShape(p, first);
         AutopilotMaking.makingAVideo();
+        AutopilotWarnings.warnings();
         AutopilotRules.Made made = AutopilotRules.rulesAndReviews(p.gem());
         AutopilotCatalog.catalogAndDrafts(made.cid(), made.still());
+        AutopilotFixes.fixes(made.cid());
+        AutopilotMeaning.byMeaning(ctx, made.cid());
         AutopilotLimits.cardsAndLimits(made.cid(), made.loc2(), p);
     }
 

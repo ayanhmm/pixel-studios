@@ -16,18 +16,16 @@ function cardsPanel(kind, items, opts = {}) {
         <span class="grow"></span><button type="button" class="mini-btn ${K.p}-del" data-tip="${K.delTip}" aria-label="Remove">${ICON.cross}</button></div></div>`).join("")}
       ${K.addCard}</div></div>`;
 }
-// ＋ From your images: one of your images (Catalog → Images) becomes one of a video's or project's images, its kind
-// from its tags (character, place or thing; else a thing). path: reels/<rid>/images or projects/<pid>/images.
+// ＋ From your images: one of your images (Catalog → Images) becomes one of a video's or project's images, filled in from it
+// (2026-12-15: its name, description as notes, kind from its tags, and its picture: the server does it, as Add from catalog).
+// path: reels/<rid>/images or projects/<pid>/images.
 async function addFromImages(path, whose) {
-  const got = await pickImage({ title: `Add one of your images to ${whose}` }), id = pickParts(got).id;
-  const im = id && imageOf(id);
+  const got = await pickImage({ title: `Add one of your images to ${whose}` }), pk = pickParts(got);
+  const im = pk.id && imageOf(pk.id);
   if (!im) return;
-  const kind = ["character", "place", "thing"].find((k) => (im.tags || []).includes(k)) || (im.rig ? "character" : "thing");
   let sid = "";
-  act(`Added “${short(im.name)}” to ${whose}`, async () => {
-    const x = await call("POST", path, { kind, name: String(im.name || "Image").slice(0, 60), notes: "" }); sid = x.id;
-    await call("POST", `${path}/${sid}/image?${fromImageQ(got)}`, {});
-  }, () => call("DELETE", `${path}/${sid}`)).then(() => toast(`“${im.name}” added as a ${kind}: change it in its card if that's wrong`)).catch(() => {});
+  act(`Added “${short(im.name)}” to ${whose}`, async () => { sid = (await call("POST", path, { from_image: pk.id, ...(pk.variant ? { variant: pk.variant } : {}) })).id; },
+    () => call("DELETE", `${path}/${sid}`)).then(() => toast(`“${im.name}” added: change it in its card if that's wrong`)).catch(() => {});
 }
 function splitPoint(t) {   // the sentence break nearest the middle, else the space nearest it
   const mid = t.length / 2, cuts = [...t.matchAll(/[.!?;]\s+|\n+|,\s+then\s+/g)].map((m) => m.index + m[0].length);

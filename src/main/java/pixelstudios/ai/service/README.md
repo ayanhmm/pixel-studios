@@ -9,7 +9,6 @@ The work behind each interface in `ai.api`.
 - `GenerateServiceImpl`: a card's file got from a prompt.
 - `ReviewServiceImpl`: a video's reviews and their comments.
 - `IdeaServiceImpl`: ideas and their pictures.
-- `LocalModelServiceImpl`: the entries of locally hosted models, and starting, stopping and testing them.
 
 ## Depends on
 

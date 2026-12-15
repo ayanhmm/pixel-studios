@@ -110,7 +110,7 @@ public final class FilmReelDocument {
             }
         Map<String, Object> eff = Records.effective(project, reel);
         double voiceVol = eff.get(Keys.VOICE_VOLUME) instanceof Number n ? n.doubleValue() : 100;
-        // (2026-12-08, Ayan: "film editor should show all the voices") the voices are put in here, every one (a voice
+        // (2026-12-08, owner: "film editor should show all the voices") the voices are put in here, every one (a voice
         // used twice is shown twice), with the pieces after a scene's own voice; the sound effects and music as Compile mixes them
         Map<String, Object> sound = AudioMix.withBackground(AudioMix.withSfx(AudioMix.audioFor(project, reel), ready, parts), reel);
         double clipVol = sound == null || sound.get(Keys.CLIP_VOLUME) == null ? 100 : U.num(sound, Keys.CLIP_VOLUME);

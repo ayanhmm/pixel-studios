@@ -82,7 +82,7 @@ def t_page_checks(ctx):
 
 
 def t_tool_only(ctx):
-    """2026-12-03 (Ayan): an add-on on its own (start.sh: PIXEL_STUDIOS_TOOL) keeps only what it uses in its user-data/:
+    """2026-12-03 (owner): an add-on on its own (start.sh: PIXEL_STUDIOS_TOOL) keeps only what it uses in its user-data/:
     settings at start; a saved voice adds media/ and versions/; no example projects, captions, guides or downloads/."""
     port = 8784
     if call_on(port, "GET", "/api/state")[0] != 0:

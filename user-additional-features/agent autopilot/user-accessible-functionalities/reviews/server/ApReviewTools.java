@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Auto-pilot: reviews (2026-12-09, Ayan: "Review mode: leave comments pinned to a time on the video or its clips. Auto-pilot
+ * Auto-pilot: reviews (2026-12-09, owner: "Review mode: leave comments pinned to a time on the video or its clips. Auto-pilot
  * can be told to fix all open comments ... once the agent fixes something it marks 'picked by agent', and once the user
  * approves, he marks 'resolved', so the agent will not pick that issue on the next pass").
  * One of Auto-pilot's groups of tools. The agent reads the open reviews, fixes each with the other tools (change_scene,

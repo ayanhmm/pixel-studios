@@ -124,7 +124,7 @@ def t_project_import(ctx):
 
 
 def t_member_delete(ctx):
-    """2026-12-08 (Ayan: delete a character or thing in Staging → Layers, and nothing left pointing at it): the page
+    """2026-12-08 (owner: delete a character or thing in Staging → Layers, and nothing left pointing at it): the page
     renumbers and sends the cast without it; on Save the studio makes anything still naming a character or thing the
     cast doesn't have (or an action it doesn't have) start when the scene starts (its seconds kept), for a template's
     actions, sounds and camera and a scene's own ones and voice pieces; a scene's layers, looks and variants of one
@@ -181,7 +181,7 @@ def t_member_delete(ctx):
 
 
 def t_step_names(ctx):
-    """2026-12-08 (Ayan, item 9): each step of a movement can be named ("wind up"); the name is kept and shown in the
+    """2026-12-08 (owner, item 9): each step of a movement can be named ("wind up"); the name is kept and shown in the
     Step dropdown. A blank name, a non-text name or one over 40 characters is refused; steps without a name play as before."""
     m = ok("/api/movements", {"name": "TEST step names", "steps": [{"name": "wind up", "part": "head", "kind": "nod"}, {"part": "head", "kind": "nod"}]})
     try:
@@ -197,7 +197,7 @@ def t_step_names(ctx):
 
 
 def t_to_project(ctx):
-    """(2026-12-08, Ayan) ⇪ Add to project on a video's own card (images, videos, BG elements): it moves to the project,
+    """(2026-12-08, owner) ⇪ Add to project on a video's own card (images, videos, BG elements): it moves to the project,
     keeps its id so the video's scenes still use it (an image card's own picture moves into the project's folder); a name
     the project already has is asked about: 409 until clash is "use" (scenes switch to the project's) or "both" ("Name (2)")."""
     SQ = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#c63"/></svg>'

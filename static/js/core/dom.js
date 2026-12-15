@@ -17,9 +17,13 @@ const CONN_GROUPS = [
   ["image", "Image based", "images", [["images", "generation", "Generation", "images", "", "images"], ["score-sites", "scoring", "Scoring", "scoring", "image", "scoring"],
     ["bg-sites", "background-removal", "Background removal", "background-removal", "image", "background-removal"]]],
   ["audio", "Audio based", "audio", [["audio", "generation", "Generation", "audio", "", "audio"], ["cap-sites", "captions", "Captions", "captions", "", "captions"],
-    ["score-audio", "scoring", "Scoring", "scoring", "audio", "scoring"]]]];   // (add-ons add groups of their own: addOnConnGroup)
+    ["score-audio", "scoring", "Scoring", "scoring", "audio", "scoring"]]],
+  // (2026-12-13, the owner: no disappearing features) AI agents → Semantic index is always there: without the semantic search
+  // add-on it says to ask the administrator. Agent autopilot puts its Providers in front (addOnConnGroup).
+  ["agents", "AI agents", "ai-agents", [["semantic-index", "semantic-index", "Semantic index", "semantic-index", "", "semantic-index",
+    { render: () => renderSemanticIndex(), list: () => (S.local_models || []).filter((x) => x.show_in === "semantic-index") }]]]];   // (add-ons add groups of their own: addOnConnGroup)
 const CONN_PAGE = {};
-CONN_GROUPS.forEach(([g, gl, gic, subs]) => subs.forEach(([pg, sub, l, kind, medium, ic]) => { CONN_PAGE[pg] = { group: g, groupLabel: gl, groupIcon: gic, sub, label: l, kind, medium, icon: ic }; }));
+CONN_GROUPS.forEach(([g, gl, gic, subs]) => subs.forEach(([pg, sub, l, kind, medium, ic, fns = {}]) => { CONN_PAGE[pg] = { group: g, groupLabel: gl, groupIcon: gic, sub, label: l, kind, medium, icon: ic, render: fns.render, list: fns.list }; }));
 const CONN_ADDR = Object.fromEntries(Object.entries(CONN_PAGE).map(([pg, x]) => [pg, `${x.group}/${x.sub}`]));
 const ADDR_CONN = { ...Object.fromEntries(Object.entries(CONN_ADDR).map(([k, v]) => [v, k])),
   video: "sites", clipping: "clip-sites", captions: "cap-sites", audio: "audio", images: "images", image: "images", scoring: "score-sites", "background-removal": "bg-sites", render: "render-sites" };   // older addresses

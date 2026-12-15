@@ -33,7 +33,7 @@ async function vsSave(fd) {
 }
 
 // ---- A voice card's effects (Projects → Voices, a video's Setup → Voice): the studio's Clean and Voice tabs
-// (2026-12-02, Ayan) a voice card's studio effects, in a few words
+// (2026-12-02, owner) a voice card's studio effects, in a few words
 const vsFxSummary = (fx) => fx ? vsSummary({ clean: fx.clean || {}, voice: { ...VS_VOICE0, ...(fx.voice || {}) }, preset: fx.preset || "" }).replace("as recorded", "none") : "none";
 // only what differs from "as made" is kept (null: no effects)
 function tidyEffects(p) {

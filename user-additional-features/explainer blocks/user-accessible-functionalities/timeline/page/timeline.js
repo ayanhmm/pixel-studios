@@ -1,4 +1,4 @@
-// ---- Explainer blocks → Timeline (2026-12-13, Ayan): 2 to 8 dated points along a line that draws itself; each point
+// ---- Explainer blocks → Timeline (2026-12-13, the owner): 2 to 8 dated points along a line that draws itself; each point
 // pops in with its date and label in turn (at its own moment, or one after another), and when there are more than fit
 // (4), the line slides along so the newest point stays in view.
 const XB_TL_VIEW = 4;

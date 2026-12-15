@@ -17,7 +17,7 @@ The studio is in good shape for a single-person, local tool. It builds cleanly w
 **Checked by hand (on a scratch copy of your data, port 8790, never the real studio):** finding 1 (edited an example project, restarted: the edit was gone); 2 (a crafted colour broke out of the page's markup and created a real element); 4 (a refused template save renamed the template anyway); 10 (a request from another local port was accepted, one from an outside website refused); 12 (a site id `../../proof-site` wrote a file outside its folder); 16 (an emoji cut at 60 characters makes Java refuse the file path); 20e (a valid thing size gives a false warning); 23 (a guide title with a line break planted a fake rule in the agents' instructions file). Proof files were removed afterwards.
 
 ## Fixed (2026-12-02)
-Ayan asked for 1–8. All eight are fixed and not committed; `python3 tests/api_test.py`: **87 of 87 groups pass** (two new
+The owner asked for 1–8. All eight are fixed and not committed; `python3 tests/api_test.py`: **87 of 87 groups pass** (two new
 groups: `review_fixes` for 2, 4 and 8, `examples_kept` for 1, which fails with the old check and passes with the fix).
 - **1:** `Store.seedDefaults` puts the example projects in once (settings flag `project_examples`), only into an empty
   `work/projects/`. **38 done too (2026-12-02):** more was lost than the report said: the resets began around
@@ -48,7 +48,7 @@ groups: `review_fixes` for 2, 4 and 8, `examples_kept` for 1, which fails with t
   Recently deleted with automatic replacements.
 
 ### Fixed: 9–16 (2026-12-02)
-Ayan: "fix 9–16 from the review". Not committed; `python3 tests/api_test.py`: **89 of 89 groups pass** (new:
+The owner: "fix 9–16 from the review". Not committed; `python3 tests/api_test.py`: **89 of 89 groups pass** (new:
 `review_fixes_2` for 9, 10, 12, 16; `damaged_scene` for 15).
 - **9:** `U.webUrl` keeps only http(s) addresses from Openverse (landing, licence, creator) and Commons (landing, licence);
   the page's `safeHref()` is used for all 17 links built from data (only http(s), mailto, /…, #…; else "#").
@@ -71,8 +71,8 @@ Ayan: "fix 9–16 from the review". Not committed; `python3 tests/api_test.py`: 
   videos, voices, readable names, originals, Commons and generated names).
 
 ### Fixed: 17–24 (2026-12-02)
-Ayan: "fix 17–24 from the review". Not committed. New test group `review_fixes_3` (17, 19, 20 a/b/d/e/h, 21, 22, 23).
-`golden_f2`'s answers captured again with Ayan's yes, in a full run (they depend on the groups before them): the
+The owner: "fix 17–24 from the review". Not committed. New test group `review_fixes_3` (17, 19, 20 a/b/d/e/h, 21, 22, 23).
+`golden_f2`'s answers captured again with the owner's yes, in a full run (they depend on the groups before them): the
 changes are the intended ones ("at most 30", the new 200-scene wording, a 4th named character kept). **90 of 90 pass.**
 Found on the way: saved versions of one second were ordered by their random suffix, so fix 15's "latest version" could
 pick an older one (the `damaged_scene` test failed once); versions are now ordered by stamp, then by when their
@@ -100,7 +100,7 @@ content was written (`Store.VERSION_ORDER`), for picking and for pruning.
 - **24:** transparency checks read each picture as it arrives and stop at 3 MB (thumbnail) or 6 MB (file).
 
 ### Fixed: 25–32 (2026-12-02)
-Ayan: "fix 25–32 from the review". Commit 97a95fd. Full suite 90/90; the page fixes checked in a scratch studio.
+The owner: "fix 25–32 from the review". Commit 97a95fd. Full suite 90/90; the page fixes checked in a scratch studio.
 - **25:** left-menu entries can be reached with Tab and opened with Enter or Space (`role="link"`, the open one
   `aria-current`); anything acting as a button or link (cards) opens with Enter or Space; a button showing only a sign
   (↶, ⇆, a picture) is named by its tooltip, and a label is tied to the control after it, wherever the page draws them
@@ -122,7 +122,7 @@ Ayan: "fix 25–32 from the review". Commit 97a95fd. Full suite 90/90; the page 
   escapes them.
 
 ### Fixed: 33–37 (2026-12-02)
-Ayan: "fix all remaining from the review". Commit 1d31955. Full suite 92/92 (new groups `review_fixes_4`, `page_checks`).
+The owner: "fix all remaining from the review". Commit 1d31955. Full suite 92/92 (new groups `review_fixes_4`, `page_checks`).
 Every finding of this review is now fixed.
 - **33:** an upload that breaks off removes its part at once, and parts left by a stop are cleared at start; JSON nested
   over 200 deep is "Bad JSON" (was a crash); a Recently deleted restore is all or nothing (a failed move puts the moved

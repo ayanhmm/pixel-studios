@@ -1,4 +1,4 @@
-// ---- Explainer blocks → Map (2026-12-13, Ayan): a map of where the pins are, its land drawn from outlines kept in
+// ---- Explainer blocks → Map (2026-12-13, the owner): a map of where the pins are, its land drawn from outlines kept in
 // user-data/explainer-blocks/maps/ (Natural Earth's, public domain: put there once by the guide's steps, never
 // downloaded by the studio), with up to 8 pins popping in with their labels and, if asked, a route drawn from pin to
 // pin. The view fits the pins. Without outline files it draws the lines of latitude and longitude only.

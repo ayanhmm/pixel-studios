@@ -8,16 +8,16 @@ Talks to AI models and tools, and holds what is made with their help: pictures f
 - `CardGenerationImpl`: what the Catalog asks of `Generate`.
 - `Cutout`: remove a picture's background.
 - `Scores`: how well a picture, sound or video matches its description.
-- `LocalModels`: tools and models running on this Mac.
-- `ModelRunner`: starts, stops and checks a model.
-- `ModelTests`: the Test button for a model.
+- `Embedders`: the embedder role's question (texts in, numbers out: `POST /embed`), asked through `Models`, and its Test.
+- `ModelRole`: the kinds of model (voice, timing, render, image, score, cutout…) and what each is asked; add a role here.
+- `Models`: the common way to ask a model running on this Mac: find one for a role, ask it, mark it used. The models themselves are the locally hosted models add-on (`user-additional-features/locally hosted models/`, reached through `AddOns.ModelHost`); without it `Models` says "Locally hosted models cannot connect. Ask the administrator." (`NO_MODELS`).
 - `Ideas`: the Idea Board's notes.
 - `IdeaFilesImpl`: where an idea's record is, for other features (`api.IdeaFiles`).
 - `Reviews`: comments pinned to a time in a video.
 
 ## Depends on
 
-`addons`, `ai.api`, `catalog`, `config`, `http`, `store`, `store.dao`, `util`.
+`addons`, `ai.api`, `catalog`, `catalog.api`, `config`, `http`, `store`, `store.dao`, `util`.
 
 ## Used by
 
@@ -25,6 +25,6 @@ Talks to AI models and tools, and holds what is made with their help: pictures f
 
 ## Tests
 
-`src/test/java/pixelstudios/web/catalog/` (`GenerateTests`, `IdeasTests`, `MediaDetailsTests` for background removal and scores), `src/test/java/pixelstudios/web/videos/` (`VideoReviewsTests`) and `src/test/java/pixelstudios/web/connections/` (`LocalModelsTests` and the other `Local…Tests`).
+`src/test/java/pixelstudios/web/catalog/` (`GenerateTests`, `IdeasTests`, `MediaDetailsTests` for background removal and scores), `src/test/java/pixelstudios/web/videos/` (`VideoReviewsTests`) and `src/test/java/pixelstudios/web/connections/` (`LocalModelsTests` and the other `Local…Tests`; the add-on's unit test is in its `test/java/unit/`).
 
 Sub-packages: `api` (interfaces), `validation` (checks of requests), `service` (what each request does).

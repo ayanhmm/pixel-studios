@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * The map block's outlines (2026-12-13, Ayan): GeoJSON files the owner puts in user-data/explainer-blocks/maps/ once,
+ * The map block's outlines (2026-12-13, the owner): GeoJSON files the owner puts in user-data/explainer-blocks/maps/ once,
  * by the guide's steps (Natural Earth's countries, states…; the studio downloads nothing). Lists them for the block's
  * form and lets the page fetch them; the map is then drawn into the scene as plain SVG, so a render needs no file.
  */

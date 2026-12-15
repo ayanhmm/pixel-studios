@@ -1,0 +1,47 @@
+// ---- The semantic search add-on's page part: Connections → AI agents → Semantic index (the tab is the studio's own,
+// semantic-index.js; this fills it). Which embedder reads the Catalog, how far it has got, Rebuild, and what is read.
+(() => {
+  const SI = { st: null, at: 0, loading: false, timer: 0 };
+  const onTab = () => view.page === "semantic-index";
+  async function load() {
+    if (SI.loading) return;
+    SI.loading = true;
+    try { const r = await fetch("/api/semantic-index"); if (r.ok) { SI.st = await r.json(); SI.at = Date.now(); } }
+    catch { /* the studio didn't answer: the page says so on its own */ }
+    finally { SI.loading = false; }
+    if (onTab() && !$("#modal").open) page();
+  }
+  const kindWord = { images: "pictures", audio: "sounds", videos: "videos" };
+  function page() {
+    if (!SI.st || Date.now() - SI.at > 4000) { if (!SI.st) { $("#main").innerHTML = `<div class="card"><h2>Semantic index</h2><div class="empty">Loading…</div></div>`; pageTabs(); } load(); if (!SI.st) return; }
+    const st = SI.st, ls = st.last_sync || {}, pct = st.total ? Math.round(100 * st.indexed / st.total) : 100;
+    const opts = [`<option value="" ${st.provider ? "" : "selected"}>Off: search by words</option>`, ...(st.embedders || []).map((e) => `<option value="${esc(e.id)}" ${e.id === st.provider ? "selected" : ""}>🧭 ${esc(e.name)} (on this Mac)</option>`)];
+    if (st.provider && !st.ready) opts.push(`<option value="${esc(st.provider)}" selected>⚠ an embedder that was removed</option>`);
+    $("#main").innerHTML = `<div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Semantic index</h2>${help("Search the Catalog by what things mean. The embedder you choose reads each picture's, sound's and video's name, description, other names and tags once, and again only when one changes; a deleted one is dropped. A search's words are read the same way and the closest things come first, with how close they are. Catalog's By meaning and Auto-pilot's Catalog search use it; with it off, they search by words.")}</div></div>
+        <div class="muted">What Catalog's <b>By meaning</b> and Auto-pilot's Catalog search use to find things by what they mean.</div>
+        <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">
+          <div><label>Embedder ${help("The model that reads the Catalog. Add one on this Mac under Locally hosted below (role: Embedder). Online embedders come later. Each embedder keeps its own index, so switching back doesn't read everything again.")}</label><select id="si-provider">${opts.join("")}</select></div>
+          <button type="button" class="ghost small" id="si-rebuild" ${st.ready ? "" : "disabled"} data-tip="Forget what was read and read everything again">↻ Rebuild</button></div>
+        ${st.problem ? `<div class="err" style="margin-top:8px">⚠ The last check didn't work: ${esc(st.problem)}</div>` : ""}
+        ${st.provider ? `<div style="margin-top:12px"><div class="row between"><b>${st.indexed} of ${st.total} read</b><span class="muted" style="font-size:12px">${st.syncing ? "reading…" : ls.at ? `last change ${esc(ls.at)}: ${ls.added || 0} added, ${ls.changed || 0} changed, ${ls.removed || 0} dropped` : "not read yet"}</span></div>
+          <div class="si-bar" style="height:6px;border-radius:3px;background:var(--line,#ddd);margin:6px 0"><div style="height:100%;width:${pct}%;border-radius:3px;background:var(--accent,#7b4fe0)"></div></div>
+          <div class="muted" style="font-size:12px">${Object.entries(st.by_kind || {}).map(([k, v]) => `${esc(kindWord[k] || k)}: ${v.indexed} of ${v.total}`).join(" · ")}${st.dims ? ` · ${st.dims} numbers each` : ""}</div></div>`
+        : `<div class="muted" style="font-size:12px;margin-top:10px">Off: searches go by words. ${(st.embedders || []).length ? "Choose an embedder above to search by meaning." : "Add an embedder under Locally hosted below, then choose it above."}</div>`}
+        <div class="side-title" style="margin-top:14px">What it reads</div><div class="muted" style="font-size:12px">${esc(st.reads || "")}</div>
+        <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:10px;align-items:flex-end">
+          <div><label>Lowest match ${help("Matches less alike than this aren't shown (0 to 1).")}</label><input id="si-min" type="number" min="0" max="1" step="0.05" value="${esc(st.min_score)}" style="width:80px"></div>
+          <div><label>Close match ${help("From this score a match is close enough to use as it is: Auto-pilot uses it rather than making a near copy (0 to 1).")}</label><input id="si-close" type="number" min="0" max="1" step="0.05" value="${esc(st.close_score)}" style="width:80px"></div></div></div>
+      <div class="card">${connLocalSection("semantic-index")}</div>`;
+    pageTabs();
+    connWireLocal("semantic-index");
+    const save = (body) => call("POST", "semantic-index", body).then((d) => { SI.st = d; SI.at = Date.now(); if (onTab()) page(); }).catch(() => {});
+    $("#si-provider").onchange = (e) => save({ provider: e.target.value });
+    $("#si-rebuild").onclick = () => { if (confirm("Read every picture, sound and video again with this embedder?")) call("POST", "semantic-index/rebuild").then((d) => { SI.st = d; SI.at = Date.now(); if (onTab()) page(); }).catch(() => {}); };
+    const scores = () => { const lo = Number($("#si-min").value), hi = Number($("#si-close").value); if (lo >= 0 && hi <= 1 && lo <= hi) save({ min_score: lo, close_score: hi }); else toast("Lowest match must be 0 to 1 and not above Close match."); };
+    $("#si-min").onchange = scores; $("#si-close").onchange = scores;
+    clearTimeout(SI.timer);
+    if (st.syncing || (st.ready && st.indexed < st.total)) SI.timer = setTimeout(() => { SI.at = 0; if (onTab() && !$("#modal").open) page(); }, 2500);   // while it reads, the count goes up
+  }
+  Object.assign(ADDONS["semantic-search"] ||= {}, { indexPage: page, status: () => SI.st });
+  if (onTab()) render();
+})();

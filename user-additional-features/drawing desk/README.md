@@ -23,7 +23,7 @@ moving parts, movements and variants are the studio's own); only drawing and cha
 `./start.sh` runs Pixel Studios on a private data folder (this folder's own `user-data/`) and opens just the desk's page
 at <http://127.0.0.1:8792/addon/drawing-desk?alone=1> (`./start.sh 8800` for another port; `NO_OPEN=1` not to open the
 browser), with movements and scene previews. ⬇ SVG on a drawing saves it as a file. This folder must sit directly in
-`user-additional-features/`. (There's no double-click page any more: Ayan, 2026-12-03, "standalone via start.sh only".)
+`user-additional-features/`. (There's no double-click page any more: The owner, 2026-12-03, "standalone via start.sh only".)
 
 **What its `user-data/` keeps** (2026-12-03): only what this tool uses: `settings/`, and once you save, `media/` (your drawings, in `media/images/`)
 and `versions/` (each saved file's earlier versions). `start.sh` starts the studio in tool-only mode
@@ -44,7 +44,7 @@ The **?** beside *Ready-made shapes* on the desk says the same in short.
 | `animals.json` | characters and objects | animal wings, torsos, heads, tails, legs |
 | `hero-looks.json` | characters | the 2D Hero's pieces: five bodies (police uniform, leather jacket, field jacket and checked scarf, bare chest and wrestling shorts, open check shirt over vest), three hair and headwear pieces plus a red bandana, aviator shades, a thick moustache, sideburns |
 
-A pack is **one file**, `<pack name>.json` (Ayan, 2026-12-03: easy to hand around), with each shape's SVG written
+A pack is **one file**, `<pack name>.json` (owner, 2026-12-03: easy to hand around), with each shape's SVG written
 inside it:
 
 ```json
@@ -56,7 +56,7 @@ inside it:
 
 To share a pack, send its `.json` file; to add one, drop it into `user-readymade-shapes/`.
 
-**Index files** (2026-12-09, Ayan: "add index files with each pack so that this process becomes faster"): beside each pack the
+**Index files** (2026-12-09, owner: "add index files with each pack so that this process becomes faster"): beside each pack the
 studio keeps `<pack>.index.json`, a short list of its shapes without their SVG: per category its viewBox, per shape the layers
 it draws on and its colours. It's written again whenever the pack is newer, so a pack you add gets one by itself; you never
 need to edit or send one. A file ending `.index.json` is never read as a pack.
@@ -96,3 +96,6 @@ Ground and water for Build a scene; Expressions for ＋ Add expressions) just le
 
 ## Character sheet
 On the ★ default card of a jointed character (Catalog → Images → ✎ Edit → Variants), **🎭 Sheet** adds its expressions when it has none (movable face parts inside the one drawing, no copies), makes a **Side view** variant (tag “character sheet”) if it has none, and shows the sheet: As drawn, Happy, Sad, Angry and the side view. Show a look in a scene with a face movement or a cast action. Side view is made only for the studio's own body shape (200 × 400).
+
+## Mouth shapes (lip sync)
+2026-12-16: Ready-made shapes → **Mouth shapes** (all nine at once, or each of A to H and X), and on a character's board **Mouth shapes (for lip sync) → Make all mouth shapes from this mouth**, which builds the nine from the mouth you drew. See `page/mouth-shapes/README.md`.

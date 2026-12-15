@@ -1,4 +1,4 @@
-// ---- Explainer blocks: the list of blocks (2026-12-13, Ayan). Each block is an add-on of its own in
+// ---- Explainer blocks: the list of blocks (2026-12-13, the owner). Each block is an add-on of its own in
 // user-accessible-functionalities/<block>/ (its addon.json says what it is) whose page script calls xbRegister once.
 // Blocks never use each other; this file draws a scene's blocks in their order.
 //

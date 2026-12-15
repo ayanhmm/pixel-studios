@@ -139,7 +139,7 @@ public final class Model {
         return out;
     }
 
-    /** (2026-12-11, Ayan) Lip sync: each timed word of the scene's voice, and of its voice pieces, gets its mouth shapes
+    /** (2026-12-11, owner) Lip sync: each timed word of the scene's voice, and of its voice pieces, gets its mouth shapes
      *  (under "mouth"), worked out once and kept beside the voice's audio. Only the copy sent out has them. */
     private static void lipSync(Map<String, Object> out, Map<String, Object> vo) {
         String lang = U.truthy(vo, Keys.LANGUAGE) ? U.str(vo, Keys.LANGUAGE) : "hinglish";

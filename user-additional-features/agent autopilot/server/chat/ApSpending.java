@@ -16,7 +16,7 @@ public final class ApSpending {
 
     /**
      * May the router call this paid model now? The router asks just before each paid call it makes, so "Allow once" is
-     * used up here, by that one call, whether it then answers, fails or is rejected (Ayan's review 2026-12-11: once means
+     * used up here, by that one call, whether it then answers, fails or is rejected (owner's review 2026-12-11: once means
      * one paid call; a second paid model in the same turn asks again).
      */
     static boolean usePaid(Map<String, Object> c) {
@@ -64,7 +64,7 @@ public final class ApSpending {
         c.put(AutopilotKeys.MODEL_ID, U.str(r.pick().model(), Keys.ID));
     }
 
-    /** A token cap reached: stop (Ayan: per chat and per day, tokens or money; 0 = none). Money caps: moneyCap. */
+    /** A token cap reached: stop (owner: per chat and per day, tokens or money; 0 = none). Money caps: moneyCap. */
     static void capCheck(Map<String, Object> c) {
         ApChoices choices = ApChoices.load();
         Map<String, Object> u = U.map(c.get(AutopilotKeys.USAGE));

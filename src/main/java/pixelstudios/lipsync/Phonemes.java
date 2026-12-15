@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.zip.GZIPInputStream;
 
 /**
- * (2026-12-11, Ayan) The sounds of a spoken word, for the talking mouth: ARPAbet sounds without stress (AA, B, CH…).
+ * (2026-12-11, owner) The sounds of a spoken word, for the talking mouth: ARPAbet sounds without stress (AA, B, CH…).
  * English words come from the CMU pronouncing dictionary (src/main/resources/lipsync/cmudict.txt.gz: its first
  * pronunciation of each word, stress marks taken off; its licence is the LICENSE beside it). Hindi in Devanagari is
  * read by its spelling rules (the vowel every consonant carries unless a halant or a vowel sign says otherwise, dropped

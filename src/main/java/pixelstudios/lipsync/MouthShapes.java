@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * (2026-12-11, Ayan) A spoken word's mouth shapes, in time with the voice. The shapes are the nine of Rhubarb Lip Sync's
+ * (2026-12-11, owner) A spoken word's mouth shapes, in time with the voice. The shapes are the nine of Rhubarb Lip Sync's
  * scheme (MIT licence; only its naming is followed here, none of its code): A lips together (M, B, P), B slightly open
  * with the teeth together (most consonants, EE), C open (EH, AE), D wide open (AA), E slightly round (AO, ER), F puckered
  * (OO, W), G teeth on the lower lip (F, V), H the tongue up (L), X at rest (silence). A word's sounds share its time, a
@@ -26,7 +26,7 @@ public final class MouthShapes {
     /** The shortest a shape is shown; a shorter one is left out (one frame at 30 a second). */
     public static final double SHORTEST = 1.0 / 30;
     /** Bump this when the rules change, so the saved shapes are worked out again. */
-    public static final int VERSION = 1;
+    public static final int VERSION = 3;   // 3 (2026-12-15): the shapes end at the voice's last sound
     private static final Set<String> VOWELS = Set.of("AA", "AE", "AH", "AO", "AW", "AY", "EH", "ER", "EY", "IH", "IY", "OW", "OY", "UH", "UW");
 
     /** The shape (or two, for a vowel that glides) of one sound; "" for one shaped by the sound after it (HH). */
@@ -53,16 +53,24 @@ public final class MouthShapes {
     public static List<Map<String, Object>> word(List<String> sounds, double length) {
         List<String> shapes = new ArrayList<>();
         List<Integer> weight = new ArrayList<>();
+        List<Boolean> vowel = new ArrayList<>();   // each shape: that of a vowel (or half of a gliding one)?
         for (String s : sounds) {
             String[] sh = shapesOf(s);
             int w = VOWELS.contains(s) ? 2 : 1;
-            for (String x : sh) { shapes.add(x); weight.add(sh.length == 2 ? 1 : w); }
+            for (String x : sh) { shapes.add(x); weight.add(sh.length == 2 ? 1 : w); vowel.add(VOWELS.contains(s)); }
         }
-        if (shapes.isEmpty()) { shapes.addAll(List.of("C", "B")); weight.addAll(List.of(1, 1)); }
+        if (shapes.isEmpty()) { shapes.addAll(List.of("C", "B")); weight.addAll(List.of(1, 1)); vowel.addAll(List.of(false, false)); }
         for (int i = shapes.size() - 1; i >= 0; i--)   // an H sound takes the shape of what follows it (or before, at the end)
             if (shapes.get(i).isEmpty()) shapes.set(i, i + 1 < shapes.size() ? shapes.get(i + 1) : i > 0 ? shapes.get(i - 1) : "C");
         int total = weight.stream().mapToInt(Integer::intValue).sum();
         double len = Math.max(0, length), unit = len / Math.max(1, total), t = 0;
+        // (review 2026-12-15) a word too quick for every sound's shape to be seen is carried by its vowels' (a consonant's is
+        // left out): "pachchees" in 0.12 s was one closed-lips shape for the whole word, its vowels lost
+        if (unit < SHORTEST && vowel.contains(true)) {
+            for (int i = shapes.size() - 1; i >= 0; i--) if (!vowel.get(i)) { shapes.remove(i); weight.remove(i); vowel.remove(i); }
+            total = weight.stream().mapToInt(Integer::intValue).sum();
+            unit = len / Math.max(1, total);
+        }
         List<Map<String, Object>> out = new ArrayList<>();
         for (int i = 0; i < shapes.size(); i++) {
             double dur = unit * weight.get(i);
@@ -87,11 +95,19 @@ public final class MouthShapes {
 
     /** Timed words ({word, start, end}) with each one's shapes added under "mouth"; the list itself is left as it was. */
     public static List<Map<String, Object>> words(List<Map<String, Object>> words, String language, Map<String, String[]> dict) {
+        return words(words, language, dict, null);
+    }
+
+    /** The same, over each word's length of sound (seconds from its start, the audio's last sound) when it is given:
+     *  the shapes end there, and the word gets it under "mouth_len". A word with no sound at all gets no shapes. */
+    public static List<Map<String, Object>> words(List<Map<String, Object>> words, String language, Map<String, String[]> dict, double[] sound) {
         List<Map<String, Object>> out = new ArrayList<>();
-        for (Map<String, Object> w : words) {
-            Map<String, Object> copy = new LinkedHashMap<>(w);
+        for (int i = 0; i < words.size(); i++) {
+            Map<String, Object> w = words.get(i), copy = new LinkedHashMap<>(w);
             String said = U.truthy(w, Keys.WORD) ? U.str(w, Keys.WORD) : U.str(w, Keys.TEXT);
-            copy.put(Keys.MOUTH, word(Phonemes.of(said, language, dict), U.num(w, Keys.END) - U.num(w, Keys.START)));
+            double length = U.num(w, Keys.END) - U.num(w, Keys.START);
+            if (sound != null) { length = Math.min(length, sound[i]); copy.put(Keys.MOUTH_LEN, Math.round(length * 1000) / 1000.0); }
+            copy.put(Keys.MOUTH, length <= 0 ? List.of() : word(Phonemes.of(said, language, dict), length));
             out.add(copy);
         }
         return out;

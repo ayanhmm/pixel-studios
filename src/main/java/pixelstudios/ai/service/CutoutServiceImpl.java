@@ -2,8 +2,8 @@ package pixelstudios.ai.service;
 
 import pixelstudios.util.Keys;
 import pixelstudios.ai.Cutout;
-import pixelstudios.ai.ModelRunner;
-import pixelstudios.ai.ModelTests;
+import pixelstudios.ai.ModelRole;
+import pixelstudios.ai.Models;
 import pixelstudios.ai.api.CutoutService;
 import pixelstudios.catalog.Images;
 import pixelstudios.catalog.Library;
@@ -65,10 +65,11 @@ public final class CutoutServiceImpl implements CutoutService {
         Resp no = refusalOf(parent);
         if (no != null) return no;
         Map<String, Object> site = SiteData.allSites().get(via);
-        Map<String, Object> local = ModelRunner.entry(via);
+        Map<String, Object> local = Models.entry(via, ModelRole.CUTOUT);
+        if (site == null && local == null && !Models.installed() && via.startsWith("lm-")) return Resp.err(404, Models.NO_MODELS);   // (2026-12-13) a remover on this Mac, without the locally hosted models add-on
         if (site != null && "background-removal".equals(Config.siteKind(site)) && !Config.siteMedia(site).contains("image"))   // local models are among the sites too
             return Resp.err(400, U.str(site, Keys.NAME) + " removes the background of videos, not pictures: pick one from Connections → Image based → Background removal.");
-        if (local != null && U.str(local, Keys.ROLE).equals("cutout")) return removeHere(id, parent, local, via);
+        if (local != null) return removeHere(id, parent, local, via);
         if (site == null || !"background-removal".equals(Config.siteKind(site))) return Resp.err(400, "Pick a connection from Connections → Image based → Background removal.");
         synchronized (Store.LOCK) {
             if (Store.IMAGES.get(id) != parent) return GONE.get();
@@ -84,7 +85,7 @@ public final class CutoutServiceImpl implements CutoutService {
         if (U.str(parent, Keys.FILE).toLowerCase(Locale.ROOT).endsWith(".svg")) return Resp.err(400, "It's an SVG drawing: give its shapes no background in the drawing itself.");
         Path tmp = null;
         try {
-            byte[] png = ModelTests.callRole(via, "cutout", "/cutout", Files.readAllBytes(src), Cutout.mime(src), 180);
+            byte[] png = Models.call(via, ModelRole.CUTOUT, Files.readAllBytes(src), Cutout.mime(src), 180);
             if (!Boolean.TRUE.equals(Transparency.ofBytes(png))) return Resp.err(502, U.str(local, Keys.NAME) + " answered, but what came back still has its background.");
             tmp = Files.createTempFile("pixel-cutout-", ".png");
             Files.write(tmp, png);

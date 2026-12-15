@@ -1,6 +1,6 @@
-// ---- Add-ons (2026-12-03, Ayan): bigger tools in Pixel Studios/user-additional-features/<folder>, used when their
+// ---- Add-ons (2026-12-03, owner): bigger tools in Pixel Studios/user-additional-features/<folder>, used when their
 // folder is there (the studio reads them at start). Each one's page part registers what it offers in ADDONS; a button
-// for one that isn't installed says to contact the app administrator (2026-12-03, Ayan).
+// for one that isn't installed says to contact the app administrator (2026-12-03, owner).
 const ADDONS = {};   // id → what its page part offers, once its scripts have loaded
 const ADDON_INFO = {
   "voice-studio": { name: "Voice studio", folder: "voice studio", what: "record and edit voiceovers (takes, cleaning, voice changes, autotune, sound effects), make music beds and sound effects from recipes, edit any voice, and put a voice card's effects on the voices it makes" },
@@ -12,10 +12,13 @@ const ADDON_INFO = {
   "3d-characters": { name: "Pixel Studios 3D character maker", folder: "3d player/user-accessible-features/3d characters", what: "build 3D characters (body, face, outfit) from sliders, and keep each as a model the 3D player plays" },
   "cover-maker": { name: "Cover maker", folder: "cover maker", what: "make a video's YouTube thumbnail from its own frames, characters and title, laid out by cover templates (built in or your own), and save it as the video's thumbnail (undo brings the old one back)" },
   "explainer-blocks": { name: "Explainer blocks", folder: "explainer blocks", what: "quizzes, timelines, charts, comic panels, maps and Manim maths clips drawn into a scene and timed to its moments (its words, its start), set per scene with 📊 Explainer blocks… and listed in Catalog → Templates → Explainer blocks" },
+  "locally-hosted-models": { name: "Locally hosted models", folder: "locally hosted models", what: "add tools and models that run on this Mac (voices, word timing, a scene renderer, picture makers, scorers, background removers) to Connections, start, stop and test them, and use the hosts that come with the app" },
+  "motion-effects": { name: "Motion effects", folder: "motion effects", what: "letters that come in one by one, lines drawn on like a pen, shapes that melt into other shapes, and curves that text and cast members travel along, picked in a block's Settings tab" },
   "film-editor": { name: "Film editor", folder: "film editor", what: "edit a finished video on a timeline (post production): trim, split, move, fade and speed up its scenes, voices, sound effects and music, then export it as the Final video" },
+  "semantic-search": { name: "Semantic search", folder: "semantic search", what: "search the Catalog by what things mean, not only by the words in their names (“rain on a roof” finds a sound named “storm patter”), through an embedder chosen in Connections → AI agents → Semantic index; Auto-pilot's Catalog search uses it too" },
 };
 const addOn = (id) => ADDONS[id] || null;
-// (2026-12-09, Ayan: an add-on's screens and connections live in the add-on) what an add-on's page part adds to the
+// (2026-12-09, owner: an add-on's screens and connections live in the add-on) what an add-on's page part adds to the
 // studio's menus itself, so nothing of it is in this file: a page with a left-menu entry after Compiling, and a group of
 // sections in Connections. Called when its script loads; the page on screen is looked up again (its address may be one
 // of them). Without the add-on they simply aren't there.
@@ -26,9 +29,11 @@ function addOnPage(id, { label, icon, render }) {
   addOnReparse();
 }
 // [group, label, icon, [[page, address, label, kind, medium, icon, {render(), list()}]]]: list() gives the cards counted on its tabs
+// A group the studio already has (2026-12-13: AI agents, which the studio lists itself for its Semantic index tab) gets
+// the add-on's sections in front of its own.
 function addOnConnGroup([g, gl, gic, subs]) {
-  if (CONN_GROUPS.some(([x]) => x === g)) return;
-  CONN_GROUPS.push([g, gl, gic, subs]);
+  const had = CONN_GROUPS.find(([x]) => x === g);
+  if (had) { if (subs.some(([pg]) => CONN_PAGE[pg])) return; had[3].unshift(...subs); } else CONN_GROUPS.push([g, gl, gic, subs]);
   for (const [pg, sub, l, kind, medium, ic, fns = {}] of subs) {
     CONN_PAGE[pg] = { group: g, groupLabel: gl, groupIcon: gic, sub, label: l, kind, medium, icon: ic, render: fns.render, list: fns.list };
     CONN_ADDR[pg] = `${g}/${sub}`; ADDR_CONN[`${g}/${sub}`] = pg;
@@ -37,8 +42,12 @@ function addOnConnGroup([g, gl, gic, subs]) {
   }
   addOnReparse();
 }
+// (2026-12-12) a tab an add-on adds to Catalog → Templates, after Template blocks (the motion effects'):
+// key (its address: /catalog/<key>) → {icon, label, count(), render()}
+const TPL_ADDON_TABS = {};
+function addOnTplTab(key, tab) { TPL_ADDON_TABS[key] = tab; addOnReparse(); }
 function addOnReparse() { const v = parseHash(); if (v.page !== view.page || v.reelId !== view.reelId) view = v; }
-// (2026-12-13, Ayan: explainer blocks) what add-ons add to a scene, asked of every add-on in ADDONS: sceneSettings(r, c)
+// (2026-12-13, the owner: explainer blocks) what add-ons add to a scene, asked of every add-on in ADDONS: sceneSettings(r, c)
 // → settings added to the scene's (its own data, pictures as addresses); sceneReady(parts) → awaited before a scene is
 // made (files it needs, loaded once); and sceneLayer(ctx), drawn with the scene (scene-render/context.js). An add-on that
 // goes wrong leaves the scene as it was.
@@ -46,7 +55,7 @@ const addOnsEach = (fn) => Object.entries(ADDONS).map(([id, a]) => { try { retur
 const sceneAddOnSettings = (r, c) => Object.assign({}, ...addOnsEach((a) => a.sceneSettings?.(r, c)).filter(Boolean));
 const sceneAddOnsReady = (parts) => Promise.all(addOnsEach((a) => a.sceneReady?.(parts)).map((p) => Promise.resolve(p).catch(() => null)));
 const installed = (id) => (S.addons || []).some((a) => a.id === id && !a.problem);
-const ADDON_ASK = "Contact the app administrator to get it.";   // (2026-12-03, Ayan) what a missing add-on says: no folders or commands
+const ADDON_ASK = "Contact the app administrator to get it.";   // (2026-12-03, owner) what a missing add-on says: no folders or commands
 function needAddOn(id) {   // what it offers, or null after a pop-up saying who to ask for it
   if (ADDONS[id]) return ADDONS[id];
   const i = ADDON_INFO[id] || { name: id, folder: id, what: "" }, there = (S.addons || []).find((x) => x.id === id);
@@ -67,10 +76,14 @@ const ADDON_LOAD = { done: false };
 function loadAddOns() {   // once: each installed add-on's styles and scripts (after the studio's own)
   if (ADDON_LOAD.done || !S.addons) return;
   ADDON_LOAD.done = true;
-  for (const a of S.addons) {
-    if (a.problem) continue;
+  // scripts run in this order (a folder's own before the add-ons inside it); the page is drawn again once, when the
+  // last one has loaded (or failed), not after each (code review 2026-12-15 #15)
+  const ons = S.addons.filter((a) => !a.problem);
+  let left = ons.reduce((n, a) => n + (a.scripts || []).length, 0);
+  const one = () => { if (--left === 0) render(); };
+  for (const a of ons) {
     (a.styles || []).forEach((href) => document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href })));
-    (a.scripts || []).forEach((src) => document.body.append(Object.assign(document.createElement("script"), { src, async: false, onload: () => render() })));
+    (a.scripts || []).forEach((src) => document.body.append(Object.assign(document.createElement("script"), { src, async: false, onload: one, onerror: one })));
   }
 }
 async function refresh(force = false) {

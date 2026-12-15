@@ -1,5 +1,6 @@
 package pixelstudios.templates;
 
+import pixelstudios.addons.AddOnData;
 import java.util.function.BiConsumer;
 import pixelstudios.templates.api.TemplateKeys;
 import pixelstudios.util.Keys;
@@ -113,7 +114,7 @@ public final class Templates {
     public static Map<String, Object> block(String id) {
         load();
         Map<String, Object> b = builtinBlock(id);
-        if (b != null) { Map<String, Object> o = new LinkedHashMap<>(b); o.put(Keys.BUILTIN, true); return o; }
+        if (b != null) { Map<String, Object> o = new LinkedHashMap<>(b); o.put(Keys.BUILTIN, true); o.put(Keys.SETTINGS, AddOnData.withBlockSettings(U.str(b, Keys.KIND), U.str(b, Keys.MOTION), U.maps(b.get(Keys.SETTINGS)))); return o; }   // (with what installed add-ons add to its kind, 2026-12-12)
         Map<String, Object> mine = TemplateData.MY_BLOCKS.get(id);
         if (mine == null) return null;
         Map<String, Object> base = builtinBlock(U.str(mine, TemplateKeys.BASE));
@@ -123,8 +124,8 @@ public final class Templates {
         o.put(Keys.BUILTIN, false); o.put(Keys.CREATED, U.str(mine, Keys.CREATED));
         Map<String, Object> vals = U.map(mine.get(Keys.VALUES));
         List<Object> settings = new ArrayList<>();
-        for (Map<String, Object> s : U.maps(base.get(Keys.SETTINGS))) {
-            Map<String, Object> c = new LinkedHashMap<>(s);
+        for (Object so : AddOnData.withBlockSettings(U.str(base, Keys.KIND), U.str(base, Keys.MOTION), U.maps(base.get(Keys.SETTINGS)))) {
+            Map<String, Object> s = U.map(so), c = new LinkedHashMap<>(s);
             if (vals.containsKey(U.str(s, Keys.KEY))) c.put(Keys.DEFAULT, vals.get(U.str(s, Keys.KEY)));
             settings.add(c);
         }

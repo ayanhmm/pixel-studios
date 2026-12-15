@@ -1,4 +1,4 @@
-// ---- Explainer blocks → Comic panels (2026-12-13, Ayan): 2 to 4 panels (pictures of the video's or its project's
+// ---- Explainer blocks → Comic panels (2026-12-13, the owner): 2 to 4 panels (pictures of the video's or its project's
 // cards), each with a speech bubble and a caption, appearing in turn; the camera can move in to each panel as it comes
 // and back out at the end. The box is cut to its edge, so a panel zoomed in fills it.
 // The panels' places in a 100 × 100 box, by how many there are: [x, y, w, h].

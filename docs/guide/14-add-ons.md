@@ -27,6 +27,19 @@ no watermark** on its page, by its final video and where it's posted from, until
 none; a copy of such a video or clip says so too. A watermark waiting for a picture from your downloads keeps waiting.
 When the folder is back, those videos need a rebuild before they're posted or exported. See `watermarks/README.md`.
 
+**Locally hosted models** (`locally hosted models/`, 2026-12-13) is everything about models running on this Mac: the
+Locally hosted cards in Connections, starting, stopping and testing a model, the hosts that come with the app
+(`user-accessible-models/`, to copy into `user-data/models/`), the files Test sends (`samples/`) and the Local models
+chapter of this guide. The studio keeps only the common way to ask any model (`ModelRole` and `Models` in
+`src/main/java/pixelstudios/ai/`). Without the folder **Connections → Locally hosted** stays and says **"Locally hosted
+models cannot connect. Ask the administrator."**, its ＋ opens the same box, and making a voice, timing words, rendering a
+scene, or using a picture maker, scorer or background remover from this Mac stops with that message (Compile and
+Generate included). Your model folders (`user-data/models/`) and cards (`user-data/connections/local-models/`) stay, and
+work again as they were when the folder is back. See `locally hosted models/README.md`.
+
+**How to remove or put back locally hosted models:** stop the studio, move `user-additional-features/locally hosted models/`
+out of there, or back into that exact place, then start with `./run.sh`.
+
 **How to remove or put back watermarks:** stop the studio, move `user-additional-features/watermarks/` out of there, or
 back into that exact place, then start with `./run.sh`.
 
@@ -49,6 +62,19 @@ The five share `user-additional-features/addon-start.sh` (each folder's `start.s
 buttons that copy a message for an agent say **"Agent autopilot cannot connect"**, with what an agent can do with it (write scripts, make and change videos and projects, look after the library, plan, render, publish when asked) and **Ask the administrator** (the buttons in a short line).
 
 **Cover maker** (`cover maker/`, 2026-12-09) makes a video's YouTube thumbnail (1280×720) from its own frames, characters and title, laid out by a **cover template** (built in: Big title, Hero and title, Face-off, Bottom band, The whole cast; ＋ Save as my template keeps your own in `user-data/cover-maker/templates/`). Its second way, **🎬 From a scene template**, makes the cover from a still of one of the video's scenes, drawn by the studio's own scene drawing at a moment you pick (the whole scene with blurred sides for a vertical video, or filling the cover), the title on top. Open it from a video's **Branding → YouTube thumbnail → 🎨 Cover maker…**; **Use as the thumbnail** saves it as the video's thumbnail, and ↶ undo brings the old one back. Without the folder the button only says who to ask. On its own: `./start.sh` in its folder (port 8788), making a cover from pictures on this Mac and downloading it. See its README.
+
+**Semantic search** (`semantic search/`, 2026-12-13) finds Catalog pictures, sounds and videos by what they mean: "the sea" finds a picture described as "ocean waves on a beach". It needs an **embedder**, a locally hosted model with that role, so it also needs the **locally hosted models** add-on (see [Local models](08-local-models.md)); none ships with the studio yet. Choose it in **Connections → AI agents → Semantic index**, which shows how much of the Catalog is read, what it reads (each item's kind, name, description, other names and tags; never the files), the lowest score a result needs, the score that counts as a close match, and 🔄 Rebuild. Then **🧭 By meaning** beside the Catalog search box sorts closest first, and Auto-pilot's Catalog search finds by meaning too. A new item is read once, an edit reads only that item again and a delete drops it. The index is kept in `user-data/semantic-index/`, apart from `user-data/models/`. Without the folder the tab and the button stay and say who to ask, and the search goes by words. See its README.
+
+**Motion effects** (`motion effects/`, 2026-12-15) adds text and motion effects to scenes, one folder per effect in
+`motion effects/user-accessible-functionalities/`: **Letter by letter** (big text and captions come in one letter at a
+time: fade in, rise, drop, pop, blur in, spin or wave; Hindi conjuncts stay whole), **Drawn lines** (an underline,
+highlight, strike, box, circle or scribble drawn on like a pen), **Morph** (a shape behind big text that pops in and melts
+into another) and **Motion paths** (big text flies in along an arc, wave, loop, swoop, zigzag or spiral; a cast member's
+path can be a **Smooth curve** that it **Turns along the way** with). See them all, playing, in **Catalog → Templates →
+✦ Motion effects**; pick one in a big text or captions block's **Settings** tab, under the effect's name. Every setting
+starts at None, so nothing changes until you pick one. Without the folder (or one effect's folder) those settings and the
+tab are gone, scenes look as before, and templates keep the values for when it's back. Self-built after ideas from
+Anime.js (MIT); no code copied. See `motion effects/README.md`.
 
 **Open APIs** (the free online libraries, and the open APIs Connections lists for scoring, background removal and rendering) are add-ons too, all in **`user-additional-features/open apis/`**, with no
 window of their own. `open apis/` holds what every one needs (the search box); in `user-accessible-apis/` is one folder

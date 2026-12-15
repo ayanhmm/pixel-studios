@@ -1,4 +1,4 @@
-// ---- Explainer blocks: what the add-on offers the studio (2026-12-13, Ayan). The studio asks each add-on in ADDONS
+// ---- Explainer blocks: what the add-on offers the studio (2026-12-13, the owner). The studio asks each add-on in ADDONS
 // for sceneSettings (a scene's own blocks, read from the video's "explainers" field), sceneLayer (the blocks drawn
 // with the scene), sceneReady (a map's outlines read before a scene is made), edit (the scene's 📊 Explainer blocks…
 // pop-up), catalog (Catalog → Templates → Explainer blocks) and count. A scene without blocks is drawn as before.

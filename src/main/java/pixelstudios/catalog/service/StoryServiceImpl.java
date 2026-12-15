@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import pixelstudios.catalog.CatalogFill;
 import pixelstudios.catalog.CatalogNeeds;
 import pixelstudios.catalog.Story;
 import pixelstudios.catalog.api.StoryService;
@@ -45,17 +46,44 @@ public final class StoryServiceImpl implements StoryService {
         if (!id.isEmpty() && x == null) return Resp.err(404, "No such character or place.");
         if (x == null && items.size() >= Story.MAX) return Resp.err(400, "At most " + Story.MAX + " per video.");
         Map<String, Object> was = x == null ? U.obj() : x;
-        String name = body.containsKey(Keys.NAME) ? U.str(body, Keys.NAME).strip() : U.str(was, Keys.NAME);
-        String kind = body.containsKey(Keys.KIND) ? U.str(body, Keys.KIND) : x == null ? "character" : U.str(x, Keys.KIND);
+        // (2026-12-15) Add from catalog: from_image (a Catalog → Images id, with variant?) fills what the card leaves blank
+        // (its name, kind and notes) and links its picture; what was typed or already there is never replaced
+        String fromImage = U.str(body, Keys.FROM_IMAGE);
+        Map<String, Object> src = fromImage.isEmpty() ? null : Store.IMAGES.get(fromImage);
+        String variantWanted = U.str(body, Keys.VARIANT);
+        if (!fromImage.isEmpty()) {
+            if (src == null) return Resp.err(400, "There's no such picture in your images.");
+            String bad = pictureError(src, variantWanted);
+            if (bad != null) return Resp.err(400, bad);
+        }
+        String typedName = body.containsKey(Keys.NAME) ? U.str(body, Keys.NAME).strip() : U.str(was, Keys.NAME);
+        String name = typedName.isEmpty() && src != null ? CatalogFill.name(src) : typedName;
+        String kind = body.containsKey(Keys.KIND) ? U.str(body, Keys.KIND) : x != null ? U.str(x, Keys.KIND) : src != null ? CatalogFill.kind(src) : "character";
         String notes = body.containsKey(Keys.NOTES) ? U.str(body, Keys.NOTES) : U.str(was, Keys.NOTES);
+        if (notes.isBlank() && src != null) notes = CatalogFill.notes(src);
         String refused = CardValidator.error(name, kind, notes, body);
         if (refused != null) return Resp.err(400, refused);
+        boolean link = src != null && (x == null || U.str(x, Keys.IMAGE).isEmpty());   // a card with a picture keeps it
         if (x == null) { x = U.obj(Keys.ID, U.newId("s"), Keys.CREATED, U.stamp(), Keys.IMAGE, ""); items.add(x); }
         x.put(Keys.KIND, kind); x.put(Keys.NAME, name); x.put(Keys.NOTES, notes);
         if (body.containsKey(Keys.GEN)) { if (body.get(Keys.GEN) == null) x.remove(Keys.GEN); else x.put(Keys.GEN, CatalogNeeds.generation().cleanSpec(body.get(Keys.GEN), U.map(x.get(Keys.GEN)))); }
         reel.put(Keys.IMAGES, items);
         owner.save();
+        if (link) {
+            Map<String, String> query = new LinkedHashMap<>();
+            query.put(Keys.FROM_IMAGE, fromImage);
+            if (!variantWanted.isBlank()) query.put(Keys.VARIANT, variantWanted);
+            try { return setPicture(videoReel, project, x, query, U.obj(), null, ""); }
+            catch (IOException e) { return Resp.err(500, "The card was added, but its picture couldn't be copied: " + e.getMessage()); }
+        }
         return Resp.ok(Story.out(x));
+    }
+
+    /** Why a picture (and its variant, "" = the picture itself) can't be a card's picture; null when it can. */
+    private static String pictureError(Map<String, Object> img, String want) {
+        Map<String, Object> var = want.isBlank() ? null : Variants.find(img, want);
+        if (!want.isBlank() && var == null) return "“" + U.str(img, Keys.NAME) + "” has no variant '" + want + "'" + Variants.variantsHint(img) + ".";
+        return Files.isRegularFile(Config.ud().resolve(U.str(var != null ? var : img, Keys.FILE))) ? null : "That picture's file is missing.";
     }
 
     /** Into Recently deleted: the card, and its own picture (never one of the Catalog's). */

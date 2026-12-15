@@ -40,7 +40,7 @@ final class ToProjectTests {
     }
 
     /**
-     * (2026-12-08, Ayan) ⇪ Add to project on a video's own card (images, videos, BG elements): it moves to the project,
+     * (2026-12-08, owner) ⇪ Add to project on a video's own card (images, videos, BG elements): it moves to the project,
      * keeps its id so the video's scenes still use it (an image card's own picture moves into the project's folder); a name
      * the project already has is asked about: 409 until clash is "use" (scenes switch to the project's) or "both" ("Name (2)").
      */

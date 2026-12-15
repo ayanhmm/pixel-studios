@@ -1,7 +1,7 @@
 // 🎙 Voice studio: an add-on of Pixel Studios (2026-12-03). Loaded by the studio's page after its own scripts when this folder is
 // in Pixel Studios/user-additional-features/ (it uses the page's helpers: modal, call, $, esc…). On its own it's the same
 // page (start.sh runs a private studio showing only /addon/voice-studio). It registers what it offers in ADDONS["voice-studio"].
-// ------------------------------------------------------------ 🎙 Voice studio (2026-12-02, asked by Ayan)
+// ------------------------------------------------------------ 🎙 Voice studio (2026-12-02, asked by the owner)
 // Record a voice live, take after take, with the words in front of you (they scroll as you speak); bring in files or
 // Catalog audio too. Each take is trimmed, put in order (drag), given a gap after it and its own volume. Then: ✨ Clean
 // (cut silence, remove noise and rumble, a noise gate, de-ess, compress, level the loudness), 🎭 Voice (pitch and speed,
@@ -11,7 +11,7 @@
 // records (MediaRecorder); the server only converts and filters. Opened from a scene's Voice tab → 🎙 Voiceover, and
 // from Catalog → Audios → ＋ Add audio → 🎙 Voice studio.
 const VS = { st: null, hist: [], fut: [], tab: "clean", preview: null, previewKey: "", busy: false, opts: null, cursor: {}, mine: [], naming: null };
-// (2026-12-08, Ayan) your own voices: named settings of the Voice and Clean tabs (GET/POST/DELETE voice-studio/voices),
+// (2026-12-08, owner) your own voices: named settings of the Voice and Clean tabs (GET/POST/DELETE voice-studio/voices),
 // listed with the ready-made ones in the Voice tab's dropdown. Picking one copies its settings (changing it later changes
 // nothing already set). VS.naming: the name box under it ({mode: "new" | "rename", id}).
 async function vsLoadMine(root) {
@@ -56,7 +56,7 @@ function voiceStudio(opts) {
     VS.st.pieces = (opts.start || []).map((x) => { const a = x.audio && audioOf(x.audio); return a ? { audio: a.id, name: a.name.slice(0, 40), url: audUrl(a), duration: a.duration, from: 0, to: 0, gap: 0, volume: 100, ...vsNewSettings() } : null; }).filter(Boolean);
   }
   const tags0 = ["user recording", ...(opts.target ? ["voiceover"] : [])].join(", ");
-  // (2026-12-08, Ayan: "no option to add lyrics" on the studio on its own) not for a scene: the words are yours to type or
+  // (2026-12-08, owner: "no option to add lyrics" on the studio on its own) not for a scene: the words are yours to type or
   // paste (they scroll while you record, as a scene's narration does) and are kept with the voice, each word timed
   const lyr = !opts.target;
   modal(`<div class="vs">

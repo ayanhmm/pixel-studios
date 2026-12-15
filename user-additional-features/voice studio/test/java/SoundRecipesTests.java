@@ -39,7 +39,7 @@ final class SoundRecipesTests {
     private static J layers(Object... l) { return J.obj("layers", J.arr(l)); }
 
     /**
-     * 2026-12-09 (Ayan: "an option to add code pieces ... to create sound effects", he chose recipes): a sound effect is a
+     * 2026-12-09 (owner: "an option to add code pieces ... to create sound effects", he chose recipes): a sound effect is a
      * list of layers of plain settings, checked and rendered by the studio (nothing pasted ever runs); the same recipe
      * gives the same sound; saved as an effect with its recipe kept; the page and the docs say so.
      */

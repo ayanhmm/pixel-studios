@@ -14,7 +14,7 @@ const DOC_PAGES = {
   inbox: { title: "AI Scripts", file: "human", section: "AI Scripts", blurb: "How AI agents hand you scripts, and how you review them and make videos. Part of the guide in <code>docs/guide/</code>." },
   catalog: { title: "Connections", file: "human", section: ["Connections", "Config files", "Sound: music and voiceovers", "Openverse", "Captions: a captioned version"],
     blurb: "Connections' pages: video, clipping and caption sites, your audio and images, Openverse, and models on your own Mac. Part of the guide in <code>docs/guide/</code>." },
-  local: { title: "Local models", file: "human", section: "Local models", blurb: "Add tools and models that run on your own Mac: roles, the folder each model lives in, pixel-host.json, testing, and step-by-step setups for the ones on this Mac. Part of the guide in <code>docs/guide/</code>." },
+  local: { title: "Local models", file: "human", section: "Local models", blurb: "Add tools and models that run on your own Mac: roles, the folder each model lives in, pixel-host.json, testing, and step-by-step setups for the ones on this Mac. The guide of the locally hosted models add-on (<code>user-additional-features/locally hosted models/guide/</code>); without it, <code>docs/guide/08-local-models.md</code> says what is missing." },
   templates: { title: "Catalog: templates", file: "human", section: "Templates", blurb: "The Catalog section: how scenes the studio makes look and move: blocks, templates, what they need, and using them on projects, videos and scenes. Part of the guide in <code>docs/guide/</code>." },
 };
 // The guides, in the order of the row at the top of the page: [page, DOC_PAGES key, label, logo]. (Connect Instagram is
@@ -65,9 +65,9 @@ function mdToHtml(md) {
     if (h) { closeLists(); const html = inlineMd(h[2]); out.push(`<h${h[1].length} id="${headingId(html)}">${html}</h${h[1].length}>`); i++; continue; }
     if (/^---+\s*$/.test(line)) { closeLists(); out.push("<hr>"); i++; continue; }
     const img = line.match(/^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/);
-    if (img) {   // a picture, or a short screen recording (.mp4: plays only when you press play, like every video here)
+    if (img) {   // (pictures are written ../../static/guide/<file> so GitHub shows them; the studio serves them at /guide/<file>) a picture, or a short screen recording (.mp4: plays only when you press play, like every video here)
       closeLists();
-      const src = esc(img[2]), cap = img[1] ? `<figcaption>${inlineMd(img[1])}</figcaption>` : "";
+      const src = esc(img[2].replace(/^(\.\.\/)+static\/guide\//, "/guide/")), cap = img[1] ? `<figcaption>${inlineMd(img[1])}</figcaption>` : "";
       out.push(/\.mp4$/i.test(img[2])
         ? `<figure class="md-fig md-rec"><video src="${src}" poster="${src.replace(/\.mp4$/i, "-poster.jpg")}" controls muted playsinline preload="none"></video>${cap}</figure>`
         : `<figure class="md-fig"><a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${esc(img[1])}" loading="lazy"></a>${cap}</figure>`);
@@ -145,7 +145,7 @@ async function renderDocs(kind) {
     </div>
     ${kind === "agents" ? "" : `<div class="docs-layout">
       <nav class="doc-toc" id="doc-toc"></nav>
-      <article class="md doc-article" id="doc-body">${mdToHtml(doc.text)}</article>
+      <article class="md doc-article" id="doc-body">${doc.text.trim() ? mdToHtml(doc.text) : `<p class="muted">The guide files (<code>README.md</code> and <code>docs/guide/</code>) aren't in this copy of Pixel Studios.</p>`}</article>
     </div>`}`;
   $("#copy-handoff")?.addEventListener("click", () => copyToast(handoff, "Copied: paste it to your agent"));
   $("#copy-guide")?.addEventListener("click", () => copyToast(doc.text, "Whole guide copied"));
@@ -179,6 +179,14 @@ async function renderDocs(kind) {
     .map((h) => `<a href="#" data-to="${esc(h.id)}" class="${h.tagName === "H3" ? "sub" : ""}">${h.tagName === "H2" ? `<span class="toc-n">${++n2}</span>` : ""}<span>${esc(h.textContent)}</span></a>`).join("");   // (code review 2026-12-08 #46) a heading's words as text
   const markToc = () => $$("#doc-toc a").forEach((a) => { const d = document.getElementById(a.dataset.to)?.closest("details"); a.classList.toggle("open", !!d?.open && !a.classList.contains("sub")); });
   sections.forEach((s) => s.tagName === "DETAILS" && s.addEventListener("toggle", markToc));
+  $$("#doc-body a[href^='#']").forEach((a) => a.onclick = (e) => {   // a link in the text to another heading ("#auto-pilot-…", GitHub's address for it)
+    const h = document.getElementById("h-" + decodeURIComponent(a.getAttribute("href").slice(1)));
+    if (!h) return;   // not on this page (a page may show only some parts of the guide): left alone
+    e.preventDefault();
+    const d = h.closest("details");
+    if (d) d.open = true;
+    h.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   $$("[data-to]").forEach((a) => a.onclick = (e) => {   // open the part it's in, then go to it
     e.preventDefault();
     const h = document.getElementById(a.dataset.to), d = h?.closest("details");

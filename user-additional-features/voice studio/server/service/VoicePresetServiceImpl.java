@@ -14,7 +14,7 @@ import java.util.Map;
 
 /** The owner's own named voices. */
 public final class VoicePresetServiceImpl implements VoicePresetService {
-    // ---- (2026-12-08, Ayan: "allow user to add/rename custom voices with his own sliding settings") the owner's own
+    // ---- (2026-12-08, owner: "allow user to add/rename custom voices with his own sliding settings") the owner's own
     // voices: named settings of the Voice and Clean tabs, listed with the ready-made ones in the Voice tab's dropdown.
     // Picking one copies its settings onto the take (or a voice card's effects): changing or deleting it later changes
     // nothing already set. Kept in user-data/settings/voice-studio-voices.json (on its own: this folder's user-data/).

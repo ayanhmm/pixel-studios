@@ -8,6 +8,7 @@ Tests videos, clips, editing and the download watcher.
 - `ReelsTests`, `EditingTests`: groups `reels`; `editing`, `cuts`.
 - `ClipsTests`: groups `clip_names_and_duplicate`, `card_lengths`, `fit_fields`.
 - `ClippingTests`, `CoverFieldTests`: groups `clipping`, `cover_field`.
+- `WarningsTests`: group `video_warnings`.
 - `InboxTests`, `WatcherTests`: groups `inbox`, `watcher`.
 - `MediaTests`, `LimitsTests`, `StoryTests`: groups `media`, `limits`, `story`.
 - `VideoEditTests`: groups `refused_video_edit`, `reprocess_and_thumbnail`.

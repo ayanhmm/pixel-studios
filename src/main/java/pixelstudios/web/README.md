@@ -17,6 +17,7 @@ Takes each request, finds the route for it, and replies. A request goes `HttpDoo
 | `ApiState` | What the page reads about the whole studio. |
 | `ProjectRoutes`, `ToProjectRoutes`, `StoryRoutes` | Projects; a video's card moved to its project; a story's characters, places and things. |
 | `ReelRoutes`, `ClipRoutes`, `ThumbRoutes`, `CaptionRoutes`, `CaptionLibraryRoutes` | Videos, their clips, thumbnail, captioned version, and the caption library. |
+| `WarningRoutes` | `GET /reels/<id>/warnings`: a video's warnings that need no drawing. |
 | `BuildRoutes` | The build queue (outside the lock). |
 | `MediaRoutes`, `VariantRoutes`, `CatalogVideoRoutes`, `CardRoutes` | The Catalog's pictures and sounds, variants, videos, video cards. |
 | `MovementRoutes`, `PoseRoutes`, `AspectRoutes`, `TemplateRoutes` | Movements, poses, movable aspects, scene templates. |
@@ -25,6 +26,7 @@ Takes each request, finds the route for it, and replies. A request goes `HttpDoo
 | `ImportRoutes`, `BackupRoutes`, `BinRoutes` | Import and export, backups, Recently deleted. |
 | `IdeaRoutes`, `ReviewRoutes` | The Idea Board, a video's reviews. |
 | `CutoutRoutes`, `ScoreRoutes`, `GenerateRoutes` | Remove background, accuracy score, a file from a prompt (outside the lock). |
+| `CatalogSearchRoutes` | One search of the Catalog, by meaning or by words (`GET /catalog/search`, outside the lock). |
 | `SceneRoutes`, `LocalModelRoutes` | Making a scene and its voice; locally hosted models. |
 | `RateLimit` | How often one caller may ask, per minute (limits in `server.json`). |
 | `ReadCounts` | For the tests: how many files a request read. |

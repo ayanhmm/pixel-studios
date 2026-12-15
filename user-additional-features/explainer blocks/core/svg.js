@@ -1,4 +1,4 @@
-// ---- Explainer blocks: drawing helpers (2026-12-13, Ayan). Every block is drawn in a box of its own whose size is its
+// ---- Explainer blocks: drawing helpers (2026-12-13, the owner). Every block is drawn in a box of its own whose size is its
 // width (container-type:inline-size), so text sizes are in cqw of the box and a block looks the same at any size.
 
 // The looks a block can take: its panel and its text.

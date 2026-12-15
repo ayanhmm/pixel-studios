@@ -1,8 +1,8 @@
 package pixelstudios.ai.service;
 
 import pixelstudios.util.Keys;
-import pixelstudios.ai.ModelRunner;
-import pixelstudios.ai.ModelTests;
+import pixelstudios.ai.ModelRole;
+import pixelstudios.ai.Models;
 import pixelstudios.ai.Scores;
 import pixelstudios.ai.api.ScoreService;
 import pixelstudios.catalog.Library;
@@ -38,18 +38,19 @@ public final class ScoreServiceImpl implements ScoreService {
         synchronized (Store.LOCK) { item = store(kind).get(id); }
         if (item == null) return Resp.err(404, "Not found.");
         String title = U.str(item, Keys.NAME), description = U.str(item, Keys.DESCRIPTION);
-        Map<String, Object> local = ModelRunner.entry(via), site = SiteData.allSites().get(via);
+        Map<String, Object> local = Models.entry(via, ModelRole.SCORE), site = SiteData.allSites().get(via);
+        if (site == null && local == null && !Models.installed() && via.startsWith("lm-")) return Resp.err(404, Models.NO_MODELS);   // (2026-12-13) a scorer on this Mac, without the locally hosted models add-on
         String medium = kind.equals("images") ? "image" : kind.equals("audio") ? "audio" : "video";
         if (site != null && "scoring".equals(Config.siteKind(site)) && !Config.siteMedia(site).contains(medium))
             return Resp.err(400, U.str(site, Keys.NAME) + " scores " + String.join(" and ", Config.siteMedia(site)) + ", not " + (medium.equals("image") ? "pictures" : medium.equals("audio") ? "sounds" : "videos") + ".");
         Map<String, Object> entry;
-        if (local != null && U.str(local, Keys.ROLE).equals("score")) {
+        if (local != null) {
             Path file = Config.ud().resolve(U.str(item, Keys.FILE));
             String what = kind.equals("images") ? "image" : kind.equals("audio") ? "audio" : "video";
             Map<String, Object> ask = U.obj(Keys.KIND, what, Keys.TITLE, title, Keys.DESCRIPTION, description, Keys.TEXT, (title + (description.isBlank() ? "" : ". " + description)).strip(),
                     Keys.FILE, file.toString(), Keys.MIME, Scores.mime(file));
             try {
-                byte[] r = ModelTests.callRole(via, "score", "/score", Json.write(ask).getBytes(StandardCharsets.UTF_8), "application/json", 300);
+                byte[] r = Models.call(via, ModelRole.SCORE, Json.write(ask).getBytes(StandardCharsets.UTF_8), "application/json", 300);
                 String text = new String(r, StandardCharsets.UTF_8).strip();
                 Object parsed;
                 try { parsed = Json.parse(text); } catch (RuntimeException e) { parsed = null; }

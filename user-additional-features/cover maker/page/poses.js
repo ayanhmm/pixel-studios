@@ -1,4 +1,4 @@
-// ---- A character held in a pose (2026-12-09, Ayan: "allow thumbnail maker to choose character's variant and pose"). A drawn
+// ---- A character held in a pose (2026-12-09, owner: "allow thumbnail maker to choose character's variant and pose"). A drawn
 // (2D) picture: drawn by the studio's own scene (a still character with the pose), frozen as sceneStill does, everything
 // but the character hidden, cut to it. A 3D character: the 3D player poses the model and takes its picture; without it,
 // its poster (the list says so). Answers an image (canvas) or null.

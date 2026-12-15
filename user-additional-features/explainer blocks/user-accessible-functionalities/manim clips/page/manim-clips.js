@@ -1,4 +1,4 @@
-// ---- Explainer blocks → Manim clips (2026-12-13, Ayan): a short maths or diagram clip made by Manim (Community
+// ---- Explainer blocks → Manim clips (2026-12-13, the owner): a short maths or diagram clip made by Manim (Community
 // Edition, MIT) on this Mac, from a recipe and its numbers (an equation written out step by step, a graph drawn on its
 // axes, shapes turning into one another, a number line), kept in Catalog → Videos and played in a box in the scene.
 // Manim and its Python are the owner's own, set up once by the guide's steps in user-data/explainer-blocks/manim/; the

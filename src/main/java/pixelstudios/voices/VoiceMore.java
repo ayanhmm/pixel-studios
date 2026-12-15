@@ -7,7 +7,8 @@ import pixelstudios.util.Probe;
 import pixelstudios.store.Records;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.AddOns;
-import pixelstudios.ai.ModelRunner;
+import pixelstudios.ai.ModelRole;
+import pixelstudios.ai.Models;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.MediaStore;
 import pixelstudios.voices.ProjectVoices;
@@ -26,7 +27,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** (2026-12-08, Ayan: "clip-level voice: several audios, each with a start"; he chose: a list, each starting after the
+/** (2026-12-08, owner: "clip-level voice: several audios, each with a start"; he chose: a list, each starting after the
  *  previous one with a gap, or at a moment of the scene plus seconds; captions and mouth follow.) A scene's voice stays
  *  {@code voice} (the first piece, as before); the pieces after it are {@code voice_more: [{audio, start: "after" |
  *  <a moment, like a sound's when>, offset?, text?, words?, duration}]}, at most {@value #MAX}. {@code audio} is one of
@@ -61,7 +62,7 @@ public final class VoiceMore {
     }
 
     /** The pieces as kept: a word's lip-sync shapes (mouth, added only to what is sent out) are never saved, so a page
-     *  that sends the pieces back as it got them stores them without (Ayan's review of lip sync). */
+     *  that sends the pieces back as it got them stores them without (owner's review of lip sync). */
     public static List<Object> withoutMouths(List<Object> pieces) {
         List<Object> out = new ArrayList<>();
         for (Object o : pieces) {
@@ -70,7 +71,7 @@ public final class VoiceMore {
             if (p.get(Keys.WORDS) instanceof List<?> ws) {
                 List<Object> kept = new ArrayList<>();
                 for (Object w : ws) {
-                    if (w instanceof Map<?, ?>) { Map<String, Object> c = new LinkedHashMap<>(U.map(w)); c.remove(Keys.MOUTH); kept.add(c); } else kept.add(w);
+                    if (w instanceof Map<?, ?>) { Map<String, Object> c = new LinkedHashMap<>(U.map(w)); c.remove(Keys.MOUTH); c.remove(Keys.MOUTH_LEN); kept.add(c); } else kept.add(w);
                 }
                 p.put(Keys.WORDS, kept);
             }
@@ -177,16 +178,16 @@ public final class VoiceMore {
             List<double[]> sp = SpeechAlign.speech(wav, dur);
             List<Object> heard = null;
             Map<String, Object> tm = VoiceTiming.timingModel(pick);
-            if (tm != null && ModelRunner.ensure(U.str(tm, Keys.ID)) == null) {
-                HttpResponse<byte[]> r = VoiceTiming.post(tm, "/timings", Files.readAllBytes(wav), "audio/wav", Map.of("X-Language", lang));
-                ModelRunner.used(U.str(tm, Keys.ID));
+            if (tm != null && Models.ensure(U.str(tm, Keys.ID)) == null) {
+                HttpResponse<byte[]> r = VoiceTiming.post(tm, ModelRole.TIMING, Files.readAllBytes(wav), "audio/wav", Map.of("X-Language", lang));
+                Models.used(U.str(tm, Keys.ID));
                 if (r.statusCode() == 200) heard = SpeechAlign.cleanHeard(U.list(U.map(Json.parse(new String(r.body(), StandardCharsets.UTF_8))).get(Keys.WORDS)));
             }
             return OwnVoice.alignOwn(text, heard == null ? List.of() : heard, dur, sp);
         } finally { Files.deleteIfExists(wav); }
     }
 
-    /** (2026-12-08, Ayan: "each of the voices have all 3: ✨ Generate, Upload and Voiceover") POST
+    /** (2026-12-08, owner: "each of the voices have all 3: ✨ Generate, Upload and Voiceover") POST
      *  /reels/&lt;rid&gt;/clips/&lt;cid&gt;/voice-more/speak {text, pick?}: a voice piece's words spoken by a voice model with
      *  one of the video's or project's voices (pick: its id; empty = the scene's own), kept in Catalog → Audios as a
      *  generated voiceover. Returns {audio}: the page then makes it the piece's audio (POST …/voice-more). Outside the lock. */
@@ -216,13 +217,14 @@ public final class VoiceMore {
             index = U.maps(reel.get(Keys.CLIPS)).indexOf(clip) + 1;
         }
         Map<String, Object> e = ProjectVoices.modelFor(reel, model);
+        if (e == null && !Models.installed()) return Resp.err(404, Models.NO_MODELS);   // (2026-12-13) voices are spoken by a model on this Mac: the locally hosted models add-on isn't there
         if (e == null) return Resp.err(400, "No voice model to speak it: add one in Connections → Audio → Locally hosted (goonj, Kokoro…), or upload or record it.");
         if (voice.isBlank() && !U.list(e.get(Keys.VOICES)).isEmpty()) voice = String.valueOf(U.list(e.get(Keys.VOICES)).get(0));
-        String bad = ModelRunner.ensure(U.str(e, Keys.ID));
+        String bad = Models.ensure(U.str(e, Keys.ID));
         if (bad != null) return Resp.err(502, bad);
         byte[] req = Json.write(U.obj(Keys.TEXT, text, Keys.LANGUAGE, lang, Keys.VOICE, voice, Keys.SPEED, U.round3(speedX))).getBytes(StandardCharsets.UTF_8);
-        HttpResponse<byte[]> r = VoiceTiming.post(e, "/speak", req, "application/json", Map.of());
-        ModelRunner.used(U.str(e, Keys.ID));
+        HttpResponse<byte[]> r = VoiceTiming.post(e, ModelRole.VOICE, req, "application/json", Map.of());
+        Models.used(U.str(e, Keys.ID));
         if (r.statusCode() != 200) return Resp.err(502, U.str(e, Keys.NAME) + " couldn't speak it: it answered " + r.statusCode() + ".");
         Files.createDirectories(VoiceEffects.dir());
         Path raw = VoiceEffects.dir().resolve("piece-" + U.hex(6) + ".audio"), wav = VoiceEffects.dir().resolve("piece-" + U.hex(6) + ".wav");

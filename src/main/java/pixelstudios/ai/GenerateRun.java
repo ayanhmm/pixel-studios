@@ -64,7 +64,7 @@ public final class GenerateRun {
             Path useFile = c.file(), cutFile = null;
             if (!cut.isEmpty() && !Boolean.TRUE.equals(Transparency.ofFile(c.file())) && !c.name().toLowerCase(Locale.ROOT).endsWith(".svg")) {
                 try {
-                    byte[] png = ModelTests.callRole(U.str(cut, Keys.VIA), "cutout", "/cutout", Files.readAllBytes(c.file()), Cutout.mime(c.file()), 180);
+                    byte[] png = Models.call(U.str(cut, Keys.VIA), ModelRole.CUTOUT, Files.readAllBytes(c.file()), Cutout.mime(c.file()), 180);
                     cutFile = Files.createTempFile("pixel-gen-cut-", ".png");
                     temps.add(cutFile);
                     Files.write(cutFile, png);
@@ -80,7 +80,7 @@ public final class GenerateRun {
             boolean ok = true;
             if (!score.isEmpty()) {
                 Map<String, Object> ask = U.obj(Keys.KIND, med, Keys.TITLE, prompt, Keys.DESCRIPTION, prompt, Keys.TEXT, prompt, Keys.FILE, useFile.toString(), Keys.MIME, Scores.mime(useFile));
-                String text = new String(ModelTests.callRole(U.str(score, Keys.VIA), "score", "/score", Json.write(ask).getBytes(StandardCharsets.UTF_8), "application/json", 300), StandardCharsets.UTF_8);
+                String text = new String(Models.call(U.str(score, Keys.VIA), ModelRole.SCORE, Json.write(ask).getBytes(StandardCharsets.UTF_8), "application/json", 300), StandardCharsets.UTF_8);
                 Object parsed;
                 try { parsed = Json.parse(text); } catch (RuntimeException e) { parsed = null; }
                 Double s = parsed instanceof Map<?, ?> m && U.map(m).get(Keys.SCORE) instanceof Number n ? Double.valueOf(n.doubleValue()) : Scores.firstNumber(text);
@@ -92,8 +92,12 @@ public final class GenerateRun {
             if (ok) { chosen = c; chosenCut = cutFile; passed = true; break; }
         }
         if (chosen == null) {
-            if (last == null || U.str(spec, AiKeys.ON_FAIL).equals("fail"))
-                return Resp.err(422, "No try passed for “" + U.str(card, Keys.NAME) + "” (" + prompt + "; " + attempts.size() + " tried" + (score.isEmpty() ? "" : ", needing a score of at least " + U.num(score, AiKeys.THRESHOLD)) + "). Change the prompt, lower the score, or allow more tries.");
+            if (last == null || U.str(spec, AiKeys.ON_FAIL).equals("fail")) {
+                // (review 2026-12-15) when no file could be got at all, say why the first one couldn't (e.g. "isn't on a secure address")
+                String first = last == null && !attempts.isEmpty() ? U.str(U.map(attempts.get(0)), Keys.NOTE) : "";
+                return Resp.err(422, "No try passed for “" + U.str(card, Keys.NAME) + "” (" + prompt + "; " + attempts.size() + " tried" + (score.isEmpty() ? "" : ", needing a score of at least " + U.num(score, AiKeys.THRESHOLD)) + "). "
+                        + (first.isEmpty() ? "" : "The first: " + first + (first.endsWith(".") ? " " : ". ")) + "Change the prompt, lower the score, or allow more tries.");
+            }
             chosen = last; chosenCut = lastCut;
         }
         // keep it in the Catalog, then link the card to it
@@ -175,7 +179,7 @@ public final class GenerateRun {
     /** One picture from a model on this Mac: POST /generate {prompt, width, height} → a PNG (or JSON {images: [base64]}). */
     static Cand fromModel(String via, String prompt, String key, List<Path> temps) throws IOException, InterruptedException {
         boolean place = key.equals("place");
-        byte[] r = ModelTests.callRole(via, "image", "/generate", Json.write(U.obj(Keys.PROMPT, prompt, Keys.WIDTH, 768, Keys.HEIGHT, place ? 1344 : 768)).getBytes(StandardCharsets.UTF_8), "application/json", 600);
+        byte[] r = Models.call(via, ModelRole.IMAGE, Json.write(U.obj(Keys.PROMPT, prompt, Keys.WIDTH, 768, Keys.HEIGHT, place ? 1344 : 768)).getBytes(StandardCharsets.UTF_8), "application/json", 600);
         if (r.length > 0 && r[0] == '{') {
             Object parsed = Json.parse(new String(r, StandardCharsets.UTF_8));
             List<Object> imgs = U.list(U.map(parsed).get(Keys.IMAGES));

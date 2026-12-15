@@ -28,7 +28,7 @@ final class OwnStudioVoicesTests {
     private static int post(J body) { return Support.status("POST", VOICES, body); }
 
     /**
-     * 2026-12-08 (Ayan): the voice studio's own voices (named Voice and Clean settings, in the Voice tab's dropdown:
+     * 2026-12-08 (owner): the voice studio's own voices (named Voice and Clean settings, in the Voice tab's dropdown:
      * added, renamed, changed, deleted, checked like a voice card's effects) and lyrics on a voice not for a scene (kept
      * on the audio and its studio plan, each word timed; a scene's voice takes its words from the scene instead).
      */

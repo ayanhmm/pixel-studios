@@ -58,7 +58,7 @@ public final class Aspects {
         a("mouth", "Mouth", "Opens and closes with each spoken word, or takes the shape of each sound when its lip-sync positions (a to h, x) are drawn. Its other positions are expressions a movement can show (a show step); while one is shown it stays, words or not.", List.of("character"), "centre",
             List.of(pos("closed", "Closed", "shown when not speaking"), pos("open", "Open", "shown while a word is spoken"), pos("smile", "Smile", "a wide smile"), pos("grin", "Grin", "teeth showing"),
                 pos("laugh", "Laugh", "wide open, teeth and tongue"), pos("angry", "Angry", "gritted teeth"), pos("shout", "Shout", "wide open, yelling"), pos("surprised", "Surprised", "a round o"), pos("frown", "Frown", "turned down"),
-                // (2026-12-11, Ayan) lip sync: the nine mouth shapes of Rhubarb Lip Sync's scheme, one per kind of sound; a
+                // (2026-12-11, owner) lip sync: the nine mouth shapes of Rhubarb Lip Sync's scheme, one per kind of sound; a
                 // character with some of them drawn speaks with them (a missing one is stood in for by the nearest drawn)
                 pos("a", "Lip sync A", "lips pressed together: M, B, P"), pos("b", "Lip sync B", "a little open, teeth together: K, S, T, EE"),
                 pos("c", "Lip sync C", "open: EH, AE"), pos("d", "Lip sync D", "wide open: AA"), pos("e", "Lip sync E", "a little rounded: AO, ER"),

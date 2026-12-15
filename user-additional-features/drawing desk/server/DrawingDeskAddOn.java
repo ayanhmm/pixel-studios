@@ -10,14 +10,14 @@ import pixelstudios.http.Resp;
 /**
  * The drawing desk's server part (2026-12-03): its ready-made shapes, read from this add-on's folder
  * {@code user-readymade-shapes/} each time the desk opens (inside Pixel Studios, or on its own with start.sh).
- * A pack is one file, {@code <pack>.json} (Ayan: one file per pack, easy to hand around): {name, for: [character |
+ * A pack is one file, {@code <pack>.json} (owner: one file per pack, easy to hand around): {name, for: [character |
  * scene | object], order?, note?, categories: [{name, viewBox, shapes: [{name, svg, own_view?}]}]}, where each shape's
  * svg is a whole SVG whose groups say which layer they go on ({@code data-desk-layer}; empty = the layer you're on).
  *
  * <p>{@code GET /api/drawing-desk/packs} → {packs: [{file, name, for, order, categories: [{name, viewBox, shapes:
  * [{name, svg, own_view?}]}]}], problems: [text]}: a pack or shape that can't be read is left out and named in problems.
  *
- * <p>(2026-12-09, Ayan: "allow the models to access the user-readymade items from the drawing desk so that it can create
+ * <p>(2026-12-09, owner: "allow the models to access the user-readymade items from the drawing desk so that it can create
  * better characters, you may add index files with each pack so that this process becomes faster")
  * <ul>
  * <li>{@code GET /api/drawing-desk/packs/index} → {packs: [index]}: each pack's index, a short list of its shapes (no SVG):

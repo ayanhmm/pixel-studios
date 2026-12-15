@@ -39,14 +39,14 @@ final class ApWriteDocument {
         String owner = "";
         try { Path ui = Instructions.textPath(); if (Files.isRegularFile(ui)) owner = U.cut(Files.readString(ui), 40_000); } catch (IOException ignored) { /* none */ }
         if (!ApData.rules().isBlank()) owner += "\n\n# The owner's rules for Auto-pilot\n\n" + U.cut(ApData.rules(), 20_000);
-        // (2026-12-09, Ayan) the project's own instructions and creation style picks (a video given alone: its project's)
+        // (2026-12-09, owner) the project's own instructions and creation style picks (a video given alone: its project's)
         String forPid = pid;
         if (forPid.isBlank() && !rid.isBlank()) { Resp rr = ApTools.api("GET", null, "reels", rid); if (rr.status() == 200) forPid = U.str(U.map(rr.body()), Keys.PROJECT_ID); }
         String projectOwn = ApResources.projectInstructions(forPid);
         if (!projectOwn.isBlank()) owner += "\n\n" + U.cut(projectOwn, 30_000);
         String index = ApResources.guideIndex();
         String resources = "";
-        try { resources = ApResources.studioResources(forPid); } catch (IOException | RuntimeException e) { resources = "(The studio's resources couldn't be read: " + e.getMessage() + ")"; }
+        try { resources = ApResources.studioResources(forPid, U.str(a, AutopilotKeys.BRIEF) + " " + U.str(a, AutopilotKeys.FIX)); } catch (IOException | RuntimeException e) { resources = "(The studio's resources couldn't be read: " + e.getMessage() + ")"; }
         StringBuilder user = new StringBuilder("Write one Pixel Studios video document (JSON) for this brief.\n\nBrief: ").append(U.str(a, AutopilotKeys.BRIEF)).append("\n");
         if (!pid.isBlank()) {
             Resp st = ApTools.api("GET", null, "state");
@@ -66,9 +66,9 @@ final class ApWriteDocument {
                 + "sound effects and music from the Catalog, background elements or a background video, on-screen text and captions, camera and transitions, and the brand (watermarks) when the project has one. "
                 + "Name only ids from the lists below; a picture that's missing becomes a card with Generate settings (gen.via from the generators). Follow the project's creation style.\n\n"
                 + "Characters act (2026-12-09, found testing: six scenes of three characters with no movement at all): every scene that shows a character gives each one a cast.characters entry, "
-                + "the one speaking with a talking movement and the others reacting (a pose, a nod, breathe, a gesture), of the picture's type (rigged-2d for drawings, 3d for 3D characters). "
+                + "the one speaking (and only that one) talking and the others reacting (a pose, a nod, breathe, a gesture), of the picture's type (rigged-2d for drawings, 3d for 3D characters). "
                 + "A scene's cast is {\"characters\": [one entry per images.characters, in the same order, with no id or name], \"things\": {\"items\": [...]}}; a character entry has only "
-                + "x (0–100, its centre), size, lift, faces (left/right), talks (true for the one speaking), moves (ids from the list Movements for a cast member's moves, of the picture's type; talk, nod, blink, idle are actions, never moves), pose (a pose id), enter/exit ({style, duration}), delay, z. "
+                + "x (0–100, its centre), size, lift, faces (left/right), talks (true only for the one character actually speaking in that scene, never for the others; a narrator's voice alone moves nobody's mouth, so leave talks out when nobody on screen speaks), moves (ids from the list Movements for a cast member's moves, of the picture's type; talk, nod, blink, idle are actions, never moves), pose (a pose id), enter/exit ({style, duration}), delay, z. "
                 + "Several characters together: two-characters for two; for three or more give each cast character x, size and lift so they stand side by side without overlapping (three at x 18, 50, 82, size about 30), facing each other. "
                 + "Characters the owner names to be together appear together in at least one scene. "
                 + "A voices entry's model is the id (lm-…) of a voice model listed under Models on this Mac, never a made-up name; leave voices out to use the project's own. "
@@ -145,6 +145,8 @@ final class ApWriteDocument {
                 + (projectOwn.isBlank() ? "" : " It followed the project's own instructions.")
                 + voiceFix + again
                 + (icons.isEmpty() ? "" : " It still uses emoji-like icon pictures the owner dislikes (" + String.join(", ", icons) + "): give a fix to replace them.");
+        String coverBad = r != null && r.status() == 200 ? ApDocFixes.coverNote(doc, U.map(r.body())) : "";   // (2026-12-15) a cover the check would leave out
+        if (!coverBad.isEmpty() && !voiceFix.contains("Exact shape")) head += coverBad;
         if (r == null) return ApTools.Out.ok(head + " Not checked (no project or video given): use check_video_document.");
         return ApTools.Out.ok(head + " Check: " + (r.status() == 200 ? ApResources.issues(U.map(r.body())) : ApTools.bad(r)));
     }

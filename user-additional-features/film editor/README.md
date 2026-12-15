@@ -1,6 +1,6 @@
 # 🎞 Film editor (an add-on of Pixel Studios)
 
-A video editor with a timeline, for **post production** (2026-12-08, asked by Ayan). It looks like most editors: the
+A video editor with a timeline, for **post production** (2026-12-08, asked by the owner). It looks like most editors: the
 preview in the middle, your files (the bin) on the left, the selected piece's settings on the right, and the tracks
 along the bottom, with video tracks above sound tracks. Everything is exported with ffmpeg on this Mac: no AI model,
 no paid service, no outside library.
@@ -27,7 +27,7 @@ What you can do:
   ⌥-nudging and typing a start or a track keep to the gaps (the nearest one that fits). A drop where another piece is
   makes room (below); with a locked track in the way it goes into the nearest gap (within 2 s, or its own length, of
   where you let go; else back where it was).
-- **Dropping onto a taken spot makes room** (2026-12-08, Ayan): drag a piece (or drop one from the bin) onto another
+- **Dropping onto a taken spot makes room** (2026-12-08, owner): drag a piece (or drop one from the bin) onto another
   piece and the pieces make room instead of the drop going to a gap: on the first half of a piece it goes in before
   it, on the second half after it, and everything from there on that track moves later by just enough. Pieces linked
   to the ones that move go with them, and on ⛓ sync-locked tracks the same room is made from the same time, so voices
@@ -56,7 +56,7 @@ What you can do:
 - **Link** pieces so they move together (select several with ⇧-click, then 🔗 Link them), and unlink them again.
 - **Tracks:** rename one; 👁 hide a video track (it isn't drawn or heard, in the export too); 🔇 mute a track; 🔒 lock
   one so nothing on it changes by mistake. **⤵ Duck** makes a sound track (music) go quieter while voices and other
-  sounds play. **＋ Video** and **＋ Sound** add tracks. More (2026-12-08, Ayan's picks):
+  sounds play. **＋ Video** and **＋ Sound** add tracks. More (2026-12-08, the owner's picks):
   - **🎧 Solo:** hear only the soloed tracks while you play here (only for listening: not saved, not exported).
   - **⋯** (or right-click a track's name) opens its menu: a **volume** for the whole track (0–200 %, on top of each
     piece's), **opacity** for a whole video track, a **colour** label (its pieces get a stripe), **height** (small,

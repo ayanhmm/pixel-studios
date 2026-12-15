@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Auto-pilot's own files (2026-12-08). They live in the add-on's {@code user-data/autopilot/} (Ayan: chats kept in the
+ * Auto-pilot's own files (2026-12-08). They live in the add-on's {@code user-data/autopilot/} (owner: chats kept in the
  * add-on's user-data). A studio running on other data (a scratch copy, the tests) keeps them in that data folder's
  * {@code autopilot/} instead, so a test never touches the real ones; {@code PIXEL_STUDIOS_AUTOPILOT_DATA} names a folder.
  *
@@ -51,7 +51,10 @@ public final class ApData {
     }
 
     /** Atomic write; priv = only the owner may read it (the keys). */
-    public static void write(String name, Map<String, Object> obj, boolean priv) {
+    public static void write(String name, Map<String, Object> obj, boolean priv) { write(name, obj, priv, false); }
+
+    /** compact: one line (the chats, which are big and saved often); otherwise pretty, for reading by hand. */
+    public static void write(String name, Map<String, Object> obj, boolean priv, boolean compact) {
         Path p = dir().resolve(name);
         try {
             Files.createDirectories(p.getParent());
@@ -59,7 +62,7 @@ public final class ApData {
             // (review 2026-12-11) the keys' file is owner-only from the moment it exists, before any key is written into it
             if (priv && tmp.getFileSystem().supportedFileAttributeViews().contains("posix"))
                 Files.createFile(tmp, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
-            Files.writeString(tmp, Json.pretty(obj));
+            Files.writeString(tmp, compact ? Json.write(obj) : Json.pretty(obj));
             if (priv) try { Files.setPosixFilePermissions(tmp, PosixFilePermissions.fromString("rw-------")); } catch (UnsupportedOperationException ignored) { /* not a POSIX disk */ }
             Files.move(tmp, p, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) { throw new UncheckedIOException(e); }
@@ -86,7 +89,7 @@ public final class ApData {
     public static void saveProviders(List<Map<String, Object>> list) { write("providers.json", U.obj(AutopilotKeys.PROVIDERS, new ArrayList<Object>(list)), false); }
     public static Map<String, Object> provider(String id) { for (Map<String, Object> p : providers()) if (U.str(p, Keys.ID).equals(id)) return p; return null; }
     /**
-     * (2026-12-09, Ayan: several keys per provider, as FreeLLMAPI pools them) a provider's keys: keys.json holds one text or a
+     * (2026-12-09, owner: several keys per provider, as FreeLLMAPI pools them) a provider's keys: keys.json holds one text or a
      * list; they are never sent to the page, only counted. The router uses them in turn: one that hits its limit or is refused
      * rests (keyrest.json) and the next is used at once.
      */

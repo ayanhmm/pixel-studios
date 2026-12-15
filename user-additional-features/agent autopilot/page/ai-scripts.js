@@ -1,7 +1,7 @@
 // Concepts → AI Scripts (the agent autopilot add-on's screen): scripts AI agents handed in, for you to review.
 // The studio's page calls it through ADDONS["agent-autopilot"] (at the end); its pop-ups, cards and pickers are the studio's.
 // Files in user-data/work/agent-scripts/. Read when the page is first opened, after what you do to a script, and when you
-// press Refresh: never by itself (2026-12-03, Ayan). Your changes stay in the form (inboxDraft) until Save changes or Create.
+// press Refresh: never by itself (2026-12-03, owner). Your changes stay in the form (inboxDraft) until Save changes or Create.
 const inbox = { busy: false, list: null, folder: "" };
 const inboxDraft = {};
 const INBOX_FIELDS = ["project", "title", "script", "prompts", "caption", "youtube_title", "youtube_description", "youtube_tags"];

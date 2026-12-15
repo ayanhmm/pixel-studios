@@ -29,7 +29,7 @@ def t_cover_maker(ctx):
                 {"name": "Big title", "layout": lay}, {"name": "", "layout": lay}, {"id": "cv-hero", "name": "Mine"}, {"name": "TEST cover", "layout": lay, "x": 1}):
         st_, e = call("POST", "/api/cover-maker/templates", bad)
         assert st_ == 400, (bad, st_, e)
-    # (2026-12-09, Ayan: "allow specifying a rotation angle") a character place may be turned: rot, -180 to 180 degrees
+    # (2026-12-09, owner: "allow specifying a rotation angle") a character place may be turned: rot, -180 to 180 degrees
     c0 = lay["chars"][0]
     for badrot in (181, -181, "30", True):
         st_, e = call("POST", "/api/cover-maker/templates", {"name": "TEST rot", "layout": {**lay, "chars": [{**c0, "rot": badrot}]}})

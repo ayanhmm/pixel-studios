@@ -6,14 +6,16 @@ Licensed under the Apache License, Version 2.0 (see LICENSE).
 This repository also includes third-party files. Each keeps its own licence,
 which is kept beside it:
 
-- static/vendor/lottie/ : lottie-web (lottie_light.min.js), MIT,
+- static/vendor/lottie/ : lottie-web 5.13.0 (lottie_light.min.js), MIT,
   Copyright (c) 2015 Bodymovin. Licence: static/vendor/lottie/LICENSE.md
 - user-additional-features/3d player/page/vendor/ : three.js 0.170.0
   (three.module.js, GLTFLoader.js, BufferGeometryUtils.js), MIT,
   Copyright 2010-2024 three.js authors. Licence: LICENSE in that folder.
 - user-additional-features/3d player/user-accessible-features/movement maker/wasm/ :
   BoneDry (bonedry-3d 0.2.0, bonedry.wasm) by wrong-nebula, MIT OR Apache-2.0,
-  as its package.json (bonedry-package.json) declares.
+  as its package.json (bonedry-package.json) declares. No separate licence file
+  came with it: the Apache-2.0 option is the text in this repository's LICENSE,
+  and test/resources/walkcape.glb there was made with it.
 - user-additional-features/3d player/user-accessible-features/sculta prop maker/sculta/ :
   Sculta (sculta-3d 0.4.6, sculta.wasm and edge.js) by wrong-nebula,
   GPL-3.0-or-later. Licence: LICENSE in that folder. The Sculta prop maker
@@ -23,10 +25,19 @@ which is kept beside it:
   BSD-style licence, Copyright (C) 1993-2015 Carnegie Mellon University.
   Licence: src/main/resources/lipsync/LICENSE
 
+Not bundled: the 3D character maker reads MakeHuman's data (CC0) from
+user-data/makehuman-source/, which the owner downloads and which is never
+committed; none of MakeHuman's program code (AGPL) is used or copied. Models,
+voices and tools for the "Locally hosted" connections (Goonj, Kokoro, Whisper,
+HyperFrames, Draw Things and others) are installed by the owner from their own
+sources into user-data/models/ and are not part of this repository.
+
 The lip-sync mouth shapes (A to H, X) follow the naming of Rhubarb Lip Sync by
 Daniel Wolf (MIT). None of its code is used or copied.
 
-The site logos in static/site-logos/ belong to their companies and are shown
+The site logos in static/site-logos/, and the logos of Wikimedia Commons, Openverse and
+LottieFiles under user-additional-features/open apis/ (each in a folder named logos),
+belong to their companies and are shown
 only to name each site. They are not covered by this project's licence.
 
 The Explainer blocks add-on (user-additional-features/explainer blocks/) bundles

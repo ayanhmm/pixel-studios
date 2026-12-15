@@ -31,7 +31,7 @@ final class InboxTests {
                 "youtube_title", "Why snow leopards can't roar", "youtube_tags", J.arr("snow leopard", "facts"),
                 "notes", "Source: snowleopard.org", "by", "Test agent", "evil", "<script>").toString());
         Text.write(inbox.resolve("broken.json"), "{not json");
-        // nothing watches the folder (2026-12-03, Ayan): the page's Refresh button looks, and the count follows it
+        // nothing watches the folder (2026-12-03, owner): the page's Refresh button looks, and the count follows it
         J rev = outline().get("rev");
         Api.sleep(4.5);
         eq(outline().get("rev"), rev, "the inbox folder is still being watched");

@@ -7,7 +7,7 @@ package pixelstudios.catalog.api;
 public final class CatalogKeys {
     private CatalogKeys() {}
 
-    public static final String ANY = "any", ASPECT = "aspect", AXIS = "axis", BIN = "bin", HAVE = "have", ITEM = "item", JOINTS = "joints";
+    public static final String FROM_VIDEO = "from_video", ANY = "any", ASPECT = "aspect", AXIS = "axis", BIN = "bin", HAVE = "have", ITEM = "item", JOINTS = "joints";
     public static final String LOTTIE_URL = "lottie_url", MARKS = "marks", MIRROR = "mirror", OFF = "off", OVERLAY = "overlay";
     public static final String POSITIONS = "positions", POSTER_URL = "poster_url", PREVIOUS = "previous", REACH = "reach", REMOVED = "removed";
     public static final String RIGGED = "rigged", SAMPLES = "samples", SEG = "seg", UNDO = "undo", VARIANT_DESCRIPTION = "variant_description";
@@ -15,4 +15,6 @@ public final class CatalogKeys {
     // (2026-12-11) a sound effect's trigger words, and the effects a scene's spoken words suggest
     public static final String BUILT_IN_TRIGGERS = "built_in_triggers", CONCEPTS = "concepts", EN = "en", HI = "hi", MATCH = "match", N = "n";
     public static final String SUGGESTIONS = "suggestions", TRIGGER = "trigger", TRIGGERS = "triggers";
+    // (2026-12-13) one search of the Catalog: by meaning or by words, and a match close enough to use as it is
+    public static final String CLOSE = "close", LIMIT = "limit", MEANING = "meaning", WORDS = "words";
 }

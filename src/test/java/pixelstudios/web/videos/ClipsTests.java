@@ -20,7 +20,7 @@ final class ClipsTests {
     private ClipsTests() {}
 
     /**
-     * (2026-12-08, Ayan) Clips keep their names when moved; Duplicate copies the whole scene (its template's own
+     * (2026-12-08, owner) Clips keep their names when moved; Duplicate copies the whole scene (its template's own
      * settings, cast sizes, layers, SFX, elements); the video's JSON export and import keep them; the one-time naming.
      */
     static void clipNamesAndDuplicate(Ctx ctx) {

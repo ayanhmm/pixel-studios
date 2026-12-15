@@ -66,7 +66,7 @@ function posLayers(parts, part) {
   return { rest: ids.length ? of(ids[0]) : null, all, of };
 }
 // hidden until shown: a layer that's a part's position other than its first (ps-mouth-open, ps-eyes-wide, ps-brows-angry…)
-// (lip sync, Ayan's review) the mouth's lip-sync shapes start hidden even when an owner's mouth aspect doesn't list them
+// (lip sync, the owner's review) the mouth's lip-sync shapes start hidden even when an owner's mouth aspect doesn't list them
 const posHidden = (layer) => /^mouth-[a-hx]$/.test(layer) || (S.aspects || []).some((a) => a.positions?.length > 1 && layer.startsWith(a.id + "-") && a.positions.slice(1).some((p) => `${a.id}-${p.id}` === layer));
 // (code review 2026-12-08 #33) A drawing's own <style> applies only to that drawing: every selector is put under a
 // class on its <svg> (a leading "svg" becomes that svg itself), "#id" and url(#id) follow the new ids. Two characters
@@ -112,6 +112,15 @@ function rigSvg(code, prefix, align = "xMidYMax meet") {
   }));
   scopeSvgStyles(doc, svg, prefix, ids);
   doc.querySelectorAll(`[id^="${prefix}-ps-"]`).forEach((el) => {
+    // (2026-12-12, review of the lip sync fallback) a part's movements set its CSS transform, which takes the place of a
+    // transform the drawing gave the part itself, so the part jumped while it moved: that transform goes one level in,
+    // onto a group of the part's insides (a single shape: into a group around it), and the moves add to it
+    const own = el.getAttribute("transform");
+    if (own) {
+      const g = doc.createElementNS("http://www.w3.org/2000/svg", "g");
+      if (el.localName === "g") { g.setAttribute("transform", own); while (el.firstChild) g.appendChild(el.firstChild); el.removeAttribute("transform"); el.appendChild(g); }
+      else { el.replaceWith(g); g.appendChild(el); ["id", "class", "data-pivot", "style"].forEach((a) => { if (el.hasAttribute(a)) { g.setAttribute(a, el.getAttribute(a)); el.removeAttribute(a); } }); el = g; }
+    }
     const part = el.id.slice(prefix.length + 4);
     parts.push(part);
     el.classList.add(`p-${part}`);

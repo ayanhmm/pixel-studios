@@ -165,7 +165,7 @@ function editor(root, opts) {
 }
 const stageHtml = (z) => `<div class="cvm-stagebox"><canvas class="cvm-canvas" width="${z.w}" height="${z.h}" aria-label="The cover"></canvas><div class="cvm-ov" aria-label="The cover's parts"></div></div>
   <div class="row cvm-under" style="gap:8px;margin-top:8px;align-items:center"><button type="button" class="ghost small cvm-undo" disabled data-tip="Undo the last move, resize or size change (⌘Z)">↶ Undo</button><span class="muted" style="font-size:12px">Drag the background, characters and title; a corner resizes. Arrows move the one picked (Shift: more).</span></div>`;
-// (2026-12-09, Ayan: "change them into choose dropdown then settings appear form, like templates editor > staging") one
+// (2026-12-09, owner: "change them into choose dropdown then settings appear form, like templates editor > staging") one
 // character's settings at a time: pick which in a menu, its form shows below.
 const charRow = (i, html) => `<div class="cvm-charrow" data-i="${i}">${html}</div>`;
 const whoSel = (n, sel, nameOf) => field("Character", `<select class="cvm-who" aria-label="Which character's settings">${Array.from({ length: n }, (_, k) => `<option value="${k}" ${k === sel ? "selected" : ""}>Character ${k + 1}${nameOf(k) ? ` · ${esc(short(nameOf(k), 24))}` : ""}</option>`).join("")}</select>`);

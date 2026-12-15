@@ -88,7 +88,7 @@ function sceneElements(ctx, filter = "") {
   const name = (n, frames) => { const nm = `${id}-${n}`; kf.push(`@keyframes ${nm}{${frames}}`); return nm; };
   const runBase = (nm, dur, delay, easing = "ease-in-out", iter = "infinite") => `${nm} ${Math.max(0.05, dur).toFixed(3)}s ${easing} ${delay.toFixed(3)}s ${iter} none`;
   const rndBase = (n, k, j) => { const v = Math.sin(n * 127.1 + k * 311.7 + j * 74.7) * 43758.5453; return v - Math.floor(v); };   // the same "random" every time
-  // (2026-12-03, Ayan) the same card (action and picture) tied to different variants of the place: one goes on as the
+  // (2026-12-03, owner) the same card (action and picture) tied to different variants of the place: one goes on as the
   // other when the place changes variant, so it's spread and timed as the first of them (same spots, same moment)
   const twinOf = els.map((e, n) => e.variant ? els.findIndex((f, m) => m < n && f.variant && f.variant !== e.variant && f.element === e.element && (f.image || "") === (e.image || "")) : -1);
   const out = els.map((e, n) => {

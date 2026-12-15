@@ -2,7 +2,7 @@
 import { wait, draw, base } from "./helpers.js";
 
 export default async function (check) {
-  // (2026-12-02) Ayan's eight: the big text in the Layers' order, a template's motion on top, the Custom layout
+  // (2026-12-02) the owner's eight: the big text in the Layers' order, a template's motion on top, the Custom layout
   await check("the big text can go behind a picture (drawn with the pictures)", () => {
     const b = base(); b.slots.big_text = (TPL().blocks.find((x) => x.kind === "big_text" && x.builtin && x.motion === "fade") || TPL().blocks.find((x) => x.kind === "big_text" && x.motion !== "none")).id;
     const front = draw(b.slots, b.settings).html;

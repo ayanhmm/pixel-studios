@@ -46,7 +46,7 @@
       return { made: [id], failed: [], movement: id };
     };
     if (own) {   // (2026-12-11) a kind that writes its own keys (raise a hand, wave, sit…): nothing to fit
-      const made = player.makeSteps(s.kind, s.values || {}, p3Parts(m));
+      const made = player.makeSteps(s.kind, s.values || {}, player.parts(m));
       return save(made.steps, !made.loops, `made with the movement maker (${own.label})`);
     }
     let buf, once = s.once, from;
@@ -55,7 +55,7 @@
       if (!r.ok) throw new Error("The clip file couldn't be read.");
       buf = await r.arrayBuffer(); from = "imported from a clip file";
     } else {
-      const kind = P3B_TYPES[s.kind], values = {};
+      const kind = player.clipKinds?.[s.kind], values = {};
       if (!kind) throw new Error("The movement maker doesn't make that kind of movement.");
       for (const p of kind.params) values[p.key] = p.def;
       if (kind.length) values.length = kind.length.def;
@@ -66,7 +66,7 @@
     document.body.append(host);
     let stage = null;
     try {
-      stage = await PS3D.stage(host, { buffer: `/user-data/${m.model}`, view: m.model_meta?.view });
+      stage = await player.stage(host, { buffer: `/user-data/${m.model}`, view: m.model_meta?.view });
       const res = await player.retargetClip(buf, stage, { once });
       return await save(res.steps, !res.loops, `${from}, fitted on a 3D character`);
     } finally { stage?.dispose(); host.remove(); }

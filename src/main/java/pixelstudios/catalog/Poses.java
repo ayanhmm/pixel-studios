@@ -14,7 +14,7 @@ import java.util.Map;
 import java.nio.file.Path;
 
 /**
- * Catalog → Templates → Poses (2026-12-09, Ayan: "ready poses (sit, run, point, pray, fight stance) as one-click picks.
+ * Catalog → Templates → Poses (2026-12-09, owner: "ready poses (sit, run, point, pray, fight stance) as one-click picks.
  * They're only joint angles, so they work on every jointed character"). A pose is a name, a description, tags, a type
  * (rigged-2d: drawn pictures with named parts; 3d: 3D characters, as for movements) and its joints:
  * [{part, deg?, swing?, twist?, x?, y?}], the angles each part is held at (the same fields and signs as a movement's

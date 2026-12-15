@@ -1,0 +1,20 @@
+# Locally hosted models: what each request does
+
+## Classes
+
+- `LocalModels`: the saved models (cards in `user-data/connections/local-models/`, folders in `user-data/models/`), and where the hosts that come with the app are (`user-accessible-models/`; a start command naming their old place is pointed there).
+- `ModelRunner`: starts, stops and checks a model, and watches the running ones.
+- `ModelTests`: the Test button, and sending a request to a model.
+- `LocalModelServiceImpl`: what the routes ask of the above.
+
+## Depends on
+
+`api`, and the studio's `addons`, `ai`, `config`, `http`, `store`, `store.dao`, `util`.
+
+## Used by
+
+The root package, `web`.
+
+## Tests
+
+`src/test/java/pixelstudios/web/connections/` (`LocalModelsTests` and the other `Local…Tests`), the `local_models` and `model_queue_threads` groups, and the unit test in `test/java/unit/`.

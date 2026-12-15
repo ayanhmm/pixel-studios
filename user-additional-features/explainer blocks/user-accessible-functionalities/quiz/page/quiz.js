@@ -1,4 +1,4 @@
-// ---- Explainer blocks → Quiz (2026-12-13, Ayan): a question, its 2 to 4 options popping in one by one, a countdown,
+// ---- Explainer blocks → Quiz (2026-12-13, the owner): a question, its 2 to 4 options popping in one by one, a countdown,
 // then the answer shown (the right option turns the accent colour with a tick, the others fade). The answer can be
 // pinned to a moment of the scene (a word: "the answer is…"); else it comes after the countdown.
 xbRegister({
