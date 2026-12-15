@@ -157,16 +157,23 @@ public final class ApRouteTools {
     static final String NEW_ANYWAY = "new_anyway";
 
     /**
-     * (2026-12-12) a new picture whose name matches pictures already in the Catalog (a word of its name in theirs, and the same
-     * kind: character, place or thing) isn't saved until the model has looked at them: it reuses one, makes a variant of one,
-     * or passes new_anyway: true when none fits. Redoing a picture (image_id) isn't checked.
+     * (2026-12-12) a new picture whose name matches pictures already in the Catalog (the same kind: character, place or thing)
+     * isn't saved until the model has looked at them: it reuses one, makes a variant of one, or passes new_anyway: true when
+     * none fits. Redoing a picture (image_id) isn't checked. (review 2026-12-15 #5) It matches on the words that say what the
+     * thing is, colours, sizes and ages left out, and more than half of them must be in the other picture's name or aliases:
+     * "Old man" isn't "Old tree", "Red lantern" isn't "Red car", but "Brown horse" is "White horse".
      */
     static String similarFirst(Map<String, Object> a) {
         if (U.truthy(a, NEW_ANYWAY) || !U.str(a, Keys.IMAGE_ID).isBlank()) return null;
         List<String> words = new ArrayList<>();   // words of three letters or more ("AP sun" isn't "AP moon")
-        for (String w : ApCatalogMatch.words(U.str(a, Keys.NAME))) if (w.length() >= 3) words.add(w);
-        for (Object al : U.list(a.get(Keys.ALIASES))) for (String w : ApCatalogMatch.words(String.valueOf(al))) if (w.length() >= 3) words.add(w);
+        for (String w : ApCatalogMatch.keyWords(U.str(a, Keys.NAME))) if (w.length() >= 3) words.add(w);
         if (words.isEmpty()) return null;
+        List<List<String>> asked = new ArrayList<>(List.of(words));
+        for (Object al : U.list(a.get(Keys.ALIASES))) {
+            List<String> aw = new ArrayList<>();
+            for (String w : ApCatalogMatch.keyWords(String.valueOf(al))) if (w.length() >= 3) aw.add(w);
+            if (!aw.isEmpty()) asked.add(aw);
+        }
         String kind = "";
         for (Object t : U.list(a.get(Keys.TAGS))) { String k = String.valueOf(t).toLowerCase(java.util.Locale.ROOT); if (List.of("character", "place", "thing").contains(k)) { kind = k; break; } }
         if (kind.isEmpty() && U.str(a, Keys.KIND).equals("character")) kind = "character";
@@ -176,7 +183,7 @@ public final class ApRouteTools {
                 if (U.truthy(x, Keys.HIDDEN) || !kind.isEmpty() && !ApCatalogMatch.hasTag(x, kind)) continue;
                 java.util.Set<String> own = new java.util.HashSet<>(ApCatalogMatch.words(U.str(x, Keys.NAME)));
                 for (Object al : U.list(x.get(Keys.ALIASES))) own.addAll(ApCatalogMatch.words(String.valueOf(al)));
-                if (words.stream().anyMatch(own::contains)) hits.add(x);
+                if (asked.stream().anyMatch(ws -> alike(ws, own))) hits.add(x);
             }
         }
         if (hits.isEmpty()) return null;
@@ -189,6 +196,12 @@ public final class ApRouteTools {
         }
         return "Nothing saved yet: the Catalog already has " + (kind.isEmpty() ? "pictures" : kind + "s") + " with this name: " + String.join("; ", lines)
                 + ". Look at the closest (look_at_picture) and reuse it, or add a variant to it (add_variant) for another look. Only if none of them is what's wanted, call this again with new_anyway: true.";
+    }
+
+    /** More than half of the asked words are in the other picture's words (one word: that word). */
+    public static boolean alike(List<String> asked, java.util.Set<String> own) {
+        long n = asked.stream().filter(own::contains).count();
+        return n * 2 > asked.size();
     }
 
     /** (2026-12-09, found testing: new characters were drawn from nothing and looked like mannequins) a drawing's SVG text, to start from. */

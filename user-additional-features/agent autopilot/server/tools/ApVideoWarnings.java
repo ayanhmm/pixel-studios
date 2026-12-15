@@ -29,6 +29,13 @@ public final class ApVideoWarnings {
 
     /** A scene an online site makes that isn't downloaded yet: a note, not a reason to hold a build (the build fetches it). */
     static final String NOT_DOWNLOADED = "Not downloaded yet";
+    /** A scene whose voice or video file is gone: Compile makes it again, so it's a note and never holds a build. */
+    static final String MADE_AGAIN = "Made again", VOICE = "Voice";
+
+    /** Whether a warning asks for a fix before building (not a note that Compile or a download takes care of). */
+    public static boolean needsFix(Warning w) {
+        return !w.kind().equals(NOT_DOWNLOADED) && !w.kind().equals(MADE_AGAIN) && !w.kind().equals(VOICE);
+    }
 
     /** The video's warnings, or null when there's no such video. */
     public static List<Warning> of(String rid) throws IOException {
@@ -65,8 +72,8 @@ public final class ApVideoWarnings {
             if (tpl.isBlank()) { if (!ownVideo) out.add(new Warning(label, "Left out", "It has no template, so it can't be made and Compile leaves it out: give it one (change_scene template)."));
                 continue; }
             if (!templates.isEmpty() && !templates.contains(tpl)) out.add(new Warning(label, "Left out", "Its template “" + tpl + "” doesn't exist: give it one of studio_resources' templates."));
-            if (U.truthy(c, VideoKeys.VOICE_MISSING)) out.add(new Warning(label, "Voice", "Its voice recording is missing: Compile makes it again."));
-            if (U.truthy(c, VideoKeys.FILE_MISSING)) out.add(new Warning(label, "Left out", "Its video file is missing: Compile makes the scene again, or it's left out."));
+            if (U.truthy(c, VideoKeys.VOICE_MISSING)) out.add(new Warning(label, VOICE, "Its voice recording is missing: Compile makes it again."));
+            if (U.truthy(c, VideoKeys.FILE_MISSING)) out.add(new Warning(label, MADE_AGAIN, "Its video file is missing: Compile makes the scene again."));
             Map<String, Object> own = U.map(c.get(Keys.IMAGES));
             List<String> slots = new ArrayList<>();
             if (U.truthy(own, Keys.PLACE)) slots.add("place:" + U.str(own, Keys.PLACE));
@@ -108,17 +115,20 @@ public final class ApVideoWarnings {
         return out;
     }
 
-    /** The warnings as text for a model ("No warnings." when there are none). */
+    /** The warnings as text for a model ("No warnings." when there are none). Builds the studio's state once. */
     public static String text(String rid) {
-        try {
-            List<Warning> ws = of(rid);
-            if (ws == null) return "No video " + rid + ". studio_overview lists them.";
-            if (ws.isEmpty()) return "No warnings about video " + rid + ".";
-            StringBuilder b = new StringBuilder(ws.size() + " warning(s) about video " + rid + " (the owner sees the same under ⚠ Warnings; fix missing pictures and scenes left out before building):\n");
-            int n = 0;
-            for (Warning w : ws) { if (n++ >= 40) { b.append("… and ").append(ws.size() - 40).append(" more\n"); break; } b.append("- ").append(w.scene()).append(" · ").append(w.kind()).append(": ").append(w.text()).append("\n"); }
-            return b.toString();
-        } catch (IOException | RuntimeException e) { return "The warnings couldn't be read: " + e.getMessage(); }
+        try { return text(rid, of(rid)); }
+        catch (IOException | RuntimeException e) { return "The warnings couldn't be read: " + e.getMessage(); }
+    }
+
+    /** The same, for warnings already read (so a caller that needs both reads the state once). */
+    public static String text(String rid, List<Warning> ws) {
+        if (ws == null) return "No video " + rid + ". studio_overview lists them.";
+        if (ws.isEmpty()) return "No warnings about video " + rid + ".";
+        StringBuilder b = new StringBuilder(ws.size() + " warning(s) about video " + rid + " (the owner sees the same under ⚠ Warnings; fix missing pictures and scenes left out before building):\n");
+        int n = 0;
+        for (Warning w : ws) { if (n++ >= 40) { b.append("… and ").append(ws.size() - 40).append(" more\n"); break; } b.append("- ").append(w.scene()).append(" · ").append(w.kind()).append(": ").append(w.text()).append("\n"); }
+        return b.toString();
     }
 
     /** How many warnings say a picture is missing or isn't shown (they'd make the video show less than it says). */

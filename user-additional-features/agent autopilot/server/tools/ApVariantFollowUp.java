@@ -24,8 +24,24 @@ public final class ApVariantFollowUp {
             || tool.equals("compose_from_shapes") && U.truthy(args, Keys.IMAGE_ID);
     }
 
-    /** After a tool ran: what to add to its answer ("" for nothing); keeps the chat's to-do list. Call under the chat's lock. */
-    public static String after(Map<String, Object> c, String tool, Map<String, Object> args, boolean ok) {
+    /**
+     * Before the chat's lock: the picture's name and its variants (id to name) when this tool changed its default drawing,
+     * else null. Takes only Store.LOCK, never inside ApData.LOCK, so the two locks are never held together here.
+     */
+    public static Map<String, Object> look(String tool, Map<String, Object> args, boolean ok) {
+        String id = U.str(args, Keys.IMAGE_ID);
+        if (!ok || !changesDefault(tool, args) || id.isBlank()) return null;
+        Map<String, Object> vs = new LinkedHashMap<>();
+        synchronized (Store.LOCK) {
+            Map<String, Object> im = Store.IMAGES.get(id);
+            if (im == null) return null;
+            for (Map<String, Object> v : U.maps(im.get(Keys.VARIANTS))) vs.put(U.str(v, Keys.ID), U.str(v, Keys.NAME).isBlank() ? U.str(v, Keys.ID) : U.str(v, Keys.NAME));
+            return U.obj(Keys.NAME, U.str(im, Keys.NAME), Keys.VARIANTS, vs);
+        }
+    }
+
+    /** After a tool ran: what to add to its answer ("" for nothing); keeps the chat's to-do list. Under the chat's lock; looked is look()'s answer. */
+    public static String after(Map<String, Object> c, String tool, Map<String, Object> args, boolean ok, Map<String, Object> looked) {
         if (!ok) return "";
         String id = U.str(args, Keys.IMAGE_ID);
         Map<String, Object> todo = new LinkedHashMap<>(U.map(c.get(AutopilotKeys.VARIANTS_TODO)));
@@ -40,15 +56,9 @@ public final class ApVariantFollowUp {
             return left.isEmpty() ? "\n\nEvery variant of this picture now has the change." : "\n\nVariants still to change the same way: " + names(left) + ".";
         }
         if (tool.equals("delete_picture") || tool.equals("delete_variant")) { todo.remove(id); c.put(AutopilotKeys.VARIANTS_TODO, todo); return ""; }
-        if (!changesDefault(tool, args) || id.isBlank()) return "";
-        String name;
-        Map<String, Object> vs = new LinkedHashMap<>();
-        synchronized (Store.LOCK) {
-            Map<String, Object> im = Store.IMAGES.get(id);
-            if (im == null) return "";
-            name = U.str(im, Keys.NAME);
-            for (Map<String, Object> v : U.maps(im.get(Keys.VARIANTS))) vs.put(U.str(v, Keys.ID), U.str(v, Keys.NAME).isBlank() ? U.str(v, Keys.ID) : U.str(v, Keys.NAME));
-        }
+        if (looked == null || !changesDefault(tool, args) || id.isBlank()) return "";
+        String name = U.str(looked, Keys.NAME);
+        Map<String, Object> vs = U.map(looked.get(Keys.VARIANTS));
         if (vs.isEmpty()) { todo.remove(id); c.put(AutopilotKeys.VARIANTS_TODO, todo); return ""; }
         todo.put(id, U.obj(Keys.NAME, name, Keys.VARIANTS, vs));
         c.put(AutopilotKeys.VARIANTS_TODO, todo);

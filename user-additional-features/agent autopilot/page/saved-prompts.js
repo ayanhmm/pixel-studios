@@ -49,7 +49,8 @@
       }
     } catch (e) { toast(e.message); $("#ap-send") && ($("#ap-send").disabled = false); }
   }
-  async function apAct(what) { try { await api("POST", `/chats/${encodeURIComponent(AP.cid)}/${what}`, {}); pollChat(); } catch (e) { toast(e.message); } }
+  // true when the studio took it (review 2026-12-15 #9: a Stop that failed must give its button back)
+  async function apAct(what) { try { await api("POST", `/chats/${encodeURIComponent(AP.cid)}/${what}`, {}); pollChat(); return true; } catch (e) { toast(e.message); return false; } }
   async function answer(id, how, card) {
     try {
       const a = (AP.chat?.approvals || []).find((x) => x.id === id), body = { approval: id, how, since: AP.since };

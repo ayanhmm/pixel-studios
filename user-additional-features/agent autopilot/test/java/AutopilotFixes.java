@@ -12,7 +12,7 @@ import static testsupport.helpers.Check.check;
 /**
  * Part of the autopilot group (2026-12-12, second batch): searching the Catalog by tags, a new picture with a name
  * already in the Catalog, a picture's variants following its change, a video's warnings (and a build held back by them),
- * Stop during a slow model call, and Pause ending as stopped so Continue picks it up. Then (2026-12-12) the check before it says done, and a scene tool's answer carrying the video's warnings.
+ * Stop during a slow model call, and Pause ending as stopped so Continue picks it up (also with a tool call waiting), Stop on a chat that is not working. Then (2026-12-12) the check before it says done, and a scene tool's answer carrying the video's warnings.
  */
 final class AutopilotFixes {
     private AutopilotFixes() {}
@@ -36,6 +36,8 @@ final class AutopilotFixes {
         finalCheck(cid);
         stop(cid);
         pause(cid);
+        pausePending(cid);
+        stopIdle(cid);
         for (String id : List.of(horse, barn, lantern)) Api.delete("/api/images/" + id);
     }
 
@@ -53,6 +55,10 @@ final class AutopilotFixes {
         check(none.startsWith("Nothing in the Catalog") && none.contains("catalog_tags"), "every tag must match: " + none);
         String counts = Ap.lastOf(c, "catalog_tags").str("detail");
         check(counts.contains("horses") && counts.contains("barn"), counts);
+        // (review 2026-12-15 #13) a one-letter tag matches only that tag: it used to match every picture
+        Ap.local(Ap.use("search_catalog", J.obj("tags", J.arr("x"), "kind", "images")), Ap.say("None."));
+        String x = Ap.lastOf(Ap.message(cid, "anything tagged x?"), "search_catalog").str("detail");
+        check(x.startsWith("Nothing in the Catalog"), "a one-letter tag: " + x);
     }
 
     /** A new picture named like one in the Catalog isn't saved until the model looked (or says new_anyway). */
@@ -68,6 +74,12 @@ final class AutopilotFixes {
         String made = Api.get("/api/state").get("images").find(x -> x.str("name").equals("Red lantern")).str("id");
         check(!Api.get("/api/state").get("images").find(x -> x.str("id").equals(made)).has("new_anyway"), "new_anyway isn't saved");
         Api.delete("/api/images/" + made);
+        // (review 2026-12-15 #5) only the words that say what it is count: a brown lamp isn't held back by a brown pony or a lantern
+        J lamp = J.obj("name", "Brown lamp", "svg", svg("#853"), "description", "A brown desk lamp with a round shade.", "tags", J.arr("thing", "brown"));
+        Ap.local(Ap.use("draw_picture", lamp), Ap.say("Drawn."));
+        J l = Ap.lastOf(Ap.message(cid, "draw a brown lamp"), "draw_picture");
+        check(l.truthy("ok"), "a brown lamp is new: " + l);
+        for (J i : Api.get("/api/state").get("images").filter(x -> x.str("name").equals("Brown lamp"))) Api.delete("/api/images/" + i.str("id"));
     }
 
     /** A changed drawing: the answer names its variants; the model ending without them gets one reminder. */
@@ -155,5 +167,41 @@ final class AutopilotFixes {
         ok(Ap.CHATS + "/" + cid + "/continue", J.obj());
         c = Ap.await(cid);
         check(c.str("state").equals("done") && c.get("log").any(x -> x.str("text").contains("Done after the pause")), c.str("state"));
+    }
+
+    /** (review 2026-12-15 #6) Pause with an approved tool call waiting: it stops before the call; Continue runs it. */
+    private static void pausePending(String cid) {
+        J r = Api.newReel("cinematic-nature", "AP paused", List.of("hills"));
+        String rid = r.str("id");
+        String before = Api.get("/api/autopilot").get("settings").get("permissions").str("scenes");
+        ok(Ap.SETTINGS, J.obj("permissions", J.obj("scenes", "ask")));
+        try {
+            Ap.local(Ap.use("load_tools", J.obj("groups", J.arr("scenes"))), Ap.use("add_scene", J.obj("video_id", rid, "prompt", "a kite over the hills")), Ap.say("Added."));
+            J c = Ap.message(cid, "add a kite scene");
+            check(c.str("state").equals("waiting") && !Ap.open(c).isEmpty(), "the scene waits for a yes: " + c.str("state"));
+            long ran = Ap.ofTool(c, "add_scene").stream().filter(x -> x.truthy("ok")).count();
+            ok(Ap.SETTINGS, J.obj("paused", true));
+            ok(Ap.CHATS + "/" + cid + "/answer", J.obj("approval", Ap.open(c).get(0).str("id"), "how", "once"));
+            c = Ap.await(cid);
+            check(c.str("state").equals("stopped") && c.str("status").startsWith("Paused"), "paused before the call: " + c.str("state") + " " + c.str("status"));
+            check(Ap.ofTool(c, "add_scene").stream().filter(x -> x.truthy("ok")).count() == ran, "the call didn't run while paused");
+            ok(Ap.SETTINGS, J.obj("paused", false));
+            ok(Ap.CHATS + "/" + cid + "/continue", J.obj());
+            c = Ap.await(cid);
+            check(c.str("state").equals("done") && Ap.ofTool(c, "add_scene").stream().filter(x -> x.truthy("ok")).count() == ran + 1, "Continue runs it: " + c.str("state"));
+        } finally {
+            ok(Ap.SETTINGS, J.obj("paused", false, "permissions", J.obj("scenes", before.isBlank() ? "ask" : before)));
+            Api.delete("/api/reels/" + rid);
+        }
+    }
+
+    /** (review 2026-12-15 #4) Stop on a chat that isn't working ends it at once: never left at "Stopping…". */
+    private static void stopIdle(String cid) {
+        J now = ok(Ap.CHATS + "/" + cid + "/stop", J.obj());
+        J c = Api.get(Ap.CHATS + "/" + cid);
+        check(c.str("state").equals("stopped") && !c.truthy("stopping") && !c.str("status").startsWith("Stopping"), "an idle chat stops at once: " + now + " " + c.str("status"));
+        Ap.local(Ap.say("Back."));
+        c = Ap.message(cid, "hello again");
+        check(c.str("state").equals("done") && !c.truthy("stopping"), "and the next message runs: " + c.str("state"));
     }
 }

@@ -20,6 +20,7 @@ public final class AutopilotUnitTests {
             AutopilotDaoTest.run();
             AutopilotValidatorsTest.run();
             AutopilotServicesTest.run();
+            AutopilotFixesUnitTest.run();
         } finally {
             Config.useApp(before);
         }

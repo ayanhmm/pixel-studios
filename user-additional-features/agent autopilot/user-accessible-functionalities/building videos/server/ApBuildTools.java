@@ -40,8 +40,8 @@ public final class ApBuildTools extends ApTools.RoutePart {
         // (2026-12-12) read before building, not after
         List<ApVideoWarnings.Warning> ws = ApVideoWarnings.of(rid);
         if (ApVideoWarnings.missing(ws) > 0 && !U.truthy(a, ANYWAY))
-            return ApTools.Out.err("Not started: " + ApVideoWarnings.text(rid) + "Fix these (the scene would be made without them), then build again. Only if the owner wants it built as it is, pass anyway: true.");
-        String warn = ws == null || ws.isEmpty() ? "" : "\n" + ApVideoWarnings.text(rid);
+            return ApTools.Out.err("Not started: " + ApVideoWarnings.text(rid, ws) + "Fix these (the scene would be made without them), then build again. Only if the owner wants it built as it is, pass anyway: true.");
+        String warn = ws == null || ws.isEmpty() ? "" : "\n" + ApVideoWarnings.text(rid, ws);
         return new ApTools.Out("Asked for. An Auto-pilot page makes the scenes (voices, generated cards) and compiles the video; "
                 + "when none is open the studio opens a hidden one by itself. Check build_status in a while." + warn, false, null,
                 U.obj(Keys.KIND, "build", Keys.VIDEO, rid, Keys.TITLE, U.str(U.map(r.body()), Keys.TITLE)));

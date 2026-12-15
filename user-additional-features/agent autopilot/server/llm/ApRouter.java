@@ -183,7 +183,12 @@ public final class ApRouter {
                 notes.note("served", label(p) + " · " + (System.currentTimeMillis() - started) + " ms");
                 return new Result(a, p, null, null, null);
             } catch (ApLlm.Fail f) {
-                if (f.kind.equals("stopped")) return new Result(null, null, "Stopped.", null, null);   // (2026-12-12) the owner pressed Stop: no next model
+                if (f.kind.equals("stopped")) {   // (2026-12-12) the owner pressed Stop: no next model
+                    // (review 2026-12-15 #11) a call cut short may still be billed: its prompt counts (the estimate; no answer
+                    // came), so a spending cap doesn't undercount
+                    if (p.paid()) { double cost = tokens * U.num(p.model(), AutopilotKeys.PRICE_IN) / 1_000_000.0; ApData.addUsage(p.pm(), job, tokens, 0, cost); notes.used(p, tokens, 0, cost); }
+                    return new Result(null, null, "Stopped.", null, null);
+                }
                 ApRouterNotes.learn(p.pm(), f.headers);
                 why.add(label(p) + ": " + ApRouterNotes.reason(f));
                 if (!f.kind.equals("limit") && !f.kind.equals("auth")) score(p.pm(), job, false);

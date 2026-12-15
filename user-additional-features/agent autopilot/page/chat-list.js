@@ -138,7 +138,7 @@
       $("#ap-send", btns).onclick = send;
       const stopBtn = $("#ap-stop", btns);
       // on pointerdown too, so a redraw between press and release can't lose it; shown as Stopping… at once
-      if (stopBtn) stopBtn.onclick = stopBtn.onpointerdown = (e) => { if (e.type === "pointerdown" && e.button !== 0) return; if (stopBtn.disabled) return; stopBtn.disabled = true; stopBtn.textContent = "Stopping…"; apAct("stop"); };
+      if (stopBtn) stopBtn.onclick = stopBtn.onpointerdown = (e) => { if (e.type === "pointerdown" && e.button !== 0) return; if (stopBtn.disabled) return; stopBtn.disabled = true; stopBtn.textContent = "Stopping…"; apAct("stop").then((ok) => { if (!ok) { stopBtn.disabled = false; stopBtn.textContent = "Stop"; } }); };
       $("#ap-cont", btns) && ($("#ap-cont", btns).onclick = () => apAct("continue"));
       a11y(btns);
     }

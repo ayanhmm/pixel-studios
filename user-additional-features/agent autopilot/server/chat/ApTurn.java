@@ -66,6 +66,13 @@ final class ApTurn {
                 return;
             }
             if (stopping(c)) return;
+            // the check before done reads the videos' warnings (a whole studio state each) before the lock, not under it
+            Map<String, String> warnings = Map.of();
+            if (a.calls().isEmpty()) {
+                Map<String, Object> todo;
+                synchronized (ApData.LOCK) { todo = U.map(c.get(AutopilotKeys.VARIANTS_TODO)).isEmpty() && !U.truthy(c, AutopilotKeys.CHECK_NUDGED) ? new LinkedHashMap<>(U.map(c.get(AutopilotKeys.CHECK_TODO))) : Map.of(); }
+                if (!todo.isEmpty()) warnings = ApFinalCheck.lookAll(todo);
+            }
             synchronized (ApData.LOCK) {
                 Map<String, Object> m = U.obj(Keys.ROLE, "assistant", Keys.TEXT, a.text(), AutopilotKeys.CALLS, a.calls());
                 if (a.raw() != null && !a.raw().isEmpty()) { m.put(AutopilotKeys.RAW, a.raw()); m.put(AutopilotKeys.RAW_STYLE, U.str(c, AutopilotKeys.MODEL_STYLE)); m.put(AutopilotKeys.RAW_MODEL, U.str(c, AutopilotKeys.MODEL_ID)); }
@@ -73,7 +80,7 @@ final class ApTurn {
                 if (!a.text().isBlank()) log(c, "assistant", a.text(), "model", U.str(c, Keys.MODEL));
                 if (a.calls().isEmpty()) {
                     String left = ApVariantFollowUp.nudge(c);   // (2026-12-12) once per message
-                    if (left == null) left = ApFinalCheck.nudge(c);   // (2026-12-12) unchecked drawings, warnings left
+                    if (left == null) left = ApFinalCheck.nudge(c, warnings);   // (2026-12-12) unchecked drawings, warnings left
                     if (left != null) { c.put(Keys.NOTES, new ArrayList<Object>(List.of(left))); log(c, "note", left); save(c); continue; }
                     finish(c, "done", "Done"); return;
                 }
@@ -143,10 +150,14 @@ final class ApTurn {
                     return false;
                 } catch (IllegalStateException e) { out = ApTools.Out.err(e.getMessage()); }
             }
+            // what the answer adds (a scene's warnings, a picture's variants) is read before the lock: it builds the studio's state
+            boolean ok = !out.error();
+            Map<String, Object> variants = ApVariantFollowUp.look(name, args, ok);
+            String warn = ApFinalCheck.look(name, args, ok, out.made());
             synchronized (ApData.LOCK) {
                 String edit = U.truthy(call, Keys.EDITED) ? "(The owner changed your input before it ran. It ran with: " + U.cut(Json.write(args), 2000) + ")\n" : "";
-                String more = ApVariantFollowUp.after(c, name, args, !out.error())   // (2026-12-12) its side view and other variants follow
-                        + ApFinalCheck.after(c, name, args, !out.error(), out.made());   // (2026-12-12) what to check before it's done; a scene's warnings
+                String more = ApVariantFollowUp.after(c, name, args, ok, variants)   // (2026-12-12) its side view and other variants follow
+                        + ApFinalCheck.after(c, name, args, ok, out.made(), warn);   // (2026-12-12) what to check before it's done; a scene's warnings
                 toolResult(c, call, edit + (out.error() ? "Error: " + out.text() : out.text() + more));
                 log(c, "step", sum, "tool", name, "ok", !out.error(), "detail", U.cut(out.text(), 1500));
                 if (out.made() != null) { U.list(c.get(Keys.MADE)).add(new LinkedHashMap<>(out.made())); }

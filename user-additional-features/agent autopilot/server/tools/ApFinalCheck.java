@@ -17,6 +17,7 @@ import java.util.Set;
  * still has warnings that make it show less than it says. If there is any, the model is told once for that message (the
  * same way the variants reminder works) and goes on; it fixes them or tells the owner why one stays. A scene changed by a
  * scene tool also gets the video's warnings with its answer (warningsAfter), as create_video and update_video already did.
+ * look and lookAll build the studio's state and run before the chat's lock; after and nudge only write the chat.
  */
 public final class ApFinalCheck {
     private ApFinalCheck() {}
@@ -26,11 +27,25 @@ public final class ApFinalCheck {
     /** Tools whose answer already carries the video's warnings (so the scene tools' extra is not added twice). */
     static final Set<String> HAS_WARNINGS = Set.of("create_video", "update_video", "video_warnings", "build_video");
 
-    /** After a tool ran: keeps the to-check list; returns what to add to its answer ("" for nothing). Under the chat's lock. */
-    public static String after(Map<String, Object> c, String tool, Map<String, Object> args, boolean ok, Map<String, Object> made) {
+    /** The video a tool's answer changed, or "" (a scene tool's answer is the scene: the video is the one it was given). */
+    static String videoOf(Map<String, Object> args, boolean ok, Map<String, Object> made) {
+        if (!ok || made == null || !U.str(made, Keys.KIND).equals("video") || U.str(made, Keys.ACTION).equals("deleted")) return "";
+        return U.str(args, Keys.VIDEO_ID).isBlank() ? U.str(made, Keys.ID) : U.str(args, Keys.VIDEO_ID);
+    }
+
+    /**
+     * Before the chat's lock: what a scene tool's answer gets about its video's warnings ("" for nothing). It builds the
+     * studio's state, so it must not run under ApData.LOCK (the page's poll, the chat list and Stop wait on that lock).
+     */
+    public static String look(String tool, Map<String, Object> args, boolean ok, Map<String, Object> made) {
+        String rid = videoOf(args, ok, made);
+        return rid.isBlank() || HAS_WARNINGS.contains(tool) ? "" : warningsAfter(rid);
+    }
+
+    /** After a tool ran: keeps the to-check list; returns what look() found. Under the chat's lock; reads nothing else. */
+    public static String after(Map<String, Object> c, String tool, Map<String, Object> args, boolean ok, Map<String, Object> made, String looked) {
         Map<String, Object> todo = new LinkedHashMap<>(U.map(c.get(AutopilotKeys.CHECK_TODO)));
         Map<String, Object> pics = new LinkedHashMap<>(U.map(todo.get(Keys.IMAGES))), vids = new LinkedHashMap<>(U.map(todo.get(Keys.REELS)));
-        String extra = "";
         if (tool.equals("look_at_picture") && ok) pics.remove(U.str(args, Keys.IMAGE_ID));
         if (tool.equals("delete_picture")) pics.remove(U.str(args, Keys.IMAGE_ID));
         if (ok && DRAWS.contains(tool)) {
@@ -38,36 +53,45 @@ public final class ApFinalCheck {
             String name = made != null && !U.str(made, Keys.NAME).isBlank() ? U.str(made, Keys.NAME) : U.str(args, Keys.NAME);
             if (!id.isBlank()) pics.put(id, name.isBlank() ? id : name);
         }
-        if (ok && made != null && U.str(made, Keys.KIND).equals("video") && !U.str(made, Keys.ACTION).equals("deleted")) {
-            // (a scene tool's answer is the scene: its id and name are the scene's, so the video is the one it was given)
-            boolean given = !U.str(args, Keys.VIDEO_ID).isBlank();
-            String rid = given ? U.str(args, Keys.VIDEO_ID) : U.str(made, Keys.ID);
-            if (!rid.isBlank()) {
-                vids.putIfAbsent(rid, given || U.str(made, Keys.NAME).isBlank() ? rid : U.str(made, Keys.NAME));
-                if (!HAS_WARNINGS.contains(tool)) extra = warningsAfter(rid);
-            }
-        }
+        String rid = videoOf(args, ok, made);
+        if (!rid.isBlank()) vids.putIfAbsent(rid, !U.str(args, Keys.VIDEO_ID).isBlank() || U.str(made, Keys.NAME).isBlank() ? rid : U.str(made, Keys.NAME));
         if (tool.equals("delete_video")) vids.remove(U.str(args, Keys.VIDEO_ID));
         todo.put(Keys.IMAGES, pics);
         todo.put(Keys.REELS, vids);
         c.put(AutopilotKeys.CHECK_TODO, todo);
-        return extra;
+        return looked == null ? "" : looked;
     }
 
-    /** The video's warnings after a scene tool changed it, or "" when it has none worth saying. */
+    /** The video's warnings after a scene tool changed it, or "" when it has none worth saying. Reads the state once. */
     static String warningsAfter(String rid) {
         try {
             List<ApVideoWarnings.Warning> ws = ApVideoWarnings.of(rid);
-            if (ws == null || ws.stream().allMatch(w -> w.kind().equals(ApVideoWarnings.NOT_DOWNLOADED))) return "";
-            return "\n\nThe video now has these warnings (fix them before you build):\n" + ApVideoWarnings.text(rid);
+            if (ws == null || ws.stream().noneMatch(ApVideoWarnings::needsFix)) return "";
+            return "\n\nThe video now has these warnings (fix them before you build):\n" + ApVideoWarnings.text(rid, ws);
         } catch (IOException | RuntimeException e) { return ""; }
     }
 
     /**
-     * When the model ends its turn: one reminder of what it made and didn't check, or null. Once per owner's message
-     * (check_nudged is cleared when the owner writes or presses Continue); the list is cleared either way.
+     * Before the chat's lock, when the model ends its turn: each listed video's warnings as text (only the ones that ask
+     * for a fix), by video id. todo is a copy of the chat's check_todo taken under the lock.
      */
-    public static String nudge(Map<String, Object> c) {
+    public static Map<String, String> lookAll(Map<String, Object> todo) {
+        Map<String, String> out = new LinkedHashMap<>();
+        for (String rid : U.map(todo.get(Keys.REELS)).keySet()) {
+            try {
+                List<ApVideoWarnings.Warning> ws = ApVideoWarnings.of(rid);
+                if (ws != null && ws.stream().anyMatch(ApVideoWarnings::needsFix)) out.put(rid, U.cut(ApVideoWarnings.text(rid, ws), 2500).strip());
+            } catch (IOException | RuntimeException ignored) { /* no warnings to give */ }
+        }
+        return out;
+    }
+
+    /**
+     * When the model ends its turn: one reminder of what it made and didn't check, or null. Once per owner's message
+     * (check_nudged is cleared when the owner writes or presses Continue); the list is cleared either way. Under the
+     * chat's lock: warnings is what lookAll found before it.
+     */
+    public static String nudge(Map<String, Object> c, Map<String, String> warnings) {
         Map<String, Object> todo = U.map(c.get(AutopilotKeys.CHECK_TODO));
         c.remove(AutopilotKeys.CHECK_TODO);
         if (todo.isEmpty() || U.truthy(c, AutopilotKeys.CHECK_NUDGED)) return null;
@@ -79,12 +103,8 @@ public final class ApFinalCheck {
             parts.add("you drew or changed " + String.join(", ", names) + " but didn't look at " + (pics.size() == 1 ? "it" : "them") + " afterwards: look_at_picture each one against what the owner asked (and the story), and fix what's wrong");
         }
         for (Map.Entry<String, Object> e : U.map(todo.get(Keys.REELS)).entrySet()) {
-            try {
-                List<ApVideoWarnings.Warning> ws = ApVideoWarnings.of(e.getKey());
-                if (ws == null) continue;
-                long n = ws.stream().filter(w -> !w.kind().equals(ApVideoWarnings.NOT_DOWNLOADED)).count();
-                if (n > 0) parts.add((e.getValue().equals(e.getKey()) ? "video " + e.getKey() : "video “" + e.getValue() + "” (" + e.getKey() + ")") + " still has warnings: " + U.cut(ApVideoWarnings.text(e.getKey()), 2500).strip());
-            } catch (IOException | RuntimeException ignored) { /* no warnings to give */ }
+            String w = warnings == null ? null : warnings.get(e.getKey());
+            if (w != null) parts.add((e.getValue().equals(e.getKey()) ? "video " + e.getKey() : "video “" + e.getValue() + "” (" + e.getKey() + ")") + " still has warnings: " + w);
         }
         if (parts.isEmpty()) return null;
         c.put(AutopilotKeys.CHECK_NUDGED, true);
