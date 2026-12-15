@@ -13,3 +13,6 @@ Run by opening the page with `?selftest=1` (test group `page_checks`). `index.js
 - `svg-movements.js`: Make an SVG movement: the three ways (skeleton sliders, poses, import) build the right steps (2026-12-11)
 - `smooth.js`: no jumps when movements start, end, overlap or loop (drawn, drawn things, 3D characters and props)
 - `catalog-cards.js`: Add from catalog under a cards panel's Add: what it asks the server for, one undo step (2026-12-15)
+- `warnings.js`: the video's Warnings tab shows the studio's whole-video warning (no cover) once, and none of the scene ones twice (2026-12-15)
+- `lip-sync.js`: who moves a mouth (only a character the scene or cast names the speaker), and a mouth stops at its word's last sound (2026-12-15)
+- `drawing-mouths.js`: the drawing desk's nine lip-sync mouth shapes: the ready-made Mouth shapes group and the Make all mouth shapes button (2026-12-16)

@@ -9,3 +9,4 @@ Loaded in the order `../addon.json` lists them (one shared global scope).
 - `board/export.js`: export and tabs
 - `dialogs.js`: new SVG, the builder, pasted code
 - `edit-and-sheet.js`: Edit → Drawing desk, character sheet; registers the add-on
+- `mouth-shapes/` (see its README): the nine lip-sync mouth shapes made from a character's mouth: the geometry and the board's button and preview row

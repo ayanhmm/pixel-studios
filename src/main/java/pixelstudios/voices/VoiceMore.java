@@ -70,7 +70,7 @@ public final class VoiceMore {
             if (p.get(Keys.WORDS) instanceof List<?> ws) {
                 List<Object> kept = new ArrayList<>();
                 for (Object w : ws) {
-                    if (w instanceof Map<?, ?>) { Map<String, Object> c = new LinkedHashMap<>(U.map(w)); c.remove(Keys.MOUTH); kept.add(c); } else kept.add(w);
+                    if (w instanceof Map<?, ?>) { Map<String, Object> c = new LinkedHashMap<>(U.map(w)); c.remove(Keys.MOUTH); c.remove(Keys.MOUTH_LEN); kept.add(c); } else kept.add(w);
                 }
                 p.put(Keys.WORDS, kept);
             }

@@ -50,28 +50,38 @@ public final class MouthCache {
      *  used when it matches, else written afresh (a file that can't be written only means working them out again). */
     public static List<Map<String, Object>> words(Path audio, List<Map<String, Object>> words, String language) {
         if (words.isEmpty()) return List.of();
-        String sig = sig(words, language);
+        String sig = sig(words, language, audio);
         List<Object> shapes;
         synchronized (recent) { shapes = recent.get(audio + "\n" + sig); }
         if (shapes == null) shapes = read(fileFor(audio), sig, words.size());
         if (shapes == null) {
+            // (2026-12-15, owner) the shapes end where the voice's sound does, not at the word's end (whisper's runs on into the pause)
+            SoundEnergy energy = SoundEnergy.read(audio);
+            double[] sound = null;
+            if (energy != null) {
+                sound = new double[words.size()];
+                for (int i = 0; i < sound.length; i++) sound[i] = energy.soundLength(U.num(words.get(i), Keys.START), U.num(words.get(i), Keys.END));
+            }
             shapes = new ArrayList<>();
-            for (Map<String, Object> w : MouthShapes.words(words, language, null)) shapes.add(w.get(Keys.MOUTH));
+            for (Map<String, Object> w : MouthShapes.words(words, language, null, sound)) shapes.add(U.obj(Keys.MOUTH, w.get(Keys.MOUTH), Keys.MOUTH_LEN, w.get(Keys.MOUTH_LEN)));
             if (keepBeside(audio)) write(fileFor(audio), sig, shapes);
         }
         synchronized (recent) { recent.put(audio + "\n" + sig, shapes); }
         List<Map<String, Object>> out = new ArrayList<>();
         for (int i = 0; i < words.size(); i++) {
-            Map<String, Object> w = new LinkedHashMap<>(words.get(i));
-            w.put(Keys.MOUTH, shapes.get(i));
+            Map<String, Object> w = new LinkedHashMap<>(words.get(i)), kept = U.map(shapes.get(i));
+            w.put(Keys.MOUTH, kept.get(Keys.MOUTH) == null ? List.of() : kept.get(Keys.MOUTH));
+            if (kept.get(Keys.MOUTH_LEN) != null) w.put(Keys.MOUTH_LEN, kept.get(Keys.MOUTH_LEN));
             out.add(w);
         }
         return out;
     }
 
     /** What the words' shapes depend on. */
-    static String sig(List<Map<String, Object>> words, String language) {
-        StringBuilder sb = new StringBuilder("v").append(MouthShapes.VERSION).append('|').append(language);
+    static String sig(List<Map<String, Object>> words, String language, Path audio) {
+        long size = 0;
+        try { size = audio != null && Files.isRegularFile(audio) ? Files.size(audio) : 0; } catch (IOException e) { /* no size: the sig is the words' */ }
+        StringBuilder sb = new StringBuilder("v").append(MouthShapes.VERSION).append('|').append(language).append('|').append(size);   // (the audio's size: a voice made again is read again)
         for (Map<String, Object> w : words)
             sb.append('|').append(U.truthy(w, Keys.WORD) ? U.str(w, Keys.WORD) : U.str(w, Keys.TEXT)).append('@').append(U.num(w, Keys.START)).append('-').append(U.num(w, Keys.END));
         try {

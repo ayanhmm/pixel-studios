@@ -66,6 +66,10 @@ public final class ApTools {
             if (r == null) return Out.err("No tool " + name);
             String first = guideFirst(ctx, r, a);
             if (first != null) return Out.err(first);
+            if (name.equals("change_scene")) {   // (2026-12-15) a name or Catalog id in images becomes the video's card id
+                String cards = ApCardIds.mapScenePictures(U.str(a, Keys.VIDEO_ID).strip(), a);
+                if (cards != null) return Out.err(cards);
+            }
             String lacking = detailsProblem(name, a);
             if (lacking != null) return Out.err(lacking);
             Out out = ApRouteTools.route(r, a);

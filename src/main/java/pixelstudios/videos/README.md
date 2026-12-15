@@ -6,6 +6,7 @@ Everything about a video: its clips, thumbnail and captions, and joining the cli
 
 - Clips: `ClipExport`, `ClipCopies`, `ClipViewsImpl` (a scene as the page is told about it, for `voices.api.ClipViews`).
 - `VideoFilesImpl`: where videos' files are, for other features (`api.VideoFiles`, and the Catalog's `catalog.api.VideoFolders`).
+- `VideoWarnings`: a video's warnings that need no drawing (scenes left out, missing pictures, voices, files, no cover), for `GET /api/reels/<id>/warnings`.
 - `Model`: rules about phases and what will be sent.
 - `Extras`: thumbnails, and the caption and hashtag library.
 - `SceneRenderer`: makes a scene on this Mac.

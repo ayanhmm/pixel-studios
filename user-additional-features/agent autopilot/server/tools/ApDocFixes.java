@@ -53,7 +53,7 @@ public final class ApDocFixes {
         return fixed.isEmpty() ? "" : " Voice models corrected to real ones: " + String.join(", ", fixed) + ".";
     }
 
-    static final List<String> CAST_KEYS = List.of("x", "lift", "size", "faces", "talks", "delay", "block", "settings", "moves", "enter", "exit", "path", "rotate", "opacity", "z", "actions", "overlap_ok", "hide", "pose");
+    static final List<String> CAST_KEYS = List.of("x", "lift", "size", "faces", "talks", "lipsync", "delay", "block", "settings", "moves", "enter", "exit", "path", "rotate", "opacity", "z", "actions", "overlap_ok", "hide", "pose");
 
     /**
      * (2026-12-09, found testing: one wrong field — "name", an action like "talk" in moves, a "hide" that wasn't a list —
@@ -92,11 +92,43 @@ public final class ApDocFixes {
     }
 
     /** (2026-12-09, found testing) scenes that show characters but give none of them a movement or pose: a note for the draft's line. */
+    /** The exact shape of a cover and covers in a video document (checked by a test against the studio's own check). */
+    public static final String COVER_EXAMPLE = "\"cover\": {\"way\": \"layout\", \"size\": {\"w\": 1080, \"h\": 1920}, \"title\": \"The words on it\", \"layout\": {\"bg\": \"frame\", \"dim\": 30, "
+            + "\"title\": {\"x\": 50, \"y\": 20, \"w\": 80, \"size\": 10, \"color\": \"#ffffff\", \"outline\": \"#000000\", \"caps\": true}, \"chars\": []}}, "
+            + "\"covers\": [{\"name\": \"Square\", \"way\": \"layout\", \"size\": {\"w\": 1080, \"h\": 1080}, \"layout\": {\"bg\": \"frame\", \"dim\": 30, "
+            + "\"title\": {\"x\": 50, \"y\": 20, \"w\": 80, \"size\": 10, \"color\": \"#ffffff\"}, \"chars\": []}}]";
+
+    /** The import check's notes about the cover or covers ("where: problem"): a wrong one is left out whole, and the video keeps none. */
+    public static List<String> coverIssues(Map<String, Object> check) {
+        List<String> out = new ArrayList<>();
+        for (Map<String, Object> i : U.maps(check.get(Keys.ISSUES)))
+            if (List.of("cover", "covers").contains(U.str(i, Keys.WHERE)) && out.size() < 4) out.add(U.str(i, Keys.WHERE) + ": " + U.cut(U.str(i, Keys.PROBLEM), 200));
+        return out;
+    }
+
+    /** For an update: the cover or covers the check would leave out, with the exact shape ("" when none). */
+    public static String coverLeftOut(Map<String, Object> check) {
+        List<String> bad = coverIssues(check);
+        return bad.isEmpty() ? "" : " The studio would leave out the cover design you wrote (" + String.join(" | ", bad) + "). Exact shape, every part needed (size {w, h} in pixels, 200 to 4096): {" + COVER_EXAMPLE + "}.";
+    }
+
     /** (2026-12-09, owner: write covers too) a note when the cover maker is installed and the document has no cover or covers. */
-    public static String coverNote(Map<String, Object> doc) {
+    public static String coverNote(Map<String, Object> doc) { return coverNote(doc, Map.of()); }
+
+    /**
+     * (2026-12-15, found supervising a run: a cover without size {w, h} passed this check, the studio's import then left it
+     * out, and the video was made with none) also a cover or covers the import check says it leaves out counts as missing; the
+     * note gives the exact shape.
+     */
+    public static String coverNote(Map<String, Object> doc, Map<String, Object> check) {
         if (!AddOns.has("cover-maker")) return "";
-        boolean cover = doc.get(AutopilotKeys.COVER) instanceof Map<?, ?> m && !m.isEmpty(), more = !U.list(doc.get(AutopilotKeys.COVERS)).isEmpty();
-        return cover && more ? "" : " It has no " + (!cover ? "cover" : "covers (one or two more)") + ": add " + (!cover ? "cover" : "covers") + " (the cover design, see the owner's format) so every video has its thumbnails.";
+        List<String> bad = coverIssues(check);
+        boolean cover = doc.get(AutopilotKeys.COVER) instanceof Map<?, ?> m && !m.isEmpty() && bad.stream().noneMatch(x -> x.startsWith("cover:")),
+                more = !U.list(doc.get(AutopilotKeys.COVERS)).isEmpty() && bad.stream().noneMatch(x -> x.startsWith("covers:"));
+        if (cover && more) return "";
+        return " It has no " + (!cover ? "cover" : "") + (!cover && !more ? " and no " : "") + (!more ? "covers (one or two more)" : "") + " the studio can keep"
+                + (bad.isEmpty() ? "" : " (its check says: " + String.join(" | ", bad) + ")") + ": add "
+                + (!cover ? "cover" : "") + (!cover && !more ? " and " : "") + (!more ? "covers" : "") + " (the cover design) so every video has its thumbnails. Exact shape, every part needed (size {w, h} in pixels, 200 to 4096): {" + COVER_EXAMPLE + "}.";
     }
 
     public static String stillCharacters(Map<String, Object> doc) {

@@ -108,11 +108,11 @@ final class AutopilotCatalog {
      */
     private static void casts(String cid, J still) {
         J walk = J.obj("characters", J.arr("AP walker"));
-        J fixable = still.with("scenes", J.arr(J.obj("prompt", "a walk", "images", walk, "cast", J.obj("characters", J.arr(J.obj("x", 50, "name", "AP walker", "moves", J.arr("talk")))))));
+        J fixable = still.with("scenes", J.arr(J.obj("prompt", "a walk", "images", walk, "cast", J.obj("characters", J.arr(J.obj("x", 50, "name", "AP walker", "lipsync", true, "moves", J.arr("talk")))))));
         Ap.local(AutopilotMaking.write("talk"), Ap.say(fixable.toString()), Ap.say("Drafted."));
         J c = Ap.message(cid, "write the walk talk");
         String w = Ap.lastOf(c, "write_video_document").str("detail");
-        check(w.contains("were dropped so the casts stay") && w.contains("1:name") && w.contains("1:move talk") && !w.contains("would have left out") && !w.contains("don't move or act"), Support.head(w, 500));
+        check(w.contains("were dropped so the casts stay") && w.contains("1:name") && w.contains("1:move talk") && !w.contains("1:lipsync") && !w.contains("would have left out") && !w.contains("don't move or act"), Support.head(w, 500));
         J talky = still.with("scenes", J.arr(J.obj("prompt", "a walk", "images", walk, "cast", J.obj("characters", J.arr(J.obj("x", "middle", "talks", true))))));
         Ap.local(AutopilotMaking.write("talk"), Ap.say(talky.toString()), Ap.say(talky.toString()), Ap.say("Drafted."));
         c = Ap.message(cid, "write the talk");

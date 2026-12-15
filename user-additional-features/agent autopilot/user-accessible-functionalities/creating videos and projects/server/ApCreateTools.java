@@ -5,6 +5,7 @@ import pixelstudios.addons.autopilot.tools.ApCtx;
 import pixelstudios.addons.autopilot.tools.ApDocFixes;
 import pixelstudios.addons.autopilot.tools.ApResources;
 import pixelstudios.addons.autopilot.tools.ApTools;
+import pixelstudios.addons.autopilot.tools.ApWarnings;
 import pixelstudios.util.Keys;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.AddOns;
@@ -53,7 +54,7 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
      */
     static String notYet(Map<String, Object> d, Map<String, Object> a, Map<String, Object> check, boolean isNew) {
         if (U.truthy(a, AutopilotKeys.AS_IS)) return null;
-        String noCover = isNew ? ApDocFixes.coverNote(d) : "";
+        String noCover = isNew ? ApDocFixes.coverNote(d, check) : ApDocFixes.coverLeftOut(check);
         String still = ApDocFixes.stillCharacters(d);
         List<String> icons = ApDocFixes.iconsIn(d);
         // (2026-12-09, found testing: casts with "talk"/"idle" in moves were left out of every scene and the video made anyway)
@@ -73,7 +74,7 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
         Resp r = ApTools.api("POST", U.obj(Keys.PROJECT_ID, U.str(a, Keys.PROJECT_ID), Keys.DOC, d, Keys.APPLY, true, Keys.CHOICES, ApResources.choices(a)), "reels", "import");
         if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
         Map<String, Object> reel = U.map(U.map(r.body()).get(Keys.REEL));
-        return new ApTools.Out("Made video " + U.str(reel, Keys.ID) + " (“" + U.str(reel, Keys.TITLE) + "”). " + ApResources.issues(U.map(r.body())), false,
+        return new ApTools.Out("Made video " + U.str(reel, Keys.ID) + " (“" + U.str(reel, Keys.TITLE) + "”). " + ApResources.issues(U.map(r.body())) + ApWarnings.note(U.str(reel, Keys.ID), List.of(), null), false,
                 U.obj(Keys.KIND, "video", Keys.ID, U.str(reel, Keys.ID), Keys.NAME, U.str(reel, Keys.TITLE), Keys.PROJECT, U.str(reel, Keys.PROJECT_ID), Keys.ACTION, "created"), null);
     }
 
@@ -87,9 +88,10 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
         String notYet = notYet(d, a, dry.status() == 200 ? U.map(dry.body()) : Map.of(), false);
         if (notYet != null) return ApTools.Out.err(notYet);
         String snap = ctx.keepSnapshot(rid, U.map(before.body()));
+        List<Map<String, Object>> warnedBefore = ApWarnings.fetch(rid);
         Resp r = ApTools.api("POST", U.obj(Keys.DOC, d, Keys.APPLY, true, Keys.MODE, mode, Keys.CHOICES, ApResources.choices(a)), "reels", rid, "import");
         if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
-        return new ApTools.Out("Imported into video " + rid + ". " + ApResources.issues(U.map(r.body())), false,
+        return new ApTools.Out("Imported into video " + rid + ". " + ApResources.issues(U.map(r.body())) + ApWarnings.note(rid, warnedBefore, null), false,
                 U.obj(Keys.KIND, "video", Keys.ID, rid, Keys.NAME, U.str(U.map(before.body()), Keys.TITLE), Keys.ACTION, "changed", AutopilotKeys.SNAPSHOT, snap), null);
     }
 

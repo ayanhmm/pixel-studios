@@ -69,6 +69,8 @@ final class AutopilotRouteTools {
         check(Ap.state().get("watermarks").byId(wm0.str("id")).str("image").endsWith(".svg"));
         eq(Api.get("/api/reels/" + rid).get("clips").size(), 2);
         J drawn = moreTools(chat, sun.str("id"));
+        cardIds(rid, scene, sun.str("id"));
+        recentFeatures(rid);
         ok(Ap.SETTINGS, J.obj("permissions", J.obj("deleting", "ask")));
         Api.delete(Ap.CHATS + "/" + chat);
         for (J m : drawn.get("made")) {
@@ -123,5 +125,57 @@ final class AutopilotRouteTools {
         Http.call("DELETE", "/api/images/" + kid.get(0).str("id"));
         Api.delete("/api/guides/" + guide);
         return c3;
+    }
+
+    /**
+     * 2026-12-15 (a supervised run: a model gave names where a scene's images take card ids, retried about ten times and
+     * made a second card of the same name): lookups show the card ids; change_scene turns a name into the video's card id,
+     * adds a Catalog picture as a card when it is not one yet, and a name two cards share is refused with their ids.
+     */
+    private static void cardIds(String rid, String scene, String sunId) {
+        J forest = ok("/api/reels/" + rid + "/images", J.obj("kind", "place", "name", "AP Forest path"));
+        J t1 = ok("/api/reels/" + rid + "/images", J.obj("kind", "character", "name", "AP Twin"));
+        J t2 = ok("/api/reels/" + rid + "/images", J.obj("kind", "character", "name", "AP Twin"));
+        Ap.local(Ap.use("search_catalog", J.obj("query", "AP sun", "video_id", rid)),
+                Ap.use("change_scene", J.obj("video_id", rid, "scene_id", scene, "fields", J.obj("images", J.obj("characters", J.arr("AP Twin"))))),
+                Ap.use("change_scene", J.obj("video_id", rid, "scene_id", scene, "fields", J.obj("images", J.obj("place", "ap forest PATH", "things", J.arr("AP sun"))))),
+                Ap.use("search_catalog", J.obj("query", "AP sun", "video_id", rid)),
+                Ap.use("open_video", J.obj("video_id", rid)),
+                Ap.say("Done."));
+        J c = Ap.chat("Use card names");
+        List<J> st = c.get("log").filter(x -> x.opt("kind").is("step"));
+        check(st.get(0).truthy("ok") && st.get(0).str("detail").contains("not a card yet: " + sunId), st.get(0));
+        check(!st.get(1).truthy("ok") && st.get(1).str("detail").contains(t1.str("id")) && st.get(1).str("detail").contains(t2.str("id")), "a shared name is refused with the ids", st.get(1));
+        check(st.get(2).truthy("ok"), st.get(2));
+        J clip = Api.get("/api/reels/" + rid).get("clips").byId(scene);
+        String thing = clip.get("images").get("things").get(0).str();
+        check(clip.get("images").str("place").equals(forest.str("id")) && thing.startsWith("s-"), "names became card ids", clip.get("images"));
+        check(Api.get("/api/reels/" + rid).get("images").filter(x -> x.str("name").equals("AP Forest path")).size() == 1, "no second card of that name");
+        check(st.get(3).str("detail").contains("in this video as " + thing), st.get(3));
+        check(st.get(4).str("detail").contains("“AP Forest path” = " + forest.str("id")), st.get(4));
+        Api.delete(Ap.CHATS + "/" + c.str("id"));
+    }
+
+    /**
+     * 2026-12-16 (the owner: "verify that all the recent features are also at Auto-pilot's disposal"): the tools for the
+     * warnings route, suggested sound effects, a sound's details, video cards (Add from catalog), worn props' places.
+     */
+    private static void recentFeatures(String rid) {
+        Ap.local(Ap.use("video_warnings", J.obj("video_id", rid, "only", "video")),
+                Ap.use("suggest_sound_effects", J.obj("words", J.arr("thunder", J.obj("word", "storm", "start", 1.5)))),
+                Ap.use("change_audio", J.obj("audio_id", "aud-none", "fields", J.obj("triggers", J.arr("boom")))),
+                Ap.use("set_video_video_card", J.obj("video_id", rid, "fields", J.obj("name", "AP moving sky", "notes", "clouds"))),
+                Ap.use("set_video_video_card", J.obj("video_id", rid, "fields", J.obj("name", "AP none", "from_video", "vid-none"))),
+                Ap.use("ornament_places", J.obj()),
+                Ap.say("Done."));
+        J c = Ap.chat("Use the recent features");
+        List<J> st = c.get("log").filter(x -> x.opt("kind").is("step"));
+        check(st.get(0).truthy("ok") && st.get(0).str("detail").contains("warnings"), "video_warnings reads the route", st.get(0));
+        check(st.get(1).truthy("ok") && st.get(1).str("detail").contains("suggestions"), "suggest_sound_effects reads the route", st.get(1));
+        check(!st.get(2).truthy("ok") && st.get(2).str("detail").contains("studio said"), "change_audio reaches the audio route", st.get(2));
+        check(st.get(3).truthy("ok") && Api.get("/api/reels/" + rid).get("videos").filter(x -> x.str("name").equals("AP moving sky")).size() == 1, "a video card is made", st.get(3));
+        check(!st.get(4).truthy("ok"), "from_video of a video that is not in the Catalog is refused", st.get(4));
+        check(st.get(5).truthy("ok") && st.get(5).str("detail").contains("places"), "ornament_places reads the route", st.get(5));
+        Api.delete(Ap.CHATS + "/" + c.str("id"));
     }
 }

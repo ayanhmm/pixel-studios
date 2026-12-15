@@ -55,3 +55,10 @@ select.dc-layers, select.dc-cats { width: 100%; }
 .dc-part-q { margin-bottom: 4px; }
 .dc-pre img { width: 54px; height: 54px; object-fit: contain; background: repeating-conic-gradient(rgba(127,127,127,.12) 0 25%, transparent 0 50%) 0 0 / 8px 8px; border-radius: 5px; }
 .dc-pre span { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Mouth shapes: the row of the nine lip-sync mouths (2026-12-16) */
+.dc-mouths > summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+.dc-mouth-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 8px; }
+.dc-mpv { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); color: var(--text); cursor: pointer; font-size: 11px; font-weight: 600; }
+.dc-mpv:hover:not(:disabled) { border-color: var(--accent); }
+.dc-mpv:disabled { opacity: .4; cursor: default; }
+.dc-mpv svg { width: 100%; aspect-ratio: 1; border-radius: 5px; background: #e8c9a0; }

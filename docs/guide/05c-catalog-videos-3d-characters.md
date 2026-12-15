@@ -97,3 +97,27 @@ A **rigged** SVG character is an SVG drawing whose moving parts are groups with 
 | `ps-leg-l`, `ps-leg-r` | swing while walking | its top (the hip) |
 
 `-l` is the part on the **left of the picture**. To turn a part around another point, add `data-pivot="x y"` in the SVG's own units (for example `<g id="ps-arm-r" data-pivot="145 162">`). Draw the character standing, facing the viewer, with its feet at the bottom of the drawing; a tall shape works best (the demo ones are `viewBox="0 0 200 400"`). Ids inside are renamed when it's put in a scene, so two characters (or the same one twice) never mix.
+
+### Drawing a character that speaks (mouth shapes)
+
+(2026-12-16.) A rigged character can speak in two ways. With only `ps-mouth-closed` and `ps-mouth-open` its mouth opens and shuts with the sounds of the voice. With the nine **mouth shapes** below (the scheme of Rhubarb Lip Sync, worked out by the studio itself from the voice's words) the mouth takes the shape of each sound. The nine layers are optional, and **none of the catalog's rigged characters has them yet**: draw them to make one speak well.
+
+| Shape | Layer name | Draw the mouth | For the sounds |
+|---|---|---|---|
+| A | `ps-mouth-a` | lips pressed together | M, B, P |
+| B | `ps-mouth-b` | slightly open, teeth together | K, S, T, EE, most consonants |
+| C | `ps-mouth-c` | open | EH, AE (bed, cat) |
+| D | `ps-mouth-d` | wide open | AA (father) |
+| E | `ps-mouth-e` | slightly round | AO, ER (thought, bird) |
+| F | `ps-mouth-f` | puckered | OO, W |
+| G | `ps-mouth-g` | upper teeth on the lower lip | F, V |
+| H | `ps-mouth-h` | tongue raised behind the teeth | L |
+| X | `ps-mouth-x` | at rest | pauses between words |
+
+- **The smallest useful set is A, B, C, D and X.** Draw the other four when you want finer speech. Each layer is a group (or path) inside `ps-head`, drawn in the same place as the other mouths, with `style="opacity:0"` (the studio hides them anyway until they are said).
+- **A shape you haven't drawn shows the nearest one you have:** A: X, then the closed mouth. B: C, then the open mouth. C: B. D: C. E: C. F: E, then C. G: B, then A. H: C. X: the closed mouth. If a shape has no drawn neighbour either, the closed mouth shows. At least one of A to H must be drawn, or the character keeps the plain open-and-closed mouth (X alone doesn't count).
+- **Keep `ps-mouth-closed`** (and `ps-mouth-open` if you like). The closed mouth is what shows when the character isn't speaking, and what stands in for a missing X or A. With lip sync off, a character that has `ps-mouth-open` opens and shuts with the sounds; one that has the nine shapes but no `ps-mouth-open` flaps between B and C.
+- **Who talks, and when:** a mouth moves only for a character set to **Talks: Yes**, on the scene's picture (Images tab) or on its template's cast. A narrator's voice alone moves no mouth, and a character who isn't named never talks. A mouth moves only while a word has sound and stops at the last sound.
+- **Turning lip sync on** (it is off unless you do): a template's cast has **Lip sync: Off / On**, and a scene's Images tab has **Lip sync: As its cast says / On / Off** (the scene's choice wins, so Off there switches a cast's On off for that scene). It needs a timed voice (a Whisper word-timing model, [Local models](08-local-models.md)); with words that aren't timed the mouth opens and shuts as before.
+- **3D characters** (3D player and 3D characters add-ons) need no drawing: their face shapes are used. The mouth opens as far as each shape needs, and rounds for E and F with a pucker shape (`mouthPucker`, `viseme_O`, `viseme_U`) or the studio's own `f-mouth-pursing`. A model with only a mouth-open shape still opens and shuts in time. Lip sync and Talks are set in the same two places.
+- **Checking a character:** in **Catalog → Images → ＋ → Paste SVG code → 🦴 Make it move (rig)** a table (the same list the Drawing desk's rig step uses) lists the layer names a rigged drawing may use, the nine mouth shapes among them as *Mouth · Lip sync A* to *X*; a layer already named `ps-mouth-a`… is found by itself. Then pick the character in a scene, set **Talks: Yes** and **Lip sync: On**, choose the **Talking character** template and press **▶ Generate on this Mac** to see it speak. The other rig parts are in the table of *SVG characters* above.
