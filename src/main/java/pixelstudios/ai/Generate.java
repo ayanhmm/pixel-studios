@@ -83,9 +83,7 @@ public final class Generate {
             for (String k : List.of("things_only", "things_only_why", "options")) if (x.get(k) != null) o.put(k, x.get(k));
             out.add(o);
         }
-        synchronized (Store.LOCK) {
-            for (Map<String, Object> e : LocalModels.ALL.values()) if (U.str(e, Keys.ROLE).equals("image")) out.add(U.obj(Keys.ID, U.str(e, Keys.ID), Keys.NAME, U.str(e, Keys.NAME), Keys.MEDIUM, "image", Keys.KIND, "model"));
-        }
+        for (Map<String, Object> e : Models.all(ModelRole.IMAGE)) out.add(U.obj(Keys.ID, U.str(e, Keys.ID), Keys.NAME, U.str(e, Keys.NAME), Keys.MEDIUM, "image", Keys.KIND, "model"));
         return out;
     }
 
@@ -109,6 +107,7 @@ public final class Generate {
         String prompt = U.str(s, Keys.PROMPT).strip(), key = keyOf(medium, kind);
         if (prompt.isEmpty() || prompt.length() > 500) return "Generate: write a prompt (at most 500 characters)";
         Map<String, Object> g = generator(U.str(s, Keys.VIA));
+        if (g == null && !Models.installed() && U.str(s, Keys.VIA).startsWith("lm-")) return "Generate: " + Models.NO_MODELS;   // (2026-12-13) a picture model on this Mac, without the locally hosted models add-on
         if (g == null || !U.str(g, Keys.MEDIUM).equals(medium)) return "Generate: pick what gets it (" + (medium.equals("video") ? "a video search" : "a picture search or a picture model on this Mac") + ")";
         if (U.truthy(g, Keys.THINGS_ONLY) && key.equals("place")) return "Generate: " + U.str(g, Keys.THINGS_ONLY_WHY);
         if (s.get(AiKeys.TRIES) != null && (!(s.get(AiKeys.TRIES) instanceof Number n) || n.intValue() < 1 || n.intValue() > 5)) return "Generate: tries is 1 to 5";
@@ -117,15 +116,16 @@ public final class Generate {
         if (badOpts != null) return badOpts;
         if (s.get(Keys.SCORE) != null) {
             Map<String, Object> sc = U.map(s.get(Keys.SCORE));
-            Map<String, Object> m = LocalModels.ALL.get(U.str(sc, Keys.VIA));
-            if (m == null || !U.str(m, Keys.ROLE).equals("score") || !Config.siteMedia(U.obj(Keys.KIND, "scoring", Keys.MEDIA, m.get(Keys.MEDIA))).contains(medium))
+            Map<String, Object> m = Models.entry(U.str(sc, Keys.VIA), ModelRole.SCORE);
+            if (m == null && !Models.installed()) return "Generate: " + Models.NO_MODELS;
+            if (m == null || !Config.siteMedia(U.obj(Keys.KIND, "scoring", Keys.MEDIA, m.get(Keys.MEDIA))).contains(medium))
                 return "Generate: scoring needs a scorer on this Mac for " + (medium.equals("video") ? "videos" : "pictures");
             if (!(sc.get(AiKeys.THRESHOLD) instanceof Number)) return "Generate: give the score it must reach";
         }
         if (s.get(AiKeys.CUTOUT) != null) {
             if (medium.equals("video") || key.equals("place")) return "Generate: only characters and things have their background removed";
-            Map<String, Object> m = LocalModels.ALL.get(U.str(U.map(s.get(AiKeys.CUTOUT)), Keys.VIA));
-            if (m == null || !U.str(m, Keys.ROLE).equals("cutout")) return "Generate: removing the background needs a remover on this Mac";
+            if (!Models.installed()) return "Generate: " + Models.NO_MODELS;
+            if (Models.entry(U.str(U.map(s.get(AiKeys.CUTOUT)), Keys.VIA), ModelRole.CUTOUT) == null) return "Generate: removing the background needs a remover on this Mac";
         }
         return null;
     }

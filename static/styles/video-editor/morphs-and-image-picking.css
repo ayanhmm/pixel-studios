@@ -36,9 +36,6 @@
 #errbox .eb-txt { display: flex; flex-direction: column; gap: 2px; font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
 #errbox .eb-x { flex: none; background: none; border: 0; color: var(--muted); font-size: 18px; line-height: 1; padding: 0 2px; cursor: pointer; }
 
-/* A background remover's Test result: the cut-out sample on a checkerboard (its see-through parts show) */
-.lm-cut { margin-top: 8px; width: 160px; height: 160px; border-radius: 10px; background: repeating-conic-gradient(#0000 0 25%, #8884 0 50%) 0 0/16px 16px; display: grid; place-items: center; }
-.lm-cut img { max-width: 100%; max-height: 100%; }
 
 /* Catalog → Videos, the video lists (Defaults for every video, Components) and a scene's BG tab */
 .vid-pic { position: relative; aspect-ratio: 16 / 9; background: var(--panel2); overflow: hidden; }

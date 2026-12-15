@@ -1,6 +1,7 @@
 package pixelstudios.templates;
 
 import pixelstudios.util.Keys;
+import pixelstudios.addons.AddOnData;
 import pixelstudios.store.TemplateData;
 import pixelstudios.catalog.SoundMoments;
 import pixelstudios.store.Store;
@@ -18,6 +19,7 @@ public final class TemplateSettingsChecks {
     public static String valuesError(Map<String, Object> blk, Map<String, Object> values) {
         Map<String, Map<String, Object>> byKey = new LinkedHashMap<>();
         for (Map<String, Object> s : U.maps(blk.get(Keys.SETTINGS))) byKey.put(U.str(s, Keys.KEY), s);
+        for (Map<String, Object> s : AddOnData.blockSettings(U.str(blk, Keys.KIND), U.str(blk, Keys.MOTION))) byKey.putIfAbsent(U.str(s, Keys.KEY), s);   // (2026-12-12) what installed add-ons add to its kind (and motion)
         for (Map.Entry<String, Object> e : values.entrySet()) {
             Map<String, Object> s = byKey.get(e.getKey());
             String name = U.str(blk, Keys.NAME) + " → " + e.getKey();
@@ -28,6 +30,11 @@ public final class TemplateSettingsChecks {
                 if (e.getKey().equals("when") && v != null && !"".equals(v) && !SoundMoments.SFX_WHEN.matcher(String.valueOf(v)).matches())
                     return name + " is a moment like a sound's: start, end, text, word:first|last|<n>, enter|in|exit|path|pathend:characters.<n>|things.<n>, or action|actionend:characters.<n>.<k>|things.<n>.<k> (\"\" = at its seconds)";
                 if (e.getKey().equals("offset") && (!(v instanceof Number n) || n.doubleValue() < -5 || n.doubleValue() > 30)) return name + " must be a number from -5 to 30 (seconds after the moment)";
+                continue;
+            }
+            if (s == null && e.getKey().startsWith(AddOnData.SETTING_PREFIX) && !AddOnData.knowsSetting(e.getKey())) {   // an add-on's that isn't installed: kept as it is, if it's a plain value
+                String bad = AddOnData.unknownSettingError(e.getValue());
+                if (bad != null) return name + " " + bad;
                 continue;
             }
             if (s == null) return name + ": no such setting";

@@ -8,9 +8,8 @@ import pixelstudios.store.Records;
 import pixelstudios.util.FileTypes;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.AddOns;
-import pixelstudios.ai.LocalModels;
-import pixelstudios.ai.ModelRunner;
-import pixelstudios.ai.ModelTests;
+import pixelstudios.ai.ModelRole;
+import pixelstudios.ai.Models;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreChanges;
 import pixelstudios.store.StoreSaves;
@@ -44,11 +43,20 @@ public final class SceneRenderer {
         String mk = U.str(eff, Keys.MAKER_EFFECTIVE);
         if (mk.isEmpty()) mk = "site";
         String sid = mk.startsWith("site:") ? mk.substring(5) : U.str(Records.project(reel), Keys.SITE);
-        Map<String, Object> e = LocalModels.ALL.get(sid);
-        if (e != null && U.str(e, Keys.ROLE).equals("render")) return new LinkedHashMap<>(e);
-        if (mk.equals("render") || mk.equals("custom"))
-            for (Map<String, Object> x : LocalModels.ALL.values()) if (U.str(x, Keys.ROLE).equals("render")) return new LinkedHashMap<>(x);
-        return null;
+        Map<String, Object> e = Models.entry(sid, ModelRole.RENDER);
+        if (e != null) return e;
+        return mk.equals("render") || mk.equals("custom") ? Models.first(ModelRole.RENDER) : null;
+    }
+
+    /** (2026-12-13) Whether this scene is meant to be made on this Mac (render, custom, or a local model's id as its site),
+     *  so a missing locally hosted models add-on is the reason, not an online maker. */
+    static boolean madeHere(Map<String, Object> reel, Map<String, Object> clip) {
+        Map<String, Object> eff = new LinkedHashMap<>();
+        Scenes.addEffective(eff, reel, clip);
+        String mk = U.str(eff, Keys.MAKER_EFFECTIVE);
+        if (mk.equals("render") || mk.equals("custom")) return true;
+        String sid = mk.startsWith("site:") ? mk.substring(5) : U.str(Records.project(reel), Keys.SITE);
+        return sid.startsWith("lm-");
     }
 
     /** POST /reels/&lt;rid&gt;/clips/&lt;cid&gt;/render {html, duration, fps?, quality?}: the scene (HTML and CSS animations,
@@ -64,6 +72,7 @@ public final class SceneRenderer {
             clip = reel == null ? null : Records.findClip(reel, cid);
             if (clip == null) return Resp.err(404, "Clip not found");
             e = rendererFor(reel, clip);
+            if (e == null && !Models.installed() && madeHere(reel, clip)) return Resp.err(404, Models.NO_MODELS);   // (2026-12-13) scenes are rendered by a local model: the locally hosted models add-on isn't there
             if (e == null) return Resp.err(400, "No renderer makes this scene: its maker is an online site. Pick a renderer from Connections → Video → Locally hosted in Scene → Made, or as the project's site.");
             boolean wide = "landscape".equals(Records.projectFormat(Records.project(reel)));
             w = wide ? 1920 : 1080; h = wide ? 1080 : 1920;
@@ -99,10 +108,10 @@ public final class SceneRenderer {
     private static Resp renderTurn(String rid, String cid, Map<String, Object> reel, Map<String, Object> clip, Map<String, Object> e,
                                        Map<String, Object> body, String html, double duration, long fps, String quality, long w, long h) {
         String id = U.str(e, Keys.ID);
-        synchronized (LocalModels.JOB) {
-            String bad = ModelRunner.ensure(id);
+        synchronized (Models.job()) {
+            String bad = Models.ensure(id);
             if (bad != null) return Resp.err(502, bad);
-            ModelRunner.setStatus(id, "busy", null);
+            Models.status(id, "busy");
             synchronized (Store.LOCK) { clip.put(VideoKeys.RENDERING, U.obj(Keys.BY, U.str(e, Keys.NAME), Keys.SINCE, U.stamp())); StoreChanges.touchReel(reel); }
             long t0 = System.currentTimeMillis();
             Path tmp = null;
@@ -116,10 +125,10 @@ public final class SceneRenderer {
                 byte[] req = Json.write(ask).getBytes(StandardCharsets.UTF_8);
                 if (req.length > 20_000_000)   // (code review 2026-12-08 #35) the renderer hangs up on more, which only said "Connection reset"
                     return Resp.err(413, String.format(java.util.Locale.ROOT, "This scene is %.1f MB to send, and %s takes at most 20 MB: use smaller pictures or 3D models in it.", req.length / 1e6, U.str(e, Keys.NAME)));
-                HttpResponse<byte[]> r = ModelTests.postStoppable(e, "/render", req, 900, () -> Builds.sceneStopped(rid, cid));
+                HttpResponse<byte[]> r = Models.askStoppable(e, ModelRole.RENDER, req, "application/json", 900, () -> Builds.sceneStopped(rid, cid));
                 if (r == null) return Resp.err(409, "Cancelled: you stopped making this scene, so nothing was saved. Its video is as it was.");
-                ModelRunner.used(id);
-                if (r.statusCode() != 200) return Resp.err(502, U.str(e, Keys.NAME) + " couldn't render it: " + ModelTests.errorText(r));
+                Models.used(id);
+                if (r.statusCode() != 200) return Resp.err(502, U.str(e, Keys.NAME) + " couldn't render it: " + Models.errorText(r));
                 tmp = Files.createTempFile("pixel-render-", ".mp4");
                 Files.write(tmp, r.body());
                 if (Probe.duration(tmp) <= 0) return Resp.err(502, U.str(e, Keys.NAME) + " sent something that isn't a video (" + r.body().length + " bytes).");
@@ -149,7 +158,7 @@ public final class SceneRenderer {
                 return Resp.err(502, "Rendering didn't work: " + (ex.getMessage() == null ? ex.toString() : ex.getMessage()));
             } finally {
                 synchronized (Store.LOCK) { if (clip.remove(VideoKeys.RENDERING) != null) StoreChanges.touchReel(reel); }
-                ModelRunner.setStatus(id, "running", null);
+                Models.status(id, "running");
                 U.deleteQuietly(tmp);
                 for (Object f : files.values()) U.deleteQuietly(Path.of(String.valueOf(f)));
             }

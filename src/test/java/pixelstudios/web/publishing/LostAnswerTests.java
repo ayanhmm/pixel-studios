@@ -76,7 +76,7 @@ final class LostAnswerTests {
             Path file = oa.resolve(f);
             check(Text.search("https?://[a-z]", Text.read(file)) == null, file.getFileName());   // (config files hold outside addresses)
         }
-        J hf = Text.json(Env.ROOT.resolve("src/main/python/model-hosts/hyperframes-render/package.json"));
+        J hf = Text.json(Env.ROOT.resolve("user-additional-features/locally hosted models/user-accessible-models/hyperframes-render/package.json"));
         J deps = hf.opt("dependencies");
         check(!deps.truthy() || deps.values().stream().allMatch(v -> v.str().matches("\\d+\\.\\d+\\.\\d+")), deps);   // pinned
     }

@@ -11,11 +11,15 @@ What a tool is, which tools a chat is offered, and what the tool groups share. E
 - `ApCardIds`: card ids for lookups (search_catalog, open_video, open_project) and for change_scene, which turns a name or Catalog picture in a scene's images into the video's card id.
 - `ApResources`: guides and studio resources as text for a model.
 - `ApWarnings`: the video's warnings (from the studio's `GET /api/reels/<id>/warnings`) as short lines after a tool saves or edits a video: only the scenes that changed and the whole video's, MUST FIX for what is left out.
+  Also how many are MUST FIX and all of them as lines, for `build_video` (only a MUST FIX one that the build doesn't make itself holds it) and `ApFinalCheck`.
 - `ApDocFixes`: checks and repairs of a video document a model wrote.
+- `ApCatalogMatch`: whole-word and tag matching for Catalog searches (plurals, stop words, scores).
+- `ApVariantFollowUp`: after a picture's drawing changes, the variants still to change, and one reminder.
+- `ApFinalCheck`: what a chat drew and changed for this message, checked before it says done (one reminder): drawings it never looked at, videos left with a MUST FIX warning.
 
 ## Depends on
 
-`llm`, `dao`, `api`; the studio's `addons`, `catalog`, `http`, `instructions`, `store`, `store.dao`, `util`, `web`.
+`llm`, `dao`, `api`; the studio's `addons`, `catalog`, `config`, `http`, `instructions`, `store`, `store.dao`, `templates.api`, `util`, `videos.api`, `web`.
 
 ## Used by
 
@@ -23,4 +27,4 @@ What a tool is, which tools a chat is offered, and what the tool groups share. E
 
 ## Tests
 
-`test/AutopilotRouteTools.java` (`cardIds`), `test/AutopilotCatalog.java`, `test/AutopilotMissingGroupTests.java`.
+`test/AutopilotRouteTools.java` (`cardIds`), `test/AutopilotCatalog.java`, `test/AutopilotFixes.java`, `test/AutopilotMissingGroupTests.java`.

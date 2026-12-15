@@ -83,10 +83,10 @@ final class OtherEntries {
         if (Rules.patterns().keys().stream().anyMatch(pat -> TestMap.matches(p, pat))) {
             if (p.startsWith("archive/")) return null;
             Set<String> gs = fromTests(token(p));
-            boolean sample = p.startsWith("src/main/python/model-hosts/samples/");
-            if (!gs.isEmpty() && !sample && p.startsWith("src/main/python/model-hosts/")) return named(gs, "the groups whose tests read it");
+            boolean sample = p.startsWith("user-additional-features/locally hosted models/samples/");
+            if (!gs.isEmpty() && !sample && p.startsWith("user-additional-features/locally hosted models/user-accessible-models/")) return named(gs, "the groups whose tests read it");
             if (sample) {   // read only when a model is tried, by the code that names the folder
-                JavaEntries.Named n = java.naming("model-hosts/samples", false);
+                JavaEntries.Named n = java.naming("LocalModels.samples()", false);
                 if (!n.startup() && !n.groups().isEmpty()) {
                     gs.addAll(n.groups());
                     return named(gs, "the groups that run the code that reads the samples");

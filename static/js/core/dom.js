@@ -21,7 +21,7 @@ const CONN_GROUPS = [
   // (2026-12-13, the owner: no disappearing features) AI agents → Semantic index is always there: without the semantic search
   // add-on it says to ask the administrator. Agent autopilot puts its Providers in front (addOnConnGroup).
   ["agents", "AI agents", "ai-agents", [["semantic-index", "semantic-index", "Semantic index", "semantic-index", "", "semantic-index",
-    { render: () => renderSemanticIndex(), list: () => localList("semantic-index") }]]]];   // (add-ons add groups of their own: addOnConnGroup)
+    { render: () => renderSemanticIndex(), list: () => (S.local_models || []).filter((x) => x.show_in === "semantic-index") }]]]];   // (add-ons add groups of their own: addOnConnGroup)
 const CONN_PAGE = {};
 CONN_GROUPS.forEach(([g, gl, gic, subs]) => subs.forEach(([pg, sub, l, kind, medium, ic, fns = {}]) => { CONN_PAGE[pg] = { group: g, groupLabel: gl, groupIcon: gic, sub, label: l, kind, medium, icon: ic, render: fns.render, list: fns.list }; }));
 const CONN_ADDR = Object.fromEntries(Object.entries(CONN_PAGE).map(([pg, x]) => [pg, `${x.group}/${x.sub}`]));

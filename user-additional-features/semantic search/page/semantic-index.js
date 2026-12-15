@@ -31,9 +31,9 @@
         <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:10px;align-items:flex-end">
           <div><label>Lowest match ${help("Matches less alike than this aren't shown (0 to 1).")}</label><input id="si-min" type="number" min="0" max="1" step="0.05" value="${esc(st.min_score)}" style="width:80px"></div>
           <div><label>Close match ${help("From this score a match is close enough to use as it is: Auto-pilot uses it rather than making a near copy (0 to 1).")}</label><input id="si-close" type="number" min="0" max="1" step="0.05" value="${esc(st.close_score)}" style="width:80px"></div></div></div>
-      <div class="card">${localSection("semantic-index")}</div>`;
+      <div class="card">${connLocalSection("semantic-index")}</div>`;
     pageTabs();
-    wireLocal("semantic-index");
+    connWireLocal("semantic-index");
     const save = (body) => call("POST", "semantic-index", body).then((d) => { SI.st = d; SI.at = Date.now(); if (onTab()) page(); }).catch(() => {});
     $("#si-provider").onchange = (e) => save({ provider: e.target.value });
     $("#si-rebuild").onclick = () => { if (confirm("Read every picture, sound and video again with this embedder?")) call("POST", "semantic-index/rebuild").then((d) => { SI.st = d; SI.at = Date.now(); if (onTab()) page(); }).catch(() => {}); };

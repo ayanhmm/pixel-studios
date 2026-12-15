@@ -102,7 +102,6 @@ public final class StudioRoutes {
         if (r == null) r = PoseRoutes.route(q);   // Catalog → Templates → Poses
         if (r == null) r = AspectRoutes.route(q);   // Catalog → Templates → Movable aspects
         if (r == null) r = BinRoutes.route(q);   // Settings → Recently deleted
-        if (r == null) r = LocalModelRoutes.route(q);   // locally hosted tools and models (Connections → Locally hosted)
         if (r == null) r = BackupRoutes.route(q);
         return r;
     }

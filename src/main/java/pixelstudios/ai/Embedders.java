@@ -1,7 +1,6 @@
 package pixelstudios.ai;
 
 import pixelstudios.ai.api.AiKeys;
-import pixelstudios.store.Store;
 import pixelstudios.util.Json;
 import pixelstudios.util.Keys;
 import pixelstudios.util.U;
@@ -15,22 +14,21 @@ import java.util.Map;
  * The embedder role (2026-12-13, owner): a locally hosted model that turns texts into numbers (vectors), so texts that mean
  * alike get numbers that lie close. {@code POST /embed {"texts": ["…", …]}} answers {@code {"vectors": [[…], …]}}, one
  * vector per text, all the same length. The studio knows the role, never the model: any host that answers this does.
- * The semantic search add-on asks here; nothing in the studio calls a host's /embed another way.
+ * The semantic search add-on asks here; nothing in the studio calls a host's /embed another way. The models themselves
+ * are the locally hosted models add-on's, reached through {@link Models} (none without it).
  */
 public final class Embedders {
     private Embedders() {}
 
-    public static final String ROLE = "embedder";
+    public static final String ROLE = ModelRole.EMBEDDER.id;
     /** Most texts sent in one call. */
     public static final int BATCH = 32;
 
     /** The locally hosted embedders: [{id, name}]. */
     public static List<Map<String, Object>> list() {
         List<Map<String, Object>> out = new ArrayList<>();
-        synchronized (Store.LOCK) {
-            for (Map<String, Object> e : LocalModels.ALL.values())
-                if (ROLE.equals(U.str(e, Keys.ROLE)) && U.str(e, Keys.TYPE).equals("service")) out.add(U.obj(Keys.ID, U.str(e, Keys.ID), Keys.NAME, U.str(e, Keys.NAME)));
-        }
+        for (Map<String, Object> e : Models.all(ModelRole.EMBEDDER))
+            if (U.str(e, Keys.TYPE).equals("service")) out.add(U.obj(Keys.ID, U.str(e, Keys.ID), Keys.NAME, U.str(e, Keys.NAME)));
         return out;
     }
 
@@ -46,7 +44,7 @@ public final class Embedders {
         for (int i = 0; i < texts.size(); i += BATCH) {
             List<String> part = texts.subList(i, Math.min(texts.size(), i + BATCH));
             byte[] body = Json.write(U.obj(AiKeys.TEXTS, new ArrayList<Object>(part))).getBytes(StandardCharsets.UTF_8);
-            out.addAll(vectors(ModelTests.callRole(id, ROLE, "/embed", body, "application/json", 120), part.size(), out.isEmpty() ? 0 : out.get(0).length));
+            out.addAll(vectors(Models.call(id, ModelRole.EMBEDDER, body, "application/json", 120), part.size(), out.isEmpty() ? 0 : out.get(0).length));
         }
         return out;
     }
@@ -81,8 +79,8 @@ public final class Embedders {
         return na == 0 || nb == 0 ? 0 : dot / Math.sqrt(na * nb);
     }
 
-    /** The Test button for an embedder: three short texts, and whether the two alike ones come out closest. */
-    static Map<String, Object> test(String id) throws IOException, InterruptedException {
+    /** The Test button for an embedder (the locally hosted models add-on's ModelTests asks it): three short texts, and whether the two alike ones come out closest. */
+    public static Map<String, Object> test(String id) throws IOException, InterruptedException {
         List<float[]> v = embed(id, List.of("a red apple on a table", "a green apple", "a city street at night"));
         double near = alike(v.get(0), v.get(1)), far = alike(v.get(0), v.get(2));
         String said = String.format(java.util.Locale.ROOT, "“a red apple on a table” is %.2f alike “a green apple” and %.2f alike “a city street at night”", near, far);

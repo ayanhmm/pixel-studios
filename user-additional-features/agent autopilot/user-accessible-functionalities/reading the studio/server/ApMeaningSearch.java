@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot.reading;
 
+import pixelstudios.addons.autopilot.tools.ApCatalogMatch;
 import pixelstudios.addons.autopilot.tools.ApTools;
 import pixelstudios.http.Resp;
 import pixelstudios.util.Keys;
@@ -23,7 +24,7 @@ final class ApMeaningSearch {
      *  studio searched by words. */
     static Map<String, List<Map<String, Object>>> ranked(String query, String kind) throws IOException {
         if (query.isBlank()) return null;
-        String k = kind.equals("image") ? "images" : kind;
+        String k = kind.equals("image") ? "images" : kind.equals("video") ? "videos" : kind;
         if (!k.isBlank() && !List.of("images", "audio", "videos").contains(k)) return null;
         Map<String, String> q = new LinkedHashMap<>(Map.of(Keys.Q, query, Keys.BY, "meaning", "limit", "50"));
         if (!k.isBlank()) q.put(Keys.KIND, k);
@@ -43,6 +44,13 @@ final class ApMeaningSearch {
         List<Map<String, Object>> out = new ArrayList<>();
         for (Map<String, Object> h : hits) { Map<String, Object> x = byId.get(U.str(h, Keys.ID)); if (x != null) out.add(x); }
         return out;
+    }
+
+    /** Whether none of these hits is an item (shown, with all the tags) of these lists: then words answer instead. */
+    static boolean none(Map<String, List<Map<String, Object>>> hits, Map<String, Object> state, List<String> kinds, List<String> tags) {
+        for (String k : kinds)
+            for (Map<String, Object> x : items(hits.getOrDefault(k, List.of()), U.maps(state.get(k)))) if (ApCatalogMatch.hasTags(x, tags)) return false;
+        return true;
     }
 
     /** Puts how close it came (match, 0 to 1) and "close" on one hit of search_catalog. */

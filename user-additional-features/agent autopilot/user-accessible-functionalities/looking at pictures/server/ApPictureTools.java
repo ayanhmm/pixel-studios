@@ -84,7 +84,7 @@ public final class ApPictureTools implements AddOns.Server, ApTools.Part {
                 if (!pr.waitFor(40, java.util.concurrent.TimeUnit.SECONDS)) pr.destroyForcibly();
                 if (Files.size(out) > 0) return out;
             }
-            for (String rs : List.of("/opt/homebrew/bin/rsvg-convert", "/usr/local/bin/rsvg-convert")) if (Files.isExecutable(Path.of(rs))) {
+            for (String rs : List.of("/opt/homebrew/bin/rsvg-convert", "/usr/local/bin/rsvg-convert", "/usr/bin/rsvg-convert")) if (Files.isExecutable(Path.of(rs))) {
                 Process pr = new ProcessBuilder(rs, "-w", String.valueOf(W), "-b", "white", "-o", out.toString(), svg.toString()).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
                 if (!pr.waitFor(40, java.util.concurrent.TimeUnit.SECONDS)) pr.destroyForcibly();
                 if (Files.size(out) > 0) return out;

@@ -11,7 +11,7 @@ What this add-on adds to the studio's page.
 
 ## Depends on
 
-The studio's page helpers (`api`, `localSection`, `wireLocal`, `call`).
+The studio's page helpers (`api`, `connLocalSection`, `connWireLocal`, `call`).
 
 ## Used by
 

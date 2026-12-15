@@ -140,9 +140,9 @@ function renderSites(kind = "video", medium = "") {
     <div class="site-grid">${builtIn.map(siteCard).join("")}</div>` : ""}
     <div class="side-title row" style="gap:8px;align-items:center">Open APIs ${help("Free services the studio (or you, or an AI agent) can ask directly, with no account or key: built-in ones that come with the studio, and yours (＋ → Open API). Where the studio already uses one, its note says where (for example Catalog → Images → Openverse).")}${helpMore(MORE_APIS)}</div>
     ${apis.length ? `<div class="site-grid">${apis.map(siteCard).join("")}</div>` : `<div class="muted" style="font-size:12px;margin:6px 0 14px">None here yet. Press ＋ and choose Open API to add one.</div>`}
-    ${localSection(kind)}`;
+    ${connLocalSection(kind)}`;
   pageTabs();
-  wireLocal(kind);
+  connWireLocal(kind);
   $("#add-site").onclick = () => editSite(null, kind, medium);
   $$("[data-site-tile]").forEach((b) => b.onclick = () => siteModal(siteOf(b.dataset.siteTile)));
 }

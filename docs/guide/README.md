@@ -12,7 +12,7 @@ How to use Pixel Studios, one file per part. Start with the studio's front page,
 - [Catalog: movements and downloads](05d-catalog-movements-downloads.md): things that move; where downloads go.
 - [AI Scripts and Auto-pilot](06-ai-scripts-and-auto-pilot.md): scripts from AI agents; chatting with a model that makes things.
 - [Project defaults, editing and sound](07-video-settings.md): defaults, editing, scheduling, thumbnails, scene voices, music.
-- [Local models](08-local-models.md): tools and models on your own Mac, step by step.
+- [Local models](08-local-models.md): tools and models on your own Mac; the locally hosted models add-on, whose own guide takes this chapter's place while it's installed.
 - [Openverse, captions and hashtags](09-openverse-captions-hashtags.md).
 - [Your instructions and the Idea Board](10-instructions-and-ideas.md): rules for AI agents, creation styles, ideas.
 - [Publishing](11-publishing.md): Dashboards, connecting Instagram and YouTube.
@@ -30,3 +30,4 @@ Under **⚙ ▾ → How to use** the studio shows one guide: the opening lines o
 - Pictures are written `../../static/guide/<file>` (so GitHub shows them); the app serves them at `/guide/<file>`.
 - A link to a part in another file is written `06-ai-scripts-and-auto-pilot.md#heading-in-lower-case-with-dashes` (GitHub's address for it); the app drops the file name and goes to that heading on the same page.
 - A link to a file outside this folder (`../../LICENSE`) works on GitHub only: don't use one in a part the app shows.
+- A chapter that is an add-on's (2026-12-13: `08-local-models.md`, the locally hosted models add-on's) is read from that add-on's `guide/` folder, the same file name, while the add-on is installed. The short file here is what shows without it.

@@ -51,7 +51,10 @@ public final class ApData {
     }
 
     /** Atomic write; priv = only the owner may read it (the keys). */
-    public static void write(String name, Map<String, Object> obj, boolean priv) {
+    public static void write(String name, Map<String, Object> obj, boolean priv) { write(name, obj, priv, false); }
+
+    /** compact: one line (the chats, which are big and saved often); otherwise pretty, for reading by hand. */
+    public static void write(String name, Map<String, Object> obj, boolean priv, boolean compact) {
         Path p = dir().resolve(name);
         try {
             Files.createDirectories(p.getParent());
@@ -59,7 +62,7 @@ public final class ApData {
             // (review 2026-12-11) the keys' file is owner-only from the moment it exists, before any key is written into it
             if (priv && tmp.getFileSystem().supportedFileAttributeViews().contains("posix"))
                 Files.createFile(tmp, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
-            Files.writeString(tmp, Json.pretty(obj));
+            Files.writeString(tmp, compact ? Json.write(obj) : Json.pretty(obj));
             if (priv) try { Files.setPosixFilePermissions(tmp, PosixFilePermissions.fromString("rw-------")); } catch (UnsupportedOperationException ignored) { /* not a POSIX disk */ }
             Files.move(tmp, p, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) { throw new UncheckedIOException(e); }

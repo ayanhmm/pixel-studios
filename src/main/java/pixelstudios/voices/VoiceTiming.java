@@ -1,7 +1,8 @@
 package pixelstudios.voices;
 
 import pixelstudios.util.Keys;
-import pixelstudios.ai.LocalModels;
+import pixelstudios.ai.ModelRole;
+import pixelstudios.ai.Models;
 import pixelstudios.store.Store;
 import pixelstudios.util.U;
 import java.io.IOException;
@@ -57,18 +58,12 @@ final class VoiceTiming {
     /** The word-timing model for a project's voices: its pick (timing_model: a model's id, "none" for none), else the first. */
     static Map<String, Object> timingModel(String pick) {
         if ("none".equals(pick)) return null;
-        synchronized (Store.LOCK) {
-            Map<String, Object> own = pick == null || pick.isEmpty() ? null : LocalModels.ALL.get(pick);
-            if (own != null && U.str(own, Keys.ROLE).equals("timing")) return new LinkedHashMap<>(own);
-            for (Map<String, Object> x : LocalModels.ALL.values()) if (U.str(x, Keys.ROLE).equals("timing")) return new LinkedHashMap<>(x);
-        }
-        return null;
+        return Models.pick(pick, ModelRole.TIMING);
     }
 
-    static HttpResponse<byte[]> post(Map<String, Object> e, String path, byte[] data, String type, Map<String, String> headers) throws IOException, InterruptedException {
-        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + (long) U.num(e, Keys.PORT) + path)).timeout(Duration.ofSeconds(300)).header("Content-Type", type).POST(HttpRequest.BodyPublishers.ofByteArray(data));
-        headers.forEach(b::header);
-        return Voice.CLIENT.send(b.build(), HttpResponse.BodyHandlers.ofByteArray());
+    /** Asks a voice or word-timing model on this Mac (the locally hosted models add-on runs it). */
+    static HttpResponse<byte[]> post(Map<String, Object> e, ModelRole role, byte[] data, String type, Map<String, String> headers) throws IOException, InterruptedException {
+        return Models.ask(e, role, data, type, headers, 300);
     }
 
     static void ffmpeg(List<String> args) throws IOException, InterruptedException {

@@ -1,0 +1,15 @@
+{
+  "id": "morph",
+  "name": "Morph",
+  "what": "A shape behind the big text (circle, square, star, heart, burst, blob or speech bubble) pops in and melts into another shape. Different from the ◐ morphs of a scene's Images tab, which are look filters. Part of the motion effects add-on.",
+  "order": 30,
+  "scripts": ["page/morph.js"],
+  "block_settings": {
+    "big_text": [
+      { "key": "fx_shape", "label": "Shape behind", "type": "select", "default": "None", "options": ["None", "Circle", "Square", "Star", "Heart", "Burst", "Blob", "Speech bubble"], "skip_motions": ["none"] },
+      { "key": "fx_shape_to", "label": "Shape melts into", "type": "select", "default": "Stays the same", "options": ["Stays the same", "Circle", "Square", "Star", "Heart", "Burst", "Blob", "Speech bubble"], "skip_motions": ["none"] },
+      { "key": "fx_shape_colour", "label": "Shape colour", "type": "colour", "default": "#2b2d42", "skip_motions": ["none"] },
+      { "key": "fx_morph_time", "label": "Melts over", "type": "number", "default": 1.2, "min": 0.3, "max": 5, "step": 0.1, "unit": "s", "skip_motions": ["none"] }
+    ]
+  }
+}

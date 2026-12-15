@@ -41,6 +41,10 @@ public final class ApOwnerActions {
         U.list(c.get(AutopilotKeys.MESSAGES)).add(U.obj(Keys.ROLE, "user", Keys.TEXT, text));
         log(c, "user", text);
         c.put(AutopilotKeys.TURN_STEPS, 0L);
+        c.remove(AutopilotKeys.CHECK_NUDGED);   // (2026-12-12) the check before it says done: once per message
+        c.remove(AutopilotKeys.CHECK_TODO);     // (review 2026-12-15 #10) a stopped or failed turn's lists don't carry over
+        c.remove(AutopilotKeys.VARIANTS_TODO);
+        c.remove(AutopilotKeys.STOPPING);       // (review 2026-12-15 #4)
         c.put(Keys.STATE, "working");
         c.put(Keys.STATUS, "Thinking…");
         save(c);
@@ -51,20 +55,32 @@ public final class ApOwnerActions {
     public static void stop(Map<String, Object> c) {
         // (review 2026-12-11 #5) only a running turn reads STOP and clears it: marking an idle or waiting chat made its next
         // message stop at once
-        if (running.equals(U.str(c, Keys.ID))) STOP.add(U.str(c, Keys.ID));
+        // (review 2026-12-15 #4) a turn that already finished (done or waiting) but whose worker hasn't let go yet is not
+        // live: marking it "Stopping…" left that status on a finished chat, and nothing cleared it
+        boolean live = running.equals(U.str(c, Keys.ID)) && U.str(c, Keys.STATE).equals("working");
+        if (live) STOP.add(U.str(c, Keys.ID));
         QUEUE.remove(U.str(c, Keys.ID));
         AGAIN.remove(U.str(c, Keys.ID));
         for (Map<String, Object> a : openApprovals(c)) a.put(Keys.STATE, "deny");
         for (Map<String, Object> p : U.maps(c.get(AutopilotKeys.PENDING))) toolResult(c, p, "Stopped by the owner before it ran.");
         c.put(AutopilotKeys.PENDING, new ArrayList<>());
-        if (!running.equals(U.str(c, Keys.ID))) { log(c, "note", "Stopped."); finish(c, "stopped", "Stopped"); }
-        else save(c);
+        if (!live) { log(c, "note", "Stopped."); finish(c, "stopped", "Stopped"); }
+        else {
+            // (2026-12-12) seen at once: the chat says it's stopping (a model call or a
+            // wait ends within a second; a tool already running finishes first)
+            c.put(Keys.STATUS, "Stopping…");
+            c.put(AutopilotKeys.STOPPING, true);
+            log(c, "note", "Stopping…");
+            save(c);
+        }
     }
 
     public static void cont(Map<String, Object> c) {
         if (U.str(c, Keys.STATE).equals("working") || QUEUE.contains(U.str(c, Keys.ID))) return;
         if (!openApprovals(c).isEmpty()) throw new IllegalStateException("Answer the question in the chat first.");
         c.put(AutopilotKeys.TURN_STEPS, 0L);
+        c.remove(AutopilotKeys.CHECK_NUDGED);   // (2026-12-12) the check before it says done: once per message
+        c.remove(AutopilotKeys.STOPPING);       // (review 2026-12-15 #4)
         c.put(Keys.STATE, "working");
         c.put(Keys.STATUS, "Continuing…");
         log(c, "note", "Continued.");
@@ -102,6 +118,7 @@ public final class ApOwnerActions {
         }
         log(c, "answer", (how.equals("deny") ? "Denied: " : how.equals("chat") ? "Allowed for this chat: " : "Allowed once: ") + U.str(a, Keys.TEXT)
                 + (U.truthy(a, Keys.EDITED) ? " (with your changes)" : "") + (a.containsKey(AutopilotKeys.REASON) ? " — " + U.str(a, AutopilotKeys.REASON) : ""));
+        c.remove(AutopilotKeys.STOPPING);   // (review 2026-12-15 #4)
         c.put(Keys.STATE, "working");
         c.put(Keys.STATUS, "Continuing…");
         save(c);

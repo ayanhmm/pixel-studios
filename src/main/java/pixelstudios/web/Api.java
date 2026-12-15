@@ -7,6 +7,7 @@ import pixelstudios.videos.ClipExport;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.AddOns;
+import pixelstudios.ai.Models;
 import pixelstudios.store.Layout;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreChanges;
@@ -88,6 +89,7 @@ public final class Api {
             if (needsPublishing(q)) return Resp.err(404, AddOns.NO_PUBLISH);   // the publishing add-on, or that platform of it, isn't there
             if (!pp.isEmpty() && pp.get(0).equals("watermarks") && AddOns.watermarks() == null) return Resp.err(404, AddOns.NO_WATERMARKS);
             if (!pp.isEmpty() && pp.get(0).equals("semantic-index") && AddOns.meaning() == null) return Resp.err(404, AddOns.NO_MEANING);   // the semantic search add-on isn't there
+            if (!pp.isEmpty() && pp.get(0).equals("local-models") && !Models.installed()) return Resp.err(404, Models.NO_MODELS);   // (2026-12-13) the locally hosted models add-on isn't there
             if (!pp.isEmpty() && (pp.get(0).equals("agent-scripts") || q.is("GET", "docs", "agents"))) return Resp.err(404, AddOns.NO_AGENT);   // the agent autopilot add-on isn't there
             if (q.method().equals("GET") && pp.size() == 2 && pp.get(0).equals("docs")) return Resp.err(404, "No such guide");
             return Resp.err(404, "No route " + q.method() + " /api/" + String.join("/", q.parts()));
@@ -108,7 +110,7 @@ public final class Api {
      *  ones among them, are asked from here too: NetworkRoutes.network.) */
     private static Resp network(Req q) {
         if (q.is("GET", "watcher")) return Resp.ok(U.obj(Keys.SCANS, watcherScans.getAsLong()));   // download-folder scans finished (for tests)
-        return NetworkRoutes.network(q);   // starting, stopping and testing local models: outside the lock
+        return NetworkRoutes.network(q);   // scenes rendered and the add-ons' routes (local models started, stopped and tested among them): outside the lock
     }
 
     /** A publishing route whose add-on, or platform, isn't installed (nothing answered it). */
