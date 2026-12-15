@@ -1,13 +1,51 @@
 # Status
 
+## 2026-12-13: semantic search framework (branch feat/semantic-search, PR for the owner; not merged)
+- The owner: "for now we only set up the common layout - the connections tab - the functioning - etc". Add-on `user-additional-features/semantic search/` (id `semantic-search`); no model, host or download.
+- Core: `catalog.CatalogSearch` (one Catalog search for the Catalog box and Auto-pilot: by meaning through `AddOns.Meaning` when the add-on has an embedder, by words otherwise, with a note), `GET /api/catalog/search`, `ai.Embedders` (role `embedder`, `POST /embed`), the AI agents → Semantic index tab always listed (contact-admin box without the add-on, per the owner's no-disappearing rule), 🧭 By meaning in Catalog → Images/Sounds/Videos.
+- Index: `user-data/semantic-index/` (apart from `user-data/models/`), one per embedder, entries tied to Catalog id and list with a fingerprint of the text read; edits re-read one item, deletes drop it.
+- Overlaps the local-models-add-on PR (LocalModels, ModelTests, Locally hosted cards): rebase whichever merges second. Auto-pilot's change is a one-line hook (`ApMeaningSearch`) to ease PR #9.
+- To check on the Mac: a real embedder (e.g. all-MiniLM behind `POST /embed`), the page in Safari/Chrome, `src/test/run.sh --make-map` and the full suite.
 ## 2026-12-15: lip sync (not committed)
 - Only a character named `talks: true` moves its mouth (2D and 3D); a word's mouth stops at the voice's last sound (`mouth_len`, `SoundEnergy`, `MouthShapes.VERSION` 3, saved cues are worked out again). Behaviour change: saved videos whose cast never said `talks` no longer talk (the old first-character rule is gone); set Talks: Yes on the speaker in the template cast or the scene's Images. Auto-pilot's writing prompt sets talks for the one speaker only. The nine `ps-mouth-a..h,x` layers are still undrawn on every character.
+
+## 2026-12-15: motion effects add-on (branch feat/motion-effects, PR #10)
+- `user-additional-features/motion effects/` with `core/` (timing, shape maths, the list of effects) and one folder per effect in `user-accessible-functionalities/`: Letter by letter, Drawn lines, Morph, Motion paths. Catalog → Templates → ✦ Motion effects shows them playing; big text and captions blocks get `fx_…` settings (all None at first, left off blocks they do nothing on); cast paths get Smooth curve and Turns along the way. Self-built after Anime.js ideas; no code ported, so no NOTICE line.
+- Generic studio hooks: add-on `block_settings`, `sceneTextFx`, the cast path's curve, `addOnTplTab` (architecture.md). With no add-on, scenes are byte for byte as on master (checked for 16 cases: four big text motions by four caption modes).
+- Tests: group `motion_effects` (Java + node). To check on the Mac: how the effects look in a real render and in Safari (animating a path's `d`, drawn lines on several lines), the page self-tests.
+- The old ◐ morphs stay beside the new Morph (the owner's choice: filters on pictures vs shapes behind text).
+
+## 2026-12-12: six fixes in one PR (branch `fix/batch-2026-12-12`, for the owner to review)
+- Tests `publishing_addon` and `watermarks_addon` no longer copy an add-on's `user-data/` (an open Chrome profile there has links to nothing, like `RunningChromeVersion`); copies skip links to nothing.
+- 🏷 Filter by tag takes several tags (a list shows what has all of them).
+- The error box no longer stays as an invisible layer catching clicks after it fades (alerts' ✕ and the top tabs stopped working until a reload).
+- Lip sync is on by default (the owner's exception to the opt-in rule, rules.md); default mouth shapes for drawings without the nine lip-sync mouths; a 3D model without mouth shapes drops its jaw (with lip sync only).
+- **Older videos change:** a saved video or template that never set `lipsync` now renders with lip sync, in the page and in Compile (nothing is rewritten in the saved files). To keep the old open-and-shut mouth, set Lip sync: Off on the template's cast or on the scene's Pictures.
+- After the owner's review of PR #8: the 3D jaw opens about a hinge worked out from the jaw bone itself (any rig), only with lip sync; a drawing's own `transform` on a part is kept while it moves (rigSvg moves it one group in); a rest mouth stretches to at most 1.5 times its height; ✎ Edit's Edit buttons ask before leaving unsaved Details changes; two-tag uploads and the 13-tag refusal have a test.
+- 3D characters built in the maker have 🧍 Edit character in ✎ Edit (Details), like 🎨 Edit drawing.
+- To check on the Mac: the page checks (needs Chrome), a render with lip sync, the error box and tabs after an error.
 
 ## 2026-12-15: second look at the three review PRs (not committed)
 - Checked and fixed what the 2026-12-11 bug-fix, safe-download and layers PRs left: see history.md (2026-12-15). Targeted test groups pass (layout_guard, unit, page_checks, addons, generate, backup, autopilot, film_editor, security, youtube, local_models).
 
 ## 2026-12-15: docs PRs reviewed, add-ons independent
 - PRs #4 and #5 reviewed and fixed (see history.md, 2026-12-15); rule "Add-ons must stay independent" added to rules.md and checked by `layout_guard`. Not done: the owner's first name appears in comments and notes in about 220 files (a decision for the owner); BoneDry ships no licence text of its own.
+
+## 2026-12-12: Auto-pilot fixes (branch fix/autopilot-agent, PR #9 open, not merged)
+- Stop is seen at once and cuts model calls and router waits short (`StopSignal`); the chat page keeps its buttons between redraws; Pause ends a chat as stopped so Continue works.
+- Tag search (`search_catalog` tags/match/plurals, `catalog_tags`); a new picture named like a Catalog picture of the same kind is refused until `new_anyway`; the writer's Catalog list ranks the project's own pictures and the brief's matches first.
+- Warnings in `create_video`/`update_video` answers; `build_video` held back by a MUST FIX warning (master's server warnings) unless `anyway`; the import's "add" default for an unknown picture name now says it makes an empty card.
+- A changed drawing names the picture's variants still to change; one reminder if the chat ends without them.
+- Second commit: New chat works on the page and in the pinned chat; `ApFinalCheck` (look at drawings, read warnings before done; scene tools answer with warnings); instructions on checking and batching steps; batched trimming so prompt caches match, ids kept; lighter saving and a cached chat list.
+- Third commit (2026-12-15, the owner's review of PR #9): see history.md.
+- Waiting on the owner: merge; trying Stop on a real slow model on the Mac. Semantic search: options sent with the PR report, no pick yet.
+
+## 2026-12-13: locally hosted models moved into an add-on (branch `feature/locally-hosted-models`, PR for the owner to review)
+- The owner: "move them entirely since their code doesnt belong with core - only common code to access any model via addon should be in core".
+- Add-on `user-additional-features/locally hosted models/` (id `locally-hosted-models`): LocalModels, ModelRunner, ModelTests, LocalModelServiceImpl, the `/api/local-models` routes, the Locally hosted cards (page + CSS), the Local models guide chapter, hosts in `user-accessible-models/`, `samples/`, ModelRunnerTest.
+- Core keeps `ai.ModelRole` (roles and their addresses; add `embed` there) and `ai.Models` (find, ask, mark used; `NO_MODELS` when missing), reaching the add-on through `AddOns.ModelHost`. Missing add-on: Connections → Locally hosted stays with the contact-admin message, ＋ opens `needAddOn`, voice/timing/render/Generate/score/cutout from this Mac stop with that message.
+- Saved start commands naming `src/main/python/model-hosts/` or `defaults/local-model-hosts/` are pointed at the new folder (quoted, since it has spaces). `user-data/models/` and `user-data/connections/local-models/` are unchanged.
+- To check on the Mac: `src/test/run.sh --make-map`, a real model's Start and Test, Apple Vision cutout, 📂 Choose… (Finder).
 
 ## 2026-12-11: the repo is public on GitHub
 - Remote `origin` = https://github.com/ayanhmm/pixel-studios (branch master; up to `718a978` when it was set up, on the owner's request).
@@ -16,7 +54,7 @@
 
 ## 2026-12-11: lip sync in plain Java (PR #7, merged on the owner's word)
 - Each timed word of a scene's voice gets Rhubarb-style mouth shapes, worked out by `pixelstudios.lipsync` and kept beside the voice's audio. Drawn characters need the mouth's lip-sync positions (a–h, x) drawn; 3D characters use their mouth-open and pucker shapes. See voice-and-sound.md "Lip sync".
-- Opt-in after the owner's review (`lipsync: true` on a cast member or a scene's layer), per the rule that new big features are opt-in. Review fixes: lip layers always start hidden, mouth shapes never saved, lip layers flap without mouth-open, 3D rounding via raiseMorph, mouth file goes to Recently deleted with its audio.
+- Opt-in after the owner's review (`lipsync: true` on a cast member or a scene's layer), per the rule that new big features are opt-in (on by default since 2026-12-12: see above). Review fixes: lip layers always start hidden, mouth shapes never saved, lip layers flap without mouth-open, 3D rounding via raiseMorph, mouth file goes to Recently deleted with its audio.
 - To check on the Mac: a character with the nine mouths drawn, a voice timed by Whisper, a render.
 - NOTICE names the CMU dictionary and Rhubarb's naming (added with PR #5).
 

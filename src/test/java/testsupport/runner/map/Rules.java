@@ -35,7 +35,7 @@ final class Rules {
     /** A shared core file runs this broad set (the core routes and one group per add-on) plus the groups that run its changed methods. */
     static final List<String> SMOKE = List.of("basics", "security", "projects", "sites", "ideas", "settings", "reels", "saving", "editing", "media", "backup",
             "templates", "scenes", "generate", "page_checks", "addons", "publishing_addon", "watermarks_addon", "addons_3d",
-            "voice_studio", "film_editor", "openverse", "commons", "lottie", "instagram", "youtube", "disk_reads", "rate_limit", "unit", "layout_guard", "test_map");
+            "voice_studio", "film_editor", "motion_effects", "openverse", "commons", "lottie", "instagram", "youtube", "disk_reads", "rate_limit", "unit", "layout_guard", "test_map");
 
     /** Files with no line of their own (new files land here too). */
     static J patterns() {
@@ -45,8 +45,8 @@ final class Rules {
         p.put("docs/**", J.obj("how", "none", "why", "research notes and the handover, not part of the studio"));
         p.put("archive/**", J.obj("how", "none", "why", "the old Python tests, kept but no longer run"));
         // the samples first: the first pattern that matches wins
-        p.put("src/main/python/model-hosts/samples/**", J.obj("how", "everything", "why", "sample files the studio sends a local model to test it"));
-        p.put("src/main/python/model-hosts/**", J.obj("how", "none", "why", "a local model host: the tests use a stand-in host, so no test runs it"));
+        p.put("user-additional-features/locally hosted models/samples/**", J.obj("how", "everything", "why", "sample files the studio sends a local model to test it"));
+        p.put("user-additional-features/locally hosted models/user-accessible-models/**", J.obj("how", "none", "why", "a local model host: the tests use a stand-in host, so no test runs it"));
         p.put("src/main/resources/**", J.obj("how", "everything", "why", "built-in settings, templates and examples the studio reads at start-up"));
         p.put("user-additional-features/**/resources/configs/**.json", J.obj("how", "everything", "why", "every test server reads it at start-up"));
         return J.of(p);

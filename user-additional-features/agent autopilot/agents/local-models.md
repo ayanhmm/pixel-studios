@@ -6,6 +6,8 @@ Part of the Pixel Studios guide for AI agents. Start at [main.md](main.md); alwa
 
 **Scoring** (Connections → Scoring, kind `scoring`, built-in ones are config files `src/main/resources/configs/sites/scoring/<id>.json`, descriptions start with `Images:`, `Video:` or `Audio:`): sites and models that score a generation against what it was meant to show (prompt-to-picture match, aesthetics, video quality, audio quality). They are **listed only**: no project, video or route uses them yet, so don't call them on your own. A locally hosted scorer has role `score` (no address contract yet). Public Hugging Face Spaces among them answer a free Gradio API with no account (the Space's "Use via API" link; listed as the built-in open API **Hugging Face Spaces API**); use it only when the owner asks. (2026-12-10: the built-in open API's file is in the open apis add-on, `open apis/user-accessible-apis/hugging face spaces api/`, not among the studio's.)
 
+**(2026-12-13) Locally hosted models are an add-on**, `user-additional-features/locally hosted models/`. The hosts that come with the app are in its `user-accessible-models/<name>/` (until then `src/main/python/model-hosts/`), the files Test sends in its `samples/`. Without the add-on, `/api/local-models` and any local model answer "Locally hosted models cannot connect. Ask the administrator." (404), `/state` → `local_models` is empty, and making a voice, timing words, rendering a scene, or a local picture maker, scorer or background remover stops with that message: tell the owner, don't work around it.
+
 Pixel Studios ships with **no models**. The owner adds tools and models that run on their Mac (`127.0.0.1` only) in **Connections → Locally hosted**. The studio knows **roles**, never particular models; each role's host answers the same addresses:
 
 | Role | Address | Request | Response |
@@ -16,6 +18,7 @@ Pixel Studios ships with **no models**. The owner adds tools and models that run
 | `cutout` | `POST /cutout` (`?crop=1` trims to the subject) | raw picture bytes as the body (JPEG, PNG, HEIC, WebP) | `image/png`, the subject on a see-through background; `422` JSON `{error}` when there's no subject |
 | `render` | `POST /render` | JSON `{"html", "width", "height", "fps", "duration", "files"?}`; `html` is the scene's HTML and CSS animations (or a full HyperFrames composition); `files` = `{"bg-0.mp4": "/absolute/path.mp4"}`, videos the scene plays (a background video), to be copied next to the scene before rendering | `video/mp4` bytes |
 | `image` | `POST /generate` | JSON `{"prompt", "width", "height"}` | `image/png`, or JSON `{"images": [base64 PNG…]}` (Generate uses the first) |
+| `embedder` | `POST /embed` | JSON `{"texts": ["…", …]}` (at most 32 a call) | JSON `{"vectors": [[numbers…], …]}`: one vector per text, all the same length, texts that mean alike giving vectors that point alike. Shown in Connections → AI agents → Semantic index; the semantic search add-on uses it (2026-12-13) |
 | `music`, `other` | `GET /health` | | (later roles) |
 
 **A model's folder** (normally `user-data/models/<name>/`; the owner may name another) holds the model files, its own packages (`.venv/` or `node_modules/`), a host (`serve.py` or `serve.js`) and `pixel-host.json`:

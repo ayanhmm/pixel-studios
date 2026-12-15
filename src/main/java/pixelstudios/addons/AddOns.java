@@ -192,6 +192,53 @@ public final class AddOns {
         return null;
     }
 
+    /** The semantic search add-on's (2026-12-13, owner): Catalog items found by what they mean, through an embedder chosen
+     *  in Connections → AI agents → Semantic index. The studio's one Catalog search ({@code catalog.CatalogSearch}) asks
+     *  it and falls back to words without it; Auto-pilot asks that search, never the add-on. */
+    public interface Meaning {
+        /** Whether an embedder is chosen, so searches can be by meaning. */
+        boolean ready();
+        /** The items closest in meaning to the words, best first: [{id, kind (images | audio | videos), score 0–1}]. Items
+         *  changed since they were read are read again first (only those). */
+        List<Map<String, Object>> nearest(String words, List<String> kinds, int most) throws IOException;
+        /** The score from which a match is close enough to use as it is, rather than make a near copy. */
+        default double close() { return 0.75; }
+    }
+
+    /** What a missing semantic search add-on says. */
+    public static final String NO_MEANING = "Search by meaning cannot connect. Ask the administrator.";
+
+    /** The installed semantic search add-on, or null. */
+    public static Meaning meaning() { return as("semantic-search", Meaning.class); }
+
+    /** The locally hosted models add-on's (user-additional-features/locally hosted models/, 2026-12-13): the models on
+     *  this Mac, started, stopped and asked by role. The studio reaches it only through {@link pixelstudios.ai.Models};
+     *  without it there are no local models, and every place that would use one says {@link pixelstudios.ai.Models#NO_MODELS}. */
+    public interface ModelHost {
+        /** An entry, as saved (a copy), or null. */
+        Map<String, Object> entry(String id);
+        /** Every entry, in order (copies). */
+        List<Map<String, Object>> entries();
+        /** Start it (if it isn't answering already) and wait for its health check: null when it's up, else why not. */
+        String ensure(String id);
+        /** It was just used (its idle time starts again). */
+        void used(String id);
+        /** Its state on its card: running, busy, stopped, error (with why). */
+        void status(String id, String status, String error);
+        /** POST to its host: its answer. Outside the lock. */
+        java.net.http.HttpResponse<byte[]> post(Map<String, Object> entry, String path, byte[] data, String type, Map<String, String> headers, int timeout) throws IOException, InterruptedException;
+        /** The same, broken off (null) as soon as stop says so. */
+        java.net.http.HttpResponse<byte[]> postStoppable(Map<String, Object> entry, String path, byte[] data, String type, int timeout, java.util.function.BooleanSupplier stop) throws IOException, InterruptedException;
+        /** What one heavy job at a time holds while it runs (a test, a render, a call). */
+        Object job();
+        /** Each entry that makes something, as a site of its Connections kind (id → site). */
+        Map<String, Map<String, Object>> asSites();
+        /** The entries as the page gets them (with their state). */
+        List<Object> list();
+        /** Read the entries again (one came back from Recently deleted). */
+        void reload();
+    }
+
     /** The 3D player's: a scene about to be rendered gets what its 3D characters need (the runtime, three.js, the models) put inside it. */
     public interface SceneHtml { String expand(String html) throws IOException; }
 

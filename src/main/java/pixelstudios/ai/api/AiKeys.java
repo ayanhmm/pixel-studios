@@ -15,4 +15,6 @@ public final class AiKeys {
     public static final String RESOLVED_AT = "resolved_at", REVIEW = "review", REVIEWS = "reviews", SHOW_IN = "show_in";
     public static final String STARTED_HERE = "started_here", START_TIMEOUT = "start_timeout", THRESHOLD = "threshold", TRIES = "tries";
     public static final String _ALLOW_EMPTY = "_allow_empty";
+    // (2026-12-13) the embedder role: POST /embed {texts} answers {vectors}
+    public static final String TEXTS = "texts", VECTORS = "vectors";
 }

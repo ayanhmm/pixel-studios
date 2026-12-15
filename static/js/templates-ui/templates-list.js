@@ -1,6 +1,7 @@
 function renderTemplates() {
   const kindOpen = BLOCK_KINDS.includes(view.reelId) ? view.reelId : "";
-  const tab = kindOpen ? "motion" : TP_TABS.includes(view.reelId) ? view.reelId : "templates";
+  const tab = kindOpen ? "motion" : TP_TABS.includes(view.reelId) || TPL_ADDON_TABS[view.reelId] ? view.reelId : "templates";
+  if (TPL_ADDON_TABS[tab]) return TPL_ADDON_TABS[tab].render();   // (an add-on's tab: the motion effects')
   if (tab === "audios" || tab === "images" || tab === "videos") return renderTemplateMedia(tab);
   if (tab === "movements") return renderMovements();
   if (tab === "poses") return renderPoses();
@@ -99,15 +100,17 @@ function renderTemplates() {
 // (code review 2026-12-02 #21: the server refuses others there); elsewhere every Catalog picture
 function blockSettingsFields(b, values = {}, attr = "data-bs", disabled = false, pics = null) {
   if (!(b.settings || []).length) return `<div class="muted" style="font-size:12px">This block has no settings.</div>`;
-  return `<div class="ss-grid">${b.settings.map((s) => {
+  // (2026-12-12) settings an add-on adds to the block (its "addon": the motion effects' Letter by letter…) come under its name
+  return `<div class="ss-grid">${b.settings.map((s, i) => {
     const v = values[s.key] ?? s.default, a = `${attr}="${esc(s.key)}" ${disabled ? "disabled" : ""}`;
-    const input = s.type === "number" ? `<span class="row" style="gap:8px"><input type="range" ${a} min="${s.min}" max="${s.max}" step="${s.step}" value="${v}" style="flex:1"><span class="bs-v">${v}${esc(s.unit ? " " + s.unit : "")}</span></span>`
+    const head = s.addon && s.addon !== b.settings[i - 1]?.addon ? `<div class="bs-addon muted" role="heading" aria-level="4" style="grid-column:1/-1;font-size:12px;font-weight:600;margin-top:8px">${esc(s.addon)}</div>` : "";
+    const input = s.type === "number" ? `<span class="row" style="gap:8px"><input type="range" ${a} min="${esc(s.min)}" max="${esc(s.max)}" step="${esc(s.step)}" value="${esc(v)}" style="flex:1"><span class="bs-v">${esc(v)}${esc(s.unit ? " " + s.unit : "")}</span></span>`
       : s.type === "colour" ? `<input type="color" ${a} value="${esc(v)}" style="width:52px;height:30px;padding:2px">`
       : s.type === "select" ? `<select ${a}>${s.options.map((o) => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`
       : s.type === "image" ? `<select ${a}><option value="">The scene's place</option>${(pics || S.images || []).map((x) => `<option value="${esc(x.id)}" ${x.id === v ? "selected" : ""}>${esc(x.name)}</option>`).join("")}${v && pics && !pics.some((x) => x.id === v) ? `<option value="${esc(v)}" selected>${esc(imageOf(v)?.name || v)} (not this video's: pick another)</option>` : ""}</select>`
       : s.type === "audio" ? `<select ${a}><option value="">Picked by the mood</option>${(S.audio || []).filter((x) => x.kind !== "voice").map((x) => `<option value="${esc(x.id)}" ${x.id === v ? "selected" : ""}>${x.kind === "effect" ? "🔊" : "🎵"} ${esc(x.name)}${x.license ? ` (${esc(licenceCode(x))})` : ""}</option>`).join("")}</select>`
       : s.type === "font" ? `<select ${a}>${(S.watermark_fonts || []).map((f) => `<option value="${esc(f.id)}" ${f.id === v ? "selected" : ""} style="font-family:'${esc(f.css)}';font-weight:${f.weight}">${esc(f.name)}</option>`).join("")}</select>` : "";
-    return `<label>${esc(s.label)}</label>${input}`;
+    return `${head}<label>${esc(s.label)}</label>${input}`;
   }).join("")}</div>`;
 }
 const readBlockFields = (root, b, attr = "bs") => Object.fromEntries((b.settings || []).map((s) => { const f = root.querySelector(`[data-${attr}="${CSS.escape(s.key)}"]`); return [s.key, s.type === "number" ? Number(f.value) : f.value]; }));

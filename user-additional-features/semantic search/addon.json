@@ -1,0 +1,7 @@
+{
+  "id": "semantic-search",
+  "name": "Semantic search",
+  "what": "Search the Catalog by what things mean, not only by the words in their names: \"rain on a roof\" finds a sound effect named \"storm patter\". An embedder you choose in Connections → AI agents → Semantic index reads each picture's, sound's and video's name, description, other names and tags once, and again only when one changes. Auto-pilot's Catalog search uses it too. Without this folder, Catalog's By meaning and the Semantic index tab say to ask the administrator, and searches go by words.",
+  "server": "pixelstudios.addons.semantic.SemanticSearchAddOn",
+  "scripts": ["page/semantic-index.js"]
+}

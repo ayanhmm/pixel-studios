@@ -46,7 +46,7 @@ final class ApWriteDocument {
         if (!projectOwn.isBlank()) owner += "\n\n" + U.cut(projectOwn, 30_000);
         String index = ApResources.guideIndex();
         String resources = "";
-        try { resources = ApResources.studioResources(forPid); } catch (IOException | RuntimeException e) { resources = "(The studio's resources couldn't be read: " + e.getMessage() + ")"; }
+        try { resources = ApResources.studioResources(forPid, U.str(a, AutopilotKeys.BRIEF) + " " + U.str(a, AutopilotKeys.FIX)); } catch (IOException | RuntimeException e) { resources = "(The studio's resources couldn't be read: " + e.getMessage() + ")"; }
         StringBuilder user = new StringBuilder("Write one Pixel Studios video document (JSON) for this brief.\n\nBrief: ").append(U.str(a, AutopilotKeys.BRIEF)).append("\n");
         if (!pid.isBlank()) {
             Resp st = ApTools.api("GET", null, "state");

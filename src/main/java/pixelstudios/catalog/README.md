@@ -11,6 +11,7 @@ What videos are made from: pictures, sounds, videos, cards, movements, poses and
 - `Brand`: the owner's own watermarks.
 - `CatalogFilesImpl`: where the Catalog's files are, for other features (`api.CatalogFiles`).
 - `CatalogNeeds`: what the Catalog needs from other packages; `app.Main` fills it in.
+- `CatalogSearch`: one search of the pictures, sounds and videos for the Catalog box and Auto-pilot: by meaning when the semantic search add-on has an embedder, by words otherwise.
 
 ## Depends on
 
