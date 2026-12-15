@@ -1,4 +1,4 @@
-/* the other pages' tab bars (Resources, Branding, Connections…): a violet tint, like the page's own glow (Ayan: the blue
+/* the other pages' tab bars (Resources, Branding, Connections…): a violet tint, like the page's own glow (owner: the blue
    suits projects and dashboards only) */
 :root { --tabs-bg: color-mix(in srgb, #8a5cf6 20%, var(--panel)); --tabs-line: color-mix(in srgb, #8a5cf6 45%, var(--line)); }
 :root[data-theme="light"] { --tabs-bg: color-mix(in srgb, #8a5cf6 9%, var(--panel)); --tabs-line: color-mix(in srgb, #8a5cf6 30%, var(--line)); }

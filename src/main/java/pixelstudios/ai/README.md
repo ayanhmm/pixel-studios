@@ -16,7 +16,7 @@ Talks to AI models and tools, and holds what is made with their help: pictures f
 
 ## Depends on
 
-`addons`, `ai.api`, `catalog`, `config`, `http`, `store`, `store.dao`, `util`.
+`addons`, `ai.api`, `catalog`, `catalog.api`, `config`, `http`, `store`, `store.dao`, `util`.
 
 ## Used by
 

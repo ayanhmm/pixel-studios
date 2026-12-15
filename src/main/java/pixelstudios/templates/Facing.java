@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Which way a picture faces in a scene (2026-12-03, Ayan, through the script session: "no hidden automatic flips, turns
+ * Which way a picture faces in a scene (2026-12-03, owner, through the script session: "no hidden automatic flips, turns
  * or placements"). Before, the studio mirrored the second character of every scene by itself (unless the layout was
  * Custom) and a cast member's {@code flip} meant "the other way". Now nothing is turned by its place in the cast:
  *

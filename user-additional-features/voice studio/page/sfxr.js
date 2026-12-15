@@ -1,4 +1,4 @@
-// ------------------------------------------------------------ 📝 Sounds written as text: sfxr / jsfxr (2026-12-09, asked by Ayan)
+// ------------------------------------------------------------ 📝 Sounds written as text: sfxr / jsfxr (2026-12-09, asked by the owner)
 // A sound as an existing, strict text format: the small JSON of fixed parameters that sfxr and jsfxr use for retro effects
 // (coins, lasers, explosions, power-ups, hits, jumps). Paste or write it (or ask an AI agent for "jsfxr parameters"), or
 // draw a random one of a kind. The studio checks every name and number and renders the sound itself: it is parameters,
@@ -57,7 +57,7 @@ async function sfxrMaker(opts = {}) {
   };
 }
 
-// Its own page, /addon/voice-studio (2026-12-03): in the studio, or on its own with start.sh (Ayan: "a completely
+// Its own page, /addon/voice-studio (2026-12-03): in the studio, or on its own with start.sh (owner: "a completely
 // start.sh based app": no separate page). A new voice, and the voices made here (Catalog → Audios, "user recording").
 function voiceStudioPage(main) {
   const mine = (S.audio || []).filter((a) => (a.tags || []).includes("user recording")).sort((a, b) => String(b.created || "").localeCompare(String(a.created || "")));

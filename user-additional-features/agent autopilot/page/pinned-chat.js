@@ -1,5 +1,5 @@
 // Auto-pilot: the pinned chat; loads last: it starts the timers and puts the page into the studio.
-  // ---------------------------------------------------------------- the pinned chat (2026-12-09, Ayan: "allow pinning the agent chat to the
+  // ---------------------------------------------------------------- the pinned chat (2026-12-09, owner: "allow pinning the agent chat to the
   // screen so we can chat and do other things together ... collapsible as well"). A small chat panel at the bottom right of every page of
   // the studio except Auto-pilot's own, with the chat you were in; ▾ folds it to its title bar, ✕ to a button. Open or folded is kept.
   const ALONE = !!new URLSearchParams(location.search).get("alone") && location.pathname.startsWith("/autopilot");   // (on its own the page is Auto-pilot: no pinned chat; AP.runner is set by any visit to the page, so it can't tell)

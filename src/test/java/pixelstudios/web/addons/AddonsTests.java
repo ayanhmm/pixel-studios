@@ -24,7 +24,7 @@ final class AddonsTests {
     private AddonsTests() {}
 
     /**
-     * 2026-12-03 (Ayan): bigger tools are add-ons in user-additional-features/ (the voice studio). Installed: listed in
+     * 2026-12-03 (owner): bigger tools are add-ons in user-additional-features/ (the voice studio). Installed: listed in
      * the state, its page files served (never its server code). Absent: its routes say how to get it, voice cards keep
      * their effects (checked, not applied), and the studio works.
      */
@@ -46,7 +46,7 @@ final class AddonsTests {
         String studios = Support.filesUnder(Env.ROOT.resolve("src/main/resources/configs")).stream()
                 .filter(f -> f.toString().endsWith(".json")).map(Text::read).collect(java.util.stream.Collectors.joining("\n"));
         check(studios.contains("\"Kling\"") && List.of("commonsApi", "openverseApi", "lottieApi", "wikidataApi", "\"Openverse\"", "\"LottieFiles\"").stream().noneMatch(studios::contains), "an open API is back in the studio's configs");
-        // (2026-12-10, Ayan: "make sure all open apis codes are only saved there") no built-in open API is listed outside the add-on
+        // (2026-12-10, owner: "make sure all open apis codes are only saved there") no built-in open API is listed outside the add-on
         check(Text.search("\"type\"\\s*:\\s*\"api\"", studios) == null, "an open API's file is back in the studio's configs");
         Map<String, J> byName = Support.by(st.get("sites"), "name");
         String[][] kinds = {{"Hugging Face Spaces API", "scoring"}, {"RemBG", "background-removal"}, {"MatAnyone", "background-removal"}, {"Shotstack API", "render"}};

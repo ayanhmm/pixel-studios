@@ -1,4 +1,4 @@
-// Cover maker (an add-on, 2026-12-09, Ayan): a video's cover (a YouTube thumbnail, 1280×720, or any size: Shorts, Instagram,
+// Cover maker (an add-on, 2026-12-09, owner): a video's cover (a YouTube thumbnail, 1280×720, or any size: Shorts, Instagram,
 // Pinterest… or your own) made from its own frames, characters and title, laid out by a cover template (built in, or your
 // own: GET/POST/DELETE /api/cover-maker/templates). Opened from the video's Branding → YouTube thumbnail → 🎨 Cover maker…;
 // it saves through the studio's thumbnail route as an undoable step (thumbStep: undo brings the old thumbnail back) and
@@ -31,7 +31,7 @@ function frameAt(r, t) {
     v.onerror = () => ok(null);
   });
 }
-// (2026-12-09, Ayan: "allow both") A still of one of the video's scenes at t seconds, drawn by the studio's own sceneDoc
+// (2026-12-09, owner: "allow both") A still of one of the video's scenes at t seconds, drawn by the studio's own sceneDoc
 // (its template, characters, things and place, as the video shows them), as a canvas the size of the scene's frame at
 // 720 px high (null when the scene isn't made from a template). Every animation is paused at t, what it shows is written
 // into the element (so the still needs no animation), pictures become data: addresses, a background video becomes its

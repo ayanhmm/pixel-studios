@@ -29,7 +29,7 @@ function vsPolish(root) {
     : `<div class="ss-grid">${sl("vs-fin", "Fade in", 0, 5, 0.1, f.fade_in, " s")}${sl("vs-fout", "Fade out", 0, 5, 0.1, f.fade_out, " s")}${sl("vs-gain", "Louder or softer", -12, 12, 1, f.gain, " dB", "After everything else. A limiter keeps the loudest moments from clipping either way.")}</div>`);
 }
 
-// (2026-12-08, Ayan) the Voice tab's voices as a dropdown (the ready-made ones, then yours; searchable when long, like
+// (2026-12-08, owner) the Voice tab's voices as a dropdown (the ready-made ones, then yours; searchable when long, like
 // the site's other dropdowns), and saving the take's settings as a voice of your own, renaming, updating or deleting it
 function vsVoicePick(cur) {
   const mine = vsMineOf(cur?.mine) || vsMineOf(cur?.preset), nm = VS.naming, my = [...VS.mine].sort((a, b) => a.name.localeCompare(b.name));

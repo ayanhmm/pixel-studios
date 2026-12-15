@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Auto-pilot: building videos (2026-12-09, Ayan). One of Auto-pilot's groups of tools, in a folder of its own under the agent
+ * Auto-pilot: building videos (2026-12-09, owner). One of Auto-pilot's groups of tools, in a folder of its own under the agent
  * autopilot add-on's user-accessible-functionalities/. Without this folder the group has no tools, and Auto-pilot's
  * Permissions tab says to contact the app administrator. The shared helpers are in the add-on's ApTools.
  * build_video is a page job (an open Auto-pilot page makes the scenes; the studio opens a hidden one itself when none is

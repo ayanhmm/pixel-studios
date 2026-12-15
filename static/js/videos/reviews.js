@@ -1,4 +1,4 @@
-// ------------------------------------------------------------ Reviews (2026-12-09, Ayan)
+// ------------------------------------------------------------ Reviews (2026-12-09, owner)
 // Comments pinned to a time on the video or on one scene ("hand floats here at 0:12"). The agent (Auto-pilot) fixes the open ones and
 // marks them "picked by agent"; the owner marks them resolved, so the agent doesn't pick them again. Red = not picked yet, yellow =
 // picked by the agent but not resolved, green = resolved. Every review has a thread of comments with the same two marks.
@@ -145,7 +145,7 @@ function clipTabs(html, r, c) {
     [...sec.querySelectorAll(":scope > .cs-pane")].pop().after(pane);
     panes.push(["cs-details", "Clip details"]);
   }
-  if (r && c) {   // (2026-12-09, Ayan) Reviews: this scene's notes
+  if (r && c) {   // (2026-12-09, owner) Reviews: this scene's notes
     const pane = document.createElement("div"); pane.className = "cs-pane"; pane.id = "cs-reviews"; pane.innerHTML = reviewsPane(r, c.id);
     sec.append(pane); panes.push(["cs-reviews", "Reviews"]);
   }

@@ -1,4 +1,4 @@
-// Movement maker, part 5: the everyday movements made straight from their sliders (2026-12-11, Ayan: "raise a hand or
+// Movement maker, part 5: the everyday movements made straight from their sliders (2026-12-11, owner: "raise a hand or
 // something"): raise a hand, wave, point, nod or shake the head, clap, bow, sit down and stand up, turn, shrug, reach and
 // pick up. No BoneDry and no clip: each kind writes the movement's keys itself (gesture-poses.js). Every one starts at rest and
 // either comes back to rest or holds where it ends, so nothing jumps. (Pose it yourself is pose-yourself.js.) Names start with p3g.

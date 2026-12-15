@@ -2,12 +2,12 @@
 // and each free source (Wikimedia Commons, Openverse, LottieFiles). It opens on the tab used last.
 const ADD_TABS = { images: [["upload", "Upload files"], ["svg", "Make an SVG"], ["model3d", "Make a 3D model"], ["free", "Online libraries"]],
   audio: [["upload", "Upload files"], ["studio", "🎙 Voiceover"], ["music", "🎼 Music bed"], ["sfx", "🔊 Sound effect"], ["free", "Online libraries"]], videos: [["upload", "Upload files"], ["free", "Online libraries"]] };
-// (2026-12-03, Ayan) the online libraries (open APIs) are one tab: a card each, then that library's search. Each library
+// (2026-12-03, owner) the online libraries (open APIs) are one tab: a card each, then that library's search. Each library
 // is an add-on in user-additional-features/open apis/; its page part lists what it offers in ADDONS[id].libraries:
 // [{kind: images | audio | videos, key, order, icon, name, what, box(), wire()}].
 const libraries = (kind) => Object.values(ADDONS).flatMap((a) => a.libraries || []).filter((l) => l.kind === kind).sort((a, b) => a.order - b.order);
 const ADD_ON = {}, ADD_LIB = {};   // the tab last open, and the library last open in Online libraries (per kind)
-const MORE_APIS = "If you want to add internally pre-installed open APIs, contact the administrator.";   // (2026-12-03, Ayan) the + beside the ?
+const MORE_APIS = "If you want to add internally pre-installed open APIs, contact the administrator.";   // (2026-12-03, owner) the + beside the ?
 function freeLibCards(kind) {
   const libs = libraries(kind);
   return `<div class="row" style="gap:8px;align-items:flex-start"><div class="muted grow" style="font-size:13px">Free files from open libraries on the web: pick one to search it, then save what you like into your ${kind === "audio" ? "audio" : kind}. Check each file's licence before posting.</div>
@@ -16,17 +16,17 @@ function freeLibCards(kind) {
 }
 const addNav = (kind, on) => tabBar(ADD_TABS[kind].map(([k, l]) => [k, esc(l)]), on, { attr: "addtab", cls: "imp-tabs add-tabs", label: "Ways to add" });
 function addUploadBox(kind) {
-  const tag = kind === "images" ? userTag(TAGF.img, IMG_AUTO) && TAGF.img : kind === "videos" ? userTag(TAGF.vid, ["video", "uploaded", "wikimedia commons"]) && TAGF.vid : "";
+  const tag = kind === "images" ? userTag(TAGF.img, IMG_AUTO) : kind === "videos" ? userTag(TAGF.vid, ["video", "uploaded", "wikimedia commons"]) : "";
   return `<div class="card add-up"><label class="add-drop">${kind === "images" ? "Choose pictures or SVG files" : kind === "audio" ? "Choose audio files (MP3, M4A, WAV, AAC, OGG or FLAC)" : "Choose video files (MP4, MOV, WebM)"}…
       <input type="file" class="add-file" multiple hidden accept="${kind === "images" ? "image/*,.heic,.heif,.svg" : kind === "audio" ? ".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*" : "video/mp4,video/quicktime,video/webm,.m4v"}"></label>
     ${kind === "audio" ? `<div class="row" style="gap:8px;margin-top:10px"><span class="muted" style="font-size:12px">They are</span><select class="add-akind" style="width:auto"><option value="music">Music</option><option value="effect">Sound effects</option><option value="voice">Voiceovers</option></select></div>` : ""}
     ${kind === "videos" ? `<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><span class="muted" style="font-size:12px">They come in at</span>${qualitySelect("vq-q", VQ.quality, "Its short side at most this. A background that's darkened or blurred needs only 480 or 720, and takes far less space.")}${spanFields("vq")}
       ${help("Videos are kept without sound (backgrounds play muted) as MP4, at the quality chosen here. Lower is smaller on disk and quicker to render. Only the part you keep (From, keep … s) is saved.")}</div>` : ""}
-    ${tag ? `<div class="muted" style="font-size:12px;margin-top:8px">They're tagged “${esc(tag)}” (the tag you're filtering by).</div>` : ""}
+    ${tag ? `<div class="muted" style="font-size:12px;margin-top:8px">They're tagged “${esc(tag)}” (the tags you're filtering by).</div>` : ""}
     ${kind === "images" ? `<label class="add-drop add-3d" style="margin-top:10px">Choose 3D models (.glb files)…<input type="file" class="add-3d-file" accept=".glb,.gltf,model/gltf-binary" multiple hidden></label>` : ""}
     <div class="muted add-note" style="font-size:12px;margin-top:8px"></div></div>`;
 }
-// (2026-12-10, Ayan) Make a 3D model: cards inside cards. A card with "kids" opens its own cards (← Back goes up); a card with
+// (2026-12-10, owner) Make a 3D model: cards inside cards. A card with "kids" opens its own cards (← Back goes up); a card with
 // "run" opens a maker, which gets a ← Back to the cards it came from. "needs": the add-ons the maker is in; with one missing the
 // card still shows, and says who to ask for it.
 const m3dPlayer = () => ADDONS["3d-player"];
@@ -94,7 +94,7 @@ function addDialog(kind, tab) {
     wireNav();
     return;
   }
-  if (on === "model3d") return model3dDialog();   // (2026-12-03, Ayan) Make a 3D model: its own pop-up of cards, with these tabs above
+  if (on === "model3d") return model3dDialog();   // (2026-12-03, owner) Make a 3D model: its own pop-up of cards, with these tabs above
   const src = on === "free" ? libraries(kind).find((l) => l.key === ADD_LIB[kind]) : null;
   const body = on === "free" ? (src ? `<div class="row" style="gap:8px;margin-bottom:8px"><button type="button" class="ghost small lib-back">← All libraries</button><b>${esc(src.name)}</b></div>${src.box()}` : freeLibCards(kind)) : addUploadBox(kind);
   modal(`<h2>Add ${kind === "audio" ? "audio" : kind}</h2>${addNav(kind, on)}${body}<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide src-pop", nodirty: true });
@@ -118,9 +118,9 @@ function addDialog(kind, tab) {
     for (const f of files) {
       const name = f.name.replace(/\.[^.]*$/, "");
       note.textContent = kind === "videos" ? `Adding ${f.name} at ${vqName(VQ.quality)} (converting can take a minute)…` : `Adding ${f.name}…`;
-      const path = kind === "images" ? `images/upload?name=${encodeURIComponent(name)}${userTag(TAGF.img, IMG_AUTO) ? `&tags=${encodeURIComponent(TAGF.img)}` : ""}`
+      const path = kind === "images" ? `images/upload?name=${encodeURIComponent(name)}${userTag(TAGF.img, IMG_AUTO) ? `&tags=${encodeURIComponent(userTag(TAGF.img, IMG_AUTO))}` : ""}`
         : kind === "audio" ? `audio/upload?kind=${$(".add-akind", root).value}&name=${encodeURIComponent(name)}`
-        : `videos/upload?${new URLSearchParams({ name, quality: VQ.quality, ...span, ...(userTag(TAGF.vid, ["video", "uploaded", "wikimedia commons"]) ? { tags: TAGF.vid } : {}) })}`;
+        : `videos/upload?${new URLSearchParams({ name, quality: VQ.quality, ...span, ...(userTag(TAGF.vid, ["video", "uploaded", "wikimedia commons"]) ? { tags: userTag(TAGF.vid, ["video", "uploaded", "wikimedia commons"]) } : {}) })}`;
       await upload(path, f).catch(() => {});
     }
     note.textContent = files.length ? `Added ${files.length} file${files.length === 1 ? "" : "s"}.` : "";

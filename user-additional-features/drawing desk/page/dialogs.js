@@ -32,7 +32,7 @@ function characterBuilder(jointed = false) {
         ${help("How bent its elbows and knees are when it stands still. Movements turn them from there: keys steps on forearm-l/-r and shin-l/-r (a knee a quarter behind its thigh: phase 0.25).")}</div>` : ""}
       ${heldFields(st)}
     </div>
-    <div><label>Talking, as in a scene</label>${previewBox("tp-mid")}<div class="muted" style="font-size:12px;margin-top:6px">Rigged: talks, blinks, nods, waves and walks${jointed ? "; its parts: arm, forearm, leg and shin on each side, the head, eyes and mouth" : ""}${" and what its hands hold (parts held and held-l)"}. Its face has expressions a movement can show: eyebrows (raised, angry, worried), eyes (wide, narrowed, happy, closed, looking left or right) and mouths (smile, grin, laugh, angry, shout, surprised, frown): try Laugh (face) or Angry (face) in Movements. You can change it later as SVG code (its file is in your images).</div></div></div>
+    <div><label>Talking, as in a scene</label>${previewBox("tp-mid")}<div class="muted" style="font-size:12px;margin-top:6px">Rigged: talks, blinks, nods, waves and walks${jointed ? "; its parts: arm, forearm, leg and shin on each side, the head, eyes and mouth" : ""}${" and what its hands hold (parts held and held-l)"}. Its face has expressions a movement can show: eyebrows (raised, angry, worried), eyes (wide, narrowed, happy, closed, looking left or right) and mouths (smile, grin, laugh, angry, shout, surprised, frown): try Laugh (face) or Angry (face) in Movements. For lip sync, add the nine mouth shapes (ps-mouth-a … ps-mouth-h, ps-mouth-x) in its SVG code: see the guide, Drawing a character that speaks. You can change it later as SVG code (its file is in your images).</div></div></div>
     <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Add to my images</button></div>`,
   async () => {
     const o = read();
@@ -72,7 +72,7 @@ function characterBuilder(jointed = false) {
   root.addEventListener("input", () => pv.refresh());
   root.addEventListener("change", () => pv.refresh());
 }
-// The part names a rigged SVG must use (2026-12-11, Ayan: "make the names table like the clip one"). Read from the studio's own
+// The part names a rigged SVG must use (2026-12-11, owner: "make the names table like the clip one"). Read from the studio's own
 // catalog (Movable aspects: name, what it moves, positions) and from the built-in actions' "Needs ps-…" text, so the table
 // can't drift from the code. Returns one row per 2D part: its names, what it moves, and the actions that need it.
 function rigNameRows(aspects = S.aspects || [], actions = (S.movements || []).filter((m) => m.action)) {
@@ -87,7 +87,7 @@ function rigNameRows(aspects = S.aspects || [], actions = (S.movements || []).fi
       needed: needs.filter((n) => n.parts.some((p) => names.includes(`ps-${p}`))).map((n) => `${n.name}: ${n.clause}`) };
   });
 }
-// The rig dropdown's parts (2026-12-11, Ayan: read from the catalog, sharing rigNameRows): [{part, label}] for each name a
+// The rig dropdown's parts (2026-12-11, owner: read from the catalog, sharing rigNameRows): [{part, label}] for each name a
 // layer can have. The 8 parts the dropdown always had come first, in their order; the rest follow in catalog order. If the
 // catalog can't be read, the 8 are used as they were.
 const RIG_PARTS_FIRST = ["head", "eyes", "mouth-closed", "mouth-open", "arm-l", "arm-r", "leg-l", "leg-r"];

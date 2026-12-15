@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 /**
- * The one way the studio reaches a model on this Mac (2026-12-13, Ayan: "only common code to access any model via addon
+ * The one way the studio reaches a model on this Mac (2026-12-13, the owner: "only common code to access any model via addon
  * should be in core"). The models themselves (their entries, starting and stopping them, their hosts, their cards in
  * Connections) are the locally hosted models add-on's ({@link AddOns.ModelHost}); here is only what every feature asks
  * of one: which models have a role, and a call to a model of that role ({@link ModelRole}).

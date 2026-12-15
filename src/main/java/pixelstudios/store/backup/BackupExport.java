@@ -60,7 +60,7 @@ public final class BackupExport {
         byte[] plain = null;
         synchronized (Store.LOCK) {
         StoreChanges.flush();   // held-back page edits belong in the backup too
-        // (2026-12-09, Ayan: Export as one file) videos: [ids] backs up only those videos, each with its project's own
+        // (2026-12-09, owner: Export as one file) videos: [ids] backs up only those videos, each with its project's own
         // settings and pictures (so the other Mac can make the project if it hasn't got it), never the project's other videos
         Set<String> onlyVideos = null;
         if (body.get(Keys.VIDEOS) != null) {

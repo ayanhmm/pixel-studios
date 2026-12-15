@@ -19,7 +19,7 @@ final class FacesTests {
     private FacesTests() {}
 
     /**
-     * 2026-12-03 (Ayan, through the script session): no picture is turned by its place in the cast. faces (left |
+     * 2026-12-03 (owner, through the script session): no picture is turned by its place in the cast. faces (left |
      * right | as drawn) on cast members and a scene's layers, talks on characters, drawn_facing on pictures; an old
      * document's flip is a note and left out.
      */

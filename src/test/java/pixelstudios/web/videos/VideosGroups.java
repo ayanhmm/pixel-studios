@@ -14,6 +14,7 @@ public final class VideosGroups {
         groups.put("card_lengths", ClipsTests::cardLengths);
         groups.put("fit_fields", ClipsTests::fitFields);
         groups.put("cover_field", CoverFieldTests::coverField);
+        groups.put("video_warnings", WarningsTests::videoWarnings);
         groups.put("video_reviews", VideoReviewsTests::videoReviews);
         groups.put("reels", ReelsTests::reels);
         groups.put("watcher", WatcherTests::watcher);

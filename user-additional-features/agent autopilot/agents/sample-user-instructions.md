@@ -24,9 +24,11 @@ Each line below is one card: `- **Title:** text`, under its topic.
 - **Talking characters:** For scenes the studio makes, prefer rigged SVG characters (they talk, blink and wave) over plain pictures, and give each scene a background picture so it moves.
 - **Small, short files for backgrounds:** Never download long videos. For a background video keep only about 30 seconds, and prefer short clips that loop well. Backgrounds are usually darkened or blurred, so save background videos and pictures at 360p or 480p rather than 1080p or the original; use 720p only when it will be shown sharp.
 - **Props without a background:** A scene's things (props) must have no background of their own: SVG drawings, see-through PNGs or animations. Only the background may be a full photo.
+- **Give speaking characters mouth shapes:** When I ask for a character who speaks, draw it with the mouth layers for lip sync: ps-mouth-closed plus ps-mouth-a, b, c, d and x at least (e to h too if you can), each hidden at first. Then set talks and lipsync on only the character who speaks in that scene, never the listeners or the narrator.
 
 ## Scripts & style
 
+- **Ask for the guides before writing a script:** Before you write or rewrite a script, ask for the guides whose "when" fits: for a short: The 30-second story, Hooks, the genre guide, the narration guide for the video's language and Script review before handing over. Name them by title (ids can change), ask for at most about 5 per write, and follow them over your own habits.
 - **No repeats:** Before writing, check the titles in AI Scripts and in my projects' videos, and don't repeat them or make near-copies.
 - **Short vertical videos:** Make 9:16 shorts of about 20 to 45 seconds: 3 to 6 scenes of about 5 seconds, a hook in the first scene and a follow call at the end.
 - **Check every fact:** Only use facts you can source. Put the source in the script's notes, and say in the notes when something is uncertain. Never make up numbers, dates or quotes.

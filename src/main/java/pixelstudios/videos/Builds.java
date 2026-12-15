@@ -29,10 +29,10 @@ import java.util.Map;
  * The old video stays until then, and stays when the build fails or is cancelled. A video edited while it built is still
  * given the new build, marked out of date; a video deleted meanwhile has the new files thrown away.
  *
- * <p>(2026-12-03, Ayan) One scene made on this Mac (its ▶, an agent's POST …/clips/&lt;cid&gt;/render, or Compile's
+ * <p>(2026-12-03, owner) One scene made on this Mac (its ▶, an agent's POST …/clips/&lt;cid&gt;/render, or Compile's
  * "making scenes") waits its turn in the same line: a job {@code <video id>--<clip id>.json} with {@code kind: "scene"},
  * so a scene is never rendered while a video builds (two heavy jobs at once on an 8 GB Mac). Waiting scenes go ahead
- * of waiting videos (2026-12-03, Ayan: they're short and someone is waiting on them); the job under way is never stopped. The request waits for the
+ * of waiting videos (2026-12-03, owner: they're short and someone is waiting on them); the job under way is never stopped. The request waits for the
  * builder to hand it the turn, renders, and gives the turn back; the line shows it ("making a scene") meanwhile. Its
  * file is only a place in line: a scene job left by a stopped studio is dropped on start (no one is waiting for it).
  */
@@ -61,7 +61,7 @@ public final class Builds {
 
     /** The line's name for one scene's job. */
     static String sceneKey(String rid, String cid) { return rid + "--" + cid; }
-    /** (2026-12-08, Ayan: "cancel build" on a clip) scenes whose making was stopped while it ran: the renderer's request is broken off. */
+    /** (2026-12-08, owner: "cancel build" on a clip) scenes whose making was stopped while it ran: the renderer's request is broken off. */
     private static final java.util.Set<String> STOP_SCENE = java.util.concurrent.ConcurrentHashMap.newKeySet();
     public static boolean sceneStopped(String rid, String cid) { return STOP_SCENE.contains(sceneKey(rid, cid)); }
 

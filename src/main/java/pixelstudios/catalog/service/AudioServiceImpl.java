@@ -74,7 +74,7 @@ public final class AudioServiceImpl implements AudioService {
         List<String> users = MediaStore.usesOf(U.str(a, Keys.ID), "", true);
         if (!users.isEmpty()) return Resp.err(400, MediaStore.inUse(users));
         Path file = Bin.ud(U.str(a, Keys.FILE));
-        // (lip sync, Ayan's review) its saved mouth shapes go with it, and come back if it's restored
+        // (lip sync, the owner's review) its saved mouth shapes go with it, and come back if it's restored
         MediaDetails.toBin(Store::removeAudio, "audio", a, Library.audioDir().resolve(U.str(a, Keys.ID) + ".json"), file, file == null ? null : MouthCache.fileFor(file));
         return Resp.ok(U.obj(Keys.OK, true));
     }

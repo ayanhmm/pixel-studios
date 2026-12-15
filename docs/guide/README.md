@@ -27,5 +27,7 @@ Under **⚙ ▾ → How to use** the studio shows one guide: the opening lines o
 - Keep the number at the start of a file's name: it sets the order.
 - Start each file with one `# ` title line and an empty line; the parts go under `## ` headings.
 - Renaming a `## ` heading that `static/js/pages/guides.js` names (`DOC_PAGES`) breaks that page: change both.
-- Pictures are written `/guide/<file>`: the app serves them from `static/guide/`.
+- Pictures are written `../../static/guide/<file>` (so GitHub shows them); the app serves them at `/guide/<file>`.
+- A link to a part in another file is written `06-ai-scripts-and-auto-pilot.md#heading-in-lower-case-with-dashes` (GitHub's address for it); the app drops the file name and goes to that heading on the same page.
+- A link to a file outside this folder (`../../LICENSE`) works on GitHub only: don't use one in a part the app shows.
 - A chapter that is an add-on's (2026-12-13: `08-local-models.md`, the locally hosted models add-on's) is read from that add-on's `guide/` folder, the same file name, while the add-on is installed. The short file here is what shows without it.

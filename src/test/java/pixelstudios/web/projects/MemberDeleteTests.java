@@ -24,7 +24,7 @@ final class MemberDeleteTests {
     private static J act(String when) { return J.obj("move", MV, "when", when); }
 
     /**
-     * 2026-12-08 (Ayan: delete a character or thing in Staging → Layers, and nothing left pointing at it): the page
+     * 2026-12-08 (owner: delete a character or thing in Staging → Layers, and nothing left pointing at it): the page
      * renumbers and sends the cast without it; on Save the studio makes anything still naming a character or thing the
      * cast doesn't have (or an action it doesn't have) start when the scene starts (its seconds kept), for a template's
      * actions, sounds and camera and a scene's own ones and voice pieces; a scene's layers, looks and variants of one

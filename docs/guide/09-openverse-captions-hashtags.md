@@ -28,6 +28,6 @@ A video's **Captions** tab has a **Captions** menu: **Same as the project**, **N
 
 In **Resources → Branding**: **Hashtags** and **Captions** are two tabs of their own (the menu at the top), next to **Watermarks**.
 
-![Captions & hashtags as cards, each with a ⋮ menu](/guide/captions-hashtags.jpg)
+![Captions & hashtags as cards, each with a ⋮ menu](../../static/guide/captions-hashtags.jpg)
 
 **Captions & hashtags** in the left menu keeps texts you reuse: **hashtag sets** and **captions or lines** (a sign-off, a call to follow). Each is a card; **＋** adds one (name, kind and text, with a count of characters and hashtags), and its **⋮** menu has **Copy**, **Edit** and **Delete**. The bar filters, searches and sorts them. The studio starts with a few **examples** (marked *example*); **Remove examples** takes them all away, and they don't come back. Every caption, description and tags box in the studio (dashboards and Edit project) has **＃ Insert ▾**, which adds one where the cursor is; in a tags box, a hashtag set is added as plain comma-separated tags. Kept in `user-data/branding/library/`.

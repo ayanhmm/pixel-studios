@@ -33,7 +33,7 @@ The full guide is in [docs/guide/](docs/guide/). The studio shows all of it in t
 - [Making a video](docs/guide/04-making-a-video.md): scenes, voice and style, crop and watermarks.
 - [Catalog: templates](docs/guide/05a-catalog-templates.md): how scenes look and move; tags.
 - [Catalog: images](docs/guide/05b-catalog-images.md): pictures, SVG and code images.
-- [Catalog: videos, 3D and characters](docs/guide/05c-catalog-videos-3d-characters.md): moving backgrounds, 3D objects, rigged SVG characters.
+- [Catalog: videos, 3D and characters](docs/guide/05c-catalog-videos-3d-characters.md): moving backgrounds, 3D objects, rigged SVG characters, and how to draw their mouth shapes for lip sync.
 - [Catalog: movements and downloads](docs/guide/05d-catalog-movements-downloads.md): things that move; where downloads go.
 - [AI Scripts and Auto-pilot](docs/guide/06-ai-scripts-and-auto-pilot.md): scripts from AI agents; chatting with a model that makes things.
 - [Project defaults, editing and sound](docs/guide/07-video-settings.md): defaults, editing, scheduling, thumbnails, scene voices, music.
@@ -53,3 +53,7 @@ The full guide is in [docs/guide/](docs/guide/). The studio shows all of it in t
 - **How it got here and why:** [docs/](docs/README.md), starting with [docs/creation-context/](docs/creation-context/README.md).
 - **Guides:** when a change alters what someone sees or does in the studio, update the matching file in [docs/guide/](docs/guide/).
 - **Your own data** lives in `user-data/`, which is never committed. Never put keys, tokens or passwords in the repository.
+
+## Licence
+
+Pixel Studios is under the [Apache License 2.0](LICENSE). Bundled third-party files keep their own licences, listed in [NOTICE](NOTICE). One optional add-on (the Sculta prop maker, inside the 3D player) is GPL-3.0 and is kept apart: see [NOTICE](NOTICE) before sharing the whole folder.

@@ -1,6 +1,6 @@
 # Locally hosted models (add-on)
 
-Tools and models that run on this Mac and answer the studio over localhost: voices, word timings, a scene renderer, picture makers, scorers and background removers. Set up in **Connections → Locally hosted** (and the Locally hosted section of Voices, Captions, Render, Images, Scoring and Background removal). Until 2026-12-13 this was part of the studio itself; Ayan moved it out because only the common code for asking a model belongs in the studio. A folder only loads from its proper place; put elsewhere it's ignored.
+Tools and models that run on this Mac and answer the studio over localhost: voices, word timings, a scene renderer, picture makers, scorers and background removers. Set up in **Connections → Locally hosted** (and the Locally hosted section of Voices, Captions, Render, Images, Scoring and Background removal). Until 2026-12-13 this was part of the studio itself; The owner moved it out because only the common code for asking a model belongs in the studio. A folder only loads from its proper place; put elsewhere it's ignored.
 
 ```
 addon.json                       id "locally-hosted-models"

@@ -54,9 +54,9 @@ The built-in open APIs: Openverse (audio), Wikimedia Commons, LottieFiles and Op
 
 The 17 built-in sites: Kling, Seedance (Dreamina), PixVerse, Hailuo (MiniMax), Google Flow (Veo), Google Vids, Wan (Alibaba), Vidu, Krea, Leonardo, Pika, Luma Dream Machine, Runway, Higgsfield, Grok Imagine, Meta AI, Hedra.
 
-![Connections: one page, a menu at the top for its kinds](/guide/catalog.jpg)
+![Connections: one page, a menu at the top for its kinds](../../static/guide/catalog.jpg)
 
-![A site's pop-up: its limit, how much is used, and where its watermark is](/guide/site-popup.jpg)
+![A site's pop-up: its limit, how much is used, and where its watermark is](../../static/guide/site-popup.jpg)
 
 **Connections** shows each site as a small card with its logo (kept with the app in `static/site-logos/`, or with its open API's folder), its plan and how much of its limit is used. Click a card to open the site in a pop-up: its notes, **Limit**, where downloads are recognised from, which projects use it, and its watermark marks. Click its icon to give it your own picture (**↺ icon** goes back to its logo; yours are kept in `user-data/connections/site-icons/`).
 

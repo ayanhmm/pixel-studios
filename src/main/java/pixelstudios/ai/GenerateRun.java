@@ -92,8 +92,12 @@ public final class GenerateRun {
             if (ok) { chosen = c; chosenCut = cutFile; passed = true; break; }
         }
         if (chosen == null) {
-            if (last == null || U.str(spec, AiKeys.ON_FAIL).equals("fail"))
-                return Resp.err(422, "No try passed for “" + U.str(card, Keys.NAME) + "” (" + prompt + "; " + attempts.size() + " tried" + (score.isEmpty() ? "" : ", needing a score of at least " + U.num(score, AiKeys.THRESHOLD)) + "). Change the prompt, lower the score, or allow more tries.");
+            if (last == null || U.str(spec, AiKeys.ON_FAIL).equals("fail")) {
+                // (review 2026-12-15) when no file could be got at all, say why the first one couldn't (e.g. "isn't on a secure address")
+                String first = last == null && !attempts.isEmpty() ? U.str(U.map(attempts.get(0)), Keys.NOTE) : "";
+                return Resp.err(422, "No try passed for “" + U.str(card, Keys.NAME) + "” (" + prompt + "; " + attempts.size() + " tried" + (score.isEmpty() ? "" : ", needing a score of at least " + U.num(score, AiKeys.THRESHOLD)) + "). "
+                        + (first.isEmpty() ? "" : "The first: " + first + (first.endsWith(".") ? " " : ". ")) + "Change the prompt, lower the score, or allow more tries.");
+            }
             chosen = last; chosenCut = lastCut;
         }
         // keep it in the Catalog, then link the card to it

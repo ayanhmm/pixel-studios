@@ -74,7 +74,7 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
   if (!members.some(([k]) => k === ui.ctab)) ui.ctab = members[0]?.[0] || "";
   const who = ui.ctab, kindOf = who[0] === "c" ? "char" : who[0] === "t" ? "thing" : "";
   const slotType = kindOf ? ui.picType?.(kindOf, Number(who.slice(1))) || "" : "";   // its picture's type: only those movements are offered
-  // (2026-12-08, Ayan) Motion = where it goes over time; Moves = what its body does. Each setting in one place only.
+  // (2026-12-08, owner) Motion = where it goes over time; Moves = what its body does. Each setting in one place only.
   // Its place, size, turn and see-through are in Layers (the old Where tab is gone), its parts' Visibility too.
   const COMPS = { char: [["motion", "⇄ Motion"], ["moves", "↻ Moves"]], thing: [["motion", "⇄ Motion"], ["moves", "✦ Looks & moves"]] };
   const GROUPS = { char: { motion: ["when", "inout", "path"], moves: ["move", "mvs", "during", "acts"] }, thing: { motion: ["when", "inout", "path"], moves: ["look", "mvs", "during", "acts"] } };
@@ -90,7 +90,7 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
         <label class="act-l">Starts <select class="act-when" ${d} aria-label="When it starts">${known ? "" : `<option value="${esc(a.when)}" selected>${esc(a.when)}</option>`}${groups.map(([g, xs]) => `<optgroup label="${esc(g)}">${xs.map(([w, l]) => `<option value="${esc(w)}" ${a.when === w ? "selected" : ""}>${esc(l)}</option>`).join("")}</optgroup>`).join("")}</select></label>
         <label class="mo-n">plus <input type="number" class="act-off" min="-5" max="30" step="0.1" value="${a.offset ?? 0}" ${d} title="Seconds after that moment (before it: minus)"> s</label>${ro ? "" : `<button type="button" class="mini-btn act-del" data-k="${k}" aria-label="Take it off">✕</button>`}</div>`; }).join("") || `<div class="muted" style="font-size:12px">No actions.</div>`}
       ${ro || acts.length >= 6 || !mvs.length ? "" : `<button type="button" class="ghost small act-add" style="margin-top:6px">＋ An action</button>`}`; };
-  // (2026-12-08, Ayan: the clip editor's Images tab is merged in) a scene's pop-up shows each one's own picture first:
+  // (2026-12-08, owner: the clip editor's Images tab is merged in) a scene's pop-up shows each one's own picture first:
   // its picture, variant, look and how it goes on across the cut (saved on the scene at once, as before)
   const comps = [...(ui.isScene && kindOf ? [["pic", "🖼 Picture"]] : []), ...(COMPS[kindOf] || [])];
   if (comps.length && !comps.some(([k]) => k === ui.ccomp)) ui.ccomp = comps[0][0];
@@ -127,8 +127,8 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
   if (kindOf === "char") { const i = Number(who.slice(1)), c = cs?.[i] || {}, cur = c.block || st.slots.character, b = blockOf(cur);
     body = `<div class="cast-c" data-cc="${i}">` + comp("when", `<div class="ss-grid"><label>Comes in after</label><span class="row" style="gap:6px"><input type="number" class="cc-delay" min="0" max="30" step="0.1" value="${c.delay ?? ""}" placeholder="${(i * 0.25).toFixed(2)}" ${d} style="width:80px"> s from the scene's start</span>
         <label>Faces ${help("Which way it looks on screen: left or right whatever its place (a picture drawn looking left is mirrored to look right), or as it's drawn. Nothing is turned by itself. A scene's Images can say otherwise for one scene.")}</label><select class="cc-faces" ${d} style="width:auto">${FACES.map(([k, l]) => `<option value="${k}" ${(c.faces || "") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-        <label>Talks ${help("Its mouth moves with the words. When no character in the scene says, the first one talks (if its Characters block talks, waves or walks in).")}</label><select class="cc-talks" ${d} style="width:auto"><option value="" ${c.talks === undefined ? "selected" : ""}>Not said</option><option value="yes" ${c.talks === true ? "selected" : ""}>Yes</option><option value="no" ${c.talks === false ? "selected" : ""}>No</option></select>
-        <label>Lip sync ${help("Its mouth takes the shape of each sound: a drawing with its mouth's lip-sync positions drawn (Movable aspects: Lip sync A to X), or a 3D face. Off (the default): its mouth only opens and closes.")}</label><select class="cc-lipsync" ${d} style="width:auto"><option value="" ${c.lipsync !== true ? "selected" : ""}>Off</option><option value="yes" ${c.lipsync === true ? "selected" : ""}>On</option></select></div>`)
+        <label>Talks ${help("Its mouth moves with the words. Only a character set to Yes talks (the one speaking in the scene); a narrator's voice alone moves no mouth.")}</label><select class="cc-talks" ${d} style="width:auto"><option value="" ${c.talks === undefined ? "selected" : ""}>Not said (stays quiet)</option><option value="yes" ${c.talks === true ? "selected" : ""}>Yes</option><option value="no" ${c.talks === false ? "selected" : ""}>No</option></select>
+        <label>Lip sync ${help("On (the default): its mouth takes the shape of each sound. A drawing uses its mouth's lip-sync positions (Movable aspects: Lip sync A to X); one without them gets default shapes made from its own open and closed mouth. A 3D character uses its face's mouth shapes, or its jaw. Off: its mouth only opens and closes.")}</label><select class="cc-lipsync" ${d} style="width:auto"><option value="" ${c.lipsync !== false ? "selected" : ""}>On</option><option value="no" ${c.lipsync === false ? "selected" : ""}>Off</option></select></div>`)
       + comp("inout", inout(c)) + comp("path", pathPart(c, "raised"))
       + comp("move", `<div class="muted" style="font-size:12px;margin-bottom:6px">How this character moves once it's in: ${esc(kindNote("character"))} ${help("A way in set in Motion (Comes in) wins over a block that walks it in.")}</div>
         <div class="tpe-blocks">${charBlocks.map((x) => `<button type="button" class="tpe-blk cc-blk ${x.id === cur ? "on" : ""}" data-blk="${esc(x.id)}" ${ro ? "disabled" : ""} data-tip="${esc(x.note || "")}"><b>${esc(x.name)}</b><span class="muted">${x.builtin ? "built in" : "yours"}</span></button>`).join("")}</div>
@@ -150,11 +150,11 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
 }
 const THING_OWN = ["enter", "amount", "backing", "backing_colour", "plays"];   // a Things block's settings each thing may set for itself
 const STAGE_TABS = [["cast", "👥 Cast"], ["layers", "📐 Layers"], ["element", "◎ Element-wise"]];   // (2026-12-08) the Staging part's tabs
-// (2026-12-08, Ayan: "in the staging>layers, allow deleting a layer/object aswell, make sure that syncs up with rest of the
+// (2026-12-08, owner: "in the staging>layers, allow deleting a layer/object aswell, make sure that syncs up with rest of the
 // tabs") Deleting a character or thing: it goes with its place, moves, actions and Visibility; the ones after it move up
 // (Character 3 becomes Character 2), and every moment naming them follows. A moment that named the deleted one (another's
 // action "when Character 2 is in", a sound, the camera, a voice piece) starts when the scene starts instead, plus its same
-// seconds (Ayan chose this over taking them off). The server does the same for anything left pointing past the cast.
+// seconds (owner chose this over taking them off). The server does the same for anything left pointing past the cast.
 const MEMBER_REF = /^(enter|in|exit|path|pathend|action|actionend|variant):(characters|things)\.(\d+)(\..*)?$/;
 /** A moment after deleting kind.i: renumbered, "start" when it named the deleted one, else as it was. */
 const refAfterDelete = (w, kind, i) => { const m = MEMBER_REF.exec(String(w ?? "")); if (!m || m[2] !== kind) return w; const n = Number(m[3]); return n === i ? "start" : n > i ? `${m[1]}:${kind}.${n - 1}${m[4] || ""}` : w; };

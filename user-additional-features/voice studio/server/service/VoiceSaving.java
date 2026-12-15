@@ -43,7 +43,7 @@ final class VoiceSaving {
             synchronized (Store.LOCK) { if (Store.sceneNow(U.str(body, Keys.REEL), U.str(body, Keys.CLIP)) == null) return Resp.err(404, "That scene isn't there any more."); }
         }
         Map<String, Object> plan = U.map(body.get(Keys.PLAN));
-        // (2026-12-08, Ayan: lyrics on the studio on its own, "kept and timed") a voice not for a scene may carry the
+        // (2026-12-08, owner: lyrics on the studio on its own, "kept and timed") a voice not for a scene may carry the
         // words it says: kept on the audio (lyrics) with each word's time (words, seconds into it), timed like a voice
         // piece's (the word-timing model when there is one, else laid over where it speaks); the studio opens it with them
         String lyrics = scene ? "" : U.str(body, VoiceStudioKeys.LYRICS).strip();

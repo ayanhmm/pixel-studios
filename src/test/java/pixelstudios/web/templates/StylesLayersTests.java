@@ -22,7 +22,7 @@ final class StylesLayersTests {
     private StylesLayersTests() {}
 
     /**
-     * 2026-11-30 (Ayan's 4 points): any number of characters and things; Creation style (styles under headers, a
+     * 2026-11-30 (owner's 4 points): any number of characters and things; Creation style (styles under headers, a
      * project's picks, what agents read); a scene's layers (place, size, turn, see-through, front/back, hidden).
      */
     static void stylesAndLayers(Ctx ctx) {

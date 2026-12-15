@@ -1,4 +1,4 @@
-// ------------------------------------------------------------ 🎼 Music beds (2026-12-09, asked by Ayan)
+// ------------------------------------------------------------ 🎼 Music beds (2026-12-09, asked by the owner)
 // Quiet music under narration, made by code on this Mac from a fixed seed (the same settings always give the same track):
 // a mood, a key, a tempo, a length and the instruments. Best at ambient and drone beds (tanpura and pad) and simple
 // rhythmic ones (tabla and bass); it sounds like a synthesiser, not a recording. GET/POST voice-studio/music/…

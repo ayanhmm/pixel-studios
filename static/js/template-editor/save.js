@@ -86,7 +86,7 @@ function sceneTplDialog(r, c, i, base, keep = null) {   // keep: {st, ly, dirty}
   const live = () => { const rr = reelFull(r.id, false) || r; return { rr, cc: (rr.clips || []).find((x) => x.id === c.id) || c }; };
   const ownNow = () => live().cc.images || {};
   const st = keep?.st || sceneDraft(t, c), ly = keep?.ly || JSON.parse(JSON.stringify(c.images?.layers || {}));
-  // (2026-12-08, Ayan) characters and things deleted in Staging → Layers, in order: on Save its own pictures (and their
+  // (2026-12-08, owner) characters and things deleted in Staging → Layers, in order: on Save its own pictures (and their
   // sizes, looks and variants) and its voice pieces' moments follow, as the cast did
   const dels = keep?.dels || [];
   const afterDels = (fn, x) => dels.reduce((v, k) => { const [kd, n] = k.split("."); return fn(v, kd, Number(n)); }, x);
@@ -124,7 +124,7 @@ function sceneTplDialog(r, c, i, base, keep = null) {   // keep: {st, ly, dirty}
     duration: () => sceneParts(r, sceneNow())?.duration || PREVIEW_SECS,
     layers: { read: (key) => ly[key] || {}, put: (key, f, v) => { ly[key] = { ...(ly[key] || {}) }; if (v == null) delete ly[key][f]; else ly[key][f] = v; if (!Object.keys(ly[key]).length) delete ly[key]; },
       all: lyClean, clear: () => Object.keys(ly).forEach((k) => delete ly[k]), nameOf: (key) => scenePicName(r, { ...c, images: imagesAfterDels(live().cc.images || {}) }, key),
-      del: (key) => {   // (2026-12-08, Ayan) delete a character or thing from this scene
+      del: (key) => {   // (2026-12-08, owner) delete a character or thing from this scene
         if (!confirm(memberDeleteAsk(st, key, ed.layers.nameOf(key).replace(/^\S+ /, "")))) return;
         const [kd, sn] = key.split("."), snap = { ...castSnap(st), ly: JSON.parse(JSON.stringify(ly)), n: dels.length, ctab: ui.ctab, name: ed.layers.nameOf(key).replace(/^\S+ /, "") }, moved = castDelete(st, tplNeeds(st), key);
         const nl = keysAfterDelete(ly, kd, Number(sn)); Object.keys(ly).forEach((k) => delete ly[k]); Object.assign(ly, nl);
@@ -144,7 +144,7 @@ function sceneTplDialog(r, c, i, base, keep = null) {   // keep: {st, ly, dirty}
       { overrides: cn.overrides || {}, template_settings: cn.template_settings || {}, cast: cn.cast || null, sfx: cn.sfx ?? null, elements: cn.elements ?? null, ...(picsChanged ? { images: own } : {}), ...(vmChanged ? { voice_more: cn.voice_more || [] } : {}), ...(bgChanged ? { bg: cn.bg || {} } : {}) }, pagePath(), false).then(() => { toast("Saved for this scene"); delete ui.lyUndo; return true; }).catch(() => false); }, { cls: "wide xwide", onClose: () => { ed.pv?.stop(); listenStop("sfx"); AFTER_RENDER.delete(fill); } });
   const m = $("#modal"), root = $("#modal-body"), host = $(".stp-ed", root);
   const draw = () => { ed.pv?.stop(); host.innerHTML = tplEditorGrid(ed); wireTplEditor(host, ed); fill(); };
-  // (2026-12-08, Ayan: the clip editor's BG and Images tabs merged in here) Backgrounds → 🖼 This scene's and Staging →
+  // (2026-12-08, owner: the clip editor's BG and Images tabs merged in here) Backgrounds → 🖼 This scene's and Staging →
   // Element-wise → 🖼 Picture show the scene's own background and pictures, wired as they were (each change saved on the
   // scene at once, stored as before), and drawn again whenever the page is (after such a change).
   function fill() {
@@ -206,7 +206,7 @@ function sceneTplDialog(r, c, i, base, keep = null) {   // keep: {st, ly, dirty}
   draw();
 }
 
-// ＋ Save as a template (2026-12-02, Ayan): a scene whose template was changed for itself becomes a template of its own,
+// ＋ Save as a template (2026-12-02, owner): a scene whose template was changed for itself becomes a template of its own,
 // named and described, with its tags: its parts and settings, cast (its Layers' places folded in), sounds and
 // background elements. It can then be this scene's template (its own changes cleared, as they're in it now) and one
 // of this video's templates.

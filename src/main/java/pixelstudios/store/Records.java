@@ -38,7 +38,7 @@ public final class Records {
     }
 
     /** Settings a video has, each defaulting to its project's. */
-    /** (2026-12-02, asked by the script session for Ayan: the narrator came out at about -27 dB) voice_volume: how loud the
+    /** (2026-12-02, asked by the script session for the owner: the narrator came out at about -27 dB) voice_volume: how loud the
      *  scenes' voices are mixed, 50–300 %; loudness: "off" or "normal" (the finished sound levelled to about -16 LUFS). */
     public static final List<String> VIDEO_KEYS = List.of("language", "voice", "subtitles", "template", "music_mood", "maker", "camera", "voice_style", "voice_model", "voice_volume", "loudness");
     static final Map<String, Object> DEFAULTS = U.obj(Keys.LANGUAGE, "", Keys.VOICE, "", Keys.SUBTITLES, null, Keys.TEMPLATE, "", Keys.MUSIC_MOOD, "", Keys.MAKER, "site", Keys.CAMERA, "", Keys.VOICE_STYLE, "plain", Keys.VOICE_MODEL, "", Keys.VOICE_VOLUME, 100.0, Keys.LOUDNESS, "off");

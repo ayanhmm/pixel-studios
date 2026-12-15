@@ -1,7 +1,7 @@
 // ---- Connections → Locally hosted (2026-12-13): the models on this Mac are the locally hosted models add-on's
 // (user-additional-features/locally hosted models/, its page/local-models.js draws them). Each Connections page asks for
 // its section here; without the add-on the section stays, says that locally hosted models cannot connect, and its ＋
-// says who to ask (Ayan: "in this app we dont keep dissappearing functionalities").
+// says who to ask (the owner: "in this app we dont keep dissappearing functionalities").
 const NO_MODELS = "Locally hosted models cannot connect. Ask the administrator.";
 const localModels = () => installed("locally-hosted-models") ? addOn("locally-hosted-models") : null;   // its page part (null while missing, or loading)
 // Voices offered by locally hosted voice models, for the Voice suggestions ("hi_meera", …): none without the add-on.

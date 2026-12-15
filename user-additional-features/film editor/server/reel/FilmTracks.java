@@ -28,7 +28,7 @@ public final class FilmTracks {
         return kind.charAt(0) + "" + n;
     }
 
-    /** (2026-12-08, Ayan: "placing one video on another in the same track … should not be the case") Never two pieces at
+    /** (2026-12-08, owner: "placing one video on another in the same track … should not be the case") Never two pieces at
      *  once on one track: a piece that overlaps one before it on its track moves to the next track of its kind that's
      *  free there (a new one is added under a sound track, or above a video track, named after it). It plays the same:
      *  sounds mix as before, and on video the later piece is drawn over the earlier one either way. Returns whether

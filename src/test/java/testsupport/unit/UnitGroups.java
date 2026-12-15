@@ -29,6 +29,7 @@ import pixelstudios.lipsync.LipSyncTest;
 import pixelstudios.projects.validation.ProjectValidatorsTest;
 import pixelstudios.store.dao.DaoPathsTest;
 import pixelstudios.util.ImageToolTest;
+import pixelstudios.util.NetTest;
 import pixelstudios.videos.validation.ProgressReportValidatorTest;
 import pixelstudios.web.FileServingTest;
 import testsupport.helpers.Ctx;
@@ -63,6 +64,7 @@ public final class UnitGroups {
             FileServingTest.run();
             ModelRunnerTest.run();
             ImageToolTest.run(ctx.tmp());
+            NetTest.run();
             LipSyncTest.run();
             AutopilotUnitTests.run();
             CoverTemplatesTest.run();

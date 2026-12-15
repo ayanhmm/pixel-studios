@@ -3,7 +3,7 @@ package pixelstudios.ai;
 import java.util.List;
 
 /**
- * The roles a locally hosted model can have (2026-12-13, Ayan: "only common code to access any model via addon should be
+ * The roles a locally hosted model can have (2026-12-13, the owner: "only common code to access any model via addon should be
  * in core"). A role is what the studio asks of a model, never which model it is: each one's address on the model's host
  * and the Connections section it is shown in. The locally hosted models add-on keeps the models; the studio reaches one
  * by its role through {@link Models}.
