@@ -1,11 +1,18 @@
 # Status
 
+## 2026-12-15: tests on GitHub for every PR (branch ci/github-tests)
+- `.github/workflows/tests.yml`: page syntax (`src/test/check-pages.sh`) and the whole suite on Linux for every PR and push to `master`; README badge. Mac-only marks (`Order.MAC_ONLY`, `Env.macOnly`), warnings (`Env.warn`), Chrome found on Linux (`PS_TEST_CHROME`).
+- Linux fixes: `brand` (Mac fonts check is Mac-only; `Fonts.fallback` has Linux fonts), `film_editor` (exports compared by PSNR), `autopilot` (rsvg-convert on the runner), `test_map` (warns off a Mac).
+- This PR's run is the one full test run for PRs #10, #11 and #12, which merged without their own.
+- To do on the Mac: `src/test/run.sh --make-map` (the new motion effects, local models and semantic search files have no map entries), then a full run. Making the check required before merge is the owner's setting.
+
 ## 2026-12-13: semantic search framework (branch feat/semantic-search, PR for the owner; not merged)
 - The owner: "for now we only set up the common layout - the connections tab - the functioning - etc". Add-on `user-additional-features/semantic search/` (id `semantic-search`); no model, host or download.
 - Core: `catalog.CatalogSearch` (one Catalog search for the Catalog box and Auto-pilot: by meaning through `AddOns.Meaning` when the add-on has an embedder, by words otherwise, with a note), `GET /api/catalog/search`, `ai.Embedders` (role `embedder`, `POST /embed`), the AI agents → Semantic index tab always listed (contact-admin box without the add-on, per the owner's no-disappearing rule), 🧭 By meaning in Catalog → Images/Sounds/Videos.
 - Index: `user-data/semantic-index/` (apart from `user-data/models/`), one per embedder, entries tied to Catalog id and list with a fingerprint of the text read; edits re-read one item, deletes drop it.
 - Overlaps the local-models-add-on PR (LocalModels, ModelTests, Locally hosted cards): rebase whichever merges second. Auto-pilot's change is a one-line hook (`ApMeaningSearch`) to ease PR #9.
 - To check on the Mac: a real embedder (e.g. all-MiniLM behind `POST /embed`), the page in Safari/Chrome, `src/test/run.sh --make-map` and the full suite.
+
 ## 2026-12-15: lip sync (not committed)
 - Only a character named `talks: true` moves its mouth (2D and 3D); a word's mouth stops at the voice's last sound (`mouth_len`, `SoundEnergy`, `MouthShapes.VERSION` 3, saved cues are worked out again). Behaviour change: saved videos whose cast never said `talks` no longer talk (the old first-character rule is gone); set Talks: Yes on the speaker in the template cast or the scene's Images. Auto-pilot's writing prompt sets talks for the one speaker only. The nine `ps-mouth-a..h,x` layers are still undrawn on every character.
 

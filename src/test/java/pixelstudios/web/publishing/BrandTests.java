@@ -2,6 +2,7 @@ package pixelstudios.web.publishing;
 
 import testsupport.helpers.Api;
 import testsupport.helpers.Ctx;
+import testsupport.helpers.Env;
 import testsupport.helpers.Http;
 import testsupport.helpers.J;
 import testsupport.helpers.Media;
@@ -39,7 +40,8 @@ final class BrandTests {
         J stt = state();
         J marks = stt.get("watermarks");
         check(marks.strs("id").containsAll(List.of(tmId, pmId)) && marks.byId(pmId).str("file").startsWith("user-data/branding/watermarks/pictures/"), marks);
-        check(stt.get("watermark_fonts").any(f -> f.get("id").is("arial-bold")), stt.get("watermark_fonts"));
+        if (Env.macOnly("the Mac's own fonts offered for text watermarks"))
+            check(stt.get("watermark_fonts").any(f -> f.get("id").is("arial-bold")), stt.get("watermark_fonts"));
         eq(Http.call("GET", "/" + marks.byId(pmId).str("file")).status(), 200);   // the picture is shown in the studio
         // fonts, styles, a default place for every shape and its own place for one; folders
         for (J bad : List.of(J.obj("font", "nope"), J.obj("style", "glow"), J.obj("places", J.obj("round", J.obj("x", 1))), J.obj("place", J.obj("x", 150)))) {

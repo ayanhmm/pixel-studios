@@ -10,11 +10,11 @@ import testsupport.helpers.Media;
 import testsupport.helpers.Proc;
 import testsupport.helpers.Text;
 
-import java.nio.charset.StandardCharsets;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 
 import static testsupport.helpers.Api.ok;
@@ -29,15 +29,28 @@ final class FilmEditorTests {
     /** Mean loudness (dB) of a stretch of the export's sound. */
     private static double vol(Path path, double a, double b) { return AudioChecks.loudness(path, "mean", a, b - a, -200.0); }
 
-    /** What it shows and sounds like, frame by frame (not the file's dates). */
-    private static String frames(Path path) {
+    /** One stream's frames (0 the picture, 1 the sound), each as its checksum line (not the file's dates). */
+    private static List<String> frames(Path path, String stream) {
         String out = Proc.run("ffmpeg", "-v", "error", "-i", path, "-f", "framemd5", "-").stdout();
-        String lines = String.join("\n", out.lines().filter(l -> !l.startsWith("#")).toList());
-        try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(lines.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException e) {
-            throw new AssertionError(e);
+        return out.lines().filter(l -> l.startsWith(stream + ",")).toList();
+    }
+
+    /**
+     * Two exports of the same edit show and sound the same: the sound exactly, the same number of frames, and every frame
+     * at 60 dB PSNR or closer. (2026-12-15, CI on Linux: x264's threads there leave a few frames off by a rounding step,
+     * about 70 to 110 dB, which no eye can see; on a Mac the two are identical.)
+     */
+    private static void sameExport(Ctx ctx, Path a, Path b) {
+        eq(frames(b, "1"), frames(a, "1"), "two exports of the same edit sound different");
+        eq(frames(b, "0").size(), frames(a, "0").size(), "two exports of the same edit have different frame counts");
+        Path stats = ctx.tmp().resolve("fe-psnr.txt");
+        Proc.must("ffmpeg", "-v", "error", "-i", a, "-i", b, "-lavfi", "[0:v][1:v]psnr=stats_file=" + stats, "-f", "null", "-");
+        double worst = Double.POSITIVE_INFINITY;
+        for (String l : Text.read(stats).lines().toList()) {
+            String v = l.replaceAll(".*psnr_avg:(\\S+).*", "$1");
+            if (!v.equals("inf")) worst = Math.min(worst, Double.parseDouble(v));
         }
+        check(worst >= 60, "two exports of the same edit look different: a frame at " + worst + " dB");
     }
 
     /**
@@ -114,9 +127,10 @@ final class FilmEditorTests {
         check(v > -30, v);
         v = vol(out, cut + 1.3, cut + 2.4);
         check(v < -60, v);
-        String first = frames(out);
+        Path first = ctx.tmp().resolve("fe-first-export.mp4");
+        try { Files.copy(out, first, StandardCopyOption.REPLACE_EXISTING); } catch (IOException x) { throw new UncheckedIOException(x); }
         ok(editor + "/export");
-        eq(frames(ctx.data.resolve(reel(rid).str("final"))), first, "two exports of the same edit differ");
+        sameExport(ctx, first, ctx.data.resolve(reel(rid).str("final")));
         // the Final video back to the compiled one, and to the edit again
         ok(editor + "/use", J.obj("edited", false));
         rr = reel(rid);

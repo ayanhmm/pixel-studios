@@ -76,6 +76,12 @@ public final class Main {
             Ctx ctx = studio.ctx;
             try {
                 for (String g : groups) {
+                    if (!Env.MAC && Order.MAC_ONLY.containsKey(g)) {
+                        Env.running = g;
+                        Env.skip("the whole group (" + Order.MAC_ONLY.get(g) + ")");
+                        System.out.println("  SKIP  " + g + "  (Mac only)");
+                        continue;
+                    }
                     long t0 = System.currentTimeMillis();
                     int had = Env.SKIPPED.size();
                     Env.running = g;
@@ -100,6 +106,7 @@ public final class Main {
         int skipped = Env.SKIPPED.size();
         System.out.println("\njava: " + passed.size() + " passed, " + failed.size() + " failed"
                 + (skipped > 0 ? ", " + skipped + " part" + (skipped > 1 ? "s" : "") + " skipped:\n" + String.join("\n", Env.SKIPPED.stream().map(x -> "  - " + x).toList()) : ""));
+        if (!Env.WARNINGS.isEmpty()) System.out.println("warnings:\n" + String.join("\n", Env.WARNINGS.stream().map(x -> "  - " + x.replace("\n", "\n    ")).toList()));
         System.exit(failed.isEmpty() ? 0 : 1);
     }
 
