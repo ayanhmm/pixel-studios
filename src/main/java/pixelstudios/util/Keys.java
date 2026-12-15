@@ -9,12 +9,12 @@ public final class Keys {
 
     public static final String A = "a", ACCEPT_UNKNOWN_SOURCE = "accept_unknown_source", ACCOUNT = "account", ACCOUNTS = "accounts";
     public static final String ACCURACY = "accuracy", ACROSS = "across", ACTION = "action", ACTIONS = "actions", ADD = "add", ADDED = "added";
-    public static final String ADDONS = "addons", ADDRESS = "address", AFTER = "after", ALIASES = "aliases", ALL = "all", ALLOW = "allow";
+    public static final String ADDON = "addon", ADDONS = "addons", ADDRESS = "address", AFTER = "after", ALIASES = "aliases", ALL = "all", ALLOW = "allow";
     public static final String AMOUNT = "amount", APART = "apart", APP = "app", APPLY = "apply", APP_DIR = "app_dir", AR = "ar";
     public static final String AREAS = "areas", ASPECTS = "aspects", AT = "at", AUDIO = "audio", AUDIOS = "audios", AUDIO_TABS = "audio_tabs";
     public static final String AUTHORIZATION = "Authorization", AUTO = "auto", AUTOSAVE = "autosave", AUTOTUNE = "autotune", A_NAME = "a_name";
     public static final String B = "b", BACKGROUND = "background", BACKGROUND_MUSIC = "background_music", BG = "bg", BLOCK = "block";
-    public static final String BLOCKED = "blocked", BLOCKS = "blocks", BOTTOM = "bottom", BOX = "box", BRAND = "brand", BUILT = "built";
+    public static final String BLOCKED = "blocked", BLOCKS = "blocks", BLOCK_SETTINGS = "block_settings", BOTTOM = "bottom", BOX = "box", BRAND = "brand", BUILT = "built";
     public static final String BUILTIN = "builtin", BY = "by", BYTES = "bytes", BY_NAME = "by_name", BY_SHAPE = "by_shape", B_NAME = "b_name";
     public static final String CAMERA = "camera", CAMERA_EFFECTIVE = "camera_effective", CAPS = "caps", CAPTION = "caption";
     public static final String CAPTIONED = "captioned", CAPTIONS = "captions", CAPTION_SITE = "caption_site", CARD = "card", CARRY = "carry";
@@ -80,7 +80,7 @@ public final class Keys {
     public static final String SCENE = "scene", SCENES = "scenes", SCHEDULE = "schedule", SCOPE = "scope", SCORE = "score", SCRIPT = "script";
     public static final String SCRIPTS = "scripts", SENT = "sent", SERVER = "server", SET = "set", SETTINGS = "settings", SETUP = "setup";
     public static final String SFX = "sfx", SFX_TIMES = "sfx_times", SHAPE = "shape", SHAPES = "shapes", SIG = "sig", SINCE = "since";
-    public static final String SITE = "site", SITES = "sites", SIZE = "size", SKIP = "skip", SKIPPED = "skipped", SLOTS = "slots";
+    public static final String SITE = "site", SITES = "sites", SIZE = "size", SKIP = "skip", SKIP_MOTIONS = "skip_motions", SKIPPED = "skipped", SLOTS = "slots";
     public static final String SMALLER = "smaller", SOUND = "sound", SOURCE = "source", SOURCE_MANUAL = "source_manual";
     public static final String SOURCE_NAME = "source_name", SOURCE_PAGE = "source_page", SOURCE_SITE = "source_site", SOURCE_URL = "source_url";
     public static final String SPEC = "spec", SPEECH = "speech", SPEED = "speed", SPEED_X = "speed_x", SRC = "src", STAGE = "stage";

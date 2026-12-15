@@ -66,7 +66,7 @@ A template in `/state` looks like this: `{id, name, note, slots: {slot: block id
 | `enter` | `{style, duration 0.1–10, ease?, moves?}` | Its way in |
 | `exit` | `{style, at: s before the end 0–60, duration, ease?, moves?}` | Its way out |
 | `hide` | `[part names]` (characters and things, at most 40) | Parts of its picture hidden in this place, whatever its movements do (a rider in a chariot: `["leg-l","leg-r","shin-l","shin-r"]`); a part inside one goes with it. |
-| `path` | `{points: [{x, y}] 2–8 (each -150–250: off screen is fine, so a wide picture can start and end fully outside), duration 0.5–60, mode: once / loop / pingpong, start 0–60, ease?, face?, moves?}` | Moves across the frame; `loop` glides from the last point back to the first and goes again. For characters, `y` is how far it's raised. |
+| `path` | `{points: [{x, y}] 2–8 (each -150–250: off screen is fine, so a wide picture can start and end fully outside), duration 0.5–60, mode: once / loop / pingpong, start 0–60, ease?, face?, moves?, curve?: straight / smooth, turn?: true / false}` | Moves across the frame; `loop` glides from the last point back to the first and goes again. For characters, `y` is how far it's raised. |
 | `rotate`, `opacity`, `z` | -180–180, 5–100, 0–99 | Turn, see-through, order (higher is in front) |
 
 **`cast.things`** = `{count 0–30, size 25–300, max 0–30, items: [...]}`. Each item goes with the scene's `images.things[n]`:
@@ -86,6 +86,7 @@ A template in `/state` looks like this: `{id, name, note, slots: {slot: block id
 - **`exit.style`:** `none`, `fade`, `shrink`, `to-left`, `to-right`, `to-top`, `to-bottom`, `spin`, `flip`, `blur`, `fall`, `pop-out`, `wipe`.
 - **`ease`:** `linear`, `springy`, `gentle`, `snappy` (none = smooth).
 - **`face: true`:** mirrors the member on stretches of the path going left.
+- **`curve: "smooth"`, `turn: true`** (2026-12-15, the Motion effects add-on): a smooth curve through the points instead of straight stretches (two points: a straight line), at an even pace (its `ease` isn't used), and with `turn` the member tilts with the curve (`turn` needs `curve: "smooth"`; back and forth, it turns round for the way back). Kept but ignored (straight, no turn) while that add-on isn't installed.
 - **Phase `moves`:** up to 4 step-movements done **only during** that phase: while coming in, while going out, or while moving along the path.
 
 **Placing them by eye (🎭 Staging → 📐 Layers; one part with Cast and Element-wise since 2026-12-08):** the template editor has a **📐 Layers** tab in its **🎭 Staging** part: its own screen shows the scene with sample pictures, held when all are in and before anyone leaves; the owner drags each member there, orders them front to back and sets turn and see-through. It writes the same fields (`x`, `lift` / `y`, `size`, `rotate`, `opacity`, `z`). A scene changes its own in its template pop-up → 📐 Layers (`images.layers`, section 5). A thing its block finds no room for is shown faded there until it's placed.
@@ -285,3 +286,22 @@ Five templates copied from the Cork wall family (2026-11-30). Use them as patter
 **A scene's own cast (the Shah Jahan video, 2026-11-30).** Scene 3, "the sons' war, and Aurangzeb won": Aurangzeb at `{x: 52, lift: 12, size: 46}` (box: height 42–88 from the top, head about 42–54). The crown "above him" sits centred at `{x: 52, y: 22, size: 30}` (box about y 14–30), between the big text and his head. The sword is beside his head at `{x: 17, y: 34, size: 30}`. The first try put the crown at x 80, y 30, size 24: in a corner and too small, so it didn't say "he took the crown".
 
 **2026-12-02:** a template's **`bg_motion`** (Backgrounds → Motion on top; up to 6) is drawn over its scenes' place picture; a scene's `bg.motion` overrides it. **`cast.layers`** {text?, captions?: {z?, hide?}} puts the big text and captions in the Layers' order (behind a picture they're drawn with the pictures and move with the camera). Layout **`custom-cast`**: characters as the cast places them, none mirrored by itself. In the editor, SFX is a tab of Sound.
+
+
+## Motion effects (2026-12-15, add-on)
+
+When `/state` → `addons` has `motion-effects`, big text and captions blocks get more settings, all with keys starting
+`fx_` and `addon` naming the effect (see each add-on's `block_settings` in `/state` → `addons`). They go in a template's
+`settings.big_text` / `settings.captions` or a clip's `template_settings` like any setting, and all start at `None`:
+
+| Key | Values | On |
+|---|---|---|
+| `fx_letters` | None, Fade in, Rise, Drop, Pop, Blur in, Spin, Wave | big text, captions (not karaoke) |
+| `fx_letter_gap` | 0.01–0.3 s between letters | big text, captions (not karaoke) |
+| `fx_letter_ease` | Spring, Smooth, Gentle, Snappy, Back, Elastic, Bounce, Linear | big text, captions (not karaoke) |
+| `fx_line`, `fx_line_colour`, `fx_line_time` | None, Underline, Highlight, Strike, Box, Circle, Scribble; a colour; 0.2–3 s | big text, captions |
+| `fx_shape`, `fx_shape_to`, `fx_shape_colour`, `fx_morph_time` | None, Circle, Square, Star, Heart, Burst, Blob, Speech bubble; "Stays the same" or a shape; a colour; 0.3–5 s | big text |
+| `fx_path`, `fx_path_time`, `fx_path_turn` | None, Arc, Wave, Loop, Swoop in, Zigzag, Spiral in; 0.4–6 s; Turns with it, Stays upright | big text |
+
+None of them is on a block whose motion is `none` (it draws nothing). A wrong value, or one on a block it isn't on, is refused while the effect is installed; while it isn't, an `fx_` value is kept as it is if it's a number, a text of 200 letters at most or true/false. Pick effects
+only when the owner asks for them or the template already uses them (rules: big features are opt-in).

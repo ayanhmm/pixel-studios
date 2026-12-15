@@ -3,6 +3,12 @@
 ## 2026-12-15: lip sync (not committed)
 - Only a character named `talks: true` moves its mouth (2D and 3D); a word's mouth stops at the voice's last sound (`mouth_len`, `SoundEnergy`, `MouthShapes.VERSION` 3, saved cues are worked out again). Behaviour change: saved videos whose cast never said `talks` no longer talk (the old first-character rule is gone); set Talks: Yes on the speaker in the template cast or the scene's Images. Auto-pilot's writing prompt sets talks for the one speaker only. The nine `ps-mouth-a..h,x` layers are still undrawn on every character.
 
+## 2026-12-15: motion effects add-on (branch feat/motion-effects, PR #10)
+- `user-additional-features/motion effects/` with `core/` (timing, shape maths, the list of effects) and one folder per effect in `user-accessible-functionalities/`: Letter by letter, Drawn lines, Morph, Motion paths. Catalog → Templates → ✦ Motion effects shows them playing; big text and captions blocks get `fx_…` settings (all None at first, left off blocks they do nothing on); cast paths get Smooth curve and Turns along the way. Self-built after Anime.js ideas; no code ported, so no NOTICE line.
+- Generic studio hooks: add-on `block_settings`, `sceneTextFx`, the cast path's curve, `addOnTplTab` (architecture.md). With no add-on, scenes are byte for byte as on master (checked for 16 cases: four big text motions by four caption modes).
+- Tests: group `motion_effects` (Java + node). To check on the Mac: how the effects look in a real render and in Safari (animating a path's `d`, drawn lines on several lines), the page self-tests.
+- The old ◐ morphs stay beside the new Morph (the owner's choice: filters on pictures vs shapes behind text).
+
 ## 2026-12-12: six fixes in one PR (branch `fix/batch-2026-12-12`, for the owner to review)
 - Tests `publishing_addon` and `watermarks_addon` no longer copy an add-on's `user-data/` (an open Chrome profile there has links to nothing, like `RunningChromeVersion`); copies skip links to nothing.
 - 🏷 Filter by tag takes several tags (a list shows what has all of them).
@@ -18,6 +24,15 @@
 
 ## 2026-12-15: docs PRs reviewed, add-ons independent
 - PRs #4 and #5 reviewed and fixed (see history.md, 2026-12-15); rule "Add-ons must stay independent" added to rules.md and checked by `layout_guard`. Not done: the owner's first name appears in comments and notes in about 220 files (a decision for the owner); BoneDry ships no licence text of its own.
+
+## 2026-12-12: Auto-pilot fixes (branch fix/autopilot-agent, PR #9 open, not merged)
+- Stop is seen at once and cuts model calls and router waits short (`StopSignal`); the chat page keeps its buttons between redraws; Pause ends a chat as stopped so Continue works.
+- Tag search (`search_catalog` tags/match/plurals, `catalog_tags`); a new picture named like a Catalog picture of the same kind is refused until `new_anyway`; the writer's Catalog list ranks the project's own pictures and the brief's matches first.
+- Warnings in `create_video`/`update_video` answers; `build_video` held back by a MUST FIX warning (master's server warnings) unless `anyway`; the import's "add" default for an unknown picture name now says it makes an empty card.
+- A changed drawing names the picture's variants still to change; one reminder if the chat ends without them.
+- Second commit: New chat works on the page and in the pinned chat; `ApFinalCheck` (look at drawings, read warnings before done; scene tools answer with warnings); instructions on checking and batching steps; batched trimming so prompt caches match, ids kept; lighter saving and a cached chat list.
+- Third commit (2026-12-15, the owner's review of PR #9): see history.md.
+- Waiting on the owner: merge; trying Stop on a real slow model on the Mac. Semantic search: options sent with the PR report, no pick yet.
 
 ## 2026-12-13: locally hosted models moved into an add-on (branch `feature/locally-hosted-models`, PR for the owner to review)
 - The owner: "move them entirely since their code doesnt belong with core - only common code to access any model via addon should be in core".

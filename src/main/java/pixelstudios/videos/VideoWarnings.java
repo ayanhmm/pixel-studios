@@ -20,7 +20,8 @@ import java.util.Map;
  * own, a voice that is gone or out of date, a missing scene file, and (video level) no cover or covers. The page's Warnings
  * tab keeps the checks that need the scenes drawn (overlaps) and the wording is the page's own, so a line here reads the same
  * there. Each warning is {scene: its label ("Clip 2"), scene_id ("" for the whole video), kind, text, must_fix}; "Left out"
- * and "Missing pictures" are must_fix (the video would come out without something). Called under Store.LOCK.
+ * and "Missing pictures" are must_fix (the video would come out without something). build_makes: true marks one that a
+ * build takes care of itself (a scene not downloaded yet, a made scene whose file is gone), so a build isn't held for it. Called under Store.LOCK.
  */
 public final class VideoWarnings {
     private VideoWarnings() {}
@@ -32,6 +33,9 @@ public final class VideoWarnings {
     private static Map<String, Object> warn(String label, String id, String kind, String text) {
         return U.obj("scene", label, "scene_id", id, Keys.KIND, kind, Keys.TEXT, text, "must_fix", kind.equals(LEFT_OUT) || kind.equals(MISSING));
     }
+
+    /** (2026-12-15, PR #9 review #3) one that a build takes care of itself (it downloads the scene or makes it again): it never holds a build. */
+    private static Map<String, Object> buildMakes(Map<String, Object> w) { w.put("build_makes", true); return w; }
 
     /** Every warning of the video: its scenes' (in order), then the whole video's. */
     public static List<Map<String, Object>> of(Map<String, Object> reel) {
@@ -72,7 +76,7 @@ public final class VideoWarnings {
         if (!madeHere(reel, c)) {
             if (!U.truthy(clip, Keys.ORIGINAL)) {
                 Map<String, Object> s = SiteData.allSites().get(U.str(Records.project(reel), Keys.SITE));
-                out.add(warn(label, id, LEFT_OUT, "It's made on " + (s == null ? "a video site" : U.str(s, Keys.NAME)) + " and isn't downloaded yet, so Compile leaves it out."));
+                out.add(buildMakes(warn(label, id, LEFT_OUT, "It's made on " + (s == null ? "a video site" : U.str(s, Keys.NAME)) + " and isn't downloaded yet, so Compile leaves it out.")));
             }
             return;
         }
@@ -81,7 +85,8 @@ public final class VideoWarnings {
         if (t == null) { out.add(warn(label, id, LEFT_OUT, "It has no template, so it can't be made" + (U.truthy(clip, Keys.ORIGINAL) ? ": Compile uses its last video" : ", so Compile leaves it out") + ".")); return; }
         if (U.truthy(c, VideoKeys.CAMERA_NOTE)) out.add(warn(label, id, CAMERA, U.str(c, VideoKeys.CAMERA_NOTE)));
         if (U.truthy(c, VideoKeys.VOICE_MISSING)) out.add(warn(label, id, VOICE, "Its voice recording is missing (moved to Recently deleted, or its file is gone): Compile makes it again (a build stops until it's there)."));
-        if (U.truthy(c, VideoKeys.FILE_MISSING)) out.add(warn(label, id, LEFT_OUT, U.truthy(clip, Keys.RENDERED) ? "Its made video is missing: Compile makes the scene again." : "Its video file is missing: download or add it again (📎), or it's left out."));
+        if (U.truthy(c, VideoKeys.FILE_MISSING)) out.add(U.truthy(clip, Keys.RENDERED) ? buildMakes(warn(label, id, LEFT_OUT, "Its made video is missing: Compile makes the scene again."))
+                : warn(label, id, LEFT_OUT, "Its video file is missing: download or add it again (📎), or it's left out."));
         if (U.truthy(c, Keys.VOICE) && U.truthy(c, VideoKeys.VOICE_STALE) && !U.truthy(c, Keys.VOICE_REMAKE))
             out.add(warn(label, id, VOICE, "Its words changed since its voice was made, and the voice isn't marked Needs remake, so Compile keeps the old voice. Tick Needs remake in its Voice tab to make it again."));
         pictures(reel, clip, t, label, id, out);

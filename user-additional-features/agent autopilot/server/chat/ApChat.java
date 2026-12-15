@@ -47,6 +47,8 @@ public final class ApChat {
                 String id;
                 try { id = QUEUE.take(); } catch (InterruptedException e) { return; }
                 running = id;
+                final String cid = id;
+                pixelstudios.addons.autopilot.api.StopSignal.set(() -> STOP.contains(cid));   // (2026-12-12) a model call or a wait ends as soon as Stop is pressed
                 try { turn(id); }
                 catch (RuntimeException e) {
                     synchronized (ApData.LOCK) { Map<String, Object> c = chat(id); if (c != null) { log(c, "error", "Auto-pilot stopped on an error: " + e); finish(c, "failed", "Stopped on an error"); } }
@@ -54,6 +56,7 @@ public final class ApChat {
                 } finally {
                     // (review 2026-12-11 #4) cleared under the lock the owner's actions hold, and a chat they queued while this
                     // turn was ending (an approval answered between finish(…, "waiting") and here) goes back in line
+                    pixelstudios.addons.autopilot.api.StopSignal.clear();
                     synchronized (ApData.LOCK) { running = ""; STOP.remove(id); if (AGAIN.remove(id)) queue(id); }
                 }
             }
@@ -86,6 +89,9 @@ public final class ApChat {
         ChatDao.write(U.str(c, Keys.ID), c);
     }
 
+    /** A chat's row for the list as last read from its file, with the file's time then: {Long, Map}. */
+    private static final Map<String, Object[]> LIGHT = new java.util.concurrent.ConcurrentHashMap<>();
+
     /** Every chat, newest first, light (no messages). */
     public static List<Map<String, Object>> list() { return list(""); }
 
@@ -97,6 +103,14 @@ public final class ApChat {
         try {
             for (String f : ChatDao.fileNames()) {
                 String id = U.stem(f);
+                // (2026-12-12) a chat not open in memory is read from its file only when the
+                // file changed: the list (every 15 s, under the lock a working chat needs) used to read and parse every chat
+                long changed = 0;
+                if (!CHATS.containsKey(id) && words.isEmpty()) {
+                    try { changed = java.nio.file.Files.getLastModifiedTime(ChatDao.file(id)).toMillis() * 31 + java.nio.file.Files.size(ChatDao.file(id)); } catch (IOException e) { changed = 0; }
+                    Object[] seen = LIGHT.get(id);
+                    if (seen != null && changed != 0 && (long) seen[0] == changed) { out.add(new LinkedHashMap<>(U.map(seen[1]))); continue; }
+                }
                 Map<String, Object> c = CHATS.containsKey(id) ? CHATS.get(id) : ChatDao.read(f);
                 String hit = "";
                 if (!words.isEmpty()) {
@@ -107,8 +121,10 @@ public final class ApChat {
                     int at = low.indexOf(words.get(0));   // a bit of what matched, for the list
                     hit = all.substring(Math.max(0, at - 30), Math.min(all.length(), at + 70)).replaceAll("\\s+", " ").strip();
                 }
-                out.add(U.obj(Keys.ID, id, Keys.TITLE, U.str(c, Keys.TITLE), Keys.STATE, U.str(c, Keys.STATE), Keys.STATUS, U.str(c, Keys.STATUS), Keys.UPDATED, U.str(c, Keys.UPDATED), Keys.PINNED, U.truthy(c, Keys.PINNED), Keys.HIT, hit,
-                        Keys.WAITING, !openApprovals(c).isEmpty(), Keys.JOBS, U.maps(c.get(AutopilotKeys.PAGE_JOBS)).stream().filter(j -> !List.of("done", "failed").contains(U.str(j, Keys.STATE))).count()));
+                Map<String, Object> row = U.obj(Keys.ID, id, Keys.TITLE, U.str(c, Keys.TITLE), Keys.STATE, U.str(c, Keys.STATE), Keys.STATUS, U.str(c, Keys.STATUS), Keys.UPDATED, U.str(c, Keys.UPDATED), Keys.PINNED, U.truthy(c, Keys.PINNED), Keys.HIT, hit,
+                        Keys.WAITING, !openApprovals(c).isEmpty(), Keys.JOBS, U.maps(c.get(AutopilotKeys.PAGE_JOBS)).stream().filter(j -> !List.of("done", "failed").contains(U.str(j, Keys.STATE))).count());
+                if (changed != 0) LIGHT.put(id, new Object[] { changed, new LinkedHashMap<>(row) });
+                out.add(row);
             }
         } catch (IOException e) { System.err.println("Auto-pilot chats: " + e.getMessage()); }
         out.sort((a, b) -> U.str(b, Keys.UPDATED).compareTo(U.str(a, Keys.UPDATED)));
@@ -118,7 +134,7 @@ public final class ApChat {
     /** What the page sees of a chat: everything but the model's messages, drafts and snapshots; log items after since. */
     public static Map<String, Object> out(Map<String, Object> c, long since) {
         Map<String, Object> o = new LinkedHashMap<>();
-        for (String k : List.of("id", "title", "state", "status", "created", "updated", "model", "usage", "made", "pinned", "approvals", "page_jobs", "allow", "paid_chat")) if (c.containsKey(k)) o.put(k, c.get(k));
+        for (String k : List.of("id", "title", "state", "status", "created", "updated", "model", "usage", "made", "pinned", "approvals", "page_jobs", "allow", "paid_chat", "stopping")) if (c.containsKey(k)) o.put(k, c.get(k));
         List<Object> log = new ArrayList<>();
         for (Map<String, Object> l : U.maps(c.get(Keys.LOG))) if (U.num(l, AutopilotKeys.N) > since) log.add(l);
         o.put(Keys.LOG, log);
@@ -141,6 +157,7 @@ public final class ApChat {
     }
 
     static void finish(Map<String, Object> c, String state, String status) {
+        c.remove(AutopilotKeys.STOPPING);
         c.put(Keys.STATE, state);
         c.put(Keys.STATUS, status);
         save(c);

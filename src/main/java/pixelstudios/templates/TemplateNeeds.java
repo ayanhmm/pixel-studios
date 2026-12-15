@@ -189,6 +189,10 @@ public final class TemplateNeeds {
             Map<String, Object> pm = U.map(x.get(ph));
             if (pm.get(Keys.EASE) != null && !EASES.contains(U.str(pm, Keys.EASE))) return ph + ".ease is linear, springy, gentle or snappy";
             if (pm.get(TemplateKeys.FACE) != null && !(pm.get(TemplateKeys.FACE) instanceof Boolean)) return ph + ".face is true or false";
+            // (2026-12-12) a path as one smooth curve that it turns along: drawn by the motion effects add-on (straight stretches without it)
+            if (ph.equals("path") && pm.get(TemplateKeys.CURVE) != null && !List.of("straight", "smooth").contains(U.str(pm, TemplateKeys.CURVE))) return "path.curve is straight or smooth";
+            if (ph.equals("path") && pm.get(TemplateKeys.TURN) != null && !(pm.get(TemplateKeys.TURN) instanceof Boolean)) return "path.turn is true or false";
+            if (ph.equals("path") && Boolean.TRUE.equals(pm.get(TemplateKeys.TURN)) && !"smooth".equals(U.str(pm, TemplateKeys.CURVE))) return "path.turn needs path.curve smooth (it turns along the curve)";
             Object ms = U.map(x.get(ph)).get(Keys.MOVES);
             if (ms == null) continue;
             if (!(ms instanceof List) || U.list(ms).size() > 4) return ph + ".moves is a list of up to 4 movement ids";

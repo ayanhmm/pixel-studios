@@ -16,6 +16,7 @@ The tests of this add-on. Most run against a test studio, with `FakeLlm` standin
 - `AutopilotLimits`: part of `autopilot`: approval cards, money caps, rate limits, pinned chats, removing a provider.
 - `AutopilotRules`: part of `autopilot`: caps, rules, saved prompts, drafts written again, reviews.
 - `AutopilotCatalog`: part of `autopilot`: 3D props, accuracy scores, covers, picture details, fixing casts.
+- `AutopilotFixes`: part of `autopilot`: tags, a new picture named like one in the Catalog, variants following a change, a video's warnings, the check before done, Stop and Pause.
 
 ## Depends on
 

@@ -8,6 +8,7 @@ public final class TemplateKeys {
     private TemplateKeys() {}
 
     public static final String BASE = "base", BG_MOTION = "bg_motion", BIG_TEXT = "big_text", CAMERA_WORDS = "camera_words", CHECK = "check";
+    public static final String CURVE = "curve", TURN = "turn";
     public static final String EASING = "easing", ENTER = "enter", EXIT = "exit", FACE = "face", FACES = "faces", INSTRUCTION = "instruction";
     public static final String INSTRUCTIONS_OWN = "instructions_own", KEYFRAMES = "keyframes", KINDS = "kinds", LENGTH_HINT = "length_hint";
     public static final String NEEDS_OWN = "needs_own", POINTS = "points", ROTATE = "rotate", SOUND_EFFECTIVE = "sound_effective";
