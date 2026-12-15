@@ -3,6 +3,16 @@
 ## 2026-12-15: lip sync (not committed)
 - Only a character named `talks: true` moves its mouth (2D and 3D); a word's mouth stops at the voice's last sound (`mouth_len`, `SoundEnergy`, `MouthShapes.VERSION` 3, saved cues are worked out again). Behaviour change: saved videos whose cast never said `talks` no longer talk (the old first-character rule is gone); set Talks: Yes on the speaker in the template cast or the scene's Images. Auto-pilot's writing prompt sets talks for the one speaker only. The nine `ps-mouth-a..h,x` layers are still undrawn on every character.
 
+## 2026-12-12: six fixes in one PR (branch `fix/batch-2026-12-12`, for the owner to review)
+- Tests `publishing_addon` and `watermarks_addon` no longer copy an add-on's `user-data/` (an open Chrome profile there has links to nothing, like `RunningChromeVersion`); copies skip links to nothing.
+- 🏷 Filter by tag takes several tags (a list shows what has all of them).
+- The error box no longer stays as an invisible layer catching clicks after it fades (alerts' ✕ and the top tabs stopped working until a reload).
+- Lip sync is on by default (the owner's exception to the opt-in rule, rules.md); default mouth shapes for drawings without the nine lip-sync mouths; a 3D model without mouth shapes drops its jaw (with lip sync only).
+- **Older videos change:** a saved video or template that never set `lipsync` now renders with lip sync, in the page and in Compile (nothing is rewritten in the saved files). To keep the old open-and-shut mouth, set Lip sync: Off on the template's cast or on the scene's Pictures.
+- After the owner's review of PR #8: the 3D jaw opens about a hinge worked out from the jaw bone itself (any rig), only with lip sync; a drawing's own `transform` on a part is kept while it moves (rigSvg moves it one group in); a rest mouth stretches to at most 1.5 times its height; ✎ Edit's Edit buttons ask before leaving unsaved Details changes; two-tag uploads and the 13-tag refusal have a test.
+- 3D characters built in the maker have 🧍 Edit character in ✎ Edit (Details), like 🎨 Edit drawing.
+- To check on the Mac: the page checks (needs Chrome), a render with lip sync, the error box and tabs after an error.
+
 ## 2026-12-15: second look at the three review PRs (not committed)
 - Checked and fixed what the 2026-12-11 bug-fix, safe-download and layers PRs left: see history.md (2026-12-15). Targeted test groups pass (layout_guard, unit, page_checks, addons, generate, backup, autopilot, film_editor, security, youtube, local_models).
 
@@ -25,7 +35,7 @@
 
 ## 2026-12-11: lip sync in plain Java (PR #7, merged on the owner's word)
 - Each timed word of a scene's voice gets Rhubarb-style mouth shapes, worked out by `pixelstudios.lipsync` and kept beside the voice's audio. Drawn characters need the mouth's lip-sync positions (a–h, x) drawn; 3D characters use their mouth-open and pucker shapes. See voice-and-sound.md "Lip sync".
-- Opt-in after the owner's review (`lipsync: true` on a cast member or a scene's layer), per the rule that new big features are opt-in. Review fixes: lip layers always start hidden, mouth shapes never saved, lip layers flap without mouth-open, 3D rounding via raiseMorph, mouth file goes to Recently deleted with its audio.
+- Opt-in after the owner's review (`lipsync: true` on a cast member or a scene's layer), per the rule that new big features are opt-in (on by default since 2026-12-12: see above). Review fixes: lip layers always start hidden, mouth shapes never saved, lip layers flap without mouth-open, 3D rounding via raiseMorph, mouth file goes to Recently deleted with its audio.
 - To check on the Mac: a character with the nine mouths drawn, a voice timed by Whisper, a render.
 - NOTICE names the CMU dictionary and Rhubarb's naming (added with PR #5).
 

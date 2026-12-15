@@ -11,6 +11,7 @@ import threeD from "./three-d.js";
 import rigNames from "./rig-names.js";
 import svgMovements from "./svg-movements.js";
 import smooth from "./smooth.js";
+import batchFixes from "./batch-fixes.js";
 import lipSync from "./lip-sync.js";
 import drawingMouths from "./drawing-mouths.js";
 import catalogCards from "./catalog-cards.js";
@@ -24,7 +25,7 @@ export async function run() {
     catch (e) { results.push({ name, ok: false, got: String(e && e.stack || e) }); }
   };
   for (let i = 0; i < 100 && !(S.templates && document.querySelector("[data-nav]")); i++) await wait(100);   // the studio's state is in
-  for (const area of [page_basics, scene_drawing, film_editor, page_fixes, review_fixes, autopilot, threeD, rigNames, svgMovements, smooth, catalogCards, warnings, lipSync, drawingMouths]) await area(check);
+  for (const area of [page_basics, scene_drawing, film_editor, page_fixes, review_fixes, autopilot, threeD, rigNames, svgMovements, smooth, catalogCards, warnings, lipSync, drawingMouths, batchFixes]) await area(check);
 
   const out = document.createElement("pre");
   out.id = "selftest-out";

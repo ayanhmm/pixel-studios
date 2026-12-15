@@ -14,6 +14,7 @@ Keep this folder directly at `Pixel Studios/user-additional-features/3d player/`
   player knows its skeleton: it finds the head, neck, arms, forearms, legs and shins by their bone names (MakeHuman, Mixamo, Ready Player Me,
   VRM, plain names) and moves them as the drawn jointed parts (`head`, `arm-l`, `forearm-r`, `hand-l`, `leg-l`, `shin-r`, `foot-r`…; as on drawn characters, `-l` is the one on the left of the screen). Movement keys may also carry `swing` (forward and back) and `twist` (about the bone's own length), which a flat drawing has no use for.
   Its face shapes (morph targets: mouth open, blink, smile, angry, surprised, worried) give talking, blinking and expressions.
+  With lip sync (on by default since 2026-12-12), a model with no mouth-open shape but a jaw bone drops its jaw for each sound, about a hinge worked out from that bone (any rig); with lip sync off it keeps the old open-and-shut mouth.
   A model with an animation of its own plays it (the first, looped); the page lets you pick another.
 - **When the studio renders a scene** the runtime, three.js and the models are put inside the scene's page (about 2 MB plus each model),
   and the renderer's clock (`hf-seek`) draws each frame: the same time always draws the same picture.
