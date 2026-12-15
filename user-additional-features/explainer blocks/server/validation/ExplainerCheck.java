@@ -1,4 +1,4 @@
-package pixelstudios.addons.explainerblocks;
+package pixelstudios.addons.explainerblocks.validation;
 
 import pixelstudios.util.Json;
 import java.util.List;

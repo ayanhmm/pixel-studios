@@ -1,5 +1,6 @@
-package pixelstudios.addons.explainerblocks;
+package pixelstudios.addons.explainerblocks.service;
 
+import pixelstudios.addons.explainerblocks.validation.ExplainerCheck;
 import pixelstudios.catalog.Story;
 import pixelstudios.store.Records;
 import pixelstudios.util.Json;

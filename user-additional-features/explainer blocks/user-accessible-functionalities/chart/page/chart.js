@@ -34,7 +34,7 @@ xbRegister({
       }).join("")}</div><div style="display:flex;gap:2.4cqw;margin-top:1.6cqw">${vals.map((v, k) => `<div style="flex:1;text-align:center;font-size:3.6cqw;color:${th.soft};animation:${b.tween(`l${k}`, "opacity:0", "opacity:1", ts[k], 0.3)}">${xbE(v.label)}</div>`).join("")}</div>`);
     }
     // a line: points in a 100 × 56 box, drawn on to each point at its time
-    const W = 100, H = 56, pad = 4, pts = vals.map((v, k) => ({ x: pad + ((W - 2 * pad) * k) / (vals.length - 1), y: H - pad - ((v.value - min) / span) * (H - 2 * pad) }));
+    const W = 100, H = 56, pad = 4, pts = vals.map((v, k) => ({ x: vals.length > 1 ? pad + ((W - 2 * pad) * k) / (vals.length - 1) : W / 2, y: H - pad - ((v.value - min) / span) * (H - 2 * pad) }));
     const draw = xbDrawOn(b.ctx, b.name("ln"), pts, ts);
     return box(`<svg viewBox="0 0 ${W} ${H}" style="display:block;width:100%;overflow:visible">
       <line x1="0" x2="${W}" y1="${H - pad}" y2="${H - pad}" stroke="${th.line}" stroke-width=".4"/>

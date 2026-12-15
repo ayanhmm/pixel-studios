@@ -1,6 +1,8 @@
 package pixelstudios.addons.explainerblocks;
 
 import pixelstudios.addons.AddOns;
+import pixelstudios.addons.explainerblocks.service.ExplainerDocument;
+import pixelstudios.addons.explainerblocks.validation.ExplainerCheck;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;

@@ -1,6 +1,6 @@
 package addontests.explainerblocks;
 
-import pixelstudios.addons.explainerblocks.ExplainerCheck;
+import pixelstudios.addons.explainerblocks.validation.ExplainerCheck;
 import pixelstudios.web.addons.SideStudio;
 import pixelstudios.web.addons.Support;
 import pixelstudios.web.catalog.Calls;
