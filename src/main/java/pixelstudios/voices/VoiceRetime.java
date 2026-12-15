@@ -6,7 +6,6 @@ import pixelstudios.util.FileTypes;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.ai.ModelRunner;
-import pixelstudios.catalog.Library;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreSaves;
 import pixelstudios.config.Config;
@@ -118,7 +117,7 @@ public final class VoiceRetime {
     /** POST /reels/&lt;rid&gt;/clips/&lt;cid&gt;/voice/upload: a voice from the Mac (any audio file) for the scene. */
     public static Resp upload(String rid, String cid, Req q) throws IOException, InterruptedException {
         Path name = Path.of(q.filename() == null ? "voice" : q.filename()).getFileName();
-        if (q.upload() == null || !Library.AUDIO_EXT.contains(FileTypes.ext(name))) return Resp.err(400, "Choose an audio file (MP3, M4A, WAV, AAC, OGG or FLAC).");
+        if (q.upload() == null || !FileTypes.AUDIO_EXT.contains(FileTypes.ext(name))) return Resp.err(400, "Choose an audio file (MP3, M4A, WAV, AAC, OGG or FLAC).");
         Files.createDirectories(VoiceEffects.dir());
         Path wav = VoiceEffects.dir().resolve("piece-" + U.hex(6) + ".wav");
         VoiceEffects.toWav(q.upload(), wav);

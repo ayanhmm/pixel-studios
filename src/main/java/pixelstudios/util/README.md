@@ -6,7 +6,8 @@ Small tools used everywhere. This package uses nothing else in the studio.
 
 - `U`: maps, text, ids, times, files, running programs.
 - `Json`: reads and writes JSON (Java has none built in).
-- `Net`: requests to outside sites.
+- `Net`: requests to outside sites, and downloads from them (each address checked, the whole download under one time limit).
+- `PinnedResolverProvider`: Java's name lookups, with a name `Net` checked for a download pinned to the addresses it checked (so a name server can't answer something else to the download). `run.sh` writes `META-INF/services/java.net.spi.InetAddressResolverProvider` into the build so Java uses it.
 - `Keys`: field names in saved JSON, requests and replies that several parts use. Changing a value changes the saved format.
 - `FileTypes`: what kind of file a path is.
 - `Fonts`: the Mac fonts the studio draws text in.
@@ -24,4 +25,4 @@ No other package of the studio.
 
 ## Tests
 
-`ImageToolTest` (in `src/test/java/pixelstudios/util/`, run with `src/test/run.sh unit`) checks `ImageTool`'s ImageIO way. The rest is exercised by all the other tests.
+`ImageToolTest` (in `src/test/java/pixelstudios/util/`, run with `src/test/run.sh unit`) checks `ImageTool`'s ImageIO way; `NetTest` the refused addresses, the pinned names and a download's time limit. The rest is exercised by all the other tests.

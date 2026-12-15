@@ -3,6 +3,7 @@ package pixelstudios.addons.openapis.openverse.sounds;
 import pixelstudios.addons.openapis.api.OpenApiKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
+import pixelstudios.util.FileTypes;
 import pixelstudios.util.Probe;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.openapis.openverse.Openverse;
@@ -109,7 +110,7 @@ final class OpenverseSounds {
             Net.copyCapped(r.body(), tmp, MAX_BYTES, "over " + (MAX_BYTES / 1_000_000) + " MB");
             double d = Probe.duration(tmp);
             if (d <= 0) return Resp.err(400, "The downloaded file couldn't be read as audio.");
-            if (!Library.AUDIO_EXT.contains(ext)) {   // another kind (AIFF, Opus, WMA…): made into an MP3 the studio can use
+            if (!FileTypes.AUDIO_EXT.contains(ext)) {   // another kind (AIFF, Opus, WMA…): made into an MP3 the studio can use
                 Path mp3 = Library.audioDir().resolve("files").resolve(".openverse-" + U.hex(4) + ".mp3");
                 U.Run c = U.run(List.of("ffmpeg", "-y", "-v", "error", "-i", tmp.toString(), "-vn", "-c:a", "libmp3lame", "-q:a", "2", mp3.toString()), null);
                 Files.deleteIfExists(tmp);

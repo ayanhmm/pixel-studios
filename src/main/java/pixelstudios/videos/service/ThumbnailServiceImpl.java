@@ -29,7 +29,7 @@ public final class ThumbnailServiceImpl implements ThumbnailService {
     }
 
     @Override public Resp upload(Map<String, Object> reel, Path upload, String filename) throws IOException {
-        if (upload == null || !Images.EXT.contains(FileTypes.ext(Path.of(filename)))) return Resp.err(400, "Choose a picture (JPEG or PNG).");
+        if (upload == null || !FileTypes.IMAGE_EXT.contains(FileTypes.ext(Path.of(filename)))) return Resp.err(400, "Choose a picture (JPEG or PNG).");
         String was = Extras.setThumb(reel, Images.save(upload, filename, "thumbs", U.str(reel, Keys.TITLE), 1280), "upload", null);
         return Resp.ok(thumbOut(reel, was));
     }

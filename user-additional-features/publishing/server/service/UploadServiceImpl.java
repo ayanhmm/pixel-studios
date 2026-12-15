@@ -55,17 +55,21 @@ public final class UploadServiceImpl implements UploadService {
 
     private void worker(String rid, Channel channel, String accountId) {
         String platform = channel.platform();
-        Map<String, Object> reel, details, rec;
+        Map<String, Object> reel, rec;
         synchronized (Store.LOCK) {
             reel = Store.REELS.get(rid);
             if (reel == null) return;
-            details = channel.details(reel, accountId);
             rec = Posts.rec(reel, platform, accountId);
-            Map<String, Object> sched = U.map(rec.get(Keys.SCHEDULE));
-            if (U.str(sched, Keys.MODE).equals(channel.publishAtMode())) details.put(PublishingKeys.PUBLISH_AT, U.str(sched, Keys.AT));   // the platform makes it public then
         }
         Map<String, Object> r = reel;
         try {
+            Map<String, Object> details;
+            // (review 2026-12-15) inside the try too: a channel that couldn't build its details left the post "queued"
+            synchronized (Store.LOCK) {
+                details = channel.details(reel, accountId);
+                Map<String, Object> sched = U.map(rec.get(Keys.SCHEDULE));
+                if (U.str(sched, Keys.MODE).equals(channel.publishAtMode())) details.put(PublishingKeys.PUBLISH_AT, U.str(sched, Keys.AT));   // the platform makes it public then
+            }
             // (review 2026-12-11 #6) inside the try: a failure here used to end this thread before the record left "queued",
             // and every retry then said "Already uploading" until a restart. A thumbnail that can't be made doesn't stop the post.
             Object prepared;

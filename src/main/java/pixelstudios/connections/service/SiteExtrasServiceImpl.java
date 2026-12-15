@@ -91,7 +91,7 @@ public final class SiteExtrasServiceImpl implements SiteExtrasService {
     @Override public Resp saveIcon(String id, Path upload, String filename) throws IOException {
         if (!SiteData.allSites().containsKey(id)) return missing();
         Map<String, Object> s = SiteSettings.copy(id);
-        if (upload == null || !Images.EXT.contains(FileTypes.ext(Path.of(filename)))) return Resp.err(400, "Choose a picture.");
+        if (upload == null || !FileTypes.IMAGE_EXT.contains(FileTypes.ext(Path.of(filename)))) return Resp.err(400, "Choose a picture.");
         String saved = Images.saveTo(SiteData.iconsDir(), upload, filename, id, 256);
         Images.delete(U.str(s, Keys.ICON));
         s.put(Keys.ICON, saved);

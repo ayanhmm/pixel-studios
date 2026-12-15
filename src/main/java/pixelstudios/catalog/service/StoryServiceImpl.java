@@ -129,7 +129,7 @@ public final class StoryServiceImpl implements StoryService {
         }
         x.remove(Keys.LIBRARY);   // a picture of its own: not one of your images
         x.remove(Keys.VARIANT);
-        if (upload == null || !Images.EXT.contains(FileTypes.ext(Path.of(filename)))) return Resp.err(400, "Choose a picture.");
+        if (upload == null || !FileTypes.IMAGE_EXT.contains(FileTypes.ext(Path.of(filename)))) return Resp.err(400, "Choose a picture.");
         Story.setPicture(owner, x, upload, filename);
         return Resp.ok(Story.out(x));
     }

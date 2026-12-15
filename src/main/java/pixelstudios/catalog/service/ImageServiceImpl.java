@@ -25,7 +25,7 @@ import java.util.Map;
 /** Pictures added to the Catalog (a file, or SVG code) and deleted from it. */
 public final class ImageServiceImpl implements ImageService {
     @Override public Resp upload(Path upload, String filename, Map<String, String> query) throws IOException {
-        if (upload == null || !Images.EXT.contains(FileTypes.ext(Path.of(filename)))) return Resp.err(400, "Choose a picture.");
+        if (upload == null || !FileTypes.IMAGE_EXT.contains(FileTypes.ext(Path.of(filename)))) return Resp.err(400, "Choose a picture.");
         String title = query.getOrDefault(Keys.NAME, "").strip();
         if (title.isEmpty()) title = U.stem(Path.of(filename).getFileName().toString());
         List<Object> tags = MediaDetails.tags(query.get(Keys.TAGS));
