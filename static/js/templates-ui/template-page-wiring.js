@@ -82,13 +82,16 @@ function boxNum(el) {
 }
 function readCastMotion(box, o) {
   const keep = (k) => (o[k]?.moves ? { moves: o[k].moves } : {}), ease = (cls) => ($(cls, box)?.value ? { ease: $(cls, box).value } : {});
+  // (2026-12-12) Smooth curve and Turns along the way (shown with the motion effects add-on; kept as they were without it)
+  // (turning along needs the smooth curve: unticking Smooth curve turns it off too)
+  const pathFx = () => $(".mo-pa-c", box) ? ($(".mo-pa-c", box).checked ? { curve: "smooth", ...($(".mo-pa-t", box).checked ? { turn: true } : {}) } : {}) : { ...(o.path?.curve ? { curve: o.path.curve } : {}), ...(o.path?.turn && o.path?.curve === "smooth" ? { turn: true } : {}) };
   if ($(".mo-en", box)) { const en = $(".mo-en", box).value || "block", end = $(".mo-en-d", box)?.value; if (en === "block" && !o.enter?.moves) delete o.enter; else o.enter = { style: en, ...(end && !["block", "none"].includes(en) ? { duration: boxNum($(".mo-en-d", box)) } : {}), ...(["block", "none"].includes(en) ? {} : ease(".mo-en-e")), ...keep("enter") }; }
   if ($(".mo-ex", box)) { const ex = $(".mo-ex", box).value || "", exat = $(".mo-ex-at", box)?.value, exd = $(".mo-ex-d", box)?.value; if (!ex) delete o.exit; else o.exit = { style: ex, ...(exat ? { at: boxNum($(".mo-ex-at", box)) } : {}), ...(exd ? { duration: boxNum($(".mo-ex-d", box)) } : {}), ...ease(".mo-ex-e"), ...keep("exit") }; }
   if ($(".mo-pa", box)) {
     const pa = $(".mo-pa", box).value || "";
     if (!pa) delete o.path;
     else { const pts = $$(".mo-pt", box).map((r) => ({ x: boxNum($(".mo-px", r)) || 0, y: boxNum($(".mo-py", r)) || 0 }));
-      o.path = { points: pts.length >= 2 ? pts : JSON.parse(JSON.stringify(PATH_PRESETS.across[1])), duration: boxNum($(".mo-pa-d", box)) || 4, mode: pa, ...($(".mo-pa-s", box)?.value ? { start: boxNum($(".mo-pa-s", box)) } : {}), ...ease(".mo-pa-e"), ...($(".mo-pa-f", box)?.checked ? { face: true } : {}), ...keep("path") }; }
+      o.path = { points: pts.length >= 2 ? pts : JSON.parse(JSON.stringify(PATH_PRESETS.across[1])), duration: boxNum($(".mo-pa-d", box)) || 4, mode: pa, ...($(".mo-pa-s", box)?.value ? { start: boxNum($(".mo-pa-s", box)) } : {}), ...ease(".mo-pa-e"), ...($(".mo-pa-f", box)?.checked ? { face: true } : {}), ...pathFx(), ...keep("path") }; }
   }
   return o;
 }
@@ -154,7 +157,7 @@ function wireCastPanel(root, st, ro, needs, changed, redraw, ui = TPED, reset = 
       m.o.actions = (m.o.actions || []).map((x, j) => j === k ? a : x); putBack(m); changed(); return;
     }
     if (t.matches(".ph-add")) { if (t.value) { const ph = t.closest(".ph-moves").dataset.phase; m.o[ph] = { ...(m.o[ph] || (ph === "enter" ? { style: "block" } : {})), moves: [...(m.o[ph]?.moves || []), t.value] }; putBack(m); tidy(); changed(); redraw(); } return; }
-    const structural = t.matches(".mo-en, .mo-ex, .mo-pa");   // fields that show or hide others
+    const structural = t.matches(".mo-en, .mo-ex, .mo-pa, .mo-pa-c");   // fields that show or hide others (Smooth curve: whether Turns along the way can be ticked)
     const o = m.o, num = (cls, key) => { if (t.classList.contains(cls)) { if (t.value === "" || !Number.isFinite(boxNum(t))) delete o[key]; else o[key] = boxNum(t); } };
     if (m.ti == null) {
       num("cc-x", "x"); num("cc-lift", "lift"); num("cc-size", "size"); num("cc-delay", "delay");

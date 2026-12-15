@@ -11,6 +11,7 @@ const ADDON_INFO = {
   "sculta-prop-maker": { name: "Sculta prop maker", folder: "3d player/user-accessible-features/sculta prop maker", what: "make 3D props with Sculta, with real hollows and cut-outs" },
   "3d-characters": { name: "Pixel Studios 3D character maker", folder: "3d player/user-accessible-features/3d characters", what: "build 3D characters (body, face, outfit) from sliders, and keep each as a model the 3D player plays" },
   "cover-maker": { name: "Cover maker", folder: "cover maker", what: "make a video's YouTube thumbnail from its own frames, characters and title, laid out by cover templates (built in or your own), and save it as the video's thumbnail (undo brings the old one back)" },
+  "motion-effects": { name: "Motion effects", folder: "motion effects", what: "letters that come in one by one, lines drawn on like a pen, shapes that melt into other shapes, and curves that text and cast members travel along, picked in a block's Settings tab" },
   "film-editor": { name: "Film editor", folder: "film editor", what: "edit a finished video on a timeline (post production): trim, split, move, fade and speed up its scenes, voices, sound effects and music, then export it as the Final video" },
 };
 const addOn = (id) => ADDONS[id] || null;
@@ -36,6 +37,10 @@ function addOnConnGroup([g, gl, gic, subs]) {
   }
   addOnReparse();
 }
+// (2026-12-12) a tab an add-on adds to Catalog → Templates, after Template blocks (the motion effects'):
+// key (its address: /catalog/<key>) → {icon, label, count(), render()}
+const TPL_ADDON_TABS = {};
+function addOnTplTab(key, tab) { TPL_ADDON_TABS[key] = tab; addOnReparse(); }
 function addOnReparse() { const v = parseHash(); if (v.page !== view.page || v.reelId !== view.reelId) view = v; }
 const installed = (id) => (S.addons || []).some((a) => a.id === id && !a.problem);
 const ADDON_ASK = "Contact the app administrator to get it.";   // (2026-12-03, owner) what a missing add-on says: no folders or commands
@@ -59,10 +64,14 @@ const ADDON_LOAD = { done: false };
 function loadAddOns() {   // once: each installed add-on's styles and scripts (after the studio's own)
   if (ADDON_LOAD.done || !S.addons) return;
   ADDON_LOAD.done = true;
-  for (const a of S.addons) {
-    if (a.problem) continue;
+  // scripts run in this order (a folder's own before the add-ons inside it); the page is drawn again once, when the
+  // last one has loaded (or failed), not after each (code review 2026-12-15 #15)
+  const ons = S.addons.filter((a) => !a.problem);
+  let left = ons.reduce((n, a) => n + (a.scripts || []).length, 0);
+  const one = () => { if (--left === 0) render(); };
+  for (const a of ons) {
     (a.styles || []).forEach((href) => document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href })));
-    (a.scripts || []).forEach((src) => document.body.append(Object.assign(document.createElement("script"), { src, async: false, onload: () => render() })));
+    (a.scripts || []).forEach((src) => document.body.append(Object.assign(document.createElement("script"), { src, async: false, onload: one, onerror: one })));
   }
 }
 async function refresh(force = false) {

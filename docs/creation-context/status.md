@@ -3,6 +3,12 @@
 ## 2026-12-15: lip sync (not committed)
 - Only a character named `talks: true` moves its mouth (2D and 3D); a word's mouth stops at the voice's last sound (`mouth_len`, `SoundEnergy`, `MouthShapes.VERSION` 3, saved cues are worked out again). Behaviour change: saved videos whose cast never said `talks` no longer talk (the old first-character rule is gone); set Talks: Yes on the speaker in the template cast or the scene's Images. Auto-pilot's writing prompt sets talks for the one speaker only. The nine `ps-mouth-a..h,x` layers are still undrawn on every character.
 
+## 2026-12-15: motion effects add-on (branch feat/motion-effects, PR #10)
+- `user-additional-features/motion effects/` with `core/` (timing, shape maths, the list of effects) and one folder per effect in `user-accessible-functionalities/`: Letter by letter, Drawn lines, Morph, Motion paths. Catalog → Templates → ✦ Motion effects shows them playing; big text and captions blocks get `fx_…` settings (all None at first, left off blocks they do nothing on); cast paths get Smooth curve and Turns along the way. Self-built after Anime.js ideas; no code ported, so no NOTICE line.
+- Generic studio hooks: add-on `block_settings`, `sceneTextFx`, the cast path's curve, `addOnTplTab` (architecture.md). With no add-on, scenes are byte for byte as on master (checked for 16 cases: four big text motions by four caption modes).
+- Tests: group `motion_effects` (Java + node). To check on the Mac: how the effects look in a real render and in Safari (animating a path's `d`, drawn lines on several lines), the page self-tests.
+- The old ◐ morphs stay beside the new Morph (the owner's choice: filters on pictures vs shapes behind text).
+
 ## 2026-12-12: six fixes in one PR (branch `fix/batch-2026-12-12`, for the owner to review)
 - Tests `publishing_addon` and `watermarks_addon` no longer copy an add-on's `user-data/` (an open Chrome profile there has links to nothing, like `RunningChromeVersion`); copies skip links to nothing.
 - 🏷 Filter by tag takes several tags (a list shows what has all of them).
