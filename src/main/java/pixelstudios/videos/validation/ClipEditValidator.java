@@ -6,6 +6,7 @@ import pixelstudios.templates.TemplateElements;
 import pixelstudios.store.Records;
 import pixelstudios.catalog.Story;
 import pixelstudios.catalog.Brand;
+import pixelstudios.catalog.CardNames;
 import pixelstudios.voices.ProjectVoices;
 import pixelstudios.scenes.Scenes;
 import pixelstudios.templates.TemplateLayerChecks;
@@ -47,6 +48,8 @@ public final class ClipEditValidator {
             for (Object o : U.list(body.get(Keys.IMAGE_REFS))) if (Story.item(reel, String.valueOf(o)) == null) return "No character or place '" + o + "' in this video.";
         }
         if (body.containsKey(Keys.IMAGES)) {   // this scene's own pictures, from your images: {place, characters, things}
+            String shared = CardNames.mapNames(reel, body.get(Keys.IMAGES));   // a card's name is read as its id (2026-12-15); a shared name is refused with the ids
+            if (shared != null) return shared;
             String bad = TemplateLayerChecks.picturesError(body.get(Keys.IMAGES), reel);
             if (bad != null) return "Images: " + bad;
         }

@@ -26,7 +26,7 @@ public final class MouthShapes {
     /** The shortest a shape is shown; a shorter one is left out (one frame at 30 a second). */
     public static final double SHORTEST = 1.0 / 30;
     /** Bump this when the rules change, so the saved shapes are worked out again. */
-    public static final int VERSION = 2;
+    public static final int VERSION = 3;   // 3 (2026-12-15): the shapes end at the voice's last sound
     private static final Set<String> VOWELS = Set.of("AA", "AE", "AH", "AO", "AW", "AY", "EH", "ER", "EY", "IH", "IY", "OW", "OY", "UH", "UW");
 
     /** The shape (or two, for a vowel that glides) of one sound; "" for one shaped by the sound after it (HH). */
@@ -95,11 +95,19 @@ public final class MouthShapes {
 
     /** Timed words ({word, start, end}) with each one's shapes added under "mouth"; the list itself is left as it was. */
     public static List<Map<String, Object>> words(List<Map<String, Object>> words, String language, Map<String, String[]> dict) {
+        return words(words, language, dict, null);
+    }
+
+    /** The same, over each word's length of sound (seconds from its start, the audio's last sound) when it is given:
+     *  the shapes end there, and the word gets it under "mouth_len". A word with no sound at all gets no shapes. */
+    public static List<Map<String, Object>> words(List<Map<String, Object>> words, String language, Map<String, String[]> dict, double[] sound) {
         List<Map<String, Object>> out = new ArrayList<>();
-        for (Map<String, Object> w : words) {
-            Map<String, Object> copy = new LinkedHashMap<>(w);
+        for (int i = 0; i < words.size(); i++) {
+            Map<String, Object> w = words.get(i), copy = new LinkedHashMap<>(w);
             String said = U.truthy(w, Keys.WORD) ? U.str(w, Keys.WORD) : U.str(w, Keys.TEXT);
-            copy.put(Keys.MOUTH, word(Phonemes.of(said, language, dict), U.num(w, Keys.END) - U.num(w, Keys.START)));
+            double length = U.num(w, Keys.END) - U.num(w, Keys.START);
+            if (sound != null) { length = Math.min(length, sound[i]); copy.put(Keys.MOUTH_LEN, Math.round(length * 1000) / 1000.0); }
+            copy.put(Keys.MOUTH, length <= 0 ? List.of() : word(Phonemes.of(said, language, dict), length));
             out.add(copy);
         }
         return out;

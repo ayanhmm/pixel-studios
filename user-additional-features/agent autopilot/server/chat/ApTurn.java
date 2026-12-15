@@ -150,14 +150,13 @@ final class ApTurn {
                     return false;
                 } catch (IllegalStateException e) { out = ApTools.Out.err(e.getMessage()); }
             }
-            // what the answer adds (a scene's warnings, a picture's variants) is read before the lock: it builds the studio's state
+            // a picture's variants are read before the lock (Store.LOCK is never taken inside the chat's lock)
             boolean ok = !out.error();
             Map<String, Object> variants = ApVariantFollowUp.look(name, args, ok);
-            String warn = ApFinalCheck.look(name, args, ok, out.made());
             synchronized (ApData.LOCK) {
                 String edit = U.truthy(call, Keys.EDITED) ? "(The owner changed your input before it ran. It ran with: " + U.cut(Json.write(args), 2000) + ")\n" : "";
-                String more = ApVariantFollowUp.after(c, name, args, ok, variants)   // (2026-12-12) its side view and other variants follow
-                        + ApFinalCheck.after(c, name, args, ok, out.made(), warn);   // (2026-12-12) what to check before it's done; a scene's warnings
+                String more = ApVariantFollowUp.after(c, name, args, ok, variants);   // (2026-12-12) its side view and other variants follow
+                ApFinalCheck.after(c, name, args, ok, out.made());   // (2026-12-12) what to check before it's done
                 toolResult(c, call, edit + (out.error() ? "Error: " + out.text() : out.text() + more));
                 log(c, "step", sum, "tool", name, "ok", !out.error(), "detail", U.cut(out.text(), 1500));
                 if (out.made() != null) { U.list(c.get(Keys.MADE)).add(new LinkedHashMap<>(out.made())); }

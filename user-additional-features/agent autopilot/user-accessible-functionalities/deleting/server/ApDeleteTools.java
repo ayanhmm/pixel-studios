@@ -21,6 +21,7 @@ public final class ApDeleteTools extends ApTools.RoutePart {
         del("delete_scene", "a scene of", "Move a scene to Recently deleted.", "reels/{video_id}/clips/{scene_id}", "video", "video_id", "The video's id", "scene_id", "The scene's id"),
         del("delete_video_card", "a card of", "Take a character, place or thing card off a video.", "reels/{video_id}/images/{card_id}", "video", "video_id", "The video's id", "card_id", "The card's id"),
         del("delete_project_card", "a card of project", "Take a card off a project.", "projects/{project_id}/images/{card_id}", "project", "project_id", "The project's id", "card_id", "The card's id"),
+        del("delete_video_video_card", "a video card of", "Take a moving-background (video) card off a video.", "reels/{video_id}/videos/{card_id}", "video", "video_id", "The video's id", "card_id", "The card's id (v-…)"),
         del("delete_picture", "the picture", "Move a Catalog picture to Recently deleted (refused while something uses it).", "images/{image_id}", "image", "image_id", "The picture's id"),
         del("delete_variant", "a variant of", "Delete one variant of a Catalog picture.", "images/{image_id}/variants/{variant_id}", "image", "image_id", "The picture's id", "variant_id", "The variant's id"),
         del("delete_audio", "the audio", "Move a Catalog audio to Recently deleted (refused while something uses it).", "audio/{audio_id}", "audio", "audio_id", "The audio's id"),

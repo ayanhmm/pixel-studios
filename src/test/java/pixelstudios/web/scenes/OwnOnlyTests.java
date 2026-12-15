@@ -50,9 +50,31 @@ final class OwnOnlyTests {
         ok("/api/reels/" + rid + "/import", J.obj("doc", doc, "apply", true));
         J rr = reel(rid);
         check(c1.get().get("images").get("things").is(J.arr(bid)) && rr.get("images").any(x -> x.opt("library").is(bid)), c1.get());
+        cardNames(rid, base);
         Api.delete("/api/reels/" + rid);
         Api.delete("/api/projects/" + pr.str("id"));
         for (J x : List.of(a, b)) Api.delete("/api/images/" + x.str("id"));
+    }
+
+    /**
+     * 2026-12-15 (a model passed names where a scene's images take card ids and retried ten times): a card's name is read as
+     * its id; a name shared by two cards is refused with both ids; a Catalog id with a card of the same name says "Use s-…".
+     */
+    private static void cardNames(String rid, String base) {
+        String catalogId = ok("/api/images/code", J.obj("name", "TEST own C", "svg", "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><rect width=\"10\" height=\"10\"/></svg>", "tags", "thing")).str("id");
+        J forest = ok("/api/reels/" + rid + "/images", J.obj("kind", "place", "name", "TEST Forest path"));
+        J saved = ok(base, J.obj("images", J.obj("place", "test forest PATH", "things", J.arr())));   // by name, any case
+        eq(saved.get("images").str("place"), forest.str("id"));
+        J twin1 = ok("/api/reels/" + rid + "/images", J.obj("kind", "character", "name", "TEST Twin"));
+        J twin2 = ok("/api/reels/" + rid + "/images", J.obj("kind", "character", "name", "TEST Twin"));
+        Http.Res d = Http.call("POST", base, J.obj("images", J.obj("characters", J.arr("TEST Twin"))));
+        check(d.status() == 400 && d.error().contains(twin1.str("id")) && d.error().contains(twin2.str("id")), d);
+        J same = ok("/api/reels/" + rid + "/images", J.obj("kind", "thing", "name", "TEST own C"));
+        d = Http.call("POST", base, J.obj("images", J.obj("things", J.arr(catalogId))));
+        check(d.status() == 400 && d.error().contains("Use " + same.str("id")), "the error names the card to use", d);
+        d = Http.call("POST", base, J.obj("images", J.obj("things", J.arr("TEST nothing like it"))));
+        check(d.status() == 400 && !d.error().contains("Use "), d);
+        Api.delete("/api/images/" + catalogId);
     }
 
     /**

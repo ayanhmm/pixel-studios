@@ -8,7 +8,7 @@ import pixelstudios.addons.autopilot.tools.ApCatalogMatch;
 import pixelstudios.addons.autopilot.tools.ApFinalCheck;
 import pixelstudios.addons.autopilot.tools.ApRouteTools;
 import pixelstudios.addons.autopilot.tools.ApVariantFollowUp;
-import pixelstudios.addons.autopilot.tools.ApVideoWarnings;
+import pixelstudios.addons.autopilot.tools.ApWarnings;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.lang.reflect.Method;
@@ -72,35 +72,36 @@ final class AutopilotFixesUnitTest {
         check(!ApRouteTools.alike(ApCatalogMatch.keyWords("Village chief"), Set.copyOf(ApCatalogMatch.words("Village well"))), "half the words isn't most");
     }
 
-    /** A missing scene file or voice is a note (Compile makes it again), never a reason to hold a build. */
+    /** Only a MUST FIX warning (left out, missing picture) holds a build; a voice, or one the build takes care of (build_makes), never does. */
     private static void warnings() {
-        List<ApVideoWarnings.Warning> ws = List.of(new ApVideoWarnings.Warning("Scene 1", "Made again", "Its video file is missing"),
-                new ApVideoWarnings.Warning("Scene 2", "Voice", "Its voice recording is missing"), new ApVideoWarnings.Warning("Scene 3", "Not downloaded yet", "…"));
-        eq(ApVideoWarnings.missing(ws), 0L);
-        check(ws.stream().noneMatch(ApVideoWarnings::needsFix), "notes only", ws);
-        List<ApVideoWarnings.Warning> held = List.of(new ApVideoWarnings.Warning("Scene 1", "Left out", "no template"), new ApVideoWarnings.Warning("Scene 2", "Missing pictures", "Ghost"));
-        eq(ApVideoWarnings.missing(held), 2L);
-        String text = ApVideoWarnings.text("rl-unit01", held);
-        check(text.startsWith("2 warning(s)") && text.contains("Ghost"), text);
+        List<Map<String, Object>> notes = List.of(U.obj("scene", "Clip 1", "scene_id", "c-1", "kind", "Voice", "text", "Its voice is gone", "must_fix", false));
+        eq(ApWarnings.holdsBuild(notes), 0L);
+        eq(ApWarnings.holdsBuild(List.of(U.obj("scene", "Clip 3", "scene_id", "c-3", "kind", "Left out", "text", "Its made video is missing", "must_fix", true, "build_makes", true))), 0L);   // review #3
+        List<Map<String, Object>> held = List.of(U.obj("scene", "Clip 2", "scene_id", "c-2", "kind", "Missing pictures", "text", "Ghost has no picture", "must_fix", true),
+                notes.get(0));
+        eq(ApWarnings.holdsBuild(held), 1L);
+        String text = ApWarnings.all(held);
+        check(text.contains("MUST FIX Clip 2") && text.contains("Ghost") && text.indexOf("MUST FIX") < text.indexOf("Voice"), text);
+        eq(ApWarnings.all(List.of()), "");
     }
 
     /** What it drew and the videos it changed are kept under the lock; the warnings come in from before it; one note. */
     private static void finalCheck() {
         Map<String, Object> c = U.obj();
         Map<String, Object> drawn = U.obj("kind", "image", "id", "img-aaaaaa", "name", "Kite", "action", "made");
-        eq(ApFinalCheck.after(c, "draw_picture", U.obj("name", "Kite"), true, drawn, ""), "");
+        ApFinalCheck.after(c, "draw_picture", U.obj("name", "Kite"), true, drawn);
         Map<String, Object> scene = U.obj("kind", "video", "id", "cl-bbbbbb", "name", "Scene 2", "action", "changed");
-        eq(ApFinalCheck.after(c, "add_scene", U.obj("video_id", "rl-cccccc"), true, scene, "\n\nWARN"), "\n\nWARN");
+        ApFinalCheck.after(c, "add_scene", U.obj("video_id", "rl-cccccc"), true, scene);
         check(U.map(U.map(c.get(AutopilotKeys.CHECK_TODO)).get("reels")).containsKey("rl-cccccc"), "the scene's video, not the scene", c);
         String note = ApFinalCheck.nudge(c, Map.of("rl-cccccc", "1 warning(s) about video rl-cccccc"));
         check(note != null && note.contains("Kite") && note.contains("rl-cccccc") && note.contains("1 warning"), note);
         check(!c.containsKey(AutopilotKeys.CHECK_TODO) && U.truthy(c, AutopilotKeys.CHECK_NUDGED), c);
-        ApFinalCheck.after(c, "draw_picture", U.obj("name", "Kite 2"), true, drawn, "");
+        ApFinalCheck.after(c, "draw_picture", U.obj("name", "Kite 2"), true, drawn);
         eq(ApFinalCheck.nudge(c, Map.of()), null);   // once per message
         Map<String, Object> d = U.obj();
-        ApFinalCheck.after(d, "draw_picture", U.obj("name", "Kite"), true, drawn, "");
-        ApFinalCheck.after(d, "look_at_picture", U.obj("image_id", "img-aaaaaa"), true, null, "");
-        ApFinalCheck.after(d, "add_scene", U.obj("video_id", "rl-cccccc"), true, scene, "");
+        ApFinalCheck.after(d, "draw_picture", U.obj("name", "Kite"), true, drawn);
+        ApFinalCheck.after(d, "look_at_picture", U.obj("image_id", "img-aaaaaa"), true, null);
+        ApFinalCheck.after(d, "add_scene", U.obj("video_id", "rl-cccccc"), true, scene);
         eq(ApFinalCheck.nudge(d, Map.of()), null);   // looked at, and the video has nothing left to fix
     }
 

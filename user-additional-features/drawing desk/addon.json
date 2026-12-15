@@ -8,6 +8,8 @@
     "page/board/core.js",
     "page/board/tools.js",
     "page/board/export.js",
+    "page/mouth-shapes/mouth-geometry.js",
+    "page/mouth-shapes/make-mouths.js",
     "page/dialogs.js",
     "page/svg-movement.js",
     "page/edit-and-sheet.js"

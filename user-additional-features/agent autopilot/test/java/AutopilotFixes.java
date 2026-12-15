@@ -95,19 +95,18 @@ final class AutopilotFixes {
         Api.delete("/api/images/" + horse + "/variants/" + side);
     }
 
-    /** video_warnings: a scene made here with an empty card; a scene made at a site not downloaded yet; build_video held back. */
+    /** build_video is held back by a MUST FIX warning (a card with no picture), and goes on with anyway. */
     private static void warnings(String cid) {
         J r = Api.newReel("cinematic-nature", "AP warned", List.of("a ghost waves", "hills"));
         String rid = r.str("id"), clip = "/api/reels/" + rid + "/clips/" + r.get("clips").get(0).str("id");
         String ghost = ok("/api/reels/" + rid + "/images", J.obj("kind", "character", "name", "Ghost", "notes", "")).str("id");
         ok(clip, J.obj("maker", "custom", "template", "story-card", "images", J.obj("characters", J.arr(ghost))));
         ok(Ap.SETTINGS, J.obj("permissions", J.obj("building", "allowed")));
-        Ap.local(Ap.use("video_warnings", J.obj("video_id", rid)), Ap.use("build_video", J.obj("video_id", rid)), Ap.say("Held back."));
+        Ap.local(Ap.use("build_video", J.obj("video_id", rid)), Ap.say("Held back."));
         J c = Ap.message(cid, "build it");
-        String w = Ap.lastOf(c, "video_warnings").str("detail");
-        check(w.contains("Missing pictures") && w.contains("Ghost") && w.contains("Not downloaded yet"), w);
         J b = Ap.lastOf(c, "build_video");
-        check(!b.truthy("ok") && b.str("detail").contains("anyway") && Api.get("/api/autopilot/jobs").get("jobs").filter(j -> j.str("video").equals(rid)).isEmpty(), b);
+        check(!b.truthy("ok") && b.str("detail").contains("MUST FIX") && b.str("detail").contains("Ghost") && b.str("detail").contains("anyway")
+                && Api.get("/api/autopilot/jobs").get("jobs").filter(j -> j.str("video").equals(rid)).isEmpty(), b);
         Ap.local(Ap.use("build_video", J.obj("video_id", rid, "anyway", true)), Ap.say("Queued."));
         Ap.message(cid, "build it as it is");
         J job = Api.get("/api/autopilot/jobs").get("jobs").find(j -> j.str("video").equals(rid));
@@ -131,7 +130,7 @@ final class AutopilotFixes {
         J c = Ap.message(cid, "draw a kite and add a scene");
         J add = Ap.lastOf(c, "add_scene");
         String sentAll = Ap.allSent();
-        check(add.truthy("ok") && sentAll.contains("The video now has these warnings") && sentAll.contains("Ghost"), "a scene tool's answer has the warnings: " + add);
+        check(add.truthy("ok") && sentAll.contains("Warnings for this video") && sentAll.contains("Ghost"), "a scene tool's answer has the warnings: " + add);
         long asked = Support.last(c.get("log").filter(x -> x.str("kind").equals("user"))).num("n");
         List<J> notes = c.get("log").filter(x -> x.num("n") > asked && x.str("text").startsWith("Before you finish"));
         check(notes.size() == 1 && notes.get(0).str("text").contains("AP Zed kite") && notes.get(0).str("text").contains(rid), "one check, naming the drawing and the video: " + notes);

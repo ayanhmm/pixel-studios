@@ -1,5 +1,8 @@
 # Status
 
+## 2026-12-15: lip sync (not committed)
+- Only a character named `talks: true` moves its mouth (2D and 3D); a word's mouth stops at the voice's last sound (`mouth_len`, `SoundEnergy`, `MouthShapes.VERSION` 3, saved cues are worked out again). Behaviour change: saved videos whose cast never said `talks` no longer talk (the old first-character rule is gone); set Talks: Yes on the speaker in the template cast or the scene's Images. Auto-pilot's writing prompt sets talks for the one speaker only. The nine `ps-mouth-a..h,x` layers are still undrawn on every character.
+
 ## 2026-12-15: second look at the three review PRs (not committed)
 - Checked and fixed what the 2026-12-11 bug-fix, safe-download and layers PRs left: see history.md (2026-12-15). Targeted test groups pass (layout_guard, unit, page_checks, addons, generate, backup, autopilot, film_editor, security, youtube, local_models).
 
@@ -9,7 +12,7 @@
 ## 2026-12-12: Auto-pilot fixes (branch fix/autopilot-agent, PR #9 open, not merged)
 - Stop is seen at once and cuts model calls and router waits short (`StopSignal`); the chat page keeps its buttons between redraws; Pause ends a chat as stopped so Continue works.
 - Tag search (`search_catalog` tags/match/plurals, `catalog_tags`); a new picture named like a Catalog picture of the same kind is refused until `new_anyway`; the writer's Catalog list ranks the project's own pictures and the brief's matches first.
-- `video_warnings`; `create_video`/`update_video` answer with the warnings; `build_video` held back on missing pictures or left-out scenes unless `anyway`; the import's "add" default for an unknown picture name now says it makes an empty card.
+- Warnings in `create_video`/`update_video` answers; `build_video` held back by a MUST FIX warning (master's server warnings) unless `anyway`; the import's "add" default for an unknown picture name now says it makes an empty card.
 - A changed drawing names the picture's variants still to change; one reminder if the chat ends without them.
 - Second commit: New chat works on the page and in the pinned chat; `ApFinalCheck` (look at drawings, read warnings before done; scene tools answer with warnings); instructions on checking and batching steps; batched trimming so prompt caches match, ids kept; lighter saving and a cached chat list.
 - Third commit (2026-12-15, the owner's review of PR #9): see history.md.

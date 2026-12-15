@@ -9,6 +9,14 @@ const LIP_STAND_IN = { A: ["a", "x", "rest"], B: ["b", "c", "open"], C: ["c", "b
   F: ["f", "e", "c", "open"], G: ["g", "b", "a", "rest"], H: ["h", "c", "open"], X: ["x", "rest", "a"] };
 const LIP_GAP = 0.12;   // a pause at least this long between words closes the mouth
 
+/** (2026-12-15, owner) Who talks: only a character a scene names as the speaker (talks: true on its scene layer, else on its
+ *  cast). A narration voice alone makes nobody talk, and one that isn't named never moves its mouth. */
+const charTalks = (layerTalks, castTalks) => (layerTalks ?? castTalks) === true;
+
+/** (2026-12-15, owner) When a word's mouth stops: at the last sound the studio heard in its audio ("mouth_len", seconds from
+ *  the word's start), not at whisper's word end, which often runs on into the pause after it. No length: the word's end. */
+const mouthEnd = (w) => Number.isFinite(w.mouth_len) ? Math.min(w.end, w.start + Math.max(0, w.mouth_len)) : w.end;
+
 /** Does this drawing have lip-sync mouth layers? (any of ps-mouth-a … ps-mouth-h) */
 const hasLipLayers = (parts = []) => "abcdefgh".split("").some((k) => parts.includes(`mouth-${k}`));
 
@@ -18,7 +26,7 @@ const hasLipLayers = (parts = []) => "abcdefgh".split("").some((k) => parts.incl
 function lipCues(said, even = false) {
   const shaped = (w) => !even && Array.isArray(w.mouth) && w.mouth.length;
   if (!even && !said.some(shaped)) return null;
-  const words = said.filter((w) => Number.isFinite(w.start) && Number.isFinite(w.end) && w.end > w.start).sort((a, b) => a.start - b.start), out = [{ t: 0, shape: "X" }];
+  const words = said.filter((w) => Number.isFinite(w.start) && Number.isFinite(w.end) && w.end > w.start).map((w) => ({ ...w, end: mouthEnd(w) })).filter((w) => w.end > w.start).sort((a, b) => a.start - b.start), out = [{ t: 0, shape: "X" }];
   words.forEach((w, k) => {
     const shapes = shaped(w) ? w.mouth.filter((m) => LIP_SHAPES.includes(m.shape)).map((m) => ({ t: w.start + (Number(m.at) || 0), shape: m.shape }))
       : Array.from({ length: Math.max(1, Math.round((w.end - w.start) / 0.12)) }, (_, n) => ({ t: w.start + n * 0.12, shape: n % 2 ? "B" : "C" }));

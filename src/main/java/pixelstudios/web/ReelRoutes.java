@@ -28,6 +28,7 @@ public final class ReelRoutes {
         if (reel == null) return Resp.err(404, "Reel not found");
         List<String> sub = parts.subList(2, parts.size());
         Resp thumb = ThumbRoutes.route(q, reel, sub);
+        if (thumb == null) thumb = WarningRoutes.route(q, reel, sub);   // the video's warnings that need no drawing
         if (thumb == null) thumb = CaptionRoutes.route(q, reel, sub);
         if (thumb == null) thumb = StoryRoutes.reel(q, reel, sub);
         if (thumb == null) thumb = ToProjectRoutes.route(q, reel, sub);   // (2026-12-08) a video's card moved to its project

@@ -8,12 +8,14 @@ What a tool is, which tools a chat is offered, and what the tool groups share. E
 - `ApCtx`: what a running tool can ask of its chat.
 - `ApToolOffering`: which tools exist and which a chat is offered (`load_tools`).
 - `ApRouteTools`: tools that are one studio route.
+- `ApCardIds`: card ids for lookups (search_catalog, open_video, open_project) and for change_scene, which turns a name or Catalog picture in a scene's images into the video's card id.
 - `ApResources`: guides and studio resources as text for a model.
+- `ApWarnings`: the video's warnings (from the studio's `GET /api/reels/<id>/warnings`) as short lines after a tool saves or edits a video: only the scenes that changed and the whole video's, MUST FIX for what is left out.
+  Also how many are MUST FIX and all of them as lines, for `build_video` (only a MUST FIX one that the build doesn't make itself holds it) and `ApFinalCheck`.
 - `ApDocFixes`: checks and repairs of a video document a model wrote.
 - `ApCatalogMatch`: whole-word and tag matching for Catalog searches (plurals, stop words, scores).
-- `ApVideoWarnings`: a video's ⚠ Warnings worked out on the server, for `video_warnings`, `create_video`, `update_video` and `build_video`.
 - `ApVariantFollowUp`: after a picture's drawing changes, the variants still to change, and one reminder.
-- `ApFinalCheck`: what a chat drew and changed for this message, checked before it says done (one reminder); a scene tool's answer carries the video's warnings.
+- `ApFinalCheck`: what a chat drew and changed for this message, checked before it says done (one reminder): drawings it never looked at, videos left with a MUST FIX warning.
 
 ## Depends on
 
@@ -25,4 +27,4 @@ What a tool is, which tools a chat is offered, and what the tool groups share. E
 
 ## Tests
 
-`test/AutopilotRouteTools.java`, `test/AutopilotCatalog.java`, `test/AutopilotFixes.java`, `test/AutopilotMissingGroupTests.java`.
+`test/AutopilotRouteTools.java` (`cardIds`), `test/AutopilotCatalog.java`, `test/AutopilotFixes.java`, `test/AutopilotMissingGroupTests.java`.

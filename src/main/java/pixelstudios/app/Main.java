@@ -75,6 +75,8 @@ import pixelstudios.videos.service.ClipVideoServiceImpl;
 import pixelstudios.videos.service.SceneRenderServiceImpl;
 import pixelstudios.videos.service.SceneServiceImpl;
 import pixelstudios.videos.service.ThumbnailServiceImpl;
+import pixelstudios.videos.service.VideoWarningServiceImpl;
+import pixelstudios.web.WarningRoutes;
 import pixelstudios.videos.service.VideoServiceImpl;
 import pixelstudios.voices.VoiceRetime;
 import pixelstudios.voices.VoicesNeeds;
@@ -147,6 +149,7 @@ public final class Main {
         BuildRoutes.use(new BuildQueueServiceImpl());
         ClipRoutes.use(new ClipServiceImpl(), new SceneServiceImpl(), new ClipVideoServiceImpl());
         ThumbRoutes.use(new ThumbnailServiceImpl());
+        WarningRoutes.use(new VideoWarningServiceImpl());
         CaptionRoutes.use(new CaptionServiceImpl());
         ToProjectRoutes.use(new ToProjectServiceImpl());
         StoryRoutes.use(new StoryServiceImpl());
