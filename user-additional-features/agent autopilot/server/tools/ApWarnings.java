@@ -46,6 +46,15 @@ public final class ApWarnings {
         return format(fetch(rid), before, named);
     }
 
+    /**
+     * (2026-12-15, PR #9) how many of the warnings hold a build: MUST FIX ones (something left out) that a build doesn't take
+     * care of itself (build_makes: a scene not downloaded yet, a made scene whose file is gone).
+     */
+    public static long holdsBuild(List<Map<String, Object>> ws) { return ws.stream().filter(w -> U.truthy(w, "must_fix") && !U.truthy(w, "build_makes")).count(); }
+
+    /** (2026-12-15, PR #9) every one of the warnings as lines ("" when there are none), MUST FIX ones first. */
+    public static String all(List<Map<String, Object>> ws) { return format(ws, List.of(), null); }
+
     static String format(List<Map<String, Object>> after, List<Map<String, Object>> before, Set<String> named) {
         Set<String> was = new HashSet<>(), changed = new HashSet<>(named == null ? Set.of() : named);
         for (Map<String, Object> w : before) was.add(key(w));

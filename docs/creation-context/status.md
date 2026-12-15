@@ -19,6 +19,15 @@
 ## 2026-12-15: docs PRs reviewed, add-ons independent
 - PRs #4 and #5 reviewed and fixed (see history.md, 2026-12-15); rule "Add-ons must stay independent" added to rules.md and checked by `layout_guard`. Not done: the owner's first name appears in comments and notes in about 220 files (a decision for the owner); BoneDry ships no licence text of its own.
 
+## 2026-12-12: Auto-pilot fixes (branch fix/autopilot-agent, PR #9 open, not merged)
+- Stop is seen at once and cuts model calls and router waits short (`StopSignal`); the chat page keeps its buttons between redraws; Pause ends a chat as stopped so Continue works.
+- Tag search (`search_catalog` tags/match/plurals, `catalog_tags`); a new picture named like a Catalog picture of the same kind is refused until `new_anyway`; the writer's Catalog list ranks the project's own pictures and the brief's matches first.
+- Warnings in `create_video`/`update_video` answers; `build_video` held back by a MUST FIX warning (master's server warnings) unless `anyway`; the import's "add" default for an unknown picture name now says it makes an empty card.
+- A changed drawing names the picture's variants still to change; one reminder if the chat ends without them.
+- Second commit: New chat works on the page and in the pinned chat; `ApFinalCheck` (look at drawings, read warnings before done; scene tools answer with warnings); instructions on checking and batching steps; batched trimming so prompt caches match, ids kept; lighter saving and a cached chat list.
+- Third commit (2026-12-15, the owner's review of PR #9): see history.md.
+- Waiting on the owner: merge; trying Stop on a real slow model on the Mac. Semantic search: options sent with the PR report, no pick yet.
+
 ## 2026-12-11: the repo is public on GitHub
 - Remote `origin` = https://github.com/ayanhmm/pixel-studios (branch master; up to `718a978` when it was set up, on the owner's request).
 - Commit only with the owner's approval; **never push unless he asks in that message**.

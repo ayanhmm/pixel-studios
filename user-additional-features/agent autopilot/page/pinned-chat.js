@@ -33,6 +33,7 @@
       d.dataset.sig = sig;
       const chats = (AP.st?.chats || []);
       d.innerHTML = `<div class="apd-bar"><span class="apd-ic">🤖</span><b class="apd-title">Auto-pilot</b><span class="apd-status"></span><span class="grow"></span>
+          <button type="button" class="apd-btn" id="apd-new" data-tip="New chat" aria-label="New chat">＋</button>
           <button type="button" class="apd-btn" id="apd-full" data-tip="Open the full Auto-pilot page" aria-label="Open the Auto-pilot page">⤢</button>
           <button type="button" class="apd-btn" id="apd-min" data-tip="Collapse to the bottom of the screen" aria-label="Collapse the chat">▾</button></div>
         <div class="apd-body">
@@ -40,12 +41,16 @@
           <div class="ap-log apd-log" id="apd-log"></div>
           <label class="apd-ctx" data-tip="Adds what you're looking at (the video and scene) to each message, so “fix this” knows where"><input type="checkbox" id="apd-ctx" ${DOCK.ctx ? "checked" : ""}><span>Tell it what I'm looking at</span></label>
           <div class="apd-input-row"><textarea id="apd-input" rows="2" placeholder="Message Auto-pilot…" aria-label="Message"></textarea>
-            <div class="apd-btns"><button type="button" class="apd-btn stop" id="apd-stop" data-tip="Stop after the step under way" aria-label="Stop" hidden>■</button><button type="button" class="apd-btn send" id="apd-send" data-tip="Send (Enter)" aria-label="Send">➤</button></div></div></div>`;
+            <div class="apd-btns"><button type="button" class="apd-btn stop" id="apd-stop" data-tip="Stop now" aria-label="Stop" hidden>■</button><button type="button" class="apd-btn" id="apd-cont" data-tip="Go on from where it stopped" aria-label="Continue" hidden>↻</button><button type="button" class="apd-btn send" id="apd-send" data-tip="Send (Enter)" aria-label="Send">➤</button></div></div></div>`;
       $("#apd-min").onclick = () => { DOCK.open = false; saveDock(); drawDock(); };
       $("#apd-full").onclick = () => { go("autopilot", AP.cid || ""); };
-      $("#apd-chat").onchange = (e) => { openChat(e.target.value); };
+      $("#apd-new").onclick = () => newChat();
+      $("#apd-chat").onchange = (e) => { if (e.target.value) openChat(e.target.value); else newChat(); };
       $("#apd-ctx").onchange = (e) => { DOCK.ctx = e.target.checked; saveDock(); };
-      $("#apd-stop").onclick = () => apAct("stop");
+      // (review 2026-12-15 #8) the button stays Stopping… until the studio answers (AP.stopAsked), and comes back if it fails
+      $("#apd-stop").onclick = () => { const b = $("#apd-stop"); if (b.disabled) return; const cid = AP.cid; AP.stopAsked = cid; b.disabled = true; b.dataset.tip = "Stopping…";
+        apAct("stop").then((ok) => { if (!ok && AP.stopAsked === cid) { AP.stopAsked = ""; drawDock(); } }); };
+      $("#apd-cont").onclick = () => { $("#apd-cont").disabled = true; apAct("continue").then(() => { $("#apd-cont") && ($("#apd-cont").disabled = false); }); };
       const inp = $("#apd-input"); inp.value = AP.draft || "";
       inp.oninput = () => { AP.draft = inp.value; setDraft(inp.value); };
       inp.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); dockSend(); } };
@@ -54,7 +59,10 @@
     }
     $(".apd-status", d).innerHTML = status;
     $(".apd-title", d).textContent = c?.title || "Auto-pilot";
-    $("#apd-stop") && ($("#apd-stop").hidden = !working);
+    if (!working && AP.stopAsked === AP.cid) AP.stopAsked = "";
+    const stopping = !!(working && (c?.stopping || AP.stopAsked === AP.cid));
+    $("#apd-stop") && ($("#apd-stop").hidden = !working, $("#apd-stop").disabled = stopping, $("#apd-stop").dataset.tip = stopping ? "Stopping…" : "Stop now");
+    $("#apd-cont") && ($("#apd-cont").hidden = !(c && !working && ["stopped", "failed"].includes(c.state)));
     $("#apd-send") && ($("#apd-send").disabled = !!working);
     const lg = $("#apd-log"); if (!lg) return;
     const atEnd = lg.dataset.fresh === "1" || lg.scrollHeight - lg.scrollTop - lg.clientHeight < 40;
