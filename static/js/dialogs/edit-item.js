@@ -55,9 +55,11 @@ function mediaEdit(kind, id, tab) {
   if ($(".mv-box, .p3mv", root)) wireMovesFor($(".me-pane[data-mp=moves]", root), x);
   if (canVar) wireVariantsPanel($(".me-pane[data-mp=variants]", root), x, root);
   $(".me-credit", root)?.addEventListener("click", () => copyToast(x.credit, "Credit copied"));
-  // (2026-12-12, owner) 3D characters get an Edit like drawings: both open their maker from the Details tab
-  $(".me-edit3d", root)?.addEventListener("click", () => { const mk = needAddOn("3d-characters"); if (!mk) return; MODAL.dirty = false; m.close(); setTimeout(() => mk.build({ image: x }), 0); });
-  $(".me-desk", root)?.addEventListener("click", () => { const desk = needAddOn("drawing-desk"); if (!desk) return; MODAL.dirty = false; m.close(); setTimeout(() => desk.drawBoard(deskModeOf(x), { edit: x }), 0); });
+  // (2026-12-12, owner) 3D characters get an Edit like drawings: both open their maker from the Details tab. The maker
+  // takes the place of this pop-up, so changes not saved here are asked about first, not dropped without a word
+  const leave = () => !MODAL.dirty || confirm("Your changes here aren't saved. Open the maker and leave them?");
+  $(".me-edit3d", root)?.addEventListener("click", () => { const mk = needAddOn("3d-characters"); if (!mk || !leave()) return; MODAL.dirty = false; m.close(); setTimeout(() => mk.build({ image: x }), 0); });
+  $(".me-desk", root)?.addEventListener("click", () => { const desk = needAddOn("drawing-desk"); if (!desk || !leave()) return; MODAL.dirty = false; m.close(); setTimeout(() => desk.drawBoard(deskModeOf(x), { edit: x }), 0); });
   $(".me-del", root).onclick = async () => {
     if (!confirm(`Delete “${x.name}”? It moves to Recently deleted (⚙ ▾), where you can restore it.`)) return;
     const r = await fetch(`/api/${kind}/${id}`, { method: "DELETE" }), d = await r.json().catch(() => ({}));

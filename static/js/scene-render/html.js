@@ -112,6 +112,15 @@ function rigSvg(code, prefix, align = "xMidYMax meet") {
   }));
   scopeSvgStyles(doc, svg, prefix, ids);
   doc.querySelectorAll(`[id^="${prefix}-ps-"]`).forEach((el) => {
+    // (2026-12-12, review of the lip sync fallback) a part's movements set its CSS transform, which takes the place of a
+    // transform the drawing gave the part itself, so the part jumped while it moved: that transform goes one level in,
+    // onto a group of the part's insides (a single shape: into a group around it), and the moves add to it
+    const own = el.getAttribute("transform");
+    if (own) {
+      const g = doc.createElementNS("http://www.w3.org/2000/svg", "g");
+      if (el.localName === "g") { g.setAttribute("transform", own); while (el.firstChild) g.appendChild(el.firstChild); el.removeAttribute("transform"); el.appendChild(g); }
+      else { el.replaceWith(g); g.appendChild(el); ["id", "class", "data-pivot", "style"].forEach((a) => { if (el.hasAttribute(a)) { g.setAttribute(a, el.getAttribute(a)); el.removeAttribute(a); } }); el = g; }
+    }
     const part = el.id.slice(prefix.length + 4);
     parts.push(part);
     el.classList.add(`p-${part}`);

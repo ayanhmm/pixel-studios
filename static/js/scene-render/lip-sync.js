@@ -57,7 +57,8 @@ function lipSyncAnims(cues, parts, rest, D, kf, id) {
 // (2026-12-12, owner: lip sync is on by default, and a 2D character without its own mouth shapes gets default ones) A
 // drawing without lip-sync layers shows each shape with its own mouth: the open mouth squashed or stretched about its
 // middle (nearly shut for B and G, wide for D, round and narrow for E and F), the rest mouth for A and X. A drawing with
-// only a rest mouth stretches that one instead. [width, height] of the open mouth for each shape; null: the rest mouth.
+// only a rest mouth stretches that one instead, to at most 1.5 times its height. [width, height] of the open mouth for
+// each shape; null: the rest mouth. (A transform the drawing gave the mouth itself is kept: rigSvg moves it one level in.)
 const LIP_FALLBACK = { A: null, B: [0.95, 0.4], C: [1, 0.7], D: [1.08, 1], E: [0.82, 0.8], F: [0.6, 0.62], G: [1, 0.28], H: [0.95, 0.55], X: null };
 
 /** The CSS animations of those default shapes: {layer: animation}, like lipSyncAnims; {} when the drawing has no mouth. */
@@ -76,6 +77,6 @@ function lipFallbackAnims(cues, parts, rest, D, kf, id) {
   if (open) {
     anim(open, 0, (s) => { const f = LIP_FALLBACK[s]; return f ? `opacity:1;transform:scale(${f[0]},${f[1]})` : "opacity:0;transform:scale(1,1)"; });
     if (rest && rest !== open) anim(rest, 1, (s) => `opacity:${LIP_FALLBACK[s] ? 0 : 1}`);
-  } else anim(rest, 0, (s) => { const f = LIP_FALLBACK[s]; return `transform:scale(${f ? f[0] : 1},${f ? (1 + f[1] * 1.2).toFixed(2) : 1})`; });
+  } else anim(rest, 0, (s) => { const f = LIP_FALLBACK[s]; return `transform:scale(${f ? f[0] : 1},${f ? (1 + f[1] * 0.5).toFixed(2) : 1})`; });
   return out;
 }

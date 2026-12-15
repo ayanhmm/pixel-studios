@@ -4,7 +4,9 @@
 - Tests `publishing_addon` and `watermarks_addon` no longer copy an add-on's `user-data/` (an open Chrome profile there has links to nothing, like `RunningChromeVersion`); copies skip links to nothing.
 - 🏷 Filter by tag takes several tags (a list shows what has all of them).
 - The error box no longer stays as an invisible layer catching clicks after it fades (alerts' ✕ and the top tabs stopped working until a reload).
-- Lip sync is on by default (the owner's exception to the opt-in rule, rules.md); default mouth shapes for drawings without the nine lip-sync mouths; a 3D model without mouth shapes drops its jaw.
+- Lip sync is on by default (the owner's exception to the opt-in rule, rules.md); default mouth shapes for drawings without the nine lip-sync mouths; a 3D model without mouth shapes drops its jaw (with lip sync only).
+- **Older videos change:** a saved video or template that never set `lipsync` now renders with lip sync, in the page and in Compile (nothing is rewritten in the saved files). To keep the old open-and-shut mouth, set Lip sync: Off on the template's cast or on the scene's Pictures.
+- After the owner's review of PR #8: the 3D jaw opens about a hinge worked out from the jaw bone itself (any rig), only with lip sync; a drawing's own `transform` on a part is kept while it moves (rigSvg moves it one group in); a rest mouth stretches to at most 1.5 times its height; ✎ Edit's Edit buttons ask before leaving unsaved Details changes; two-tag uploads and the 13-tag refusal have a test.
 - 3D characters built in the maker have 🧍 Edit character in ✎ Edit (Details), like 🎨 Edit drawing.
 - To check on the Mac: the page checks (needs Chrome), a render with lip sync, the error box and tabs after an error.
 

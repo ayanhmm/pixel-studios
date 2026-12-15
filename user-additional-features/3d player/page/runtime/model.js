@@ -122,10 +122,13 @@
     // (2026-12-11, owner) lip sync: how open and how round the lips are for each of the nine mouth shapes (Rhubarb's A to
     // H, X at rest), eased into over 60 ms from the shape before; round uses a pucker shape, else the studio's f-mouth-pursing
     const LIP_OPEN = { A: 0, B: 0.12, C: 0.45, D: 0.85, E: 0.5, F: 0.25, G: 0.1, H: 0.35, X: 0 }, LIP_ROUND = { E: 0.45, F: 1 };
-    // (2026-12-12, Ayan: lip sync on by default) a model with no mouth-open face shape opens its jaw bone instead, if it has
-    // one (turned down about its joint, up to 14°), so its mouth still moves with the sounds
-    const jaw = bones.find((b) => /jaw/i.test(b.name) && !/end|tip|_end$/i.test(b.name)), JAW_AXIS = new THREE.Vector3(1, 0, 0);
-    const openMouth = (v) => { if (face.mouth?.length) setMorph(face.mouth, v); else if (jaw && v > 0) turnBone(jaw, JAW_AXIS, 14 * Math.min(1, v)); };
+    // (2026-12-12, owner: lip sync on by default) with lip sync, a model with no mouth-open face shape opens its jaw bone
+    // instead, if it has one, so its mouth still moves with the sounds. The hinge is worked out from the jaw bone itself
+    // (across the line from its joint to its tip, the way that moves the tip down, or forward for a jaw that points down),
+    // so a rig whose bones point another way still opens its jaw downwards. Without lip sync nothing changes: the old
+    // open-and-shut flap uses the mouth-open shape only.
+    const jaw = bones.find((b) => /jaw/i.test(b.name) && !/end|tip|_end$/i.test(b.name)), jawHinge = jaw ? p3JawHinge(THREE, jaw) : null;
+    const openMouth = (v) => { if (face.mouth?.length) setMorph(face.mouth, v); else if (jawHinge && v > 0) turnBone(jaw, jawHinge, 14 * Math.min(1, v)); };
     const lipShape = (dt, cues) => {
       let k = 0;
       for (let j = 0; j < cues.length; j++) if ((Number(cues[j].at) || 0) <= dt) k = j;
@@ -242,7 +245,7 @@
       for (const w of state.said) if (t >= w.start && t <= w.end) {
         if (Array.isArray(w.mouth) && w.mouth.length) lipShape(t - w.start, w.mouth);   // (2026-12-11, owner) lip sync: the shape of each sound
         else { const n = Math.floor((t - w.start) * 7), f = ((t - w.start) * 7) % 1;
-          openMouth((0.25 + 0.75 * hash(n + Math.round(w.start * 100))) * Math.sin(f * Math.PI)); }
+          setMorph(face.mouth, (0.25 + 0.75 * hash(n + Math.round(w.start * 100))) * Math.sin(f * Math.PI)); }
         // (2026-12-03) a slow, soft nod with the words, not a 7-a-second shake: the models have no mouth shapes to show syllables
         if (joints.head) turn(joints.head, X, -1.5 * (0.5 - 0.5 * Math.cos(2 * Math.PI * 2.4 * (t - w.start))) * (0.5 + 0.5 * hash(Math.floor((t - w.start) * 2))));
       }
@@ -310,4 +313,21 @@
     api.seek(0);
     return api;
   };
+
+  // (2026-12-12) The axis a jaw bone opens about, in world space: across the line from its joint to its tip (its first child
+  // bone, else its own +Y, where three.js bones point), signed so that turning by a positive angle moves the tip down, or
+  // forward (+Z) when the jaw itself points down. Null when the bone has no length to go by. THREE: the loaded three.js.
+  function p3JawHinge(THREE, jaw) {
+    jaw.updateWorldMatrix(true, true);
+    const at = new THREE.Vector3().setFromMatrixPosition(jaw.matrixWorld), kid = jaw.children.find((c) => c.isBone);
+    const tip = kid ? new THREE.Vector3().setFromMatrixPosition(kid.matrixWorld) : new THREE.Vector3(0, 1, 0).applyQuaternion(jaw.getWorldQuaternion(new THREE.Quaternion())).add(at);
+    const dir = tip.sub(at);
+    if (dir.lengthSq() < 1e-12) return null;
+    dir.normalize();
+    const flat = Math.abs(dir.y) < 0.8, hinge = new THREE.Vector3().crossVectors(dir, flat ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1)).normalize();
+    const moved = dir.clone().applyAxisAngle(hinge, 0.2);
+    if (flat ? moved.y > dir.y : moved.z < dir.z) hinge.negate();
+    return hinge;
+  }
+  PS3D.jawHinge = p3JawHinge;   // for the runtime test
 })();
