@@ -48,6 +48,17 @@ public final class SceneRenderer {
         return mk.equals("render") || mk.equals("custom") ? Models.first(ModelRole.RENDER) : null;
     }
 
+    /** (2026-12-13) Whether this scene is meant to be made on this Mac (render, custom, or a local model's id as its site),
+     *  so a missing locally hosted models add-on is the reason, not an online maker. */
+    static boolean madeHere(Map<String, Object> reel, Map<String, Object> clip) {
+        Map<String, Object> eff = new LinkedHashMap<>();
+        Scenes.addEffective(eff, reel, clip);
+        String mk = U.str(eff, Keys.MAKER_EFFECTIVE);
+        if (mk.equals("render") || mk.equals("custom")) return true;
+        String sid = mk.startsWith("site:") ? mk.substring(5) : U.str(Records.project(reel), Keys.SITE);
+        return sid.startsWith("lm-");
+    }
+
     /** POST /reels/&lt;rid&gt;/clips/&lt;cid&gt;/render {html, duration, fps?, quality?}: the scene (HTML and CSS animations,
      *  as the page builds it from its template, or any scene an agent wrote) is sent to the clip's local renderer at the
      *  project's frame size, and the MP4 it gives back becomes the clip's video (cropped and probed like any other).
@@ -61,7 +72,7 @@ public final class SceneRenderer {
             clip = reel == null ? null : Records.findClip(reel, cid);
             if (clip == null) return Resp.err(404, "Clip not found");
             e = rendererFor(reel, clip);
-            if (e == null && !Models.installed()) return Resp.err(404, Models.NO_MODELS);   // (2026-12-13) scenes are rendered by a local model: the locally hosted models add-on isn't there
+            if (e == null && !Models.installed() && madeHere(reel, clip)) return Resp.err(404, Models.NO_MODELS);   // (2026-12-13) scenes are rendered by a local model: the locally hosted models add-on isn't there
             if (e == null) return Resp.err(400, "No renderer makes this scene: its maker is an online site. Pick a renderer from Connections → Video → Locally hosted in Scene → Made, or as the project's site.");
             boolean wide = "landscape".equals(Records.projectFormat(Records.project(reel)));
             w = wide ? 1920 : 1080; h = wide ? 1080 : 1920;
