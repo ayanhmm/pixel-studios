@@ -6,6 +6,7 @@ The interfaces and request records of videos.
 
 - `VideoService`: make, change and remove videos.
 - `ClipService`, `SceneService`, `ClipVideoService`: a video's list of clips, one scene, a scene's own video file.
+- `VideoWarningService`: a video's warnings.
 - `ThumbnailService`, `CaptionService`, `CaptionLibraryService`: thumbnail, captioned version, caption and hashtag library.
 - `BuildQueueService`: the build queue as the page sees it.
 - `SceneRenderService`: making a scene and its voice on this Mac.

@@ -96,3 +96,6 @@ Ground and water for Build a scene; Expressions for ＋ Add expressions) just le
 
 ## Character sheet
 On the ★ default card of a jointed character (Catalog → Images → ✎ Edit → Variants), **🎭 Sheet** adds its expressions when it has none (movable face parts inside the one drawing, no copies), makes a **Side view** variant (tag “character sheet”) if it has none, and shows the sheet: As drawn, Happy, Sad, Angry and the side view. Show a look in a scene with a face movement or a cast action. Side view is made only for the studio's own body shape (200 × 400).
+
+## Mouth shapes (lip sync)
+2026-12-16: Ready-made shapes → **Mouth shapes** (all nine at once, or each of A to H and X), and on a character's board **Mouth shapes (for lip sync) → Make all mouth shapes from this mouth**, which builds the nine from the mouth you drew. See `page/mouth-shapes/README.md`.

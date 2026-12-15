@@ -42,6 +42,7 @@ Add `data-pivot="x y"` (in the SVG's own units) to turn a part around another po
 - **3D characters:** the mouth opens as wide as each shape and rounds its lips for E and F (with a pucker shape such as `mouthPucker`, `viseme_O` or `viseme_U`, or the studio's own `f-mouth-pursing`). A model with only a mouth-open shape still opens and closes in time with the sounds, and one with no mouth shapes but a jaw bone drops its jaw for each sound (2026-12-12; with lip sync off it keeps its jaw still, as before).
 - **Turning it off:** it's on by default (the owner, 2026-12-12), for 2D and 3D characters alike. A template's cast (**Lip sync: Off**) turns it off for a character in every scene made from it; a scene's Pictures tab (**Lip sync**: As its cast says, On, Off) turns it on or off for one character in that scene. Off, its mouth only opens and closes. Videos and templates saved before 2026-12-12 that never set it now play and compile with lip sync; set Off to keep the old mouth.
 - Words not timed (no timing model) keep the old open-and-closed mouth.
+- How to draw the nine mouths, what a missing one falls back to and how to check a character: *Drawing a character that speaks (mouth shapes)* in the Catalog's SVG characters part.
 
 **Making your own:**
 1. **In the studio:** Catalog → Images → **＋** → **Build a character** (quick) or **Draw a character** (from scratch), above.

@@ -1,5 +1,8 @@
 # Status
 
+## 2026-12-15: lip sync (not committed)
+- Only a character named `talks: true` moves its mouth (2D and 3D); a word's mouth stops at the voice's last sound (`mouth_len`, `SoundEnergy`, `MouthShapes.VERSION` 3, saved cues are worked out again). Behaviour change: saved videos whose cast never said `talks` no longer talk (the old first-character rule is gone); set Talks: Yes on the speaker in the template cast or the scene's Images. Auto-pilot's writing prompt sets talks for the one speaker only. The nine `ps-mouth-a..h,x` layers are still undrawn on every character.
+
 ## 2026-12-12: six fixes in one PR (branch `fix/batch-2026-12-12`, for the owner to review)
 - Tests `publishing_addon` and `watermarks_addon` no longer copy an add-on's `user-data/` (an open Chrome profile there has links to nothing, like `RunningChromeVersion`); copies skip links to nothing.
 - 🏷 Filter by tag takes several tags (a list shows what has all of them).

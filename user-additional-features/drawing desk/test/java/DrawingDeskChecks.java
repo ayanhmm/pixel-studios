@@ -52,6 +52,7 @@ public final class DrawingDeskChecks {
         Http.Res bad = Support.get("/api/drawing-desk/shapes?pack=characters&category=Hair&names=Nope");
         check(bad.status() == 404 && bad.json().toString().contains("Ponytail"), "a wrong name gets the real names");
         compose();
+        MouthShapesChecks.run();   // (2026-12-16) the nine lip-sync mouth shapes
     }
 
     private static void compose() {

@@ -71,6 +71,7 @@ function drawBoardNow(mode = "character", opts = {}) {
   dcWireTools(b);
   dcWireSelection(b);
   dcWireLayers(b);
+  dcMouths(b);
   dcExport(b);
   dcWireTabs(b);
   b.sceneMoves = () => dcSceneMoves(b);
@@ -134,6 +135,11 @@ function dcBoardHtml(b) {
       <div class="muted dc-layer-n" style="font-size:12px;margin-top:3px"></div>
       <details class="dc-order" style="margin-top:8px"><summary>Reorder layers</summary><div class="muted" style="font-size:12px;margin:4px 0 6px">Drag a layer up to bring it to the front, down to send it back.${mode === "character" ? " The saved character keeps this order. Held items stay in their arm and face parts (eyes, mouths, brows) in the head, so they move with them: their order counts among themselves." : ""}</div><div class="dc-order-list"></div></details>
       <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small dc-addpart" data-tip="Add a part that moves (a tail, wings, ears…) as a layer of its own">＋ A movable part</button>${help(`A movable part is a layer that moves in scenes as a named part. Only parts listed in Catalog → Templates → Movable aspects with the tag “${KIND_TAG}” can be added here; add new kinds of part there first. Movements (the next tab) then move them.`)}</div>
+      ${mode === "character" ? `<details class="dc-mouths" style="margin-top:8px"><summary>Mouth shapes (for lip sync)</summary>
+        <div class="muted" style="font-size:12px;margin:4px 0 6px">The nine mouth shapes (A to H, and X at rest) show while the character talks with Lip sync on. Make them from the character's mouth, or add ready-made ones from Ready-made shapes → Mouth shapes.</div>
+        <label>Make them from</label><select class="dc-mouth-src" aria-label="Which mouth to make the shapes from"></select>
+        <button type="button" class="dc-mouth-make" style="margin-top:6px;width:100%">Make all mouth shapes from this mouth</button>
+        <div class="dc-mouth-row" hidden></div></details>` : ""}
       <div class="muted" style="font-size:12px;margin-top:6px">${esc(M.note)}</div></div></div></div>
     <div class="dc-pane" data-dcp="moves" hidden></div>
     <div class="dc-pane dc-details" data-dcp="details" hidden><div class="dc-det-grid"><div>
