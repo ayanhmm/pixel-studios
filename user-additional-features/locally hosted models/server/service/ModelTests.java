@@ -1,5 +1,6 @@
 package pixelstudios.addons.localmodels.service;
 
+import pixelstudios.ai.Embedders;
 import pixelstudios.ai.Models;
 import pixelstudios.ai.api.AiKeys;
 import pixelstudios.util.Keys;
@@ -43,6 +44,7 @@ public final class ModelTests {
                 case "timing" -> testTiming(e, body);
                 case "render" -> testRender(e);
                 case "cutout" -> testCutout(e);
+                case "embedder" -> Embedders.test(id);
                 default -> U.obj(Keys.OK, true, Keys.MESSAGE, "It answers " + (U.str(e, Keys.TYPE).equals("page") ? U.str(e, AiKeys.PAGE_PATH) : U.str(e, AiKeys.HEALTH)) + ".");
             };
         } catch (Exception ex) {

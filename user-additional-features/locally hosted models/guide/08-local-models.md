@@ -30,6 +30,7 @@ Every model is reached at `http://127.0.0.1:<its port>` and answers the same way
 | **Renderer** | `POST /render` | JSON `{"html", "width", "height", "fps", "duration", "files"?}`: the scene's HTML and CSS animations; `files` names videos it plays (`{"bg-0.mp4": "/path/on/this/Mac.mp4"}`), to copy next to it | the video (`video/mp4`) |
 | **Background remover** | `POST /cutout` (`?crop=1` trims to the subject) | the picture's bytes as the body (JPEG, PNG, HEIC, WebP…) | a PNG of the subject on a see-through background (`image/png`); `422` when it finds no subject |
 | **Image maker** | `POST /generate` | JSON `{"prompt", "width", "height"}` | a picture (`image/png`), or JSON `{"images": [base64 PNG, …]}` (the first is used); Generate uses it |
+| **Embedder** | `POST /embed` | JSON `{"texts": ["…", …]}` (up to 32 at a time) | JSON `{"vectors": [[number, …], …]}`, one list of numbers a text, all the same length; texts that mean the same thing come out close. Semantic search uses it (Connections → AI agents → Semantic index); no embedder ships with the studio yet |
 | Music maker, Other | `GET /health` | | for later roles; added and checked the same way |
 
 A model can also be a **web page** of its own (for example a local image tool with its own screen). Then the studio starts it, and **Open ↗** opens its page.
@@ -66,7 +67,7 @@ user-data/models/goonj-voice/
 
 | Field | Meaning |
 |---|---|
-| `role` | `voice`, `timing`, `render`, `image`, `music` or `other` |
+| `role` | `voice`, `timing`, `render`, `image`, `music`, `embedder` or `other` |
 | `type` | `service` (answers the role's address) or `page` (has a web page; add `"page_path": "/"`) |
 | `start` | The command that starts it, run inside its folder. `{port}` is replaced with its port, and `{folder}` with its folder (also in `$PS_FOLDER`), which works inside quotes too, as in `"{folder}/venv/bin/python" serve.py`. Leave it empty if you start it yourself. |
 | `port` | Its port on `127.0.0.1` (1024–65535), fixed and yours to choose. If something else is using it, the card says so: change it here. |

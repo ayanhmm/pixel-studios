@@ -7,6 +7,7 @@ A folder taken away takes its tools with it: Auto-pilot isn't offered them, and 
 ## Classes
 
 - `ApReadingTools`: its tools (`ApTools.Part`).
+- `ApMeaningSearch`: search_catalog by meaning, through the studio's own Catalog search (by words when that can't).
 
 ## Depends on
 

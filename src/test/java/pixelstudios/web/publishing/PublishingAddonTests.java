@@ -71,7 +71,7 @@ final class PublishingAddonTests {
         ok("/api/reels/" + rid2 + "/publish/instagram/" + ig + "/schedule", J.obj("at", Pub.iso(OffsetDateTime.now().plusHours(2))));
         String folder = reel(rid).str("folder"), folder2 = reel(rid2).str("folder");
         Path seed = ctx.tmp().resolve("publishing-seed");
-        Variants.copyTree(ctx.data, seed, "versions", "bin", "exports", "*.tmp");
+        Variants.copyTree(ctx.data, seed, "versions", "bin", "exports", "models", "semantic-index", "*.tmp");
         for (String x : List.of(rid, rid2)) Api.delete("/api/reels/" + x);
         Api.delete("/api/projects/" + pid);
         Api.delete("/api/accounts/instagram/" + ig);

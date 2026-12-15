@@ -14,6 +14,7 @@ const ADDON_INFO = {
   "locally-hosted-models": { name: "Locally hosted models", folder: "locally hosted models", what: "add tools and models that run on this Mac (voices, word timing, a scene renderer, picture makers, scorers, background removers) to Connections, start, stop and test them, and use the hosts that come with the app" },
   "motion-effects": { name: "Motion effects", folder: "motion effects", what: "letters that come in one by one, lines drawn on like a pen, shapes that melt into other shapes, and curves that text and cast members travel along, picked in a block's Settings tab" },
   "film-editor": { name: "Film editor", folder: "film editor", what: "edit a finished video on a timeline (post production): trim, split, move, fade and speed up its scenes, voices, sound effects and music, then export it as the Final video" },
+  "semantic-search": { name: "Semantic search", folder: "semantic search", what: "search the Catalog by what things mean, not only by the words in their names (“rain on a roof” finds a sound named “storm patter”), through an embedder chosen in Connections → AI agents → Semantic index; Auto-pilot's Catalog search uses it too" },
 };
 const addOn = (id) => ADDONS[id] || null;
 // (2026-12-09, owner: an add-on's screens and connections live in the add-on) what an add-on's page part adds to the
@@ -27,9 +28,11 @@ function addOnPage(id, { label, icon, render }) {
   addOnReparse();
 }
 // [group, label, icon, [[page, address, label, kind, medium, icon, {render(), list()}]]]: list() gives the cards counted on its tabs
+// A group the studio already has (2026-12-13: AI agents, which the studio lists itself for its Semantic index tab) gets
+// the add-on's sections in front of its own.
 function addOnConnGroup([g, gl, gic, subs]) {
-  if (CONN_GROUPS.some(([x]) => x === g)) return;
-  CONN_GROUPS.push([g, gl, gic, subs]);
+  const had = CONN_GROUPS.find(([x]) => x === g);
+  if (had) { if (subs.some(([pg]) => CONN_PAGE[pg])) return; had[3].unshift(...subs); } else CONN_GROUPS.push([g, gl, gic, subs]);
   for (const [pg, sub, l, kind, medium, ic, fns = {}] of subs) {
     CONN_PAGE[pg] = { group: g, groupLabel: gl, groupIcon: gic, sub, label: l, kind, medium, icon: ic, render: fns.render, list: fns.list };
     CONN_ADDR[pg] = `${g}/${sub}`; ADDR_CONN[`${g}/${sub}`] = pg;

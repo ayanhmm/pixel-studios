@@ -207,12 +207,12 @@ public final class LocalModels {
 
     /** Each locally hosted entry with a role that makes something, as a site of its Connections kind, so every place that
      *  picks a site (a project's site, who makes scenes, caption, audio and image sites) can pick it too. The id is the
-     *  entry's id; "local": true marks it. Role "other" isn't offered anywhere. */
+     *  entry's id; "local": true marks it. Roles "other" and "embedder" aren't offered anywhere. */
     public static Map<String, Map<String, Object>> asSites() {
         Map<String, Map<String, Object>> out = new LinkedHashMap<>();
         synchronized (Store.LOCK) {
             for (Map<String, Object> e : ALL.values()) {
-                if (U.str(e, Keys.ROLE).equals("other")) continue;
+                if (List.of(ModelRole.OTHER.id, ModelRole.EMBEDDER.id).contains(U.str(e, Keys.ROLE))) continue;   // an embedder makes nothing: the studio asks it to search by meaning
                 String id = U.str(e, Keys.ID);
                 String page = U.str(e, Keys.TYPE).equals("page") ? U.str(e, AiKeys.PAGE_PATH) : "/";
                 out.put(id, U.obj(Keys.ID, id, Keys.NAME, U.str(e, Keys.NAME), Keys.URL, "http://127.0.0.1:" + (long) U.num(e, Keys.PORT) + (page.isEmpty() ? "/" : page),

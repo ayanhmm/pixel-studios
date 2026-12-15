@@ -19,7 +19,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -32,7 +31,7 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
         new ApTools.Tool("studio_overview", "reading", "The studio now: each project (id, name, topic, its site, voices) and its videos (id, title, stage, scene count), and how much is in the Catalog. Start here.", ApTools.schema()),
         new ApTools.Tool("open_video", "reading", "One video as its whole video document (the JSON the importer takes). Long: pass part to read the rest.", ApTools.schema("video_id", "string", "The video's id", true, "part", "integer", "Which part of a long answer (1, 2…)", false)),
         new ApTools.Tool("open_project", "reading", "One project's settings, voices, images (cards), videos, and its own instructions and creation style (project_instructions: follow them for this project; where they differ from the owner's general instructions, the project's win).", ApTools.schema("project_id", "string", "The project's id", true)),
-        new ApTools.Tool("search_catalog", "reading", "Search the Catalog (images: characters, places, things, with variants; audio; videos) by words and/or tags, best match first. Do this before drawing, generating or saving anything new: search by the thing's name and by its kind of tags (catalog_tags lists every tag), and look at a found picture (look_at_picture) before you rely on it matching what was asked; when the owner asks for a new one, make it. Words match whole words (plurals too) in names, tags, descriptions, aliases and variants; tags must all match.", ApTools.schema("query", "string", "Words to look for (optional when tags are given)", false, "tags", "array", "Tags the item must all have (whole tags, for example [\"character\", \"rigged\"]); catalog_tags lists them", false, "match", "string", "any (default: an item matching any word counts, best first) or all (every word must match)", false, "kind", "string", "images, audio or videos (all when left out)", false, "video_id", "string", "A video: each picture then says whether it is a card of that video or its project, with the card id a scene's images take", false)),
+        new ApTools.Tool("search_catalog", "reading", "Search the Catalog (images: characters, places, things, with variants; audio; videos) by words and/or tags, best match first. Do this before drawing, generating or saving anything new: search by the thing's name and by its kind of tags (catalog_tags lists every tag), and look at a found picture (look_at_picture) before you rely on it matching what was asked; when the owner asks for a new one, make it. Words match whole words (plurals too) in names, tags, descriptions, aliases and variants; tags must all match. With search by meaning on (and match not all), plain descriptions work too (\"a sound of rain on a roof\"): the closest come first (match: 0 to 1) and close matches are marked: use a close one rather than make a near copy.", ApTools.schema("query", "string", "Words to look for (optional when tags are given)", false, "tags", "array", "Tags the item must all have (whole tags, for example [\"character\", \"rigged\"]); catalog_tags lists them", false, "match", "string", "any (default: an item matching any word counts, best first) or all (every word must match)", false, "kind", "string", "images, audio or videos (all when left out)", false, "video_id", "string", "A video: each picture then says whether it is a card of that video or its project, with the card id a scene's images take", false)),
         new ApTools.Tool("catalog_tags", "reading", "Every tag used in the Catalog with how many items have it (images, audio or videos), most used first: pick tags here for search_catalog.", ApTools.schema("kind", "string", "images, audio or videos (all when left out)", false)),
         new ApTools.Tool("list_scorers", "reading", "The scorers that can give a Catalog item an accuracy score (how well the file matches its words): models on this Mac (score_catalog_item runs them) and scoring websites (the owner runs those and gives you their answer).", ApTools.schema()),
         new ApTools.Tool("accuracy_scores", "reading", "All the accuracy scores kept for one Catalog item (newest first, at most 10): who scored it, when, the score and the scorer's answer.", ApTools.schema("kind", "string", "images, audio or videos", true, "id", "string", "The item's id", true)),
@@ -179,20 +178,28 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
         List<String> words = ApCatalogMatch.words(query);
         if (words.isEmpty() && tags.isEmpty()) return ApTools.Out.err("Give words (query), tags, or both. catalog_tags lists the tags.");
         boolean all = "all".equals(match);
+        // (2026-12-13) by meaning when the studio can (not with match all, which asks for every word); else by words
+        Map<String, List<Map<String, Object>>> meaning = all ? null : ApMeaningSearch.ranked(query, kind);
         Map<String, Object> st = U.map(ApTools.api("GET", null, "state").body());
+        if (meaning != null && ApMeaningSearch.none(meaning, st, kinds(kind), tags)) meaning = null;   // nothing close has the tags: by words
         Map<String, Object> out = new LinkedHashMap<>();
         for (String k : kinds(kind)) {
             List<Object> hits = new ArrayList<>();
             List<Map<String, Object>> ranked = new ArrayList<>();
-            for (Map<String, Object> x : U.maps(st.get(k))) {
-                if (U.truthy(x, Keys.HIDDEN) || !ApCatalogMatch.hasTags(x, tags)) continue;
-                if (!words.isEmpty() && (all ? ApCatalogMatch.hits(x, words) < words.size() : ApCatalogMatch.score(x, words) == 0)) continue;
-                ranked.add(x);
+            if (meaning != null) {
+                for (Map<String, Object> x : ApMeaningSearch.items(meaning.getOrDefault(k, List.of()), U.maps(st.get(k)))) if (ApCatalogMatch.hasTags(x, tags)) ranked.add(x);
+            } else {
+                for (Map<String, Object> x : U.maps(st.get(k))) {
+                    if (U.truthy(x, Keys.HIDDEN) || !ApCatalogMatch.hasTags(x, tags)) continue;
+                    if (!words.isEmpty() && (all ? ApCatalogMatch.hits(x, words) < words.size() : ApCatalogMatch.score(x, words) == 0)) continue;
+                    ranked.add(x);
+                }
+                ranked.sort((p, q) -> ApCatalogMatch.score(q, words) - ApCatalogMatch.score(p, words));
             }
-            ranked.sort((p, q) -> ApCatalogMatch.score(q, words) - ApCatalogMatch.score(p, words));
             for (Map<String, Object> x : ranked) {
                 // (2026-12-09, found testing) the movable parts themselves (what movements can move), 3D models marked; no empty fields
                 Map<String, Object> h = new java.util.LinkedHashMap<>(U.obj(Keys.ID, U.str(x, Keys.ID), Keys.NAME, U.str(x, Keys.NAME)));
+                if (meaning != null) ApMeaningSearch.mark(h, meaning.get(k));
                 if (!U.str(x, Keys.DESCRIPTION).isBlank()) h.put(Keys.DESCRIPTION, U.cut(U.str(x, Keys.DESCRIPTION), 200));
                 if (!U.list(x.get(Keys.TAGS)).isEmpty()) h.put(Keys.TAGS, x.get(Keys.TAGS));
                 if (!U.list(x.get(Keys.RIG)).isEmpty()) h.put(AutopilotKeys.MOVABLE_PARTS, x.get(Keys.RIG));
@@ -219,7 +226,7 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
             return ApTools.Out.ok("Nothing in the Catalog matches “" + query + "”" + (tags.isEmpty() ? "" : " tagged " + tags) + (kind.isBlank() ? "" : " (" + kind + ")")
                     + (tags.isEmpty() ? "" : ". Tags must match whole tags: catalog_tags lists them; try fewer tags")
                     + ". The Catalog holds pictures, sounds and videos only: projects and their videos are in studio_overview and open_project. Try other words, or make it new.");
-        return ApTools.Out.ok(ApTools.part(ApTools.json(out), Map.of()));
+        return ApTools.Out.ok((meaning != null ? ApMeaningSearch.header(out) : "") + ApTools.part(ApTools.json(out), Map.of()));
     }
 
     /** (2026-12-12) every tag in the Catalog with its count, most used first. */

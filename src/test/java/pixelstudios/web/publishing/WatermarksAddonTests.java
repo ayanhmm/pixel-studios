@@ -55,7 +55,7 @@ final class WatermarksAddonTests {
         check(!ex.has("warning"), ex);
 
         Path data = ctx.tmp().resolve("watermarks-data");
-        Variants.copyTree(ctx.data, data, "versions", "bin", "exports", "*.tmp");
+        Variants.copyTree(ctx.data, data, "versions", "bin", "exports", "models", "semantic-index", "*.tmp");
         for (String x : List.of(m, pl)) Api.delete("/api/reels/" + x);
         Api.delete("/api/projects/" + pid);
         for (String w : List.of(mark, waiting)) Api.delete("/api/watermarks/" + w);

@@ -168,6 +168,7 @@ function wireImageLibrary() {
   const again = () => { delete PG.img; renderPage(); lazyMedia(); };
   wireTagFilter("img", again);
   wireSearch("img", again);
+  wireMeaning("img", again);
   wirePageBars($("#img-lib"), () => {   // another page: the shown pictures are let go first
     $$("#img-lib .img-item img").forEach((im) => { im.removeAttribute("src"); im.removeAttribute("data-src"); });
     renderPage();

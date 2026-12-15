@@ -4,7 +4,7 @@ Finds the installed add-ons and lets them add routes and features. The core reac
 
 ## Classes
 
-- `AddOns`: finds each `addon.json`, creates its server class, and holds the interfaces add-ons implement.
+- `AddOns`: finds each `addon.json`, creates its server class, and holds the interfaces add-ons implement. `AddOns.Meaning` is the search by meaning the semantic search add-on gives.
 - `AddOnData`: what the installed add-ons add to the studio (files, fields, movements, poses and settings).
 
 ## Depends on

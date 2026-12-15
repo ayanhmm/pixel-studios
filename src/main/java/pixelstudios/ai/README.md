@@ -8,7 +8,8 @@ Talks to AI models and tools, and holds what is made with their help: pictures f
 - `CardGenerationImpl`: what the Catalog asks of `Generate`.
 - `Cutout`: remove a picture's background.
 - `Scores`: how well a picture, sound or video matches its description.
-- `ModelRole`: the kinds of model (voice, timing, render, image, score, cutout…) and what each is asked; add a role (such as embed) here.
+- `Embedders`: the embedder role's question (texts in, numbers out: `POST /embed`), asked through `Models`, and its Test.
+- `ModelRole`: the kinds of model (voice, timing, render, image, score, cutout…) and what each is asked; add a role here.
 - `Models`: the common way to ask a model running on this Mac: find one for a role, ask it, mark it used. The models themselves are the locally hosted models add-on (`user-additional-features/locally hosted models/`, reached through `AddOns.ModelHost`); without it `Models` says "Locally hosted models cannot connect. Ask the administrator." (`NO_MODELS`).
 - `Ideas`: the Idea Board's notes.
 - `IdeaFilesImpl`: where an idea's record is, for other features (`api.IdeaFiles`).

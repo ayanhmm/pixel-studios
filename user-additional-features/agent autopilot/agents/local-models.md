@@ -18,6 +18,7 @@ Pixel Studios ships with **no models**. The owner adds tools and models that run
 | `cutout` | `POST /cutout` (`?crop=1` trims to the subject) | raw picture bytes as the body (JPEG, PNG, HEIC, WebP) | `image/png`, the subject on a see-through background; `422` JSON `{error}` when there's no subject |
 | `render` | `POST /render` | JSON `{"html", "width", "height", "fps", "duration", "files"?}`; `html` is the scene's HTML and CSS animations (or a full HyperFrames composition); `files` = `{"bg-0.mp4": "/absolute/path.mp4"}`, videos the scene plays (a background video), to be copied next to the scene before rendering | `video/mp4` bytes |
 | `image` | `POST /generate` | JSON `{"prompt", "width", "height"}` | `image/png`, or JSON `{"images": [base64 PNG…]}` (Generate uses the first) |
+| `embedder` | `POST /embed` | JSON `{"texts": ["…", …]}` (at most 32 a call) | JSON `{"vectors": [[numbers…], …]}`: one vector per text, all the same length, texts that mean alike giving vectors that point alike. Shown in Connections → AI agents → Semantic index; the semantic search add-on uses it (2026-12-13) |
 | `music`, `other` | `GET /health` | | (later roles) |
 
 **A model's folder** (normally `user-data/models/<name>/`; the owner may name another) holds the model files, its own packages (`.venv/` or `node_modules/`), a host (`serve.py` or `serve.js`) and `pixel-host.json`:

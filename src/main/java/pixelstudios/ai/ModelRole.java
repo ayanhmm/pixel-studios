@@ -25,6 +25,9 @@ public enum ModelRole {
     SCORE("score", "/score", "scoring"),
     /** POST /cutout, the picture as the body → a PNG on a see-through background (422: no subject). */
     CUTOUT("cutout", "/cutout", "background-removal"),
+    /** POST /embed {texts: ["…"]} → {vectors: [[…], …]}, one per text, all one length (2026-12-13: the semantic search
+     *  add-on asks it through {@link Embedders}; shown in AI agents → Semantic index, offered as no site). */
+    EMBEDDER("embedder", "/embed", "semantic-index"),
     /** Anything else (shown in Video, offered nowhere). */
     OTHER("other", "", "video");
 
