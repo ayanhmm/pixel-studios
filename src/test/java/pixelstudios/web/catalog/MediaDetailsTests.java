@@ -31,6 +31,10 @@ final class MediaDetailsTests {
         Media.ffmpeg("-f", "lavfi", "-i", "color=c=green:s=200x150", "-frames:v", "1", pic);
         J im = Api.okRaw("/api/images/upload?name=Green%20field", pic);
         String iid = im.str("id"), one = "/api/images/" + iid;
+        // (2026-12-12) several tags picked in the filter go with an upload as the page sends them ("a, b"); 13 are refused
+        J tagged = Api.okRaw("/api/images/upload?name=Two%20tags&tags=" + java.net.URLEncoder.encode("night, Old Town", java.nio.charset.StandardCharsets.UTF_8), pic);
+        check(tagged.get("tags").is(J.arr("night", "old town")), tagged);
+        check(Calls.upload("/api/images/upload?name=Many&tags=" + String.join(",", IntStream.range(0, 13).mapToObj(i -> "t" + i).toList()), Text.bytes(pic), "m.jpg").status() == 400);
         for (J bad : J.arr(J.obj("description", "x".repeat(2001)), J.obj("aliases", J.arr("y".repeat(101))),
                 J.obj("aliases", IntStream.range(0, 31).mapToObj(i -> "a" + i).toList()), J.obj("source", "z".repeat(121))))
             check(Calls.post(one, bad) == 400, bad);

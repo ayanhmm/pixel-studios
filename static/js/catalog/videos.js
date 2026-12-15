@@ -14,9 +14,9 @@ const qualitySelect = (cls, val, tip) => `<select class="${cls}" style="width:au
 const spanFields = (cls) => `<span class="row" style="gap:4px;font-size:12px" data-tip="Keep only part of it (empty = from the start, all of it). Shorter is smaller: a scene's background loops anyway."><span class="muted">From</span><input type="number" class="${cls}-start" min="0" step="0.5" value="${esc(VQ.start)}" placeholder="0" style="width:64px"><span class="muted">s, keep</span><input type="number" class="${cls}-len" min="0" max="600" step="0.5" value="${esc(VQ.length)}" placeholder="all" style="width:64px"><span class="muted">s</span></span>`;
 function videoLibrary() {
   const vtab = mTab("videos"), every = (S.videos || []).filter((x) => inMTab("videos", vtab, x)), hiddenN = every.filter((x) => x.hidden).length, all = SHOW_HIDDEN_VID ? every : every.filter((x) => !x.hidden), tf = tagFilter("vid", all, vidTagsOf);
-  const shown = tf.list.filter((x) => matches("vid", [mediaText(x), ...vidTagsOf(x)].join(" ")));
+  const shown = byMeaning("vid", tf.list) || tf.list.filter((x) => matches("vid", [mediaText(x), ...vidTagsOf(x)].join(" ")));
   const item = (x) => `<figure class="img-item vid-item ${x.hidden ? "is-hidden" : ""}" data-vid="${esc(x.id)}"><div class="vid-pic">${vidPoster(x) ? `<img data-src="${esc(vidPoster(x))}" alt="">` : ""}<span class="vid-len">${secs(x.duration)} s</span></div>
-      <figcaption><span class="im-nm" data-tip="${esc(x.name)}">${esc(x.name)}</span>
+      <figcaption><span class="im-nm" data-tip="${esc(x.name)}">${esc(x.name)}</span>${meaningBadge("vid", x.id)}
         <button type="button" class="ghost small im-edit" data-tip="Edit: details, accuracy score" aria-label="Edit ${esc(x.name)}">✎ Edit</button>
         ${x.hidden ? `<span class="badge im-hid">hidden</span>` : ""}
         <span class="im-tagline">${(x.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("") || `<span class="muted">no tags of yours</span>`}</span>
@@ -24,8 +24,8 @@ function videoLibrary() {
   const pg = pageOf("vid", shown), bar = pageBar("vid", pg, shown.length);
   return `<div class="card nofold" id="vid-lib">${mTabsBar("videos")}<div class="row between" style="margin-top:10px"><h3>${vtab ? esc(vtab.name) : "Your videos"}</h3><span class="muted" style="font-size:12px">${all.length} video${all.length === 1 ? "" : "s"} · ${esc(fmtBytes(all.reduce((a, x) => a + (x.size || 0), 0)))}</span></div>
     <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="small" id="vid-add" data-tip="Upload video files, or find free ones in Online libraries">＋ Add videos</button>
-      <span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden videos"><input type="checkbox" id="vid-hidden" ${SHOW_HIDDEN_VID ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label>${searchBox("vid", "Search names, descriptions, aliases, tags…")}</div>
-    <span class="muted" id="vid-note" style="font-size:12px"></span>
+      <span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden videos"><input type="checkbox" id="vid-hidden" ${SHOW_HIDDEN_VID ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label>${searchBox("vid", "Search names, descriptions, aliases, tags…")}${meaningToggle("vid")}</div>
+    <span class="muted" id="vid-note" style="font-size:12px"></span>${meaningNote("vid")}
     ${tf.html}
     <div data-pg-anchor="vid"></div>${bar}<div class="img-grid">${pg.items.map(item).join("") || emptyBox(all.length ? NOTHING : "No videos yet: add some, or find free ones in Online libraries.")}</div>${bar}</div>`;
 }
@@ -38,6 +38,7 @@ function wireVideoLibrary() {
   const again = () => { delete PG.vid; renderPage(); lazyMedia(); };
   wireTagFilter("vid", again);
   wireSearch("vid", again);
+  wireMeaning("vid", again);
   $("#vid-hidden")?.addEventListener("change", (e) => { SHOW_HIDDEN_VID = e.target.checked; again(); });
   wirePageBars(lib, () => { renderPage(); lazyMedia(); });
   $$(".vid-item", lib).forEach((fig) => {

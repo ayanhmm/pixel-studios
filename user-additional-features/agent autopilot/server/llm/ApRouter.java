@@ -1,6 +1,7 @@
 package pixelstudios.addons.autopilot.llm;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.addons.autopilot.api.StopSignal;
 import pixelstudios.addons.autopilot.dao.ApChoices;
 import pixelstudios.addons.autopilot.dao.ApData;
 import pixelstudios.util.Keys;
@@ -10,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Auto-pilot's model choice (2026-12-08, Ayan: "assign priorities that which action should be done by which model, and
+ * Auto-pilot's model choice (2026-12-08, owner: "assign priorities that which action should be done by which model, and
  * if that model's token limit is reached then which to use"). Each job has an ordered list of "provider/model"; a call
  * tries them in turn. Ideas taken from FreeLLMAPI (read, not copied): a model rests after a limit, longer each time
  * the same day (2 min → 10 min → 1 h → until tomorrow) when the provider gives no time, and exactly the time it gives
@@ -58,7 +59,7 @@ public final class ApRouter {
     }
 
     /**
-     * (2026-12-09, Ayan: "auto" routing by job, as FreeLLMAPI's auto) with Settings → Jobs → "Order by recent success" on, the job's
+     * (2026-12-09, owner: "auto" routing by job, as FreeLLMAPI's auto) with Settings → Jobs → "Order by recent success" on, the job's
      * models are asked best first: the share of the last 20 answers each gave for this job that worked (a model with fewer than
      * 3 answers counts as 0.5, so new ones get a turn); ties keep the owner's order.
      */
@@ -106,7 +107,7 @@ public final class ApRouter {
         if (!ApData.local(p.provider()) && !ApData.hasKey(U.str(p.provider(), Keys.ID))) return "no key";
         if (needPictures && !U.truthy(p.model(), AutopilotKeys.VISION)) return "can't see pictures";
         if (needTools && p.model().containsKey(AutopilotKeys.TOOLS) && !U.truthy(p.model(), AutopilotKeys.TOOLS)) return "can't use tools";
-        // (2026-12-09, Ayan: know what each model can do before asking it) what an earlier refusal taught: kept for a week
+        // (2026-12-09, owner: know what each model can do before asking it) what an earlier refusal taught: kept for a week
         Map<String, Object> cant = U.map(ApRouterNotes.limit(p.pm()).get(AutopilotKeys.CANT));
         if (needTools && U.num(U.map(cant.get(AutopilotKeys.TOOLS)), AutopilotKeys.UNTIL) > U.now()) return "can't use tools (learned)";
         if (needPictures && U.num(U.map(cant.get(AutopilotKeys.VISION)), AutopilotKeys.UNTIL) > U.now()) return "can't see pictures (learned)";
@@ -153,6 +154,7 @@ public final class ApRouter {
         int attempts = 0;
         Map<String, Long> limitBy = new java.util.HashMap<>();   // provider id → the last "free again in" it gave in this call
         for (Pick p : list) {
+            if (StopSignal.stopped()) return new Result(null, null, "Stopped.", null, null);
             String bad = unfit(p, needTools, needPictures, tokens);
             if (bad != null) {
                 long left = (long) ((U.num(ApRouterNotes.limit(p.pm()), AutopilotKeys.UNTIL) - U.now()) * 1000);
@@ -181,6 +183,12 @@ public final class ApRouter {
                 notes.note("served", label(p) + " · " + (System.currentTimeMillis() - started) + " ms");
                 return new Result(a, p, null, null, null);
             } catch (ApLlm.Fail f) {
+                if (f.kind.equals("stopped")) {   // (2026-12-12) the owner pressed Stop: no next model
+                    // (review 2026-12-15 #11) a call cut short may still be billed: its prompt counts (the estimate; no answer
+                    // came), so a spending cap doesn't undercount
+                    if (p.paid()) { double cost = tokens * U.num(p.model(), AutopilotKeys.PRICE_IN) / 1_000_000.0; ApData.addUsage(p.pm(), job, tokens, 0, cost); notes.used(p, tokens, 0, cost); }
+                    return new Result(null, null, "Stopped.", null, null);
+                }
                 ApRouterNotes.learn(p.pm(), f.headers);
                 why.add(label(p) + ": " + ApRouterNotes.reason(f));
                 if (!f.kind.equals("limit") && !f.kind.equals("auth")) score(p.pm(), job, false);
@@ -213,7 +221,7 @@ public final class ApRouter {
         if (shortest <= SHORT_WAIT_MS && round < 4) {
             long ms = Math.max(1000L, shortest + 2000);   // (found testing: + 0.5 s woke it while the rest still showed)
             notes.note("switch", "Every model is busy for a moment: waiting " + Math.round(ms / 1000.0) + " s and trying again.");
-            try { Thread.sleep(ms); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return new Result(null, null, "Stopped.", null, null); }
+            if (!StopSignal.sleep(ms)) return new Result(null, null, "Stopped.", null, null);   // (2026-12-12) Stop ends the wait at once
             return call(job, ask, tokens, notes, gate, paidMode, maxSwitches, check, round + 1);
         }
         return new Result(null, null, "No model could answer. " + String.join("; ", why), null, null);

@@ -59,8 +59,8 @@ async function addExpressions(x, quiet) {
   return true;
 }
 
-// ---- Character sheet (2026-12-09, Ayan: "one click makes a character's expression and pose sheet as variants (happy, sad,
-// angry, side view), so a cast stays consistent across videos"). Then (Ayan): "expressions as movable parts, only side view
+// ---- Character sheet (2026-12-09, owner: "one click makes a character's expression and pose sheet as variants (happy, sad,
+// angry, side view), so a cast stays consistent across videos"). Then (owner): "expressions as movable parts, only side view
 // as variant": the looks are the character's own face layers (no copies; scenes show them with the face movements), and
 // only the Side view (a different drawing) is a variant, made for the house rig.
 const SHEET = [

@@ -19,7 +19,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Auto-pilot: looking at pictures (2026-12-09, Ayan). One of Auto-pilot's groups of tools, in a folder of its own under the agent
+ * Auto-pilot: looking at pictures (2026-12-09, owner). One of Auto-pilot's groups of tools, in a folder of its own under the agent
  * autopilot add-on's user-accessible-functionalities/. Without this folder the group has no tools, and Auto-pilot's
  * Permissions tab says to contact the app administrator. The shared helpers are in the add-on's ApTools.
  */
@@ -84,7 +84,7 @@ public final class ApPictureTools implements AddOns.Server, ApTools.Part {
                 if (!pr.waitFor(40, java.util.concurrent.TimeUnit.SECONDS)) pr.destroyForcibly();
                 if (Files.size(out) > 0) return out;
             }
-            for (String rs : List.of("/opt/homebrew/bin/rsvg-convert", "/usr/local/bin/rsvg-convert")) if (Files.isExecutable(Path.of(rs))) {
+            for (String rs : List.of("/opt/homebrew/bin/rsvg-convert", "/usr/local/bin/rsvg-convert", "/usr/bin/rsvg-convert")) if (Files.isExecutable(Path.of(rs))) {
                 Process pr = new ProcessBuilder(rs, "-w", String.valueOf(W), "-b", "white", "-o", out.toString(), svg.toString()).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
                 if (!pr.waitFor(40, java.util.concurrent.TimeUnit.SECONDS)) pr.destroyForcibly();
                 if (Files.size(out) > 0) return out;

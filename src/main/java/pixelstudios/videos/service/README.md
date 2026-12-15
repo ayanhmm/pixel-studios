@@ -8,6 +8,7 @@ The work behind the routes about videos.
 - `ClipServiceImpl`: adding and ordering clips, sound times, building, showing files.
 - `SceneServiceImpl`: editing, deleting and duplicating one scene.
 - `ClipVideoServiceImpl`: waiting for, uploading and re-reading a scene's video.
+- `VideoWarningServiceImpl`: a video's warnings (`VideoWarnings`).
 - `ThumbnailServiceImpl`, `CaptionServiceImpl`, `CaptionLibraryServiceImpl`: thumbnail, captioned version, caption library.
 - `BuildQueueServiceImpl`: listing and cancelling builds.
 - `FinishedCheckServiceImpl`: the compiled video's checks and pictures.

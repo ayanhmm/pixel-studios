@@ -37,7 +37,7 @@ final class MovementTypesTests {
     private static J move(String id) { return J.obj("movement", id); }
 
     /**
-     * 2026-12-03 (Ayan): movements and movable aspects are 2D ("rigged-2d") or 3D; a picture takes only its own type, a
+     * 2026-12-03 (owner): movements and movable aspects are 2D ("rigged-2d") or 3D; a picture takes only its own type, a
      * picture with no named parts none; mismatches made before are taken off once on start, listed in a marker file.
      */
     static void movementTypes(Ctx ctx) {

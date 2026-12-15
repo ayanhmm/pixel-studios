@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
 final class FinishedMeasure {
     private FinishedMeasure() {}
 
-    /** The limits (2026-12-14): reels sit near -14 to -16 LUFS; the voice wants the music 10 dB or more under it. */
+    /** The limits (2026-12-14): reels sit near -14 to -16 LUFS; the voice wants the music 8 dB or more under it while it speaks. */
     static final double QUIET_LUFS = -20, LOUD_LUFS = -9, PEAK_DB = -0.1, MUSIC_UNDER_DB = 8, DEAD_AIR_S = 1.0, BLACK_S = 0.6, FROZEN_S = 4.0;
     /** Momentary loudness (400 ms) above this counts as the voice speaking. */
     static final double SPEAKING_LUFS = -40;

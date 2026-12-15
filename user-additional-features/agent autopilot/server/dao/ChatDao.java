@@ -19,7 +19,8 @@ public final class ChatDao {
     /** A chat's file by its name (ch-….json); empty when it isn't there or can't be read. */
     public static Map<String, Object> read(String fileName) { return ApData.read("chats/" + fileName); }
 
-    public static void write(String id, Map<String, Object> chat) { ApData.write("chats/" + id + ".json", chat, false); }
+    /** (2026-12-12) written compact, not pretty-printed: a chat holds every message and drawing, and is saved several times a step. */
+    public static void write(String id, Map<String, Object> chat) { ApData.write("chats/" + id + ".json", chat, false, true); }
 
     /** The names of the chat files there are. */
     public static List<String> fileNames() throws IOException {

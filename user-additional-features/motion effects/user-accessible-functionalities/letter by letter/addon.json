@@ -1,0 +1,19 @@
+{
+  "id": "letter-by-letter",
+  "name": "Letter by letter",
+  "what": "Big text and captions come in one letter at a time, each letter fading, rising, dropping, popping, blurring in, spinning or riding a wave. Whole letters, so Hindi conjuncts stay together. Part of the motion effects add-on.",
+  "order": 10,
+  "scripts": ["page/letter-by-letter.js"],
+  "block_settings": {
+    "big_text": [
+      { "key": "fx_letters", "label": "Letters come in", "type": "select", "default": "None", "options": ["None", "Fade in", "Rise", "Drop", "Pop", "Blur in", "Spin", "Wave"], "skip_motions": ["none"] },
+      { "key": "fx_letter_gap", "label": "Between letters", "type": "number", "default": 0.04, "min": 0.01, "max": 0.3, "step": 0.01, "unit": "s", "skip_motions": ["none"] },
+      { "key": "fx_letter_ease", "label": "Letters move", "type": "select", "default": "Spring", "options": ["Spring", "Smooth", "Gentle", "Snappy", "Back", "Elastic", "Bounce", "Linear"], "skip_motions": ["none"] }
+    ],
+    "captions": [
+      { "key": "fx_letters", "label": "Letters come in", "type": "select", "default": "None", "options": ["None", "Fade in", "Rise", "Drop", "Pop", "Blur in", "Spin", "Wave"], "skip_motions": ["none", "karaoke"] },
+      { "key": "fx_letter_gap", "label": "Between letters", "type": "number", "default": 0.03, "min": 0.01, "max": 0.3, "step": 0.01, "unit": "s", "skip_motions": ["none", "karaoke"] },
+      { "key": "fx_letter_ease", "label": "Letters move", "type": "select", "default": "Spring", "options": ["Spring", "Smooth", "Gentle", "Snappy", "Back", "Elastic", "Bounce", "Linear"], "skip_motions": ["none", "karaoke"] }
+    ]
+  }
+}

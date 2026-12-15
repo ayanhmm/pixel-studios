@@ -30,7 +30,7 @@ final class PublishingAddonTests {
     private PublishingAddonTests() {}
 
     /**
-     * 2026-12-04 (Ayan): all publishing is an add-on (publishing/, a folder per platform). Absent, or with one platform
+     * 2026-12-04 (owner): all publishing is an add-on (publishing/, a folder per platform). Absent, or with one platform
      * only: it still builds; the missing places and routes say so; schedules that come due are marked failed; Mark as
      * posted, thumbnails and posting history keep working; sign-ins stay untouched.
      */
@@ -71,7 +71,7 @@ final class PublishingAddonTests {
         ok("/api/reels/" + rid2 + "/publish/instagram/" + ig + "/schedule", J.obj("at", Pub.iso(OffsetDateTime.now().plusHours(2))));
         String folder = reel(rid).str("folder"), folder2 = reel(rid2).str("folder");
         Path seed = ctx.tmp().resolve("publishing-seed");
-        Variants.copyTree(ctx.data, seed, "versions", "bin", "exports", "*.tmp");
+        Variants.copyTree(ctx.data, seed, "versions", "bin", "exports", "models", "semantic-index", "*.tmp");
         for (String x : List.of(rid, rid2)) Api.delete("/api/reels/" + x);
         Api.delete("/api/projects/" + pid);
         Api.delete("/api/accounts/instagram/" + ig);

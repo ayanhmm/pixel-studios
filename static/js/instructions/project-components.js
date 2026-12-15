@@ -126,6 +126,6 @@ function wireProjectAudios(p) {
 // A project's voices (2026-11-30): named voices, each a voice model with its own voice, style, speed and language, as
 // cards. A scene picks one (its Voice tab), or "the same as the scene before"; without a pick, the ★ default speaks.
 // Saved at once (apart from the Default settings' Save).
-// (2026-12-02, Ayan) A video has the same cards in its Setup → Voice: its own voices, offered to its scenes first, with
+// (2026-12-02, owner) A video has the same cards in its Setup → Voice: its own voices, offered to its scenes first, with
 // its project's listed below them. o = {kind: "reels", project} for a video.
 const PV_EDIT = {}, PV_BASE = {};   // the cards being edited, and the voices they were copied from

@@ -17,7 +17,7 @@ import java.util.Set;
 public final class FilmReelFollow {
     private FilmReelFollow() {}
 
-    /** (Ayan's choice) a scene rebuilt since the edit was made keeps its place and trims where they still fit; a scene
+    /** (owner's choice) a scene rebuilt since the edit was made keeps its place and trims where they still fit; a scene
      *  that's gone is marked so (left out of the export). */
     /** Each scene piece's length of its scene (follow changes it when the scene was remade), and the scenes on the timeline
      *  that the editor saw when it opened (scenes_seen) but the video hasn't got now. A scene already gone when it opened

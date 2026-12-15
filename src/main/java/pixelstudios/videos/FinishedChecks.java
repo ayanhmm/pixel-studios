@@ -21,7 +21,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Checks of the compiled video that need no model (2026-12-14, Ayan: "we can have the issues raised in the 'warnings about
+ * Checks of the compiled video that need no model (2026-12-14, the owner: "we can have the issues raised in the 'warnings about
  * this video' tab only on the clips editor"). After a Compile, when the video's setting video_checks is "on", the studio
  * measures final.mp4 with ffmpeg: how loud it is as a whole and its loudest moments, the voice against the music in each
  * scene (the voices and the music mixed apart, as the build mixed them), silence (dead air), black picture and a picture
@@ -81,24 +81,30 @@ public final class FinishedChecks {
     public static Map<String, Object> run(String rid) {
         if (!RUNNING.add(rid)) { waitFor(rid); synchronized (Store.LOCK) { Map<String, Object> reel = Store.REELS.get(rid); return reel == null ? null : get(reel); } }
         try {
-            Path dir, fin;
-            String built;
-            synchronized (Store.LOCK) {
-                Map<String, Object> reel = Store.REELS.get(rid);
-                if (reel == null || !U.truthy(reel, Keys.FINAL)) return null;
-                dir = VideoDao.dir(reel); fin = dir.resolve("final.mp4"); built = U.str(reel, Keys.FINAL_BUILT);
+            for (int tries = 0; ; tries++) {   // a Compile that lands while it measures is measured again, not left for the old result
+                Path dir, fin;
+                String built;
+                synchronized (Store.LOCK) {
+                    Map<String, Object> reel = Store.REELS.get(rid);
+                    if (reel == null || !U.truthy(reel, Keys.FINAL)) return null;
+                    dir = VideoDao.dir(reel); fin = dir.resolve("final.mp4"); built = U.str(reel, Keys.FINAL_BUILT);
+                }
+                Map<String, Object> plan = StoreFiles.readJson(dir.resolve(PLAN)), result;
+                if (plan == null || !U.str(plan, Keys.BUILT).equals(built)) plan = U.obj(Keys.SCENES, List.of());   // compiled before the studio kept its plan: whole-video checks only
+                try {
+                    List<Map<String, Object>> found = new ArrayList<>();
+                    Map<String, Object> measured = FinishedMeasure.measure(fin, plan, found);
+                    result = U.obj(Keys.STATE, "done", Keys.BUILT, built, VideoKeys.CHECKED, U.stamp(), VideoKeys.FINDINGS, found, VideoKeys.MEASURED, measured);
+                } catch (RuntimeException e) {
+                    result = U.obj(Keys.STATE, "failed", Keys.BUILT, built, VideoKeys.CHECKED, U.stamp(), Keys.ERROR, "The compiled video couldn't be measured: " + e.getMessage());
+                }
+                synchronized (Store.LOCK) {
+                    Map<String, Object> reel = Store.REELS.get(rid);
+                    if (reel != null && !U.str(reel, Keys.FINAL_BUILT).equals(built) && tries < 2) continue;
+                }
+                try { StoreFiles.writeFileNow(dir.resolve(RESULT), Json.pretty(result)); } catch (IOException e) { System.err.println("Finished-video checks: " + e.getMessage()); }
+                return result;
             }
-            Map<String, Object> plan = StoreFiles.readJson(dir.resolve(PLAN)), result;
-            if (plan == null || !U.str(plan, Keys.BUILT).equals(built)) plan = U.obj(Keys.SCENES, List.of());   // compiled before the studio kept its plan: whole-video checks only
-            try {
-                List<Map<String, Object>> found = new ArrayList<>();
-                Map<String, Object> measured = FinishedMeasure.measure(fin, plan, found);
-                result = U.obj(Keys.STATE, "done", Keys.BUILT, built, VideoKeys.CHECKED, U.stamp(), VideoKeys.FINDINGS, found, VideoKeys.MEASURED, measured);
-            } catch (RuntimeException e) {
-                result = U.obj(Keys.STATE, "failed", Keys.BUILT, built, VideoKeys.CHECKED, U.stamp(), Keys.ERROR, "The compiled video couldn't be measured: " + e.getMessage());
-            }
-            try { StoreFiles.writeFileNow(dir.resolve(RESULT), Json.pretty(result)); } catch (IOException e) { System.err.println("Finished-video checks: " + e.getMessage()); }
-            return result;
         } finally { RUNNING.remove(rid); }
     }
 

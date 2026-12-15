@@ -11,11 +11,14 @@ The tests of this add-on. Most run against a test studio, with `FakeLlm` standin
 - `Ap`: talking to Auto-pilot's chats, and writing what the stand-in model answers.
 - `FakeLlm`: a stand-in AI provider answering in the OpenAI, Anthropic and Gemini shapes.
 - `AutopilotMaking`: part of `autopilot`: writing a video.
-- `AutopilotRouteTools`: part of `autopilot`: the route tools (a drawing, a template, a movement, a watermark, an idea).
+- `AutopilotRouteTools`: part of `autopilot`: the route tools (a drawing, a template, a movement, a watermark, an idea, the recent features' tools).
 - `AutopilotBuild`: part of `autopilot`: the drafted video made and built, a delete denied, then everything reverted.
+- `AutopilotWarnings`: part of `autopilot`: a cover without a size refused with the shape, the shape works, the warnings after create_video and change_scene.
 - `AutopilotLimits`: part of `autopilot`: approval cards, money caps, rate limits, pinned chats, removing a provider.
 - `AutopilotRules`: part of `autopilot`: caps, rules, saved prompts, drafts written again, reviews.
 - `AutopilotCatalog`: part of `autopilot`: 3D props, accuracy scores, covers, picture details, fixing casts.
+- `AutopilotFixes`: part of `autopilot`: tags, a new picture named like one in the Catalog, variants following a change, a video's warnings, the check before done, Stop and Pause.
+- `AutopilotMeaning`: part of `autopilot`: search_catalog by meaning when the semantic search add-on has an embedder (skipped without it).
 
 ## Depends on
 

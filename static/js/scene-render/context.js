@@ -46,7 +46,7 @@ function sceneCtx(slots, settings, content, opts) {
     const ws = String(content.narration || "").split(/\s+/).filter(Boolean), s0 = Math.min(0.4, D / 4), s1 = vEnd ? Math.max(s0 + 0.5, vEnd - 0.1) : Math.max(s0 + 0.5, D - 0.6), dt = (s1 - s0) / Math.max(1, ws.length);
     return ws.map((w, i) => ({ word: w, start: s0 + i * dt, end: s0 + (i + 1) * dt }));
   })();
-  // (2026-12-08, Ayan) the scene's voice pieces after the first: each starts after the one before (plus its gap) or at a
+  // (2026-12-08, owner) the scene's voice pieces after the first: each starts after the one before (plus its gap) or at a
   // moment of the scene (plus seconds; known from the first drawing); its words (timed when it was added, or spread over
   // it) join the others, so the captions and the talking mouth follow it. A piece with no text moves the mouth only.
   const voices = [], own = said.slice();   // its moments (a word…) are the first voice's words, as the menus list them
@@ -108,7 +108,19 @@ function sceneCastMotion(ctx, o, name, delay, yProp, thing = false) {
     // over and over: one more stretch glides from the last point back to the first (none when they're the same spot)
     const back = mode === "loop" && (pts[n].x !== pts[0].x || pts[n].y !== pts[0].y) ? Math.min(1.5, Math.max(0.4, du / n)) : 0;
     const cycle = du + back, route = back ? [...pts, pts[0]] : pts, until = (k) => k <= n ? k / n * du / cycle * 100 : 100;
-    out.push(A(`pa${name}`, route.map((p, k) => `${until(k).toFixed(1)}%{left:${p.x}%;${yProp(p.y)}}`).join(""), cycle, st, { easing: EASES[o.path.ease] || "ease-in-out", iter: mode === "once" ? 1 : "infinite", fill: mode === "once" ? (waits ? "forwards" : "both") : waits ? "none" : "backwards", dir: mode === "pingpong" ? "alternate" : "" }));
+    // (2026-12-12) curve "smooth": one curve through its points, at an even pace, from an add-on (the motion effects'
+    // motion paths); turn: it turns along the curve. Without that add-on: straight stretches, as before.
+    const curve = o.path.curve === "smooth" ? Object.values(ADDONS).find((a) => a.castPath)?.castPath(o.path, route, until, { yUp: !thing, face: !!o.path.face }) : null;
+    const timing = { iter: mode === "once" ? 1 : "infinite", fill: mode === "once" ? (waits ? "forwards" : "both") : waits ? "none" : "backwards", dir: mode === "pingpong" ? "alternate" : "" };
+    out.push(A(`pa${name}`, curve ? curve.map((p) => `${p.at.toFixed(2)}%{left:${p.x.toFixed(2)}%;${yProp(p.y)}}`).join("") : route.map((p, k) => `${until(k).toFixed(1)}%{left:${p.x}%;${yProp(p.y)}}`).join(""), cycle, st, { easing: curve ? "linear" : EASES[o.path.ease] || "ease-in-out", ...timing }));
+    // turned along the curve: added to any turn it has already (its way in, a thing's sway or spin), not instead of it.
+    // Back and forth: one time round there and back, turned round for the way back (when it faces the way it goes,
+    // its mirroring does that and the tilt is the same both ways).
+    if (curve && o.path.turn) {
+      const back = mode === "pingpong" && !o.path.face, key = (at, a) => `${at.toFixed(2)}%{rotate:${a.toFixed(1)}deg}`;
+      const frames = back ? curve.map((p) => key(p.at / 2, p.angle)).join("") + curve.slice().reverse().map((p) => key(Math.max(50.01, 50 + (100 - p.at) / 2), p.angle + 180)).join("") : curve.map((p) => key(p.at, p.angle)).join("");
+      out.push(A(`pt${name}_add`, frames, back ? cycle * 2 : cycle, st, { easing: "linear", ...timing, ...(back ? { dir: "" } : {}) }));
+    }
     if (o.path.face) {   // it faces the way it goes: mirrored on each stretch that goes left (keyframe times match the path's)
       let s0 = 1;
       const dirs = route.slice(1).map((p, k) => (s0 = p.x < route[k].x ? -1 : p.x > route[k].x ? 1 : s0));

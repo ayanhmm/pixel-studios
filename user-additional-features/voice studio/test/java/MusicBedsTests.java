@@ -29,7 +29,7 @@ final class MusicBedsTests {
     }
 
     /**
-     * 2026-12-09 (Ayan): music beds in the voice studio: quiet music made by code from a fixed seed (the same settings,
+     * 2026-12-09 (owner): music beds in the voice studio: quiet music made by code from a fixed seed (the same settings,
      * the same track), moods and instruments, checked settings, saved in Catalog → Audios as kind "music" with the
      * settings kept to make it again; the page and the docs say so.
      */

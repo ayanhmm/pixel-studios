@@ -41,6 +41,7 @@
         const c = await api("POST", "/chats", { text });
         AP.draft = ""; setDraft(""); AP.cid = c.id; prefs.apChat = c.id; savePrefs();
         AP.log = []; AP.since = 0; AP.chat = null;
+        if (view.page === "autopilot") { history.replaceState(null, "", addr("autopilot", c.id)); view = parseHash(); }   // (2026-12-12) the new chat's own address
         await loadState(false); apDraw(); pollChat();
       } else {
         await api("POST", `/chats/${encodeURIComponent(AP.cid)}/message`, { text, since: AP.since });
@@ -48,7 +49,8 @@
       }
     } catch (e) { toast(e.message); $("#ap-send") && ($("#ap-send").disabled = false); }
   }
-  async function apAct(what) { try { await api("POST", `/chats/${encodeURIComponent(AP.cid)}/${what}`, {}); pollChat(); } catch (e) { toast(e.message); } }
+  // true when the studio took it (review 2026-12-15 #9: a Stop that failed must give its button back)
+  async function apAct(what) { try { await api("POST", `/chats/${encodeURIComponent(AP.cid)}/${what}`, {}); pollChat(); return true; } catch (e) { toast(e.message); return false; } }
   async function answer(id, how, card) {
     try {
       const a = (AP.chat?.approvals || []).find((x) => x.id === id), body = { approval: id, how, since: AP.since };

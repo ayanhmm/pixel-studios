@@ -31,7 +31,7 @@ public final class Movements {
     private Movements() {}
 
     static final List<String> ACTIONS = List.of("talk", "blink", "nod", "wave", "walk", "idle");
-    /** What a movement (or a movable aspect) is for (2026-12-03, Ayan): drawn pictures with named parts, or 3D models. A
+    /** What a movement (or a movable aspect) is for (2026-12-03, owner): drawn pictures with named parts, or 3D models. A
      *  picture is offered, and takes, only those of its own type; the built-in actions are done each type's own way. */
     public static final List<String> TYPES = List.of("rigged-2d", "3d");
     public static String typeOf(Map<String, Object> m) { return U.truthy(m, Keys.TYPE) ? U.str(m, Keys.TYPE) : "rigged-2d"; }
@@ -49,7 +49,7 @@ public final class Movements {
         return o;
     }
 
-    /** Once (2026-12-03, Ayan): movements of the other type are taken off pictures (they stay in the catalog). What was taken
+    /** Once (2026-12-03, owner): movements of the other type are taken off pictures (they stay in the catalog). What was taken
      *  off, with its settings, is listed in settings/movement-types.json (the marker) and in the log. Under the lock. */
     public static void splitTypes() {
         Path marker = Config.ud().resolve("settings").resolve("movement-types.json");
@@ -220,7 +220,7 @@ public final class Movements {
         }
         return null;
     }
-    /** (2026-12-09, Ayan: "rotate a character slowly around some axis") a whole character's turn: axis round (about its
+    /** (2026-12-09, owner: "rotate a character slowly around some axis") a whole character's turn: axis round (about its
      *  own up line: a 3D character really turns, a drawn one does a coin turn, squashed and mirrored, its side and back
      *  variants shown at the quarter turns), forward (tips forward or back: 3D only) or sideways (tips over to a side, or a
      *  drawn picture's plain turn), on a spin or keys step of the whole or body. once: a spin turns round one time; hold: keys

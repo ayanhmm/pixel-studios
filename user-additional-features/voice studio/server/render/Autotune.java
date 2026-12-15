@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * (2026-12-02, asked by Ayan) Autotune, kept light: the take's pitch is found every 20 ms (YIN, on a 16 kHz copy, in
+ * (2026-12-02, asked by the owner) Autotune, kept light: the take's pitch is found every 20 ms (YIN, on a 16 kHz copy, in
  * Java), each moment is moved to the nearest note of the key and scale, and ffmpeg's rubberband changes the pitch at
  * those moments (timed commands), keeping the voice's own formants. Soft glides toward the note and corrects most of
  * the way (natural); hard snaps at once (the robotic sound). Quiet or unpitched moments are left as they are.

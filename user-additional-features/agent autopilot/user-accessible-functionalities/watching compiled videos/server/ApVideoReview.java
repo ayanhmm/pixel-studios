@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Auto-pilot: watching compiled videos (2026-12-14, Ayan: autopilot "watches what it made"). One tool, review_video: after
+ * Auto-pilot: watching compiled videos (2026-12-14, the owner: autopilot "watches what it made"). One tool, review_video: after
  * a Compile it puts together the studio's checks of the compiled video that need no model, the warnings the video page
  * listed after the build, and pictures of each scene judged by a model that sees against the scene's words. It changes
  * nothing; Auto-pilot fixes what it says and compiles again. Its reviews per owner message are capped (Settings →
@@ -50,11 +50,13 @@ public final class ApVideoReview implements AddOns.Server, ApTools.Part {
         if (g.status() != 200) return ApTools.Out.err(ApTools.bad(g));
         Map<String, Object> reel = U.map(g.body());
         if (!U.truthy(reel, Keys.FINAL)) return ApTools.Out.err("It isn't compiled yet: build_video first, then review it when build_status says compiled.");
-        int max = Math.max(1, ApChoices.load().reviewRounds()), round = nextRound(ctx.c);
+        if (U.truthy(reel, Keys.FINAL_STALE)) return ApTools.Out.err("It changed since it was compiled, so the compiled video is out of date: build_video, then review it when build_status says compiled.");
+        int max = Math.max(1, ApChoices.load().reviewRounds()), round = peekRound(ctx.c);
         if (round > max) return ApTools.Out.err("You've already reviewed it " + max + " time(s) for this message, the most allowed. Stop fixing and tell the owner what is still wrong, so they can decide.");
 
         Resp ch = ApTools.api("POST", null, Map.of(Keys.WAIT, "1"), "reels", rid, "final-checks");
-        if (ch.status() != 200) return ApTools.Out.err(ApTools.bad(ch));
+        if (ch.status() != 200) return ApTools.Out.err(ApTools.bad(ch));   // a review that couldn't start isn't counted
+        nextRound(ctx.c);
         Map<String, Object> checks = U.map(ch.body());
         Map<String, String> labels = labels(reel);
         StringBuilder out = new StringBuilder("Review " + round + " of " + max + " for this message, of “" + U.str(reel, Keys.TITLE) + "” as compiled.\n\n");
@@ -82,13 +84,22 @@ public final class ApVideoReview implements AddOns.Server, ApTools.Part {
     /** This review's number for the owner's latest message (Continue doesn't start a new count). The chat's log keeps each
      *  owner message with a number that doesn't change (the messages sent to the model are shortened as a chat grows). */
     static int nextRound(Map<String, Object> c) {
-        List<Map<String, Object>> log = U.maps(c.get(Keys.LOG));
-        long key = -1;
-        for (int i = log.size() - 1; i >= 0 && key < 0; i--) if (U.str(log.get(i), Keys.KIND).equals("user")) key = (long) U.num(log.get(i), AutopilotKeys.N);
-        Map<String, Object> r = U.map(c.get(AutopilotKeys.REVIEWED));
-        int n = r.containsKey(N) && (long) U.num(r, KEY) == key ? (int) U.num(r, N) + 1 : 1;
-        c.put(AutopilotKeys.REVIEWED, U.obj(KEY, key, N, (long) n));
+        int n = peekRound(c);
+        c.put(AutopilotKeys.REVIEWED, U.obj(KEY, ownerMessage(c), N, (long) n));
         return n;
+    }
+
+    /** The number the next review would have, counting nothing. */
+    static int peekRound(Map<String, Object> c) {
+        Map<String, Object> r = U.map(c.get(AutopilotKeys.REVIEWED));
+        return r.containsKey(N) && (long) U.num(r, KEY) == ownerMessage(c) ? (int) U.num(r, N) + 1 : 1;
+    }
+
+    /** The log number of the owner's latest message, or -1. */
+    static long ownerMessage(Map<String, Object> c) {
+        List<Map<String, Object>> log = U.maps(c.get(Keys.LOG));
+        for (int i = log.size() - 1; i >= 0; i--) if (U.str(log.get(i), Keys.KIND).equals("user")) return (long) U.num(log.get(i), AutopilotKeys.N);
+        return -1;
     }
 
     /** Each scene's id → "Scene 3 (title)", as the owner sees it. */
@@ -142,7 +153,7 @@ public final class ApVideoReview implements AddOns.Server, ApTools.Part {
                     List.of(U.obj(Keys.ROLE, "user", Keys.TEXT, text.toString(), Keys.IMAGES, images)), List.of(), 2048));
             all.append(ans.text().strip()).append('\n');
         }
-        if (scenes.size() > MAX_SCENES) all.append("- Scenes after the first ").append(MAX_SCENES).append(" weren't looked at: review_video with a focus on them if needed.\n");
+        if (scenes.size() > MAX_SCENES) all.append("- Scenes after the first ").append(MAX_SCENES).append(" weren't looked at (").append(scenes.size() - MAX_SCENES).append(" more): look at those yourself if they matter, from their words and pictures.\n");
         return all.toString().strip();
     }
 

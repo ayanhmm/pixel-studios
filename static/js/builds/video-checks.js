@@ -1,4 +1,4 @@
-// ---- Checks of the finished video that need no model (2026-12-14, Ayan: "we can have the issues raised in the
+// ---- Checks of the finished video that need no model (2026-12-14, the owner: "we can have the issues raised in the
 // 'warnings about this video' tab only on the clips editor"). Shown only in the video editor's ⚠ Warnings about this video
 // (overlaps.js reelWarnings), when the video's Setup → Checks → Check the video is on (off by default), and always for
 // Auto-pilot's review. Two parts:

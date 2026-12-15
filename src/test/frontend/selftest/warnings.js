@@ -1,0 +1,15 @@
+// Page checks: the Warnings tab and the studio's warnings about the whole video (2026-12-15). The studio's answer is stood in for.
+import { stand } from "./helpers.js";
+
+export default async function (check) {
+  const asked = [];
+  const answer = { warnings: [
+    { scene: "Whole video", scene_id: "", kind: "Cover", text: "It has no cover (the design of its thumbnail): add one, so it has a thumbnail." },
+    { scene: "Clip 1", scene_id: "c-1", kind: "Left out", text: "Its video file is missing." }] };
+  const back = stand(["fetch"], [async (u) => { asked.push(String(u)); return { json: async () => answer }; }]);
+  try {
+    const list = await reelWarnings({ id: "r-selftest", title: "T", clips: [] });
+    await check("the tab shows the studio's cover warning for the owner", () => list.some((w) => w.kind === "Cover" && w.scene === "Whole video" && /no cover/.test(w.text)) || JSON.stringify(list));
+    await check("only the whole video's warnings are taken from the studio: a scene's are measured by the page, never shown twice", () => list.length === 1 && asked.length === 1 && /only=video/.test(asked[0]) || JSON.stringify({ list, asked }));
+  } finally { back(); }
+}

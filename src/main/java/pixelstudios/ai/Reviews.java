@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Reviews (2026-12-09, Ayan: "leave comments pinned to a time on the video or its individual clips: 'hand floats here at
+ * Reviews (2026-12-09, owner: "leave comments pinned to a time on the video or its individual clips: 'hand floats here at
  * 0:12'. Auto-pilot can be told to fix all open comments"). A video's {@code reviews}: each is a note by the owner,
  * on the Final video or on one scene (clip), optionally pinned to a time (seconds into that clip, or into the final video):
  * {id, name (optional, ≤ 60), version ("" = the Final video, or a saved post-production video's id), clip ("" = the whole video), at (null or seconds), text, created, picked, picked_at, resolved, resolved_at,

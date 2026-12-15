@@ -18,7 +18,7 @@ public final class Stamp {
     private Stamp() {}
 
     private static final Path FILE = Env.ROOT.resolve("build/test-stamp.json");
-    /** Mostly the mapped groups, the whole suite once in a while (Ayan, 2026-12-09). */
+    /** Mostly the mapped groups, the whole suite once in a while (owner, 2026-12-09). */
     private static final int DAYS = 7, RUNS = 10;
 
     public static J read() {

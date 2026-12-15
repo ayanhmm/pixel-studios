@@ -17,11 +17,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** (2026-12-08, Ayan: "every card gets 'add to project': the card moves to the project's components and leaves the
+/** (2026-12-08, owner: "every card gets 'add to project': the card moves to the project's components and leaves the
  *  video's") {@code POST /reels/<rid>/to-project {kind: images|videos|elements, id (images, videos) | index (elements),
  *  clash?: "use"|"both"}}. The card keeps its id, so this video's scenes go on using it (they look in the project too);
  *  an image card's own picture moves into the project's folder.
- *  <p>When the project already has a card of the same name (Ayan chose: ask each time) and no {@code clash} is given, the
+ *  <p>When the project already has a card of the same name (owner chose: ask each time) and no {@code clash} is given, the
  *  answer is 409 {@code {clash: true, name, project_card}} and nothing changes. {@code clash: "use"}: this video's scenes
  *  use the project's card instead and the video's goes (into Recently deleted, like a delete); {@code "both"}: the moved
  *  card is renamed "Name (2)" (the next free number). Under Store.LOCK. */

@@ -16,13 +16,13 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Variants (2026-12-03, Ayan): versions of the same picture in Catalog → Images: a character's royal outfit or battle
+ * Variants (2026-12-03, owner): versions of the same picture in Catalog → Images: a character's royal outfit or battle
  * armour, a lamp on or off, a palace by day or night, a picture without its background.
  *
  * <p>On the image: {@code variant_id} and {@code variant_name} name its own drawing (the <b>default</b> variant: how it
  * is shown unless something picks another), and {@code variants: [{id: "v-…", name, file, source, created, transparent?,
  * rig?, moves?, cutout_by?, edited?, was?, description?, tags?}]} are the others, each a file of its own. Each has its
- * own description and tags (2026-12-03, Ayan: so agents can tell them apart); the default's are {@code
+ * own description and tags (2026-12-03, owner: so agents can tell them apart); the default's are {@code
  * variant_description} and {@code variant_tags}. Movements: every variant plays the
  * image's movements, unless it has its own ({@code moves}, only when needed). A rigged image's variants are SVGs with at
  * least the default's parts (ps-head, ps-arm-l…), so its movements work on every one of them.

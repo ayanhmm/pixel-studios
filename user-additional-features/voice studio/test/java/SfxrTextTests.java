@@ -28,7 +28,7 @@ final class SfxrTextTests {
     }
 
     /**
-     * 2026-12-09 (Ayan: a code-based generator in a strict, existing format): sounds written as sfxr / jsfxr text, a fixed
+     * 2026-12-09 (owner: a code-based generator in a strict, existing format): sounds written as sfxr / jsfxr text, a fixed
      * list of named numbers the studio checks and renders itself (nothing pasted runs); random ones drawn by kind on a
      * seed; saved as an effect with its text kept; the page and the docs say so.
      */

@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 
 /**
- * Add-ons (2026-12-03, Ayan): bigger tools not every owner needs live in folders of their own, in
+ * Add-ons (2026-12-03, owner): bigger tools not every owner needs live in folders of their own, in
  * {@code Pixel Studios/user-additional-features/<folder>} (the voice studio, the drawing desk), or in a group folder
  * there, or in the folder an add-on there "holds" ({@code open apis/user-accessible-apis/<api>/…}). A folder in its place is
  * used; one that isn't leaves the studio without that tool (its buttons say how to get it). Read once at start: add or
@@ -68,7 +68,7 @@ public final class AddOns {
     }
 
     /**
-     * An open API (2026-12-03, Ayan): a free online library in a folder of its own (user-additional-features/open apis/).
+     * An open API (2026-12-03, owner): a free online library in a folder of its own (user-additional-features/open apis/).
      * Its page part adds its card under ＋ Add → Online libraries; here are its routes and what Generate can fetch from it.
      */
     public interface OpenApi {
@@ -97,7 +97,7 @@ public final class AddOns {
 
     public record Found(String url, String name, String ext) {}
 
-    /** What the studio asks of a platform videos are posted to (2026-12-04, Ayan): a folder of its own in the publishing
+    /** What the studio asks of a platform videos are posted to (2026-12-04, owner): a folder of its own in the publishing
      *  add-on (publishing/user-accessible-dashboards/<platform>/). Without it the studio keeps the platform's name, its
      *  accounts and what was posted; everything else there says {@link #NO_PUBLISH}. */
     public interface Platform {
@@ -134,7 +134,7 @@ public final class AddOns {
      *  call under the lock; the record is saved after). */
     public interface Scheduler { void postDue(Map<String, Object> reel, String platform, String accountId, OffsetDateTime at, double now); }
 
-    /** What a missing publishing add-on, or a missing platform of it, says (2026-12-04, Ayan). */
+    /** What a missing publishing add-on, or a missing platform of it, says (2026-12-04, owner). */
     public static final String NO_PUBLISH = "Publishing cannot connect. Ask the administrator.";
 
     /** The watermarks add-on's (user-additional-features/watermarks/): the owner's own watermarks. The studio keeps the
@@ -150,7 +150,7 @@ public final class AddOns {
         void attachPicture(Map<String, Object> mark, Path src) throws IOException;
     }
 
-    /** What a missing watermarks add-on says (2026-12-04, Ayan). */
+    /** What a missing watermarks add-on says (2026-12-04, owner). */
     public static final String NO_WATERMARKS = "Watermarks cannot connect. Ask the administrator.";
 
     /** The installed watermarks add-on, or null. */
@@ -190,6 +190,53 @@ public final class AddOns {
             if (r != null) return r;
         }
         return null;
+    }
+
+    /** The semantic search add-on's (2026-12-13, owner): Catalog items found by what they mean, through an embedder chosen
+     *  in Connections → AI agents → Semantic index. The studio's one Catalog search ({@code catalog.CatalogSearch}) asks
+     *  it and falls back to words without it; Auto-pilot asks that search, never the add-on. */
+    public interface Meaning {
+        /** Whether an embedder is chosen, so searches can be by meaning. */
+        boolean ready();
+        /** The items closest in meaning to the words, best first: [{id, kind (images | audio | videos), score 0–1}]. Items
+         *  changed since they were read are read again first (only those). */
+        List<Map<String, Object>> nearest(String words, List<String> kinds, int most) throws IOException;
+        /** The score from which a match is close enough to use as it is, rather than make a near copy. */
+        default double close() { return 0.75; }
+    }
+
+    /** What a missing semantic search add-on says. */
+    public static final String NO_MEANING = "Search by meaning cannot connect. Ask the administrator.";
+
+    /** The installed semantic search add-on, or null. */
+    public static Meaning meaning() { return as("semantic-search", Meaning.class); }
+
+    /** The locally hosted models add-on's (user-additional-features/locally hosted models/, 2026-12-13): the models on
+     *  this Mac, started, stopped and asked by role. The studio reaches it only through {@link pixelstudios.ai.Models};
+     *  without it there are no local models, and every place that would use one says {@link pixelstudios.ai.Models#NO_MODELS}. */
+    public interface ModelHost {
+        /** An entry, as saved (a copy), or null. */
+        Map<String, Object> entry(String id);
+        /** Every entry, in order (copies). */
+        List<Map<String, Object>> entries();
+        /** Start it (if it isn't answering already) and wait for its health check: null when it's up, else why not. */
+        String ensure(String id);
+        /** It was just used (its idle time starts again). */
+        void used(String id);
+        /** Its state on its card: running, busy, stopped, error (with why). */
+        void status(String id, String status, String error);
+        /** POST to its host: its answer. Outside the lock. */
+        java.net.http.HttpResponse<byte[]> post(Map<String, Object> entry, String path, byte[] data, String type, Map<String, String> headers, int timeout) throws IOException, InterruptedException;
+        /** The same, broken off (null) as soon as stop says so. */
+        java.net.http.HttpResponse<byte[]> postStoppable(Map<String, Object> entry, String path, byte[] data, String type, int timeout, java.util.function.BooleanSupplier stop) throws IOException, InterruptedException;
+        /** What one heavy job at a time holds while it runs (a test, a render, a call). */
+        Object job();
+        /** Each entry that makes something, as a site of its Connections kind (id → site). */
+        Map<String, Map<String, Object>> asSites();
+        /** The entries as the page gets them (with their state). */
+        List<Object> list();
+        /** Read the entries again (one came back from Recently deleted). */
+        void reload();
     }
 
     /** The 3D player's: a scene about to be rendered gets what its 3D characters need (the runtime, three.js, the models) put inside it. */
@@ -239,7 +286,7 @@ public final class AddOns {
 
     public static void start() { for (AddOn a : ON.values()) if (a.server() != null) try { a.server().start(); } catch (RuntimeException e) { System.err.println("Add-on " + a.id() + ": " + e.getMessage()); } }
 
-    /** What a missing agent-autopilot add-on says (2026-12-03, Ayan). */
+    /** What a missing agent-autopilot add-on says (2026-12-03, owner). */
     public static final String NO_AGENT = "Agent autopilot cannot connect. With it, an AI agent can write your scripts, build your videos and manage your library for you. Ask the administrator.";
 
     /** The instructions AI agents read (the agent autopilot add-on's agents/ folder), or null when it isn't installed. */

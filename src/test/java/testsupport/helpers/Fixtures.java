@@ -10,4 +10,7 @@ public final class Fixtures {
 
     /** A stand-in model host (the studio starts its hosts with Python): a voice, a renderer, a scorer, a background remover. */
     public static String standInHost() { return Text.read(Env.ROOT.resolve("src/test/resources/stand_in_host.py")); }
+
+    /** A stand-in embedder (role embedder, POST /embed): words that mean the same share a number, so they come out close. */
+    public static String fakeEmbedder() { return Text.read(Env.ROOT.resolve("src/test/resources/fake_embedder.py")); }
 }

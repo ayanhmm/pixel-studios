@@ -252,7 +252,7 @@ def t_keys_actions(ctx):
     assert st_ == 200, au
     ok("/api/templates", {"id": t["id"], "sfx": [{"audio": au["id"], "when": "action:characters.0.0", "offset": 0.45}]})
     assert call("POST", "/api/templates", {"id": t["id"], "sfx": [{"audio": au["id"], "when": "action:characters"}]})[0] == 400
-    # (2026-12-08, Ayan: "after the previous action of this element", "when some action ... ends") an action after its
+    # (2026-12-08, owner: "after the previous action of this element", "when some action ... ends") an action after its
     # previous one ends or starts, or when another's action ends; a sound when an action ends; prev: only for actions
     chain = {"characters": [{"actions": [{"move": m["id"], "when": "start"}, {"move": m["id"], "when": "prev:end"}, {"move": m["id"], "when": "prev:start", "offset": 0.2}]},
                             {"actions": [{"move": "m-head-bob", "when": "actionend:characters.0.1"}]}]}

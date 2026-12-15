@@ -11,7 +11,7 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * 🎙 Voice studio (2026-12-02, asked by Ayan; an add-on since 2026-12-03: Pixel Studios/user-additional-features/voice
+ * 🎙 Voice studio (2026-12-02, asked by the owner; an add-on since 2026-12-03: Pixel Studios/user-additional-features/voice
  * studio, built with the studio when its folder is there, see AddOns): record a voice live in the page (or bring in files and Catalog audio), and
  * shape it with light ffmpeg filters, nothing heavy for an 8 GB Mac: join takes in any order with gaps, trim each, cut
  * silence, remove noise and rumble, a noise gate, de-ess, compress, level the loudness, change the pitch (rubberband) and

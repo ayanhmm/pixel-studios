@@ -3,6 +3,7 @@ package pixelstudios.addons.autopilot.chat;
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.addons.autopilot.dao.ApChoices;
 import pixelstudios.addons.autopilot.dao.ChatDao;
+import pixelstudios.addons.autopilot.tools.ApToolOffering;
 import pixelstudios.addons.autopilot.tools.ApTools;
 import static pixelstudios.addons.autopilot.chat.ApChat.*;
 import pixelstudios.util.Keys;
@@ -76,7 +77,7 @@ public final class ApPageJobs {
 
     /** (2026-12-14) After a compile, when Auto-pilot reviews what it made: what to do before telling the owner it's done. */
     static String review(Map<String, Object> rep) {
-        if (!U.truthy(rep, Keys.BUILT) || ApChoices.load().reviewRounds() < 1) return "";
+        if (!U.truthy(rep, Keys.BUILT) || ApChoices.load().reviewRounds() < 1 || ApToolOffering.tool("review_video") == null) return "";   // its tool folder may not be installed
         int w = U.list(rep.get(AutopilotKeys.WARNINGS)).size();
         return " The page lists " + w + " warning(s) about it. Review the compiled video with review_video before you tell the owner it's done.";
     }

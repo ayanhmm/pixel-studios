@@ -10,7 +10,7 @@ import java.util.Map;
 
 /** Where a placed piece sits on the frame, and each track's sound. */
 final class FilmPlacement {
-    // ------------------------------------------------------------ (2026-12-08, Ayan) a piece placed on the frame
+    // ------------------------------------------------------------ (2026-12-08, owner) a piece placed on the frame
     /* A piece on a video track may be moved and sized on the frame (box {x, y, w, h}: its place, fractions of the frame;
      * none = the whole frame), have its edges cut off (crop {l, t, r, b}: fractions of its own picture) and be cut into
      * a shape (shape: rounded (round: the corners, a fraction of its shorter side), circle (an oval in its box), heart,

@@ -107,7 +107,7 @@ public final class FilmExportJob {
                             : String.format(Locale.ROOT, "scale=%d:%d:force_original_aspect_ratio=decrease,setsar=1,format=yuva420p,pad=%d:%d:(ow-iw)/2:(oh-ih)/2:color=black@0", w, h, w, h);
                     f.append('[').append(mi).append(":v:0]").append(cut).append(',').append(fit).append(fades).append(FilmPlacement.see(t)).append(",setpts=PTS+").append(f3(at)).append("/TB[p").append(mi).append("];");
                     f.append("[b").append(b).append("][p").append(mi).append(String.format(Locale.ROOT, "]overlay=eof_action=pass:enable='between(t,%s,%s)'[b%d];", f3(at), f3(at + len), b + 1));
-                } else {   // (2026-12-08, Ayan) placed and sized on the frame, its edges cropped, in a shape
+                } else {   // (2026-12-08, owner) placed and sized on the frame, its edges cropped, in a shape
                     Path mask = FilmPlacement.mask(g, U.str(it, Keys.SHAPE), it.get(FilmEditorKeys.ROUND) == null ? 0.12 : U.num(it, FilmEditorKeys.ROUND), dst.getParent());   // (code review 2026-12-08 #17) 0 % is square, as in the preview
                     f.append('[').append(mi).append(":v:0]").append(cut).append(',').append(g.chain()).append(",format=yuva420p");
                     if (mask != null) {

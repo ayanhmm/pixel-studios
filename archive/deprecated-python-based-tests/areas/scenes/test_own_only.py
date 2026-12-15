@@ -132,7 +132,7 @@ def t_damaged_scene(ctx):
 
 
 def t_faces(ctx):
-    """2026-12-03 (Ayan, through the script session): no picture is turned by its place in the cast. faces (left |
+    """2026-12-03 (owner, through the script session): no picture is turned by its place in the cast. faces (left |
     right | as drawn) on cast members and a scene's layers, talks on characters, drawn_facing on pictures; an old
     document's flip is a note and left out."""
     pr = ok("/api/projects", {"name": "TEST faces p", "topic": "t", "site": "kling", "format": "vertical", "template": "story-card"})
@@ -225,7 +225,7 @@ def t_faces_migrate(ctx):
 
 
 def t_turn_axis(ctx):
-    """A whole character turning about an axis (2026-12-09, Ayan: "rotate a charater slowly around some axis", then
+    """A whole character turning about an axis (2026-12-09, owner: "rotate a charater slowly around some axis", then
     "Coin turn for 2D too"): axis round / forward / sideways on a spin or keys step of the whole or body, once (a spin turns
     round one time), hold (keys stay at their last key); a drawn movement or picture can't tip forward."""
     k2 = [{"at": 0}, {"at": 1, "deg": 90}]

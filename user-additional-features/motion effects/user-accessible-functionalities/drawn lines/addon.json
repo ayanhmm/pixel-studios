@@ -1,0 +1,19 @@
+{
+  "id": "drawn-lines",
+  "name": "Drawn lines",
+  "what": "A line drawn on with the big text or the captions, as if by a pen: an underline, a highlighter stroke, a strike-through, a box, a circle or a scribble, in its own colour. Part of the motion effects add-on.",
+  "order": 20,
+  "scripts": ["page/drawn-lines.js"],
+  "block_settings": {
+    "big_text": [
+      { "key": "fx_line", "label": "Line drawn on", "type": "select", "default": "None", "options": ["None", "Underline", "Highlight", "Strike", "Box", "Circle", "Scribble"], "skip_motions": ["none"] },
+      { "key": "fx_line_colour", "label": "Line colour", "type": "colour", "default": "#ff5a5f", "skip_motions": ["none"] },
+      { "key": "fx_line_time", "label": "Line draws in", "type": "number", "default": 0.6, "min": 0.2, "max": 3, "step": 0.1, "unit": "s", "skip_motions": ["none"] }
+    ],
+    "captions": [
+      { "key": "fx_line", "label": "Line drawn on", "type": "select", "default": "None", "options": ["None", "Underline", "Highlight", "Strike", "Box", "Circle", "Scribble"], "skip_motions": ["none"] },
+      { "key": "fx_line_colour", "label": "Line colour", "type": "colour", "default": "#ff5a5f", "skip_motions": ["none"] },
+      { "key": "fx_line_time", "label": "Line draws in", "type": "number", "default": 0.4, "min": 0.2, "max": 3, "step": 0.1, "unit": "s", "skip_motions": ["none"] }
+    ]
+  }
+}

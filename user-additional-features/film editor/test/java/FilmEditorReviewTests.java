@@ -37,7 +37,7 @@ final class FilmEditorReviewTests {
     private static List<J> scenes(J doc) { return doc.get("items").filter(x -> x.get("src").truthy("scene")); }
 
     /**
-     * 2026-12-08 (Ayan's review of the film editor): every voice of the video in the editor (a scene's own voice and the
+     * 2026-12-08 (owner's review of the film editor): every voice of the video in the editor (a scene's own voice and the
      * pieces after it, and ones added after the edit was made), never two pieces at once on a track, a piece placed,
      * sized, cropped and cut into a shape on the frame (checked in the export's pixels), 💾 saved versions (kept, newest
      * first, the Final video unchanged; deleted into Recently deleted and back), and a voice piece's words spoken.

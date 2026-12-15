@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * 🎼 Music beds (2026-12-09, asked by Ayan: "Music beds made on the Mac ... and the hard part is taste", added to the voice
+ * 🎼 Music beds (2026-12-09, asked by the owner: "Music beds made on the Mac ... and the hard part is taste", added to the voice
  * studio): quiet music under narration, made by code from notes on a fixed seed, so the same settings always give the same
  * track. No samples, no AI model, no outside service, no libraries: sine waves added together, envelopes, a little noise
  * and a small reverb, written straight to a 48 kHz mono WAV. (The sound effects were made the same way, in Python.)

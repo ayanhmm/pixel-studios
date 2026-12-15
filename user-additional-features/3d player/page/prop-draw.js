@@ -1,4 +1,4 @@
-// The 3D player's "Draw a prop" (2026-12-10, Ayan: draw from scratch): add basic shapes one at a time, move, resize, turn and colour
+// The 3D player's "Draw a prop" (2026-12-10, owner: draw from scratch): add basic shapes one at a time, move, resize, turn and colour
 // them with a live preview, then save it as a 3D thing, or as a recipe that shows up under Build a prop with a Size slider.
 // An engine (ADDONS["3d-player"].propEngines) that can do this offers fromShapes(shapes, name) → a recipe and save(recipe) → the
 // kept recipe; holes: true when it can cut a shape out of the others. This file knows nothing of how an engine builds.

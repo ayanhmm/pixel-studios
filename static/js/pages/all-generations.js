@@ -45,7 +45,7 @@ function searchWords(q) {
   }
   return out;
 }
-// One way to search, everywhere (2026-12-03, Ayan): every word, in any order; "-word" or "not word" leaves out.
+// One way to search, everywhere (2026-12-03, owner): every word, in any order; "-word" or "not word" leaves out.
 const wordsMatch = (q, text) => { const { want, not } = searchWords(q), t = String(text || "").toLowerCase(); return want.every((x) => t.includes(x)) && !not.some((x) => t.includes(x)); };
 const matches = (key, text) => wordsMatch(SEARCH[key], text);
 const NOTHING = "Nothing matches.";

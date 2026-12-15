@@ -2,13 +2,13 @@
 
 ## Making a video
 
-![How a video is made: you write, copy and generate; the studio picks it up, builds and posts](/guide/how-a-video-is-made.svg)
+![How a video is made: you write, copy and generate; the studio picks it up, builds and posts](../../static/guide/how-a-video-is-made.svg)
 
 The video's page is laid out like an editor:
 
-![The video page: script on the left, the monitor in the middle, the tabs on the right, the scenes along the bottom](/guide/video-editor.svg)
+![The video page: script on the left, the monitor in the middle, the tabs on the right, the scenes along the bottom](../../static/guide/video-editor.svg)
 
-![The same page with a built video](/guide/video-editor.jpg)
+![The same page with a built video](../../static/guide/video-editor.jpg)
 
 - **Top bar:** ← back to the project, the **title** (click to edit), its phase, 📥 📂, **⤓ Import** and **⤒ Export** (below), 📝, and **🎬 Compile** (joins the ready scenes into the finished video, with their voices, music, crop and watermarks, through the **build queue**; it's what the guide calls **Build**), or **Start making clips** for a script.
 - **The player's buttons** (under the video, beside ✂ crop and ⬇ export): **▶ Build this scene** (draws it from its template, pictures and words and makes it on this Mac; for scenes the studio makes), **📋 Copy scene instructions** (everything needed to make it, for an AI model or agent), **📎 Import a video file** (the clip's video from your Mac), **⑂ Split this scene** in two, **🗑 Delete this clip** (asks first in a pop-up; it goes to Recently deleted), and **⏱ Trim, speed & sound** (opens the clip's trim, speed, cuts and sound under the video). Then press **🎬 Compile**.
@@ -63,15 +63,15 @@ Choose how its **Scenes** go in (into this video's scenes in order, or by their 
 
 **⑂ Split** (in the clip's panel) splits a scene into two clips: its idea is split at the sentence nearest the middle, you move text between the two boxes, and the second becomes a new clip right after it (its video, if any, stays with the first).
 
-**Images: characters, places and things** (every video): **Components → Images** keeps a video's **characters, places and things** for continuity: each with a picture and a short description of how it looks. A project can keep **common** ones too (its page → **Images**, with **＋ From your images** too): every video in it shows them in Components → Images and can tick them on its clips, next to its own. (There's no 📖 Story button or story switch any more: every video works this way.) Each has three buttons: **📁** uploads a picture from your Mac, **🖼** opens your images in a pop-up to choose one (search, tag filter; ones tagged with its kind first), and **🎨** makes it on an image website from Connections: the prompt (from its name, description and the project's style words) is copied, the site opens, and the next picture you download from that site is used. On each clip, its **Images** tab (and **BG** for the place) picks who and what is in it, and their descriptions are added to its prompt, so they look the same in every clip. (The older **In this scene** ticks in the Idea tab are gone since 2026-11-29: what was ticked was moved into each scene's Images on start, where that scene had none of that kind yet.) Pictures are kept in the video's folder (`images/`); a project's common ones in `user-data/media/images/project-images/<project>/`.
+**Images: characters, places and things** (every video): **Components → Images** keeps a video's **characters, places and things** for continuity: each with a picture and a short description of how it looks. A project can keep **common** ones too (its page → **Images**, with **＋ From your images** too): every video in it shows them in Components → Images and can tick them on its clips, next to its own. (There's no 📖 Story button or story switch any more: every video works this way.) Each has three buttons: **📁** uploads a picture from your Mac, **🖼** opens your images in a pop-up to choose one (search, tag filter; ones tagged with its kind first), and **🎨** makes it on an image website from Connections: the prompt (from its name, description and the project's style words) is copied, the site opens, and the next picture you download from that site is used. **Add from catalog** (2026-12-15), the small button under **Add** on the Images cards and on the Videos cards (a video's Components and a project's): pick one of your Catalog images (the ones tagged with the kind you chose in the box come first) or one of your Catalog videos, and the card is made already filled in: its **name**, its **description** (as the card's notes, so you needn't describe it again), its **kind** (from the picture's tags: character, place or thing) and its picture or video, linked to the Catalog item (the card uses that file; nothing is made again). A name you typed in the box before pressing it is kept; what the Catalog doesn't know stays blank for you to fill in. **Undo** takes the card off again. (**＋ From your images** at the top does the same for pictures.) The audio parts of Components (Background music, Audio, a project's Audio) aren't cards: they already pick straight from Catalog → Audios, with nothing to describe. On each clip, its **Images** tab (and **BG** for the place) picks who and what is in it, and their descriptions are added to its prompt, so they look the same in every clip. (The older **In this scene** ticks in the Idea tab are gone since 2026-11-29: what was ticked was moved into each scene's Images on start, where that scene had none of that kind yet.) Pictures are kept in the video's folder (`images/`); a project's common ones in `user-data/media/images/project-images/<project>/`.
 
-![A video's images: its characters and places](/guide/editor-story.jpg)
+![A video's images: its characters and places](../../static/guide/editor-story.jpg)
 
-![The crop box: what's kept, what's cut off, and where the watermarks are](/guide/crop-box.svg)
+![The crop box: what's kept, what's cut off, and where the watermarks are](../../static/guide/crop-box.svg)
 
-![The Crop & watermark tab: the box on the video, the controls beside it](/guide/editor-crop.jpg)
+![The Crop & watermark tab: the box on the video, the controls beside it](../../static/guide/editor-crop.jpg)
 
-![Dragging the crop box on the video, then hiding it with 👁](/guide/crop-on-the-video.mp4)
+![Dragging the crop box on the video, then hiding it with 👁](../../static/guide/crop-on-the-video.mp4)
 
 **Crop & watermark on the video itself:** with **Branding → Crop & watermark** open, the monitor shows a clip of this video with the video's crop box, the site's watermark areas and your watermarks on it: drag the box, click a watermark to pick it and drag it. The tab holds only the controls (whose crop, the numbers, ⌖ Site's marks, your watermarks). **👁** at the top right of the monitor hides or shows everything drawn over the video, so you can watch it as it is; the choice is remembered.
 

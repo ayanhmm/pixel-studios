@@ -17,7 +17,7 @@ def t_inbox(ctx):
         "youtube_title": "Why snow leopards can't roar", "youtube_tags": ["snow leopard", "facts"],
         "notes": "Source: snowleopard.org", "by": "Test agent", "evil": "<script>"}))
     (inbox / "broken.json").write_text("{not json")
-    # nothing watches the folder (2026-12-03, Ayan): the page's Refresh button looks, and the count follows it
+    # nothing watches the folder (2026-12-03, owner): the page's Refresh button looks, and the count follows it
     rev = outline()["rev"]
     time.sleep(4.5)
     assert outline()["rev"] == rev, "the inbox folder is still being watched"
@@ -60,7 +60,7 @@ def t_inbox(ctx):
 
 
 def t_clips_dec8(ctx):
-    """(2026-12-08, Ayan) Clips keep their names when moved; Duplicate copies the whole scene (its template's own
+    """(2026-12-08, owner) Clips keep their names when moved; Duplicate copies the whole scene (its template's own
     settings, cast sizes, layers, SFX, elements); the video's JSON export and import keep them; the one-time naming."""
     SQ = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#c63"/></svg>'
     im = ok("/api/images/code", {"name": "Dup Pic", "svg": SQ, "tags": "character"})
@@ -136,7 +136,7 @@ def t_fit_fields(ctx):
 
 
 def t_cover_field(ctx):
-    """(2026-12-09, Ayan: cover sizes, drag and drop, "make sure these settings are also present in import/export/duplicate…",
+    """(2026-12-09, owner: cover sizes, drag and drop, "make sure these settings are also present in import/export/duplicate…",
     a Thumbnails tab, a character's variant and pose) Cover templates with a size, a background box and posed characters; a
     video's cover design (its cover field) checked, kept, exported with names and scene numbers, and brought back on import
     (a copy of the video included); wrong ones refused or left out with a note; the Thumbnails tab and the page's parts."""

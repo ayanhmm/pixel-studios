@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * (2026-12-09, Ayan: "nothing should need a person to do anything other than chat with the model") Some of what Auto-pilot
+ * (2026-12-09, owner: "nothing should need a person to do anything other than chat with the model") Some of what Auto-pilot
  * asks for is done by a studio page, not the server: building a video (scenes are made by the page, as ▶ Make all does) and
  * saving a 3D character (its poster is drawn with WebGL). An open Auto-pilot tab takes such jobs. When a job has waited and
  * no tab has asked for jobs in the last 20 seconds, the studio opens Google Chrome itself, hidden (headless), on its own

@@ -35,7 +35,9 @@ public final class FinishedCheckServiceImpl implements FinishedCheckService {
 
     @Override public Resp frames(String rid, List<Double> at, int height) {
         if (at.isEmpty() || at.size() > 6) return Resp.err(400, "at must give 1 to 6 moments (seconds, comma-separated).");
+        if (at.stream().anyMatch(t -> !Double.isFinite(t) || t < 0)) return Resp.err(400, "at must be seconds from the start (0 or more).");
         if (height < 90 || height > 720) return Resp.err(400, "height must be 90–720.");
+        height -= height % 2;   // JPEG's colour halves need an even height
         Path fin;
         synchronized (Store.LOCK) {
             Map<String, Object> reel = Store.REELS.get(rid);

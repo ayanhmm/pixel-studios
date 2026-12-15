@@ -1,4 +1,4 @@
-// Page checks: the names table in the drawing desk's Paste SVG code pop-up (2026-12-11, Ayan). It must come from the
+// Page checks: the names table in the drawing desk's Paste SVG code pop-up (2026-12-11, owner). It must come from the
 // studio's own catalog, so a part added or renamed there shows up without a second list to keep in step.
 import { wait } from "./helpers.js";
 

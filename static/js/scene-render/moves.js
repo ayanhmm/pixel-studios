@@ -18,7 +18,7 @@ function movesOf(pic) {
 // A picture's move (image.moves.custom[n]) as steps: a movement from Catalog → Templates → Movements, steps of its own
 // (a movement being made), or an older single part + kind.
 const movementOf = (id) => (S.movements || []).find((m) => m.id === id);
-// Poses (2026-12-09, Ayan): ready joint angles from Catalog → Templates → Poses. poseEntry: a pose as a movement entry both
+// Poses (2026-12-09, owner): ready joint angles from Catalog → Templates → Poses. poseEntry: a pose as a movement entry both
 // players already play (each part held at its angles, the same fields as keys), put before every movement so they play over it.
 const poseOf = (id) => (S.poses || []).find((q) => q.id === id);
 const poseFits = (q, parts) => (q?.joints || []).every((j) => j.part === "whole" || j.part === "body" || parts.includes(j.part));
@@ -28,7 +28,7 @@ function poseEntry(id, type) {
   const at = (j, k) => { const o = { at: k }; ["deg", "swing", "twist", "x", "y"].forEach((f) => { if (Number(j[f])) o[f] = Number(j[f]); }); return o; };
   return { name: q.name, when: "always", steps: (q.joints || []).map((j) => ({ part: j.part, kind: "keys", duration: 2, keys: [at(j, 0), at(j, 1)] })) };
 }
-// (2026-12-03, Ayan) 2D and 3D movements are two types; a picture is offered, and does, only its own (Movements.TYPES)
+// (2026-12-03, owner) 2D and 3D movements are two types; a picture is offered, and does, only its own (Movements.TYPES)
 const MOVE_TYPES = { "rigged-2d": "Drawn pictures (2D)", "3d": "3D objects" };
 const moveType = (m) => m?.type || "rigged-2d";
 const pictureType = (x) => x?.model ? "3d" : (x?.rig || []).length ? "rigged-2d" : "";
@@ -78,7 +78,7 @@ function keyValAt(keys, u, field, hold = false) {
   for (let i = 1; i < ks.length; i++) if (u <= ks[i].at) { const a = ks[i - 1], b = ks[i]; return of(a) + (of(b) - of(a)) * easeAt(a.ease, (u - a.at) / Math.max(1e-6, b.at - a.at)); }
   return of(ks.at(-1));
 }
-// (2026-12-09, Ayan: "Coin turn for 2D too") a drawn character turning round (axis round): it can't really turn, so it's
+// (2026-12-09, owner: "Coin turn for 2D too") a drawn character turning round (axis round): it can't really turn, so it's
 // squashed to its edge and comes back mirrored, like a coin. With side and back variants (named “side…”, “back…”) each
 // quarter of the turn shows the nearest view, squashed in and out of its own quarter. Sampled every 1/72 of the cycle, on
 // the step's own eases: [scale frames, {front, side, back}: opacity frames, or null without views].

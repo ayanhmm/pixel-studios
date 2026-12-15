@@ -36,6 +36,12 @@ final class AutopilotBuild {
         ok(jp, J.obj("state", "done", "report", J.obj("made", J.arr("c1", "c2"), "failed", J.arr(), "built", true)));
         c = Ap.await(cid);
         check(c.get("log").any(x -> x.str("text").contains("made 2 scene(s), compiled")), c.get("log"));
+        // (review 2026-12-11) a page that reports the same build again (a retry after a lost answer) changes nothing
+        Ap.local(Ap.say("Built again?"));
+        int asked = Ap.localLog().size();
+        ok(jp, J.obj("state", "done", "report", J.obj("made", J.arr("c1", "c2", "c3"), "failed", J.arr(), "built", true)));
+        c = Ap.await(cid);
+        check(c.get("log").filter(x -> x.str("text").contains("scene(s)")).size() == 1 && Ap.localLog().size() == asked, c.get("log"));
         // allowed for this chat: a second build doesn't ask
         Ap.local(Ap.use("build_video", J.obj("video_id", rid)), Ap.say("Queued again."));
         c = Ap.message(cid, "again");

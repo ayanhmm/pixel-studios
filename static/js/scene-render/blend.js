@@ -1,4 +1,4 @@
-// Smooth switches (2026-12-11, Ayan: "they seem to be teleporting"). A movement that starts, ends or comes round away from
+// Smooth switches (2026-12-11, owner: "they seem to be teleporting"). A movement that starts, ends or comes round away from
 // where the part stands made it jump. Each such switch gets a short animation of its own, added on top of the movement
 // (animation-composition: add): at the start it takes away what the movement starts with and lets it back in; before the
 // end it takes the part back to rest; where a loop's last key isn't its first, it glides across. The movement's own

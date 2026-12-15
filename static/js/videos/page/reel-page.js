@@ -103,7 +103,7 @@ function reelStage(v) {
   return r.final ? `<div class="final">${videoBox(`/${r.final_file}?b=${r.final_built}`, r.final_format === "landscape" ? "aspect-ratio:16/9" : "aspect-ratio:9/16")}</div>`
     : `<div class="placeholder re-ph" style="aspect-ratio:${fmt === "landscape" ? "16/9" : "9/16"}">Not built yet</div>`;
 }
-// (2026-12-08, Ayan: "videos saved after post production can be visible on the clips editor > timeline > post production
+// (2026-12-08, owner: "videos saved after post production can be visible on the clips editor > timeline > post production
 // video, after the Final video"; he chose: keep every version, each can be deleted) 💾 Save in the film editor keeps the
 // edit as a video of its own (reel.post_saves, newest first); the Final video doesn't change
 const PS_PICK = {};   // video id → the version shown (not saved)

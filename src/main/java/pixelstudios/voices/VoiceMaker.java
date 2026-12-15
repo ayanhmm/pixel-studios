@@ -6,7 +6,8 @@ import pixelstudios.util.Probe;
 import pixelstudios.store.Records;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.AddOns;
-import pixelstudios.ai.ModelRunner;
+import pixelstudios.ai.ModelRole;
+import pixelstudios.ai.Models;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.MediaStore;
 import pixelstudios.voices.ProjectVoices;
@@ -79,9 +80,10 @@ public final class VoiceMaker {
         }
         if (pcs.isEmpty()) return Resp.err(400, "This scene has no narration to speak.");
         Map<String, Object> e = ProjectVoices.modelFor(reel, U.str(body, Keys.MODEL));
+        if (e == null && !Models.installed()) return Resp.err(404, Models.NO_MODELS);   // (2026-12-13) voices are spoken by a model on this Mac: the locally hosted models add-on isn't there
         if (e == null) return Resp.err(400, "No voice model to speak it: add one in Connections → Audio → Locally hosted (goonj, Kokoro…), or choose another.");
         if (voice.isBlank() && !U.list(e.get(Keys.VOICES)).isEmpty()) voice = String.valueOf(U.list(e.get(Keys.VOICES)).get(0));
-        String bad = ModelRunner.ensure(U.str(e, Keys.ID));
+        String bad = Models.ensure(U.str(e, Keys.ID));
         if (bad != null) return Resp.err(502, bad);
         Path work = null;
         try {
@@ -93,8 +95,8 @@ public final class VoiceMaker {
             for (VoiceLines.Piece pc : pcs) {
                 double sx = body.get(Keys.SPEED_X) instanceof Number nx ? nx.doubleValue() : 1;   // the project voice's own speed
                 byte[] req = Json.write(U.obj(Keys.TEXT, pc.text(), Keys.LANGUAGE, lang, Keys.VOICE, voice, Keys.SPEED, U.round3(pc.speed() * sx))).getBytes(StandardCharsets.UTF_8);
-                HttpResponse<byte[]> r = VoiceTiming.post(e, "/speak", req, "application/json", Map.of());
-                ModelRunner.used(U.str(e, Keys.ID));
+                HttpResponse<byte[]> r = VoiceTiming.post(e, ModelRole.VOICE, req, "application/json", Map.of());
+                Models.used(U.str(e, Keys.ID));
                 if (r.statusCode() != 200) return Resp.err(502, U.str(e, Keys.NAME) + " couldn't speak “" + VoiceLines.cut(pc.text(), 60) + "”: it answered " + r.statusCode() + ".");
                 Path raw = work.resolve("raw-" + n + ".audio"), shaped = work.resolve("p-" + n + ".wav");
                 Files.write(raw, r.body());
@@ -125,9 +127,9 @@ public final class VoiceMaker {
             // word timings from Connections' word-timing model, when there is one (the scene's mouth and captions follow them)
             List<Object> words = null;
             Map<String, Object> tm = VoiceTiming.timingModel(timingPick);
-            if (tm != null && ModelRunner.ensure(U.str(tm, Keys.ID)) == null) {
-                HttpResponse<byte[]> r = VoiceTiming.post(tm, "/timings", Files.readAllBytes(joined), "audio/wav", Map.of("X-Language", lang));
-                ModelRunner.used(U.str(tm, Keys.ID));
+            if (tm != null && Models.ensure(U.str(tm, Keys.ID)) == null) {
+                HttpResponse<byte[]> r = VoiceTiming.post(tm, ModelRole.TIMING, Files.readAllBytes(joined), "audio/wav", Map.of("X-Language", lang));
+                Models.used(U.str(tm, Keys.ID));
                 if (r.statusCode() == 200) words = VoiceTiming.align(pcs, spans, U.list(U.map(Json.parse(new String(r.body(), StandardCharsets.UTF_8))).get(Keys.WORDS)));
             }
             synchronized (Store.LOCK) {
@@ -138,7 +140,7 @@ public final class VoiceMaker {
                 Map<String, Object> was = Store.AUDIO.get(U.str(old, Keys.AUDIO));
                 if (was != null) {   // made again: the old one goes to Recently deleted
                     Store.removeAudio(U.str(was, Keys.ID));
-                    Bin.put(Keys.AUDIO, U.str(was, Keys.NAME), java.util.Arrays.asList(Bin.ud(U.str(was, Keys.FILE)), Library.audioDir().resolve(U.str(was, Keys.ID) + ".json")), U.obj(Keys.ID, U.str(was, Keys.ID)));
+                    Bin.put(Keys.AUDIO, U.str(was, Keys.NAME), java.util.Arrays.asList(Bin.ud(U.str(was, Keys.FILE)), pixelstudios.lipsync.MouthCache.fileFor(Bin.ud(U.str(was, Keys.FILE))), Library.audioDir().resolve(U.str(was, Keys.ID) + ".json")), U.obj(Keys.ID, U.str(was, Keys.ID)));
                     StoreChanges.touch(Library.audioDir().resolve(U.str(was, Keys.ID) + ".json"));
                 }
                 String name = VoiceLines.cut(title, 50) + " · scene " + index + " voice";
@@ -165,7 +167,7 @@ public final class VoiceMaker {
                     clip.put(Keys.LENGTH_AUTO, true);
                 }
                 // (2026-12-02) the built video has the old voice mixed in: it's out of date until Compile builds it again
-                // (Ayan heard Meera in a built video after making a scene's voice again with another voice)
+                // (owner heard Meera in a built video after making a scene's voice again with another voice)
                 if (U.truthy(reel, Keys.FINAL)) reel.put(Keys.FINAL_STALE, true);
                 StoreSaves.saveClip(reel, clip);   // (2026-12-01) the scene's own file too: saved only in the video's, its new voice was lost at a restart
                 StoreSaves.saveReel(reel);

@@ -103,6 +103,7 @@ const KIND_INFO = {
   audio: ["Audio", "Sites that find or make music and voices, and voice models on this Mac. Your own audio files are in <a href=\"/catalog/audios\">Catalog → Audios</a>. Check each track's licence before posting, especially on a monetised account."],
   images: ["Images", "Sites that make pictures, and image models on this Mac. Your own pictures are in <a href=\"/catalog/images\">Catalog → Images</a>."],
   scoring: ["Scoring", "Sites and models that rate how well a file matches what it was meant to show (its name and description): Catalog → ✎ Edit → Accuracy score uses the ones for that kind of file. Each one here works on this kind of file. Free Hugging Face Spaces can sleep or break; each card says how it was when last checked."],
+  "semantic-index": ["Semantic index", "Search the Catalog by what things mean (the semantic search add-on): an embedder reads each picture's, sound's and video's name, description, other names and tags, and a search's words are read the same way. Embedders on this Mac are added here."],
   "background-removal": ["Background removal", "Websites, open APIs and tools on this Mac that take the background away, for this kind of file. For pictures: the subject on a see-through PNG, so a photo works as a prop (Catalog → Images → ✎ Edit → Remove background, or “Without its background” when you pick a picture). For videos: the clip without its background (on the website or API itself, for now). A remover on this Mac (Locally hosted, such as Apple Vision) is the fastest and most private."],
 };
 // Sites of a kind that have a page to open: online ones, and local tools of the "web page" kind. Local services
@@ -139,9 +140,9 @@ function renderSites(kind = "video", medium = "") {
     <div class="site-grid">${builtIn.map(siteCard).join("")}</div>` : ""}
     <div class="side-title row" style="gap:8px;align-items:center">Open APIs ${help("Free services the studio (or you, or an AI agent) can ask directly, with no account or key: built-in ones that come with the studio, and yours (＋ → Open API). Where the studio already uses one, its note says where (for example Catalog → Images → Openverse).")}${helpMore(MORE_APIS)}</div>
     ${apis.length ? `<div class="site-grid">${apis.map(siteCard).join("")}</div>` : `<div class="muted" style="font-size:12px;margin:6px 0 14px">None here yet. Press ＋ and choose Open API to add one.</div>`}
-    ${localSection(kind)}`;
+    ${connLocalSection(kind)}`;
   pageTabs();
-  wireLocal(kind);
+  connWireLocal(kind);
   $("#add-site").onclick = () => editSite(null, kind, medium);
   $$("[data-site-tile]").forEach((b) => b.onclick = () => siteModal(siteOf(b.dataset.siteTile)));
 }

@@ -9,12 +9,10 @@ import java.util.Map;
 import java.util.concurrent.Executors;
 import pixelstudios.addons.AddOns;
 import pixelstudios.ai.CardGenerationImpl;
-import pixelstudios.ai.LocalModels;
-import pixelstudios.ai.ModelRunner;
+import pixelstudios.ai.Models;
 import pixelstudios.ai.service.CutoutServiceImpl;
 import pixelstudios.ai.service.GenerateServiceImpl;
 import pixelstudios.ai.service.IdeaServiceImpl;
-import pixelstudios.ai.service.LocalModelServiceImpl;
 import pixelstudios.ai.service.ReviewServiceImpl;
 import pixelstudios.ai.service.ScoreServiceImpl;
 import pixelstudios.bin.service.BinServiceImpl;
@@ -76,6 +74,8 @@ import pixelstudios.videos.service.ClipVideoServiceImpl;
 import pixelstudios.videos.service.SceneRenderServiceImpl;
 import pixelstudios.videos.service.SceneServiceImpl;
 import pixelstudios.videos.service.ThumbnailServiceImpl;
+import pixelstudios.videos.service.VideoWarningServiceImpl;
+import pixelstudios.web.WarningRoutes;
 import pixelstudios.videos.service.VideoServiceImpl;
 import pixelstudios.voices.VoiceRetime;
 import pixelstudios.voices.VoicesNeeds;
@@ -97,7 +97,6 @@ import pixelstudios.web.HttpDoor;
 import pixelstudios.web.IdeaRoutes;
 import pixelstudios.web.ImportRoutes;
 import pixelstudios.web.InstructionRoutes;
-import pixelstudios.web.LocalModelRoutes;
 import pixelstudios.web.MediaRoutes;
 import pixelstudios.web.MovementRoutes;
 import pixelstudios.web.PoseRoutes;
@@ -150,6 +149,7 @@ public final class Main {
         FinishedCheckRoutes.use(new FinishedCheckServiceImpl());
         ClipRoutes.use(new ClipServiceImpl(), new SceneServiceImpl(), new ClipVideoServiceImpl());
         ThumbRoutes.use(new ThumbnailServiceImpl());
+        WarningRoutes.use(new VideoWarningServiceImpl());
         CaptionRoutes.use(new CaptionServiceImpl());
         ToProjectRoutes.use(new ToProjectServiceImpl());
         StoryRoutes.use(new StoryServiceImpl());
@@ -159,7 +159,6 @@ public final class Main {
         GenerateRoutes.use(new GenerateServiceImpl());
         ReviewRoutes.use(new ReviewServiceImpl());
         IdeaRoutes.use(new IdeaServiceImpl());
-        LocalModelRoutes.use(new LocalModelServiceImpl());
         SceneRoutes.use(new SceneRenderServiceImpl());
         SiteExtraRoutes.use(new SiteExtrasServiceImpl());
         CardRoutes.use(new VideoCardServiceImpl());
@@ -172,7 +171,7 @@ public final class Main {
                 new CardLibraryServiceImpl(Guides.LIB));
         BackupRoutes.use(new BackupServiceImpl());
         CaptionLibraryRoutes.use(new CaptionLibraryServiceImpl());
-        SiteData.useLocalSites(LocalModels::asSites);   // the models on this Mac are sites too
+        SiteData.useLocalSites(Models::asSites);   // the models on this Mac are sites too (the locally hosted models add-on's)
         for (String tool : List.of("ffmpeg", "ffprobe")) {
             if (U.run(tool, "-version").code() != 0) {
                 System.err.println(tool + " not found. Install it with:  brew install ffmpeg");
@@ -209,8 +208,6 @@ public final class Main {
         synchronized (Store.LOCK) { MediaStore.writeIndex(); }   // user-data/media/image-index.json, up to date from the start
         synchronized (Store.LOCK) { Instructions.load(); Styles.load(); Guides.load(); Movements.load(); Aspects.load(); Poses.load(); }   // and user-data/work/user-instructions.md, up to date
         synchronized (Store.LOCK) { Movements.splitTypes(); }   // (once, 2026-12-03) 2D and 3D movements part ways
-        LocalModels.load();
-        ModelRunner.startWatching();
         Posts.startClock();   // scheduled posts: sent by the publishing add-on, or marked failed without it
         Watcher.start();
         Builder.start();   // the build queue: a build stopped by the last quit goes first in line again

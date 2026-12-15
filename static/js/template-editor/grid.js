@@ -39,7 +39,7 @@ function tplEditorGrid(ed) {
     if (!url) return "";   // no picture known (a template): both types are offered
     const im = (S.images || []).find((y) => url === "/" + y.url || url.endsWith("/" + y.url));
     return URL_MODEL[url] || im?.model ? "3d" : im ? pictureType(im) || "none" : /\.svg(\?|$)/i.test(url) ? "rigged-2d" : ""; };
-  // (2026-12-08, Ayan) Cast and Layers are one part, 🎭 Staging, with three tabs: Cast (how many), Layers (where each
+  // (2026-12-08, owner) Cast and Layers are one part, 🎭 Staging, with three tabs: Cast (how many), Layers (where each
   // ends up, in front or behind, which parts show), Element-wise (one at a time: its Motion and Moves). Old names lead there.
   if (ui.slot === "character" || ui.slot === "things") { ui.slot = "staging"; ui.stab = "element"; }
   if (ui.slot === "cast") { ui.slot = "staging"; ui.stab ||= "cast"; }

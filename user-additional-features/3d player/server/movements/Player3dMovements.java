@@ -10,7 +10,7 @@ import java.util.Map;
 import static pixelstudios.addons.player3d.api.Movement3d.m;
 
 /**
- * The movements the 3D player brings (2026-12-03, Ayan): ready ones that only a 3D body can do. They sit in Catalog →
+ * The movements the 3D player brings (2026-12-03, owner): ready ones that only a 3D body can do. They sit in Catalog →
  * Templates → Movements beside the studio's own while this add-on is installed, and are offered only to pictures that have
  * every part they move (so to 3D characters: the parts {@code body}, fingers, toes and the face shapes {@code f-…}).
  *
