@@ -91,8 +91,8 @@ final class LocalVoiceTests {
         check(run.scene1().opt("voice_remake").isTrue());
         ok(clip, J.obj("narration", "दिल धड़कता", "voice_remake", false));   // unless the edit says otherwise
         check(!run.scene1().has("voice_remake"));
-        eq(J.of(vw.map(w -> w.without("mouth"))), J.arr(J.obj("word", "दिल", "start", 0.1, "end", 0.5), J.obj("word", "धड़कता", "start", 0.5, "end", 0.9)), vw);   // (lip sync's shapes aside)
-        check(!Text.json(cf).get("voice").get("words").get(0).has("mouth"), cf);   // (2026-12-11) the shapes are only sent, never kept in the scene
+        eq(J.of(vw.map(w -> w.without("mouth").without("mouth_len"))), J.arr(J.obj("word", "दिल", "start", 0.1, "end", 0.5), J.obj("word", "धड़कता", "start", 0.5, "end", 0.9)), vw);   // (lip sync's shapes aside)
+        check(!Text.json(cf).get("voice").get("words").get(0).has("mouth") && !Text.json(cf).get("voice").get("words").get(0).has("mouth_len"), cf);   // (2026-12-11) the shapes are only sent, never kept in the scene
     }
 
     /** Line by line with emotions and pauses, and the scene's length following its voice. */

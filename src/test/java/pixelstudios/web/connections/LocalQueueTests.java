@@ -101,7 +101,7 @@ final class LocalQueueTests {
         }
     }
 
-    /** (2026-12-08, Ayan: "cancel build" in a clip's details) a scene being made is stopped midway: nothing is saved */
+    /** (2026-12-08, owner: "cancel build" in a clip's details) a scene being made is stopped midway: nothing is saved */
     private static void stopped(LocalRun run, String key) {
         J before = run.scene1();
         Map<String, Http.Res> got = new ConcurrentHashMap<>();

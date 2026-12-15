@@ -58,7 +58,7 @@ final class LocalHeardTests {
     }
 
     /**
-     * (2026-12-02, Ayan's clip) the model heard only the first second of a voice that speaks for 4.5 s: the words follow
+     * (2026-12-02, the owner's clip) the model heard only the first second of a voice that speaks for 4.5 s: the words follow
      * the voice's own stretches of speech (from its silences), and it isn't called "other words"
      */
     private static void gapped(String vpid, Path gapped) {

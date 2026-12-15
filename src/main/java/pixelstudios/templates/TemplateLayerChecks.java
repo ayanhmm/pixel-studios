@@ -5,6 +5,7 @@ import pixelstudios.util.Keys;
 import pixelstudios.util.Ranges;
 import pixelstudios.store.Records;
 import pixelstudios.catalog.Cards;
+import pixelstudios.catalog.CardNames;
 import pixelstudios.catalog.Variants;
 import pixelstudios.templates.Facing;
 import pixelstudios.store.Store;
@@ -38,7 +39,7 @@ public final class TemplateLayerChecks {
             List<String> all = new ArrayList<>();
             if (U.truthy(m, Keys.PLACE)) all.add(U.str(m, Keys.PLACE));
             for (String k : List.of("characters", "things")) if (m.get(k) instanceof List) for (Object o : U.list(m.get(k))) all.add(String.valueOf(o));
-            for (String id : all) if (!Cards.ownPicture(reel, id)) return "'" + id + "' isn't one of this video's or its project's images (add it to the video's Images first: POST /api/reels/<id>/images {kind, name}, then POST /api/reels/<id>/images/<card id>/image?from_image=<image id>)";
+            for (String id : all) if (!Cards.ownPicture(reel, id)) return "'" + id + "' isn't one of this video's or its project's images." + CardNames.useHint(reel, id) + " (To add it: add it to the video's Images first: POST /api/reels/<id>/images {kind, name}, then POST /api/reels/<id>/images/<card id>/image?from_image=<image id>)";
         }
         if (U.truthy(m, Keys.PLACE) && Cards.picture(reel, U.str(m, Keys.PLACE)) == null) return "no image or card '" + U.str(m, Keys.PLACE) + "'";
         String badVar = Variants.sceneError(m, reel);   // (2026-12-03) the variant each picture shows, and when it changes

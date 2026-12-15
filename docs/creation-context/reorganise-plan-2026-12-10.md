@@ -1,14 +1,14 @@
 # Reorganise Pixel Studios: the plan (2026-12-10)
 
-**Status: approved by Ayan 2026-12-10, in progress** (see "As decided" below, which replaces the Java tree in section 1 and decisions 1, 2, 9 in section 4). Rules: `app creation via claude/skills/organise-codebase/SKILL.md`.
+**Status: approved by the owner 2026-12-10, in progress** (see "As decided" below, which replaces the Java tree in section 1 and decisions 1, 2, 9 in section 4). Rules: `app creation via claude/skills/organise-codebase/SKILL.md`.
 
-Ayan: "lets tidy up the codebase now, make sure all the frontend and backend classes/codes are properly organised in directories based on their use cases … i donot prefer very large files … do the same for all the addons codes aswell."
+The owner: "lets tidy up the codebase now, make sure all the frontend and backend classes/codes are properly organised in directories based on their use cases … i donot prefer very large files … do the same for all the addons codes aswell."
 
 **Where it stands today:** 44 files over 300 lines or 40 KB, 25 over the 500-line / 40 KB limit. `static/app.js` is 12,616 lines. All 56 core Java classes are in one package. Baseline: **160 test groups pass, 1 part skipped** (no MakeHuman data on a scratch copy).
 
 **Nothing the user sees changes:** no renamed features, routes, stored fields or files in user-data.
 
-## As decided (Ayan, 2026-12-10)
+## As decided (owner, 2026-12-10)
 
 - Java: "bit of both, whatever is suited wherever". Real sub-packages only where an area is cohesive and needs little made public; everything else stays in `pixelstudios`, split into small classes there.
 - app.js: ordered plain scripts. Add-ons stay in package `pixelstudios`. CSS cut in today's order. Names as proposed.
@@ -483,7 +483,7 @@ For the Auto-pilot session.
 ### The 300–500 line files ("warn")
 MusicBeds, Variants, ProjectImport, watermarks.js, Generate, AddOns, Media, Movements, AbcNotation, Clips, YouTube, publishing.js, SfxrSounds, ApLlm, Main, testmap.py, DrawingDeskAddOn, ApRouter, Player3dMovements. Under the hard limit; split each only where there's a clean second job, in its area's batch.
 
-## 4. Risks and decisions for Ayan
+## 4. Risks and decisions for the owner
 
 | # | Question | What was found | Recommendation |
 |---|---|---|---|
@@ -495,8 +495,8 @@ MusicBeds, Variants, ProjectImport, watermarks.js, Generate, AddOns, Media, Move
 | 6 | **Tests read the source** | 106 places read files as text (about 40 name a page script). `Api.pageVersion` uses app.js's date to offer "reload". | First batch: one test helper that reads "all page scripts in index.html's order"; `pageVersion` takes the newest file under static/. |
 | 7 | **Test order and test map** | Some groups only pass in the usual order (`media_details`, `openverse`, `migration` failed in another order today). The map and `make_test_map.py` name files and classes; `MapTracer.java` assumes one package. | Keep the order written out; fix the tracer for sub-packages; rebuild the map after each batch. Fixing the order dependence is a later task. |
 | 8 | **Docs naming paths** | `architecture.md`, `testing-and-running.md`, `status.md`, README.md, `agents/main.md`, the 3D player README. | Update in each batch. Old code reviews and history stay as written. |
-| 9 | **Other sessions editing the same files** | Several sessions work on this code. | Others pause Pixel Studios code changes while a batch runs. Commit after each batch if Ayan agrees (his rule: only when he says), so a bad one is easy to undo. |
-| 10 | **Names** | New folder and file names above are proposals. | Ayan can change any. |
+| 9 | **Other sessions editing the same files** | Several sessions work on this code. | Others pause Pixel Studios code changes while a batch runs. Commit after each batch if the owner agrees (his rule: only when he says), so a bad one is easy to undo. |
+| 10 | **Names** | New folder and file names above are proposals. | the owner can change any. |
 
 ## 5. Batch order (smallest risk first)
 
@@ -520,7 +520,7 @@ After **every** batch: build with warnings as errors, **160 groups pass, 1 part 
 
 **Done 2026-12-10** (see testing-and-running.md).
 
-Ayan (2026-12-10, relayed by the research session): "queue java tests after the tidy-up - but donot delete the current tests, move them into a new folder /tests/depricated-python-based inside the same folder" (later: spell it **deprecated**). Start only after the last tidy-up batch is committed.
+The owner (2026-12-10, relayed by the research session): "queue java tests after the tidy-up - but donot delete the current tests, move them into a new folder /tests/depricated-python-based inside the same folder" (later: spell it **deprecated**). Start only after the last tidy-up batch is committed.
 
 - Rewrite the API tests in Java with no libraries: the JDK's HttpClient for calls, HttpServer for the stand-in sites, and a small runner of our own with groups, `--changed` and the full suite when due.
 - Mirror the `tests/areas/` layout in Java.

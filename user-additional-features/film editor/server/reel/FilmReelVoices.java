@@ -56,7 +56,7 @@ public final class FilmReelVoices {
                 k++;
                 if (pa == null) continue;
                 double t = (U.num(x, Keys.AT) - p.start()) / p.speed();
-                if (t < 0 || t > len - 0.05) { out.add(new Voc(cid + ":m" + k + ":" + U.str(pa, Keys.ID), cid, U.str(pa, Keys.ID), t, FilmReelDocument.audioLen(pa), false)); continue; }   // (Ayan: show all the voices) listed, not placed
+                if (t < 0 || t > len - 0.05) { out.add(new Voc(cid + ":m" + k + ":" + U.str(pa, Keys.ID), cid, U.str(pa, Keys.ID), t, FilmReelDocument.audioLen(pa), false)); continue; }   // (owner: show all the voices) listed, not placed
                 out.add(new Voc(cid + ":m" + k + ":" + U.str(pa, Keys.ID), cid, U.str(pa, Keys.ID), t, Math.min(FilmReelDocument.audioLen(pa), len - t)));
             }
         }

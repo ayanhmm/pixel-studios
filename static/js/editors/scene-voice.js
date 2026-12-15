@@ -64,7 +64,7 @@ function ownVoiceNotes(c, v) {
   if (!v.heard_words && !v.words_lost && !(S.local_models || []).some((x) => x.role === "timing")) out.push(`<div class="muted" style="font-size:12px;margin-top:4px">No word timing on this Mac: the subtitles are spread evenly over the voice. Add Whisper in Connections → Audio based → Captions.</div>`);
   return out.join("");
 }
-// (2026-12-02, Ayan) how a scene gets its voice: made by a voice model (Generate), a file from the Mac (Upload), or
+// (2026-12-02, owner) how a scene gets its voice: made by a voice model (Generate), a file from the Mac (Upload), or
 // recorded and shaped in the 🎙 voice studio (Voiceover). The voice it has shows above them, whichever way it came.
 const VO_KIND = {}, VO_OPEN = new Set();   // clip id → the way shown; clips whose voice 1 has its three ways open (✎) (not saved)
 const voiceSource = (v) => v?.source === "upload" ? "upload" : v?.source === "recording" ? "voiceover" : "generate";
@@ -77,7 +77,7 @@ function voiceBox(r, c) {
   const pickRow = pvs.length ? `<div class="ss-grid" style="margin-top:6px"><label>Speaks with ${help("One of this video's voices (Setup → Voice) or its project's (Default settings → Voice). “Same as the scene before” follows the scene before's voice, so a run of scenes keeps one voice and changes together. Without a pick, the video's ★ default speaks (else the project's). Change it, then make the voice again.")}</label>
       <select class="vo-pick"><option value="">The default (${esc((pvs.find((x) => x.default) || pvs[0]).name)})</option>${prev ? `<option value="same" ${c.voice_pick === "same" ? "selected" : ""}>Same as the scene before${c.voice_pick === "same" && speaks ? ` (${esc(speaks.name)})` : ""}</option>` : ""}${own.length && fromP.length ? `<optgroup label="This video's">${own.map(opt).join("")}</optgroup><optgroup label="The project's">${fromP.map(opt).join("")}</optgroup>` : pvs.map(opt).join("")}</select></div>` : "";
   const srcName = v ? (v.source === "upload" ? "uploaded" : v.source === "recording" ? "your recording" : v.style === "expressive" ? `expressive, ${v.lines} line${v.lines === 1 ? "" : "s"}` : "plain") : "";
-  // (2026-12-08, Ayan: the column was cluttered; no shared Generate/Upload/Voiceover) the scene's voice is row 1 of the
+  // (2026-12-08, owner: the column was cluttered; no shared Generate/Upload/Voiceover) the scene's voice is row 1 of the
   // list of its voices, like the pieces after it: its player and what it is; ✎ opens its three ways (open while it has none)
   const vName = v ? v.voice_name || (v.source ? srcName : models.find((x) => x.id === v.model)?.name || v.model || "Its voice") : "";
   const open = !v || VO_OPEN.has(c.id);

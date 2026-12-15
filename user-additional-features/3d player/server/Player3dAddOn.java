@@ -3,11 +3,13 @@ package pixelstudios.addons.player3d;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
 import pixelstudios.addons.AddOns;
+import pixelstudios.addons.player3d.api.LookService;
 import pixelstudios.addons.player3d.api.ModelService;
 import pixelstudios.addons.player3d.api.SceneEmbedder;
 import pixelstudios.addons.player3d.dao.ModelFiles;
 import pixelstudios.addons.player3d.movements.Player3dMovements;
 import pixelstudios.addons.player3d.movements.Player3dPoses;
+import pixelstudios.addons.player3d.service.LookServiceImpl;
 import pixelstudios.addons.player3d.service.ModelServiceImpl;
 import pixelstudios.addons.player3d.service.SceneEmbedderImpl;
 import pixelstudios.addons.player3d.web.Player3dRoutes;
@@ -24,13 +26,13 @@ import java.util.Map;
  * so everything that knows pictures (Catalog, cards, thumbnails, exports) keeps working, and a studio without this add-on
  * shows the poster. Routes: {@code POST /api/3d-player/upload} (the .glb, header X-Filename; kept in media/images/models/),
  * {@code POST /api/3d-player/models {name, file, poster (a data: PNG), meta, tags?}} (adds the picture),
- * {@code GET /api/3d-player/models} (what's there). A scene about to be rendered gets the runtime, three.js and its models put
+ * {@code GET /api/3d-player/models} (what's there), {@code POST /api/3d-player/look} (a model seen from chosen angles). A scene about to be rendered gets the runtime, three.js and its models put
  * inside it ({@link AddOns.SceneHtml}), because the renderer takes one HTML page and nothing else.
  */
 public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
     private final ModelService models = new ModelServiceImpl();
     private final SceneEmbedder scenes = new SceneEmbedderImpl();
-    private final Player3dRoutes routes = new Player3dRoutes(models);
+    private final Player3dRoutes routes = new Player3dRoutes(models, new LookServiceImpl());
 
     public Player3dAddOn() {}
 

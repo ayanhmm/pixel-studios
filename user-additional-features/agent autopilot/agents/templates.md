@@ -58,7 +58,7 @@ A template in `/state` looks like this: `{id, name, note, slots: {slot: block id
 | `lift` | -30–60 | Raised above the bottom, % (feet position) |
 | `size` | 10–120 | Height, % of the frame |
 | `faces` | `left` / `right` / `as drawn` | Which way it looks on screen (2026-12-03), whatever its place: nothing is turned by itself. A picture drawn looking left (its `drawn_facing`) is mirrored to look right. Replaces `flip` (refused now). |
-| `talks` | true / false | Its mouth moves with the words. When no character in the scene says, the first one talks (if its Characters block talks, waves or walks in). |
+| `talks` | true / false | Its mouth moves with the words. Only a character with `talks: true` talks (2026-12-15): set it on the one speaking in the scene, never on the listeners; a narrator's voice alone moves no mouth. |
 | `delay` | 0–30 s | When it comes in |
 | `block` | a Characters block id | Its own block (e.g. `breathe` for a silent figure, `talking` for the narrator) |
 | `settings` | `{key: value}` | That block's settings for it alone |

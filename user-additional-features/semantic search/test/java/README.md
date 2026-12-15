@@ -11,7 +11,7 @@ The add-on's tests through the running studio.
 
 ## Depends on
 
-The studio's test helpers, and `../resources/fake_embedder.py`.
+The studio's test helpers, and the studio's `src/test/resources/fake_embedder.py` (`Fixtures.fakeEmbedder`).
 
 ## Used by
 

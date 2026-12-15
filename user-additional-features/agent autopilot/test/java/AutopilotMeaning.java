@@ -2,14 +2,11 @@ package addontests.autopilot;
 
 import testsupport.helpers.Api;
 import testsupport.helpers.Ctx;
-import testsupport.helpers.Env;
+import testsupport.helpers.Fixtures;
 import testsupport.helpers.Http;
 import testsupport.helpers.J;
 import testsupport.helpers.Proc;
 import testsupport.helpers.Text;
-
-import java.nio.file.Files;
-import java.nio.file.Path;
 
 import static testsupport.helpers.Api.ok;
 import static testsupport.helpers.Api.waitFor;
@@ -21,9 +18,8 @@ final class AutopilotMeaning {
     private AutopilotMeaning() {}
 
     static void byMeaning(Ctx ctx, String cid) {
-        Path fake = Env.ROOT.resolve("user-additional-features/semantic search/test/resources/fake_embedder.py");
-        if (!Files.exists(fake) || Http.call("GET", "/api/semantic-index").status() != 200) return;
-        Text.write(ctx.data.resolve("models/ap-embed/serve.py"), Text.read(fake));
+        if (Http.call("GET", "/api/semantic-index").status() != 200) return;   // search by meaning isn't installed
+        Text.write(ctx.data.resolve("models/ap-embed/serve.py"), Fixtures.fakeEmbedder());
         String python = Proc.must("python3", "-c", "import sys; print(sys.executable)").stdout().strip();
         String eid = ok("/api/local-models", J.obj("name", "TEST AP embedder", "role", "embedder", "type", "service", "start", python + " serve.py --port {port}",
                 "port", Proc.freePort(), "health", "/health", "idle_minutes", 10, "start_timeout", 30, "folder", "ap-embed")).str("id");

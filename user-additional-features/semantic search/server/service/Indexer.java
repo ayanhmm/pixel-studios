@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The semantic index (2026-12-13, Ayan): for each picture, sound and video in the Catalog, the numbers its embedder gave
+ * The semantic index (2026-12-13, owner): for each picture, sound and video in the Catalog, the numbers its embedder gave
  * for what it reads as (CatalogSearch.text), with a fingerprint of that text. Keeping it current reads again only what
  * differs: a new item, one whose name, description, other names or tags changed, one whose kind of thing changed. A deleted
  * or hidden item is dropped. That check runs at start, a few seconds after the Catalog changes, before each search and on

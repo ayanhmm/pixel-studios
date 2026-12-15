@@ -306,7 +306,7 @@ def t_library_tags(ctx):
 
 
 def t_variants(ctx):
-    """2026-12-03 (Ayan): an image's variants: named versions of one picture, each a file; a rigged image's keep its
+    """2026-12-03 (owner): an image's variants: named versions of one picture, each a file; a rigged image's keep its
     parts; the default can be named and changed; a variant may have its own movements; cards and scenes pick them
     (scenes also switch at moments); video JSON names them; Recently deleted keeps a deleted one."""
     hero = ok("/api/images/code", {"name": "TEST var hero", "svg": RIGGED, "tags": ["character"]})

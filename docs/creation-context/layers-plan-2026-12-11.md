@@ -1,6 +1,6 @@
 # Layered layout plan (2026-12-11, approved)
 
-Ayan: "commit current codes and then yes, start all". These ideas come from discussing his reference School-Management-App (~/Downloads/Vs Code/School-Management-App/School-Management-App) and Spring Boot's layers, built with no libraries. Behaviour must not change at any step.
+The owner: "commit current codes and then yes, start all". These ideas come from discussing his reference School-Management-App (~/Downloads/Vs Code/School-Management-App/School-Management-App) and Spring Boot's layers, built with no libraries. Behaviour must not change at any step.
 
 Target shape: `web` (routes) → `<package>.api` (interfaces + DTO records) → services (interface + impl) → DAOs → `store`. `util`, `config`, `http` sit at the bottom and import nothing above them.
 
@@ -21,7 +21,7 @@ Target shape: `web` (routes) → `<package>.api` (interfaces + DTO records) → 
 9. **Typed settings readers.** One small reader per settings file, typed with defaults. Outside addresses stay in settings.txt.
 13. **Notes.** Record the layout in the app-creation preferences folder and the organise-codebase skill, so every new app starts this way; update the handover.
 
-## Added 2026-12-11 (Ayan: "also add readme files to all packages/subpackages explaining what each does plus, do the above and the before mentioned changed for addon cadebases as well")
+## Added 2026-12-11 (owner: "also add readme files to all packages/subpackages explaining what each does plus, do the above and the before mentioned changed for addon cadebases as well")
 
 14. **A README in every package and sub-package**, core and add-ons, main and test code. Each says: what the package does (in plain words), its main classes in one line each, what it may depend on and what depends on it, and where its tests are. Existing READMEs are rewritten to this shape where they don't already say it. The guard test (12) also fails on a Java package folder with no README.
 15. **Add-ons get the same treatment**, every one with server code (film editor, agent autopilot and its tool groups, voice studio, publishing with Instagram/YouTube, open apis and each api's functionalities, 3d player and its features, drawing desk, cover maker, watermarks…), scaled to its size:
@@ -34,7 +34,7 @@ Target shape: `web` (routes) → `<package>.api` (interfaces + DTO records) → 
 
 ## Approved 2026-12-11, after steps 6–7b, 8–9, 13–15 finish
 
-Ayan: "add all waiting items after the approved steps finish"; packages: "Keep feature first".
+The owner: "add all waiting items after the approved steps finish"; packages: "Keep feature first".
 
 16. **Feature first stays.** No layer-first move. The feature READMEs make the shape obvious (api/ service/ validation/ in every feature, shared web, http, store/dao, util, config).
 17. **Rate-limit check** in RequestExecutor: requests per caller per minute, with a lower limit for heavy work (video builds, AI generation, background removal). Limits in settings, set very high for local use so nothing changes today. Tested with a low limit on a scratch copy.
@@ -46,9 +46,9 @@ Same checks per batch, commit per group (16–17, then 18–19, then 20).
 
 ## Approved 2026-12-11: all tests under src/test, split frontend/backend
 
-Ayan: "move the entire pixel studios/tests into sub folders according to usage, frontend ones into frontend backend ones in backend folder; python-depricated folder into src/test, etc". Done right after 13–15, before 16–20, as its own commit.
+The owner: "move the entire pixel studios/tests into sub folders according to usage, frontend ones into frontend backend ones in backend folder; python-depricated folder into src/test, etc". Done right after 13–15, before 16–20, as its own commit.
 
-21. Target, changed 2026-12-11 (Ayan: "Yes, change it"): the top-level `tests/` folder goes away.
+21. Target, changed 2026-12-11 (owner: "Yes, change it"): the top-level `tests/` folder goes away.
 ```
 src/test/
   README.md, run.sh          what is where, how to run (was tests/run.sh)
@@ -66,7 +66,7 @@ archive/deprecated-python-based-tests/   the old Python tests, contents unchange
 
 ## Approved 2026-12-11: settings.txt split into JSON configs (step 22, after step 21, its own commit)
 
-Ayan: "can we have settings.txt broken into multiple files and saved in src/main/resources similar to how we had in school management app and then they can be read via a config reader"; then one JSON per website ("Yes, add it").
+The owner: "can we have settings.txt broken into multiple files and saved in src/main/resources similar to how we had in school management app and then they can be read via a config reader"; then one JSON per website ("Yes, add it").
 
 22. Layout:
 ```
@@ -85,21 +85,21 @@ user-data/configs/...               optional overrides: a file with the same pat
 - Proof: the Connections catalog lists exactly the same sites, in the same order, with the same fields before and after (compare the API output on a scratch copy); every add-on's open APIs answer their Test the same way.
 - Rule change: "outside addresses live only in settings.txt files" becomes "only in config files under resources/configs (or user-data/configs overrides)". Update the preferences folder, the organise-codebase skill, memory and handover.
 - settings.txt and the add-ons' settings.txt are removed once nothing reads them (moved to the Trash, recoverable).
-- **defaults/ folded in** (Ayan: "yes, fold it in, src/main/python/model-hosts/ looks a good path"); the top-level defaults/ folder goes away:
+- **defaults/ folded in** (owner: "yes, fold it in, src/main/python/model-hosts/ looks a good path"); the top-level defaults/ folder goes away:
   - `site-limits.json` and `watermarks.json` become fields of each site's own file (`limits`, `watermarks`), keyed by the same site id.
   - `render-options.json` -> `src/main/resources/configs/options/` (languages, voices…).
   - `library.json` and `projects/` (the examples copied in on first start) -> `src/main/resources/seed/`; first-start behaviour unchanged (examples added once, deleting them doesn't bring them back).
   - `local-model-hosts/` (Python programs) -> `src/main/python/model-hosts/<name>/`, with a README; drop the generated `__pycache__`. Whatever starts them (paths in code and in each pixel-host.json) follows.
   - `local-model-samples/` (inputs for the model Test buttons) -> `src/test/resources/model-samples/`, or next to the hosts if the running studio reads them at Test time (keep the Test buttons working).
   - Proof: Catalog limits, watermark areas and trims, the example projects and library items on a fresh studio, the option lists, and every local model's Test button behave exactly as before (scratch copy).
-- **templates/ folded in** (Ayan: "Yes, add it"); the top-level templates/ folder goes away:
+- **templates/ folded in** (owner: "Yes, add it"); the top-level templates/ folder goes away:
   - `src/main/resources/templates/blocks/<kind>/<id>.json`: one file per built-in block (64 today, 10 kinds), the same shape as the owner's own blocks in user-data/templates/blocks/<kind>/<id>.json.
   - `src/main/resources/templates/templates/<id>.json`: one file per built-in template (7 today), the same shape as the owner's in user-data/templates/templates/<id>.json.
   - The kinds list (now `kinds` in blocks.json) -> `src/main/resources/templates/kinds.json`; the `_note` texts -> a README explaining kinds, fields and order (an `order` field keeps today's order).
   - One reader for built-ins and the owner's (TemplateDao), built-ins read once at startup as today.
   - Proof: the Templates page/API lists the same 7 templates and 64 blocks in the same order with the same fields, and a scene built from each template renders the same (scratch copy).
 
-## Approved 2026-12-11: speed, memory and disk-read checks (Ayan: "yes, add the check")
+## Approved 2026-12-11: speed, memory and disk-read checks (owner: "yes, add the check")
 
 Baseline taken now (before 21, 22, 16–20) on a scratch copy of the current code, and again at the end on the same machine and data:
 - memory after startup and after a fixed set of typical requests (opening a project, the videos list, the catalog, a template, the connections page); startup time; time of each of those requests (median of several); a full test run's time; the number of compiled classes.
@@ -109,18 +109,18 @@ Baseline taken now (before 21, 22, 16–20) on a scratch copy of the current cod
 
 ## Approved 2026-12-11: docs/ folder (step 23, last of the file moves, its own commit)
 
-Ayan: "yes move it to, docs/research/ and also do that with creation-context - ig we can commit them to git aswell, that will be fine".
+The owner: "yes move it to, docs/research/ and also do that with creation-context - ig we can commit them to git aswell, that will be fine".
 
 23. Do it after 22 and before 16–20 (this file moves with it, so write nothing new into user-data/creation-context once it starts):
 - `research/` -> `docs/research/`, with a README listing each note, its date and what it decided.
 - `user-data/creation-context/` -> `docs/creation-context/` (whole folder, unchanged contents), now saved in git. Checked 2026-12-11 for keys, tokens and passwords: none found; check again just before committing, and keep the rule that no secrets ever go into these notes.
-- Update every reference to the old paths (grep for "creation-context" and "research/"): Pixel Studios READMEs, the agent autopilot add-on's agents/ docs (data-layout.md, main.md), the app-creation preferences folder (projects/pixel-studios/README.md and decisions.md, rules/working-with-ayan.md, pending-ideas.md), the organise-codebase and code-review skills if they name it. The supervising session updates its own memory and tells the other sessions.
+- Update every reference to the old paths (grep for "creation-context" and "research/"): Pixel Studios READMEs, the agent autopilot add-on's agents/ docs (data-layout.md, main.md), the app-creation preferences folder (projects/pixel-studios/README.md and decisions.md, rules/the working-with file, pending-ideas.md), the organise-codebase and code-review skills if they name it. The supervising session updates its own memory and tells the other sessions.
 - `docs/README.md`: what is in docs/ (handover first, then research).
 - The rule "handover lives in user-data/creation-context" becomes "handover lives in docs/creation-context, in git".
 
 ## Discussed earlier (now approved above)
 
-Ayan (2026-12-11): "i am creating the website based on future expansion in mind - donot make any new changes yet once we have discussed everything and i give a green light - let the existing changes being made move forward tho".
+The owner (2026-12-11): "i am creating the website based on future expansion in mind - donot make any new changes yet once we have discussed everything and i give a green light - let the existing changes being made move forward tho".
 
 - Keep feature-first packages (recommended) vs switch to layer-first like School-Management-App: undecided.
 - A rate-limit check at the request door (RequestExecutor), very high for local use, ready for hosting.
@@ -133,4 +133,4 @@ Spring Boot, Maven or any library; one central api package; turning all project 
 
 ## Each batch
 
--Werror compile, the full Java suite on scratch copies (never the live studio or its data), all 52 add-ons load, the size script, the guard test. Other sessions paused during steps 1–7 and 10. Live restart by the script session at the end (or when a batch must be seen live). Commits only when Ayan asks.
+-Werror compile, the full Java suite on scratch copies (never the live studio or its data), all 52 add-ons load, the size script, the guard test. Other sessions paused during steps 1–7 and 10. Live restart by the script session at the end (or when a batch must be seen live). Commits only when the owner asks.

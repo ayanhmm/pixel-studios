@@ -16,3 +16,7 @@
 .pf-icon { flex: none; display: inline-block; vertical-align: middle; }
 .style-item .pf-icon { width: 26px; height: 26px; }
 
+
+/* (2026-12-12) A closed pop-up (onTop: the error box, tips, notes, menus) is never drawn, whatever display its own rule
+   gives it: one drawn while closed is invisible but still catches clicks. */
+[popover]:not(:popover-open) { display: none !important; }

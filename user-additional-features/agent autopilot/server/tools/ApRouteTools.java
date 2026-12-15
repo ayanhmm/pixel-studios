@@ -30,7 +30,7 @@ public final class ApRouteTools {
     static final List<String> KINDS = List.of("character", "place", "thing");
 
     /**
-     * (2026-12-09, Ayan: whatever Catalog items Auto-pilot makes must have proper tags, description and the other fields)
+     * (2026-12-09, owner: whatever Catalog items Auto-pilot makes must have proper tags, description and the other fields)
      * a new Catalog picture is refused until it has a description (what it shows, 20–2,000 characters) and tags (2–12, each
      * at most 30; character, place or thing first, then what it is, e.g. animal, jointed, 3d), plus optional aliases.
      * Null when fine (or not a new picture).
@@ -93,6 +93,10 @@ public final class ApRouteTools {
         }
         Map<String, Object> body = new LinkedHashMap<>(U.map(a.get(AutopilotKeys.FIELDS)));
         for (Map.Entry<String, Object> e : a.entrySet()) if (!used.contains(e.getKey())) body.put(e.getKey(), e.getValue());
+        // (2026-12-15) an edit of a video: its warnings come back after it (only the scenes it changed, and the whole video's)
+        String wRid = ApWarnings.editedVideo(r.method(), parts);
+        List<Map<String, Object>> wBefore = wRid == null ? List.of() : ApWarnings.fetch(wRid);
+        Set<String> wNamed = parts.size() >= 4 && parts.get(2).equals("clips") ? Set.of(parts.get(3)) : Set.of();
         Resp res;
         if (!fileOf.isBlank()) {
             Path src;
@@ -119,7 +123,7 @@ public final class ApRouteTools {
             String nm = U.str(b, Keys.NAME).isBlank() ? (U.str(b, Keys.TITLE).isBlank() ? U.str(a, Keys.NAME) : U.str(b, Keys.TITLE)) : U.str(b, Keys.NAME);
             made = U.clean(U.obj(Keys.KIND, r.made(), Keys.ID, id, Keys.NAME, nm, Keys.ACTION, r.method().equals("DELETE") ? "deleted" : "changed"));
         }
-        return new Out(part(json(res.body()), a) + after(r, U.map(res.body())), false, made, null);
+        return new Out(part(json(res.body()), a) + after(r, U.map(res.body())) + (wRid == null ? "" : ApWarnings.note(wRid, wBefore, wNamed)), false, made, null);
     }
 
     /**

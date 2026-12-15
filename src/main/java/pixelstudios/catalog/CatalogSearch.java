@@ -14,7 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * One search of the Catalog's pictures, sounds and videos (2026-12-13, Ayan): Catalog's search box and Auto-pilot's
+ * One search of the Catalog's pictures, sounds and videos (2026-12-13, owner): Catalog's search box and Auto-pilot's
  * Catalog search both ask here. By meaning when the semantic search add-on is installed and has an embedder (Connections →
  * AI agents → Semantic index); by words otherwise (every word must be there, "-word" or "not word" must not), with a
  * note saying why. What an item is read as ({@link #text}) starts with what kind of thing it is, so "rain" finds the

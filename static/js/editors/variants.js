@@ -6,7 +6,7 @@ function variantOf(im, vid) {
   const v = (im.variants || []).find((x) => x.id === vid);
   return v ? { ...v, url: "/" + v.url, moves: v.moves || im.moves, own: !!v.moves } : null;
 }
-// (2026-12-03, Ayan) Which way a picture looks: faces "left" | "right" | "as drawn" (the default), from the scene's
+// (2026-12-03, owner) Which way a picture looks: faces "left" | "right" | "as drawn" (the default), from the scene's
 // layer, else its cast member; a picture drawn looking left (its drawn_facing) is mirrored to face right. Nothing is
 // turned by its place in the cast any more (the second character used to be).
 const FACES = [["", "As drawn"], ["left", "Left"], ["right", "Right"]];
@@ -20,7 +20,7 @@ function roughMoment(c, when, offset) {
   const t = when === "start" ? 0 : when === "end" ? d : when === "word:first" ? words[0]?.start : when === "word:last" ? words.at(-1)?.start : /^word:\d+$/.test(when) ? words[Number(when.slice(5))]?.start : d / 2;
   return (Number.isFinite(t) ? t : d / 2) + off;
 }
-// (2026-12-03, Ayan) Variants carry across cuts: a picture (the same card) the scene before also shows starts this
+// (2026-12-03, owner) Variants carry across cuts: a picture (the same card) the scene before also shows starts this
 // scene as that one ended it (its last change, else what it showed, else what it carried in). "" = none.
 function carriedVariant(r, c, id, depth = 0) {
   const prev = id && depth < 30 ? sceneAt(r, c, -1) : null;

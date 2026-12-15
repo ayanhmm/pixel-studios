@@ -24,9 +24,10 @@ public final class LipSyncTest {
         shapes();
         cache();
         neverSaved();
+        soundEnd();
     }
 
-    /** (Ayan's review) voice pieces sent back with their words' shapes are kept without them. */
+    /** (owner's review) voice pieces sent back with their words' shapes are kept without them. */
     static void neverSaved() {
         Map<String, Object> w = U.obj(Keys.WORD, "hi", Keys.START, 0.0, Keys.END, 0.4, Keys.MOUTH, List.of(U.obj(Keys.AT, 0.0, "shape", "C")));
         List<Object> kept = pixelstudios.voices.VoiceMore.withoutMouths(List.of(U.obj(Keys.AUDIO, "a-1", Keys.WORDS, List.of(w))));
@@ -70,6 +71,9 @@ public final class LipSyncTest {
         eq(MouthShapes.word(s("S T IY"), 0.4).size(), 1);
         List<Map<String, Object>> quick = MouthShapes.word(s("B AA T"), 0.06);
         check(quick.size() <= 2 && quick.get(0).get(Keys.AT).equals(0.0), quick);
+        // (review 2026-12-15) a word too quick for every shape: its vowels' shapes carry it, not the first consonant's alone
+        eq(MouthShapes.word(s("P AH CH CH IY S"), 0.12).stream().map(c -> c.get(Keys.SHAPE)).toList(), List.of("C", "B"));
+        eq(MouthShapes.word(s("P AH CH CH IY S"), 0.6).stream().map(c -> c.get(Keys.SHAPE)).toList(), List.of("A", "C", "B"));
         // no sounds (a number, a sign): open and close
         eq(MouthShapes.word(List.of(), 0.4).stream().map(c -> c.get(Keys.SHAPE)).toList(), List.of("C", "B"));
         // every shape is one of the nine, in time order inside the word
@@ -106,5 +110,49 @@ public final class LipSyncTest {
         Files.writeString(kept, "{not json");
         eq(MouthCache.words(audio, words, "en"), b);
         eq(MouthCache.words(audio, List.of(), "en"), List.of());
+        // (review 2026-12-15) a voice that isn't there (gone to Recently deleted, or missing) gets no stray file where it was,
+        // and nor does one outside user-data; its shapes are still worked out
+        Path gone = audio.resolveSibling("gone.wav");
+        check(!MouthCache.words(gone, words, "en").isEmpty() && !Files.exists(MouthCache.fileFor(gone)), MouthCache.fileFor(gone));
+        Path elsewhere = Files.createTempDirectory("lipsync-outside").resolve("voice.wav");
+        Files.write(elsewhere, new byte[]{0});
+        check(!MouthCache.words(elsewhere, words, "en").isEmpty() && !Files.exists(MouthCache.fileFor(elsewhere)), elsewhere);
+        eq(MouthCache.fileFor(null), null);
+    }
+
+    /** (2026-12-15, owner) A word's mouth ends at the voice's last sound, not at whisper's word end; a silent word has none. */
+    static void soundEnd() throws IOException {
+        int rate = 16000;
+        byte[] pcm = new byte[rate * 2 * 2];   // 2 s: a tone from 0.2 to 0.6 s, then quiet hiss (a pause)
+        java.util.Random rnd = new java.util.Random(7);
+        for (int i = 0; i < rate * 2; i++) {
+            double t = i / (double) rate, v = t >= 0.2 && t < 0.6 ? 0.4 * Math.sin(2 * Math.PI * 220 * t) : (rnd.nextDouble() - 0.5) * 0.002;
+            short x = (short) Math.round(v * 32767);
+            pcm[i * 2] = (byte) (x & 0xff);
+            pcm[i * 2 + 1] = (byte) (x >> 8);
+        }
+        Path wav = Files.createDirectories(Config.ud().resolve("lipsync-test")).resolve("tone.wav");
+        try (javax.sound.sampled.AudioInputStream in = new javax.sound.sampled.AudioInputStream(new java.io.ByteArrayInputStream(pcm), new javax.sound.sampled.AudioFormat(rate, 16, 1, true, false), rate * 2L)) {
+            javax.sound.sampled.AudioSystem.write(in, javax.sound.sampled.AudioFileFormat.Type.WAVE, wav.toFile());
+        }
+        SoundEnergy e = SoundEnergy.read(wav);
+        check(e != null, "wav read");
+        double len = e.soundLength(0.1, 1.0);
+        check(Math.abs(len - 0.5) < 0.05, "the sound ends at 0.6 s, not at the word's end 1.0: ", len);
+        eq(e.soundLength(1.0, 1.8), 0.0);
+        List<Map<String, Object>> words = List.of(U.obj(Keys.WORD, "hello", Keys.START, 0.1, Keys.END, 1.0), U.obj(Keys.WORD, "there", Keys.START, 1.1, Keys.END, 1.6));
+        List<Map<String, Object>> out = MouthCache.words(wav, words, "en");
+        double mouthLen = U.num(out.get(0), Keys.MOUTH_LEN);
+        check(Math.abs(mouthLen - len) < 1e-9, out.get(0));
+        for (Object c : U.list(out.get(0).get(Keys.MOUTH))) check(U.num(U.map(c), Keys.AT) < mouthLen, "a shape after the last sound", c);
+        check(U.list(out.get(0).get(Keys.MOUTH)).size() >= 2, out.get(0));   // the shapes are spread over the sound, none lost
+        eq(U.num(out.get(1), Keys.MOUTH_LEN), 0.0);
+        check(U.list(out.get(1).get(Keys.MOUTH)).isEmpty(), "a word said over silence keeps its mouth shut", out.get(1));
+        // the saved file keeps the length, and a second asking gives the same
+        eq(MouthCache.words(wav, words, "en"), out);
+        // no readable audio (not a WAV): the word's own end, no length
+        Path junk = wav.resolveSibling("junk.wav");
+        Files.write(junk, new byte[]{0, 1, 2});
+        check(!MouthCache.words(junk, words, "en").get(0).containsKey(Keys.MOUTH_LEN), "no length without sound to read");
     }
 }

@@ -105,10 +105,10 @@ function sceneCharacter(ctx, x, pic, i) {
   const p3 = (() => {
     const model = url && (URL_MODEL[url] || (S.images || []).find((o) => o.model && "/" + o.url === url)?.model), pl = model && addOn("3d-player");
     if (!pl) return "";
-    const talks = content.layers?.[`characters.${i}`]?.talks ?? castC[i]?.talks, lipsync = (content.layers?.[`characters.${i}`]?.lipsync ?? castC[i]?.lipsync) === true;   // (lip sync is opt-in)
+    const lipsync = (content.layers?.[`characters.${i}`]?.lipsync ?? castC[i]?.lipsync) !== false;   // (2026-12-12, owner: lip sync is on unless turned off)
     // (carried on from the scene before: each goes on from its own time, a new one eases in now, as on a drawn character)
     const cast = [...(cc.moves || []).map((m) => ({ movement: m, ...(!cr ? {} : cr.mt?.[m] != null ? { from: -cr.mt[m] } : { from: 0, fresh: true }) })), ...phaseMoves(cc, delay, enter, ctx.D, ctx, `characters.${i}`)];   // the template's or scene's movements for it: all along, in its ways in and out, along its path, its actions
-    const plan = pl.scene(model, { mv: cast.length ? { ...mv, custom: [...(mv.custom || []), ...cast] } : mv, tags: ptags, said: ctx.said || [], speaks: talks !== undefined ? !!talks : i === 0, lipsync, motion: ch.motion, x, i, start: T, delay, enter, walk, pose: cc.pose });
+    const plan = pl.scene(model, { mv: cast.length ? { ...mv, custom: [...(mv.custom || []), ...cast] } : mv, tags: ptags, said: ctx.said || [], speaks: charTalks(content.layers?.[`characters.${i}`]?.talks, castC[i]?.talks), lipsync, motion: ch.motion, x, i, start: T, delay, enter, walk, pose: cc.pose });
     plan.sounds.forEach(([sfx, at]) => ctx.hear(sfx, at));   // its movements' sounds, timed as a drawn character's
     return plan.attrs;
   })();
@@ -127,22 +127,29 @@ function sceneCharRig(ctx, c) {
     P("eyes", [A(`bl${i}`, "0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}", every, 0.8 + i * 0.7, { easing: "linear", iter: "infinite", fill: "none" })]);
     ["eye-l", "eye-r", ...rig.parts.filter((p) => /^eyes-/.test(p) && !["eyes-happy", "eyes-closed"].includes(p))].forEach((e) => P(e, [A(`bl${i}`, "0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}", every, 0.8 + i * 0.7, { easing: "linear", iter: "infinite", fill: "none" })]));   // eyes shown wide or narrowed blink too
   }
-  // who talks (2026-12-03): the characters the scene says (talks, its layer or cast); none said: the first, when its block lets it
-  const said_ = (j) => ctx.content.layers?.[`characters.${j}`]?.talks ?? ctx.castC[j]?.talks, anySaid = Array.from({ length: Math.max(ctx.castC.length, 20) }, (_, j) => said_(j)).some((v) => v !== undefined);
-  const talks = said.length && (anySaid ? said_(i) === true : i === 0 && ["talk", "wave", "walk-in"].includes(ch.motion));
-  if (talks && on("talk") && !ovr("talk")) {   // the mouth opens and closes through each word; the head nods a little while speaking
+  // who talks (2026-12-15, owner): only a character the scene names the speaker (talks: true, its layer or cast). A narrator's
+  // voice alone makes nobody talk; a character not named never moves its mouth.
+  const talks = said.length && charTalks(ctx.content.layers?.[`characters.${i}`]?.talks, ctx.castC[i]?.talks);
+  if (talks && on("talk") && !ovr("talk")) {   // the mouth opens and closes with the sounds; the head nods a little while speaking
     const flap = 0.22 / sp("talk"), op = [], cl = [];
     if (rig.parts.includes("mouth-open") || hasLipLayers(rig.parts)) hear(snd("talk"), { times: said.map((w) => w.start), end: said.at(-1).end });
-    // (2026-12-11, Ayan) lip sync: a drawing with the mouth's lip-sync layers shows the shape of each sound when its cast
-    // or this scene turns lip sync on (it's opt-in); else the open and closed mouth flap as before, and a drawing with
-    // lip-sync layers but no mouth-open flaps them evenly, so its mouth still moves
-    const lsOn = (ctx.content.layers?.[`characters.${i}`]?.lipsync ?? ctx.castC[i]?.lipsync) === true, lips = hasLipLayers(rig.parts);
+    // (2026-12-11, owner) lip sync: a drawing with the mouth's lip-sync layers shows the shape of each sound. (2026-12-12,
+    // owner) It's on unless its cast or this scene turns it off, and a drawing without lip-sync layers shows the shapes with
+    // its own open and rest mouth (lipFallbackAnims). Off (2026-12-15), the open and closed mouth follow the sounds (open for
+    // a vowel or most consonants, closed for M, B, P and in pauses); a word with no sounds worked out flaps evenly as before.
+    // A drawing with lip-sync layers but no mouth-open flaps them evenly, so its mouth still moves
+    const lsOn = (ctx.content.layers?.[`characters.${i}`]?.lipsync ?? ctx.castC[i]?.lipsync) !== false, lips = hasLipLayers(rig.parts);
+    const rest = posLayers(rig.parts, "mouth").rest, two = rig.parts.filter((p) => !/^mouth-[a-hx]$/.test(p));   // two: the drawing without its lip-sync layers
     const cues = lips ? (lsOn ? lipCues(said) : null) || (!rig.parts.includes("mouth-open") ? lipCues(said, true) : null) : null;
-    if (cues) { const rest = posLayers(rig.parts, "mouth").rest; Object.entries(lipSyncAnims(cues, rig.parts, rest, D, kf, `${id}c${i}`)).forEach(([l, a]) => P(l, [a])); }
+    const stand = !cues && !lips && lsOn ? lipCues(said) : null, standIn = stand ? Object.entries(lipFallbackAnims(stand, rig.parts, rest, D, kf, `${id}c${i}`)) : [];
+    const flapCues = !cues && !standIn.length && rest && rig.parts.includes("mouth-open") ? lipCues(said) : null;
+    if (cues) Object.entries(lipSyncAnims(cues, rig.parts, rest, D, kf, `${id}c${i}`)).forEach(([l, a]) => P(l, [a]));
+    else if (standIn.length) standIn.forEach(([l, a]) => P(l, [a]));
+    else if (flapCues) Object.entries(lipSyncAnims(flapCues, two, rest, D, kf, `${id}c${i}`)).forEach(([l, a]) => P(l, [a]));
     else kf.push(`@keyframes ${id}-mo{0%,55%{opacity:1}56%,100%{opacity:0}}`, `@keyframes ${id}-mc{0%,55%{opacity:0}56%,100%{opacity:1}}`);
-    if (!cues) said.forEach((w) => { const n = Math.max(1, Math.round((w.end - w.start) / flap)), d = (w.end - w.start) / n;
+    if (!cues && !standIn.length && !flapCues) said.forEach((w) => { const e = mouthEnd(w); if (!(e > w.start)) return; const n = Math.max(1, Math.round((e - w.start) / flap)), d = (e - w.start) / n;
       op.push(`${id}-mo ${d.toFixed(3)}s linear ${w.start.toFixed(3)}s ${n} none`); cl.push(`${id}-mc ${d.toFixed(3)}s linear ${w.start.toFixed(3)}s ${n} none`); });
-    P("mouth-open", op); P("mouth-closed", cl);   // (in the part's list, so a mouth a movement shows comes after, and wins)
+    if (!cues && !standIn.length && !flapCues) { P("mouth-open", op); P("mouth-closed", cl); }   // (in the part's list, so a mouth a movement shows comes after, and wins)
   }
   if (talks && on("nod") && !ovr("nod")) {
     const nod = num("character", "nod", 3) * am("nod"), t0 = said[0].start, t1 = said.at(-1).end, nd = 1.4 / sp("nod");

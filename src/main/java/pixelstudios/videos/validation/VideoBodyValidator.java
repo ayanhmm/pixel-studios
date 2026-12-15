@@ -1,6 +1,5 @@
 package pixelstudios.videos.validation;
 
-import pixelstudios.videos.validation.VideoTextValidator;
 import pixelstudios.util.Keys;
 import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.addons.AddOnData;

@@ -21,7 +21,7 @@ final class WatermarksAddonTests {
     private WatermarksAddonTests() {}
 
     /**
-     * 2026-12-04 (Ayan): the owner's own watermarks are an add-on (watermarks/). Present: stamped on, no warning. Absent:
+     * 2026-12-04 (owner): the owner's own watermarks are an add-on (watermarks/). Present: stamped on, no warning. Absent:
      * its routes say so, saved watermarks and settings stay as they are, a video set to carry some is built without them and
      * says so until it's built with them or set to carry none, a waiting watermark keeps waiting. Back again: that video
      * needs a rebuild.

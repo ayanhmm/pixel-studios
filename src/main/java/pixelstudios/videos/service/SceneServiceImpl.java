@@ -90,7 +90,7 @@ public final class SceneServiceImpl implements SceneService {
         return Resp.ok(U.obj(Keys.OK, true));
     }
 
-    /** (2026-12-08, Ayan: "the entire scene is not getting duplicated") everything that says what it shows, right after it. */
+    /** (2026-12-08, owner: "the entire scene is not getting duplicated") everything that says what it shows, right after it. */
     @Override public Resp duplicate(Map<String, Object> reel, Map<String, Object> clip) {
         if (U.list(reel.get(Keys.CLIPS)).size() >= Scenes.MAX_SCENES) return Resp.err(400, "A video has at most " + Scenes.MAX_SCENES + " scenes.");
         Map<String, Object> copy = ClipCopies.duplicate(clip);

@@ -16,7 +16,6 @@ import pixelstudios.util.Json;
 import pixelstudios.util.U;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -170,7 +169,15 @@ public final class BackupRestore {
             List<Object> unreadable = new ArrayList<>();   // (review 2026-12-11 #9) a project whose file couldn't be read isn't added
             for (String pid : List.copyOf(newProjects)) {
                 Map<String, Object> pj = StoreFiles.readJson(Store.projectPath(pid));
-                if (pj == null) { newProjects.remove(pid); unreadable.add(U.obj(Keys.ID, pid, Keys.NAME, U.str(names, pid))); continue; }
+                if (pj == null) {
+                    // (review 2026-12-15) left out whole: its videos too, and the files this import just wrote for it (nothing was
+                    // replaced, so they are all new), so a good copy can still be brought back later
+                    newProjects.remove(pid);
+                    unreadable.add(U.obj(Keys.ID, pid, Keys.NAME, U.str(names, pid)));
+                    U.deleteQuietly(Store.projectPath(pid));
+                    for (String rid : List.copyOf(newReels)) if (pid.equals(U.str(videoProjects, rid))) { newReels.remove(rid); StoreFiles.deleteTree(Layout.dir("reels").resolve(U.str(videoFolders, rid))); }
+                    continue;
+                }
                 Store.putProject(pid, U.clean(pj));
                 StoreChanges.touch(Store.projectPath(pid));
             }
@@ -219,8 +226,9 @@ public final class BackupRestore {
                     Path dst = Config.ud().resolve(rel);
                     if (Files.exists(dst)) { skipped.add(U.obj(Keys.KIND, account ? "account" : "google_app", Keys.ID, account ? BackupZip.stem(dst) : "")); continue; }
                     Files.createDirectories(dst.getParent());
-                    try (OutputStream out = Files.newOutputStream(dst, java.nio.file.StandardOpenOption.CREATE_NEW)) { out.write(e.getValue()); }
-                    Files.setPosixFilePermissions(dst, PosixFilePermissions.fromString("rw-------"));
+                    // (review 2026-12-15) owner-only from the moment it exists: made with rw------- (as StoreFiles' private writes), not chmod-ed once written
+                    try (java.nio.channels.FileChannel ch = java.nio.channels.FileChannel.open(dst, java.util.Set.of(java.nio.file.StandardOpenOption.CREATE_NEW, java.nio.file.StandardOpenOption.WRITE),
+                            PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")))) { ch.write(java.nio.ByteBuffer.wrap(e.getValue())); }
                     StoreChanges.touch(dst);
                     conns++;
                 }

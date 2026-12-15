@@ -29,7 +29,7 @@ final class TurnAxisTests {
     }
 
     /**
-     * A whole character turning about an axis (2026-12-09, Ayan: "rotate a charater slowly around some axis", then
+     * A whole character turning about an axis (2026-12-09, owner: "rotate a charater slowly around some axis", then
      * "Coin turn for 2D too"): axis round / forward / sideways on a spin or keys step of the whole or body, once (a spin turns
      * round one time), hold (keys stay at their last key); a drawn movement or picture can't tip forward.
      */

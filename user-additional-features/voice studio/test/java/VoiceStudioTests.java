@@ -30,7 +30,7 @@ final class VoiceStudioTests {
     private static J one(Object piece) { return J.obj("pieces", J.arr(J.obj("piece", piece))); }
 
     /**
-     * 2026-12-02 (Ayan): a scene's voice uploaded or recorded in the voice studio: takes in, a plan rendered (trimmed,
+     * 2026-12-02 (owner): a scene's voice uploaded or recorded in the voice studio: takes in, a plan rendered (trimmed,
      * joined, cleaned, pitched, echoed, an effect mixed in, faded), saved to Catalog → Audios tagged "user recording",
      * and as a scene's voice; a voice file uploaded for a scene ("uploaded voice"); text and captions moved in Layers.
      */

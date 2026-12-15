@@ -1,6 +1,6 @@
-// ---- Add-ons (2026-12-03, Ayan): bigger tools in Pixel Studios/user-additional-features/<folder>, used when their
+// ---- Add-ons (2026-12-03, owner): bigger tools in Pixel Studios/user-additional-features/<folder>, used when their
 // folder is there (the studio reads them at start). Each one's page part registers what it offers in ADDONS; a button
-// for one that isn't installed says to contact the app administrator (2026-12-03, Ayan).
+// for one that isn't installed says to contact the app administrator (2026-12-03, owner).
 const ADDONS = {};   // id → what its page part offers, once its scripts have loaded
 const ADDON_INFO = {
   "voice-studio": { name: "Voice studio", folder: "voice studio", what: "record and edit voiceovers (takes, cleaning, voice changes, autotune, sound effects), make music beds and sound effects from recipes, edit any voice, and put a voice card's effects on the voices it makes" },
@@ -15,7 +15,7 @@ const ADDON_INFO = {
   "semantic-search": { name: "Semantic search", folder: "semantic search", what: "search the Catalog by what things mean, not only by the words in their names (“rain on a roof” finds a sound named “storm patter”), through an embedder chosen in Connections → AI agents → Semantic index; Auto-pilot's Catalog search uses it too" },
 };
 const addOn = (id) => ADDONS[id] || null;
-// (2026-12-09, Ayan: an add-on's screens and connections live in the add-on) what an add-on's page part adds to the
+// (2026-12-09, owner: an add-on's screens and connections live in the add-on) what an add-on's page part adds to the
 // studio's menus itself, so nothing of it is in this file: a page with a left-menu entry after Compiling, and a group of
 // sections in Connections. Called when its script loads; the page on screen is looked up again (its address may be one
 // of them). Without the add-on they simply aren't there.
@@ -41,7 +41,7 @@ function addOnConnGroup([g, gl, gic, subs]) {
 }
 function addOnReparse() { const v = parseHash(); if (v.page !== view.page || v.reelId !== view.reelId) view = v; }
 const installed = (id) => (S.addons || []).some((a) => a.id === id && !a.problem);
-const ADDON_ASK = "Contact the app administrator to get it.";   // (2026-12-03, Ayan) what a missing add-on says: no folders or commands
+const ADDON_ASK = "Contact the app administrator to get it.";   // (2026-12-03, owner) what a missing add-on says: no folders or commands
 function needAddOn(id) {   // what it offers, or null after a pop-up saying who to ask for it
   if (ADDONS[id]) return ADDONS[id];
   const i = ADDON_INFO[id] || { name: id, folder: id, what: "" }, there = (S.addons || []).find((x) => x.id === id);

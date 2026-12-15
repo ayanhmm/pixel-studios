@@ -18,7 +18,7 @@ const CONN_GROUPS = [
     ["bg-sites", "background-removal", "Background removal", "background-removal", "image", "background-removal"]]],
   ["audio", "Audio based", "audio", [["audio", "generation", "Generation", "audio", "", "audio"], ["cap-sites", "captions", "Captions", "captions", "", "captions"],
     ["score-audio", "scoring", "Scoring", "scoring", "audio", "scoring"]]],
-  // (2026-12-13, Ayan: no disappearing features) AI agents → Semantic index is always there: without the semantic search
+  // (2026-12-13, the owner: no disappearing features) AI agents → Semantic index is always there: without the semantic search
   // add-on it says to ask the administrator. Agent autopilot puts its Providers in front (addOnConnGroup).
   ["agents", "AI agents", "ai-agents", [["semantic-index", "semantic-index", "Semantic index", "semantic-index", "", "semantic-index",
     { render: () => renderSemanticIndex(), list: () => localList("semantic-index") }]]]];   // (add-ons add groups of their own: addOnConnGroup)

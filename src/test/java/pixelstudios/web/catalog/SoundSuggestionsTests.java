@@ -15,7 +15,7 @@ final class SoundSuggestionsTests {
     private SoundSuggestionsTests() {}
 
     /**
-     * 2026-12-11 (Ayan): sound effects matched to the script. A sound effect has trigger words (built in from its name,
+     * 2026-12-11 (owner): sound effects matched to the script. A sound effect has trigger words (built in from its name,
      * or its own); POST /api/audio/suggest offers the effects a scene's spoken words name, at the word, and changes nothing.
      */
     static void soundSuggestions(Ctx ctx) {

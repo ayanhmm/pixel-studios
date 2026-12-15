@@ -77,7 +77,7 @@ function feLanePointer(e) {
       const to = over && feTrack(over.dataset.track);
       // to another track: when everything moving is on one track (linked pieces on two tracks stay on theirs)
       if (to && !to.lock && to.id !== x.track && moving.every((y) => y.track === x.track) && moving.every((y) => feFits(y.src, to))) moving.forEach((y) => { y.track = to.id; });
-      // (2026-12-08, Ayan: "allow shifting the other clips") where other pieces are, they make room (fePushAside); with one
+      // (2026-12-08, owner: "allow shifting the other clips") where other pieces are, they make room (fePushAside); with one
       // of them on a locked track, into the nearest gap that fits them all instead (else back on the track they came from)
       const sk = new Set(moving.map((y) => y.id));
       FE.doc.items.forEach((y) => { if (!sk.has(y.id) && orig.has(y.id)) y.at = orig.get(y.id); });

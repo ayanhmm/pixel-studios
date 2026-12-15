@@ -1,4 +1,4 @@
-// look.html?model=<a 3D picture's id or name>&views=front,right,back,top&variant=<name> (2026-12-10, Ayan: "agents should also be
+// look.html?model=<a 3D picture's id or name>&views=front,right,back,top&variant=<name> (2026-12-10, owner: "agents should also be
 // able to set these angles when previewing the objects"). A view is a name below, or H:V in degrees: H turns the model
 // (-180 to 180, as the Horizontal slider), V looks from above (90) or below (-90). The title becomes "ready" when drawn.
 (async () => {

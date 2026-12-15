@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The semantic search add-on (2026-12-13, Ayan): Catalog items found by what they mean. An embedder (a locally hosted
+ * The semantic search add-on (2026-12-13, owner): Catalog items found by what they mean. An embedder (a locally hosted
  * model of the embedder role, chosen in Connections → AI agents → Semantic index) reads what each item is; a search's
  * words are read the same way and the closest items come first. The studio's one Catalog search asks it
  * ({@link AddOns.Meaning}) and goes by words without it.

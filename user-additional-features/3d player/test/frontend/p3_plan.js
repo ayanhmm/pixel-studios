@@ -45,4 +45,38 @@ assert(!p3IsWalk([{ part: "leg-l", kind: "swing" }, { part: "leg-r", kind: "swin
 // (code review 2026-12-08 #46) a cigarette key of 2.5 to 2.99 is drawn as thrown, and its throw is found (it froze the player)
 assert(typeof PS3D.cigThrown === "function" && PS3D.cigWhere({ deg: 2.7 }) === 3 && PS3D.cigThrown([{ at: 0, deg: 1 }, { at: 0.4, deg: 2 }, { at: 0.6, deg: 2.7 }])?.at === 0.6, "a throw at deg 2.7");
 assert(PS3D.cigWhere({ deg: 2.4 }) === 2 && PS3D.cigWhere({}) === 0 && PS3D.cigThrown([{ at: 0, deg: 2.4 }]) === undefined, "2.4 is still in the fingers");
-console.log("3D player rules ok");
+// (2026-12-12, owner: lip sync on by default) a character's words keep their mouth shapes unless its lip sync is set off
+const talk = (extra) => p3Plan({ mv: { moves: {} }, said: [{ start: 1, end: 2, mouth: [{ at: 0, shape: "D" }, { at: 0.3, shape: "X" }] }], speaks: true, x: 50, i: 0, start: 0, delay: 0, enter: 0, ...extra });
+assert(talk({}).said[0].mouth?.length === 2 && talk({ lipsync: true }).said[0].mouth?.length === 2, "lip sync is on when not said");
+assert(talk({ lipsync: false }).said.length === 1 && !("mouth" in talk({ lipsync: false }).said[0]), "lip sync off: the mouth only opens and shuts");
+
+// (2026-12-12) a model with no mouth-open shape opens its jaw bone about a hinge worked out from the bone itself, so a jaw
+// pointing forward, down, or along a rig's own odd axes all open downwards (or forward), never sideways or up
+(async () => {
+  const os = require("os"), tmp = fs.mkdtempSync(path.join(os.tmpdir(), "p3-three-"));
+  fs.copyFileSync(path.join(__dirname, "../../page/vendor/three.module.js"), path.join(tmp, "three.mjs"));
+  const THREE = await import(require("url").pathToFileURL(path.join(tmp, "three.mjs")).href);
+  const rig = (tipAt, rootTurn) => {
+    const root = new THREE.Bone(), jaw = new THREE.Bone(), tip = new THREE.Bone();
+    if (rootTurn) root.quaternion.setFromEuler(new THREE.Euler(...rootTurn));
+    root.add(jaw); jaw.position.set(0, 1.6, 0.05); jaw.add(tip);
+    jaw.updateWorldMatrix(true, false);
+    tip.position.copy(jaw.worldToLocal(new THREE.Vector3(0, 1.6, 0.05).add(new THREE.Vector3(...tipAt))));
+    return { root, jaw, tip };
+  };
+  const opened = ({ jaw, tip }, deg) => {
+    const hinge = PS3D.jawHinge(THREE, jaw), before = tip.getWorldPosition(new THREE.Vector3());
+    const parentQ = jaw.parent.getWorldQuaternion(new THREE.Quaternion()), ax = hinge.clone().applyQuaternion(parentQ.invert());
+    jaw.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ax, deg * Math.PI / 180));
+    jaw.updateWorldMatrix(true, true);
+    return tip.getWorldPosition(new THREE.Vector3()).sub(before);
+  };
+  for (const [tipAt, turn, name] of [[[0, 0, 0.1], null, "forward"], [[0, -0.1, 0.02], null, "down"], [[0, 0, 0.1], [0.4, 1.2, -0.7], "under a turned parent"], [[0.02, -0.03, 0.09], [0, -1.57, 0], "slanted"]]) {
+    const d = opened(rig(tipAt, turn), 14), flat = Math.abs(tipAt[1]) < 0.8 * Math.hypot(...tipAt);
+    assert(flat ? d.y < -0.01 : d.z > 0.005, `a jaw pointing ${name} opens the right way: ${d.toArray().map((v) => v.toFixed(3))}`);
+    assert(Math.abs(d.x) < 0.01, `a jaw pointing ${name} doesn't swing sideways`);
+  }
+  fs.rmSync(tmp, { recursive: true, force: true });
+  console.log("3D player rules ok");
+})().catch((e) => { console.error(e); process.exit(1); });
+

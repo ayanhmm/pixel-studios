@@ -1,4 +1,4 @@
-// ---- Catalog → Images, Audios, Videos: "🧭 By meaning" beside the search box (2026-12-13, Ayan). Always there (no
+// ---- Catalog → Images, Audios, Videos: "🧭 By meaning" beside the search box (2026-12-13, owner). Always there (no
 // disappearing features): without the semantic search add-on it says to ask the administrator; with it but no embedder,
 // it points to Connections → AI agents → Semantic index. When on, the search box's words go to the studio's one Catalog
 // search (GET /api/catalog/search?by=meaning) and the list shows what comes closest, best first, with how close.

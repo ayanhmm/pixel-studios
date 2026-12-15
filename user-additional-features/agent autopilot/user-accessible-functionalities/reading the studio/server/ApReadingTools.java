@@ -3,6 +3,7 @@ package pixelstudios.addons.autopilot.reading;
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.addons.autopilot.chat.ApSpending;
 import pixelstudios.addons.autopilot.dao.ApData;
+import pixelstudios.addons.autopilot.tools.ApCardIds;
 import pixelstudios.addons.autopilot.tools.ApCtx;
 import pixelstudios.addons.autopilot.tools.ApDocFixes;
 import pixelstudios.addons.autopilot.tools.ApResources;
@@ -21,7 +22,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Auto-pilot: reading the studio (2026-12-09, Ayan). One of Auto-pilot's groups of tools, in a folder of its own under the agent
+ * Auto-pilot: reading the studio (2026-12-09, owner). One of Auto-pilot's groups of tools, in a folder of its own under the agent
  * autopilot add-on's user-accessible-functionalities/. Without this folder the group has no tools, and Auto-pilot's
  * Permissions tab says to contact the app administrator. The shared helpers are in the add-on's ApTools.
  */
@@ -30,7 +31,7 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
         new ApTools.Tool("studio_overview", "reading", "The studio now: each project (id, name, topic, its site, voices) and its videos (id, title, stage, scene count), and how much is in the Catalog. Start here.", ApTools.schema()),
         new ApTools.Tool("open_video", "reading", "One video as its whole video document (the JSON the importer takes). Long: pass part to read the rest.", ApTools.schema("video_id", "string", "The video's id", true, "part", "integer", "Which part of a long answer (1, 2…)", false)),
         new ApTools.Tool("open_project", "reading", "One project's settings, voices, images (cards), videos, and its own instructions and creation style (project_instructions: follow them for this project; where they differ from the owner's general instructions, the project's win).", ApTools.schema("project_id", "string", "The project's id", true)),
-        new ApTools.Tool("search_catalog", "reading", "Search the Catalog: images (characters, places, things, with variants), audio, videos. Describe what you want in plain words (\"a sound of rain on a roof\"): with search by meaning on, the closest come first and close matches are marked. Reuse what's there before asking for new pictures, but look at a found picture (look_at_picture) before you rely on it matching what was asked; when the owner asks for a new one, make it.", ApTools.schema("query", "string", "Words to look for", true, "kind", "string", "images, audio or videos (all when left out)", false)),
+        new ApTools.Tool("search_catalog", "reading", "Search the Catalog: images (characters, places, things, with variants), audio, videos. Describe what you want in plain words (\"a sound of rain on a roof\"): with search by meaning on, the closest come first (match: 0 to 1) and close matches are marked. Reuse what's there before asking for new pictures, but look at a found picture (look_at_picture) before you rely on it matching what was asked; when the owner asks for a new one, make it.", ApTools.schema("query", "string", "Words to look for", true, "kind", "string", "images, audio or videos (all when left out)", false, "video_id", "string", "A video: each picture then says whether it is a card of that video or its project, with the card id a scene's images take", false)),
         new ApTools.Tool("list_scorers", "reading", "The scorers that can give a Catalog item an accuracy score (how well the file matches its words): models on this Mac (score_catalog_item runs them) and scoring websites (the owner runs those and gives you their answer).", ApTools.schema()),
         new ApTools.Tool("accuracy_scores", "reading", "All the accuracy scores kept for one Catalog item (newest first, at most 10): who scored it, when, the score and the scorer's answer.", ApTools.schema("kind", "string", "images, audio or videos", true, "id", "string", "The item's id", true)),
         new ApTools.Tool("studio_resources", "reading", "Everything a video can use, in short lines: templates and blocks, a project's voice cards and cards, voice emotions, movements, movable aspects, Catalog pictures (3D, rigged, variants), sounds and music, background videos, watermarks, generators, models on this Mac. The writing model gets the same list.", ApTools.schema("project_id", "string", "A project, for its voice cards and cards (optional)", false, "part", "integer", "Which part of a long answer", false)),
@@ -62,10 +63,11 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
             case "studio_resources" -> ApTools.Out.ok(ApTools.part(ApResources.studioResources(U.str(a, Keys.PROJECT_ID)), a));
             case "open_video" -> {
                 Resp r = ApTools.api("GET", null, "reels", U.str(a, Keys.VIDEO_ID), "export");
-                yield r.status() == 200 ? ApTools.Out.ok(ApTools.part(ApTools.json(r.body()), a)) : ApTools.Out.err(ApTools.bad(r));
+                String cards = ApCardIds.cardLine(U.str(a, Keys.VIDEO_ID));   // (2026-12-15) the export names cards by name; scenes take their ids
+                yield r.status() == 200 ? ApTools.Out.ok(ApTools.part((cards.isEmpty() ? "" : cards + "\n\n") + ApTools.json(r.body()), a)) : ApTools.Out.err(ApTools.bad(r));
             }
             case "open_project" -> openProject(U.str(a, Keys.PROJECT_ID));
-            case "search_catalog" -> search(U.str(a, Keys.QUERY), U.str(a, Keys.KIND));
+            case "search_catalog" -> search(U.str(a, Keys.QUERY), U.str(a, Keys.KIND), U.str(a, Keys.VIDEO_ID).strip());
             case "build_status" -> {
                 Resp r = ApTools.api("GET", null, "reels", U.str(a, Keys.VIDEO_ID), "progress");
                 yield r.status() == 200 ? ApTools.Out.ok(ApTools.json(r.body())) : ApTools.Out.err(ApTools.bad(r));
@@ -145,7 +147,8 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
             List<Object> vids = new ArrayList<>();
             for (Map<String, Object> r : U.maps(st.get(Keys.REELS))) if (U.str(r, Keys.PROJECT_ID).equals(pid)) vids.add(U.obj(Keys.ID, U.str(r, Keys.ID), Keys.TITLE, U.str(r, Keys.TITLE), Keys.STAGE, U.str(r, Keys.STAGE)));
             o.put(Keys.VIDEOS, vids);
-            String own = ApResources.projectInstructions(pid);   // (2026-12-09, Ayan) its own rules and style picks: follow them for this project
+            o.put("card_ids", ApCardIds.projectCards(pid));   // (2026-12-15) name: card id, for a scene's images
+            String own = ApResources.projectInstructions(pid);   // (2026-12-09, owner) its own rules and style picks: follow them for this project
             if (!own.isBlank()) o.put(AutopilotKeys.PROJECT_INSTRUCTIONS, own);
             return ApTools.Out.ok(ApTools.part(ApTools.json(o), Map.of()));
         }
@@ -164,9 +167,8 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
         return n;
     }
 
-    private static ApTools.Out search(String query, String kind) throws IOException {
-        ApTools.Out meaning = ApMeaningSearch.search(query, kind);   // (2026-12-13) by meaning when the studio can; else by words, below
-        if (meaning != null) return meaning;
+    private static ApTools.Out search(String query, String kind, String videoId) throws IOException {
+        Map<String, List<Map<String, Object>>> meaning = ApMeaningSearch.ranked(query, kind);   // (2026-12-13) by meaning when the studio can; else by words
         List<String> words = new ArrayList<>();
         for (String w : query.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}-]+")) if (w.length() > 1) words.add(w);
         Map<String, Object> st = U.map(ApTools.api("GET", null, "state").body());
@@ -175,21 +177,30 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
             if (!kind.isBlank() && !kind.equals(k) && !(kind.equals("image") && k.equals("images"))) continue;
             List<Object> hits = new ArrayList<>();
             List<Map<String, Object>> ranked = new ArrayList<>();
-            for (Map<String, Object> x : U.maps(st.get(k))) if (!U.truthy(x, Keys.HIDDEN) && (words.isEmpty() || score(x, words) > 0)) ranked.add(x);
-            ranked.sort((p, q) -> score(q, words) - score(p, words));
+            if (meaning != null) ranked = ApMeaningSearch.items(meaning.getOrDefault(k, List.of()), U.maps(st.get(k)));
+            else {
+                for (Map<String, Object> x : U.maps(st.get(k))) if (!U.truthy(x, Keys.HIDDEN) && (words.isEmpty() || score(x, words) > 0)) ranked.add(x);
+                ranked.sort((p, q) -> score(q, words) - score(p, words));
+            }
             for (Map<String, Object> x : ranked) {
                 // (2026-12-09, found testing) the movable parts themselves (what movements can move), 3D models marked; no empty fields
                 Map<String, Object> h = new java.util.LinkedHashMap<>(U.obj(Keys.ID, U.str(x, Keys.ID), Keys.NAME, U.str(x, Keys.NAME)));
+                if (meaning != null) ApMeaningSearch.mark(h, meaning.get(k));
                 if (!U.str(x, Keys.DESCRIPTION).isBlank()) h.put(Keys.DESCRIPTION, U.cut(U.str(x, Keys.DESCRIPTION), 200));
                 if (!U.list(x.get(Keys.TAGS)).isEmpty()) h.put(Keys.TAGS, x.get(Keys.TAGS));
                 if (!U.list(x.get(Keys.RIG)).isEmpty()) h.put(AutopilotKeys.MOVABLE_PARTS, x.get(Keys.RIG));
                 if (U.truthy(x, Keys.MODEL)) h.put("3d", true);
                 if (k.equals("images") && ApDocFixes.icon(x)) h.put(Keys.ICON, "emoji-like: the owner doesn't want these in videos");
                 if (x.get(Keys.DURATION) != null) h.put(Keys.DURATION, x.get(Keys.DURATION));
-                if (!U.maps(x.get(Keys.ACCURACY)).isEmpty()) h.put(Keys.ACCURACY, brief(U.maps(x.get(Keys.ACCURACY)).get(0)));   // (2026-12-10, Ayan) its latest score
+                if (!U.maps(x.get(Keys.ACCURACY)).isEmpty()) h.put(Keys.ACCURACY, brief(U.maps(x.get(Keys.ACCURACY)).get(0)));   // (2026-12-10, owner) its latest score
                 List<Object> vs = new ArrayList<>();
                 for (Map<String, Object> v : U.maps(x.get(Keys.VARIANTS))) vs.add(U.str(v, Keys.NAME));
                 if (!vs.isEmpty()) h.put(Keys.VARIANTS, vs);
+                if (k.equals("images")) {   // (2026-12-15) the card id a scene's images take, or how to make it a card
+                    List<String> cards = ApCardIds.cardsOf(U.str(x, Keys.ID), U.str(x, Keys.NAME), videoId);
+                    if (!cards.isEmpty()) h.put("card", cards);
+                    else if (!videoId.isBlank()) h.put("card", "not a card yet: " + U.str(x, Keys.ID) + ", add with set_video_card fields {from_image: its id}");
+                }
                 hits.add(h);
                 if (hits.size() >= 25) break;
             }
@@ -197,8 +208,8 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
         }
         // (2026-12-09, found testing: a model searched the Catalog for a project's name five times, getting {} each time)
         if (out.values().stream().allMatch(v -> U.list(v).isEmpty()))
-            return ApTools.Out.ok("Nothing in the Catalog matches “" + query + "”" + (kind.isBlank() ? "" : " (" + kind + ")")
+            return ApTools.Out.ok("Nothing in the Catalog " + (meaning != null ? "comes close in meaning to" : "matches") + " “" + query + "”" + (kind.isBlank() ? "" : " (" + kind + ")")
                     + ". The Catalog holds pictures, sounds and videos only: projects and their videos are in studio_overview and open_project. Try other words, or make it new.");
-        return ApTools.Out.ok(ApTools.part(ApTools.json(out), Map.of()));
+        return ApTools.Out.ok((meaning != null ? ApMeaningSearch.header(out) : "") + ApTools.part(ApTools.json(out), Map.of()));
     }
 }

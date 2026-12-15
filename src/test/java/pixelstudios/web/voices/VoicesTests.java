@@ -31,7 +31,7 @@ final class VoicesTests {
     private static Http.Res send(String path, Path file, String name) { return Http.raw("POST", path, Text.bytes(file), Map.of("X-Filename", name)); }
 
     /**
-     * 2026-12-08 (Ayan, item 10): a scene's voice pieces after its voice (voice_more): each one of your audios, starting
+     * 2026-12-08 (owner, item 10): a scene's voice pieces after its voice (voice_more): each one of your audios, starting
      * after the one before (a gap) or at a moment plus seconds, with what it says (its words timed once and kept while its
      * audio and text stay); the scene's automatic length grows to fit; the page's times for them (voice_times, beside the
      * SFX times) are checked; Duplicate copies the pieces (not their times); export names their audio and import finds it.

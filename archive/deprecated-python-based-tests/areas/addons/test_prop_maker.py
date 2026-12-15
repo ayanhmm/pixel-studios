@@ -92,7 +92,7 @@ def t_sculta_prop_maker(ctx):
 
 
 def t_film_editor(ctx):
-    """2026-12-08 (Ayan: a film editor add-on, post production from the Final video): its edit list round trip, checks,
+    """2026-12-08 (owner: a film editor add-on, post production from the Final video): its edit list round trip, checks,
     an export where a voice runs past a scene's cut (heard after the cut), two exports the same, the edited video as
     the Final video and back, Compile again, a scene changed after the edit, and its own projects of any files.
     Later 2026-12-08: Overlay above the scenes, a new scene pointed out once, captions following the Final video, the
@@ -235,7 +235,7 @@ def t_film_editor(ctx):
 
 
 def t_music_beds(ctx):
-    """2026-12-09 (Ayan): music beds in the voice studio: quiet music made by code from a fixed seed (the same settings,
+    """2026-12-09 (owner): music beds in the voice studio: quiet music made by code from a fixed seed (the same settings,
     the same track), moods and instruments, checked settings, saved in Catalog → Audios as kind "music" with the settings
     kept to make it again; the page and the docs say so."""
     import hashlib, io, wave
@@ -292,7 +292,7 @@ def t_music_beds(ctx):
 
 
 def t_sound_recipes(ctx):
-    """2026-12-09 (Ayan: "an option to add code pieces ... to create sound effects", he chose recipes): a sound effect is
+    """2026-12-09 (owner: "an option to add code pieces ... to create sound effects", he chose recipes): a sound effect is
     a list of layers of plain settings, checked and rendered by the studio (nothing pasted ever runs); the same recipe
     gives the same sound; saved as an effect with its recipe kept; the page and the docs say so."""
     import array, hashlib, io, wave
@@ -343,7 +343,7 @@ def t_sound_recipes(ctx):
 
 
 def t_abc_tunes(ctx):
-    """2026-12-09 (Ayan: ABC notation, the standard text format for melodies, for music beds): a tune written in ABC is read
+    """2026-12-09 (owner: ABC notation, the standard text format for melodies, for music beds): a tune written in ABC is read
     strictly (key, tempo, repeats, chord symbols, ties, tuplets; anything unknown refused with its line), its notes play at the
     right pitches as flute or piano, its chord symbols drive the pad and bass, nothing in it runs; saved beds keep the text."""
     import array, hashlib, io, wave, math
@@ -401,7 +401,7 @@ def t_abc_tunes(ctx):
 
 
 def t_sfxr_text(ctx):
-    """2026-12-09 (Ayan: a code-based generator in a strict, existing format): sounds written as sfxr / jsfxr text, a fixed
+    """2026-12-09 (owner: a code-based generator in a strict, existing format): sounds written as sfxr / jsfxr text, a fixed
     list of named numbers the studio checks and renders itself (nothing pasted runs); random ones drawn by kind on a seed;
     saved as an effect with its text kept; the page and the docs say so."""
     import array, hashlib, io, wave

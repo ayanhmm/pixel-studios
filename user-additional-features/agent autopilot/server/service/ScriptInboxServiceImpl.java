@@ -27,7 +27,7 @@ import java.util.Map;
  * The script inbox: AI agents write video scripts here for the owner to review, change and turn into videos.
  * Agents may write the file themselves (the studio needn't be running) or POST /api/agent-scripts.
  * Nothing becomes a video until the owner presses Create in the Script inbox. The folder isn't watched (2026-12-03,
- * Ayan): the AI Scripts page reads it when asked, with its Refresh button (POST /api/agent-scripts/refresh).
+ * The owner): the AI Scripts page reads it when asked, with its Refresh button (POST /api/agent-scripts/refresh).
  * Its methods are called under Store.LOCK (except {@link #count}).
  */
 public final class ScriptInboxServiceImpl implements ScriptInboxService {

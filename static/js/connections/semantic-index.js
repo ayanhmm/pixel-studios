@@ -1,4 +1,4 @@
-// ---- Connections → AI agents → Semantic index (2026-12-13, Ayan). The tab is the studio's own, so it's always there
+// ---- Connections → AI agents → Semantic index (2026-12-13, owner). The tab is the studio's own, so it's always there
 // (no disappearing features): with the semantic search add-on its page is the add-on's (ADDONS["semantic-search"].indexPage);
 // without it, it says to ask the administrator. Embedders on this Mac (the "embedder" role) are added here either way,
 // since locally hosted models are the studio's.

@@ -48,7 +48,7 @@ final class ApPrompt {
         } catch (IOException | RuntimeException e) { s.append("\n(The owner's instructions couldn't be read.)\n"); }
         String rules = ApData.rules();
         if (!rules.isBlank()) s.append("\n# The owner's rules for Auto-pilot (rules.md: in every chat)\n\n").append(U.cut(rules, 20_000)).append("\n");
-        String index = ApResources.guideIndex();   // (2026-12-09, Ayan) the index only: read a guide when the task needs it
+        String index = ApResources.guideIndex();   // (2026-12-09, owner) the index only: read a guide when the task needs it
         if (!index.isBlank()) s.append("\n# The owner's guides (index)\n\nHow-tos and skills the owner wrote. Read one with read_guide <id> when the task matches its \"when\" (for example a Story writing guide before writing a short); "
                 + "the writing model can ask for them itself. Don't read guides the task doesn't need.\n\n").append(U.cut(index, 20_000));
         String more = ApToolOffering.moreTools(ApData.settings(), U.list(c.get(AutopilotKeys.TOOL_GROUPS)));

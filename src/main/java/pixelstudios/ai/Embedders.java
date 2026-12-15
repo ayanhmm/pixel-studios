@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The embedder role (2026-12-13, Ayan): a locally hosted model that turns texts into numbers (vectors), so texts that mean
+ * The embedder role (2026-12-13, owner): a locally hosted model that turns texts into numbers (vectors), so texts that mean
  * alike get numbers that lie close. {@code POST /embed {"texts": ["…", …]}} answers {@code {"vectors": [[…], …]}}, one
  * vector per text, all the same length. The studio knows the role, never the model: any host that answers this does.
  * The semantic search add-on asks here; nothing in the studio calls a host's /embed another way.

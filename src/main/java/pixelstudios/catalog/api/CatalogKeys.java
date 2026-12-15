@@ -7,7 +7,7 @@ package pixelstudios.catalog.api;
 public final class CatalogKeys {
     private CatalogKeys() {}
 
-    public static final String ANY = "any", ASPECT = "aspect", AXIS = "axis", BIN = "bin", HAVE = "have", ITEM = "item", JOINTS = "joints";
+    public static final String FROM_VIDEO = "from_video", ANY = "any", ASPECT = "aspect", AXIS = "axis", BIN = "bin", HAVE = "have", ITEM = "item", JOINTS = "joints";
     public static final String LOTTIE_URL = "lottie_url", MARKS = "marks", MIRROR = "mirror", OFF = "off", OVERLAY = "overlay";
     public static final String POSITIONS = "positions", POSTER_URL = "poster_url", PREVIOUS = "previous", REACH = "reach", REMOVED = "removed";
     public static final String RIGGED = "rigged", SAMPLES = "samples", SEG = "seg", UNDO = "undo", VARIANT_DESCRIPTION = "variant_description";

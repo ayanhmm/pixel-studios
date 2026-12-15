@@ -30,7 +30,7 @@ final class PublishingAddonTests {
     private PublishingAddonTests() {}
 
     /**
-     * 2026-12-04 (Ayan): all publishing is an add-on (publishing/, a folder per platform). Absent, or with one platform
+     * 2026-12-04 (owner): all publishing is an add-on (publishing/, a folder per platform). Absent, or with one platform
      * only: it still builds; the missing places and routes say so; schedules that come due are marked failed; Mark as
      * posted, thumbnails and posting history keep working; sign-ins stay untouched.
      */

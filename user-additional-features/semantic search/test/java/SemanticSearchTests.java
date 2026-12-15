@@ -2,7 +2,7 @@ package addontests.semanticsearch;
 
 import testsupport.helpers.Api;
 import testsupport.helpers.Ctx;
-import testsupport.helpers.Env;
+import testsupport.helpers.Fixtures;
 import testsupport.helpers.Http;
 import testsupport.helpers.J;
 import testsupport.helpers.Media;
@@ -50,7 +50,7 @@ final class SemanticSearchTests {
     }
 
     /**
-     * The semantic search add-on (2026-12-13, Ayan): one Catalog search by words without an embedder, then a stand-in
+     * The semantic search add-on (2026-12-13, owner): one Catalog search by words without an embedder, then a stand-in
      * embedder (a local model with the role embedder) chosen in Connections → AI agents → Semantic index; everything read
      * once, search by meaning closest first with close matches marked and the kind of list kept apart, an edit reading only
      * that item again, a delete dropping it, Rebuild, bad settings refused, a broken embedder falling back to words, and
@@ -85,7 +85,7 @@ final class SemanticSearchTests {
 
         // A stand-in embedder, as a local model with the role embedder, kept in user-data/models
         Path folder = ctx.data.resolve("models").resolve("fake-embed");
-        Text.write(folder.resolve("serve.py"), Text.read(Env.ROOT.resolve("user-additional-features/semantic search/test/resources/fake_embedder.py")));
+        Text.write(folder.resolve("serve.py"), Fixtures.fakeEmbedder());
         String python = Proc.must("python3", "-c", "import sys; print(sys.executable)").stdout().strip();
         J emb = ok("/api/local-models", J.obj("name", "TEST embedder", "role", "embedder", "type", "service", "start", python + " serve.py --port {port}",
                 "port", Proc.freePort(), "health", "/health", "idle_minutes", 10, "start_timeout", 30, "folder", "fake-embed"));

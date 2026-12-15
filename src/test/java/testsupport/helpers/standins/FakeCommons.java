@@ -21,6 +21,11 @@ public final class FakeCommons extends StandIn {
     public static final List<String> SEEN = Collections.synchronizedList(new ArrayList<>());
     /** Answer "too many searches" (429) to this many searches first. */
     public static volatile int BUSY = 0;
+    /** When set, a result's file is said to be on this host name (the same stand-in, but not the address the studio has for
+     *  the API), as a hostile answer would point at some other server. */
+    public static volatile String FILE_HOST = null;
+    /** When true, a result's file is at /files/hop-…, which sends the studio on to /files/behind-… on localhost. */
+    public static volatile boolean REDIRECT = false;
 
     public record F(String license, String shortName, String mime, int w, int h, String file) {}
     public static final Map<String, F> FILES = new LinkedHashMap<>();
@@ -61,7 +66,7 @@ public final class FakeCommons extends StandIn {
         J meta = J.obj("LicenseShortName", value(f.shortName()), "LicenseUrl", value("https://creativecommons.org/"), "Artist", value("<a href=\"//x\">Ana <b>Painter</b></a>"));
         if (!f.license().isEmpty()) meta.put("License", value(f.license()));
         if (title.equals("File:Brand logo.svg")) meta.put("Restrictions", value("trademarked"));   // marked as a trademark on Commons
-        String file = site() + "/files/" + f.file();
+        String file = (FILE_HOST == null ? site() : "http://" + FILE_HOST + ":" + Env.CM_PORT) + "/files/" + (REDIRECT ? "hop-" : "") + f.file();
         return J.obj("pageid", i, "ns", 6, "title", title, "index", i, "imageinfo", J.arr(J.obj("url", file, "thumburl", file,
                 "descriptionurl", site() + "/wiki/" + f.file(), "mime", f.mime(), "width", f.w(), "height", f.h(), "size", 1000, "extmetadata", meta)));
     }
@@ -104,6 +109,10 @@ public final class FakeCommons extends StandIn {
             String t = q.get("titles");
             if (VIDEOS.containsKey(t)) r.send(J.obj("query", J.obj("pages", J.arr(videoPage(1, t)))));
             else r.send(J.obj("query", J.obj("pages", J.arr(FILES.containsKey(t) ? page(1, t) : J.obj("title", t, "missing", true)))));
+            return;
+        }
+        if (p.startsWith("/files/hop-")) {
+            r.redirect("http://localhost:" + Env.CM_PORT + "/files/behind-" + p.substring("/files/hop-".length()));
             return;
         }
         if (p.startsWith("/files/") && r.full().contains(".webm")) {

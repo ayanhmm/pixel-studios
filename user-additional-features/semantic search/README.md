@@ -1,7 +1,7 @@
 # Semantic search (an add-on)
 
 Finds Catalog pictures, sounds and videos by what they mean, not only by the words in their names: "the sea" finds a
-picture described as "ocean waves on a beach". Added 2026-12-13 (Ayan: "for now we only set up the common layout - the
+picture described as "ocean waves on a beach". Added 2026-12-13 (the owner: "for now we only set up the common layout - the
 connections tab - the functioning - etc"). This is the framework only: no model ships with it and nothing is downloaded.
 The meaning comes from an **embedder**, a locally hosted model you add yourself (see the guide's
 `docs/guide/08-local-models.md`, role Embedder).
@@ -40,4 +40,4 @@ Each entry is tied to the item's Catalog id and list and keeps a fingerprint of 
 
 ## Tests
 
-`test/` (group `semantic_search`), with a stand-in embedder in `test/resources/fake_embedder.py`.
+`test/` (group `semantic_search`), with the studio's stand-in embedder (`src/test/resources/fake_embedder.py`).

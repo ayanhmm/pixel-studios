@@ -9,6 +9,7 @@ public final class CatalogGroups {
     private CatalogGroups() {}
 
     public static void register(Map<String, Group> groups) {
+        groups.put("catalog_cards", CatalogCardsTests::catalogCards);
         groups.put("generate", GenerateTests::generate);
         groups.put("commons", CommonsTests::commons);
         groups.put("lottie", LottieTests::lottie);

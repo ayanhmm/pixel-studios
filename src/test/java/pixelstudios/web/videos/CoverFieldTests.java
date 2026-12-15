@@ -34,7 +34,7 @@ final class CoverFieldTests {
     private static J oneChar(J lay, Object... change) { return lay.with("chars", J.arr(lay.get("chars").get(0).with(change))); }
 
     /**
-     * (2026-12-09, Ayan: cover sizes, drag and drop, "make sure these settings are also present in import/export/duplicate…",
+     * (2026-12-09, owner: cover sizes, drag and drop, "make sure these settings are also present in import/export/duplicate…",
      * a Thumbnails tab, a character's variant and pose) Cover templates with a size, a background box and posed characters; a
      * video's cover design (its cover field) checked, kept, exported with names and scene numbers, and brought back on import
      * (a copy of the video included); wrong ones refused or left out with a note; the Thumbnails tab and the page's parts.

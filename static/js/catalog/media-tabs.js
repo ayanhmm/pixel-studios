@@ -21,7 +21,7 @@ const imgTabsBar = () => mTabsBar("images");
 function wireMTabs(m, redraw) {
   const bar = $(`[data-mtabs="${m}"]`);
   if (!bar) return;
-  wireTabBar(bar, "mtab", (k) => { prefs[MTAB[m].pref] = k; savePrefs(); delete PG[MTAB[m].pg]; TAGF[MTAB[m].pg] = ""; redraw(); });
+  wireTabBar(bar, "mtab", (k) => { prefs[MTAB[m].pref] = k; savePrefs(); delete PG[MTAB[m].pg]; TAGF[MTAB[m].pg] = []; redraw(); });
   $(".img-tab-add", bar)?.addEventListener("click", () => mTabDialog(m, null, redraw));
   $(".img-tab-ed", bar)?.addEventListener("click", () => mTabDialog(m, mTab(m), redraw));
 }

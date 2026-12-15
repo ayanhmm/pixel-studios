@@ -45,7 +45,7 @@ x, y, z (right, up, forward, % of the height), rx, ry, rz (degrees), size (1 fit
 
 - **Python 3 with numpy and Pillow** (`pip3 install numpy pillow`): the converter `tools/make-body.py`. The studio looks for one with numpy
   (`PIXEL_STUDIOS_PYTHON` names one).
-- **MakeHuman's data** in `user-data/makehuman-source/` (downloaded 2026-12-03, with Ayan's approval, from MakeHuman's official GitHub,
+- **MakeHuman's data** in `user-data/makehuman-source/` (downloaded 2026-12-03, with the owner's approval, from MakeHuman's official GitHub,
   `makehumancommunity/makehuman`, as its source zip; only the data folders were kept). See **Licence** below.
 
 ## Licence
@@ -56,7 +56,7 @@ x, y, z (right, up, forward, % of the height), rx, ry, rz (degrees), size (1 fit
   that reads the CC0 data files (formats understood from the files and their names) and does the arithmetic itself. The program's source is not in
   this folder; only the data folders were kept (no `icons/`, `themes/`, `shaders/`, `languages/`).
 - **The packs** (hair, clothes, skins, proxies, teeth…) are MakeHuman's CC0 asset packs from <https://files.makehumancommunity.org/asset_packs/>
-  (`makehuman_system_assets`, `shirts01`, `pants01`, `dress01`, `skirts01`), taken 2026-12-03 with Ayan's approval: **only the chosen items** (check each item's own file header:
+  (`makehuman_system_assets`, `shirts01`, `pants01`, `dress01`, `skirts01`), taken 2026-12-03 with the owner's approval: **only the chosen items** (check each item's own file header:
   one, a Mycenaean tunic, said AGPL and was removed),
   read out of the zips by byte ranges. Other packs there are CC-BY (credit needed): none of those were taken.
 

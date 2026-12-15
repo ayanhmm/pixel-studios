@@ -58,8 +58,8 @@ function scenePictures(r, c) {
       pic: `<div class="ss-grid"><label>Picture</label><span class="sp-row">${pick("characters", "character", id, i)}</span>
         <label>Faces</label><select class="sp-faces" data-key="characters.${i}" style="width:auto" data-tip="Which way it looks in this scene (left or right whatever its place; as drawn)"><option value="" ${ly[`characters.${i}`]?.faces === undefined ? "selected" : ""}>As its cast says</option>${FACES.map(([k, l]) => `<option value="${k || "as drawn"}" ${ly[`characters.${i}`]?.faces === (k || "as drawn") ? "selected" : ""}>${l}</option>`).join("")}</select>
         <label>Talks</label><select class="sp-talks" data-key="characters.${i}" style="width:auto" data-tip="Its mouth moves with the words in this scene"><option value="" ${ly[`characters.${i}`]?.talks === undefined ? "selected" : ""}>As its cast says</option><option value="yes" ${ly[`characters.${i}`]?.talks === true ? "selected" : ""}>Yes</option><option value="no" ${ly[`characters.${i}`]?.talks === false ? "selected" : ""}>No</option></select>
-        <label>Lip sync</label><select class="sp-lipsync" data-key="characters.${i}" style="width:auto" data-tip="Its mouth takes the shape of each sound (a drawing with its lip-sync mouths drawn, or a 3D face); off: it only opens and closes"><option value="" ${ly[`characters.${i}`]?.lipsync === undefined ? "selected" : ""}>As its cast says</option><option value="yes" ${ly[`characters.${i}`]?.lipsync === true ? "selected" : ""}>On</option><option value="no" ${ly[`characters.${i}`]?.lipsync === false ? "selected" : ""}>Off</option></select></div>
-        <div class="muted" style="font-size:12px;margin-top:6px">When no character says who talks, the first one does (its mouth follows the words).</div>`,
+        <label>Lip sync</label><select class="sp-lipsync" data-key="characters.${i}" style="width:auto" data-tip="Its mouth takes the shape of each sound (on by default: a drawing's own lip-sync mouths, or default shapes made from its open and closed mouth; a 3D face or jaw); off: it only opens and closes"><option value="" ${ly[`characters.${i}`]?.lipsync === undefined ? "selected" : ""}>As its cast says</option><option value="yes" ${ly[`characters.${i}`]?.lipsync === true ? "selected" : ""}>On</option><option value="no" ${ly[`characters.${i}`]?.lipsync === false ? "selected" : ""}>Off</option></select></div>
+        <div class="muted" style="font-size:12px;margin-top:6px">Only a character set to Yes talks (or whose cast says Yes): a narrator's voice alone moves nobody's mouth.</div>`,
       look: lookPane("characters", id, i),
       cuts: `<div class="muted" style="font-size:12px;margin-bottom:8px">When the scene before has this same card, its looping moves (a fight stance, a sway) can go on from where they were at the cut, so it doesn't stand still for a second or snap back straight. It's then already there (no way in). Talking, actions and paths are this scene's own either way. ${help("Only its picture's own loops and the movements both scenes give it go on; a movement only this scene gives it starts at the cut. A character with no way in (Comes in: Already there) starts its loops at once even when nothing is carried on.")}</div>
         <div class="ss-grid"><label>Across the cut</label><select class="sp-carry" data-i="${i}">${CARRY.map(([k, l]) => `<option value="${k}" ${carry === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>` }); };
@@ -195,7 +195,7 @@ function layerEditor(box, opts) {
   stage.addEventListener("pointerdown", (e) => {
     // (2026-12-02) the big text or the captions: found by where you press (they let clicks through to the scene)
     // by the letters themselves (each line's box), not the whole block: the big text's block spans the frame's width
-    // and could take a press meant for the captions under it (Ayan's clip 1: its big text moved instead)
+    // and could take a press meant for the captions under it (owner's clip 1: its big text moved instead)
     const onLetters = (el) => { const rg = document.createRange(); rg.selectNodeContents(el); return [...rg.getClientRects()].some((b) => b.width && e.clientX >= b.left - 4 && e.clientX <= b.right + 4 && e.clientY >= b.top - 4 && e.clientY <= b.bottom + 4); };
     const over = (el) => { const b = el.getBoundingClientRect(); return b.width && e.clientX >= b.left - 4 && e.clientX <= b.right + 4 && e.clientY >= b.top - 4 && e.clientY <= b.bottom + 4; };
     const tx = [...stage.querySelectorAll(".wm-mark")].find(over) || [...stage.querySelectorAll(".cap, .t")].find(onLetters);
@@ -249,11 +249,11 @@ function clipMaker(c, site) {
   if (s && !s.local) return { site: s, here: false };
   return { site: s, here: true, by: s ? s.name : m === "custom" ? "a custom scene written by Claude" : "the studio, from its template" };
 }
-// (2026-12-08, Ayan) this scene waiting in the build queue or being made on this Mac (its Clip details offer Cancel build)
+// (2026-12-08, owner) this scene waiting in the build queue or being made on this Mac (its Clip details offer Cancel build)
 const sceneJob = (r, c) => c.rendering || BUILDS.jobs.some((j) => j.kind === "scene" && j.video === r.id && j.clip === c.id);
 function clipInspector(r, c, i, projSite, scriptOnly) {
   const mk = clipMaker(c, projSite), site = mk.here ? null : mk.site;
-  // (2026-12-08, Ayan: "merge the clips editor's BG and Images tabs into the template editor's") a scene made here from a
+  // (2026-12-08, owner: "merge the clips editor's BG and Images tabs into the template editor's") a scene made here from a
   // template has them in its template pop-up (Backgrounds → This scene's; Staging → Element-wise → Picture); a scene
   // made at a site keeps them here (its pictures go into the prompt). Stored as before either way.
   const hosted = mk.here && !!tplOf(c.template_effective);
