@@ -133,6 +133,8 @@ final class SemanticSearchTests {
         ok(INDEX, J.obj("close_score", 1.0));
         check(!hit(search("the sea", "&by=meaning"), sea).truthy("close"), "nothing is close at 1");
         ok(INDEX, J.obj("close_score", 0.75));
+        Steps.refused(INDEX, List.of(J.obj("min_score", 0.9)));   // sent alone, held against the saved close score
+        check(Api.get(INDEX).dbl("min_score") == 0.3, "a refused setting changes nothing");
         J rb = ok(INDEX + "/rebuild");
         check(rb.num("indexed") == 0, rb);
         J again = indexed();

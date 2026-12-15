@@ -23,7 +23,7 @@ import java.util.Map;
  * for what it reads as (CatalogSearch.text), with a fingerprint of that text. Keeping it current reads again only what
  * differs: a new item, one whose name, description, other names or tags changed, one whose kind of thing changed. A deleted
  * or hidden item is dropped. That check runs at start, a few seconds after the Catalog changes, before each search and on
- * Rebuild (which reads everything again).
+ * Rebuild (which reads everything again); one that failed (the embedder didn't answer) is tried again 30 s later.
  */
 public final class Indexer {
     /** One item as read: its list, its kind of thing, the fingerprint of the text read, its numbers (one long). */
@@ -39,6 +39,9 @@ public final class Indexer {
     private String problem = "";
     private volatile boolean syncing;
     private volatile long seen = Long.MIN_VALUE;   // the studio's change number the index was last checked at
+    private volatile long retryAt;   // after a check that failed (the embedder didn't answer): when to try again
+    /** How long to wait before trying again after a check failed. */
+    static final long RETRY_MS = 30_000;
 
     /** Reads the settings and that embedder's index, then keeps it current in the background. */
     public void start() {
@@ -51,11 +54,14 @@ public final class Indexer {
         }
         U.daemon(() -> {
             while (true) {
-                if (ready() && StoreChanges.globalRev() != seen) sync();
+                if (ready() && due()) sync();
                 U.sleep(3);
             }
         });
     }
+
+    /** Whether the Catalog changed since the last check, and no failed check is still waiting to be tried again. */
+    private boolean due() { return StoreChanges.globalRev() != seen && System.currentTimeMillis() >= retryAt; }
 
     /** Whether an embedder is chosen and still there. */
     public boolean ready() { String p; synchronized (lock) { p = provider; } return !p.isEmpty() && Embedders.name(p) != null; }
@@ -79,14 +85,19 @@ public final class Indexer {
         }
     }
 
-    /** Settings from Connections → AI agents → Semantic index: {provider?, min_score?, close_score?}. Answers the status. */
+    /** Settings from Connections → AI agents → Semantic index: {provider?, min_score?, close_score?}. Answers the status;
+     *  IllegalArgumentException (nothing changed) when the lowest score would end up above the close one. */
     public Map<String, Object> set(Map<String, Object> body) throws IOException {
         synchronized (lock) {
+            double lo = body.get(SemanticKeys.MIN_SCORE) instanceof Number n ? n.doubleValue() : minScore;
+            double hi = body.get(SemanticKeys.CLOSE_SCORE) instanceof Number n ? n.doubleValue() : closeScore;
+            if (lo > hi) throw new IllegalArgumentException("min_score can't be above close_score.");   // one sent alone is held against the other as saved
             if (body.containsKey(SemanticKeys.PROVIDER) && !U.str(body, SemanticKeys.PROVIDER).equals(provider)) {
                 provider = U.str(body, SemanticKeys.PROVIDER);
                 problem = "";
                 load();
                 seen = Long.MIN_VALUE;   // check it soon (the background loop)
+                retryAt = 0;
             }
             if (body.get(SemanticKeys.MIN_SCORE) instanceof Number n) minScore = n.doubleValue();
             if (body.get(SemanticKeys.CLOSE_SCORE) instanceof Number n) closeScore = n.doubleValue();
@@ -103,6 +114,7 @@ public final class Indexer {
             if (!provider.isEmpty()) IndexDao.dropIndex(provider);
             problem = "";
             seen = Long.MIN_VALUE;
+            retryAt = 0;
         }
         return status();
     }
@@ -112,6 +124,9 @@ public final class Indexer {
         List<CatalogSearch.Item> items = CatalogSearch.items(List.of());
         Map<String, Object> byKind = U.obj();
         for (String k : CatalogSearch.KINDS) byKind.put(k, U.obj(SemanticKeys.TOTAL, 0L, SemanticKeys.INDEXED, 0L));
+        String p;
+        synchronized (lock) { p = provider; }
+        String name = p.isEmpty() ? null : Embedders.name(p);   // outside our lock: it takes the studio's
         synchronized (lock) {
             long indexed = 0;
             for (CatalogSearch.Item it : items) {
@@ -120,8 +135,8 @@ public final class Indexer {
                 Entry e = entries.get(it.kind() + "/" + it.id());
                 if (e != null && e.fp().equals(fingerprint(it.text()))) { indexed++; k.put(SemanticKeys.INDEXED, (long) U.num(k, SemanticKeys.INDEXED) + 1); }
             }
-            return U.obj(SemanticKeys.PROVIDER, provider, SemanticKeys.PROVIDER_NAME, provider.isEmpty() ? "" : String.valueOf(Embedders.name(provider)),
-                    SemanticKeys.READY, !provider.isEmpty() && Embedders.name(provider) != null, SemanticKeys.EMBEDDERS, Embedders.list(),
+            return U.obj(SemanticKeys.PROVIDER, p, SemanticKeys.PROVIDER_NAME, p.isEmpty() ? "" : String.valueOf(name),   // p: as read above (changed meanwhile: the tab's next look shows it)
+                    SemanticKeys.READY, !p.isEmpty() && name != null, SemanticKeys.EMBEDDERS, Embedders.list(),
                     SemanticKeys.INDEXED, indexed, SemanticKeys.TOTAL, (long) items.size(), SemanticKeys.BY_KIND, byKind, SemanticKeys.DIMS, (long) dims,
                     SemanticKeys.LAST_SYNC, lastSync, SemanticKeys.SYNCING, syncing, SemanticKeys.PROBLEM, problem,
                     SemanticKeys.MIN_SCORE, minScore, SemanticKeys.CLOSE_SCORE, closeScore,
@@ -177,9 +192,10 @@ public final class Indexer {
                     }
                     problem = "";
                     seen = rev;
+                    retryAt = 0;
                 }
             } catch (IOException | RuntimeException e) {
-                synchronized (lock) { problem = e.getMessage() == null ? e.toString() : e.getMessage(); seen = rev; }
+                synchronized (lock) { problem = e.getMessage() == null ? e.toString() : e.getMessage(); retryAt = System.currentTimeMillis() + RETRY_MS; }   // tried again later, not only after the Catalog changes
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             } finally {
@@ -201,7 +217,7 @@ public final class Indexer {
         String p;
         synchronized (lock) { p = provider; }
         if (p.isEmpty() || Embedders.name(p) == null) throw new IOException("no embedder is chosen in Connections → AI agents → Semantic index");
-        if (!syncing && StoreChanges.globalRev() != seen) sync();
+        if (!syncing && due()) sync();
         float[] q;
         try { q = Vectors.unit(Embedders.embed(p, List.of(words.strip())).get(0)); }
         catch (InterruptedException e) { Thread.currentThread().interrupt(); throw new IOException("stopped"); }

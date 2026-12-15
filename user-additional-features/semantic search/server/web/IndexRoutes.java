@@ -24,7 +24,9 @@ public final class IndexRoutes {
         if (!q.is("POST", "semantic-index")) return null;
         Map<String, Object> b = q.body();
         String bad = error(b);
-        return bad != null ? Resp.err(400, bad) : Resp.ok(index.set(b));
+        if (bad != null) return Resp.err(400, bad);
+        try { return Resp.ok(index.set(b)); }
+        catch (IllegalArgumentException e) { return Resp.err(400, e.getMessage()); }   // min_score above close_score once held against the saved one
     }
 
     static String error(Map<String, Object> b) {

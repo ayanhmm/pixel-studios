@@ -116,7 +116,9 @@ public final class CatalogSearch {
         List<Map<String, Object>> out = new ArrayList<>();
         if (now.isEmpty()) return out;
         double close = m.close();
-        for (Map<String, Object> hit : m.nearest(q, kinds, most + 20)) {   // a few more: some may be gone or not have the tags
+        // a few more: some may be gone since they were read; with tags, all of them, since the closest may lack the tags
+        boolean tagged = tags.stream().anyMatch(t -> !t.isBlank());
+        for (Map<String, Object> hit : m.nearest(q, kinds, tagged ? Integer.MAX_VALUE : most + 20)) {
             Item it = now.get(U.str(hit, Keys.KIND) + "/" + U.str(hit, Keys.ID));
             if (it == null) continue;   // deleted, hidden or filtered out since it was read
             double s = Math.round(U.num(hit, Keys.SCORE) * 1000) / 1000.0;
