@@ -43,11 +43,16 @@ final class ApWriteDocument {
         String forPid = pid;
         if (forPid.isBlank() && !rid.isBlank()) { Resp rr = ApTools.api("GET", null, "reels", rid); if (rr.status() == 200) forPid = U.str(U.map(rr.body()), Keys.PROJECT_ID); }
         String projectOwn = ApResources.projectInstructions(forPid);
-        if (!projectOwn.isBlank()) owner += "\n\n" + U.cut(projectOwn, 30_000);
         String index = ApResources.guideIndex();
         String resources = "";
         try { resources = ApResources.studioResources(forPid, U.str(a, AutopilotKeys.BRIEF) + " " + U.str(a, AutopilotKeys.FIX)); } catch (IOException | RuntimeException e) { resources = "(The studio's resources couldn't be read: " + e.getMessage() + ")"; }
-        StringBuilder user = new StringBuilder("Write one Pixel Studios video document (JSON) for this brief.\n\nBrief: ").append(U.str(a, AutopilotKeys.BRIEF)).append("\n");
+        // (2026-12-16, owner: model memory) the request is ordered fixed → changing: the instructions (the same for every draft: the
+        // format first, then the owner's) are the standing text; what depends on the project and the brief (the project's own
+        // instructions, the studio's resources, the brief itself) comes in the message, the brief last
+        StringBuilder user = new StringBuilder();
+        if (!projectOwn.isBlank()) user.append("# The project's own instructions\n\n").append(U.cut(projectOwn, 30_000)).append("\n\n");
+        user.append("# The studio's resources\n\n").append(U.cut(resources, 60_000)).append("\n\n");
+        String briefText = "Write one Pixel Studios video document (JSON) for this brief.\n\nBrief: " + U.str(a, AutopilotKeys.BRIEF) + "\n";
         if (!pid.isBlank()) {
             Resp st = ApTools.api("GET", null, "state");
             for (Map<String, Object> p : U.maps(U.map(st.body()).get(Keys.PROJECTS))) if (U.str(p, Keys.ID).equals(pid)) {
@@ -57,14 +62,15 @@ final class ApWriteDocument {
                 user.append("\nProject: ").append(U.str(p, Keys.NAME)).append(" — ").append(U.cut(U.str(p, AutopilotKeys.TOPIC), 400)).append("\nIts voices: ").append(voices).append("\nIts images (cards): ").append(images).append("\n");
             }
         }
+        user.append("\n").append(briefText);   // the brief last of what the project and the studio give
         if (start != null) user.append("\nStart from this document and keep what the brief doesn't change:\n").append(U.cut(Json.write(start), 60_000)).append("\n");
         if (!U.str(a, AutopilotKeys.FIX).isBlank()) user.append("\nChange this: ").append(U.str(a, AutopilotKeys.FIX)).append("\n");
         user.append("\nReply with only the JSON document, nothing before or after it.");
-        String sys = "You write Pixel Studios video documents exactly in the format below, following the owner's instructions.\n\n# The owner's instructions\n\n" + owner + "\n\n# The format\n" + U.cut(guide.toString(), 120_000)
+        String sys = "You write Pixel Studios video documents exactly in the format below, following the owner's instructions (after the format), then the project's own instructions and the studio's resources (in the message).\n\n# The format\n" + U.cut(guide.toString(), 120_000)
                 + "\n\n# Use the whole studio (2026-12-09, the owner)\n\nWrite a complete video, not a bare outline: for every scene pick the template that fits it best (and change its settings where the scene needs it), "
                 + "give it its pictures (cards or Catalog images, with variants, layers and morphs), its cast and movements, its voice (emotion, intensity, speed, pause_after, voice_pick from this project's voice cards), "
                 + "sound effects and music from the Catalog, background elements or a background video, on-screen text and captions, camera and transitions, and the brand (watermarks) when the project has one. "
-                + "Name only ids from the lists below; a picture that's missing becomes a card with Generate settings (gen.via from the generators). Follow the project's creation style.\n\n"
+                + "Name only ids from the lists given with the brief; a picture that's missing becomes a card with Generate settings (gen.via from the generators). Follow the project's creation style.\n\n"
                 + "Characters act (2026-12-09, found testing: six scenes of three characters with no movement at all): every scene that shows a character gives each one a cast.characters entry, "
                 + "the one speaking (and only that one) talking and the others reacting (a pose, a nod, breathe, a gesture), of the picture's type (rigged-2d for drawings, 3d for 3D characters). "
                 + "A scene's cast is {\"characters\": [one entry per images.characters, in the same order, with no id or name], \"things\": {\"items\": [...]}}; a character entry has only "
@@ -77,9 +83,10 @@ final class ApWriteDocument {
                 + "A cover is {way: \"layout\", template: a cover template id (cv-big-title, cv-hero, cv-face-off, cv-band or cv-trio), size: {w, h, preset}, layout: {bg: \"frame\" or \"place\", dim: 20–40, title: {x, y, w, size, color, outline, caps}, chars: [{x, y, h, pic: a picture of this video by name, rot?: a turn of -180 to 180 degrees (clockwise; leave it out unless a tilt helps the look)}]}, title: the hook in at most 6 words, frame: a second where the story shows}. "
                 + "Sizes: cover = the video's own shape (vertical: 1080×1920 yt-shorts; landscape: 1280×720 yt-thumb); covers = 1–2 others with a name each (at most 40 characters: \"YouTube thumbnail\" 1280×720 yt-thumb, \"Instagram post\" 1080×1080 ig-post). "
                 + "Put the video's main character(s), at most three, in chars by picture name, side by side without overlapping (one: x 70; two: x 30 and 70; three: x 20, 50, 80; y 95, h about 60–80); a light title colour with a dark outline over a dimmed background, never covering the faces. " : "")
-                + "Tell the story with characters acting it (2D rigged characters or 3D objects from the Catalog, with movements), places, and props drawn in the video's style (a card with Generate settings, or a Catalog drawing that isn't an icon).\n\n# The studio's resources\n\n" + U.cut(resources, 60_000)
+                + "Tell the story with characters acting it (2D rigged characters or 3D objects from the Catalog, with movements), places, and props drawn in the video's style (a card with Generate settings, or a Catalog drawing that isn't an icon)."
                 + "\n\n# More format guides\n\nThe format guides " + ApResources.FORMAT_GUIDES + " explain templates and their settings, cast, slots, sfx and elements (templates.md), pictures, rigged parts, movements, variants and 3D (media.md), voices and the voice studio (local-models.md). "
                 + "Reply first with only {\"need_guides\": [names or gd- ids]} (at most 5) when you need one to use a resource well; you'll be given them, then write the document.";
+        sys += "\n\n# The owner's instructions\n\n" + owner;
         if (!index.isBlank()) sys += "\n\n# The owner's guides (index only)\n\nHow-tos and skills the owner wrote. If any fits this brief (its \"when\"), for example a Story writing guide for a short, "
                 + "ask for it the same way ({\"need_guides\": [\"gd-…\"]}). If none is needed, write the document straight away.\n\n" + U.cut(index, 20_000);
         List<Map<String, Object>> msgs = new ArrayList<>(List.of(U.obj(Keys.ROLE, "user", Keys.TEXT, user.toString())));
