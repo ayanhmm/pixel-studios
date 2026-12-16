@@ -31,7 +31,9 @@ public final class SearchRoutes {
         try { limit = Integer.parseInt(p.getOrDefault(SearchKeys.LIMIT, "20").strip()); }
         catch (NumberFormatException e) { limit = -1; }
         if (limit < 1 || limit > Search.MOST) return Resp.err(400, "limit must be a whole number from 1 to " + Search.MOST + ".");
-        return Resp.ok(Search.search(p.getOrDefault(Keys.Q, "").strip(), sources, list(p.get(Keys.TAGS)), by, limit));
+        String words = p.getOrDefault(Keys.Q, "").strip();
+        if (words.length() > Search.LONGEST) return Resp.err(400, "q is at most " + Search.LONGEST + " characters.");   // (self-review) a search is words, not a document
+        return Resp.ok(Search.search(words, sources, list(p.get(Keys.TAGS)), by, limit));
     }
 
     private static List<String> list(String s) {

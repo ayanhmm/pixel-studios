@@ -36,6 +36,7 @@ final class SearchSourcesChecks {
         check(Http.call("GET", "/api/search?q=x&by=sound").status() == 400);
         check(Http.call("GET", "/api/search?q=x&limit=0").status() == 400);
         check(Http.call("GET", "/api/search?q=x&limit=51").status() == 400);
+        check(Http.call("GET", "/api/search?q=" + "a".repeat(1001)).status() == 400);   // a search is at most 1000 characters
         // every source at once answers, and the limit holds
         check(get("/api/search?q=a&limit=3").get("results").size() <= 3);
     }

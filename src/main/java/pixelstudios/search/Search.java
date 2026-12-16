@@ -25,6 +25,8 @@ public final class Search {
 
     /** Most results one search gives. */
     public static final int MOST = 50;
+    /** Longest search, in characters. */
+    public static final int LONGEST = 1000;
 
     /** One item found, with the source it came from. */
     private record Hit(IndexSource src, IndexSource.Item item) {}
