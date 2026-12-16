@@ -34,8 +34,8 @@ public final class AutopilotKeys {
     public static final String PIXEL_STUDIOS_AUTOPILOT_REMOTE_PORTS = "PIXEL_STUDIOS_AUTOPILOT_REMOTE_PORTS";
     public static final String PIXEL_STUDIOS_PORT = "PIXEL_STUDIOS_PORT", PM = "pm", PRICE_IN = "price_in", PRICE_OUT = "price_out";
     public static final String PROJECT_INSTRUCTIONS = "project_instructions", PROJECT_UNKNOWN = "project_unknown";
-    public static final String PROMPT_FEEDBACK = "promptFeedback", PROMPT_TOKENS = "prompt_tokens", PROMPT_TOKEN_COUNT = "promptTokenCount";
-    public static final String PROPERTIES = "properties", PROVIDER = "provider", PROVIDERS = "providers", QUESTION = "question", RAW = "raw";
+    public static final String PROMPT_FEEDBACK = "promptFeedback", PROMPT_TOKENS = "prompt_tokens", PROMPT_TOKEN_COUNT = "promptTokenCount", CACHED_CONTENT_TOKEN_COUNT = "cachedContentTokenCount", CACHED_INPUT_HEADER = "x-ps-cached-input-tokens";
+    public static final String MEMORY = "memory", PROPERTIES = "properties", PROVIDER = "provider", PROVIDERS = "providers", QUESTION = "question", RAW = "raw";
     public static final String RAW_MODEL = "raw_model", RAW_STYLE = "raw_style", READING = "reading", READY = "ready", REASON = "reason";
     public static final String REMAINING_REQUESTS = "remaining_requests", REMAINING_TOKENS = "remaining_tokens", REMOVE = "remove";
     public static final String REPORT = "report", REQUESTS = "requests", REQUIRED = "required", RESPONSE = "response";

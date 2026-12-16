@@ -112,7 +112,9 @@ final class AutopilotRouteTools {
         check(!st4.get(6).truthy("ok") && st4.get(6).str("detail").contains("already in the Catalog") && st4.get(6).str("detail").contains("change_drawing"), "one name, one picture");
         // older long tool answers and long call arguments are shortened in what is sent next (slim)
         J lastBody = Ap.body(-1);
-        check(lastBody.toString().contains("an older answer, shortened") || Support.asciiLength(lastBody) < 60000, Support.asciiLength(lastBody));
+        // (2026-12-15) 64 000, was 60 000: the tool list and standing instructions grow with each feature (semantic search,
+        // PR #12, took a full run to about 60 100); what this guards is the older answers piling up
+        check(lastBody.toString().contains("an older answer, shortened") || Support.asciiLength(lastBody) < 64000, Support.asciiLength(lastBody));
         check(st4.get(0).truthy("ok") && st4.get(0).str("detail").contains("drawing") && st4.get(0).str("detail").contains("nope"), st4.get(0));
         check(!st4.get(1).truthy("ok") && st4.get(1).str("detail").contains(guide) && st4.get(1).str("detail").contains("Nothing saved"), st4.get(1));
         check(st4.get(3).truthy("ok") && st4.get(3).str("detail").contains("look_at_picture"), st4.get(3));

@@ -35,6 +35,8 @@ public final class ApRouter {
         void note(String kind, String text);
         /** (review 2026-12-11 #3) every answer billed, kept or rejected by check, as counted in the day's usage. */
         default void used(Pick p, long tokensIn, long tokensOut, double cost) { /* only a chat counts it */ }
+        /** (2026-12-16) the chat's memory map (records, last model, model to stay on: ApMemory), or null when there is no chat. */
+        default Map<String, Object> memory() { return null; }
     }
 
     /** Whether a paid model may be used now (the chat's answer to "use a paid model?"). */
@@ -100,6 +102,11 @@ public final class ApRouter {
         return out;
     }
 
+    private static String nameOf(String pm, List<Pick> list) {
+        for (Pick p : list) if (p.pm().equals(pm)) return label(p);
+        return pm;
+    }
+
     public static String label(Pick p) { return U.str(p.provider(), Keys.NAME) + " · " + (U.str(p.model(), Keys.LABEL).isBlank() ? U.str(p.model(), Keys.ID) : U.str(p.model(), Keys.LABEL)); }
 
     /** Why this model can't take this call now, or null. */
@@ -146,6 +153,12 @@ public final class ApRouter {
 
     private static Result call(String job, ApLlm.Ask ask, long tokens, Notes notes, PaidGate gate, String paidMode, int maxSwitches, java.util.function.Function<ApLlm.Answer, String> check, int round) {
         List<Pick> list = candidates(job);
+        Map<String, Object> mem = notes.memory();
+        String preferred = list.isEmpty() ? "" : list.get(0).pm();
+        ApMemory.Values cfg = ApMemory.config();
+        // (2026-12-16) after a fallback the chat stays on the model that answered until the cooldown is over (every flip is a cold start)
+        String stay = mem == null ? "" : ApMemory.sticky(mem, job);
+        for (int i = 1; i < list.size() && !stay.isEmpty(); i++) if (list.get(i).pm().equals(stay)) { list = new ArrayList<>(list); list.add(0, list.remove(i)); break; }
         long shortest = Long.MAX_VALUE;
         if (list.isEmpty()) return new Result(null, null, "No AI model is set up yet. Add a provider and its key in Connections → AI agents.", null, null);
         boolean needTools = !ask.tools().isEmpty(), needPictures = ask.messages().stream().anyMatch(m -> !U.maps(m.get(Keys.IMAGES)).isEmpty());
@@ -165,12 +178,21 @@ public final class ApRouter {
             if (attempts >= maxSwitches) { why.add("stopped after " + maxSwitches + " tries"); break; }
             // asked last, just before the call: the gate may use up a one-time yes (ApSpending.usePaid)
             if (p.paid() && !paidMode.equals("allowed") && !gate.allowed(p)) return new Result(null, null, null, "paid", p);
-            if (tried != null) notes.note("switch", "Switched from " + label(tried) + " to " + label(p) + ": " + why.get(why.size() - 1).replaceFirst("^[^:]*: ", ""));
+            // (2026-12-16) memory: a model with a live saved copy gets only the new part; one without gets the full prompt, shortened
+            // to the summary and the last steps when the chat has just moved to it
+            String lastPm = mem == null ? "" : ApMemory.last(mem, job);
+            boolean moved = tried != null || (!lastPm.isEmpty() && !lastPm.equals(p.pm()));
+            boolean hasCopy = ApRemembered.record(p, job, ask, mem) != null;
+            ApLlm.Ask send = moved && !hasCopy ? ask.withMessages(ApMemory.compact(ask.messages(), cfg.keepMessages())) : ask;
+            String sent = !moved ? "" : hasCopy ? "; its saved copy of this chat is still live, only the new part is sent"
+                    : "; full prompt resent (about " + String.format("%,d", Math.round(ApMemory.estimate(send) / 100.0) * 100) + " tokens)";
+            if (tried != null) notes.note("switch", "Switched from " + label(tried) + " to " + label(p) + ": " + why.get(why.size() - 1).replaceFirst("^[^:]*: ", "") + sent);
+            else if (moved) notes.note("switch", "Switched from " + nameOf(lastPm, list) + " to " + label(p) + ": the model for this step changed" + sent);
             attempts++;
             tried = p;
             long started = System.currentTimeMillis();
             try {
-                ApLlm.Answer a = callWithKeys(p.provider(), U.str(p.model(), Keys.ID), ask, 300);
+                ApLlm.Answer a = ApRemembered.call(p, job, send, mem, 300);
                 ApRouterNotes.learn(p.pm(), a.headers());
                 double cost = (a.tokensIn() * U.num(p.model(), AutopilotKeys.PRICE_IN) + a.tokensOut() * U.num(p.model(), AutopilotKeys.PRICE_OUT)) / 1_000_000.0;
                 long in = a.tokensIn() > 0 ? a.tokensIn() : tokens;   // a provider that reports no usage: the estimate
@@ -180,7 +202,15 @@ public final class ApRouter {
                 String wrong = check == null ? null : check.apply(a);
                 if (wrong != null) { score(p.pm(), job, false); why.add(label(p) + ": " + wrong); continue; }
                 score(p.pm(), job, true);
+                if (mem != null) {
+                    ApMemory.setLast(mem, job, p.pm());
+                    if (p.pm().equals(preferred)) ApMemory.release(mem, job); else ApMemory.stay(mem, job, p.pm(), cfg.cooldownSeconds());
+                }
                 notes.note("served", label(p) + " · " + (System.currentTimeMillis() - started) + " ms");
+                // (2026-12-15) the part of this request the provider answered from its cache (Gemini reports it): a line of its own,
+                // since the "served" note is shown as the chat's model name
+                String cachedIn = a.headers() == null ? null : a.headers().get(AutopilotKeys.CACHED_INPUT_HEADER);
+                if (cachedIn != null) notes.note("note", cachedIn + " of " + in + " input tokens came from " + label(p) + "'s cache (not paid for again).");
                 return new Result(a, p, null, null, null);
             } catch (ApLlm.Fail f) {
                 if (f.kind.equals("stopped")) {   // (2026-12-12) the owner pressed Stop: no next model

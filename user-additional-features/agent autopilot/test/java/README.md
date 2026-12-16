@@ -18,6 +18,7 @@ The tests of this add-on. Most run against a test studio, with `FakeLlm` standin
 - `AutopilotRules`: part of `autopilot`: caps, rules, saved prompts, drafts written again, reviews.
 - `AutopilotCatalog`: part of `autopilot`: 3D props, accuracy scores, covers, picture details, fixing casts.
 - `AutopilotFixes`: part of `autopilot`: tags, a new picture named like one in the Catalog, variants following a change, a video's warnings, the check before done, Stop and Pause.
+- `AutopilotMemory`: part of `autopilot`: model memory (2026-12-16): the steady start of every request, the provider's memory mode, a saved copy made, reused, expired, dead or refused, memory per model, staying on a fallback model, the shortened history and the switch note.
 - `AutopilotMeaning`: part of `autopilot`: search_catalog by meaning when the semantic search add-on has an embedder (skipped without it).
 
 ## Depends on

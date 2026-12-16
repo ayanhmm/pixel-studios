@@ -54,7 +54,7 @@ public final class ProviderServiceImpl implements ProviderService {
             prov = U.obj(Keys.ID, id, Keys.ADDED, U.stamp());
             list.add(prov);
         }
-        prov.put(Keys.NAME, given.name()); prov.put(Keys.STYLE, given.style()); prov.put(Keys.URL, given.url()); prov.put(Keys.PLAN, given.plan());
+        prov.put(Keys.NAME, given.name()); prov.put(Keys.STYLE, given.style()); prov.put(Keys.URL, given.url()); prov.put(Keys.PLAN, given.plan()); prov.put(AutopilotKeys.MEMORY, given.memory());
         prov.put(Keys.PRESET, U.str(b, Keys.PRESET)); prov.put(AutopilotKeys.KEYS_AT, U.cut(U.str(b, AutopilotKeys.KEYS_AT), 300));
         prov.put(AutopilotKeys.DISABLED, U.truthy(b, AutopilotKeys.DISABLED));
         prov.put(Keys.MODELS, given.models());

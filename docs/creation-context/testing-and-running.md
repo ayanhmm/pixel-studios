@@ -17,7 +17,15 @@ Notes further down that say `tests/…` are from before the move: it is `src/tes
 - The 3D character builder's checks need MakeHuman's data: copy `3d characters/user-data/makehuman-source` (about 300 MB) into the scratch copy, else they are listed as skipped.
 - Caveat: a group can lean on data an earlier group left; if a `--changed` failure looks unrelated, run the full suite.
 - **The earlier Python tests** are kept unchanged in `archive/deprecated-python-based-tests/` (never delete them); they are not run any more.
-- `for f in static/js/*.js static/js/*/*.js; do node --check "$f"; done` for page syntax.
+- `src/test/check-pages.sh` for page syntax (`node --check` on every page file under `static/` and the add-ons).
+
+## On GitHub (2026-12-15)
+- `.github/workflows/tests.yml` runs on every pull request and every push to `master` (and by hand from the Actions tab): Ubuntu, Java 21, Node 22, ffmpeg, rsvg-convert, numpy and Google Chrome (the runner's own), `LC_ALL=C.UTF-8`; first `src/test/check-pages.sh`, then the whole `src/test/run.sh`. The result shows on the PR (Checks tab) and as the badge on the README. A failed run keeps its output and the studios' logs as the run's `test-log` download for 14 days. A newer push to the same PR stops the older run.
+- **Mac-only:** `Env.MAC` is false there. A whole group that needs the Mac goes in `Order.MAC_ONLY` (group → why; none today); a part goes inside `if (Env.macOnly("what")) { … }`. Either way it is listed as skipped at the end, never failed. Today's Mac-only part: `brand`'s check that the Mac's own fonts are offered.
+- **test_map** fails on a Mac when the map is stale, and only warns elsewhere (the map is the Mac's; rebuild it there with `--make-map`). Warnings are listed at the end and shown on the run's page.
+- **Linux differences found on 2026-12-15:** text watermarks fall back to Liberation Sans or DejaVu Sans Bold when no Mac font is there (`Fonts.fallback`); two film-editor exports can differ by a rounding step on a few frames (x264's threads), so `film_editor` compares them by PSNR (60 dB or closer) and the sound exactly; Auto-pilot draws SVGs with `rsvg-convert` (Chrome's Mac path isn't there); the 3D player's `tools/look.mjs` takes `PIXEL_STUDIOS_CHROME` (the tests pass their Chrome); `examples_kept` reads the settings file, not the folder of its saved versions (Linux walked that first). `PS_TEST_CHROME` points the tests at another Chrome; on Linux they look for `google-chrome` or `chromium` in `/usr/bin`.
+- **Cost:** free while the repository is public. A private repository on the free plan gets about 2,000 runner minutes a month (about 200 runs of ~10 minutes); with no card on the account the checks just stop until the next month. If that is tight, run on `opened` and before merge only.
+- Making the check required before a merge is a setting in `master`'s branch protection (the owner's).
 
 ## Checking on a copy of his data (never his real studio)
 1. Copy: `rsync -a --exclude accounts --exclude models --exclude youtube-client.json [--exclude downloads --exclude versions] user-data/ <scratchpad>/ud-copy/` (include `downloads` when a build must really run).

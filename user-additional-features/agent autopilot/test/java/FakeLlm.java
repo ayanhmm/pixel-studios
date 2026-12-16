@@ -20,6 +20,12 @@ public final class FakeLlm extends StandIn {
     private static final Map<Integer, List<J>> QUEUES = new ConcurrentHashMap<>(), LOGS = new ConcurrentHashMap<>();
     private static final Set<Integer> UP = new HashSet<>();
 
+    // (2026-12-16) Gemini's saved copies (cachedContents): handles made, those killed ("expired on Google's side"), an error to give
+    // when one is asked for (a plan that doesn't offer it), and how long a copy lives
+    private static final Map<Integer, Set<String>> DEAD = new ConcurrentHashMap<>();
+    private static final Map<Integer, Integer> CACHE_ERROR = new ConcurrentHashMap<>(), CACHE_TTL = new ConcurrentHashMap<>();
+    private static final java.util.concurrent.atomic.AtomicInteger CACHES = new java.util.concurrent.atomic.AtomicInteger();
+
     private final int port;
 
     private FakeLlm(int port) { this.port = port; }
@@ -45,6 +51,12 @@ public final class FakeLlm extends StandIn {
         }
     }
 
+    /** The saved copies made so far on this port stop existing: asking for one gives "CachedContent not found". */
+    static void killCaches(int port, List<String> handles) { DEAD.computeIfAbsent(port, p -> ConcurrentHashMap.newKeySet()).addAll(handles); }
+
+    /** Making a saved copy on this port answers this status (0: works again); the ttl (seconds) it says a copy lives (0: as asked). */
+    static void cacheBehaviour(int port, int errorStatus, int ttlSeconds) { CACHE_ERROR.put(port, errorStatus); CACHE_TTL.put(port, ttlSeconds); }
+
     /** Every request the one on this port got: {path, headers, body}. */
     static synchronized List<J> log(int port) { return List.copyOf(kept(port)); }
 
@@ -60,6 +72,17 @@ public final class FakeLlm extends StandIn {
         if (h.truthy())
             for (String k : h.keys()) out.put(k, h.str(k));
         return out;
+    }
+
+    /** POST /cachedContents: a saved copy, named and with the time it lasts (the answer's expireTime), as Google's. */
+    private void cachedContents(Req r, String path) {
+        J body = r.json();
+        synchronized (FakeLlm.class) { kept(port).add(J.obj("path", path, "headers", J.obj(), "body", body)); }
+        int err = CACHE_ERROR.getOrDefault(port, 0);
+        if (err > 0) { r.send(J.obj("error", J.obj("message", "Cached content is not available on this plan")), err, Map.of()); return; }
+        int ttl = CACHE_TTL.getOrDefault(port, 0) > 0 ? CACHE_TTL.get(port) : Integer.parseInt(body.str("ttl").replace("s", ""));
+        r.send(J.obj("name", "cachedContents/fake-" + CACHES.incrementAndGet(), "model", body.str("model"),
+                "expireTime", java.time.Instant.now().plusSeconds(ttl).toString()), 200, Map.of());
     }
 
     private static J args(J call) { return call.has("args") ? call.get("args") : J.obj(); }
@@ -79,10 +102,17 @@ public final class FakeLlm extends StandIn {
             else r.send(J.obj("error", "no"), 404);
             return;
         }
+        if (r.method().equals("POST") && path.endsWith("/cachedContents")) { cachedContents(r, path); return; }
         J sent = J.obj();
         for (String name : List.of("authorization", "x-api-key", "x-goog-api-key", "content-type"))
             if (r.header(name) != null) sent.put(name, r.header(name));
-        J reply = take(port, J.obj("path", path, "headers", sent, "body", r.json()));
+        J request = J.obj("path", path, "headers", sent, "body", r.json());
+        if (path.contains(":generateContent") && r.json().has("cachedContent") && DEAD.getOrDefault(port, Set.of()).contains(r.json().str("cachedContent"))) {
+            synchronized (FakeLlm.class) { kept(port).add(request); }   // (asked for a saved copy Google has dropped: nothing queued is used up)
+            r.send(J.obj("error", J.obj("message", "CachedContent not found (or permission denied)")), 403, Map.of());
+            return;
+        }
+        J reply = take(port, request);
         if (reply.has("delay")) {   // a slow model (ms): Stop has to end the chat without waiting for it
             try { Thread.sleep(reply.get("delay").intValue()); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
         }
@@ -121,10 +151,11 @@ public final class FakeLlm extends StandIn {
     }
 
     private static void gemini(Req r, J reply, J calls, String text) {
+        boolean cached = r.json().has("cachedContent");
         J parts = J.arr();
         if (!text.isEmpty()) parts.add(J.obj("text", text));
         for (J c : calls) parts.add(J.obj("functionCall", J.obj("name", c.str("name"), "args", args(c))));
         r.send(J.obj("candidates", J.arr(J.obj("content", J.obj("role", "model", "parts", parts))),
-                "usageMetadata", J.obj("promptTokenCount", 80, "candidatesTokenCount", 8)), 200, headers(reply));
+                "usageMetadata", cached ? J.obj("promptTokenCount", 80, "candidatesTokenCount", 8, "cachedContentTokenCount", 50) : J.obj("promptTokenCount", 80, "candidatesTokenCount", 8)), 200, headers(reply));
     }
 }

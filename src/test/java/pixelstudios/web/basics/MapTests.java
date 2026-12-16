@@ -1,6 +1,7 @@
 package pixelstudios.web.basics;
 
 import testsupport.helpers.Ctx;
+import testsupport.helpers.Env;
 import testsupport.helpers.J;
 import testsupport.runner.Order;
 import testsupport.runner.map.AppFiles;
@@ -25,8 +26,12 @@ final class MapTests {
     static void testMap(Ctx ctx) {
         if (System.getenv("PIXEL_STUDIOS_TEST_TRACE") != null) return;   // the map is being rebuilt right now
         List<String> problems = TestMap.check(TestMap.load(), Order.GROUPS, AppFiles.tracked());
-        check(problems.isEmpty(), "the test map is out of date (rebuild it with src/test/run.sh --make-map):\n  "
-                + String.join("\n  ", problems.subList(0, Math.min(20, problems.size()))));
+        String stale = "the test map is out of date (rebuild it with src/test/run.sh --make-map):\n  "
+                + String.join("\n  ", problems.subList(0, Math.min(20, problems.size())))
+                + (problems.size() > 20 ? "\n  … and " + (problems.size() - 20) + " more" : "");
+        // the map is the Mac's (it traces the whole suite, Mac-only parts too): off a Mac a stale map is a warning, not a failure
+        if (Env.MAC) check(problems.isEmpty(), stale);
+        else if (!problems.isEmpty()) Env.warn(stale + "\n  (rebuild it on the Mac)");
         // the saved trace (2026-12-10): a rebuild re-runs only stale groups and merges them into the saved lines
         Map<Key, TreeSet<Integer>> old = SavedTrace.read("a\tX.java\t5\t1\na\tX.java\t6\t1\n_s\tX.java\t9\t1\n_s\tY.java\t3\t1\nb\tY.java\t3,4\t1\n");
         check(old.equals(Map.of(new Key("a", "X.java"), lines(5, 6), new Key("_s", "X.java"), lines(9), new Key("_s", "Y.java"), lines(3),

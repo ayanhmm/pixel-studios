@@ -57,9 +57,9 @@ public final class ApToolOffering {
     }
 
     /** The "More tools" lines for the chat model's instructions. */
-    public static String moreTools(Map<String, Object> settings, List<Object> loaded) {
+    public static String moreTools(Map<String, Object> settings) {
         StringBuilder b = new StringBuilder();
-        for (ToolGroup g : loadable(settings)) b.append("- ").append(g.id()).append(loaded.contains(g.id()) ? " (loaded)" : "").append(": ").append(g.name()).append(". ").append(g.what()).append("\n");
+        for (ToolGroup g : loadable(settings)) b.append("- ").append(g.id()).append(": ").append(g.name()).append(". ").append(g.what()).append("\n");
         return b.toString();
     }
 
@@ -86,7 +86,7 @@ public final class ApToolOffering {
         }
         String whyText = String.join("; ", why);
         return ok.isEmpty() ? Out.err("Can't load " + whyText + ". You can load: " + can + ".")
-                : Out.ok("Loaded " + ok + (bad.isEmpty() ? "" : " (not " + whyText + ")") + ". Their tools are yours from your next step: " + String.join(", ", names) + ".");
+                : Out.ok("Loaded " + ok + (bad.isEmpty() ? "" : " (not " + whyText + ")") + ". Their tools are yours from your next step (added after the ones you had): " + String.join(", ", names) + ".");
     }
     static Part partOf(String tool) {
         for (Part p : parts()) for (Tool t : p.tools()) if (t.name().equals(tool)) return p;
@@ -107,12 +107,23 @@ public final class ApToolOffering {
     /** The tools offered to the model: every installed one not set to never. */
     static List<Map<String, Object>> offered(Map<String, Object> settings) { return offered(settings, null); }
 
-    /** loaded: the groups this chat loaded (null = every group, as before). */
+    /**
+     * loaded: the groups this chat loaded (null = every group, as before). (2026-12-16, owner: model memory) The order is fixed:
+     * the core tools, load_tools, then each loaded group's tools in the order the groups were loaded. Loading a group only
+     * adds to the end of the list, so the definitions before it stay byte for byte as they were (a provider that remembers the
+     * start of a request keeps it) and the history that follows them is the only part sent again.
+     */
     public static List<Map<String, Object>> offered(Map<String, Object> settings, List<Object> loaded) {
         List<Map<String, Object>> out = new ArrayList<>();
-        for (Tool t : tools()) {
+        List<Tool> all = tools(), order = new ArrayList<>();
+        if (loaded == null) order.addAll(all);
+        else {
+            for (Tool t : all) if (t != LOAD && CORE.contains(t.group())) order.add(t);
+            if (all.contains(LOAD)) order.add(LOAD);
+            for (Object g : new LinkedHashSet<>(loaded)) for (Tool t : all) if (t != LOAD && !CORE.contains(t.group()) && t.group().equals(String.valueOf(g))) order.add(t);
+        }
+        for (Tool t : order) {
             if (mode(settings, t).equals("never")) continue;
-            if (loaded != null && t != LOAD && !CORE.contains(t.group()) && !loaded.contains(t.group())) continue;
             if (loaded == null && t == LOAD) continue;
             out.add(U.obj(Keys.NAME, t.name(), Keys.DESCRIPTION, t.description(), AutopilotKeys.SCHEMA, t.schema()));
         }

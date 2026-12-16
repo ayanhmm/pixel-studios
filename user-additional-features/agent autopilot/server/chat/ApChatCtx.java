@@ -29,6 +29,9 @@ final class ApChatCtx extends ApCtx {
         ApRouter.Notes notes = new ApRouter.Notes() {
             @Override public void note(String kind, String text) { synchronized (ApData.LOCK) { if (kind.equals("served")) c.put(Keys.MODEL, text.replaceFirst(" · \\d+ ms$", "")); else log(c, kind, text, "job", job); save(c); } }
             // (review 2026-12-11 #3) every billed answer counts against this chat's caps, the rejected ones too
+            @Override public Map<String, Object> memory() {
+                synchronized (ApData.LOCK) { if (!(c.get(AutopilotKeys.MEMORY) instanceof Map<?, ?>)) c.put(AutopilotKeys.MEMORY, new java.util.LinkedHashMap<String, Object>()); return U.map(c.get(AutopilotKeys.MEMORY)); }
+            }
             @Override public void used(ApRouter.Pick p, long tokensIn, long tokensOut, double cost) { synchronized (ApData.LOCK) { addUsed(c, tokensIn, tokensOut, cost); } }
         };
         ApRouter.Result r = ApRouter.call(job, ask, tokens, notes, p -> usePaid(c), capped != null ? "never" : choices.paid(), choices.maxSwitches(), check);

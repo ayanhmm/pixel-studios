@@ -29,7 +29,13 @@ public final class ApLlm {
     private ApLlm() {}
 
     /** What a call sends: the system text, the messages, the tools offered ({name, description, schema}). */
-    public record Ask(String system, List<Map<String, Object>> messages, List<Map<String, Object>> tools, int maxTokens) {}
+    public record Ask(String system, List<Map<String, Object>> messages, List<Map<String, Object>> tools, int maxTokens, String cached) {
+        public Ask(String system, List<Map<String, Object>> messages, List<Map<String, Object>> tools, int maxTokens) { this(system, messages, tools, maxTokens, null); }
+        /** The same request with other messages (the standing instructions and tools unchanged). */
+        public Ask withMessages(List<Map<String, Object>> m) { return new Ask(system, m, tools, maxTokens, cached); }
+        /** The same request leaning on the provider's saved copy of the instructions and tools (Gemini cachedContent): they aren't sent again. */
+        public Ask withCached(String handle) { return new Ask(system, messages, tools, maxTokens, handle); }
+    }
 
     /** What came back: text, tool calls, token counts, the provider's own content blocks (Anthropic: thinking blocks
      *  must go back unchanged to the same model), and the rate-limit headers it sent. */
