@@ -22,7 +22,7 @@ public final class AutopilotKeys {
     public static final String FUNCTION_DECLARATIONS = "functionDeclarations", FUNCTION_RESPONSE = "functionResponse";
     public static final String GENERATION_CONFIG = "generationConfig", GROUPS = "groups", HAS_KEY = "has_key", HIDDEN_PAGE = "hidden_page";
     public static final String HITS = "hits", HOW = "how", IMAGE_URL = "image_url", INLINE_DATA = "inlineData", INPUT = "input";
-    public static final String INPUT_SCHEMA = "input_schema", INPUT_TOKENS = "input_tokens", INSTALLED = "installed", JOB = "job";
+    public static final String INPUT_SCHEMA = "input_schema", INPUT_TOKENS = "input_tokens", INSTALLED = "installed", JOB = "job", NEEDS = "needs";
     public static final String KEYS_AT = "keys_at", KEY_COUNT = "key_count", LAST = "last", LIMIT_REQUESTS = "limit_requests", LOG_N = "log_n";
     public static final String MATCH = "match", MAX_OUTPUT_TOKENS = "maxOutputTokens", MAX_STEPS = "max_steps", MAX_SWITCHES = "max_switches";
     public static final String MAX_TOKENS = "max_tokens", MEDIA_TYPE = "media_type", MESSAGES = "messages", MIME_TYPE = "mimeType";

@@ -7,6 +7,7 @@ What a tool is, which tools a chat is offered, and what the tool groups share. E
 - `ApTools`: the tool types (`Part`, `Tool`, `RouteTool`, `Out`) and what every group uses: calling the studio's own API, cutting long answers into parts.
 - `ApCtx`: what a running tool can ask of its chat.
 - `ApToolOffering`: which tools exist and which a chat is offered (`load_tools`).
+- `ApAddOnNeeds`: which tools and groups work through another add-on (the drawing desk, voice studio, film editor, watermarks, the 3D add-ons, Openverse, Commons, local models, publishing), so they leave the offer while it is off or missing (2026-12-16).
 - `ApRouteTools`: tools that are one studio route.
 - `ApCardIds`: card ids for lookups (search_catalog, open_video, open_project) and for change_scene, which turns a name or Catalog picture in a scene's images into the video's card id.
 - `ApResources`: guides and studio resources as text for a model.

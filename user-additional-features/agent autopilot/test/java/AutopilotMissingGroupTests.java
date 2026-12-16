@@ -53,6 +53,22 @@ final class AutopilotMissingGroupTests {
         return a.json();
     }
 
+    /**
+     * (2026-12-16, the owner: "if some addons are absent for a user, the auto pilot will be able to handle those scenarios for all
+     * addons right?") This studio has only the agent autopilot add-on: groups that work only through another add-on show not
+     * installed and name it; groups that work partly through one keep their own tools and drop the ones that need it.
+     */
+    private static void addOnsMissing(Map<String, J> groups, List<String> tools) {
+        for (String g : List.of("film", "watermarks", "characters3d", "props3d", "look3d", "localmodels"))
+            check(groups.get(g).get("installed").isFalse() && groups.get(g).str("needs").endsWith(" add-on"), g, groups.get(g));
+        check(groups.get("props3d").str("needs").equals("the Prop maker, Sculta prop maker or Movement maker add-on"), groups.get("props3d"));
+        check(groups.get("reading").str("needs").isEmpty() && groups.get("voices").get("installed").isTrue() && groups.get("drawing").get("installed").isTrue(), groups.get("voices"));
+        check(tools.contains("make_scene_voice") && !tools.contains("voice_presets") && !tools.contains("voice_studio_save"), "voice studio's tools leave");
+        check(!tools.contains("drawing_shapes") && !tools.contains("compose_from_shapes") && !tools.contains("search_open_pictures")
+                && !tools.contains("search_commons") && !tools.contains("search_open_sounds") && !tools.contains("save_watermark"), "other add-ons' tools leave");
+        check(tools.contains("search_studio") && tools.contains("search_catalog"), "reading stays whole");
+    }
+
     private static void checkIt(SideStudio studio, Path log) {
         check(studio.process.isAlive(), studio.process.isAlive() ? "" : Support.tail(Support.lenient(log), 2000));
         J s = get(studio, "/api/state", null);
@@ -63,12 +79,13 @@ final class AutopilotMissingGroupTests {
         Map<String, J> groups = Support.by(ap.get("groups"), "id");
         check(groups.get("deleting").get("installed").isFalse() && groups.get("reading").get("installed").isTrue(), groups.get("deleting"));
         check(!ap.get("tools").any(t -> t.str("group").equals("deleting")) && !ap.get("tools").strs("name").contains("delete_video"));
+        addOnsMissing(groups, ap.get("tools").strs("name"));
         get(studio, Ap.SETTINGS, J.obj("hidden_page", false));
         J loc = get(studio, "/api/autopilot/providers", J.obj("name", "Here", "style", "openai", "url", "http://127.0.0.1:" + Env.AP_LOCAL + "/v1",
                 "models", J.arr(J.obj("id", "fake-small")))).get("provider");
         J small = J.arr(loc.str("id") + "/fake-small");
         get(studio, Ap.SETTINGS, J.obj("jobs", J.obj("talking", small, "writing", small)));
-        Ap.local(Ap.use("load_tools", J.obj("groups", J.arr("deleting"))),
+        Ap.local(Ap.use("load_tools", J.obj("groups", J.arr("deleting", "watermarks"))),
                 Ap.use("delete_video", J.obj("video_id", "r-nope")), Ap.say("Deleting isn't installed here."));
         String cid = get(studio, Ap.CHATS, J.obj("text", "Delete my old video")).str("id");
         J c = Ap.until(() -> get(studio, Ap.CHATS + "/" + cid, null), "chat without deleting");
@@ -76,6 +93,7 @@ final class AutopilotMissingGroupTests {
         List<J> steps = c.get("log").filter(x -> x.opt("kind").is("step"));
         J lt = J.of(steps).find(x -> x.str("tool").equals("load_tools"));
         check(!lt.truthy("ok") && lt.str("detail").contains("not installed") && lt.str("detail").contains("Deleting"), lt.str("detail"));
+        check(lt.str("detail").contains("needs the Watermarks add-on") && lt.str("detail").contains("contact the app administrator"), lt.str("detail"));
         J dv = J.of(steps).find(x -> x.str("tool").equals("delete_video"));
         check(!dv.truthy("ok") && dv.str("detail").contains("no tool delete_video"), dv.str("detail"));
         J first = Ap.body(0);

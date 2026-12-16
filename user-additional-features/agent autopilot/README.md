@@ -115,3 +115,18 @@ rather than sending the entire index in the prompts", and the same for the AI ag
 - **The AI agents** (`agents/main.md`, `agents/api.md`): search `GET /api/search` rather than reading whole lists or
   index files.
 - Tests: `AutopilotMaking.studioSearch` (the tool, the sources list, a bad source, need_search).
+
+## When another add-on is missing (2026-12-16)
+
+The owner: "if some addons are absent for a user, the auto pilot will be able to handle those scenarios for all addons
+right?" Auto-pilot never imports another add-on; it asks core whether one is on (`AddOns.has`).
+
+- **A whole group that works through another add-on** (film editor, watermarks, 3D characters, 3D props and movements,
+  looking at 3D objects, models on this Mac) shows under "Not available" in the Permissions tab with the add-on it needs.
+  It isn't under "More tools", and `load_tools` says it needs that add-on and to contact the app administrator.
+- **A single tool that works through another add-on** (the drawing desk's ready-made shapes, the voice studio, Openverse,
+  Wikimedia Commons) leaves the offer; the rest of its group stays.
+- **Anything that still reaches a missing route** gets the contact-the-administrator answer (`ApTools.api`), and the 3D
+  page jobs say the same.
+- `search_studio` lists only the sources that are there (`GET /api/search/sources`).
+- The `autopilot_missing_group` test runs a studio with only this add-on and checks all of the above.
