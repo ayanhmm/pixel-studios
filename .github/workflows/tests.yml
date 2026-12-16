@@ -2,7 +2,7 @@
 # suite (src/test/run.sh) on Linux. Groups and parts that need the Mac itself are skipped and listed, not failed; a stale
 # test map is a warning here. See docs/creation-context/testing-and-running.md, "On GitHub".
 # The test map (2026-12-16): on a pull request from a branch of this repository, the "map" job first asks whether
-# src/test/test-map/ is out of date and, if it is, rebuilds it on a Mac runner (src/test/run.sh --make-map) and pushes it to
+# src/test/test-map/ is out of date and, if it is, rebuilds it (src/test/run.sh --make-map, on Linux like the tests) and pushes it to
 # the PR's own branch (never to master). The tests then run on that new commit, in a run the map job starts, so they
 # always see an up-to-date map; when nothing was pushed they run right after the map job, in this run.
 # How much runs (2026-12-16, the owner's ask): a PR whose number is a multiple of 5 (#5, #10, #15, …) gets the whole suite
@@ -44,7 +44,10 @@ jobs:
     name: Test map
     # only a PR from a branch of this repository: a fork's branch can't be pushed to (its tests just warn, as before)
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: macos-latest   # the map is the Mac's: it traces the Mac-only parts too
+    # Linux, like the tests: a macOS runner was tried first (2026-12-16) and 14 groups failed there (Homebrew's ffmpeg has
+    # no drawtext, rubberband or libwebp; the stand-in hosts didn't answer). The one Mac-only part (brand's Mac fonts) is
+    # then not traced, which changes nothing the map picks.
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
       contents: write   # push the rebuilt map to the PR's branch
@@ -52,8 +55,8 @@ jobs:
     outputs:
       pushed: ${{ steps.push.outputs.pushed }}
     env:
-      LC_ALL: en_US.UTF-8
-      LANG: en_US.UTF-8
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
       HEAD_REF: ${{ github.head_ref }}
       BASE_REF: ${{ github.base_ref }}
       PR: ${{ github.event.pull_request.number }}
@@ -92,18 +95,13 @@ jobs:
         with:
           node-version: "22"
 
-      - uses: actions/setup-python@v5
-        if: steps.check.outputs.stale == 'true'
-        with:
-          python-version: "3.12"
-
       - name: Tools the tests use
         if: steps.check.outputs.stale == 'true'
         run: |
-          # ffmpeg for every build, rsvg-convert for Auto-pilot's SVG pictures, numpy for the 3D test model
-          # (the runner has Google Chrome, sips, plutil and xattr already)
-          brew install --quiet ffmpeg librsvg
-          python -m pip install --quiet numpy
+          # the same as the tests job below
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends ffmpeg librsvg2-bin python3-numpy fonts-liberation fonts-dejavu-core
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
           java -version
           ffmpeg -version | head -1
 
