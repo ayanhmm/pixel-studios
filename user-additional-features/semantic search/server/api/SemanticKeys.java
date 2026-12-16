@@ -9,6 +9,7 @@ public final class SemanticKeys {
 
     /** The add-on's id (addon.json). */
     public static final String ADDON = "semantic-search";
+    public static final String ABOUT = "about", ALL_FIELDS = "all_fields", FIELDS = "fields", LABEL = "label", ON = "on", SOURCES = "sources";
     public static final String ADDED = "added", BY_KIND = "by_kind", CHANGED = "changed", CLOSE_SCORE = "close_score", DIMS = "dims";
     public static final String EMBEDDERS = "embedders", ENTRIES = "entries", FP = "fp", INDEXED = "indexed", LAST_SYNC = "last_sync";
     public static final String MIN_SCORE = "min_score", PROBLEM = "problem", PROVIDER = "provider", PROVIDER_NAME = "provider_name";

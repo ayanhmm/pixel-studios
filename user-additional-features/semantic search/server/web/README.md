@@ -9,7 +9,7 @@ The Semantic index tab's routes.
 
 ## Depends on
 
-`api`, `service`, and the studio's `ai` and `http`.
+`api`, `service` (Indexer, IndexChoices), and the studio's `ai` and `http`.
 
 ## Used by
 

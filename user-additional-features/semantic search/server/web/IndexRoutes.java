@@ -1,6 +1,7 @@
 package pixelstudios.addons.semantic.web;
 
 import pixelstudios.addons.semantic.api.SemanticKeys;
+import pixelstudios.addons.semantic.service.IndexChoices;
 import pixelstudios.addons.semantic.service.Indexer;
 import pixelstudios.ai.Embedders;
 import pixelstudios.http.Req;
@@ -10,8 +11,9 @@ import java.util.Map;
 
 /**
  * Connections → AI agents → Semantic index: {@code GET /semantic-index} (what it reads, how far it is),
- * {@code POST /semantic-index {provider?, min_score?, close_score?}} ("" turns it off) and
- * {@code POST /semantic-index/rebuild}. Searching is the studio's own {@code GET /catalog/search?by=meaning}.
+ * {@code POST /semantic-index {provider?, min_score?, close_score?, sources?: {<source id>: {on?, fields?}}}} ("" turns it
+ * off; sources: which of the studio's search sources it reads, and which of their fields) and
+ * {@code POST /semantic-index/rebuild}. Searching is the studio's own {@code GET /search} and {@code GET /catalog/search}.
  */
 public final class IndexRoutes {
     private final Indexer index;
@@ -38,8 +40,9 @@ public final class IndexRoutes {
             if (b.containsKey(k) && !(b.get(k) instanceof Number n && n.doubleValue() >= 0 && n.doubleValue() <= 1)) return k + " must be a number from 0 to 1.";
         if (b.get(SemanticKeys.MIN_SCORE) instanceof Number lo && b.get(SemanticKeys.CLOSE_SCORE) instanceof Number hi && lo.doubleValue() > hi.doubleValue())
             return "min_score can't be above close_score.";
+        if (b.containsKey(SemanticKeys.SOURCES)) { String bad = IndexChoices.error(b.get(SemanticKeys.SOURCES)); if (bad != null) return bad; }
         for (String k : b.keySet())
-            if (!java.util.List.of(SemanticKeys.PROVIDER, SemanticKeys.MIN_SCORE, SemanticKeys.CLOSE_SCORE).contains(k)) return "Unknown setting: " + k + ".";
+            if (!java.util.List.of(SemanticKeys.PROVIDER, SemanticKeys.MIN_SCORE, SemanticKeys.CLOSE_SCORE, SemanticKeys.SOURCES).contains(k)) return "Unknown setting: " + k + ".";
         return null;
     }
 }

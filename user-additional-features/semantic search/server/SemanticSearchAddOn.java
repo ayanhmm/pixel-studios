@@ -12,10 +12,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The semantic search add-on (2026-12-13, owner): Catalog items found by what they mean. An embedder (a locally hosted
- * model of the embedder role, chosen in Connections → AI agents → Semantic index) reads what each item is; a search's
- * words are read the same way and the closest items come first. The studio's one Catalog search asks it
- * ({@link AddOns.Meaning}) and goes by words without it.
+ * The semantic search add-on (2026-12-13, owner): things found by what they mean. An embedder (a locally hosted model of
+ * the embedder role, chosen in Connections → AI agents → Semantic index) reads what each item is, for the sources and
+ * fields the owner chose there (the Catalog's pictures, sounds and videos unless they chose more); a search's words are
+ * read the same way and the closest items come first. The studio's searches ({@code /search}, {@code /catalog/search})
+ * ask it ({@link AddOns.Meaning}) and go by words without it.
  */
 public final class SemanticSearchAddOn implements AddOns.Server, AddOns.Meaning {
     private final Indexer index = new Indexer();
@@ -35,4 +36,7 @@ public final class SemanticSearchAddOn implements AddOns.Server, AddOns.Meaning 
     @Override public List<Map<String, Object>> nearest(String words, List<String> kinds, int most) throws IOException { return index.nearest(words, kinds, most); }
 
     @Override public double close() { return index.close(); }
+
+    /** The sources the owner chose to index (2026-12-16); the studio searches the others by words. */
+    @Override public List<String> indexed() { return index.indexed(); }
 }
