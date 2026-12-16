@@ -45,7 +45,7 @@ The full guide is in [docs/guide/](docs/guide/). The studio shows all of it in t
 - [Publishing](docs/guide/11-publishing.md): Dashboards, connecting Instagram and YouTube.
 - [Open APIs](docs/guide/12-open-apis.md): the free services the studio uses.
 - [Problems](docs/guide/13-problems.md): how it was tested, why it can't use the sites' free APIs, when something fails.
-- [Add-ons](docs/guide/14-add-ons.md): what they are and how to make one.
+- [Add-ons](docs/guide/14-add-ons.md): what they are and how to make one; explainer blocks (quizzes, timelines, charts, comic panels, maps, Manim clips) and their one-time setup.
 
 ## Contributing
 

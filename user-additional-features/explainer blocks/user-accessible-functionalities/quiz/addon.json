@@ -1,0 +1,6 @@
+{
+  "id": "explainer-quiz",
+  "name": "Quiz",
+  "what": "A question with 2 to 4 options that pop in one by one, a countdown ring, then the answer shown: the right option lights up with a tick and the others fade. The answer can come on a word of the narration. Part of the explainer blocks add-on.",
+  "scripts": ["page/quiz.js"]
+}

@@ -52,6 +52,8 @@
 - The studio starts with 7 templates: **Story card**, **Two characters**, **Caption punch**, **Place reveal**, **Dramatic moment**, **Title / end card** and **Talking character** (a rigged SVG character talking with the narration).
 - **Characters** has three blocks for **rigged SVG characters** (below): **Talking** (fades in, talks with the narration, blinks and nods), **Wave hello** (waves with its outer arm, then talks) and **Walk in** (walks in from the side with its legs and arms swinging, then talks). A picture character just fades or slides in with them.
 
+- **📊 Explainer blocks** (2026-12-13, the Explainer blocks add-on): a sub-tab of **Templates** after Template blocks, with a card for each block (quiz, timeline, chart, comic panels, map, Manim clip) that plays a sample when you point at it or tap it. The blocks are added to a scene with its **📊 Explainer blocks…** button, not to a template; see [Add-ons](14-add-ons.md) for what each does and the one-time steps for map outlines and Manim. Without the add-on the tab is still there and says who to ask.
+
 ### Tags: filtering every list in the Catalog
 
 Every list in the Catalog (and Catalog → Images and Audio) is **one list of cards**, 20 to a page, with a search box and **🏷 Filter by tag** (a dropdown: pick a tag to see only those; pick more tags to see only what has all of them, click a picked tag again to take it off (2026-12-12), **All** or **✕ Clear** to see all). When there are more than a few tags, the row starts with **Find a tag**: type part of a tag and only the matching ones stay (Enter picks the only one left). The image picker's tag row has it too. There are no separate "Yours" / "Built in" or "Pictures" / "SVG" sections any more: those are tags.

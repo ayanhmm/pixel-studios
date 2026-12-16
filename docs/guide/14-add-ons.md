@@ -117,3 +117,35 @@ pictures (Movements, variants, scenes).
 **📝 Sounds from text** (2026-12-09, voice studio add-on): retro effects written in the existing sfxr / jsfxr format (a JSON of named numbers): paste one or 🎲 draw a coin, laser, explosion, power-up, hit, jump or blip; ▶ Hear it, 💾 Save to Catalog → Audios. Parameters only, checked, never run as code.
 
 **🎵 ABC tunes in music beds** (2026-12-09, voice studio add-on): write a melody in ABC notation (the standard text format); its chord symbols drive the pad and bass. **Thumbnail maker:** each character can be turned by an angle (-180 to 180°), and a character's settings are one form at a time chosen from a menu.
+
+**📊 Explainer blocks** (2026-12-13, add-on `user-additional-features/explainer blocks/`): blocks drawn into a scene for explainer videos, up to 3 per scene, each coming at a moment of the scene (its start, a word of its narration, another block's moment) and staying to the scene's end or for a length you give. Open a scene's **📊 Explainer blocks…** (under 🖼 Pictures…), ＋ a block, fill in its fields, ▶ Play the scene with these, then Save (undo puts it back). They are listed, playing, in Catalog → Templates → **Explainer blocks**. Each block is a folder of its own in `user-accessible-functionalities/`; take one away and the rest still work. Without the add-on the button and the Catalog tab stay and say who to ask.
+- **Quiz:** a question and 2 to 4 options that pop in, a countdown (1 to 10 s), then the right option lights up with a ✓ (or at a moment you pick).
+- **Timeline:** 2 to 8 dated points along a line that grows to each in turn; with more than 4 the line slides along.
+- **Chart:** bars that grow, a line that draws itself, or one number counted up (Indian grouping if you like: 1,40,00,00,000), each value at its own moment if you want it timed to a word.
+- **Comic panels:** 2 to 4 panels from the video's pictures, each with a speech bubble and a caption; the camera can move from panel to panel and back out.
+- **Map:** up to 8 pins that pop in with their labels, a route drawn from pin to pin, fitted to the pins. Its land comes from outline files you put on this Mac once (below); without them it draws lines of latitude and longitude.
+- **Manim clip:** a short maths clip made on this Mac by Manim (an equation step by step, a graph on its axes, shapes turning into one another, a number line), kept in Catalog → Videos (tagged manim) and played in a box. Made once, when you press Make the clip, not at every render.
+
+Each block's moments (`quiz:0:reveal`, `chart:0:value:2`, `map:0:pin:1`…) are moments of the scene like its words, so a later block can come at one. All of it is HTML and SVG timed from the scene's start, so every render of a scene is the same.
+
+**Map outlines, once.** The studio downloads nothing: put GeoJSON files in `user-data/explainer-blocks/maps/` and they appear in the Map block's **Outlines** menu by their file name. Natural Earth's are free (public domain). From the Pixel Studios folder in Terminal:
+
+```
+mkdir -p user-data/explainer-blocks/maps
+curl -L -o "user-data/explainer-blocks/maps/World countries.geojson" https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson
+```
+
+`ne_50m_admin_0_countries.geojson` has more detail (bigger), and `ne_50m_admin_1_states_provinces.geojson` has states. A file over 30 MB isn't offered. Only the outline's lines near the pins go into a scene.
+
+**Manim clips, once.** Manim Community Edition (MIT) runs in a Python of its own in `user-data/explainer-blocks/manim/.venv`; equations also need LaTeX (BasicTeX is enough). On a Mac with Homebrew, from the Pixel Studios folder:
+
+```
+brew install py3cairo ffmpeg pango pkg-config
+python3 -m venv user-data/explainer-blocks/manim/.venv
+user-data/explainer-blocks/manim/.venv/bin/pip install -r "user-additional-features/explainer blocks/user-accessible-functionalities/manim clips/host/requirements.txt"
+brew install --cask basictex
+sudo tlmgr update --self
+sudo tlmgr install standalone preview doublestroke ms setspace rsfs relsize ragged2e fundus-calligra microtype wasysym physics dvisvgm jknapltx wasy cm-super babel-english gnu-freefont mathastext cbfonts-fd
+```
+
+Open a new Terminal after BasicTeX so `latex` is found (the studio also looks in `/Library/TeX/texbin`). The Manim block's form then says "Manim is ready". Without LaTeX, graphs, shapes and number lines still work. Clips are kept light for an 8 GB Mac: 720p, 30 fps, a few seconds, one at a time, stopped after 5 minutes. Only the recipes in `host/pixel_manim.py` run: an expression is read as numbers, `x` and a few functions (never run as code), and LaTeX lines may only use common maths commands.

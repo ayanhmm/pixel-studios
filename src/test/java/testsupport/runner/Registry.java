@@ -19,6 +19,7 @@ final class Registry {
         addontests.covermaker.CoverMakerGroups.register(g);
         addontests.semanticsearch.SemanticSearchGroups.register(g);
         addontests.motioneffects.MotionEffectsGroups.register(g);
+        addontests.explainerblocks.ExplainerBlocksGroups.register(g);
         pixelstudios.web.backup.BackupGroups.register(g);
         pixelstudios.web.basics.BasicsGroups.register(g);
         pixelstudios.web.builds.BuildsGroups.register(g);

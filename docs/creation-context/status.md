@@ -26,6 +26,11 @@
 - This PR's run is the one full test run for PRs #10, #11 and #12, which merged without their own.
 - To do on the Mac: `src/test/run.sh --make-map` (the new motion effects, local models and semantic search files have no map entries), then a full run. Making the check required before merge is the owner's setting.
 
+## 2026-12-14: Explainer blocks add-on (PR open, not merged)
+- Quiz, timeline, chart, comic panels, map and Manim clip blocks per scene (📊 Explainer blocks… on a scene; Catalog → Templates → Explainer blocks). Details: history.md, features.md, docs/guide/14-add-ons.md.
+- To check on the Mac: a real render with blocks (HyperFrames), map outlines put in by the guide's steps, Manim set up and one clip of each recipe made, Safari preview.
+- Not done: the SFX menu doesn't list block moments yet (they work as `when` in a document or by typing); a Catalog video used only by a Manim block isn't counted in its "used by".
+
 ## 2026-12-13: semantic search framework (branch feat/semantic-search, PR for the owner; not merged)
 - The owner: "for now we only set up the common layout - the connections tab - the functioning - etc". Add-on `user-additional-features/semantic search/` (id `semantic-search`); no model, host or download.
 - Core: `catalog.CatalogSearch` (one Catalog search for the Catalog box and Auto-pilot: by meaning through `AddOns.Meaning` when the add-on has an embedder, by words otherwise, with a note), `GET /api/catalog/search`, `ai.Embedders` (role `embedder`, `POST /embed`), the AI agents → Semantic index tab always listed (contact-admin box without the add-on, per the owner's no-disappearing rule), 🧭 By meaning in Catalog → Images/Sounds/Videos.
