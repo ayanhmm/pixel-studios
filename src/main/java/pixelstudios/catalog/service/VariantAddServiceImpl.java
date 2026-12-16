@@ -37,7 +37,7 @@ public final class VariantAddServiceImpl implements VariantAddService {
 
     @Override public Resp upload(String imageId, Path upload, String filename, Map<String, String> query) throws IOException {
         Map<String, Object> img = Store.IMAGES.get(imageId);
-        if (upload == null || !Images.EXT.contains(FileTypes.ext(Path.of(filename)))) return Resp.err(400, "Choose a picture.");
+        if (upload == null || !FileTypes.IMAGE_EXT.contains(FileTypes.ext(Path.of(filename)))) return Resp.err(400, "Choose a picture.");
         String name = query.getOrDefault(Keys.NAME, "").strip();
         if (name.isEmpty()) name = U.stem(Path.of(filename).getFileName().toString());
         String bad = Variants.nameError(img, name, "");

@@ -6,7 +6,6 @@ import pixelstudios.util.Probe;
 import pixelstudios.util.FileTypes;
 import pixelstudios.http.Req;
 import pixelstudios.http.Resp;
-import pixelstudios.catalog.Library;
 import pixelstudios.store.Store;
 import pixelstudios.videos.Media;
 import pixelstudios.addons.filmeditor.api.FilmEditorKeys;
@@ -41,7 +40,7 @@ public final class FilmFileServiceImpl implements FilmFileService {
             if (sp == null) return Resp.err(404, "Open a project or a video first.");
             if (q.upload() == null) return Resp.err(400, "Send a file.");
             String ext = FileTypes.ext(Path.of(q.filename()));
-            String kind = FileTypes.VIDEO_EXT.contains(ext) ? "video" : Library.AUDIO_EXT.contains(ext) ? "audio" : FilmLimits.IMAGE_EXT.contains(ext) ? "image" : null;
+            String kind = FileTypes.VIDEO_EXT.contains(ext) ? "video" : FileTypes.AUDIO_EXT.contains(ext) ? "audio" : FilmLimits.IMAGE_EXT.contains(ext) ? "image" : null;
             if (kind == null) return Resp.err(400, "Bring in a video (mp4, mov, webm, m4v), a sound (mp3, m4a, wav, aac, ogg, flac) or a picture (png, jpg, webp).");
             Path dir = FilmDao.media(sp);
             Files.createDirectories(dir);

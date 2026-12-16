@@ -49,7 +49,7 @@ public final class UnitGroups {
         groups.put("unit", UnitGroups::unit);
     }
 
-    static void unit(Ctx ctx) throws IOException {
+    static void unit(Ctx ctx) throws Exception {
         Path before = Config.ud(), data = Files.createTempDirectory(ctx.tmp(), "unit-");
         Config.useData(data.toRealPath());
         FeatureWiring.files();

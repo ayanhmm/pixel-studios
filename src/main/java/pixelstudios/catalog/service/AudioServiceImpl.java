@@ -28,7 +28,7 @@ public final class AudioServiceImpl implements AudioService {
     @Override public Resp upload(Path upload, String filename, Map<String, String> query) throws IOException {
         Path name = Path.of(filename).getFileName();
         String ext = FileTypes.ext(name);
-        if (upload == null || !Library.AUDIO_EXT.contains(ext)) return Resp.err(400, "Choose an audio file (MP3, M4A, WAV, AAC, OGG or FLAC).");
+        if (upload == null || !FileTypes.AUDIO_EXT.contains(ext)) return Resp.err(400, "Choose an audio file (MP3, M4A, WAV, AAC, OGG or FLAC).");
         String title = query.getOrDefault(Keys.NAME, "").strip();
         if (title.isEmpty()) title = U.stem(name.toString());
         String kind = List.of("voice", "effect").contains(query.getOrDefault(Keys.KIND, "")) ? query.get(Keys.KIND) : "music";

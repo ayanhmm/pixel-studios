@@ -7,7 +7,6 @@ import pixelstudios.addons.AddOnData;
 import pixelstudios.util.FileTypes;
 import pixelstudios.ai.Models;
 import pixelstudios.catalog.Images;
-import pixelstudios.catalog.Library;
 import pixelstudios.catalog.SavedAnimations;
 import pixelstudios.catalog.Videos;
 import pixelstudios.config.Config;
@@ -43,7 +42,7 @@ final class FileServing {
             else if (FileTypes.ext(target).equals(".png") && target.normalize().startsWith(Models.tests().normalize())) file(ex, target, List.of(Models.tests()));   // a background remover's Test result
             else if (Images.served(target)) file(ex, target, Images.pictureRoots());
             else if (SavedAnimations.served(target)) file(ex, target, List.of(SavedAnimations.dir()));   // saved LottieFiles animations (their JSON, nothing else)
-            else if (Library.AUDIO_EXT.contains(FileTypes.ext(target))) file(ex, target, List.of(CatalogFiles.get().audioFiles(), Models.tests()));
+            else if (FileTypes.AUDIO_EXT.contains(FileTypes.ext(target))) file(ex, target, List.of(CatalogFiles.get().audioFiles(), Models.tests()));
             else if (AddOnData.served(FileTypes.ext(target)) != null) file(ex, target, List.of(AddOnData.served(FileTypes.ext(target))));   // an add-on's files (the 3D player's models)
             else HttpDoor.sendJson(ex, 403, U.obj(Keys.ERROR, "Forbidden"));
             return;

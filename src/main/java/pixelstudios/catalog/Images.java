@@ -27,7 +27,9 @@ import java.util.Set;
 public final class Images {
     private Images() {}
 
-    public static final Set<String> EXT = Set.copyOf(pixelstudios.util.FileTypes.IMAGE_EXT);
+    /** @deprecated (2026-12-16) kept (a read-only copy) so older code still compiles: use {@link FileTypes#IMAGE_EXT}. */
+    @Deprecated public static final Set<String> EXT = Set.copyOf(FileTypes.IMAGE_EXT);
+
     static final Set<String> SERVED = Set.of(".jpg", ".jpeg", ".png", ".svg");
     public static final int SVG_MAX = 2_000_000;
 
@@ -39,7 +41,7 @@ public final class Images {
     /** The same, into any folder inside user-data/ (watermark pictures go to user-data/branding/watermarks/pictures/). */
     public static String saveTo(Path dir, Path src, String originalName, String name, int maxSide) throws IOException {
         String ext = FileTypes.ext(Path.of(originalName.isEmpty() ? "x" : originalName));
-        if (!EXT.contains(ext)) throw new IllegalArgumentException("That isn't a picture (use JPEG, PNG, HEIC, WebP, GIF or SVG).");
+        if (!FileTypes.IMAGE_EXT.contains(ext)) throw new IllegalArgumentException("That isn't a picture (use JPEG, PNG, HEIC, WebP, GIF or SVG).");
         if (ext.equals(".svg")) {   // drawn in code: kept as it is (cleaned), never resized
             if (Files.size(src) > SVG_MAX) throw new IllegalArgumentException("That SVG is over 2 MB.");
             return saveSvg(dir, Files.readString(src), name);
@@ -195,7 +197,7 @@ public final class Images {
     public static Path owned(String udPath) {
         if (udPath == null || udPath.isEmpty()) return null;
         Path p = Config.ud().resolve(udPath).toAbsolutePath().normalize();
-        return pictureRoots().stream().noneMatch(r -> p.startsWith(r.toAbsolutePath().normalize())) || !EXT.contains(FileTypes.ext(p)) ? null : p;
+        return pictureRoots().stream().noneMatch(r -> p.startsWith(r.toAbsolutePath().normalize())) || !FileTypes.IMAGE_EXT.contains(FileTypes.ext(p)) ? null : p;
     }
 
     /** Where the app keeps pictures: images/, watermark pictures, site icons, and story pictures inside a video's folder. */

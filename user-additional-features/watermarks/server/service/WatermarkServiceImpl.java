@@ -47,7 +47,7 @@ public final class WatermarkServiceImpl implements WatermarkService {
     }
 
     @Override public Resp setPicture(Map<String, Object> w, Path upload, String filename) throws IOException {
-        if (upload == null || !Images.EXT.contains(FileTypes.ext(Path.of(filename)))) return Resp.err(400, "Choose a picture (a PNG with a see-through background works best).");
+        if (upload == null || !FileTypes.IMAGE_EXT.contains(FileTypes.ext(Path.of(filename)))) return Resp.err(400, "Choose a picture (a PNG with a see-through background works best).");
         String saved = Images.saveTo(Brand.picturesDir(), upload, filename, U.str(w, Keys.NAME), 1080);
         Images.toBin(U.str(w, Keys.IMAGE), "Earlier picture of the watermark “" + U.str(w, Keys.NAME) + "”");   // a new picture replaces the old one (a new file; the old one to Recently deleted: code review 2026-12-08 #7)
         w.put(Keys.IMAGE, saved);
