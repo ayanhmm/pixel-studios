@@ -1,5 +1,27 @@
 # Status
 
+## 2026-12-16: model memory in Auto-pilot (uncommitted, built in a scratch copy for the script session)
+- **Why (owner, relayed):** models that can remember a chat shouldn't get the whole prompt on every call, and a change of model must be safe. The 2026-12-15 cache note measured about 70% of input tokens already cached on Gemini.
+- **1 Steady start:** `ApPrompt.system` is fixed first, then the date, the whole "More tools" list (no "(loaded)" marks) and the summary; `ApToolOffering.offered` is append-only (core, `load_tools`, loaded groups in load order); `ApWriteDocument` puts the format (video-json.md, rules.md), the owner's instructions and the guide index first and the project's instructions, resources and brief in the message, brief last.
+- **2 Provider `memory`** (none | prefix | explicit; `ProviderValidator`, `ProviderServiceImpl`, `connections.js`): explicit = Gemini `cachedContents` (`ApGeminiCache`, `ApRemembered`). **Checked first:** Google's pricing page (aistudio.google.com/docs/pricing, read 2026-12-15) says context caching is "Free of charge" on the free tier for Gemini 3 Flash Preview and 3.6 Flash (also 3.8 Flash, 4 Hydrogen) and "Not available" for 3.1 Pro Preview, 3.1/3.5 Flash-Lite, 2.5 Flash-Lite, 4 Carbon/Neon: so it is built, and a refusal falls back to full sends (asked again after an hour). `server` (Interactions API) not built.
+- **Per-model override (owner, added later the same day):** a model entry may carry `memory` (empty = its provider's); effective mode = model, else provider, else none (`ApMemory.mode(provider, model)`); Memory column in the Models table; tests `overrides` and unit cases.
+- **3 Model changes** (`ApMemory`, `ApRouter`): records per chat per model per job in the chat's `memory`; sticky model with cooldown (`resources/configs/memory.json`, default 300 s); the model that takes over gets the summary plus the last 6 messages (digest of the rest); the switch note says "full prompt resent (about N tokens)"; a dead or expired handle means a full resend, unnoticed.
+- **Tests:** `AutopilotMemory` (in `autopilot`, with `FakeLlm` now answering `cachedContents`), `AutopilotMemoryUnitTest` (in `unit`). The older autopilot parts write `sticky_cooldown_seconds: 0` into the test data so they still ask the first model at every step. Never tested against the real Google API.
+- **Owner to do:** set the Google AI Studio provider's Memory to *explicit* (or *prefix*) in Connections → AI agents; leave FreeLLMAPI at *none*. Restart the studio after the Java change. Real-API check: a first explicit chat on gemini-3-flash-preview (the create call's body is the documented shape; `contents` is left out of the create call, which the docs' example doesn't show: if Google insists on it, the create is refused, and the add-on then sends everything and says nothing).
+
+## 2026-12-15 (script session): Auto-pilot on Google's own Gemini API, with the cache reported (uncommitted)
+- **Why:** the owner wanted website-like memory and fewer tokens; FreeLLMAPI routes across providers, so no provider cache can help. Google's pricing page (read 2026-12-15) lists context caching as free on the free tier for Gemini 4 Hydrogen, 3.8 Flash, 3.6 Flash, 3 Flash Preview and Gemma 4 (Flash-Lite models: free input but no caching). Free-tier prompts may be used to improve Google's products ("Used to improve our products: Yes").
+- **Settings → Jobs:** Talking and Writing now try `google-ai-studio-gemini/gemini-3-flash-preview`, then `gemini-3.6-flash`, then the old order. Old Talking: freellmapi/auto, claude-sonnet-4-5, claude-opus-4-5, antigravity-preview-05-2026, gemini-flash-latest. Old Writing: freellmapi/claude-sonnet-4-5, claude-opus-4-5, gemini-3.8-flash, 3.7-flash, 3.5-flash, claude-haiku-4-5. Reading, Pictures, Summarising unchanged. `gemini-3.8-flash` and `3.7-flash` timed out (60 s) and `gemini-4-hydrogen` answered 503 "high demand" on the provider test; `3-flash-preview` answered in 1.6 s, `3.6-flash` and `gemma-4-31b-it` in 25-32 s.
+- **Code (3 files):** `ApLlmShapes` (Gemini answers carry `cachedContentTokenCount` in the answer's headers as `x-ps-cached-input-tokens`), `ApRouter` (a chat note "N of M input tokens came from <model>'s cache"), `AutopilotKeys` (two constants). Compiled with `-Werror`; no test added yet.
+- **Measured:** a read-only chat with 5 model calls: 81,241 of 115,833 input tokens (about 70%) came from Google's cache.
+- **Open:** whether cached tokens count against the free tier's limits is unverified; the newest Flash models are overloaded; `3-flash-preview` is a preview and may change.
+
+## 2026-12-15: tests on GitHub for every PR (branch ci/github-tests)
+- `.github/workflows/tests.yml`: page syntax (`src/test/check-pages.sh`) and the whole suite on Linux for every PR and push to `master`; README badge. Mac-only marks (`Order.MAC_ONLY`, `Env.macOnly`), warnings (`Env.warn`), Chrome found on Linux (`PS_TEST_CHROME`).
+- Linux fixes: `brand` (Mac fonts check is Mac-only; `Fonts.fallback` has Linux fonts), `film_editor` (exports compared by PSNR), `autopilot` (rsvg-convert on the runner), `test_map` (warns off a Mac).
+- This PR's run is the one full test run for PRs #10, #11 and #12, which merged without their own.
+- To do on the Mac: `src/test/run.sh --make-map` (the new motion effects, local models and semantic search files have no map entries), then a full run. Making the check required before merge is the owner's setting.
+
 ## 2026-12-14: Explainer blocks add-on (PR open, not merged)
 - Quiz, timeline, chart, comic panels, map and Manim clip blocks per scene (📊 Explainer blocks… on a scene; Catalog → Templates → Explainer blocks). Details: history.md, features.md, docs/guide/14-add-ons.md.
 - To check on the Mac: a real render with blocks (HyperFrames), map outlines put in by the guide's steps, Manim set up and one clip of each recipe made, Safari preview.
@@ -11,6 +33,7 @@
 - Index: `user-data/semantic-index/` (apart from `user-data/models/`), one per embedder, entries tied to Catalog id and list with a fingerprint of the text read; edits re-read one item, deletes drop it.
 - Overlaps the local-models-add-on PR (LocalModels, ModelTests, Locally hosted cards): rebase whichever merges second. Auto-pilot's change is a one-line hook (`ApMeaningSearch`) to ease PR #9.
 - To check on the Mac: a real embedder (e.g. all-MiniLM behind `POST /embed`), the page in Safari/Chrome, `src/test/run.sh --make-map` and the full suite.
+
 ## 2026-12-15: lip sync (not committed)
 - Only a character named `talks: true` moves its mouth (2D and 3D); a word's mouth stops at the voice's last sound (`mouth_len`, `SoundEnergy`, `MouthShapes.VERSION` 3, saved cues are worked out again). Behaviour change: saved videos whose cast never said `talks` no longer talk (the old first-character rule is gone); set Talks: Yes on the speaker in the template cast or the scene's Images. Auto-pilot's writing prompt sets talks for the one speaker only. The nine `ps-mouth-a..h,x` layers are still undrawn on every character.
 

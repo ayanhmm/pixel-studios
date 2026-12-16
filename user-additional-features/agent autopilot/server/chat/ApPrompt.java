@@ -43,9 +43,15 @@ final class ApPrompt {
             - 3D objects (props and characters): before you use one in a scene, or after you make one, look at it from several sides with look_at_3d_object. Props are made with make_3d_prop, 3D movements with make_3d_movement; movements and poses of type "3d" are for 3D objects.
             """;
 
+    /**
+     * The standing instructions in a fixed order: the rules, the owner's instructions and rules, the guide index (the tools follow
+     * in the request, then the history). (2026-12-16, owner: model memory) What can change between steps comes last, so a provider
+     * that remembers an unchanged start of the request (or a saved copy of it) can use everything before it: the date (once a
+     * day), the list of tools that can still be loaded (always the whole list: what is loaded shows in the tools themselves, so
+     * loading changes nothing here), and the summary (it changes only when the chat is shortened, which changes the history too).
+     */
     static String system(Map<String, Object> c) {
         StringBuilder s = new StringBuilder(INTRO);
-        s.append("\nToday is ").append(java.time.LocalDate.now()).append(".\n");
         try {
             Path ui = Instructions.textPath();
             if (Files.isRegularFile(ui)) s.append("\n# The owner's instructions (user-instructions.md)\n\n").append(U.cut(Files.readString(ui), 40_000)).append("\n");
@@ -55,9 +61,10 @@ final class ApPrompt {
         String index = ApResources.guideIndex();   // (2026-12-09, owner) the index only: read a guide when the task needs it
         if (!index.isBlank()) s.append("\n# The owner's guides (index)\n\nHow-tos and skills the owner wrote. Read one with read_guide <id> when the task matches its \"when\" (for example a Story writing guide before writing a short); "
                 + "the writing model can ask for them itself. Don't read guides the task doesn't need.\n\n").append(U.cut(index, 20_000));
-        String more = ApToolOffering.moreTools(ApData.settings(), U.list(c.get(AutopilotKeys.TOOL_GROUPS)));
+        s.append("\nToday is ").append(java.time.LocalDate.now()).append(".\n");
+        String more = ApToolOffering.moreTools(ApData.settings());
         if (!more.isBlank()) s.append("\n# More tools\n\nYou start with tools for reading the studio and guides, looking at pictures, writing and checking video documents, and creating videos and projects. "
-                + "When the task needs more, call load_tools with the groups it needs (one call, all of them; they stay for this chat), then use them:\n").append(more);
+                + "When the task needs more, call load_tools with the groups it needs (one call, all of them; they stay for this chat, and their tools are added to your list from your next step), then use them. The groups:\n").append(more);
         if (!U.str(c, Keys.SUMMARY).isBlank()) s.append("\n# Earlier in this chat (summary)\n\n").append(U.str(c, Keys.SUMMARY)).append("\n");
         return s.toString();
     }

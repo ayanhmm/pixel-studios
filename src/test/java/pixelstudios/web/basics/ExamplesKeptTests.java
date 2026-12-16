@@ -72,9 +72,9 @@ final class ExamplesKeptTests {
             a = callOn(port, "DELETE", "/api/projects/funny-animals", null);
             eq(a.status(), 200, a.text());
         }, "./run.sh");
-        Path found;
+        Path found;   // the file, not versions/settings/settings.json/ (the folder of its saved versions; 2026-12-15, CI walked it first)
         try (Stream<Path> walk = Files.walk(data)) {
-            found = walk.filter(p -> p.getFileName().toString().equals("settings.json")).findFirst().orElseThrow(() -> new AssertionError("no settings.json"));
+            found = walk.filter(p -> p.getFileName().toString().equals("settings.json") && Files.isRegularFile(p)).findFirst().orElseThrow(() -> new AssertionError("no settings.json"));
         } catch (IOException e) {
             throw new AssertionError(e.toString());
         }

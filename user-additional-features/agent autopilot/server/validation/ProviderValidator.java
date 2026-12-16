@@ -13,10 +13,12 @@ public final class ProviderValidator {
     private ProviderValidator() {}
 
     public static final List<String> STYLES = List.of("openai", "anthropic", "gemini");
+    /** How a provider remembers a chat (2026-12-16): none = send everything; prefix = it caches a steady start by itself; explicit = a saved copy (Gemini). "server" (it keeps the chat itself) isn't built. */
+    public static final List<String> MEMORY = List.of("none", "prefix", "explicit");
     public static final List<String> PLANS = List.of("free", "free + paid", "paid", "local");
 
     /** A provider as given, checked and tidied. */
-    public record Fields(String name, String style, String url, String plan, List<Object> models) {}
+    public record Fields(String name, String style, String url, String plan, String memory, List<Object> models) {}
 
     public static Fields fields(Map<String, Object> b) {
         String name = U.str(b, Keys.NAME).strip(), style = U.str(b, Keys.STYLE), url = U.str(b, Keys.URL).strip().replaceAll("/+$", ""), plan = U.str(b, Keys.PLAN);
@@ -26,11 +28,14 @@ public final class ProviderValidator {
         Map<String, Object> probe = U.obj(Keys.URL, url);
         if (!url.matches("https?://[^\\s]+") || (!ApData.loopback(url) && !url.startsWith("https://"))) throw new IllegalArgumentException("The address must start with https:// (http:// only for this Mac).");
         if (ApData.local(probe)) plan = "local";
-        return new Fields(name, style, url, plan, models(U.maps(b.get(Keys.MODELS))));
+        String memory = U.str(b, AutopilotKeys.MEMORY).isEmpty() ? "none" : U.str(b, AutopilotKeys.MEMORY);
+        if (!MEMORY.contains(memory)) throw new IllegalArgumentException("Memory must be none, prefix or explicit.");
+        if (memory.equals("explicit") && !style.equals("gemini")) throw new IllegalArgumentException("A saved copy (explicit) is only built for the gemini style.");
+        return new Fields(name, style, url, plan, memory, models(style, U.maps(b.get(Keys.MODELS))));
     }
 
     /** The models to keep: each id once, with its settings. */
-    private static List<Object> models(List<Map<String, Object>> in) {
+    private static List<Object> models(String style, List<Map<String, Object>> in) {
         List<Object> models = new ArrayList<>();
         java.util.Set<String> seen = new java.util.HashSet<>();
         for (Map<String, Object> x : in) {
@@ -38,6 +43,12 @@ public final class ProviderValidator {
             if (mid.isEmpty() || mid.length() > 200 || !seen.add(mid)) continue;
             Map<String, Object> mo = U.obj(Keys.ID, mid, Keys.LABEL, U.cut(U.str(x, Keys.LABEL).strip(), 60), AutopilotKeys.VISION, U.truthy(x, AutopilotKeys.VISION), AutopilotKeys.TOOLS, !x.containsKey(AutopilotKeys.TOOLS) || U.truthy(x, AutopilotKeys.TOOLS),
                     AutopilotKeys.DISABLED, U.truthy(x, AutopilotKeys.DISABLED), AutopilotKeys.PAID, U.truthy(x, AutopilotKeys.PAID));
+            String mem = U.str(x, AutopilotKeys.MEMORY);
+            if (!mem.isEmpty()) {   // (2026-12-16) a model's own memory mode; empty = its provider's
+                if (!MEMORY.contains(mem)) throw new IllegalArgumentException("Memory must be none, prefix or explicit.");
+                if (mem.equals("explicit") && !style.equals("gemini")) throw new IllegalArgumentException("A saved copy (explicit) is only built for the gemini style.");
+                mo.put(AutopilotKeys.MEMORY, mem);
+            }
             for (String k : List.of("context", "rpd", "price_in", "price_out")) { double v = U.num(x, k); if (v < 0 || v > 1e9) throw new IllegalArgumentException(k + " must be 0 or more."); if (v > 0) mo.put(k, k.startsWith("price") ? v : (Object) (long) v); }
             models.add(mo);
             if (models.size() >= 1000) break;   // (2026-12-09) FreeLLMAPI lists 326; "Add all" kept only 200

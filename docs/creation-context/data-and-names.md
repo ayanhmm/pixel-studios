@@ -98,3 +98,8 @@ creation-context/   this handover
 
 ## Auto-pilot's files (2026-12-08)
 `user-additional-features/agent autopilot/user-data/autopilot/`: `providers.json`, `keys.json` (owner-only; never read or print it), `settings.json` (jobs, permissions, caps, paid, currency, paused, max_steps, max_switches, prompts [{name, text}] since 2026-12-09), `rules.md` (rules for every chat, 2026-12-09), `usage.json` (31 days, per model), `limits.json` (rests and learned limits), `chats/<ch-xxxxxx>.json` (`chats/deleted/` for deleted ones). Ids: chats `ch-`, drafts `dr-`, approvals `ap-`, page jobs `pj-`; a model is named `<provider id>/<model id>`. Names on screen: **Auto-pilot**, **AI agents** (the Connections group), jobs *Talking and planning*, *Writing video documents*, *Reading and checking*, *Looking at pictures*, *Summarising*.
+
+## Model memory (2026-12-16)
+- `providers.json` (Auto-pilot's user-data): each provider has `memory`: `none` (default), `prefix`, `explicit` (gemini style only). Not set = none. A model entry in `models` may also have `memory` (same values; empty/absent = the provider's); the model's wins.
+- A chat's file has `memory`: `records["<provider/model>|<job>"] = {handle, expires (epoch s), fp, at}` or `{denied_until}` (a refused saved copy); `last[job]` (the model that answered last); `sticky[job] = {pm, retry_at}`. No keys in it; the chat's own `messages` stay the source of truth.
+- `resources/configs/memory.json` (override: `user-data/configs/addons/agent autopilot/memory.json`): `sticky_cooldown_seconds`, `switch_keep_messages`, `gemini_cache_ttl_seconds`, `cache_denied_seconds`.

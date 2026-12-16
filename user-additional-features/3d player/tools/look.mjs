@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const CHROME = process.env.PIXEL_STUDIOS_CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";   // another Chrome (the tests on Linux, 2026-12-15)
 const [model, views = "front,right,back,top", out] = process.argv.slice(2);
 const stop = (why) => { console.error(why); process.exit(1); };
 if (!model) stop('Use: node look.mjs <picture id or name> [views] [out.png]\nViews: front,right,left,back,top,bottom,three-quarter or H:V like 45:-30');

@@ -1,5 +1,7 @@
 # Pixel Studios
 
+[![Tests](https://github.com/ayanhmm/pixel-studios/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/ayanhmm/pixel-studios/actions/workflows/tests.yml)
+
 A small website that runs only on your Mac. It brings your AI video sites (Kling, Seedance, PixVerse and 14 more, free or paid) into one place, and publishes the results to **Instagram Reels** and **YouTube** (Shorts and normal videos):
 
 1. Write your idea once. Pixel Studios adds the project's fixed words around it, so every video in a project looks the same.
@@ -48,7 +50,7 @@ The full guide is in [docs/guide/](docs/guide/). The studio shows all of it in t
 ## Contributing
 
 - **Build:** `./run.sh --build-only` builds with every warning treated as an error.
-- **Tests:** `src/test/run.sh` runs them all; `src/test/run.sh unit` runs one group. See [src/test/README.md](src/test/README.md).
+- **Tests:** `src/test/run.sh` runs them all; `src/test/run.sh unit` runs one group. See [src/test/README.md](src/test/README.md). GitHub runs them on Linux for every pull request and every push to `master` (the badge above); parts that need a Mac are listed as skipped there.
 - **How the code is laid out:** [src/main/java/pixelstudios/README.md](src/main/java/pixelstudios/README.md). Every source folder has a `README.md` saying what is in it, and the `layout_guard` test checks the rules (one-way dependencies, each feature owns its data, files under 500 lines).
 - **How it got here and why:** [docs/](docs/README.md), starting with [docs/creation-context/](docs/creation-context/README.md).
 - **Guides:** when a change alters what someone sees or does in the studio, update the matching file in [docs/guide/](docs/guide/).

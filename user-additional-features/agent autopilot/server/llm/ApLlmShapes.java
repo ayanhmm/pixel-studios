@@ -106,6 +106,15 @@ final class ApLlmShapes {
         long in = (long) (U.num(usage, AutopilotKeys.INPUT_TOKENS) + U.num(usage, AutopilotKeys.CACHE_READ_INPUT_TOKENS) + U.num(usage, AutopilotKeys.CACHE_CREATION_INPUT_TOKENS));
         return new ApLlm.Answer(text.toString(), calls, in, (long) U.num(usage, AutopilotKeys.OUTPUT_TOKENS), U.list(d.get(AutopilotKeys.CONTENT)), r.headers());
     }
+    /** The standing instructions and tools in Gemini's shape (also what a saved copy is made of). */
+    static void geminiFixed(Map<String, Object> body, ApLlm.Ask ask) {
+        if (!ask.system().isBlank()) body.put(AutopilotKeys.SYSTEM_INSTRUCTION, U.obj(Keys.PARTS, List.of(U.obj(Keys.TEXT, ask.system()))));
+        if (!ask.tools().isEmpty()) {
+            List<Object> fns = new ArrayList<>();
+            for (Map<String, Object> t : ask.tools()) fns.add(U.obj(Keys.NAME, U.str(t, Keys.NAME), Keys.DESCRIPTION, U.str(t, Keys.DESCRIPTION), Keys.PARAMETERS, t.get(AutopilotKeys.SCHEMA)));
+            body.put(AutopilotKeys.TOOLS, List.of(U.obj(AutopilotKeys.FUNCTION_DECLARATIONS, fns)));
+        }
+    }
     static ApLlm.Answer gemini(String base, String key, String model, ApLlm.Ask ask, int timeout) throws ApLlm.Fail {
         List<Map<String, Object>> contents = new ArrayList<>();
         Map<String, String> callNames = new LinkedHashMap<>();
@@ -142,12 +151,9 @@ final class ApLlmShapes {
             contents.add(U.obj(Keys.ROLE, role, Keys.PARTS, parts));
         }
         Map<String, Object> body = U.obj(AutopilotKeys.CONTENTS, contents, AutopilotKeys.GENERATION_CONFIG, U.obj(AutopilotKeys.MAX_OUTPUT_TOKENS, (long) ask.maxTokens()));
-        if (!ask.system().isBlank()) body.put(AutopilotKeys.SYSTEM_INSTRUCTION, U.obj(Keys.PARTS, List.of(U.obj(Keys.TEXT, ask.system()))));
-        if (!ask.tools().isEmpty()) {
-            List<Object> fns = new ArrayList<>();
-            for (Map<String, Object> t : ask.tools()) fns.add(U.obj(Keys.NAME, U.str(t, Keys.NAME), Keys.DESCRIPTION, U.str(t, Keys.DESCRIPTION), Keys.PARAMETERS, t.get(AutopilotKeys.SCHEMA)));
-            body.put(AutopilotKeys.TOOLS, List.of(U.obj(AutopilotKeys.FUNCTION_DECLARATIONS, fns)));
-        }
+        // (2026-12-16) with a saved copy (cachedContent) the instructions and tools are in the copy: Google refuses them in the request too
+        if (ask.cached() != null) body.put("cachedContent", ask.cached());
+        else geminiFixed(body, ask);
         Map<String, String> h = new LinkedHashMap<>();
         h.put("x-goog-api-key", key);
         ApLlm.Res r = ApLlm.post(ApLlm.trim(base) + "/models/" + model + ":generateContent", h, body, timeout);
@@ -163,6 +169,11 @@ final class ApLlmShapes {
             if (!fc.isEmpty()) calls.add(U.obj(Keys.ID, U.newId("call"), Keys.NAME, U.str(fc, Keys.NAME), AutopilotKeys.ARGS, U.map(fc.get(AutopilotKeys.ARGS))));
         }
         Map<String, Object> usage = U.map(d.get(AutopilotKeys.USAGE_METADATA));
-        return new ApLlm.Answer(text.toString(), calls, (long) U.num(usage, AutopilotKeys.PROMPT_TOKEN_COUNT), (long) (U.num(usage, AutopilotKeys.CANDIDATES_TOKEN_COUNT) + U.num(usage, AutopilotKeys.THOUGHTS_TOKEN_COUNT)), parts, r.headers());
+        // (2026-12-15, owner: "memory/cache") the part of the prompt Google answered from its cache, so the chat can say how much
+        // of each request was not paid for again; carried in the answer's headers under a name of our own
+        Map<String, String> hdr = new LinkedHashMap<>(r.headers() == null ? Map.of() : r.headers());
+        long cached = (long) U.num(usage, AutopilotKeys.CACHED_CONTENT_TOKEN_COUNT);
+        if (cached > 0) hdr.put(AutopilotKeys.CACHED_INPUT_HEADER, String.valueOf(cached));
+        return new ApLlm.Answer(text.toString(), calls, (long) U.num(usage, AutopilotKeys.PROMPT_TOKEN_COUNT), (long) (U.num(usage, AutopilotKeys.CANDIDATES_TOKEN_COUNT) + U.num(usage, AutopilotKeys.THOUGHTS_TOKEN_COUNT)), parts, hdr);
     }
 }

@@ -20,13 +20,27 @@ public final class Env {
     public static final String B = "http://127.0.0.1:" + PORT;
     /** Small upload pieces, so a short test video needs several (and one can fail). */
     public static final int CHUNK = 262144;
-    public static final String CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+    /** Google Chrome: PS_TEST_CHROME, else the Mac's, else one on Linux (CI, 2026-12-15); "" when there is none. */
+    public static final String CHROME = chrome();
+    /** On a Mac (the studio's home). Elsewhere (Linux CI) the Mac-only groups and parts are skipped and listed. */
+    public static final boolean MAC = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("mac");
+    /** Running on GitHub Actions (it sets GITHUB_ACTIONS=true): warnings become annotations on the run. */
+    public static final boolean GITHUB = "true".equals(System.getenv("GITHUB_ACTIONS"));
     /** Stand-in models: one "on this Mac", one acting as a paid online provider (PIXEL_STUDIOS_AUTOPILOT_REMOTE_PORTS). */
     public static final int AP_LOCAL = Proc.freePort();
     public static final int AP_REMOTE = otherPort(AP_LOCAL);
 
     /** Added to the environment of every process the tests start. */
     public static final Map<String, String> EXTRA = new LinkedHashMap<>();
+
+    private static String chrome() {
+        String own = System.getenv("PS_TEST_CHROME");
+        if (own != null && !own.isBlank()) return own;
+        for (String c : List.of("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome",
+                "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser"))
+            if (Files.isExecutable(Path.of(c))) return c;
+        return "";
+    }
 
     private static int otherPort(int not) {
         int p = Proc.freePort();
@@ -47,5 +61,22 @@ public final class Env {
         System.out.println("    (skipped: " + what + ")");
     }
 
-    public static boolean chromeThere() { return Files.exists(Path.of(CHROME)); }
+    public static boolean chromeThere() { return !CHROME.isEmpty() && Files.exists(Path.of(CHROME)); }
+
+    /** True on a Mac; elsewhere lists the part as skipped (Mac only) and answers false, so the caller leaves it out. */
+    public static boolean macOnly(String what) {
+        if (MAC) return true;
+        skip(what + " (Mac only)");
+        return false;
+    }
+
+    /** Things that pass but want a look (listed at the end; on GitHub also shown on the run's page). */
+    public static final List<String> WARNINGS = new ArrayList<>();
+
+    public static synchronized void warn(String what) {
+        String w = running + ": " + what;
+        if (!WARNINGS.contains(w)) WARNINGS.add(w);
+        System.out.println("    (warning: " + what.lines().findFirst().orElse("") + ")");
+        if (GITHUB) System.out.println("::warning title=" + running + "::" + what.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"));
+    }
 }
