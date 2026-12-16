@@ -44,7 +44,8 @@ final class BuildPlan {
         List<Map<String, Object>> versions = new ArrayList<>(Model.versions(project));
         int finishStep = steps.size() - 1 - versions.size();
         Progress.start(rid, steps);
-        return new Builder.Plan(rid, VideoDao.dir(reel), fmt, parts, Json.copy(sound), versions, stepOf, finishStep, signature(reel));
+        return new Builder.Plan(rid, VideoDao.dir(reel), fmt, parts, Json.copy(sound), versions, stepOf, finishStep, signature(reel),
+                ready.stream().map(c -> U.str(c, Keys.ID)).toList());
     }
 
     /** The steps a build of this video shows: each scene (or left out, and why), the sound and finishing, each other format. */

@@ -11,6 +11,7 @@ The work behind the routes about videos.
 - `VideoWarningServiceImpl`: a video's warnings (`VideoWarnings`).
 - `ThumbnailServiceImpl`, `CaptionServiceImpl`, `CaptionLibraryServiceImpl`: thumbnail, captioned version, caption library.
 - `BuildQueueServiceImpl`: listing and cancelling builds.
+- `FinishedCheckServiceImpl`: the compiled video's checks and pictures.
 - `SceneRenderServiceImpl`: makes a scene and its voice on this Mac.
 
 ## Depends on

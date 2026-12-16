@@ -132,7 +132,7 @@ public final class Builder {
 
     /** What a build needs, copied under the lock. */
     record Plan(String rid, Path dir, String fmt, List<VideoBuild.Part> parts, Map<String, Object> sound, List<Map<String, Object>> versions,
-                List<Integer> stepOf, int finishStep, String signature) {
+                List<Integer> stepOf, int finishStep, String signature, List<String> clips) {
         /** Set to carry watermarks that can't be stamped on (no watermarks add-on). */
         boolean unmarked() { return AddOns.watermarks() == null && parts.stream().anyMatch(p -> !p.brand().isEmpty()); }
     }
@@ -150,8 +150,8 @@ public final class Builder {
         Path out = plan.dir().resolve("final.building.mp4");
         List<Path> made = new ArrayList<>(List.of(out));
         Map<String, Object> fv = new LinkedHashMap<>();
+        double[] ends = new double[plan.parts().size()];   // where each scene ends in the video (kept for the finished-video checks)
         try {
-            double[] ends = new double[plan.parts().size()];
             double total = 0;
             for (int k = 0; k < plan.parts().size(); k++) { VideoBuild.Part pt = plan.parts().get(k); total += pt.length(VideoBuild.fullLength(pt)); ends[k] = total; }
             final double whole = total, share = 100.0 / (1 + plan.versions().size());
@@ -214,6 +214,7 @@ public final class Builder {
                 Map<String, Object> cap = U.map(reel.get(Keys.CAPTIONED));   // a captioned version made from the old build is out of date
                 if (U.truthy(cap, Keys.FILE)) { cap.put(Keys.STALE, true); reel.put(Keys.CAPTIONED, cap); }
                 StoreSaves.saveReel(reel);
+                FinishedChecks.afterBuild(reel, plan, ends);
             } catch (IOException e) {
                 for (Path f : made) U.deleteQuietly(f);
                 Progress.finish(rid, "Couldn't save the new video: " + e.getMessage());

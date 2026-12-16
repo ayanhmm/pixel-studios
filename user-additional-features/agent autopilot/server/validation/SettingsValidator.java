@@ -36,6 +36,11 @@ public final class SettingsValidator {
             if (v < 1 || v > 200) throw new IllegalArgumentException(k + " must be 1–200.");
             s.put(k, v);
         }
+        if (b.containsKey(AutopilotKeys.REVIEW_ROUNDS)) {   // (2026-12-14) how often Auto-pilot reviews a compiled video for one message
+            long v = (long) U.num(b, AutopilotKeys.REVIEW_ROUNDS);
+            if (v < 0 || v > 3) throw new IllegalArgumentException("review_rounds must be 0–3.");
+            s.put(AutopilotKeys.REVIEW_ROUNDS, v);
+        }
         if (b.containsKey(Keys.PROMPTS)) s.put(Keys.PROMPTS, prompts(U.maps(b.get(Keys.PROMPTS))));   // saved prompts (2026-12-09): /name in the chat, {field} for fill-ins
         if (!b.containsKey(AutopilotKeys.RULES)) return null;
         String r = U.str(b, AutopilotKeys.RULES);   // rules for every chat (rules.md)

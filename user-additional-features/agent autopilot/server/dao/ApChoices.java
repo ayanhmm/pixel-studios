@@ -27,6 +27,9 @@ public record ApChoices(Map<String, Object> all) {
     /** The most times one request moves on to another model. */
     public int maxSwitches() { return (int) U.num(all, AutopilotKeys.MAX_SWITCHES); }
 
+    /** (2026-12-14) How many times it reviews a compiled video for one message (0 = it isn't asked to). */
+    public int reviewRounds() { return (int) U.num(all, AutopilotKeys.REVIEW_ROUNDS); }
+
     /** Should the models of a job be put in order of how well they have done. */
     public boolean autoRank() { return U.truthy(all, AutopilotKeys.AUTO_RANK); }
 

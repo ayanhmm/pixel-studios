@@ -19,6 +19,7 @@ Takes each request, finds the route for it, and replies. A request goes `HttpDoo
 | `ReelRoutes`, `ClipRoutes`, `ThumbRoutes`, `CaptionRoutes`, `CaptionLibraryRoutes` | Videos, their clips, thumbnail, captioned version, and the caption library. |
 | `WarningRoutes` | `GET /reels/<id>/warnings`: a video's warnings that need no drawing. |
 | `BuildRoutes` | The build queue (outside the lock). |
+| `FinishedCheckRoutes` | Checks of the compiled video, and pictures of it (outside the lock). |
 | `MediaRoutes`, `VariantRoutes`, `CatalogVideoRoutes`, `CardRoutes` | The Catalog's pictures and sounds, variants, videos, video cards. |
 | `MovementRoutes`, `PoseRoutes`, `AspectRoutes`, `TemplateRoutes` | Movements, poses, movable aspects, scene templates. |
 | `InstructionRoutes`, `CardLibraryRoutes` | User's instructions, and what its three card libraries share. |

@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-watching",
+  "name": "Auto-pilot: watching compiled videos",
+  "what": "Lets Auto-pilot review a video it compiled: the studio's own checks (loudness, voice over music, dead air, black or still picture), the warnings the video page lists, and pictures of each scene shown to a model that can see, against the scene's words. It changes nothing; it says what to fix. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
+  "server": "pixelstudios.addons.autopilot.watching.ApVideoReview"
+}

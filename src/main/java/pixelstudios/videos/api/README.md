@@ -9,6 +9,7 @@ The interfaces and request records of videos.
 - `VideoWarningService`: a video's warnings.
 - `ThumbnailService`, `CaptionService`, `CaptionLibraryService`: thumbnail, captioned version, caption and hashtag library.
 - `BuildQueueService`: the build queue as the page sees it.
+- `FinishedCheckService`: checks of the compiled video that need no model, and pictures of it.
 - `SceneRenderService`: making a scene and its voice on this Mac.
 - `ProgressReport`: what the page says about a video it is getting ready to build.
 - `VideoFiles`: where a video's folder, scenes, downloads and posts are on disk, for other features.
