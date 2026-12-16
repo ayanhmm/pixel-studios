@@ -5,6 +5,7 @@ Works out which test groups to run for the files that changed. The result is sav
 ## Classes
 
 - Using it (`--changed`, `--files`): `Choose`, `TestMap`, `Stamp` (what changed since the last passing run).
+- Asking whether it is out of date (`--make-map --check`, GitHub's map job): `MakeMap.whyRebuild`.
 - Building it (`--make-map`): `MakeMap`, `MapTracer` (records which code each group runs), `JavaEntries` (Java files, by method), `OtherEntries` (other files, by who reads them), `Rules` (the few hand-made choices), `SavedTrace`, `GroupSources`.
 - Used by both: `JavaMethods`, `AppFiles`.
 

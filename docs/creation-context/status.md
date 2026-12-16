@@ -1,5 +1,10 @@
 # Status
 
+## 2026-12-16: the test map rebuilt on GitHub for every PR (branch ci/test-map-on-prs)
+- The owner: "can we not have a github action only automatically rebuild the map for a pr incase not upto date?" and "make sure the action runs before the tests". `tests.yml` has a `map` job on a Mac runner before `tests`: `src/test/run.sh --make-map --check` (new: exit 0 up to date, 2 stale), and when stale `--make-map` and a commit pushed to the PR's branch, then the tests start on that commit (a run started by hand). Details in testing-and-running.md, "On GitHub".
+- The Mac no longer has to run `--make-map` for a PR. After the map job pushed, pull before pushing again.
+- Not on a fork's PR; never pushes to `master`. Test: `test_map` checks `MakeMap.whyRebuild`.
+
 ## 2026-12-16: model memory in Auto-pilot (uncommitted, built in a scratch copy for the script session)
 - **Why (owner, relayed):** models that can remember a chat shouldn't get the whole prompt on every call, and a change of model must be safe. The 2026-12-15 cache note measured about 70% of input tokens already cached on Gemini.
 - **1 Steady start:** `ApPrompt.system` is fixed first, then the date, the whole "More tools" list (no "(loaded)" marks) and the summary; `ApToolOffering.offered` is append-only (core, `load_tools`, loaded groups in load order); `ApWriteDocument` puts the format (video-json.md, rules.md), the owner's instructions and the guide index first and the project's instructions, resources and brief in the message, brief last.

@@ -28,6 +28,8 @@ import java.util.TreeSet;
  *                                                # traced run the first time, every 14 days and after 10 partial rebuilds
  *     src/test/run.sh --make-map --full             # a full traced run now
  *     src/test/run.sh --make-map --trace F          # writes the map from a trace made earlier (--adopt also saves it)
+ *     src/test/run.sh --make-map --check            # only says whether the map needs a rebuild (exit 0: up to date, 2: it
+ *                                                # does); writes nothing and runs no group (GitHub's map job asks this first)
  *
  * Run it on a copy of the app, like the tests (it takes about as long as a full run, a little more). Rebuild the map
  * after adding a test group or a source file; src/test/run.sh --changed says when the map is out of date.
@@ -37,12 +39,13 @@ public final class MakeMap {
 
     public static void run(List<String> groups, List<String> args) throws IOException, InterruptedException {
         String given = null;
-        boolean adopt = false, full = false;
+        boolean adopt = false, full = false, check = false;
         for (int i = 0; i < args.size(); i++) {
             switch (args.get(i)) {
                 case "--trace" -> given = args.get(++i);
                 case "--adopt" -> adopt = true;
                 case "--full" -> full = true;
+                case "--check" -> check = true;
                 default -> {
                     System.err.println("Unknown option " + args.get(i));
                     System.exit(1);
@@ -53,6 +56,12 @@ public final class MakeMap {
         sources.forEach((g, s) -> groupHashes.put(g, JavaMethods.hash(s)));
         Map<String, String> javaHashes = SavedTrace.javaHashes(AppFiles.tracked());
         J stamp = SavedTrace.readStamp();
+        if (check) {
+            List<String> why = whyRebuild(groups, groupHashes, javaHashes, stamp);
+            if (why.isEmpty()) System.out.println("the test map is up to date");
+            else System.out.println("the test map needs a rebuild:\n" + String.join("\n", why.stream().map(x -> "  - " + x).toList()));
+            System.exit(why.isEmpty() ? 0 : 2);
+        }
         double now = System.currentTimeMillis() / 1000.0;
         Map<SavedTrace.Key, TreeSet<Integer>> trace;
         if (given != null) {
@@ -95,6 +104,26 @@ public final class MakeMap {
             SavedTrace.writeStamp(made, partials, groupHashes, javaHashes);
         }
         write(groups, sources, trace);
+    }
+
+    /**
+     * Why the map needs a rebuild (empty when it is up to date): no saved trace, groups whose test code or traced Java
+     * changed, or what TestMap.check finds (a new group, a file with no entry). A full run that is merely due (14 days,
+     * 10 partials) is not a reason by itself: the next rebuild does it.
+     */
+    public static List<String> whyRebuild(List<String> groups, Map<String, String> groupHashes, Map<String, String> javaHashes, J stamp) {
+        List<String> why = new ArrayList<>();
+        if (stamp == null || !Files.isRegularFile(SavedTrace.FILE)) why.add("no saved trace yet");
+        else {
+            List<String> stale = SavedTrace.stale(SavedTrace.read(Text.read(SavedTrace.FILE)), stamp, groups, groupHashes, javaHashes, new TreeSet<>());
+            if (!stale.isEmpty()) why.add(stale.size() + " groups need a new trace: " + String.join(", ", stale.subList(0, Math.min(12, stale.size()))) + (stale.size() > 12 ? " …" : ""));
+        }
+        try {
+            why.addAll(TestMap.check(TestMap.load(), groups, AppFiles.tracked()));
+        } catch (AssertionError | RuntimeException unreadable) {
+            why.add("the map can't be read: " + unreadable.getMessage());
+        }
+        return why;
     }
 
     /** The whole suite once (or just the groups named), with every test server reporting to the tracer. */

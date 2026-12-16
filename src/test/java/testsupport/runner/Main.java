@@ -28,6 +28,7 @@ import java.util.Map;
  *     src/test/run.sh --full              # the whole suite (what --changed does by itself every 7 days or 10 runs)
  *     src/test/run.sh --keep basics       # keep the temporary folder
  *     src/test/run.sh --make-map          # rebuild the test map (runner/map/MakeMap.java)
+ *     src/test/run.sh --make-map --check  # only say whether it needs a rebuild (exit 0 up to date, 2 stale)
  *
  * Needs: Java 21+, ffmpeg/ffprobe (on a Mac also its own sips, plutil and xattr; elsewhere Java stands in for them). Never touches user-data/ or real accounts.
  */

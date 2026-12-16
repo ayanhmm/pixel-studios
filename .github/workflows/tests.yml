@@ -1,6 +1,10 @@
 # The tests on GitHub (2026-12-15): every pull request and every push to master runs the page syntax check and the whole
 # suite (src/test/run.sh) on Linux. Groups and parts that need the Mac itself are skipped and listed, not failed; a stale
-# test map is a warning here (only the Mac rebuilds it). See docs/creation-context/testing-and-running.md, "On GitHub".
+# test map is a warning here. See docs/creation-context/testing-and-running.md, "On GitHub".
+# The test map (2026-12-16): on a pull request from a branch of this repository, the "map" job first asks whether
+# src/test/test-map/ is out of date and, if it is, rebuilds it on a Mac runner (src/test/run.sh --make-map) and pushes it to
+# the PR's own branch (never to master). The tests then run on that new commit, in a run the map job starts, so they
+# always see an up-to-date map; when nothing was pushed they run right after the map job, in this run.
 name: Tests
 
 on:
@@ -18,7 +22,113 @@ permissions:
   contents: read
 
 jobs:
+  map:
+    name: Test map
+    # only a PR from a branch of this repository: a fork's branch can't be pushed to (its tests just warn, as before)
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: macos-latest   # the map is the Mac's: it traces the Mac-only parts too
+    timeout-minutes: 60
+    permissions:
+      contents: write   # push the rebuilt map to the PR's branch
+      actions: write    # start the tests on that new commit
+    outputs:
+      pushed: ${{ steps.push.outputs.pushed }}
+    env:
+      LC_ALL: en_US.UTF-8
+      LANG: en_US.UTF-8
+      HEAD_REF: ${{ github.head_ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}   # the branch itself, not the merge with master: that is what gets pushed
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Is the map up to date?
+        id: check
+        run: |
+          set +e
+          src/test/run.sh --make-map --check
+          code=$?
+          set -e
+          case $code in
+            0) echo "stale=false" >> "$GITHUB_OUTPUT" ;;
+            2) echo "stale=true" >> "$GITHUB_OUTPUT" ;;
+            *) exit $code ;;
+          esac
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.stale == 'true'
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        if: steps.check.outputs.stale == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Tools the tests use
+        if: steps.check.outputs.stale == 'true'
+        run: |
+          # ffmpeg for every build, rsvg-convert for Auto-pilot's SVG pictures, numpy for the 3D test model
+          # (the runner has Google Chrome, sips, plutil and xattr already)
+          brew install --quiet ffmpeg librsvg
+          python -m pip install --quiet numpy
+          java -version
+          ffmpeg -version | head -1
+
+      - name: Rebuild the map
+        if: steps.check.outputs.stale == 'true'
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          set -o pipefail
+          src/test/run.sh --make-map 2>&1 | tee "$RUNNER_TEMP/map-output.txt"
+
+      - name: Push it to the PR's branch and start the tests there
+        id: push
+        if: steps.check.outputs.stale == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add src/test/test-map
+          if git diff --cached --quiet; then
+            echo "the rebuilt map is the same: nothing to push"
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Test map rebuilt for this PR (GitHub's map job)"
+          # a push made while this ran wins: its own run checks the map again
+          if ! git push origin "HEAD:refs/heads/$HEAD_REF"; then
+            echo "::notice::The branch moved while the map was rebuilt; the newer push's run checks the map again."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+          # a push made with this job's token starts no run by itself: start the tests on the new commit
+          gh workflow run tests.yml --repo "$GITHUB_REPOSITORY" --ref "$HEAD_REF"
+          echo "::notice::Pushed the rebuilt test map to $HEAD_REF; the tests run on that commit in a new run. Pull before your next push."
+
+      - name: Keep the log of a failed rebuild
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: map-log
+          path: |
+            ${{ runner.temp }}/map-output.txt
+            ${{ runner.temp }}/pixelstudios-test-*/*.log
+          retention-days: 14
+          if-no-files-found: ignore
+
   tests:
+    needs: map
+    # after the map job, or when it didn't run (a push to master, a run by hand, a fork's PR). When it pushed a new map,
+    # the tests run on that commit in the run it started, so this run stops here. A failed map job doesn't stop them.
+    if: ${{ !cancelled() && needs.map.outputs.pushed != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:

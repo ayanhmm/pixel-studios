@@ -51,7 +51,7 @@ public final class SavedTrace {
         Text.write(FILE, b.toString());
     }
 
-    static J readStamp() {
+    public static J readStamp() {
         try {
             return Text.json(STAMP);
         } catch (AssertionError | IllegalArgumentException none) {
