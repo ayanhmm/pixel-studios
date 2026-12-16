@@ -24499,8 +24499,6 @@ templates	YouTube.java	162,185
 templates	YouTubeAddOn.java	33,40,65,75,76,79,87,90,96
 templates	YouTubeSettingsValidator.java	22
 templates	YouTubeSignIn.java	29,32
-test_map	Builder.java	115
-test_map	Builds.java	42,43
 to_project	Accounts.java	33,35,37,49,53,59,79,90
 to_project	AddOnDao.java	10
 to_project	AddOnData.java	25,53,59,65,71,90,95,107,110,118,132,136,166
