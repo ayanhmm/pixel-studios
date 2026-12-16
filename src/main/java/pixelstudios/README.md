@@ -19,6 +19,7 @@ No classes sit directly in this folder. The packages are:
 | `voices` | A scene's voice. |
 | `bin` | Recently deleted: bringing things back. |
 | `catalog` | The Catalog: what videos are made from. |
+| `search` | One search over everything in the studio (2026-12-16). |
 | `imports` | Importing a video or a project from JSON, and exporting. |
 | `ai` | Asking models, and what is made with their help. |
 | `connections` | Sites outside the studio. |

@@ -2,7 +2,7 @@
 
 Draw and change SVG pictures layer by layer: characters with moving parts (or built from a skeleton: simple or
 jointed, with held items and expressions), objects, and scenes with moving elements and a timeline. Its ready-made
-shapes are files in this folder (**user-readymade-shapes/**), read each time the desk opens.
+shapes are files in this folder (**user-readymade-shapes/**: a folder per pack, a file per shape), read each time the desk opens.
 
 ## In Pixel Studios
 
@@ -32,29 +32,38 @@ and `versions/` (each saved file's earlier versions). `start.sh` starts the stud
 
 ## Ready-made shapes (packs)
 
-The shapes in **Ready-made shapes** come from the pack files in **`user-readymade-shapes/`** (one `.json` file per pack), read fresh each time the desk
+The shapes in **Ready-made shapes** come from the packs in **`user-readymade-shapes/`** (one folder per pack), read fresh each time the desk
 opens (inside the studio and with start.sh alike): add, change or remove a pack, then open the desk again. No restart.
 The **?** beside *Ready-made shapes* on the desk says the same in short.
 
 | Pack | For | What |
 |---|---|---|
-| `characters.json` | characters | faces, hair, eyes, mouths, expressions, face details, bodies, arms, legs, held items |
-| `backgrounds.json` | scenes | skies, sun/moon/clouds, far away, middle, ground and water, in front (Build a scene uses **Skies** and **Ground and water**) |
-| `objects.json` | objects | shapes, things |
-| `animals.json` | characters and objects | animal wings, torsos, heads, tails, legs |
-| `hero-looks.json` | characters | the 2D Hero's pieces: five bodies (police uniform, leather jacket, field jacket and checked scarf, bare chest and wrestling shorts, open check shirt over vest), three hair and headwear pieces plus a red bandana, aviator shades, a thick moustache, sideburns |
+| `characters/` | characters | faces, hair, eyes, mouths, expressions, face details, bodies, arms, legs, held items |
+| `backgrounds/` | scenes | skies, sun/moon/clouds, far away, middle, ground and water, in front (Build a scene uses **Skies** and **Ground and water**) |
+| `objects/` | objects | shapes, things |
+| `animals/` | characters and objects | animal wings, torsos, heads, tails, legs |
+| `hero-looks/` | characters | the 2D Hero's pieces: five bodies (police uniform, leather jacket, field jacket and checked scarf, bare chest and wrestling shorts, open check shirt over vest), three hair and headwear pieces plus a red bandana, aviator shades, a thick moustache, sideburns |
 
-A pack is **one file**, `<pack name>.json` (owner, 2026-12-03: easy to hand around), with each shape's SVG written
-inside it:
+A pack is **one folder** (2026-12-16, the owner: "separate the readymades from a single json format to a
+package-folder/individual-json-for-each-object format", so a search result fetches just the shapes it found). `pack.json`
+names the pack and lists its categories; each category's folder holds one `.json` file per shape:
 
-```json
-{ "name": "Mughal era pack", "for": ["scene"], "order": 3, "note": "…",
-  "categories": [ { "name": "Palaces", "viewBox": "0 0 540 960",
-                    "shapes": [ { "name": "Red fort gate",
-                                  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\"><g data-desk-layer=\"middle\">…</g></svg>" } ] } ] }
+```
+user-readymade-shapes/mughal-era/
+  pack.json        { "name": "Mughal era pack", "for": ["scene"], "order": 3, "note": "…",
+                     "categories": [ { "name": "Palaces", "viewBox": "0 0 540 960", "folder": "palaces" } ] }
+  palaces/red-fort-gate.json
+                   { "name": "Red fort gate", "description": "A red sandstone gate with two towers and an arch.", "order": 10,
+                     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\"><g data-desk-layer=\"middle\">…</g></svg>" }
 ```
 
-To share a pack, send its `.json` file; to add one, drop it into `user-readymade-shapes/`.
+- `description`: one sentence on what the shape is (every ready-made shape has one). It's what the studio search and
+  Auto-pilot find a shape by (`GET /api/search?source=readymades&q=…`; the Semantic index can read it too).
+- `order`: shapes in a category are listed by it, then by file name.
+- **Old packs still work** (backward compatible): a single `<pack name>.json` file with each shape's SVG inside it, as
+  before 2026-12-16, is read just the same, and can sit beside folder packs (a folder of the same name wins, and the desk says the file is left out).
+
+To share a pack, send its folder (or an old single-file pack); to add one, drop it into `user-readymade-shapes/`.
 
 **Index files** (2026-12-09, owner: "add index files with each pack so that this process becomes faster"): beside each pack the
 studio keeps `<pack>.index.json`, a short list of its shapes without their SVG: per category its viewBox, per shape the layers
@@ -78,7 +87,7 @@ need to edit or send one. A file ending `.index.json` is never read as a pack.
   `<g data-desk-layer="head">…</g>` (the desk's layer names; empty `""` = the layer you're on). `{ID}` in a shape is
   replaced by a fresh id each time it's added (for gradients).
 
-A pack or shape that can't be read is left out, and the desk says which (a folder in there is named too: packs are files). Taking away a pack the desk relies on (Skies,
+A pack or shape that can't be read is left out, and the desk says which (a folder with no `pack.json` is named too). Taking away a pack the desk relies on (Skies,
 Ground and water for Build a scene; Expressions for ＋ Add expressions) just leaves that choice empty.
 
 ## What's in this folder
