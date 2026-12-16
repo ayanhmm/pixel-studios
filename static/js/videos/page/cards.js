@@ -73,7 +73,7 @@ const SAMPLE = { place: "/template-samples/place.svg", chars: ["/template-sample
 const tpUsedBy = (id) => S.projects.filter((p) => p.template === id || (p.templates || []).includes(id));
 
 // The menu along the top of Resources → Catalog (it was called Templates): templates, each kind of block, and your own audio and pictures.
-const tpTabs = (tab) => TP_TABS.filter((k) => !["motion", "movements", "poses", "aspects"].includes(k)).map((k) => `<a href="${addr("templates", k)}" class="pt-tab ${k === tab || (k === "templates" && ["motion", "movements", "poses", "aspects"].includes(tab)) ? "on" : ""}">${k === "templates" ? "▤ Templates" : k === "motion" ? "🎞 Template blocks" : k === "audios" ? "🎵 Audios" : k === "videos" ? "📹 Videos" : "🖼 Images"}
+const tpTabs = (tab) => TP_TABS.filter((k) => !["motion", "explainers", "movements", "poses", "aspects"].includes(k)).map((k) => `<a href="${addr("templates", k)}" class="pt-tab ${k === tab || (k === "templates" && ["motion", "explainers", "movements", "poses", "aspects"].includes(tab)) ? "on" : ""}">${k === "templates" ? "▤ Templates" : k === "motion" ? "🎞 Template blocks" : k === "audios" ? "🎵 Audios" : k === "videos" ? "📹 Videos" : "🖼 Images"}
   <span class="pt-n">${k === "templates" ? TPL().templates.length : k === "motion" ? TPL().blocks.length : k === "audios" ? (S.audio || []).length : k === "videos" ? (S.videos || []).length : (S.images || []).length}</span></a>`).join("");
 const catalogNav = (tab) => `<nav class="page-tabs" aria-label="Catalog"><span class="pt-title">${appIcon("templates", 22)} Catalog</span>${tpTabs(tab)}</nav>`;
 // Catalog → Audios / Images: the same files as Catalog → Audios / Images (one library), with adding,

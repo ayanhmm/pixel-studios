@@ -40,11 +40,11 @@ ${kf.join("\n")}`;
 // transition; the sound's label. (The background's own block movement is named here, after the CSS is written.)
 function sceneHtml(ctx, css, back, p) {
   const { id, content, anims } = ctx, { bgLook, placeMorph, bgVidHtml, bgm, pxBg, pxFg, bgAnim, bgCu, elHtml } = back;
-  const { charHtml, thingBack, thingHtml, textHtml, capHtml, wmHtml, camAnims, camOrigin, trAnims, outAnims, sndHtml } = p;
+  const { charHtml, thingBack, thingHtml, addHtml = "", textHtml, capHtml, wmHtml, camAnims, camOrigin, trAnims, outAnims, sndHtml } = p;
   const zOf = (k) => ctx.LY[k]?.z, behind = (k) => Number.isFinite(zOf(k)) && ctx.order.some((o) => /^(characters|things)\./.test(o.key) && o.z > zOf(k));
   const textIn = behind("text") ? textHtml : "", capIn = behind("captions") ? capHtml : "", wmIn = behind("watermark") ? wmHtml : "";
   return `<div id="${id}" class="ps-scene"><style>${css}</style>
-<div class="cam" style="${camOrigin}${anims([...camAnims, ...(content.keepBgOut ? [] : outAnims)])}">${pxBg ? `<div class="px" style="${anims([pxBg])}">` : ""}${placeMorph?.flip ? `<div class="mf">` : ""}<div class="bg" style="${bgLook};${anims([bgAnim, bgCu])}">${bgVidHtml}</div>${placeMorph?.flip ? "</div>" : ""}${pxBg ? "</div>" : ""}${bgm.html}${elHtml}${morphLayers(placeMorph)}${pxFg ? `<div class="px" style="${anims([pxFg])}">` : ""}${content.keepBgOut ? `<div style="position:absolute;inset:0;${anims(outAnims)}">` : ""}${thingBack}${charHtml}${thingHtml}${textIn}${capIn}${wmIn}${content.keepBgOut ? "</div>" : ""}${pxFg ? "</div>" : ""}</div>
+<div class="cam" style="${camOrigin}${anims([...camAnims, ...(content.keepBgOut ? [] : outAnims)])}">${pxBg ? `<div class="px" style="${anims([pxBg])}">` : ""}${placeMorph?.flip ? `<div class="mf">` : ""}<div class="bg" style="${bgLook};${anims([bgAnim, bgCu])}">${bgVidHtml}</div>${placeMorph?.flip ? "</div>" : ""}${pxBg ? "</div>" : ""}${bgm.html}${elHtml}${morphLayers(placeMorph)}${pxFg ? `<div class="px" style="${anims([pxFg])}">` : ""}${content.keepBgOut ? `<div style="position:absolute;inset:0;${anims(outAnims)}">` : ""}${thingBack}${charHtml}${thingHtml}${addHtml}${textIn}${capIn}${wmIn}${content.keepBgOut ? "</div>" : ""}${pxFg ? "</div>" : ""}</div>
 <div class="ov" style="${anims(outAnims)}">${textIn ? "" : textHtml}</div>
 ${capIn ? "" : capHtml}${wmIn ? "" : wmHtml}<div class="tr" style="${anims(content.keepBgOut ? [] : trAnims)}"></div>${sndHtml}</div>`;
 }

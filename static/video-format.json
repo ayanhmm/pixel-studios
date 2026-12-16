@@ -143,6 +143,14 @@
       },
       "required": ["way", "size", "layout"]
     },
+    "explainers": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "(the Explainer blocks add-on; left out where it isn't installed) Blocks drawn into scenes for explainers, by scene number: {\"1\": [block, \u2026] (up to 3)}. A block: {block: quiz | timeline | chart | comic-panels | map | manim-clips, when?: a moment of the scene (start, word:first, word:3, a cast member's in:characters.0, or an earlier block's, e.g. quiz:0:reveal), offset?: s (-60 to 600), length?: s it stays (empty: to the scene's end), place?: {x, y (0-100, its middle), w (10-100, % of the frame's width)}, look?: {theme: dark | light | none, accent: #rrggbb}, data}. data by block: quiz {question (\u2264160), options: [2-4] (\u226480 each), answer: 0 = the first, think: 1-10 s, reveal?: {when, offset}}; timeline {title?, points: [2-8 {date (\u226424), label (\u226460), when?, offset?}]}; chart {kind: bar | line | number, title?, values: [{label, value, colour?, when?, offset?}] (number: 1+, others 2-8), prefix?, suffix? (\u226412), decimals? 0-3, grouping?: indian, count_time?: 0.3-6 s}; comic-panels {panels: [2-4 {picture: one of the video's pictures (by name), bubble (\u226490), caption (\u226440), bubble_at?: left | right, when?, offset?}], camera?: true | false}; map {outline?: a file's name in user-data/explainer-blocks/maps (without .geojson), pins: [1-8 {label, lat (-85-85), lon (-180-180), when?, offset?}], route?, zoom? 0.2-5, sea?, land? #rrggbb}; manim-clips {clip: a Catalog video's id (made with the block's Make the clip, tagged manim), recipe?, params?, shape?}. Each block adds moments of its own (quiz:<n>:reveal, quiz:<n>:option:<k>, timeline:<n>:point:<k>, chart:<n>:value:<k>, comic-panels:<n>:panel:<k>, map:<n>:pin:<k>, manim-clips:<n>:end, <block>:<n>:in and :out; n = its place in the scene's list from 0). A scene that isn't there or a wrong block is left out with a note; null removes them all.",
+      "additionalProperties": { "type": "array", "maxItems": 3, "items": { "type": "object", "required": ["block", "data"] } }
+    },
     "background_music": {
       "type": [
         "object",

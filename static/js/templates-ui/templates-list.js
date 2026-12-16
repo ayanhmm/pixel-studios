@@ -3,6 +3,7 @@ function renderTemplates() {
   const tab = kindOpen ? "motion" : TP_TABS.includes(view.reelId) || TPL_ADDON_TABS[view.reelId] ? view.reelId : "templates";
   if (TPL_ADDON_TABS[tab]) return TPL_ADDON_TABS[tab].render();   // (an add-on's tab: the motion effects')
   if (tab === "audios" || tab === "images" || tab === "videos") return renderTemplateMedia(tab);
+  if (tab === "explainers") return renderExplainerTab();
   if (tab === "movements") return renderMovements();
   if (tab === "poses") return renderPoses();
   if (tab === "aspects") return renderAspects();
@@ -174,3 +175,11 @@ function blockDialog(b, editing) {
   play();
 }
 
+// (2026-12-13, the owner) Catalog → Templates → Explainer blocks: the explainer blocks add-on's list of blocks (quiz, timeline,
+// chart, comic panels, map, Manim clips); without the add-on the tab stays and says who to ask for it.
+function renderExplainerTab() {
+  const a = ADDONS["explainer-blocks"];
+  if (a?.catalog) return a.catalog($("#main"));
+  const i = ADDON_INFO["explainer-blocks"];
+  $("#main").innerHTML = `${catalogNav("explainers")}${tplSubNav("explainers")}<div class="card"><h2>Explainer blocks</h2><div class="muted" style="font-size:13px;margin-top:6px">${esc(i.name)} is an add-on: ${esc(i.what)}. ${(S.addons || []).some((x) => x.id === "explainer-blocks") ? "It's loading…" : `It isn't installed. ${ADDON_ASK}`}</div></div>`;
+}

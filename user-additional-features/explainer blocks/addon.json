@@ -1,0 +1,16 @@
+{
+  "id": "explainer-blocks",
+  "name": "Explainer blocks",
+  "what": "Blocks drawn into a scene for explainer videos: a quiz with a countdown and its answer, a timeline that slides along, bar and line charts and counted-up numbers, comic panels with speech bubbles and a camera moving from panel to panel, maps with pins and a route drawn on, and Manim maths clips made on this Mac. Up to 3 per scene, each timed to a moment of the scene (its start, a word of its narration), set with a scene's 📊 Explainer blocks… and listed in Catalog → Templates → Explainer blocks. Each block is a folder of its own in user-accessible-functionalities/. Drawn in HTML and SVG, time-driven, so every export comes out the same.",
+  "holds": "user-accessible-functionalities",
+  "server": "pixelstudios.addons.explainerblocks.ExplainerBlocksAddOn",
+  "scripts": [
+    "core/timing.js",
+    "core/svg.js",
+    "core/registry.js",
+    "page/explainer-blocks.js"
+  ],
+  "styles": [
+    "page/explainer-blocks.css"
+  ]
+}
