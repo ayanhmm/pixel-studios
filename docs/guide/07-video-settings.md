@@ -137,3 +137,16 @@ On a video's page, **Final video → Sound** mixes them in when it's built:
 - The sound fades out over the last second. **Save**, then **Build**.
 
 **Licences matter:** free AI music (Suno's free plan, ElevenLabs' free plan) is non-commercial; YouTube Audio Library music is safest for Shorts; Pixabay tracks can draw a Content ID claim you dispute with its licence. The notes on each site say which.
+
+## Checking the finished video
+
+**Check the video** (a project's Default settings → Style, and a video's Setup → Checks, 2026-12-14) is **Off** at first. Set it to **On: check it after each Compile** and, every time the video is compiled, the studio watches and listens to the finished video on this Mac with ffmpeg (no model, no internet) and lists what it finds in the video editor's **⚠ Warnings about this video**, under the scene where it happens:
+
+- **Loudness:** the whole video is much quieter or louder than reels usually are, or its loudest moment clips.
+- **Voice and music:** in a scene, the music is nearly as loud as the voice (less than 8 dB under it), so the words are hard to follow.
+- **Dead air:** a second or more where nothing at all is heard (the last second, which fades out, doesn't count).
+- **Black picture** and **Picture not moving:** black for over half a second, or nothing moving for 4 seconds.
+- **Words cut off**, **Words too small** and **Caption over a face:** the big text or the captions go past the edge of the frame, are smaller than about 2.5 % of its height, or cover a character's face. These come from the scene as drawn, so they show before Compile too.
+
+Each warning says what to change. The list is only in the Warnings box: nothing is changed for you, and the video is compiled as before. **Check the compiled video** at the bottom of the Warnings box runs the checks now, whatever the setting (for a video compiled before you turned them on). After a new Compile the old findings go; a video changed since it was compiled says its findings may be out of date.
+

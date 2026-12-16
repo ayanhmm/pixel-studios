@@ -6,6 +6,10 @@
 - How much runs (the owner): PRs numbered 5, 10, 15, … get the whole suite and a full map rebuild; other PRs only the groups their changed files need (`--files` with the PR's diff) and a rebuild of the stale groups only (`--make-map --partial`, never a full one). Mac-only groups keep their map lines on the Linux build and never count as stale there.
 - Not on a fork's PR; never pushes to `master`. Test: `test_map` checks `MakeMap.whyRebuild`.
 
+## 2026-12-14: checks of the finished video, and Auto-pilot reviewing what it made (branch feat/finished-video-checks, PR waits on the owner)
+- Opt-in video setting `video_checks` (off by default) and Auto-pilot setting `review_rounds` (0 by default). Details: features.md → Added 2026-12-14.
+- To check on the Mac: a real Compile with checks on (the warnings in the box), Safari's text measuring, and review_video with a real model that sees.
+
 ## 2026-12-16: model memory in Auto-pilot (uncommitted, built in a scratch copy for the script session)
 - **Why (owner, relayed):** models that can remember a chat shouldn't get the whole prompt on every call, and a change of model must be safe. The 2026-12-15 cache note measured about 70% of input tokens already cached on Gemini.
 - **1 Steady start:** `ApPrompt.system` is fixed first, then the date, the whole "More tools" list (no "(loaded)" marks) and the summary; `ApToolOffering.offered` is append-only (core, `load_tools`, loaded groups in load order); `ApWriteDocument` puts the format (video-json.md, rules.md), the owner's instructions and the guide index first and the project's instructions, resources and brief in the message, brief last.

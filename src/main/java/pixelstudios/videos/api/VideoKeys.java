@@ -8,12 +8,12 @@ public final class VideoKeys {
     private VideoKeys() {}
 
     public static final String ALREADY = "already", AUDIO_EFFECTIVE = "audio_effective", AUDIO_PICK = "audio_pick", BEAT_MS = "beat_ms";
-    public static final String BUILD = "build", BUILDING = "building", CAMERA_NOTE = "camera_note", CAMERA_NOTES = "camera_notes";
+    public static final String BUILD = "build", BUILDING = "building", CHECKED = "checked", CAMERA_NOTE = "camera_note", CAMERA_NOTES = "camera_notes";
     public static final String CANCELLED_RUN = "cancelled_run", CAPTIONS_OFF = "captions_off", CROPPED_FORMAT = "cropped_format", CUTS = "cuts";
     public static final String DOWNLOADS_FOLDER = "downloads_folder", EXPECT_MS = "expect_ms", FILE_MISSING = "file_missing";
-    public static final String FINAL_FILE = "final_file", FINAL_VERSIONS = "final_versions", FROM_PROJECT = "from_project";
+    public static final String FINAL_FILE = "final_file", B64 = "b64", FINDINGS = "findings", FINAL_VERSIONS = "final_versions", FROM_PROJECT = "from_project";
     public static final String FROM_SITE = "from_site", FULL_PROMPT = "full_prompt", HAS_SCRIPT = "has_script", LINKED = "linked";
-    public static final String MANUAL = "manual", MOVED_MS = "moved_ms", NO_WATERMARK = "no_watermark", ORIGINAL_FILE = "original_file";
+    public static final String MANUAL = "manual", MEASURED = "measured", MOVED_MS = "moved_ms", NO_WATERMARK = "no_watermark", ORIGINAL_FILE = "original_file";
     public static final String PIXEL_STUDIOS_BUILD_STUCK_MS = "PIXEL_STUDIOS_BUILD_STUCK_MS";
     public static final String PIXEL_STUDIOS_PREP_STUCK_MS = "PIXEL_STUDIOS_PREP_STUCK_MS";
     public static final String PIXEL_STUDIOS_STALLED_FAIL_MS = "PIXEL_STUDIOS_STALLED_FAIL_MS";

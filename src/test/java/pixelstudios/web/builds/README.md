@@ -10,6 +10,7 @@ Tests building videos and the build queue.
 - `OverlapsCropTests`: group `overlaps_crop`.
 - `RequeuedBuildTests`: group `cancel_requeued_build`.
 - `RotatedVideoTests`: group `rotated_video_crop`.
+- `FinishedChecksTests`: group `finished_checks`.
 
 ## Depends on
 

@@ -136,7 +136,8 @@
       ${st.groups.some((g) => g.installed === false) ? `<div class="side-title">Not available ${help("These groups of tools aren't installed in this studio (each is a folder of the agent autopilot add-on), so Auto-pilot can't do them. " + ADDON_ASK)}</div>` : ""}
       ${st.groups.filter((g) => g.installed === false).map((g) => `<div class="ap-perm ap-notyet"><span class="grow">${esc(g.name)} ${g.what ? help(g.what) : ""}</span><span class="muted" style="font-size:12px">${esc(ADDON_ASK)}</span></div>`).join("")}
       <div class="ap-kv" style="margin-top:10px"><span>Steps per message ${help("At most this many model calls for one message; then it stops and you can press Continue.")}</span><input type="number" id="ap-steps" min="1" max="200" value="${st.settings.max_steps}" style="width:70px"></div>
-      <div class="ap-kv"><span>Switches per call ${help("How many models one call may try before it gives up.")}</span><input type="number" id="ap-switches" min="1" max="200" value="${st.settings.max_switches}" style="width:70px"></div>`;
+      <div class="ap-kv"><span>Switches per call ${help("How many models one call may try before it gives up.")}</span><input type="number" id="ap-switches" min="1" max="200" value="${st.settings.max_switches}" style="width:70px"></div>
+      <div class="ap-kv"><span>Reviews after a Compile ${help("After it compiles a video, Auto-pilot watches it: the studio's checks (loudness, voice over music, dead air, black or still picture, words cut off or too small, captions over faces) and pictures of each scene against its script. It fixes what it finds and compiles again, this many times for one message. 0: it doesn't, unless you ask.")}</span><input type="number" id="ap-review" min="0" max="3" value="${st.settings.review_rounds ?? 0}" style="width:70px"></div>`;
   }
   async function saveSettings(body) {
     try { AP.st = await api("POST", "/settings", body); redrawPanels(); toast("Saved."); }
@@ -153,6 +154,7 @@
     $("#ap-paid", box).onchange = (e) => saveSettings({ paid: e.target.value });
     $("#ap-steps", box).onchange = (e) => saveSettings({ max_steps: +e.target.value });
     $("#ap-switches", box).onchange = (e) => saveSettings({ max_switches: +e.target.value });
+    $("#ap-review", box).onchange = (e) => saveSettings({ review_rounds: +e.target.value });
   }
 
   // Rules & prompts (2026-12-09): rules every chat follows (the add-on's user-data/autopilot/rules.md), and saved

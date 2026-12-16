@@ -1235,7 +1235,8 @@
 "voice_style": "expressive",
 "voice_model": "",
 "voice_volume": 100.0,
-"loudness": "off"
+"loudness": "off",
+"video_checks": "off"
 },
 "final_versions": [],
 "versions_missing": [],
@@ -1543,7 +1544,7 @@
 {
 "id": "setup.colour",
 "where": "setup → colour",
-"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, sound): left out.",
+"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, sound): left out.",
 "choices": [],
 "chosen": "ok"
 },
@@ -2109,7 +2110,7 @@
 {
 "id": "setup.colour",
 "where": "setup → colour",
-"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, sound): left out.",
+"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, sound): left out.",
 "choices": [],
 "chosen": "ok"
 },
@@ -2691,7 +2692,7 @@
 {
 "id": "setup.colour",
 "where": "setup → colour",
-"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, sound): left out.",
+"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, sound): left out.",
 "choices": [],
 "chosen": "ok"
 },
@@ -3397,7 +3398,7 @@
 {
 "id": "setup.colour",
 "where": "setup → colour",
-"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, sound): left out.",
+"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, sound): left out.",
 "choices": [],
 "chosen": "ok"
 },
@@ -4434,7 +4435,8 @@
 "voice_style": "expressive",
 "voice_model": "",
 "voice_volume": 100.0,
-"loudness": "off"
+"loudness": "off",
+"video_checks": "off"
 },
 "final_versions": [],
 "versions_missing": [],
@@ -4948,7 +4950,8 @@
 "voice_style": "expressive",
 "voice_model": "",
 "voice_volume": 100.0,
-"loudness": "off"
+"loudness": "off",
+"video_checks": "off"
 },
 "final_versions": [],
 "versions_missing": [],
@@ -5629,7 +5632,8 @@
 "voice_style": "expressive",
 "voice_model": "",
 "voice_volume": 100.0,
-"loudness": "off"
+"loudness": "off",
+"video_checks": "off"
 },
 "final_versions": [],
 "versions_missing": [],
@@ -6043,7 +6047,8 @@
 "voice_style": "expressive",
 "voice_model": "",
 "voice_volume": 100.0,
-"loudness": "off"
+"loudness": "off",
+"video_checks": "off"
 },
 "final_versions": [],
 "versions_missing": [],
@@ -6102,7 +6107,7 @@
 {
 "id": "setup.colour",
 "where": "setup → colour",
-"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, sound): left out.",
+"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, sound): left out.",
 "choices": [],
 "chosen": "ok"
 },
@@ -6998,7 +7003,8 @@
 "voice_style": "expressive",
 "voice_model": "",
 "voice_volume": 100.0,
-"loudness": "off"
+"loudness": "off",
+"video_checks": "off"
 },
 "final_versions": [],
 "versions_missing": [],
@@ -8809,7 +8815,8 @@
 "voice_style": "expressive",
 "voice_model": "",
 "voice_volume": 100.0,
-"loudness": "off"
+"loudness": "off",
+"video_checks": "off"
 },
 "final_versions": [],
 "versions_missing": [],
@@ -8881,7 +8888,8 @@
 "voice_style": "expressive",
 "voice_model": "",
 "voice_volume": 100.0,
-"loudness": "off"
+"loudness": "off",
+"video_checks": "off"
 },
 "final_versions": [],
 "versions_missing": [],
@@ -8921,7 +8929,8 @@
 "voice_style": "expressive",
 "voice_model": "",
 "voice_volume": 100.0,
-"loudness": "off"
+"loudness": "off",
+"video_checks": "off"
 },
 "final_versions": [],
 "versions_missing": [],

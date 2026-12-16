@@ -56,6 +56,8 @@ public final class Api {
             }
             Resp bq = BuildRoutes.route(q);   // the build queue: answered while a build runs
             if (bq != null) return bq;
+            Resp fc = FinishedCheckRoutes.route(q);   // the compiled video's checks: ffmpeg reads the whole video, so outside the lock
+            if (fc != null) return fc;
             // the installed open APIs (free online libraries): searches and saves wait on the site, so outside the lock
             Resp oa = AddOns.openApi(q);
             if (oa != null) return oa;

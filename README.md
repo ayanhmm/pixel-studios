@@ -38,7 +38,7 @@ The full guide is in [docs/guide/](docs/guide/). The studio shows all of it in t
 - [Catalog: videos, 3D and characters](docs/guide/05c-catalog-videos-3d-characters.md): moving backgrounds, 3D objects, rigged SVG characters, and how to draw their mouth shapes for lip sync.
 - [Catalog: movements and downloads](docs/guide/05d-catalog-movements-downloads.md): things that move; where downloads go.
 - [AI Scripts and Auto-pilot](docs/guide/06-ai-scripts-and-auto-pilot.md): scripts from AI agents; chatting with a model that makes things.
-- [Project defaults, editing and sound](docs/guide/07-video-settings.md): defaults, editing, scheduling, thumbnails, scene voices, music.
+- [Project defaults, editing and sound](docs/guide/07-video-settings.md): defaults, editing, scheduling, thumbnails, scene voices, music, checking the finished video.
 - [Local models](docs/guide/08-local-models.md): tools and models on your own Mac, step by step (the locally hosted models add-on; its full chapter is `user-additional-features/locally hosted models/guide/08-local-models.md`).
 - [Openverse, captions and hashtags](docs/guide/09-openverse-captions-hashtags.md).
 - [Your instructions and the Idea Board](docs/guide/10-instructions-and-ideas.md): rules for AI agents, creation styles, ideas.
