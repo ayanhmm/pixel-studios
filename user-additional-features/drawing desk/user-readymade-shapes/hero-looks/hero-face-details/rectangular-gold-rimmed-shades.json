@@ -1,0 +1,6 @@
+{
+  "name": "Rectangular gold-rimmed shades",
+  "description": "Rectangular sunglasses with thin gold rims.",
+  "order": 20,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"40 60 120 96\"><g data-desk-layer=\"face\"><g><rect x=\"68\" y=\"85\" width=\"26\" height=\"14\" rx=\"2.5\" fill=\"#121418\" stroke=\"#c9a23c\" stroke-width=\"1.8\"/><rect x=\"106\" y=\"85\" width=\"26\" height=\"14\" rx=\"2.5\" fill=\"#121418\" stroke=\"#c9a23c\" stroke-width=\"1.8\"/><path d=\"M94 89 Q100 86 106 89 M68 88 L55 86 M132 88 L145 86\" stroke=\"#c9a23c\" stroke-width=\"1.6\" fill=\"none\"/><path d=\"M73 89 L79 89 M111 89 L117 89\" stroke=\"#4a4f58\" stroke-width=\"2\" stroke-linecap=\"round\"/></g></g></svg>"
+}

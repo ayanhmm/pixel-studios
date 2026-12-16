@@ -1,0 +1,6 @@
+{
+  "name": "Light bulb",
+  "description": "A glowing light bulb, the sign of an idea.",
+  "order": 90,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><circle cx=\"100\" cy=\"82\" r=\"52\" fill=\"#fff1a8\"/><path d=\"M72 112 Q78 134 80 150 H120 Q122 134 128 112Z\" fill=\"#fff1a8\"/><rect x=\"80\" y=\"150\" width=\"40\" height=\"30\" rx=\"6\" fill=\"#9aa3b2\"/></g>\n</svg>\n"
+}

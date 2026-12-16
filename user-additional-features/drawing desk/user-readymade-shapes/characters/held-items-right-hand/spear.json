@@ -1,0 +1,6 @@
+{
+  "name": "Spear",
+  "description": "A long spear with a pointed metal tip, for a hunter or soldier; held in the character's right hand.",
+  "order": 50,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"55 70 190 220\">\n  <g data-desk-layer=\"held\"><g transform=\"translate(145.5 256) rotate(0)\"><rect x=\"-2.5\" y=\"-150\" width=\"5\" height=\"240\" rx=\"2.5\" fill=\"#8b5a2b\"/><path d=\"M0 -186 L8 -150 L-8 -150 Z\" fill=\"#cfd6dd\" stroke=\"#5f6a75\" stroke-width=\"1.2\"/><rect x=\"-4\" y=\"-152\" width=\"8\" height=\"5\" fill=\"#d4a62a\"/></g></g>\n</svg>\n"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Hills",
+  "description": "Gentle rolling green hills far away along the horizon.",
+  "order": 20,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 260 540 520\">\n  <g data-desk-layer=\"far\"><path d=\"M-20 650 Q120 520 270 610 T560 600 V720 H-20Z\" fill=\"#7fae6a\"/><path d=\"M-20 700 Q200 600 380 680 T560 660 V760 H-20Z\" fill=\"#5f9455\"/></g>\n</svg>\n"
+}

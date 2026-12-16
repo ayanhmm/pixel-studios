@@ -1,0 +1,6 @@
+{
+  "name": "Long middle-parted hair",
+  "description": "Long hair parted in the middle and falling to the shoulders.",
+  "order": 20,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"40 30 125 130\"><g data-desk-layer=\"hair-back\"><path d=\"M52 92 Q50 40 100 38 Q150 40 148 92 L150 150 Q132 158 124 140 L76 140 Q68 158 50 150 Z\" fill=\"#1d1716\" stroke=\"#3a2530\" stroke-width=\"2.4\"/></g><g data-desk-layer=\"head\"><path d=\"M54 100 Q50 44 100 40 Q150 44 146 100 Q140 72 124 60 Q110 66 100 52 Q90 66 76 60 Q60 72 54 100 Z\" fill=\"#1d1716\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M100 44 L100 54\" stroke=\"#3b302c\" stroke-width=\"2\"/></g></svg>"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Bald on top",
+  "description": "Hair only around the sides and back, bald on top, for an older character.",
+  "order": 100,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"head\"><path d=\"M54 100 Q52 74 64 64 Q60 84 62 104Z M146 100 Q148 74 136 64 Q140 84 138 104Z\" fill=\"#e6e6e6\"/></g>\n</svg>\n"
+}

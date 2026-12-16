@@ -1,0 +1,6 @@
+{
+  "name": "Front bird wing (right, spread)",
+  "description": "The right wing of a bird seen from the front, spread wide as if flying.",
+  "order": 50,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\"><g data-desk-layer=\"\"><g transform=\"matrix(-1 0 0 1 200 0)\"><path d=\"M86 88 Q60 74 26 84 Q40 92 34 104 Q46 102 54 110 Q62 108 66 116 Q76 110 86 104 Z\" fill=\"#6e4422\" stroke=\"#15121a\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/></g></g></svg>"
+}

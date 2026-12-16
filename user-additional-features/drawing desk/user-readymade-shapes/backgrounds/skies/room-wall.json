@@ -1,0 +1,6 @@
+{
+  "name": "Room wall",
+  "description": "A plain beige indoor wall that fills the background, for scenes inside a house or office.",
+  "order": 40,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\">\n  <g data-desk-layer=\"sky\"><rect width=\"540\" height=\"960\" fill=\"#efe3c8\"/><rect y=\"690\" width=\"540\" height=\"14\" fill=\"#c8b48e\"/></g>\n</svg>\n"
+}

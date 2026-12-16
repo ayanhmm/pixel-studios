@@ -1,0 +1,6 @@
+{
+  "name": "Ball",
+  "description": "A round bouncy ball with a stripe, a toy or sports ball.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><circle cx=\"100\" cy=\"100\" r=\"70\" fill=\"#f05a4a\"/><path d=\"M30 100 Q100 60 170 100 M100 30 Q70 100 100 170\" stroke=\"#fff\" stroke-width=\"8\" fill=\"none\"/></g>\n</svg>\n"
+}

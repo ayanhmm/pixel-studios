@@ -1,0 +1,6 @@
+{
+  "name": "Happy",
+  "description": "Two eyes closed in smiling arcs, for a laughing or content character.",
+  "order": 40,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"66 76 68 36\">\n  <g data-desk-layer=\"eyes\"><path d=\"M76 98 Q83 88 90 98 M110 98 Q117 88 124 98\" stroke=\"#2b1d14\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+}

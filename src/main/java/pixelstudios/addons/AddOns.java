@@ -198,11 +198,14 @@ public final class AddOns {
     public interface Meaning {
         /** Whether an embedder is chosen, so searches can be by meaning. */
         boolean ready();
-        /** The items closest in meaning to the words, best first: [{id, kind (images | audio | videos), score 0–1}]. Items
+        /** The items closest in meaning to the words, best first: [{id, kind (a source id: images, audio, videos or another the owner chose to index), score 0–1}]. Items
          *  changed since they were read are read again first (only those). */
         List<Map<String, Object>> nearest(String words, List<String> kinds, int most) throws IOException;
         /** The score from which a match is close enough to use as it is, rather than make a near copy. */
         default double close() { return 0.75; }
+        /** (2026-12-16) The sources (ids, {@link IndexSource}) the owner chose to index; a search of any other source is
+         *  by words. An older add-on indexes the Catalog's three lists. */
+        default List<String> indexed() { return List.of("images", "audio", "videos"); }
     }
 
     /** What a missing semantic search add-on says. */
@@ -210,6 +213,22 @@ public final class AddOns {
 
     /** The installed semantic search add-on, or null. */
     public static Meaning meaning() { return as("semantic-search", Meaning.class); }
+
+    /** (2026-12-16, owner) An add-on whose own things can be searched and indexed (the drawing desk's ready-made shapes):
+     *  its server class offers them as sources. The studio lists them beside its own ({@code search.SearchSources}). */
+    public interface Indexable {
+        /** Its kinds of things to search; each source's id is unique in the studio. */
+        List<IndexSource> indexSources();
+    }
+
+    /** The sources the installed add-ons offer, in add-on order; one that fails to answer is left out. */
+    public static List<IndexSource> addOnSources() {
+        List<IndexSource> out = new ArrayList<>();
+        for (AddOn a : ON.values())
+            if (a.problem() == null && a.server() instanceof Indexable ix)
+                try { out.addAll(ix.indexSources()); } catch (RuntimeException e) { System.err.println("Add-on " + a.id() + ": its search sources: " + e.getMessage()); }
+        return out;
+    }
 
     /** The locally hosted models add-on's (user-additional-features/locally hosted models/, 2026-12-13): the models on
      *  this Mac, started, stopped and asked by role. The studio reaches it only through {@link pixelstudios.ai.Models};

@@ -15,6 +15,10 @@ public interface ShapeLibraryService {
     /** ?pack=…&category=…&names=a|b → {shapes, missing}. */
     Resp shapes(Map<String, String> query);
 
+    /** (2026-12-16) Every shape without its SVG, for search: [{pack, pack_name, for, category, name, description?}], from the
+     *  packs' indexes. */
+    java.util.List<Map<String, Object>> shapeList() throws IOException;
+
     /** The pieces named put together into a character, a scene or an object, and saved unless save is false. */
     Resp compose(Map<String, Object> body) throws IOException;
 }

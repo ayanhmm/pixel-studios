@@ -1,0 +1,6 @@
+{
+  "name": "Front bird tail (fan)",
+  "description": "A bird's tail spread like a fan behind the body, seen from the front.",
+  "order": 30,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\"><g data-desk-layer=\"\"><path d=\"M92 124 L84 162 L100 152 L116 162 L108 124 Z\" fill=\"#6f4a2a\" stroke=\"#15121a\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/></g></svg>"
+}

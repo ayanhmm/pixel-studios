@@ -1,0 +1,6 @@
+{
+  "name": "Dress",
+  "description": "A body in a simple dress, flaring out below the waist.",
+  "order": 30,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 136 128 180\">\n  <g data-desk-layer=\"body\"><path d=\"M66 152 Q100 140 134 152 L156 300 Q100 314 44 300Z\" fill=\"#e05a8a\"/><path d=\"M66 200 H134\" stroke=\"#fff\" stroke-width=\"4\" opacity=\".6\"/></g>\n</svg>\n"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Fence",
+  "description": "A wooden picket fence running across the front of the scene.",
+  "order": 30,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 780 540 180\">\n  <g data-desk-layer=\"front\"><g fill=\"#d9b98a\"><path d=\"M8 960 V840 L22 824 L36 840 V960Z\"/><path d=\"M64 960 V840 L78 824 L92 840 V960Z\"/><path d=\"M120 960 V840 L134 824 L148 840 V960Z\"/><path d=\"M176 960 V840 L190 824 L204 840 V960Z\"/><path d=\"M232 960 V840 L246 824 L260 840 V960Z\"/><path d=\"M288 960 V840 L302 824 L316 840 V960Z\"/><path d=\"M344 960 V840 L358 824 L372 840 V960Z\"/><path d=\"M400 960 V840 L414 824 L428 840 V960Z\"/><path d=\"M456 960 V840 L470 824 L484 840 V960Z\"/><path d=\"M512 960 V840 L526 824 L540 840 V960Z\"/><rect y=\"870\" width=\"540\" height=\"12\"/><rect y=\"920\" width=\"540\" height=\"12\"/></g></g>\n</svg>\n"
+}

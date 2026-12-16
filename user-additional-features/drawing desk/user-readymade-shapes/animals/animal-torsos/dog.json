@@ -1,0 +1,7 @@
+{
+  "name": "Dog",
+  "description": "A dog's body: a friendly brown dog, seen from the side.",
+  "order": 60,
+  "own_view": true,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"43 55.4 110 110\">\n  <g data-desk-layer=\"\"><g transform=\"translate(0 25) scale(0.8333)\"><path d=\"M58 96 C55 82 72 79 96 81 C120 83 140 78 156 78 C172 79 180 93 177 107 C174 120 163 127 150 127 C132 127 119 116 104 112 C92 110 82 119 70 117 C60 114 58 105 58 96 Z\" fill=\"#dca46a\" stroke=\"#3a2530\" stroke-width=\"2.4\" stroke-linejoin=\"round\" /><path d=\"M94 83.5 C112 83 130 82 150 79.6 C140 87 116 89 94 89 Z\" fill=\"#bd844c\" opacity=\".55\" /><path d=\"M168 92 C177 99 178 112 171 121 C167 125 162 127 158 126 C163 115 167 104 168 92 Z\" fill=\"#f6dfb8\" /><path d=\"M108 113 C120 117 130 124 146 126\" fill=\"none\" stroke=\"#f6dfb8\" stroke-width=\"3\" stroke-linecap=\"round\" /></g></g>\n</svg>\n"
+}

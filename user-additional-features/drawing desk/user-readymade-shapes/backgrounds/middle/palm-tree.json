@@ -1,0 +1,6 @@
+{
+  "name": "Palm tree",
+  "description": "A tall palm tree with a curved trunk and long fronds, for a beach or tropical place.",
+  "order": 50,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 420 420 320\">\n  <g data-desk-layer=\"middle\"><path d=\"M300 700 Q290 600 320 500\" stroke=\"#8a5a32\" stroke-width=\"16\" fill=\"none\"/><g fill=\"#3f8a4a\"><ellipse cx=\"320\" cy=\"500\" rx=\"70\" ry=\"16\" transform=\"rotate(-60 320 500) translate(50 0)\"/><ellipse cx=\"320\" cy=\"500\" rx=\"70\" ry=\"16\" transform=\"rotate(-20 320 500) translate(50 0)\"/><ellipse cx=\"320\" cy=\"500\" rx=\"70\" ry=\"16\" transform=\"rotate(20 320 500) translate(50 0)\"/><ellipse cx=\"320\" cy=\"500\" rx=\"70\" ry=\"16\" transform=\"rotate(60 320 500) translate(50 0)\"/><ellipse cx=\"320\" cy=\"500\" rx=\"70\" ry=\"16\" transform=\"rotate(100 320 500) translate(50 0)\"/></g></g>\n</svg>\n"
+}

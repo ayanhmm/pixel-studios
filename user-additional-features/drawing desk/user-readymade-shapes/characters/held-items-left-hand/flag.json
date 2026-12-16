@@ -1,0 +1,6 @@
+{
+  "name": "Flag",
+  "description": "A flag on a pole, for a parade, a team or a victory; held in the character's left hand.",
+  "order": 60,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-45 70 190 220\">\n  <g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) rotate(0) scale(-1 1)\"><rect x=\"-2.5\" y=\"-160\" width=\"5\" height=\"200\" rx=\"2.5\" fill=\"#6b4a2a\"/><path d=\"M2 -158 L70 -146 L2 -118 Z\" fill=\"#e8742c\" stroke=\"#a5481a\" stroke-width=\"1.4\"/><circle cx=\"0\" cy=\"-162\" r=\"4\" fill=\"#d4a62a\"/></g></g>\n</svg>\n"
+}

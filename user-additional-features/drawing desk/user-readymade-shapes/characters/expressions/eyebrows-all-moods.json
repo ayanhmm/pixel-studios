@@ -1,0 +1,6 @@
+{
+  "name": "Eyebrows: all moods",
+  "description": "Eyebrows for every mood in one piece (rest, raised, angry, worried), each on its own layer, so a movement can change the mood.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 60 80 90\">\n  <g data-desk-layer=\"brows-rest\"><path d=\"M74 80 Q83 75 92 80 M108 80 Q117 75 126 80\" stroke=\"#1d1410\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n  <g data-desk-layer=\"brows-raised\"><path d=\"M74 73 Q83 66 92 72 M108 72 Q117 66 126 73\" stroke=\"#1d1410\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n  <g data-desk-layer=\"brows-angry\"><path d=\"M74 76 L92 83 M108 83 L126 76\" stroke=\"#1d1410\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n  <g data-desk-layer=\"brows-worried\"><path d=\"M74 81 L92 74 M108 74 L126 81\" stroke=\"#1d1410\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+}

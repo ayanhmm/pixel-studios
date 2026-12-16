@@ -1,0 +1,7 @@
+{
+  "name": "Parrot",
+  "description": "A parrot's body: bright green, seen from the side.",
+  "order": 30,
+  "own_view": true,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"75 63.9 84 84\">\n  <g data-desk-layer=\"\"><g><path d=\"M80 104 Q86 86 116 85 Q140 84 150 92 L154 104 Q140 120 112 120 Q88 118 80 104 Z\" fill=\"#3fb24a\" stroke=\"#10261a\" stroke-width=\"2.4\" stroke-linejoin=\"round\" /><path d=\"M90 114 Q112 122 140 114 Q148 108 152 102 Q136 108 112 110 Q98 112 90 114 Z\" fill=\"#8fdc6a\" /><path d=\"M106 120 L104 127 M112 120 L112 127\" stroke=\"#10261a\" stroke-width=\"2.2\" stroke-linecap=\"round\" /></g></g>\n</svg>\n"
+}

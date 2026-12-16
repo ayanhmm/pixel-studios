@@ -1,0 +1,6 @@
+{
+  "name": "Tree",
+  "description": "A leafy green tree with a brown trunk, standing in the middle distance.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 420 420 320\">\n  <g data-desk-layer=\"middle\"><rect x=\"250\" y=\"560\" width=\"26\" height=\"150\" rx=\"6\" fill=\"#7a4b2a\"/><circle cx=\"263\" cy=\"520\" r=\"70\" fill=\"#3f8a4a\"/><circle cx=\"215\" cy=\"560\" r=\"44\" fill=\"#4f9d58\"/><circle cx=\"312\" cy=\"556\" r=\"46\" fill=\"#4f9d58\"/></g>\n</svg>\n"
+}

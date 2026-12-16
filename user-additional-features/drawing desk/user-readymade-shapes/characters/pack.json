@@ -1,0 +1,75 @@
+{
+  "name": "Characters pack",
+  "for": [
+    "character"
+  ],
+  "order": 1,
+  "note": "Ready-made shapes for the drawing desk: one pack, one folder: pack.json lists its categories, and each category's folder holds one file per shape. Each shape's svg is a whole SVG whose groups say which layer they go on (data-desk-layer; empty = the layer you're on); {ID} in a shape is replaced by a fresh id each time it's added.",
+  "categories": [
+    {
+      "name": "Faces",
+      "viewBox": "30 30 140 130",
+      "folder": "faces"
+    },
+    {
+      "name": "Hair",
+      "viewBox": "30 20 140 150",
+      "folder": "hair"
+    },
+    {
+      "name": "Eyes",
+      "viewBox": "66 76 68 36",
+      "folder": "eyes"
+    },
+    {
+      "name": "Mouths (closed)",
+      "viewBox": "80 106 40 28",
+      "folder": "mouths-closed"
+    },
+    {
+      "name": "Mouths (open, talking)",
+      "viewBox": "80 106 40 28",
+      "folder": "mouths-open-talking"
+    },
+    {
+      "name": "Mouth shapes",
+      "viewBox": "86 108 28 28",
+      "folder": "mouth-shapes"
+    },
+    {
+      "name": "Expressions",
+      "viewBox": "60 60 80 90",
+      "folder": "expressions"
+    },
+    {
+      "name": "Face details",
+      "viewBox": "50 60 100 96",
+      "folder": "face-details"
+    },
+    {
+      "name": "Bodies",
+      "viewBox": "36 136 128 180",
+      "folder": "bodies"
+    },
+    {
+      "name": "Arms (both)",
+      "viewBox": "36 146 128 126",
+      "folder": "arms-both"
+    },
+    {
+      "name": "Legs (both)",
+      "viewBox": "60 240 80 146",
+      "folder": "legs-both"
+    },
+    {
+      "name": "Held items (right hand)",
+      "viewBox": "55 70 190 220",
+      "folder": "held-items-right-hand"
+    },
+    {
+      "name": "Held items (left hand)",
+      "viewBox": "-45 70 190 220",
+      "folder": "held-items-left-hand"
+    }
+  ]
+}

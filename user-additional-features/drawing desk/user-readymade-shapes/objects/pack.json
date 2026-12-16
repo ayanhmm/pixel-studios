@@ -1,0 +1,20 @@
+{
+  "name": "Objects pack",
+  "for": [
+    "object"
+  ],
+  "order": 1,
+  "note": "Ready-made shapes for the drawing desk: one pack, one folder: pack.json lists its categories, and each category's folder holds one file per shape. Each shape's svg is a whole SVG whose groups say which layer they go on (data-desk-layer; empty = the layer you're on); {ID} in a shape is replaced by a fresh id each time it's added.",
+  "categories": [
+    {
+      "name": "Shapes",
+      "viewBox": "0 0 200 200",
+      "folder": "shapes"
+    },
+    {
+      "name": "Things",
+      "viewBox": "0 0 200 200",
+      "folder": "things"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Sea",
+  "description": "Blue sea with small waves along the bottom of the scene.",
+  "order": 30,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 600 540 360\">\n  <g data-desk-layer=\"ground\"><rect y=\"620\" width=\"540\" height=\"340\" fill=\"#1f4f86\"/><g stroke=\"#8ec0f0\" stroke-width=\"3\" fill=\"none\" opacity=\".5\"><path d=\"M0 650 q16 -8 32 0\"/><path d=\"M83 687 q16 -8 32 0\"/><path d=\"M166 724 q16 -8 32 0\"/><path d=\"M249 761 q16 -8 32 0\"/><path d=\"M332 798 q16 -8 32 0\"/><path d=\"M415 835 q16 -8 32 0\"/><path d=\"M498 872 q16 -8 32 0\"/><path d=\"M81 909 q16 -8 32 0\"/><path d=\"M164 656 q16 -8 32 0\"/><path d=\"M247 693 q16 -8 32 0\"/><path d=\"M330 730 q16 -8 32 0\"/><path d=\"M413 767 q16 -8 32 0\"/><path d=\"M496 804 q16 -8 32 0\"/><path d=\"M79 841 q16 -8 32 0\"/></g></g>\n</svg>\n"
+}

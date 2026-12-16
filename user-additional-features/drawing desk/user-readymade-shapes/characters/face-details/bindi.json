@@ -1,0 +1,6 @@
+{
+  "name": "Bindi",
+  "description": "A red bindi dot on the forehead between the eyebrows.",
+  "order": 90,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><circle cx=\"100\" cy=\"74\" r=\"3\" fill=\"#d8443c\"/></g>\n</svg>\n"
+}

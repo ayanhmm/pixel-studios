@@ -1,0 +1,6 @@
+{
+  "name": "B: teeth together (K, S, T, EE)",
+  "description": "Lip-sync mouth B: a little open with the teeth together, for K, S, T and EE.",
+  "order": 30,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"86 108 28 28\">\n  <g data-desk-layer=\"mouth-b\"><path d=\"M90 121 Q95 116.6 100 116.6 Q105 116.6 110 121 Q105 125.6 100 125.6 Q95 125.6 90 121Z\" fill=\"#ffffff\" stroke=\"#2b1d14\" stroke-width=\"2.1\" stroke-linejoin=\"round\"/><path d=\"M90.6 121.1 L109.4 121.1\" fill=\"none\" stroke=\"#2b1d14\" stroke-width=\"1.05\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+}

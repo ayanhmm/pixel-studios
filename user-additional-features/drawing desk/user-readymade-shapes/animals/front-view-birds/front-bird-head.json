@@ -1,0 +1,6 @@
+{
+  "name": "Front bird head",
+  "description": "A bird's head seen from the front, with two eyes and a small beak in the middle.",
+  "order": 20,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\"><g data-desk-layer=\"\"><circle cx=\"100\" cy=\"74\" r=\"12.5\" fill=\"#9a6233\" stroke=\"#15121a\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><path d=\"M96 80 L104 80 L100 88 Z\" fill=\"#d9a04a\" stroke=\"#15121a\" stroke-width=\"1.2\"/><circle cx=\"95\" cy=\"72\" r=\"2.2\" fill=\"#15121a\"/><circle cx=\"105\" cy=\"72\" r=\"2.2\" fill=\"#15121a\"/></g></svg>"
+}

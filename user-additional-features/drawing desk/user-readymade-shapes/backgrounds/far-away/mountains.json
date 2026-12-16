@@ -1,0 +1,6 @@
+{
+  "name": "Mountains",
+  "description": "A row of distant blue-grey mountains with snowy tops along the horizon.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 260 540 520\">\n  <g data-desk-layer=\"far\"><path d=\"M-20 640 L120 380 L220 520 L330 330 L460 560 L560 440 V700 H-20Z\" fill=\"#6c6a9c\"/><path d=\"M120 380 L150 436 L132 430 L110 446 L96 424Z M330 330 L366 396 L344 386 L322 404 L304 382Z\" fill=\"#fff\"/></g>\n</svg>\n"
+}

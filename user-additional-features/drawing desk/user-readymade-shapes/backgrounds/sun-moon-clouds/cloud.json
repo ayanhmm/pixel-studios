@@ -1,0 +1,6 @@
+{
+  "name": "Cloud",
+  "description": "A soft white fluffy cloud floating in the sky.",
+  "order": 30,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 100 540 400\">\n  <g data-desk-layer=\"sky\"><g fill=\"#fff\" opacity=\".9\"><ellipse cx=\"260\" cy=\"300\" rx=\"80\" ry=\"34\"/><ellipse cx=\"220\" cy=\"284\" rx=\"46\" ry=\"34\"/><ellipse cx=\"300\" cy=\"278\" rx=\"52\" ry=\"40\"/></g></g>\n</svg>\n"
+}

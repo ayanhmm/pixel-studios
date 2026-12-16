@@ -1,0 +1,6 @@
+{
+  "name": "Torch (fire)",
+  "description": "A burning wooden torch, for a cave, a night march or an old castle; held in the character's left hand.",
+  "order": 90,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-45 70 190 220\">\n  <g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) rotate(0) scale(-1 1)\"><rect x=\"-4\" y=\"-40\" width=\"8\" height=\"70\" rx=\"3\" fill=\"#6b4a2a\"/><path d=\"M-9 -40 Q-12 -62 0 -82 Q4 -66 10 -60 Q12 -48 9 -40Z\" fill=\"#ff8c1a\"/><path d=\"M-4 -42 Q-5 -56 1 -68 Q4 -56 5 -42Z\" fill=\"#ffd84d\"/></g></g>\n</svg>\n"
+}

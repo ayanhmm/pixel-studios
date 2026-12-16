@@ -1,0 +1,6 @@
+{
+  "name": "Arrow",
+  "description": "A thick arrow pointing right, to point at something or show direction.",
+  "order": 70,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><path d=\"M24 86 H120 V54 L176 100 L120 146 V114 H24Z\" fill=\"#d8443c\"/></g>\n</svg>\n"
+}

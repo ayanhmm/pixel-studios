@@ -1,0 +1,6 @@
+{
+  "name": "Swept hair with quiff",
+  "description": "Thick hair swept back with a high quiff in front, a classic film-hero hairstyle.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"40 30 125 130\"><g data-desk-layer=\"head\"><path d=\"M56 86 Q52 46 92 40 Q132 34 146 70 Q150 84 144 92 Q140 70 118 62 Q96 70 72 66 Q62 74 60 96 Z\" fill=\"#1d1716\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M70 52 Q100 34 136 52\" stroke=\"#3b302c\" stroke-width=\"2\" fill=\"none\"/></g></svg>"
+}

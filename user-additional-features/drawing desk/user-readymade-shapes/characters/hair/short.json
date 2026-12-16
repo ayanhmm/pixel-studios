@@ -1,0 +1,6 @@
+{
+  "name": "Short",
+  "description": "Short, neat dark hair that hugs the top of the head.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"head\"><path d=\"M54 94 Q50 38 100 38 Q150 38 146 94 Q138 60 104 58 Q84 70 60 66 Q56 78 54 94Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Kite",
+  "description": "A kite's (bird of prey) tail: brown and forked, seen from the side.",
+  "order": 50,
+  "own_view": true,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"1 63 92 92\">\n  <g data-desk-layer=\"\"><g><g><path d=\"M88 99 L6 94 L24 107 L8 124 L88 114 Z\" fill=\"#5e3f27\" stroke=\"#1c120b\" stroke-width=\"2.4\" stroke-linejoin=\"round\" /><path d=\"M84 103 L18 97 M84 110 L20 120 M84 106.5 L28 107\" stroke=\"#3a2516\" stroke-width=\"1.5\" /><path d=\"M66 100 L66 114 M46 98 L46 116\" stroke=\"#3a2516\" stroke-width=\"1.2\" opacity=\".6\" /></g></g></g>\n</svg>\n"
+}

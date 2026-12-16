@@ -1,0 +1,6 @@
+{
+  "name": "Front animal body (broad chest)",
+  "description": "The body of a four-legged animal seen from the front, with a broad chest; for a dog, cow, goat or cat facing the camera.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 180\"><g data-desk-layer=\"\"><path d=\"M72 74 Q120 60 168 74 Q176 98 166 118 Q120 128 74 118 Q64 98 72 74 Z\" fill=\"#f3a24f\" stroke=\"#3a2530\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/></g></svg>"
+}

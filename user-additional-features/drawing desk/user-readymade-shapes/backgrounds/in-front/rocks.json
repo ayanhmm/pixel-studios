@@ -1,0 +1,6 @@
+{
+  "name": "Rocks",
+  "description": "A few grey rocks and stones at the front of the scene.",
+  "order": 40,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 780 540 180\">\n  <g data-desk-layer=\"front\"><g fill=\"#8a8f98\"><path d=\"M30 960 Q40 880 110 890 Q170 900 170 960Z\"/><path d=\"M400 960 Q410 900 470 905 Q530 915 530 960Z\"/></g></g>\n</svg>\n"
+}

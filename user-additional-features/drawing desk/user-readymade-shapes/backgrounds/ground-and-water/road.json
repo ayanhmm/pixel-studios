@@ -1,0 +1,6 @@
+{
+  "name": "Road",
+  "description": "A grey road with lane markings running across the bottom of the scene.",
+  "order": 40,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 600 540 360\">\n  <g data-desk-layer=\"ground\"><rect y=\"700\" width=\"540\" height=\"60\" fill=\"#b8b3aa\"/><rect y=\"760\" width=\"540\" height=\"200\" fill=\"#4a4d55\"/><g fill=\"#f2e6b8\"><rect x=\"10\" y=\"852\" width=\"60\" height=\"10\" rx=\"3\"/><rect x=\"130\" y=\"852\" width=\"60\" height=\"10\" rx=\"3\"/><rect x=\"250\" y=\"852\" width=\"60\" height=\"10\" rx=\"3\"/><rect x=\"370\" y=\"852\" width=\"60\" height=\"10\" rx=\"3\"/><rect x=\"490\" y=\"852\" width=\"60\" height=\"10\" rx=\"3\"/></g></g>\n</svg>\n"
+}

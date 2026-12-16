@@ -1,0 +1,7 @@
+{
+  "name": "Cat",
+  "description": "A cat's body: an orange tabby, seen from the side.",
+  "order": 90,
+  "own_view": true,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"54.9 74.4 93.1 93.1\">\n  <g data-desk-layer=\"\"><g transform=\"translate(0 25) scale(0.8333)\"><path d=\"M72 114 C70 99 86 93 104 95 C126 97 146 97 158 101 C170 105 174 117 170 127 C166 135 156 137 146 135 C128 135 112 133 96 133 C82 133 74 126 72 114 Z\" fill=\"#f3a24f\" stroke=\"#3a2530\" stroke-width=\"2.4\" stroke-linejoin=\"round\" /><path d=\"M100 96 C100 102 98 106 95 109 M112 96.4 C113 103 111 108 108 112 M124 97 C125 103 124 108 121 112 M136 97.6 C137 103 136 107 133 110\" fill=\"none\" stroke=\"#c96a2b\" stroke-width=\"2.6\" stroke-linecap=\"round\" /><path d=\"M112 132 C126 129 140 130 150 134 C140 136 124 135 112 133 Z\" fill=\"#fbe4c2\" /></g></g>\n</svg>\n"
+}

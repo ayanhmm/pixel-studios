@@ -1,0 +1,7 @@
+{
+  "name": "Crow",
+  "description": "A crow's tail: glossy black, seen from the side.",
+  "order": 10,
+  "own_view": true,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"25 75 60 60\">\n  <g data-desk-layer=\"\"><g><g><path d=\"M80 98 L34 92 Q26 104 34 118 L80 112 Z\" fill=\"#2a2832\" stroke=\"#15121a\" stroke-width=\"2.4\" stroke-linejoin=\"round\" /><path d=\"M76 102 L38 100 M76 108 L38 110\" stroke=\"#46434f\" stroke-width=\"1.6\" /></g></g></g>\n</svg>\n"
+}

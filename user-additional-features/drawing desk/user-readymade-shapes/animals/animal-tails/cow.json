@@ -1,0 +1,7 @@
+{
+  "name": "Cow",
+  "description": "A cow's tail: pale cream, long with a tuft at the end, seen from the side.",
+  "order": 70,
+  "own_view": true,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-12.3 80 83.4 83.4\">\n  <g data-desk-layer=\"\"><g transform=\"translate(0 25) scale(0.8333)\"><g><g><path d=\"M43 72 C35 80 31 100 32 138\" fill=\"none\" stroke=\"#3a2530\" stroke-width=\"8.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M43 72 C35 80 31 100 32 138\" fill=\"none\" stroke=\"#f4efe4\" stroke-width=\"3.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M32 134 C27 140 26 150 30 158 C32 161 35 161 36 157 C39 150 38 140 33 134 Z\" fill=\"#3b3238\" stroke=\"#3a2530\" stroke-width=\"2.4\" stroke-linejoin=\"round\" /><path d=\"M31 141 L30 152 M34 142 L34.5 153\" stroke=\"#5c5157\" stroke-width=\"1.2\" stroke-linecap=\"round\" /></g></g></g></g>\n</svg>\n"
+}

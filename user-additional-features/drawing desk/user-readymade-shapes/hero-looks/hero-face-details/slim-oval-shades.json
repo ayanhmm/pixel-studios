@@ -1,0 +1,6 @@
+{
+  "name": "Slim oval shades",
+  "description": "Slim oval sunglasses, a stylish villain or hero look.",
+  "order": 50,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"40 60 120 96\"><g data-desk-layer=\"face\"><g><ellipse cx=\"82\" cy=\"92\" rx=\"12\" ry=\"8\" fill=\"#2a1f24\" fill-opacity=\".9\" stroke=\"#9a9aa2\" stroke-width=\"1.6\"/><ellipse cx=\"118\" cy=\"92\" rx=\"12\" ry=\"8\" fill=\"#2a1f24\" fill-opacity=\".9\" stroke=\"#9a9aa2\" stroke-width=\"1.6\"/><path d=\"M94 91 Q100 88 106 91 M70 90 L56 87 M130 90 L144 87\" stroke=\"#9a9aa2\" stroke-width=\"1.6\" fill=\"none\"/><path d=\"M76 89 L80 88 M112 89 L116 88\" stroke=\"#77707a\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></g></g></svg>"
+}

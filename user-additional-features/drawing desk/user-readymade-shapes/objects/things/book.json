@@ -1,0 +1,6 @@
+{
+  "name": "Book",
+  "description": "A closed hardback book, for study, a story or a library.",
+  "order": 20,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><path d=\"M100 50 Q60 34 20 44 V160 Q60 150 100 166Z\" fill=\"#3f7fd9\"/><path d=\"M100 50 Q140 34 180 44 V160 Q140 150 100 166Z\" fill=\"#336bba\"/><path d=\"M100 54 Q64 40 28 50 V152 Q64 144 100 158Z\" fill=\"#fffaf0\"/><path d=\"M100 54 Q136 40 172 50 V152 Q136 144 100 158Z\" fill=\"#f6efdf\"/></g>\n</svg>\n"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Lathi (stick)",
+  "description": "A long bamboo lathi stick, for a guard, an elder or a village fighter; held in the character's left hand.",
+  "order": 30,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-45 70 190 220\">\n  <g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) rotate(-12) scale(-1 1)\"><rect x=\"-3.5\" y=\"-70\" width=\"7\" height=\"180\" rx=\"3.5\" fill=\"#8b5a2b\" stroke=\"#4a2c18\" stroke-width=\"1.2\"/><rect x=\"-4.5\" y=\"-6\" width=\"9\" height=\"12\" rx=\"2\" fill=\"#c9a05a\"/></g></g>\n</svg>\n"
+}

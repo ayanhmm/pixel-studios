@@ -1,0 +1,6 @@
+{
+  "name": "Star",
+  "description": "A five-pointed star, for a rating, a reward or a night sky.",
+  "order": 40,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><path d=\"M100 22 L120 76 L178 78 L132 114 L148 170 L100 138 L52 170 L68 114 L22 78 L80 76Z\" fill=\"#f2c14e\"/></g>\n</svg>\n"
+}

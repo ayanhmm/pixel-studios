@@ -41,22 +41,22 @@ final class AddonSwitchChecks {
         addOn(inner.resolve("user-accessible-functionalities").resolve("deep one"), "beta-deep", null);
         Text.write(dir.resolve("stray").resolve("server").resolve("x.txt"), "no addon.json: not an add-on");
 
-        eq(ids(dir, List.of(), List.of()), Set.of("alpha", "beta", "beta-inner", "beta-deep"), "nothing set: every add-on is on");
+        same(ids(dir, List.of(), List.of()), Set.of("alpha", "beta", "beta-inner", "beta-deep"), "nothing set: every add-on is on");
         // deny, at each level
-        eq(ids(dir, List.of(), List.of("alpha")), Set.of("beta", "beta-inner", "beta-deep"), "an outer add-on turned off");
-        eq(ids(dir, List.of(), List.of("beta")), Set.of("alpha"), "a turned-off parent takes everything inside it");
-        eq(ids(dir, List.of(), List.of("beta-inner")), Set.of("alpha", "beta"), "a held add-on turned off, with the one inside it");
-        eq(ids(dir, List.of(), List.of("beta-deep")), Set.of("alpha", "beta", "beta-inner"), "the deepest add-on turned off alone");
-        eq(ids(dir, List.of(), List.of("beta-*")), Set.of("alpha", "beta"), "a pattern");
-        eq(ids(dir, List.of(), List.of("*")), Set.of(), "deny * turns every add-on off");
+        same(ids(dir, List.of(), List.of("alpha")), Set.of("beta", "beta-inner", "beta-deep"), "an outer add-on turned off");
+        same(ids(dir, List.of(), List.of("beta")), Set.of("alpha"), "a turned-off parent takes everything inside it");
+        same(ids(dir, List.of(), List.of("beta-inner")), Set.of("alpha", "beta"), "a held add-on turned off, with the one inside it");
+        same(ids(dir, List.of(), List.of("beta-deep")), Set.of("alpha", "beta", "beta-inner"), "the deepest add-on turned off alone");
+        same(ids(dir, List.of(), List.of("beta-*")), Set.of("alpha", "beta"), "a pattern");
+        same(ids(dir, List.of(), List.of("*")), Set.of(), "deny * turns every add-on off");
         // allow: the whole chain must be allowed
-        eq(ids(dir, List.of("beta-deep"), List.of()), Set.of(), "allowing an inner one alone isn't enough");
-        eq(ids(dir, List.of("beta", "beta-deep"), List.of()), Set.of("beta"), "the chain is broken at beta-inner");
-        eq(ids(dir, List.of("beta", "beta-inner", "beta-deep"), List.of()), Set.of("beta", "beta-inner", "beta-deep"), "the whole chain allowed");
-        eq(ids(dir, List.of("beta*"), List.of()), Set.of("beta", "beta-inner", "beta-deep"), "a pattern allows the chain");
-        eq(ids(dir, List.of("alpha"), List.of()), Set.of("alpha"), "only alpha allowed");
+        same(ids(dir, List.of("beta-deep"), List.of()), Set.of(), "allowing an inner one alone isn't enough");
+        same(ids(dir, List.of("beta", "beta-deep"), List.of()), Set.of("beta"), "the chain is broken at beta-inner");
+        same(ids(dir, List.of("beta", "beta-inner", "beta-deep"), List.of()), Set.of("beta", "beta-inner", "beta-deep"), "the whole chain allowed");
+        same(ids(dir, List.of("beta*"), List.of()), Set.of("beta", "beta-inner", "beta-deep"), "a pattern allows the chain");
+        same(ids(dir, List.of("alpha"), List.of()), Set.of("alpha"), "only alpha allowed");
         // deny wins over allow
-        eq(ids(dir, List.of("*"), List.of("beta-inner")), Set.of("alpha", "beta"), "deny wins over allow");
+        same(ids(dir, List.of("*"), List.of("beta-inner")), Set.of("alpha", "beta"), "deny wins over allow");
     }
 
     /** The environment's lists replace server.json's; a bad entry is refused. */
@@ -97,6 +97,11 @@ final class AddonSwitchChecks {
 
     private static void addOn(Path folder, String id, String holds) {
         Text.write(folder.resolve("addon.json"), "{\"id\": \"" + id + "\", \"name\": \"" + id + "\"" + (holds == null ? "" : ", \"holds\": \"" + holds + "\"") + "}");
+    }
+
+    /** The add-ons on, whatever order the expected set was written in. */
+    private static void same(Set<String> actual, Set<String> expected, String why) {
+        check(actual.equals(expected), why, "expected " + new java.util.TreeSet<>(expected) + " but got " + actual);
     }
 
     private static Set<String> ids(Path dir, List<String> allow, List<String> deny) {

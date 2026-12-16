@@ -1,0 +1,6 @@
+{
+  "name": "Hoodie",
+  "description": "A body in a hooded sweatshirt, a relaxed young look.",
+  "order": 50,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 136 128 180\">\n  <g data-desk-layer=\"body\"><path d=\"M76 146 Q100 132 124 146 L120 160 Q100 152 80 160Z\" fill=\"#6a8f3a\"/><rect x=\"62\" y=\"150\" width=\"76\" height=\"110\" rx=\"24\" fill=\"#7aa344\"/><rect x=\"78\" y=\"214\" width=\"44\" height=\"22\" rx=\"8\" fill=\"#6a8f3a\"/></g>\n</svg>\n"
+}

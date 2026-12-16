@@ -1,0 +1,6 @@
+{
+  "name": "Gold aviator shades",
+  "description": "Aviator sunglasses with gold frames, a classic cop or pilot look.",
+  "order": 40,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"40 60 120 96\"><g data-desk-layer=\"face\"><g><path d=\"M64 86 Q64 82 70 82 L94 83 Q98 84 97 90 Q94 108 80 106 Q66 104 64 86 Z\" fill=\"#3d4a2e\" fill-opacity=\".92\" stroke=\"#c9a23c\" stroke-width=\"2\"/><path d=\"M136 86 Q136 82 130 82 L106 83 Q102 84 103 90 Q106 108 120 106 Q134 104 136 86 Z\" fill=\"#3d4a2e\" fill-opacity=\".92\" stroke=\"#c9a23c\" stroke-width=\"2\"/><path d=\"M97 85 Q100 83 103 85 M95 82 Q100 80 105 82 M64 85 L55 84 M136 85 L145 84\" stroke=\"#c9a23c\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M70 88 L78 93 M108 88 L116 93\" stroke=\"#a9b59a\" stroke-width=\"2\" stroke-linecap=\"round\"/></g></g></svg>"
+}

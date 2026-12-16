@@ -1,0 +1,6 @@
+{
+  "name": "Square",
+  "description": "A plain filled square, for a box, a sign or a background panel.",
+  "order": 20,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><rect x=\"35\" y=\"35\" width=\"130\" height=\"130\" rx=\"14\" fill=\"#3f7fd9\"/></g>\n</svg>\n"
+}

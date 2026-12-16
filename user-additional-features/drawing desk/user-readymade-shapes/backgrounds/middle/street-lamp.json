@@ -1,0 +1,6 @@
+{
+  "name": "Street lamp",
+  "description": "A tall street lamp on a post, for a road or a city at night.",
+  "order": 60,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 420 420 320\">\n  <g data-desk-layer=\"middle\"><rect x=\"96\" y=\"480\" width=\"10\" height=\"230\" fill=\"#3a3d44\"/><path d=\"M80 480 H122 L114 466 H88Z\" fill=\"#3a3d44\"/><circle cx=\"101\" cy=\"490\" r=\"12\" fill=\"#ffe9a8\"/></g>\n</svg>\n"
+}

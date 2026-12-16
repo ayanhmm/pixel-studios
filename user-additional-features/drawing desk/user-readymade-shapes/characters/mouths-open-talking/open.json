@@ -1,0 +1,6 @@
+{
+  "name": "Open",
+  "description": "An open mouth shown while a word is spoken; pairs with a closed mouth for simple lip sync.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"80 106 40 28\">\n  <g data-desk-layer=\"mouth-open\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g>\n</svg>\n"
+}

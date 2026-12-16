@@ -1,0 +1,6 @@
+{
+  "name": "Gift box",
+  "description": "A wrapped present with a ribbon and bow, for a birthday or festival.",
+  "order": 30,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><rect x=\"36\" y=\"80\" width=\"128\" height=\"94\" rx=\"6\" fill=\"#d8443c\"/><rect x=\"28\" y=\"62\" width=\"144\" height=\"26\" rx=\"5\" fill=\"#e85a4f\"/><rect x=\"92\" y=\"62\" width=\"16\" height=\"112\" fill=\"#f2c14e\"/><path d=\"M100 62 Q70 30 60 50 Q58 62 100 62 Q142 62 140 50 Q130 30 100 62Z\" fill=\"#f2c14e\"/></g>\n</svg>\n"
+}

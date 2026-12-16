@@ -1,0 +1,6 @@
+{
+  "name": "Kurta",
+  "description": "A body in a long Indian kurta tunic, for a traditional or festive look.",
+  "order": 20,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 136 128 180\">\n  <g data-desk-layer=\"body\"><rect x=\"62\" y=\"148\" width=\"76\" height=\"160\" rx=\"24\" fill=\"#f2b632\"/><path d=\"M84 150 L100 166 L116 150\" stroke=\"#d8443c\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Braid",
+  "description": "Long hair in a single plait hanging over one shoulder.",
+  "order": 60,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"hair-back\"><path d=\"M52 96 Q48 32 100 36 Q152 32 148 96 L150 150 Q100 160 50 150 Z\" fill=\"#1d1410\"/><g fill=\"#1d1410\"><ellipse cx=\"146\" cy=\"150\" rx=\"11\" ry=\"12\"/><ellipse cx=\"144\" cy=\"170\" rx=\"11\" ry=\"12\"/><ellipse cx=\"143\" cy=\"190\" rx=\"11\" ry=\"12\"/><ellipse cx=\"143\" cy=\"210\" rx=\"11\" ry=\"12\"/><ellipse cx=\"144\" cy=\"230\" rx=\"11\" ry=\"12\"/></g><rect x=\"136\" y=\"246\" width=\"16\" height=\"7\" rx=\"3\" fill=\"#d8443c\"/></g>\n  <g data-desk-layer=\"head\"><path d=\"M54 94 Q52 40 100 40 Q148 40 146 94 Q132 60 100 62 Q70 60 54 94Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+}

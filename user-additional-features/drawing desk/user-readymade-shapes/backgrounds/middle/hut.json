@@ -1,0 +1,6 @@
+{
+  "name": "Hut",
+  "description": "A small village hut with a thatched roof and mud walls.",
+  "order": 40,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 420 420 320\">\n  <g data-desk-layer=\"middle\"><rect x=\"200\" y=\"590\" width=\"140\" height=\"100\" fill=\"#c98b5a\"/><path d=\"M186 594 L270 510 L354 594Z\" fill=\"#7a4b2a\"/><rect x=\"256\" y=\"640\" width=\"28\" height=\"50\" fill=\"#4a2c18\"/></g>\n</svg>\n"
+}

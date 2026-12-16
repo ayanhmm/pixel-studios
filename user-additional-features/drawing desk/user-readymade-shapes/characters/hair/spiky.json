@@ -1,0 +1,6 @@
+{
+  "name": "Spiky",
+  "description": "Short hair standing up in spikes, for a lively young character.",
+  "order": 20,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"head\"><path d=\"M54 92 L58 56 L70 66 L74 40 L88 56 L98 32 L108 56 L122 40 L126 66 L140 56 L146 92 Q140 62 100 60 Q60 62 54 92Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+}

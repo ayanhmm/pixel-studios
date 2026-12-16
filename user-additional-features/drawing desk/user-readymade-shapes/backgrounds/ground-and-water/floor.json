@@ -1,0 +1,6 @@
+{
+  "name": "Floor",
+  "description": "A wooden indoor floor along the bottom of the scene, to go with the room wall.",
+  "order": 50,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 600 540 360\">\n  <g data-desk-layer=\"ground\"><rect y=\"700\" width=\"540\" height=\"260\" fill=\"#9c7350\"/><g fill=\"#7f5c3f\"><rect y=\"752\" width=\"540\" height=\"2\"/><rect y=\"804\" width=\"540\" height=\"2\"/><rect y=\"856\" width=\"540\" height=\"2\"/><rect y=\"908\" width=\"540\" height=\"2\"/></g></g>\n</svg>\n"
+}

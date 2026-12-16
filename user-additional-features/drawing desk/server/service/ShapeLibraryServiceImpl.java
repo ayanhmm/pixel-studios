@@ -39,8 +39,8 @@ public final class ShapeLibraryServiceImpl implements ShapeLibraryService {
     }
 
     @Override public Resp shapes(Map<String, String> q) {
-        Map<String, Object> all = library.read();
         String pack = q.getOrDefault(DrawingDeskKeys.PACK, ""), cat = q.getOrDefault(Keys.CATEGORY, "");
+        Map<String, Object> all = library.readOne(pack, cat);   // (2026-12-16) a pack kept as a folder: only that category's files
         List<Object> out = new ArrayList<>(), missing = new ArrayList<>();
         for (String n : q.getOrDefault(Keys.NAMES, "").split("\\|")) {
             if (n.isBlank()) continue;
@@ -49,6 +49,21 @@ public final class ShapeLibraryServiceImpl implements ShapeLibraryService {
         }
         if (out.isEmpty()) return Resp.err(404, "No such shapes in " + pack + " → " + cat + (missing.isEmpty() ? "" : ": " + missing) + "." + PackLibrary.choices(all, pack, cat));
         return Resp.ok(U.obj(Keys.SHAPES, out, Keys.MISSING, missing));
+    }
+
+    @Override public List<Map<String, Object>> shapeList() throws IOException {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Map<String, Object> p : U.maps(library.indexes())) {
+            String pack = U.str(p, Keys.FILE).replaceFirst("\\.json$", "");
+            for (Map<String, Object> c : U.maps(p.get(Keys.CATEGORIES)))
+                for (Map<String, Object> sh : U.maps(c.get(Keys.SHAPES))) {
+                    Map<String, Object> o = U.obj(DrawingDeskKeys.PACK, pack, DrawingDeskKeys.PACK_NAME, U.str(p, Keys.NAME), DrawingDeskKeys.FOR, U.list(p.get(DrawingDeskKeys.FOR)),
+                            Keys.CATEGORY, U.str(c, Keys.NAME), Keys.NAME, U.str(sh, Keys.NAME));
+                    if (!U.str(sh, Keys.DESCRIPTION).isBlank()) o.put(Keys.DESCRIPTION, U.str(sh, Keys.DESCRIPTION));
+                    out.add(o);
+                }
+        }
+        return out;
     }
 
     @Override public Resp compose(Map<String, Object> body) throws IOException { return ReadymadeCompose.compose(body, library); }

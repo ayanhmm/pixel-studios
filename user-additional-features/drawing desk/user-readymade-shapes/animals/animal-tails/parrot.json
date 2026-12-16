@@ -1,0 +1,7 @@
+{
+  "name": "Parrot",
+  "description": "A parrot's tail: bright green, seen from the side.",
+  "order": 30,
+  "own_view": true,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 58.5 93 93\">\n  <g data-desk-layer=\"\"><g><g><path d=\"M88 97 L44 100 L40 106 L46 112 L88 113 Z\" fill=\"#2a8a3c\" stroke=\"#10261a\" stroke-width=\"2.4\" stroke-linejoin=\"round\" /><path d=\"M88 99 Q50 100 8 105 Q2 108 8 111 Q50 112 88 111 Z\" fill=\"#3a9e6a\" stroke=\"#10261a\" stroke-width=\"2.4\" stroke-linejoin=\"round\" /><path d=\"M34 106 Q18 107 8 108\" stroke=\"#7cc0a0\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\" /><path d=\"M84 105 L14 108\" stroke=\"#2a7a55\" stroke-width=\"1.3\" /></g></g></g>\n</svg>\n"
+}

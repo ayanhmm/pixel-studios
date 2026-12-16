@@ -1,0 +1,6 @@
+{
+  "name": "Front animal tail (tuft)",
+  "description": "A tail with a tuft at its end, peeking out behind a front-view animal.",
+  "order": 50,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 180\"><g data-desk-layer=\"\"><path d=\"M118 0 Q120 16 116 26 Q112 20 118 0 Z\" fill=\"#3a2530\"/></g></svg>"
+}

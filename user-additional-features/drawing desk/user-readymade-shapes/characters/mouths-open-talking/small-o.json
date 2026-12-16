@@ -1,0 +1,6 @@
+{
+  "name": "Small o",
+  "description": "A small round open mouth, for soft words or surprise.",
+  "order": 30,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"80 106 40 28\">\n  <g data-desk-layer=\"mouth-open\"><ellipse cx=\"100\" cy=\"121\" rx=\"5\" ry=\"6\" fill=\"#5e1a1a\"/></g>\n</svg>\n"
+}

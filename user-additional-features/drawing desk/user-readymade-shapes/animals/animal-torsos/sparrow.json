@@ -1,0 +1,7 @@
+{
+  "name": "Sparrow",
+  "description": "A sparrow's body: small, brown and streaked, seen from the side.",
+  "order": 20,
+  "own_view": true,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"71 68.1 76.7 76.7\">\n  <g data-desk-layer=\"\"><g><path d=\"M76 104 Q80 84 108 84 Q132 84 142 94 Q146 112 128 120 Q110 126 92 120 Q78 114 76 104 Z\" fill=\"#e6e0d3\" stroke=\"#1d140e\" stroke-width=\"2.4\" stroke-linejoin=\"round\" /><path d=\"M78 101 Q82 85 108 85 Q130 85 140 93 Q122 102 104 103 Q90 104 78 101 Z\" fill=\"#9a6233\" /><path d=\"M92 90 L96 98 M104 88 L107 97 M116 88 L118 96\" stroke=\"#3b2414\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><path d=\"M94 118 Q112 124 128 116\" stroke=\"#c9c1b0\" stroke-width=\"2\" fill=\"none\" /><path d=\"M104 122 L102 129 M110 122 L110 129\" stroke=\"#1d140e\" stroke-width=\"2.2\" stroke-linecap=\"round\" /></g></g>\n</svg>\n"
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Sparrow",
+  "description": "A sparrow's tail: small, brown and streaked, seen from the side.",
+  "order": 20,
+  "own_view": true,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"37 77 52 52\">\n  <g data-desk-layer=\"\"><g><g><path d=\"M84 98 L44 94 L52 103 L42 112 L84 112 Z\" fill=\"#6f4a2a\" stroke=\"#1d140e\" stroke-width=\"2.4\" stroke-linejoin=\"round\" /><path d=\"M80 102 L52 101 M80 107 L52 108\" stroke=\"#8d6440\" stroke-width=\"1.6\" /></g></g></g>\n</svg>\n"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Bushes",
+  "description": "Round green bushes right in front of the scene, partly covering the ground.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 780 540 180\">\n  <g data-desk-layer=\"front\"><g fill=\"#3e7a3a\"><circle cx=\"60\" cy=\"900\" r=\"70\"/><circle cx=\"150\" cy=\"920\" r=\"60\"/><circle cx=\"470\" cy=\"910\" r=\"75\"/></g></g>\n</svg>\n"
+}

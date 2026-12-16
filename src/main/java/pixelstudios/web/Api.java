@@ -66,6 +66,8 @@ public final class Api {
             if (cut != null) return cut;
             Resp cs = CatalogSearchRoutes.route(q);   // the Catalog's one search: by meaning waits on the embedder, so outside the lock
             if (cs != null) return cs;
+            Resp se = SearchRoutes.route(q);   // (2026-12-16) the one search across every source: by meaning waits on the embedder, so outside the lock
+            if (se != null) return se;
             Resp sc = ScoreRoutes.route(q);   // Accuracy score: outside the lock
             if (sc != null) return sc;
             Resp gn = GenerateRoutes.route(q);   // a card's file got from a prompt (searching, downloading, scoring): outside the lock

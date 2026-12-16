@@ -1,0 +1,7 @@
+{
+  "name": "Goat",
+  "description": "A goat's body: brown and white, seen from the side.",
+  "order": 80,
+  "own_view": true,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"46.3 55 103.2 103.2\">\n  <g data-desk-layer=\"\"><g transform=\"translate(0 25) scale(0.8333)\"><path d=\"M64 85 C66 77 84 76 104 78 C126 80 146 74 160 76 C171 80 175 91 173 103 C171 114 161 120 148 120 C128 121 108 120 90 118 C74 116 64 110 62 100 C61 94 62 89 64 85 Z\" fill=\"#a2643a\" stroke=\"#3a2530\" stroke-width=\"2.4\" stroke-linejoin=\"round\" /><path d=\"M70 80 C90 77 110 80 128 79 C142 78 152 75 160 77\" fill=\"none\" stroke=\"#4e2e1c\" stroke-width=\"3.4\" stroke-linecap=\"round\" /><path d=\"M96 117 C112 112 136 112 158 116 C152 120 146 120 140 120 C124 121 108 120 96 117 Z\" fill=\"#f5efe4\" /><path d=\"M100 108 C114 104 132 104 146 107\" fill=\"none\" stroke=\"#7f4a28\" stroke-width=\"1.8\" stroke-linecap=\"round\" opacity=\".7\" /></g></g>\n</svg>\n"
+}

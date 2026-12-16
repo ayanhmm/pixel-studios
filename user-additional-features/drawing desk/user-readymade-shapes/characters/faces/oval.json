@@ -1,0 +1,6 @@
+{
+  "name": "Oval",
+  "description": "An oval face, a little longer than wide, for a calm grown-up character.",
+  "order": 20,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 30 140 130\">\n  <g data-desk-layer=\"head\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#c99567\"/><circle cx=\"61\" cy=\"97\" r=\"9\" fill=\"#c99567\"/><circle cx=\"139\" cy=\"97\" r=\"9\" fill=\"#c99567\"/><ellipse cx=\"100\" cy=\"90\" rx=\"40\" ry=\"50\" fill=\"#e3ad78\"/></g>\n</svg>\n"
+}

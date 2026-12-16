@@ -1,0 +1,6 @@
+{
+  "name": "D: wide open (AA)",
+  "description": "Lip-sync mouth D: wide open, for the vowel in 'father'.",
+  "order": 50,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"86 108 28 28\">\n  <g data-desk-layer=\"mouth-d\"><path d=\"M89.5 118 Q95 113.6 100 113.6 Q105 113.6 110.5 118 Q110 130.5 100 134.4 Q90 130.5 89.5 118Z\" fill=\"#5e1a1a\"/><path d=\"M91.6 117.2 Q100 114.4 108.4 117.2 L108 119.8 Q100 117.4 92 119.8Z\" fill=\"#ffffff\"/><ellipse cx=\"100\" cy=\"129.8\" rx=\"5.2\" ry=\"2.8\" fill=\"#e46a6a\"/></g>\n</svg>\n"
+}

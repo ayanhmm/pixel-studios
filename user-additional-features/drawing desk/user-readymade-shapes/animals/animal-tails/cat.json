@@ -1,0 +1,7 @@
+{
+  "name": "Cat",
+  "description": "A cat's tail: an orange tabby, long and curling, seen from the side.",
+  "order": 90,
+  "own_view": true,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"23.8 52.3 67.7 67.7\">\n  <g data-desk-layer=\"\"><g transform=\"translate(0 25) scale(0.8333)\"><g><g><path d=\"M78 108 C64 104 56 88 58 68 C59 52 64 42 74 39 C79 38 82 41 80 45\" fill=\"none\" stroke=\"#3a2530\" stroke-width=\"12.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M78 108 C64 104 56 88 58 68 C59 52 64 42 74 39 C79 38 82 41 80 45\" fill=\"none\" stroke=\"#f3a24f\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M78 108 C64 104 56 88 58 68 C59 52 64 42 74 39 C79 38 82 41 80 45\" fill=\"none\" stroke=\"#c96a2b\" stroke-width=\"8\" stroke-dasharray=\"3.5 6\" stroke-dashoffset=\"-14\" /><path d=\"M75 39.4 C79 38 82 41 80 45\" fill=\"none\" stroke=\"#c96a2b\" stroke-width=\"8\" stroke-linecap=\"round\" /></g></g></g></g>\n</svg>\n"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Button nose",
+  "description": "A small round button nose, for a cute or young character.",
+  "order": 40,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><ellipse cx=\"100\" cy=\"106\" rx=\"5\" ry=\"4\" fill=\"#c99567\"/></g>\n</svg>\n"
+}

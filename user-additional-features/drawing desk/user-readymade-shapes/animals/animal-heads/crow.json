@@ -1,0 +1,7 @@
+{
+  "name": "Crow",
+  "description": "A crow's head: glossy black, seen from the side.",
+  "order": 10,
+  "own_view": true,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"133 55 68 68\">\n  <g data-desk-layer=\"\"><g><path d=\"M138 92 Q140 74 158 74 Q174 76 174 90 Q170 102 156 104 Q142 104 138 92 Z\" fill=\"#8f8d9b\" stroke=\"#15121a\" stroke-width=\"2.4\" /><path d=\"M144 80 Q156 70 170 80 Q164 84 156 84 Q148 84 144 80 Z\" fill=\"#2a2832\" /><path d=\"M170 84 L196 90 L172 96 Z\" fill=\"#1b1a20\" stroke=\"#15121a\" stroke-width=\"2.16\" stroke-linejoin=\"round\" /><path d=\"M172 90 L192 90\" stroke=\"#3a3842\" stroke-width=\"1.2\" /><g><circle cx=\"162\" cy=\"85\" r=\"4.2\" fill=\"#fff\" stroke=\"#15121a\" stroke-width=\"1.4\" /><circle cx=\"163.3\" cy=\"85\" r=\"2.3\" fill=\"#15121a\" /></g></g></g>\n</svg>\n"
+}

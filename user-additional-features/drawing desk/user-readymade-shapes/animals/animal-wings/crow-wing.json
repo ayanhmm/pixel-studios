@@ -1,0 +1,7 @@
+{
+  "name": "Crow wing",
+  "description": "A crow's black wing with long fingered feathers, seen from the side, drawn on its own so it can flap.",
+  "order": 10,
+  "own_view": true,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"15.4 46.2 107.6 107.6\">\n  <g data-desk-layer=\"\"><g><g><g><g><path d=\"M72 86.0 L22.0 82.0 Q18.0 88.0 24.0 90.0 L72 94.0 Z\" fill=\"#2a2832\" stroke=\"#15121a\" stroke-width=\"2.04\" stroke-linejoin=\"round\" /><path d=\"M72 90.0 L25.0 89.0 Q21.0 95.0 27.0 97.0 L72 98.0 Z\" fill=\"#2a2832\" stroke=\"#15121a\" stroke-width=\"2.04\" stroke-linejoin=\"round\" /><path d=\"M72 94.0 L28.0 96.0 Q24.0 102.0 30.0 104.0 L72 102.0 Z\" fill=\"#2a2832\" stroke=\"#15121a\" stroke-width=\"2.04\" stroke-linejoin=\"round\" /><path d=\"M72 98.0 L31.0 103.0 Q27.0 109.0 33.0 111.0 L72 106.0 Z\" fill=\"#2a2832\" stroke=\"#15121a\" stroke-width=\"2.04\" stroke-linejoin=\"round\" /><path d=\"M72 102.0 L34.0 110.0 Q30.0 116.0 36.0 118.0 L72 110.0 Z\" fill=\"#2a2832\" stroke=\"#15121a\" stroke-width=\"2.04\" stroke-linejoin=\"round\" /></g></g><path d=\"M118 90 Q92 80.0 68 84.0 L68 106.0 Q90 110.0 108 102 Z\" fill=\"#2a2832\" stroke=\"#15121a\" stroke-width=\"2.4\" stroke-linejoin=\"round\" /><path d=\"M106 100 L100 107.0\" stroke=\"#46434f\" stroke-width=\"1.6\" /><path d=\"M94 100 L88 107.0\" stroke=\"#46434f\" stroke-width=\"1.6\" /><path d=\"M82 100 L76 107.0\" stroke=\"#46434f\" stroke-width=\"1.6\" /><circle cx=\"68\" cy=\"95.0\" r=\"11.0\" fill=\"#2a2832\" /></g></g></g>\n</svg>\n"
+}

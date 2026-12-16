@@ -1,0 +1,7 @@
+{
+  "name": "Kite",
+  "description": "A kite's (bird of prey) body: brown, seen from the side.",
+  "order": 50,
+  "own_view": true,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"71 63.6 86.9 86.9\">\n  <g data-desk-layer=\"\"><g><path d=\"M76 106 Q82 86 116 86 Q142 86 152 94 Q156 110 142 120 Q120 128 100 124 Q82 120 76 106 Z\" fill=\"#5e3f27\" stroke=\"#1c120b\" stroke-width=\"2.4\" stroke-linejoin=\"round\" /><path d=\"M128 104 Q142 102 152 98 Q154 110 142 119 Q130 122 118 122 Q122 112 128 104 Z\" fill=\"#8a6240\" /><path d=\"M134 108 L131 114 M142 106 L139 113 M126 114 L124 119\" stroke=\"#3a2516\" stroke-width=\"1.6\" stroke-linecap=\"round\" /><path d=\"M100 120 Q96 128 88 128 L92 124\" fill=\"none\" stroke=\"#1c120b\" stroke-width=\"5.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M100 120 Q96 128 88 128 L92 124\" fill=\"none\" stroke=\"#f2c230\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></g></g>\n</svg>\n"
+}

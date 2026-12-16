@@ -1,0 +1,6 @@
+{
+  "name": "Beard",
+  "description": "A full beard around the jaw and chin.",
+  "order": 80,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><path d=\"M60 104 Q62 146 100 148 Q138 146 140 104 Q126 132 100 132 Q74 132 60 104Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+}

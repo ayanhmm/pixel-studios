@@ -1,0 +1,6 @@
+{
+  "name": "Key",
+  "description": "A golden key, for a secret, a lock or an idea that opens something.",
+  "order": 70,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><circle cx=\"64\" cy=\"100\" r=\"34\" fill=\"none\" stroke=\"#e0a33a\" stroke-width=\"14\"/><path d=\"M96 100 H178 M150 100 V128 M168 100 V120\" stroke=\"#e0a33a\" stroke-width=\"14\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+}

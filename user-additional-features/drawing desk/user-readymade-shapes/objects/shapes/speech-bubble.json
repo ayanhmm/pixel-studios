@@ -1,0 +1,6 @@
+{
+  "name": "Speech bubble",
+  "description": "A white speech bubble with a tail, to show what a character says.",
+  "order": 60,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><path d=\"M30 50 Q30 30 50 30 H150 Q170 30 170 50 V120 Q170 140 150 140 H90 L60 168 L66 140 H50 Q30 140 30 120Z\" fill=\"#fff\" stroke=\"#2b1d14\" stroke-width=\"4\"/></g>\n</svg>\n"
+}

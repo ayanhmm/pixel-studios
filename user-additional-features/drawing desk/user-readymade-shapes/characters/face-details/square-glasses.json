@@ -1,0 +1,6 @@
+{
+  "name": "Square glasses",
+  "description": "A pair of square-framed glasses, for a teacher, scientist or office worker.",
+  "order": 60,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><g fill=\"none\" stroke=\"#3a3a3a\" stroke-width=\"2.5\"><rect x=\"70\" y=\"85\" width=\"26\" height=\"19\" rx=\"4\"/><rect x=\"104\" y=\"85\" width=\"26\" height=\"19\" rx=\"4\"/><path d=\"M96 93 H104 M70 92 L58 89 M130 92 L142 89\"/></g></g>\n</svg>\n"
+}

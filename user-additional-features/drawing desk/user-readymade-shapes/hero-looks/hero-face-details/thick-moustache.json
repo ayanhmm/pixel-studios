@@ -1,0 +1,6 @@
+{
+  "name": "Thick moustache",
+  "description": "A thick, bold moustache, the film hero's signature.",
+  "order": 90,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"40 60 120 96\"><g data-desk-layer=\"face\"><path d=\"M82 118 Q90 112 100 115 Q110 112 118 118 Q112 122 100 120 Q88 122 82 118 Z\" fill=\"#1d1716\"/></g></svg>"
+}
