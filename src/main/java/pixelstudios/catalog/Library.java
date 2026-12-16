@@ -27,8 +27,8 @@ import java.util.Set;
 public final class Library {
     private Library() {}
 
-    /** @deprecated (2026-12-16) kept so older code still compiles: use {@link pixelstudios.util.FileTypes#AUDIO_EXT}. */
-    @Deprecated public static final Set<String> AUDIO_EXT = pixelstudios.util.FileTypes.AUDIO_EXT;
+    /** @deprecated (2026-12-16) kept (a read-only copy) so older code still compiles: use {@link pixelstudios.util.FileTypes#AUDIO_EXT}. */
+    @Deprecated public static final Set<String> AUDIO_EXT = Set.copyOf(pixelstudios.util.FileTypes.AUDIO_EXT);
 
 
     public static Path audioDir() { return CatalogDao.audioDir(); }

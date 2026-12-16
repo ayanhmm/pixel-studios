@@ -27,8 +27,8 @@ import java.util.Set;
 public final class Images {
     private Images() {}
 
-    /** @deprecated (2026-12-16) kept so older code still compiles: use {@link FileTypes#IMAGE_EXT}. */
-    @Deprecated public static final Set<String> EXT = FileTypes.IMAGE_EXT;
+    /** @deprecated (2026-12-16) kept (a read-only copy) so older code still compiles: use {@link FileTypes#IMAGE_EXT}. */
+    @Deprecated public static final Set<String> EXT = Set.copyOf(FileTypes.IMAGE_EXT);
 
     static final Set<String> SERVED = Set.of(".jpg", ".jpeg", ".png", ".svg");
     public static final int SVG_MAX = 2_000_000;
