@@ -149,8 +149,3 @@ sudo tlmgr install standalone preview doublestroke ms setspace rsfs relsize ragg
 ```
 
 Open a new Terminal after BasicTeX so `latex` is found (the studio also looks in `/Library/TeX/texbin`). The Manim block's form then says "Manim is ready". Without LaTeX, graphs, shapes and number lines still work. Clips are kept light for an 8 GB Mac: 720p, 30 fps, a few seconds, one at a time, stopped after 5 minutes. Only the recipes in `host/pixel_manim.py` run: an expression is read as numbers, `x` and a few functions (never run as code), and LaTeX lines may only use common maths commands.
-
-## Licence
-
-Pixel Studios is under the [Apache License 2.0](LICENSE). Bundled third-party files keep their own licences, listed in
-[NOTICE](NOTICE).
