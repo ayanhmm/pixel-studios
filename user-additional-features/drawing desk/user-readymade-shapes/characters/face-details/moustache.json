@@ -1,0 +1,6 @@
+{
+  "name": "Moustache",
+  "description": "A dark moustache above the mouth.",
+  "order": 70,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><path d=\"M84 114 Q92 108 100 113 Q108 108 116 114 Q108 118 100 115 Q92 118 84 114Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+}

@@ -7,15 +7,26 @@ import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
-/** The packs' files in the add-on's folder user-readymade-shapes/: each pack, and the index kept beside it. */
+/**
+ * The packs' files in the add-on's folder user-readymade-shapes/, and the index kept beside each pack. A pack is either
+ * one file, {@code <pack>.json} with every shape inside it (easy to hand around), or (2026-12-16, owner: "a package folder
+ * with one json for each object") a folder {@code <pack>/} with {@code pack.json} (name, for, order, note and its categories,
+ * each naming its folder) and one {@code <shape>.json} per shape in each category's folder. The studio's own packs are
+ * folders; a pack file still reads as before. A pack's name is the same either way ({@code characters.json} for the folder
+ * {@code characters/}), and when both are there the folder is used.
+ */
 public final class PackDao {
-    private static final String SHAPES = "user-readymade-shapes";
-    private static final long MAX_PACK = 20_000_000;
+    private static final String SHAPES = "user-readymade-shapes", PACK = "pack.json";
+    private static final long MAX_PACK = 20_000_000, MAX_SHAPE = 2_000_000;
+    private static final int MOST_SHAPES = 2000;
 
     private final Supplier<Path> root;
 
@@ -25,49 +36,115 @@ public final class PackDao {
     /** The shapes in a given folder. */
     public PackDao(Supplier<Path> root) { this.root = root; }
 
-    /** The files that are meant to be packs, in order; what's wrong with the folder is added to problems. */
-    public List<Path> listing(List<Object> problems) {
-        Path dir = root.get();
-        List<Path> files = new ArrayList<>();
-        if (Files.isDirectory(dir))
-            try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir)) {
-                for (Path f : ds) {
-                    String n = f.getFileName().toString();
-                    if (n.startsWith(".")) continue;
-                    if (Files.isDirectory(f)) problems.add("“" + n + "” is a folder: a pack is one .json file");
-                    else if (n.toLowerCase().endsWith(".json") && !n.toLowerCase().endsWith(".index.json")) files.add(f);
-                }
-            } catch (IOException e) { problems.add("The shapes folder can't be read: " + e.getMessage()); }
-        files.sort(null);
-        return files;
+    /** A pack's name as the desk and its routes give it: the file's own name, or {@code <folder>.json} for a folder. */
+    public static String fileName(Path pack) {
+        String n = pack.getFileName().toString();
+        return Files.isDirectory(pack) ? n + ".json" : n;
     }
 
-    /** A pack file's JSON; an IOException or RuntimeException when it can't be read. */
-    public Map<String, Object> read(Path f) throws IOException {
-        if (Files.size(f) > MAX_PACK) throw new IOException("too big");
+    /** Whether a path is a pack folder (a folder with pack.json). */
+    public static boolean isFolder(Path pack) { return Files.isRegularFile(pack.resolve(PACK)); }
+
+    /** The packs (files and folders) in order of their names; what's wrong with the folder is added to problems. */
+    public List<Path> listing(List<Object> problems) {
+        Path dir = root.get();
+        List<Path> packs = new ArrayList<>();
+        if (!Files.isDirectory(dir)) return packs;
+        try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir)) {
+            for (Path f : ds) {
+                String n = f.getFileName().toString();
+                if (n.startsWith(".")) continue;
+                if (Files.isDirectory(f)) { if (isFolder(f)) packs.add(f); else problems.add("“" + n + "” is a folder without " + PACK + ": a pack is one .json file, or a folder with " + PACK); }
+                else if (n.toLowerCase().endsWith(".json") && !n.toLowerCase().endsWith(".index.json")) packs.add(f);
+            }
+        } catch (IOException e) { problems.add("The shapes folder can't be read: " + e.getMessage()); }
+        List<String> folders = packs.stream().filter(Files::isDirectory).map(PackDao::fileName).toList();
+        packs.removeIf(p -> {
+            boolean shadowed = !Files.isDirectory(p) && folders.stream().anyMatch(f -> f.equalsIgnoreCase(p.getFileName().toString()));
+            if (shadowed) problems.add("“" + p.getFileName() + "” is left out: the folder " + p.getFileName().toString().replaceFirst("(?i)\\.json$", "") + "/ is that pack");
+            return shadowed;
+        });
+        packs.sort(Comparator.comparing(PackDao::fileName));
+        return packs;
+    }
+
+    /** The packs, in order (what can't be read is left for listing() to say). */
+    public List<Path> packFiles() { return listing(new ArrayList<>()); }
+
+    /** A pack's JSON, as one file holds it ({name, for, order, note, categories: [{name, viewBox, shapes}]}); for a folder,
+     *  put together from its files: a shape that can't be read is left out and named in problems. IOException or
+     *  RuntimeException when the pack itself (its file, or its pack.json) can't be read. */
+    public Map<String, Object> read(Path pack, List<Object> problems) throws IOException {
+        if (!Files.isDirectory(pack)) return readJson(pack, MAX_PACK);
+        return readFolder(pack, null, problems);
+    }
+
+    /** As {@link #read}, but for a folder only the named category's shapes are read (the others are listed without shapes):
+     *  a lookup by name reads one folder, not the whole pack. */
+    public Map<String, Object> readCategory(Path pack, String category, List<Object> problems) throws IOException {
+        if (!Files.isDirectory(pack)) return readJson(pack, MAX_PACK);
+        return readFolder(pack, category, problems);
+    }
+
+    private Map<String, Object> readFolder(Path pack, String only, List<Object> problems) throws IOException {
+        Map<String, Object> m = readJson(pack.resolve(PACK), MAX_SHAPE);
+        String name = fileName(pack);
+        List<Object> cats = new ArrayList<>();
+        int count = 0;
+        for (Map<String, Object> c : U.maps(m.get("categories"))) {
+            Map<String, Object> cat = U.obj();
+            cat.putAll(c);
+            List<Object> shapes = new ArrayList<>();
+            String folder = U.str(c, "folder");
+            boolean wanted = only == null || U.str(c, "name").equalsIgnoreCase(only);
+            if (wanted && !U.list(c.get("shapes")).isEmpty()) shapes.addAll(U.list(c.get("shapes")));   // shapes written in pack.json itself
+            else if (wanted) {
+                Path dir = folder.matches("[A-Za-z0-9][A-Za-z0-9 ._-]{0,80}") && !folder.contains("..") ? pack.resolve(folder) : null;
+                if (dir == null || !Files.isDirectory(dir)) problems.add("“" + name + "” → " + U.str(c, "name") + ": its folder “" + folder + "” isn't there");
+                else {
+                    List<Map<String, Object>> read = new ArrayList<>();
+                    try (Stream<Path> fs = Files.list(dir)) {
+                        for (Path f : fs.filter(p -> p.getFileName().toString().toLowerCase().endsWith(".json") && !p.getFileName().toString().startsWith(".")).sorted().toList()) {
+                            if (++count > MOST_SHAPES) { problems.add("“" + name + "” has more than " + MOST_SHAPES + " shapes: the rest are left out"); break; }
+                            try { Map<String, Object> s = readJson(f, MAX_SHAPE); s.putIfAbsent("order", 1000L); read.add(s); }
+                            catch (IOException | RuntimeException e) { problems.add("“" + name + "” → " + U.str(c, "name") + " → " + f.getFileName() + " can't be read (a shape is JSON with name and svg)"); }
+                        }
+                    }
+                    read.sort(Comparator.comparingDouble(s -> s.get("order") instanceof Number n ? n.doubleValue() : 1000));
+                    shapes.addAll(read);
+                }
+            }
+            cat.remove("folder");
+            cat.put("shapes", shapes);
+            cats.add(cat);
+        }
+        m.put("categories", cats);
+        return m;
+    }
+
+    private static Map<String, Object> readJson(Path f, long most) throws IOException {
+        if (Files.size(f) > most) throw new IOException("too big");
         return U.map(Json.parse(Files.readString(f)));
     }
 
-    /** The pack files, in order. */
-    public List<Path> packFiles() throws IOException {
-        Path dir = root.get();
-        List<Path> files = new ArrayList<>();
-        if (!Files.isDirectory(dir)) return files;
-        try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir)) {
-            for (Path f : ds) { String n = f.getFileName().toString().toLowerCase(); if (!n.startsWith(".") && Files.isRegularFile(f) && n.endsWith(".json") && !n.endsWith(".index.json")) files.add(f); }
-        }
-        files.sort(null);
-        return files;
+    private Path indexFile(Path pack) {
+        return root.get().resolve(fileName(pack).replaceFirst("(?i)\\.json$", "") + ".index.json");
     }
 
-    private Path indexFile(Path pack) {
-        return root.get().resolve(pack.getFileName().toString().replaceFirst("(?i)\\.json$", "") + ".index.json");
+    /** When a pack last changed: its file's time, or the newest of a folder's files and folders. */
+    private static FileTime changed(Path pack) throws IOException {
+        if (!Files.isDirectory(pack)) return Files.getLastModifiedTime(pack);
+        FileTime newest = Files.getLastModifiedTime(pack);
+        try (Stream<Path> all = Files.walk(pack, 3)) {
+            for (Path p : all.toList()) { FileTime t = Files.getLastModifiedTime(p); if (t.compareTo(newest) > 0) newest = t; }
+        }
+        return newest;
     }
 
     /** The pack's kept index when it is newer than the pack and reads as JSON, else null. */
     public Object keptIndex(Path pack) throws IOException {
         Path ix = indexFile(pack);
-        if (Files.isRegularFile(ix) && Files.getLastModifiedTime(ix).compareTo(Files.getLastModifiedTime(pack)) >= 0) {
+        if (Files.isRegularFile(ix) && Files.getLastModifiedTime(ix).compareTo(changed(pack)) >= 0) {
             try { return Json.parse(Files.readString(ix)); } catch (RuntimeException bad) { /* made again by the caller */ }
         }
         return null;

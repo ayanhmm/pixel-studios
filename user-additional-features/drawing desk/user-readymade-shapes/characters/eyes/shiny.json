@@ -1,0 +1,6 @@
+{
+  "name": "Shiny",
+  "description": "Two eyes with white shine spots, lively and friendly.",
+  "order": 20,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"66 76 68 36\">\n  <g data-desk-layer=\"eyes\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g>\n</svg>\n"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Birds",
+  "description": "A few small birds flying far away, drawn as simple V shapes.",
+  "order": 40,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 100 540 400\">\n  <g data-desk-layer=\"sky\"><g stroke=\"#3b3550\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"><path d=\"M120 250 q12 -12 24 0 q12 -12 24 0\"/><path d=\"M170 220 q12 -12 24 0 q12 -12 24 0\"/><path d=\"M215 262 q12 -12 24 0 q12 -12 24 0\"/></g></g>\n</svg>\n"
+}

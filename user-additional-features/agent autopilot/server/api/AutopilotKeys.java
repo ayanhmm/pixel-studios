@@ -22,12 +22,12 @@ public final class AutopilotKeys {
     public static final String FUNCTION_DECLARATIONS = "functionDeclarations", FUNCTION_RESPONSE = "functionResponse";
     public static final String GENERATION_CONFIG = "generationConfig", GROUPS = "groups", HAS_KEY = "has_key", HIDDEN_PAGE = "hidden_page";
     public static final String HITS = "hits", HOW = "how", IMAGE_URL = "image_url", INLINE_DATA = "inlineData", INPUT = "input";
-    public static final String INPUT_SCHEMA = "input_schema", INPUT_TOKENS = "input_tokens", INSTALLED = "installed", JOB = "job";
+    public static final String INPUT_SCHEMA = "input_schema", INPUT_TOKENS = "input_tokens", INSTALLED = "installed", JOB = "job", NEEDS = "needs";
     public static final String KEYS_AT = "keys_at", KEY_COUNT = "key_count", LAST = "last", LIMIT_REQUESTS = "limit_requests", LOG_N = "log_n";
     public static final String MATCH = "match", MAX_OUTPUT_TOKENS = "maxOutputTokens", MAX_STEPS = "max_steps", MAX_SWITCHES = "max_switches";
     public static final String MAX_TOKENS = "max_tokens", MEDIA_TYPE = "media_type", MESSAGES = "messages", MIME_TYPE = "mimeType";
     public static final String MODEL_ID = "model_id", MODEL_STYLE = "model_style", MODIFIED = "modified", MOVABLE_PARTS = "movable_parts";
-    public static final String N = "n", NEED_GUIDES = "need_guides", ON_THIS_MAC = "on_this_mac", OUTLOOK = "outlook";
+    public static final String N = "n", NEED_GUIDES = "need_guides", NEED_SEARCH = "need_search", ON_THIS_MAC = "on_this_mac", OUTLOOK = "outlook";
     public static final String OUTPUT_TOKENS = "output_tokens", OWNERS_GUIDES = "owners_guides", PAGE_JOBS = "page_jobs", PAID = "paid";
     public static final String PAID_CHAT = "paid_chat", PAID_ONCE = "paid_once", PAUSED = "paused", PENDING = "pending";
     public static final String PERMISSIONS = "permissions", PICTURES = "pictures";

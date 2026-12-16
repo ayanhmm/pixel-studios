@@ -1,0 +1,6 @@
+{
+  "name": "Robot arms",
+  "description": "Both arms of a robot, metal tubes with round joints at the shoulder and elbow.",
+  "order": 40,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 146 128 126\">\n  <g data-desk-layer=\"arm-l\"><rect x=\"46\" y=\"154\" width=\"17\" height=\"100\" rx=\"4\" fill=\"#9aa3b2\"/><circle cx=\"54.5\" cy=\"204\" r=\"6\" fill=\"#3c4a5e\"/><rect x=\"44\" y=\"250\" width=\"21\" height=\"14\" rx=\"4\" fill=\"#3c4a5e\"/></g>\n  <g data-desk-layer=\"arm-r\"><rect x=\"137\" y=\"154\" width=\"17\" height=\"100\" rx=\"4\" fill=\"#9aa3b2\"/><circle cx=\"145.5\" cy=\"204\" r=\"6\" fill=\"#3c4a5e\"/><rect x=\"135\" y=\"250\" width=\"21\" height=\"14\" rx=\"4\" fill=\"#3c4a5e\"/></g>\n</svg>\n"
+}

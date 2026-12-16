@@ -149,3 +149,32 @@ sudo tlmgr install standalone preview doublestroke ms setspace rsfs relsize ragg
 ```
 
 Open a new Terminal after BasicTeX so `latex` is found (the studio also looks in `/Library/TeX/texbin`). The Manim block's form then says "Manim is ready". Without LaTeX, graphs, shapes and number lines still work. Clips are kept light for an 8 GB Mac: 720p, 30 fps, a few seconds, one at a time, stopped after 5 minutes. Only the recipes in `host/pixel_manim.py` run: an expression is read as numbers, `x` and a few functions (never run as code), and LaTeX lines may only use common maths commands.
+
+## Turning add-ons on and off without moving folders (2026-12-16)
+
+An add-on can also be switched off for one install while its folder stays where it is. A switched-off add-on behaves
+**exactly as if its folder were missing**: its buttons stay and say "Contact the app administrator to get it.", its data
+stays untouched, and it works again as before once it's switched back on. Restart the studio after a change.
+
+Put an `"addons"` setting in `user-data/configs/server/server.json` (copy the app's own
+`src/main/resources/configs/server/server.json` there first: that file replaces the app's one whole):
+
+```json
+{ "host": "pixelstudios.localhost", "port": 8765,
+  "addons": { "allow": [], "deny": ["film-editor", "publishing-instagram"] } }
+```
+
+- **deny**: these add-ons are off. Everything else is on.
+- **allow**: when it isn't empty, only these add-ons are on.
+- Each entry is an add-on's id (the `"id"` in its `addon.json`, e.g. `drawing-desk`, `voice-studio`) or a pattern where
+  `*` stands for any letters (`publishing-*`, `explainer-*`).
+- **Add-ons inside add-ons go by their own ids**: `publishing-instagram`, `autopilot-deleting`, `explainer-quiz`. Switching
+  off a parent switches off everything inside it. To allow an inner one, allow its whole parent chain too
+  (`["publishing", "publishing-youtube"]`).
+- The environment can do the same for one run: `PIXEL_STUDIOS_ADDONS_ALLOW` and `PIXEL_STUDIOS_ADDONS_DENY`, ids or
+  patterns separated by commas. Either one, when set, replaces that list from `server.json`.
+- A wrong entry stops the studio from starting with a message naming it, so an add-on meant to be off is never left on.
+- Nothing set: every add-on that's there is on, as before.
+
+Auto-pilot follows along: tools that work through a switched-off or missing add-on aren't offered, and its Permissions tab
+names the add-on a group needs (see `agent autopilot/README.md`).

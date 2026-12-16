@@ -1,0 +1,6 @@
+{
+  "name": "Bare chest and wrestling shorts",
+  "description": "A bare muscular chest with wrestling shorts, for a wrestler or strongman hero.",
+  "order": 40,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 130 100 160\"><g data-desk-layer=\"body\"><path d=\"M56 152 Q60 140 100 139 Q140 140 144 152 L134 268 Q100 274 66 268 Z\" fill=\"#c98a5e\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M76 172 Q88 180 99 172 M101 172 Q112 180 124 172\" stroke=\"#b07650\" stroke-width=\"2.2\" fill=\"none\"/><path d=\"M100 186 L100 246 M88 200 H112 M89 216 H111 M90 232 H110\" stroke=\"#b07650\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M88 142 Q100 160 112 142\" stroke=\"#222\" stroke-width=\"1.4\" fill=\"none\"/><circle cx=\"100\" cy=\"158\" r=\"3\" fill=\"#1f7a5a\" stroke=\"#222\" stroke-width=\"1\"/><path d=\"M63 250 L137 250 L139 286 L102 286 L100 278 L98 286 L61 286 Z\" fill=\"#161616\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M63 254 H137 M62 282 H98 M102 282 H138\" stroke=\"#b3262b\" stroke-width=\"3\"/></g></svg>"
+}

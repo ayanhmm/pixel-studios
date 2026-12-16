@@ -1,0 +1,6 @@
+{
+  "name": "C: open (EH, AE)",
+  "description": "Lip-sync mouth C: open, for the vowels in 'bed' and 'cat'.",
+  "order": 40,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"86 108 28 28\">\n  <g data-desk-layer=\"mouth-c\"><path d=\"M90.5 119 Q95 115.6 100 115.6 Q105 115.6 109.5 119 Q108.5 127.2 100 128.4 Q91.5 127.2 90.5 119Z\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125.4\" rx=\"4.8\" ry=\"2.3\" fill=\"#e46a6a\"/></g>\n</svg>\n"
+}

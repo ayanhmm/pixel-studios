@@ -1,0 +1,6 @@
+{
+  "name": "Leather jacket and tee",
+  "description": "A black leather jacket over a plain tee, a cool action-hero look.",
+  "order": 20,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 130 100 160\"><g data-desk-layer=\"body\"><path d=\"M56 152 Q60 140 100 139 Q140 140 144 152 L134 268 Q100 274 66 268 Z\" fill=\"#24201f\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M84 142 L100 170 L116 142 L116 262 L84 262 Z\" fill=\"#1f2a44\"/><path d=\"M100 164 L100 180\" stroke=\"#c9c9c9\" stroke-width=\"1.5\"/><circle cx=\"100\" cy=\"182\" r=\"2.2\" fill=\"#c9c9c9\"/><path d=\"M84 142 L72 160 L84 176 L84 266 M116 142 L128 160 L116 176 L116 266\" stroke=\"#4a4442\" stroke-width=\"2.4\" fill=\"none\"/><path d=\"M84 180 L84 262\" stroke=\"#9a9a9a\" stroke-width=\"1.4\"/></g></svg>"
+}

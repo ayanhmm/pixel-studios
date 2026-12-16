@@ -1,0 +1,6 @@
+{
+  "name": "Red bandana headband",
+  "description": "A red bandana tied around the forehead, for an action or rebel hero.",
+  "order": 40,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"40 30 125 130\"><g data-desk-layer=\"head\"><path d=\"M54 70 Q100 52 146 70 L146 80 Q100 62 54 80 Z\" fill=\"#c0262b\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><g fill=\"#f3e9dc\"><circle cx=\"72\" cy=\"70\" r=\"1.6\"/><circle cx=\"88\" cy=\"65\" r=\"1.6\"/><circle cx=\"104\" cy=\"63\" r=\"1.6\"/><circle cx=\"120\" cy=\"65\" r=\"1.6\"/><circle cx=\"136\" cy=\"70\" r=\"1.6\"/></g><path d=\"M146 72 L156 66 L154 80 Z M146 76 L158 82 L150 88 Z\" fill=\"#c0262b\" stroke=\"#3a2530\" stroke-width=\"2\"/></g></svg>"
+}

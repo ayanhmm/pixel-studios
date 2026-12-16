@@ -1,0 +1,6 @@
+{
+  "name": "Sideburns",
+  "description": "Long sideburns down both cheeks in front of the ears.",
+  "order": 100,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"40 60 120 96\"><g data-desk-layer=\"face\"><path d=\"M60 96 L60 112 M140 96 L140 112\" stroke=\"#1d1716\" stroke-width=\"5\" stroke-linecap=\"round\"/></g></svg>"
+}

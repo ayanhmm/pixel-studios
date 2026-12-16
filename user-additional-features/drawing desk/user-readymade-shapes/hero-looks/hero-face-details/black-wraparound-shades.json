@@ -1,0 +1,6 @@
+{
+  "name": "Black wraparound shades",
+  "description": "Black wraparound sunglasses that curve around the face, a tough action look.",
+  "order": 60,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"40 60 120 96\"><g data-desk-layer=\"face\"><g><path d=\"M58 86 Q100 78 142 86 L140 96 Q132 104 116 102 Q104 100 100 96 Q96 100 84 102 Q68 104 60 96 Z\" fill=\"#101218\" stroke=\"#101218\" stroke-width=\"1.5\"/><path d=\"M66 88 Q82 85 94 88 M106 88 Q118 85 134 88\" stroke=\"#3c6fa8\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\"/></g></g></svg>"
+}

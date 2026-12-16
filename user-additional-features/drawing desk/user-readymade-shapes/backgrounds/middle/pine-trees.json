@@ -1,0 +1,6 @@
+{
+  "name": "Pine trees",
+  "description": "A small group of tall, pointed dark green pine trees.",
+  "order": 20,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 420 420 320\">\n  <g data-desk-layer=\"middle\"><g fill=\"#2f6b3d\"><path d=\"M120 520 L170 720 H70Z\"/><path d=\"M200 480 L250 680 H150Z\"/><path d=\"M400 540 L450 740 H350Z\"/></g><g fill=\"#5a3a20\"><rect x=\"113\" y=\"720\" width=\"14\" height=\"30\"/><rect x=\"193\" y=\"680\" width=\"14\" height=\"30\"/><rect x=\"393\" y=\"740\" width=\"14\" height=\"30\"/></g></g>\n</svg>\n"
+}

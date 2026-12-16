@@ -1,0 +1,6 @@
+{
+  "name": "Nose",
+  "description": "A simple nose in the middle of the face.",
+  "order": 30,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><path d=\"M100 99 Q96 108 100 110\" stroke=\"#c99567\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+}

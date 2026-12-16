@@ -1,0 +1,6 @@
+{
+  "name": "Cross eyebrows",
+  "description": "Eyebrows slanted down toward the nose, for an angry or cross character.",
+  "order": 20,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><path d=\"M74 76 L92 82 M108 82 L126 76\" stroke=\"#1d1410\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+}

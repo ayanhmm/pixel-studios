@@ -1,0 +1,6 @@
+{
+  "name": "Cap",
+  "description": "A baseball cap worn on the head, covering the hair.",
+  "order": 110,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"head\"><path d=\"M52 78 Q52 32 100 32 Q148 32 148 78Z\" fill=\"#d8443c\"/><rect x=\"40\" y=\"70\" width=\"104\" height=\"11\" rx=\"5\" fill=\"#b8352f\"/></g>\n</svg>\n"
+}

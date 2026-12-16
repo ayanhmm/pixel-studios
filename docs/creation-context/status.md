@@ -1,5 +1,12 @@
 # Status
 
+## 2026-12-16: semantic search fixes (branch fix/semantic-search, PR #18; merges after #15)
+- The owner's Dec 15 list and Dec 16 queue, step 2. One studio search (core `pixelstudios.search`, `GET /api/search`, `GET /api/search/sources`) over every source an add-on or the core offers (`addons.IndexSource`, `AddOns.Indexable`): pictures, sounds, videos, projects, Catalog sections, instructions, guides, creation styles, the drawing desk's ready-made shapes.
+- The Semantic index chooses which sources and which of their fields it reads (`IndexChoices`; old settings read as pictures, sounds and videos, as before). The drawing desk's shapes each have a description and their own file (a folder per pack; old one-file packs still read).
+- Auto-pilot: `search_studio` and the writer's `need_search`, and the studio resources list is capped for what the index reads. Tools and groups whose add-on is off or missing aren't offered, and the Permissions tab names the add-on (`ApAddOnNeeds`).
+- Per-install add-on on/off: `server.json` `"addons": {allow, deny}` and `PIXEL_STUDIOS_ADDONS_ALLOW`/`_DENY` (docs/guide/14-add-ons.md).
+- Not tried with a real embedder or a real model; GitHub runs the tests.
+
 ## 2026-12-16: the test map rebuilt on GitHub for every PR (branch ci/test-map-on-prs)
 - The owner: "can we not have a github action only automatically rebuild the map for a pr incase not upto date?" and "make sure the action runs before the tests". `tests.yml` has a `map` job before `tests` (on Linux: a macOS runner failed 14 groups, see testing-and-running.md): `src/test/run.sh --make-map --check` (new: exit 0 up to date, 2 stale), and when stale `--make-map` and a commit pushed to the PR's branch, then the tests start on that commit (a run started by hand). Details in testing-and-running.md, "On GitHub".
 - The Mac no longer has to run `--make-map` for a PR, and sessions no longer run it or the whole suite themselves (the owner: "since github will now build maps and test runs, make sure you donot do that anymore"). After the map job pushed, pull before pushing again.

@@ -1,0 +1,6 @@
+{
+  "name": "Bottle",
+  "description": "A glass bottle with a cap, for a drink or a potion.",
+  "order": 80,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><rect x=\"84\" y=\"20\" width=\"32\" height=\"20\" rx=\"4\" fill=\"#3a6fd8\"/><path d=\"M86 40 H114 V64 Q140 76 140 104 V170 Q140 182 128 182 H72 Q60 182 60 170 V104 Q60 76 86 64Z\" fill=\"#9fd3ff\" opacity=\".85\"/></g>\n</svg>\n"
+}

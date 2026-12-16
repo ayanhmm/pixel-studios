@@ -1,0 +1,6 @@
+{
+  "name": "Lab coat",
+  "description": "A body in a white lab coat over a shirt, for a scientist, doctor or teacher.",
+  "order": 40,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 136 128 180\">\n  <g data-desk-layer=\"body\"><rect x=\"62\" y=\"148\" width=\"76\" height=\"160\" rx=\"24\" fill=\"#f4f6f8\"/><path d=\"M86 150 L100 196 L114 150 Z\" fill=\"#3a6fd8\"/><path d=\"M86 150 L96 200 L92 300 M114 150 L104 200 L108 300\" stroke=\"#c9ced6\" stroke-width=\"2\" fill=\"none\"/></g>\n</svg>\n"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Triangle",
+  "description": "A plain filled triangle, for a warning sign, a roof or a pointer.",
+  "order": 30,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><path d=\"M100 28 L172 160 H28Z\" fill=\"#3f7fd9\"/></g>\n</svg>\n"
+}

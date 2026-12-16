@@ -1,0 +1,6 @@
+{
+  "name": "Robot",
+  "description": "A metal robot body with panels and lights, for a machine character.",
+  "order": 60,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 136 128 180\">\n  <g data-desk-layer=\"body\"><rect x=\"60\" y=\"148\" width=\"80\" height=\"108\" rx=\"8\" fill=\"#9aa3b2\"/><rect x=\"76\" y=\"168\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#3c4a5e\"/><circle cx=\"88\" cy=\"186\" r=\"5\" fill=\"#4fd1c5\"/><circle cx=\"112\" cy=\"186\" r=\"5\" fill=\"#f2c14e\"/></g>\n</svg>\n"
+}

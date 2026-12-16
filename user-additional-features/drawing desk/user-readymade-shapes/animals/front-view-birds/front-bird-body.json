@@ -1,0 +1,6 @@
+{
+  "name": "Front bird body",
+  "description": "A round bird body seen from the front, with a lighter belly; the wings, head and tail go on it.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\"><g data-desk-layer=\"\"><path d=\"M100 84 C113 84 119 100 118 118 C117 136 109 142 100 142 C91 142 83 136 82 118 C81 100 87 84 100 84 Z\" fill=\"#9a6233\" stroke=\"#15121a\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><ellipse cx=\"100\" cy=\"122\" rx=\"10\" ry=\"14\" fill=\"#e6e0d3\" opacity=\".85\"/></g></svg>"
+}

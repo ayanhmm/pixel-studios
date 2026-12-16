@@ -132,3 +132,15 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 | Feature | Where | Why / how |
 |---|---|---|
 | **Explainer blocks** (add-on) | `user-additional-features/explainer blocks/` (core/, page/, server/, a folder per block in `user-accessible-functionalities/`); core hooks in `static/js/core/addons.js`, `scene-render/context.js`, `html.js`, `editors/morphs.js`, `videos/split-and-scenes.js`; test group `explainer_blocks` | the owner asked for quizzes, timelines, charts, comic panels, maps and Manim explainers, then for one PR with all. Per scene (the video's `explainers` field), up to 3, each at a moment of the scene; drawn in HTML/SVG timed from the scene's start so renders repeat exactly. Opt-in: nothing changes until a scene has a block. Map outlines and Manim are the owner's, set up by guide steps in user-data. |
+
+## Added 2026-12-16 (semantic search fixes, PR #18)
+
+| Feature | Where | Why / how |
+|---|---|---|
+| **One studio search** | core `search/` (`Search`, `SearchSources`), `web/SearchRoutes` (`GET /api/search`, `/api/search/sources`), `addons/IndexSource`, `AddOns.Indexable`; tests `search_sources` | the owner: index everything useful and let agents search it rather than get whole lists. Each source lists items with named fields; words by default, by meaning where the Semantic index reads that source. |
+| **Choosing what the index reads** | semantic search `service/IndexChoices`, `Indexer`, `page/semantic-index.js`; test `semantic_search` (`choices`) | the owner: "he can choose images, inside images, he can choose tags/names/desc/etc". A box per source with its fields; default pictures, sounds and videos, all fields (as before). |
+| **Ready-made shapes: descriptions, one file each** | drawing desk `user-readymade-shapes/<pack>/` (`pack.json`, a folder per category), `dao/PackDao`, source `readymades` | the owner: descriptions so they can be found, and one file per object so a search result fetches just that shape. Old single-file packs still read. |
+| **Auto-pilot searches** | Auto-pilot `tools/ApStudioSearch` (`search_studio`), `ApWriteDocument` (`need_search`), `ApResources` (shorter lists); `agents/api.md`, `agents/main.md`; test `AutopilotMaking.studioSearch` | the owner: "ask him to search the index rather than sending the entire index in the prompts". |
+| **Auto-pilot without an add-on** | Auto-pilot `tools/ApAddOnNeeds`, `ApToolOffering`, Permissions tab "Needs …"; test `autopilot_missing_group` | the owner asked whether Auto-pilot handles absent add-ons. Tools that work through a missing add-on aren't offered; a group that needs one says which. |
+| **Add-on on/off per install** | `config/AddOnSwitches`, `AddOnFolders.collect`, `server.json` `addons`; tests `addons` (`AddonSwitchChecks`) | the owner: allow/deny lists by id or pattern, nested ids, parent chain. A switched-off add-on behaves as if its folder were missing. |
+

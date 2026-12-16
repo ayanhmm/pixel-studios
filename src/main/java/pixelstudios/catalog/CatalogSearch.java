@@ -80,7 +80,7 @@ public final class CatalogSearch {
     /**
      * A search. by: "meaning", "words", or "" (meaning when it can, else words). kinds: which lists ([] = all), tags: each
      * must be one of the item's own tags or its kind of thing. Answers {by, results: [{id, kind, type, name, score,
-     * close?}], note?, meaning?: missing | no-embedder | failed}: score 0–1, best first; close marks a match by meaning
+     * close?}], note?, meaning?: missing | no-embedder | not-indexed | failed}: score 0–1, best first; close marks a match by meaning
      * close enough to use as it is rather than make a near copy.
      */
     public static Map<String, Object> search(String q, List<String> kinds, List<String> tags, String by, int limit) {
@@ -91,6 +91,10 @@ public final class CatalogSearch {
         if (!by.equals("words") && !q.isBlank()) {
             if (m == null) { if (by.equals("meaning")) note(out, "missing", AddOns.NO_MEANING); }
             else if (!m.ready()) { if (by.equals("meaning")) note(out, "no-embedder", "Search by meaning has no embedder yet: choose one in Connections → AI agents → Semantic index. Found by words instead."); }
+            else if (!m.indexed().containsAll(kinds.isEmpty() ? KINDS : kinds)) {   // (2026-12-16) the owner left a list out of the index
+                if (by.equals("meaning")) note(out, "not-indexed", "The semantic index doesn't read " + String.join(", ", (kinds.isEmpty() ? KINDS : kinds).stream().filter(k -> !m.indexed().contains(k)).toList())
+                        + " (Connections → AI agents → Semantic index). Found by words instead.");
+            }
             else {
                 try {
                     out.put(Keys.BY, CatalogKeys.MEANING);

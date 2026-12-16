@@ -4,6 +4,7 @@ import pixelstudios.util.Keys;
 import pixelstudios.util.U;
 import pixelstudios.util.Json;
 import java.util.List;
+import java.util.Map;
 import java.util.ArrayList;
 import java.nio.file.Path;
 import java.nio.file.Files;
@@ -19,22 +20,38 @@ public final class AddOnFolders {
         String env = System.getenv("PIXEL_STUDIOS_ADDONS");
         return env != null && !env.isBlank() ? Path.of(env) : Config.app().resolve("user-additional-features");
     }
+    private static volatile AddOnSwitches switches = AddOnSwitches.ALL;
+
+    /** Which add-ons this install turns off (server.json "addons", read by {@link Config#load}). */
+    static void use(AddOnSwitches s) { switches = s == null ? AddOnSwitches.ALL : s; }
+
+    /** This install's allow and deny lists (empty: every add-on on). */
+    public static AddOnSwitches switches() { return switches; }
+
     /** The folders that are add-ons, only in their proper places: directly in user-additional-features/ with an
      *  addon.json; or, where such an add-on names a folder of its own in "holds" (user-accessible-…), directly in that
-     *  one (and so on down). A folder put anywhere else is ignored (run.sh builds by the same rule). */
-    public static List<Path> folders() {
+     *  one (and so on down). A folder put anywhere else is ignored (run.sh builds by the same rule). An add-on this install
+     *  turns off ({@link AddOnSwitches}), and everything inside it, is left out here, as if its folder were missing. */
+    public static List<Path> folders() { return folders(dir(), switches); }
+
+    /** The same for this add-ons folder and these switches (the tests use their own). */
+    public static List<Path> folders(Path dir, AddOnSwitches sw) {
         List<Path> out = new ArrayList<>();
-        for (Path f : inside(dir())) collect(f, 0, out);
+        for (Path f : inside(dir)) collect(f, 0, List.of(), sw, out);
         out.sort(null);   // an outer folder before the ones inside it
         return out;
     }
-    private static void collect(Path f, int depth, List<Path> out) {
+    private static void collect(Path f, int depth, List<String> outer, AddOnSwitches sw, List<Path> out) {
         if (depth > 4 || !Files.isRegularFile(f.resolve("addon.json"))) return;
+        Map<String, Object> m;
+        try { m = U.map(Json.parse(Files.readString(f.resolve("addon.json")))); }
+        catch (IOException | RuntimeException e) { out.add(f); return; }   // (load() says its addon.json can't be read)
+        List<String> chain = new ArrayList<>(outer);
+        chain.add(U.str(m, Keys.ID));
+        if (!sw.on(chain)) return;   // turned off here: as if the folder (and all inside it) weren't there
         out.add(f);
-        String holds;
-        try { holds = U.str(U.map(Json.parse(Files.readString(f.resolve("addon.json")))), Keys.HOLDS); }
-        catch (IOException | RuntimeException e) { return; }   // (load() says its addon.json can't be read)
-        if (holds.matches("user-accessible-[a-z-]{1,40}")) for (Path g : inside(f.resolve(holds))) collect(g, depth + 1, out);
+        String holds = U.str(m, Keys.HOLDS);
+        if (holds.matches("user-accessible-[a-z-]{1,40}")) for (Path g : inside(f.resolve(holds))) collect(g, depth + 1, chain, sw, out);
     }
     private static List<Path> inside(Path d) {
         List<Path> out = new ArrayList<>();

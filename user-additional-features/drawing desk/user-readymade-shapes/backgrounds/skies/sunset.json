@@ -1,0 +1,6 @@
+{
+  "name": "Sunset",
+  "description": "An orange, pink and purple evening sky that fills the whole background.",
+  "order": 20,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\">\n  <g data-desk-layer=\"sky\"><defs><linearGradient id=\"{ID}\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#3d2c6b\"/><stop offset=\".55\" stop-color=\"#e7795b\"/><stop offset=\"1\" stop-color=\"#f7c473\"/></linearGradient></defs><rect width=\"540\" height=\"960\" fill=\"url(#{ID})\"/></g>\n</svg>\n"
+}

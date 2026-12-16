@@ -1,0 +1,6 @@
+{
+  "name": "Apple",
+  "description": "A shiny red apple with a leaf, for food, health or a teacher.",
+  "order": 50,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><path d=\"M100 60 Q60 40 42 80 Q30 120 60 160 Q80 182 100 166 Q120 182 140 160 Q170 120 158 80 Q140 40 100 60Z\" fill=\"#d83a3a\"/><path d=\"M100 60 Q102 40 112 28\" stroke=\"#6b3e1f\" stroke-width=\"6\" fill=\"none\"/><path d=\"M106 44 Q128 30 140 44 Q124 56 106 44Z\" fill=\"#4f9d58\"/></g>\n</svg>\n"
+}

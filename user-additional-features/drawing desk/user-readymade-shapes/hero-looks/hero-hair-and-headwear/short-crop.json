@@ -1,0 +1,6 @@
+{
+  "name": "Short crop",
+  "description": "A short, neat crop, a disciplined police or army look.",
+  "order": 30,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"40 30 125 130\"><g data-desk-layer=\"head\"><path d=\"M56 88 Q54 44 100 40 Q146 44 144 88 Q138 64 100 60 Q62 64 56 88 Z\" fill=\"#1d1716\" stroke=\"#3a2530\" stroke-width=\"2.4\"/></g></svg>"
+}

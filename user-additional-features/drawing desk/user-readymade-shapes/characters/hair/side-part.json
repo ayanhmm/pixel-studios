@@ -1,0 +1,6 @@
+{
+  "name": "Side part",
+  "description": "Short hair combed to one side with a side parting, a tidy office look.",
+  "order": 30,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"head\"><path d=\"M54 96 Q50 38 104 40 Q150 42 146 96 Q144 64 120 58 Q96 74 62 68 Q56 80 54 96Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+}

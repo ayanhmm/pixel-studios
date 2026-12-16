@@ -1,0 +1,6 @@
+{
+  "name": "Smile",
+  "description": "A closed, gentle smile; shown when the character isn't talking.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"80 106 40 28\">\n  <g data-desk-layer=\"mouth-closed\"><path d=\"M89 119 Q100 128 111 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+}

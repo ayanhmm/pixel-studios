@@ -57,7 +57,10 @@ t("the shapes differ: only A is a flat line, D is the tallest open mouth, F the 
 t("frame shows a mouth with room around it", () => { const f = G.frame({ cx: 100, cy: 121, w: 22 }).split(" ").map(Number); assert.ok(f[0] < 89 && f[0] + f[2] > 111 && f[1] < 113 && f[1] + f[3] > 134, f.join(" ")); });
 
 // the ready-made shapes: a group "Mouth shapes" in the characters pack
-const pack = JSON.parse(fs.readFileSync(path.join(desk, "user-readymade-shapes/characters.json"), "utf8")), cat = pack.categories.find((c) => c.name === "Mouth shapes");
+// (2026-12-16) a pack is a folder: pack.json lists the groups, each group's folder holds one file per shape (in "order")
+const packDir = path.join(desk, "user-readymade-shapes/characters"), readJson = (...f) => JSON.parse(fs.readFileSync(path.join(packDir, ...f), "utf8"));
+const pack = readJson("pack.json"), cat = pack.categories.find((c) => c.name === "Mouth shapes");
+if (cat) cat.shapes = fs.readdirSync(path.join(packDir, cat.folder)).filter((f) => f.endsWith(".json")).map((f) => readJson(cat.folder, f)).sort((a, b) => (a.order ?? 1000) - (b.order ?? 1000));
 t("the characters pack has a Mouth shapes group: all nine at once, then each", () => {
   assert.ok(cat, "no group"); assert.strictEqual(cat.shapes.length, 10); assert.ok(/^All nine/.test(cat.shapes[0].name));
   assert.deepStrictEqual(cat.shapes.slice(1).map((s) => s.name[0]), "ABCDEFGHX".split(""));

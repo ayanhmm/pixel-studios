@@ -2,8 +2,9 @@ package pixelstudios.addons.semantic.service;
 
 import pixelstudios.addons.semantic.api.SemanticKeys;
 import pixelstudios.addons.semantic.dao.IndexDao;
+import pixelstudios.addons.IndexSource;
 import pixelstudios.ai.Embedders;
-import pixelstudios.catalog.CatalogSearch;
+import pixelstudios.search.SearchSources;
 import pixelstudios.store.StoreChanges;
 import pixelstudios.util.Keys;
 import pixelstudios.util.U;
@@ -19,29 +20,38 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The semantic index (2026-12-13, owner): for each picture, sound and video in the Catalog, the numbers its embedder gave
- * for what it reads as (CatalogSearch.text), with a fingerprint of that text. Keeping it current reads again only what
- * differs: a new item, one whose name, description, other names or tags changed, one whose kind of thing changed. A deleted
- * or hidden item is dropped. That check runs at start, a few seconds after the Catalog changes, before each search and on
- * Rebuild (which reads everything again); one that failed (the embedder didn't answer) is tried again 30 s later.
+ * The semantic index (2026-12-13, owner): for each item of each source the owner chose ({@link IndexChoices}; by default
+ * the Catalog's pictures, sounds and videos), the numbers its embedder gave for what it reads as (the chosen fields,
+ * {@link IndexSource#text}), with a fingerprint of that text. Keeping it current reads again only what differs: a new item,
+ * one whose chosen fields changed, one whose kind of thing changed. A deleted or hidden item, or one of a source turned
+ * off, is dropped. That check runs at start, a few seconds after the studio changes, once a minute (some edits, such as a
+ * guide's, don't count as a change), before each search and on Rebuild (which reads everything again); one that failed
+ * (the embedder didn't answer) is tried again 30 s later. Entries are keyed "source/id", as the Catalog's were before.
  */
 public final class Indexer {
-    /** One item as read: its list, its kind of thing, the fingerprint of the text read, its numbers (one long). */
+    /** One item as read: its source, its kind of thing, the fingerprint of the text read, its numbers (one long). */
     record Entry(String kind, String type, String fp, float[] vec) {}
+
+    /** One item as it reads now. */
+    private record Piece(String source, String type, String text) {}
 
     private final Object lock = new Object();   // guards everything below
     private final Object one = new Object();    // one check at a time
     private String provider = "";
     private double minScore = 0.3, closeScore = 0.75;
-    private Map<String, Entry> entries = new LinkedHashMap<>();   // "images/<id>" → entry
+    private IndexChoices choices = IndexChoices.read(null);
+    private Map<String, Entry> entries = new LinkedHashMap<>();   // "<source>/<id>" → entry
     private int dims;
     private Map<String, Object> lastSync = U.obj();
     private String problem = "";
     private volatile boolean syncing;
     private volatile long seen = Long.MIN_VALUE;   // the studio's change number the index was last checked at
     private volatile long retryAt;   // after a check that failed (the embedder didn't answer): when to try again
+    private volatile long checkedAt;   // when the last check finished
     /** How long to wait before trying again after a check failed. */
     static final long RETRY_MS = 30_000;
+    /** How often to check even when the studio says nothing changed (a guide's or a card's edit may not say so). */
+    static final long RECHECK_MS = 60_000;
 
     /** Reads the settings and that embedder's index, then keeps it current in the background. */
     public void start() {
@@ -50,6 +60,7 @@ public final class Indexer {
             provider = U.str(s, SemanticKeys.PROVIDER);
             if (s.get(SemanticKeys.MIN_SCORE) instanceof Number n) minScore = n.doubleValue();
             if (s.get(SemanticKeys.CLOSE_SCORE) instanceof Number n) closeScore = n.doubleValue();
+            choices = IndexChoices.read(s.get(SemanticKeys.SOURCES));
             load();
         }
         U.daemon(() -> {
@@ -60,8 +71,18 @@ public final class Indexer {
         });
     }
 
-    /** Whether the Catalog changed since the last check, and no failed check is still waiting to be tried again. */
-    private boolean due() { return StoreChanges.globalRev() != seen && System.currentTimeMillis() >= retryAt; }
+    /** Whether the studio changed since the last check (or a minute passed), and no failed check is still waiting to be tried again. */
+    private boolean due() {
+        long now = System.currentTimeMillis();
+        return (StoreChanges.globalRev() != seen || now - checkedAt >= RECHECK_MS) && now >= retryAt;
+    }
+
+    /** The sources the index reads (ids). */
+    public List<String> indexed() {
+        IndexChoices c;
+        synchronized (lock) { c = choices; }
+        return SearchSources.all().stream().map(IndexSource::id).filter(c::on).toList();
+    }
 
     /** Whether an embedder is chosen and still there. */
     public boolean ready() { String p; synchronized (lock) { p = provider; } return !p.isEmpty() && Embedders.name(p) != null; }
@@ -85,7 +106,8 @@ public final class Indexer {
         }
     }
 
-    /** Settings from Connections → AI agents → Semantic index: {provider?, min_score?, close_score?}. Answers the status;
+    /** Settings from Connections → AI agents → Semantic index: {provider?, min_score?, close_score?, sources?} (sources
+     *  checked with {@link IndexChoices#error} first). Answers the status;
      *  IllegalArgumentException (nothing changed) when the lowest score would end up above the close one. */
     public Map<String, Object> set(Map<String, Object> body) throws IOException {
         synchronized (lock) {
@@ -101,7 +123,13 @@ public final class Indexer {
             }
             if (body.get(SemanticKeys.MIN_SCORE) instanceof Number n) minScore = n.doubleValue();
             if (body.get(SemanticKeys.CLOSE_SCORE) instanceof Number n) closeScore = n.doubleValue();
-            IndexDao.saveSettings(U.obj(SemanticKeys.PROVIDER, provider, SemanticKeys.MIN_SCORE, minScore, SemanticKeys.CLOSE_SCORE, closeScore));
+            if (body.containsKey(SemanticKeys.SOURCES)) {
+                choices = choices.with(body.get(SemanticKeys.SOURCES));
+                seen = Long.MIN_VALUE;   // read what was turned on, drop what was turned off (the background loop)
+                retryAt = 0;
+            }
+            IndexDao.saveSettings(U.obj(SemanticKeys.PROVIDER, provider, SemanticKeys.MIN_SCORE, minScore, SemanticKeys.CLOSE_SCORE, closeScore,
+                    SemanticKeys.SOURCES, choices.saved()));
         }
         return status();
     }
@@ -119,48 +147,71 @@ public final class Indexer {
         return status();
     }
 
-    /** What the Semantic index tab shows. */
+    /** What the Semantic index tab shows: in all, and for each source (on or off, the fields it reads, how many of its
+     *  items are read). by_kind (the Catalog's three lists) is kept for pages from before sources could be chosen. */
     public Map<String, Object> status() {
-        List<CatalogSearch.Item> items = CatalogSearch.items(List.of());
-        Map<String, Object> byKind = U.obj();
-        for (String k : CatalogSearch.KINDS) byKind.put(k, U.obj(SemanticKeys.TOTAL, 0L, SemanticKeys.INDEXED, 0L));
+        IndexChoices c;
         String p;
-        synchronized (lock) { p = provider; }
+        synchronized (lock) { p = provider; c = choices; }
         String name = p.isEmpty() ? null : Embedders.name(p);   // outside our lock: it takes the studio's
+        List<Map<String, Object>> sources = new ArrayList<>();
+        Map<String, Map<String, String>> fps = new LinkedHashMap<>();   // source → key → fingerprint now (sources that are on)
+        Map<String, Integer> totals = new LinkedHashMap<>();
+        for (IndexSource src : SearchSources.all()) {
+            List<IndexSource.Item> items = src.items().get();   // outside our lock: it may take the studio's
+            totals.put(src.id(), items.size());
+            if (!c.on(src.id())) continue;
+            Map<String, String> f = new LinkedHashMap<>();
+            List<String> fields = c.fields(src);
+            for (IndexSource.Item it : items) f.put(src.id() + "/" + it.id(), fingerprint(src.text(it, fields)));
+            fps.put(src.id(), f);
+        }
         synchronized (lock) {
-            long indexed = 0;
-            for (CatalogSearch.Item it : items) {
-                Map<String, Object> k = U.map(byKind.get(it.kind()));
-                k.put(SemanticKeys.TOTAL, (long) U.num(k, SemanticKeys.TOTAL) + 1);
-                Entry e = entries.get(it.kind() + "/" + it.id());
-                if (e != null && e.fp().equals(fingerprint(it.text()))) { indexed++; k.put(SemanticKeys.INDEXED, (long) U.num(k, SemanticKeys.INDEXED) + 1); }
+            long indexed = 0, total = 0;
+            Map<String, Object> byKind = U.obj();
+            for (IndexSource src : SearchSources.all()) {
+                boolean on = fps.containsKey(src.id());
+                long read = 0;
+                if (on) for (Map.Entry<String, String> e : fps.get(src.id()).entrySet()) { Entry had = entries.get(e.getKey()); if (had != null && had.fp().equals(e.getValue())) read++; }
+                long n = totals.getOrDefault(src.id(), 0);
+                if (on) { indexed += read; total += n; }
+                List<Object> all = new ArrayList<>();
+                for (IndexSource.Field f : src.fields()) all.add(U.obj(Keys.ID, f.id(), SemanticKeys.LABEL, f.label()));
+                sources.add(U.obj(Keys.ID, src.id(), SemanticKeys.LABEL, src.label(), SemanticKeys.ABOUT, src.about(), SemanticKeys.ON, on,
+                        SemanticKeys.FIELDS, c.fields(src), SemanticKeys.ALL_FIELDS, all, SemanticKeys.TOTAL, n, SemanticKeys.INDEXED, on ? read : 0L));
+                if (IndexChoices.DEFAULT_ON.contains(src.id())) byKind.put(src.id(), U.obj(SemanticKeys.TOTAL, on ? n : 0L, SemanticKeys.INDEXED, on ? read : 0L));
             }
             return U.obj(SemanticKeys.PROVIDER, p, SemanticKeys.PROVIDER_NAME, p.isEmpty() ? "" : String.valueOf(name),   // p: as read above (changed meanwhile: the tab's next look shows it)
                     SemanticKeys.READY, !p.isEmpty() && name != null, SemanticKeys.EMBEDDERS, Embedders.list(),
-                    SemanticKeys.INDEXED, indexed, SemanticKeys.TOTAL, (long) items.size(), SemanticKeys.BY_KIND, byKind, SemanticKeys.DIMS, (long) dims,
+                    SemanticKeys.INDEXED, indexed, SemanticKeys.TOTAL, total, SemanticKeys.SOURCES, sources, SemanticKeys.BY_KIND, byKind, SemanticKeys.DIMS, (long) dims,
                     SemanticKeys.LAST_SYNC, lastSync, SemanticKeys.SYNCING, syncing, SemanticKeys.PROBLEM, problem,
                     SemanticKeys.MIN_SCORE, minScore, SemanticKeys.CLOSE_SCORE, closeScore,
-                    SemanticKeys.READS, "The name, description, other names and tags of each picture, sound and video in the Catalog, with what kind of thing it is (hidden ones are left out). Nothing else, and never the files themselves.");
+                    SemanticKeys.READS, "Only the sources turned on below, and in each only the fields ticked: each item's kind of thing, then those fields (hidden Catalog items are left out). Never the files themselves. Turning a source off drops what was read of it.");
         }
     }
 
-    /** Brings the index up to date with the Catalog: reads what's new or changed, drops what's gone. Problems are kept for
-     *  the tab to show (the index stays as it was). */
+    /** Brings the index up to date with the sources that are on: reads what's new or changed, drops what's gone (or turned
+     *  off). Problems are kept for the tab to show (the index stays as it was). */
     public void sync() {
         synchronized (one) {
             long rev = StoreChanges.globalRev();
             String p;
-            synchronized (lock) { p = provider; }
+            IndexChoices c;
+            synchronized (lock) { p = provider; c = choices; }
             if (p.isEmpty() || Embedders.name(p) == null) return;
             syncing = true;
             try {
-                Map<String, CatalogSearch.Item> now = new LinkedHashMap<>();
-                for (CatalogSearch.Item it : CatalogSearch.items(List.of())) now.put(it.kind() + "/" + it.id(), it);
+                Map<String, Piece> now = new LinkedHashMap<>();
+                for (IndexSource src : SearchSources.all()) {
+                    if (!c.on(src.id())) continue;
+                    List<String> fields = c.fields(src);
+                    for (IndexSource.Item it : src.items().get()) now.put(src.id() + "/" + it.id(), new Piece(src.id(), it.type(), src.text(it, fields)));
+                }
                 List<String> read = new ArrayList<>(), gone = new ArrayList<>();
                 int added = 0;
                 synchronized (lock) {
                     for (String k : entries.keySet()) if (!now.containsKey(k)) gone.add(k);
-                    for (Map.Entry<String, CatalogSearch.Item> e : now.entrySet()) {
+                    for (Map.Entry<String, Piece> e : now.entrySet()) {
                         Entry had = entries.get(e.getKey());
                         if (had == null) added++;
                         if (had == null || !had.fp().equals(fingerprint(e.getValue().text()))) read.add(e.getKey());
@@ -173,7 +224,7 @@ public final class Indexer {
                     vs = Embedders.embed(p, texts);
                 }
                 synchronized (lock) {
-                    if (!p.equals(provider)) return;   // changed meanwhile: its own check comes next
+                    if (!p.equals(provider) || c != choices) return;   // changed meanwhile: its own check comes next
                     if (!vs.isEmpty() && dims != 0 && vs.get(0).length != dims) {   // the embedder now answers another length: read everything again
                         entries = new LinkedHashMap<>();
                         dims = 0;
@@ -182,8 +233,8 @@ public final class Indexer {
                     }
                     for (String k : gone) entries.remove(k);
                     for (int i = 0; i < read.size(); i++) {
-                        CatalogSearch.Item it = now.get(read.get(i));
-                        entries.put(read.get(i), new Entry(it.kind(), it.type(), fingerprint(it.text()), Vectors.unit(vs.get(i))));
+                        Piece it = now.get(read.get(i));
+                        entries.put(read.get(i), new Entry(it.source(), it.type(), fingerprint(it.text()), Vectors.unit(vs.get(i))));
                     }
                     if (!vs.isEmpty()) dims = vs.get(0).length;
                     if (!read.isEmpty() || !gone.isEmpty() || lastSync.isEmpty()) {
@@ -193,6 +244,7 @@ public final class Indexer {
                     problem = "";
                     seen = rev;
                     retryAt = 0;
+                    checkedAt = System.currentTimeMillis();
                 }
             } catch (IOException | RuntimeException e) {
                 synchronized (lock) { problem = e.getMessage() == null ? e.toString() : e.getMessage(); retryAt = System.currentTimeMillis() + RETRY_MS; }   // tried again later, not only after the Catalog changes
@@ -211,8 +263,9 @@ public final class Indexer {
         IndexDao.saveIndex(provider, U.obj(SemanticKeys.PROVIDER, provider, SemanticKeys.DIMS, (long) dims, SemanticKeys.LAST_SYNC, lastSync, SemanticKeys.ENTRIES, es));
     }
 
-    /** The items closest in meaning to the words, best first, those under the lowest score left out. What changed since the
-     *  last check is read first, unless a check is already running (then the index as it is answers). */
+    /** The items closest in meaning to the words, of these sources ([] = all that are read), best first, those under the
+     *  lowest score left out: [{id, kind (its source), score}]. What changed since the last check is read first, unless a
+     *  check is already running (then the index as it is answers). */
     public List<Map<String, Object>> nearest(String words, List<String> kinds, int most) throws IOException {
         String p;
         synchronized (lock) { p = provider; }

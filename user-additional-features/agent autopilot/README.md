@@ -19,7 +19,7 @@ owner allows (user guide: docs/guide/06-ai-scripts-and-auto-pilot.md → Auto-pi
 - `server/chat/`: chats (`ApChat`: their files, the one worker thread and its queue) and what happens in one.
 - `server/tools/`: what every group's tools share (`ApTools`: calling the studio's own API with `RequestExecutor.call`, cutting long answers into parts) and which tools a chat is offered, found in the installed folders below (`Part`). `server/api/ToolGroup.java`: the permission groups (name, default, what each lets Auto-pilot do).
 - `user-accessible-functionalities/` (2026-12-09, owner; built like `open apis/user-accessible-apis/`, named in `addon.json` → `holds`): **one folder per group of tools**, each with its `addon.json` and `server/<Class>.java` (an add-on server that is also an `ApTools.Part`: its tools, their one-line summaries, running them):
-  - `reading the studio/` (`ApReadingTools`): studio_overview, open_video, open_project, search_catalog (by meaning when the studio can, close matches marked; else any word, best first; gives movable parts, 3D, variants; an empty search says so and where projects are), studio_resources, build_status, wait_for_page_jobs (waits up to 5 min for this chat's builds and 3D saves; gives a saved 3D character's picture id)
+  - `reading the studio/` (`ApReadingTools`): studio_overview, open_video, open_project, search_catalog (by meaning when the studio can, close matches marked; else any word, best first; gives movable parts, 3D, variants; an empty search says so and where projects are), search_studio (2026-12-16: the studio's one search, `GET /api/search`, across every source, by meaning for the sources the owner put in the semantic index, else by words; one line per result; `sources_list: true` lists the sources), studio_resources (lists the semantic index reads are cut short, with a pointer to searching), build_status, wait_for_page_jobs (waits up to 5 min for this chat's builds and 3D saves; gives a saved 3D character's picture id)
   - `reading the guides/` (`ApGuideTools`): list_guides, read_guide, ask_guides
   - `looking at pictures/` (`ApPictureTools`): look_at_picture (an SVG drawing, or one of its variants, is first drawn as a PNG by headless Chrome, else rsvg-convert, so Auto-pilot can check its own drawings)
   - `watching compiled videos/` (`ApVideoReview`): review_video (2026-12-14): after a Compile, the studio's checks of the finished video, the page's warnings sent with the build, and three pictures of each scene judged against its words by the Looking at pictures model; capped per owner message by Settings → Reviews after a Compile (`review_rounds`, 0–3, 0 = only when asked)
@@ -100,3 +100,33 @@ Goal: a model that can remember a chat isn't sent the whole prompt again at ever
 - **Switching.** The model that takes over (when it has no live record) gets the instructions, the tools, and the summary plus the last `switch_keep_messages` messages with the older steps as a short digest. The chat's note says "Switched from X to Y: why; full prompt resent (about N tokens)" (or "its saved copy of this chat is still live, only the new part is sent").
 - On Google's free tier prompts may be used to improve Google's products (said in the provider's pop-up and its ? text).
 Tests: `AutopilotMemory` (steady start, writing start, saved copy made/reused/expired/dead/refused, per model, sticky, shortened history, note) and `AutopilotMemoryUnitTest`.
+
+## Searching instead of whole lists (2026-12-16)
+
+The owner: "when we later have to share the above with the agent auto pilot, we can simply ask him to search the index
+rather than sending the entire index in the prompts", and the same for the AI agents.
+
+- **search_studio** (reading): the studio's one search (`GET /api/search`, core `pixelstudios.search`), never the semantic
+  search add-on itself, so it answers by words without it. Shared code: `server/tools/ApStudioSearch`.
+- **The writing model's need_search**: in its first reply, beside `need_guides`, it may ask `{"need_search": [{"source",
+  "q"}]}` (at most 5, 10 matches each); it is given the matches, then writes. The sources are named in its prompt.
+- **studio_resources** (and the writer's lists): a Catalog list the semantic index reads is cut to 60 (videos 30) with a
+  line saying to search for the rest; lists it doesn't read stay as they were (300, videos 80).
+- **The AI agents** (`agents/main.md`, `agents/api.md`): search `GET /api/search` rather than reading whole lists or
+  index files.
+- Tests: `AutopilotMaking.studioSearch` (the tool, the sources list, a bad source, need_search).
+
+## When another add-on is missing (2026-12-16)
+
+The owner: "if some addons are absent for a user, the auto pilot will be able to handle those scenarios for all addons
+right?" Auto-pilot never imports another add-on; it asks core whether one is on (`AddOns.has`).
+
+- **A whole group that works through another add-on** (film editor, watermarks, 3D characters, 3D props and movements,
+  looking at 3D objects, models on this Mac) shows under "Not available" in the Permissions tab with the add-on it needs.
+  It isn't under "More tools", and `load_tools` says it needs that add-on and to contact the app administrator.
+- **A single tool that works through another add-on** (the drawing desk's ready-made shapes, the voice studio, Openverse,
+  Wikimedia Commons) leaves the offer; the rest of its group stays.
+- **Anything that still reaches a missing route** gets the contact-the-administrator answer (`ApTools.api`), and the 3D
+  page jobs say the same.
+- `search_studio` lists only the sources that are there (`GET /api/search/sources`).
+- The `autopilot_missing_group` test runs a studio with only this add-on and checks all of the above.

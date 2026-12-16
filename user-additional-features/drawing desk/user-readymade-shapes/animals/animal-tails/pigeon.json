@@ -1,0 +1,7 @@
+{
+  "name": "Pigeon",
+  "description": "A pigeon's tail: soft grey with a dark band, seen from the side.",
+  "order": 40,
+  "own_view": true,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"32 76 57 57\">\n  <g data-desk-layer=\"\"><g><g><path d=\"M84 96 L40 92 Q34 104 40 117 L84 113 Z\" fill=\"#8d98ad\" stroke=\"#1b1d26\" stroke-width=\"2.4\" stroke-linejoin=\"round\" /><path d=\"M50 93 L40 92 Q34 104 40 117 L50 116 Q46 104 50 93 Z\" fill=\"#262a36\" /><path d=\"M80 101 L52 99 M80 108 L52 110\" stroke=\"#6c7689\" stroke-width=\"1.6\" /></g></g></g>\n</svg>\n"
+}

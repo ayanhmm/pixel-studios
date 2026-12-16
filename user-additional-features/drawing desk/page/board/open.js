@@ -10,8 +10,8 @@ const dcLegs = (fn) => [["leg-l", fn(79)], ["leg-r", fn(101)]];
 const dcEars = (l, r, y = 97) => `<circle cx="${l}" cy="${y}" r="9" fill="${SKIN1}"/><circle cx="${r}" cy="${y}" r="9" fill="${SKIN1}"/>`;
 const dcNeck = `<rect x="92" y="124" width="16" height="30" rx="6" fill="${SKIN1}"/>`;
 // [category, [[name, [[layer, svg], …]], …], thumbnail viewBox]
-// (2026-12-03, owner) The ready-made shapes are files: this folder's "user-readymade-shapes/<pack>.json" (one file per
-// pack, each shape's SVG inside it), read each time the desk opens (GET /api/drawing-desk/packs). DESK_PRE[mode] = the shape lists as the
+// (2026-12-03, owner) The ready-made shapes are files in this folder's "user-readymade-shapes/": since 2026-12-16 a pack
+// is a folder (pack.json, then one file per shape with its SVG and description; an old one-file <pack>.json still reads), read each time the desk opens (GET /api/drawing-desk/packs). DESK_PRE[mode] = the shape lists as the
 // board uses them: [category, [[shape name, [[layer ("" = the one you're on), markup]], its own viewBox?]], viewBox].
 const DESK_PRE = { character: [], scene: [], object: [] };
 // (2026-12-03, owner) the ? beside Ready-made shapes: who to ask for more (no folders or files named, as for a missing add-on)

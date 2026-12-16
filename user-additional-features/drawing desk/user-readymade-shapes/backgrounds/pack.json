@@ -1,0 +1,40 @@
+{
+  "name": "Backgrounds pack",
+  "for": [
+    "scene"
+  ],
+  "order": 1,
+  "note": "Ready-made shapes for the drawing desk: one pack, one folder: pack.json lists its categories, and each category's folder holds one file per shape. Each shape's svg is a whole SVG whose groups say which layer they go on (data-desk-layer; empty = the layer you're on); {ID} in a shape is replaced by a fresh id each time it's added.",
+  "categories": [
+    {
+      "name": "Skies",
+      "viewBox": "0 0 540 960",
+      "folder": "skies"
+    },
+    {
+      "name": "Sun, moon, clouds",
+      "viewBox": "0 100 540 400",
+      "folder": "sun-moon-clouds"
+    },
+    {
+      "name": "Far away",
+      "viewBox": "0 260 540 520",
+      "folder": "far-away"
+    },
+    {
+      "name": "Middle",
+      "viewBox": "60 420 420 320",
+      "folder": "middle"
+    },
+    {
+      "name": "Ground and water",
+      "viewBox": "0 600 540 360",
+      "folder": "ground-and-water"
+    },
+    {
+      "name": "In front",
+      "viewBox": "0 780 540 180",
+      "folder": "in-front"
+    }
+  ]
+}

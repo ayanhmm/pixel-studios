@@ -1,0 +1,6 @@
+{
+  "name": "Front animal head (round)",
+  "description": "A round animal head seen from the front, with eyes and a snout; give it ears from this group.",
+  "order": 20,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 180\"><g data-desk-layer=\"\"><ellipse cx=\"120\" cy=\"50\" rx=\"26\" ry=\"23\" fill=\"#f3a24f\" stroke=\"#3a2530\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><circle cx=\"111\" cy=\"48\" r=\"3\" fill=\"#3a2530\"/><circle cx=\"129\" cy=\"48\" r=\"3\" fill=\"#3a2530\"/></g></svg>"
+}

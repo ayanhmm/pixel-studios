@@ -4,6 +4,7 @@ import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import static pixelstudios.addons.autopilot.tools.ApTools.*;
 import static pixelstudios.addons.autopilot.tools.ApDocFixes.*;
 import pixelstudios.util.Keys;
+import pixelstudios.http.Resp;
 import pixelstudios.imports.api.ImportKeys;
 import pixelstudios.addons.AddOns;
 import pixelstudios.store.Store;
@@ -47,7 +48,12 @@ public final class ApResources {
      */
     public static String studioResources(String pid, String brief) throws IOException {
         Map<String, Object> st = U.map(api("GET", null, "state").body());
+        // (2026-12-16, owner: "ask him to search the index rather than sending the entire index in the prompts") a list
+        // the semantic index reads is cut short: the rest is found by searching (search_studio, the writer's need_search)
+        List<String> idx = indexedSources();
+        int images = idx.contains("images") ? 60 : 300, audio = idx.contains("audio") ? 60 : 300, videos = idx.contains("videos") ? 30 : 80;
         StringBuilder b = new StringBuilder();
+        if (!idx.isEmpty()) b.append("(Searched by meaning: ").append(String.join(", ", idx)).append(". Those lists below are short; search for the rest by what you need: search_studio, or the writing model's need_search.)\n\n");
         Map<String, Object> t = U.map(st.get(Keys.TEMPLATES));
         b.append("## Templates (scene → template)\n");
         for (Map<String, Object> x : U.maps(t.get(Keys.TEMPLATES)))
@@ -87,7 +93,7 @@ public final class ApResources {
         b.append("\n## Catalog → Images (Catalog image ids; 3D = a .glb model, rigged = has movable parts, icon = emoji-like, don't use)\n");
         int n = 0;
         for (Map<String, Object> x : ranked(st, pid, brief)) {
-            if (n++ >= 300) { b.append("… and more: search_catalog finds them (by words and tags)\n"); break; }
+            if (n++ >= images) { b.append(idx.contains("images") ? "… and more: search for them by meaning (search_studio source images, or need_search)\n" : "… and more: search_catalog finds them (by words and tags)\n"); break; }
             List<String> flags = new ArrayList<>();
             if (U.truthy(x, Keys.MODEL)) flags.add("3D");
             if (!U.list(x.get(Keys.RIG)).isEmpty()) flags.add("rigged");
@@ -102,12 +108,14 @@ public final class ApResources {
         n = 0;
         for (Map<String, Object> x : U.maps(st.get(Keys.AUDIO))) {
             if (U.list(x.get(Keys.TAGS)).contains("scene voice")) continue;
-            if (n++ >= 300) { b.append("… and more: search_catalog finds them\n"); break; }
+            if (n++ >= audio) { b.append(idx.contains("audio") ? "… and more: search for them by meaning (search_studio source audio, or need_search)\n" : "… and more: search_catalog finds them\n"); break; }
             b.append("- ").append(U.str(x, Keys.ID)).append(": ").append(U.cut(U.str(x, Keys.NAME), 60)).append(" (").append(U.str(x, Keys.KIND)).append(U.num(x, Keys.DURATION) > 0 ? String.format(java.util.Locale.ROOT, ", %.1f s", U.num(x, Keys.DURATION)) : "").append(")\n");
         }
         List<String> vids = new ArrayList<>();
-        for (Map<String, Object> x : U.maps(st.get(Keys.VIDEOS))) if (vids.size() < 80) vids.add(U.str(x, Keys.ID) + " " + U.cut(U.str(x, Keys.NAME), 40));
-        b.append("\n## Catalog → Videos (scene backgrounds)\n").append(vids.isEmpty() ? "none" : String.join("; ", vids)).append("\n");
+        int allVids = U.maps(st.get(Keys.VIDEOS)).size();
+        for (Map<String, Object> x : U.maps(st.get(Keys.VIDEOS))) if (vids.size() < videos) vids.add(U.str(x, Keys.ID) + " " + U.cut(U.str(x, Keys.NAME), 40));
+        b.append("\n## Catalog → Videos (scene backgrounds)\n").append(vids.isEmpty() ? "none" : String.join("; ", vids))
+         .append(allVids > vids.size() ? "; … and " + (allVids - vids.size()) + " more: " + (idx.contains("videos") ? "search for them by meaning (search_studio source videos, or need_search)" : "search_catalog finds them") : "").append("\n");
         List<String> wm = new ArrayList<>();
         for (Map<String, Object> x : U.maps(st.get(Keys.WATERMARKS))) wm.add(U.str(x, Keys.ID) + " " + U.cut(U.str(x, Keys.NAME), 40) + " (" + U.str(x, Keys.KIND) + ")");
         b.append("\n## Watermarks (brand)\n").append(wm.isEmpty() ? "none" : String.join("; ", wm)).append("\n");
@@ -118,6 +126,27 @@ public final class ApResources {
         for (Map<String, Object> x : U.maps(st.get(Keys.LOCAL_MODELS))) lm.add(U.str(x, Keys.ID) + " " + U.str(x, Keys.NAME) + " (" + U.str(x, Keys.ROLE) + ", " + U.str(x, Keys.STATUS) + ")");
         b.append("\n## Models on this Mac\n").append(lm.isEmpty() ? "none" : String.join("; ", lm)).append("\n");
         return b.toString();
+    }
+
+    /** The search sources the semantic index reads (searched by meaning); [] without the semantic search add-on, without
+     *  an embedder, or when the studio's search can't say. */
+    public static List<String> indexedSources() {
+        try {
+            Resp r = api("GET", null, "search", "sources");
+            List<String> out = new ArrayList<>();
+            if (r.status() == 200) for (Map<String, Object> s : U.maps(U.map(r.body()).get("sources"))) if (U.truthy(s, "indexed")) out.add(U.str(s, Keys.ID));
+            return out;
+        } catch (IOException | RuntimeException e) { return List.of(); }
+    }
+
+    /** Every search source as "id (by meaning)" or "id", for a model's prompt. */
+    public static String searchSources() {
+        try {
+            Resp r = api("GET", null, "search", "sources");
+            List<String> out = new ArrayList<>();
+            if (r.status() == 200) for (Map<String, Object> s : U.maps(U.map(r.body()).get("sources"))) out.add(U.str(s, Keys.ID) + (U.truthy(s, "indexed") ? " (by meaning)" : ""));
+            return out.isEmpty() ? "images, audio, videos" : String.join(", ", out);
+        } catch (IOException | RuntimeException e) { return "images, audio, videos"; }
     }
 
     /** Catalog pictures, best for this project and brief first: the ones its cards and its videos' cards use, then by how

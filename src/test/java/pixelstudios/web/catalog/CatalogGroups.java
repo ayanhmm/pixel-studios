@@ -34,5 +34,6 @@ public final class CatalogGroups {
         groups.put("delete_in_use", DeletingTests::deleteInUse);
         groups.put("delete_while_processing", DeletingTests::deleteWhileProcessing);
         groups.put("idea_bin_name", DeletingTests::ideaBinName);
+        groups.put("search_sources", SearchSourcesChecks::searchSources);
     }
 }

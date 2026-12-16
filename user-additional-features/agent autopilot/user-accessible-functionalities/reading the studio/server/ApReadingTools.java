@@ -8,6 +8,7 @@ import pixelstudios.addons.autopilot.tools.ApCardIds;
 import pixelstudios.addons.autopilot.tools.ApCtx;
 import pixelstudios.addons.autopilot.tools.ApDocFixes;
 import pixelstudios.addons.autopilot.tools.ApResources;
+import pixelstudios.addons.autopilot.tools.ApStudioSearch;
 import pixelstudios.addons.autopilot.tools.ApTools;
 import pixelstudios.util.Keys;
 import pixelstudios.store.SiteData;
@@ -32,6 +33,7 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
         new ApTools.Tool("open_video", "reading", "One video as its whole video document (the JSON the importer takes). Long: pass part to read the rest.", ApTools.schema("video_id", "string", "The video's id", true, "part", "integer", "Which part of a long answer (1, 2…)", false)),
         new ApTools.Tool("open_project", "reading", "One project's settings, voices, images (cards), videos, and its own instructions and creation style (project_instructions: follow them for this project; where they differ from the owner's general instructions, the project's win).", ApTools.schema("project_id", "string", "The project's id", true)),
         new ApTools.Tool("search_catalog", "reading", "Search the Catalog (images: characters, places, things, with variants; audio; videos) by words and/or tags, best match first. Do this before drawing, generating or saving anything new: search by the thing's name and by its kind of tags (catalog_tags lists every tag), and look at a found picture (look_at_picture) before you rely on it matching what was asked; when the owner asks for a new one, make it. Words match whole words (plurals too) in names, tags, descriptions, aliases and variants; tags must all match. With search by meaning on (and match not all), plain descriptions work too (\"a sound of rain on a roof\"): the closest come first (match: 0 to 1) and close matches are marked: use a close one rather than make a near copy.", ApTools.schema("query", "string", "Words to look for (optional when tags are given)", false, "tags", "array", "Tags the item must all have (whole tags, for example [\"character\", \"rigged\"]); catalog_tags lists them", false, "match", "string", "any (default: an item matching any word counts, best first) or all (every word must match)", false, "kind", "string", "images, audio or videos (all when left out)", false, "video_id", "string", "A video: each picture then says whether it is a card of that video or its project, with the card id a scene's images take", false)),
+        new ApTools.Tool("search_studio", "reading", "Search everything in the studio in one go instead of reading whole lists: Catalog pictures, sounds and videos, projects, videos (titles, scripts, narration), movements, poses, movable aspects, templates, blocks, the owner's instructions, creation styles, guides, and add-ons' things such as the drawing desk's ready-made shapes (sources lists them all). Sources the owner put in the semantic index are searched by meaning (closest first, close matches marked: use one rather than make a near copy), the rest by words. Each result has its source, id and name; open it with that kind's own tool (open_video, open_project, read_guide…) or use it by id.", ApTools.schema("query", "string", "What you're looking for, in plain words (\"a calm sea at night\", \"how to write a hook\")", true, "sources", "array", "Which sources to search, by id (for example [\"guides\", \"instructions\"]); all when left out. sources_list: true lists them", false, "tags", "array", "Tags each item must have (whole tags)", false, "by", "string", "meaning or words (left out: meaning where the index has it)", false, "limit", "integer", "How many results, 1 to 50 (default 20)", false, "sources_list", "boolean", "true: list the sources (id, what's in it, whether it's searched by meaning) and search nothing", false)),
         new ApTools.Tool("catalog_tags", "reading", "Every tag used in the Catalog with how many items have it (images, audio or videos), most used first: pick tags here for search_catalog.", ApTools.schema("kind", "string", "images, audio or videos (all when left out)", false)),
         new ApTools.Tool("list_scorers", "reading", "The scorers that can give a Catalog item an accuracy score (how well the file matches its words): models on this Mac (score_catalog_item runs them) and scoring websites (the owner runs those and gives you their answer).", ApTools.schema()),
         new ApTools.Tool("accuracy_scores", "reading", "All the accuracy scores kept for one Catalog item (newest first, at most 10): who scored it, when, the score and the scorer's answer.", ApTools.schema("kind", "string", "images, audio or videos", true, "id", "string", "The item's id", true)),
@@ -46,6 +48,7 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
             case "open_video" -> "Opened video " + U.str(a, Keys.VIDEO_ID);
             case "open_project" -> "Opened project " + U.str(a, Keys.PROJECT_ID);
             case "search_catalog" -> "Searched the Catalog for “" + U.cut(U.str(a, Keys.QUERY), 60) + "”" + (U.list(a.get(Keys.TAGS)).isEmpty() ? "" : " tagged " + U.list(a.get(Keys.TAGS)));
+            case "search_studio" -> U.truthy(a, "sources_list") ? "Read what can be searched" : "Searched the studio for “" + U.cut(U.str(a, Keys.QUERY), 60) + "”" + (U.list(a.get("sources")).isEmpty() ? "" : " in " + String.join(", ", U.list(a.get("sources")).stream().map(String::valueOf).toList()));
             case "catalog_tags" -> "Read the Catalog's tags";
             case "build_status" -> "Checked the build of " + U.str(a, Keys.VIDEO_ID);
             case "studio_resources" -> "Read the studio's resources";
@@ -70,6 +73,7 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
             }
             case "open_project" -> openProject(U.str(a, Keys.PROJECT_ID));
             case "search_catalog" -> search(U.str(a, Keys.QUERY), U.str(a, Keys.KIND), tagList(a.get(Keys.TAGS)), U.str(a, AutopilotKeys.MATCH), U.str(a, Keys.VIDEO_ID).strip());
+            case "search_studio" -> ApStudioSearch.run(a);
             case "catalog_tags" -> tags(U.str(a, Keys.KIND));
             case "build_status" -> {
                 Resp r = ApTools.api("GET", null, "reels", U.str(a, Keys.VIDEO_ID), "progress");

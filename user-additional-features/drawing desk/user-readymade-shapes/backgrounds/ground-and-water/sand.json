@@ -1,0 +1,6 @@
+{
+  "name": "Sand",
+  "description": "Sandy ground in warm beige along the bottom, for a beach or desert.",
+  "order": 20,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 600 540 360\">\n  <g data-desk-layer=\"ground\"><path d=\"M0 680 Q270 650 540 680 V960 H0Z\" fill=\"#e3c49b\"/></g>\n</svg>\n"
+}

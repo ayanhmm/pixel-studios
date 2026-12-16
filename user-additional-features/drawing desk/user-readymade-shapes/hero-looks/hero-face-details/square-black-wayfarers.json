@@ -1,0 +1,6 @@
+{
+  "name": "Square black wayfarers",
+  "description": "Square black wayfarer sunglasses.",
+  "order": 70,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"40 60 120 96\"><g data-desk-layer=\"face\"><g><path d=\"M64 84 L96 84 L95 98 Q94 103 88 103 L72 103 Q66 103 65 98 Z\" fill=\"#141416\" stroke=\"#000\" stroke-width=\"2.4\"/><path d=\"M136 84 L104 84 L105 98 Q106 103 112 103 L128 103 Q134 103 135 98 Z\" fill=\"#141416\" stroke=\"#000\" stroke-width=\"2.4\"/><path d=\"M96 87 L104 87 M64 86 L55 84 M136 86 L145 84\" stroke=\"#000\" stroke-width=\"3\" fill=\"none\"/><path d=\"M70 88 L76 88 M110 88 L116 88\" stroke=\"#55555f\" stroke-width=\"2\" stroke-linecap=\"round\"/></g></g></svg>"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "E: slightly round (AO, ER)",
+  "description": "Lip-sync mouth E: slightly rounded, for the vowels in 'thought' and 'bird'.",
+  "order": 60,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"86 108 28 28\">\n  <g data-desk-layer=\"mouth-e\"><path d=\"M93 120 Q93 115.2 100 115.2 Q107 115.2 107 120 Q107 127.2 100 127.8 Q93 127.2 93 120Z\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"3.4\" ry=\"1.7\" fill=\"#e46a6a\"/></g>\n</svg>\n"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Boots",
+  "description": "Both legs in trousers tucked into tall boots, jointed at the hip and knee.",
+  "order": 30,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 240 80 146\">\n  <g data-desk-layer=\"leg-l\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#4a4f63\"/><path d=\"M75 380 Q75 366 89 366 Q105 366 107 380 Z\" fill=\"#7a4b2a\"/><rect x=\"77\" y=\"330\" width=\"24\" height=\"44\" rx=\"5\" fill=\"#7a4b2a\"/></g>\n  <g data-desk-layer=\"leg-r\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#4a4f63\"/><path d=\"M97 380 Q97 366 111 366 Q127 366 129 380 Z\" fill=\"#7a4b2a\"/><rect x=\"99\" y=\"330\" width=\"24\" height=\"44\" rx=\"5\" fill=\"#7a4b2a\"/></g>\n</svg>\n"
+}

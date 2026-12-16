@@ -1,0 +1,7 @@
+{
+  "name": "Dog",
+  "description": "A dog's tail: a friendly brown dog that can wag, seen from the side.",
+  "order": 60,
+  "own_view": true,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"26.3 60.2 48.1 48.1\">\n  <g data-desk-layer=\"\"><g transform=\"translate(0 25) scale(0.8333)\"><g><g><path d=\"M64 94 C50 90 42 70 50 56 C56 46 72 46 74 56 C75 63 69 66 65 62\" fill=\"none\" stroke=\"#3a2530\" stroke-width=\"13.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M64 94 C50 90 42 70 50 56 C56 46 72 46 74 56 C75 63 69 66 65 62\" fill=\"none\" stroke=\"#dca46a\" stroke-width=\"8.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M73 54 C75 61 70 66 65 62\" fill=\"none\" stroke=\"#f6dfb8\" stroke-width=\"6.5\" stroke-linecap=\"round\" /><path d=\"M58 50 C64 47 70 48 72 52\" fill=\"none\" stroke=\"#bd844c\" stroke-width=\"2.4\" stroke-linecap=\"round\" /></g></g></g></g>\n</svg>\n"
+}

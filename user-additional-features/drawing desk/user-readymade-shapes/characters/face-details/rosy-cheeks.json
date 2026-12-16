@@ -1,0 +1,6 @@
+{
+  "name": "Rosy cheeks",
+  "description": "Soft pink blush on both cheeks, for a happy, shy or cold character.",
+  "order": 100,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><circle cx=\"74\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".35\"/><circle cx=\"126\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".35\"/></g>\n</svg>\n"
+}

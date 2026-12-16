@@ -54,7 +54,8 @@ public final class AutopilotServiceImpl implements AutopilotService {
         // (2026-12-09) every group, and whether its folder (user-accessible-functionalities/…) is installed
         List<Object> groups = new ArrayList<>();
         java.util.Set<String> have = ApToolOffering.installed();
-        for (ToolGroup g : ToolGroup.ALL) groups.add(U.obj(Keys.ID, g.id(), Keys.NAME, g.name(), Keys.DEFAULT, g.mode(), Keys.WHAT, g.what(), AutopilotKeys.INSTALLED, have.contains(g.id())));
+        for (ToolGroup g : ToolGroup.ALL) groups.add(U.obj(Keys.ID, g.id(), Keys.NAME, g.name(), Keys.DEFAULT, g.mode(), Keys.WHAT, g.what(), AutopilotKeys.INSTALLED, have.contains(g.id()),
+                AutopilotKeys.NEEDS, ApToolOffering.needs(g.id())));   // (2026-12-16) "" or the add-on it works through, which is missing
         List<Object> jobs = new ArrayList<>();
         ApData.JOB_NAMES.forEach((k, v) -> jobs.add(U.obj(Keys.ID, k, Keys.NAME, v)));
         List<Object> models = new ArrayList<>();

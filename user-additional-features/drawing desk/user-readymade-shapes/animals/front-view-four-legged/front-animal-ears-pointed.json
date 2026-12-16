@@ -1,0 +1,6 @@
+{
+  "name": "Front animal ears (pointed)",
+  "description": "A pair of pointed animal ears for a front-view head (a cat, a fox, a dog).",
+  "order": 40,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 180\"><g data-desk-layer=\"\"><ellipse cx=\"100\" cy=\"30\" rx=\"8\" ry=\"12\" fill=\"#f3a24f\" stroke=\"#3a2530\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><ellipse cx=\"140\" cy=\"30\" rx=\"8\" ry=\"12\" fill=\"#f3a24f\" stroke=\"#3a2530\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/></g></svg>"
+}

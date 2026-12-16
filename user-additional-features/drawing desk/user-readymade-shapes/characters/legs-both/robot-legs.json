@@ -1,0 +1,6 @@
+{
+  "name": "Robot legs",
+  "description": "Both legs of a robot, metal with round knee joints and flat feet.",
+  "order": 40,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 240 80 146\">\n  <g data-desk-layer=\"leg-l\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"128\" rx=\"4\" fill=\"#9aa3b2\"/><circle cx=\"89\" cy=\"312\" r=\"6\" fill=\"#3c4a5e\"/><rect x=\"73\" y=\"368\" width=\"32\" height=\"12\" rx=\"3\" fill=\"#3c4a5e\"/></g>\n  <g data-desk-layer=\"leg-r\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"128\" rx=\"4\" fill=\"#9aa3b2\"/><circle cx=\"111\" cy=\"312\" r=\"6\" fill=\"#3c4a5e\"/><rect x=\"95\" y=\"368\" width=\"32\" height=\"12\" rx=\"3\" fill=\"#3c4a5e\"/></g>\n</svg>\n"
+}

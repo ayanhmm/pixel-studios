@@ -1,0 +1,6 @@
+{
+  "name": "Long hair side locks",
+  "description": "Long locks of hair falling down both sides of the face, to go with long hair.",
+  "order": 80,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"40 60 120 96\"><g data-desk-layer=\"head\"><path d=\"M54 74 Q50 104 58 132 Q64 120 64 100 Q64 84 70 72 Z\" fill=\"#1d1716\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M146 74 Q150 104 142 132 Q136 120 136 100 Q136 84 130 72 Z\" fill=\"#1d1716\" stroke=\"#3a2530\" stroke-width=\"2.4\"/></g></svg>"
+}

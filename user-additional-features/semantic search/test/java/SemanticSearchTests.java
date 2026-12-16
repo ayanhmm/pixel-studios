@@ -129,6 +129,8 @@ final class SemanticSearchTests {
         J afterDelete = waitFor(() -> { J s = Api.get(INDEX); return s.get("last_sync").num("removed") == 1 ? s : null; }, "the delete to be dropped", 30);
         check(afterDelete.num("indexed") == afterDelete.num("total"), afterDelete);
 
+        choices(sea, town, storm);
+
         // A close match score of 1 marks nothing close; Rebuild reads everything again
         ok(INDEX, J.obj("close_score", 1.0));
         check(!hit(search("the sea", "&by=meaning"), sea).truthy("close"), "nothing is close at 1");
@@ -152,5 +154,41 @@ final class SemanticSearchTests {
         Api.delete("/api/local-models/" + eid);
         for (J x : List.of(sea, town)) Api.delete("/api/images/" + x.str("id"));
         Api.delete("/api/audio/" + storm.str("id"));
+    }
+
+    /** (2026-12-16, owner) Choosing what it reads: sources (the Catalog's three on to begin with) and, in each, fields. */
+    private static void choices(J sea, J town, J storm) {
+        J srcs = Api.get(INDEX).get("sources");
+        check(srcs.byId("images").truthy("on") && srcs.byId("audio").truthy("on") && !srcs.byId("instructions").truthy("on") && !srcs.byId("guides").truthy("on")
+                && srcs.byId("images").get("fields").is(srcs.byId("images").get("all_fields").strs("id")), srcs);
+        Steps.refused(INDEX, List.of(J.obj("sources", 3), J.obj("sources", J.obj("nope", J.obj("on", true))), J.obj("sources", J.obj("images", 3)),
+                J.obj("sources", J.obj("images", J.obj("on", "yes"))), J.obj("sources", J.obj("images", J.obj("fields", J.arr()))),
+                J.obj("sources", J.obj("images", J.obj("fields", J.arr("colour")))), J.obj("sources", J.obj("images", J.obj("size", 1)))));
+        // an instruction: by words while its source is off, by meaning once it is on
+        J rule = ok("/api/instructions", J.obj("title", "TEST Shore rule", "text", "Open with the waves on the coast."));
+        J off = Api.get("/api/search?source=instructions&by=meaning&q=" + q("the sea"));
+        check(!off.get("results").strs("name").contains("TEST Shore rule") && off.str("note").contains("instructions"), off);
+        J on = ok(INDEX, J.obj("sources", J.obj("instructions", J.obj("on", true))));
+        check(on.get("sources").byId("instructions").truthy("on") && on.get("sources").byId("images").truthy("on"), "one source turned on, the others as they were");
+        waitFor(() -> { J i = Api.get(INDEX).get("sources").byId("instructions"); return i.num("total") >= 1 && i.num("indexed") == i.num("total") ? i : null; }, "the instructions to be read", 30);
+        J found = Api.get("/api/search?source=instructions&q=" + q("the sea"));
+        check(found.get("results").get(0).is("name", "TEST Shore rule") && found.get("results").get(0).is("by", "meaning"), found);
+        check(Api.get("/api/search/sources").get("sources").byId("instructions").truthy("indexed"), "the studio's list says it is read");
+        // only names read: a picture's description no longer finds it by meaning
+        ok(INDEX, J.obj("sources", J.obj("images", J.obj("fields", J.arr("name")))));
+        waitFor(() -> { J i = Api.get(INDEX).get("sources").byId("images"); return i.get("fields").is(List.of("name")) && i.num("indexed") == i.num("total") ? i : null; }, "the names to be read", 30);
+        check(!ids(search("the sea", "&by=meaning&kind=images")).contains(sea.str("id")), "only the name is read");
+        J all = ok(INDEX, J.obj("sources", J.obj("images", J.obj("fields", Api.get(INDEX).get("sources").byId("images").get("all_fields").strs("id")))));
+        check(all.get("sources").byId("images").get("fields").size() == all.get("sources").byId("images").get("all_fields").size(), all);
+        // a list left out: the Catalog's search goes by words and says why; an instruction turned off is dropped
+        ok(INDEX, J.obj("sources", J.obj("audio", J.obj("on", false), "instructions", J.obj("on", false))));
+        J words = search("a storm", "&by=meaning&kind=audio");
+        check(words.is("by", "words") && words.is("meaning", "not-indexed"), words);
+        J dropped = waitFor(() -> { J s = Api.get(INDEX); return s.get("last_sync").num("removed") >= 2 ? s : null; }, "the sources turned off to be dropped", 30);
+        check(dropped.get("sources").byId("audio").num("indexed") == 0, dropped);
+        ok(INDEX, J.obj("sources", J.obj("audio", J.obj("on", true))));
+        indexed();
+        check(mine(search("a storm", "&by=meaning&kind=audio"), sea, town, storm).equals(List.of(storm.str("id"))), "back on, found by meaning again");
+        Api.delete("/api/instructions/" + rule.str("id"));
     }
 }

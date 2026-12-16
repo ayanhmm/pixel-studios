@@ -1,0 +1,6 @@
+{
+  "name": "Bun",
+  "description": "Hair tied up in a round bun on top of the head.",
+  "order": 80,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"head\"><circle cx=\"100\" cy=\"44\" r=\"17\" fill=\"#b9b9b9\"/><path d=\"M54 94 Q52 44 100 44 Q148 44 146 94 Q136 64 100 62 Q64 64 54 94Z\" fill=\"#b9b9b9\"/></g>\n</svg>\n"
+}

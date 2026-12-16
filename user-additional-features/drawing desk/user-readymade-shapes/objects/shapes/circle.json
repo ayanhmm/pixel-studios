@@ -1,0 +1,6 @@
+{
+  "name": "Circle",
+  "description": "A plain filled circle, to colour and use as a dot, a ball, a badge or a background shape.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><circle cx=\"100\" cy=\"100\" r=\"70\" fill=\"#3f7fd9\"/></g>\n</svg>\n"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Dots",
+  "description": "Two simple black dot eyes, the plainest cartoon look.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"66 76 68 36\">\n  <g data-desk-layer=\"eyes\"><circle cx=\"83\" cy=\"95\" r=\"5\" fill=\"#2b1d14\"/><circle cx=\"117\" cy=\"95\" r=\"5\" fill=\"#2b1d14\"/></g>\n</svg>\n"
+}

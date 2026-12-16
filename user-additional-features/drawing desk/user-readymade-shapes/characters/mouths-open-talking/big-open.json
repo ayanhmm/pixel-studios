@@ -1,0 +1,6 @@
+{
+  "name": "Big open",
+  "description": "A wide-open mouth, for shouting, laughing or big words.",
+  "order": 20,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"80 106 40 28\">\n  <g data-desk-layer=\"mouth-open\"><path d=\"M87 115 Q100 140 113 115 Z\" fill=\"#5e1a1a\"/><path d=\"M88 116 H112\" stroke=\"#fff\" stroke-width=\"3\"/><ellipse cx=\"100\" cy=\"128\" rx=\"6\" ry=\"3\" fill=\"#e46a6a\"/></g>\n</svg>\n"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "X: at rest (between words)",
+  "description": "Lip-sync mouth X: closed and at rest, shown between words.",
+  "order": 100,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"86 108 28 28\">\n  <g data-desk-layer=\"mouth-x\"><path d=\"M90 119.5 Q100 126.6 110 119.5\" fill=\"none\" stroke=\"#2b1d14\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>\n</svg>\n"
+}

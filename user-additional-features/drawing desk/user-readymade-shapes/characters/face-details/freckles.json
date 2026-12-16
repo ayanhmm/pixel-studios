@@ -1,0 +1,6 @@
+{
+  "name": "Freckles",
+  "description": "A sprinkle of freckles across the nose and cheeks.",
+  "order": 110,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><g fill=\"#9a5a3a\"><circle cx=\"76\" cy=\"106\" r=\"1.4\"/><circle cx=\"80\" cy=\"110\" r=\"1.4\"/><circle cx=\"72\" cy=\"110\" r=\"1.4\"/><circle cx=\"124\" cy=\"106\" r=\"1.4\"/><circle cx=\"120\" cy=\"110\" r=\"1.4\"/><circle cx=\"128\" cy=\"110\" r=\"1.4\"/></g></g>\n</svg>\n"
+}

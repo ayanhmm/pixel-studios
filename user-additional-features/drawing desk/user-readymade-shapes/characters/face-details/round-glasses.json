@@ -1,0 +1,6 @@
+{
+  "name": "Round glasses",
+  "description": "A pair of round glasses with thin frames, for a studious or wise character.",
+  "order": 50,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><g fill=\"none\" stroke=\"#3a3a3a\" stroke-width=\"2.5\"><circle cx=\"83\" cy=\"95\" r=\"12\"/><circle cx=\"117\" cy=\"95\" r=\"12\"/><path d=\"M95 95 H105 M71 93 L58 90 M129 93 L142 90\"/></g></g>\n</svg>\n"
+}

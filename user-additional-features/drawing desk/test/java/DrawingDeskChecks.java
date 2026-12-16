@@ -26,16 +26,18 @@ public final class DrawingDeskChecks {
     public static void readyShapes() {
         J pk = Support.get("/api/drawing-desk/packs").json();
         check(!pk.truthy("problems"), pk.get("problems"));
-        Map<String, J> byFile = Support.by(pk.get("packs"), "file");   // one file per pack (owner, 2026-12-03)
+        Map<String, J> byFile = Support.by(pk.get("packs"), "file");   // named <pack>.json, though (2026-12-16) each is a folder with one file per shape
         check(byFile.keySet().containsAll(Set.of("characters.json", "backgrounds.json", "objects.json", "animals.json")), byFile.keySet());
         check(cats(byFile, "backgrounds.json").contains("Skies") && cats(byFile, "backgrounds.json").contains("Ground and water") && cats(byFile, "characters.json").contains("Expressions"),
                 cats(byFile, "backgrounds.json"), cats(byFile, "characters.json"));
         check(byFile.get("animals.json").get("for").is(List.of("character", "object")) && byFile.get("backgrounds.json").get("for").is(List.of("scene")));
         J sh = byFile.get("characters.json").get("categories").get(0).get("shapes").get(0);
         check(sh.str("svg").startsWith("<svg") && sh.str("svg").contains("data-desk-layer"), sh);
-        int shapes = 0;
-        for (J p : pk.get("packs")) for (J c : p.get("categories")) shapes += c.get("shapes").size();
-        check(shapes >= 160);
+        int shapes = 0, described = 0;
+        for (J p : pk.get("packs")) for (J c : p.get("categories")) for (J s : c.get("shapes")) { shapes++; if (!s.str("description").isBlank()) described++; }
+        check(shapes >= 160 && described == shapes, shapes, described);   // (2026-12-16, owner) every shipped shape says what it is
+        check(byFile.get("characters.json").str("folder").equals("characters")
+                && Files.isRegularFile(Env.ROOT.resolve("user-additional-features/drawing desk/user-readymade-shapes/characters/hair/bun.json")), "a pack is a folder, one file per shape");
         // (2026-12-09, owner: "add index files with each pack") an index per pack, kept beside it, not itself a pack; shapes by
         // name; a character put together from pieces on the rig, jointed, recoloured, face under the hair
         J ix = Support.get("/api/drawing-desk/packs/index").json().get("packs");   // every pack, names only: one short answer
@@ -48,9 +50,15 @@ public final class DrawingDeskChecks {
         check(Files.isRegularFile(Env.ROOT.resolve("user-additional-features/drawing desk/user-readymade-shapes/characters.index.json")));
         check(!Support.get("/api/drawing-desk/packs").json().get("packs").strs("file").contains("characters.index.json"), "an index isn't a pack");
         J got = Support.get("/api/drawing-desk/shapes?pack=characters&category=Hair&names=" + Text.quote("Bun|Nope")).json();
-        check(got.get("shapes").strs("name").equals(List.of("Bun")) && got.get("missing").is(List.of("Nope")) && got.get("shapes").get(0).str("svg").contains("<svg"), got);
+        check(got.get("shapes").strs("name").equals(List.of("Bun")) && got.get("missing").is(List.of("Nope")) && got.get("shapes").get(0).str("svg").contains("<svg")
+                && got.get("shapes").get(0).str("description").contains("bun"), got);
         Http.Res bad = Support.get("/api/drawing-desk/shapes?pack=characters&category=Hair&names=Nope");
         check(bad.status() == 404 && bad.json().toString().contains("Ponytail"), "a wrong name gets the real names");
+        // (2026-12-16) the ready-made shapes are a search source: the studio's search finds one by its description
+        J found = Support.get("/api/search?source=readymades&q=" + Text.quote("hair bun")).json();
+        J first = found.get("results").get(0);
+        check(first.str("source").equals("readymades") && first.str("name").equals("Bun") && first.get("ref").str("get").startsWith("/api/drawing-desk/shapes?"), found);
+        check(Support.get(first.get("ref").str("get")).json().get("shapes").strs("name").equals(List.of("Bun")), "the ref fetches the shape");
         compose();
         MouthShapesChecks.run();   // (2026-12-16) the nine lip-sync mouth shapes
     }

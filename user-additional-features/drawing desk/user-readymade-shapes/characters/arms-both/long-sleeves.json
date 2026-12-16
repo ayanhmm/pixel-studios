@@ -1,0 +1,6 @@
+{
+  "name": "Long sleeves",
+  "description": "Both arms in long sleeves down to the wrists, jointed at the shoulder and elbow.",
+  "order": 20,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 146 128 126\">\n  <g data-desk-layer=\"arm-l\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"45\" y=\"154\" width=\"19\" height=\"96\" rx=\"9\" fill=\"#3f7fd9\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g>\n  <g data-desk-layer=\"arm-r\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"136\" y=\"154\" width=\"19\" height=\"96\" rx=\"9\" fill=\"#3f7fd9\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g>\n</svg>\n"
+}

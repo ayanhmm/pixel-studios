@@ -1,0 +1,6 @@
+{
+  "name": "Heart",
+  "description": "A red heart shape, for love, a like or health.",
+  "order": 50,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><path d=\"M100 166 Q30 118 30 76 Q30 40 64 40 Q88 40 100 64 Q112 40 136 40 Q170 40 170 76 Q170 118 100 166Z\" fill=\"#e0445a\"/></g>\n</svg>\n"
+}

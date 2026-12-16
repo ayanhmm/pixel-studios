@@ -1,0 +1,7 @@
+{
+  "name": "Pigeon",
+  "description": "A pigeon's body: soft grey with a shiny green-purple neck, seen from the side.",
+  "order": 40,
+  "own_view": true,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"67 58 95 95\">\n  <g data-desk-layer=\"\"><g><path d=\"M72 104 Q78 82 112 82 Q140 82 152 92 Q158 108 144 118 Q126 126 102 122 Q80 118 72 104 Z\" fill=\"#8d98ad\" stroke=\"#1b1d26\" stroke-width=\"2.4\" stroke-linejoin=\"round\" /><path d=\"M86 116 Q110 124 136 118 Q148 112 152 102\" stroke=\"#b9c2d2\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" /><path d=\"M134 84 Q148 80 156 88 Q158 100 150 110 Q140 106 136 96 Q133 90 134 84 Z\" fill=\"#8a5aa6\" /><path d=\"M134 84 Q148 80 157 88 Q157 98 153 104 Q141 102 136 94 Z\" fill=\"#3f9a78\" /><path d=\"M104 122 L102 129 M110 122 L110 129\" stroke=\"#c0505a\" stroke-width=\"2.4\" stroke-linecap=\"round\" /></g></g>\n</svg>\n"
+}

@@ -1,0 +1,25 @@
+{
+  "name": "Hero looks",
+  "for": [
+    "character"
+  ],
+  "order": 5,
+  "note": "Pieces of the 2D Hero (five film-style looks), drawn on the house rig (200 x 400 character).",
+  "categories": [
+    {
+      "name": "Hero bodies",
+      "viewBox": "50 130 100 160",
+      "folder": "hero-bodies"
+    },
+    {
+      "name": "Hero hair and headwear",
+      "viewBox": "40 30 125 130",
+      "folder": "hero-hair-and-headwear"
+    },
+    {
+      "name": "Hero face details",
+      "viewBox": "40 60 120 96",
+      "folder": "hero-face-details"
+    }
+  ]
+}

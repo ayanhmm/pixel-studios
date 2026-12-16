@@ -1,0 +1,6 @@
+{
+  "name": "Cup",
+  "description": "A cup of tea or coffee with a handle and a little steam.",
+  "order": 40,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><path d=\"M46 60 H140 L130 170 Q128 180 118 180 H68 Q58 180 56 170Z\" fill=\"#f4f6f8\" stroke=\"#9aa3b2\" stroke-width=\"3\"/><path d=\"M140 84 Q176 84 172 116 Q168 140 136 138\" stroke=\"#9aa3b2\" stroke-width=\"10\" fill=\"none\"/><path d=\"M76 40 Q70 26 80 16 M100 40 Q94 26 104 16\" stroke=\"#c9ced6\" stroke-width=\"4\" fill=\"none\"/></g>\n</svg>\n"
+}

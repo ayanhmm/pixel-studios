@@ -1,0 +1,6 @@
+{
+  "name": "Curly",
+  "description": "A full head of curly hair.",
+  "order": 90,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"head\"><g fill=\"#1d1410\"><circle cx=\"56\" cy=\"82\" r=\"15\"/><circle cx=\"60.4\" cy=\"66\" r=\"15\"/><circle cx=\"73.6\" cy=\"52\" r=\"15\"/><circle cx=\"91.2\" cy=\"46\" r=\"15\"/><circle cx=\"108.8\" cy=\"46\" r=\"15\"/><circle cx=\"126.4\" cy=\"52\" r=\"15\"/><circle cx=\"139.6\" cy=\"66\" r=\"15\"/><circle cx=\"144\" cy=\"82\" r=\"15\"/></g></g>\n</svg>\n"
+}

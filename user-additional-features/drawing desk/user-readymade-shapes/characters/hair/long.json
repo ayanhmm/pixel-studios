@@ -1,0 +1,6 @@
+{
+  "name": "Long",
+  "description": "Long straight hair falling past the shoulders.",
+  "order": 40,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"hair-back\"><path d=\"M50 96 Q46 30 100 34 Q154 30 150 96 L156 210 Q100 232 44 210 Z\" fill=\"#1d1410\"/></g>\n  <g data-desk-layer=\"head\"><path d=\"M54 96 Q52 40 100 40 Q148 40 146 96 Q140 66 100 60 Q64 64 54 96Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+}

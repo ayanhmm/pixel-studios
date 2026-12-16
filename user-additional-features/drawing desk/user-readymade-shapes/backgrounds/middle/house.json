@@ -1,0 +1,6 @@
+{
+  "name": "House",
+  "description": "A simple house with a sloping roof, a door and windows.",
+  "order": 30,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 420 420 320\">\n  <g data-desk-layer=\"middle\"><rect x=\"170\" y=\"540\" width=\"200\" height=\"160\" fill=\"#e8d7b9\"/><path d=\"M150 545 L270 450 L390 545Z\" fill=\"#b8473c\"/><rect x=\"248\" y=\"610\" width=\"44\" height=\"90\" fill=\"#7a4b2a\"/><rect x=\"190\" y=\"580\" width=\"40\" height=\"36\" fill=\"#9fd3ff\" stroke=\"#fff\" stroke-width=\"4\"/><rect x=\"310\" y=\"580\" width=\"40\" height=\"36\" fill=\"#9fd3ff\" stroke=\"#fff\" stroke-width=\"4\"/></g>\n</svg>\n"
+}

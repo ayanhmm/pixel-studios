@@ -1,0 +1,7 @@
+{
+  "name": "Goat",
+  "description": "A goat's tail: brown and white, short and upturned, seen from the side.",
+  "order": 80,
+  "own_view": true,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"40.4 71.7 31.7 31.7\">\n  <g data-desk-layer=\"\"><g transform=\"translate(0 25) scale(0.8333)\"><g><g><path d=\"M64 88 C61 78 60 70 62 62 C68 64 72 72 74 84 Z\" fill=\"#a2643a\" stroke=\"#3a2530\" stroke-width=\"2.4\" stroke-linejoin=\"round\" /><path d=\"M61.6 66 C62 63.5 62 63 62.2 62 C65 63 67 65 68.4 67.6 Z\" fill=\"#4e2e1c\" /></g></g></g></g>\n</svg>\n"
+}

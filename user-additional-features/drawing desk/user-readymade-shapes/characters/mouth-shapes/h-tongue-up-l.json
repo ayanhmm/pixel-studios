@@ -1,0 +1,6 @@
+{
+  "name": "H: tongue up (L)",
+  "description": "Lip-sync mouth H: tongue up behind the teeth, for L.",
+  "order": 90,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"86 108 28 28\">\n  <g data-desk-layer=\"mouth-h\"><path d=\"M91 119 Q95 115.8 100 115.8 Q105 115.8 109 119 Q108 126.8 100 127.8 Q92 126.8 91 119Z\" fill=\"#5e1a1a\"/><path d=\"M93 117.2 Q100 115.2 107 117.2 L106.6 119.4 Q100 117.6 93.4 119.4Z\" fill=\"#ffffff\"/><path d=\"M95.2 125.8 Q94.4 121 98 120.2 Q100 119.7 102 120.2 Q105.6 121 104.8 125.8 Q100 127.2 95.2 125.8Z\" fill=\"#e46a6a\"/></g>\n</svg>\n"
+}

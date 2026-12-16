@@ -28,11 +28,12 @@ public final class ApToolOffering {
     }
     public static List<Tool> tools() {
         List<Tool> out = new ArrayList<>();
-        for (Part p : parts()) out.addAll(p.tools());
+        // (2026-12-16) a tool that works through another add-on is left out while that add-on is off or missing (ApAddOnNeeds)
+        for (Part p : parts()) for (Tool t : p.tools()) if (ApAddOnNeeds.groupUsable(t.group()) && ApAddOnNeeds.usable(p, t)) out.add(t);
         if (!out.isEmpty()) out.add(LOAD);
         return out;
     }
-    /** Groups that have at least one tool installed. */
+    /** Groups that have at least one tool installed (and the add-ons they work through, ApAddOnNeeds). */
     public static Set<String> installed() {
         Set<String> out = new LinkedHashSet<>();
         for (Tool t : tools()) if (t != LOAD) out.add(t.group());
@@ -81,6 +82,7 @@ public final class ApToolOffering {
             for (ToolGroup x : ToolGroup.ALL) if (x.id().equals(g)) known = x;
             why.add(known == null ? g + ": no such group"
                     : CORE.contains(g) && have.contains(g) ? g + ": already yours"
+                    : !ApAddOnNeeds.missingFor(g).isEmpty() ? g + " (" + known.name() + "): needs " + ApAddOnNeeds.missingFor(g) + ", which isn't installed in this studio, so its tools aren't available; tell the owner to contact the app administrator"
                     : !have.contains(g) ? g + " (" + known.name() + "): not installed in this studio, so its tools aren't available; tell the owner it would need adding"
                     : g + " (" + known.name() + "): switched off by the owner");
         }
@@ -92,6 +94,9 @@ public final class ApToolOffering {
         for (Part p : parts()) for (Tool t : p.tools()) if (t.name().equals(tool)) return p;
         return null;
     }
+
+    /** "the Film editor add-on" when a group can't work because the add-on it works through is missing, else "". */
+    public static String needs(String group) { return ApAddOnNeeds.missingFor(group); }
 
     public static Tool tool(String name) { for (Tool t : tools()) if (t.name().equals(name)) return t; return null; }
 

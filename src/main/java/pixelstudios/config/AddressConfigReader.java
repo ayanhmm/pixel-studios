@@ -5,7 +5,7 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Reads the name → value settings: server/server.json (host, port) and addresses.json (outside addresses). */
+/** Reads the name → value settings: server/server.json (host, port; its "addons" on/off is read apart) and addresses.json (outside addresses). */
 final class AddressConfigReader {
     private AddressConfigReader() {}
 
@@ -16,7 +16,7 @@ final class AddressConfigReader {
         Path file = folder.file(SERVER);
         if (file == null) return Map.of();
         ConfigObject o = ConfigObject.of(ConfigFolder.read(file), ConfigFolder.name(file));
-        o.only(java.util.List.of("host", "port", "requestsPerMinute", "heavyRequestsPerMinute"));
+        o.only(java.util.List.of("host", "port", "requestsPerMinute", "heavyRequestsPerMinute", "addons"));
         Map<String, String> limits = new LinkedHashMap<>();
         for (String name : java.util.List.of("requestsPerMinute", "heavyRequestsPerMinute"))
             if (o.has(name)) {
@@ -32,6 +32,13 @@ final class AddressConfigReader {
             out.put(Keys.PORT, String.valueOf(port));
         }
         return out;
+    }
+
+    /** server.json's "addons" {allow, deny} (2026-12-16) over the environment's PIXEL_STUDIOS_ADDONS_ALLOW / _DENY. */
+    static AddOnSwitches addOns(ConfigFolder folder, Map<String, String> env) {
+        Path file = folder.file(SERVER);
+        ConfigObject o = file == null ? null : ConfigObject.of(ConfigFolder.read(file), ConfigFolder.name(file));
+        return AddOnSwitches.read(o == null ? null : o.object("addons"), env);
     }
 
     /** The folder's addresses.json, {name: value}; empty when it has none. */

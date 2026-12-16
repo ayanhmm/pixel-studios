@@ -1,0 +1,46 @@
+{
+  "name": "Animals pack",
+  "for": [
+    "character",
+    "object"
+  ],
+  "order": 2,
+  "note": "Ready-made shapes for the drawing desk: one pack, one folder: pack.json lists its categories, and each category's folder holds one file per shape. Each shape's svg is a whole SVG whose groups say which layer they go on (data-desk-layer; empty = the layer you're on); {ID} in a shape is replaced by a fresh id each time it's added.",
+  "categories": [
+    {
+      "name": "Animal wings",
+      "viewBox": "0 0 200 200",
+      "folder": "animal-wings"
+    },
+    {
+      "name": "Animal torsos",
+      "viewBox": "0 0 200 200",
+      "folder": "animal-torsos"
+    },
+    {
+      "name": "Animal heads",
+      "viewBox": "0 0 200 200",
+      "folder": "animal-heads"
+    },
+    {
+      "name": "Animal tails",
+      "viewBox": "0 0 200 200",
+      "folder": "animal-tails"
+    },
+    {
+      "name": "Animal legs",
+      "viewBox": "0 0 200 200",
+      "folder": "animal-legs"
+    },
+    {
+      "name": "Front-view birds",
+      "viewBox": "0 0 200 200",
+      "folder": "front-view-birds"
+    },
+    {
+      "name": "Front-view four-legged",
+      "viewBox": "0 0 240 180",
+      "folder": "front-view-four-legged"
+    }
+  ]
+}

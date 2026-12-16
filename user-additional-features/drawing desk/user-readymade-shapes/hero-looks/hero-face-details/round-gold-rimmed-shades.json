@@ -1,0 +1,6 @@
+{
+  "name": "Round gold-rimmed shades",
+  "description": "Round sunglasses with thin gold rims.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"40 60 120 96\"><g data-desk-layer=\"face\"><g><circle cx=\"81\" cy=\"92\" r=\"12.5\" fill=\"#16211c\" stroke=\"#c9a23c\" stroke-width=\"2.2\"/><circle cx=\"119\" cy=\"92\" r=\"12.5\" fill=\"#16211c\" stroke=\"#c9a23c\" stroke-width=\"2.2\"/><path d=\"M93.5 89 Q100 85 106.5 89 M95 84 Q100 82 105 84 M68.5 90 L55 87 M131.5 90 L145 87\" stroke=\"#c9a23c\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M75 87 L80 85 M113 87 L118 85\" stroke=\"#4a5550\" stroke-width=\"2\" stroke-linecap=\"round\"/></g></g></svg>"
+}
