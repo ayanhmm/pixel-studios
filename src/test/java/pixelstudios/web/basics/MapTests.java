@@ -47,6 +47,9 @@ final class MapTests {
         eq(changed.stream().toList(), List.of("X.java"));
         // changed test code; a new group
         eq(SavedTrace.stale(old, stamp, List.of("a", "b", "c"), Map.of("a", "hX", "b", "h2", "c", "h3"), java, new LinkedHashSet<>()), List.of("a", "c"));
+        // a known group that runs no studio code (like test_map) has no trace lines, and is not stale for that
+        J withQuiet = J.obj("groups", J.obj("a", "h1", "b", "h2", "q", "hq"), "java", J.obj("X.java", "x1", "Y.java", "y1"));
+        eq(SavedTrace.stale(old, withQuiet, List.of("a", "b", "q"), Map.of("a", "h1", "b", "h2", "q", "hq"), java, new LinkedHashSet<>()), List.of());
         Map<Key, TreeSet<Integer>> now = SavedTrace.read("a\tX.java\t7\t1\n_s\tX.java\t11\t1\n_s\tY.java\t99\t1\nb\tY.java\t77\t1\n");
         Map<Key, TreeSet<Integer>> merged = SavedTrace.merge(old, now, Set.of("a"), Set.of("X.java"), List.of("a", "b"));
         check(merged.equals(Map.of(new Key("a", "X.java"), lines(7), new Key("_s", "X.java"), lines(11), new Key("_s", "Y.java"), lines(3),
