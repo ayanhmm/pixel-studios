@@ -305,3 +305,5 @@ When `/state` → `addons` has `motion-effects`, big text and captions blocks ge
 
 None of them is on a block whose motion is `none` (it draws nothing). A wrong value, or one on a block it isn't on, is refused while the effect is installed; while it isn't, an `fx_` value is kept as it is if it's a number, a text of 200 letters at most or true/false. Pick effects
 only when the owner asks for them or the template already uses them (rules: big features are opt-in).
+
+**Explainer blocks (2026-12-13, add-on)** are not part of a template: a scene carries its own (the video's `explainers` field; video-json.md), drawn above its things and below its big text and captions. Catalog → Templates → Explainer blocks only shows them playing.

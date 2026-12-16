@@ -3,6 +3,7 @@
 The general list for all of the owner's apps is `app creation via claude/pending-ideas.md`; Pixel Studios' older list is `app creation via claude/projects/pixel-studios/later-and-suggestions.md`. Pixel Studios items as of 2026-11-29:
 
 ## Next / open
+- **(2026-12-14) Explainer blocks, later:** list block moments (quiz:0:reveal…) in a sound effect's When menu; count a Catalog video used by a Manim block in its "used by" (deleting it now leaves the block empty); more Manim recipes if the owner wants them.
 - **(2026-12-08) Auto-pilot, after the first build:** try it with a real free provider (owner pastes a key; Groq or Gemini); a real build through a page job; desktop notices; `start.sh` starting a stopped studio; rebuild the test map. **Later, as the owner said:** drawing and templates as tools; then publishing (with its own Ask me). Note: The owner's "free to run" rule stands; paid models are only ever used inside Auto-pilot when he adds a paid key, and Paid models can be set to Never.
 - **(2026-12-15) Motion effects:** check the look in a real render and in Safari (Morph animates a path's `d`; drawn lines use `box-decoration-break` and a `clip-path` sweep); ideas for more effects: a typewriter cursor, numbers counting up, text along a path, staggered lists.
 - **(2026-12-03) Move the online libraries into add-ons** (Commons, Openverse, LottieFiles; a user's own library as a new folder). Plan and questions: [status.md](status.md) → Next up.

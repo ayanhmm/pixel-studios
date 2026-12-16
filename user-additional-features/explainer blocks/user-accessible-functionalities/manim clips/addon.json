@@ -1,0 +1,7 @@
+{
+  "id": "explainer-manim-clips",
+  "name": "Manim clips",
+  "what": "Short maths and diagram clips made by Manim Community Edition (MIT) on this Mac from a recipe and its numbers (an equation step by step, a graph on its axes, shapes turning into one another, a number line), kept in Catalog → Videos and played in a box in a scene. Manim runs in the owner's own Python set up once by the guide's steps in user-data/explainer-blocks/manim/; equations also need LaTeX (BasicTeX is enough). Part of the explainer blocks add-on.",
+  "server": "pixelstudios.addons.explainerblocks.manim.ManimClipsAddOn",
+  "scripts": ["page/manim-clips.js"]
+}

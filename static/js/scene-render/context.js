@@ -12,11 +12,18 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
   }
   const ctx = sceneCtx(slots, settings, content, opts);
   // the parts in the order they are drawn: their @keyframes go into the CSS in this order
-  const back = sceneBackground(ctx), charHtml = sceneCharacters(ctx), things = sceneThings(ctx), textHtml = sceneBigText(ctx), capHtml = sceneCaptions(ctx), wmHtml = sceneWatermark(ctx);
+  const back = sceneBackground(ctx), charHtml = sceneCharacters(ctx), things = sceneThings(ctx), addHtml = sceneAddOnLayers(ctx), textHtml = sceneBigText(ctx), capHtml = sceneCaptions(ctx), wmHtml = sceneWatermark(ctx);
   const cam = sceneCamera(ctx), tr = sceneTransition(ctx), sndHtml = sceneSound(ctx);
   const css = sceneCss(ctx, back.bgm.css);
-  const html = sceneHtml(ctx, css, back, { charHtml, ...things, textHtml, capHtml, wmHtml, ...cam, ...tr, sndHtml });
+  const html = sceneHtml(ctx, css, back, { charHtml, ...things, addHtml, textHtml, capHtml, wmHtml, ...cam, ...tr, sndHtml });
   return { html, duration: ctx.D, events: ctx.EV, voices: ctx.voices, loopStart: ctx.loopStart || {}, camMiss: ctx.camMiss || null, moveSfx: ctx.moveSfx.sort((a, b) => a.at - b.at), order: ctx.order.sort((a, b) => a.z - b.z), hold: Math.max(0.1, Math.min(tr.tat, ...ctx.exitsAt) - 0.05) };   // hold: the last moment all are in, before anyone leaves and before the transition out   // order: its pictures back to front (the Layers tab)
+}
+// (2026-12-13, the owner: explainer blocks) what add-ons draw in a scene (ADDONS[id].sceneLayer(ctx) → HTML), above its
+// things and below its text; one may add moments of its own to ctx.EV (a quiz's answer shown). One going wrong draws
+// nothing, so the scene is as it was; without add-ons (or outside the page) it is "".
+function sceneAddOnLayers(ctx) {
+  const all = typeof ADDONS === "object" && ADDONS ? Object.entries(ADDONS) : [];
+  return all.map(([id, a]) => { try { return a?.sceneLayer?.(ctx) || ""; } catch (e) { console.warn(`Add-on ${id}:`, e); return ""; } }).join("");
 }
 // What every part of a scene shares: its length, its id (its @keyframes are named after it, so two scenes on one page
 // never mix), its blocks and their settings, where the characters stand, the words and when each is said, its moments
