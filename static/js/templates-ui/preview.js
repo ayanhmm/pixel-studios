@@ -59,7 +59,7 @@ const soloSlots = (b) => ({ ...(tplOf("story-card")?.slots || {}), ...(b.kind ==
 // Resources → Templates: Templates, Template blocks (every block, in a folder per kind: layouts, backgrounds,
 // characters, big text, captions, camera, transitions, sound), Audios and Images.
 // /templates/<kind> (older links) opens Template blocks with that folder open.
-const TP_TABS = ["templates", "motion", "movements", "poses", "aspects", "audios", "images", "videos"];
+const TP_TABS = ["templates", "motion", "explainers", "movements", "poses", "aspects", "audios", "images", "videos"];
 let TP_PLAYING = "";
 let MI_KIND = "";   // the kind of block Template blocks shows (a tab along the top); TP_PLAYING: what the play area plays ("tpl:<id>" or "blk:<id>"), so it carries on when the page is drawn again
 const tplTagsOf = (t) => { const n = Number(t.needs?.characters || 0);

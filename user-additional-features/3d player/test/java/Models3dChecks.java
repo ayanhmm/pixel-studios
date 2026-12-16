@@ -96,6 +96,7 @@ final class Models3dChecks {
     private static Proc.Out runLook(String node, String id, String views, Path shot) {
         ProcessBuilder b = Proc.builder(node, Env.ROOT.resolve("user-additional-features/3d player/tools/look.mjs"), id, views, shot);
         b.environment().put("PIXEL_STUDIOS_PORT", String.valueOf(Env.PORT));
+        b.environment().put("PIXEL_STUDIOS_CHROME", Env.CHROME);   // the Chrome the tests found (Linux CI too)
         return Proc.run(b, 150);
     }
 }

@@ -40,9 +40,12 @@ final class AutopilotTests {
      * shapes, a limit moving to the next model with a note, the paid-model question, Ask me / Never permissions, caps,
      * drafts → a made video, a build handed to an open page (claimed once), a denied delete, Revert, rename and delete.
      */
-    static void autopilot(Ctx ctx) {
+    static void autopilot(Ctx ctx) throws IOException {
         if (!Api.addonThere("agent-autopilot")) return;
         FakeLlm.start();
+        // (2026-12-16) the older parts ask the first model of a job at every step (no staying on a fallback); AutopilotMemory sets its own cooldown
+        Path cfg = ctx.data.resolve("configs/addons/agent autopilot/memory.json");
+        try { Files.createDirectories(cfg.getParent()); Files.writeString(cfg, "{\"sticky_cooldown_seconds\": 0}"); } catch (IOException e) { throw new AssertionError(e); }
         overview(ctx);
         Providers p = providers();
         String first = openaiShape();
@@ -56,6 +59,7 @@ final class AutopilotTests {
         AutopilotFixes.fixes(made.cid());
         AutopilotMeaning.byMeaning(ctx, made.cid());
         AutopilotLimits.cardsAndLimits(made.cid(), made.loc2(), p);
+        AutopilotMemory.memory(ctx);   // (2026-12-16) model memory: last, with its own provider
     }
 
     private static void overview(Ctx ctx) {

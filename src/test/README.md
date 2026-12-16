@@ -9,10 +9,21 @@ src/test/run.sh --changed            # the groups that run what changed since th
 src/test/run.sh --changed --list     # only say which groups those are
 src/test/run.sh --full               # the whole suite (--changed does this by itself every 7 days or 10 runs)
 src/test/run.sh --make-map           # rebuild the test map after adding a group or a source file
+src/test/run.sh --make-map --check   # only say whether the map is out of date
 ```
+
+On a pull request GitHub rebuilds the map and runs the tests (below), so sessions don't run `--make-map` or the whole
+suite themselves any more (the owner, 2026-12-16); a quick run of a few groups is fine.
 
 They start the studio on a temporary data folder with stand-in Instagram, Google, Openverse, Commons and LottieFiles
 sites, so nothing goes outside and user-data/ is never touched. Needs Java 21+, ffmpeg and macOS.
+
+On GitHub (`.github/workflows/tests.yml`) they run on Linux for every pull request and every push to `master`, after
+`src/test/check-pages.sh` (every page file parses). Off a Mac, a group listed in `Order.MAC_ONLY` and a part wrapped
+in `Env.macOnly(…)` are skipped and listed at the end, and a stale test map is a warning, not a failure. Before them, a
+Linux runner rebuilds a PR's map when it is out of date and pushes it to the PR's branch. A PR numbered 5, 10, 15, … runs the
+whole suite and a full map rebuild; other PRs run only the groups their changed files need. `PS_TEST_CHROME` points the
+Chrome checks at another Chrome.
 
 What is where:
 
@@ -21,5 +32,6 @@ What is where:
 - `frontend/selftest/`: the page's own checks. The studio serves them at `/selftest/` and the page runs them when opened with `?selftest=1` (group `page_checks`).
 - `test-map/`: which groups a change needs (generated).
 - `run.sh`: builds the test code into a temporary folder and runs it.
+- `check-pages.sh`: `node --check` on every page file, the studio's and each add-on's.
 
 An add-on's tests are in its own folder: `test/java/`, `test/resources/` and `test/frontend/`. The earlier Python tests are in `archive/deprecated-python-based-tests/` at the top, kept as they were and not run any more.

@@ -51,7 +51,7 @@ public final class SavedTrace {
         Text.write(FILE, b.toString());
     }
 
-    static J readStamp() {
+    public static J readStamp() {
         try {
             return Text.json(STAMP);
         } catch (AssertionError | IllegalArgumentException none) {
@@ -71,8 +71,9 @@ public final class SavedTrace {
     }
 
     /**
-     * Groups to run again: no trace yet, its test code changed, or a Java file it ran changed. changed gets the names of
-     * the Java files that changed.
+     * Groups to run again: new (not in the stamp), its test code changed, or a Java file it ran changed. changed gets the
+     * names of the Java files that changed. A group the stamp knows that ran no studio code (test_map) has no trace lines
+     * and is not stale for that (2026-12-16: it was, so every check asked for a rebuild).
      */
     public static List<String> stale(Map<Key, TreeSet<Integer>> trace, J stamp, List<String> groups, Map<String, String> groupHashes,
                               Map<String, String> javaHashes, Set<String> changed) {
@@ -81,8 +82,8 @@ public final class SavedTrace {
         });
         Map<String, Set<String>> ran = new LinkedHashMap<>();
         trace.keySet().forEach(k -> ran.computeIfAbsent(k.group(), g -> new TreeSet<>()).add(k.file()));
-        return groups.stream().filter(g -> !ran.containsKey(g) || !stamp.get("groups").opt(g).is(groupHashes.get(g))
-                || !Collections.disjoint(ran.get(g), changed)).toList();
+        return groups.stream().filter(g -> !stamp.get("groups").opt(g).is(groupHashes.get(g))
+                || ran.containsKey(g) && !Collections.disjoint(ran.get(g), changed)).toList();
     }
 
     /** The old trace with the re-run groups replaced (and a changed Java file's start-up lines); vanished groups dropped. */
@@ -97,9 +98,14 @@ public final class SavedTrace {
         return keep;
     }
 
+    /** "no saved trace yet" when there is nothing to rebuild from (a full run is the only way), else null. */
+    static String missing(J stamp) {
+        return stamp == null || !Files.isRegularFile(FILE) ? "no saved trace yet" : null;
+    }
+
     /** Why a full traced run is due (null when a partial one will do). */
     static String due(J stamp) {
-        if (stamp == null || !Files.isRegularFile(FILE)) return "no saved trace yet";
+        if (missing(stamp) != null) return missing(stamp);
         double days = (System.currentTimeMillis() / 1000.0 - stamp.dbl("made_full")) / 86400;
         if (days >= DAYS) return "the last full traced run was " + Math.round(days) + " days ago (every " + DAYS + " days)";
         if (stamp.num("partials") >= PARTIALS) return stamp.num("partials") + " partial rebuilds since the last full traced run (every " + PARTIALS + ")";

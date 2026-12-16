@@ -1,0 +1,6 @@
+{
+  "id": "explainer-timeline",
+  "name": "Timeline",
+  "what": "2 to 8 dated points along a line that draws itself; each pops in with its date and label in turn, and the line slides along when there are more than 4. Part of the explainer blocks add-on.",
+  "scripts": ["page/timeline.js"]
+}

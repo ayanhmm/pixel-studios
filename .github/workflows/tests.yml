@@ -1,0 +1,243 @@
+# The tests on GitHub (2026-12-15): every pull request and every push to master runs the page syntax check and the whole
+# suite (src/test/run.sh) on Linux. Groups and parts that need the Mac itself are skipped and listed, not failed; a stale
+# test map is a warning here. See docs/creation-context/testing-and-running.md, "On GitHub".
+# The test map (2026-12-16): on a pull request from a branch of this repository, the "map" job first asks whether
+# src/test/test-map/ is out of date and, if it is, rebuilds it (src/test/run.sh --make-map, on Linux like the tests) and pushes it to
+# the PR's own branch (never to master). The tests then run on that new commit, in a run the map job starts, so they
+# always see an up-to-date map; when nothing was pushed they run right after the map job, in this run.
+# How much runs (2026-12-16, the owner's ask): a PR whose number is a multiple of 5 (#5, #10, #15, …) gets the whole suite
+# and a full map rebuild (--make-map --full); every other PR gets only the groups its changed files need (--files with the
+# PR's diff against its base) and a rebuild of just the stale groups (--make-map --partial: never a full traced run, so a full
+# rebuild happens only on those fifth PRs). The map is built on Linux, so Mac-only groups (Order.MAC_ONLY) keep the lines of
+# their last trace and never count as stale here. A push to master and a run by hand (Actions tab, no
+# "pr") run the whole suite, as before; "full" forces it for a PR's run.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "The PR this run is for (the map job fills it in; empty: the whole suite)"
+        required: false
+        default: ""
+      base:
+        description: "That PR's base branch, to find its changed files"
+        required: false
+        default: "master"
+      full:
+        description: "Run the whole suite anyway"
+        type: boolean
+        required: false
+        default: false
+
+# a newer push to the same PR stops the older run, so minutes aren't spent twice
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  map:
+    name: Test map
+    # only a PR from a branch of this repository: a fork's branch can't be pushed to (its tests just warn, as before)
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    # Linux, like the tests: a macOS runner was tried first (2026-12-16) and 14 groups failed there (Homebrew's ffmpeg has
+    # no drawtext, rubberband or libwebp; the stand-in hosts didn't answer). The one Mac-only part (brand's Mac fonts) is
+    # then not traced, which changes nothing the map picks.
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write   # push the rebuilt map to the PR's branch
+      actions: write    # start the tests on that new commit
+    outputs:
+      pushed: ${{ steps.push.outputs.pushed }}
+    env:
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
+      HEAD_REF: ${{ github.head_ref }}
+      BASE_REF: ${{ github.base_ref }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}   # the branch itself, not the merge with master: that is what gets pushed
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Is the map up to date?
+        id: check
+        run: |
+          # every fifth PR rebuilds the whole map; the others only when it is out of date, and only the stale groups
+          if [ $((PR % 5)) -eq 0 ]; then
+            echo "PR #$PR is a multiple of 5: a full map rebuild"
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+            echo "full=--full" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          set +e
+          src/test/run.sh --make-map --check
+          code=$?
+          set -e
+          case $code in
+            0) echo "stale=false" >> "$GITHUB_OUTPUT" ;;
+            2) echo "stale=true" >> "$GITHUB_OUTPUT"
+               echo "full=--partial" >> "$GITHUB_OUTPUT" ;;   # only the stale groups, even when a full run is due
+            *) exit $code ;;
+          esac
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.stale == 'true'
+        with:
+          node-version: "22"
+
+      - name: Tools the tests use
+        if: steps.check.outputs.stale == 'true'
+        run: |
+          # the same as the tests job below
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends ffmpeg librsvg2-bin python3-numpy fonts-liberation fonts-dejavu-core
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          java -version
+          ffmpeg -version | head -1
+
+      - name: Rebuild the map
+        if: steps.check.outputs.stale == 'true'
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          set -o pipefail
+          src/test/run.sh --make-map ${{ steps.check.outputs.full }} 2>&1 | tee "$RUNNER_TEMP/map-output.txt"
+
+      - name: Push it to the PR's branch and start the tests there
+        id: push
+        if: steps.check.outputs.stale == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add src/test/test-map
+          if git diff --cached --quiet; then
+            echo "the rebuilt map is the same: nothing to push"
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Test map rebuilt for this PR (GitHub's map job)"
+          # a push made while this ran wins: its own run checks the map again
+          if ! git push origin "HEAD:refs/heads/$HEAD_REF"; then
+            echo "::notice::The branch moved while the map was rebuilt; the newer push's run checks the map again."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+          # a push made with this job's token starts no run by itself: start the tests on the new commit
+          gh workflow run tests.yml --repo "$GITHUB_REPOSITORY" --ref "$HEAD_REF" -f pr="$PR" -f base="$BASE_REF"
+          echo "::notice::Pushed the rebuilt test map to $HEAD_REF; the tests run on that commit in a new run. Pull before your next push."
+
+      - name: Keep the log of a failed rebuild
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: map-log
+          path: |
+            ${{ runner.temp }}/map-output.txt
+            ${{ runner.temp }}/pixelstudios-test-*/*.log
+          retention-days: 14
+          if-no-files-found: ignore
+
+  tests:
+    needs: map
+    # after the map job, or when it didn't run (a push to master, a run by hand, a fork's PR). When it pushed a new map,
+    # the tests run on that commit in the run it started, so this run stops here. A failed map job doesn't stop them.
+    if: ${{ !cancelled() && needs.map.outputs.pushed != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the PR's base, to list its changed files
+
+      - name: Whole suite or only what changed?
+        id: mode
+        env:
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          FULL: ${{ inputs.full }}
+        run: |
+          if [ -z "$PR" ]; then why="not a PR's run (a push to master or a run by hand)"
+          elif [ "$FULL" = "true" ]; then why="asked for by hand"
+          elif [ $((PR % 5)) -eq 0 ]; then why="PR #$PR is a multiple of 5"
+          else
+            echo "PR #$PR: only the groups its changed files need"
+            echo "full=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "The whole suite: $why"
+          echo "full=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Tools the tests use
+        run: |
+          sudo apt-get update -q
+          # ffmpeg for every build, rsvg-convert for Auto-pilot's SVG pictures, numpy for the 3D test model,
+          # and Linux fonts for text watermarks (the Mac's own fonts aren't there)
+          sudo apt-get install -y -q --no-install-recommends ffmpeg librsvg2-bin python3-numpy fonts-liberation fonts-dejavu-core
+          # headless Chrome's sandbox needs user namespaces, which Ubuntu 24.04 limits by default
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          java -version
+          ffmpeg -version | head -1
+          google-chrome --version
+
+      - name: Page syntax
+        run: src/test/check-pages.sh
+
+      - name: Tests
+        env:
+          TMPDIR: ${{ runner.temp }}
+          FULL: ${{ steps.mode.outputs.full }}
+          BASE: ${{ github.base_ref || inputs.base || 'master' }}
+        run: |
+          set -o pipefail
+          if [ "$FULL" = "true" ]; then
+            src/test/run.sh 2>&1 | tee "$RUNNER_TEMP/test-output.txt"
+            exit 0
+          fi
+          # the PR's own changes: from where it left its base to here (the map files are left out: the map job changes
+          # them on every PR, and they would run everything; the code that made them stale is in the list itself)
+          git fetch -q origin "$BASE"
+          from=$(git merge-base FETCH_HEAD HEAD)
+          mapfile -d '' files < <(git diff --name-only --no-renames -z "$from" HEAD -- . ':(exclude)src/test/test-map')
+          echo "${#files[@]} changed files since $(git rev-parse --short "$from")"
+          if [ ${#files[@]} -eq 0 ]; then
+            src/test/run.sh unit layout_guard 2>&1 | tee "$RUNNER_TEMP/test-output.txt"
+          else
+            src/test/run.sh --files "${files[@]}" 2>&1 | tee "$RUNNER_TEMP/test-output.txt"
+          fi
+
+      - name: Keep the log of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-log
+          path: |
+            ${{ runner.temp }}/test-output.txt
+            ${{ runner.temp }}/pixelstudios-test-*/*.log
+          retention-days: 14
+          if-no-files-found: ignore

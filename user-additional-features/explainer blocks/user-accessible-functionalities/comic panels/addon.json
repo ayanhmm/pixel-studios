@@ -1,0 +1,6 @@
+{
+  "id": "explainer-comic-panels",
+  "name": "Comic panels",
+  "what": "2 to 4 comic panels from the video's own picture cards, each with a speech bubble and a caption, coming in turn while the camera moves in to each one. Part of the explainer blocks add-on.",
+  "scripts": ["page/comic-panels.js"]
+}
