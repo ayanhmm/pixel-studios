@@ -1,6 +1,6 @@
 # Auto-pilot: reading the studio
 
-Auto-pilot's "Reading the studio" tools: projects, videos, the Catalog (by words and tags: `search_catalog`, `catalog_tags`), the studio's resources, how builds are going, and waiting for page jobs. Changes nothing.
+Auto-pilot's "Reading the studio" tools: projects, videos, the Catalog (by words and tags: `search_catalog`, `catalog_tags`), everything in the studio in one search (`search_studio`, through the add-on's ApStudioSearch: 2026-12-16), the studio's resources, how builds are going, and waiting for page jobs. Changes nothing.
 
 A folder taken away takes its tools with it: Auto-pilot isn't offered them, and Settings → Permissions lists the group under Not available.
 

@@ -31,7 +31,7 @@ public final class Search {
 
     /**
      * A search of these sources ([] = all). by: "meaning", "words" or "" (meaning where it can). Answers {results: [{source,
-     * id, type, name, score, by, close?, get?}], note?}: meaning results first, best first, then those found by words.
+     * id, type, name, text (the start of what it says), score, by, close?, ref?}], note?}: meaning results first, best first, then those found by words.
      */
     public static Map<String, Object> search(String q, List<String> sourceIds, List<String> tags, String by, int limit) {
         int most = Math.max(1, Math.min(MOST, limit <= 0 ? 20 : limit));
@@ -114,6 +114,9 @@ public final class Search {
 
     private static Map<String, Object> result(Hit h, double score, String by) {
         Map<String, Object> r = U.obj(Keys.SOURCE, h.src().id(), Keys.ID, h.item().id(), Keys.TYPE, h.item().type(), Keys.NAME, h.item().name(), Keys.SCORE, score, Keys.BY, by);
+        String t = h.src().text(h.item(), h.src().fieldIds());   // (2026-12-16) a peek at what it says, so a short look needs no second call
+        t = t.substring(Math.min(t.length(), h.item().type().length() + 1)).strip();
+        if (!t.isEmpty()) r.put(Keys.TEXT, U.cut(t, 240));
         if (!h.item().ref().isEmpty()) r.put(SearchKeys.REF, h.item().ref());
         return r;
     }

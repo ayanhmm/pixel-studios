@@ -23,6 +23,7 @@ final class AutopilotMaking {
         String cid = c.str("id");
         check(c.get("drafts").size() == 1 && c.get("log").find(x -> x.opt("tool").is("write_video_document")).str("detail").contains("2 scenes"), c.get("log"));
         projectInstructions(doc);
+        studioSearch(doc);
         AutopilotRouteTools.routeTools();
         AutopilotBuild.createAndBuild(c, cid);
     }
@@ -49,5 +50,32 @@ final class AutopilotMaking {
         Api.delete(Ap.CHATS + "/" + c2.str("id"));
         Api.delete("/api/guides/" + id);
         Api.delete("/api/instructions/" + pin.str("id"));
+    }
+
+    /**
+     * (2026-12-16, owner: "ask him to search the index rather than sending the entire index in the prompts") search_studio
+     * finds anything in the studio by source, lists the sources and refuses one that isn't there; the writing model's
+     * need_search gets the matches before it writes.
+     */
+    private static void studioSearch(J doc) {
+        J rule = ok("/api/instructions", J.obj("title", "AP quokka rule", "text", "ZZ-QUOKKA-RULE: a smiling quokka waves in the last scene."));
+        Ap.local(Ap.use("search_studio", J.obj("query", "quokka", "sources", J.arr("instructions"))), Ap.use("search_studio", J.obj("sources_list", true)),
+                Ap.use("search_studio", J.obj("query", "x", "sources", J.arr("nope"))), Ap.say("Found."));
+        J c = Ap.chat("Is there a rule about quokkas?");
+        java.util.List<J> s = Ap.ofTool(c, "search_studio");
+        String found = s.get(0).str("detail"), list = s.get(1).str("detail"), bad = s.get(2).str("detail");
+        check(found.contains("[instructions] " + rule.str("id") + ": AP quokka rule") && found.contains("ZZ-QUOKKA-RULE"), found);
+        check(list.contains("- guides") && list.contains("- readymades") && list.contains("by words"), list);
+        check(bad.contains("No source nope") && bad.contains("sources_list"), bad);
+        Api.delete(Ap.CHATS + "/" + c.str("id"));
+        // the writing model asks for a search first, and is given the matches
+        Ap.local(write("quokka"), Ap.say(J.obj("need_search", J.arr(J.obj("source", "instructions", "q", "quokka"))).toString()), Ap.say(doc.toString()), Ap.say("Drafted."));
+        J c2 = Ap.chat("Write a quokka short");
+        java.util.List<String> g = Ap.localLog().stream().map(x -> x.get("body").toString()).toList();
+        check(g.get(1).contains("need_search") && g.get(1).contains("readymades"), "the writing model is told how to search, and the sources");
+        check(g.get(2).contains("ZZ-QUOKKA-RULE") && g.get(2).contains("search instructions: quokka"), "the writing model is given the matches");
+        check(c2.get("drafts").size() == 1, c2.get("log"));
+        Api.delete(Ap.CHATS + "/" + c2.str("id"));
+        Api.delete("/api/instructions/" + rule.str("id"));
     }
 }

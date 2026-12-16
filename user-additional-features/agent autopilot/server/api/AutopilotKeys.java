@@ -27,7 +27,7 @@ public final class AutopilotKeys {
     public static final String MATCH = "match", MAX_OUTPUT_TOKENS = "maxOutputTokens", MAX_STEPS = "max_steps", MAX_SWITCHES = "max_switches";
     public static final String MAX_TOKENS = "max_tokens", MEDIA_TYPE = "media_type", MESSAGES = "messages", MIME_TYPE = "mimeType";
     public static final String MODEL_ID = "model_id", MODEL_STYLE = "model_style", MODIFIED = "modified", MOVABLE_PARTS = "movable_parts";
-    public static final String N = "n", NEED_GUIDES = "need_guides", ON_THIS_MAC = "on_this_mac", OUTLOOK = "outlook";
+    public static final String N = "n", NEED_GUIDES = "need_guides", NEED_SEARCH = "need_search", ON_THIS_MAC = "on_this_mac", OUTLOOK = "outlook";
     public static final String OUTPUT_TOKENS = "output_tokens", OWNERS_GUIDES = "owners_guides", PAGE_JOBS = "page_jobs", PAID = "paid";
     public static final String PAID_CHAT = "paid_chat", PAID_ONCE = "paid_once", PAUSED = "paused", PENDING = "pending";
     public static final String PERMISSIONS = "permissions", PICTURES = "pictures";

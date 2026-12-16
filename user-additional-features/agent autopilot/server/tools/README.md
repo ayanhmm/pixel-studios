@@ -10,6 +10,7 @@ What a tool is, which tools a chat is offered, and what the tool groups share. E
 - `ApRouteTools`: tools that are one studio route.
 - `ApCardIds`: card ids for lookups (search_catalog, open_video, open_project) and for change_scene, which turns a name or Catalog picture in a scene's images into the video's card id.
 - `ApResources`: guides and studio resources as text for a model.
+- `ApStudioSearch`: the studio's one search (`GET /search`) as short lines for a model: search_studio and the writing model's need_search (2026-12-16).
 - `ApWarnings`: the video's warnings (from the studio's `GET /api/reels/<id>/warnings`) as short lines after a tool saves or edits a video: only the scenes that changed and the whole video's, MUST FIX for what is left out.
   Also how many are MUST FIX and all of them as lines, for `build_video` (only a MUST FIX one that the build doesn't make itself holds it) and `ApFinalCheck`.
 - `ApDocFixes`: checks and repairs of a video document a model wrote.

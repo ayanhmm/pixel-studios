@@ -6,6 +6,7 @@ import pixelstudios.addons.autopilot.llm.ApLlm;
 import pixelstudios.addons.autopilot.tools.ApCtx;
 import pixelstudios.addons.autopilot.tools.ApDocFixes;
 import pixelstudios.addons.autopilot.tools.ApResources;
+import pixelstudios.addons.autopilot.tools.ApStudioSearch;
 import pixelstudios.addons.autopilot.tools.ApTools;
 import static pixelstudios.addons.autopilot.chat.ApChat.*;
 import pixelstudios.util.Keys;
@@ -85,7 +86,10 @@ final class ApWriteDocument {
                 + "Put the video's main character(s), at most three, in chars by picture name, side by side without overlapping (one: x 70; two: x 30 and 70; three: x 20, 50, 80; y 95, h about 60–80); a light title colour with a dark outline over a dimmed background, never covering the faces. " : "")
                 + "Tell the story with characters acting it (2D rigged characters or 3D objects from the Catalog, with movements), places, and props drawn in the video's style (a card with Generate settings, or a Catalog drawing that isn't an icon)."
                 + "\n\n# More format guides\n\nThe format guides " + ApResources.FORMAT_GUIDES + " explain templates and their settings, cast, slots, sfx and elements (templates.md), pictures, rigged parts, movements, variants and 3D (media.md), voices and the voice studio (local-models.md). "
-                + "Reply first with only {\"need_guides\": [names or gd- ids]} (at most 5) when you need one to use a resource well; you'll be given them, then write the document.";
+                + "Reply first with only {\"need_guides\": [names or gd- ids]} (at most 5) when you need one to use a resource well; you'll be given them, then write the document."
+                + "\n\n# Searching the studio (2026-12-16, the owner)\n\nThe lists with the brief are short. To find more (a Catalog picture, sound or video, a movement, pose, template, block, ready-made shape, guide, instruction or creation style), "
+                + "ask in that same first reply with {\"need_search\": [{\"source\": a source id, \"q\": what you need in plain words}]} (at most 5; source left out searches everything); you'll be given the matches (id, name, what it says), then write the document. "
+                + "Sources: " + ApResources.searchSources() + ".";
         sys += "\n\n# The owner's instructions\n\n" + owner;
         if (!index.isBlank()) sys += "\n\n# The owner's guides (index only)\n\nHow-tos and skills the owner wrote. If any fits this brief (its \"when\"), for example a Story writing guide for a short, "
                 + "ask for it the same way ({\"need_guides\": [\"gd-…\"]}). If none is needed, write the document straight away.\n\n" + U.cut(index, 20_000);
@@ -93,20 +97,28 @@ final class ApWriteDocument {
         ApLlm.Answer ans = ctx.llm("writing", a2 -> jsonIn(a2.text()) == null ? "it didn't give a JSON document" : null, new ApLlm.Ask(sys, msgs, List.of(), 16_000));
         Map<String, Object> doc = jsonIn(ans.text());
         List<String> read = new ArrayList<>();
-        if (doc != null && doc.containsKey(AutopilotKeys.NEED_GUIDES) && !doc.containsKey(Keys.SCENES) && !doc.containsKey(Keys.CLIPS)) {   // it asked for guides: give them, once
-            StringBuilder given = new StringBuilder("Here are the guides you asked for. Now write the document; reply with only the JSON document.\n");
+        if (doc != null && asks(doc) && !doc.containsKey(Keys.SCENES) && !doc.containsKey(Keys.CLIPS)) {   // it asked for guides or searches: give them, once
+            StringBuilder given = new StringBuilder("Here is what you asked for. Now write the document; reply with only the JSON document.\n");
+            int searched = 0;
+            for (Map<String, Object> want : U.maps(doc.get(AutopilotKeys.NEED_SEARCH))) {   // (2026-12-16) searches instead of whole lists
+                String q = U.str(want, Keys.Q).isBlank() ? U.str(want, Keys.QUERY) : U.str(want, Keys.Q);
+                if (q.isBlank() || searched >= 5) continue;
+                searched++;
+                given.append("\n=== search ").append(U.str(want, Keys.SOURCE).isBlank() ? "everything" : U.str(want, Keys.SOURCE)).append(": ").append(U.cut(q, 120)).append(" ===\n")
+                        .append(ApStudioSearch.find(q, U.str(want, Keys.SOURCE), 10)).append("\n");
+            }
             for (Object g : U.list(doc.get(AutopilotKeys.NEED_GUIDES))) {
                 String gid = String.valueOf(g).strip();
                 if (read.size() >= 5 || !(gid.matches("gd-[a-z0-9]{4,12}") || ApResources.FORMAT_GUIDES.contains(gid))) continue;
                 String t = ApResources.guideText(gid);
                 if (t != null) { read.add(gid); given.append("\n=== ").append(gid).append(" ===\n\n").append(U.cut(t, 30_000)).append("\n"); }
             }
-            if (read.isEmpty()) given.append("\n(None of those guides exist.)\n");
+            if (read.isEmpty() && !U.list(doc.get(AutopilotKeys.NEED_GUIDES)).isEmpty()) given.append("\n(None of those guides exist.)\n");
             msgs.add(U.obj(Keys.ROLE, "assistant", Keys.TEXT, ans.text()));
             msgs.add(U.obj(Keys.ROLE, "user", Keys.TEXT, given.toString()));
-            ans = ctx.llm("writing", a2 -> { Map<String, Object> d2 = jsonIn(a2.text()); return d2 == null || d2.containsKey(AutopilotKeys.NEED_GUIDES) ? "it didn't give a JSON document" : null; }, new ApLlm.Ask(sys, msgs, List.of(), 16_000));
+            ans = ctx.llm("writing", a2 -> { Map<String, Object> d2 = jsonIn(a2.text()); return d2 == null || asks(d2) ? "it didn't give a JSON document" : null; }, new ApLlm.Ask(sys, msgs, List.of(), 16_000));
             doc = jsonIn(ans.text());
-            if (doc != null && doc.containsKey(AutopilotKeys.NEED_GUIDES)) doc = null;
+            if (doc != null && asks(doc)) doc = null;
         }
         if (doc == null) return ApTools.Out.err("The writing model didn't give a JSON document. Its answer began: " + U.cut(ans.text(), 400));
         String voiceFix = ApDocFixes.cleanCasts(doc) + ApDocFixes.fixVoiceModels(doc) + ApDocFixes.stillCharacters(doc) + ApDocFixes.coverNote(doc);
@@ -117,7 +129,7 @@ final class ApWriteDocument {
                     + ". Write the whole document again without them: show those ideas with the characters acting, the place, or a prop drawn in the video's style (a card with Generate settings). Reply with only the JSON document."));
             ApLlm.Answer again = ctx.llm("writing", a2 -> jsonIn(a2.text()) == null ? "it didn't give a JSON document" : null, new ApLlm.Ask(sys, msgs, List.of(), 16_000));
             Map<String, Object> d2 = jsonIn(again.text());
-            if (d2 != null && !d2.containsKey(AutopilotKeys.NEED_GUIDES)) { doc = d2; voiceFix = ApDocFixes.cleanCasts(doc) + ApDocFixes.fixVoiceModels(doc) + ApDocFixes.stillCharacters(doc) + ApDocFixes.coverNote(doc); icons = ApDocFixes.iconsIn(doc); }
+            if (d2 != null && !asks(d2)) { doc = d2; voiceFix = ApDocFixes.cleanCasts(doc) + ApDocFixes.fixVoiceModels(doc) + ApDocFixes.stillCharacters(doc) + ApDocFixes.coverNote(doc); icons = ApDocFixes.iconsIn(doc); }
         }
         String id = did.isBlank() ? "dr-" + U.hex(3) : did;
         // (2026-12-09, found testing: a cast written with "name" keys was left out of every scene, and the video was made
@@ -131,7 +143,7 @@ final class ApWriteDocument {
                     + ". Write the whole document again with them fixed, keeping everything else. Reply with only the JSON document."));
             ApLlm.Answer fixAns = ctx.llm("writing", a2 -> jsonIn(a2.text()) == null ? "it didn't give a JSON document" : null, new ApLlm.Ask(sys, msgs, List.of(), 16_000));
             Map<String, Object> d3 = jsonIn(fixAns.text());
-            if (d3 != null && !d3.containsKey(AutopilotKeys.NEED_GUIDES)) {
+            if (d3 != null && !asks(d3)) {
                 String vf3 = ApDocFixes.cleanCasts(d3) + ApDocFixes.fixVoiceModels(d3) + ApDocFixes.stillCharacters(d3) + ApDocFixes.coverNote(d3);
                 Resp r3 = checkDoc(pid, rid, did, d3);
                 List<String> lossy3 = r3.status() == 200 ? ApDocFixes.lossy(U.map(r3.body())) : lossy;
@@ -163,6 +175,9 @@ final class ApWriteDocument {
     }
 
     /** The first JSON object in a model's answer (```json fences and words around it allowed), or null. */
+    /** Whether the writing model's answer asks for guides or searches (need_guides, need_search) rather than being a document. */
+    static boolean asks(Map<String, Object> d) { return d.containsKey(AutopilotKeys.NEED_GUIDES) || d.containsKey(AutopilotKeys.NEED_SEARCH); }
+
     static Map<String, Object> jsonIn(String text) {
         String t = text.strip().replaceAll("(?s)^```(?:json)?\\s*", "").replaceAll("(?s)\\s*```$", "");
         int a = t.indexOf('{'), b = t.lastIndexOf('}');
