@@ -1,8 +1,14 @@
 # Status
 
+## 2026-12-16: the test map rebuilt on GitHub for every PR (branch ci/test-map-on-prs)
+- The owner: "can we not have a github action only automatically rebuild the map for a pr incase not upto date?" and "make sure the action runs before the tests". `tests.yml` has a `map` job before `tests` (on Linux: a macOS runner failed 14 groups, see testing-and-running.md): `src/test/run.sh --make-map --check` (new: exit 0 up to date, 2 stale), and when stale `--make-map` and a commit pushed to the PR's branch, then the tests start on that commit (a run started by hand). Details in testing-and-running.md, "On GitHub".
+- The Mac no longer has to run `--make-map` for a PR, and sessions no longer run it or the whole suite themselves (the owner: "since github will now build maps and test runs, make sure you donot do that anymore"). After the map job pushed, pull before pushing again.
+- How much runs (the owner): PRs numbered 5, 10, 15, … get the whole suite and a full map rebuild; other PRs only the groups their changed files need (`--files` with the PR's diff) and a rebuild of the stale groups only (`--make-map --partial`, never a full one). Mac-only groups keep their map lines on the Linux build and never count as stale there.
+- Not on a fork's PR; never pushes to `master`. Test: `test_map` checks `MakeMap.whyRebuild`.
+
 ## 2026-12-14: checks of the finished video, and Auto-pilot reviewing what it made (branch feat/finished-video-checks, PR waits on the owner)
 - Opt-in video setting `video_checks` (off by default) and Auto-pilot setting `review_rounds` (0 by default). Details: features.md → Added 2026-12-14.
-- To check on the Mac: a real Compile with checks on (the warnings in the box), Safari's text measuring, `--make-map`, and review_video with a real model that sees.
+- To check on the Mac: a real Compile with checks on (the warnings in the box), Safari's text measuring, and review_video with a real model that sees.
 
 ## 2026-12-16: model memory in Auto-pilot (uncommitted, built in a scratch copy for the script session)
 - **Why (owner, relayed):** models that can remember a chat shouldn't get the whole prompt on every call, and a change of model must be safe. The 2026-12-15 cache note measured about 70% of input tokens already cached on Gemini.
@@ -24,7 +30,7 @@
 - `.github/workflows/tests.yml`: page syntax (`src/test/check-pages.sh`) and the whole suite on Linux for every PR and push to `master`; README badge. Mac-only marks (`Order.MAC_ONLY`, `Env.macOnly`), warnings (`Env.warn`), Chrome found on Linux (`PS_TEST_CHROME`).
 - Linux fixes: `brand` (Mac fonts check is Mac-only; `Fonts.fallback` has Linux fonts), `film_editor` (exports compared by PSNR), `autopilot` (rsvg-convert on the runner), `test_map` (warns off a Mac).
 - This PR's run is the one full test run for PRs #10, #11 and #12, which merged without their own.
-- To do on the Mac: `src/test/run.sh --make-map` (the new motion effects, local models and semantic search files have no map entries), then a full run. Making the check required before merge is the owner's setting.
+- ~~To do on the Mac: `src/test/run.sh --make-map` …, then a full run.~~ GitHub's map job does the map now (PR #17), and GitHub runs the tests. Making the check required before merge is the owner's setting.
 
 ## 2026-12-14: Explainer blocks add-on (PR open, not merged)
 - Quiz, timeline, chart, comic panels, map and Manim clip blocks per scene (📊 Explainer blocks… on a scene; Catalog → Templates → Explainer blocks). Details: history.md, features.md, docs/guide/14-add-ons.md.
@@ -36,7 +42,7 @@
 - Core: `catalog.CatalogSearch` (one Catalog search for the Catalog box and Auto-pilot: by meaning through `AddOns.Meaning` when the add-on has an embedder, by words otherwise, with a note), `GET /api/catalog/search`, `ai.Embedders` (role `embedder`, `POST /embed`), the AI agents → Semantic index tab always listed (contact-admin box without the add-on, per the owner's no-disappearing rule), 🧭 By meaning in Catalog → Images/Sounds/Videos.
 - Index: `user-data/semantic-index/` (apart from `user-data/models/`), one per embedder, entries tied to Catalog id and list with a fingerprint of the text read; edits re-read one item, deletes drop it.
 - Overlaps the local-models-add-on PR (LocalModels, ModelTests, Locally hosted cards): rebase whichever merges second. Auto-pilot's change is a one-line hook (`ApMeaningSearch`) to ease PR #9.
-- To check on the Mac: a real embedder (e.g. all-MiniLM behind `POST /embed`), the page in Safari/Chrome, `src/test/run.sh --make-map` and the full suite.
+- To check on the Mac: a real embedder (e.g. all-MiniLM behind `POST /embed`), the page in Safari/Chrome, (the map and the full suite: GitHub's map job and tests since PR #17).
 
 ## 2026-12-15: lip sync (not committed)
 - Only a character named `talks: true` moves its mouth (2D and 3D); a word's mouth stops at the voice's last sound (`mouth_len`, `SoundEnergy`, `MouthShapes.VERSION` 3, saved cues are worked out again). Behaviour change: saved videos whose cast never said `talks` no longer talk (the old first-character rule is gone); set Talks: Yes on the speaker in the template cast or the scene's Images. Auto-pilot's writing prompt sets talks for the one speaker only. The nine `ps-mouth-a..h,x` layers are still undrawn on every character.
@@ -77,7 +83,7 @@
 - Add-on `user-additional-features/locally hosted models/` (id `locally-hosted-models`): LocalModels, ModelRunner, ModelTests, LocalModelServiceImpl, the `/api/local-models` routes, the Locally hosted cards (page + CSS), the Local models guide chapter, hosts in `user-accessible-models/`, `samples/`, ModelRunnerTest.
 - Core keeps `ai.ModelRole` (roles and their addresses; add `embed` there) and `ai.Models` (find, ask, mark used; `NO_MODELS` when missing), reaching the add-on through `AddOns.ModelHost`. Missing add-on: Connections → Locally hosted stays with the contact-admin message, ＋ opens `needAddOn`, voice/timing/render/Generate/score/cutout from this Mac stop with that message.
 - Saved start commands naming `src/main/python/model-hosts/` or `defaults/local-model-hosts/` are pointed at the new folder (quoted, since it has spaces). `user-data/models/` and `user-data/connections/local-models/` are unchanged.
-- To check on the Mac: `src/test/run.sh --make-map`, a real model's Start and Test, Apple Vision cutout, 📂 Choose… (Finder).
+- To check on the Mac (the map: GitHub's map job since PR #17): a real model's Start and Test, Apple Vision cutout, 📂 Choose… (Finder).
 
 ## 2026-12-11: the repo is public on GitHub
 - Remote `origin` = https://github.com/ayanhmm/pixel-studios (branch master; up to `718a978` when it was set up, on the owner's request).
