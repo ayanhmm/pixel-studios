@@ -5,6 +5,10 @@
 # src/test/test-map/ is out of date and, if it is, rebuilds it on a Mac runner (src/test/run.sh --make-map) and pushes it to
 # the PR's own branch (never to master). The tests then run on that new commit, in a run the map job starts, so they
 # always see an up-to-date map; when nothing was pushed they run right after the map job, in this run.
+# How much runs (2026-12-16, the owner's ask): a PR whose number is a multiple of 5 (#5, #10, #15, …) gets the whole suite
+# and a full map rebuild (--make-map --full); every other PR gets only the groups its changed files need (--files with the
+# PR's diff against its base) and a rebuild of just the stale groups. A push to master and a run by hand (Actions tab, no
+# "pr") run the whole suite, as before; "full" forces it for a PR's run.
 name: Tests
 
 on:
@@ -12,6 +16,20 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
+    inputs:
+      pr:
+        description: "The PR this run is for (the map job fills it in; empty: the whole suite)"
+        required: false
+        default: ""
+      base:
+        description: "That PR's base branch, to find its changed files"
+        required: false
+        default: "master"
+      full:
+        description: "Run the whole suite anyway"
+        type: boolean
+        required: false
+        default: false
 
 # a newer push to the same PR stops the older run, so minutes aren't spent twice
 concurrency:
@@ -37,6 +55,8 @@ jobs:
       LC_ALL: en_US.UTF-8
       LANG: en_US.UTF-8
       HEAD_REF: ${{ github.head_ref }}
+      BASE_REF: ${{ github.base_ref }}
+      PR: ${{ github.event.pull_request.number }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,6 +70,13 @@ jobs:
       - name: Is the map up to date?
         id: check
         run: |
+          # every fifth PR rebuilds the whole map; the others only when it is out of date, and only the stale groups
+          if [ $((PR % 5)) -eq 0 ]; then
+            echo "PR #$PR is a multiple of 5: a full map rebuild"
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+            echo "full=--full" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           set +e
           src/test/run.sh --make-map --check
           code=$?
@@ -86,7 +113,7 @@ jobs:
           TMPDIR: ${{ runner.temp }}
         run: |
           set -o pipefail
-          src/test/run.sh --make-map 2>&1 | tee "$RUNNER_TEMP/map-output.txt"
+          src/test/run.sh --make-map ${{ steps.check.outputs.full }} 2>&1 | tee "$RUNNER_TEMP/map-output.txt"
 
       - name: Push it to the PR's branch and start the tests there
         id: push
@@ -110,7 +137,7 @@ jobs:
           fi
           echo "pushed=true" >> "$GITHUB_OUTPUT"
           # a push made with this job's token starts no run by itself: start the tests on the new commit
-          gh workflow run tests.yml --repo "$GITHUB_REPOSITORY" --ref "$HEAD_REF"
+          gh workflow run tests.yml --repo "$GITHUB_REPOSITORY" --ref "$HEAD_REF" -f pr="$PR" -f base="$BASE_REF"
           echo "::notice::Pushed the rebuilt test map to $HEAD_REF; the tests run on that commit in a new run. Pull before your next push."
 
       - name: Keep the log of a failed rebuild
@@ -136,6 +163,25 @@ jobs:
       LANG: C.UTF-8
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the PR's base, to list its changed files
+
+      - name: Whole suite or only what changed?
+        id: mode
+        env:
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          FULL: ${{ inputs.full }}
+        run: |
+          if [ -z "$PR" ]; then why="not a PR's run (a push to master or a run by hand)"
+          elif [ "$FULL" = "true" ]; then why="asked for by hand"
+          elif [ $((PR % 5)) -eq 0 ]; then why="PR #$PR is a multiple of 5"
+          else
+            echo "PR #$PR: only the groups its changed files need"
+            echo "full=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "The whole suite: $why"
+          echo "full=true" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@v5
         with:
@@ -164,9 +210,25 @@ jobs:
       - name: Tests
         env:
           TMPDIR: ${{ runner.temp }}
+          FULL: ${{ steps.mode.outputs.full }}
+          BASE: ${{ github.base_ref || inputs.base || 'master' }}
         run: |
           set -o pipefail
-          src/test/run.sh 2>&1 | tee "$RUNNER_TEMP/test-output.txt"
+          if [ "$FULL" = "true" ]; then
+            src/test/run.sh 2>&1 | tee "$RUNNER_TEMP/test-output.txt"
+            exit 0
+          fi
+          # the PR's own changes: from where it left its base to here (the map files are left out: the map job changes
+          # them on every PR, and they would run everything; the code that made them stale is in the list itself)
+          git fetch -q origin "$BASE"
+          from=$(git merge-base FETCH_HEAD HEAD)
+          mapfile -d '' files < <(git diff --name-only --no-renames -z "$from" HEAD -- . ':(exclude)src/test/test-map')
+          echo "${#files[@]} changed files since $(git rev-parse --short "$from")"
+          if [ ${#files[@]} -eq 0 ]; then
+            src/test/run.sh unit layout_guard 2>&1 | tee "$RUNNER_TEMP/test-output.txt"
+          else
+            src/test/run.sh --files "${files[@]}" 2>&1 | tee "$RUNNER_TEMP/test-output.txt"
+          fi
 
       - name: Keep the log of a failed run
         if: failure()

@@ -26,7 +26,7 @@ This folder is the tests. An add-on's tests are in its own folder, `user-additio
 
 ## To add a group
 
-Write a `static void name(Ctx ctx)` method in a class of its area, register it in that area's `...Groups.java`, add the name to `testsupport/runner/Order.java`, then run `src/test/run.sh --make-map`.
+Write a `static void name(Ctx ctx)` method in a class of its area, register it in that area's `...Groups.java`, add the name to `testsupport/runner/Order.java`, then push: GitHub's map job puts it in the test map (since 2026-12-16; don't run `src/test/run.sh --make-map` yourself).
 
 ## To add a unit test
 
