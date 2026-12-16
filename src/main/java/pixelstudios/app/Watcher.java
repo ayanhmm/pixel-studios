@@ -8,7 +8,6 @@ import pixelstudios.util.FileTypes;
 import pixelstudios.addons.AddOns;
 import pixelstudios.catalog.Story;
 import pixelstudios.ai.Cutout;
-import pixelstudios.catalog.Images;
 import pixelstudios.connections.Sites;
 import pixelstudios.store.Store;
 import pixelstudios.videos.Captions;
@@ -169,7 +168,7 @@ final class Watcher {
             try (DirectoryStream<Path> ds = Files.newDirectoryStream(folder)) {
                 for (Path f : ds) {
                     String n = f.getFileName().toString();
-                    boolean pic = anyPic && Images.EXT.contains(FileTypes.ext(f));
+                    boolean pic = anyPic && FileTypes.IMAGE_EXT.contains(FileTypes.ext(f));
                     if (!Files.isRegularFile(f) || n.startsWith(".") || (!FileTypes.VIDEO_EXT.contains(FileTypes.ext(f)) && !pic)) continue;
                     long mtime = Files.getLastModifiedTime(f).toMillis(), size = Files.size(f);
                     if (mtime / 1000.0 < oldest - 1 || skipped.contains(f + "@" + mtime)) continue;
@@ -223,7 +222,7 @@ final class Watcher {
         for (Path f : ready) {
             if (!Files.isRegularFile(f)) continue;   // moved away meanwhile
             List<String> urls = from.get(f);
-            if (Images.EXT.contains(FileTypes.ext(f))) {   // a picture: for the oldest picture wait whose site it came from
+            if (FileTypes.IMAGE_EXT.contains(FileTypes.ext(f))) {   // a picture: for the oldest picture wait whose site it came from
                 PicWait pw = matchPicture(urls, picWait);
                 sizes.remove(f);
                 if (pw == null) { skipped.add(f + "@" + mtimes.get(f)); continue; }

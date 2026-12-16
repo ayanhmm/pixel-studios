@@ -155,7 +155,7 @@ public final class Extras {
             if (!keepOld) Images.delete(U.str(tpl, Keys.IMAGE));
             tpl.remove(Keys.IMAGE);
         } else {
-            if (q.upload() == null || !Images.EXT.contains(FileTypes.ext(Path.of(q.filename())))) return Resp.err(400, "Choose a picture.");
+            if (q.upload() == null || !FileTypes.IMAGE_EXT.contains(FileTypes.ext(Path.of(q.filename())))) return Resp.err(400, "Choose a picture.");
             String saved = Images.save(q.upload(), q.filename(), "thumbs", U.str(p, Keys.NAME) + " template", 1920);
             if (!keepOld) Images.delete(U.str(tpl, Keys.IMAGE));
             tpl.put(Keys.IMAGE, saved);

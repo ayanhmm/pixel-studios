@@ -5,7 +5,6 @@ import pixelstudios.ai.Cutout;
 import pixelstudios.ai.ModelRole;
 import pixelstudios.ai.Models;
 import pixelstudios.ai.api.CutoutService;
-import pixelstudios.catalog.Images;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.MediaStore;
 import pixelstudios.catalog.Transparency;
@@ -51,7 +50,7 @@ public final class CutoutServiceImpl implements CutoutService {
         Map<String, Object> parent = find(id);
         Resp no = refusalOf(parent);
         if (no != null) return no;
-        if (upload == null || !Images.EXT.contains(FileTypes.ext(Path.of(filename)))) return Resp.err(400, "Choose the picture the site gave you.");
+        if (upload == null || !FileTypes.IMAGE_EXT.contains(FileTypes.ext(Path.of(filename)))) return Resp.err(400, "Choose the picture the site gave you.");
         String via = from != null ? from : U.str(U.map(parent.get(Keys.CUTOUT_WAIT)), Keys.SITE);
         synchronized (Store.LOCK) {
             if (Store.IMAGES.get(id) != parent) return GONE.get();

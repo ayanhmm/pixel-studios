@@ -17,6 +17,8 @@ trap 'rm -rf "$OUT"' EXIT
 # unit tests.
 { find src/main/java src/test/java -name '*.java' -print0
   find user-additional-features -name '*.java' \( -path '*/test/*' -o -path '*/server/*' \) -not -path '*/user-data/*' -print0; } | xargs -0 "$JAVAC" --release 21 -encoding UTF-8 -d "$OUT"
+mkdir -p "$OUT/META-INF/services"   # the studio's own name lookups for the unit tests too, as run.sh sets them up
+printf 'pixelstudios.util.PinnedResolverProvider\n' > "$OUT/META-INF/services/java.net.spi.InetAddressResolverProvider"
 [ "$1" = "--build-only" ] && exit 0
 
 "$JAVA" -Djdk.httpclient.allowRestrictedHeaders=host -Dps.root="$PWD" -Xmx384m -cp "$OUT" testsupport.runner.Main "$@"

@@ -46,6 +46,9 @@ if [ ! -f "$STAMP" ] || [ "$LIST" != "$(cat "$CLASSES/.sources" 2>/dev/null)" ] 
   mkdir -p "$NEW"
   printf '%s\n' "$LIST" | tr '\n' '\0' | xargs -0 "$JAVAC" --release 21 -Xlint:all -Werror -encoding UTF-8 -d "$NEW"
   printf '%s' "$LIST" > "$NEW/.sources"
+  # (review 2026-12-15) Java's name lookups go through the studio's own resolver (pixelstudios.util.PinnedResolverProvider)
+  mkdir -p "$NEW/META-INF/services"
+  printf 'pixelstudios.util.PinnedResolverProvider\n' > "$NEW/META-INF/services/java.net.spi.InetAddressResolverProvider"
   touch "$NEW/.built"
   # swapped in: the old folder is moved aside first (a plain mv onto an existing folder would put the new one inside it)
   if [ -d "$CLASSES" ]; then mv "$CLASSES" "$OLD"; fi
