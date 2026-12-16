@@ -30,6 +30,7 @@ final class ConfigRegistry {
         r.values.putAll(AddressConfigReader.server(core));
         r.values.putAll(AddressConfigReader.addresses(core));
         r.addSites(core);
+        AddOnFolders.use(AddressConfigReader.addOns(core, System.getenv()));   // before any add-on folder is read: one turned off here is as if missing
         Path addOns = AddOnFolders.dir();
         for (Path folder : AddOnFolders.folders()) {
             ConfigFolder f = new ConfigFolder(layers(folder.resolve("resources").resolve("configs"), overrides, addOns.relativize(folder)));

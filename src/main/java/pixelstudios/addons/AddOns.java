@@ -261,7 +261,8 @@ public final class AddOns {
         return "";
     }
 
-    /** Each folder with an addon.json, its server part made. */
+    /** Each folder with an addon.json, its server part made. A folder this install turns off (server.json "addons",
+     *  {@link pixelstudios.config.AddOnSwitches}) never gets here: AddOnFolders leaves it out before Class.forName. */
     public static synchronized void load() {
         loaded.clear();
         for (Path f : AddOnFolders.folders()) {
@@ -282,6 +283,11 @@ public final class AddOns {
             loaded.put(id, new AddOn(id, U.truthy(m, Keys.NAME) ? U.str(m, Keys.NAME) : id, f, m, server, problem));
         }
         if (!ON.isEmpty()) System.out.println("Add-ons: " + String.join(", ", ON.values().stream().map(AddOn::name).toList()));
+        if (!AddOnFolders.switches().all()) {   // (2026-12-16) server.json "addons": the ones this install turns off, as if missing
+            List<Path> every = AddOnFolders.folders(AddOnFolders.dir(), pixelstudios.config.AddOnSwitches.ALL);
+            every.removeAll(AddOnFolders.folders());
+            if (!every.isEmpty()) System.out.println("Add-ons turned off here (server.json \"addons\"): " + String.join(", ", every.stream().map(p -> AddOnFolders.dir().relativize(p).toString()).toList()));
+        }
     }
 
     public static void start() { for (AddOn a : ON.values()) if (a.server() != null) try { a.server().start(); } catch (RuntimeException e) { System.err.println("Add-on " + a.id() + ": " + e.getMessage()); } }

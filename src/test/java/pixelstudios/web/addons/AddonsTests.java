@@ -68,6 +68,7 @@ final class AddonsTests {
         DrawingDeskChecks.readyShapes();
         pageNames();
         NoAddonsChecks.withoutAddons(ctx);
+        AddonSwitchChecks.switches(ctx);   // (2026-12-16) per-install add-on on/off, at every level
     }
 
     /** The names a script declares at its top level. */
