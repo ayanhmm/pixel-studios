@@ -7,7 +7,9 @@
 # always see an up-to-date map; when nothing was pushed they run right after the map job, in this run.
 # How much runs (2026-12-16, the owner's ask): a PR whose number is a multiple of 5 (#5, #10, #15, …) gets the whole suite
 # and a full map rebuild (--make-map --full); every other PR gets only the groups its changed files need (--files with the
-# PR's diff against its base) and a rebuild of just the stale groups. A push to master and a run by hand (Actions tab, no
+# PR's diff against its base) and a rebuild of just the stale groups (--make-map --partial: never a full traced run, so a full
+# rebuild happens only on those fifth PRs). The map is built on Linux, so Mac-only groups (Order.MAC_ONLY) keep the lines of
+# their last trace and never count as stale here. A push to master and a run by hand (Actions tab, no
 # "pr") run the whole suite, as before; "full" forces it for a PR's run.
 name: Tests
 
@@ -86,7 +88,8 @@ jobs:
           set -e
           case $code in
             0) echo "stale=false" >> "$GITHUB_OUTPUT" ;;
-            2) echo "stale=true" >> "$GITHUB_OUTPUT" ;;
+            2) echo "stale=true" >> "$GITHUB_OUTPUT"
+               echo "full=--partial" >> "$GITHUB_OUTPUT" ;;   # only the stale groups, even when a full run is due
             *) exit $code ;;
           esac
 

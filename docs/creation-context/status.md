@@ -3,7 +3,7 @@
 ## 2026-12-16: the test map rebuilt on GitHub for every PR (branch ci/test-map-on-prs)
 - The owner: "can we not have a github action only automatically rebuild the map for a pr incase not upto date?" and "make sure the action runs before the tests". `tests.yml` has a `map` job before `tests` (on Linux: a macOS runner failed 14 groups, see testing-and-running.md): `src/test/run.sh --make-map --check` (new: exit 0 up to date, 2 stale), and when stale `--make-map` and a commit pushed to the PR's branch, then the tests start on that commit (a run started by hand). Details in testing-and-running.md, "On GitHub".
 - The Mac no longer has to run `--make-map` for a PR, and sessions no longer run it or the whole suite themselves (the owner: "since github will now build maps and test runs, make sure you donot do that anymore"). After the map job pushed, pull before pushing again.
-- How much runs (the owner): PRs numbered 5, 10, 15, … get the whole suite and a full map rebuild; other PRs only the groups their changed files need (`--files` with the PR's diff) and a rebuild of the stale groups.
+- How much runs (the owner): PRs numbered 5, 10, 15, … get the whole suite and a full map rebuild; other PRs only the groups their changed files need (`--files` with the PR's diff) and a rebuild of the stale groups only (`--make-map --partial`, never a full one). Mac-only groups keep their map lines on the Linux build and never count as stale there.
 - Not on a fork's PR; never pushes to `master`. Test: `test_map` checks `MakeMap.whyRebuild`.
 
 ## 2026-12-16: model memory in Auto-pilot (uncommitted, built in a scratch copy for the script session)

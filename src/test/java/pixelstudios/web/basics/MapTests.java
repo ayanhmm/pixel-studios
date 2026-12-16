@@ -65,6 +65,8 @@ final class MapTests {
             String first = Order.GROUPS.get(0);
             groups.put(first, "changed");
             check(MakeMap.whyRebuild(Order.GROUPS, groups, Map.of(), saved).stream().anyMatch(w -> w.contains("need a new trace: " + first)), "a changed group is named");
+            // a group that can't run here (a Mac-only one on GitHub's Linux job) is never stale here: its old lines stay
+            check(MakeMap.whyRebuild(Order.GROUPS, groups, Map.of(), saved, Set.of(first)).stream().noneMatch(w -> w.contains(first)), "a Mac-only group is left to the Mac");
         }
     }
 

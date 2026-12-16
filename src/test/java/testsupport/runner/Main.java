@@ -29,6 +29,7 @@ import java.util.Map;
  *     src/test/run.sh --keep basics       # keep the temporary folder
  *     src/test/run.sh --make-map          # rebuild the test map (runner/map/MakeMap.java)
  *     src/test/run.sh --make-map --check  # only say whether it needs a rebuild (exit 0 up to date, 2 stale)
+ *     src/test/run.sh --make-map --partial  # only the stale groups, never a full traced run unless there is no trace
  *
  * Needs: Java 21+, ffmpeg/ffprobe (on a Mac also its own sips, plutil and xattr; elsewhere Java stands in for them). Never touches user-data/ or real accounts.
  */
@@ -37,7 +38,7 @@ public final class Main {
 
     public static void main(String[] args) throws Exception {
         if (args.length > 0 && args[0].equals("--make-map")) {
-            MakeMap.run(Order.GROUPS, List.of(args).subList(1, args.length));
+            MakeMap.run(Order.GROUPS, Env.MAC ? java.util.Set.of() : Order.MAC_ONLY.keySet(), List.of(args).subList(1, args.length));
             return;
         }
         boolean keep = false, changed = false, wholeSuite = false, listOnly = false, takingFiles = false;

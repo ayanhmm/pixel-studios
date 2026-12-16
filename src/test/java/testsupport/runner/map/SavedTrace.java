@@ -98,9 +98,14 @@ public final class SavedTrace {
         return keep;
     }
 
+    /** "no saved trace yet" when there is nothing to rebuild from (a full run is the only way), else null. */
+    static String missing(J stamp) {
+        return stamp == null || !Files.isRegularFile(FILE) ? "no saved trace yet" : null;
+    }
+
     /** Why a full traced run is due (null when a partial one will do). */
     static String due(J stamp) {
-        if (stamp == null || !Files.isRegularFile(FILE)) return "no saved trace yet";
+        if (missing(stamp) != null) return missing(stamp);
         double days = (System.currentTimeMillis() / 1000.0 - stamp.dbl("made_full")) / 86400;
         if (days >= DAYS) return "the last full traced run was " + Math.round(days) + " days ago (every " + DAYS + " days)";
         if (stamp.num("partials") >= PARTIALS) return stamp.num("partials") + " partial rebuilds since the last full traced run (every " + PARTIALS + ")";
