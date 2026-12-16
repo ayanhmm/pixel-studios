@@ -12,3 +12,7 @@ __pycache__/
 
 # (2026-12-03) an add-on used on its own keeps what it saves in its own user-data/ folder: left out by "user-data/" above
 user-additional-features/*/user-data/
+
+# IntelliJ project files (2026-12-16): the editor's own, never part of the studio
+.idea/
+*.iml
