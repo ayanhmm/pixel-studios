@@ -80,14 +80,16 @@ export default async function (check) {
       return on && off || JSON.stringify({ on, off });
     } finally { holder.remove(); TP_PLAYING = ""; }
   });
-  for (const [tab, card, what] of [["motion-effects", "[data-mfx]", "Motion effects"], ["explainers", "[data-xb]", "Explainer blocks"]]) {
-    await check(`Catalog → Templates → ${what} shows cards and the play area, like Template blocks`, async () => {
-      if (!(tab === "explainers" ? ADDONS["explainer-blocks"] : TPL_ADDON_TABS[tab])) return true;   // the add-on isn't in this install
+  await check("Catalog → Templates → Motion effects and Explainer blocks show cards and the play area, like Template blocks", async () => {
+    const bad = [];
+    for (const [tab, card, what] of [["motion-effects", "[data-mfx]", "Motion effects"], ["explainers", "[data-xb]", "Explainer blocks"]]) {
+      if (!(tab === "explainers" ? ADDONS["explainer-blocks"] : TPL_ADDON_TABS[tab])) continue;   // the add-on isn't in this install
       go("templates", tab); await wait(400);
       const main = $("#main");
-      return !!$(".tp-play", main) && $$(`.tp-card${card}`, main).length > 0 || main.innerHTML.slice(0, 200);
-    });
-  }
+      if (!($(".tp-play", main) && $$(`.tp-card${card}`, main).length > 0)) bad.push(what + ": " + main.innerHTML.slice(0, 200));
+    }
+    return !bad.length || bad.join(" | ");
+  });
 
   // ---- every page's "?" in the top bar says something
   await check("the top bar's ? has words on every page", async () => {
