@@ -2,14 +2,14 @@ package addontests.autopilot.unit;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.addons.autopilot.api.StopSignal;
-import pixelstudios.addons.autopilot.chat.ApChat;
+import pixelstudios.addons.autopilot.chat.AutopilotChat;
 import pixelstudios.addons.autopilot.dao.ChatDao;
-import pixelstudios.addons.autopilot.tools.ApCatalogMatch;
-import pixelstudios.addons.autopilot.tools.ApFinalCheck;
-import pixelstudios.addons.autopilot.tools.ApRouteTools;
-import pixelstudios.addons.autopilot.tools.ApVariantFollowUp;
-import pixelstudios.addons.autopilot.tools.ApWarnings;
-import pixelstudios.util.U;
+import pixelstudios.addons.autopilot.tools.AutopilotCatalogMatch;
+import pixelstudios.addons.autopilot.tools.AutopilotFinalCheck;
+import pixelstudios.addons.autopilot.tools.AutopilotRouteTools;
+import pixelstudios.addons.autopilot.tools.AutopilotVariantFollowUp;
+import pixelstudios.addons.autopilot.tools.AutopilotWarnings;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -45,76 +45,76 @@ final class AutopilotFixesUnitTest {
     private static void stems() {
         String[][] same = { { "movie", "movies" }, { "bus", "buses" }, { "city", "cities" }, { "house", "houses" }, { "box", "boxes" },
                 { "dragon", "dragons" }, { "church", "churches" }, { "glass", "glasses" }, { "tree", "trees" }, { "walk", "walking" }, { "name", "named" } };
-        for (String[] p : same) eq(ApCatalogMatch.stem(p[1]), ApCatalogMatch.stem(p[0]));
-        check(!ApCatalogMatch.stem("bus").equals(ApCatalogMatch.stem("bush")), "different words stay apart");
-        Map<String, Object> film = U.obj("name", "Old movie", "tags", List.of("cinema"));
-        check(ApCatalogMatch.score(film, ApCatalogMatch.words("movies")) == 3, "a plural finds the name's word");
-        check(ApCatalogMatch.score(film, ApCatalogMatch.words("cinemas")) == 2, "and a tag's");
-        eq(ApCatalogMatch.score(film, ApCatalogMatch.words("tractor")), 0);
+        for (String[] p : same) eq(AutopilotCatalogMatch.stem(p[1]), AutopilotCatalogMatch.stem(p[0]));
+        check(!AutopilotCatalogMatch.stem("bus").equals(AutopilotCatalogMatch.stem("bush")), "different words stay apart");
+        Map<String, Object> film = Util.obj("name", "Old movie", "tags", List.of("cinema"));
+        check(AutopilotCatalogMatch.score(film, AutopilotCatalogMatch.words("movies")) == 3, "a plural finds the name's word");
+        check(AutopilotCatalogMatch.score(film, AutopilotCatalogMatch.words("cinemas")) == 2, "and a tag's");
+        eq(AutopilotCatalogMatch.score(film, AutopilotCatalogMatch.words("tractor")), 0);
     }
 
     /** A tag with no words left (one letter, or only small words) matches that tag only, not every item. */
     private static void tags() {
-        Map<String, Object> x = U.obj("tags", List.of("x", "horses")), y = U.obj("tags", List.of("barn"));
-        check(ApCatalogMatch.hasTag(x, "x") && !ApCatalogMatch.hasTag(y, "x"), "a one-letter tag");
-        check(!ApCatalogMatch.hasTag(y, "the"), "a tag of small words only");
-        check(ApCatalogMatch.hasTag(x, "horse") && ApCatalogMatch.hasTag(y, ""), "plurals; no tag asked");
+        Map<String, Object> x = Util.obj("tags", List.of("x", "horses")), y = Util.obj("tags", List.of("barn"));
+        check(AutopilotCatalogMatch.hasTag(x, "x") && !AutopilotCatalogMatch.hasTag(y, "x"), "a one-letter tag");
+        check(!AutopilotCatalogMatch.hasTag(y, "the"), "a tag of small words only");
+        check(AutopilotCatalogMatch.hasTag(x, "horse") && AutopilotCatalogMatch.hasTag(y, ""), "plurals; no tag asked");
     }
 
     /** A new picture is held back only when most of the words that say what it is match. */
     private static void sameName() {
-        eq(ApCatalogMatch.keyWords("Old man"), List.of("man"));
-        eq(ApCatalogMatch.keyWords("Big red"), List.of("big", "red"));   // nothing but looks: all of them count
-        check(!ApRouteTools.alike(ApCatalogMatch.keyWords("Old man"), Set.copyOf(ApCatalogMatch.words("Old tree"))), "old man isn't old tree");
-        check(!ApRouteTools.alike(ApCatalogMatch.keyWords("Red lantern"), Set.copyOf(ApCatalogMatch.words("Red car"))), "red lantern isn't red car");
-        check(!ApRouteTools.alike(ApCatalogMatch.keyWords("Brown horse"), Set.copyOf(ApCatalogMatch.words("Brown cow"))), "brown horse isn't brown cow");
-        check(ApRouteTools.alike(ApCatalogMatch.keyWords("Brown horse"), Set.copyOf(ApCatalogMatch.words("White horse"))), "brown horse is like white horse");
-        check(!ApRouteTools.alike(ApCatalogMatch.keyWords("Village chief"), Set.copyOf(ApCatalogMatch.words("Village well"))), "half the words isn't most");
+        eq(AutopilotCatalogMatch.keyWords("Old man"), List.of("man"));
+        eq(AutopilotCatalogMatch.keyWords("Big red"), List.of("big", "red"));   // nothing but looks: all of them count
+        check(!AutopilotRouteTools.alike(AutopilotCatalogMatch.keyWords("Old man"), Set.copyOf(AutopilotCatalogMatch.words("Old tree"))), "old man isn't old tree");
+        check(!AutopilotRouteTools.alike(AutopilotCatalogMatch.keyWords("Red lantern"), Set.copyOf(AutopilotCatalogMatch.words("Red car"))), "red lantern isn't red car");
+        check(!AutopilotRouteTools.alike(AutopilotCatalogMatch.keyWords("Brown horse"), Set.copyOf(AutopilotCatalogMatch.words("Brown cow"))), "brown horse isn't brown cow");
+        check(AutopilotRouteTools.alike(AutopilotCatalogMatch.keyWords("Brown horse"), Set.copyOf(AutopilotCatalogMatch.words("White horse"))), "brown horse is like white horse");
+        check(!AutopilotRouteTools.alike(AutopilotCatalogMatch.keyWords("Village chief"), Set.copyOf(AutopilotCatalogMatch.words("Village well"))), "half the words isn't most");
     }
 
     /** Only a MUST FIX warning (left out, missing picture) holds a build; a voice, or one the build takes care of (build_makes), never does. */
     private static void warnings() {
-        List<Map<String, Object>> notes = List.of(U.obj("scene", "Clip 1", "scene_id", "c-1", "kind", "Voice", "text", "Its voice is gone", "must_fix", false));
-        eq(ApWarnings.holdsBuild(notes), 0L);
-        eq(ApWarnings.holdsBuild(List.of(U.obj("scene", "Clip 3", "scene_id", "c-3", "kind", "Left out", "text", "Its made video is missing", "must_fix", true, "build_makes", true))), 0L);   // review #3
-        List<Map<String, Object>> held = List.of(U.obj("scene", "Clip 2", "scene_id", "c-2", "kind", "Missing pictures", "text", "Ghost has no picture", "must_fix", true),
+        List<Map<String, Object>> notes = List.of(Util.obj("scene", "Clip 1", "scene_id", "c-1", "kind", "Voice", "text", "Its voice is gone", "must_fix", false));
+        eq(AutopilotWarnings.holdsBuild(notes), 0L);
+        eq(AutopilotWarnings.holdsBuild(List.of(Util.obj("scene", "Clip 3", "scene_id", "c-3", "kind", "Left out", "text", "Its made video is missing", "must_fix", true, "build_makes", true))), 0L);   // review #3
+        List<Map<String, Object>> held = List.of(Util.obj("scene", "Clip 2", "scene_id", "c-2", "kind", "Missing pictures", "text", "Ghost has no picture", "must_fix", true),
                 notes.get(0));
-        eq(ApWarnings.holdsBuild(held), 1L);
-        String text = ApWarnings.all(held);
+        eq(AutopilotWarnings.holdsBuild(held), 1L);
+        String text = AutopilotWarnings.all(held);
         check(text.contains("MUST FIX Clip 2") && text.contains("Ghost") && text.indexOf("MUST FIX") < text.indexOf("Voice"), text);
-        eq(ApWarnings.all(List.of()), "");
+        eq(AutopilotWarnings.all(List.of()), "");
     }
 
     /** What it drew and the videos it changed are kept under the lock; the warnings come in from before it; one note. */
     private static void finalCheck() {
-        Map<String, Object> c = U.obj();
-        Map<String, Object> drawn = U.obj("kind", "image", "id", "img-aaaaaa", "name", "Kite", "action", "made");
-        ApFinalCheck.after(c, "draw_picture", U.obj("name", "Kite"), true, drawn);
-        Map<String, Object> scene = U.obj("kind", "video", "id", "cl-bbbbbb", "name", "Scene 2", "action", "changed");
-        ApFinalCheck.after(c, "add_scene", U.obj("video_id", "rl-cccccc"), true, scene);
-        check(U.map(U.map(c.get(AutopilotKeys.CHECK_TODO)).get("reels")).containsKey("rl-cccccc"), "the scene's video, not the scene", c);
-        String note = ApFinalCheck.nudge(c, Map.of("rl-cccccc", "1 warning(s) about video rl-cccccc"));
+        Map<String, Object> c = Util.obj();
+        Map<String, Object> drawn = Util.obj("kind", "image", "id", "img-aaaaaa", "name", "Kite", "action", "made");
+        AutopilotFinalCheck.after(c, "draw_picture", Util.obj("name", "Kite"), true, drawn);
+        Map<String, Object> scene = Util.obj("kind", "video", "id", "cl-bbbbbb", "name", "Scene 2", "action", "changed");
+        AutopilotFinalCheck.after(c, "add_scene", Util.obj("video_id", "rl-cccccc"), true, scene);
+        check(Util.map(Util.map(c.get(AutopilotKeys.CHECK_TODO)).get("reels")).containsKey("rl-cccccc"), "the scene's video, not the scene", c);
+        String note = AutopilotFinalCheck.nudge(c, Map.of("rl-cccccc", "1 warning(s) about video rl-cccccc"));
         check(note != null && note.contains("Kite") && note.contains("rl-cccccc") && note.contains("1 warning"), note);
-        check(!c.containsKey(AutopilotKeys.CHECK_TODO) && U.truthy(c, AutopilotKeys.CHECK_NUDGED), c);
-        ApFinalCheck.after(c, "draw_picture", U.obj("name", "Kite 2"), true, drawn);
-        eq(ApFinalCheck.nudge(c, Map.of()), null);   // once per message
-        Map<String, Object> d = U.obj();
-        ApFinalCheck.after(d, "draw_picture", U.obj("name", "Kite"), true, drawn);
-        ApFinalCheck.after(d, "look_at_picture", U.obj("image_id", "img-aaaaaa"), true, null);
-        ApFinalCheck.after(d, "add_scene", U.obj("video_id", "rl-cccccc"), true, scene);
-        eq(ApFinalCheck.nudge(d, Map.of()), null);   // looked at, and the video has nothing left to fix
+        check(!c.containsKey(AutopilotKeys.CHECK_TODO) && Util.truthy(c, AutopilotKeys.CHECK_NUDGED), c);
+        AutopilotFinalCheck.after(c, "draw_picture", Util.obj("name", "Kite 2"), true, drawn);
+        eq(AutopilotFinalCheck.nudge(c, Map.of()), null);   // once per message
+        Map<String, Object> d = Util.obj();
+        AutopilotFinalCheck.after(d, "draw_picture", Util.obj("name", "Kite"), true, drawn);
+        AutopilotFinalCheck.after(d, "look_at_picture", Util.obj("image_id", "img-aaaaaa"), true, null);
+        AutopilotFinalCheck.after(d, "add_scene", Util.obj("video_id", "rl-cccccc"), true, scene);
+        eq(AutopilotFinalCheck.nudge(d, Map.of()), null);   // looked at, and the video has nothing left to fix
     }
 
     /** The variants come from before the lock (look); after only keeps the list. */
     private static void variants() {
-        Map<String, Object> c = U.obj();
-        Map<String, Object> looked = U.obj("name", "Pony", "variants", U.obj("va-111111", "Side view"));
-        String said = ApVariantFollowUp.after(c, "change_drawing", U.obj("image_id", "img-dddddd", "svg", "<svg/>"), true, looked);
+        Map<String, Object> c = Util.obj();
+        Map<String, Object> looked = Util.obj("name", "Pony", "variants", Util.obj("va-111111", "Side view"));
+        String said = AutopilotVariantFollowUp.after(c, "change_drawing", Util.obj("image_id", "img-dddddd", "svg", "<svg/>"), true, looked);
         check(said.contains("Side view") && said.contains("img-dddddd"), said);
-        String left = ApVariantFollowUp.after(c, "change_variant", U.obj("image_id", "img-dddddd", "variant_id", "va-111111", "fields", U.obj("svg", "<svg/>")), true, null);
+        String left = AutopilotVariantFollowUp.after(c, "change_variant", Util.obj("image_id", "img-dddddd", "variant_id", "va-111111", "fields", Util.obj("svg", "<svg/>")), true, null);
         check(left.contains("Every variant"), left);
-        eq(ApVariantFollowUp.after(c, "change_drawing", U.obj("image_id", "img-dddddd", "svg", "<svg/>"), true, null), "");   // no picture found
-        eq(ApVariantFollowUp.look("change_drawing", U.obj("image_id", "img-zzzzzz", "svg", "<svg/>"), true), null);
+        eq(AutopilotVariantFollowUp.after(c, "change_drawing", Util.obj("image_id", "img-dddddd", "svg", "<svg/>"), true, null), "");   // no picture found
+        eq(AutopilotVariantFollowUp.look("change_drawing", Util.obj("image_id", "img-zzzzzz", "svg", "<svg/>"), true), null);
     }
 
     /** Stop's signal is per thread: a long wait ends once it's set; other threads never stop. */
@@ -139,37 +139,37 @@ final class AutopilotFixesUnitTest {
     @SuppressWarnings("unchecked")
     private static void slim() {
         try {
-            Method slim = Class.forName("pixelstudios.addons.autopilot.chat.ApTurn").getDeclaredMethod("slim", Map.class);
+            Method slim = Class.forName("pixelstudios.addons.autopilot.chat.AutopilotTurn").getDeclaredMethod("slim", Map.class);
             slim.setAccessible(true);
             List<Object> msgs = new ArrayList<>();
             for (int i = 0; i < 5; i++) {
-                msgs.add(U.obj("role", "assistant", "text", "", "calls", List.of(U.obj("name", "search_catalog", "args", U.obj()))));
-                msgs.add(U.obj("role", "tool", "text", "x".repeat(1300) + " found img-00000" + i + " " + "y".repeat(800)));
+                msgs.add(Util.obj("role", "assistant", "text", "", "calls", List.of(Util.obj("name", "search_catalog", "args", Util.obj()))));
+                msgs.add(Util.obj("role", "tool", "text", "x".repeat(1300) + " found img-00000" + i + " " + "y".repeat(800)));
             }
-            Map<String, Object> c = U.obj("messages", msgs);
+            Map<String, Object> c = Util.obj("messages", msgs);
             slim.invoke(null, c);
-            check(U.maps(c.get("messages")).stream().noneMatch(m -> U.truthy(m, "slim") && m.get("role").equals("tool")), "two waiting answers: nothing cut yet");
+            check(Util.maps(c.get("messages")).stream().noneMatch(m -> Util.truthy(m, "slim") && m.get("role").equals("tool")), "two waiting answers: nothing cut yet");
             for (int i = 5; i < 8; i++) {
-                msgs.add(U.obj("role", "assistant", "text", "", "calls", List.of(U.obj("name", "search_catalog", "args", U.obj()))));
-                msgs.add(U.obj("role", "tool", "text", "x".repeat(1300) + " found img-00000" + i + " " + "y".repeat(800)));
+                msgs.add(Util.obj("role", "assistant", "text", "", "calls", List.of(Util.obj("name", "search_catalog", "args", Util.obj()))));
+                msgs.add(Util.obj("role", "tool", "text", "x".repeat(1300) + " found img-00000" + i + " " + "y".repeat(800)));
             }
             slim.invoke(null, c);
-            List<Map<String, Object>> tools = U.maps(c.get("messages")).stream().filter(m -> m.get("role").equals("tool")).toList();
-            long cut = tools.stream().filter(m -> U.truthy(m, "slim")).count();
+            List<Map<String, Object>> tools = Util.maps(c.get("messages")).stream().filter(m -> m.get("role").equals("tool")).toList();
+            long cut = tools.stream().filter(m -> Util.truthy(m, "slim")).count();
             eq(cut, 5L);   // all but the last three, at once
             check(String.valueOf(tools.get(0).get("text")).contains("Ids it also named: img-000000"), tools.get(0).get("text"));
-            check(!U.truthy(tools.get(tools.size() - 1), "slim"), "the newest stay whole");
+            check(!Util.truthy(tools.get(tools.size() - 1), "slim"), "the newest stay whole");
         } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
     }
 
     /** The chat list reads a chat's file again when it changed (its cache goes by the file's time and size). */
     private static void listCache() throws IOException {
         String id = "ch-unit02";
-        ChatDao.write(id, U.obj("id", id, "title", "One", "state", "done", "updated", "2026-12-15T00:00:00Z"));
-        check(ApChat.list().stream().anyMatch(r -> r.get("id").equals(id) && r.get("title").equals("One")), "listed");
-        ChatDao.write(id, U.obj("id", id, "title", "Three, renamed", "state", "done", "updated", "2026-12-15T00:00:01Z"));
-        check(ApChat.list().stream().anyMatch(r -> r.get("id").equals(id) && r.get("title").equals("Three, renamed")), "a changed file is read again", ApChat.list());
+        ChatDao.write(id, Util.obj("id", id, "title", "One", "state", "done", "updated", "2026-12-15T00:00:00Z"));
+        check(AutopilotChat.list().stream().anyMatch(r -> r.get("id").equals(id) && r.get("title").equals("One")), "listed");
+        ChatDao.write(id, Util.obj("id", id, "title", "Three, renamed", "state", "done", "updated", "2026-12-15T00:00:01Z"));
+        check(AutopilotChat.list().stream().anyMatch(r -> r.get("id").equals(id) && r.get("title").equals("Three, renamed")), "a changed file is read again", AutopilotChat.list());
         ChatDao.moveToDeleted(id);
-        check(ApChat.list().stream().noneMatch(r -> r.get("id").equals(id)), "a deleted chat leaves the list");
+        check(AutopilotChat.list().stream().noneMatch(r -> r.get("id").equals(id)), "a deleted chat leaves the list");
     }
 }

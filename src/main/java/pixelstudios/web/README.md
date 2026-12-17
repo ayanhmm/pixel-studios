@@ -16,7 +16,7 @@ Takes each request, finds the route for it, and replies. A request goes `HttpDoo
 | `NetworkRoutes` | The last routes asked, outside the lock: scenes, add-ons, local models. |
 | `ApiState` | What the page reads about the whole studio. |
 | `ProjectRoutes`, `ToProjectRoutes`, `StoryRoutes` | Projects; a video's card moved to its project; a story's characters, places and things. |
-| `ReelRoutes`, `ClipRoutes`, `ThumbRoutes`, `CaptionRoutes`, `CaptionLibraryRoutes` | Videos, their clips, thumbnail, captioned version, and the caption library. |
+| `ReelRoutes`, `ClipRoutes`, `ThumbnailRoutes`, `CaptionRoutes`, `CaptionLibraryRoutes` | Videos, their clips, thumbnail, captioned version, and the caption library. |
 | `WarningRoutes` | `GET /reels/<id>/warnings`: a video's warnings that need no drawing. |
 | `BuildRoutes` | The build queue (outside the lock). |
 | `FinishedCheckRoutes` | Checks of the compiled video, and pictures of it (outside the lock). |

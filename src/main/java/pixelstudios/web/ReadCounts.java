@@ -1,9 +1,9 @@
 package pixelstudios.web;
 
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import pixelstudios.store.ReadCounter;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 
 /**
  * For the tests only: how many files the last request read. Off unless the studio was started with
@@ -16,7 +16,7 @@ final class ReadCounts {
     private static volatile long last;
 
     /** The answer to GET /api/test/reads, or null for any other request. */
-    static Resp route(Req q) { return ON && q.is("GET", "test", "reads") ? Resp.ok(U.obj("reads", last)) : null; }
+    static Response route(Request q) { return ON && q.is("GET", "test", "reads") ? Response.ok(Util.obj("reads", last)) : null; }
 
     /** Notes what a request read, given {@link ReadCounter#soFar} from before it. */
     static void note(long before) { if (ON) last = ReadCounter.soFar() - before; }

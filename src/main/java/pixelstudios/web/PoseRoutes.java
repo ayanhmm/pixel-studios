@@ -1,8 +1,8 @@
 package pixelstudios.web;
 
 import pixelstudios.catalog.api.PoseService;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import java.util.List;
 
 /** Catalog → Templates → Poses: the routes. */
@@ -16,7 +16,7 @@ public final class PoseRoutes {
         PoseRoutes.service = service;
     }
 
-    static Resp route(Req q) {
+    static Response route(Request q) {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("poses")) return null;
         if (p.size() == 1 && q.method().equals("GET")) return service.list();

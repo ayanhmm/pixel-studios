@@ -18,7 +18,7 @@ import pixelstudios.voices.Voice;
 import pixelstudios.config.Config;
 import pixelstudios.instructions.Instructions;
 import pixelstudios.instructions.Styles;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -58,26 +58,26 @@ final class ProjectImportSettings {
 
     /** Its name (cut to fit); false when it has none. */
     static boolean projectName(ProjectImport.Run imp, Map<String, Object> in, Map<String, Object> b) {
-        String name = U.str(in, Keys.NAME).strip();
+        String name = Util.str(in, Keys.NAME).strip();
         if (name.isEmpty()) { imp.note("project.name", "project → name", "A project needs a name."); return false; }
-        if (ProjectValidator.projectError(U.obj(Keys.NAME, name)) != null) { imp.note("project.name.long", "project → name", ProjectValidator.projectError(U.obj(Keys.NAME, name)) + ": cut to " + ProjectValidator.MAX_PROJECT_NAME + "."); name = U.head(name, ProjectValidator.MAX_PROJECT_NAME); }
+        if (ProjectValidator.projectError(Util.obj(Keys.NAME, name)) != null) { imp.note("project.name.long", "project → name", ProjectValidator.projectError(Util.obj(Keys.NAME, name)) + ": cut to " + ProjectValidator.MAX_PROJECT_NAME + "."); name = Util.head(name, ProjectValidator.MAX_PROJECT_NAME); }
         b.put(Keys.NAME, name);
         return true;
     }
 
     /** Its site: a video or clipping site, by id or name (else the nearest to choose); false when there's none at all. */
     static boolean projectSite(ProjectImport.Run imp, Map<String, Object> in, Map<String, Object> b) {
-        String sref = U.str(in, Keys.SITE).strip(), site = null;
+        String sref = Util.str(in, Keys.SITE).strip(), site = null;
         List<String> ok = new ArrayList<>();
         for (var e : SiteData.allSites().entrySet()) if (List.of("video", "clipping", "render").contains(Config.siteKind(e.getValue()))) ok.add(e.getKey());
         if (ok.contains(sref)) site = sref;
-        else for (String id : ok) if (U.str(SiteData.allSites().get(id), Keys.NAME).equalsIgnoreCase(sref) || ProjectImport.Run.sameSlug(U.str(SiteData.allSites().get(id), Keys.NAME), sref)) site = id;
+        else for (String id : ok) if (Util.str(SiteData.allSites().get(id), Keys.NAME).equalsIgnoreCase(sref) || ProjectImport.Run.sameSlug(Util.str(SiteData.allSites().get(id), Keys.NAME), sref)) site = id;
         if (site == null) {
             List<String> opts = new ArrayList<>();
             List<String> near = new ArrayList<>();
-            for (String id : ok) { String n = ProjectImport.Run.slug(U.str(SiteData.allSites().get(id), Keys.NAME)); if (!ProjectImport.Run.slug(sref).isEmpty() && !n.isEmpty() && (n.contains(ProjectImport.Run.slug(sref)) || ProjectImport.Run.slug(sref).contains(n) || ProjectImport.Run.distance(n, ProjectImport.Run.slug(sref)) <= 2)) near.add(id); }
+            for (String id : ok) { String n = ProjectImport.Run.slug(Util.str(SiteData.allSites().get(id), Keys.NAME)); if (!ProjectImport.Run.slug(sref).isEmpty() && !n.isEmpty() && (n.contains(ProjectImport.Run.slug(sref)) || ProjectImport.Run.slug(sref).contains(n) || ProjectImport.Run.distance(n, ProjectImport.Run.slug(sref)) <= 2)) near.add(id); }
             if (near.isEmpty()) near.addAll(ok.subList(0, Math.min(6, ok.size())));
-            for (String id : near) { opts.add(id); opts.add("Use " + U.str(SiteData.allSites().get(id), Keys.NAME)); }
+            for (String id : near) { opts.add(id); opts.add("Use " + Util.str(SiteData.allSites().get(id), Keys.NAME)); }
             if (opts.isEmpty()) { imp.note("project.site", "project → site", "There's no video or clipping site in Connections to make it on."); return false; }
             site = imp.issue("project.site", "project → site", sref.isEmpty() ? "A project needs its video site (or clipping site): pick one." : "No video or clipping site called “" + sref + "” in Connections.", near.get(0), opts.toArray(new String[0]));
         }
@@ -89,40 +89,40 @@ final class ProjectImportSettings {
     static void projectLooks(ProjectImport.Run imp, Map<String, Object> in, Map<String, Object> b) {
         for (String k : ProjectValidator.projectText()) {
             if (!in.containsKey(k) || in.get(k) == null) continue;
-            String bad = ProjectValidator.projectError(U.obj(k, in.get(k)));
+            String bad = ProjectValidator.projectError(Util.obj(k, in.get(k)));
             if (bad != null) { imp.note("project." + k, "project → " + k, bad + ": left out."); continue; }
             b.put(k, in.get(k));
         }
-        if (in.containsKey(Keys.FORMAT)) { if (Records.MAIN_FORMATS.contains(U.str(in, Keys.FORMAT))) b.put(Keys.FORMAT, in.get(Keys.FORMAT)); else imp.note("project.format", "project → format", "format must be vertical or landscape: it's vertical."); }
-        if (in.containsKey(Keys.COLOR)) { if (U.str(in, Keys.COLOR).matches("#[0-9a-fA-F]{6}")) b.put(Keys.COLOR, in.get(Keys.COLOR)); else imp.note("project.color", "project → color", "color must be like #6aa8ff: left out."); }
+        if (in.containsKey(Keys.FORMAT)) { if (Records.MAIN_FORMATS.contains(Util.str(in, Keys.FORMAT))) b.put(Keys.FORMAT, in.get(Keys.FORMAT)); else imp.note("project.format", "project → format", "format must be vertical or landscape: it's vertical."); }
+        if (in.containsKey(Keys.COLOR)) { if (Util.str(in, Keys.COLOR).matches("#[0-9a-fA-F]{6}")) b.put(Keys.COLOR, in.get(Keys.COLOR)); else imp.note("project.color", "project → color", "color must be like #6aa8ff: left out."); }
         if (in.containsKey(Keys.CLIP_LENGTH)) { if (in.get(Keys.CLIP_LENGTH) instanceof Number) b.put(Keys.CLIP_LENGTH, in.get(Keys.CLIP_LENGTH)); else imp.note("project.clip_length", "project → clip_length", "clip_length must be a number: left out."); }
-        if (in.containsKey(Keys.CROP)) { String bad = in.get(Keys.CROP) instanceof Map ? Model.cropError(U.map(in.get(Keys.CROP))) : "crop must be an object"; if (bad == null) b.put(Keys.CROP, in.get(Keys.CROP)); else imp.note("project.crop", "project → crop", "Crop: " + bad + ": its site's crop is used."); }
+        if (in.containsKey(Keys.CROP)) { String bad = in.get(Keys.CROP) instanceof Map ? Model.cropError(Util.map(in.get(Keys.CROP))) : "crop must be an object"; if (bad == null) b.put(Keys.CROP, in.get(Keys.CROP)); else imp.note("project.crop", "project → crop", "Crop: " + bad + ": its site's crop is used."); }
         if (in.containsKey(Keys.BRAND)) { String bad = Brand.error(in.get(Keys.BRAND)); if (bad == null) b.put(Keys.BRAND, in.get(Keys.BRAND)); else imp.note("project.brand", "project → brand", "Watermark: " + bad + ": left out."); }
         if (in.containsKey(Keys.AUDIO)) { String bad = AudioMix.projectAudioError(in.get(Keys.AUDIO)); if (bad == null) b.put(Keys.AUDIO, in.get(Keys.AUDIO)); else imp.note("project.audio", "project → audio", "Sound: " + bad + ": left out."); }
         if (in.containsKey(Keys.TIMES)) { String bad = Config.timesError(in.get(Keys.TIMES)); if (bad == null) b.put(Keys.TIMES, in.get(Keys.TIMES)); else imp.note("project.times", "project → times", "Timed marks: " + bad + ": its site's are used."); }
         if (in.containsKey(Keys.CROPS)) {   // (code review 2026-12-02 #20g) checked exactly as the project's save checks them
-            Map<String, Object> chk = U.obj(Keys.CROPS, in.get(Keys.CROPS));
+            Map<String, Object> chk = Util.obj(Keys.CROPS, in.get(Keys.CROPS));
             String bad = in.get(Keys.CROPS) instanceof List ? ProjectValidator.cleanProjectCrops(chk) : "crops must be a list of at most 4 crop versions";
             if (bad != null) imp.note("project.crops", "project → crops", "Crop versions: " + bad + " Left out.");
             else b.put(Keys.CROPS, chk.get(Keys.CROPS));
         }
         if (in.containsKey(Keys.CAPTION_SITE)) {
-            String c = U.str(in, Keys.CAPTION_SITE), id = null;
+            String c = Util.str(in, Keys.CAPTION_SITE), id = null;
             if (c.equals("none") || c.isEmpty()) id = c;
-            else for (var e : SiteData.allSites().entrySet()) if ("captions".equals(Config.siteKind(e.getValue())) && (e.getKey().equals(c) || U.str(e.getValue(), Keys.NAME).equalsIgnoreCase(c))) id = e.getKey();
+            else for (var e : SiteData.allSites().entrySet()) if ("captions".equals(Config.siteKind(e.getValue())) && (e.getKey().equals(c) || Util.str(e.getValue(), Keys.NAME).equalsIgnoreCase(c))) id = e.getKey();
             if (id != null) { if (!id.isEmpty()) b.put(Keys.CAPTION_SITE, id); } else imp.note("project.caption_site", "project → caption_site", "No caption site called “" + c + "” in Connections → Captions: left out.");
         }
     }
 
     /** Its thumbnails: the mode, and the pictures of a pool (from your images by name or id). */
     static void projectThumbnails(ProjectImport.Run imp, Map<String, Object> in, Map<String, Object> b) {
-        if (in.containsKey(Keys.THUMB_MODE)) { if (List.of("template", "pool", "none").contains(U.str(in, Keys.THUMB_MODE))) b.put(Keys.THUMB_MODE, in.get(Keys.THUMB_MODE)); else imp.note("project.thumb_mode", "project → thumb_mode", "thumb_mode must be template, pool or none: left out."); }
+        if (in.containsKey(Keys.THUMB_MODE)) { if (List.of("template", "pool", "none").contains(Util.str(in, Keys.THUMB_MODE))) b.put(Keys.THUMB_MODE, in.get(Keys.THUMB_MODE)); else imp.note("project.thumb_mode", "project → thumb_mode", "thumb_mode must be template, pool or none: left out."); }
         if (!in.containsKey(Keys.THUMB_POOL)) return;
-        ImportRun.Run r = new ImportRun.Run(U.obj(Keys.ID, "x", Keys.IMAGES, new ArrayList<Object>(), Keys.CLIPS, new ArrayList<Object>(), Keys.PROJECT, ""), new LinkedHashMap<>(), imp.choices, false, "update", false);
+        ImportRun.Run r = new ImportRun.Run(Util.obj(Keys.ID, "x", Keys.IMAGES, new ArrayList<Object>(), Keys.CLIPS, new ArrayList<Object>(), Keys.PROJECT, ""), new LinkedHashMap<>(), imp.choices, false, "update", false);
         r.project = new LinkedHashMap<>(); r.prefix = "project."; r.wherePrefix = "project → ";
         List<Object> ids = new ArrayList<>();
         int i = 0;
-        for (Object o : U.list(in.get(Keys.THUMB_POOL))) { String id = ImportFileSteps.picture(r, String.valueOf(o), "thumb_pool[" + i + "]", "thumbnail pictures → " + o); i++; if (id != null && !id.equals("none") && !id.equals("skip-item")) ids.add(id); }
+        for (Object o : Util.list(in.get(Keys.THUMB_POOL))) { String id = ImportFileSteps.picture(r, String.valueOf(o), "thumb_pool[" + i + "]", "thumbnail pictures → " + o); i++; if (id != null && !id.equals("none") && !id.equals("skip-item")) ids.add(id); }
         imp.issues.addAll(r.issues);
         b.put(Keys.THUMB_POOL, ids);
     }
@@ -135,7 +135,7 @@ final class ProjectImportSettings {
             Map<String, Object> links = new LinkedHashMap<>();
             for (String pl : Store.PLATFORMS) {
                 List<Object> ids = new ArrayList<>();
-                for (Object o : U.list(U.map(in.get(Keys.ACCOUNTS)).get(pl))) { if (Accounts.get(pl, String.valueOf(o)) != null) ids.add(String.valueOf(o)); else imp.note("project.accounts." + pl + "." + o, "project → accounts", "No " + Accounts.name(pl) + " account “" + o + "”: left out (connect it, then add it in Edit project)."); }
+                for (Object o : Util.list(Util.map(in.get(Keys.ACCOUNTS)).get(pl))) { if (Accounts.get(pl, String.valueOf(o)) != null) ids.add(String.valueOf(o)); else imp.note("project.accounts." + pl + "." + o, "project → accounts", "No " + Accounts.name(pl) + " account “" + o + "”: left out (connect it, then add it in Edit project)."); }
                 links.put(pl, ids);
             }
             b.put(Keys.ACCOUNTS, links);
@@ -147,7 +147,7 @@ final class ProjectImportSettings {
         for (String k : Records.VIDEO_KEYS) if (in.containsKey(k)) {
             Object v = in.get(k);
             if (k.equals("subtitles") && v instanceof String str && List.of("on", "off", "true", "false").contains(str.toLowerCase(Locale.ROOT))) v = str.equalsIgnoreCase("on") || str.equalsIgnoreCase("true");
-            String bad = Scenes.videoError(U.obj(k, v));
+            String bad = Scenes.videoError(Util.obj(k, v));
             if (bad != null && k.equals("template")) {
                 String c = imp.templateIssue("project.template", "project → template", bad + ".", String.valueOf(v), "Leave it out");
                 if (c.startsWith("use:")) b.put(Keys.TEMPLATE, c.substring(4));
@@ -163,7 +163,7 @@ final class ProjectImportSettings {
         if (in.containsKey(Keys.VIDEOS)) {
             List<Object> ids = new ArrayList<>();
             int i = 0;
-            for (Object o : U.list(in.get(Keys.VIDEOS))) {
+            for (Object o : Util.list(in.get(Keys.VIDEOS))) {
                 if (ids.size() >= Cards.MAX_VIDEOS) {   // (code review 2026-12-08 #26) as for a video
                     imp.note("project.videos.max", "project → videos", "A project has at most " + Cards.MAX_VIDEOS + " videos: the ones after the " + Cards.MAX_VIDEOS + "th are left out.");
                     break;
@@ -178,9 +178,9 @@ final class ProjectImportSettings {
         if (in.containsKey(Keys.AUDIOS)) {
             List<Object> ids = new ArrayList<>();
             int i = 0;
-            for (Object o : U.list(in.get(Keys.AUDIOS))) {
+            for (Object o : Util.list(in.get(Keys.AUDIOS))) {
                 String r = String.valueOf(o).strip(), id = Store.AUDIO.containsKey(r) ? r : null;
-                if (id == null) { List<String> hits = new ArrayList<>(); for (var e : Store.AUDIO.entrySet()) if (U.str(e.getValue(), Keys.NAME).equalsIgnoreCase(r)) hits.add(e.getKey()); if (hits.size() == 1) id = hits.get(0); }
+                if (id == null) { List<String> hits = new ArrayList<>(); for (var e : Store.AUDIO.entrySet()) if (Util.str(e.getValue(), Keys.NAME).equalsIgnoreCase(r)) hits.add(e.getKey()); if (hits.size() == 1) id = hits.get(0); }
                 if (id == null) imp.note("project.audios[" + i + "]", "project → audios → " + r, "No sound called “" + r + "” in Catalog → Audios (add it there first): left out.");
                 else if (!ids.contains(id) && ids.size() < 60) ids.add(id);
                 i++;
@@ -199,10 +199,10 @@ final class ProjectImportSettings {
     static void projectInstructions(ProjectImport.Run imp, Map<String, Object> in) {
         if (!in.containsKey(Keys.INSTRUCTIONS)) return;
         int i = 0;
-        if (!(in.get(Keys.INSTRUCTIONS) instanceof List) || U.list(in.get(Keys.INSTRUCTIONS)).size() > 50) imp.note("project.instructions", "project → instructions", "instructions must be a list of at most 50 {title, text, group?, enabled?}: left out.");
-        else for (Object o : U.list(in.get(Keys.INSTRUCTIONS))) {
-            Map<String, Object> x = U.map(o);
-            Map<String, Object> card = U.obj(Keys.TITLE, U.str(x, Keys.TITLE).strip(), Keys.TEXT, U.str(x, Keys.TEXT).strip(), Keys.GROUP, U.str(x, Keys.GROUP).isBlank() ? "Other" : U.str(x, Keys.GROUP).strip(), Keys.ENABLED, !Boolean.FALSE.equals(x.get(Keys.ENABLED)));
+        if (!(in.get(Keys.INSTRUCTIONS) instanceof List) || Util.list(in.get(Keys.INSTRUCTIONS)).size() > 50) imp.note("project.instructions", "project → instructions", "instructions must be a list of at most 50 {title, text, group?, enabled?}: left out.");
+        else for (Object o : Util.list(in.get(Keys.INSTRUCTIONS))) {
+            Map<String, Object> x = Util.map(o);
+            Map<String, Object> card = Util.obj(Keys.TITLE, Util.str(x, Keys.TITLE).strip(), Keys.TEXT, Util.str(x, Keys.TEXT).strip(), Keys.GROUP, Util.str(x, Keys.GROUP).isBlank() ? "Other" : Util.str(x, Keys.GROUP).strip(), Keys.ENABLED, !Boolean.FALSE.equals(x.get(Keys.ENABLED)));
             String bad = Instructions.LIB.error(card);
             if (bad != null) imp.note("project.instructions[" + i + "]", "project → instructions", bad + " Left out.");
             else imp.instructions.add(card);
@@ -214,18 +214,18 @@ final class ProjectImportSettings {
     static void projectStyles(ProjectImport.Run imp, Map<String, Object> in) {
         if (!in.containsKey(Keys.STYLES)) return;
         if (!(in.get(Keys.STYLES) instanceof Map)) { imp.note("project.styles", "project → styles", "styles must be {header: style title or {title, text}}: left out."); return; }
-        for (var e : U.map(in.get(Keys.STYLES)).entrySet()) {
+        for (var e : Util.map(in.get(Keys.STYLES)).entrySet()) {
             String h = e.getKey().strip(), where = "project.styles." + h, label = "project → styles → " + h;
             if (Styles.headerError(h) != null) { imp.note(where, label, "A header's name is 1 to 40 characters: left out."); continue; }
             Object v = e.getValue();
-            String title = v instanceof Map<?, ?> m ? U.str(U.map(m), Keys.TITLE).strip() : String.valueOf(v).strip();
-            Map<String, Object> have = Styles.ALL.values().stream().filter(x -> U.str(x, Keys.HEADER).equals(h) && (U.str(x, Keys.TITLE).equalsIgnoreCase(title) || U.str(x, Keys.ID).equals(title))).findFirst().orElse(null);
-            if (have != null) { imp.stylePicks.put(h, U.str(have, Keys.ID)); continue; }
+            String title = v instanceof Map<?, ?> m ? Util.str(Util.map(m), Keys.TITLE).strip() : String.valueOf(v).strip();
+            Map<String, Object> have = Styles.ALL.values().stream().filter(x -> Util.str(x, Keys.HEADER).equals(h) && (Util.str(x, Keys.TITLE).equalsIgnoreCase(title) || Util.str(x, Keys.ID).equals(title))).findFirst().orElse(null);
+            if (have != null) { imp.stylePicks.put(h, Util.str(have, Keys.ID)); continue; }
             if (v instanceof Map<?, ?> m) {
-                Map<String, Object> x = U.obj(Keys.HEADER, h, Keys.TITLE, title, Keys.TEXT, U.str(U.map(m), Keys.TEXT).strip());
+                Map<String, Object> x = Util.obj(Keys.HEADER, h, Keys.TITLE, title, Keys.TEXT, Util.str(Util.map(m), Keys.TEXT).strip());
                 String bad = Styles.error(x);
                 if (bad != null) imp.note(where, label, bad + " Left out.");
-                else { imp.stylePicks.put(h, U.obj(Keys.TITLE, title, Keys.TEXT, U.str(x, Keys.TEXT))); imp.note(where + ".new", label, "“" + title + "” isn't one of your styles yet: it's added to User's instructions → Creation style."); }
+                else { imp.stylePicks.put(h, Util.obj(Keys.TITLE, title, Keys.TEXT, Util.str(x, Keys.TEXT))); imp.note(where + ".new", label, "“" + title + "” isn't one of your styles yet: it's added to User's instructions → Creation style."); }
             } else imp.note(where, label, "You have no " + h + " style called “" + title + "” (give {title, text} to add one): left out.");
         }
     }

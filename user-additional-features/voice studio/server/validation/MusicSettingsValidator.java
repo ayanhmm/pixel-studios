@@ -6,7 +6,7 @@ import pixelstudios.addons.voicestudio.api.Moods;
 import pixelstudios.addons.voicestudio.api.Tune;
 import pixelstudios.addons.voicestudio.api.VoiceStudioKeys;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -54,7 +54,7 @@ public final class MusicSettingsValidator {
             if (!(in.get(VoiceStudioKeys.SEED) instanceof Number n) || n.doubleValue() < 0 || n.doubleValue() > Integer.MAX_VALUE || n.doubleValue() != Math.rint(n.doubleValue())) throw new IllegalArgumentException("seed is a whole number, 0 to 2147483647");
             seed = n.longValue();
         }
-        Map<String, Object> out = U.obj(VoiceStudioKeys.MOOD, mood, Keys.KEY, key, VoiceStudioKeys.TEMPO, Math.round(tempo), Keys.LENGTH, Math.round(length), VoiceStudioKeys.INSTRUMENTS, ins, VoiceStudioKeys.SEED, seed);
+        Map<String, Object> out = Util.obj(VoiceStudioKeys.MOOD, mood, Keys.KEY, key, VoiceStudioKeys.TEMPO, Math.round(tempo), Keys.LENGTH, Math.round(length), VoiceStudioKeys.INSTRUMENTS, ins, VoiceStudioKeys.SEED, seed);
         if (tune != null) { out.put(VoiceStudioKeys.ABC, abc); out.put(VoiceStudioKeys.MELODY, melody); }
         return out;
     }

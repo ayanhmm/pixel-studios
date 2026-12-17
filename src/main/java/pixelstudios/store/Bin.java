@@ -1,8 +1,9 @@
 package pixelstudios.store;
 
+import pixelstudios.util.Log;
 import pixelstudios.util.Keys;
 import pixelstudios.config.Config;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -30,7 +31,7 @@ public final class Bin {
     /** Moves these files and folders (the ones that exist, inside user-data/) into the bin as one item. */
     /** … and returns the new item's id (null when nothing was moved, so nothing was kept). */
     public static String put(String kind, String name, List<Path> paths, Map<String, Object> meta) {
-        String id = "d-" + U.hex(4);
+        String id = "d-" + Util.hex(4);
         Path item = dir().resolve(id);
         List<Object> moved = new ArrayList<>();
         try {
@@ -48,10 +49,10 @@ public final class Bin {
                 moved.add(rel);
                 StoreChanges.touch(abs);
             }
-        } catch (IOException e) { System.err.println("Couldn't move into Recently deleted: " + e.getMessage()); }
+        } catch (IOException e) { Log.warn("Couldn't move into Recently deleted: " + e.getMessage()); }
         if (moved.isEmpty() && !"card".equals(kind) && !"video-card".equals(kind) && !"voice-preset".equals(kind)) return null;   // (a card with no picture of its own is still kept, to restore; a voice preset is only its settings)
-        StoreFiles.writeJson(item.resolve("item.json"), U.obj(Keys.ID, id, Keys.KIND, kind, Keys.NAME, name.isBlank() ? kind : name.strip(),
-                Keys.DELETED, U.stamp(), Keys.FILES, moved, Keys.META, meta == null ? U.obj() : meta));
+        StoreFiles.writeJson(item.resolve("item.json"), Util.obj(Keys.ID, id, Keys.KIND, kind, Keys.NAME, name.isBlank() ? kind : name.strip(),
+                Keys.DELETED, Util.stamp(), Keys.FILES, moved, Keys.META, meta == null ? Util.obj() : meta));
         return id;
     }
 
@@ -60,9 +61,9 @@ public final class Bin {
     public static Path binned(Path original) {
         String rel = Store.udRel(original.toAbsolutePath().normalize());
         for (Map<String, Object> x : items())
-            for (Object o : U.list(x.get(Keys.FILES))) {
+            for (Object o : Util.list(x.get(Keys.FILES))) {
                 String f = String.valueOf(o);
-                if (rel.equals(f) || rel.startsWith(f + "/")) return dir().resolve(U.str(x, Keys.ID)).resolve("files").resolve(rel);
+                if (rel.equals(f) || rel.startsWith(f + "/")) return dir().resolve(Util.str(x, Keys.ID)).resolve("files").resolve(rel);
             }
         return null;
     }
@@ -76,13 +77,13 @@ public final class Bin {
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir(), Files::isDirectory)) {
             for (Path d : ds) {
                 Map<String, Object> x = StoreFiles.readJson(d.resolve("item.json"));
-                if (x == null || !U.truthy(x, Keys.ID)) continue;
+                if (x == null || !Util.truthy(x, Keys.ID)) continue;
                 x = new LinkedHashMap<>(x);
                 x.put(Keys.BYTES, size(d.resolve("files")));
                 out.add(x);
             }
         } catch (IOException ignored) { /* the bin is empty */ }
-        out.sort((a, b) -> U.str(b, Keys.DELETED).compareTo(U.str(a, Keys.DELETED)));
+        out.sort((a, b) -> Util.str(b, Keys.DELETED).compareTo(Util.str(a, Keys.DELETED)));
         return out;
     }
 

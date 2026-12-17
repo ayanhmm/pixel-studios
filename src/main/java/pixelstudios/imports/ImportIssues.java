@@ -4,7 +4,7 @@ import pixelstudios.imports.api.ImportKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.templates.TemplateNeeds;
 import pixelstudios.templates.Templates;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -31,11 +31,11 @@ abstract class ImportIssues {
     /** An issue and the choice made for it: the owner's (choices[id]) when it's one of the offered ones, else the default. */
     String issue(String id, String where, String problem, String dflt, String... opts) {
         List<Object> cs = new ArrayList<>();
-        for (int i = 0; i + 1 < opts.length; i += 2) cs.add(U.obj(Keys.VALUE, opts[i], Keys.LABEL, opts[i + 1]));
+        for (int i = 0; i + 1 < opts.length; i += 2) cs.add(Util.obj(Keys.VALUE, opts[i], Keys.LABEL, opts[i + 1]));
         String chosen = dflt;
         Object want = choices.get(prefix + id);
-        if (want != null) for (Object c : cs) if (U.str(U.map(c), Keys.VALUE).equals(String.valueOf(want))) chosen = String.valueOf(want);
-        issues.add(U.obj(Keys.ID, prefix + id, Keys.WHERE, wherePrefix + where, Keys.PROBLEM, problem, Keys.CHOICES, cs, ImportKeys.CHOSEN, chosen));
+        if (want != null) for (Object c : cs) if (Util.str(Util.map(c), Keys.VALUE).equals(String.valueOf(want))) chosen = String.valueOf(want);
+        issues.add(Util.obj(Keys.ID, prefix + id, Keys.WHERE, wherePrefix + where, Keys.PROBLEM, problem, Keys.CHOICES, cs, ImportKeys.CHOSEN, chosen));
         return chosen;
     }
 
@@ -55,7 +55,7 @@ abstract class ImportIssues {
     List<Object> templateIds(Object list, String id, String where) {
         List<Object> ids = new ArrayList<>();
         int i = 0;
-        for (Object o : U.list(list)) {
+        for (Object o : Util.list(list)) {
             String tid = TemplateNeeds.resolve(o);
             if (tid == null) {
                 String c = templateIssue(id + "[" + i + "]", where + o, "No template called “" + o + "”.", String.valueOf(o), "Leave it out");
@@ -81,11 +81,11 @@ abstract class ImportIssues {
         if (s.isEmpty()) return null;
         int bestD = 3;
         for (Object o : Templates.allTemplates()) {
-            Map<String, Object> t = U.map(o);
-            String n = slug(U.str(t, Keys.NAME));
-            if (n.equals(s) || n.startsWith(s) || s.startsWith(n)) return U.str(t, Keys.ID);
+            Map<String, Object> t = Util.map(o);
+            String n = slug(Util.str(t, Keys.NAME));
+            if (n.equals(s) || n.startsWith(s) || s.startsWith(n)) return Util.str(t, Keys.ID);
             int d = distance(n, s);
-            if (d < bestD && d <= Math.max(1, Math.min(n.length(), s.length()) / 4)) { bestD = d; best = U.str(t, Keys.ID); }
+            if (d < bestD && d <= Math.max(1, Math.min(n.length(), s.length()) / 4)) { bestD = d; best = Util.str(t, Keys.ID); }
         }
         return best;
     }

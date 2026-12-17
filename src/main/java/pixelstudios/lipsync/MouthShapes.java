@@ -1,7 +1,7 @@
 package pixelstudios.lipsync;
 
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -82,7 +82,7 @@ public final class MouthShapes {
             t += dur;
         }
         // the last shape too short to see: the one before it goes on instead (a word is never left without a shape)
-        if (out.size() > 1 && len - U.num(out.get(out.size() - 1), Keys.AT) < SHORTEST) out.remove(out.size() - 1);
+        if (out.size() > 1 && len - Util.num(out.get(out.size() - 1), Keys.AT) < SHORTEST) out.remove(out.size() - 1);
         return out;
     }
 
@@ -104,8 +104,8 @@ public final class MouthShapes {
         List<Map<String, Object>> out = new ArrayList<>();
         for (int i = 0; i < words.size(); i++) {
             Map<String, Object> w = words.get(i), copy = new LinkedHashMap<>(w);
-            String said = U.truthy(w, Keys.WORD) ? U.str(w, Keys.WORD) : U.str(w, Keys.TEXT);
-            double length = U.num(w, Keys.END) - U.num(w, Keys.START);
+            String said = Util.truthy(w, Keys.WORD) ? Util.str(w, Keys.WORD) : Util.str(w, Keys.TEXT);
+            double length = Util.num(w, Keys.END) - Util.num(w, Keys.START);
             if (sound != null) { length = Math.min(length, sound[i]); copy.put(Keys.MOUTH_LEN, Math.round(length * 1000) / 1000.0); }
             copy.put(Keys.MOUTH, length <= 0 ? List.of() : word(Phonemes.of(said, language, dict), length));
             out.add(copy);

@@ -1,10 +1,11 @@
 package pixelstudios.store;
 
+import pixelstudios.util.Log;
 import pixelstudios.util.Keys;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreSaves;
 import pixelstudios.config.Config;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
@@ -21,11 +22,11 @@ public final class ClipNames {
 
     /** Names the unnamed clips of a video; the clips it named (to save). Under Store.LOCK. */
     public static List<Map<String, Object>> fill(Map<String, Object> reel) {
-        List<Map<String, Object>> clips = U.maps(reel.get(Keys.CLIPS)), named = new java.util.ArrayList<>();
+        List<Map<String, Object>> clips = Util.maps(reel.get(Keys.CLIPS)), named = new java.util.ArrayList<>();
         Set<String> taken = new HashSet<>();
         int max = 0;
         for (Map<String, Object> c : clips) {
-            String n = U.str(c, Keys.NAME).strip();
+            String n = Util.str(c, Keys.NAME).strip();
             if (n.isEmpty()) continue;
             taken.add(n.toLowerCase(java.util.Locale.ROOT));
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)clip (\\d{1,6})").matcher(n);
@@ -33,7 +34,7 @@ public final class ClipNames {
         }
         for (int i = 0; i < clips.size(); i++) {
             Map<String, Object> c = clips.get(i);
-            if (!U.str(c, Keys.NAME).isBlank()) continue;
+            if (!Util.str(c, Keys.NAME).isBlank()) continue;
             String n = "Clip " + (i + 1);
             if (taken.contains(n.toLowerCase(java.util.Locale.ROOT))) n = "Clip " + (max + 1);
             while (taken.contains(n.toLowerCase(java.util.Locale.ROOT))) n = "Clip " + (++max + 1);
@@ -58,8 +59,8 @@ public final class ClipNames {
         }
         try {
             Files.createDirectories(marker().getParent());
-            Files.writeString(marker(), "Unnamed clips given the label they showed (" + n + " clips), " + U.stamp() + "\n");
-        } catch (java.io.IOException e) { System.err.println("Clip names: " + e.getMessage()); }
-        if (n > 0) System.out.println("Clip names: " + n + " unnamed clips now keep the name they showed.");
+            Files.writeString(marker(), "Unnamed clips given the label they showed (" + n + " clips), " + Util.stamp() + "\n");
+        } catch (java.io.IOException e) { Log.warn("Clip names: " + e.getMessage()); }
+        if (n > 0) Log.info("Clip names: " + n + " unnamed clips now keep the name they showed.");
     }
 }

@@ -4,15 +4,15 @@ import pixelstudios.catalog.api.CatalogFiles;
 import pixelstudios.addons.player3d.api.Player3dKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import pixelstudios.addons.AddOns;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.MediaStore;
 import pixelstudios.catalog.Variants;
 import pixelstudios.store.Store;
 import pixelstudios.util.Json;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
@@ -59,7 +59,7 @@ public final class Characters3dAddOn implements AddOns.Server {
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(Path.of("/Library/Frameworks/Python.framework/Versions"))) { for (Path p : ds) tries.add(p.resolve("bin/python3").toString()); }
         catch (IOException ignored) { /* not there */ }
         tries.addAll(List.of("/opt/homebrew/bin/python3", "/usr/local/bin/python3", "/usr/bin/python3"));
-        for (String t : tries) if (U.run(List.of(t, "-I", "-c", "import numpy, PIL"), null).code() == 0) return python = t;
+        for (String t : tries) if (Util.run(List.of(t, "-I", "-c", "import numpy, PIL"), null).code() == 0) return python = t;
         return null;
     }
 
@@ -68,9 +68,9 @@ public final class Characters3dAddOn implements AddOns.Server {
     @Override public void start() {   // yesterday's previews go
         synchronized (Store.LOCK) {   // (2026-12-03) characters saved before they said where they came from
             for (Map<String, Object> e : Store.IMAGES.values()) {
-                boolean changed = U.truthy(e, Player3dKeys.CHARACTER_SPEC) && U.str(e, Keys.SOURCE).equals("3d model");
+                boolean changed = Util.truthy(e, Player3dKeys.CHARACTER_SPEC) && Util.str(e, Keys.SOURCE).equals("3d model");
                 if (changed) e.put(Keys.SOURCE, SOURCE);
-                for (Map<String, Object> v : Variants.list(e)) if (U.truthy(v, Player3dKeys.CHARACTER_SPEC) && U.str(v, Keys.SOURCE).equals("3d model")) { v.put(Keys.SOURCE, SOURCE); changed = true; }
+                for (Map<String, Object> v : Variants.list(e)) if (Util.truthy(v, Player3dKeys.CHARACTER_SPEC) && Util.str(v, Keys.SOURCE).equals("3d model")) { v.put(Keys.SOURCE, SOURCE); changed = true; }
                 if (changed) MediaStore.saveImage(e);
             }
         }
@@ -88,30 +88,30 @@ public final class Characters3dAddOn implements AddOns.Server {
         } catch (IOException | RuntimeException ignored) { /* only previews */ }
     }
 
-    @Override public Resp route(Req q) throws IOException {
+    @Override public Response route(Request q) throws IOException {
         if (q.parts().size() != 2 || !q.parts().get(0).equals("3d-characters")) return null;
         String path = q.parts().get(1);
         if (q.method().equals("GET") && path.equals("catalog")) {
             synchronized (Characters3dAddOn.class) {
                 if (catalog == null) {
                     String py = python();
-                    if (py == null) return Resp.err(503, NEEDS);
-                    U.Run r = U.run(List.of(py, "-I", tools().resolve("make-body.py").toString(), "--catalog"), null);
-                    if (r.code() != 0) return Resp.err(500, NEEDS + " (" + r.lastErr() + ")");
+                    if (py == null) return Response.err(503, NEEDS);
+                    Util.Run r = Util.run(List.of(py, "-I", tools().resolve("make-body.py").toString(), "--catalog"), null);
+                    if (r.code() != 0) return Response.err(500, NEEDS + " (" + r.lastErr() + ")");
                     catalog = r.outText();
                 }
-                return Resp.ok(Json.parse(catalog));
+                return Response.ok(Json.parse(catalog));
             }
         }
-        if (q.method().equals("GET") && path.equals("ornament-places")) return Resp.ok(U.obj("places", Ornaments.places()));
+        if (q.method().equals("GET") && path.equals("ornament-places")) return Response.ok(Util.obj("places", Ornaments.places()));
         if (q.method().equals("POST") && path.equals("build")) {
             Object sp = q.body().get(Keys.SPEC);
-            if (!(sp instanceof Map<?, ?>)) return Resp.err(400, "Send {spec}.");
+            if (!(sp instanceof Map<?, ?>)) return Response.err(400, "Send {spec}.");
             String text = Json.write(sp);
-            if (text.length() > 200_000) return Resp.err(400, "That spec is too big.");
-            Map<String, Object> spec3 = U.map(sp);
+            if (text.length() > 200_000) return Response.err(400, "That spec is too big.");
+            Map<String, Object> spec3 = Util.map(sp);
             String badOrnament = Ornaments.error(spec3);
-            if (badOrnament != null) return Resp.err(400, "spec: " + badOrnament);
+            if (badOrnament != null) return Response.err(400, "spec: " + badOrnament);
             Map<String, Object> props = Ornaments.files(spec3);
             String hash;
             long made = 0;   // a changed converter makes bodies afresh
@@ -122,40 +122,40 @@ public final class Characters3dAddOn implements AddOns.Server {
             Files.createDirectories(dir);
             if (!Files.isRegularFile(out)) {
                 String py = python();
-                if (py == null) return Resp.err(503, NEEDS);
+                if (py == null) return Response.err(503, NEEDS);
                 Path spec = Files.createTempFile("c3-spec-", ".json"), tmp = dir.resolve(hash + ".part"), worn = Files.createTempFile("c3-props-", ".json");
                 try {
                     Files.writeString(spec, text);
                     Files.writeString(worn, Json.write(props));
-                    U.Run r = U.run(List.of(py, "-I", tools().resolve("make-body.py").toString(), spec.toString(), tmp.toString(), "--props=" + worn), null);
-                    if (r.code() != 0 || !Files.isRegularFile(tmp)) return Resp.err(500, "The body couldn't be made: " + r.lastErr() + " " + (r.code() == 1 ? "" : NEEDS));
+                    Util.Run r = Util.run(List.of(py, "-I", tools().resolve("make-body.py").toString(), spec.toString(), tmp.toString(), "--props=" + worn), null);
+                    if (r.code() != 0 || !Files.isRegularFile(tmp)) return Response.err(500, "The body couldn't be made: " + r.lastErr() + " " + (r.code() == 1 ? "" : NEEDS));
                     Files.move(tmp, out, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
                 } finally { Files.deleteIfExists(spec); Files.deleteIfExists(tmp); Files.deleteIfExists(worn); }
                 dropOldPreviews();
             }
             Files.setLastModifiedTime(out, FileTime.from(Instant.now()));
-            Map<String, Object> made3 = U.obj(Keys.FILE, UserData.relative(out), Keys.BYTES, Files.size(out));
+            Map<String, Object> made3 = Util.obj(Keys.FILE, UserData.relative(out), Keys.BYTES, Files.size(out));
             List<Object> gone = Ornaments.missing(spec3, props);
             if (!gone.isEmpty()) made3.put("missing_ornaments", gone);   // their props were deleted: the body is made without them
-            return Resp.ok(made3);
+            return Response.ok(made3);
         }
         if (q.method().equals("POST") && path.equals("spec")) {
             synchronized (Store.LOCK) {
-                Map<String, Object> e = Store.IMAGES.get(U.str(q.body(), Keys.ID));
-                if (e == null || !U.truthy(e, Keys.MODEL)) return Resp.err(404, "No such 3D model.");
-                if (!(q.body().get(Keys.SPEC) instanceof Map<?, ?> m)) return Resp.err(400, "Send {id, spec}.");
-                String badSpec = specError(U.map(m));
-                if (badSpec != null) return Resp.err(400, "spec: " + badSpec);
-                String vid = U.str(q.body(), Keys.VARIANT);
-                Map<String, Object> target = vid.isEmpty() || vid.equals(U.str(e, Keys.VARIANT_ID)) ? e : Variants.byId(e, vid);
-                if (target == null) return Resp.err(404, "No such variant of that character.");
-                target.put(Player3dKeys.CHARACTER_SPEC, U.map(m));
+                Map<String, Object> e = Store.IMAGES.get(Util.str(q.body(), Keys.ID));
+                if (e == null || !Util.truthy(e, Keys.MODEL)) return Response.err(404, "No such 3D model.");
+                if (!(q.body().get(Keys.SPEC) instanceof Map<?, ?> m)) return Response.err(400, "Send {id, spec}.");
+                String badSpec = specError(Util.map(m));
+                if (badSpec != null) return Response.err(400, "spec: " + badSpec);
+                String vid = Util.str(q.body(), Keys.VARIANT);
+                Map<String, Object> target = vid.isEmpty() || vid.equals(Util.str(e, Keys.VARIANT_ID)) ? e : Variants.byId(e, vid);
+                if (target == null) return Response.err(404, "No such variant of that character.");
+                target.put(Player3dKeys.CHARACTER_SPEC, Util.map(m));
                 target.put(Keys.SOURCE, SOURCE);
-                List<Object> tags = new ArrayList<>(U.list(e.get(Keys.TAGS)));
+                List<Object> tags = new ArrayList<>(Util.list(e.get(Keys.TAGS)));
                 if (!tags.contains("3d character") && tags.size() < 12) { tags.add("3d character"); e.put(Keys.TAGS, tags); }
                 MediaStore.saveImageAndIndex(e);
-                Ornaments.remember(U.map(m));
-                return Resp.ok(Library.imageOut(e));
+                Ornaments.remember(Util.map(m));
+                return Response.ok(Library.imageOut(e));
             }
         }
         return null;
@@ -164,12 +164,12 @@ public final class Characters3dAddOn implements AddOns.Server {
     /** (code review 2026-12-08 #32) A character's spec is put back into the builder's page: its sliders are numbers, its
      *  colours and tints #rrggbb, and no text in it carries markup (&lt; &gt; " &amp; `). Older specs' own keys (outfit…) stay. */
     static String specError(Map<String, Object> spec) {
-        for (String k : List.of("sliders")) for (var e : U.map(spec.get(k)).entrySet())
+        for (String k : List.of("sliders")) for (var e : Util.map(spec.get(k)).entrySet())
             if (!(e.getValue() instanceof Number n) || !Double.isFinite(n.doubleValue())) return k + "." + e.getKey() + " is a number";
-        for (String k : List.of("colors", "tints")) for (var e : U.map(spec.get(k)).entrySet())
+        for (String k : List.of("colors", "tints")) for (var e : Util.map(spec.get(k)).entrySet())
             if (!String.valueOf(e.getValue()).matches("#[0-9a-fA-F]{6}")) return k + "." + e.getKey() + " is a colour like #a1b2c3";
-        for (Map<String, Object> p : U.maps(spec.get(Keys.PIECES)))
-            if (p.get(Keys.COLOR) != null && !U.str(p, Keys.COLOR).matches("#[0-9a-fA-F]{6}")) return "a piece's color is a colour like #a1b2c3";
+        for (Map<String, Object> p : Util.maps(spec.get(Keys.PIECES)))
+            if (p.get(Keys.COLOR) != null && !Util.str(p, Keys.COLOR).matches("#[0-9a-fA-F]{6}")) return "a piece's color is a colour like #a1b2c3";
         String badOrnament = Ornaments.error(spec);
         if (badOrnament != null) return badOrnament;
         return plain(spec, 0);

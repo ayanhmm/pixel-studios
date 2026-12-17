@@ -1,7 +1,7 @@
 package pixelstudios.videos;
 
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -38,7 +38,7 @@ final class FinishedMeasure {
                 String.format(Locale.ROOT, "blackdetect=d=%.2f:pix_th=0.10,freezedetect=n=-60dB:d=%.2f", BLACK_S, FROZEN_S)));
         if (sound) cmd.addAll(List.of("-af", String.format(Locale.ROOT, "silencedetect=noise=-50dB:d=%.2f,ebur128=peak=true", DEAD_AIR_S)));
         cmd.addAll(List.of("-f", "null", "-"));
-        U.Run r = U.run(cmd, null);
+        Util.Run r = Util.run(cmd, null);
         if (r.code() != 0) throw new IllegalStateException(r.lastErr());
         String log = r.err();
         Map<String, Object> m = new LinkedHashMap<>();
@@ -100,9 +100,9 @@ final class FinishedMeasure {
     /** The build's sound with only some of its tracks: the voices, or the music (neither voices nor sound effects). */
     static Map<String, Object> only(Map<String, Object> audio, boolean voices) {
         List<Object> keep = new ArrayList<>();
-        for (Map<String, Object> t : U.maps(audio.get(Keys.TRACKS))) if (U.truthy(t, Keys.VOICE) == voices && (voices || !U.truthy(t, Keys.SFX))) keep.add(t);
+        for (Map<String, Object> t : Util.maps(audio.get(Keys.TRACKS))) if (Util.truthy(t, Keys.VOICE) == voices && (voices || !Util.truthy(t, Keys.SFX))) keep.add(t);
         if (keep.isEmpty()) return null;
-        return U.obj(Keys.CLIP_VOLUME, 0.0, Keys.TRACKS, keep);
+        return Util.obj(Keys.CLIP_VOLUME, 0.0, Keys.TRACKS, keep);
     }
 
     /** The momentary loudness (every 0.1 s) of the given tracks mixed alone, as the build mixed them. */
@@ -113,7 +113,7 @@ final class FinishedMeasure {
         List<String> cmd = new ArrayList<>(List.of("ffmpeg", "-hide_banner", "-nostats"));
         cmd.addAll(inputs);
         cmd.addAll(List.of("-filter_complex", "[0:a]anull[a];" + mix + ";[aout]ebur128[m]", "-map", "[m]", "-f", "null", "-"));
-        U.Run r = U.run(cmd, null);
+        Util.Run r = Util.run(cmd, null);
         if (r.code() != 0) throw new IllegalStateException(r.lastErr());
         List<double[]> out = new ArrayList<>();
         Matcher x = MOMENT.matcher(r.err());
@@ -122,13 +122,13 @@ final class FinishedMeasure {
     }
 
     static void voiceAndMusic(Map<String, Object> plan, double total, Map<String, Object> m, List<Map<String, Object>> found) {
-        Map<String, Object> audio = U.map(plan.get(Keys.AUDIO));
+        Map<String, Object> audio = Util.map(plan.get(Keys.AUDIO));
         Map<String, Object> voices = only(audio, true), music = only(audio, false);
-        if (voices == null || music == null || U.maps(plan.get(Keys.SCENES)).isEmpty()) return;
+        if (voices == null || music == null || Util.maps(plan.get(Keys.SCENES)).isEmpty()) return;
         List<double[]> v = moments(voices, total), mu = moments(music, total);
         List<Object> per = new ArrayList<>();
-        for (Map<String, Object> s : U.maps(plan.get(Keys.SCENES))) {
-            double a = U.num(s, Keys.START), b = U.num(s, Keys.END), ve = 0, me = 0;
+        for (Map<String, Object> s : Util.maps(plan.get(Keys.SCENES))) {
+            double a = Util.num(s, Keys.START), b = Util.num(s, Keys.END), ve = 0, me = 0;
             int n = 0;
             for (int i = 0; i < v.size() && i < mu.size(); i++) {
                 double t = v.get(i)[0];
@@ -137,7 +137,7 @@ final class FinishedMeasure {
             }
             if (n < 5) continue;   // under half a second of voice: nothing to compare
             double under = 10 * Math.log10(ve / n) - 10 * Math.log10(Math.max(1e-12, me / n));
-            per.add(U.obj(Keys.ID, U.str(s, Keys.ID), VideoMeasureKeys.MUSIC_UNDER_DB, FinishedChecks.round(under)));
+            per.add(Util.obj(Keys.ID, Util.str(s, Keys.ID), VideoMeasureKeys.MUSIC_UNDER_DB, FinishedChecks.round(under)));
             if (under < MUSIC_UNDER_DB) found.add(FinishedChecks.finding(s, FinishedChecks.VOICE_MUSIC, String.format(Locale.ROOT,
                     "While the voice speaks, the music is only %.0f dB under it (keep it %.0f dB or more under, so the words are easy to follow). Lower the music's volume (Components → Audio, or Background music).",
                     under, MUSIC_UNDER_DB), a, b));

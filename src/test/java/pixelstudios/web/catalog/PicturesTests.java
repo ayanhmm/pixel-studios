@@ -1,12 +1,12 @@
 package pixelstudios.web.catalog;
 
 import testsupport.helpers.Api;
-import testsupport.helpers.Ctx;
-import testsupport.helpers.Env;
+import testsupport.helpers.TestContext;
+import testsupport.helpers.TestEnvironment;
 import testsupport.helpers.Http;
-import testsupport.helpers.J;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.Media;
-import testsupport.helpers.Proc;
+import testsupport.helpers.Programs;
 import testsupport.helpers.Text;
 
 import java.nio.charset.StandardCharsets;
@@ -35,15 +35,15 @@ final class PicturesTests {
         return r.bytes().length >= want.length && Arrays.equals(Arrays.copyOf(r.bytes(), want.length), want);
     }
 
-    static void pictures(Ctx ctx) {
+    static void pictures(TestContext ctx) {
         Path tmp = ctx.tmp();
         Path big = makeImage(tmp.resolve("photo.jpg"), 1200, 900);
         Path logo = makeImage(tmp.resolve("logo.png"), 600, 600);
-        J p = ok("/api/projects", J.obj("name", "Pic Test", "site", "kling"));
+        JsonValue p = ok("/api/projects", JsonValue.obj("name", "Pic Test", "site", "kling"));
         String pid = p.str("id"), picture = "/api/projects/" + pid + "/picture";
         Http.Res r = Calls.upload(picture, Text.bytes(big), "photo.jpg");
         check(r.status() == 200 && r.json().str("picture").startsWith("media/images/projects/pic-test-") && r.json().str("picture").endsWith(".jpg"), r);
-        J d = r.json();
+        JsonValue d = r.json();
         Path first = ctx.data.resolve(d.str("picture"));
         check(Files.exists(first) && Media.imageSize(first).stream().mapToInt(x -> x).max().getAsInt() == 320, Media.imageSize(first));
         eq(Calls.projectOf(pid).get("picture"), d.str("picture"));
@@ -52,7 +52,7 @@ final class PicturesTests {
         // replacing keeps PNGs as PNG and removes the old file
         Http.Res r2 = Calls.upload(picture, Text.bytes(logo), "logo.png");
         check(r2.status() == 200 && r2.json().str("picture").endsWith(".png") && !Files.exists(first) && Files.exists(ctx.data.resolve(r2.json().str("picture"))));
-        J d2 = r2.json();
+        JsonValue d2 = r2.json();
         // not a picture
         Http.Res r3 = Calls.upload(picture, "hello".getBytes(StandardCharsets.UTF_8), "notes.txt");
         check(r3.status() == 400);
@@ -61,13 +61,13 @@ final class PicturesTests {
         check(Calls.upload("/api/projects/nope/picture", Text.bytes(logo), "logo.png").status() == 404);
         // only pictures inside images/ are served
         for (String path : List.of("/user-data/media/images/../../settings/settings.json", "/user-data/work/projects/" + pid + ".json")) {
-            String out = Proc.run("curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "--path-as-is", Env.B + path).stdout();
+            String out = Programs.run("curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "--path-as-is", TestEnvironment.B + path).stdout();
             check(out.equals("403") || out.equals("404"), path, out);
         }
         // remove; and deleting a project removes its picture
-        J d4 = Api.delete(picture);
+        JsonValue d4 = Api.delete(picture);
         check(!d4.has("picture") && !Files.exists(ctx.data.resolve(d2.str("picture"))));
-        J d6 = Calls.upload(picture, Text.bytes(logo), "logo.png").json();
+        JsonValue d6 = Calls.upload(picture, Text.bytes(logo), "logo.png").json();
         Path pic = ctx.data.resolve(d6.str("picture"));
         Api.delete("/api/projects/" + pid);
         check(!Files.exists(pic));

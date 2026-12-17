@@ -1,17 +1,17 @@
 package pixelstudios.addons.voicestudio.api;
 
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import java.io.IOException;
 import java.util.Map;
 
 /** Sound effects from recipes. A recipe that's wrong is an IllegalArgumentException saying what. */
 public interface SoundRecipeService {
     /** {starters, sources, filters, limits}. */
-    Resp starters();
+    Response starters();
 
     /** {recipe} → a preview. */
-    Resp preview(Map<String, Object> body) throws IOException;
+    Response preview(Map<String, Object> body) throws IOException;
 
     /** {recipe, name, tags?} → {audio}, kept in Catalog → Audios. */
-    Resp save(Map<String, Object> body) throws IOException;
+    Response save(Map<String, Object> body) throws IOException;
 }

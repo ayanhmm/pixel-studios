@@ -13,7 +13,7 @@ import pixelstudios.scenes.Scenes;
 import pixelstudios.store.Store;
 import pixelstudios.videos.AudioMix;
 import pixelstudios.util.Json;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -44,12 +44,12 @@ final class ImportVideoSteps {
     /** Its title and script. */
     static void videoText(ImportRun.Run imp, Map<String, Object> b, List<String> changed) {
         if (imp.doc.containsKey(Keys.TITLE)) {
-            String bad = VideoTextValidator.reelTextError(U.obj(Keys.TITLE, imp.doc.get(Keys.TITLE)), false);
+            String bad = VideoTextValidator.reelTextError(Util.obj(Keys.TITLE, imp.doc.get(Keys.TITLE)), false);
             if (bad != null) imp.note("title", "title", bad + ": the video keeps its own.");
-            else { b.put(Keys.TITLE, U.str(imp.doc, Keys.TITLE).strip()); changed.add("title"); }
+            else { b.put(Keys.TITLE, Util.str(imp.doc, Keys.TITLE).strip()); changed.add("title"); }
         }
         if (imp.doc.containsKey(Keys.SCRIPT)) {
-            String bad = VideoTextValidator.reelTextError(U.obj(Keys.SCRIPT, imp.doc.get(Keys.SCRIPT)), false);
+            String bad = VideoTextValidator.reelTextError(Util.obj(Keys.SCRIPT, imp.doc.get(Keys.SCRIPT)), false);
             if (bad != null) imp.note("script", "script", bad + ": left out.");
             else { b.put(Keys.SCRIPT, imp.doc.get(Keys.SCRIPT)); changed.add("script"); }
         }
@@ -61,13 +61,13 @@ final class ImportVideoSteps {
         for (String k : Import.SETUP) if (imp.doc.containsKey(k)) setup.put(k, imp.doc.get(k));   // also accepted at the top (an agent's script)
         if (imp.doc.get(Keys.SETUP) != null) {
             if (!(imp.doc.get(Keys.SETUP) instanceof Map)) imp.note("setup", "setup", "setup must be an object: left out.");
-            else for (var e : U.map(imp.doc.get(Keys.SETUP)).entrySet()) {
+            else for (var e : Util.map(imp.doc.get(Keys.SETUP)).entrySet()) {
                 if (!Import.SETUP.contains(e.getKey())) imp.note("setup." + e.getKey(), "setup → " + e.getKey(), "Not a setting of a video (" + String.join(", ", Import.SETUP) + "): left out.");
                 else setup.put(e.getKey(), e.getValue());
             }
         }
         for (var e : setup.entrySet()) {
-            String k = e.getKey(), bad = k.equals("sound") ? SceneListsValidator.error(U.obj(Keys.SOUND, e.getValue()), true) : Scenes.videoError(U.obj(k, e.getValue()));
+            String k = e.getKey(), bad = k.equals("sound") ? SceneListsValidator.error(Util.obj(Keys.SOUND, e.getValue()), true) : Scenes.videoError(Util.obj(k, e.getValue()));
             Object v = e.getValue();
             if (bad != null && k.equals("subtitles") && v instanceof String s && List.of("on", "off", "true", "false").contains(s.toLowerCase(Locale.ROOT))) {
                 v = s.equalsIgnoreCase("on") || s.equalsIgnoreCase("true"); bad = null;
@@ -124,13 +124,13 @@ final class ImportVideoSteps {
         if (imp.doc.get(Keys.VIDEOS) != null && !(imp.doc.get(Keys.VIDEOS) instanceof List)) { imp.note("videos", "videos", "videos must be a list of names from Catalog → Videos: left out."); return; }
         List<Object> ids = new ArrayList<>();
         int i = 0;
-        for (Object o : U.list(imp.doc.get(Keys.VIDEOS))) {
+        for (Object o : Util.list(imp.doc.get(Keys.VIDEOS))) {
             if (ids.size() >= Cards.MAX_VIDEOS) {   // (code review 2026-12-08 #26) the rest would make the whole settings save fail
                 imp.note("videos.max", "videos", "A video has at most " + Cards.MAX_VIDEOS + " video cards: the ones after the " + Cards.MAX_VIDEOS + "th are left out.");
                 break;
             }
             if (o instanceof Map<?, ?> m) {
-                Map<String, Object> card = videoCard(imp, U.map(m), i);
+                Map<String, Object> card = videoCard(imp, Util.map(m), i);
                 if (card != null) ids.add(card);
                 i++;
                 continue;
@@ -146,30 +146,30 @@ final class ImportVideoSteps {
 
     /** A video card {name, notes?, video?: a Catalog video's name or id, gen?}: as saved, or null (with a note) when it has no name. */
     static Map<String, Object> videoCard(ImportRun.Run imp, Map<String, Object> x, int i) {
-        Map<String, Object> card = U.obj(Keys.NAME, U.str(x, Keys.NAME), Keys.NOTES, U.str(x, Keys.NOTES), Keys.VIDEO, "");
-        for (Map<String, Object> h : Cards.videos(imp.reel)) if (U.str(h, Keys.NAME).equalsIgnoreCase(U.str(x, Keys.NAME).strip())) card.put(Keys.ID, U.str(h, Keys.ID));   // the same card again
+        Map<String, Object> card = Util.obj(Keys.NAME, Util.str(x, Keys.NAME), Keys.NOTES, Util.str(x, Keys.NOTES), Keys.VIDEO, "");
+        for (Map<String, Object> h : Cards.videos(imp.reel)) if (Util.str(h, Keys.NAME).equalsIgnoreCase(Util.str(x, Keys.NAME).strip())) card.put(Keys.ID, Util.str(h, Keys.ID));   // the same card again
         if (x.get(Keys.GEN) != null) {   // got from a prompt at Compile (Generate)
             String bad = Generate.specError(x.get(Keys.GEN), "video", "");
-            if (bad != null) imp.note("videos[" + i + "].gen", "videos → " + U.str(x, Keys.NAME), bad + ": kept without it.");
+            if (bad != null) imp.note("videos[" + i + "].gen", "videos → " + Util.str(x, Keys.NAME), bad + ": kept without it.");
             else card.put(Keys.GEN, x.get(Keys.GEN));
         }
-        if (U.truthy(x, Keys.VIDEO)) {
+        if (Util.truthy(x, Keys.VIDEO)) {
             String id = ImportRefs.videoId(x.get(Keys.VIDEO));
-            if (id == null) imp.note("videos[" + i + "].video", "videos → " + U.str(x, Keys.NAME), "No video called “" + x.get(Keys.VIDEO) + "” in Catalog → Videos: the card is kept without one (generate it, or link one later).");
+            if (id == null) imp.note("videos[" + i + "].video", "videos → " + Util.str(x, Keys.NAME), "No video called “" + x.get(Keys.VIDEO) + "” in Catalog → Videos: the card is kept without one (generate it, or link one later).");
             else card.put(Keys.VIDEO, id);
         }
-        if (!U.truthy(card, Keys.NAME) && U.truthy(card, Keys.VIDEO)) card.put(Keys.NAME, U.str(Store.VIDEOS.get(U.str(card, Keys.VIDEO)), Keys.NAME));   // no name and no video: left out below (was a 500)
+        if (!Util.truthy(card, Keys.NAME) && Util.truthy(card, Keys.VIDEO)) card.put(Keys.NAME, Util.str(Store.VIDEOS.get(Util.str(card, Keys.VIDEO)), Keys.NAME));   // no name and no video: left out below (was a 500)
         // (code review 2026-12-02 #20d) the same name twice in one file would give two cards one id: the second is left out
-        if (U.truthy(card, Keys.NAME) && !imp.videoCardNames.add(U.str(card, Keys.NAME).strip().toLowerCase(java.util.Locale.ROOT))) {
-            imp.note("videos[" + i + "]", "videos → " + U.str(card, Keys.NAME), "A second video card called “" + U.str(card, Keys.NAME) + "”: left out (give it another name).");
+        if (Util.truthy(card, Keys.NAME) && !imp.videoCardNames.add(Util.str(card, Keys.NAME).strip().toLowerCase(java.util.Locale.ROOT))) {
+            imp.note("videos[" + i + "]", "videos → " + Util.str(card, Keys.NAME), "A second video card called “" + Util.str(card, Keys.NAME) + "”: left out (give it another name).");
             return null;
         }
-        if (U.str(card, Keys.NAME).length() > 60 || U.str(card, Keys.NOTES).length() > 1000) {
-            imp.note("videos[" + i + "]", "videos → " + U.cut(U.str(card, Keys.NAME), 40), "A video card's name is at most 60 characters and its notes 1,000: cut to fit.");
-            card.put(Keys.NAME, U.head(U.str(card, Keys.NAME), 60).strip());
-            card.put(Keys.NOTES, U.head(U.str(card, Keys.NOTES), 1000));
+        if (Util.str(card, Keys.NAME).length() > 60 || Util.str(card, Keys.NOTES).length() > 1000) {
+            imp.note("videos[" + i + "]", "videos → " + Util.cut(Util.str(card, Keys.NAME), 40), "A video card's name is at most 60 characters and its notes 1,000: cut to fit.");
+            card.put(Keys.NAME, Util.head(Util.str(card, Keys.NAME), 60).strip());
+            card.put(Keys.NOTES, Util.head(Util.str(card, Keys.NOTES), 1000));
         }
-        if (U.truthy(card, Keys.NAME)) return card;
+        if (Util.truthy(card, Keys.NAME)) return card;
         imp.note("videos[" + i + "]", "videos", "A video card needs a name: left out.");
         return null;
     }
@@ -182,7 +182,7 @@ final class ImportVideoSteps {
             else { b.put(Keys.CAPTIONS, c); changed.add("captions"); }
         }
         if (imp.doc.containsKey(Keys.CROP)) {
-            String bad = imp.doc.get(Keys.CROP) == null ? null : imp.doc.get(Keys.CROP) instanceof Map ? Model.cropError(U.map(imp.doc.get(Keys.CROP))) : "crop must be an object";
+            String bad = imp.doc.get(Keys.CROP) == null ? null : imp.doc.get(Keys.CROP) instanceof Map ? Model.cropError(Util.map(imp.doc.get(Keys.CROP))) : "crop must be an object";
             if (bad != null) imp.note("crop", "crop", "Crop: " + bad + ": left out (the project's crop)."); else { b.put(Keys.CROP, imp.doc.get(Keys.CROP)); changed.add("crop"); }
         }
         if (imp.doc.containsKey(Keys.BRAND)) {
@@ -198,7 +198,7 @@ final class ImportVideoSteps {
         if (o == null) { b.put(Keys.BACKGROUND_MUSIC, null); changed.add("background music"); }
         else if (!(o instanceof Map)) imp.note("background_music", "background_music", "background_music must be {track, volume, fade_in, fade_out}: left out.");
         else {
-            Map<String, Object> m = new LinkedHashMap<>(U.map(o));
+            Map<String, Object> m = new LinkedHashMap<>(Util.map(o));
             String id = ImportFileSteps.audio(imp, String.valueOf(m.containsKey(Keys.TRACK) ? m.get(Keys.TRACK) : m.get(Keys.ID)), "background_music", "background music", "music");
             if (id != null) {
                 m.remove(Keys.TRACK); m.put(Keys.ID, id);
@@ -216,10 +216,10 @@ final class ImportVideoSteps {
         if (o == null) { b.put(Keys.AUDIO, null); changed.add("audio"); }
         else if (!(o instanceof Map)) imp.note("audio", "audio", "audio must be {clip_volume, tracks}: left out.");
         else {
-            Map<String, Object> m = new LinkedHashMap<>(U.map(o));
+            Map<String, Object> m = new LinkedHashMap<>(Util.map(o));
             List<Object> ts = new ArrayList<>();
             int i = 0;
-            for (Map<String, Object> t : U.maps(m.get(Keys.TRACKS))) {
+            for (Map<String, Object> t : Util.maps(m.get(Keys.TRACKS))) {
                 if (ts.size() >= 8) { imp.note("audio.tracks.max", "audio → tracks", "A video has at most 8 sounds: the ones after the 8th are left out."); break; }
                 Map<String, Object> x = new LinkedHashMap<>(t);
                 String id = ImportFileSteps.audio(imp, String.valueOf(x.containsKey(Keys.TRACK) ? x.get(Keys.TRACK) : x.get(Keys.ID)), "audio.tracks[" + i + "]", "audio → sound " + (i + 1), "");

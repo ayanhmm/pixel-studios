@@ -1,8 +1,8 @@
 package pixelstudios.web;
 
 import pixelstudios.catalog.api.StoryService;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -18,26 +18,26 @@ public final class StoryRoutes {
 
     /** reels/&lt;rid&gt;/story…: POST story {id?, kind, name, notes}; DELETE story/&lt;sid&gt;; POST story/&lt;sid&gt;/image (raw);
      *  POST story/&lt;sid&gt;/await {site}; POST story/&lt;sid&gt;/cancel. */
-    public static Resp reel(Req q, Map<String, Object> reel, List<String> sub) throws IOException {
+    public static Response reel(Request q, Map<String, Object> reel, List<String> sub) throws IOException {
         return route(q, reel, null, sub);
     }
 
     /** projects/&lt;pid&gt;/story…: the same, for the project's common characters, places and things. */
-    public static Resp project(Req q) throws IOException {
+    public static Response project(Request q) throws IOException {
         List<String> parts = q.parts();
         if (parts.size() < 3 || !parts.get(0).equals("projects") || !List.of("images", "story").contains(parts.get(2))) return null;   // story: the older name
         Map<String, Object> p = service.findProject(parts.get(1));
-        if (p == null) return Resp.err(404, "No such project.");
+        if (p == null) return Response.err(404, "No such project.");
         return route(q, null, p, parts.subList(2, parts.size()));
     }
 
-    private static Resp route(Req q, Map<String, Object> reel, Map<String, Object> project, List<String> sub) throws IOException {
+    private static Response route(Request q, Map<String, Object> reel, Map<String, Object> project, List<String> sub) throws IOException {
         if (sub.isEmpty() || !List.of("images", "story").contains(sub.get(0))) return null;   // story: the older name
         Map<String, Object> body = q.body();
         if (sub.size() == 1 && q.method().equals("POST")) return service.save(reel, project, body);
         if (sub.size() < 2) return null;
         Map<String, Object> card = service.find(reel, project, sub.get(1));
-        if (card == null) return Resp.err(404, "No such character or place.");
+        if (card == null) return Response.err(404, "No such character or place.");
         String action = sub.size() > 2 ? sub.get(2) : "";
         if (action.isEmpty() && q.method().equals("DELETE")) return service.delete(reel, project, card);
         if (action.equals("image") && q.method().equals("POST"))

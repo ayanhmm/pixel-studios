@@ -1,7 +1,7 @@
 package pixelstudios.web.connections;
 
 import testsupport.helpers.Http;
-import testsupport.helpers.J;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.Media;
 
 import java.io.IOException;
@@ -25,7 +25,7 @@ import static testsupport.helpers.Check.eq;
 final class LocalQueueTests {
     private LocalQueueTests() {}
 
-    private static J jobs() { return testsupport.helpers.Api.get("/api/builds").get("jobs"); }
+    private static JsonValue jobs() { return testsupport.helpers.Api.get("/api/builds").get("jobs"); }
 
     private static String progress(String rid) { return testsupport.helpers.Api.get("/api/reels/" + rid + "/progress").str("state"); }
 
@@ -50,33 +50,33 @@ final class LocalQueueTests {
      */
     static void queued(LocalRun run) {
         Path data = run.ctx.data;
-        J qv = newReel("cinematic-nature", "TEST scene queue", List.of("a"));
+        JsonValue qv = newReel("cinematic-nature", "TEST scene queue", List.of("a"));
         String qvid = qv.str("id");
         importAndWait(qv, 0, Media.makeVideo(run.ctx.tmp().resolve("sq-long.mp4"), 1080, 1920, 20, true, 30));
         ok("/api/reels/" + qvid + "/build");
         waitFor(() -> progress(qvid).equals("running"), "video building", 20);
-        J qv2 = newReel("cinematic-nature", "TEST scene queue 2", List.of("a"));   // a video waiting: the scene goes ahead of it
+        JsonValue qv2 = newReel("cinematic-nature", "TEST scene queue 2", List.of("a"));   // a video waiting: the scene goes ahead of it
         String qv2id = qv2.str("id");
         importAndWait(qv2, 0, Media.makeVideo(run.ctx.tmp().resolve("sq-short.mp4"), 540, 960, 2, true, 30));
         ok("/api/reels/" + qv2id + "/build");
         Map<String, Http.Res> got = new ConcurrentHashMap<>();
-        Map<String, J> other = new ConcurrentHashMap<>();
+        Map<String, JsonValue> other = new ConcurrentHashMap<>();
         java.util.function.Function<String, Runnable> ask = tag -> () -> {
-            got.put(tag, Http.call("POST", run.render(run.c1), J.obj("html", SCENE, "duration", 1)));
+            got.put(tag, Http.call("POST", run.render(run.c1), JsonValue.obj("html", SCENE, "duration", 1)));
             other.put(tag, reel(qv2id).opt("final"));   // the waiting video isn't built yet when the scene is made
         };
         Thread th = start(ask.apply("first"));
         String key = run.rr + "--" + run.c1;
         waitFor(() -> jobs().any(j -> j.opt("kind").is("scene")), "scene in line", 10);
-        J jobs = jobs();
-        J sj = jobs.find(j -> j.opt("kind").is("scene"));
+        JsonValue jobs = jobs();
+        JsonValue sj = jobs.find(j -> j.opt("kind").is("scene"));
         check(sj.str("state").equals("queued") && sj.num("position") == 2 && sj.str("clip").equals(run.c1) && sj.str("scene").equals("“Clip 1”")
                 && jobs.get(0).str("video").equals(qvid), jobs);
         check(jobs.strs("video").equals(List.of(qvid, run.rr, qv2id)) && jobs.get(2).num("position") == 3, jobs);   // ahead of the waiting video
         check(testsupport.helpers.Api.get("/api/reels/" + qv2id + "/progress").str("now").endsWith("3rd in line"));
         check(!reel(run.rr).get("clips").get(0).has("rendering"));   // not marked as being made while it only waits
         eq(progress(qvid), "running");   // the video's own progress is untouched
-        Http.Res d = Http.call("POST", run.render(run.c1), J.obj("html", SCENE, "duration", 1));
+        Http.Res d = Http.call("POST", run.render(run.c1), JsonValue.obj("html", SCENE, "duration", 1));
         check(d.status() == 409 && d.error().contains("already"), d);   // in line once
         testsupport.helpers.Api.delete("/api/builds/" + key);   // taken out while it waits
         join(th, 20);
@@ -87,7 +87,7 @@ final class LocalQueueTests {
         check(got.containsKey("second") && got.get("second").status() == 200 && got.get("second").json().get("rendered").dbl("duration") == 1, got.get("second"));
         check(other.containsKey("second") && !other.get("second").truthy(), "the waiting video was built before the scene");
         waitFor(() -> progress(qv2id).equals("done"), "second video built", 60);
-        check(jobs().is(J.arr()) && noScenesLeft(data.resolve("work/builds")));
+        check(jobs().is(JsonValue.arr()) && noScenesLeft(data.resolve("work/builds")));
         testsupport.helpers.Api.delete("/api/reels/" + qvid);
         testsupport.helpers.Api.delete("/api/reels/" + qv2id);
         stopped(run, key);
@@ -103,20 +103,20 @@ final class LocalQueueTests {
 
     /** (2026-12-08, owner: "cancel build" in a clip's details) a scene being made is stopped midway: nothing is saved */
     private static void stopped(LocalRun run, String key) {
-        J before = run.scene1();
+        JsonValue before = run.scene1();
         Map<String, Http.Res> got = new ConcurrentHashMap<>();
         String slow = SCENE + "<i class=\"slow-render\"></i>";
         // (the queue videos above are gone: only the scene's own answer)
-        Thread th = start(() -> got.put("stopped", Http.call("POST", run.render(run.c1), J.obj("html", slow, "duration", 1))));
+        Thread th = start(() -> got.put("stopped", Http.call("POST", run.render(run.c1), JsonValue.obj("html", slow, "duration", 1))));
         waitFor(() -> run.scene1().truthy("rendering"), "scene being made", 20);
         long t0 = System.currentTimeMillis();
         testsupport.helpers.Api.delete("/api/builds/" + key);
         join(th, 20);
         Http.Res s = got.get("stopped");
         check(s != null && s.status() == 409 && s.error().contains("Cancelled") && System.currentTimeMillis() - t0 < 5000, s);
-        J after = run.scene1();
+        JsonValue after = run.scene1();
         check(!after.truthy("rendering") && after.opt("rendered").is(before.opt("rendered")) && after.opt("original").is(before.opt("original")), after);
-        check(jobs().is(J.arr()));
-        eq(ok(run.render(run.c1), J.obj("html", SCENE, "duration", 1)).get("rendered").dbl("duration"), 1);   // and it can be made again at once
+        check(jobs().is(JsonValue.arr()));
+        eq(ok(run.render(run.c1), JsonValue.obj("html", SCENE, "duration", 1)).get("rendered").dbl("duration"), 1);   // and it can be made again at once
     }
 }

@@ -1,6 +1,6 @@
 package testsupport.runner.map;
 
-import testsupport.helpers.J;
+import testsupport.helpers.JsonValue;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -11,10 +11,10 @@ import java.util.Map;
 final class Rules {
     private Rules() {}
 
-    private static final List<String> CORE_JAVA = List.of("web/Api", "web/ApiState", "web/StudioRoutes", "web/HttpDoor", "web/RequestExecutor", "app/Main",
+    private static final List<String> CORE_JAVA = List.of("web/Api", "web/ApiState", "web/StudioRoutes", "web/HttpDoor", "web/RequestExecutor", "app/Main", "app/RouteWiring", "app/RequiredTools", "app/OneTimeFixes", "app/BackgroundJobs", "app/WebServer",
             "web/SiteRoutes", "projects/validation/ProjectValidator", "web/ProjectRoutes", "web/ReelRoutes",
-            "http/Req", "http/Resp", "http/Internal", "app/StartUp", "store/Store", "store/StoreChanges", "store/StoreFiles", "store/StoreLoader",
-            "store/StoreSaves", "store/Layout", "addons/AddOns", "util/Json", "util/U", "config/Config", "config/ConfigRegistry", "config/ConfigFolder",
+            "http/Request", "http/Response", "http/Internal", "app/StartUp", "store/Store", "store/StoreChanges", "store/StoreFiles", "store/StoreLoader",
+            "store/StoreSaves", "store/Layout", "addons/AddOns", "util/Json", "util/Util", "util/Log", "util/Lazy", "config/Config", "config/ConfigRegistry", "config/ConfigFolder",
             "config/ConfigObject", "config/SiteConfigReader", "config/SiteValidator", "config/Site", "config/AddressConfigReader",
             "config/ProviderConfigReader", "config/AddOnFolders");
 
@@ -38,18 +38,18 @@ final class Rules {
             "voice_studio", "film_editor", "motion_effects", "explainer_blocks", "openverse", "commons", "lottie", "instagram", "youtube", "disk_reads", "rate_limit", "unit", "layout_guard", "test_map");
 
     /** Files with no line of their own (new files land here too). */
-    static J patterns() {
+    static JsonValue patterns() {
         Map<String, Object> p = new LinkedHashMap<>();
         // the user guide first: the studio serves docs/guide/ as its help page
-        p.put("docs/guide/**", J.obj("how", "named", "groups", List.of("basics"), "why", "the user guide the studio shows as its help page"));
-        p.put("docs/**", J.obj("how", "none", "why", "research notes and the handover, not part of the studio"));
-        p.put("archive/**", J.obj("how", "none", "why", "the old Python tests, kept but no longer run"));
+        p.put("docs/guide/**", JsonValue.obj("how", "named", "groups", List.of("basics"), "why", "the user guide the studio shows as its help page"));
+        p.put("docs/**", JsonValue.obj("how", "none", "why", "research notes and the handover, not part of the studio"));
+        p.put("archive/**", JsonValue.obj("how", "none", "why", "the old Python tests, kept but no longer run"));
         // the samples first: the first pattern that matches wins
-        p.put("user-additional-features/locally hosted models/samples/**", J.obj("how", "everything", "why", "sample files the studio sends a local model to test it"));
-        p.put("user-additional-features/locally hosted models/user-accessible-models/**", J.obj("how", "none", "why", "a local model host: the tests use a stand-in host, so no test runs it"));
-        p.put("src/main/resources/**", J.obj("how", "everything", "why", "built-in settings, templates and examples the studio reads at start-up"));
-        p.put("user-additional-features/**/resources/configs/**.json", J.obj("how", "everything", "why", "every test server reads it at start-up"));
-        return J.of(p);
+        p.put("user-additional-features/locally hosted models/samples/**", JsonValue.obj("how", "everything", "why", "sample files the studio sends a local model to test it"));
+        p.put("user-additional-features/locally hosted models/user-accessible-models/**", JsonValue.obj("how", "none", "why", "a local model host: the tests use a stand-in host, so no test runs it"));
+        p.put("src/main/resources/**", JsonValue.obj("how", "everything", "why", "built-in settings, templates and examples the studio reads at start-up"));
+        p.put("user-additional-features/**/resources/configs/**.json", JsonValue.obj("how", "everything", "why", "every test server reads it at start-up"));
+        return JsonValue.of(p);
     }
 
     static final Map<String, String> NOT_TESTED = Map.of(

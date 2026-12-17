@@ -4,7 +4,7 @@ import pixelstudios.config.Config;
 import pixelstudios.store.Store;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import pixelstudios.voices.VoiceEffects;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -25,30 +25,30 @@ public final class StudioFiles {
     /** Where a new take goes (the folder made if need be). */
     public static Path newPiece() throws IOException {
         Files.createDirectories(dir());
-        return dir().resolve("piece-" + U.hex(6) + ".wav");
+        return dir().resolve("piece-" + Util.hex(6) + ".wav");
     }
 
     /** A made sound written into a new render file. */
     public static Path writeRender(byte[] wav) throws IOException {
         Files.createDirectories(dir());
-        Path out = dir().resolve("render-" + U.hex(6) + ".wav");
+        Path out = dir().resolve("render-" + Util.hex(6) + ".wav");
         Files.write(out, wav);
         return out;
     }
 
     /** The file a plan's piece names: a studio piece, or a Catalog audio. */
     public static Path pieceFile(Map<String, Object> x) {
-        if (U.truthy(x, Keys.PIECE)) {
-            String id = U.str(x, Keys.PIECE);
+        if (Util.truthy(x, Keys.PIECE)) {
+            String id = Util.str(x, Keys.PIECE);
             if (!id.matches("(piece|kept)-[0-9a-f]{12}")) throw new IllegalArgumentException("No such piece: " + id);
             Path f = (id.startsWith("kept-") ? keptDir() : dir()).resolve(id + ".wav");
             if (!Files.isRegularFile(f)) throw new IllegalArgumentException("A take is gone (the studio keeps them a day): record it again.");
             return f;
         }
         Map<String, Object> a;
-        synchronized (Store.LOCK) { a = Store.AUDIO.get(U.str(x, Keys.AUDIO)); }
-        if (a == null) throw new IllegalArgumentException("There's no audio '" + U.str(x, Keys.AUDIO) + "' in Catalog → Audios.");
-        return Config.ud().resolve(U.str(a, Keys.FILE));
+        synchronized (Store.LOCK) { a = Store.AUDIO.get(Util.str(x, Keys.AUDIO)); }
+        if (a == null) throw new IllegalArgumentException("There's no audio '" + Util.str(x, Keys.AUDIO) + "' in Catalog → Audios.");
+        return Config.ud().resolve(Util.str(a, Keys.FILE));
     }
 
     /** The studio's working files older than a day: takes and previews nobody saved. */

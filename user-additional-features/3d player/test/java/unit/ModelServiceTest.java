@@ -4,7 +4,7 @@ import pixelstudios.addons.player3d.dao.ModelFiles;
 import pixelstudios.addons.player3d.service.ModelServiceImpl;
 import pixelstudios.addons.player3d.service.SceneEmbedderImpl;
 import pixelstudios.store.dao.CatalogDao;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -30,8 +30,8 @@ public final class ModelServiceTest {
             eq(new String(back, StandardCharsets.UTF_8), "glTF unit", "packed is gzip in base64");
 
             ModelServiceImpl models = new ModelServiceImpl();
-            eq((long) models.add(U.obj("name", "x", "file", "not/there.glb")).status(), 400L);
-            eq((long) models.add(U.obj("name", "", "file", pixelstudios.store.dao.UserData.relative(glb))).status(), 400L);
+            eq((long) models.add(Util.obj("name", "x", "file", "not/there.glb")).status(), 400L);
+            eq((long) models.add(Util.obj("name", "", "file", pixelstudios.store.dao.UserData.relative(glb))).status(), 400L);
             check(Files.isRegularFile(glb), "a refused form leaves the upload");
             eq((long) models.list().status(), 200L);
 

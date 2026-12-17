@@ -3,10 +3,10 @@ package pixelstudios.web.addons;
 import pixelstudios.config.AddOnFolders;
 import pixelstudios.config.AddOnSwitches;
 import pixelstudios.config.ConfigException;
-import testsupport.helpers.Ctx;
-import testsupport.helpers.Env;
+import testsupport.helpers.TestContext;
+import testsupport.helpers.TestEnvironment;
 import testsupport.helpers.Http;
-import testsupport.helpers.J;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.Text;
 
 import java.nio.file.Path;
@@ -25,7 +25,7 @@ import static testsupport.helpers.Check.eq;
 final class AddonSwitchChecks {
     private AddonSwitchChecks() {}
 
-    static void switches(Ctx ctx) {
+    static void switches(TestContext ctx) {
         levels(ctx.tmp().resolve("switch-addons"));
         environment();
         wholeStudio(ctx);
@@ -79,14 +79,14 @@ final class AddonSwitchChecks {
     }
 
     /** A studio whose user-data/configs/server/server.json turns two add-ons off: it starts, and they're as if missing. */
-    private static void wholeStudio(Ctx ctx) {
+    private static void wholeStudio(TestContext ctx) {
         int port = SideStudio.quietPort();
         Path data = ctx.tmp().resolve("switch-data");
         Text.write(data.resolve("configs").resolve("server").resolve("server.json"),
                 "{\"host\": \"pixelstudios.localhost\", \"addons\": {\"deny\": [\"drawing-desk\", \"publishing-*\"]}}");
-        try (SideStudio s = SideStudio.start(Env.classes(), SideStudio.env(ctx, data, port, Env.ROOT.resolve("user-additional-features")),
+        try (SideStudio s = SideStudio.start(TestEnvironment.classes(), SideStudio.env(ctx, data, port, TestEnvironment.ROOT.resolve("user-additional-features")),
                 ctx.tmp().resolve("switch-server.log"), port, "studio with add-ons turned off")) {
-            J all = s.state().get("addons");
+            JsonValue all = s.state().get("addons");
             Set<String> ids = Support.set(all, "id");
             check(!ids.contains("drawing-desk"), "drawing-desk is turned off", ids);
             check(ids.contains("publishing") && ids.stream().noneMatch(i -> i.startsWith("publishing-")), "publishing stays, its platforms are off", ids);
@@ -107,7 +107,7 @@ final class AddonSwitchChecks {
     private static Set<String> ids(Path dir, List<String> allow, List<String> deny) {
         Set<String> out = new java.util.TreeSet<>();
         for (Path f : AddOnFolders.folders(dir, new AddOnSwitches(allow, deny)))
-            out.add(J.parse(Text.read(f.resolve("addon.json"))).str("id"));
+            out.add(JsonValue.parse(Text.read(f.resolve("addon.json"))).str("id"));
         return out;
     }
 }

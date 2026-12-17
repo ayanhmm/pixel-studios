@@ -8,12 +8,12 @@ import pixelstudios.addons.publishing.api.SignInHealthService;
 import pixelstudios.addons.publishing.api.StatsService;
 import pixelstudios.addons.publishing.channel.Channel;
 import pixelstudios.util.Keys;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import pixelstudios.addons.AddOns;
 import pixelstudios.store.Accounts;
 import pixelstudios.store.Store;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -34,7 +34,7 @@ public final class PublishingRoutes {
         this.signIns = signIns;
     }
 
-    public Resp route(Req q) {
+    public Response route(Request q) {
         List<String> p = q.parts();
         boolean post = q.method().equals("POST");
         // stats: /publish/<platform>/stats (every account), /publish/<platform>/<account>/stats, /reels/<id>/publish/<platform>/<account>/stats
@@ -51,20 +51,20 @@ public final class PublishingRoutes {
         if (q.is("POST", "connections", "check")) {
             if (AddOns.platforms().isEmpty()) return null;
             Map<String, Object> result = signIns.checkAll();
-            return Resp.ok(U.obj(Keys.RESULT, result, Keys.ACCOUNTS, Accounts.allOut()));
+            return Response.ok(Util.obj(Keys.RESULT, result, Keys.ACCOUNTS, Accounts.allOut()));
         }
         if (p.size() >= 3 && p.get(0).equals("accounts") && Channel.of(p.get(1)) != null) return account(q, p.get(1), p.get(2));
         return null;
     }
 
     /** /reels/&lt;id&gt;/publish/&lt;platform&gt;/&lt;account&gt;[/upload|/schedule|/forget]. Under the lock. */
-    private Resp record(Req q, List<String> p) {
+    private Response record(Request q, List<String> p) {
         Map<String, Object> body = q.body();
         Map<String, Object> reel = Store.REELS.get(p.get(1));
-        if (reel == null) return Resp.err(404, "Reel not found");
+        if (reel == null) return Response.err(404, "Reel not found");
         String platform = p.get(3), account = p.get(4), action = p.size() > 5 ? p.get(5) : "";
         if (!q.method().equals("POST") || p.size() > 6) return null;
-        if (Accounts.get(platform, account) == null) return Resp.err(404, "No such " + Accounts.name(platform) + " account.");
+        if (Accounts.get(platform, account) == null) return Response.err(404, "No such " + Accounts.name(platform) + " account.");
         if (action.equals("upload")) return posts.upload(reel, platform, account);
         if (action.equals("schedule")) return schedules.schedule(reel, platform, account, body);
         if (action.equals("forget")) return posts.forget(reel, platform, account);
@@ -72,12 +72,12 @@ public final class PublishingRoutes {
     }
 
     /** /accounts/&lt;platform&gt;/&lt;account&gt;[/test]: rename, test, remove. (Adding and connecting are each platform's own.) */
-    private Resp account(Req q, String platform, String id) {
+    private Response account(Request q, String platform, String id) {
         List<String> p = q.parts();
         if (q.method().equals("POST") && p.size() == 4 && p.get(3).equals("test")) return accounts.test(platform, id);
         if (q.method().equals("DELETE") && p.size() == 3) return accounts.remove(platform, id);
         // rename (no network); a new token or user ID is the platform's own route
-        if (q.method().equals("POST") && p.size() == 3 && !q.body().containsKey(Keys.IG_USER_ID) && !U.truthy(q.body(), PublishingKeys.ACCESS_TOKEN))
+        if (q.method().equals("POST") && p.size() == 3 && !q.body().containsKey(Keys.IG_USER_ID) && !Util.truthy(q.body(), PublishingKeys.ACCESS_TOKEN))
             return accounts.rename(platform, id, q.body());
         return null;
     }

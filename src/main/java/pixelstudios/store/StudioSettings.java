@@ -1,7 +1,7 @@
 package pixelstudios.store;
 
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.List;
 
 /**
@@ -11,7 +11,7 @@ import java.util.List;
 public record StudioSettings(List<Object> watchFolders, long ffmpegThreads, boolean acceptUnknownSource, long autosaveSeconds) {
     public static StudioSettings load() {
         var s = StoreLoader.loadSettings();
-        return new StudioSettings(U.list(s.get(Keys.WATCH_FOLDERS)), (long) U.num(s, Keys.FFMPEG_THREADS),
-                U.truthy(s.getOrDefault(Keys.ACCEPT_UNKNOWN_SOURCE, true)), (long) U.num(s, Keys.AUTOSAVE));
+        return new StudioSettings(Util.list(s.get(Keys.WATCH_FOLDERS)), (long) Util.num(s, Keys.FFMPEG_THREADS),
+                Util.truthy(s.getOrDefault(Keys.ACCEPT_UNKNOWN_SOURCE, true)), (long) Util.num(s, Keys.AUTOSAVE));
     }
 }

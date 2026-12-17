@@ -7,7 +7,7 @@ import pixelstudios.catalog.Images;
 import pixelstudios.templates.TemplateNeeds;
 import pixelstudios.templates.Templates;
 import pixelstudios.config.Config;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -32,15 +32,15 @@ public final class ToProject {
     public static final int MAX_ELEMENTS = 40;   // Components → BG Elements (the page's MAX_COMP_ELEMENTS)
 
     public static String nameOf(Map<String, Object> x, String kind) {
-        String n = U.str(x, Keys.NAME).strip();
-        if (n.isEmpty() && kind.equals("elements")) n = U.str(x, Keys.ELEMENT);
+        String n = Util.str(x, Keys.NAME).strip();
+        if (n.isEmpty() && kind.equals("elements")) n = Util.str(x, Keys.ELEMENT);
         return n;
     }
 
     /** "Name (2)", "Name (3)"… not taken in the project (at most 60 characters). */
     public static String free(List<Object> theirs, String kind, String name) {
         java.util.Set<String> taken = new java.util.HashSet<>();
-        for (Object o : theirs) taken.add(nameOf(U.map(o), kind).toLowerCase(Locale.ROOT));
+        for (Object o : theirs) taken.add(nameOf(Util.map(o), kind).toLowerCase(Locale.ROOT));
         for (int k = 2; ; k++) {
             String tail = " (" + k + ")", n = (name.length() + tail.length() > 60 ? name.substring(0, 60 - tail.length()) : name) + tail;
             if (!taken.contains(n.toLowerCase(Locale.ROOT))) return n;
@@ -51,31 +51,31 @@ public final class ToProject {
     public static boolean swap(Map<String, Object> c, String kind, Map<String, Object> from, Map<String, Object> to) {
         boolean changed = false;
         if (kind.equals("images")) {
-            String a = U.str(from, Keys.ID), b = U.str(to, Keys.ID);
-            Map<String, Object> pics = new LinkedHashMap<>(U.map(c.get(Keys.IMAGES)));
-            if (U.str(pics, Keys.PLACE).equals(a)) { pics.put(Keys.PLACE, b); changed = true; }
+            String a = Util.str(from, Keys.ID), b = Util.str(to, Keys.ID);
+            Map<String, Object> pics = new LinkedHashMap<>(Util.map(c.get(Keys.IMAGES)));
+            if (Util.str(pics, Keys.PLACE).equals(a)) { pics.put(Keys.PLACE, b); changed = true; }
             for (String k : List.of("characters", "things")) {
-                List<Object> l = new ArrayList<>(U.list(pics.get(k)));
+                List<Object> l = new ArrayList<>(Util.list(pics.get(k)));
                 for (int i = 0; i < l.size(); i++) if (a.equals(String.valueOf(l.get(i)))) { l.set(i, b); changed = true; }
                 if (pics.containsKey(k)) pics.put(k, l);
             }
             if (changed) c.put(Keys.IMAGES, pics);
-            List<Object> refs = new ArrayList<>(U.list(c.get(Keys.IMAGE_REFS)));
+            List<Object> refs = new ArrayList<>(Util.list(c.get(Keys.IMAGE_REFS)));
             boolean r = false;
             for (int i = 0; i < refs.size(); i++) if (a.equals(String.valueOf(refs.get(i)))) { refs.set(i, b); r = true; }
             if (r) { c.put(Keys.IMAGE_REFS, refs); changed = true; }
         } else if (kind.equals("videos")) {
-            Map<String, Object> bg = U.map(c.get(Keys.BG));
-            if (U.str(bg, Keys.VIDEO).equals(U.str(from, Keys.ID))) { bg = new LinkedHashMap<>(bg); bg.put(Keys.VIDEO, U.str(to, Keys.ID)); c.put(Keys.BG, bg); changed = true; }
+            Map<String, Object> bg = Util.map(c.get(Keys.BG));
+            if (Util.str(bg, Keys.VIDEO).equals(Util.str(from, Keys.ID))) { bg = new LinkedHashMap<>(bg); bg.put(Keys.VIDEO, Util.str(to, Keys.ID)); c.put(Keys.BG, bg); changed = true; }
         } else {
-            String el = TemplateNeeds.resolveBlock(Templates.ELEMENT, from.get(Keys.ELEMENT)), im = U.str(from, Keys.IMAGE);
-            List<Object> els = new ArrayList<>(U.list(c.get(Keys.ELEMENTS)));
+            String el = TemplateNeeds.resolveBlock(Templates.ELEMENT, from.get(Keys.ELEMENT)), im = Util.str(from, Keys.IMAGE);
+            List<Object> els = new ArrayList<>(Util.list(c.get(Keys.ELEMENTS)));
             for (int i = 0; i < els.size(); i++) {
-                Map<String, Object> e = U.map(els.get(i));
-                if (!TemplateNeeds.resolveBlock(Templates.ELEMENT, e.get(Keys.ELEMENT)).equals(el) || !U.str(e, Keys.IMAGE).equals(im)) continue;
+                Map<String, Object> e = Util.map(els.get(i));
+                if (!TemplateNeeds.resolveBlock(Templates.ELEMENT, e.get(Keys.ELEMENT)).equals(el) || !Util.str(e, Keys.IMAGE).equals(im)) continue;
                 e = new LinkedHashMap<>(e);
                 e.put(Keys.ELEMENT, to.get(Keys.ELEMENT));
-                e.put(Keys.IMAGE, U.str(to, Keys.IMAGE));
+                e.put(Keys.IMAGE, Util.str(to, Keys.IMAGE));
                 els.set(i, e);
                 changed = true;
             }
@@ -86,7 +86,7 @@ public final class ToProject {
 
     /** An image card's own picture, kept in the video's folder, moves to the project's (a Catalog picture stays). */
     public static void movePicture(Map<String, Object> reel, Map<String, Object> p, Map<String, Object> card) throws IOException {
-        Path pic = Images.owned(U.str(card, Keys.IMAGE));
+        Path pic = Images.owned(Util.str(card, Keys.IMAGE));
         if (pic == null || !Files.isRegularFile(pic) || !pic.startsWith(VideoFiles.get().dir(reel).toAbsolutePath().normalize())) return;
         Path dir = new Story.Owner(null, p).dir();
         Files.createDirectories(dir);

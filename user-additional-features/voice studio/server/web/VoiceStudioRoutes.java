@@ -5,8 +5,8 @@ import pixelstudios.addons.voicestudio.api.SfxrService;
 import pixelstudios.addons.voicestudio.api.SoundRecipeService;
 import pixelstudios.addons.voicestudio.api.VoicePresetService;
 import pixelstudios.addons.voicestudio.api.VoiceService;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import java.io.IOException;
 import java.util.List;
 
@@ -48,7 +48,7 @@ public final class VoiceStudioRoutes {
         this.sfxr = new SfxrRoutes(sfxr);
     }
 
-    public Resp route(Req q) {
+    public Response route(Request q) {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("voice-studio")) return null;
         if (p.size() >= 2 && p.get(1).equals("voices")) return voices(q, p);   // (2026-12-08) the owner's own voices
@@ -64,18 +64,18 @@ public final class VoiceStudioRoutes {
                 default -> null;
             };
         } catch (IllegalArgumentException e) {
-            return Resp.err(400, e.getMessage());
+            return Response.err(400, e.getMessage());
         } catch (IOException e) {
-            return Resp.err(502, "The voice studio couldn't do it: " + e.getMessage());
+            return Response.err(502, "The voice studio couldn't do it: " + e.getMessage());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return Resp.err(500, "Interrupted");
+            return Response.err(500, "Interrupted");
         }
     }
 
     /** GET voice-studio/voices; POST voice-studio/voices {id?, name, clean?, voice?} (a new one, or one renamed or
      *  changed: what isn't sent stays); DELETE voice-studio/voices/&lt;id&gt;. Each answers {voices}. */
-    private Resp voices(Req q, List<String> p) {
+    private Response voices(Request q, List<String> p) {
         String m = q.method();
         if (m.equals("GET") && p.size() == 2) return presets.list();
         if (m.equals("DELETE") && p.size() == 3) return presets.remove(p.get(2));

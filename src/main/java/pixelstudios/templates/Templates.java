@@ -9,7 +9,7 @@ import pixelstudios.store.TemplateData;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.store.StoreLoader;
 import pixelstudios.config.Config;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -61,7 +61,7 @@ public final class Templates {
     /** Built-in ones as their files' "order" puts them (it only sorts: it is not part of the block or template). */
     private static List<Map<String, Object>> inOrder(Map<String, Map<String, Object>> read) {
         List<Map<String, Object>> out = new ArrayList<>(read.values());
-        out.sort(Comparator.comparingDouble(x -> U.num(x, "order")));
+        out.sort(Comparator.comparingDouble(x -> Util.num(x, "order")));
         out.forEach(x -> x.remove("order"));
         return out;
     }
@@ -71,7 +71,7 @@ public final class Templates {
         if (loaded) return;
         loaded = true;
         Path app = Config.app().resolve("src/main/resources/templates");
-        kindsFile = StoreFiles.readJson(app.resolve("kinds.json"), U.obj());
+        kindsFile = StoreFiles.readJson(app.resolve("kinds.json"), Util.obj());
         Map<String, Map<String, Object>> blocks = new LinkedHashMap<>(), templates = new LinkedHashMap<>();
         readSet(app, blocks::put, templates::put);
         builtinBlockList = inOrder(blocks);
@@ -83,7 +83,7 @@ public final class Templates {
 
     /** A slot added since the template was made gets its default block (in memory; the file is rewritten when it's saved). */
     static void fillSlots(Map<String, Object> t) {
-        Map<String, Object> slots = new LinkedHashMap<>(U.map(t.get(Keys.SLOTS)));
+        Map<String, Object> slots = new LinkedHashMap<>(Util.map(t.get(Keys.SLOTS)));
         boolean added = false;
         for (Map.Entry<String, String> e : SLOT_DEFAULTS.entrySet()) if (!slots.containsKey(e.getKey())) { slots.put(e.getKey(), e.getValue()); added = true; }
         if (added) t.put(Keys.SLOTS, slots);
@@ -96,17 +96,17 @@ public final class Templates {
     private static Map<String, Object> TAGS = null;
     public static Path tagsPath() { return TemplateDao.tagsFile(); }
     public static synchronized Map<String, Object> tagsMap() {
-        if (TAGS == null) TAGS = new LinkedHashMap<>(StoreFiles.readJson(tagsPath(), U.obj()));
+        if (TAGS == null) TAGS = new LinkedHashMap<>(StoreFiles.readJson(tagsPath(), Util.obj()));
         return TAGS;
     }
-    static List<Object> tagsOf(String id) { return U.list(tagsMap().get(id)); }
-    private static Map<String, Object> withTags(Map<String, Object> x) { if (x != null) x.put(Keys.TAGS, tagsOf(U.str(x, Keys.ID))); return x; }
+    static List<Object> tagsOf(String id) { return Util.list(tagsMap().get(id)); }
+    private static Map<String, Object> withTags(Map<String, Object> x) { if (x != null) x.put(Keys.TAGS, tagsOf(Util.str(x, Keys.ID))); return x; }
 
     static List<Map<String, Object>> builtinBlocks() { load(); return builtinBlockList; }
     static List<Map<String, Object>> builtinTemplates() { load(); return builtinTemplateList; }
 
     public static Map<String, Object> builtinBlock(String id) {
-        for (Map<String, Object> b : builtinBlocks()) if (U.str(b, Keys.ID).equals(id)) return b;
+        for (Map<String, Object> b : builtinBlocks()) if (Util.str(b, Keys.ID).equals(id)) return b;
         return null;
     }
 
@@ -114,28 +114,28 @@ public final class Templates {
     public static Map<String, Object> block(String id) {
         load();
         Map<String, Object> b = builtinBlock(id);
-        if (b != null) { Map<String, Object> o = new LinkedHashMap<>(b); o.put(Keys.BUILTIN, true); o.put(Keys.SETTINGS, AddOnData.withBlockSettings(U.str(b, Keys.KIND), U.str(b, Keys.MOTION), U.maps(b.get(Keys.SETTINGS)))); return o; }   // (with what installed add-ons add to its kind, 2026-12-12)
+        if (b != null) { Map<String, Object> o = new LinkedHashMap<>(b); o.put(Keys.BUILTIN, true); o.put(Keys.SETTINGS, AddOnData.withBlockSettings(Util.str(b, Keys.KIND), Util.str(b, Keys.MOTION), Util.maps(b.get(Keys.SETTINGS)))); return o; }   // (with what installed add-ons add to its kind, 2026-12-12)
         Map<String, Object> mine = TemplateData.MY_BLOCKS.get(id);
         if (mine == null) return null;
-        Map<String, Object> base = builtinBlock(U.str(mine, TemplateKeys.BASE));
+        Map<String, Object> base = builtinBlock(Util.str(mine, TemplateKeys.BASE));
         if (base == null) return null;
         Map<String, Object> o = new LinkedHashMap<>(base);
-        o.put(Keys.ID, id); o.put(Keys.NAME, U.str(mine, Keys.NAME)); o.put(Keys.NOTE, U.str(mine, Keys.NOTE)); o.put(TemplateKeys.BASE, U.str(mine, TemplateKeys.BASE));
-        o.put(Keys.BUILTIN, false); o.put(Keys.CREATED, U.str(mine, Keys.CREATED));
-        Map<String, Object> vals = U.map(mine.get(Keys.VALUES));
+        o.put(Keys.ID, id); o.put(Keys.NAME, Util.str(mine, Keys.NAME)); o.put(Keys.NOTE, Util.str(mine, Keys.NOTE)); o.put(TemplateKeys.BASE, Util.str(mine, TemplateKeys.BASE));
+        o.put(Keys.BUILTIN, false); o.put(Keys.CREATED, Util.str(mine, Keys.CREATED));
+        Map<String, Object> vals = Util.map(mine.get(Keys.VALUES));
         List<Object> settings = new ArrayList<>();
-        for (Object so : AddOnData.withBlockSettings(U.str(base, Keys.KIND), U.str(base, Keys.MOTION), U.maps(base.get(Keys.SETTINGS)))) {
-            Map<String, Object> s = U.map(so), c = new LinkedHashMap<>(s);
-            if (vals.containsKey(U.str(s, Keys.KEY))) c.put(Keys.DEFAULT, vals.get(U.str(s, Keys.KEY)));
+        for (Object so : AddOnData.withBlockSettings(Util.str(base, Keys.KIND), Util.str(base, Keys.MOTION), Util.maps(base.get(Keys.SETTINGS)))) {
+            Map<String, Object> s = Util.map(so), c = new LinkedHashMap<>(s);
+            if (vals.containsKey(Util.str(s, Keys.KEY))) c.put(Keys.DEFAULT, vals.get(Util.str(s, Keys.KEY)));
             settings.add(c);
         }
         o.put(Keys.SETTINGS, settings);
         if (mine.get(Keys.CUSTOM) instanceof Map<?, ?> c) {   // its own movement: what the page draws, and words for a renderer or a model
             o.put(Keys.CUSTOM, c);
-            Map<String, Object> cm = U.map(c);
-            o.put(TemplateKeys.INSTRUCTION, U.str(o, TemplateKeys.INSTRUCTION) + " Also, its own movement on the " + U.str(o, Keys.KIND).replace('_', ' ') + ": CSS keyframes {" + U.str(cm, TemplateKeys.KEYFRAMES)
-                    + "} over " + U.num(cm, Keys.DURATION) + " s" + (U.num(cm, Keys.DELAY) > 0 ? ", starting at " + U.num(cm, Keys.DELAY) + " s" : "")
-                    + ("end".equals(U.str(cm, Keys.AT)) ? ", timed to end with the scene" : "") + (U.truthy(cm, Keys.LOOP) ? ", repeating" : "") + ".");
+            Map<String, Object> cm = Util.map(c);
+            o.put(TemplateKeys.INSTRUCTION, Util.str(o, TemplateKeys.INSTRUCTION) + " Also, its own movement on the " + Util.str(o, Keys.KIND).replace('_', ' ') + ": CSS keyframes {" + Util.str(cm, TemplateKeys.KEYFRAMES)
+                    + "} over " + Util.num(cm, Keys.DURATION) + " s" + (Util.num(cm, Keys.DELAY) > 0 ? ", starting at " + Util.num(cm, Keys.DELAY) + " s" : "")
+                    + ("end".equals(Util.str(cm, Keys.AT)) ? ", timed to end with the scene" : "") + (Util.truthy(cm, Keys.LOOP) ? ", repeating" : "") + ".");
         }
         return o;
     }
@@ -146,9 +146,9 @@ public final class Templates {
         if (v == null) return null;
         if (!CUSTOM_KINDS.contains(kind)) return "A " + kind.replace('_', ' ') + " block can't have a movement of its own.";
         if (!(v instanceof Map)) return "custom must be {keyframes, duration, delay?, easing?, loop?, at?}";
-        Map<String, Object> c = U.map(v);
+        Map<String, Object> c = Util.map(v);
         for (String k : c.keySet()) if (!List.of("keyframes", "duration", "delay", "easing", "loop", "at").contains(k)) return "custom: unknown part '" + k + "'";
-        String kf = U.str(c, TemplateKeys.KEYFRAMES).strip();
+        String kf = Util.str(c, TemplateKeys.KEYFRAMES).strip();
         if (kf.isEmpty() || kf.length() > 3000) return "Write its keyframes (at most 3,000 characters), e.g. from{opacity:0}to{opacity:1}";
         if (!kf.matches("[\\sa-z0-9%,.(){}:;#+\\-]*")) return "Keyframes may use only letters, numbers, % , . ( ) { } : ; # + and -";
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("([a-z-]+)\\s*:").matcher(kf);
@@ -158,27 +158,27 @@ public final class Templates {
         if (open != 0) return "Keyframes: every { needs its }";
         if (!(c.get(Keys.DURATION) instanceof Number d) || d.doubleValue() < 0.1 || d.doubleValue() > 60) return "duration is 0.1 to 60 s";
         if (c.get(Keys.DELAY) != null && (!(c.get(Keys.DELAY) instanceof Number dl) || dl.doubleValue() < 0 || dl.doubleValue() > 60)) return "delay is 0 to 60 s";
-        if (c.get(TemplateKeys.EASING) != null && !List.of("linear", "ease", "ease-in", "ease-out", "ease-in-out").contains(U.str(c, TemplateKeys.EASING))) return "easing is linear, ease, ease-in, ease-out or ease-in-out";
+        if (c.get(TemplateKeys.EASING) != null && !List.of("linear", "ease", "ease-in", "ease-out", "ease-in-out").contains(Util.str(c, TemplateKeys.EASING))) return "easing is linear, ease, ease-in, ease-out or ease-in-out";
         if (c.get(Keys.LOOP) != null && !(c.get(Keys.LOOP) instanceof Boolean)) return "loop is true or false";
-        if (c.get(Keys.AT) != null && !List.of("start", "end").contains(U.str(c, Keys.AT))) return "at is start or end";
+        if (c.get(Keys.AT) != null && !List.of("start", "end").contains(Util.str(c, Keys.AT))) return "at is start or end";
         return null;
     }
 
     static List<Object> allBlocks() {
         load();
         List<Object> out = new ArrayList<>();
-        for (Map<String, Object> b : builtinBlocks()) out.add(withTags(block(U.str(b, Keys.ID))));
+        for (Map<String, Object> b : builtinBlocks()) out.add(withTags(block(Util.str(b, Keys.ID))));
         for (String id : TemplateData.MY_BLOCKS.keySet()) { Map<String, Object> b = block(id); if (b != null) out.add(withTags(b)); }
         return out;
     }
 
     public static Map<String, Object> rawTemplate(String id) {
         load();
-        for (Map<String, Object> t : builtinTemplates()) if (U.str(t, Keys.ID).equals(id)) return t;
+        for (Map<String, Object> t : builtinTemplates()) if (Util.str(t, Keys.ID).equals(id)) return t;
         return TemplateData.MY_TEMPLATES.get(id);
     }
 
-    public static boolean isBuiltinTemplate(String id) { return builtinTemplates().stream().anyMatch(t -> U.str(t, Keys.ID).equals(id)); }
+    public static boolean isBuiltinTemplate(String id) { return builtinTemplates().stream().anyMatch(t -> Util.str(t, Keys.ID).equals(id)); }
 
     /** A template as the page sees it, with what it needs and whose it is. */
     public static Map<String, Object> template(String id) {
@@ -186,18 +186,18 @@ public final class Templates {
         if (t == null) return null;
         Map<String, Object> o = new LinkedHashMap<>(t);
         o.remove(Keys._V); o.remove(Keys._AT);
-        if (!o.containsKey(Keys.SETTINGS)) o.put(Keys.SETTINGS, U.obj());
+        if (!o.containsKey(Keys.SETTINGS)) o.put(Keys.SETTINGS, Util.obj());
         o.put(Keys.BUILTIN, isBuiltinTemplate(id));
         o.put(Keys.NEEDS, TemplateNeeds.needs(t));
-        o.put(Keys.INSTRUCTIONS, (TemplateSpec.specText(TemplateSpec.slotsSpec(t, U.obj(), U.obj())) + "\n" + TemplateElements.elementsText(TemplateElements.elementsSpec(t.get(Keys.ELEMENTS)))).strip());   // what a renderer or a model follows
-        if (U.truthy(t, TemplateKeys.INSTRUCTIONS_OWN)) o.put(Keys.INSTRUCTIONS, U.str(t, TemplateKeys.INSTRUCTIONS_OWN) + "\n\n" + U.str(o, Keys.INSTRUCTIONS));   // the owner's words first
+        o.put(Keys.INSTRUCTIONS, (TemplateSpec.specText(TemplateSpec.slotsSpec(t, Util.obj(), Util.obj())) + "\n" + TemplateElements.elementsText(TemplateElements.elementsSpec(t.get(Keys.ELEMENTS)))).strip());   // what a renderer or a model follows
+        if (Util.truthy(t, TemplateKeys.INSTRUCTIONS_OWN)) o.put(Keys.INSTRUCTIONS, Util.str(t, TemplateKeys.INSTRUCTIONS_OWN) + "\n\n" + Util.str(o, Keys.INSTRUCTIONS));   // the owner's words first
         return o;
     }
 
     public static List<Object> allTemplates() {
         load();
         List<Object> out = new ArrayList<>();
-        for (Map<String, Object> t : builtinTemplates()) out.add(withTags(template(U.str(t, Keys.ID))));
+        for (Map<String, Object> t : builtinTemplates()) out.add(withTags(template(Util.str(t, Keys.ID))));
         for (String id : TemplateData.MY_TEMPLATES.keySet()) out.add(withTags(template(id)));
         return out;
     }
@@ -205,6 +205,6 @@ public final class Templates {
     /** For /state: the kinds of block, every block and every template. */
     public static Map<String, Object> out() {
         load();
-        return U.obj(TemplateKeys.KINDS, kindsFile.get(TemplateKeys.KINDS), Keys.BLOCKS, allBlocks(), Keys.TEMPLATES, allTemplates());
+        return Util.obj(TemplateKeys.KINDS, kindsFile.get(TemplateKeys.KINDS), Keys.BLOCKS, allBlocks(), Keys.TEMPLATES, allTemplates());
     }
 }

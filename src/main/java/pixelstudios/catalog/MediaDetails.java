@@ -5,7 +5,7 @@ import pixelstudios.util.Keys;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.store.Bin;
 import pixelstudios.store.StoreFiles;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +15,7 @@ import java.util.Map;
 /** Tabs, descriptions and edits of media. */
 public final class MediaDetails {
     public static Path tabsPath(String kind) { return CatalogDao.catalogFile(LibraryRigs.TAB_FILES.get(kind)); }
-    public static List<Object> mediaTabs(String kind) { return U.list(U.map(StoreFiles.readJson(tabsPath(kind))).get(Keys.TABS)); }
+    public static List<Object> mediaTabs(String kind) { return Util.list(Util.map(StoreFiles.readJson(tabsPath(kind))).get(Keys.TABS)); }
 
     // ------------------------------------------------------------ details: description, source, aliases
     /** Aliases as given (a list, or text with commas or new lines): trimmed, no repeats (case ignored), at most 30 of at
@@ -23,7 +23,7 @@ public final class MediaDetails {
     static List<Object> aliases(Object v) {
         List<Object> out = new ArrayList<>();
         if (v == null) return out;
-        for (Object o : v instanceof String s ? List.of((Object[]) s.split("[,\\n]")) : U.list(v)) {
+        for (Object o : v instanceof String s ? List.of((Object[]) s.split("[,\\n]")) : Util.list(v)) {
             String t = String.valueOf(o).strip().replaceAll("\\s+", " ");
             if (t.isEmpty() || out.stream().anyMatch(x -> String.valueOf(x).equalsIgnoreCase(t))) continue;
             if (t.length() > 100 || out.size() >= 30) return null;
@@ -34,15 +34,15 @@ public final class MediaDetails {
 
     /** Why the details in body (description, source, aliases) can't be kept, or null. */
     static String detailsError(Map<String, Object> body) {
-        if (body.containsKey(Keys.DESCRIPTION) && U.str(body, Keys.DESCRIPTION).length() > 2000) return "A description is at most 2000 characters.";
-        if (body.containsKey(Keys.SOURCE) && U.str(body, Keys.SOURCE).length() > 120) return "source is at most 120 characters.";
+        if (body.containsKey(Keys.DESCRIPTION) && Util.str(body, Keys.DESCRIPTION).length() > 2000) return "A description is at most 2000 characters.";
+        if (body.containsKey(Keys.SOURCE) && Util.str(body, Keys.SOURCE).length() > 120) return "source is at most 120 characters.";
         if (body.containsKey(Keys.ALIASES) && aliases(body.get(Keys.ALIASES)) == null) return "At most 30 aliases, each at most 100 characters.";
         return null;
     }
 
     static void applyDetails(Map<String, Object> e, Map<String, Object> body) {
-        if (body.containsKey(Keys.DESCRIPTION)) { String d = U.str(body, Keys.DESCRIPTION).strip(); if (d.isEmpty()) e.remove(Keys.DESCRIPTION); else e.put(Keys.DESCRIPTION, d); }
-        if (body.containsKey(Keys.SOURCE) && !U.str(body, Keys.SOURCE).isBlank()) e.put(Keys.SOURCE, U.str(body, Keys.SOURCE).strip());
+        if (body.containsKey(Keys.DESCRIPTION)) { String d = Util.str(body, Keys.DESCRIPTION).strip(); if (d.isEmpty()) e.remove(Keys.DESCRIPTION); else e.put(Keys.DESCRIPTION, d); }
+        if (body.containsKey(Keys.SOURCE) && !Util.str(body, Keys.SOURCE).isBlank()) e.put(Keys.SOURCE, Util.str(body, Keys.SOURCE).strip());
         if (body.containsKey(Keys.ALIASES)) { List<Object> a = aliases(body.get(Keys.ALIASES)); if (a == null || a.isEmpty()) e.remove(Keys.ALIASES); else e.put(Keys.ALIASES, a); }
     }
 
@@ -50,8 +50,8 @@ public final class MediaDetails {
     public static boolean addAlias(Map<String, Object> e, String words) {
         String w = words == null ? "" : words.strip().replaceAll("\\s+", " ");
         if (w.isEmpty() || w.length() > 100) return false;
-        List<Object> a = new ArrayList<>(U.list(e.get(Keys.ALIASES)));
-        if (a.stream().anyMatch(x -> String.valueOf(x).equalsIgnoreCase(w)) || w.equalsIgnoreCase(U.str(e, Keys.NAME))) return false;
+        List<Object> a = new ArrayList<>(Util.list(e.get(Keys.ALIASES)));
+        if (a.stream().anyMatch(x -> String.valueOf(x).equalsIgnoreCase(w)) || w.equalsIgnoreCase(Util.str(e, Keys.NAME))) return false;
         if (a.size() >= 30) a.remove(0);
         a.add(w);
         e.put(Keys.ALIASES, a);
@@ -63,12 +63,12 @@ public final class MediaDetails {
 
     public static void dropSourceTags(Map<String, Map<String, Object>> all, java.util.function.Function<String, Path> path) {
         for (Map<String, Object> e : all.values()) {
-            String t = SOURCE_TAGS.get(U.str(e, Keys.SOURCE));
-            if (t == null || !U.list(e.get(Keys.TAGS)).contains(t)) continue;
-            List<Object> tags = new ArrayList<>(U.list(e.get(Keys.TAGS)));
+            String t = SOURCE_TAGS.get(Util.str(e, Keys.SOURCE));
+            if (t == null || !Util.list(e.get(Keys.TAGS)).contains(t)) continue;
+            List<Object> tags = new ArrayList<>(Util.list(e.get(Keys.TAGS)));
             tags.remove(t);
             e.put(Keys.TAGS, tags);
-            StoreFiles.writeJson(path.apply(U.str(e, Keys.ID)), e);
+            StoreFiles.writeJson(path.apply(Util.str(e, Keys.ID)), e);
         }
     }
 
@@ -79,9 +79,9 @@ public final class MediaDetails {
     public static String editError(Map<String, Object> body) {
         String bad = detailsError(body);
         if (bad != null) return bad;
-        if (body.containsKey(Keys.NAME) && U.str(body, Keys.NAME).strip().length() > MAX_NAME) return "Give it a name of at most " + MAX_NAME + " characters.";
+        if (body.containsKey(Keys.NAME) && Util.str(body, Keys.NAME).strip().length() > MAX_NAME) return "Give it a name of at most " + MAX_NAME + " characters.";
         if (body.containsKey(Keys.TAGS) && tags(body.get(Keys.TAGS)) == null) return TAGS_ERROR;
-        if (body.get(Keys.DRAWN_FACING) != null && !List.of("left", "right", "").contains(U.str(body, Keys.DRAWN_FACING))) return "drawn_facing is left or right (which way the picture is drawn looking; \"\" = not said: right)";
+        if (body.get(Keys.DRAWN_FACING) != null && !List.of("left", "right", "").contains(Util.str(body, Keys.DRAWN_FACING))) return "drawn_facing is left or right (which way the picture is drawn looking; \"\" = not said: right)";
         return null;
     }
 
@@ -89,18 +89,18 @@ public final class MediaDetails {
      *  one is sent and isn't blank, and (withTags) its tags. Nothing is written. */
     public static void applyEdit(Map<String, Object> e, Map<String, Object> body, boolean withTags) {
         applyDetails(e, body);
-        if (body.containsKey(Keys.HIDDEN)) { if (U.truthy(body, Keys.HIDDEN)) e.put(Keys.HIDDEN, true); else e.remove(Keys.HIDDEN); }   // left out of lists and pickers
-        if (body.containsKey(Keys.DRAWN_FACING)) { if (U.truthy(body, Keys.DRAWN_FACING)) e.put(Keys.DRAWN_FACING, U.str(body, Keys.DRAWN_FACING)); else e.remove(Keys.DRAWN_FACING); }   // (2026-12-03) which way it's drawn looking
-        if (body.containsKey(Keys.NAME) && !U.str(body, Keys.NAME).isBlank()) e.put(Keys.NAME, U.str(body, Keys.NAME).strip());
+        if (body.containsKey(Keys.HIDDEN)) { if (Util.truthy(body, Keys.HIDDEN)) e.put(Keys.HIDDEN, true); else e.remove(Keys.HIDDEN); }   // left out of lists and pickers
+        if (body.containsKey(Keys.DRAWN_FACING)) { if (Util.truthy(body, Keys.DRAWN_FACING)) e.put(Keys.DRAWN_FACING, Util.str(body, Keys.DRAWN_FACING)); else e.remove(Keys.DRAWN_FACING); }   // (2026-12-03) which way it's drawn looking
+        if (body.containsKey(Keys.NAME) && !Util.str(body, Keys.NAME).isBlank()) e.put(Keys.NAME, Util.str(body, Keys.NAME).strip());
         if (withTags && body.containsKey(Keys.TAGS)) e.put(Keys.TAGS, tags(body.get(Keys.TAGS)));
     }
 
     /** A Catalog image, audio or video into Recently deleted (to restore or delete for good): off its map, then its files and its .json into the bin. */
     public static void toBin(Consumer<String> remove, String kind, Map<String, Object> e, Path json, Path... files) {
-        remove.accept(U.str(e, Keys.ID));
+        remove.accept(Util.str(e, Keys.ID));
         List<Path> paths = new ArrayList<>(java.util.Arrays.asList(files));
         paths.add(json);
-        Bin.put(kind, U.str(e, Keys.NAME), paths, U.obj(Keys.ID, U.str(e, Keys.ID)));
+        Bin.put(kind, Util.str(e, Keys.NAME), paths, Util.obj(Keys.ID, Util.str(e, Keys.ID)));
     }
 
     /** At most this many tags, each at most MAX_TAG_LEN characters; TAGS_ERROR says so. */
@@ -111,7 +111,7 @@ public final class MediaDetails {
     public static List<Object> tags(Object v) {
         List<Object> out = new ArrayList<>();
         if (v == null) return out;
-        for (Object o : v instanceof String s ? List.of((Object[]) s.split(",")) : U.list(v)) {
+        for (Object o : v instanceof String s ? List.of((Object[]) s.split(",")) : Util.list(v)) {
             String t = String.valueOf(o).strip().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
             if (t.isEmpty() || out.contains(t)) continue;
             if (t.length() > MAX_TAG_LEN || out.size() >= MAX_TAGS) return null;

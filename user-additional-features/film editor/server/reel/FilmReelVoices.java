@@ -1,7 +1,7 @@
 package pixelstudios.addons.filmeditor.reel;
 
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import pixelstudios.util.Probe;
 import pixelstudios.catalog.Brand;
 import pixelstudios.store.Store;
@@ -36,36 +36,36 @@ public final class FilmReelVoices {
         for (int i = 0; i < ready.size() && i < parts.size(); i++) {
             Map<String, Object> c = ready.get(i);
             VideoBuild.Part p = parts.get(i);
-            String cid = U.str(c, Keys.ID);
+            String cid = Util.str(c, Keys.ID);
             double full = p.duration() > 0 ? p.duration() : Math.max(0.1, Probe.duration(p.src())), len = p.length(full);
-            Map<String, Object> v = U.map(c.get(Keys.VOICE)), a = Store.AUDIO.get(U.str(v, Keys.AUDIO));
-            if (a != null) { double t = Math.min(0.15, len / 4); out.add(new Voc(cid + ":v:" + U.str(a, Keys.ID), cid, U.str(a, Keys.ID), t, Math.min(FilmReelDocument.audioLen(a), len - t))); }
-            List<Map<String, Object>> times = U.maps(c.get(Keys.VOICE_TIMES));
-            if (times.isEmpty() && !U.maps(c.get(Keys.VOICE_MORE)).isEmpty()) {   // not timed by the page yet: one after another
+            Map<String, Object> v = Util.map(c.get(Keys.VOICE)), a = Store.AUDIO.get(Util.str(v, Keys.AUDIO));
+            if (a != null) { double t = Math.min(0.15, len / 4); out.add(new Voc(cid + ":v:" + Util.str(a, Keys.ID), cid, Util.str(a, Keys.ID), t, Math.min(FilmReelDocument.audioLen(a), len - t))); }
+            List<Map<String, Object>> times = Util.maps(c.get(Keys.VOICE_TIMES));
+            if (times.isEmpty() && !Util.maps(c.get(Keys.VOICE_MORE)).isEmpty()) {   // not timed by the page yet: one after another
                 times = new ArrayList<>();
-                double end = U.num(v, Keys.DURATION) > 0 ? U.num(v, Keys.DURATION) + 0.15 : 0;
-                for (Map<String, Object> x : U.maps(c.get(Keys.VOICE_MORE))) {
-                    double off = U.num(x, Keys.OFFSET), st = "start".equals(U.str(x, Keys.START)) ? Math.max(0, off) : end + Math.max(0, off);
-                    end = st + U.num(x, Keys.DURATION);
-                    times.add(U.obj(Keys.AUDIO, U.str(x, Keys.AUDIO), Keys.AT, st));
+                double end = Util.num(v, Keys.DURATION) > 0 ? Util.num(v, Keys.DURATION) + 0.15 : 0;
+                for (Map<String, Object> x : Util.maps(c.get(Keys.VOICE_MORE))) {
+                    double off = Util.num(x, Keys.OFFSET), st = "start".equals(Util.str(x, Keys.START)) ? Math.max(0, off) : end + Math.max(0, off);
+                    end = st + Util.num(x, Keys.DURATION);
+                    times.add(Util.obj(Keys.AUDIO, Util.str(x, Keys.AUDIO), Keys.AT, st));
                 }
             }
             int k = 0;
             for (Map<String, Object> x : times) {
-                Map<String, Object> pa = Store.AUDIO.get(U.str(x, Keys.AUDIO));
+                Map<String, Object> pa = Store.AUDIO.get(Util.str(x, Keys.AUDIO));
                 k++;
                 if (pa == null) continue;
-                double t = (U.num(x, Keys.AT) - p.start()) / p.speed();
-                if (t < 0 || t > len - 0.05) { out.add(new Voc(cid + ":m" + k + ":" + U.str(pa, Keys.ID), cid, U.str(pa, Keys.ID), t, FilmReelDocument.audioLen(pa), false)); continue; }   // (owner: show all the voices) listed, not placed
-                out.add(new Voc(cid + ":m" + k + ":" + U.str(pa, Keys.ID), cid, U.str(pa, Keys.ID), t, Math.min(FilmReelDocument.audioLen(pa), len - t)));
+                double t = (Util.num(x, Keys.AT) - p.start()) / p.speed();
+                if (t < 0 || t > len - 0.05) { out.add(new Voc(cid + ":m" + k + ":" + Util.str(pa, Keys.ID), cid, Util.str(pa, Keys.ID), t, FilmReelDocument.audioLen(pa), false)); continue; }   // (owner: show all the voices) listed, not placed
+                out.add(new Voc(cid + ":m" + k + ":" + Util.str(pa, Keys.ID), cid, Util.str(pa, Keys.ID), t, Math.min(FilmReelDocument.audioLen(pa), len - t)));
             }
         }
         return out;
     }
     static Map<String, Object> voiceItem(Voc v, double at, String track, double vol) {
         Map<String, Object> a = Store.AUDIO.get(v.audio());
-        return U.obj(Keys.ID, "it-" + U.hex(4), Keys.TRACK, track, Keys.SRC, U.obj(Keys.AUDIO, v.audio()), Keys.NAME, U.str(a, Keys.NAME), Keys.AT, U.round3(at), FilmEditorKeys.IN, 0.0,
-                FilmEditorKeys.LEN, U.round3(Math.max(0.05, v.len())), Keys.SPEED, 1.0, Keys.VOLUME, vol, Keys.FADE_IN, 0.0, Keys.FADE_OUT, 0.05, Keys.LOOP, false, Keys.ROLE, "voice", FilmEditorKeys.SRC_LEN, U.round3(FilmReelDocument.audioLen(a)));
+        return Util.obj(Keys.ID, "it-" + Util.hex(4), Keys.TRACK, track, Keys.SRC, Util.obj(Keys.AUDIO, v.audio()), Keys.NAME, Util.str(a, Keys.NAME), Keys.AT, Util.round3(at), FilmEditorKeys.IN, 0.0,
+                FilmEditorKeys.LEN, Util.round3(Math.max(0.05, v.len())), Keys.SPEED, 1.0, Keys.VOLUME, vol, Keys.FADE_IN, 0.0, Keys.FADE_OUT, 0.05, Keys.LOOP, false, Keys.ROLE, "voice", FilmEditorKeys.SRC_LEN, Util.round3(FilmReelDocument.audioLen(a)));
     }
     /** (2026-12-08) The voices the video has now that were never in this edit (made, uploaded or added after it was
      *  opened): put in once, where Compile puts them next to their scene's piece, on a voice track free there. An edit
@@ -74,23 +74,23 @@ public final class FilmReelVoices {
         Map<String, Object> project = Records.project(reel);
         List<Map<String, Object>> ready = FilmReelDocument.ready(reel);
         List<VideoBuild.Part> parts = new ArrayList<>();
-        for (Map<String, Object> c : ready) parts.add(new VideoBuild.Part(Config.ud().resolve(U.str(c, Keys.ORIGINAL)), Media.crop(project, reel, c), U.num(c, Keys.DURATION), Brand.effective(project, reel, c), U.map(c.get(Keys.EDIT))));
+        for (Map<String, Object> c : ready) parts.add(new VideoBuild.Part(Config.ud().resolve(Util.str(c, Keys.ORIGINAL)), Media.crop(project, reel, c), Util.num(c, Keys.DURATION), Brand.effective(project, reel, c), Util.map(c.get(Keys.EDIT))));
         List<Voc> vs = voices(ready, parts);
         boolean known = doc.get(FilmEditorKeys.VOICES_SEEN) instanceof List;
         Set<String> seen = new HashSet<>(), onIt = new HashSet<>();
-        for (Object o : U.list(doc.get(FilmEditorKeys.VOICES_SEEN))) seen.add(String.valueOf(o));
-        for (Map<String, Object> it : U.maps(doc.get(Keys.ITEMS))) onIt.add(U.str(U.map(it.get(Keys.SRC)), Keys.AUDIO));
+        for (Object o : Util.list(doc.get(FilmEditorKeys.VOICES_SEEN))) seen.add(String.valueOf(o));
+        for (Map<String, Object> it : Util.maps(doc.get(Keys.ITEMS))) onIt.add(Util.str(Util.map(it.get(Keys.SRC)), Keys.AUDIO));
         double vol = Records.effective(project, reel).get(Keys.VOICE_VOLUME) instanceof Number n ? n.doubleValue() : 100;
         int added = 0;
         for (Voc v : vs) {
             if (!v.fits() || (known ? seen.contains(v.key()) : onIt.contains(v.audio()))) continue;
             Map<String, Object> scene = null;   // its scene's piece on a video track
-            for (Map<String, Object> it : U.maps(doc.get(Keys.ITEMS)))
-                if (v.cid().equals(U.str(U.map(it.get(Keys.SRC)), Keys.SCENE)) && !U.truthy(it, Keys.MISSING) && "video".equals(FilmTracks.kindOf(doc, U.str(it, Keys.TRACK)))) { scene = it; break; }
+            for (Map<String, Object> it : Util.maps(doc.get(Keys.ITEMS)))
+                if (v.cid().equals(Util.str(Util.map(it.get(Keys.SRC)), Keys.SCENE)) && !Util.truthy(it, Keys.MISSING) && "video".equals(FilmTracks.kindOf(doc, Util.str(it, Keys.TRACK)))) { scene = it; break; }
             if (scene == null) continue;
-            double at = U.num(scene, Keys.AT) + (v.t() - U.num(scene, FilmEditorKeys.IN)) / FilmExportJob.speed(scene);
-            if (at < U.num(scene, Keys.AT) - 0.01 || at > U.num(scene, Keys.AT) + U.num(scene, FilmEditorKeys.LEN) - 0.05) continue;   // in a part of the scene that's trimmed off
-            U.list(doc.get(Keys.ITEMS)).add(voiceItem(v, at, voiceTrack(doc), vol));
+            double at = Util.num(scene, Keys.AT) + (v.t() - Util.num(scene, FilmEditorKeys.IN)) / FilmExportJob.speed(scene);
+            if (at < Util.num(scene, Keys.AT) - 0.01 || at > Util.num(scene, Keys.AT) + Util.num(scene, FilmEditorKeys.LEN) - 0.05) continue;   // in a part of the scene that's trimmed off
+            Util.list(doc.get(Keys.ITEMS)).add(voiceItem(v, at, voiceTrack(doc), vol));
             added++;
         }
         List<Object> all = new ArrayList<>();
@@ -101,15 +101,15 @@ public final class FilmReelVoices {
     /** The first sound track that holds voices (else named Voices…), else the first sound track. */
     static String voiceTrack(Map<String, Object> doc) {
         String first = null;
-        for (Map<String, Object> t : U.maps(doc.get(Keys.TRACKS))) {
-            if (!"audio".equals(U.str(t, Keys.KIND))) continue;
-            if (first == null) first = U.str(t, Keys.ID);
-            for (Map<String, Object> it : U.maps(doc.get(Keys.ITEMS))) if (U.str(it, Keys.TRACK).equals(U.str(t, Keys.ID)) && "voice".equals(U.str(it, Keys.ROLE))) return U.str(t, Keys.ID);
-            if (U.str(t, Keys.NAME).toLowerCase(Locale.ROOT).startsWith("voice")) return U.str(t, Keys.ID);
+        for (Map<String, Object> t : Util.maps(doc.get(Keys.TRACKS))) {
+            if (!"audio".equals(Util.str(t, Keys.KIND))) continue;
+            if (first == null) first = Util.str(t, Keys.ID);
+            for (Map<String, Object> it : Util.maps(doc.get(Keys.ITEMS))) if (Util.str(it, Keys.TRACK).equals(Util.str(t, Keys.ID)) && "voice".equals(Util.str(it, Keys.ROLE))) return Util.str(t, Keys.ID);
+            if (Util.str(t, Keys.NAME).toLowerCase(Locale.ROOT).startsWith("voice")) return Util.str(t, Keys.ID);
         }
         if (first != null) return first;
         Map<String, Object> t = FilmTracks.track(FilmTracks.newTrackId(doc, "audio"), "audio", "Voices");
-        U.list(doc.get(Keys.TRACKS)).add(t);
-        return U.str(t, Keys.ID);
+        Util.list(doc.get(Keys.TRACKS)).add(t);
+        return Util.str(t, Keys.ID);
     }
 }

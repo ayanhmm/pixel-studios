@@ -1,6 +1,6 @@
 package pixelstudios.connections.api;
 
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Map;
@@ -9,20 +9,20 @@ import java.util.Map;
 public interface SiteExtrasService {
     /** Asks an open API its Test address and keeps what came back. Runs outside the lock, which it takes only to
      *  read the site and to save the result. */
-    Resp test(String sid);
+    Response test(String sid);
 
     /** {count, per}, or {reset: true}. */
-    Resp saveLimit(String sid, Map<String, Object> body);
+    Response saveLimit(String sid, Map<String, Object> body);
 
     /** {add: 1 | -1}, or {set: n}. */
-    Resp saveUsage(String sid, Map<String, Object> body);
+    Response saveUsage(String sid, Map<String, Object> body);
 
     /** The owner's own icon: a raw picture, with the name it came with. */
-    Resp saveIcon(String sid, Path upload, String filename) throws IOException;
+    Response saveIcon(String sid, Path upload, String filename) throws IOException;
 
     /** Back to its logo. */
-    Resp removeIcon(String sid) throws IOException;
+    Response removeIcon(String sid) throws IOException;
 
     /** For a method that does nothing to these: 404 when there's no such site, else null. */
-    Resp unanswered(String sid);
+    Response unanswered(String sid);
 }

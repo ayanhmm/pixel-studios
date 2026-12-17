@@ -3,7 +3,7 @@ package pixelstudios.catalog;
 import pixelstudios.store.Records;
 import pixelstudios.store.Store;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -22,9 +22,9 @@ public final class CardNames {
         String want = name == null ? "" : name.strip().toLowerCase(Locale.ROOT);
         List<Map<String, Object>> own = new ArrayList<>(), common = new ArrayList<>();
         if (reel == null || want.isEmpty()) return own;
-        for (Map<String, Object> c : U.maps(reel.get(Keys.IMAGES))) if (U.str(c, Keys.NAME).strip().toLowerCase(Locale.ROOT).equals(want)) own.add(c);
+        for (Map<String, Object> c : Util.maps(reel.get(Keys.IMAGES))) if (Util.str(c, Keys.NAME).strip().toLowerCase(Locale.ROOT).equals(want)) own.add(c);
         Map<String, Object> project = Records.project(reel);
-        if (project != null) for (Map<String, Object> c : U.maps(project.get(Keys.IMAGES))) if (U.str(c, Keys.NAME).strip().toLowerCase(Locale.ROOT).equals(want)) common.add(c);
+        if (project != null) for (Map<String, Object> c : Util.maps(project.get(Keys.IMAGES))) if (Util.str(c, Keys.NAME).strip().toLowerCase(Locale.ROOT).equals(want)) common.add(c);
         return own.isEmpty() ? common : own;
     }
 
@@ -33,11 +33,11 @@ public final class CardNames {
         List<Map<String, Object>> hit = named(reel, id);
         Map<String, Object> img;
         synchronized (Store.LOCK) { img = Store.IMAGES.get(id); }
-        if (hit.isEmpty() && img != null) hit = named(reel, U.str(img, Keys.NAME));
+        if (hit.isEmpty() && img != null) hit = named(reel, Util.str(img, Keys.NAME));
         if (hit.isEmpty()) return "";
         List<String> ids = new ArrayList<>();
-        for (Map<String, Object> c : hit) ids.add(U.str(c, Keys.ID));
-        return hit.size() == 1 ? " Use " + ids.get(0) + " (the video's card “" + U.str(hit.get(0), Keys.NAME) + "”): scenes name cards by id."
+        for (Map<String, Object> c : hit) ids.add(Util.str(c, Keys.ID));
+        return hit.size() == 1 ? " Use " + ids.get(0) + " (the video's card “" + Util.str(hit.get(0), Keys.NAME) + "”): scenes name cards by id."
                 : " Several cards have that name (" + String.join(", ", ids) + "): use one of those ids.";
     }
 
@@ -45,7 +45,7 @@ public final class CardNames {
      *  is shared by several cards, else null. Ids, Catalog ids and unknown names are left for the usual check. */
     public static String mapNames(Map<String, Object> reel, Object images) {
         if (reel == null || !(images instanceof Map<?, ?>)) return null;
-        Map<String, Object> m = U.map(images);
+        Map<String, Object> m = Util.map(images);
         if (m.get(Keys.PLACE) instanceof String p && !p.isEmpty()) {
             String r = mapOne(reel, p);
             if (r != null && r.startsWith("!")) return r.substring(1);
@@ -68,10 +68,10 @@ public final class CardNames {
     private static String mapOne(Map<String, Object> reel, String s) {
         if (Cards.ownPicture(reel, s)) return null;
         List<Map<String, Object>> hit = named(reel, s);
-        if (hit.size() == 1) return U.str(hit.get(0), Keys.ID);
+        if (hit.size() == 1) return Util.str(hit.get(0), Keys.ID);
         if (hit.size() > 1) {
             List<String> ids = new ArrayList<>();
-            for (Map<String, Object> c : hit) ids.add(U.str(c, Keys.ID));
+            for (Map<String, Object> c : hit) ids.add(Util.str(c, Keys.ID));
             return "!Images: '" + s + "' is the name of several cards (" + String.join(", ", ids) + "): use one of those ids.";
         }
         return null;

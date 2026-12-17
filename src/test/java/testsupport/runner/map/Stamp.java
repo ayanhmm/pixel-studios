@@ -1,7 +1,7 @@
 package testsupport.runner.map;
 
-import testsupport.helpers.Env;
-import testsupport.helpers.J;
+import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.Text;
 
 import java.nio.file.Path;
@@ -17,11 +17,11 @@ import java.util.Set;
 public final class Stamp {
     private Stamp() {}
 
-    private static final Path FILE = Env.ROOT.resolve("build/test-stamp.json");
+    private static final Path FILE = TestEnvironment.ROOT.resolve("build/test-stamp.json");
     /** Mostly the mapped groups, the whole suite once in a while (owner, 2026-12-09). */
     private static final int DAYS = 7, RUNS = 10;
 
-    public static J read() {
+    public static JsonValue read() {
         try {
             return Text.json(FILE);
         } catch (AssertionError | IllegalArgumentException none) {
@@ -30,9 +30,9 @@ public final class Stamp {
     }
 
     /** Hashes of these files (and their Java methods), on top of an older stamp. */
-    public static J make(List<String> paths, J old) {
-        J st = old != null ? old.copy() : J.obj("files", J.obj(), "java", J.obj());
-        J files = st.get("files").copy(), java = st.get("java").copy();
+    public static JsonValue make(List<String> paths, JsonValue old) {
+        JsonValue st = old != null ? old.copy() : JsonValue.obj("files", JsonValue.obj(), "java", JsonValue.obj());
+        JsonValue files = st.get("files").copy(), java = st.get("java").copy();
         for (String p : paths) {
             if (AppFiles.there(p)) {
                 files.put(p, AppFiles.hash(p));
@@ -46,9 +46,9 @@ public final class Stamp {
     }
 
     /** Keep the stamp, with when the whole suite last passed and how many --changed runs since. */
-    public static void save(J st, boolean wasFull, boolean counted) {
-        J old = read();
-        J before = old == null ? J.obj() : old;
+    public static void save(JsonValue st, boolean wasFull, boolean counted) {
+        JsonValue old = read();
+        JsonValue before = old == null ? JsonValue.obj() : old;
         st.put("last_full", wasFull ? (Object) (System.currentTimeMillis() / 1000.0) : before.opt("last_full"));
         long runs = before.opt("changed_runs").isNull() ? 0 : before.num("changed_runs");
         st.put("changed_runs", wasFull ? 0 : runs + (counted ? 1 : 0));
@@ -56,7 +56,7 @@ public final class Stamp {
     }
 
     /** Why the whole suite is due (null when it isn't). */
-    public static String fullDue(J stamp) {
+    public static String fullDue(JsonValue stamp) {
         if (!stamp.truthy("last_full")) return "no full pass on record yet";
         double days = (System.currentTimeMillis() / 1000.0 - stamp.dbl("last_full")) / 86400;
         long runs = stamp.opt("changed_runs").isNull() ? 0 : stamp.num("changed_runs");
@@ -66,9 +66,9 @@ public final class Stamp {
     }
 
     /** Files added, changed or deleted since the stamp. */
-    public static List<String> changedSince(J stamp) {
+    public static List<String> changedSince(JsonValue stamp) {
         List<String> now = AppFiles.tracked();
-        J files = stamp.get("files");
+        JsonValue files = stamp.get("files");
         List<String> out = new ArrayList<>(now.stream().filter(p -> !files.opt(p).is(AppFiles.hash(p))).toList());
         Set<String> there = Set.copyOf(now);
         for (String p : files.keys()) if (!there.contains(p)) out.add(p);

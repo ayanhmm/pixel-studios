@@ -31,9 +31,12 @@ import pixelstudios.store.dao.DaoPathsTest;
 import pixelstudios.util.ImageToolTest;
 import pixelstudios.util.JsonStreamTest;
 import pixelstudios.util.NetTest;
+import pixelstudios.util.LogTest;
+import pixelstudios.util.LazyTest;
+import pixelstudios.http.RoutesTest;
 import pixelstudios.videos.validation.ProgressReportValidatorTest;
 import pixelstudios.web.FileServingTest;
-import testsupport.helpers.Ctx;
+import testsupport.helpers.TestContext;
 import testsupport.helpers.Group;
 
 import java.io.IOException;
@@ -50,7 +53,7 @@ public final class UnitGroups {
         groups.put("unit", UnitGroups::unit);
     }
 
-    static void unit(Ctx ctx) throws Exception {
+    static void unit(TestContext ctx) throws Exception {
         Path before = Config.ud(), data = Files.createTempDirectory(ctx.tmp(), "unit-");
         Config.useData(data.toRealPath());
         FeatureWiring.files();
@@ -66,6 +69,9 @@ public final class UnitGroups {
             ModelRunnerTest.run();
             ImageToolTest.run(ctx.tmp());
             NetTest.run();
+            LogTest.run();
+            LazyTest.run();
+            RoutesTest.run();
             JsonStreamTest.run();
             LipSyncTest.run();
             AutopilotUnitTests.run();

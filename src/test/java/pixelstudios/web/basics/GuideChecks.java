@@ -1,6 +1,6 @@
 package pixelstudios.web.basics;
 
-import testsupport.helpers.Env;
+import testsupport.helpers.TestEnvironment;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -29,7 +29,7 @@ final class GuideChecks {
     static void run(String joined) throws IOException {
         List<String> problems = new ArrayList<>();
         // the parts the help pages show, by the start of their heading
-        Matcher s = SECTION.matcher(Files.readString(Env.ROOT.resolve("static/js/pages/guides.js")));
+        Matcher s = SECTION.matcher(Files.readString(TestEnvironment.ROOT.resolve("static/js/pages/guides.js")));
         int named = 0;
         while (s.find()) {
             Matcher q = QUOTED.matcher(s.group(1));
@@ -42,8 +42,8 @@ final class GuideChecks {
         }
         if (named < 10) problems.add("only " + named + " parts named in guides.js: the check can't read it");
         // links and pictures of the files
-        List<Path> files = new ArrayList<>(List.of(Env.ROOT.resolve("README.md")));
-        try (Stream<Path> s2 = Files.list(Env.ROOT.resolve("docs/guide"))) { s2.filter(p -> p.toString().endsWith(".md")).sorted().forEach(files::add); }
+        List<Path> files = new ArrayList<>(List.of(TestEnvironment.ROOT.resolve("README.md")));
+        try (Stream<Path> s2 = Files.list(TestEnvironment.ROOT.resolve("docs/guide"))) { s2.filter(p -> p.toString().endsWith(".md")).sorted().forEach(files::add); }
         for (Path f : files) {
             boolean fence = false;
             int n = 0;
@@ -55,7 +55,7 @@ final class GuideChecks {
                 while (m.find()) {
                     String url = m.group(1);
                     if (url.matches("(?i)(https?|mailto):.*")) continue;
-                    String at = Env.ROOT.relativize(f) + ":" + n + " " + url;
+                    String at = TestEnvironment.ROOT.relativize(f) + ":" + n + " " + url;
                     int hash = url.indexOf('#');
                     String file = hash < 0 ? url : url.substring(0, hash), anchor = hash < 0 ? "" : url.substring(hash + 1);
                     Path target = file.isEmpty() ? f : f.getParent().resolve(file).normalize();

@@ -1,7 +1,7 @@
 package pixelstudios.addons;
 
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import pixelstudios.config.Config;
 import pixelstudios.config.AddOnFolders;
 import java.util.Map;
@@ -108,7 +108,7 @@ public final class AddOnData {
     /** The same for one block: those its motion (a block's "motion") isn't skipped for. */
     public static List<Map<String, Object>> blockSettings(String kind, String motion) {
         List<Map<String, Object>> out = new ArrayList<>();
-        for (Map<String, Object> s : blockSettings(kind)) if (!U.list(s.get(Keys.SKIP_MOTIONS)).contains(motion)) out.add(s);
+        for (Map<String, Object> s : blockSettings(kind)) if (!Util.list(s.get(Keys.SKIP_MOTIONS)).contains(motion)) out.add(s);
         return out;
     }
     /** Whether an installed add-on adds this setting to some kind of block. */
@@ -117,8 +117,8 @@ public final class AddOnData {
     public static List<Object> withBlockSettings(String kind, String motion, List<Map<String, Object>> own) {
         List<Object> out = new ArrayList<>(own);
         java.util.Set<String> keys = new java.util.HashSet<>();
-        for (Map<String, Object> s : own) keys.add(U.str(s, Keys.KEY));
-        for (Map<String, Object> s : blockSettings(kind, motion)) if (!keys.contains(U.str(s, Keys.KEY))) out.add(s);
+        for (Map<String, Object> s : own) keys.add(Util.str(s, Keys.KEY));
+        for (Map<String, Object> s : blockSettings(kind, motion)) if (!keys.contains(Util.str(s, Keys.KEY))) out.add(s);
         return out;
     }
     /** (code review 2026-12-15 #4) A value of an add-on's setting that no installed add-on knows is kept unchecked, but only
@@ -144,12 +144,12 @@ public final class AddOnData {
         ons.sort(java.util.Comparator.comparingDouble(a -> a.manifest().get(Keys.ORDER) instanceof Number n ? n.doubleValue() : 1000));   // its "order", else as loaded
         for (AddOns.AddOn a : ons) {
             if (a.problem() != null) continue;
-            for (Map.Entry<String, Object> kinds : U.map(a.manifest().get(Keys.BLOCK_SETTINGS)).entrySet()) {
+            for (Map.Entry<String, Object> kinds : Util.map(a.manifest().get(Keys.BLOCK_SETTINGS)).entrySet()) {
                 List<Map<String, Object>> list = byKind.computeIfAbsent(kinds.getKey(), k -> new ArrayList<>());
-                for (Map<String, Object> s : U.maps(kinds.getValue())) {
-                    String key = U.str(s, Keys.KEY);
+                for (Map<String, Object> s : Util.maps(kinds.getValue())) {
+                    String key = Util.str(s, Keys.KEY);
                     keys.add(key);
-                    if (!key.matches(SETTING_PREFIX + "[a-z0-9_]{1,40}") || !List.of("number", "colour", "select").contains(U.str(s, Keys.TYPE)) || list.stream().anyMatch(x -> U.str(x, Keys.KEY).equals(key))) continue;
+                    if (!key.matches(SETTING_PREFIX + "[a-z0-9_]{1,40}") || !List.of("number", "colour", "select").contains(Util.str(s, Keys.TYPE)) || list.stream().anyMatch(x -> Util.str(x, Keys.KEY).equals(key))) continue;
                     Map<String, Object> copy = new LinkedHashMap<>(s);
                     copy.put(Keys.ADDON, a.name());
                     list.add(java.util.Collections.unmodifiableMap(copy));
@@ -166,9 +166,9 @@ public final class AddOnData {
         List<Object> out = new ArrayList<>();
         for (AddOns.AddOn a : AddOns.ON.values()) {
             List<Object> scripts = new ArrayList<>(), styles = new ArrayList<>();
-            for (Object s : U.list(a.manifest().get(Keys.SCRIPTS))) scripts.add("/addons/" + a.id() + "/" + s);
-            for (Object s : U.list(a.manifest().get(Keys.STYLES))) styles.add("/addons/" + a.id() + "/" + s);
-            Map<String, Object> o = U.obj(Keys.ID, a.id(), Keys.NAME, a.name(), Keys.FOLDER, AddOnFolders.dir().relativize(a.folder()).toString(), Keys.WHAT, U.str(a.manifest(), Keys.WHAT), Keys.SCRIPTS, scripts, Keys.STYLES, styles);
+            for (Object s : Util.list(a.manifest().get(Keys.SCRIPTS))) scripts.add("/addons/" + a.id() + "/" + s);
+            for (Object s : Util.list(a.manifest().get(Keys.STYLES))) styles.add("/addons/" + a.id() + "/" + s);
+            Map<String, Object> o = Util.obj(Keys.ID, a.id(), Keys.NAME, a.name(), Keys.FOLDER, AddOnFolders.dir().relativize(a.folder()).toString(), Keys.WHAT, Util.str(a.manifest(), Keys.WHAT), Keys.SCRIPTS, scripts, Keys.STYLES, styles);
             if (a.manifest().get(Keys.BLOCK_SETTINGS) instanceof Map<?, ?> bs && !bs.isEmpty()) o.put(Keys.BLOCK_SETTINGS, bs);   // (what it adds to blocks: agents read it here)
             if (a.problem() != null) o.put(Keys.PROBLEM, a.problem());
             out.add(o);

@@ -7,8 +7,8 @@ import pixelstudios.addons.localmodels.service.ModelRunner;
 import pixelstudios.addons.localmodels.service.ModelTests;
 import pixelstudios.addons.localmodels.web.LocalModelRoutes;
 import pixelstudios.config.Config;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import pixelstudios.store.Store;
 import java.io.IOException;
 import java.net.http.HttpResponse;
@@ -29,7 +29,7 @@ public final class LocalModelsAddOn implements AddOns.Server, AddOns.ModelHost {
 
     public LocalModelsAddOn() {}
 
-    @Override public Resp route(Req q) { return routes.route(q); }
+    @Override public Response route(Request q) { return routes.route(q); }
 
     /** At start: the saved entries, and the watch that stops idle hosts (not for one tool on its own, as before). */
     @Override public void start() {

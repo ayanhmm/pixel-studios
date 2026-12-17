@@ -29,7 +29,7 @@ public final class Json {
     public static Map<String, Object> parseObject(String s) {
         Object v = parse(s);
         if (!(v instanceof Map)) throw new IllegalArgumentException("Expected a JSON object");
-        return U.map(v);
+        return Util.map(v);
     }
 
     private static final class Parser {
@@ -156,7 +156,7 @@ public final class Json {
     // ------------------------------------------------------------ writing
     /** A deep copy (maps, lists and values), through its text. */
     public static Map<String, Object> copy(Map<String, Object> v) {
-        return v == null ? null : parse(write(v)) instanceof Map<?, ?> m ? U.map(m) : null;
+        return v == null ? null : parse(write(v)) instanceof Map<?, ?> m ? Util.map(m) : null;
     }
 
     public static String write(Object v) {

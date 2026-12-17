@@ -1,7 +1,7 @@
 package pixelstudios.catalog;
 
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.List;
 import java.util.Map;
 
@@ -19,17 +19,17 @@ public final class CatalogFill {
 
     /** The item's name as a card's name (at most 60 characters); "" when it has none. */
     public static String name(Map<String, Object> item) {
-        return cut(U.str(item, Keys.NAME).strip(), NAME_MAX);
+        return cut(Util.str(item, Keys.NAME).strip(), NAME_MAX);
     }
 
     /** The item's description as a card's notes (at most 1000 characters); "" when it has none. */
     public static String notes(Map<String, Object> item) {
-        return cut(U.str(item, Keys.DESCRIPTION).strip(), NOTES_MAX);
+        return cut(Util.str(item, Keys.DESCRIPTION).strip(), NOTES_MAX);
     }
 
     /** Whether a picture's tags say what kind of card it is (character, place or thing, or a word for one). */
     public static boolean knowsKind(Map<String, Object> image) {
-        return !tagKind(image).isEmpty() || !U.list(image.get(Keys.RIG)).isEmpty();
+        return !tagKind(image).isEmpty() || !Util.list(image.get(Keys.RIG)).isEmpty();
     }
 
     /** character, place or thing, from a picture's tags (the three words first, then words that mean one of them); a rigged
@@ -37,11 +37,11 @@ public final class CatalogFill {
     public static String kind(Map<String, Object> image) {
         String k = tagKind(image);
         if (!k.isEmpty()) return k;
-        return U.list(image.get(Keys.RIG)).isEmpty() ? "thing" : "character";
+        return Util.list(image.get(Keys.RIG)).isEmpty() ? "thing" : "character";
     }
 
     private static String tagKind(Map<String, Object> image) {
-        List<String> tags = U.list(image.get(Keys.TAGS)).stream().map(o -> String.valueOf(o).toLowerCase()).toList();
+        List<String> tags = Util.list(image.get(Keys.TAGS)).stream().map(o -> String.valueOf(o).toLowerCase()).toList();
         for (String k : Story.KINDS) if (tags.contains(k)) return k;
         if (tags.stream().anyMatch(CHARACTER::contains)) return "character";
         if (tags.stream().anyMatch(PLACE::contains)) return "place";

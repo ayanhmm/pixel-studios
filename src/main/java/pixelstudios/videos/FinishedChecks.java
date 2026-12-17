@@ -1,5 +1,6 @@
 package pixelstudios.videos;
 
+import pixelstudios.util.Log;
 import pixelstudios.util.Keys;
 import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.store.dao.VideoDao;
@@ -8,7 +9,7 @@ import pixelstudios.store.Store;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.util.Json;
 import pixelstudios.util.Probe;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -39,7 +40,7 @@ public final class FinishedChecks {
 
     /** The video's own setting, else its project's, else off: big features are opt-in. */
     public static boolean on(Map<String, Object> reel) {
-        return "on".equals(U.str(Records.effective(Records.project(reel), reel), Keys.VIDEO_CHECKS));
+        return "on".equals(Util.str(Records.effective(Records.project(reel), reel), Keys.VIDEO_CHECKS));
     }
 
     /** Builder, as a compiled video takes the old one's place (under the lock): keeps each scene's time in it and the sound
@@ -47,34 +48,34 @@ public final class FinishedChecks {
     static void afterBuild(Map<String, Object> reel, Builder.Plan plan, double[] ends) {
         List<Object> scenes = new ArrayList<>();
         for (int k = 0; k < ends.length && k < plan.clips().size(); k++)
-            scenes.add(U.obj(Keys.ID, plan.clips().get(k), Keys.START, k == 0 ? 0.0 : ends[k - 1], Keys.END, ends[k]));
+            scenes.add(Util.obj(Keys.ID, plan.clips().get(k), Keys.START, k == 0 ? 0.0 : ends[k - 1], Keys.END, ends[k]));
         Path dir = VideoDao.dir(reel);
         try {
-            StoreFiles.writeFileNow(dir.resolve(PLAN), Json.pretty(U.obj(Keys.BUILT, U.str(reel, Keys.FINAL_BUILT), Keys.SCENES, scenes, Keys.AUDIO, plan.sound())));
+            StoreFiles.writeFileNow(dir.resolve(PLAN), Json.pretty(Util.obj(Keys.BUILT, Util.str(reel, Keys.FINAL_BUILT), Keys.SCENES, scenes, Keys.AUDIO, plan.sound())));
             Files.deleteIfExists(dir.resolve(RESULT));   // the last video's findings go with it
-        } catch (IOException e) { System.err.println("Finished-video checks: " + e.getMessage()); }
-        if (on(reel)) { String rid = U.str(reel, Keys.ID); U.daemon(() -> run(rid)); }
+        } catch (IOException e) { Log.warn("Finished-video checks: " + e.getMessage()); }
+        if (on(reel)) { String rid = Util.str(reel, Keys.ID); Util.daemon(() -> run(rid)); }
     }
 
     /** What was found for the compiled video now: {state: none | running | done | failed, built, stale, findings, measured}. Under the lock. */
     public static Map<String, Object> get(Map<String, Object> reel) {
-        String rid = U.str(reel, Keys.ID), built = U.str(reel, Keys.FINAL_BUILT);
-        if (RUNNING.contains(rid)) return U.obj(Keys.STATE, "running", Keys.BUILT, built);
-        Map<String, Object> r = U.truthy(reel, Keys.FINAL) ? StoreFiles.readJson(VideoDao.dir(reel).resolve(RESULT)) : null;
-        if (r == null) return U.obj(Keys.STATE, "none", Keys.BUILT, built, Keys.ON, on(reel));
+        String rid = Util.str(reel, Keys.ID), built = Util.str(reel, Keys.FINAL_BUILT);
+        if (RUNNING.contains(rid)) return Util.obj(Keys.STATE, "running", Keys.BUILT, built);
+        Map<String, Object> r = Util.truthy(reel, Keys.FINAL) ? StoreFiles.readJson(VideoDao.dir(reel).resolve(RESULT)) : null;
+        if (r == null) return Util.obj(Keys.STATE, "none", Keys.BUILT, built, Keys.ON, on(reel));
         Map<String, Object> out = new LinkedHashMap<>(r);
-        out.put(Keys.STALE, !U.str(r, Keys.BUILT).equals(built) || U.truthy(reel, Keys.FINAL_STALE));
+        out.put(Keys.STALE, !Util.str(r, Keys.BUILT).equals(built) || Util.truthy(reel, Keys.FINAL_STALE));
         out.put(Keys.ON, on(reel));
         Map<String, Object> plan = StoreFiles.readJson(VideoDao.dir(reel).resolve(PLAN));   // each scene's time, for pictures of it (Auto-pilot)
-        if (plan != null && U.str(plan, Keys.BUILT).equals(built)) out.put(Keys.SCENES, plan.get(Keys.SCENES));
+        if (plan != null && Util.str(plan, Keys.BUILT).equals(built)) out.put(Keys.SCENES, plan.get(Keys.SCENES));
         return out;
     }
 
     /** Why the compiled video can't be checked now, or null. Under the lock. */
     public static String why(Map<String, Object> reel) {
-        if (!U.truthy(reel, Keys.FINAL)) return "The video isn't compiled yet: Compile it first.";
-        if (RUNNING.contains(U.str(reel, Keys.ID))) return null;
-        return Builds.current.equals(U.str(reel, Keys.ID)) ? "It's being compiled: the checks run when it's done." : null;
+        if (!Util.truthy(reel, Keys.FINAL)) return "The video isn't compiled yet: Compile it first.";
+        if (RUNNING.contains(Util.str(reel, Keys.ID))) return null;
+        return Builds.current.equals(Util.str(reel, Keys.ID)) ? "It's being compiled: the checks run when it's done." : null;
     }
 
     /** Measures the compiled video and keeps what it found (outside the lock: ffmpeg reads the whole video). Returns the result. */
@@ -86,23 +87,23 @@ public final class FinishedChecks {
                 String built;
                 synchronized (Store.LOCK) {
                     Map<String, Object> reel = Store.REELS.get(rid);
-                    if (reel == null || !U.truthy(reel, Keys.FINAL)) return null;
-                    dir = VideoDao.dir(reel); fin = dir.resolve("final.mp4"); built = U.str(reel, Keys.FINAL_BUILT);
+                    if (reel == null || !Util.truthy(reel, Keys.FINAL)) return null;
+                    dir = VideoDao.dir(reel); fin = dir.resolve("final.mp4"); built = Util.str(reel, Keys.FINAL_BUILT);
                 }
                 Map<String, Object> plan = StoreFiles.readJson(dir.resolve(PLAN)), result;
-                if (plan == null || !U.str(plan, Keys.BUILT).equals(built)) plan = U.obj(Keys.SCENES, List.of());   // compiled before the studio kept its plan: whole-video checks only
+                if (plan == null || !Util.str(plan, Keys.BUILT).equals(built)) plan = Util.obj(Keys.SCENES, List.of());   // compiled before the studio kept its plan: whole-video checks only
                 try {
                     List<Map<String, Object>> found = new ArrayList<>();
                     Map<String, Object> measured = FinishedMeasure.measure(fin, plan, found);
-                    result = U.obj(Keys.STATE, "done", Keys.BUILT, built, VideoKeys.CHECKED, U.stamp(), VideoKeys.FINDINGS, found, VideoKeys.MEASURED, measured);
+                    result = Util.obj(Keys.STATE, "done", Keys.BUILT, built, VideoKeys.CHECKED, Util.stamp(), VideoKeys.FINDINGS, found, VideoKeys.MEASURED, measured);
                 } catch (RuntimeException e) {
-                    result = U.obj(Keys.STATE, "failed", Keys.BUILT, built, VideoKeys.CHECKED, U.stamp(), Keys.ERROR, "The compiled video couldn't be measured: " + e.getMessage());
+                    result = Util.obj(Keys.STATE, "failed", Keys.BUILT, built, VideoKeys.CHECKED, Util.stamp(), Keys.ERROR, "The compiled video couldn't be measured: " + e.getMessage());
                 }
                 synchronized (Store.LOCK) {
                     Map<String, Object> reel = Store.REELS.get(rid);
-                    if (reel != null && !U.str(reel, Keys.FINAL_BUILT).equals(built) && tries < 2) continue;
+                    if (reel != null && !Util.str(reel, Keys.FINAL_BUILT).equals(built) && tries < 2) continue;
                 }
-                try { StoreFiles.writeFileNow(dir.resolve(RESULT), Json.pretty(result)); } catch (IOException e) { System.err.println("Finished-video checks: " + e.getMessage()); }
+                try { StoreFiles.writeFileNow(dir.resolve(RESULT), Json.pretty(result)); } catch (IOException e) { Log.warn("Finished-video checks: " + e.getMessage()); }
                 return result;
             }
         } finally { RUNNING.remove(rid); }
@@ -126,14 +127,14 @@ public final class FinishedChecks {
         Path out = Files.createTempFile("ps-frames-", ".jpg");
         try {
             cmd.addAll(List.of("-filter_complex", f.toString(), "-map", "[o]", "-frames:v", "1", "-q:v", "4", "-y", out.toString()));
-            U.Run r = U.run(cmd, null);
+            Util.Run r = Util.run(cmd, null);
             if (r.code() != 0 || Files.size(out) == 0) throw new IOException("ffmpeg couldn't take the pictures: " + r.lastErr());
-            return U.obj(Keys.MIME, "image/jpeg", VideoKeys.B64, java.util.Base64.getEncoder().encodeToString(Files.readAllBytes(out)), Keys.AT, used);
+            return Util.obj(Keys.MIME, "image/jpeg", VideoKeys.B64, java.util.Base64.getEncoder().encodeToString(Files.readAllBytes(out)), Keys.AT, used);
         } finally { Files.deleteIfExists(out); }
     }
 
     /** The compiled video's file, or null when it isn't compiled. Under the lock. */
-    public static Path finalFile(Map<String, Object> reel) { return U.truthy(reel, Keys.FINAL) ? VideoDao.dir(reel).resolve("final.mp4") : null; }
+    public static Path finalFile(Map<String, Object> reel) { return Util.truthy(reel, Keys.FINAL) ? VideoDao.dir(reel).resolve("final.mp4") : null; }
 
     private static void waitFor(String rid) {
         for (int i = 0; i < 1200 && RUNNING.contains(rid); i++) try { Thread.sleep(250); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return; }
@@ -143,23 +144,23 @@ public final class FinishedChecks {
 
     /** The scene a moment of the video is in: its id and where it starts, or null (before the plan was kept). */
     static Map<String, Object> sceneAt(Map<String, Object> plan, double t) {
-        List<Map<String, Object>> ss = U.maps(plan.get(Keys.SCENES));
-        for (Map<String, Object> s : ss) if (t >= U.num(s, Keys.START) - 1e-6 && t < U.num(s, Keys.END)) return s;
+        List<Map<String, Object>> ss = Util.maps(plan.get(Keys.SCENES));
+        for (Map<String, Object> s : ss) if (t >= Util.num(s, Keys.START) - 1e-6 && t < Util.num(s, Keys.END)) return s;
         return ss.isEmpty() ? null : ss.get(ss.size() - 1);
     }
 
     /** A finding from a stretch of the video (from–to seconds), told in the video's and in its scene's time. */
     static Map<String, Object> stretch(Map<String, Object> plan, String kind, double from, double to, String what, String fix) {
         Map<String, Object> s = sceneAt(plan, from);
-        double in = s == null ? from : from - U.num(s, Keys.START);
+        double in = s == null ? from : from - Util.num(s, Keys.START);
         String where = String.format(Locale.ROOT, "%s s at %s–%s s into the video", one(to - from), one(from), one(to))
                 + (s == null ? "" : String.format(Locale.ROOT, ", %s s into this scene", one(in)))
-                + (s != null && to > U.num(s, Keys.END) + 0.05 ? ", running into the next scene" : "");
+                + (s != null && to > Util.num(s, Keys.END) + 0.05 ? ", running into the next scene" : "");
         return finding(s, kind, what + " (" + where + "). " + fix, from, to);
     }
 
     static Map<String, Object> finding(Map<String, Object> scene, String kind, String text, double from, double to) {
-        return U.clean(U.obj(Keys.CLIP, scene == null ? "" : U.str(scene, Keys.ID), Keys.KIND, kind, Keys.TEXT, text, Keys.FROM, round(from), Keys.TO, round(to)));
+        return Util.clean(Util.obj(Keys.CLIP, scene == null ? "" : Util.str(scene, Keys.ID), Keys.KIND, kind, Keys.TEXT, text, Keys.FROM, round(from), Keys.TO, round(to)));
     }
 
     static String one(double s) { return String.format(Locale.ROOT, "%.1f", s); }

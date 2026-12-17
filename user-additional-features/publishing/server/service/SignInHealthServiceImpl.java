@@ -1,12 +1,13 @@
 package pixelstudios.addons.publishing.service;
 
+import pixelstudios.util.Log;
 import pixelstudios.addons.publishing.api.SignInHealthService;
 import pixelstudios.addons.publishing.channel.Channel;
 import pixelstudios.util.Keys;
 import pixelstudios.store.Accounts;
 import pixelstudios.store.Store;
 import pixelstudios.util.Net;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -18,9 +19,9 @@ public final class SignInHealthServiceImpl implements SignInHealthService {
         synchronized (Store.LOCK) {
             Map<String, Object> a = Accounts.get(platform, accountId);
             if (a == null) return;
-            Map<String, Object> old = U.map(a.get(Keys.PROBLEM));
-            a.put(Keys.PROBLEM, U.obj(Keys.KIND, "expired", Keys.MESSAGE, channel.advice(), Keys.DETAIL, e.getMessage(),
-                    Keys.AT, U.truthy(old, Keys.AT) ? old.get(Keys.AT) : U.stamp()));
+            Map<String, Object> old = Util.map(a.get(Keys.PROBLEM));
+            a.put(Keys.PROBLEM, Util.obj(Keys.KIND, "expired", Keys.MESSAGE, channel.advice(), Keys.DETAIL, e.getMessage(),
+                    Keys.AT, Util.truthy(old, Keys.AT) ? old.get(Keys.AT) : Util.stamp()));
             Accounts.save(platform, a);
         }
     }
@@ -37,7 +38,7 @@ public final class SignInHealthServiceImpl implements SignInHealthService {
     @Override public Map<String, Object> problemOf(String platform, String accountId) {
         Map<String, Object> a = Accounts.get(platform, accountId);
         Object p = a == null ? null : a.get(Keys.PROBLEM);
-        return p instanceof Map ? U.map(p) : null;
+        return p instanceof Map ? Util.map(p) : null;
     }
 
     @Override public Map<String, Object> checkAll() {
@@ -46,7 +47,7 @@ public final class SignInHealthServiceImpl implements SignInHealthService {
             Channel channel = Channel.of(p);
             if (channel == null) continue;
             for (Map<String, Object> a : Accounts.list(p)) {
-                String id = U.str(a, Keys.ID);
+                String id = Util.str(a, Keys.ID);
                 if (!channel.connected(a)) { out.put(id, "not connected"); continue; }
                 try {
                     channel.test(id);
@@ -62,11 +63,11 @@ public final class SignInHealthServiceImpl implements SignInHealthService {
     }
 
     @Override public void startHealthChecks() {
-        U.daemon(() -> {
-            U.sleep(20);
+        Util.daemon(() -> {
+            Util.sleep(20);
             while (true) {
-                try { checkAll(); } catch (RuntimeException e) { System.err.println("connection check: " + e); }
-                U.sleep(6 * 3600);
+                try { checkAll(); } catch (RuntimeException e) { Log.warn("connection check: " + e); }
+                Util.sleep(6 * 3600);
             }
         });
     }

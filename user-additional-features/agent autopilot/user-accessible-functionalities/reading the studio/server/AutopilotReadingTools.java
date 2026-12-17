@@ -1,0 +1,280 @@
+package pixelstudios.addons.autopilot.reading;
+
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.addons.autopilot.chat.AutopilotSpending;
+import pixelstudios.addons.autopilot.dao.AutopilotData;
+import pixelstudios.addons.autopilot.tools.AutopilotCatalogMatch;
+import pixelstudios.addons.autopilot.tools.AutopilotCardIds;
+import pixelstudios.addons.autopilot.tools.AutopilotContext;
+import pixelstudios.addons.autopilot.tools.AutopilotDocumentFixes;
+import pixelstudios.addons.autopilot.tools.AutopilotResources;
+import pixelstudios.addons.autopilot.tools.AutopilotStudioSearch;
+import pixelstudios.addons.autopilot.tools.AutopilotTools;
+import pixelstudios.util.Keys;
+import pixelstudios.store.SiteData;
+import pixelstudios.http.Response;
+import pixelstudios.addons.AddOns;
+import pixelstudios.config.Config;
+import pixelstudios.util.Util;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Auto-pilot: reading the studio (2026-12-09, owner). One of Auto-pilot's groups of tools, in a folder of its own under the agent
+ * autopilot add-on's user-accessible-functionalities/. Without this folder the group has no tools, and Auto-pilot's
+ * Permissions tab says to contact the app administrator. The shared helpers are in the add-on's AutopilotTools.
+ */
+public final class AutopilotReadingTools implements AddOns.Server, AutopilotTools.Part {
+    static final List<AutopilotTools.Tool> TOOLS = List.of(
+        new AutopilotTools.Tool("studio_overview", "reading", "The studio now: each project (id, name, topic, its site, voices) and its videos (id, title, stage, scene count), and how much is in the Catalog. Start here.", AutopilotTools.schema()),
+        new AutopilotTools.Tool("open_video", "reading", "One video as its whole video document (the JSON the importer takes). Long: pass part to read the rest.", AutopilotTools.schema("video_id", "string", "The video's id", true, "part", "integer", "Which part of a long answer (1, 2…)", false)),
+        new AutopilotTools.Tool("open_project", "reading", "One project's settings, voices, images (cards), videos, and its own instructions and creation style (project_instructions: follow them for this project; where they differ from the owner's general instructions, the project's win).", AutopilotTools.schema("project_id", "string", "The project's id", true)),
+        new AutopilotTools.Tool("search_catalog", "reading", "Search the Catalog (images: characters, places, things, with variants; audio; videos) by words and/or tags, best match first. Do this before drawing, generating or saving anything new: search by the thing's name and by its kind of tags (catalog_tags lists every tag), and look at a found picture (look_at_picture) before you rely on it matching what was asked; when the owner asks for a new one, make it. Words match whole words (plurals too) in names, tags, descriptions, aliases and variants; tags must all match. With search by meaning on (and match not all), plain descriptions work too (\"a sound of rain on a roof\"): the closest come first (match: 0 to 1) and close matches are marked: use a close one rather than make a near copy.", AutopilotTools.schema("query", "string", "Words to look for (optional when tags are given)", false, "tags", "array", "Tags the item must all have (whole tags, for example [\"character\", \"rigged\"]); catalog_tags lists them", false, "match", "string", "any (default: an item matching any word counts, best first) or all (every word must match)", false, "kind", "string", "images, audio or videos (all when left out)", false, "video_id", "string", "A video: each picture then says whether it is a card of that video or its project, with the card id a scene's images take", false)),
+        new AutopilotTools.Tool("search_studio", "reading", "Search everything in the studio in one go instead of reading whole lists: Catalog pictures, sounds and videos, projects, videos (titles, scripts, narration), movements, poses, movable aspects, templates, blocks, the owner's instructions, creation styles, guides, and add-ons' things such as the drawing desk's ready-made shapes (sources lists them all). Sources the owner put in the semantic index are searched by meaning (closest first, close matches marked: use one rather than make a near copy), the rest by words. Each result has its source, id and name; open it with that kind's own tool (open_video, open_project, read_guide…) or use it by id.", AutopilotTools.schema("query", "string", "What you're looking for, in plain words (\"a calm sea at night\", \"how to write a hook\")", true, "sources", "array", "Which sources to search, by id (for example [\"guides\", \"instructions\"]); all when left out. sources_list: true lists them", false, "tags", "array", "Tags each item must have (whole tags)", false, "by", "string", "meaning or words (left out: meaning where the index has it)", false, "limit", "integer", "How many results, 1 to 50 (default 20)", false, "sources_list", "boolean", "true: list the sources (id, what's in it, whether it's searched by meaning) and search nothing", false, "video_id", "string", "A video: each Catalog picture found then says its card id in that video, or the exact set_video_card call that adds it", false)),
+        new AutopilotTools.Tool("catalog_tags", "reading", "Every tag used in the Catalog with how many items have it (images, audio or videos), most used first: pick tags here for search_catalog.", AutopilotTools.schema("kind", "string", "images, audio or videos (all when left out)", false)),
+        new AutopilotTools.Tool("list_scorers", "reading", "The scorers that can give a Catalog item an accuracy score (how well the file matches its words): models on this Mac (score_catalog_item runs them) and scoring websites (the owner runs those and gives you their answer).", AutopilotTools.schema()),
+        new AutopilotTools.Tool("accuracy_scores", "reading", "All the accuracy scores kept for one Catalog item (newest first, at most 10): who scored it, when, the score and the scorer's answer.", AutopilotTools.schema("kind", "string", "images, audio or videos", true, "id", "string", "The item's id", true)),
+        new AutopilotTools.Tool("studio_resources", "reading", "Everything a video can use, in short lines: templates and blocks, a project's voice cards and cards, voice emotions, movements, movable aspects, Catalog pictures (3D, rigged, variants), sounds and music, background videos, watermarks, generators, models on this Mac. The writing model gets the same list.", AutopilotTools.schema("project_id", "string", "A project, for its voice cards and cards (optional)", false, "part", "integer", "Which part of a long answer", false)),
+        new AutopilotTools.Tool("build_status", "reading", "How a video's build is going or went.", AutopilotTools.schema("video_id", "string", "The video's id", true)),
+        new AutopilotTools.Tool("wait_for_page_jobs", "reading", "Wait (up to 5 minutes) for this chat's page jobs (a build, a 3D character being saved) to finish, and get what each made: a saved 3D character's picture id, to look at.", AutopilotTools.schema()));
+    @Override public List<AutopilotTools.Tool> tools() { return TOOLS; }
+
+    @Override public String summary(String name, Map<String, Object> a) {
+        return switch (name) {
+            case "studio_overview" -> "Looked at the studio";
+            case "open_video" -> "Opened video " + Util.str(a, Keys.VIDEO_ID);
+            case "open_project" -> "Opened project " + Util.str(a, Keys.PROJECT_ID);
+            case "search_catalog" -> "Searched the Catalog for “" + Util.cut(Util.str(a, Keys.QUERY), 60) + "”" + (Util.list(a.get(Keys.TAGS)).isEmpty() ? "" : " tagged " + Util.list(a.get(Keys.TAGS)));
+            case "search_studio" -> Util.truthy(a, "sources_list") ? "Read what can be searched" : "Searched the studio for “" + Util.cut(Util.str(a, Keys.QUERY), 60) + "”" + (Util.list(a.get("sources")).isEmpty() ? "" : " in " + String.join(", ", Util.list(a.get("sources")).stream().map(String::valueOf).toList()));
+            case "catalog_tags" -> "Read the Catalog's tags";
+            case "build_status" -> "Checked the build of " + Util.str(a, Keys.VIDEO_ID);
+            case "studio_resources" -> "Read the studio's resources";
+            case "list_scorers" -> "Read the scorers";
+            case "accuracy_scores" -> "Read the scores of " + Util.str(a, Keys.ID);
+            case "wait_for_page_jobs" -> "Waited for the page jobs";
+            default -> null;
+        };
+    }
+
+    @Override public AutopilotTools.Out run(AutopilotContext ctx, String name, Map<String, Object> a) throws IOException {
+        return switch (name) {
+            case "studio_overview" -> overview();
+            case "list_scorers" -> scorers();
+            case "accuracy_scores" -> scores(Util.str(a, Keys.KIND), Util.str(a, Keys.ID));
+            case "wait_for_page_jobs" -> waitJobs(ctx);
+            case "studio_resources" -> AutopilotTools.Out.ok(AutopilotTools.part(AutopilotResources.studioResources(Util.str(a, Keys.PROJECT_ID)), a));
+            case "open_video" -> {
+                Response r = AutopilotTools.api("GET", null, "reels", Util.str(a, Keys.VIDEO_ID), "export");
+                String cards = AutopilotCardIds.cardLine(Util.str(a, Keys.VIDEO_ID));   // (2026-12-15) the export names cards by name; scenes take their ids
+                yield r.status() == 200 ? AutopilotTools.Out.ok(AutopilotTools.part((cards.isEmpty() ? "" : cards + "\n\n") + AutopilotTools.json(r.body()), a)) : AutopilotTools.Out.err(AutopilotTools.bad(r));
+            }
+            case "open_project" -> openProject(Util.str(a, Keys.PROJECT_ID));
+            case "search_catalog" -> search(Util.str(a, Keys.QUERY), Util.str(a, Keys.KIND), tagList(a.get(Keys.TAGS)), Util.str(a, AutopilotKeys.MATCH), Util.str(a, Keys.VIDEO_ID).strip());
+            case "search_studio" -> AutopilotStudioSearch.run(a);
+            case "catalog_tags" -> tags(Util.str(a, Keys.KIND));
+            case "build_status" -> buildStatus(ctx, Util.str(a, Keys.VIDEO_ID).strip());
+            default -> AutopilotTools.Out.err("No tool " + name);
+        };
+    }
+
+    /**
+     * build_status (2026-12-17, owner: auto-pilot efficiency): the build's progress, with a hint when nothing is building
+     * (never built: ask with build_video; built: say so and check_built_video) and when the answer is the same as the last
+     * time this chat asked about this video (stop checking), so a model doesn't ask the same thing over and over.
+     */
+    static AutopilotTools.Out buildStatus(AutopilotContext ctx, String rid) throws IOException {
+        Response r = AutopilotTools.api("GET", null, "reels", rid, "progress");
+        if (r.status() != 200) return AutopilotTools.Out.err(AutopilotTools.bad(r));
+        Map<String, Object> p = Util.map(r.body());
+        String text = AutopilotTools.json(p), hint = "";
+        if (Util.str(p, Keys.STATE).equals("idle")) {
+            boolean waiting = false;
+            if (ctx != null) for (Map<String, Object> j : Util.maps(ctx.c.get(AutopilotKeys.PAGE_JOBS)))
+                if (Util.str(j, Keys.VIDEO).equals(rid) && List.of("waiting", "taken").contains(Util.str(j, Keys.STATE))) waiting = true;
+            Response g = AutopilotTools.api("GET", null, "reels", rid);
+            Map<String, Object> reel = g.status() == 200 ? Util.map(g.body()) : Map.of();
+            if (waiting) hint = "Its build is asked for and waits for an Auto-pilot page to start it: wait_for_page_jobs waits for that.";
+            else if (Util.truthy(reel, Keys.FINAL))
+                hint = "No build is running. It is compiled" + (Util.str(reel, Keys.FINAL_BUILT).isBlank() ? "" : " (" + Util.str(reel, Keys.FINAL_BUILT) + ")")
+                        + (Util.truthy(reel, Keys.FINAL_STALE) ? ", but it changed since then: build_video builds it again." : ": check_built_video measures it.");
+            else hint = "No build is running and this video was never compiled: ask to build it with build_video.";
+        }
+        if (ctx != null) {
+            Map<String, Object> last = Util.map(ctx.c.get(AutopilotKeys.LAST_STATUS));
+            String key = Integer.toHexString((text + "|" + hint).hashCode());   // a short mark of the answer, kept in the chat
+            boolean same = key.equals(Util.str(last, rid));
+            last.put(rid, key);
+            ctx.c.put(AutopilotKeys.LAST_STATUS, last);
+            if (same) hint = "Same as before: stop checking. " + (Util.str(p, Keys.STATE).equals("idle") ? hint : "wait_for_page_jobs waits for the build; or tell the owner where it stands.");
+        }
+        return AutopilotTools.Out.ok(hint.isEmpty() ? text : hint + "\n" + text);
+    }
+
+    private static Map<String, Object> brief(Map<String, Object> e) {
+        return Util.clean(Util.obj(Keys.SCORE, e.get(Keys.SCORE), Keys.SCALE, e.get(Keys.SCALE), Keys.BY, Util.str(e, Keys.BY_NAME), Keys.AT, Util.str(e, Keys.AT)));
+    }
+
+    private static AutopilotTools.Out scores(String kind, String id) throws IOException {
+        if (!List.of("images", "audio", "videos").contains(kind)) return AutopilotTools.Out.err("kind is images, audio or videos.");
+        for (Map<String, Object> x : Util.maps(Util.map(AutopilotTools.api("GET", null, "state").body()).get(kind))) if (Util.str(x, Keys.ID).equals(id)) {
+            List<Map<String, Object>> all = Util.maps(x.get(Keys.ACCURACY));
+            if (all.isEmpty()) return AutopilotTools.Out.ok("“" + Util.str(x, Keys.NAME) + "” has no score yet.");
+            List<Object> out = new ArrayList<>();
+            for (Map<String, Object> e : all) { Map<String, Object> b = new LinkedHashMap<>(brief(e)); b.put(AutopilotKeys.ANSWER, Util.cut(Util.str(e, Keys.OUTPUT), 300)); out.add(b); }
+            return AutopilotTools.Out.ok(AutopilotTools.json(Util.obj(Keys.NAME, Util.str(x, Keys.NAME), Keys.ACCURACY, out)));
+        }
+        return AutopilotTools.Out.err("No " + kind + " item " + id + ". search_catalog finds them.");
+    }
+
+    private static AutopilotTools.Out scorers() throws IOException {
+        Map<String, Object> st = Util.map(AutopilotTools.api("GET", null, "state").body());
+        List<Object> mac = new ArrayList<>(), web = new ArrayList<>();
+        for (Map<String, Object> m : Util.maps(st.get(Keys.LOCAL_MODELS))) if (Util.str(m, Keys.ROLE).equals("score")) mac.add(Util.clean(Util.obj(Keys.VIA, Util.str(m, Keys.ID), Keys.NAME, Util.str(m, Keys.NAME))));
+        for (var e : SiteData.allSites().entrySet()) if ("scoring".equals(Config.siteKind(e.getValue()))) web.add(Util.obj(Keys.VIA, e.getKey(), Keys.NAME, Util.str(e.getValue(), Keys.NAME), AutopilotKeys.SCORES, Config.siteMedia(e.getValue())));
+        return AutopilotTools.Out.ok(AutopilotTools.part(AutopilotTools.json(Util.obj(AutopilotKeys.ON_THIS_MAC, mac, AutopilotKeys.WEBSITES_THE_OWNER_RUNS, web)), Map.of()));
+    }
+
+    /** (2026-12-09, found testing: a model couldn't see the 3D character it had asked to save, so it guessed ids) */
+    private static AutopilotTools.Out waitJobs(AutopilotContext ctx) {
+        if (ctx == null) return AutopilotTools.Out.err("No chat.");
+        long until = System.currentTimeMillis() + 5 * 60_000L;
+        while (true) {
+            List<Object> jobs = new ArrayList<>();
+            boolean open = false;
+            synchronized (AutopilotData.LOCK) {
+                for (Map<String, Object> j : Util.maps(ctx.c.get(AutopilotKeys.PAGE_JOBS))) {
+                    String st = Util.str(j, Keys.STATE);
+                    if (!List.of("done", "failed").contains(st)) open = true;
+                    jobs.add(Util.clean(Util.obj(Keys.TITLE, Util.str(j, Keys.TITLE), Keys.KIND, Util.str(j, Keys.KIND), Keys.STATE, st.isBlank() ? "waiting" : st,
+                            Keys.PICTURE, Util.str(Util.map(j.get(AutopilotKeys.REPORT)), Keys.IMAGE), Keys.FAILED, Util.map(j.get(AutopilotKeys.REPORT)).get(Keys.FAILED))));
+                }
+            }
+            if (jobs.isEmpty()) return AutopilotTools.Out.ok("This chat has no page jobs.");
+            java.util.Collections.reverse(jobs);   // newest first (found testing: an old failed build led the list)
+            boolean c3 = jobs.stream().anyMatch(j -> "character3d".equals(Util.str(Util.map(j), Keys.KIND)));
+            if (!open) return AutopilotTools.Out.ok(AutopilotTools.json(Util.obj(Keys.JOBS, jobs)) + (c3 ? "\nA saved 3D character's picture (its poster) can be looked at with look_at_picture." : "\nbuild_status says how a build went, scene by scene."));
+            if (System.currentTimeMillis() > until || AutopilotSpending.stopping(ctx.c))
+                return AutopilotTools.Out.ok(AutopilotTools.json(Util.obj(Keys.JOBS, jobs)) + "\nStill going after five minutes; call again to wait longer.");
+            try { Thread.sleep(2000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return AutopilotTools.Out.err("Interrupted."); }
+        }
+    }
+
+    private static AutopilotTools.Out overview() throws IOException {
+        Map<String, Object> st = Util.map(AutopilotTools.api("GET", null, "state").body());
+        List<Object> projects = new ArrayList<>();
+        for (Map<String, Object> p : Util.maps(st.get(Keys.PROJECTS))) {
+            List<Object> vids = new ArrayList<>();
+            for (Map<String, Object> r : Util.maps(st.get(Keys.REELS))) if (Util.str(r, Keys.PROJECT_ID).equals(Util.str(p, Keys.ID)))
+                vids.add(Util.obj(Keys.ID, Util.str(r, Keys.ID), Keys.TITLE, Util.str(r, Keys.TITLE), Keys.STAGE, Util.str(r, Keys.STAGE), Keys.SCENES, (long) Util.list(r.get(Keys.CLIPS)).size(), Keys.BUILT, Util.truthy(r, Keys.FINAL)));
+            List<Object> voices = new ArrayList<>();
+            for (Map<String, Object> v : Util.maps(p.get(Keys.VOICES))) voices.add(Util.str(v, Keys.NAME));
+            projects.add(Util.clean(Util.obj(Keys.ID, Util.str(p, Keys.ID), Keys.NAME, Util.str(p, Keys.NAME), AutopilotKeys.TOPIC, Util.cut(Util.str(p, AutopilotKeys.TOPIC), 200), Keys.SITE, Util.str(p, Keys.SITE), Keys.VOICES, voices, Keys.VIDEOS, vids)));
+        }
+        Map<String, Object> out = Util.obj(Keys.PROJECTS, projects, Keys.CATALOG, Util.obj(Keys.IMAGES, (long) Util.list(st.get(Keys.IMAGES)).size(), Keys.AUDIO, (long) Util.list(st.get(Keys.AUDIO)).size(), Keys.VIDEOS, (long) Util.list(st.get(Keys.VIDEOS)).size()));
+        return AutopilotTools.Out.ok(AutopilotTools.part(AutopilotTools.json(out), Map.of()));
+    }
+
+    private static AutopilotTools.Out openProject(String pid) throws IOException {
+        Map<String, Object> st = Util.map(AutopilotTools.api("GET", null, "state").body());
+        for (Map<String, Object> p : Util.maps(st.get(Keys.PROJECTS))) if (Util.str(p, Keys.ID).equals(pid)) {
+            Map<String, Object> o = new LinkedHashMap<>(p);
+            List<Object> vids = new ArrayList<>();
+            for (Map<String, Object> r : Util.maps(st.get(Keys.REELS))) if (Util.str(r, Keys.PROJECT_ID).equals(pid)) vids.add(Util.obj(Keys.ID, Util.str(r, Keys.ID), Keys.TITLE, Util.str(r, Keys.TITLE), Keys.STAGE, Util.str(r, Keys.STAGE)));
+            o.put(Keys.VIDEOS, vids);
+            o.put("card_ids", AutopilotCardIds.projectCards(pid));   // (2026-12-15) name: card id, for a scene's images
+            String own = AutopilotResources.projectInstructions(pid);   // (2026-12-09, owner) its own rules and style picks: follow them for this project
+            if (!own.isBlank()) o.put(AutopilotKeys.PROJECT_INSTRUCTIONS, own);
+            return AutopilotTools.Out.ok(AutopilotTools.part(AutopilotTools.json(o), Map.of()));
+        }
+        return AutopilotTools.Out.err("No project " + pid + ". studio_overview lists them.");
+    }
+
+    /** tags as a list: an array, or one string with commas (models send both). */
+    static List<String> tagList(Object v) {
+        List<String> out = new ArrayList<>();
+        if (v instanceof List<?> l) { for (Object o : l) if (!String.valueOf(o).isBlank()) out.add(String.valueOf(o).trim()); }
+        else if (v != null) for (String t : String.valueOf(v).split(",")) if (!t.isBlank()) out.add(t.trim());
+        return out;
+    }
+
+    private static List<String> kinds(String kind) {
+        List<String> out = new ArrayList<>();
+        for (String k : List.of("images", "audio", "videos")) if (kind.isBlank() || kind.equals(k) || (kind.equals("image") && k.equals("images")) || (kind.equals("video") && k.equals("videos"))) out.add(k);
+        return out;
+    }
+
+    /** (2026-12-09, found testing: "hanuman bheem bhima" found nothing, so the model searched ten times) any word counts, best
+     *  first; (2026-12-12) whole words with plurals, tags (all must match), match all, variants' tags and descriptions. */
+    private static AutopilotTools.Out search(String query, String kind, List<String> tags, String match, String videoId) throws IOException {
+        List<String> words = AutopilotCatalogMatch.words(query);
+        if (words.isEmpty() && tags.isEmpty()) return AutopilotTools.Out.err("Give words (query), tags, or both. catalog_tags lists the tags.");
+        boolean all = "all".equals(match);
+        // (2026-12-13) by meaning when the studio can (not with match all, which asks for every word); else by words
+        Map<String, List<Map<String, Object>>> meaning = all ? null : AutopilotMeaningSearch.ranked(query, kind);
+        Map<String, Object> st = Util.map(AutopilotTools.api("GET", null, "state").body());
+        if (meaning != null && AutopilotMeaningSearch.none(meaning, st, kinds(kind), tags)) meaning = null;   // nothing close has the tags: by words
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (String k : kinds(kind)) {
+            List<Object> hits = new ArrayList<>();
+            List<Map<String, Object>> ranked = new ArrayList<>();
+            if (meaning != null) {
+                for (Map<String, Object> x : AutopilotMeaningSearch.items(meaning.getOrDefault(k, List.of()), Util.maps(st.get(k)))) if (AutopilotCatalogMatch.hasTags(x, tags)) ranked.add(x);
+            } else {
+                for (Map<String, Object> x : Util.maps(st.get(k))) {
+                    if (Util.truthy(x, Keys.HIDDEN) || !AutopilotCatalogMatch.hasTags(x, tags)) continue;
+                    if (!words.isEmpty() && (all ? AutopilotCatalogMatch.hits(x, words) < words.size() : AutopilotCatalogMatch.score(x, words) == 0)) continue;
+                    ranked.add(x);
+                }
+                ranked.sort((p, q) -> AutopilotCatalogMatch.score(q, words) - AutopilotCatalogMatch.score(p, words));
+            }
+            for (Map<String, Object> x : ranked) {
+                // (2026-12-09, found testing) the movable parts themselves (what movements can move), 3D models marked; no empty fields
+                Map<String, Object> h = new java.util.LinkedHashMap<>(Util.obj(Keys.ID, Util.str(x, Keys.ID), Keys.NAME, Util.str(x, Keys.NAME)));
+                if (meaning != null) AutopilotMeaningSearch.mark(h, meaning.get(k));
+                if (!Util.str(x, Keys.DESCRIPTION).isBlank()) h.put(Keys.DESCRIPTION, Util.cut(Util.str(x, Keys.DESCRIPTION), 200));
+                if (!Util.list(x.get(Keys.TAGS)).isEmpty()) h.put(Keys.TAGS, x.get(Keys.TAGS));
+                if (!Util.list(x.get(Keys.RIG)).isEmpty()) h.put(AutopilotKeys.MOVABLE_PARTS, x.get(Keys.RIG));
+                if (Util.truthy(x, Keys.MODEL)) h.put("3d", true);
+                if (k.equals("images") && AutopilotDocumentFixes.icon(x)) h.put(Keys.ICON, "emoji-like: the owner doesn't want these in videos");
+                if (x.get(Keys.DURATION) != null) h.put(Keys.DURATION, x.get(Keys.DURATION));
+                if (!Util.maps(x.get(Keys.ACCURACY)).isEmpty()) h.put(Keys.ACCURACY, brief(Util.maps(x.get(Keys.ACCURACY)).get(0)));   // (2026-12-10, owner) its latest score
+                List<Object> vs = new ArrayList<>();
+                for (Map<String, Object> v : Util.maps(x.get(Keys.VARIANTS))) vs.add(Util.str(v, Keys.NAME));
+                if (!vs.isEmpty()) h.put(Keys.VARIANTS, vs);
+                if (k.equals("images")) {   // (2026-12-15) the card id a scene's images take, or (2026-12-17) the exact call that makes it a card
+                    String card = AutopilotCardIds.cardHint(Util.str(x, Keys.ID), Util.str(x, Keys.NAME), videoId);
+                    if (!card.isEmpty()) h.put("card", card);
+                }
+                hits.add(h);
+                if (hits.size() >= 25) break;
+            }
+            out.put(k, hits);
+            if (ranked.size() > hits.size()) out.put(k + "_more", (long) (ranked.size() - hits.size()) + " more match: add words or tags to narrow it");
+        }
+        // (2026-12-09, found testing: a model searched the Catalog for a project's name five times, getting {} each time)
+        if (out.values().stream().allMatch(v -> Util.list(v).isEmpty()))
+            return AutopilotTools.Out.ok("Nothing in the Catalog matches “" + query + "”" + (tags.isEmpty() ? "" : " tagged " + tags) + (kind.isBlank() ? "" : " (" + kind + ")")
+                    + (tags.isEmpty() ? "" : ". Tags must match whole tags: catalog_tags lists them; try fewer tags")
+                    + ". The Catalog holds pictures, sounds and videos only: projects and their videos are in studio_overview and open_project. Try other words, or make it new.");
+        return AutopilotTools.Out.ok((meaning != null ? AutopilotMeaningSearch.header(out) : "") + AutopilotTools.part(AutopilotTools.json(out), Map.of()));
+    }
+
+    /** (2026-12-12) every tag in the Catalog with its count, most used first. */
+    private static AutopilotTools.Out tags(String kind) throws IOException {
+        Map<String, Object> st = Util.map(AutopilotTools.api("GET", null, "state").body());
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (String k : kinds(kind)) {
+            Map<String, Long> n = new java.util.HashMap<>();
+            for (Map<String, Object> x : Util.maps(st.get(k))) if (!Util.truthy(x, Keys.HIDDEN)) for (String t : AutopilotCatalogMatch.tags(x)) n.merge(t, 1L, Long::sum);
+            List<Map.Entry<String, Long>> es = new ArrayList<>(n.entrySet());
+            es.sort((p, q) -> !p.getValue().equals(q.getValue()) ? Long.compare(q.getValue(), p.getValue()) : p.getKey().compareTo(q.getKey()));
+            Map<String, Object> m = new LinkedHashMap<>();
+            for (Map.Entry<String, Long> e : es) { if (m.size() >= 300) break; m.put(e.getKey(), e.getValue()); }
+            out.put(k, m);
+        }
+        return AutopilotTools.Out.ok(AutopilotTools.part(AutopilotTools.json(out), Map.of()) + "\nSearch by tags with search_catalog {tags: [...]} (all must match), with or without words.");
+    }
+}

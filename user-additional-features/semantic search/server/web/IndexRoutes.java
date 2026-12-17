@@ -4,8 +4,8 @@ import pixelstudios.addons.semantic.api.SemanticKeys;
 import pixelstudios.addons.semantic.service.IndexChoices;
 import pixelstudios.addons.semantic.service.Indexer;
 import pixelstudios.ai.Embedders;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import java.io.IOException;
 import java.util.Map;
 
@@ -20,15 +20,15 @@ public final class IndexRoutes {
 
     public IndexRoutes(Indexer index) { this.index = index; }
 
-    public Resp route(Req q) throws IOException {
-        if (q.is("GET", "semantic-index")) return Resp.ok(index.status());
-        if (q.is("POST", "semantic-index", "rebuild")) return Resp.ok(index.rebuild());
+    public Response route(Request q) throws IOException {
+        if (q.is("GET", "semantic-index")) return Response.ok(index.status());
+        if (q.is("POST", "semantic-index", "rebuild")) return Response.ok(index.rebuild());
         if (!q.is("POST", "semantic-index")) return null;
         Map<String, Object> b = q.body();
         String bad = error(b);
-        if (bad != null) return Resp.err(400, bad);
-        try { return Resp.ok(index.set(b)); }
-        catch (IllegalArgumentException e) { return Resp.err(400, e.getMessage()); }   // min_score above close_score once held against the saved one
+        if (bad != null) return Response.err(400, bad);
+        try { return Response.ok(index.set(b)); }
+        catch (IllegalArgumentException e) { return Response.err(400, e.getMessage()); }   // min_score above close_score once held against the saved one
     }
 
     static String error(Map<String, Object> b) {

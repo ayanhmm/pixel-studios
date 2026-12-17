@@ -1,6 +1,6 @@
 package pixelstudios.config;
 
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -22,7 +22,7 @@ final class ConfigObject {
     private static ConfigObject of(Object value, String where, String prefix) {
         if (!(value instanceof Map<?, ?>))
             throw new ConfigException(where + (prefix.isEmpty() ? "" : ": \"" + prefix.substring(0, prefix.length() - 1) + "\"") + " must be a JSON object { … }");
-        return new ConfigObject(U.map(value), where, prefix);
+        return new ConfigObject(Util.map(value), where, prefix);
     }
 
     ConfigException bad(String field, String why) { return new ConfigException(where + ": \"" + prefix + field + "\" " + why); }

@@ -1,8 +1,8 @@
 package pixelstudios.web;
 
 import pixelstudios.ai.api.IdeaService;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import java.io.IOException;
 import java.util.List;
 
@@ -15,13 +15,13 @@ public final class IdeaRoutes {
         IdeaRoutes.service = service;
     }
 
-    static Resp route(Req q) throws IOException {
+    static Response route(Request q) throws IOException {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("ideas")) return null;
         if (q.is("POST", "ideas")) return service.create(q.body());
         if (p.size() < 2) return null;
         String id = p.get(1);
-        Resp missing = service.missing(id);
+        Response missing = service.missing(id);
         if (missing != null) return missing;
         List<String> sub = p.subList(2, p.size());
         String m = q.method();

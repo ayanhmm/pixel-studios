@@ -8,7 +8,7 @@ import pixelstudios.store.Store;
 import pixelstudios.store.StoreSaves;
 import pixelstudios.voices.Voice;
 import pixelstudios.voices.VoiceEffects;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -21,37 +21,37 @@ public final class ProjectVoices {
     /** A project's named voices: [{id "pv-…", name, model?, voice?, style?, speed?, language?, default?}] (at most 12). */
     public static String voicesError(Object v) {
         if (v == null) return null;
-        if (!(v instanceof List) || U.list(v).size() > 12) return "voices must be a list of at most 12 {name, model, voice, style, speed, language}";
+        if (!(v instanceof List) || Util.list(v).size() > 12) return "voices must be a list of at most 12 {name, model, voice, style, speed, language}";
         int defaults = 0;
-        for (Object o : U.list(v)) {
-            Map<String, Object> x = U.map(o);
+        for (Object o : Util.list(v)) {
+            Map<String, Object> x = Util.map(o);
             String badFx = VoiceEffects.error(x.get(Keys.EFFECTS));   // (2026-12-02) the voice studio's settings, put on each voice it makes
-            if (badFx != null) return "“" + U.str(x, Keys.NAME) + "”: " + badFx;
+            if (badFx != null) return "“" + Util.str(x, Keys.NAME) + "”: " + badFx;
             for (String k : x.keySet()) if (!List.of("id", "name", "model", "voice", "style", "speed", "language", "default", "note", "effects").contains(k)) return "a voice has id, name, model, voice, style, speed, language, default and note";
-            if (U.str(x, Keys.NAME).isBlank() || U.str(x, Keys.NAME).length() > 40) return "each voice needs a name of at most 40 characters";
-            if (U.truthy(x, Keys.MODEL) && Models.installed() && Models.entry(U.str(x, Keys.MODEL), ModelRole.VOICE) == null) return "“" + U.str(x, Keys.NAME) + "”: its model must be a voice model in Connections";   // (2026-12-13) without the locally hosted models add-on it's kept as it is
-            if (U.str(x, Keys.VOICE).length() > 60 || U.str(x, Keys.NOTE).length() > 200) return "a voice's voice is at most 60 characters, its note 200";
-            if (!U.str(x, Keys.STYLE).isEmpty() && !Voice.STYLES.contains(U.str(x, Keys.STYLE))) return "a voice's style is plain or expressive";
+            if (Util.str(x, Keys.NAME).isBlank() || Util.str(x, Keys.NAME).length() > 40) return "each voice needs a name of at most 40 characters";
+            if (Util.truthy(x, Keys.MODEL) && Models.installed() && Models.entry(Util.str(x, Keys.MODEL), ModelRole.VOICE) == null) return "“" + Util.str(x, Keys.NAME) + "”: its model must be a voice model in Connections";   // (2026-12-13) without the locally hosted models add-on it's kept as it is
+            if (Util.str(x, Keys.VOICE).length() > 60 || Util.str(x, Keys.NOTE).length() > 200) return "a voice's voice is at most 60 characters, its note 200";
+            if (!Util.str(x, Keys.STYLE).isEmpty() && !Voice.STYLES.contains(Util.str(x, Keys.STYLE))) return "a voice's style is plain or expressive";
             if (x.get(Keys.SPEED) != null && (!(x.get(Keys.SPEED) instanceof Number n) || n.doubleValue() < 0.5 || n.doubleValue() > 2)) return "a voice's speed is 0.5 to 2";
-            if (U.truthy(x, Keys.DEFAULT)) defaults++;
+            if (Util.truthy(x, Keys.DEFAULT)) defaults++;
         }
         return defaults > 1 ? "only one voice can be the default" : null;
     }
     public static List<Object> cleanVoices(Object v) {
         List<Object> out = new ArrayList<>();
-        for (Object o : U.list(v)) {
-            Map<String, Object> x = U.clean(U.map(o));
-            x.put(Keys.ID, U.truthy(x, Keys.ID) ? U.str(x, Keys.ID) : U.newId("pv"));
-            x.put(Keys.NAME, U.str(x, Keys.NAME).strip());
-            if (!U.truthy(x, Keys.DEFAULT)) x.remove(Keys.DEFAULT);
+        for (Object o : Util.list(v)) {
+            Map<String, Object> x = Util.clean(Util.map(o));
+            x.put(Keys.ID, Util.truthy(x, Keys.ID) ? Util.str(x, Keys.ID) : Util.newId("pv"));
+            x.put(Keys.NAME, Util.str(x, Keys.NAME).strip());
+            if (!Util.truthy(x, Keys.DEFAULT)) x.remove(Keys.DEFAULT);
             out.add(x);
         }
         return out;
     }
     /** (2026-12-02) The voices a video's scenes can speak with: the video's own (Setup → Voice), then its project's. */
     public static List<Map<String, Object>> voicesFor(Map<String, Object> reel) {
-        List<Map<String, Object>> vs = new ArrayList<>(U.maps(reel.get(Keys.VOICES)));
-        vs.addAll(U.maps(Records.project(reel).get(Keys.VOICES)));
+        List<Map<String, Object>> vs = new ArrayList<>(Util.maps(reel.get(Keys.VOICES)));
+        vs.addAll(Util.maps(Records.project(reel).get(Keys.VOICES)));
         return vs;
     }
 
@@ -60,12 +60,12 @@ public final class ProjectVoices {
     public static Map<String, Object> voiceOf(Map<String, Object> reel, Map<String, Object> clip) {
         List<Map<String, Object>> vs = voicesFor(reel);
         if (vs.isEmpty()) return null;
-        List<Map<String, Object>> cs = U.maps(reel.get(Keys.CLIPS));
+        List<Map<String, Object>> cs = Util.maps(reel.get(Keys.CLIPS));
         int at = cs.indexOf(clip);
-        String pick = U.str(clip, Keys.VOICE_PICK);
-        while (pick.equals("same") && at > 0) { at--; pick = U.str(cs.get(at), Keys.VOICE_PICK); }
-        for (Map<String, Object> v : vs) if (U.str(v, Keys.ID).equals(pick)) return v;
-        for (Map<String, Object> v : vs) if (U.truthy(v, Keys.DEFAULT)) return v;
+        String pick = Util.str(clip, Keys.VOICE_PICK);
+        while (pick.equals("same") && at > 0) { at--; pick = Util.str(cs.get(at), Keys.VOICE_PICK); }
+        for (Map<String, Object> v : vs) if (Util.str(v, Keys.ID).equals(pick)) return v;
+        for (Map<String, Object> v : vs) if (Util.truthy(v, Keys.DEFAULT)) return v;
         return vs.get(0);
     }
 
@@ -73,9 +73,9 @@ public final class ProjectVoices {
      *  voice it resolves to now. Under the lock. */
     public static Map<String, String> followers(Map<String, Object> reel, Map<String, Object> clip) {
         Map<String, String> out = new LinkedHashMap<>();
-        List<Map<String, Object>> cs = U.maps(reel.get(Keys.CLIPS));
-        for (int i = cs.indexOf(clip) + 1; i > 0 && i < cs.size() && U.str(cs.get(i), Keys.VOICE_PICK).equals("same"); i++)
-            { Map<String, Object> v = voiceOf(reel, cs.get(i)); out.put(U.str(cs.get(i), Keys.ID), v == null ? "" : U.str(v, Keys.ID)); }
+        List<Map<String, Object>> cs = Util.maps(reel.get(Keys.CLIPS));
+        for (int i = cs.indexOf(clip) + 1; i > 0 && i < cs.size() && Util.str(cs.get(i), Keys.VOICE_PICK).equals("same"); i++)
+            { Map<String, Object> v = voiceOf(reel, cs.get(i)); out.put(Util.str(cs.get(i), Keys.ID), v == null ? "" : Util.str(v, Keys.ID)); }
         return out;
     }
 
@@ -94,7 +94,7 @@ public final class ProjectVoices {
 
     public static Map<String, Object> modelFor(Map<String, Object> reel, String asked) {
         Map<String, Object> eff = Records.effective(Records.project(reel), reel);
-        String id = !asked.isBlank() ? asked : U.str(eff, Keys.VOICE_MODEL);
+        String id = !asked.isBlank() ? asked : Util.str(eff, Keys.VOICE_MODEL);
         return !id.isBlank() ? Models.entry(id, ModelRole.VOICE) : Models.first(ModelRole.VOICE);
     }
 }

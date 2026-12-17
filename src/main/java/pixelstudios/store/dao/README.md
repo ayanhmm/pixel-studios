@@ -2,7 +2,7 @@
 
 Each class says where one kind of thing is saved. Only these classes (and `store` itself) know the folders and file names under `user-data/`; everything else asks them.
 
-Each one belongs to a feature, named below: only that feature, `app` and `store` may use it (the `layout_guard` test checks this). Other features ask through the owner's `api`. `UserData` and `AddOnDao` are everyone's.
+Each one belongs to a feature, named below: only that feature, `app` and `store` may use it (the `layout_guard` test checks this). Other features ask through the owner's `api`. `UserData`, `AddOnDao` and `EntryFolder` are everyone's.
 
 ## Classes
 
@@ -13,9 +13,10 @@ Each one belongs to a feature, named below: only that feature, `app` and `store`
 - `SiteDao` (`connections`): sites and what is kept about them.
 - `IdeaDao` (`ai`): ideas.
 - `ModelDao` (`ai`): models on this Mac.
-- `SettingsDao` (`web`): the studio's settings.
+- `SettingsDao` (`web`): the studio's settings, and the log's folder (`user-data/logs/`).
 - `UserData`: the `user-data` folder, the settings folder in it, and paths written from it.
 - `AddOnDao`: an add-on's own folder.
+- `EntryFolder`: the shape of a folder that keeps one JSON file per id (`dir()`, `file(id)`); the DAOs above expose theirs (`CatalogDao.VIDEOS`, `IdeaDao.IDEAS`…), with the same paths as their older methods.
 - `BinDao` (`bin`): what is in Recently deleted, and where it goes back to.
 
 ## Depends on

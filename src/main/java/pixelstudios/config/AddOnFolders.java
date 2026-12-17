@@ -1,7 +1,8 @@
 package pixelstudios.config;
 
+import pixelstudios.util.Log;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import pixelstudios.util.Json;
 import java.util.List;
 import java.util.Map;
@@ -44,20 +45,20 @@ public final class AddOnFolders {
     private static void collect(Path f, int depth, List<String> outer, AddOnSwitches sw, List<Path> out) {
         if (depth > 4 || !Files.isRegularFile(f.resolve("addon.json"))) return;
         Map<String, Object> m;
-        try { m = U.map(Json.parse(Files.readString(f.resolve("addon.json")))); }
+        try { m = Util.map(Json.parse(Files.readString(f.resolve("addon.json")))); }
         catch (IOException | RuntimeException e) { out.add(f); return; }   // (load() says its addon.json can't be read)
         List<String> chain = new ArrayList<>(outer);
-        chain.add(U.str(m, Keys.ID));
+        chain.add(Util.str(m, Keys.ID));
         if (!sw.on(chain)) return;   // turned off here: as if the folder (and all inside it) weren't there
         out.add(f);
-        String holds = U.str(m, Keys.HOLDS);
+        String holds = Util.str(m, Keys.HOLDS);
         if (holds.matches("user-accessible-[a-z-]{1,40}")) for (Path g : inside(f.resolve(holds))) collect(g, depth + 1, chain, sw, out);
     }
     private static List<Path> inside(Path d) {
         List<Path> out = new ArrayList<>();
         if (!Files.isDirectory(d)) return out;
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(d)) { for (Path f : ds) if (Files.isDirectory(f)) out.add(f); }
-        catch (IOException e) { System.err.println("Add-ons: " + e.getMessage()); }
+        catch (IOException e) { Log.warn("Add-ons: " + e.getMessage()); }
         return out;
     }
 }

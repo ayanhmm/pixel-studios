@@ -5,7 +5,7 @@ import pixelstudios.addons.publishing.youtube.service.YouTubeSignIn;
 import pixelstudios.util.Keys;
 import pixelstudios.config.Config;
 import pixelstudios.util.Net;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
@@ -18,7 +18,7 @@ public final class SignInPage {
         if (q.containsKey(Keys.ERROR)) return page(false, "Google said: " + q.get(Keys.ERROR) + ". Nothing was changed.");
         try {
             Map<String, Object> acc = YouTubeSignIn.finishSignIn(q.get(Keys.STATE), q.getOrDefault(PublishingKeys.CODE, ""));
-            return page(true, "Signed in to the channel “" + U.str(acc, Keys.CHANNEL_TITLE) + "”.");
+            return page(true, "Signed in to the channel “" + Util.str(acc, Keys.CHANNEL_TITLE) + "”.");
         } catch (Net.PubError e) {
             return page(false, e.getMessage());
         }

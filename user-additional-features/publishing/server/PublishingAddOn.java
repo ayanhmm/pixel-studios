@@ -12,8 +12,8 @@ import pixelstudios.addons.publishing.service.SignInHealthServiceImpl;
 import pixelstudios.addons.publishing.service.StatsServiceImpl;
 import pixelstudios.addons.publishing.service.UploadServiceImpl;
 import pixelstudios.addons.publishing.web.PublishingRoutes;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import pixelstudios.addons.AddOns;
 import pixelstudios.config.Config;
 import java.time.OffsetDateTime;
@@ -45,5 +45,5 @@ public final class PublishingAddOn implements AddOns.Server, AddOns.Scheduler {
         schedules.postDue(reel, platform, accountId, at, now);
     }
 
-    @Override public Resp route(Req q) { return routes.route(q); }
+    @Override public Response route(Request q) { return routes.route(q); }
 }

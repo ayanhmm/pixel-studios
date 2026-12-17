@@ -2,7 +2,7 @@ package pixelstudios.videos;
 
 import pixelstudios.util.Keys;
 import pixelstudios.videos.api.VideoKeys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import pixelstudios.util.Probe;
 import pixelstudios.addons.AddOns;
 import java.util.Map;
@@ -22,15 +22,15 @@ public final class VideoBuild {
     /** One clip for {@link #build}: its original file, the crop to cut, and its length. */
     public record Part(Path src, Map<String, Object> crop, double duration, List<Map<String, Object>> brand, Map<String, Object> edit) {
         /** Where the clip starts and ends (seconds into the original), and how fast it plays. */
-        public double start() { return Math.max(0, U.num(edit, Keys.START)); }
-        double end(double full) { double e = U.num(edit, Keys.END); return e > start() + 0.1 && e < full ? e : full; }
-        public double speed() { double s = U.num(edit, Keys.SPEED); return s >= 0.5 && s <= 2 ? s : 1; }
-        boolean mute() { return U.truthy(edit, Keys.MUTE); }
+        public double start() { return Math.max(0, Util.num(edit, Keys.START)); }
+        double end(double full) { double e = Util.num(edit, Keys.END); return e > start() + 0.1 && e < full ? e : full; }
+        public double speed() { double s = Util.num(edit, Keys.SPEED); return s >= 0.5 && s <= 2 ? s : 1; }
+        boolean mute() { return Util.truthy(edit, Keys.MUTE); }
         /** The parts of the original that are kept: start to end, without the cuts. */
         List<double[]> keep(double full) {
             List<double[]> out = new ArrayList<>(List.of(new double[]{Math.min(start(), Math.max(0, full - 0.3)), end(full)}));
-            for (Map<String, Object> c : U.maps(edit == null ? null : edit.get(VideoKeys.CUTS))) {
-                double a = U.num(c, Keys.FROM), b = U.num(c, Keys.TO);
+            for (Map<String, Object> c : Util.maps(edit == null ? null : edit.get(VideoKeys.CUTS))) {
+                double a = Util.num(c, Keys.FROM), b = Util.num(c, Keys.TO);
                 List<double[]> next = new ArrayList<>();
                 for (double[] k : out) {
                     if (b <= k[0] || a >= k[1]) { next.add(k); continue; }
@@ -44,21 +44,21 @@ public final class VideoBuild {
         }
         /** Its length in the finished video. */
         public double length(double full) { double t = 0; for (double[] k : keep(full)) t += k[1] - k[0]; return Math.max(0.1, t / speed()); }
-        boolean hasCuts() { return !U.maps(edit == null ? null : edit.get(VideoKeys.CUTS)).isEmpty(); }
+        boolean hasCuts() { return !Util.maps(edit == null ? null : edit.get(VideoKeys.CUTS)).isEmpty(); }
     }
     /** Why a clip edit {start, end, speed, mute, skip} can't be used, or null. end 0 = to the end. */
     public static String editError(Object o) {
         if (o == null) return null;
         if (!(o instanceof Map)) return "an edit must be an object";
-        Map<String, Object> e = U.map(o);
+        Map<String, Object> e = Util.map(o);
         for (String k : List.of("start", "end", "speed")) if (e.get(k) != null && !(e.get(k) instanceof Number)) return k + " must be a number";
-        if (U.num(e, Keys.START) < 0 || U.num(e, Keys.END) < 0) return "start and end can't be negative";
-        if (U.num(e, Keys.END) > 0 && U.num(e, Keys.END) < U.num(e, Keys.START) + 0.3) return "the end must be at least 0.3 s after the start";
-        if (e.get(Keys.SPEED) != null && (U.num(e, Keys.SPEED) < 0.5 || U.num(e, Keys.SPEED) > 2)) return "speed must be 0.5 to 2";
-        List<Map<String, Object>> cuts = U.maps(e.get(VideoKeys.CUTS));
+        if (Util.num(e, Keys.START) < 0 || Util.num(e, Keys.END) < 0) return "start and end can't be negative";
+        if (Util.num(e, Keys.END) > 0 && Util.num(e, Keys.END) < Util.num(e, Keys.START) + 0.3) return "the end must be at least 0.3 s after the start";
+        if (e.get(Keys.SPEED) != null && (Util.num(e, Keys.SPEED) < 0.5 || Util.num(e, Keys.SPEED) > 2)) return "speed must be 0.5 to 2";
+        List<Map<String, Object>> cuts = Util.maps(e.get(VideoKeys.CUTS));
         if (cuts.size() > 20) return "at most 20 cuts";
         for (Map<String, Object> c : cuts)
-            if (U.num(c, Keys.FROM) < 0 || U.num(c, Keys.TO) < U.num(c, Keys.FROM) + 0.1) return "each cut needs a start and an end at least 0.1 s later";
+            if (Util.num(c, Keys.FROM) < 0 || Util.num(c, Keys.TO) < Util.num(c, Keys.FROM) + 0.1) return "each cut needs a start and an end at least 0.1 s later";
         return null;
     }
     /**
@@ -128,10 +128,10 @@ public final class VideoBuild {
         if (onTime != null) cmd.addAll(List.of("-progress", "pipe:1", "-nostats"));
         cmd.add(dst.toString());
         try { Files.createDirectories(dst.getParent()); } catch (IOException e) { throw new UncheckedIOException(e); }
-        U.Run run = onTime == null ? U.run(cmd, null) : U.runLines(cmd, (line) -> {
+        Util.Run run = onTime == null ? Util.run(cmd, null) : Util.runLines(cmd, (line) -> {
             if (line.startsWith("out_time_us=")) { long us = Long.parseLong(line.substring(12).strip()); if (us >= 0) onTime.accept(us / 1e6); }
         });
-        for (Path t : temp) U.deleteQuietly(t);   // temp files
-        if (run.code() != 0) throw new IllegalStateException(run.err().isEmpty() ? "ffmpeg failed" : U.tail(run.err(), 500));
+        for (Path t : temp) Util.deleteQuietly(t);   // temp files
+        if (run.code() != 0) throw new IllegalStateException(run.err().isEmpty() ? "ffmpeg failed" : Util.tail(run.err(), 500));
     }
 }

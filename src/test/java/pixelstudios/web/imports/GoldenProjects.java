@@ -1,7 +1,7 @@
 package pixelstudios.web.imports;
 
 import testsupport.helpers.Http;
-import testsupport.helpers.J;
+import testsupport.helpers.JsonValue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,12 +16,12 @@ import static testsupport.helpers.Check.check;
 final class GoldenProjects {
     private GoldenProjects() {}
 
-    private static J o(Object... pairs) { return J.obj(pairs); }
-    private static J a(Object... items) { return J.arr(items); }
+    private static JsonValue o(Object... pairs) { return JsonValue.obj(pairs); }
+    private static JsonValue a(Object... items) { return JsonValue.arr(items); }
 
-    private static J rich(GoldenF2Tests.Made m, String capSite) {
+    private static JsonValue rich(GoldenF2Tests.Made m, String capSite) {
         String tune = m.tune().str("id"), pop = m.pop().str("id");
-        J r = o("name", "Gf2 Rich project", "topic", "golden things", "description", "A project with everything", "folder", "Gf2 Folder/Sub",
+        JsonValue r = o("name", "Gf2 Rich project", "topic", "golden things", "description", "A project with everything", "folder", "Gf2 Folder/Sub",
                 "site", "kling", "source_url", "https://example.com/src", "credit", "Gf2 credit", "clip_length", 6, "format", "vertical",
                 "prompt_prefix", "cinematic, ", "prompt_suffix", ", 4k", "caption_template", "{title} #gf2", "color", "#33aa77",
                 "crop", o("top", 5, "bottom", 5, "left", 0, "right", 0),
@@ -44,8 +44,8 @@ final class GoldenProjects {
         return r;
     }
 
-    private static List<J> badBodies(String mark, String otherSite) {
-        J fivePins = a();
+    private static List<JsonValue> badBodies(String mark, String otherSite) {
+        JsonValue fivePins = a();
         for (int i = 0; i < 5; i++) fivePins.add(o("shape", "pin"));
         return List.of(
                 o("name", "x".repeat(81)), o("name", 5), o("topic", 12), o("credit", "y".repeat(5001)), o("site", "nope-site"), o("site", otherSite),
@@ -68,38 +68,38 @@ final class GoldenProjects {
     }
 
     /** Makes the rich project, tries every bad body, edits it; returns its id. */
-    static String run(Gf2 g, GoldenF2Tests.Made m) {
-        J sites = state().get("sites");
+    static String run(GoldenF2Answers g, GoldenF2Tests.Made m) {
+        JsonValue sites = state().get("sites");
         String capSite = sites.find(s -> s.str("kind").equals("captions")).str("id");
         String otherSite = sites.find(s -> !List.of("video", "clipping", "render", "captions").contains(s.str("kind"))).str("id");
 
         // ---- (a) POST /api/projects
         Http.Res res = Http.call("POST", "/api/projects", rich(m, capSite));
         check(res.status() == 200, res);
-        J made = res.json();
+        JsonValue made = res.json();
         String pid = made.str("id");
         g.named.put(pid, "<rich-project>");
         g.put("project_new", made);
         g.put("project_new_state", state().get("projects").byId(pid));
-        J errs = a();
-        for (J b : badBodies(m.mark().str("id"), otherSite)) {
-            for (J extra : List.of(o("id", pid), o("name", "Gf2 bad", "site", "kling"))) {
-                J body = extra.copy();
+        JsonValue errs = a();
+        for (JsonValue b : badBodies(m.mark().str("id"), otherSite)) {
+            for (JsonValue extra : List.of(o("id", pid), o("name", "Gf2 bad", "site", "kling"))) {
+                JsonValue body = extra.copy();
                 for (String k : b.keys()) body.put(k, b.get(k));
-                errs.add(Gf2.answer("POST", "/api/projects", body));
+                errs.add(GoldenF2Answers.answer("POST", "/api/projects", body));
             }
         }
-        errs.add(Gf2.answer("POST", "/api/projects", o("name", "Gf2 no site")));
+        errs.add(GoldenF2Answers.answer("POST", "/api/projects", o("name", "Gf2 no site")));
         g.put("project_errors", errs);
         edits(g, pid);
         return pid;
     }
 
     /** an edit of a project with a video: the video keeps what it had */
-    private static void edits(Gf2 g, String pid) {
-        J r = newReel(pid, "Gf2 frozen", List.of("one", "two"));
+    private static void edits(GoldenF2Answers g, String pid) {
+        JsonValue r = newReel(pid, "Gf2 frozen", List.of("one", "two"));
         g.name(r, "<frozen-reel>");
-        J edit = o("id", pid, "name", "Gf2 Rich project 2", "format", "landscape", "crop", o("top", 10, "bottom", 0, "left", 3, "right", 3),
+        JsonValue edit = o("id", pid, "name", "Gf2 Rich project 2", "format", "landscape", "crop", o("top", 10, "bottom", 0, "left", 3, "right", 3),
                 "brand", o("off", true), "language", "en", "subtitles", false, "voice_style", "expressive", "template", "talking-character",
                 "templates", a("Story card"), "voices", a(), "emotions", null, "thumb_mode", "none", "yt_thumb_style", o("color", "#000000", "place", "bottom"),
                 "trim", o("start", 1, "end", 2), "folder", "Gf2 Other", "audios", a(), "styles", o(), "crops", a());
@@ -109,10 +109,10 @@ final class GoldenProjects {
         g.put("project_edit_noop", ok("/api/projects", o("id", pid)));
         // a new project with only a name and a site (its site's crop and trims), and with an all-zero crop
         List<String> names = new ArrayList<>(List.of("project_min", "project_zero_crop"));
-        List<J> bodies = List.of(o("name", "Gf2 Min", "site", "kling", "format", "landscape"),
+        List<JsonValue> bodies = List.of(o("name", "Gf2 Min", "site", "kling", "format", "landscape"),
                 o("name", "Gf2 Zero", "site", "kling", "crop", o("top", 0, "bottom", 0, "left", 0, "right", 0), "trim", o("start", 1, "end", 1)));
         for (int i = 0; i < names.size(); i++) {
-            J d = ok("/api/projects", bodies.get(i));
+            JsonValue d = ok("/api/projects", bodies.get(i));
             g.name(d, "<" + names.get(i) + ">");
             g.put(names.get(i), d);
             testsupport.helpers.Api.delete("/api/projects/" + d.str("id"));

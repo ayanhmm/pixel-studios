@@ -3,7 +3,7 @@ package pixelstudios.addons.openapis.lottiefiles.animations;
 import pixelstudios.addons.openapis.api.OpenApiKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import pixelstudios.catalog.Images;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.MediaDetails;
@@ -12,7 +12,7 @@ import pixelstudios.catalog.SavedAnimations;
 import pixelstudios.store.Store;
 import pixelstudios.util.Json;
 import pixelstudios.util.Net;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -57,16 +57,16 @@ final class Lottie {
 
     static String api() { return LottieSettings.api(); }
     private static Map<String, Object> gql(String query, Map<String, Object> vars) throws Net.PubError {
-        byte[] body = Json.write(U.obj(Keys.QUERY, query, OpenApiKeys.VARIABLES, vars)).getBytes(StandardCharsets.UTF_8);
+        byte[] body = Json.write(Util.obj(Keys.QUERY, query, OpenApiKeys.VARIABLES, vars)).getBytes(StandardCharsets.UTF_8);
         Net.Res r = Net.request("POST", api(), Map.of("Content-Type", "application/json", "Accept", "application/json", "User-Agent", UA), Net.bytes(body), 30);
         if (r.status() == 429) throw new Net.PubError("LottieFiles says too many searches for now. Try again in a minute.");
         if (r.status() != 200) throw new Net.PubError("LottieFiles answered " + r.status() + ".");
         Object v = Json.parse(new String(r.body(), StandardCharsets.UTF_8));
         if (!(v instanceof Map<?, ?> m)) throw new Net.PubError("LottieFiles sent something unexpected.");
-        List<Map<String, Object>> errs = U.maps(m.get(Keys.ERRORS));
-        if (!(m.get(Keys.DATA) instanceof Map<?, ?>) || (!errs.isEmpty() && U.map(m.get(Keys.DATA)).values().stream().allMatch(java.util.Objects::isNull)))
-            throw new Net.PubError(errs.isEmpty() ? "LottieFiles sent something unexpected." : "LottieFiles said: " + U.str(errs.get(0), Keys.MESSAGE));
-        return U.map(U.map(m).get(Keys.DATA));
+        List<Map<String, Object>> errs = Util.maps(m.get(Keys.ERRORS));
+        if (!(m.get(Keys.DATA) instanceof Map<?, ?>) || (!errs.isEmpty() && Util.map(m.get(Keys.DATA)).values().stream().allMatch(java.util.Objects::isNull)))
+            throw new Net.PubError(errs.isEmpty() ? "LottieFiles sent something unexpected." : "LottieFiles said: " + Util.str(errs.get(0), Keys.MESSAGE));
+        return Util.map(Util.map(m).get(Keys.DATA));
     }
 
     /** A file from LottieFiles as text, at most max bytes (tooBig: the IllegalArgumentException's message, answered as 400),
@@ -78,7 +78,7 @@ final class Lottie {
             if (r.statusCode() != 200) { r.body().close(); return null; }
             try { Net.copyCapped(r.body(), f, max, tooBig); } catch (IOException e) { if (tooBig.equals(e.getMessage())) throw new IllegalArgumentException(tooBig, e); throw e; }
             return Files.readString(f, StandardCharsets.UTF_8);
-        } finally { U.deleteQuietly(f); }
+        } finally { Util.deleteQuietly(f); }
     }
 
     static boolean ui(String name) { return UI.matcher(name.toLowerCase(Locale.ROOT)).find(); }
@@ -97,92 +97,92 @@ final class Lottie {
 
     /** One animation as the page sees it. */
     static Map<String, Object> out(Map<String, Object> n) {
-        Map<String, Object> by = U.map(n.get(OpenApiKeys.CREATED_BY));
-        String name = U.str(n, Keys.NAME).strip(), creator = (U.str(by, OpenApiKeys.FIRST_NAME) + " " + U.str(by, OpenApiKeys.LAST_NAME)).replace("null", "").strip();
-        if (creator.isEmpty()) creator = U.str(by, Keys.USERNAME).replaceFirst("^/", "");
-        if (name.isEmpty()) name = "Animation " + U.str(n, Keys.ID);
+        Map<String, Object> by = Util.map(n.get(OpenApiKeys.CREATED_BY));
+        String name = Util.str(n, Keys.NAME).strip(), creator = (Util.str(by, OpenApiKeys.FIRST_NAME) + " " + Util.str(by, OpenApiKeys.LAST_NAME)).replace("null", "").strip();
+        if (creator.isEmpty()) creator = Util.str(by, Keys.USERNAME).replaceFirst("^/", "");
+        if (name.isEmpty()) name = "Animation " + Util.str(n, Keys.ID);
         boolean b = brand(name);
-        return U.obj(Keys.ID, n.get(Keys.ID), Keys.NAME, name.length() > 80 ? name.substring(0, 80) : name, OpenApiKeys.LANDING, U.str(n, Keys.URL), OpenApiKeys.GIF, U.str(n, OpenApiKeys.GIF_URL),
-                Keys.THUMB, U.str(n, OpenApiKeys.IMAGE_URL), Keys.SIZE, U.number(n.get(OpenApiKeys.LOTTIE_FILE_SIZE)), Keys.FPS, U.number(n.get(OpenApiKeys.FRAME_RATE)), OpenApiKeys.DOWNLOADS, U.number(n.get(OpenApiKeys.DOWNLOADS)), Keys.LIKES, U.number(n.get(OpenApiKeys.LIKES_COUNT)),
-                OpenApiKeys.CREATOR, creator, OpenApiKeys.CREATOR_USERNAME, U.str(by, Keys.USERNAME).replaceFirst("^/", ""), OpenApiKeys.LICENSE, "lottie", OpenApiKeys.LICENSE_NAME, LICENCE, OpenApiKeys.LICENSE_URL, licenceUrl(),
-                Keys.CREDIT, "“" + name + "”" + (creator.isEmpty() ? "" : " by " + creator) + ", " + LICENCE + ", via LottieFiles" + (U.str(n, Keys.URL).isEmpty() ? "" : " (" + U.str(n, Keys.URL) + ")"),
+        return Util.obj(Keys.ID, n.get(Keys.ID), Keys.NAME, name.length() > 80 ? name.substring(0, 80) : name, OpenApiKeys.LANDING, Util.str(n, Keys.URL), OpenApiKeys.GIF, Util.str(n, OpenApiKeys.GIF_URL),
+                Keys.THUMB, Util.str(n, OpenApiKeys.IMAGE_URL), Keys.SIZE, Util.number(n.get(OpenApiKeys.LOTTIE_FILE_SIZE)), Keys.FPS, Util.number(n.get(OpenApiKeys.FRAME_RATE)), OpenApiKeys.DOWNLOADS, Util.number(n.get(OpenApiKeys.DOWNLOADS)), Keys.LIKES, Util.number(n.get(OpenApiKeys.LIKES_COUNT)),
+                OpenApiKeys.CREATOR, creator, OpenApiKeys.CREATOR_USERNAME, Util.str(by, Keys.USERNAME).replaceFirst("^/", ""), OpenApiKeys.LICENSE, "lottie", OpenApiKeys.LICENSE_NAME, LICENCE, OpenApiKeys.LICENSE_URL, licenceUrl(),
+                Keys.CREDIT, "“" + name + "”" + (creator.isEmpty() ? "" : " by " + creator) + ", " + LICENCE + ", via LottieFiles" + (Util.str(n, Keys.URL).isEmpty() ? "" : " (" + Util.str(n, Keys.URL) + ")"),
                 OpenApiKeys.UI, ui(name), OpenApiKeys.SAFE, !b,
                 Keys.WARNING, b ? "Looks like a brand, logo or famous character: it may belong to someone else whatever licence it shows. Use it only if it's yours or allowed." : "");
     }
 
-    static Resp search(Map<String, String> q) {
+    static Response search(Map<String, String> q) {
         String words = q.getOrDefault(Keys.Q, "").strip();
-        if (words.isEmpty() || words.length() > 200) return Resp.err(400, "Type what to search for.");
-        if (api().isEmpty()) return Resp.err(400, "lottieApi isn't set in its add-on's addresses.json.");
+        if (words.isEmpty() || words.length() > 200) return Response.err(400, "Type what to search for.");
+        if (api().isEmpty()) return Response.err(400, "lottieApi isn't set in its add-on's addresses.json.");
         boolean showUi = "1".equals(q.get(OpenApiKeys.UI)), showBrands = "1".equals(q.get(OpenApiKeys.BRANDS));
         long maxBytes = MAX_BYTES;
         double minFps = 0;
         try {
             if (!q.getOrDefault(OpenApiKeys.MAXKB, "").isBlank()) maxBytes = Math.min(MAX_BYTES, Math.max(1, Long.parseLong(q.get(OpenApiKeys.MAXKB).strip())) * 1024);
             if (!q.getOrDefault(OpenApiKeys.MINFPS, "").isBlank()) minFps = Math.max(0, Math.min(120, Double.parseDouble(q.get(OpenApiKeys.MINFPS).strip())));
-        } catch (NumberFormatException e) { return Resp.err(400, "maxkb and minfps must be numbers"); }
+        } catch (NumberFormatException e) { return Response.err(400, "maxkb and minfps must be numbers"); }
         String creator = q.getOrDefault(OpenApiKeys.CREATOR, "").strip().replaceFirst("^/", "").toLowerCase(Locale.ROOT);
-        if (!creator.matches("[a-z0-9_.-]{0,60}")) return Resp.err(400, "creator must be a LottieFiles username");
+        if (!creator.matches("[a-z0-9_.-]{0,60}")) return Response.err(400, "creator must be a LottieFiles username");
         String sort = List.of("downloads", "likes").contains(q.getOrDefault(OpenApiKeys.SORT, "")) ? q.get(OpenApiKeys.SORT) : "best";
         String after = q.getOrDefault(Keys.AFTER, "");
         if (!after.matches("[A-Za-z0-9+/=]{0,200}")) after = "";
         try {
-            Map<String, Object> vars = U.obj(Keys.Q, words, Keys.FIRST, 40L);
+            Map<String, Object> vars = Util.obj(Keys.Q, words, Keys.FIRST, 40L);
             if (!after.isEmpty()) vars.put(Keys.AFTER, after);
             Map<String, Object> d = gql("query($q: String!, $first: Int, $after: String) { searchPublicAnimations(query: $q, first: $first, after: $after) { pageInfo { hasNextPage endCursor } edges { node { " + FIELDS + " } } } }", vars);
-            Map<String, Object> s = U.map(d.get(OpenApiKeys.SEARCH_PUBLIC_ANIMATIONS)), page = U.map(s.get(OpenApiKeys.PAGE_INFO));
+            Map<String, Object> s = Util.map(d.get(OpenApiKeys.SEARCH_PUBLIC_ANIMATIONS)), page = Util.map(s.get(OpenApiKeys.PAGE_INFO));
             List<Map<String, Object>> res = new ArrayList<>();
             int hidden = 0;
-            for (Map<String, Object> e : U.maps(s.get(OpenApiKeys.EDGES))) {
-                Map<String, Object> o = out(U.map(e.get(OpenApiKeys.NODE)));
-                if ((!showUi && U.truthy(o, OpenApiKeys.UI)) || (!showBrands && !U.truthy(o, OpenApiKeys.SAFE)) || U.num(o, Keys.SIZE) > maxBytes
-                        || (minFps > 0 && U.num(o, Keys.FPS) < minFps) || (!creator.isEmpty() && !U.str(o, OpenApiKeys.CREATOR_USERNAME).toLowerCase(Locale.ROOT).equals(creator))) { hidden++; continue; }
+            for (Map<String, Object> e : Util.maps(s.get(OpenApiKeys.EDGES))) {
+                Map<String, Object> o = out(Util.map(e.get(OpenApiKeys.NODE)));
+                if ((!showUi && Util.truthy(o, OpenApiKeys.UI)) || (!showBrands && !Util.truthy(o, OpenApiKeys.SAFE)) || Util.num(o, Keys.SIZE) > maxBytes
+                        || (minFps > 0 && Util.num(o, Keys.FPS) < minFps) || (!creator.isEmpty() && !Util.str(o, OpenApiKeys.CREATOR_USERNAME).toLowerCase(Locale.ROOT).equals(creator))) { hidden++; continue; }
                 res.add(o);
             }
-            if (!sort.equals("best")) res.sort(Comparator.comparingDouble((Map<String, Object> o) -> -U.num(o, sort)));
-            return Resp.ok(U.obj(Keys.RESULTS, new ArrayList<Object>(res), Keys.HIDDEN, (long) hidden, OpenApiKeys.NEXT, U.truthy(page, OpenApiKeys.HAS_NEXT_PAGE) ? U.str(page, OpenApiKeys.END_CURSOR) : null));
+            if (!sort.equals("best")) res.sort(Comparator.comparingDouble((Map<String, Object> o) -> -Util.num(o, sort)));
+            return Response.ok(Util.obj(Keys.RESULTS, new ArrayList<Object>(res), Keys.HIDDEN, (long) hidden, OpenApiKeys.NEXT, Util.truthy(page, OpenApiKeys.HAS_NEXT_PAGE) ? Util.str(page, OpenApiKeys.END_CURSOR) : null));
         } catch (Net.PubError | RuntimeException e) {
-            return Resp.err(502, "Couldn't search LottieFiles: " + e.getMessage());
+            return Response.err(502, "Couldn't search LottieFiles: " + e.getMessage());
         }
     }
 
     /** Why an animation file can't be used, or null: it must be Lottie JSON with layers, and carry its pictures inside. */
     static String badFile(Object v) {
         if (!(v instanceof Map<?, ?> raw)) return "It isn't a Lottie animation.";
-        Map<String, Object> m = U.map(raw);
-        if (!(m.get(Keys.LAYERS) instanceof List<?>) || U.num(m, Keys.W) <= 0 || U.num(m, Keys.H) <= 0 || U.num(m, OpenApiKeys.FR) <= 0) return "It isn't a Lottie animation.";
-        for (Map<String, Object> a : U.maps(m.get(OpenApiKeys.ASSETS)))
-            if (a.containsKey(OpenApiKeys.P) && !U.str(a, OpenApiKeys.P).startsWith("data:")) return "It uses picture files kept outside the animation, so it can't be played here.";
+        Map<String, Object> m = Util.map(raw);
+        if (!(m.get(Keys.LAYERS) instanceof List<?>) || Util.num(m, Keys.W) <= 0 || Util.num(m, Keys.H) <= 0 || Util.num(m, OpenApiKeys.FR) <= 0) return "It isn't a Lottie animation.";
+        for (Map<String, Object> a : Util.maps(m.get(OpenApiKeys.ASSETS)))
+            if (a.containsKey(OpenApiKeys.P) && !Util.str(a, OpenApiKeys.P).startsWith("data:")) return "It uses picture files kept outside the animation, so it can't be played here.";
         return null;
     }
 
-    static Resp save(Map<String, Object> body) {
-        long id = (long) U.num(body, Keys.ID);
-        if (id <= 0) return Resp.err(400, "Pick a result to save.");
+    static Response save(Map<String, Object> body) {
+        long id = (long) Util.num(body, Keys.ID);
+        if (id <= 0) return Response.err(400, "Pick a result to save.");
         List<Object> tags = MediaDetails.tags(body.get(Keys.TAGS));
-        if (tags == null) return Resp.err(400, MediaDetails.TAGS_ERROR);
+        if (tags == null) return Response.err(400, MediaDetails.TAGS_ERROR);
         for (String t : List.of("animated")) if (!tags.contains(t)) {   // that it moves (where it came from is its source)
             if (tags.size() >= MediaDetails.MAX_TAGS) tags.remove(tags.size() - 1);
             tags.add(t);
         }
         synchronized (Store.LOCK) {   // saved before: the same animation
             for (Map<String, Object> x : Store.IMAGES.values())
-                if ((long) U.num(x, OpenApiKeys.LOTTIE_ID) == id && !U.str(x, Keys.LOTTIE).isEmpty()) return Resp.ok(U.obj(Keys.IMAGE, Library.imageOut(x), OpenApiKeys.EXISTING, true));
+                if ((long) Util.num(x, OpenApiKeys.LOTTIE_ID) == id && !Util.str(x, Keys.LOTTIE).isEmpty()) return Response.ok(Util.obj(Keys.IMAGE, Library.imageOut(x), OpenApiKeys.EXISTING, true));
         }
         Path poster = null;
         try {
-            Map<String, Object> n = U.map(gql("query($id: Int!) { publicAnimation(id: $id) { " + FIELDS + " } }", U.obj(Keys.ID, id)).get(OpenApiKeys.PUBLIC_ANIMATION));   // its details from LottieFiles itself, not from the page
-            if (n.isEmpty()) return Resp.err(404, "LottieFiles has no such animation (any more).");
+            Map<String, Object> n = Util.map(gql("query($id: Int!) { publicAnimation(id: $id) { " + FIELDS + " } }", Util.obj(Keys.ID, id)).get(OpenApiKeys.PUBLIC_ANIMATION));   // its details from LottieFiles itself, not from the page
+            if (n.isEmpty()) return Response.err(404, "LottieFiles has no such animation (any more).");
             Map<String, Object> o = out(n);
-            if (!U.truthy(o, OpenApiKeys.SAFE) && !U.truthy(body, Keys.ALLOW)) return Resp.err(400, U.str(o, Keys.WARNING) + " Save it anyway only if that's fine for this use.");
-            String json = U.str(n, OpenApiKeys.JSON_URL), still = U.str(n, OpenApiKeys.IMAGE_URL);
-            if (!theirs(json)) return Resp.err(400, "LottieFiles has no animation file for this one.");
+            if (!Util.truthy(o, OpenApiKeys.SAFE) && !Util.truthy(body, Keys.ALLOW)) return Response.err(400, Util.str(o, Keys.WARNING) + " Save it anyway only if that's fine for this use.");
+            String json = Util.str(n, OpenApiKeys.JSON_URL), still = Util.str(n, OpenApiKeys.IMAGE_URL);
+            if (!theirs(json)) return Response.err(400, "LottieFiles has no animation file for this one.");
             String text = capped(json, MAX_BYTES, "Its animation file is over " + MAX_BYTES / 1_000_000 + " MB.");   // (code review 2026-12-08 #47) stopped at the cap, not read whole first
-            if (text == null) return Resp.err(502, "Its animation file couldn't be downloaded.");
+            if (text == null) return Response.err(502, "Its animation file couldn't be downloaded.");
             Object anim;
-            try { anim = Json.parse(text); } catch (RuntimeException e) { return Resp.err(400, "It isn't a Lottie animation."); }
+            try { anim = Json.parse(text); } catch (RuntimeException e) { return Response.err(400, "It isn't a Lottie animation."); }
             String bad = badFile(anim);
-            if (bad != null) return Resp.err(400, bad);
+            if (bad != null) return Response.err(400, bad);
             byte[] stillBytes = null;
             if (theirs(still)) {
                 Path s = Files.createTempFile("pixel-lottie-still-", ".bin");
@@ -190,14 +190,14 @@ final class Lottie {
                     Net.copyCapped(in, s, 15_000_000, "too big");
                     stillBytes = Files.readAllBytes(s);
                 } catch (IOException | IllegalArgumentException e) { stillBytes = null; }
-                finally { U.deleteQuietly(s); }
+                finally { Util.deleteQuietly(s); }
             }
-            if (stillBytes == null) return Resp.err(502, "Its preview picture couldn't be downloaded.");
+            if (stillBytes == null) return Response.err(502, "Its preview picture couldn't be downloaded.");
             poster = Files.createTempFile("pixel-lottie-", ".png");
             Files.write(poster, stillBytes);
-            Map<String, Object> am = U.map(anim);
+            Map<String, Object> am = Util.map(anim);
             synchronized (Store.LOCK) {
-                String name = U.str(o, Keys.NAME);
+                String name = Util.str(o, Keys.NAME);
                 Path f = MediaStore.freeFile(SavedAnimations.dir(), name, ".json");
                 Files.writeString(f, text);
                 String saved = Images.save(poster, "x.png", "library", name, 1024);
@@ -205,16 +205,16 @@ final class Lottie {
                 for (String k : List.of("license", "license_name", "license_url", "creator", "credit", "landing")) img.put(k, o.get(k));
                 img.put(Keys.LOTTIE, UserData.relative(f));
                 img.put(OpenApiKeys.LOTTIE_ID, id);
-                img.put(OpenApiKeys.LOTTIE_INFO, U.obj(Keys.WIDTH, (long) U.num(am, Keys.W), Keys.HEIGHT, (long) U.num(am, Keys.H), Keys.FPS, U.num(am, OpenApiKeys.FR),
-                        OpenApiKeys.SECONDS, Math.round((U.num(am, OpenApiKeys.OP) - U.num(am, OpenApiKeys.IP)) / U.num(am, OpenApiKeys.FR) * 10) / 10.0));
-                if (!U.truthy(o, OpenApiKeys.SAFE)) img.put(OpenApiKeys.LICENSE_WARNING, U.str(o, Keys.WARNING));
+                img.put(OpenApiKeys.LOTTIE_INFO, Util.obj(Keys.WIDTH, (long) Util.num(am, Keys.W), Keys.HEIGHT, (long) Util.num(am, Keys.H), Keys.FPS, Util.num(am, OpenApiKeys.FR),
+                        OpenApiKeys.SECONDS, Math.round((Util.num(am, OpenApiKeys.OP) - Util.num(am, OpenApiKeys.IP)) / Util.num(am, OpenApiKeys.FR) * 10) / 10.0));
+                if (!Util.truthy(o, OpenApiKeys.SAFE)) img.put(OpenApiKeys.LICENSE_WARNING, Util.str(o, Keys.WARNING));
                 MediaStore.saveImageAndIndex(img);
-                return Resp.ok(U.obj(Keys.IMAGE, Library.imageOut(img), OpenApiKeys.EXISTING, false));
+                return Response.ok(Util.obj(Keys.IMAGE, Library.imageOut(img), OpenApiKeys.EXISTING, false));
             }
         } catch (Net.PubError | IOException | InterruptedException | RuntimeException e) {
-            return Resp.saveFailed(e, "LottieFiles");
+            return Response.saveFailed(e, "LottieFiles");
         } finally {
-            U.deleteQuietly(poster);
+            Util.deleteQuietly(poster);
         }
     }
 }

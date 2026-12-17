@@ -3,9 +3,9 @@ package addontests.autopilot;
 import pixelstudios.web.addons.SideStudio;
 import pixelstudios.web.addons.Support;
 import testsupport.helpers.Api;
-import testsupport.helpers.Ctx;
-import testsupport.helpers.Env;
-import testsupport.helpers.J;
+import testsupport.helpers.TestContext;
+import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.TempDirs;
 
 import java.nio.file.Files;
@@ -24,12 +24,12 @@ final class AutopilotMissingGroupTests {
      * the studio still starts with no add-on problem, that group shows not installed, none of its tools are offered, and a
      * chat that asks for it is told plainly it isn't installed (and a call to one of its tools that there's no such tool).
      */
-    static void autopilotMissingGroup(Ctx ctx) {
+    static void autopilotMissingGroup(TestContext ctx) {
         if (!Api.addonThere("agent-autopilot")) return;
         FakeLlm.start();
         Path base = ctx.tmp().resolve("autopilot-no-deleting");
         Path addons = base.resolve("addons"), app = base.resolve("app"), data = base.resolve("data");
-        Support.copyTree(Env.ROOT.resolve("user-additional-features").resolve("agent autopilot"), addons.resolve("agent autopilot"), p -> {
+        Support.copyTree(TestEnvironment.ROOT.resolve("user-additional-features").resolve("agent autopilot"), addons.resolve("agent autopilot"), p -> {
             String n = p.getFileName().toString();
             return n.equals("user-data") || (n.equals("deleting") && p.getParent().toString().endsWith("user-accessible-functionalities"));
         });
@@ -37,7 +37,7 @@ final class AutopilotMissingGroupTests {
         Support.mkdirs(data);
         int port = SideStudio.quietPort();   // (2026-12-09) not a fixed 8782: two test runs at once (two sessions) each get their own
         Map<String, String> env = SideStudio.env(ctx, data, port, addons);
-        env.put("PIXEL_STUDIOS_AUTOPILOT_REMOTE_PORTS", String.valueOf(Env.AP_REMOTE));
+        env.put("PIXEL_STUDIOS_AUTOPILOT_REMOTE_PORTS", String.valueOf(TestEnvironment.AP_REMOTE));
         SideStudio.build(app, env);
         Path log = base.resolve("server.log");
         try (SideStudio s = SideStudio.start(app.resolve("build/classes").toString(), env, log, port, "studio without the deleting group")) {
@@ -47,7 +47,7 @@ final class AutopilotMissingGroupTests {
     }
 
     /** A call to that studio that must succeed (POST when there is a body). */
-    private static J get(SideStudio s, String path, J body) {
+    private static JsonValue get(SideStudio s, String path, JsonValue body) {
         Api.Other a = s.call(body != null ? "POST" : "GET", path, body);
         check(a.status() == 200, path, a.status(), a.text());
         return a.json();
@@ -58,7 +58,7 @@ final class AutopilotMissingGroupTests {
      * addons right?") This studio has only the agent autopilot add-on: groups that work only through another add-on show not
      * installed and name it; groups that work partly through one keep their own tools and drop the ones that need it.
      */
-    private static void addOnsMissing(Map<String, J> groups, List<String> tools) {
+    private static void addOnsMissing(Map<String, JsonValue> groups, List<String> tools) {
         for (String g : List.of("film", "watermarks", "characters3d", "props3d", "look3d", "localmodels"))
             check(groups.get(g).get("installed").isFalse() && groups.get(g).str("needs").endsWith(" add-on"), g, groups.get(g));
         check(groups.get("props3d").str("needs").equals("the Prop maker, Sculta prop maker or Movement maker add-on"), groups.get("props3d"));
@@ -71,33 +71,33 @@ final class AutopilotMissingGroupTests {
 
     private static void checkIt(SideStudio studio, Path log) {
         check(studio.process.isAlive(), studio.process.isAlive() ? "" : Support.tail(Support.lenient(log), 2000));
-        J s = get(studio, "/api/state", null);
-        List<J> mine = s.has("addons") ? s.get("addons").filter(a -> a.has("folder") && a.str("folder").startsWith("agent autopilot")) : List.of();
+        JsonValue s = get(studio, "/api/state", null);
+        List<JsonValue> mine = s.has("addons") ? s.get("addons").filter(a -> a.has("folder") && a.str("folder").startsWith("agent autopilot")) : List.of();
         check(!mine.isEmpty() && mine.stream().noneMatch(a -> a.truthy("problem")), mine);
         check(mine.stream().noneMatch(a -> a.str("folder").contains("deleting")), mine);
-        J ap = get(studio, "/api/autopilot", null);
-        Map<String, J> groups = Support.by(ap.get("groups"), "id");
+        JsonValue ap = get(studio, "/api/autopilot", null);
+        Map<String, JsonValue> groups = Support.by(ap.get("groups"), "id");
         check(groups.get("deleting").get("installed").isFalse() && groups.get("reading").get("installed").isTrue(), groups.get("deleting"));
         check(!ap.get("tools").any(t -> t.str("group").equals("deleting")) && !ap.get("tools").strs("name").contains("delete_video"));
         addOnsMissing(groups, ap.get("tools").strs("name"));
-        get(studio, Ap.SETTINGS, J.obj("hidden_page", false));
-        J loc = get(studio, "/api/autopilot/providers", J.obj("name", "Here", "style", "openai", "url", "http://127.0.0.1:" + Env.AP_LOCAL + "/v1",
-                "models", J.arr(J.obj("id", "fake-small")))).get("provider");
-        J small = J.arr(loc.str("id") + "/fake-small");
-        get(studio, Ap.SETTINGS, J.obj("jobs", J.obj("talking", small, "writing", small)));
-        Ap.local(Ap.use("load_tools", J.obj("groups", J.arr("deleting", "watermarks"))),
-                Ap.use("delete_video", J.obj("video_id", "r-nope")), Ap.say("Deleting isn't installed here."));
-        String cid = get(studio, Ap.CHATS, J.obj("text", "Delete my old video")).str("id");
-        J c = Ap.until(() -> get(studio, Ap.CHATS + "/" + cid, null), "chat without deleting");
+        get(studio, AutopilotChats.SETTINGS, JsonValue.obj("hidden_page", false));
+        JsonValue loc = get(studio, "/api/autopilot/providers", JsonValue.obj("name", "Here", "style", "openai", "url", "http://127.0.0.1:" + TestEnvironment.AP_LOCAL + "/v1",
+                "models", JsonValue.arr(JsonValue.obj("id", "fake-small")))).get("provider");
+        JsonValue small = JsonValue.arr(loc.str("id") + "/fake-small");
+        get(studio, AutopilotChats.SETTINGS, JsonValue.obj("jobs", JsonValue.obj("talking", small, "writing", small)));
+        AutopilotChats.local(AutopilotChats.use("load_tools", JsonValue.obj("groups", JsonValue.arr("deleting", "watermarks"))),
+                AutopilotChats.use("delete_video", JsonValue.obj("video_id", "r-nope")), AutopilotChats.say("Deleting isn't installed here."));
+        String cid = get(studio, AutopilotChats.CHATS, JsonValue.obj("text", "Delete my old video")).str("id");
+        JsonValue c = AutopilotChats.until(() -> get(studio, AutopilotChats.CHATS + "/" + cid, null), "chat without deleting");
         check(c.str("state").equals("done"), c.str("state"), c.opt("status"));
-        List<J> steps = c.get("log").filter(x -> x.opt("kind").is("step"));
-        J lt = J.of(steps).find(x -> x.str("tool").equals("load_tools"));
+        List<JsonValue> steps = c.get("log").filter(x -> x.opt("kind").is("step"));
+        JsonValue lt = JsonValue.of(steps).find(x -> x.str("tool").equals("load_tools"));
         check(!lt.truthy("ok") && lt.str("detail").contains("not installed") && lt.str("detail").contains("Deleting"), lt.str("detail"));
         check(lt.str("detail").contains("needs the Watermarks add-on") && lt.str("detail").contains("contact the app administrator"), lt.str("detail"));
-        J dv = J.of(steps).find(x -> x.str("tool").equals("delete_video"));
+        JsonValue dv = JsonValue.of(steps).find(x -> x.str("tool").equals("delete_video"));
         check(!dv.truthy("ok") && dv.str("detail").contains("no tool delete_video"), dv.str("detail"));
-        J first = Ap.body(0);
-        String offered = (first.has("tools") ? first.get("tools") : J.arr()).toString();
+        JsonValue first = AutopilotChats.body(0);
+        String offered = (first.has("tools") ? first.get("tools") : JsonValue.arr()).toString();
         check(!offered.contains("\"delete_video\"") && !first.toString().contains("- deleting"), "a missing group isn't offered, not even under More tools");
         String text = Support.lenient(log);
         check(!text.contains("Exception") && !text.contains("SEVERE"), Support.tail(text, 2000));

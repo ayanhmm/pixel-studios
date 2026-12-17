@@ -1,6 +1,6 @@
 package pixelstudios.addons.voicestudio.render;
 
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,6 +14,6 @@ final class Ffmpeg {
         cmd.addAll(args);
         Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();
         String log = new String(p.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        if (p.waitFor() != 0) throw new IOException("ffmpeg: " + U.head(log.strip(), 400));
+        if (p.waitFor() != 0) throw new IOException("ffmpeg: " + Util.head(log.strip(), 400));
     }
 }

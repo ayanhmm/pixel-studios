@@ -1,6 +1,6 @@
 package pixelstudios.addons.covermaker.api;
 
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import java.util.Map;
 
 /** The cover templates: the built-in ones and the owner's own. */
@@ -9,11 +9,11 @@ public interface CoverTemplateService {
     void load();
 
     /** {templates}: the owner's own, newest first, then the built-in ones (read again first). */
-    Resp list();
+    Response list();
 
     /** {id?, from?, name, description?, layout, size?}: a new one, or one changed. Answers the template. */
-    Resp save(Map<String, Object> body);
+    Response save(Map<String, Object> body);
 
     /** One of the owner's own, into Recently deleted. */
-    Resp remove(String id);
+    Response remove(String id);
 }

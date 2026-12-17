@@ -6,7 +6,7 @@ A folder taken away takes its tools with it: Auto-pilot isn't offered them, and 
 
 ## Classes
 
-- `ApDeleteTools`: its tools are all studio routes (`ApTools.RoutePart`).
+- `AutopilotDeleteTools`: its tools are all studio routes (`AutopilotTools.RoutePart`).
 
 ## Depends on
 
@@ -14,8 +14,8 @@ The add-on's `tools` package; the studio's `http`, `util`.
 
 ## Used by
 
-Nothing imports it: the studio loads it from `../addon.json`, and Auto-pilot (`tools.ApToolOffering`) finds it as an `ApTools.Part`.
+Nothing imports it: the studio loads it from `../addon.json`, and Auto-pilot (`tools.AutopilotToolOffering`) finds it as an `AutopilotTools.Part`.
 
 ## Tests
 
-In the add-on's `test/`: `AutopilotBuild.java`, `AutopilotMissingGroupTests.java`, `AutopilotRouteTools.java`.
+In the add-on's `test/`: `AutopilotBuild.java`, `AutopilotMissingGroupTests.java`, `AutopilotRouteToolsTests.java`.

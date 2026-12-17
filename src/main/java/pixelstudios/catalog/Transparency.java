@@ -1,5 +1,6 @@
 package pixelstudios.catalog;
 
+import pixelstudios.util.Log;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.catalog.MediaStore;
@@ -8,7 +9,7 @@ import pixelstudios.store.StoreFiles;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.Net;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -62,7 +63,7 @@ public final class Transparency {
         cache().putAll(found);
         try {
             StoreFiles.writeFileNow(cachePath(), Json.pretty(new LinkedHashMap<String, Object>(cache())));
-        } catch (IOException e) { System.err.println("Couldn't keep the transparency checks: " + e.getMessage()); }
+        } catch (IOException e) { Log.warn("Couldn't keep the transparency checks: " + e.getMessage()); }
     }
 
     /** From the file type alone: svg true, jpeg false, else null (it has to be looked at). */
@@ -114,14 +115,14 @@ public final class Transparency {
         try {
             in = Files.createTempFile("pixel-alpha-", ".img");
             Files.write(in, b);
-            U.Run r = U.run(List.of("ffmpeg", "-v", "error", "-i", in.toString(), "-frames:v", "1", "-vf", "scale=64:64", "-f", "rawvideo", "-pix_fmt", "rgba", "-"), null);
+            Util.Run r = Util.run(List.of("ffmpeg", "-v", "error", "-i", in.toString(), "-frames:v", "1", "-vf", "scale=64:64", "-f", "rawvideo", "-pix_fmt", "rgba", "-"), null);
             if (r.code() != 0 || r.out().length < 64 * 64 * 4) return null;
             BufferedImage img = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
             byte[] p = r.out();
             for (int i = 0; i < 64 * 64; i++) img.setRGB(i % 64, i / 64, ((p[i * 4 + 3] & 0xff) << 24) | ((p[i * 4] & 0xff) << 16) | ((p[i * 4 + 1] & 0xff) << 8) | (p[i * 4 + 2] & 0xff));
             return img;
         } catch (IOException e) { return null; }
-        finally { U.deleteQuietly(in); }
+        finally { Util.deleteQuietly(in); }
     }
 
     /** The picture's bytes, or null when it's bigger than max. (code review 2026-12-02 #24) Read as it comes and stopped at
@@ -155,7 +156,7 @@ public final class Transparency {
         List<Map<String, Object>> todo = new ArrayList<>();
         List<Item> items = new ArrayList<>();
         for (Object o : results) {
-            Map<String, Object> x = U.map(o);
+            Map<String, Object> x = Util.map(o);
             Item it = itemOf.apply(x);
             Boolean t = byType(it.type());
             if (t == null) t = cached(it.key());
@@ -193,8 +194,8 @@ public final class Transparency {
             if (todo.isEmpty()) return;
             Map<String, Boolean> got = new LinkedHashMap<>();
             for (Map<String, Object> x : todo) {
-                Boolean v = U.truthy(x, Keys.LOTTIE) ? Boolean.TRUE : ofFile(Config.ud().resolve(U.str(x, Keys.FILE)));
-                if (v != null) got.put(U.str(x, Keys.ID), v);
+                Boolean v = Util.truthy(x, Keys.LOTTIE) ? Boolean.TRUE : ofFile(Config.ud().resolve(Util.str(x, Keys.FILE)));
+                if (v != null) got.put(Util.str(x, Keys.ID), v);
             }
             synchronized (Store.LOCK) {
                 for (var e : got.entrySet()) {

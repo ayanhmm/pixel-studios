@@ -7,7 +7,7 @@ import pixelstudios.templates.TemplateNeeds;
 import pixelstudios.catalog.Videos;
 import pixelstudios.instructions.Instructions;
 import pixelstudios.instructions.Styles;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -22,12 +22,12 @@ public final class SceneElementFields {
         if (body.containsKey(Keys.ELEMENTS)) { List<Object> els = body.get(Keys.ELEMENTS) == null ? List.of() : TemplateElements.elementsClean(body.get(Keys.ELEMENTS)); if (els.isEmpty()) target.remove(Keys.ELEMENTS); else target.put(Keys.ELEMENTS, els); }   // Components → Elements
         if (body.containsKey(Keys.AUDIOS)) {
             List<Object> ids = new ArrayList<>();
-            for (Object o : U.list(body.get(Keys.AUDIOS))) if (!ids.contains(String.valueOf(o))) ids.add(String.valueOf(o));
+            for (Object o : Util.list(body.get(Keys.AUDIOS))) if (!ids.contains(String.valueOf(o))) ids.add(String.valueOf(o));
             if (ids.isEmpty()) target.remove(Keys.AUDIOS); else target.put(Keys.AUDIOS, ids);
         }
         if (body.containsKey(Keys.TEMPLATES)) {
             List<Object> ids = new ArrayList<>();
-            for (Object o : U.list(body.get(Keys.TEMPLATES))) { String id = TemplateNeeds.resolve(o); if (id != null && !ids.contains(id)) ids.add(id); }
+            for (Object o : Util.list(body.get(Keys.TEMPLATES))) { String id = TemplateNeeds.resolve(o); if (id != null && !ids.contains(id)) ids.add(id); }
             if (ids.isEmpty()) target.remove(Keys.TEMPLATES); else target.put(Keys.TEMPLATES, ids);
         }
         if (video && body.containsKey(Keys.SOUND)) {

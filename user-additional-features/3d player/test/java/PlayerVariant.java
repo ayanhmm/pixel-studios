@@ -2,9 +2,9 @@ package addontests.player3d;
 
 import pixelstudios.web.addons.SideStudio;
 import pixelstudios.web.addons.Support;
-import testsupport.helpers.Ctx;
-import testsupport.helpers.Env;
-import testsupport.helpers.J;
+import testsupport.helpers.TestContext;
+import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.TempDirs;
 
 import java.nio.file.Path;
@@ -28,10 +28,10 @@ final class PlayerVariant {
     }
 
     /** checks.accept(studio, its state) while it runs. */
-    static void run(Ctx ctx, String name, List<String> keep, BiConsumer<SideStudio, J> checks) {
+    static void run(TestContext ctx, String name, List<String> keep, BiConsumer<SideStudio, JsonValue> checks) {
         Path base = ctx.tmp().resolve("player-" + name);
         Path addons = base.resolve("addons"), app = base.resolve("app"), data = base.resolve("data");
-        Path real = Env.ROOT.resolve("user-additional-features").resolve("3d player");
+        Path real = TestEnvironment.ROOT.resolve("user-additional-features").resolve("3d player");
         Path player = addons.resolve("3d player");
         Support.copyTree(real, player, named("user-accessible-features", "user-data"));
         for (String k : keep)

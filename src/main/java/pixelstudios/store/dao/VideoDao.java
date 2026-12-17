@@ -10,6 +10,9 @@ import java.util.Map;
 public final class VideoDao {
     private VideoDao() {}
 
+    /** The caption and hashtag library, one entry per caption. */
+    public static final EntryFolder CAPTIONS = EntryFolder.at("library");
+
     /** The folder holding every video's folder. */
     public static Path root() { return Layout.dir("reels"); }
 
@@ -39,7 +42,7 @@ public final class VideoDao {
     public static Path thumbs() { return Layout.dir("images").resolve("thumbs"); }
 
     /** The caption and hashtag library. */
-    public static Path captionsDir() { return Layout.dir("library"); }
+    public static Path captionsDir() { return CAPTIONS.dir(); }
 
-    public static Path captionFile(String id) { return captionsDir().resolve(id + ".json"); }
+    public static Path captionFile(String id) { return CAPTIONS.file(id); }
 }

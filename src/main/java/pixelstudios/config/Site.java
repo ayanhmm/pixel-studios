@@ -1,7 +1,7 @@
 package pixelstudios.config;
 
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.List;
 import java.util.Map;
 
@@ -13,7 +13,7 @@ public record Site(String id, String name, String url, String note, String plan,
 
     /** A built-in site as the studio holds it. */
     Map<String, Object> builtIn() {
-        Map<String, Object> m = U.obj(Keys.ID, id, Keys.NAME, name, Keys.URL, url, Keys.NOTE, note, Keys.DOMAINS, domains, Keys.PLAN, plan,
+        Map<String, Object> m = Util.obj(Keys.ID, id, Keys.NAME, name, Keys.URL, url, Keys.NOTE, note, Keys.DOMAINS, domains, Keys.PLAN, plan,
                 Keys.CUSTOM, false, Keys.KIND, kind, Keys.TYPE, type);
         optional(m);
         return m;
@@ -21,7 +21,7 @@ public record Site(String id, String name, String url, String note, String plan,
 
     /** One of the user's own, as its file in user-data/connections/sites/ keeps it. */
     public Map<String, Object> saved() {
-        Map<String, Object> m = U.obj(Keys.ID, id, Keys.NAME, name, Keys.URL, url, Keys.NOTE, note, Keys.PLAN, plan, Keys.DOMAINS, domains,
+        Map<String, Object> m = Util.obj(Keys.ID, id, Keys.NAME, name, Keys.URL, url, Keys.NOTE, note, Keys.PLAN, plan, Keys.DOMAINS, domains,
                 Keys.KIND, kind, Keys.TYPE, type);
         optional(m);
         return m;

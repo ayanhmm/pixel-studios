@@ -1,9 +1,9 @@
 package testsupport.runner;
 
-import testsupport.helpers.Ctx;
-import testsupport.helpers.Env;
+import testsupport.helpers.TestContext;
+import testsupport.helpers.TestEnvironment;
 import testsupport.helpers.Group;
-import testsupport.helpers.J;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.TempDirs;
 import testsupport.runner.map.Choose;
 import testsupport.runner.map.AppFiles;
@@ -38,7 +38,7 @@ public final class Main {
 
     public static void main(String[] args) throws Exception {
         if (args.length > 0 && args[0].equals("--make-map")) {
-            MakeMap.run(Order.GROUPS, Env.MAC ? java.util.Set.of() : Order.MAC_ONLY.keySet(), List.of(args).subList(1, args.length));
+            MakeMap.run(Order.GROUPS, TestEnvironment.MAC ? java.util.Set.of() : Order.MAC_ONLY.keySet(), List.of(args).subList(1, args.length));
             return;
         }
         boolean keep = false, changed = false, wholeSuite = false, listOnly = false, takingFiles = false;
@@ -61,7 +61,7 @@ public final class Main {
         Map<String, Group> all = Registry.all();
         boolean full = wholeSuite || !(changed || !files.isEmpty() || !named.isEmpty());
         // what this run tests, if it passes
-        J before = full || changed ? Stamp.make(AppFiles.tracked(), null) : null;
+        JsonValue before = full || changed ? Stamp.make(AppFiles.tracked(), null) : null;
         if (!files.isEmpty() && !wholeSuite) before = Stamp.make(files, Stamp.read());
         List<String> groups = wholeSuite ? Order.GROUPS : changed || !files.isEmpty() ? Choose.groups(Order.GROUPS, files, changed)
                 : named.isEmpty() ? Order.GROUPS : named;
@@ -75,23 +75,23 @@ public final class Main {
         TempDirs.sweepOld();
         List<String> passed = new ArrayList<>(), failed = new ArrayList<>();
         try (TestStudio studio = TestStudio.start(groups.contains("migration"))) {
-            Ctx ctx = studio.ctx;
+            TestContext ctx = studio.ctx;
             try {
                 for (String g : groups) {
-                    if (!Env.MAC && Order.MAC_ONLY.containsKey(g)) {
-                        Env.running = g;
-                        Env.skip("the whole group (" + Order.MAC_ONLY.get(g) + ")");
+                    if (!TestEnvironment.MAC && Order.MAC_ONLY.containsKey(g)) {
+                        TestEnvironment.running = g;
+                        TestEnvironment.skip("the whole group (" + Order.MAC_ONLY.get(g) + ")");
                         System.out.println("  SKIP  " + g + "  (Mac only)");
                         continue;
                     }
                     long t0 = System.currentTimeMillis();
-                    int had = Env.SKIPPED.size();
-                    Env.running = g;
+                    int had = TestEnvironment.SKIPPED.size();
+                    TestEnvironment.running = g;
                     TracerSignal.tell("GROUP " + g);
                     try {
                         all.get(g).run(ctx);
                         passed.add(g);
-                        int left = Env.SKIPPED.size() - had;
+                        int left = TestEnvironment.SKIPPED.size() - had;
                         System.out.printf("  PASS  %s  (%.1fs%s)%n", g, (System.currentTimeMillis() - t0) / 1000.0,
                                 left > 0 ? ", " + left + " part" + (left > 1 ? "s" : "") + " skipped" : "");
                     } catch (Throwable e) {   // a failed check, or anything else: the other groups still run
@@ -105,10 +105,10 @@ public final class Main {
             }
         }
         if (before != null && failed.isEmpty()) Stamp.save(before, passed.containsAll(Order.GROUPS), changed);   // --changed compares against this
-        int skipped = Env.SKIPPED.size();
+        int skipped = TestEnvironment.SKIPPED.size();
         System.out.println("\njava: " + passed.size() + " passed, " + failed.size() + " failed"
-                + (skipped > 0 ? ", " + skipped + " part" + (skipped > 1 ? "s" : "") + " skipped:\n" + String.join("\n", Env.SKIPPED.stream().map(x -> "  - " + x).toList()) : ""));
-        if (!Env.WARNINGS.isEmpty()) System.out.println("warnings:\n" + String.join("\n", Env.WARNINGS.stream().map(x -> "  - " + x.replace("\n", "\n    ")).toList()));
+                + (skipped > 0 ? ", " + skipped + " part" + (skipped > 1 ? "s" : "") + " skipped:\n" + String.join("\n", TestEnvironment.SKIPPED.stream().map(x -> "  - " + x).toList()) : ""));
+        if (!TestEnvironment.WARNINGS.isEmpty()) System.out.println("warnings:\n" + String.join("\n", TestEnvironment.WARNINGS.stream().map(x -> "  - " + x.replace("\n", "\n    ")).toList()));
         System.exit(failed.isEmpty() ? 0 : 1);
     }
 

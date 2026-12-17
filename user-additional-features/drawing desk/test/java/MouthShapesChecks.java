@@ -1,9 +1,9 @@
 package addontests.drawingdesk;
 
 import pixelstudios.web.addons.Support;
-import testsupport.helpers.Env;
-import testsupport.helpers.J;
-import testsupport.helpers.Proc;
+import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.JsonValue;
+import testsupport.helpers.Programs;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -14,23 +14,23 @@ import static testsupport.helpers.Check.check;
 public final class MouthShapesChecks {
     private MouthShapesChecks() {}
 
-    private static final Path TESTS = Env.ROOT.resolve("user-additional-features/drawing desk/test");
+    private static final Path TESTS = TestEnvironment.ROOT.resolve("user-additional-features/drawing desk/test");
 
     public static void run() {
-        J pk = Support.get("/api/drawing-desk/packs").json();
-        J cat = Support.by(pk.get("packs"), "file").get("characters.json").get("categories").find(c -> c.str("name").equals("Mouth shapes"));
+        JsonValue pk = Support.get("/api/drawing-desk/packs").json();
+        JsonValue cat = Support.by(pk.get("packs"), "file").get("characters.json").get("categories").find(c -> c.str("name").equals("Mouth shapes"));
         check(cat != null && cat.get("shapes").size() == 10, "the Mouth shapes group is in the characters pack");
         String all = cat.get("shapes").get(0).str("svg");
         for (String layer : List.of("mouth-a", "mouth-b", "mouth-c", "mouth-d", "mouth-e", "mouth-f", "mouth-g", "mouth-h", "mouth-x"))
             check(all.contains("data-desk-layer=\"" + layer + "\""), layer);
-        J ix = Support.get("/api/drawing-desk/packs/index?pack=characters").json();
+        JsonValue ix = Support.get("/api/drawing-desk/packs/index?pack=characters").json();
         check(ix.get("categories").find(c -> c.str("name").equals("Mouth shapes")).get("shapes").size() == 10, "and in the pack's index");
         String node = Support.which("node");
         if (node == null) {
-            Env.skip("the mouth shapes' geometry (no node)");
+            TestEnvironment.skip("the mouth shapes' geometry (no node)");
             return;
         }
-        Proc.Out r = Proc.run(Proc.builder(node, TESTS.resolve("frontend/mouth_shapes_test.mjs")), 60);
+        Programs.Out r = Programs.run(Programs.builder(node, TESTS.resolve("frontend/mouth_shapes_test.mjs")), 60);
         check(r.code() == 0, Support.tail(r.all(), 1500));
     }
 }

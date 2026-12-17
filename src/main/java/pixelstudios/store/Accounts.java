@@ -6,7 +6,7 @@ import pixelstudios.store.Store;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.store.StoreSaves;
 import pixelstudios.config.Config;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -41,10 +41,10 @@ public final class Accounts {
     /** "YouTube (Nature channel)", or just the platform's name when there's no such account. */
     public static String label(String platform, String accountId) {
         Map<String, Object> a = get(platform, accountId);
-        return a == null ? name(platform) : name(platform) + " (" + U.str(out(platform, a), Keys.LABEL) + ")";
+        return a == null ? name(platform) : name(platform) + " (" + Util.str(out(platform, a), Keys.LABEL) + ")";
     }
 
-    public static String newId(String platform) { return U.newId(platform.equals("instagram") ? "ig" : "yt"); }
+    public static String newId(String platform) { return Util.newId(platform.equals("instagram") ? "ig" : "yt"); }
 
     public static boolean validId(String id) { return id != null && id.matches("(ig|yt)-[0-9a-f]{6}"); }
 
@@ -52,7 +52,7 @@ public final class Accounts {
     public static Map<String, Object> get(String platform, String id) {
         if (!Store.PLATFORMS.contains(platform) || !validId(id)) return null;
         Map<String, Object> a = StoreFiles.readJson(path(platform, id));
-        return a == null ? null : U.clean(a);
+        return a == null ? null : Util.clean(a);
     }
 
     public static List<Map<String, Object>> list(String platform) {
@@ -60,27 +60,27 @@ public final class Accounts {
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir(platform), "*.json")) {
             for (Path f : ds) {
                 Map<String, Object> a = StoreFiles.readJson(f);
-                if (a != null && U.truthy(a, Keys.ID)) out.add(U.clean(a));
+                if (a != null && Util.truthy(a, Keys.ID)) out.add(Util.clean(a));
             }
         } catch (IOException ignored) { /* none yet */ }
-        out.sort(Comparator.comparing((Map<String, Object> a) -> U.str(a, Keys.CREATED)).thenComparing(a -> U.str(a, Keys.ID)));
+        out.sort(Comparator.comparing((Map<String, Object> a) -> Util.str(a, Keys.CREATED)).thenComparing(a -> Util.str(a, Keys.ID)));
         return out;
     }
 
-    public static void save(String platform, Map<String, Object> account) { StoreFiles.writeJson(path(platform, U.str(account, Keys.ID)), account, true); }
+    public static void save(String platform, Map<String, Object> account) { StoreFiles.writeJson(path(platform, Util.str(account, Keys.ID)), account, true); }
 
     public static void delete(String platform, String id) {
-        U.deleteQuietly(path(platform, id));   // already gone: fine
+        Util.deleteQuietly(path(platform, id));   // already gone: fine
     }
 
     /** What the page may see: never tokens or secrets. The names posting history is shown with, and what the platform's
      *  add-on adds (whether it's connected, a sign-in problem…). */
     public static Map<String, Object> out(String platform, Map<String, Object> a) {
         boolean ig = platform.equals("instagram");
-        String handle = ig ? (U.truthy(a, Keys.USERNAME) ? "@" + U.str(a, Keys.USERNAME) : "") : U.str(a, Keys.CHANNEL_TITLE);
-        String label = U.truthy(a, Keys.NAME) ? U.str(a, Keys.NAME) : !handle.isEmpty() ? handle : (ig ? "Instagram account" : "YouTube channel");
-        Map<String, Object> o = U.obj(Keys.ID, a.get(Keys.ID), Keys.PLATFORM, platform, Keys.NAME, U.str(a, Keys.NAME), Keys.LABEL, label, Keys.HANDLE, handle,
-                Keys.CREATED, U.str(a, Keys.CREATED));
+        String handle = ig ? (Util.truthy(a, Keys.USERNAME) ? "@" + Util.str(a, Keys.USERNAME) : "") : Util.str(a, Keys.CHANNEL_TITLE);
+        String label = Util.truthy(a, Keys.NAME) ? Util.str(a, Keys.NAME) : !handle.isEmpty() ? handle : (ig ? "Instagram account" : "YouTube channel");
+        Map<String, Object> o = Util.obj(Keys.ID, a.get(Keys.ID), Keys.PLATFORM, platform, Keys.NAME, Util.str(a, Keys.NAME), Keys.LABEL, label, Keys.HANDLE, handle,
+                Keys.CREATED, Util.str(a, Keys.CREATED));
         AddOns.Platform p = AddOns.platform(platform);
         if (p != null) p.account(a, o);
         return o;
@@ -105,24 +105,24 @@ public final class Accounts {
     public static void migrateSingleConnections() {
         for (String p : Store.PLATFORMS) {
             Path old = Config.ud().resolve(p + ".json");
-            Map<String, Object> c = U.clean(StoreFiles.readJson(old, Map.of()));
+            Map<String, Object> c = Util.clean(StoreFiles.readJson(old, Map.of()));
             if (!Files.exists(old)) continue;
-            if (p.equals("youtube") && U.truthy(c, Keys.CLIENT_ID) && !U.truthy(U.clean(StoreFiles.readJson(clientPath(), Map.of())), Keys.CLIENT_ID)) {
-                Map<String, Object> cl = U.obj(Keys.CLIENT_ID, c.get(Keys.CLIENT_ID));
-                if (U.truthy(c, Keys.CLIENT_SECRET)) cl.put(Keys.CLIENT_SECRET, c.get(Keys.CLIENT_SECRET));
+            if (p.equals("youtube") && Util.truthy(c, Keys.CLIENT_ID) && !Util.truthy(Util.clean(StoreFiles.readJson(clientPath(), Map.of())), Keys.CLIENT_ID)) {
+                Map<String, Object> cl = Util.obj(Keys.CLIENT_ID, c.get(Keys.CLIENT_ID));
+                if (Util.truthy(c, Keys.CLIENT_SECRET)) cl.put(Keys.CLIENT_SECRET, c.get(Keys.CLIENT_SECRET));
                 StoreFiles.writeJson(clientPath(), cl, true);
             }
-            if (U.truthy(c, Keys.REFRESH_TOKEN) || U.truthy(c, Keys.CHANNEL_ID) || U.truthy(c, Keys.IG_USER_ID)) {
+            if (Util.truthy(c, Keys.REFRESH_TOKEN) || Util.truthy(c, Keys.CHANNEL_ID) || Util.truthy(c, Keys.IG_USER_ID)) {
                 Map<String, Object> a = new LinkedHashMap<>();
                 a.put(Keys.ID, newId(p));
                 a.put(Keys.NAME, "");
                 c.forEach((k, v) -> { if (!List.of("client_id", "client_secret").contains(k)) a.put(k, v); });
-                a.put(Keys.CREATED, U.stamp());
+                a.put(Keys.CREATED, Util.stamp());
                 save(p, a);
-                LEGACY.put(p, U.str(a, Keys.ID));
-                MIGRATED.put(p, U.str(a, Keys.ID));
+                LEGACY.put(p, Util.str(a, Keys.ID));
+                MIGRATED.put(p, Util.str(a, Keys.ID));
             }
-            U.deleteQuietly(old);
+            Util.deleteQuietly(old);
         }
     }
 
@@ -130,8 +130,8 @@ public final class Accounts {
     public static void linkMigrated() {
         MIGRATED.forEach((p, id) -> {
             for (Map<String, Object> proj : Store.PROJECTS.values()) {
-                Map<String, Object> links = U.map(proj.get(Keys.ACCOUNTS));
-                List<Object> l = U.list(links.get(p));
+                Map<String, Object> links = Util.map(proj.get(Keys.ACCOUNTS));
+                List<Object> l = Util.list(links.get(p));
                 if (!l.contains(id)) {
                     l.add(id);
                     links.put(p, l);
@@ -148,11 +148,11 @@ public final class Accounts {
         String id = LEGACY.get(platform);
         if (id != null && get(platform, id) != null) return id;
         List<Map<String, Object>> all = list(platform);
-        if (!all.isEmpty()) id = U.str(all.get(0), Keys.ID);
+        if (!all.isEmpty()) id = Util.str(all.get(0), Keys.ID);
         else {
-            Map<String, Object> a = U.obj(Keys.ID, newId(platform), Keys.NAME, "Earlier posts", Keys.CREATED, U.stamp());
+            Map<String, Object> a = Util.obj(Keys.ID, newId(platform), Keys.NAME, "Earlier posts", Keys.CREATED, Util.stamp());
             save(platform, a);
-            id = U.str(a, Keys.ID);
+            id = Util.str(a, Keys.ID);
         }
         LEGACY.put(platform, id);
         return id;

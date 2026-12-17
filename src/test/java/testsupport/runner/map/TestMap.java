@@ -1,7 +1,7 @@
 package testsupport.runner.map;
 
-import testsupport.helpers.Env;
-import testsupport.helpers.J;
+import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.Text;
 
 import java.util.ArrayList;
@@ -26,12 +26,12 @@ public final class TestMap {
     public static final String ALL = "ALL";
 
     /** The map, with the method map under "methods". */
-    public static J load() {
-        J m = Text.json(Env.ROOT.resolve("src/test/test-map/test-map.json"));
+    public static JsonValue load() {
+        JsonValue m = Text.json(TestEnvironment.ROOT.resolve("src/test/test-map/test-map.json"));
         try {
-            m.put("methods", Text.json(Env.ROOT.resolve("src/test/test-map/test-map-methods.json")));
+            m.put("methods", Text.json(TestEnvironment.ROOT.resolve("src/test/test-map/test-map-methods.json")));
         } catch (AssertionError | IllegalArgumentException none) {
-            m.put("methods", J.obj());
+            m.put("methods", JsonValue.obj());
         }
         return m;
     }
@@ -44,13 +44,13 @@ public final class TestMap {
     }
 
     /** The map's entry for a path: its own line, else the first pattern that matches it; NULL when there is none. */
-    public static J entryFor(J m, String path) {
+    public static JsonValue entryFor(JsonValue m, String path) {
         if (m.get("files").has(path)) return m.get("files").get(path);
-        J patterns = m.opt("patterns");
+        JsonValue patterns = m.opt("patterns");
         if (!patterns.isNull())
             for (String pat : patterns.keys())
                 if (matches(path, pat)) return patterns.get(pat);
-        return J.NULL;
+        return JsonValue.NULL;
     }
 
     public record Why(String path, String what, String reason) {}
@@ -58,7 +58,7 @@ public final class TestMap {
     /** The groups to run (all = true: everything), why, and the files no test reaches. */
     public record Picked(boolean all, Set<String> groups, List<Why> why, List<String> byHand) {}
 
-    public static Picked pick(J m, List<String> paths, J stamp) {
+    public static Picked pick(JsonValue m, List<String> paths, JsonValue stamp) {
         Set<String> picked = new LinkedHashSet<>();
         List<Why> why = new ArrayList<>();
         List<String> byHand = new ArrayList<>();
@@ -69,7 +69,7 @@ public final class TestMap {
                 why.add(new Why(p, "everything", "the test runner, the map or run.sh"));
                 continue;
             }
-            J e = entryFor(m, p);
+            JsonValue e = entryFor(m, p);
             if (e.isNull()) {
                 every = true;
                 why.add(new Why(p, "everything", "not in the test map (a new file?)"));
@@ -89,7 +89,7 @@ public final class TestMap {
                 String note = "";
                 if (comparable) {
                     for (String k : changedMethods(stamp.get("java").get(p), AppFiles.methodHashes(p))) {
-                        J g = m.get("methods").get(p).opt(k);
+                        JsonValue g = m.get("methods").get(p).opt(k);
                         if (g.isList()) extra.addAll(g.strs());
                     }
                     long more = extra.stream().filter(g -> !groups.contains(g)).count();
@@ -110,9 +110,9 @@ public final class TestMap {
                     why.add(new Why(p, "nothing", "only comments, blank space or imports changed"));
                     continue;
                 }
-                J per = m.get("methods").get(p);
+                JsonValue per = m.get("methods").get(p);
                 for (String k : diff) {
-                    J g = per.opt(k);
+                    JsonValue g = per.opt(k);
                     if (g.is(ALL)) {
                         every = true;
                         why.add(new Why(p, "everything", k + " runs while the studio starts"));
@@ -132,7 +132,7 @@ public final class TestMap {
         return new Picked(every, picked, why, byHand);
     }
 
-    private static Set<String> changedMethods(J old, J now) {
+    private static Set<String> changedMethods(JsonValue old, JsonValue now) {
         Set<String> keys = new TreeSet<>(old.keys());
         keys.addAll(now.keys());
         keys.removeIf(k -> old.opt(k).equals(now.opt(k)));
@@ -140,16 +140,16 @@ public final class TestMap {
     }
 
     /** What is wrong with the map: groups that no entry names, files no entry covers, groups it does not know. */
-    public static List<String> check(J m, List<String> groups, List<String> files) {
+    public static List<String> check(JsonValue m, List<String> groups, List<String> files) {
         Set<String> named = new LinkedHashSet<>();
-        List<J> entries = new ArrayList<>(m.get("files").values());
+        List<JsonValue> entries = new ArrayList<>(m.get("files").values());
         if (m.has("patterns")) entries.addAll(m.get("patterns").values());
-        for (J e : entries) if (e.has("groups")) named.addAll(e.get("groups").strs());
+        for (JsonValue e : entries) if (e.has("groups")) named.addAll(e.get("groups").strs());
         if (m.has("methods"))
-            for (J per : m.get("methods").values())
-                for (J g : per.values()) if (g.isList()) named.addAll(g.strs());
+            for (JsonValue per : m.get("methods").values())
+                for (JsonValue g : per.values()) if (g.isList()) named.addAll(g.strs());
         List<String> problems = new ArrayList<>();
-        J known = m.has("groups") ? m.get("groups") : J.arr();
+        JsonValue known = m.has("groups") ? m.get("groups") : JsonValue.arr();
         for (String g : groups) if (!known.contains(g)) problems.add("group " + g + " is not in the map (a new group? run src/test/run.sh --make-map)");
         for (String g : groups)   // test_map runs no studio code: the map files themselves run everything
             if (known.contains(g) && !named.contains(g) && !g.equals("test_map")) problems.add("no map entry names group " + g);

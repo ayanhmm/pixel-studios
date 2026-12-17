@@ -1,7 +1,7 @@
 package pixelstudios.addons.voicestudio.validation;
 
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import pixelstudios.voices.VoiceEffects;
 import java.util.List;
 import java.util.Map;
@@ -22,7 +22,7 @@ public final class VoicePresetValidator {
     }
 
     public static String settingsError(Map<String, Object> clean, Map<String, Object> voice) {
-        String bad = VoiceEffects.error(U.obj(Keys.CLEAN, clean, Keys.VOICE, voice));
+        String bad = VoiceEffects.error(Util.obj(Keys.CLEAN, clean, Keys.VOICE, voice));
         return bad == null ? null : bad.replace("effects", "the voice's settings");
     }
 

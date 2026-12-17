@@ -3,7 +3,7 @@ package pixelstudios.connections;
 import pixelstudios.connections.api.ConnectionKeys;
 import pixelstudios.store.Store;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -11,13 +11,13 @@ import java.util.Map;
 public final class SiteSettings {
     private SiteSettings() {}
 
-    private static Map<String, Object> of(String id) { return U.map(Store.SITE_SETTINGS.get(id)); }
+    private static Map<String, Object> of(String id) { return Util.map(Store.SITE_SETTINGS.get(id)); }
 
     /** The owner's own limit {count, per, note?}, or empty: then the default applies. */
-    public static Map<String, Object> limit(String id) { return U.map(of(id).get(ConnectionKeys.LIMIT)); }
+    public static Map<String, Object> limit(String id) { return Util.map(of(id).get(ConnectionKeys.LIMIT)); }
 
     /** The owner's own icon as a path in user-data, or "". */
-    public static String icon(String id) { return U.str(of(id), Keys.ICON); }
+    public static String icon(String id) { return Util.str(of(id), Keys.ICON); }
 
     /** What the last Test said, or null when it was never tested. */
     public static Object lastTest(String id) { return of(id).get(Keys.LAST_TEST); }

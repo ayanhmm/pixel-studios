@@ -1,8 +1,8 @@
 package pixelstudios.web;
 
 import pixelstudios.catalog.api.VideoCardService;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import java.util.List;
 
 /** A project's and a video's video cards: the routes. */
@@ -17,7 +17,7 @@ public final class CardRoutes {
     }
 
     /** /reels/<rid>/videos… and /projects/<pid>/videos… (cards). Under the lock. */
-    public static Resp route(Req q) {
+    public static Response route(Request q) {
         List<String> p = q.parts();
         if (p.size() < 3 || p.size() > 4 || !p.get(2).equals("videos") || !List.of("reels", "projects").contains(p.get(0))) return null;
         if (p.size() == 4 && !q.method().equals("DELETE")) return null;

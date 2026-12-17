@@ -1,6 +1,6 @@
 package pixelstudios.addons.filmeditor.api;
 
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -10,13 +10,13 @@ public interface FilmProjectService {
     /** Every project, the last changed first. */
     List<Object> projects() throws IOException;
 
-    Resp create(Map<String, Object> body);
+    Response create(Map<String, Object> body);
 
-    Resp open(String id);
+    Response open(String id);
 
-    Resp save(String id, Map<String, Object> body);
+    Response save(String id, Map<String, Object> body);
 
-    Resp delete(String id);
+    Response delete(String id);
 
-    Resp export(String id, Map<String, Object> body) throws IOException;
+    Response export(String id, Map<String, Object> body) throws IOException;
 }

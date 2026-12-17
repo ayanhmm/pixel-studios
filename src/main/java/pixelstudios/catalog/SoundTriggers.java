@@ -4,7 +4,7 @@ import pixelstudios.catalog.api.CatalogKeys;
 import pixelstudios.config.Config;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.nio.file.Path;
 import java.text.Normalizer;
 import java.util.ArrayList;
@@ -48,13 +48,13 @@ public final class SoundTriggers {
     /** From a dictionary shaped like sound-triggers.json. */
     public static SoundTriggers of(Map<String, Object> dictionary) {
         List<Concept> out = new ArrayList<>();
-        for (Object o : U.list(dictionary.get(CatalogKeys.CONCEPTS))) {
-            Map<String, Object> c = U.map(o);
+        for (Object o : Util.list(dictionary.get(CatalogKeys.CONCEPTS))) {
+            Map<String, Object> c = Util.map(o);
             List<String> words = new ArrayList<>();
-            for (Object w : U.list(c.get(CatalogKeys.EN))) words.add(String.valueOf(w));
-            for (Object w : U.list(c.get(CatalogKeys.HI))) words.add(String.valueOf(w));
-            List<String> match = U.list(c.get(CatalogKeys.MATCH)).stream().map(m -> norm(String.valueOf(m))).filter(m -> !m.isEmpty()).toList();
-            out.add(new Concept(U.str(c, Keys.ID), match, words, (int) Math.round(U.num(c, Keys.VOLUME))));
+            for (Object w : Util.list(c.get(CatalogKeys.EN))) words.add(String.valueOf(w));
+            for (Object w : Util.list(c.get(CatalogKeys.HI))) words.add(String.valueOf(w));
+            List<String> match = Util.list(c.get(CatalogKeys.MATCH)).stream().map(m -> norm(String.valueOf(m))).filter(m -> !m.isEmpty()).toList();
+            out.add(new Concept(Util.str(c, Keys.ID), match, words, (int) Math.round(Util.num(c, Keys.VOLUME))));
         }
         return new SoundTriggers(out);
     }
@@ -90,7 +90,7 @@ public final class SoundTriggers {
         if (v == null) return out;
         if (!(v instanceof String) && !(v instanceof List)) return null;
         Set<String> seen = new LinkedHashSet<>();
-        for (Object o : v instanceof String s ? List.of((Object[]) s.split("[,\\n]")) : U.list(v)) {
+        for (Object o : v instanceof String s ? List.of((Object[]) s.split("[,\\n]")) : Util.list(v)) {
             String t = String.valueOf(o).strip().replaceAll("\\s+", " ");
             if (norm(t).isEmpty() || !seen.add(norm(t))) continue;
             if (t.length() > MAX_LEN || out.size() >= MAX) return null;
@@ -111,9 +111,9 @@ public final class SoundTriggers {
     // ------------------------------------------------------------ an effect's triggers
     /** The concepts an effect's name, aliases or tags name (a match word as a whole word, or with s/es after it). */
     List<Concept> conceptsOf(Map<String, Object> audio) {
-        List<String> parts = new ArrayList<>(List.of(U.str(audio, Keys.NAME)));
-        for (Object o : U.list(audio.get(Keys.ALIASES))) parts.add(String.valueOf(o));
-        for (Object o : U.list(audio.get(Keys.TAGS))) parts.add(String.valueOf(o));
+        List<String> parts = new ArrayList<>(List.of(Util.str(audio, Keys.NAME)));
+        for (Object o : Util.list(audio.get(Keys.ALIASES))) parts.add(String.valueOf(o));
+        for (Object o : Util.list(audio.get(Keys.TAGS))) parts.add(String.valueOf(o));
         String hay = " " + String.join(" ", parts.stream().map(SoundTriggers::norm).toList()) + " ";
         return concepts.stream().filter(c -> c.match().stream().anyMatch(m -> hay.contains(" " + m + " ") || hay.contains(" " + m + "s ") || hay.contains(" " + m + "es "))).toList();
     }
@@ -122,9 +122,9 @@ public final class SoundTriggers {
     public Triggers triggersOf(Map<String, Object> audio) {
         List<Concept> cs = conceptsOf(audio);
         int volume = cs.stream().mapToInt(Concept::volume).filter(x -> x > 0).min().orElse(HIT_VOLUME);
-        List<Object> own = U.list(audio.get(CatalogKeys.TRIGGERS));
+        List<Object> own = Util.list(audio.get(CatalogKeys.TRIGGERS));
         if (!own.isEmpty()) return new Triggers(own.stream().map(String::valueOf).toList(), volume, true);
-        if (!"effect".equals(U.str(audio, Keys.KIND))) return new Triggers(List.of(), volume, false);
+        if (!"effect".equals(Util.str(audio, Keys.KIND))) return new Triggers(List.of(), volume, false);
         Set<String> words = new LinkedHashSet<>();
         for (Concept c : cs) words.addAll(c.words());
         return new Triggers(List.copyOf(words), volume, false);
@@ -144,23 +144,23 @@ public final class SoundTriggers {
         List<String> said = new ArrayList<>();
         List<Object> starts = new ArrayList<>();
         for (Object o : words) {
-            Map<String, Object> w = o instanceof Map ? U.map(o) : U.obj(Keys.WORD, String.valueOf(o));
+            Map<String, Object> w = o instanceof Map ? Util.map(o) : Util.obj(Keys.WORD, String.valueOf(o));
             int n = said.size();
-            said.add(U.str(w, Keys.WORD));
+            said.add(Util.str(w, Keys.WORD));
             starts.add(w.get(Keys.START) instanceof Number s ? s : null);
-            for (String t : tokens(U.str(w, Keys.WORD))) toks.add(new Tok(t, n));
+            for (String t : tokens(Util.str(w, Keys.WORD))) toks.add(new Tok(t, n));
         }
         Set<String> taken = new LinkedHashSet<>();
         for (Object o : pinned) {
-            Map<String, Object> p = U.map(o);
-            String when = U.str(p, Keys.WHEN);
+            Map<String, Object> p = Util.map(o);
+            String when = Util.str(p, Keys.WHEN);
             if (when.equals("word:first")) when = "word:0";
             if (when.equals("word:last") && !said.isEmpty()) when = "word:" + (said.size() - 1);
-            taken.add(U.str(p, Keys.AUDIO) + "@" + when);
+            taken.add(Util.str(p, Keys.AUDIO) + "@" + when);
         }
         List<Hit> hits = new ArrayList<>();
         for (Map<String, Object> a : audios) {
-            if (!"effect".equals(U.str(a, Keys.KIND)) || U.truthy(a, Keys.HIDDEN)) continue;
+            if (!"effect".equals(Util.str(a, Keys.KIND)) || Util.truthy(a, Keys.HIDDEN)) continue;
             Triggers tr = triggersOf(a);
             Map<Integer, Hit> best = new HashMap<>();
             for (String trig : tr.words()) {
@@ -170,23 +170,23 @@ public final class SoundTriggers {
                     boolean ok = true;
                     for (int k = 0; k < tt.size() && ok; k++) ok = said(toks.get(i + k).t(), tt.get(k));
                     int n = toks.get(i + tt.size() - 1).n();   // a phrase: at its last word ("blew the conch": on conch)
-                    if (!ok || taken.contains(U.str(a, Keys.ID) + "@word:" + n)) continue;
+                    if (!ok || taken.contains(Util.str(a, Keys.ID) + "@word:" + n)) continue;
                     Hit h = new Hit(n, a, trig, tt.size(), tr.own(), tr.volume()), was = best.get(n);
                     if (was == null || h.len() > was.len()) best.put(n, h);
                 }
             }
             hits.addAll(best.values());
         }
-        hits.sort(Comparator.comparingInt(Hit::n).thenComparing(h -> !h.own()).thenComparing(h -> -h.len()).thenComparing(h -> U.str(h.audio(), Keys.NAME).toLowerCase(Locale.ROOT)));
+        hits.sort(Comparator.comparingInt(Hit::n).thenComparing(h -> !h.own()).thenComparing(h -> -h.len()).thenComparing(h -> Util.str(h.audio(), Keys.NAME).toLowerCase(Locale.ROOT)));
         List<Map<String, Object>> out = new ArrayList<>();
         Map<Integer, Integer> atWord = new HashMap<>();
         Map<String, Integer> ofEffect = new HashMap<>();
         for (Hit h : hits) {
-            String id = U.str(h.audio(), Keys.ID);
+            String id = Util.str(h.audio(), Keys.ID);
             if (out.size() >= MAX_SUGGESTIONS || atWord.getOrDefault(h.n(), 0) >= PER_WORD || ofEffect.getOrDefault(id, 0) >= PER_EFFECT) continue;
             atWord.merge(h.n(), 1, Integer::sum);
             ofEffect.merge(id, 1, Integer::sum);
-            Map<String, Object> s = U.obj(CatalogKeys.N, h.n(), Keys.WORD, said.get(h.n()), Keys.AUDIO, id, Keys.NAME, U.str(h.audio(), Keys.NAME),
+            Map<String, Object> s = Util.obj(CatalogKeys.N, h.n(), Keys.WORD, said.get(h.n()), Keys.AUDIO, id, Keys.NAME, Util.str(h.audio(), Keys.NAME),
                     Keys.VOLUME, h.volume(), Keys.WHEN, "word:" + h.n(), CatalogKeys.TRIGGER, h.trigger());
             if (starts.get(h.n()) != null) s.put(Keys.AT, starts.get(h.n()));
             out.add(s);

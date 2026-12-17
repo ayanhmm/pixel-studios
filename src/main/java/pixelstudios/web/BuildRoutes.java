@@ -1,7 +1,7 @@
 package pixelstudios.web;
 
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import pixelstudios.videos.api.BuildQueueService;
 import java.util.List;
 
@@ -15,7 +15,7 @@ public final class BuildRoutes {
     }
 
     /** GET /builds → {jobs}; DELETE /builds/&lt;id&gt; cancels one (waiting: taken out of line; building: stopped, the old video kept). */
-    public static Resp route(Req q) {
+    public static Response route(Request q) {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("builds")) return null;
         if (p.size() == 1 && q.method().equals("GET")) return service.list();

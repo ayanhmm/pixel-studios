@@ -1,6 +1,6 @@
 package pixelstudios.web.basics.layout;
 
-import testsupport.helpers.Env;
+import testsupport.helpers.TestEnvironment;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -25,7 +25,7 @@ import java.util.stream.Stream;
 public final class AddOnIndependence {
     private AddOnIndependence() {}
 
-    private static final Path ADDONS = Env.ROOT.resolve("user-additional-features");
+    private static final Path ADDONS = TestEnvironment.ROOT.resolve("user-additional-features");
     private static final Pattern CODE_FILE = Pattern.compile(".*\\.(java|js|mjs|css|html|py|sh|json)");
     private static final Set<String> SKIPPED = Set.of("test", "vendor", "sculta", "wasm", "user-data", "build", "__pycache__", "node_modules");
     private static final Pattern COMMENTS = Pattern.compile("/\\*.*?\\*/|(?<=\\s|^)//[^\\n]*", Pattern.DOTALL | Pattern.MULTILINE);

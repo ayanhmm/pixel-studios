@@ -3,7 +3,7 @@ package pixelstudios.store;
 import pixelstudios.util.Keys;
 import pixelstudios.store.ClipNames;
 import pixelstudios.config.Config;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -15,28 +15,28 @@ import java.util.Map;
 /** Saving projects, videos and clips. */
 public final class StoreSaves {
     // ------------------------------------------------------------ saving
-    public static void saveProject(Map<String, Object> p) { StoreFiles.writeJson(Store.projectPath(U.str(p, Keys.ID)), p); }
+    public static void saveProject(Map<String, Object> p) { StoreFiles.writeJson(Store.projectPath(Util.str(p, Keys.ID)), p); }
 
-    public static void saveScript(Map<String, Object> reel) { StoreFiles.writeText(Store.reelDir(reel).resolve("script.md"), U.str(reel, Keys.SCRIPT)); }
+    public static void saveScript(Map<String, Object> reel) { StoreFiles.writeText(Store.reelDir(reel).resolve("script.md"), Util.str(reel, Keys.SCRIPT)); }
 
     public static void saveReel(Map<String, Object> reel) {
         for (Map<String, Object> c : ClipNames.fill(reel)) saveClip(reel, c);   // (2026-12-08) a new clip keeps a name of its own: moving it never renames it
         Map<String, Object> body = new LinkedHashMap<>();
         reel.forEach((k, v) -> { if (!List.of("clips", "folder", "script", "publish", "damaged_clips").contains(k)) body.put(k, v); });
         List<Object> order = new ArrayList<>();
-        for (Map<String, Object> c : U.maps(reel.get(Keys.CLIPS))) order.add(c.get(Keys.ID));
-        for (Object d : U.list(reel.get(Keys.DAMAGED_CLIPS))) if (!order.contains(d)) order.add(d);   // scenes whose file couldn't be read (2026-12-02)
+        for (Map<String, Object> c : Util.maps(reel.get(Keys.CLIPS))) order.add(c.get(Keys.ID));
+        for (Object d : Util.list(reel.get(Keys.DAMAGED_CLIPS))) if (!order.contains(d)) order.add(d);   // scenes whose file couldn't be read (2026-12-02)
         body.put(Keys.CLIP_ORDER, order);
         StoreFiles.writeJson(Store.reelDir(reel).resolve("reel.json"), body);
     }
 
     public static void saveClip(Map<String, Object> reel, Map<String, Object> clip) {
-        if (U.str(clip, Keys.NAME).isBlank()) for (Map<String, Object> c : ClipNames.fill(reel)) if (c != clip) StoreFiles.writeJson(Store.clipPath(reel, U.str(c, Keys.ID)), c);   // (2026-12-08) never left unnamed
-        StoreFiles.writeJson(Store.clipPath(reel, U.str(clip, Keys.ID)), clip);
+        if (Util.str(clip, Keys.NAME).isBlank()) for (Map<String, Object> c : ClipNames.fill(reel)) if (c != clip) StoreFiles.writeJson(Store.clipPath(reel, Util.str(c, Keys.ID)), c);   // (2026-12-08) never left unnamed
+        StoreFiles.writeJson(Store.clipPath(reel, Util.str(clip, Keys.ID)), clip);
     }
 
     public static void savePublish(Map<String, Object> reel, String platform, String accountId) {
-        StoreFiles.writeJson(Store.publishPath(reel, platform, accountId), U.map(U.map(U.map(reel.get(Keys.PUBLISH)).get(platform)).get(accountId)));
+        StoreFiles.writeJson(Store.publishPath(reel, platform, accountId), Util.map(Util.map(Util.map(reel.get(Keys.PUBLISH)).get(platform)).get(accountId)));
     }
 
     /** First run: create user-data/ with the example projects. */
@@ -51,14 +51,14 @@ public final class StoreSaves {
         for (String d : List.of("projects", "sites", "reels", "downloads", "versions", "images", "ideas")) Files.createDirectories(Layout.dir(d));
         if (!Files.exists(Store.settingsPath())) StoreFiles.writeJson(Store.settingsPath(), Store.DEFAULT_SETTINGS);
         // examples in Captions & hashtags, once (removing them doesn't bring them back)
-        Map<String, Object> st = U.clean(StoreFiles.readJson(Store.settingsPath(), Map.of()));
-        if (!U.truthy(st, Keys.LIBRARY_EXAMPLES)) {
-            for (Object o : U.list(U.map(StoreFiles.readJson(Config.seed().resolve("library.json"), Map.of())).get(Keys.ITEMS))) {
-                Map<String, Object> x = new LinkedHashMap<>(U.map(o));
-                Path f = Layout.dir("library").resolve(U.str(x, Keys.ID) + ".json");
+        Map<String, Object> st = Util.clean(StoreFiles.readJson(Store.settingsPath(), Map.of()));
+        if (!Util.truthy(st, Keys.LIBRARY_EXAMPLES)) {
+            for (Object o : Util.list(Util.map(StoreFiles.readJson(Config.seed().resolve("library.json"), Map.of())).get(Keys.ITEMS))) {
+                Map<String, Object> x = new LinkedHashMap<>(Util.map(o));
+                Path f = Layout.dir("library").resolve(Util.str(x, Keys.ID) + ".json");
                 if (Files.exists(f)) continue;
                 x.put(Keys.DEMO, true);
-                x.put(Keys.CREATED, U.stamp());
+                x.put(Keys.CREATED, Util.stamp());
                 StoreFiles.writeJson(f, x);
             }
             st.put(Keys.LIBRARY_EXAMPLES, true);
@@ -66,11 +66,11 @@ public final class StoreSaves {
         }
         // example projects, once, and only into an empty projects folder (code review 2026-12-02 #1: this used to
         // look in the old user-data/projects/, find nothing, and write the examples over the owner's on every start)
-        if (!U.truthy(st, Keys.PROJECT_EXAMPLES)) {
+        if (!Util.truthy(st, Keys.PROJECT_EXAMPLES)) {
             if (StoreLoader.sortedJson(Layout.dir("projects")).isEmpty()) {
                 for (Path f : StoreLoader.sortedJson(Config.seed().resolve("projects"))) {
                     Map<String, Object> p = StoreFiles.readJson(f);
-                    if (p != null) StoreFiles.writeJson(Store.projectPath(U.str(p, Keys.ID)), U.clean(p));
+                    if (p != null) StoreFiles.writeJson(Store.projectPath(Util.str(p, Keys.ID)), Util.clean(p));
                 }
             }
             st.put(Keys.PROJECT_EXAMPLES, true);

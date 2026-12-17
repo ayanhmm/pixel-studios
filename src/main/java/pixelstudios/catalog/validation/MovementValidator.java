@@ -2,7 +2,7 @@ package pixelstudios.catalog.validation;
 
 import pixelstudios.util.Keys;
 import pixelstudios.catalog.Movements;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.List;
 import java.util.Map;
 
@@ -19,8 +19,8 @@ public final class MovementValidator {
     /** id: the movement being named, which may keep its own name. */
     public static String nameError(String name, String id) {
         if (name.isEmpty() || name.length() > 40) return "Give the movement a name of at most 40 characters.";
-        for (Map<String, Object> o : Movements.MINE.values()) if (!U.str(o, Keys.ID).equals(id) && U.str(o, Keys.NAME).equalsIgnoreCase(name)) return "There's already a movement called “" + name + "”.";
-        for (Map<String, Object> o : Movements.builtins()) if (U.str(o, Keys.NAME).equalsIgnoreCase(name)) return "“" + name + "” is a built-in movement's name: pick another.";
+        for (Map<String, Object> o : Movements.MINE.values()) if (!Util.str(o, Keys.ID).equals(id) && Util.str(o, Keys.NAME).equalsIgnoreCase(name)) return "There's already a movement called “" + name + "”.";
+        for (Map<String, Object> o : Movements.builtins()) if (Util.str(o, Keys.NAME).equalsIgnoreCase(name)) return "“" + name + "” is a built-in movement's name: pick another.";
         return null;
     }
 

@@ -1,9 +1,9 @@
 package pixelstudios.addons.filmeditor;
 
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.util.Util;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import pixelstudios.addons.AddOns;
 import pixelstudios.addons.filmeditor.dao.FilmDao;
 import pixelstudios.addons.filmeditor.service.ReelEditServiceImpl;
@@ -22,7 +22,7 @@ public final class FilmEditorAddOn implements AddOns.Server {
 
     public FilmEditorAddOn() {}
 
-    @Override public Resp route(Req q) throws Exception { return routes.route(q); }
+    @Override public Response route(Request q) throws Exception { return routes.route(q); }
 
     @Override public boolean isUpload(String method, List<String> parts) {
         return method.equals("POST") && parts.size() == 2 && parts.get(0).equals("film-editor") && parts.get(1).equals("media");   // a file brought in
@@ -30,7 +30,7 @@ public final class FilmEditorAddOn implements AddOns.Server {
 
     /** Files brought in, stills and exports of its own projects (user-data/film-editor/). */
     /** A video's uploads and frames (film-editor/video-<rid>) go into Recently deleted with the video. */
-    @Override public List<Path> reelFiles(Map<String, Object> reel) { return List.of(FilmDao.space("video-" + U.str(reel, Keys.ID))); }
+    @Override public List<Path> reelFiles(Map<String, Object> reel) { return List.of(FilmDao.space("video-" + Util.str(reel, Keys.ID))); }
 
     @Override public Map<String, Path> served() {
         Map<String, Path> m = new LinkedHashMap<>();

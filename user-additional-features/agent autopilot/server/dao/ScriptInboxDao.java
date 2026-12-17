@@ -4,7 +4,7 @@ import pixelstudios.store.StoreChanges;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.store.dao.AddOnDao;
 import pixelstudios.util.Json;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -56,7 +56,7 @@ public final class ScriptInboxDao {
         Path dest = dir().resolve(where);
         Files.createDirectories(dest);
         Path target = dest.resolve(f.getFileName());
-        if (Files.exists(target)) target = dest.resolve(f.getFileName().toString().replaceFirst("\\.json$", "") + "-" + U.hex(2) + ".json");
+        if (Files.exists(target)) target = dest.resolve(f.getFileName().toString().replaceFirst("\\.json$", "") + "-" + Util.hex(2) + ".json");
         if (extra != null) {
             Map<String, Object> m = StoreFiles.readJson(f, new LinkedHashMap<>());
             Map<String, Object> copy = new LinkedHashMap<>(m);

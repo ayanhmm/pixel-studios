@@ -1,8 +1,8 @@
 package pixelstudios.addons.voicestudio.web;
 
 import pixelstudios.addons.voicestudio.api.MusicBedService;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import java.io.IOException;
 import java.util.List;
 
@@ -19,7 +19,7 @@ final class MusicBedRoutes {
 
     MusicBedRoutes(MusicBedService beds) { this.beds = beds; }
 
-    Resp route(Req q) {
+    Response route(Request q) {
         List<String> p = q.parts();
         if (p.size() != 3 || !p.get(1).equals("music")) return null;
         try {
@@ -31,7 +31,7 @@ final class MusicBedRoutes {
                 case "save" -> beds.save(q.body());
                 default -> null;
             };
-        } catch (IllegalArgumentException e) { return Resp.err(400, e.getMessage()); }
-        catch (IOException e) { return Resp.err(502, "The music bed couldn't be made: " + e.getMessage()); }
+        } catch (IllegalArgumentException e) { return Response.err(400, e.getMessage()); }
+        catch (IOException e) { return Response.err(502, "The music bed couldn't be made: " + e.getMessage()); }
     }
 }

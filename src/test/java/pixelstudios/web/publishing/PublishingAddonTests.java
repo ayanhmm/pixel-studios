@@ -1,9 +1,9 @@
 package pixelstudios.web.publishing;
 
 import testsupport.helpers.Api;
-import testsupport.helpers.Ctx;
-import testsupport.helpers.Env;
-import testsupport.helpers.J;
+import testsupport.helpers.TestContext;
+import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.TempDirs;
 import testsupport.helpers.Text;
 
@@ -34,17 +34,17 @@ final class PublishingAddonTests {
      * only: it still builds; the missing places and routes say so; schedules that come due are marked failed; Mark as
      * posted, thumbnails and posting history keep working; sign-ins stay untouched.
      */
-    static void publishingAddon(Ctx ctx) throws Exception {
-        Path real = Env.ROOT.resolve("user-additional-features/publishing");
+    static void publishingAddon(TestContext ctx) throws Exception {
+        Path real = TestEnvironment.ROOT.resolve("user-additional-features/publishing");
         StringBuilder studios = new StringBuilder();   // every config file of the studio itself
-        try (Stream<Path> s = Files.walk(Env.ROOT.resolve("src/main/resources/configs"))) {
+        try (Stream<Path> s = Files.walk(TestEnvironment.ROOT.resolve("src/main/resources/configs"))) {
             s.filter(f -> f.toString().endsWith(".json")).forEach(f -> studios.append(Text.read(f)));
         }
         Map<String, List<String>> own = new LinkedHashMap<>();
         own.put("instagram", List.of("graphApi", "graphUpload", "graphVersion"));
         own.put("youtube", List.of("googleAuth", "googleToken", "googleRevoke", "youtubeScopes", "youtubeApi", "youtubeUpload", "youtubeThumbnail", "youtubeWatchUrl", "youtubeShortsUrl"));
         own.forEach((folder, keys) -> {
-            J mine = Text.json(real.resolve("user-accessible-dashboards/" + folder + "/resources/configs/addresses.json"));
+            JsonValue mine = Text.json(real.resolve("user-accessible-dashboards/" + folder + "/resources/configs/addresses.json"));
             for (String k : keys)
                 check(mine.has(k) && !studios.toString().contains("\"" + k + "\""), k);
         });
@@ -53,22 +53,22 @@ final class PublishingAddonTests {
         // data as the whole studio leaves it: an account on each, a video posted on Instagram, one scheduled on YouTube
         String ig = Api.igAccount("Addon page", "4242").str("id");
         Api.ytSignin();
-        String yt = Pub.channel("Test Channel");
-        J p = ok("/api/projects", J.obj("name", "Addon publishing", "site", "kling", "accounts", J.obj("instagram", J.arr(ig), "youtube", J.arr(yt)),
+        String yt = PublishingHelp.channel("Test Channel");
+        JsonValue p = ok("/api/projects", JsonValue.obj("name", "Addon publishing", "site", "kling", "accounts", JsonValue.obj("instagram", JsonValue.arr(ig), "youtube", JsonValue.arr(yt)),
                 "caption_template", "{title} #addon", "yt_title_template", "T {title}", "yt_privacy", "unlisted"));
         String pid = p.str("id");
-        J r = Api.newReel(pid, "Addon video", List.of("a"));
+        JsonValue r = Api.newReel(pid, "Addon video", List.of("a"));
         String rid = r.str("id");
         Api.importAndWait(r, 0, ctx.tall);
         Api.built(r);
         ok("/api/reels/" + rid + "/publish/instagram/" + ig + "/upload");
         eq(Api.posted(rid, "instagram", ig).get("state"), "posted");
-        ok("/api/reels/" + rid + "/publish/youtube/" + yt + "/schedule", J.obj("at", Pub.iso(OffsetDateTime.now().plusHours(2))));
-        J r2 = Api.newReel(pid, "Addon second", List.of("a"));
+        ok("/api/reels/" + rid + "/publish/youtube/" + yt + "/schedule", JsonValue.obj("at", PublishingHelp.iso(OffsetDateTime.now().plusHours(2))));
+        JsonValue r2 = Api.newReel(pid, "Addon second", List.of("a"));
         String rid2 = r2.str("id");
         Api.importAndWait(r2, 0, ctx.tall);
         Api.built(r2);
-        ok("/api/reels/" + rid2 + "/publish/instagram/" + ig + "/schedule", J.obj("at", Pub.iso(OffsetDateTime.now().plusHours(2))));
+        ok("/api/reels/" + rid2 + "/publish/instagram/" + ig + "/schedule", JsonValue.obj("at", PublishingHelp.iso(OffsetDateTime.now().plusHours(2))));
         String folder = reel(rid).str("folder"), folder2 = reel(rid2).str("folder");
         Path seed = ctx.tmp().resolve("publishing-seed");
         Variants.copyTree(ctx.data, seed, "versions", "bin", "exports", "models", "semantic-index", "*.tmp");
@@ -78,8 +78,8 @@ final class PublishingAddonTests {
         // both schedules are an hour overdue in the copy (an add-on that's there says "wasn't running"; it never uploads late)
         for (Path rec : List.of(seed.resolve("work/reels/" + folder + "/publish/youtube/" + yt + ".json"),
                 seed.resolve("work/reels/" + folder2 + "/publish/instagram/" + ig + ".json"))) {
-            J d = Text.json(rec);
-            d.get("schedule").put("at", Pub.iso(OffsetDateTime.now().minusHours(1)));
+            JsonValue d = Text.json(rec);
+            d.get("schedule").put("at", PublishingHelp.iso(OffsetDateTime.now().minusHours(1)));
             Text.write(rec, d.toString());
         }
         PublishingChecks c = new PublishingChecks(ig, yt, rid, rid2, pid, folder, folder2, signIns(seed));

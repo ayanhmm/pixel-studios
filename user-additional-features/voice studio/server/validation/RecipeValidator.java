@@ -3,7 +3,7 @@ package pixelstudios.addons.voicestudio.validation;
 import pixelstudios.addons.voicestudio.api.RecipeFormat;
 import pixelstudios.addons.voicestudio.api.VoiceStudioKeys;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -40,7 +40,7 @@ public final class RecipeValidator {
     private static Map<String, Object> group(Map<String, Object> l, String k) {
         if (l.get(k) == null) return null;
         if (!(l.get(k) instanceof Map<?, ?> m)) throw new IllegalArgumentException(k + " is a group of settings");
-        return U.map(m);
+        return Util.map(m);
     }
 
     /** The recipe checked and filled in (a seed left out is drawn). IllegalArgumentException says what is wrong, naming the layer. */
@@ -59,10 +59,10 @@ public final class RecipeValidator {
         for (Object o : ls) {
             n++;
             if (!(o instanceof Map<?, ?> m)) throw new IllegalArgumentException("layer " + n + " is a group of settings");
-            try { layers.add(layer(U.map(m), length)); }
+            try { layers.add(layer(Util.map(m), length)); }
             catch (IllegalArgumentException e) { throw new IllegalArgumentException("layer " + n + ": " + e.getMessage()); }
         }
-        return U.obj(Keys.LENGTH, round(length), Keys.REVERB, round(reverb), VoiceStudioKeys.SEED, seed, Keys.LAYERS, layers);
+        return Util.obj(Keys.LENGTH, round(length), Keys.REVERB, round(reverb), VoiceStudioKeys.SEED, seed, Keys.LAYERS, layers);
     }
 
     private static double round(double v) { return Math.round(v * 1000) / 1000.0; }
@@ -71,7 +71,7 @@ public final class RecipeValidator {
         only(l, LAYER_KEYS, "A layer");
         String src = l.get(Keys.SOURCE) == null ? "sine" : String.valueOf(l.get(Keys.SOURCE));
         if (!RecipeFormat.SOURCES.contains(src)) throw new IllegalArgumentException("source is " + String.join(", ", RecipeFormat.SOURCES));
-        Map<String, Object> o = U.obj(Keys.SOURCE, src);
+        Map<String, Object> o = Util.obj(Keys.SOURCE, src);
         o.put(VoiceStudioKeys.FREQ, round(num(l, "freq", 20, 12000, 440)));
         if (l.get(VoiceStudioKeys.FREQ_END) != null) o.put(VoiceStudioKeys.FREQ_END, round(num(l, "freq_end", 20, 12000, 440)));
         o.put(VoiceStudioKeys.HARMONICS, (long) num(l, "harmonics", 1, 8, 1));
@@ -90,7 +90,7 @@ public final class RecipeValidator {
             only(f, List.of("type", "freq", "freq_end", "q"), "A filter");
             String t = String.valueOf(f.get(Keys.TYPE));
             if (!RecipeFormat.FILTERS.contains(t)) throw new IllegalArgumentException("filter type is " + String.join(", ", RecipeFormat.FILTERS));
-            Map<String, Object> g = U.obj(Keys.TYPE, t, VoiceStudioKeys.FREQ, round(num(f, "freq", 20, 16000, 1000)));
+            Map<String, Object> g = Util.obj(Keys.TYPE, t, VoiceStudioKeys.FREQ, round(num(f, "freq", 20, 16000, 1000)));
             if (f.get(VoiceStudioKeys.FREQ_END) != null) g.put(VoiceStudioKeys.FREQ_END, round(num(f, "freq_end", 20, 16000, 1000)));
             g.put(Keys.Q, round(num(f, "q", 0.3, 12, 0.8)));
             o.put(VoiceStudioKeys.FILTER, g);
@@ -98,12 +98,12 @@ public final class RecipeValidator {
         Map<String, Object> e = group(l, "echo");
         if (e != null) {
             only(e, List.of("delay", "feedback"), "An echo");
-            o.put(VoiceStudioKeys.ECHO, U.obj(Keys.DELAY, round(num(e, "delay", 0.02, 1, 0.2)), VoiceStudioKeys.FEEDBACK, round(num(e, "feedback", 0, 0.85, 0.4))));
+            o.put(VoiceStudioKeys.ECHO, Util.obj(Keys.DELAY, round(num(e, "delay", 0.02, 1, 0.2)), VoiceStudioKeys.FEEDBACK, round(num(e, "feedback", 0, 0.85, 0.4))));
         }
         Map<String, Object> r = group(l, "repeat");
         if (r != null) {
             only(r, List.of("count", "every"), "A repeat");
-            o.put(VoiceStudioKeys.REPEAT, U.obj(Keys.COUNT, (long) num(r, "count", 2, 8, 2), Keys.EVERY, round(num(r, "every", 0.02, 5, 0.3))));
+            o.put(VoiceStudioKeys.REPEAT, Util.obj(Keys.COUNT, (long) num(r, "count", 2, 8, 2), Keys.EVERY, round(num(r, "every", 0.02, 5, 0.3))));
         }
         return o;
     }

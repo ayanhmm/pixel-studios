@@ -1,5 +1,6 @@
 package pixelstudios.addons.drawingdesk;
 
+import pixelstudios.util.Log;
 import pixelstudios.addons.drawingdesk.dao.PackDao;
 import pixelstudios.addons.drawingdesk.service.ShapeLibraryServiceImpl;
 import pixelstudios.addons.drawingdesk.web.DrawingDeskRoutes;
@@ -7,10 +8,10 @@ import pixelstudios.addons.AddOns;
 import pixelstudios.addons.IndexSource;
 import pixelstudios.addons.drawingdesk.api.DrawingDeskKeys;
 import pixelstudios.addons.drawingdesk.api.ShapeLibraryService;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -55,7 +56,7 @@ public final class DrawingDeskAddOn implements AddOns.Server, AddOns.Indexable {
 
     public DrawingDeskAddOn() {}
 
-    @Override public Resp route(Req q) { return routes.route(q); }
+    @Override public Response route(Request q) { return routes.route(q); }
 
     @Override public List<IndexSource> indexSources() {
         List<IndexSource.Field> fields = List.of(new IndexSource.Field(Keys.NAME, "Name", ""), new IndexSource.Field(Keys.DESCRIPTION, "Description", ""),
@@ -68,15 +69,15 @@ public final class DrawingDeskAddOn implements AddOns.Server, AddOns.Indexable {
         List<IndexSource.Item> out = new ArrayList<>();
         try {
             for (Map<String, Object> s : shapes.shapeList()) {
-                String pack = U.str(s, DrawingDeskKeys.PACK), cat = U.str(s, Keys.CATEGORY), name = U.str(s, Keys.NAME);
+                String pack = Util.str(s, DrawingDeskKeys.PACK), cat = Util.str(s, Keys.CATEGORY), name = Util.str(s, Keys.NAME);
                 List<String> tags = new ArrayList<>();
-                for (Object f : U.list(s.get(DrawingDeskKeys.FOR))) tags.add(String.valueOf(f));
+                for (Object f : Util.list(s.get(DrawingDeskKeys.FOR))) tags.add(String.valueOf(f));
                 String get = "/api/drawing-desk/shapes?pack=" + enc(pack) + "&category=" + enc(cat) + "&names=" + enc(name);
                 out.add(new IndexSource.Item(pack + "/" + cat + "/" + name, "ready-made shape", name,
-                        Map.of(Keys.NAME, name, Keys.DESCRIPTION, U.str(s, Keys.DESCRIPTION), Keys.CATEGORY, cat, DrawingDeskKeys.PACK, U.str(s, DrawingDeskKeys.PACK_NAME)),
+                        Map.of(Keys.NAME, name, Keys.DESCRIPTION, Util.str(s, Keys.DESCRIPTION), Keys.CATEGORY, cat, DrawingDeskKeys.PACK, Util.str(s, DrawingDeskKeys.PACK_NAME)),
                         tags, Map.of("get", get, DrawingDeskKeys.PACK, pack, Keys.CATEGORY, cat, Keys.NAME, name)));
             }
-        } catch (java.io.IOException e) { System.err.println("Drawing desk: its shapes can't be listed for search: " + e.getMessage()); }
+        } catch (java.io.IOException e) { Log.warn("Drawing desk: its shapes can't be listed for search: " + e.getMessage()); }
         return out;
     }
 

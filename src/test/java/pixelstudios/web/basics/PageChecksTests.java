@@ -1,11 +1,11 @@
 package pixelstudios.web.basics;
 
 import testsupport.helpers.Api;
-import testsupport.helpers.Ctx;
-import testsupport.helpers.Env;
-import testsupport.helpers.J;
+import testsupport.helpers.TestContext;
+import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.Media;
-import testsupport.helpers.Proc;
+import testsupport.helpers.Programs;
 import testsupport.helpers.TempDirs;
 import testsupport.helpers.Text;
 
@@ -26,9 +26,9 @@ final class PageChecksTests {
      * keyboard menu entries, the cast's default places, number limits, names and labels, undo steps, every template
      * drawing a scene, SVG written as XML. Skipped when Google Chrome isn't installed.
      */
-    static void pageChecks(Ctx ctx) {
-        if (!Env.chromeThere()) {
-            Env.skip("the page checks (Google Chrome isn't installed)");
+    static void pageChecks(TestContext ctx) {
+        if (!TestEnvironment.chromeThere()) {
+            TestEnvironment.skip("the page checks (Google Chrome isn't installed)");
             return;
         }
         Path glb = Media.testGlb(ctx);   // (code review 2026-12-08 #36) a model for the 3D check: WebGL through SwiftShader
@@ -36,22 +36,22 @@ final class PageChecksTests {
         if (glb != null && Api.addonThere("3d-player"))
             extra = "&glb=" + Text.quote(Api.okRaw("/api/3d-player/upload?name=selftest", glb).str("file"));
         else
-            Env.skip("the page check of a 3D model's graphics (no test model)");
+            TestEnvironment.skip("the page check of a 3D model's graphics (no test model)");
         Path prof = TempDirs.make("pixelstudios-chrome-");
-        Proc.Out r;
+        Programs.Out r;
         try {
-            r = Proc.run(Proc.builder(Env.CHROME, "--headless=new", "--disable-gpu", "--enable-unsafe-swiftshader", "--no-first-run", "--no-default-browser-check",
+            r = Programs.run(Programs.builder(TestEnvironment.CHROME, "--headless=new", "--disable-gpu", "--enable-unsafe-swiftshader", "--no-first-run", "--no-default-browser-check",
                     "--user-data-dir=" + prof, "--virtual-time-budget=40000", "--dump-dom",
-                    "http://127.0.0.1:" + Env.PORT + "/home?selftest=1" + extra), 180);
+                    "http://127.0.0.1:" + TestEnvironment.PORT + "/home?selftest=1" + extra), 180);
         } finally {
             TempDirs.remove(prof);
         }
         Matcher m = Text.search("(?s)<pre id=\"selftest-out\">(.*?)</pre>", r.stdout());
         check(m != null, "no page check results", tail(r.stdout(), 500), tail(r.stderr(), 800));
-        J res = J.parse(unescape(m.group(1)));
-        List<J> bad = res.filter(x -> !x.get("ok").truthy());
+        JsonValue res = JsonValue.parse(unescape(m.group(1)));
+        List<JsonValue> bad = res.filter(x -> !x.get("ok").truthy());
         List<Path> files;
-        try (Stream<Path> s = Stream.of(Env.ROOT.resolve("src/test/frontend/selftest").toFile().listFiles()).map(java.io.File::toPath)) {
+        try (Stream<Path> s = Stream.of(TestEnvironment.ROOT.resolve("src/test/frontend/selftest").toFile().listFiles()).map(java.io.File::toPath)) {
             files = s.filter(p -> p.getFileName().toString().endsWith(".js")).sorted().toList();
         }
         String all = String.join("\n", files.stream().map(Text::read).toList());

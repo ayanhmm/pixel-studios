@@ -1,9 +1,10 @@
 package pixelstudios.store;
 
+import pixelstudios.util.Log;
 import pixelstudios.util.Keys;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -125,7 +126,7 @@ public final class Layout {
         }
         Files.createDirectories(mark.getParent());
         Files.writeString(mark, "{\n  \"layout\": 3,\n  \"note\": \"user-data/ is in layout 3: folders and fields named as the screen names them\"\n}\n");
-        if (files > 0) System.out.println("user-data/ is in layout 3 (connections/, catalog/, images/ folders; fields named as on screen): " + files + " files updated.");
+        if (files > 0) Log.info("user-data/ is in layout 3 (connections/, catalog/, images/ folders; fields named as on screen): " + files + " files updated.");
     }
 
     /** src → dst; when both are folders, their contents are merged (nothing is overwritten). */
@@ -143,7 +144,7 @@ public final class Layout {
             try (DirectoryStream<Path> ds = Files.newDirectoryStream(src)) { if (!ds.iterator().hasNext()) Files.delete(src); }
             return true;
         }
-        System.err.println("Not moved (both exist): " + src + " and " + dst);
+        Log.warn("Not moved (both exist): " + src + " and " + dst);
         return false;
     }
 
@@ -157,12 +158,12 @@ public final class Layout {
             boolean[] changed = {false};
             Object out = walk(o, changed);
             String what = whatIs(Config.ud().relativize(f).toString().replace('\\', '/'));
-            if (out instanceof Map<?, ?> m && !what.isEmpty()) { Map<String, Object> x = U.map(m); if (renameKeys(x, what)) { changed[0] = true; out = x; } }
+            if (out instanceof Map<?, ?> m && !what.isEmpty()) { Map<String, Object> x = Util.map(m); if (renameKeys(x, what)) { changed[0] = true; out = x; } }
             if (!changed[0]) return false;
             StoreFiles.writeFileNow(f, Json.pretty(out));
             return true;
         } catch (Exception e) {
-            System.err.println("Couldn't update paths in " + f + ": " + e.getMessage());
+            Log.warn("Couldn't update paths in " + f + ": " + e.getMessage());
             return false;
         }
     }
@@ -186,11 +187,11 @@ public final class Layout {
             case "reel" -> {
                 changed = rename(x, "story_items", "images");
                 if (x.remove(Keys.STORY) != null) changed = true;   // every video is a story now
-                for (Object c : U.list(x.get(Keys.CLIPS))) if (c instanceof Map<?, ?> cm) changed |= renameKeys(U.map(cm), "clip");
+                for (Object c : Util.list(x.get(Keys.CLIPS))) if (c instanceof Map<?, ?> cm) changed |= renameKeys(Util.map(cm), "clip");
             }
             case "clip" -> { changed = rename(x, "pictures", "images"); changed |= rename(x, "story_refs", "image_refs"); }
             case "site" -> {
-                String k = U.str(x, Keys.KIND), now = Config.normKind(k);
+                String k = Util.str(x, Keys.KIND), now = Config.normKind(k);
                 if (x.containsKey(Keys.KIND) && !now.equals(k)) { x.put(Keys.KIND, now); changed = true; }
             }
             default -> { }

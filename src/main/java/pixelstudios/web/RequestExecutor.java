@@ -1,7 +1,8 @@
 package pixelstudios.web;
 
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.util.Log;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import pixelstudios.store.ReadCounter;
 import java.io.IOException;
 import java.util.List;
@@ -14,7 +15,7 @@ public final class RequestExecutor {
     /** A check of a request before it is answered: null lets it through, a reply refuses it. */
     @FunctionalInterface
     public interface Check {
-        Resp check(Req q) throws IOException;
+        Response check(Request q) throws IOException;
     }
 
     private static final List<Check> CHECKS = new CopyOnWriteArrayList<>();
@@ -29,35 +30,34 @@ public final class RequestExecutor {
     }
 
     /** Answers a request from the browser; a failure becomes a 500 reply with its message, and is logged. */
-    static Resp run(Req q, String caller) {
-        Resp counted = ReadCounts.route(q);
+    static Response run(Request q, String caller) {
+        Response counted = ReadCounts.route(q);
         if (counted != null) return counted;
-        Resp tooMany = Limits.PER_MINUTE.check(caller, q);
+        Response tooMany = Limits.PER_MINUTE.check(caller, q);
         if (tooMany != null) return tooMany;
         long started = System.nanoTime(), readBefore = ReadCounter.soFar();
         try {
             return call(q);
         } catch (Exception e) {
-            System.err.println(name(q) + " failed after " + since(started) + " ms");
-            e.printStackTrace();
-            return Resp.err(500, String.valueOf(e.getMessage()));
+            Log.warn(name(q) + " failed after " + since(started) + " ms", e);
+            return Response.err(500, String.valueOf(e.getMessage()));
         } finally {
             ReadCounts.note(readBefore);
             long ms = since(started);
-            if (ms > SLOW_MS) System.out.println(name(q) + " took " + ms + " ms");
+            if (ms > SLOW_MS) Log.info(name(q) + " took " + ms + " ms");
         }
     }
 
     /** The same checks and routes, for a request made inside the studio (an add-on's): a failure is thrown to the caller. */
-    public static Resp call(Req q) throws IOException {
+    public static Response call(Request q) throws IOException {
         for (Check c : CHECKS) {
-            Resp refused = c.check(q);
+            Response refused = c.check(q);
             if (refused != null) return refused;
         }
         return Api.handle(q);
     }
 
-    private static String name(Req q) { return q.method() + " /api/" + String.join("/", q.parts()); }
+    private static String name(Request q) { return q.method() + " /api/" + String.join("/", q.parts()); }
 
     private static long since(long started) { return (System.nanoTime() - started) / 1_000_000; }
 }

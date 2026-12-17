@@ -2,9 +2,9 @@ package pixelstudios.addons.autopilot.validation;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.addons.autopilot.api.ToolGroup;
-import pixelstudios.addons.autopilot.dao.ApData;
+import pixelstudios.addons.autopilot.dao.AutopilotData;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -23,37 +23,37 @@ public final class SettingsValidator {
      * @return the new rules for every chat, or null when the request doesn't change them
      */
     public static String apply(Map<String, Object> s, Map<String, Object> b, Predicate<String> toolExists) {
-        if (b.containsKey(Keys.JOBS)) s.put(Keys.JOBS, jobs(U.map(b.get(Keys.JOBS))));
-        if (b.containsKey(AutopilotKeys.PERMISSIONS)) s.put(AutopilotKeys.PERMISSIONS, permissions(U.map(b.get(AutopilotKeys.PERMISSIONS)), toolExists));
-        if (b.containsKey(Keys.CAPS)) s.put(Keys.CAPS, caps(U.map(b.get(Keys.CAPS))));
-        if (b.containsKey(AutopilotKeys.PAID)) { if (!List.of("allowed", "ask", "never").contains(U.str(b, AutopilotKeys.PAID))) throw new IllegalArgumentException("paid must be allowed, ask or never"); s.put(AutopilotKeys.PAID, U.str(b, AutopilotKeys.PAID)); }
-        if (b.containsKey(AutopilotKeys.CURRENCY)) s.put(AutopilotKeys.CURRENCY, U.cut(U.str(b, AutopilotKeys.CURRENCY).strip(), 4));
-        if (b.containsKey(AutopilotKeys.PAUSED)) s.put(AutopilotKeys.PAUSED, U.truthy(b, AutopilotKeys.PAUSED));
-        if (b.containsKey(AutopilotKeys.AUTO_RANK)) s.put(AutopilotKeys.AUTO_RANK, U.truthy(b, AutopilotKeys.AUTO_RANK));   // (2026-12-09) a job's models ordered by how often each recently worked
-        if (b.containsKey(AutopilotKeys.HIDDEN_PAGE)) s.put(AutopilotKeys.HIDDEN_PAGE, U.truthy(b, AutopilotKeys.HIDDEN_PAGE));   // (2026-12-09) the studio's own hidden page for builds
+        if (b.containsKey(Keys.JOBS)) s.put(Keys.JOBS, jobs(Util.map(b.get(Keys.JOBS))));
+        if (b.containsKey(AutopilotKeys.PERMISSIONS)) s.put(AutopilotKeys.PERMISSIONS, permissions(Util.map(b.get(AutopilotKeys.PERMISSIONS)), toolExists));
+        if (b.containsKey(Keys.CAPS)) s.put(Keys.CAPS, caps(Util.map(b.get(Keys.CAPS))));
+        if (b.containsKey(AutopilotKeys.PAID)) { if (!List.of("allowed", "ask", "never").contains(Util.str(b, AutopilotKeys.PAID))) throw new IllegalArgumentException("paid must be allowed, ask or never"); s.put(AutopilotKeys.PAID, Util.str(b, AutopilotKeys.PAID)); }
+        if (b.containsKey(AutopilotKeys.CURRENCY)) s.put(AutopilotKeys.CURRENCY, Util.cut(Util.str(b, AutopilotKeys.CURRENCY).strip(), 4));
+        if (b.containsKey(AutopilotKeys.PAUSED)) s.put(AutopilotKeys.PAUSED, Util.truthy(b, AutopilotKeys.PAUSED));
+        if (b.containsKey(AutopilotKeys.AUTO_RANK)) s.put(AutopilotKeys.AUTO_RANK, Util.truthy(b, AutopilotKeys.AUTO_RANK));   // (2026-12-09) a job's models ordered by how often each recently worked
+        if (b.containsKey(AutopilotKeys.HIDDEN_PAGE)) s.put(AutopilotKeys.HIDDEN_PAGE, Util.truthy(b, AutopilotKeys.HIDDEN_PAGE));   // (2026-12-09) the studio's own hidden page for builds
         for (String k : List.of("max_steps", "max_switches")) if (b.containsKey(k)) {
-            long v = (long) U.num(b, k);
+            long v = (long) Util.num(b, k);
             if (v < 1 || v > 200) throw new IllegalArgumentException(k + " must be 1–200.");
             s.put(k, v);
         }
         if (b.containsKey(AutopilotKeys.REVIEW_ROUNDS)) {   // (2026-12-14) how often Auto-pilot reviews a compiled video for one message
-            long v = (long) U.num(b, AutopilotKeys.REVIEW_ROUNDS);
+            long v = (long) Util.num(b, AutopilotKeys.REVIEW_ROUNDS);
             if (v < 0 || v > 3) throw new IllegalArgumentException("review_rounds must be 0–3.");
             s.put(AutopilotKeys.REVIEW_ROUNDS, v);
         }
         if (b.containsKey(AutopilotKeys.WRITER_GUIDES)) {   // (2026-12-17, owner) guides always given to the writing model: the owner's own, by id
             List<Object> l = new ArrayList<>();
-            for (Object o : U.list(b.get(AutopilotKeys.WRITER_GUIDES))) {
+            for (Object o : Util.list(b.get(AutopilotKeys.WRITER_GUIDES))) {
                 String g = String.valueOf(o).strip();
-                if (!g.matches("gd-[a-z0-9]{4,12}")) throw new IllegalArgumentException("writer_guides: give guide ids (gd-…), not “" + U.cut(g, 40) + "”.");
+                if (!g.matches("gd-[a-z0-9]{4,12}")) throw new IllegalArgumentException("writer_guides: give guide ids (gd-…), not “" + Util.cut(g, 40) + "”.");
                 if (!l.contains(g)) l.add(g);
             }
             if (l.size() > 5) throw new IllegalArgumentException("writer_guides: at most 5 guides.");
             s.put(AutopilotKeys.WRITER_GUIDES, l);
         }
-        if (b.containsKey(Keys.PROMPTS)) s.put(Keys.PROMPTS, prompts(U.maps(b.get(Keys.PROMPTS))));   // saved prompts (2026-12-09): /name in the chat, {field} for fill-ins
+        if (b.containsKey(Keys.PROMPTS)) s.put(Keys.PROMPTS, prompts(Util.maps(b.get(Keys.PROMPTS))));   // saved prompts (2026-12-09): /name in the chat, {field} for fill-ins
         if (!b.containsKey(AutopilotKeys.RULES)) return null;
-        String r = U.str(b, AutopilotKeys.RULES);   // rules for every chat (rules.md)
+        String r = Util.str(b, AutopilotKeys.RULES);   // rules for every chat (rules.md)
         if (r.length() > 20_000) throw new IllegalArgumentException("The rules are too long (over 20,000 characters).");
         return r;
     }
@@ -61,9 +61,9 @@ public final class SettingsValidator {
     /** Each job's models: "provider/model" texts, once each, at most 20; anything else is left out. */
     private static Map<String, Object> jobs(Map<String, Object> in) {
         Map<String, Object> jobs = new LinkedHashMap<>();
-        for (String j : ApData.JOBS) {
+        for (String j : AutopilotData.JOBS) {
             List<Object> l = new ArrayList<>();
-            for (Object o : U.list(in.get(j))) { String pm = String.valueOf(o); if (pm.matches("[^/\\s]{1,60}/\\S{1,200}") && !l.contains(pm) && l.size() < 20) l.add(pm); }
+            for (Object o : Util.list(in.get(j))) { String pm = String.valueOf(o); if (pm.matches("[^/\\s]{1,60}/\\S{1,200}") && !l.contains(pm) && l.size() < 20) l.add(pm); }
             jobs.put(j, l);
         }
         return jobs;
@@ -85,7 +85,7 @@ public final class SettingsValidator {
     private static Map<String, Object> caps(Map<String, Object> in) {
         Map<String, Object> caps = new LinkedHashMap<>();
         for (String c : List.of("chat_tokens", "day_tokens", "chat_money", "day_money")) {
-            double v = U.num(in, c);
+            double v = Util.num(in, c);
             if (v < 0) throw new IllegalArgumentException("Caps can't be below 0 (0 = no cap).");
             caps.put(c, c.endsWith("tokens") ? (Object) (long) v : v);
         }
@@ -96,11 +96,11 @@ public final class SettingsValidator {
         List<Object> out = new ArrayList<>();
         java.util.Set<String> names = new java.util.HashSet<>();
         for (Map<String, Object> x : in) {
-            String name = U.str(x, Keys.NAME).strip().toLowerCase(java.util.Locale.ROOT), text = U.str(x, Keys.TEXT).strip();
-            if (!name.matches("[a-z0-9][a-z0-9-]{0,29}")) throw new IllegalArgumentException("A prompt's name: up to 30 small letters, digits or -, like short-video (“" + U.cut(name, 40) + "”).");
+            String name = Util.str(x, Keys.NAME).strip().toLowerCase(java.util.Locale.ROOT), text = Util.str(x, Keys.TEXT).strip();
+            if (!name.matches("[a-z0-9][a-z0-9-]{0,29}")) throw new IllegalArgumentException("A prompt's name: up to 30 small letters, digits or -, like short-video (“" + Util.cut(name, 40) + "”).");
             if (!names.add(name)) throw new IllegalArgumentException("Two prompts are called " + name + ".");
             if (text.isEmpty() || text.length() > 4000) throw new IllegalArgumentException("The prompt " + name + " needs a text of 1 to 4,000 characters.");
-            out.add(U.obj(Keys.NAME, name, Keys.TEXT, text));
+            out.add(Util.obj(Keys.NAME, name, Keys.TEXT, text));
         }
         if (out.size() > 100) throw new IllegalArgumentException("At most 100 saved prompts.");
         return out;

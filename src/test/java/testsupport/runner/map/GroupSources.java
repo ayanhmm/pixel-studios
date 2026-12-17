@@ -1,6 +1,6 @@
 package testsupport.runner.map;
 
-import testsupport.helpers.Env;
+import testsupport.helpers.TestEnvironment;
 import testsupport.helpers.Text;
 
 import java.util.ArrayDeque;
@@ -33,7 +33,7 @@ final class GroupSources {
         Map<String, String> registered = new HashMap<>();
         for (String p : AppFiles.tracked()) {
             if (!AppFiles.isTestCode(p) || p.startsWith("src/test/java/testsupport/runner/")) continue;
-            String text = Text.read(Env.ROOT.resolve(p));
+            String text = Text.read(TestEnvironment.ROOT.resolve(p));
             Matcher r = REGISTERED.matcher(text);
             while (r.find()) registered.put(r.group(1), r.group(2) + "." + r.group(3));
             Map<String, String> imports = new HashMap<>();

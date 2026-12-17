@@ -3,7 +3,7 @@ package pixelstudios.projects.validation;
 import pixelstudios.util.Keys;
 import pixelstudios.videos.Model;
 import pixelstudios.addons.AddOns;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -41,28 +41,28 @@ public final class ProjectValidator {
         if (!body.containsKey(Keys.CROPS)) return null;
         List<Object> vs = new ArrayList<>();
         List<String> ids = new ArrayList<>();
-        for (Object o : U.list(body.get(Keys.CROPS))) {
-            Map<String, Object> v = U.map(o);
-            String shape = U.str(v, Keys.SHAPE);
+        for (Object o : Util.list(body.get(Keys.CROPS))) {
+            Map<String, Object> v = Util.map(o);
+            String shape = Util.str(v, Keys.SHAPE);
             boolean custom = shape.equals("custom");
             if (custom) {
                 String bad = Model.sizeError(v.get(Keys.WIDTH), v.get(Keys.HEIGHT));
                 if (bad != null) return "Custom size: " + bad + ".";
             }
             if (!custom && !Model.SIZES.containsKey(shape)) return "A crop version's shape must be one of " + String.join(", ", new java.util.TreeSet<>(Model.SIZES.keySet())) + ".";
-            String preset = U.str(v, Keys.PRESET);   // which platform it's for ("ig-post-square"…): only a label for the page
+            String preset = Util.str(v, Keys.PRESET);   // which platform it's for ("ig-post-square"…): only a label for the page
             if (!preset.matches("[a-z0-9-]{0,40}")) return "Bad preset.";
-            String name = U.str(v, Keys.NAME).trim();
-            if (name.isEmpty()) name = custom ? (long) U.num(v, Keys.WIDTH) + "×" + (long) U.num(v, Keys.HEIGHT) : Model.SHAPE_NAMES.get(shape);
+            String name = Util.str(v, Keys.NAME).trim();
+            if (name.isEmpty()) name = custom ? (long) Util.num(v, Keys.WIDTH) + "×" + (long) Util.num(v, Keys.HEIGHT) : Model.SHAPE_NAMES.get(shape);
             if (name.length() > 40) return "Crop version names are at most 40 characters.";
             String bad = Model.cropError(v);
             if (bad != null) return name + ": " + bad;
-            String id = U.str(v, Keys.ID);
-            if (!id.matches("[a-z0-9-]{1,40}") || ids.contains(id)) id = U.newId("v");
+            String id = Util.str(v, Keys.ID);
+            if (!id.matches("[a-z0-9-]{1,40}") || ids.contains(id)) id = Util.newId("v");
             ids.add(id);
-            Map<String, Object> out = U.obj(Keys.ID, id, Keys.NAME, name, Keys.SHAPE, shape, Keys.PRESET, preset, Keys.LOCK, U.truthy(v, Keys.LOCK),
-                    Keys.TOP, U.num(v, Keys.TOP), Keys.BOTTOM, U.num(v, Keys.BOTTOM), Keys.LEFT, U.num(v, Keys.LEFT), Keys.RIGHT, U.num(v, Keys.RIGHT));
-            if (custom) { out.put(Keys.WIDTH, (long) U.num(v, Keys.WIDTH)); out.put(Keys.HEIGHT, (long) U.num(v, Keys.HEIGHT)); }
+            Map<String, Object> out = Util.obj(Keys.ID, id, Keys.NAME, name, Keys.SHAPE, shape, Keys.PRESET, preset, Keys.LOCK, Util.truthy(v, Keys.LOCK),
+                    Keys.TOP, Util.num(v, Keys.TOP), Keys.BOTTOM, Util.num(v, Keys.BOTTOM), Keys.LEFT, Util.num(v, Keys.LEFT), Keys.RIGHT, Util.num(v, Keys.RIGHT));
+            if (custom) { out.put(Keys.WIDTH, (long) Util.num(v, Keys.WIDTH)); out.put(Keys.HEIGHT, (long) Util.num(v, Keys.HEIGHT)); }
             vs.add(out);
         }
         if (vs.size() > 4) return "At most 4 extra crop versions.";

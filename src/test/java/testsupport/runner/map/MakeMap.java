@@ -1,8 +1,8 @@
 package testsupport.runner.map;
 
-import testsupport.helpers.Env;
-import testsupport.helpers.J;
-import testsupport.helpers.Proc;
+import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.JsonValue;
+import testsupport.helpers.Programs;
 import testsupport.helpers.Text;
 
 import java.io.BufferedReader;
@@ -66,10 +66,10 @@ public final class MakeMap {
         Map<String, String> sources = GroupSources.of(groups), groupHashes = new LinkedHashMap<>();
         sources.forEach((g, s) -> groupHashes.put(g, JavaMethods.hash(s)));
         Map<String, String> javaHashes = SavedTrace.javaHashes(AppFiles.tracked());
-        J stamp = SavedTrace.readStamp();
+        JsonValue stamp = SavedTrace.readStamp();
         if (stamp != null)   // a group that can't run here keeps the hash it was traced with
             for (String g : notHere) {
-                J was = stamp.get("groups").opt(g);
+                JsonValue was = stamp.get("groups").opt(g);
                 if (was.isNull()) groupHashes.remove(g);
                 else groupHashes.put(g, was.str());
             }
@@ -90,7 +90,7 @@ public final class MakeMap {
             }
         } else {
             String why = full ? "--full" : partial ? SavedTrace.missing(stamp) : SavedTrace.due(stamp);
-            Path raw = Env.ROOT.resolve("build/test-trace.tsv");
+            Path raw = TestEnvironment.ROOT.resolve("build/test-trace.tsv");
             Files.createDirectories(raw.getParent());
             double made;
             long partials;
@@ -133,12 +133,12 @@ public final class MakeMap {
      * changed, or what TestMap.check finds (a new group, a file with no entry). A full run that is merely due (14 days,
      * 10 partials) is not a reason by itself: the next rebuild does it.
      */
-    public static List<String> whyRebuild(List<String> groups, Map<String, String> groupHashes, Map<String, String> javaHashes, J stamp) {
+    public static List<String> whyRebuild(List<String> groups, Map<String, String> groupHashes, Map<String, String> javaHashes, JsonValue stamp) {
         return whyRebuild(groups, groupHashes, javaHashes, stamp, Set.of());
     }
 
     /** The same, leaving out groups that cannot run here (notHere): a rebuild here could not trace them anyway. */
-    public static List<String> whyRebuild(List<String> groups, Map<String, String> groupHashes, Map<String, String> javaHashes, J stamp, Set<String> notHere) {
+    public static List<String> whyRebuild(List<String> groups, Map<String, String> groupHashes, Map<String, String> javaHashes, JsonValue stamp, Set<String> notHere) {
         List<String> why = new ArrayList<>();
         if (stamp == null || !Files.isRegularFile(SavedTrace.FILE)) why.add("no saved trace yet");
         else {
@@ -157,8 +157,8 @@ public final class MakeMap {
 
     /** The whole suite once (or just the groups named), with every test server reporting to the tracer. */
     private static void traced(Path out, List<String> only) throws IOException, InterruptedException {
-        int jdwp = Proc.freePort(), control = Proc.freePort();
-        ProcessBuilder tracer = Proc.builder("java", "-cp", System.getProperty("java.class.path"), MapTracer.class.getName(), jdwp, control, out).redirectErrorStream(true);
+        int jdwp = Programs.freePort(), control = Programs.freePort();
+        ProcessBuilder tracer = Programs.builder("java", "-cp", System.getProperty("java.class.path"), MapTracer.class.getName(), jdwp, control, out).redirectErrorStream(true);
         tracer.environment().remove("JDK_JAVA_OPTIONS");
         Process t = tracer.start();
         BufferedReader said = new BufferedReader(new InputStreamReader(t.getInputStream(), StandardCharsets.UTF_8));
@@ -168,7 +168,7 @@ public final class MakeMap {
             System.exit(1);
         }
         long t0 = System.currentTimeMillis();
-        ProcessBuilder suite = Proc.builder(Env.ROOT.resolve("src/test/run.sh"), only).inheritIO();
+        ProcessBuilder suite = Programs.builder(TestEnvironment.ROOT.resolve("src/test/run.sh"), only).inheritIO();
         suite.environment().remove("JDK_JAVA_OPTIONS");
         suite.environment().put("PIXEL_STUDIOS_TEST_TRACE", jdwp + "," + control);
         int code = suite.start().waitFor();
@@ -184,26 +184,26 @@ public final class MakeMap {
         List<String> files = AppFiles.tracked();   // read now: the saved trace is a file too
         List<String> core = Rules.core(files);
         JavaEntries java = JavaEntries.of(groups, files, trace, core);
-        Map<String, J> entries = new TreeMap<>(java.entries);
+        Map<String, JsonValue> entries = new TreeMap<>(java.entries);
         OtherEntries.add(entries, groups, files, sources, java, core);
 
-        J m = J.obj("about", "Which test groups run for which changed file. Made by src/test/run.sh --make-map from a traced run of the "
+        JsonValue m = JsonValue.obj("about", "Which test groups run for which changed file. Made by src/test/run.sh --make-map from a traced run of the "
                         + "whole suite; read by src/test/run.sh --changed. Do not edit by hand: rebuild it.",
                 "made", LocalDate.now().toString(), "groups", groups, "run_everything", core, "patterns", Rules.patterns());
         List<String> lines = new ArrayList<>(List.of("{"));
-        for (String k : m.keys()) lines.add("  " + J.of(k) + ": " + m.get(k) + ",");
+        for (String k : m.keys()) lines.add("  " + JsonValue.of(k) + ": " + m.get(k) + ",");
         lines.add("  \"files\": {");
-        lines.add(String.join(",\n", entries.entrySet().stream().map(e -> "    " + J.of(e.getKey()) + ": " + e.getValue()).toList()));
+        lines.add(String.join(",\n", entries.entrySet().stream().map(e -> "    " + JsonValue.of(e.getKey()) + ": " + e.getValue()).toList()));
         lines.add("  }");
         lines.add("}");
-        Text.write(Env.ROOT.resolve("src/test/test-map/test-map.json"), String.join("\n", lines) + "\n");
-        Text.write(Env.ROOT.resolve("src/test/test-map/test-map-methods.json"),
-                "{\n" + String.join(",\n", java.methods.entrySet().stream().map(e -> "  " + J.of(e.getKey()) + ": " + e.getValue()).toList()) + "\n}\n");
+        Text.write(TestEnvironment.ROOT.resolve("src/test/test-map/test-map.json"), String.join("\n", lines) + "\n");
+        Text.write(TestEnvironment.ROOT.resolve("src/test/test-map/test-map-methods.json"),
+                "{\n" + String.join(",\n", java.methods.entrySet().stream().map(e -> "  " + JsonValue.of(e.getKey()) + ": " + e.getValue()).toList()) + "\n}\n");
         m.put("files", entries).put("methods", java.methods);
         Map<String, Integer> hows = new TreeMap<>();
         entries.values().forEach(e -> hows.merge(e.str("how"), 1, Integer::sum));
         System.out.println("src/test/test-map/test-map.json: " + entries.size() + " files (" + String.join(", ", hows.entrySet().stream().map(e -> e.getValue() + " " + e.getKey()).toList())
-                + "), " + core.size() + " core files run everything; " + java.methods.values().stream().mapToInt(J::size).sum() + " Java methods mapped.");
+                + "), " + core.size() + " core files run everything; " + java.methods.values().stream().mapToInt(JsonValue::size).sum() + " Java methods mapped.");
         for (String x : TestMap.check(m, groups, files)) System.out.println("  ! " + x);
     }
 }

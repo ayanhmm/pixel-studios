@@ -2,7 +2,7 @@ package pixelstudios.projects.validation;
 
 import pixelstudios.util.Keys;
 import pixelstudios.store.Store;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.List;
 
 /** Checks of the left menu's layout: {folders: [names in order], items: [{id, folder}] in order}. */
@@ -24,7 +24,7 @@ public final class ProjectLayoutValidator {
     /** Whether every item names a project there is: the 400 message, or null. */
     public static String itemsError(List<Object> items) {
         for (Object o : items)   // (code review 2026-12-08 #12) every id first: an unknown one changes nothing
-            if (!Store.PROJECTS.containsKey(U.str(U.map(o), Keys.ID))) return "Unknown project: " + U.str(U.map(o), Keys.ID);
+            if (!Store.PROJECTS.containsKey(Util.str(Util.map(o), Keys.ID))) return "Unknown project: " + Util.str(Util.map(o), Keys.ID);
         return null;
     }
 }

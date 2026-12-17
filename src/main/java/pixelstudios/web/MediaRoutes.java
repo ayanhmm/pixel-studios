@@ -6,8 +6,8 @@ import pixelstudios.catalog.api.ImageDetailsService;
 import pixelstudios.catalog.api.ImageDrawingService;
 import pixelstudios.catalog.api.ImageService;
 import pixelstudios.catalog.api.LibraryTabsService;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import java.io.IOException;
 import java.util.List;
 
@@ -29,7 +29,7 @@ public final class MediaRoutes {
     }
 
     // ------------------------------------------------------------ /api/audio, /api/images
-    public static Resp route(Req q) throws IOException {
+    public static Response route(Request q) throws IOException {
         List<String> parts = q.parts();
         if (parts.isEmpty()) return null;
         if (parts.size() == 2 && parts.get(1).equals("tabs") && q.method().equals("POST") && tabs.hasTabs(parts.get(0)))   // the owner's tabs beside "All …"
@@ -39,7 +39,7 @@ public final class MediaRoutes {
         return null;
     }
 
-    private static Resp audioRoute(Req q) throws IOException {
+    private static Response audioRoute(Request q) throws IOException {
         List<String> parts = q.parts();
         if (q.is("POST", "audio", "upload")) return audio.upload(q.upload(), q.filename(), q.query());   // raw file, header X-Filename; ?name=&kind=music|voice
         if (q.is("POST", "audio", "suggest")) return audio.suggest(q.body());   // (2026-12-11) sound effects at a scene's spoken words
@@ -50,7 +50,7 @@ public final class MediaRoutes {
         return audio.unanswered(id);
     }
 
-    private static Resp imageRoute(Req q) throws IOException {
+    private static Response imageRoute(Request q) throws IOException {
         List<String> parts = q.parts();
         if (q.is("POST", "images", "upload")) return images.upload(q.upload(), q.filename(), q.query());
         if (q.is("POST", "images", "code")) return images.addCode(q.body());   // SVG drawn in code, pasted: {name, svg, tags?}

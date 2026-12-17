@@ -19,6 +19,7 @@
 | [rules.md](rules.md) | **Always, before changing anything.** the owner's rules, how to work with him and with the other session, actions that are blocked. |
 | [history.md](history.md) | You need to know *why* something is the way it is: every round in date order, with the reasons. |
 | [architecture.md](architecture.md) | Changing code: the Java files, routing and the lock, the build queue, the page's structure. |
+| [class-names.md](class-names.md) | You meet an old class name in a note (`Ap…`, `U`, `Req`, `Resp`): the 2026-12-17 renames, and the acronyms kept. |
 | [data-and-names.md](data-and-names.md) | Anything stored in `user-data/`, field names, site kinds, `settings.txt` lines, migrations. |
 | [features.md](features.md) | Working on a feature: where it lives, how it works, why it was built that way. |
 | [testing-and-running.md](testing-and-running.md) | Running, restarting, testing, checking in the browser on a scratch copy; gotchas. |

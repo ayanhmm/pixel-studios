@@ -1,11 +1,11 @@
 package pixelstudios.catalog.api;
 
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import java.io.IOException;
 import java.util.Map;
 
 /** Changing a variant. */
 public interface VariantEditService {
     /** Its name, details, movements, or its drawing. */
-    Resp edit(String imageId, String variantId, Map<String, Object> body) throws IOException;
+    Response edit(String imageId, String variantId, Map<String, Object> body) throws IOException;
 }

@@ -7,7 +7,7 @@ import pixelstudios.catalog.Story;
 import pixelstudios.catalog.Cards;
 import pixelstudios.store.Store;
 import pixelstudios.util.Fonts;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,15 +18,15 @@ public final class TemplateSpec {
     // ------------------------------------------------------------ instructions: what to make, exactly
     /** A block's instruction with its values filled in ({key} → value; a picture or track id → its name too). */
     public static String fill(Map<String, Object> blk, Map<String, Object> values) {
-        String text = U.str(blk, TemplateKeys.INSTRUCTION);
-        for (Map<String, Object> s : U.maps(blk.get(Keys.SETTINGS))) {
-            String k = U.str(s, Keys.KEY);
+        String text = Util.str(blk, TemplateKeys.INSTRUCTION);
+        for (Map<String, Object> s : Util.maps(blk.get(Keys.SETTINGS))) {
+            String k = Util.str(s, Keys.KEY);
             Object v = values.containsKey(k) ? values.get(k) : s.get(Keys.DEFAULT);
             String shown = v == null ? "" : String.valueOf(v);
             if (v instanceof Double d && d == Math.floor(d)) shown = String.valueOf(d.longValue());
-            if (U.str(s, Keys.TYPE).equals("image")) shown = shown.isEmpty() ? "(none: use the place)" : shown + " (" + U.str(Store.IMAGES.getOrDefault(shown, U.obj()), Keys.NAME) + ")";
-            if (U.str(s, Keys.TYPE).equals("audio")) shown = shown.isEmpty() ? "(none: choose by mood)" : shown + " (" + U.str(Store.AUDIO.getOrDefault(shown, U.obj()), Keys.NAME) + ")";
-            if (U.str(s, Keys.TYPE).equals("font")) for (String[] f : Fonts.ALL) if (f[0].equals(shown)) shown = f[1];
+            if (Util.str(s, Keys.TYPE).equals("image")) shown = shown.isEmpty() ? "(none: use the place)" : shown + " (" + Util.str(Store.IMAGES.getOrDefault(shown, Util.obj()), Keys.NAME) + ")";
+            if (Util.str(s, Keys.TYPE).equals("audio")) shown = shown.isEmpty() ? "(none: choose by mood)" : shown + " (" + Util.str(Store.AUDIO.getOrDefault(shown, Util.obj()), Keys.NAME) + ")";
+            if (Util.str(s, Keys.TYPE).equals("font")) for (String[] f : Fonts.ALL) if (f[0].equals(shown)) shown = f[1];
             text = text.replace("{" + k + "}", shown);
         }
         return text;
@@ -35,22 +35,22 @@ public final class TemplateSpec {
     /** Each slot of a template (with a scene's own blocks and tweaks): its block, the values that apply and the filled
      *  instruction. Values: the block's own, then the template's settings, then the scene's tweaks. */
     static Map<String, Object> slotsSpec(Map<String, Object> t, Map<String, Object> overrides, Map<String, Object> tweaks) {
-        Map<String, Object> slots = U.map(TemplateNeeds.withOverrides(t, overrides).get(Keys.SLOTS)), out = new LinkedHashMap<>();
+        Map<String, Object> slots = Util.map(TemplateNeeds.withOverrides(t, overrides).get(Keys.SLOTS)), out = new LinkedHashMap<>();
         for (String k : Templates.SLOTS) {
-            Map<String, Object> b = Templates.block(U.str(slots, k));
+            Map<String, Object> b = Templates.block(Util.str(slots, k));
             if (b == null) continue;
             Map<String, Object> values = new LinkedHashMap<>();
-            for (Map<String, Object> s : U.maps(b.get(Keys.SETTINGS))) values.put(U.str(s, Keys.KEY), s.get(Keys.DEFAULT));
-            if (!overrides.containsKey(k)) values.putAll(U.map(U.map(t.get(Keys.SETTINGS)).get(k)));   // the template's own settings (for its own block)
-            values.putAll(U.map(tweaks.get(k)));
-            out.put(k, U.obj(Keys.BLOCK, U.str(b, Keys.ID), Keys.NAME, U.str(b, Keys.NAME), Keys.MOTION, U.str(b, Keys.MOTION), Keys.VALUES, values, TemplateKeys.INSTRUCTION, fill(b, values)));
+            for (Map<String, Object> s : Util.maps(b.get(Keys.SETTINGS))) values.put(Util.str(s, Keys.KEY), s.get(Keys.DEFAULT));
+            if (!overrides.containsKey(k)) values.putAll(Util.map(Util.map(t.get(Keys.SETTINGS)).get(k)));   // the template's own settings (for its own block)
+            values.putAll(Util.map(tweaks.get(k)));
+            out.put(k, Util.obj(Keys.BLOCK, Util.str(b, Keys.ID), Keys.NAME, Util.str(b, Keys.NAME), Keys.MOTION, Util.str(b, Keys.MOTION), Keys.VALUES, values, TemplateKeys.INSTRUCTION, fill(b, values)));
         }
         return out;
     }
 
     static String specText(Map<String, Object> slots) {
         StringBuilder sb = new StringBuilder();
-        for (Map.Entry<String, Object> e : slots.entrySet()) sb.append(U.str(U.map(e.getValue()), TemplateKeys.INSTRUCTION)).append('\n');
+        for (Map.Entry<String, Object> e : slots.entrySet()) sb.append(Util.str(Util.map(e.getValue()), TemplateKeys.INSTRUCTION)).append('\n');
         return sb.toString().strip();
     }
 
@@ -58,33 +58,33 @@ public final class TemplateSpec {
      *  story items (with their pictures), each slot's block, values and instruction, and one text of instructions. */
     public static Map<String, Object> sceneSpec(Map<String, Object> reel, Map<String, Object> clip) {
         Map<String, Object> video = Records.effective(Records.project(reel), reel);
-        String tid = U.truthy(clip, Keys.TEMPLATE) ? U.str(clip, Keys.TEMPLATE) : U.str(video, Keys.TEMPLATE);
+        String tid = Util.truthy(clip, Keys.TEMPLATE) ? Util.str(clip, Keys.TEMPLATE) : Util.str(video, Keys.TEMPLATE);
         Map<String, Object> t = tid.isEmpty() ? null : Templates.rawTemplate(tid);
         boolean wide = "landscape".equals(Records.projectFormat(Records.project(reel)));
-        Map<String, Object> scene = U.obj(Keys.VISUAL, U.str(clip, Keys.PROMPT), Keys.NARRATION, U.str(clip, Keys.NARRATION), Keys.ON_SCREEN_TEXT, U.str(clip, Keys.ON_SCREEN_TEXT),
-                TemplateKeys.LENGTH_HINT, clip.get(Keys.LENGTH), TemplateKeys.CAMERA_WORDS, U.str(clip, Keys.CAMERA), Keys.LANGUAGE, video.get(Keys.LANGUAGE), Keys.VOICE, video.get(Keys.VOICE), Keys.SUBTITLES, video.get(Keys.SUBTITLES));
+        Map<String, Object> scene = Util.obj(Keys.VISUAL, Util.str(clip, Keys.PROMPT), Keys.NARRATION, Util.str(clip, Keys.NARRATION), Keys.ON_SCREEN_TEXT, Util.str(clip, Keys.ON_SCREEN_TEXT),
+                TemplateKeys.LENGTH_HINT, clip.get(Keys.LENGTH), TemplateKeys.CAMERA_WORDS, Util.str(clip, Keys.CAMERA), Keys.LANGUAGE, video.get(Keys.LANGUAGE), Keys.VOICE, video.get(Keys.VOICE), Keys.SUBTITLES, video.get(Keys.SUBTITLES));
         for (String kind : Story.KINDS) {
             List<Object> xs = new ArrayList<>();
-            for (Object o : U.list(clip.get(Keys.IMAGE_REFS))) {
+            for (Object o : Util.list(clip.get(Keys.IMAGE_REFS))) {
                 Map<String, Object> x = Story.item(reel, String.valueOf(o));
-                if (x != null && U.str(x, Keys.KIND).equals(kind))
-                    xs.add(U.obj(Keys.NAME, U.str(x, Keys.NAME), Keys.NOTES, U.str(x, Keys.NOTES), Keys.PICTURE, U.truthy(x, Keys.IMAGE) ? "user-data/" + U.str(x, Keys.IMAGE) : ""));
+                if (x != null && Util.str(x, Keys.KIND).equals(kind))
+                    xs.add(Util.obj(Keys.NAME, Util.str(x, Keys.NAME), Keys.NOTES, Util.str(x, Keys.NOTES), Keys.PICTURE, Util.truthy(x, Keys.IMAGE) ? "user-data/" + Util.str(x, Keys.IMAGE) : ""));
             }
-            List<Object> own = kind.equals("place") ? (U.truthy(clip, Keys.IMAGES) && U.truthy(U.map(clip.get(Keys.IMAGES)), Keys.PLACE) ? List.of(U.map(clip.get(Keys.IMAGES)).get(Keys.PLACE)) : List.of())
-                    : U.list(U.map(clip.get(Keys.IMAGES)).get(kind + "s"));
+            List<Object> own = kind.equals("place") ? (Util.truthy(clip, Keys.IMAGES) && Util.truthy(Util.map(clip.get(Keys.IMAGES)), Keys.PLACE) ? List.of(Util.map(clip.get(Keys.IMAGES)).get(Keys.PLACE)) : List.of())
+                    : Util.list(Util.map(clip.get(Keys.IMAGES)).get(kind + "s"));
             if (!own.isEmpty()) {   // the scene's own pictures (from your images) instead of the story's
                 xs.clear();
-                for (Object id : own) { Map<String, Object> img = Cards.picture(reel, String.valueOf(id)); if (img != null) xs.add(U.obj(Keys.NAME, U.str(img, Keys.NAME), Keys.NOTES, "", Keys.PICTURE, U.truthy(img, Keys.FILE) ? "user-data/" + U.str(img, Keys.FILE) : "")); }
+                for (Object id : own) { Map<String, Object> img = Cards.picture(reel, String.valueOf(id)); if (img != null) xs.add(Util.obj(Keys.NAME, Util.str(img, Keys.NAME), Keys.NOTES, "", Keys.PICTURE, Util.truthy(img, Keys.FILE) ? "user-data/" + Util.str(img, Keys.FILE) : "")); }
             }
             scene.put(kind + "s", xs);
         }
-        Map<String, Object> out = U.obj(Keys.FRAME, U.obj(Keys.WIDTH, wide ? 1920 : 1080, Keys.HEIGHT, wide ? 1080 : 1920, Keys.FPS, 30), Keys.SCENE, scene);
+        Map<String, Object> out = Util.obj(Keys.FRAME, Util.obj(Keys.WIDTH, wide ? 1920 : 1080, Keys.HEIGHT, wide ? 1080 : 1920, Keys.FPS, 30), Keys.SCENE, scene);
         if (t == null) { out.put(Keys.TEMPLATE, null); out.put(Keys.INSTRUCTIONS, "No template: make this scene from its visual description."); return out; }
-        Map<String, Object> slots = slotsSpec(t, U.map(clip.get(Keys.OVERRIDES)), U.map(clip.get(Keys.TEMPLATE_SETTINGS)));
-        out.put(Keys.TEMPLATE, U.obj(Keys.ID, tid, Keys.NAME, U.str(t, Keys.NAME)));
+        Map<String, Object> slots = slotsSpec(t, Util.map(clip.get(Keys.OVERRIDES)), Util.map(clip.get(Keys.TEMPLATE_SETTINGS)));
+        out.put(Keys.TEMPLATE, Util.obj(Keys.ID, tid, Keys.NAME, Util.str(t, Keys.NAME)));
         Map<String, Object> ts0 = TemplateMembers.forScene(t, clip);
         out.put(Keys.NEEDS, TemplateNeeds.needs(ts0));
-        if (U.truthy(t, TemplateKeys.INSTRUCTIONS_OWN)) out.put(TemplateKeys.TEMPLATE_NOTES, U.str(t, TemplateKeys.INSTRUCTIONS_OWN));   // the owner's words about the template
+        if (Util.truthy(t, TemplateKeys.INSTRUCTIONS_OWN)) out.put(TemplateKeys.TEMPLATE_NOTES, Util.str(t, TemplateKeys.INSTRUCTIONS_OWN));   // the owner's words about the template
         if (ts0.get(Keys.CAST) != null) out.put(Keys.CAST, ts0.get(Keys.CAST));   // who stands where, and how each moves (the scene's own, else the template's)
         if (ts0.get(Keys.SFX) != null) out.put(Keys.SFX, ts0.get(Keys.SFX));   // its sound effects, pinned to moments
         List<Object> els = TemplateElements.elementsSpec(ts0.get(Keys.ELEMENTS));
@@ -92,7 +92,7 @@ public final class TemplateSpec {
         if (clip.get(Keys.SFX_TIMES) != null) out.put(Keys.SFX_TIMES, clip.get(Keys.SFX_TIMES));   // … and when each plays (seconds into the scene, worked out by the page)
         out.put(Keys.SLOTS, slots);
         out.put(TemplateKeys.CHECK, TemplateNeeds.check(reel, clip, tid));
-        out.put(Keys.INSTRUCTIONS, "Make a " + (wide ? "1920×1080" : "1080×1920") + " scene, 30 fps, as long as its narration (or " + (clip.get(Keys.LENGTH) == null ? "about 5" : U.str(clip, Keys.LENGTH)) + " s). "
+        out.put(Keys.INSTRUCTIONS, "Make a " + (wide ? "1920×1080" : "1080×1920") + " scene, 30 fps, as long as its narration (or " + (clip.get(Keys.LENGTH) == null ? "about 5" : Util.str(clip, Keys.LENGTH)) + " s). "
                 + "Pictures come from the scene's characters, places and things; text from its on-screen text and narration.\n" + (specText(slots) + "\n" + TemplateElements.elementsText(els)).strip());
         return out;
     }

@@ -2,8 +2,8 @@ package addontests.autopilot;
 
 import pixelstudios.web.addons.Support;
 import testsupport.helpers.Api;
-import testsupport.helpers.Env;
-import testsupport.helpers.J;
+import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.Text;
 
 import java.util.List;
@@ -17,82 +17,82 @@ final class AutopilotLimits {
 
     private static final String PROVIDERS = "/api/autopilot/providers";
 
-    private static J build(String video) { return Ap.use("build_video", J.obj("video_id", video)); }
+    private static JsonValue build(String video) { return AutopilotChats.use("build_video", JsonValue.obj("video_id", video)); }
 
-    private static J caps(double chatMoney) { return J.obj("chat_tokens", 0, "day_tokens", 0, "chat_money", chatMoney, "day_money", 0); }
+    private static JsonValue caps(double chatMoney) { return JsonValue.obj("chat_tokens", 0, "day_tokens", 0, "chat_money", chatMoney, "day_money", 0); }
 
-    private static String lastMessage() { return Ap.body(-1).get("messages").get(-1).toString(); }
+    private static String lastMessage() { return AutopilotChats.body(-1).get("messages").get(-1).toString(); }
 
-    static void cardsAndLimits(String cid, J loc2, AutopilotTests.Providers p) {
+    static void cardsAndLimits(String cid, JsonValue loc2, AutopilotTests.Providers p) {
         stopWhenIdle(cid);
         approvalCards(cid);
-        J far2 = moneyCap(loc2, p.gem());
+        JsonValue far2 = moneyCap(loc2, p.gem());
         shortWait(loc2, far2);
         pinned(cid, loc2, far2);
         payOnce();
         // 6. rename, delete; a provider removed takes its key with it
-        ok(Ap.CHATS + "/" + cid + "/rename", J.obj("title", "Sunrise"));
+        ok(AutopilotChats.CHATS + "/" + cid + "/rename", JsonValue.obj("title", "Sunrise"));
         check(Api.get("/api/autopilot").get("chats").byId(cid).str("title").equals("Sunrise"));
-        Api.delete(Ap.CHATS + "/" + cid);
-        check(Support.status(Ap.CHATS + "/" + cid) == 404);
+        Api.delete(AutopilotChats.CHATS + "/" + cid);
+        check(Support.status(AutopilotChats.CHATS + "/" + cid) == 404);
         Api.delete(PROVIDERS + "/" + p.paid().str("id"));
         check(!Text.read(p.keys()).contains("SECRET"));
-        for (J x : List.of(p.loc(), p.gem())) Api.delete(PROVIDERS + "/" + x.str("id"));
+        for (JsonValue x : List.of(p.loc(), p.gem())) Api.delete(PROVIDERS + "/" + x.str("id"));
     }
 
     /** (review 2026-12-11 #5) Stop on a chat that isn't working marks nothing: its next message is answered, not stopped at once. */
     private static void stopWhenIdle(String cid) {
-        Ap.local(Ap.say("First answer."));
-        J c = Ap.message(cid, "hello");
-        ok(Ap.CHATS + "/" + cid + "/stop", J.obj());
-        Ap.local(Ap.say("Second answer."));
-        c = Ap.message(cid, "and again");
+        AutopilotChats.local(AutopilotChats.say("First answer."));
+        JsonValue c = AutopilotChats.message(cid, "hello");
+        ok(AutopilotChats.CHATS + "/" + cid + "/stop", JsonValue.obj());
+        AutopilotChats.local(AutopilotChats.say("Second answer."));
+        c = AutopilotChats.message(cid, "and again");
         check(c.str("state").equals("done") && Support.last(c.get("log").filter(x -> x.opt("kind").is("assistant"))).str("text").equals("Second answer."), c.str("state"), c.str("status"));
     }
 
     /** An Ask me card: run with the owner's values; then a deny with a reason. */
     private static void approvalCards(String cid) {
-        String answer = Ap.CHATS + "/" + cid + "/answer";
-        Ap.local(build("rl-aaaaaa"), Ap.say("ok"));
-        J c = Ap.message(cid, "build");
-        J a = Ap.open(c).get(0);
-        check(a.get("args").is(J.obj("video_id", "rl-aaaaaa")), a);
+        String answer = AutopilotChats.CHATS + "/" + cid + "/answer";
+        AutopilotChats.local(build("rl-aaaaaa"), AutopilotChats.say("ok"));
+        JsonValue c = AutopilotChats.message(cid, "build");
+        JsonValue a = AutopilotChats.open(c).get(0);
+        check(a.get("args").is(JsonValue.obj("video_id", "rl-aaaaaa")), a);
         String id = a.str("id");
-        check(Support.status("POST", answer, J.obj("approval", id, "how", "once", "args", "nope")) == 400, "changed values must be an object");
-        ok(answer, J.obj("approval", id, "how", "once", "args", J.obj("video_id", "rl-bbbbbb")));
-        c = Ap.await(cid);
+        check(Support.status("POST", answer, JsonValue.obj("approval", id, "how", "once", "args", "nope")) == 400, "changed values must be an object");
+        ok(answer, JsonValue.obj("approval", id, "how", "once", "args", JsonValue.obj("video_id", "rl-bbbbbb")));
+        c = AutopilotChats.await(cid);
         a = c.get("approvals").byId(id);
         String told = lastMessage();
-        check(a.truthy("edited") && a.get("args").is(J.obj("video_id", "rl-bbbbbb")) && told.contains("changed your input") && told.contains("rl-bbbbbb"), a, told);
-        Ap.local(build("rl-aaaaaa"), Ap.say("ok"));
-        c = Ap.message(cid, "build again");
-        ok(answer, J.obj("approval", Ap.open(c).get(0).str("id"), "how", "deny", "reason", "Not today, REASON-MARK"));
-        c = Ap.await(cid);
+        check(a.truthy("edited") && a.get("args").is(JsonValue.obj("video_id", "rl-bbbbbb")) && told.contains("changed your input") && told.contains("rl-bbbbbb"), a, told);
+        AutopilotChats.local(build("rl-aaaaaa"), AutopilotChats.say("ok"));
+        c = AutopilotChats.message(cid, "build again");
+        ok(answer, JsonValue.obj("approval", AutopilotChats.open(c).get(0).str("id"), "how", "deny", "reason", "Not today, REASON-MARK"));
+        c = AutopilotChats.await(cid);
         check(lastMessage().contains("REASON-MARK") && (c.get("log").get(-2).str("text") + c.get("log").get(-3).str("text")).contains("REASON-MARK"), Support.tail(c.get("log").list(), 3));
     }
 
     /** A money cap: the paid model is left out, a free one goes on; then the paid card says what an answer may cost. */
-    private static J moneyCap(J loc2, J gem) {
-        J far2 = ok(PROVIDERS, J.obj("name", "Far2", "style", "anthropic", "url", "http://127.0.0.1:" + Env.AP_REMOTE + "/v1", "plan", "paid",
-                "models", J.arr(J.obj("id", "fake-p", "price_in", 3, "price_out", 15)))).get("provider");
-        ok(PROVIDERS + "/" + far2.str("id") + "/key", J.obj("key", "sk-test-OTHER-456"));
+    private static JsonValue moneyCap(JsonValue loc2, JsonValue gem) {
+        JsonValue far2 = ok(PROVIDERS, JsonValue.obj("name", "Far2", "style", "anthropic", "url", "http://127.0.0.1:" + TestEnvironment.AP_REMOTE + "/v1", "plan", "paid",
+                "models", JsonValue.arr(JsonValue.obj("id", "fake-p", "price_in", 3, "price_out", 15)))).get("provider");
+        ok(PROVIDERS + "/" + far2.str("id") + "/key", JsonValue.obj("key", "sk-test-OTHER-456"));
         String paid = far2.str("id") + "/fake-p";
-        ok(Ap.SETTINGS, J.obj("paid", "allowed", "caps", caps(0.0001), "jobs", J.obj("talking", J.arr(paid, gem.str("id") + "/fake-gem"))));
-        Ap.remote(Ap.say("paid answer"), Ap.say("should not be asked"));
-        Ap.local(Ap.say("free answer"));
-        J c = Ap.chat("one");
-        check(Ap.lastEntry(c).str("text").equals("paid answer") && c.get("usage").dbl("cost") > 0.0001, c.get("usage"));
-        c = Ap.message(c.str("id"), "two");
-        check(Ap.lastEntry(c).str("text").equals("free answer") && Ap.remoteLog().size() == 1
-                && c.get("log").any(x -> Ap.text(x).contains("spending cap") && Ap.text(x).contains("free models")), Support.tail(c.get("log").list(), 3));
+        ok(AutopilotChats.SETTINGS, JsonValue.obj("paid", "allowed", "caps", caps(0.0001), "jobs", JsonValue.obj("talking", JsonValue.arr(paid, gem.str("id") + "/fake-gem"))));
+        AutopilotChats.remote(AutopilotChats.say("paid answer"), AutopilotChats.say("should not be asked"));
+        AutopilotChats.local(AutopilotChats.say("free answer"));
+        JsonValue c = AutopilotChats.chat("one");
+        check(AutopilotChats.lastEntry(c).str("text").equals("paid answer") && c.get("usage").dbl("cost") > 0.0001, c.get("usage"));
+        c = AutopilotChats.message(c.str("id"), "two");
+        check(AutopilotChats.lastEntry(c).str("text").equals("free answer") && AutopilotChats.remoteLog().size() == 1
+                && c.get("log").any(x -> AutopilotChats.text(x).contains("spending cap") && AutopilotChats.text(x).contains("free models")), Support.tail(c.get("log").list(), 3));
         // the paid card says what an answer may cost
-        ok(Ap.SETTINGS, J.obj("paid", "ask", "caps", caps(0), "jobs", J.obj("talking", J.arr(loc2.str("id") + "/fake-big", paid))));
-        Ap.local(Ap.limited("1"));
-        c = Ap.chat("three");
-        J card = Ap.open(c).get(0);
+        ok(AutopilotChats.SETTINGS, JsonValue.obj("paid", "ask", "caps", caps(0), "jobs", JsonValue.obj("talking", JsonValue.arr(loc2.str("id") + "/fake-big", paid))));
+        AutopilotChats.local(AutopilotChats.limited("1"));
+        c = AutopilotChats.chat("three");
+        JsonValue card = AutopilotChats.open(c).get(0);
         check(card.str("kind").equals("paid") && card.str("cost").startsWith("This answer: about $") && card.str("cost").contains("longest reply"), card);
-        ok(Ap.CHATS + "/" + c.str("id") + "/answer", J.obj("approval", card.str("id"), "how", "deny"));
-        Ap.await(c.str("id"));
+        ok(AutopilotChats.CHATS + "/" + c.str("id") + "/answer", JsonValue.obj("approval", card.str("id"), "how", "deny"));
+        AutopilotChats.await(c.str("id"));
         return far2;
     }
 
@@ -100,14 +100,14 @@ final class AutopilotLimits {
      * (2026-12-09, found testing on FreeLLMAPI) every model only briefly limited ("free again in 1 s"): it waits that long
      * and asks again instead of failing the chat; the rest is what the provider said, not two minutes.
      */
-    private static void shortWait(J loc2, J far2) {
+    private static void shortWait(JsonValue loc2, JsonValue far2) {
         String big = loc2.str("id") + "/fake-big";
-        ok(Ap.SETTINGS, J.obj("jobs", J.obj("talking", J.arr(big))));
-        Ap.local(Ap.limited("1"), Ap.say("After a short wait."));
-        J c = Ap.chat("four");
-        check(Ap.lastEntry(c).str("text").equals("After a short wait.") && c.get("log").any(x -> Ap.text(x).contains("busy for a moment")), Support.tail(c.get("log").list(), 4));
-        ok(Ap.SETTINGS, J.obj("jobs", J.obj("talking", J.arr(big, far2.str("id") + "/fake-p"))));
-        ok(Ap.SETTINGS, J.obj("rules", "", "prompts", J.arr()));
+        ok(AutopilotChats.SETTINGS, JsonValue.obj("jobs", JsonValue.obj("talking", JsonValue.arr(big))));
+        AutopilotChats.local(AutopilotChats.limited("1"), AutopilotChats.say("After a short wait."));
+        JsonValue c = AutopilotChats.chat("four");
+        check(AutopilotChats.lastEntry(c).str("text").equals("After a short wait.") && c.get("log").any(x -> AutopilotChats.text(x).contains("busy for a moment")), Support.tail(c.get("log").list(), 4));
+        ok(AutopilotChats.SETTINGS, JsonValue.obj("jobs", JsonValue.obj("talking", JsonValue.arr(big, far2.str("id") + "/fake-p"))));
+        ok(AutopilotChats.SETTINGS, JsonValue.obj("rules", "", "prompts", JsonValue.arr()));
         check(Api.get("/api/autopilot").str("rules").equals(""));
     }
 
@@ -116,33 +116,33 @@ final class AutopilotLimits {
      * model in the same turn asks again instead of running on the same yes.
      */
     private static void payOnce() {
-        J far3 = ok(PROVIDERS, J.obj("name", "Far3", "style", "anthropic", "url", "http://127.0.0.1:" + Env.AP_REMOTE + "/v1", "plan", "paid",
-                "models", J.arr(J.obj("id", "fake-p", "price_in", 3, "price_out", 15), J.obj("id", "fake-q", "price_in", 3, "price_out", 15)))).get("provider");
-        ok(PROVIDERS + "/" + far3.str("id") + "/key", J.obj("key", "sk-test-THIRD-789"));
-        ok(Ap.SETTINGS, J.obj("paid", "ask", "caps", caps(0), "jobs", J.obj("talking", J.arr(far3.str("id") + "/fake-p", far3.str("id") + "/fake-q"))));
-        Ap.remote(J.obj("status", 500), Ap.say("ran on the same yes"));
-        J c = Ap.chat("six");
-        String cid = c.str("id"), first = Ap.open(c).get(0).str("id");
-        ok(Ap.CHATS + "/" + cid + "/answer", J.obj("approval", first, "how", "once"));
-        c = Ap.await(cid);
-        List<J> open = Ap.open(c);
-        check(Ap.remoteLog().size() == 1 && open.size() == 1 && open.get(0).str("kind").equals("paid") && !open.get(0).str("id").equals(first)
-                && !c.truthy("paid_once"), Ap.remoteLog().size(), open, Support.tail(c.get("log").list(), 4));
-        ok(Ap.CHATS + "/" + cid + "/answer", J.obj("approval", open.get(0).str("id"), "how", "deny"));
-        Ap.await(cid);
+        JsonValue far3 = ok(PROVIDERS, JsonValue.obj("name", "Far3", "style", "anthropic", "url", "http://127.0.0.1:" + TestEnvironment.AP_REMOTE + "/v1", "plan", "paid",
+                "models", JsonValue.arr(JsonValue.obj("id", "fake-p", "price_in", 3, "price_out", 15), JsonValue.obj("id", "fake-q", "price_in", 3, "price_out", 15)))).get("provider");
+        ok(PROVIDERS + "/" + far3.str("id") + "/key", JsonValue.obj("key", "sk-test-THIRD-789"));
+        ok(AutopilotChats.SETTINGS, JsonValue.obj("paid", "ask", "caps", caps(0), "jobs", JsonValue.obj("talking", JsonValue.arr(far3.str("id") + "/fake-p", far3.str("id") + "/fake-q"))));
+        AutopilotChats.remote(JsonValue.obj("status", 500), AutopilotChats.say("ran on the same yes"));
+        JsonValue c = AutopilotChats.chat("six");
+        String cid = c.str("id"), first = AutopilotChats.open(c).get(0).str("id");
+        ok(AutopilotChats.CHATS + "/" + cid + "/answer", JsonValue.obj("approval", first, "how", "once"));
+        c = AutopilotChats.await(cid);
+        List<JsonValue> open = AutopilotChats.open(c);
+        check(AutopilotChats.remoteLog().size() == 1 && open.size() == 1 && open.get(0).str("kind").equals("paid") && !open.get(0).str("id").equals(first)
+                && !c.truthy("paid_once"), AutopilotChats.remoteLog().size(), open, Support.tail(c.get("log").list(), 4));
+        ok(AutopilotChats.CHATS + "/" + cid + "/answer", JsonValue.obj("approval", open.get(0).str("id"), "how", "deny"));
+        AutopilotChats.await(cid);
         Api.delete(PROVIDERS + "/" + far3.str("id"));
     }
 
     /** (2026-12-09) pinned chats can't be deleted; a search looks in names and in what was said. */
-    private static void pinned(String cid, J loc2, J far2) {
-        ok(Ap.CHATS + "/" + cid + "/pin", J.obj("pinned", true));
-        check(Api.get(Ap.CHATS).get("chats").byId(cid).truthy("pinned") && Api.get(Ap.CHATS + "/" + cid).truthy("pinned"));
-        int st = Support.status("DELETE", Ap.CHATS + "/" + cid, null);
+    private static void pinned(String cid, JsonValue loc2, JsonValue far2) {
+        ok(AutopilotChats.CHATS + "/" + cid + "/pin", JsonValue.obj("pinned", true));
+        check(Api.get(AutopilotChats.CHATS).get("chats").byId(cid).truthy("pinned") && Api.get(AutopilotChats.CHATS + "/" + cid).truthy("pinned"));
+        int st = Support.status("DELETE", AutopilotChats.CHATS + "/" + cid, null);
         check(st == 400 || st == 409, "a pinned chat can't be deleted");
-        ok(Ap.CHATS + "/" + cid + "/pin", J.obj("pinned", false));
-        J found = Api.get(Ap.CHATS + "?q=" + Text.quote("WORKED fallback")).get("chats");
+        ok(AutopilotChats.CHATS + "/" + cid + "/pin", JsonValue.obj("pinned", false));
+        JsonValue found = Api.get(AutopilotChats.CHATS + "?q=" + Text.quote("WORKED fallback")).get("chats");
         check(found.strs("id").equals(List.of(cid)) && found.get(0).str("hit").contains("Fallback worked"), found);
-        check(Api.get(Ap.CHATS + "?q=zzz-nothing-here").get("chats").is(J.arr()));
-        for (J p : List.of(loc2, far2)) Api.delete(PROVIDERS + "/" + p.str("id"));
+        check(Api.get(AutopilotChats.CHATS + "?q=zzz-nothing-here").get("chats").is(JsonValue.arr()));
+        for (JsonValue p : List.of(loc2, far2)) Api.delete(PROVIDERS + "/" + p.str("id"));
     }
 }
