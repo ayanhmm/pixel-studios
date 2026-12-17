@@ -33,7 +33,7 @@ function unsentAlerts() {
 }
 
 // ------------------------------------------------------------ rendering
-const PAGES = ["addon", "home", "all", "compiling", "render-sites", "bg-sites", "bg-video", "score-video", "score-audio", "semantic-index", "ideas", "instructions", "library", "hashtags", "captions", "inbox", "watermarks", "thumbnails", "templates", "template", "cap-sites", "score-sites", "audio", "images", "clip-sites", "help-clipping", "help-instagram", "help-ideas", "help-inbox", "help-templates", "help-catalog", "help-local", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
+const PAGES = ["addon", "home", "projects", "dashboards", "all", "compiling", "render-sites", "bg-sites", "bg-video", "score-video", "score-audio", "semantic-index", "ideas", "instructions", "library", "hashtags", "captions", "inbox", "watermarks", "thumbnails", "templates", "template", "cap-sites", "score-sites", "audio", "images", "clip-sites", "help-clipping", "help-instagram", "help-ideas", "help-inbox", "help-templates", "help-catalog", "help-local", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
 // The guides (⚙ ▾ → How to use) are a page of their own, without the left menu. The ← in the top bar goes to the
 // intro page everywhere else; on the guides it goes back to the page you were on before opening them.
 const isGuide = (pg) => pg === "help" || pg.startsWith("help-");
@@ -43,6 +43,7 @@ const TRAIL = [];
 function topBack() {
   const guide = isGuide(view.page), b = $("#top-back");
   document.body.classList.toggle("guide-mode", guide);
+  b.hidden = !guide;   // the Back button (bottom of the left rail) shows on the guides only (2026-12-17)
   if (!guide) lastPage = location.pathname;
   const here = location.pathname;
   if (TRAIL.at(-1) !== here) { if (TRAIL.at(-2) === here) TRAIL.pop(); else TRAIL.push(here); }
@@ -73,7 +74,6 @@ function render() {
   lazyMedia();
   keepOpen();
   subTabs();
-  foldsButton();
   libButtons($("#main"));
   AFTER_RENDER.forEach((f) => f());
 }
@@ -144,6 +144,8 @@ function renderPage() {
   if (view.page === "help-clipping") return renderDocs("clipping");
   docsShown = "";
   if (view.page === "home") return renderHome();
+  if (view.page === "projects") return renderProjectsPage();
+  if (view.page === "dashboards") return renderDashboardsPage();
   if (view.page === "all") return renderAll();
   if (view.page === "compiling") return renderCompiling();
   if (ADDON_PAGES[view.page]) return ADDON_PAGES[view.page].render();   // a page an add-on added (addOnPage)

@@ -58,48 +58,26 @@ function pageTabs() {
   $("#main").insertAdjacentHTML("afterbegin", `<nav class="page-tabs" aria-label="${esc(title)}"><span class="pt-title">${appIcon({ catalog: "catalog", concept: "concepts", branding: "branding" }[key], 22)} ${esc(title)}</span>
     ${tabs.map(([k, l, ic, n]) => `<a href="${addr(k)}" class="pt-tab ${k === pg ? "on" : ""}" ${k === pg ? 'aria-current="page"' : ""}>${appIcon(ic, 18)} ${esc(l)} <span class="pt-n">${n()}</span></a>`).join("")}</nav>`);
 }
+// The left menu (2026-12-17): a narrow rail, each entry a picture above its name. The four "resources" are entries of their own;
+// the projects and the dashboards have a page each (Projects, Dashboards) instead of dropping open here. Saved, Settings and the
+// build queue sit at the bottom of the rail (index.html), where the top bar used to be.
 function renderSidebar() {
   if (DRAG) { renderSidebar.pending = true; return; }   // never redraw under a drag
-  const posted = S.reels.filter(postedAnywhere).length;
   const pg = view.page;
-  $("#sidebar").innerHTML = `
-    ${navItem("home", "Home", "start here", pg === "home", appIcon("logo"))}
-    ${navItem("all", "All generations", `${S.reels.length} videos · ${posted} posted`, pg === "all", appIcon("all-generations"))}
+  const first = (tabs, pref, dflt) => tabs.some(([k]) => k === pref) ? pref : dflt;   // the page of a group you were last on
+  $("#rail-nav").innerHTML = `
+    ${navItem("home", "Home", "", pg === "home", appIcon("logo"))}
+    ${navItem("all", "All generations", "", pg === "all", appIcon("all-generations"))}
     ${navItem("compiling", "Compiling", "", pg === "compiling", appIcon("compiling"))}
     ${Object.entries(ADDON_PAGES).map(([id, x]) => navItem(id, x.label, "", pg === id, appIcon(x.icon))).join("")}
-    ${sideGroup("resources", "Resources", agentsOn() && S.config?.agent_scripts ? `${S.config.agent_scripts} to review` : "",
-      navItem(CONCEPT_TABS.some(([k]) => k === prefs.conceptPage) ? prefs.conceptPage : "inbox", "Concepts", `${agentsOn() && S.config?.agent_scripts ? `${S.config.agent_scripts} AI scripts to review` : "AI scripts"} · ${(S.ideas || []).length} ideas`, CONCEPT_TABS.some(([k]) => k === pg), appIcon("concepts"))
-        + navItem(CATALOG_TABS.some(([k]) => k === prefs.catalogPage) ? prefs.catalogPage : "sites", "Connections", `${S.sites.length} sites · ${(S.audio || []).length} sounds · ${(S.images || []).length} pictures`, CATALOG_TABS.some(([k]) => k === pg), appIcon("catalog"))
-        + navItem(BRANDING_TABS.some(([k]) => k === prefs.brandingPage) ? prefs.brandingPage : "hashtags", "Branding", `${(S.library || []).filter((x) => x.kind === "hashtags").length} hashtag sets · ${(S.library || []).filter((x) => x.kind === "caption").length} captions · ${marksList().length} watermarks`, pg === "library" || BRANDING_TABS.some(([k]) => k === pg), appIcon("branding"))
-        + navItem("templates", "Catalog", `${TPL().templates.length} templates · ${TPL().blocks.length} blocks`, pg === "templates" || pg === "template", appIcon("templates")),
-      ["ideas", "library", "hashtags", "captions", "inbox", "watermarks", "thumbnails", "templates", "template", ...CATALOG_TABS.map(([k]) => k)].includes(pg))}
-    ${sideGroup("projects", "Projects", S.projects.length, projectTree(pg)
-        + `<div class="side-actions"><button type="button" class="ghost icon-btn" id="new-project" data-tip="New project" aria-label="New project">${ICON.plus}</button>`
-        + `<button type="button" class="ghost icon-btn" id="new-folder" data-tip="New folder" aria-label="New folder">${ICON.folderPlus}</button>`
-        + `<span class="side-hint">drag to reorder</span></div>`,
-      !!projectOf(pg))}
-    ${sideGroup("dashboards", "Dashboards", publishing()?.toPost() || "",
-      PLATFORMS().map((p) => navItem("dash-" + p, PLAT[p].name, platformPage(p) ? publishing().meta(p) : "", pg === "dash-" + p, platformIcon(p, 26))).join(""), pg.startsWith("dash-"))}
-`;
-  $("#new-project").onclick = () => editProject(null);
-  $("#new-folder").onclick = () => folderDialog();
-  $$("[data-folder-rename], [data-folder-remove], [data-folder-sub]").forEach((b) => b.onclick = (e) => {
-    e.preventDefault(); e.stopPropagation();   // don't open or close the folder
-    const name = b.closest(".side-folder").dataset.folder;
-    if (b.hasAttribute("data-folder-rename")) folderDialog(name); else if (b.hasAttribute("data-folder-sub")) folderDialog("", name); else removeFolder(name);
-  });
-  $$(".side-folder").forEach((d) => d.addEventListener("toggle", () => {
-    const key = "folder:" + d.dataset.folder;
-    if (!!SIDE_OPEN[key] === d.open) return;
-    SIDE_OPEN[key] = d.open;
-    renderSidebar();
-  }));
-  $$(".side-group").forEach((d) => d.addEventListener("toggle", () => {
-    const open = d.open;
-    if (!!SIDE_OPEN[d.dataset.group] === open) return;   // the initial render, not a click
-    SIDE_OPEN[d.dataset.group] = open;
-    renderSidebar();   // update the "you are here" dot
-  }));
+    <div class="rail-sep" role="separator"></div>
+    ${navItem(first(CONCEPT_TABS, prefs.conceptPage, "inbox"), "Concepts", "", CONCEPT_TABS.some(([k]) => k === pg), appIcon("concepts"))}
+    ${navItem(first(CATALOG_TABS, prefs.catalogPage, "sites"), "Connections", "", CATALOG_TABS.some(([k]) => k === pg), appIcon("catalog"))}
+    ${navItem(first(BRANDING_TABS, prefs.brandingPage, "hashtags"), "Branding", "", pg === "library" || BRANDING_TABS.some(([k]) => k === pg), appIcon("branding"))}
+    ${navItem("templates", "Catalog", "", pg === "templates" || pg === "template", appIcon("templates"))}
+    <div class="rail-sep" role="separator"></div>
+    ${navItem("projects", "Projects", "", pg === "projects" || !!projectOf(pg), appIcon("projects"))}
+    ${navItem("dashboards", "Dashboards", "", pg === "dashboards" || pg.startsWith("dash-"), appIcon("dashboards"))}`;
 }
 const PLATFORMS = () => Object.keys(PLAT);
 

@@ -41,3 +41,49 @@ main:focus { outline: none; }   /* main is focused only by the skip link, to sta
 
 /* (2026-12-17 review, catalog pages) Section headers that were 20 px tall: the whole bar is the button, so it reaches 24 px. */
 .fold-head { min-height: 24px; }
+
+/* (2026-12-17) Keyboard focus you can see on every control: a two-tone ring (the page colour inside, the accent outside), which
+   shows on dark and light backgrounds alike. Only for the keyboard (:focus-visible), never for a mouse click. Rules that set
+   their own ring (the cards, the tag box) keep it, being more specific. */
+:where(a, button, summary, select, input, textarea, [tabindex]:not([tabindex="-1"]), [role="button"], [role="tab"]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+/* Something to see when the pointer is on a control: a small lift and a clearer edge (calm: off with reduced motion). */
+@media (hover: hover) {
+  button:not(:disabled):hover, .style-item:hover, summary:hover { filter: brightness(1.12); }
+  .card.fold > .fold-head:hover { border-color: var(--accent); }
+}
+button:not(:disabled):active { transform: translateY(1px); }
+
+/* (2026-12-17 design review) Tabs, one look at two sizes. The page's own tabs (top) are larger; the tabs inside a page (sub-nav and
+   the editor's) are smaller and sit in one line that scrolls sideways, not wrapping into a ragged second row. The open tab is
+   the only one with the accent underline and full-strength text; the others are calm grey that turns to full text on hover. */
+.pt-tab { color: var(--muted); font-weight: 500; }
+.pt-tab:hover { color: var(--text); background: var(--panel2); }
+.pt-tab.on { color: var(--text); background: var(--panel2); box-shadow: inset 0 -2px 0 var(--accent); font-weight: 600; }
+.pt-tab .muted, .re-tab .muted { color: var(--muted); opacity: .85; }
+.re-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; gap: 4px; }
+.re-tabs .re-tab { flex: none; white-space: nowrap; }
+.re-tab { color: var(--muted); }
+.re-tab:hover, .re-tab.on { color: var(--text); }
+.re-tab.on { box-shadow: inset 0 -2px 0 var(--accent); }
+.sub-nav { background: var(--panel); border-color: var(--line); }
+.page-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+.page-tabs > * { flex: none; white-space: nowrap; }
+
+/* (2026-12-17 design review, from Refactoring UI and the dark-theme guides) Fewer boxes inside boxes: depth comes from a lighter
+   surface and spacing, not another 1 px line. Chips and the in-page tab bar lose their outline (a tint marks them); the glow behind
+   the page is calmer, so the panels carry the eye. */
+.sub-nav { border-color: transparent; background: transparent; padding-inline: 0; }
+.tog { border-color: transparent; background: var(--panel2); }
+.tog:hover { border-color: var(--line); }
+.tog[aria-pressed="true"] { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+:root { --glow1: rgba(138, 92, 246, .18); --glow2: rgba(244, 125, 72, .10); }
+:root[data-theme="light"] { --glow1: rgba(138, 92, 246, .10); --glow2: rgba(244, 125, 72, .06); }
+
+/* (2026-12-17) the Shortcuts pop-up: a key on the left, what it does on the right */
+.kbd-list { display: grid; gap: 4px; }
+.kbd-line { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: baseline; font-size: 13px; }
+.kbd-line kbd { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 7px; white-space: nowrap; }

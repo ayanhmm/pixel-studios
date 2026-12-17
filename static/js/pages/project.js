@@ -53,7 +53,6 @@ function renderProject(p) {
   wireTabBar($(".pj-tabs"), "pj-tab", (k) => {   // shown at once: nothing is drawn again, so changes not saved stay
     PJ_TAB = k;
     $$(`.pj-pane[data-pj="${PJ_TAB}"] .crop-ed`).forEach((ed) => ed.refit?.());   // a crop box drawn while hidden is sized now
-    foldsButton();
   }, { panes: [".pj-pane", "data-pj"], panesIn: document });
   wireProjectInstructions(p);
   wireProjectAudios(p);

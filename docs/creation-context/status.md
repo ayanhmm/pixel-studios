@@ -387,3 +387,5 @@ The owner: "Fix 1–6" (layout-review-2026-12-10.md). Behaviour unchanged.
 - 2026-12-17: JSON answers are streamed (`Json.writeTo`) and `/api/state` is gated to 3 at once, after an out-of-memory crash; takes effect on the next studio restart. Catalog and Connections pages reviewed (UI/UX); add-on tools opened from other pages (3D, film editor, cover maker) still to review by hand.
 
 - 2026-12-17 (later): one type scale (11–24 px, plus 30 and 34) and one corner-radius scale (2, 4, 6, 8, 12, 16, round) across all CSS, core and add-ons; decorative leading emoji hidden from screen readers (`static/js/ui/page-access.js`); avatar initials at least 9 px; section headers at least 24 px tall. Scales are listed in `history.md` (2026-12-17). Tests pass; not yet committed.
+
+- 2026-12-17: top bar has no ⊟ or ↶ ↷ buttons (⌘⇧E and ⌘Z instead); Settings menu = Site Settings, Shortcuts, Recently deleted, Export & import, How to use; Storage lives in Site Settings; no Home in the left menu.

@@ -31,7 +31,7 @@ Open the studio in **the browser where you're signed in to the video sites**, so
 
 | Section | What's there |
 |---|---|
-| **Home** | The front page (it opens first, and the logo at the top leads back to it): what the studio does, a few counts, and how to get started. **Take the tour** (or the **←** at the top left of any page) opens the intro page, `/intro`: the features with short clips, and **Start creating**. |
+| **Home** (no left-menu entry: click the **Pixel Studios** logo at the top) | The front page (it opens first): what the studio does, a few counts, and how to get started. **Take the tour** (or the **←** at the top left of any page) opens the intro page, `/intro`: the features with short clips, and **Start creating**. |
 | **Resources → Concepts** | One page with a menu at the top: **AI Scripts** (video scripts written by an AI agent, waiting for you to read, change and turn into videos) and the **Idea Board** (notes for later: a title, text, links and pictures; pin, colour-tag, search, turn one into a video). AI Scripts and User's instructions need the *agent autopilot* add-on. |
 | **Resources → Connections** (it was called Catalog) | One page with a menu at the top: **Video** (the 17 built-in AI sites that make video from your words, plus your own), **Clipping** (sites that cut a long video into shorts), **Captions** (sites that caption a finished video), **Audio** (music and voice sites, and voice models on this Mac; your own audio files are in Catalog → Audios) , **Images** (image sites and image models on this Mac; your own pictures are in Catalog → Images) and **Scoring** (sites and models that score what a model made against what it was meant to show; listed only for now), and **AI agents** (the AI models Auto-pilot talks to, the *agent autopilot* add-on's; and **Semantic index**, the *semantic search* add-on's search by meaning). It opens on the part you used last. |
 | **Resources → Branding** | One page with a menu at the top: **Hashtags** and **Captions** (texts you reuse) and **Watermarks** (your own). |
@@ -58,9 +58,9 @@ Click a group's header (**Resources**, **Projects**, **Dashboards**) to fold it 
 **Messages fade by themselves.** Error and warning boxes under the top bar disappear after about 8 seconds (they wait while your pointer is on them; ✕ closes one at once) and don't come back until something changes. Lasting problems stay visible where they matter: the left column says "⚠ reconnect needed" and the account's card shows it. Only "Pixel Studios isn't responding" stays until the studio answers again.
 
 **⚙ ▾** (Settings, top right) is a small menu that shows just the names:
-- **⚙ Site Settings…**: a pop-up with **Appearance** (◐ Auto follows your Mac's light or dark, the default; ☀ Light and ☾ Dark fix it; remembered in the browser), **Autosave** (Off, or after 30 s, 1 min (the default) or 5 min) and **Time precision** (0.1, 0.01 (the default) or 0.001 s).
+- **⚙ Site Settings…**: a pop-up with **Appearance** (◐ Auto follows your Mac's light or dark, the default; ☀ Light and ☾ Dark fix it; remembered in the browser), **Autosave** (Off, or after 30 s, 1 min (the default) or 5 min) and **Time precision** (0.1, 0.01 (the default) or 0.001 s), and **Storage** (**Open Storage…**: your data folder, the downloads inbox, extra folders to watch).
+- **⌨ Shortcuts…**: every keyboard shortcut in one list (press **?** on any page to open it too).
 - **Recently deleted…**: see **Recently deleted** below.
-- **Storage…**: your data folder, the downloads inbox, extra folders to watch.
 - **Export & import…**: a backup of your projects. See **Backups** below.
 
 - **How to use**: opens this guide.
@@ -69,11 +69,11 @@ Point at anything in this menu to read what it does.
 
 ### Opening and closing everything
 
-**⊟** in the top bar closes every section on the page you're on (cards, clips, guide parts); when everything is closed it shows **⊞**, which opens them all. The left menu isn't touched.
+**⌘⇧E** closes every section on the page you're on (cards, clips, guide parts); when everything is closed it opens them all. A note says which it did. The left menu isn't touched.
 
 ### Undo and redo
 
-**↶** and **↷** next to **Save** (or **⌘Z** and **⇧⌘Z**) take back and redo your changes anywhere in the studio: renaming a video, its script, link or credit line, a clip's idea or description, moving a clip, adding a clip, starting a video or sending it back to script, making a video (while nothing has been downloaded for it), making or editing a project, its crop & formats, which accounts it posts to, moving projects and folders in the left menu, making, renaming or removing a folder, adding or editing your own site, editing, pinning or captioning an idea, and your custom sizes. Inside a text box ⌘Z first undoes the typing there, as usual.
+**⌘Z** and **⇧⌘Z** (there are no buttons for them in the top bar) take back and redo your changes anywhere in the studio: renaming a video, its script, link or credit line, a clip's idea or description, moving a clip, adding a clip, starting a video or sending it back to script, making a video (while nothing has been downloaded for it), making or editing a project, its crop & formats, which accounts it posts to, moving projects and folders in the left menu, making, renaming or removing a folder, adding or editing your own site, editing, pinning or captioning an idea, and your custom sizes. Inside a text box ⌘Z first undoes the typing there, as usual.
 
 - **Every undo and redo says what it did** in a small box at the bottom left, for example "↶ Undid: Renamed “Snow leopards” to “Snow leopards at dawn”". Point at ↶ or ↷ to see what it would do.
 - **It never changes something out of sight.** If the change is on another page, the first press takes you there and says what it would do; press again to do it.

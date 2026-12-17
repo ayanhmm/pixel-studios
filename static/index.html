@@ -53,6 +53,7 @@
   <link rel="stylesheet" href="/styles/video-editor/layers-voice-variants.css">
   <link rel="stylesheet" href="/styles/reviews/reviews.css">
   <link rel="stylesheet" href="/styles/shell/small-screens-and-access.css">
+  <link rel="stylesheet" href="/styles/shell/rail.css">
   <script>
     // Apply the saved theme before the page is drawn, so it never flashes the wrong one.
     try {
@@ -63,33 +64,28 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to the page</a>
-  <header class="top">
-    <button type="button" id="side-toggle" class="ghost icon-btn" data-tip="Show or hide the menu (⌘\)" aria-label="Show or hide the menu" aria-controls="sidebar">☰</button>
-    <a id="top-back" class="top-back" href="/intro" data-tip="Back to the intro page" aria-label="Back to the intro page">←</a>
-    <a class="brand" href="/home"><img src="/logo.svg" alt="" width="28" height="28"><h1>Pixel Studios</h1></a>
-    <button type="button" id="btn-folds" class="ghost icon-btn folds-btn" aria-label="Close every section on this page">⊟</button>
-    <div class="undo-btns" role="group" aria-label="Undo and redo">
-      <button type="button" id="btn-undo" class="ghost icon-btn" aria-label="Undo" disabled>↶</button>
-      <button type="button" id="btn-redo" class="ghost icon-btn" aria-label="Redo" disabled>↷</button>
-    </div>
-    <button type="button" id="btn-builds" class="ghost builds-btn" hidden data-tip="The build queue: what's compiling and what's waiting" aria-label="Build queue">⏳ <span class="builds-n"></span></button>
-    <button type="button" id="btn-save" class="ghost save-btn" disabled>Saved</button>
-    <div class="menu-wrap">
-      <button type="button" id="btn-settings" class="ghost" aria-haspopup="menu" aria-expanded="false" aria-controls="settings-menu" aria-label="Settings" data-tip="Settings">⚙ ▾</button>
-      <div class="menu" id="settings-menu" role="menu" hidden>
-        <button type="button" role="menuitem" data-menu="storage" data-tip="Where your data lives, the downloads inbox the studio watches, and extra folders to watch">🗂 Storage…</button>
-        <div class="menu-sep"></div>
-        <button type="button" role="menuitem" data-menu="site" data-tip="Appearance (light or dark), autosave and time precision">⚙ Site Settings…</button>
+  <div id="alerts" aria-live="assertive"></div>
+  <div class="layout">
+    <aside id="sidebar">
+      <h1 class="sr-only">Pixel Studios</h1>
+      <nav id="rail-nav" aria-label="Pages"></nav>
+      <div class="rail-foot">
+        <a id="top-back" class="rail-btn" href="/intro" aria-label="Back to the intro page" data-tip="Back to the intro page" hidden><span class="rail-ic">←</span><span>Back</span></a>
+        <button type="button" id="btn-builds" class="rail-btn builds-btn" hidden data-tip="The build queue: what's compiling and what's waiting" aria-label="Build queue"><span class="rail-ic">⏳</span><span class="builds-n"></span></button>
+        <button type="button" id="btn-save" class="rail-btn save-btn" disabled><span class="rail-ic" aria-hidden="true">💾</span><span class="save-txt">Saved</span></button>
+        <div class="menu-wrap">
+          <button type="button" id="btn-settings" class="rail-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="settings-menu" aria-label="Settings" data-tip="Settings"><span class="rail-ic" aria-hidden="true">⚙</span><span>Settings</span></button>
+          <div class="menu" id="settings-menu" role="menu" hidden>
+        <button type="button" role="menuitem" data-menu="site" data-tip="Appearance (light or dark), autosave, time precision, and where your data and downloads live">⚙ Site Settings…</button>
+        <button type="button" role="menuitem" data-menu="shortcuts" data-tip="Every keyboard shortcut in one list (or press ? on any page)">⌨ Shortcuts…</button>
         <div class="menu-sep"></div>
         <button type="button" role="menuitem" data-menu="bin" data-tip="What you deleted, with its files: restore it, or delete it for good (one or many at once)">🗑 Recently deleted…</button>
         <button type="button" role="menuitem" data-menu="backup" data-tip="Save projects (and, sealed with a passphrase, your sign-ins) to a zip, or add them back from one">📦 Export &amp; import…</button>
         <button type="button" role="menuitem" data-menu="help" data-tip="The guides: how to use the studio, connecting Instagram and YouTube, AI agents">❓ How to use</button>
+          </div>
+        </div>
       </div>
-    </div>
-  </header>
-  <div id="alerts" aria-live="assertive"></div>
-  <div class="layout">
-    <aside id="sidebar"></aside>
+    </aside>
     <main id="main" tabindex="-1"></main>
   </div>
   <dialog id="modal"><button type="button" class="modal-x" aria-label="Close" data-tip="Close">×</button><form method="dialog" id="modal-body"></form></dialog>
@@ -108,6 +104,7 @@
   <script src="/js/pages/home.js"></script>
   <script src="/js/ui/folding.js"></script>
   <script src="/js/pages/agent-slots.js"></script>
+  <script src="/js/pages/projects-and-dashboards.js"></script>
   <script src="/js/nav/left-menu.js"></script>
   <script src="/js/ui/tooltips.js"></script>
   <script src="/js/ui/video-loading.js"></script>

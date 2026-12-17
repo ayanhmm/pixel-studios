@@ -145,3 +145,5 @@ button.ap-paused { border: 0; cursor: pointer; font: inherit; font-size: 11px; }
 .apd-input-row { display: flex; gap: 6px; align-items: flex-end; flex: none; }
 .apd-input-row textarea { flex: 1; min-width: 0; resize: none; }
 .apd-btns { display: flex; flex-direction: column; gap: 4px; }
+/* (2026-12-17) tool detail blocks: a darker well, no outline (less box-in-box) */
+.ap-code, .ap-detail { border-color: transparent; }

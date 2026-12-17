@@ -1,27 +1,23 @@
 // ------------------------------------------------------------ Save (⌘S) and autosave
 $("#btn-save").onclick = saveNow;
-// ⊟ / ⊞ in the top bar: close every section on the page (or open them all, when all are closed). The left menu is left alone.
+// ⌘⇧E (was the ⊟ / ⊞ button in the top bar, 2026-12-17): close every section on the page, or open them all when all are closed. The left menu is left alone.
 function pageFolds() {
   const cards = $$("#main .card.fold, #main .clip.fold");
   const dets = $$("#main details").filter((d) => !d.closest(".size-menu, .pp-menu"));
   return { cards, dets, anyOpen: cards.some((c) => !c.classList.contains("folded")) || dets.some((d) => d.open) };
 }
-function foldsButton() {
-  const b = $("#btn-folds"), f = pageFolds();
-  b.hidden = !f.cards.length && !f.dets.length;
-  b.textContent = f.anyOpen ? "⊟" : "⊞";
-  b.dataset.tip = f.anyOpen ? "Close every section on this page" : "Open every section on this page";
-  b.setAttribute("aria-label", b.dataset.tip);
-}
-$("#btn-folds").onclick = () => {
+function toggleFolds() {
   const { cards, dets, anyOpen } = pageFolds();
+  if (!cards.length && !dets.length) { toast("No sections on this page"); return; }
   cards.forEach((c) => { if (c.classList.contains("folded") === anyOpen) return; $(".fold-head", c)?.click(); });
   dets.forEach((d) => { d.open = !anyOpen; });
-  foldsButton();
-};
-document.addEventListener("click", (e) => { if (e.target.closest("#main .fold-head, #main summary")) setTimeout(foldsButton, 0); });
-$("#btn-undo").onclick = () => stepHistory("undo");
-$("#btn-redo").onclick = () => stepHistory("redo");
+  toast(anyOpen ? "Every section closed (⌘⇧E opens them)" : "Every section open (⌘⇧E closes them)");
+}
+document.addEventListener("keydown", (e) => {
+  if (!(e.metaKey || e.ctrlKey) || !e.shiftKey || e.altKey || e.key.toLowerCase() !== "e" || $("#modal").open) return;
+  e.preventDefault();
+  toggleFolds();
+});
 undoButtons();
 document.addEventListener("keydown", (e) => {   // ⌘Z / ⇧⌘Z: inside a text box they undo the typing there, as usual
   if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "z" || e.altKey) return;
@@ -53,33 +49,7 @@ $$("[data-autosave]").forEach((b) => b.onclick = async () => {
   toast(sec ? `Autosave after ${autosaveLabel(sec)}` : "Autosave is off: press Save (⌘S) to save");
 });
 
-// ------------------------------------------------------------ the left menu can be folded away (☰ or ⌘\)
-// Wide windows remember whether the menu is shown. In narrow windows it floats over the page,
-// so it always starts hidden there and closes again after you pick a page or tap outside it.
-const narrow = () => window.innerWidth < 760;
-let sideOpenNarrow = false;
-function applySide() {
-  const hidden = narrow() ? !sideOpenNarrow : !!prefs.sideHidden;
-  document.body.classList.toggle("side-hidden", hidden);
-  $("#side-toggle").setAttribute("aria-expanded", String(!hidden));
-}
-function toggleSide() {
-  if (narrow()) sideOpenNarrow = !sideOpenNarrow;
-  else { prefs.sideHidden = !document.body.classList.contains("side-hidden"); savePrefs(); }
-  applySide();
-}
-$("#sidebar").addEventListener("click", (e) => {
-  if (narrow() && e.target.closest("[data-nav], #new-project")) { sideOpenNarrow = false; applySide(); }
-});
-document.addEventListener("click", (e) => {
-  if (narrow() && sideOpenNarrow && !e.target.closest("#sidebar, #side-toggle")) { sideOpenNarrow = false; applySide(); }
-});
-window.addEventListener("resize", applySide);
-$("#side-toggle").onclick = toggleSide;
-document.addEventListener("keydown", (e) => {
-  if ((e.metaKey || e.ctrlKey) && e.key === "\\") { e.preventDefault(); toggleSide(); }
-});
-applySide();
+// (2026-12-17) The left menu is a narrow rail that is always shown: it can't be folded away any more (no ☰ button, no ⌘\).
 
 refresh(true);
 

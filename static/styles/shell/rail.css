@@ -1,0 +1,58 @@
+/* The left rail (2026-12-17): no top bar any more. A narrow column on the left, each page a picture above its name, the open page in
+   the accent colour with a soft glow under it; Back (guides only), the build queue, Save and Settings sit at the bottom of it.
+   Loaded after the other shell files, so it wins over the older top-bar and left-menu rules. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.layout, body.guide-mode .layout, body.side-hidden .layout { grid-template-columns: 92px minmax(0, 1fr); min-height: 100vh; }
+aside#sidebar { display: flex; flex-direction: column; width: 92px; padding: 10px 6px 8px; position: sticky; top: 0; height: 100vh; max-height: 100vh;
+  overflow-y: auto; overflow-x: hidden; scrollbar-width: none; background: var(--bg); border-right: 1px solid var(--line); z-index: 15; }
+body.guide-mode aside#sidebar { display: flex; }
+#rail-nav { display: flex; flex-direction: column; gap: 2px; }
+#rail-nav .style-item, .rail-btn { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; width: 100%; padding: 9px 2px 8px;
+  border-radius: 12px; color: var(--muted); font-size: 12px; font-weight: 500; line-height: 1.2; text-align: center; text-decoration: none; background: transparent; border: 0; position: relative; }
+#rail-nav .style-item .avatar { width: 30px !important; height: 30px !important; }
+#rail-nav .style-item > div { min-width: 0; }
+#rail-nav .style-item:hover, .rail-btn:hover { background: var(--panel); color: var(--text); filter: none; }
+#rail-nav .style-item.active { color: var(--accent); font-weight: 600; background: radial-gradient(ellipse 70% 38% at 50% 100%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 72%); }
+#rail-nav .style-item.active::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 1px; height: 2px; border-radius: 2px; background: var(--accent); }
+.rail-sep { height: 1px; background: var(--line); margin: 6px 14px; }
+.rail-foot { margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--line); }
+.rail-btn { cursor: pointer; }
+.rail-ic { font-size: 20px; line-height: 1; }
+.rail-btn .builds-n { font-size: 11px; }
+.rail-btn.save-btn:not(.ghost) { color: var(--accent); font-weight: 600; }
+.rail-btn:disabled { opacity: .7; cursor: default; }
+.rail-btn:disabled:hover { background: transparent; color: var(--muted); }
+.menu-wrap { margin: 0; position: static; width: 100%; }
+.menu { position: fixed; left: 100px; right: auto; top: auto; bottom: 12px; }
+@media (max-width: 760px) {
+  .layout, body.guide-mode .layout, body.side-hidden .layout { grid-template-columns: 72px minmax(0, 1fr); }
+  aside#sidebar { width: 72px; top: 0; padding-inline: 3px; box-shadow: none; }
+  #rail-nav .style-item, .rail-btn { font-size: 11px; }
+  .menu { left: 80px; }
+}
+/* the Projects page: the tree that was in the menu, and the dashboards */
+#main.dragging-project .drop-top { display: block; }
+.proj-tree .style-item { padding: 10px 12px; }
+.proj-tree .style-item > div { font-size: 14px; }
+.dash-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.dash-card { display: flex; gap: 12px; align-items: center; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel2); color: var(--text); text-decoration: none; }
+.dash-card:hover { border-color: var(--accent); }
+/* with no top bar, what stuck below it sticks to the top of the window */
+.re-desk, .ap-list, .ap-side { top: 12px !important; }
+.ap-list, .ap-side { max-height: calc(100vh - 24px) !important; }
+#errbox { top: 12px !important; }
+/* short windows: the menu scrolls, but Save and Settings stay in reach at the bottom */
+.rail-foot { position: sticky; bottom: 0; background: var(--bg); padding-bottom: 2px; }
+#rail-nav .style-item { padding: 6px 2px 6px; gap: 3px; }
+#rail-nav .style-item .avatar { width: 28px !important; height: 28px !important; }
+.rail-btn.ghost, .rail-btn { border: 0; }
+/* Save and Settings side by side, so the foot takes one row (the Back and build-queue buttons, when shown, take a row each) */
+.rail-foot { flex-direction: row; flex-wrap: wrap; gap: 0; }
+.rail-foot > #top-back, .rail-foot > #btn-builds { flex: 0 0 100%; }
+.rail-foot > #btn-save, .rail-foot > .menu-wrap { flex: 1 1 50%; width: 50%; min-width: 0; }
+.rail-foot .rail-btn { font-size: 11px; padding-inline: 0; }
+/* (2026-12-17) Save and Settings are just their pictures; the name shows in the hover label and to screen readers. Save shows
+   its words only while something is unsaved ("Save (3)"), so that can't be missed. */
+#btn-settings > span:not(.rail-ic), #btn-save .save-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#btn-save:not(.ghost) .save-txt { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+.rail-foot .rail-ic { font-size: 22px; }

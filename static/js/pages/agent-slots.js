@@ -61,7 +61,7 @@ function sideGroup(id, title, count, inner, holdsActive) {   // count is no long
 // out of folders, and drag folders to reorder them; the order is saved in user-data/settings/project-layout.json.
 const folderOf = (p) => (p.folder || "").trim();
 const projectItem = (p, pg) => navItem(p.id, p.name, `${siteName(p)} · ${reelsOf(p.id).length} videos`, p.id === pg, avatar(p))
-  .replace('<div class="style-item', `<div draggable="true" data-pid="${esc(p.id)}" ${p.name.length > 22 ? `data-tip="${esc(p.name)}"` : ""} class="style-item`);
+  .replace('<a class="style-item', `<a draggable="true" data-pid="${esc(p.id)}"${p.name.length > 22 ? `data-tip="${esc(p.name)}"` : ""} class="style-item`);
 const projectFolders = () => {
   const out = [];
   const add = (f) => { const bits = f.split("/"); bits.forEach((_, i) => { const path = bits.slice(0, i + 1).join("/"); if (!out.includes(path)) out.push(path); }); };

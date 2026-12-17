@@ -5,9 +5,9 @@ async function applyLayout(lay) {
   const back = { projects: S.projects.slice(), folders: S.folders, in: S.projects.map((p) => [p, p.folder]) };   // (code review 2026-12-08 #46) a refused move goes back
   S.projects = lay.items.filter((it) => byId.has(it.id)).map((it) => { const p = byId.get(it.id); p.folder = it.folder; return p; });   // show it at once
   S.folders = lay.folders;
-  renderSidebar();
+  renderSidebar(); if (view.page === "projects") renderProjectsPage();
   try { await edit("projects/layout", { ...lay, items: lay.items.filter((it) => byId.has(it.id)) }); }
-  catch (e) { S.projects = back.projects; back.in.forEach(([p, f]) => { p.folder = f; }); S.folders = back.folders; renderSidebar(); throw e; }
+  catch (e) { S.projects = back.projects; back.in.forEach(([p, f]) => { p.folder = f; }); S.folders = back.folders; renderSidebar(); if (view.page === "projects") renderProjectsPage(); throw e; }
 }
 async function saveLayout(lay, label = "Changed the order in the left menu") {
   const before = layoutNow();
@@ -102,9 +102,9 @@ function dropTarget(e) {
   if (top) return { el: top, cls: "drop-into", apply: () => moveProject(DRAG.id, "", null) };
   return null;
 }
-const clearDropMarks = () => $$("#sidebar .drop-before, #sidebar .drop-after, #sidebar .drop-into").forEach((x) => x.classList.remove("drop-before", "drop-after", "drop-into"));
+const clearDropMarks = () => $$("#main .drop-before, #main .drop-after, #main .drop-into").forEach((x) => x.classList.remove("drop-before", "drop-after", "drop-into"));
 {
-  const side = $("#sidebar");
+  const side = $("#main");   // the project tree is on the Projects page now (2026-12-17)
   side.addEventListener("dragstart", (e) => {
     const item = e.target.closest?.("[data-pid]"), sum = e.target.closest?.(".side-folder > summary");
     if (item) DRAG = { type: "project", id: item.dataset.pid };
@@ -133,8 +133,8 @@ const clearDropMarks = () => $$("#sidebar .drop-before, #sidebar .drop-after, #s
     DRAG = null;
     side.classList.remove("dragging", "dragging-project", "dragging-folder");
     clearDropMarks();
-    if (renderSidebar.pending) { renderSidebar.pending = false; renderSidebar(); }
-    else $$("#sidebar .drag-src").forEach((x) => x.classList.remove("drag-src"));
+    if (renderSidebar.pending) { renderSidebar.pending = false; renderSidebar(); if (view.page === "projects") renderProjectsPage(); }
+    else $$("#main .drag-src").forEach((x) => x.classList.remove("drag-src"));
   });
 }
 

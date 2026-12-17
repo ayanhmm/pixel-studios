@@ -36,7 +36,7 @@ async function stepHistory(dir) {
   undoButtons();
 }
 function undoButtons() {
-  const u = $("#btn-undo"), r = $("#btn-redo");
+  const u = $("#btn-undo"), r = $("#btn-redo");   // (the buttons were taken out of the top bar 2026-12-17: this does nothing now, ⌘Z and ⇧⌘Z remain)
   if (!u) return;
   u.disabled = !HIST.length; r.disabled = !FUTURE.length;
   u.dataset.tip = HIST.length ? `Undo: ${HIST.at(-1).label} (⌘Z)` : "Nothing to undo (⌘Z)";
@@ -67,7 +67,7 @@ function renderSaveState() {
   if (!b) return;
   b.disabled = !n;
   b.classList.toggle("ghost", !n);
-  b.textContent = n ? `Save (${n})` : "Saved";
+  $(".save-txt", b).textContent = n ? `Save (${n})` : "Saved";
   b.title = n ? `${n} change${n === 1 ? "" : "s"} not saved yet${S.config.autosave ? ` · autosave after ${autosaveLabel(S.config.autosave)}` : " · autosave is off"} (⌘S)`
     : `Everything is saved${S.config?.saved_at ? ` (last save ${new Date(S.config.saved_at).toLocaleTimeString()})` : ""}`;
   $$("[data-autosave]").forEach((x) => {
