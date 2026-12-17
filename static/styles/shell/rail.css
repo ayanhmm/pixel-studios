@@ -115,4 +115,6 @@ body.guide-mode { --topbar-h: 0px; }
 /* (2026-12-17) Connections at the bottom of the rail: a line, a tiny caption, then their four pictures two by two, above the line over Saved and Settings */
 #rail-conn { margin-top: auto; }
 #rail-conn + .rail-foot { margin-top: 0; }
-.rail-cap { font-size: 11px; color: var(--muted); text-align: center; margin: 0 0 2px; white-space: nowrap; }
+.rail-cap { display: block; width: 100%; font: inherit; font-size: 12px; font-weight: 400; line-height: 1.2; color: var(--muted); text-align: center; margin: 0 0 4px; padding: 9px 2px 8px; white-space: nowrap; border-radius: 12px; background: none; border: 0; cursor: pointer; }
+.rail-cap:hover { color: var(--text); background: var(--panel); }
+.rail-cap.active { color: var(--accent); font-weight: 600; }

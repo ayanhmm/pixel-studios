@@ -1,5 +1,5 @@
 // ------------------------------------------------------------ Left rail: the pages of a group open from its picture (2026-12-17)
-// Instructions, Branding, Catalog and Library each hold several pages (Connections: video, image, audio, AI agents…). Those used to
+// Concepts, Prompts, Branding, Catalog and Library each hold several pages (Connections: video, image, audio, AI agents…). Those used to
 // be a row of tabs at the top of every page. Now the row is gone and pressing the group's picture in the rail opens a small menu
 // (like Settings) with its pages; the sections inside one page (the second row of tabs) stay on the page.
 let CAT_TAB = "templates";
@@ -7,6 +7,8 @@ const LIBRARY_TABS = ["audios", "images", "videos"];   // the Library menu's pag
 const catTab = () => (TP_TABS.includes(view.reelId) || TPL_ADDON_TABS[view.reelId]) ? view.reelId : "templates";
 const onCatalogTab = (k) => (view.page === "templates" || view.page === "template") && catTab() === k;   // the Catalog page showing (catalogNav, js/videos/page/cards.js, says which)
 const RAIL_GROUPS = {
+  concepts: () => [["inbox", "AI scripts", "script", () => agentsOn() ? addOn("agent-autopilot")?.waiting() || S.config?.agent_scripts || 0 : 0], ["ideas", "Idea board", "bulb", () => (S.ideas || []).length]]
+    .map(([k, l, ic, n]) => ({ href: addr(k), label: l, ic: "line:" + ic, n: n(), on: view.page === k })),
   instructions: () => [["", "Global instructions", "compass", () => LIBS.instructions.items().length], ["styles", "Creation style", "effects", () => LIBS.styles.items().length], ["guides", "Guides", "script", () => LIBS.guides.items().length]]
     .map(([k, l, ic, n]) => ({ href: addr("instructions", k), label: l, ic: "line:" + ic, n: n(), on: view.page === "instructions" && (view.reelId || "") === k })),
   connections: () => CONN_GROUPS.map(([g, gl, gic, subs]) => {
@@ -54,3 +56,4 @@ document.addEventListener("keydown", (e) => {
     items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
   }
 });
+

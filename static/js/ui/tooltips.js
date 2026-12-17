@@ -71,31 +71,30 @@ function renderSidebar() {
   $("#rail-nav").innerHTML = `
     ${item("home", "Home", "home", pg === "home", "Home: what the studio does, and where to start")}
     <div class="rail-pair">
-      <a href="${addr("all")}" data-nav="all" class="rail-icon-btn ${pg === "all" || pg === "compiling" ? "active" : ""}" data-tip="Videos: everything you made, and what is being built now" aria-label="Videos" ${pg === "all" || pg === "compiling" ? 'aria-current="page"' : ""}>${lineIcon("videos", 22)}</a>
+      <a href="${addr("all")}" data-nav="all" class="rail-icon-btn ${(pg === "all" || pg === "compiling") ? "active" : ""}" data-tip="Videos: everything you made, and what is being built now" aria-label="Videos" ${(pg === "all" || pg === "compiling") ? 'aria-current="page"' : ""}>${lineIcon("videos", 22)}</a>
       ${Object.entries(ADDON_PAGES).map(([id, x]) => `<a href="${addr(id)}" data-nav="${id}" class="rail-icon-btn ${pg === id ? "active" : ""}" data-tip="${esc(x.label)}: your AI helper that makes scripts and videos" aria-label="${esc(x.label)}" ${pg === id ? 'aria-current="page"' : ""}>${lineIcon("robot", 22)}</a>`).join("")}
-      <a href="${addr("inbox")}" data-nav="inbox" class="rail-icon-btn ${pg === "inbox" ? "active" : ""}" data-tip="AI Scripts: scripts your AI helper wrote, waiting for you" aria-label="AI Scripts" ${pg === "inbox" ? 'aria-current="page"' : ""}>${lineIcon("script", 22)}</a>
-      <a href="${addr("ideas")}" data-nav="ideas" class="rail-icon-btn ${pg === "ideas" ? "active" : ""}" data-tip="Idea Board: keep anything for later" aria-label="Idea Board" ${pg === "ideas" ? 'aria-current="page"' : ""}>${lineIcon("bulb", 22)}</a>
     </div>
     <div class="rail-sep" role="separator"></div>
-    ${group("instructions", "Instructions", "user-instructions", pg === "instructions", "User's instructions: global instructions, creation styles and guides")}
+    ${group("concepts", "Concepts", "concepts", pg === "inbox" || pg === "ideas", "Concepts: AI scripts waiting for you, and your idea board")}
+    ${group("instructions", "Prompts", "user-instructions", pg === "instructions", "Prompts: your global instructions, creation styles and guides for the AI helper")}
     ${group("branding", "Branding", "branding", pg === "library" || BRANDING_TABS.some(([k]) => k === pg), "Branding: hashtags, captions, watermarks, thumbnails")}
     ${group("catalog", "Catalog", "catalog", (pg === "templates" || pg === "template") && !LIBRARY_TABS.includes(catTab()), "Catalog: templates, blocks, movements and poses")}
     ${group("library", "Library", "library", (pg === "templates" || pg === "template") && LIBRARY_TABS.includes(catTab()), "Library: your audios, pictures and videos")}`;
-  // (2026-12-17) Connections live at the bottom of the rail, above Saved and Settings: a line, a tiny caption, and one picture each
+  // (2026-12-17) Connections live at the bottom of the rail, above Saved and Settings: a line and one plain text button that opens a menu of the four
   const conn = $("#rail-conn");
-  if (conn) conn.innerHTML = `<div class="rail-sep" role="separator"></div><div class="rail-cap">Connections</div><div class="rail-pair">${RAIL_GROUPS.connections().map((x) => `<a href="${esc(x.href)}" class="rail-icon-btn ${x.on ? "active" : ""}" data-tip="${esc(x.label)}: ${x.n} ${x.n === 1 ? "site" : "sites"}" aria-label="${esc(x.label)}" ${x.on ? 'aria-current="page"' : ""}>${lineIcon(x.ic.slice(5), 22)}</a>`).join("")}</div>`;
+  if (conn) { const on = CATALOG_TABS.some(([k]) => k === pg); conn.innerHTML = `<div class="rail-sep" role="separator"></div><button type="button" class="rail-cap ${on ? "active" : ""}" data-rail-group="connections" aria-haspopup="menu" aria-expanded="false" ${on ? 'aria-current="page"' : ""} data-tip="Connections: the sites, models and services the studio uses (video, image, audio, AI agents)">Connections</button>`; }
   renderTopbar();
 }
 const PLATFORMS = () => Object.keys(PLAT);
 
 
-// (2026-12-17) "Videos": All videos and Compiling are two tabs of one page (the rail has one button for them)
+// (2026-12-17) "Videos": All videos and Compiling are two tabs of one place (the rail has one picture for them)
+const VIDEO_TABS = [["all", "All videos"], ["compiling", "Compiling"]];
 function videosTabs() {
   const pg = view.page;
-  if (($("#main > .sub-nav")) || (pg !== "all" && pg !== "compiling")) return;
-  $("#main").insertAdjacentHTML("afterbegin", `<nav class="re-tabs sub-nav" aria-label="Videos">
-    <a href="${addr("all")}" class="re-tab ${pg === "all" ? "on" : ""}" ${pg === "all" ? 'aria-current="page"' : ""}>All videos</a>
-    <a href="${addr("compiling")}" class="re-tab ${pg === "compiling" ? "on" : ""}" ${pg === "compiling" ? 'aria-current="page"' : ""}>Compiling</a></nav>`);
+  if (($("#main > .sub-nav")) || !VIDEO_TABS.some(([k]) => k === pg)) return;
+  $("#main").insertAdjacentHTML("afterbegin", `<nav class="re-tabs sub-nav" aria-label="Videos">${VIDEO_TABS.map(([k, l]) =>
+    `<a href="${addr(k)}" data-nav="${k}" class="re-tab ${pg === k ? "on" : ""}" ${pg === k ? 'aria-current="page"' : ""}>${l}</a>`).join("")}</nav>`);
 }
 
 // (2026-12-17) The top bar: the name of the page you are on (what used to be each page's heading above its tabs), and the two
@@ -105,9 +104,8 @@ function topbarTitle() {
   if (pg === "home") return ["home", "Home"];
   if (pg === "all" || pg === "compiling") return ["videos", "Videos"];
   if (ADDON_PAGES[pg]) return ["autopilot", ADDON_PAGES[pg].label];
-  if (pg === "inbox") return ["line:script", "AI Scripts"];
-  if (pg === "ideas") return ["line:bulb", "Idea Board"];
-  if (pg === "instructions") return ["user-instructions", "Instructions"];
+  if (pg === "inbox" || pg === "ideas") return ["concepts", "Concepts"];
+  if (pg === "instructions") return ["user-instructions", "Prompts"];
   if (CATALOG_TABS.some(([k]) => k === pg)) { const c = CONN_PAGE[pg]; return ["connections", "Connections" + (c ? " · " + c.groupLabel : "")]; }
   if (pg === "library" || BRANDING_TABS.some(([k]) => k === pg)) return ["branding", "Branding"];
   if (pg === "templates" || pg === "template") return LIBRARY_TABS.includes(tab) ? ["images", "Library"] : ["templates", "Catalog"];
