@@ -32,7 +32,7 @@ document.addEventListener("keydown", (e) => {
   open[0].previousElementSibling?.focus();
 }, true);
 // Search boxes: the words stay while you're on the page; typing redraws the list and keeps the cursor in the box.
-const SEARCH = {};
+const SEARCH = {}, SEARCH_DONE = {};
 const searchBox = (key, placeholder = "Search…") => `<input type="search" class="f-q" data-q="${esc(key)}" value="${esc(SEARCH[key] || "")}" placeholder="${esc(placeholder)}" data-tip="Words to find; “-word” or “not word” leaves things out" aria-label="Search">`;
 // A search: every word must be there; "-word", "!word" or "not word" must not be (2026-11-30: "not rigged", "-voiceover").
 function searchWords(q) {
@@ -79,6 +79,7 @@ function wireSearch(key, redraw = render) {
       const old = $(sel), had = old && document.activeElement === old;
       const at = had ? [old.selectionStart, old.selectionEnd, old.selectionDirection, old.scrollLeft] : null;
       if (old) SEARCH[key] = old.value;
+      SEARCH_DONE[key] = SEARCH[key];   // what was searched (the address shows this)
       redraw();
       const b = $(sel);
       if (!b || !had || b === old) return;   // the same box is still there: its cursor never moved
@@ -88,8 +89,10 @@ function wireSearch(key, redraw = render) {
       b.scrollLeft = at[3];
     }, 200);
   };
-  box.oninput = (e) => { SEARCH[key] = box.value; if (!e.isComposing) later(); };
-  box.addEventListener("compositionend", () => { SEARCH[key] = box.value; later(); });
+  // (2026-12-18, owner) nothing is searched while typing: Enter (or the box's own ✕) does it
+  box.oninput = () => { SEARCH[key] = box.value; };
+  box.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); SEARCH[key] = box.value; later(); } });
+  box.addEventListener("search", () => { if (!box.value) { SEARCH[key] = ""; later(); } });
 }
 // A list shown as cards: filter chips, a search box and a sort menu (the filter and sort are remembered).
 // textOf(x) = what the search looks in; extra = more controls before the search box (projectPick: the Project menu);

@@ -16,3 +16,6 @@
 .t-row input, .cut-row input { width: 62px; }
 .t-row select { width: auto; }
 .e-cuts { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; flex-basis: 100%; }
+
+/* ⌘⇧K: every ? button hidden (settings/menu.js); they stay in the page, only unseen */
+html.hide-help .help-i, html.hide-help #help-pop { display: none !important; }

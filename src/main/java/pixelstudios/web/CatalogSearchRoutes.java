@@ -13,13 +13,17 @@ import java.util.Map;
 /**
  * The Catalog's one search (2026-12-13): {@code GET /catalog/search?q=&kind=images,audio&tags=&by=meaning|words&limit=}
  * and (2026-12-17) {@code &min_accuracy=0-100&formula=&unscored=keep|drop&sources=a,b}.
- * Outside the lock: a search by meaning waits on the embedder. Catalog's "By meaning" and Auto-pilot's Catalog search ask it.
+ * Outside the lock: a search by meaning waits on the embedder. The Library's "Semantic search" and Auto-pilot's Catalog search ask it.
+ *
+ * <p>(2026-12-18) The pages it serves are the Library now (audios, images, videos), so its address is
+ * {@code GET /library/search} (same parameters, same answer). {@code GET /catalog/search} is <b>deprecated</b>: it still works,
+ * unchanged, for anything that already asks it, but new code should use {@code /library/search}.</p>
  */
 public final class CatalogSearchRoutes {
     private CatalogSearchRoutes() {}
 
     static Response route(Request q) {
-        if (!q.is("GET", "catalog", "search")) return null;
+        if (!q.is("GET", "library", "search") && !q.is("GET", "catalog", "search")) return null;   // catalog/search: deprecated, see above
         Map<String, String> p = q.query();
         List<String> kinds = list(p.get(Keys.KIND));
         for (String k : kinds) if (!CatalogSearch.KINDS.contains(k)) return Response.err(400, "kind must be images, audio or videos (or several, with commas).");

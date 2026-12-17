@@ -56,7 +56,7 @@ function pickVideo(title, cur = "") {
   return pickDialog({ title, key: "pv",
     body: () => all.length ? `<div class="tp-pick-grid">${all.map((v) => `<button type="button" class="tp-pick vid-tick" data-pv="${esc(v.id)}" aria-pressed="${v.id === cur}"><b>${v.id === cur ? "✓ " : ""}${esc(v.name)}</b>
         ${vidPoster(v) ? `<img src="${esc(vidPoster(v))}" alt="">` : ""}<span class="muted" style="font-size:11px">${secs(v.duration)} s · ${esc(vqName(v.quality))} · ${esc(fmtBytes(v.size))}</span></button>`).join("")}</div>`
-      : `<div class="empty">No videos yet: add some in <a href="/catalog/videos">Catalog → Videos</a> (uploads, or free ones from Online libraries).</div>`,
+      : `<div class="empty">No videos yet: add some in <a href="/library/videos">Catalog → Videos</a> (uploads, or free ones from Online libraries).</div>`,
     foot: `<div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px">${cur ? `<button type="button" class="ghost" data-pk-none>No video</button>` : ""}<button value="cancel" class="ghost" formnovalidate>Cancel</button></div>` });
 }
 // Images → ✕ on a thing: take it out of the scene (its size, morph and generate settings go with it; the ones after move up).

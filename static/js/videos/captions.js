@@ -132,7 +132,7 @@ document.addEventListener("click", (e) => {
   HELP_POP.textContent = b.dataset.help; HELP_POP.dataset.for = b.dataset.help;
   const g = b.closest(".tb-title") ? guideFor() : "";
   if (g) { const a = document.createElement("a"); a.className = "help-go"; a.href = "/" + g; a.textContent = "Go to instructions →"; a.onclick = () => { HELP_POP.hidden = true; }; HELP_POP.append(a); }
-  HELP_POP.hidden = false; onTop(HELP_POP); hideTip();
+  HELP_POP.hidden = false; HELP_POP.dataset.at = Date.now(); onTop(HELP_POP); hideTip();
   const rr = b.getBoundingClientRect(), w = Math.min(340, innerWidth - 20);
   HELP_POP.style.width = w + "px";
   HELP_POP.style.left = Math.max(10, Math.min(innerWidth - w - 10, rr.left - w / 2)) + "px";
@@ -140,7 +140,9 @@ document.addEventListener("click", (e) => {
   HELP_POP.style.top = (below ? rr.bottom + 8 : rr.top - HELP_POP.offsetHeight - 8) + "px";
 }, true);
 document.addEventListener("mouseover", (e) => { const b = e.target.closest?.(".help-i"); if (b && !b.dataset.tip) b.dataset.tip = b.dataset.help.length > 140 ? b.dataset.help.slice(0, 137) + "… (click for all)" : b.dataset.help; });
-addEventListener("scroll", () => { HELP_POP.hidden = true; }, true);
+// (2026-12-18) only the page itself scrolling folds the pop-up: a scroll somewhere inside it (a list loading pictures, a box scrolling itself)
+// folded it the moment it opened, so the "?" seemed dead on busy pages
+addEventListener("scroll", (e) => { const t = e.target; if (Date.now() - (Number(HELP_POP.dataset.at) || 0) < 600) return; if (t === document || t === document.documentElement || t === document.body || (t.id === "main") || t.matches?.("main, .content, #content")) HELP_POP.hidden = true; }, true);
 
 // ---- Timed marks: parts of a video with a logo on the whole picture (an intro, an end card, a flash), as
 // {from, to, end} in seconds; end = counted back from the end (from 2 to 0 = the last 2 s). Several are allowed.

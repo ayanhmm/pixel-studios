@@ -60,6 +60,10 @@ final class AccuracyFilterTests {
         for (String bad : List.of("&min_accuracy=lots", "&formula=" + URLEncoder.encode("avg +", StandardCharsets.UTF_8), "&unscored=maybe"))
             check(Http.call("GET", "/api/catalog/search?q=TESTacc&kind=images" + bad).status() == 400, bad);
 
+        // (2026-12-18) the Library's own address answers the same as the deprecated /catalog/search one
+        eq(get("/api/library/search?q=TESTacc%20barn&kind=images&by=words&formula=user").get("results").byId(barn).get("accuracy").dbl(), 85.0);
+        check(Http.call("GET", "/api/library/search?q=TESTacc&kind=images&unscored=maybe").status() == 400, "library/search checks the same");
+
         // removing a score for good
         check(Calls.deleteStatus(score + "/sc-nothing") == 404);
         JsonValue left = ok("DELETE", score + "/" + low, null);

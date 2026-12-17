@@ -50,7 +50,7 @@ function pickImage({ title = "Choose one of your images", kind = "", noneLabel =
     body: (list) => `
       <div class="row" style="gap:8px;margin-top:6px"><input id="ip-q" data-pk-q placeholder="Search names, descriptions, aliases, tags…" style="flex:1">
         <label class="check" style="margin:0" data-tip="Use it without its background (a prop). Its copy without one is used; with none yet, you're asked how to remove it."><input type="checkbox" id="ip-nobg" ${prop ? "checked" : ""}> Without its background</label>
-        ${noneLabel ? `<button type="button" class="ghost small" id="ip-none" data-pk-none>${esc(noneLabel)}</button>` : ""}<a href="/catalog/images" class="small">Add images ↗</a></div>
+        ${noneLabel ? `<button type="button" class="ghost small" id="ip-none" data-pk-none>${esc(noneLabel)}</button>` : ""}<a href="/library/images" class="small">Add images ↗</a></div>
       ${tags.length ? `<div class="im-tagbar">${tagFind(tags.length)}<button type="button" class="tog" data-ipt="" aria-pressed="true">All</button>${tags.map((t) => `<button type="button" class="tog" data-ipt="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join("")}</div>` : ""}
       <div id="ip-list" class="ip-list" data-pk-list>${list}</div>`,
     foot: `<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`,
@@ -67,7 +67,7 @@ function pickAudio({ title = "Choose a sound" } = {}) {
             <button type="button" class="small ap-use">Use</button></div></div>`; }).join("")}</div>` : emptyBox(),
     empty: `<div class="empty">No audio yet: add some in Catalog → Audios.</div>`,
     body: (list) => `
-      <div class="row" style="gap:8px;margin-top:6px"><input id="ap-q" data-pk-q placeholder="Search…" style="flex:1"><a href="/catalog/audios" class="small">Add audio ↗</a></div>
+      <div class="row" style="gap:8px;margin-top:6px"><input id="ap-q" data-pk-q placeholder="Search…" style="flex:1"><a href="/library/audios" class="small">Add audio ↗</a></div>
       <div class="im-tagbar">${[["", "All"], ["music", "🎵 Music"], ["voice", "🎙 Voiceovers"], ["effect", "🔊 Effects"]].map(([k, l]) => `<button type="button" class="tog" data-apk="${k}" aria-pressed="${k === ""}">${l}</button>`).join("")}</div>
       <div id="ap-list" style="margin-top:8px" data-pk-list>${list}</div>`,
     foot: `<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`,

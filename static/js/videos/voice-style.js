@@ -30,7 +30,7 @@ function bgmSection(r) {
           <button type="button" class="ghost small icon-only bgm-play" data-tip="Listen" aria-label="Listen">▶</button></span>
         ${musicFields("bgm", b, { max: 40, step: 1, def: { volume: 12, fade_in: 1, fade_out: 2 } })}
       </div>
-      ${music.length ? "" : `<div class="muted" style="font-size:12px">No music yet: add some in <a href="/catalog/audios">Catalog → Audios</a> (or find free music with Openverse there).</div>`}
+      ${music.length ? "" : `<div class="muted" style="font-size:12px">No music yet: add some in <a href="/library/audios">Catalog → Audios</a> (or find free music with Openverse there).</div>`}
       <div class="row" style="margin-top:10px"><button type="button" class="bgm-save" disabled>Save</button></div>
     </div></details>`;
 }

@@ -153,3 +153,11 @@ button.ap-paused { border: 0; cursor: pointer; font: inherit; font-size: 11px; }
 .apd-btns { display: flex; flex-direction: column; gap: 4px; }
 /* (2026-12-17) tool detail blocks: a darker well, no outline (less box-in-box) */
 .ap-code, .ap-detail { border-color: transparent; }
+
+/* (2026-12-18) no heading card: the buttons sit above the right section */
+.ap-sidecol { position: sticky; top: 64px; display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 80px); }
+.ap-sidecol .ap-side { position: static; overflow-y: auto; }
+.ap-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ap-actions .muted { flex-basis: 100%; }
+.ap-actions .muted { order: 9; }
+.ap-main { height: calc(100vh - 110px) !important; }

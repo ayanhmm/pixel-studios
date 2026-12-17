@@ -64,7 +64,7 @@ function defaultsCard(p) {
       <div class="pd-music" ${mode === "clips" ? "hidden" : ""}>
         <div class="row" style="gap:6px"><span class="muted" style="font-size:12px">Tracks, in turn</span>${help("Tracks given out in turn to new videos (round robin): the 1st video gets the 1st, the 2nd the 2nd, and so on.")}</div>
         <div class="pd-pool">${aud.length ? aud.map((x) => `<label class="check" style="margin:0"><input type="checkbox" class="pd-aud" value="${esc(x.id)}" ${(a.pool || []).includes(x.id) ? "checked" : ""}> ${x.kind === "voice" ? "🎙" : x.kind === "effect" ? "🔊" : "🎵"} ${esc(x.name)} <span class="muted">${secs(x.duration)} s</span></label>`).join("")
-          : `<span class="muted" style="font-size:12px">No audio yet: add some in <a href="/catalog/audios">Catalog → Audios</a>.</span>`}</div>
+          : `<span class="muted" style="font-size:12px">No audio yet: add some in <a href="/library/audios">Catalog → Audios</a>.</span>`}</div>
         <div class="ss-grid">${musicFields("pd", a, { max: 200, def: { volume: mode === "mix" ? 35 : 100, fade_in: 0, fade_out: 1, loop: true }, loop: "Loop music shorter than the video" })}</div>
         <label class="b-range">Or make one for each video on <select class="pd-asite"><option value="">—</option>${byPlace(pageSites("audio"), (x) => `<option value="${esc(x.id)}" ${x.id === a.site ? "selected" : ""}>${esc(x.name)}</option>`)}</select></label>
       </div></details>
@@ -85,7 +85,7 @@ function defaultsCard(p) {
       <div class="pd-modes">${[["template", "The template with each video's title (Edit project → YouTube)"], ["pool", "Pictures from Catalog → Images, in turn"], ["none", "None: YouTube picks one"]].map(([k, l]) =>
         `<label class="check" style="margin:0"><input type="radio" name="pd-tmode" value="${k}" ${tmode === k ? "checked" : ""}> ${l}</label>`).join("")}</div>
       <div class="img-pick pd-tpool" ${tmode === "pool" ? "" : "hidden"}>${imgs.length ? imgs.map((x) => `<button type="button" class="img-pick-b pd-img ${(p.thumb_pool || []).includes(x.id) ? "on" : ""}" data-img="${esc(x.id)}" data-tip="${esc(x.name)}"><img data-src="/${esc(x.url)}" alt=""></button>`).join("")
-        : `<span class="muted" style="font-size:12px">No pictures yet: add or make some in <a href="/catalog/images">Catalog → Images</a>.</span>`}</div></details>
+        : `<span class="muted" style="font-size:12px">No pictures yet: add or make some in <a href="/library/images">Catalog → Images</a>.</span>`}</div></details>
     <div class="row" style="margin-top:10px"><button type="button" id="pd-save" data-save disabled>Save defaults</button><span class="muted" style="font-size:12px">New videos use them; videos already made keep what they have unless they follow the project (sound does).</span></div>
   </div>`;
 }
@@ -146,7 +146,7 @@ function soundSection(r) {
       <label class="b-range">The clips' own sound <input type="range" class="sn-cv" min="0" max="200" step="5" value="${a.clip_volume ?? 100}"><span class="sn-cv-v">${a.clip_volume ?? 100}%</span></label>
       <div class="sn-tracks card-grid au-grid">${tracks.map((t, i) => trackRow(t, i)).join("")}</div>
       ${lib.length ? `<button type="button" class="ghost small sn-add" ${tracks.length >= 8 ? "hidden" : ""}>+ Add a sound</button>`
-        : `<div class="muted" style="font-size:12px">Add music or voiceovers in <a href="/catalog/audios">Catalog → Audios</a> first.</div>`}
+        : `<div class="muted" style="font-size:12px">Add music or voiceovers in <a href="/library/audios">Catalog → Audios</a> first.</div>`}
       <div class="row" style="gap:8px"><button type="button" class="small sn-save" disabled>Save</button>${help("Mixed in at the next Build; the whole sound fades out over the last second. Each sound plays from its start to its end time (empty = to the end of the video), with its own fades.")}</div>
     </div></details>`;
 }

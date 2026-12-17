@@ -1,11 +1,11 @@
-// ---- Catalog → Images, Audios, Videos: "🧭 By meaning" beside the search box (2026-12-13, owner). Always there (no
+// ---- Catalog → Images, Audios, Videos: "🧭 Semantic search" beside the search box (2026-12-13, owner). Always there (no
 // disappearing features): without the semantic search add-on it says to ask the administrator; with it but no embedder,
 // it points to Connections → AI agents → Semantic index. When on, the search box's words go to the studio's one Catalog
 // search (GET /api/catalog/search?by=meaning) and the list shows what comes closest, best first, with how close.
 const MEANING = {};   // search key ("img", "aud", "vid") → {on, q, hits: Map(id → {score, close}) | null, note}
 const MEANING_KIND = { img: "images", aud: "audio", vid: "videos" };
 const meaningReady = () => !!S.config?.["semantic-search"]?.ready;
-const meaningToggle = (key) => { const on = !!MEANING[key]?.on; return `<button type="button" class="small ${on ? "" : "ghost"} f-meaning" data-meaning="${esc(key)}" aria-pressed="${on}" data-tip="${on ? "Searching by what things mean: press to search by words again" : "Search by what things mean, not only by the words in their names"}">🧭 By meaning</button>`; };
+const meaningToggle = (key) => { const on = !!MEANING[key]?.on; return `<button type="button" class="small ${on ? "" : "ghost"} f-meaning" data-meaning="${esc(key)}" aria-pressed="${on}" data-tip="${on ? "Searching by what things mean: press to search by words again" : "Search by what things mean, not only by the words in their names"}">🧭 Semantic search</button>`; };
 // The list as a search by meaning shows it (closest first), or null when the box is searching by words.
 function byMeaning(key, list) {
   const m = MEANING[key], q = String(SEARCH[key] || "").trim();
@@ -17,7 +17,7 @@ function byMeaning(key, list) {
 async function meaningAsk(key, q) {
   const m = MEANING[key];
   m.q = q;
-  const d = await fetch(`/api/catalog/search?${new URLSearchParams({ q, kind: MEANING_KIND[key], by: "meaning", limit: "50" })}`).then((r) => r.json()).catch(() => null);
+  const d = await fetch(`/api/library/search?${new URLSearchParams({ q, kind: MEANING_KIND[key], by: "meaning", limit: "50" })}`).then((r) => r.json()).catch(() => null);
   if (m.q !== q) return;   // newer words meanwhile
   m.hits = new Map((d?.results || []).map((r) => [r.id, { score: r.score, close: !!r.close }]));
   m.note = d?.note || (d ? "" : "Pixel Studios didn't answer.");

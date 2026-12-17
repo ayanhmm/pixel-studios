@@ -30,6 +30,7 @@ export default async function (check) {
       SEARCH["selftest-q"] = "red car"; draw(); wireSearch("selftest-q", () => { draw(); wireSearch("selftest-q", draw); });
       const box = $(".f-q", holder); box.focus(); box.value = "red  car"; box.setSelectionRange(4, 4);
       box.dispatchEvent(new Event("input", { bubbles: true }));
+      box.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));   // (2026-12-18) a search runs on Enter
       await wait(320);
       const now = $(".f-q", holder);
       return now !== box && document.activeElement === now && now.selectionStart === 4 && now.value === "red  car" || JSON.stringify([now === box, document.activeElement === now, now.selectionStart, now.value]);

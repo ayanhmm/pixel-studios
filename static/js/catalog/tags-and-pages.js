@@ -45,7 +45,7 @@ let SHOW_HIDDEN = false;   // Catalog → Images: also the hidden ones (pictures
 const userTag = (t, auto) => (Array.isArray(t) ? t : t ? [t] : []).filter((x) => !auto.includes(x) && !allSourceTags().includes(x)).slice(0, 12).join(", ");   // the tags picked in the filter that new files can get ("a, b")
 // Long lists come in pages of 20 (images per section, audio, templates, each folder of Template blocks): only that
 // page's cards are put on the page (and their pictures loaded); changing page lets the old ones go. PG = {list key: page}.
-const PER_PAGE = 20;
+let PER_PAGE = (Number(prefs.perPage) >= 1 && Number(prefs.perPage) <= 500) ? Number(prefs.perPage) : 20;   // (2026-12-18) chosen in the Filters pop-up ("Per page"), kept in the address as ?per_page=
 let PG = {};
 function pageOf(key, xs, focusId = "") {   // focusId: show the page that has it (a video you jumped to)
   const fi = focusId ? xs.findIndex((x) => x.id === focusId) : -1;

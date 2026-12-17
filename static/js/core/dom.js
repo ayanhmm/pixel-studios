@@ -1,3 +1,6 @@
+// (2026-12-18) The Library's pages (audios, images, videos) live at /library/<page>. They used to be /catalog/<page>: that address is
+// DEPRECATED: it still opens the same page and is rewritten to the new one, so old bookmarks and links keep working.
+const LIB_ADDR = ["audios", "images", "videos"];
 // Pixel Studios front end: plain JS, no build step.
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -46,17 +49,21 @@ if (location.hash.startsWith("#/")) { history.replaceState(null, "", "/" + locat
 // (inside, the pages keep short ids: "sites", "templates"…). Older addresses (/sites, /templates/images) still open.
 function addr(a, b = "") {   // a page (and its sub-page) → its address
   if (CONN_ADDR[a] && !b) return `/connections/${CONN_ADDR[a]}`;
+  if (a === "templates" && LIB_ADDR.includes(b)) return `/library/${b}`;
   if (a === "templates") return `/catalog${b ? "/" + encodeURIComponent(b === "motion" ? "motion-instructions" : b) : ""}`;
   return `/${encodeURIComponent(a)}${b ? "/" + encodeURIComponent(b) : ""}`;
 }
 function parseHash() {
   const [, a = "", b = "", c = ""] = location.pathname.split("/").map((x) => decodeURIComponent(x));
   if (a === "connections") return { page: ADDR_CONN[c ? `${b}/${c}` : b] || ADDR_CONN[b] || "sites", reelId: "" };
+  if (a === "library" && LIB_ADDR.includes(b)) return { page: "templates", reelId: b };
+  if (a === "catalog" && LIB_ADDR.includes(b)) { history.replaceState(null, "", addr("templates", b) + location.search); return parseHash(); }   // deprecated address → the new one
   if (a === "catalog") return { page: "templates", reelId: b === "motion-instructions" ? "motion" : b };
   if ((CONN_ADDR[a] && !b) || a === "templates") { history.replaceState(null, "", addr(a, b)); return parseHash(); }   // an older address
   return { page: a, reelId: b };
 }
 function go(a, b = "") {
+  if (a === "catalog" && LIB_ADDR.includes(b)) a = "library";
   if (a === "connections" || a === "catalog") { history.pushState(null, "", `/${a}${b ? "/" + b.split("/").map(encodeURIComponent).join("/") : ""}`); view = parseHash(); window.scrollTo(0, 0); render(); return; }
   const to = addr(a, b);
   if (location.pathname !== to) history.pushState(null, "", to);

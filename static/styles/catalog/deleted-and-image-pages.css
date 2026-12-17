@@ -98,8 +98,8 @@
 /* one look for every row in the Filters pop-up: outline picture, name, then its value / switch at the right */
 .fx-menu .fx-row[data-fxl="Show"]::before { content: none; }
 .fx-menu .fx-row { padding: 2px; }
-.fx-menu .fx-row.fx-show { display: flex; align-items: center; gap: 8px; padding: 4px 10px; min-height: 34px; }
-.fx-menu .fx-row.fx-show select { margin: 0; width: auto !important; margin-left: auto; }
+.fx-menu .fx-row.fx-show, .fx-menu .fx-row.fx-perpage { display: flex; align-items: center; gap: 8px; padding: 4px 10px; min-height: 34px; }
+.fx-menu .fx-row.fx-show select, .fx-menu .fx-row.fx-perpage select { margin: 0; width: auto !important; margin-left: auto; }
 .fx-menu .fx-ic { display: inline-flex; color: var(--muted); flex: none; }
 .fx-menu .fx-lbl { font-size: 13px; color: var(--text); }
 .fx-menu .fx-val { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--muted); background: none; padding: 0; }
@@ -110,7 +110,36 @@
 .fx-menu .im-filter > summary:hover, .fx-menu .fx-hidden label.check:hover, .fx-menu button.f-meaning:hover { background: var(--panel2); }
 .fx-menu .im-filter > summary::after { content: none !important; }
 .fx-menu .fx-hidden label.check input { margin-left: auto; order: 3; }
-.fx-menu button.f-meaning[aria-pressed="true"]::after { content: "✓"; margin-left: auto; color: var(--accent); }
+.fx-menu button.f-meaning::after { content: none !important; }   /* the checkbox shows the state */
 .fx-menu button.f-meaning[aria-pressed="true"] .fx-ic { color: var(--accent); }
 .fx-menu .fx-val.tf-n { background: var(--accent); color: #fff; border-radius: 999px; padding: 0 7px; }
 .fx-menu .im-filter .im-filter-clear, .fx-menu .af-clear { margin-left: 8px; }
+
+/* (2026-12-18) a list card whose heading went into the row of controls: no box, the row is the toolbar */
+#main .card.tb-flat { background: none; border: 0; box-shadow: none; padding: 0; }
+#main .tb-toolbar > .f-q { order: 0; } #main .tb-toolbar > .fx-menu { order: 1; } #main .tb-toolbar > .grow { order: 2; }
+#main .tb-toolbar > .tb-count, #main .tb-toolbar > select { order: 3; } #main .tb-toolbar > button, #main .tb-toolbar > a { order: 5; }
+.tb-count { font-size: 12px; white-space: nowrap; }
+.fx-menu .fx-sub > summary { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 10px; border-radius: 8px; cursor: pointer; font-size: 13px; list-style: none; }
+.fx-menu .fx-sub > summary::-webkit-details-marker { display: none; }
+.fx-menu .fx-sub > summary::before, .fx-menu .fx-sub > summary::after { content: none !important; }
+.fx-menu .fx-sub > summary:hover { background: var(--panel2); }
+.fx-menu .fx-sub nav { display: flex; flex-direction: column; align-items: stretch; gap: 1px; padding: 0 4px 6px; border: 0; background: none; }
+.fx-menu .fx-sub nav .re-tab { text-align: left; border-radius: 6px; padding: 5px 8px; font-size: 12px; justify-content: flex-start; }
+.fx-menu .fx-lbl { white-space: nowrap; }
+.fx-menu .fx-help { margin-left: 2px; pointer-events: auto; }
+/* (2026-12-18) Show hidden and Semantic search: the same row (same left edge, same box at the right) */
+.fx-menu .fx-row .f-meaning, .fx-menu .fx-row label.check { margin: 0 !important; width: 100% !important; padding: 4px 10px !important; box-sizing: border-box; min-height: 34px; }
+.fx-menu .fx-row .f-meaning .fx-ic, .fx-menu .fx-row label.check .fx-ic { width: 17px; justify-content: center; }
+.fx-menu .fx-row .f-meaning input[type=checkbox], .fx-menu .fx-row label.check input[type=checkbox] { margin: 0 0 0 auto !important; width: 14px; height: 14px; flex: none; }
+.fx-menu .fx-row .f-meaning .fx-help { flex: none; width: 16px; height: 16px; font-size: 10px; margin-left: 2px; }
+.fx-menu .fx-row.fx-perpage input.fx-per-in { width: 84px; margin: 0 0 0 auto; }
+/* (2026-12-18) Catalog pages: the note on its own line, the controls one row that never wraps */
+.tb-desc { margin: 2px 0 6px; font-size: 12.5px; line-height: 1.4; max-width: 80ch; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tp-search.tb-toolbar { flex-wrap: nowrap; justify-content: flex-start; }
+.tp-search.tb-toolbar .f-q { flex: 1 1 220px; min-width: 140px; max-width: 420px; }
+.tp-search.tb-toolbar .fx-menu > summary, .tp-search.tb-toolbar button { flex-direction: row; white-space: nowrap; width: auto; flex: none; }
+.tp-search.tb-toolbar .fx-menu { flex: none; width: auto; }
+.tp-search.tb-toolbar > button:last-child, .tp-search.tb-toolbar > .btn-add { margin-left: auto; }
+.fx-sub nav .fx-cat-help { margin: 0 0 0 4px; }
+.fx-sub nav:has(.fx-cat-help) { display: grid; grid-template-columns: 1fr auto; align-items: center; }

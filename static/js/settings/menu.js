@@ -237,7 +237,7 @@ document.addEventListener("keydown", (e) => {
 // (2026-12-17) One list of every keyboard shortcut. ⌘ is Ctrl on Windows and Linux. Keep this list in step with the key handlers
 // (main.js: save, undo/redo, left menu, sections).
 const SHORTCUTS = [
-  ["Everywhere", [["⌘S", "Save now"], ["⌘Z", "Undo the last change"], ["⇧⌘Z", "Redo"], ["⌘⇧E", "Close every section on the page (or open them all, when all are closed)"], ["⌘J", "Show or hide the Auto-pilot chat box"], ["?", "Show this list"], ["Esc", "Close a pop-up or menu"], ["Tab", "Move to the next control; the first stop skips the menu and goes to the page"]]],
+  ["Everywhere", [["⌘S", "Save now"], ["⌘Z", "Undo the last change"], ["⇧⌘Z", "Redo"], ["⌘⇧E", "Close every section on the page (or open them all, when all are closed)"], ["⌘J", "Show or hide the Auto-pilot chat box"], ["⌘⇧K", "Hide or show every ? button (the explanations stay one press away: press it again)"], ["?", "Show this list"], ["Esc", "Close a pop-up or menu"], ["Tab", "Move to the next control; the first stop skips the menu and goes to the page"]]],
   ["Voice studio", [["R", "Start or stop recording"], ["⌘Z / ⇧⌘Z", "Undo / redo in the recording"]]],
   ["Writing desk", [["⌘F", "Find in the text"], ["⌘S", "Save the text"]]],
   ["Film editor and drawing", [["⌘Z / ⇧⌘Z", "Undo / redo"], ["⌘Y", "Redo"]]],
@@ -255,4 +255,17 @@ document.addEventListener("keydown", (e) => {
   if (t && (["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName) || t.isContentEditable)) return;
   e.preventDefault();
   shortcutsDialog();
+});
+
+// (2026-12-18, owner) ⌘⇧K hides every "?" button on every page (and shows them again); the choice is kept. Only how they look changes:
+// they stay in the page, so everything that reads or counts them (the top bar's "?", the help pop-up) works the same when they come back.
+const HELP_HIDE_KEY = "ps-hide-help";
+const setHelpHidden = (on) => { document.documentElement.classList.toggle("hide-help", on); try { localStorage.setItem(HELP_HIDE_KEY, on ? "1" : ""); } catch { /* private mode */ } if (on) { const p = document.getElementById("help-pop"); if (p) p.hidden = true; } };
+try { if (localStorage.getItem(HELP_HIDE_KEY)) document.documentElement.classList.add("hide-help"); } catch { /* */ }
+document.addEventListener("keydown", (e) => {
+  if (!(e.metaKey || e.ctrlKey) || !e.shiftKey || e.altKey || e.code !== "KeyK") return;
+  e.preventDefault();
+  const on = !document.documentElement.classList.contains("hide-help");
+  setHelpHidden(on);
+  toast(on ? "? buttons hidden (⌘⇧K shows them again)" : "? buttons shown");
 });

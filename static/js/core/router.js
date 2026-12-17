@@ -62,6 +62,7 @@ function resetFolds() {   // a new page: every section closed again
   for (const k in FOLD_STATE) delete FOLD_STATE[k];
   KEEP_OPEN.clear(); openDetails.clear(); openMarks.clear();
   for (const k in SEARCH) delete SEARCH[k];
+  for (const k in SEARCH_DONE) delete SEARCH_DONE[k];
   addOn("agent-autopilot")?.reset();
 }
 function render() {
