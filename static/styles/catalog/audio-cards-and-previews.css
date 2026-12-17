@@ -58,3 +58,4 @@ video[preload="none"]:not(.md-rec video) { background: var(--pv-art); }
 .ep-sites-sub { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .ep-sites-none { grid-column: 1 / -1; font-size: 12px; }
 
+#help-pop .help-go { display: block; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; font-weight: 500; color: var(--accent); }

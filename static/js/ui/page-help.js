@@ -15,7 +15,7 @@ const PAGE_HELP = {
 function pageHelpText() {
   const pg = view.page, plain = (h) => { const t = String(h || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim(); return t.charAt(0).toUpperCase() + t.slice(1) + (/[.!?]$/.test(t) ? "" : "."); };
   const c = CONN_PAGE[pg], k = c && typeof KIND_INFO === "object" ? KIND_INFO[c.kind] : null;
-  if (k) return plain(k[1]) + " The Instructions link on the page has the steps.";
+  if (k) return plain(k[1]) + " “Go to instructions” below has the steps.";
   if (pg === "addon") { const a = ADDON_INFO[view.reelId] || (S.addons || []).find((x) => x.id === view.reelId); if (a?.what) return plain(a.what); }
   if (pg === "template") return PAGE_HELP.template;
   if (PAGE_HELP[pg]) return PAGE_HELP[pg];
@@ -25,4 +25,4 @@ function pageHelpText() {
   return "";
 }
 // The "?" for the top bar: the page's own, else this page's text, else a pointer to the guide (never an empty one).
-const pageHelpButton = () => help(pageHelpText() || "The How to use guide (? Instructions on each page, or /help) explains every part of the studio, step by step.");
+const pageHelpButton = () => help(pageHelpText() || "The How to use guide (“Go to instructions” under each page’s ?, or /help) explains every part of the studio, step by step.");

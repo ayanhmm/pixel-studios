@@ -13,9 +13,9 @@ function tagFilter(key, items, tagsOf) {
   const kept = items.filter((x) => !tagsOf(x).some((t) => not.has(t)));
   const list = on.length ? kept.filter((x) => { const ts = tagsOf(x); return on.every((t) => ts.includes(t)); }) : kept;
   return { on, not, list,
-    html: tags.length ? `<details class="im-filter" data-tf="${esc(key)}" ${TAGF_OPEN[key] ? "open" : ""}><summary>🏷 Filter by tag: <b>${on.length ? on.map(esc).join(" + ") : "All"}</b>${not.size ? ` <b class="tf-not-sum">not ${[...not].map(esc).join(", not ")}</b>` : ""} <span class="muted">${list.length}</span>${on.length || not.size ? `<button type="button" class="ghost small im-filter-clear" data-tip="Show all again">✕ Clear</button>` : ""}</summary>
+    html: tags.length ? `<details class="im-filter" data-tf="${esc(key)}" ${TAGF_OPEN[key] ? "open" : ""}><summary data-tip="Filter by tag" aria-label="Filter by tag">${lineIcon("tagfilter", 17)}${on.length ? ` <b class="tf-n" data-tip="${on.map(esc).join(" + ")}">${on.length}</b>` : ""}${not.size ? ` <b class="tf-not-sum" data-tip="Left out: ${[...not].map(esc).join(", ")}">−${not.size}</b>` : ""} <span class="tf-caret">▾</span>${on.length || not.size ? `<button type="button" class="ghost small im-filter-clear" data-tip="Show all again">✕ Clear</button>` : ""}</summary>
       <div class="im-tagbar">${tagFind(tags.length)}<button type="button" class="tog" data-tftag="" aria-pressed="${!on.length}">All <span class="muted">${items.length}</span></button>${tags.map((t) => `<span class="tf-pair ${not.has(t) ? "is-not" : ""}"><button type="button" class="tog" data-tftag="${esc(t)}" aria-pressed="${on.includes(t)}" data-tip="${on.includes(t) ? `Stop filtering by “${esc(t)}”` : on.length ? `Also only “${esc(t)}”` : `Only “${esc(t)}”`}">${esc(t)} <span class="muted">${count[t]}</span></button><button type="button" class="tf-not" data-tfnot="${esc(t)}" aria-pressed="${not.has(t)}" data-tip="${not.has(t) ? `Show “${esc(t)}” again` : `Leave out everything tagged “${esc(t)}”`}" aria-label="Leave out ${esc(t)}">⊘</button></span>`).join("")}</div>
-      <div class="muted" style="font-size:11px;margin-top:4px">Pick several tags to see only what has all of them; click a picked tag again to take it off. ⊘ leaves a tag out (not rigged, not voiceover). In searches, “-word” or “not word” leaves it out too.</div></details>` : "" };
+      <div class="muted tf-help">Tick several to see only what has all of them. ⊘ leaves a tag out. In searches, “-word” leaves it out too.</div></details>` : "" };
 }
 function wireTagFilter(key, redraw) {
   const d = $(`.im-filter[data-tf="${CSS.escape(key)}"]`);
@@ -27,6 +27,7 @@ function wireTagFilter(key, redraw) {
   $$("[data-tfnot]", d).forEach((b) => b.onclick = () => { const not = (TAGF_NOT[key] ||= new Set()), t = b.dataset.tfnot; if (not.has(t)) not.delete(t); else { not.add(t); TAGF[key] = tfPicked(key).filter((x) => x !== t); } TAGF_OPEN[key] = true; redraw(); });
   $(".im-filter-clear", d)?.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); TAGF_NOT[key]?.clear(); all(); });
   d.addEventListener("toggle", () => { TAGF_OPEN[key] = d.open; });
+  if (!window.__tfOut) { window.__tfOut = 1; document.addEventListener("mousedown", (e) => { $$(".im-filter[open]").forEach((x) => { if (!x.contains(e.target)) { x.open = false; } }); }); }
 }
 // Your own tags on something (an image, audio, a template or block): a pop-up; save(text) saves "a, b, c".
 function editTags(name, tags, save) {

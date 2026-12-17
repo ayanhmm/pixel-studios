@@ -99,13 +99,14 @@ function cardControls(key, sorts, filters, items, textOf, extra = "", { keep = (
   const filter = filters[prefs[key + "filter"]] ? prefs[key + "filter"] : Object.keys(filters)[0];
   const list = items.filter(filters[filter][1]).filter(keep).filter((x) => matches(key, textOf(x))).sort(sorts[sort][1]);
   const html = `<div class="list-bar" data-key="${esc(key)}">
-      <span class="row" style="gap:6px">${Object.entries(filters).map(([k, [label, f]]) => `<button type="button" class="small ${k === filter ? "" : "ghost"}" data-cfilter="${esc(k)}">${esc(label)} <span style="opacity:.7">${items.filter(f).length}</span></button>`).join("")}</span>
-      <span class="grow"></span>${extra}${searchBox(key, placeholder)}
+      ${searchBox(key, placeholder)}
+      <select class="f-cfilter" aria-label="Show" style="width:auto">${Object.entries(filters).map(([k, [label, f]]) => `<option value="${esc(k)}" ${k === filter ? "selected" : ""}>${esc(label)} (${items.filter(f).length})</option>`).join("")}</select>${extra}
+      <span class="grow"></span>
       <select class="f-csort" aria-label="Sort" style="width:auto">${Object.entries(sorts).map(([k, [label]]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${label}</option>`).join("")}</select></div>`;
   const wire = (redraw = render) => {
     const bar = $(`.list-bar[data-key="${CSS.escape(key)}"]`);
     if (!bar) return;
-    $$("[data-cfilter]", bar).forEach((b) => b.onclick = () => { prefs[key + "filter"] = b.dataset.cfilter; savePrefs(); redraw(); });
+    $(".f-cfilter", bar).onchange = (e) => { prefs[key + "filter"] = e.target.value; savePrefs(); redraw(); };   // (2026-12-17) the status chips are one dropdown now
     $(".f-csort", bar).onchange = (e) => { prefs[key + "sort"] = e.target.value; savePrefs(); redraw(); };
     const pj = $(".f-project", bar);
     if (pj) pj.onchange = (e) => { prefs[key + "project"] = e.target.value; savePrefs(); redraw(); };

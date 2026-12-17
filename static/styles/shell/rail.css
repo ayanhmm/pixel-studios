@@ -118,3 +118,16 @@ body.guide-mode { --topbar-h: 0px; }
 .rail-cap { display: block; width: 100%; font: inherit; font-size: 12px; font-weight: 400; line-height: 1.2; color: var(--muted); text-align: center; margin: 0 0 4px; padding: 9px 2px 8px; white-space: nowrap; border-radius: 12px; background: none; border: 0; cursor: pointer; }
 .rail-cap:hover { color: var(--text); background: var(--panel); }
 .rail-cap.active { color: var(--accent); font-weight: 600; }
+
+/* (2026-12-17) the one-row toolbar (option 3): round chips on the left, search, sort and the labelled add button on the right */
+#main .tb-toolbar { flex-wrap: nowrap; gap: 8px; margin: 0 0 14px; align-items: center; }
+#main .tb-toolbar > .row { flex: 0 1 auto; flex-wrap: wrap; gap: 6px !important; }
+#main .tb-toolbar button.small { border-radius: 999px; border: 0; padding: 4px 12px; background: var(--panel2); color: var(--text); font-size: 12px; }
+#main .tb-toolbar button.small.ghost { background: var(--panel); color: var(--muted); }
+#main .tb-toolbar button.small:not(.ghost) { background: var(--bg-accent-soft, rgba(79, 140, 255, .16)); color: var(--accent); }
+#main .tb-toolbar .f-q { width: 280px; flex: 0 1 280px; border-radius: 999px; padding-left: 14px; }
+#main .tb-toolbar select { border-radius: 8px; padding: 5px 10px; font-size: 12px; }
+#main .tb-toolbar .grow { flex: 1; }
+#main .tb-toolbar .icon-only[aria-label] { font-size: 0; width: auto; min-width: 0; padding: 5px 12px !important; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; }
+#main .tb-toolbar .icon-only[aria-label]::before { content: "＋"; font-size: 14px; line-height: 1; }
+#main .tb-toolbar .icon-only[aria-label]::after { content: attr(aria-label); font-size: 13px; line-height: 1; }

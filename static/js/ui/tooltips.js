@@ -123,25 +123,36 @@ function pageHeading() {
 }
 // (2026-12-17) without what sits inside the heading beside its name (a count, a badge, a button): "Projects", not "Projects 3"
 const plainTitle = (el) => { const c = el.cloneNode(true); c.querySelectorAll(".muted, .badge, button, .help-i").forEach((x) => x.remove()); return c.textContent.replace(/^[^\p{L}\p{N}]+/u, "").replace(/\s+/g, " ").trim(); };
-// (2026-12-17) Every page opens with an info card: an (i), the page's one-sentence description, and on the right whatever is left of
-// its old heading card (a count, its add button). The description is the page's own sentence when it has one (that element is
-// moved into the card), else the first sentence of its "?". A heading card that holds the whole page (Projects) keeps its content
-// and gets the info card as a separate card above it.
-function infoCard(top, hb) {
-  const main = $("#main"); if (!main || main.querySelector(":scope > .tb-info, .tb-head > .tb-sub")) return;
-  const cands = top && top.classList.contains("tb-head") ? [...top.querySelectorAll("p, .muted, .sub")].filter((e) => { const n = e.textContent.replace(/\s+/g, " ").trim().length; return n > 10 && n < 1200 && !e.closest(".tb-moved") && !e.querySelector("button, input, select, textarea, .card"); }) : [];
-  const own = cands.filter((e) => e.textContent.trim().length > 25).sort((x, y) => y.textContent.length - x.textContent.length)[0] || null;
-  const others = cands.filter((e) => e !== own && !own?.contains(e) && !e.contains(own) && (e.textContent.trim().length > 25 || !e.closest(".row"))).length;   // more text in the card than its description: it is not just a heading line
-  const first = ((hb && hb.getAttribute("data-help")) || (typeof pageHelpText === "function" ? pageHelpText() : "")).split(/(?<=[.!?])\s/)[0];
-  if (!own && !first) return;
-  const sub = own || document.createElement("span");
-  if (!own) sub.textContent = first;
-  sub.classList.add("tb-sub");
-  const whole = !top || others > 0 || top.offsetHeight > 130 || !!top.querySelector(".card, details, img, canvas, table, select, input, [class*=grid], [class*=list]");   // a card that holds the whole page, or no card at all
-  if (top && !whole && top.classList.contains("tb-head") && !top.classList.contains("tb-moved")) { top.prepend(sub); return; }
-  const card = document.createElement("div"); card.className = "card tb-head tb-info"; card.append(sub);
-  const before = top && top.classList.contains("tb-head") ? top : [...main.children].find((c) => c.offsetHeight > 0 && !c.matches("nav, .sub-nav, template"));
-  before ? main.insertBefore(card, before) : main.prepend(card);
+// One-row toolbar (2026-12-17, option 3): on these pages the filter chips, search, sort and the add button share one row, and the
+// heading card (description, count) is gone: the description is behind the "?" in the top bar. Every page with a list bar gets it.
+// (2026-12-17) the tag filter's button sits right after the page's search box, on every page that has both
+function tagsBesideSearch() {
+  const main = $("#main"); if (!main) return;
+  const q = [...main.querySelectorAll(".f-q")].find((e) => !e.closest("dialog, details")), tf = [...main.querySelectorAll(".im-filter")].find((d) => !d.closest("dialog"));
+  if (q && tf && q.nextElementSibling !== tf) q.after(tf);
+}
+function toolbarMode(top) {
+  const main = $("#main"); if (!main) return false;
+  const kids = [...main.children].filter((c) => !c.matches("nav, .sub-nav, template"));
+  const near = (el) => { let t = el; while (t && t.parentElement !== main) t = t.parentElement; return t && kids.indexOf(t) <= 2 && !el.closest("details, dialog"); };
+  // the page's own row of controls: its list bar, else the row its search box sits in
+  const bar = [...main.querySelectorAll(".list-bar, .f-q")].filter(near).map((e) => e.classList.contains("f-q") ? e.parentElement : e)[0];
+  if (!bar) {   // no list controls: what is left of the heading card is just its buttons, on one row of their own (or nothing)
+    if (!top || !top.classList.contains("tb-head") || top.classList.contains("tb-moved") || top.nextElementSibling?.classList.contains("tb-toolbar") || top.previousElementSibling?.classList.contains("tb-toolbar")) return !!top;
+    const whole = top.offsetHeight > 130 || !!top.querySelector(".card, details, img, canvas, table, select, input, [class*=grid], [class*=list]");
+    if (whole) return true;   // a card that holds the whole page (Projects): left as it is
+    const btns = [...top.querySelectorAll("button, a")].filter((b) => !b.closest(".tb-moved") && !b.classList.contains("help-i"));
+    if (btns.length) { const row = document.createElement("div"); row.className = "row tb-toolbar"; btns.forEach((b) => row.append(b)); top.before(row); }
+    top.classList.add("tb-moved");
+    return true;
+  }
+  if (bar.classList.contains("tb-toolbar")) return true;
+  if (top && top.classList.contains("tb-head") && !top.contains(bar)) {
+    [...top.querySelectorAll("button, a")].filter((b) => !b.closest(".tb-moved") && !b.classList.contains("help-i")).forEach((b) => bar.append(b));   // its add / samples / folder buttons
+    top.classList.add("tb-moved");
+  } else if (top && top.contains(bar)) return false;   // the heading card holds the controls itself: leave it
+  bar.classList.add("tb-toolbar");
+  return true;
 }
 function renderTopbar() {
   const bar = $("#topbar"); if (!bar) return;
@@ -152,15 +163,14 @@ function renderTopbar() {
   if (h) {
     h.classList.add("tb-moved");
     const hb = h.parentElement.querySelector(".help-i[data-help]");   // the "?" that sat beside the heading goes up with it (a real one: not the "?" of a ? Instructions link)
-    if (hb) { help = hb.outerHTML; hb.classList.add("tb-moved"); }
+    if (hb) { help = hb.outerHTML.replace(/ tb-moved/, ""); hb.classList.add("tb-moved"); }   // (a later redraw copies it with the hiding class already on: take that off the copy, or the "?" in the bar is hidden)
     let top = h; while (top.parentElement && top.parentElement.id !== "main") top = top.parentElement;
     if (top.classList.contains("card")) top.classList.add("tb-head");   // what is left of the old heading card: plain text and buttons, no box
     // (2026-12-17) …and a heading card with nothing else left in it goes too, so no empty line hangs above the page
     if (top !== h && top.classList.contains("tb-head")) { const rest = top.cloneNode(true); rest.querySelectorAll(".tb-moved").forEach((x) => x.remove()); if (!rest.textContent.trim() && !rest.querySelector("button, a, input, select, textarea, img, svg, canvas, video")) top.classList.add("tb-moved"); }
-    infoCard(top, hb);
-  } else if (view.page !== "home" && !document.body.classList.contains("guide-mode") && !(view.reelId && typeof reelOf === "function" && reelOf(view.reelId))) {
-    infoCard(null, null);   // a page with no heading card at all still gets its description card
+    toolbarMode(top);
   }
+  tagsBesideSearch();
   const reel = !t && !ht && view.reelId && typeof reelOf === "function" ? reelOf(view.reelId) : null;   // a video's own page has no heading to move: its project and title name it
   if (reel) ht = ((projectOf(reel.project) || {}).name ? projectOf(reel.project).name + " · " : "") + (reel.title || "Video");
   const label = t ? (ht && t[0] !== "connections" && ht !== t[1] && !t[1].includes(ht) ? t[1] + " · " + ht : t[1]) : ht;

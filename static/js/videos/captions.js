@@ -106,7 +106,19 @@ function keepOpen() {
 
 // ---- "?" buttons: the explanations live here instead of on the page. Hover shows it; click keeps it open as a small pop-up.
 // A link to a How to use page: "? Instructions".
-const guideLink = (page, tip) => `<a class="guide-link" href="/${page}" data-tip="${esc(tip)}"><span class="help-i" aria-hidden="true">?</span>Instructions</a>`;
+// (2026-12-17) no "? Instructions" button on the page any more: the "?" in the top bar carries the link (guideFor, below), at the foot of its pop-up
+const guideLink = () => "";
+// the How to use page that belongs to the page being looked at
+function guideFor() {
+  const p = view.page;
+  if (!p || p === "help" || p.startsWith("help-")) return "";
+  if (p === "ideas") return "help-ideas";
+  if (p === "inbox") return "help-inbox";
+  if (p === "instructions") return "help-agents";
+  if (p === "templates" || p === "template") return "help-templates";
+  if (typeof CATALOG_TABS !== "undefined" && CATALOG_TABS.some(([k]) => k === p)) return /local/.test(p) ? "help-local" : "help-catalog";
+  return "help";
+}
 const help = (text) => `<button type="button" class="help-i" data-help="${esc(text)}" aria-label="How this works">?</button>`;
 const helpMore = (text) => `<button type="button" class="help-i help-plus" data-help="${esc(text)}" aria-label="Adding more">+</button>`;
 const HELP_POP = document.createElement("div");
@@ -117,7 +129,10 @@ document.addEventListener("click", (e) => {
   if (!b) { if (!e.target.closest("#help-pop")) HELP_POP.hidden = true; return; }
   e.preventDefault(); e.stopPropagation();
   if (!HELP_POP.hidden && HELP_POP.dataset.for === b.dataset.help) { HELP_POP.hidden = true; return; }
-  HELP_POP.textContent = b.dataset.help; HELP_POP.dataset.for = b.dataset.help; HELP_POP.hidden = false; onTop(HELP_POP); hideTip();
+  HELP_POP.textContent = b.dataset.help; HELP_POP.dataset.for = b.dataset.help;
+  const g = b.closest(".tb-title") ? guideFor() : "";
+  if (g) { const a = document.createElement("a"); a.className = "help-go"; a.href = "/" + g; a.textContent = "Go to instructions →"; a.onclick = () => { HELP_POP.hidden = true; }; HELP_POP.append(a); }
+  HELP_POP.hidden = false; onTop(HELP_POP); hideTip();
   const rr = b.getBoundingClientRect(), w = Math.min(340, innerWidth - 20);
   HELP_POP.style.width = w + "px";
   HELP_POP.style.left = Math.max(10, Math.min(innerWidth - w - 10, rr.left - w / 2)) + "px";
