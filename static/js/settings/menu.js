@@ -187,12 +187,14 @@ function siteSettings() {
     ${row("Appearance", "Light, dark, or the same as your Mac.", b("data-theme-set", "auto", "◐ Auto", "The same as your Mac (changes with it)") + b("data-theme-set", "light", "☀ Light", "Always light") + b("data-theme-set", "dark", "☾ Dark", "Always dark"))}
     ${row("Autosave", "Save your changes by themselves after a while, or only when you press Save (⌘S).", b("data-autosave", 0, "Off", "Only when you press Save") + b("data-autosave", 30, "30 s", "30 seconds after your last change") + b("data-autosave", 60, "1 min", "A minute after your last change") + b("data-autosave", 300, "5 min", "5 minutes after your last change"))}
     ${row("Time precision", "How many decimals the time boxes (start, end, cuts) show and step by.", b("data-tplaces", 1, "0.1 s", "Times like 12.3 s") + b("data-tplaces", 2, "0.01 s", "Times like 12.34 s") + b("data-tplaces", 3, "0.001 s", "Times like 12.345 s, to the millisecond"))}
+    ${agentsOn() ? row("Auto-pilot chat box", "The small chat bar at the bottom of every page. Shortcut: ⌘J.", b("data-apdock", 1, "Show", "Show the chat box on every page") + b("data-apdock", 0, "Hide", "Hide it (Auto-pilot's own page still works)")) : ""}
     <div class="ss-row"><div><b>Storage</b><div class="muted" style="font-size:12px">Where your data lives, the folder downloads arrive in, and extra folders to watch.</div></div><div class="seg"><button type="button" class="seg-b" id="ss-storage">🗂 Open Storage…</button></div></div>
     <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
   const root = $("#modal-body");
   root.dataset.nodirty = "";
   $("#ss-storage", root).onclick = () => openSettings();
-  const shown = () => { applyTheme(prefs.theme); tplacesNow(); const as = Number(S.config?.autosave ?? 60); $$("[data-autosave]", root).forEach((x) => x.classList.toggle("on", Number(x.dataset.autosave) === as)); };
+  $$("[data-apdock]", root).forEach((x) => x.onclick = () => { setApDock(x.dataset.apdock === "1"); shown(); });
+  const shown = () => { $$("[data-apdock]", root).forEach((x) => x.classList.toggle("on", (x.dataset.apdock === "1") === !prefs.apDockHidden)); applyTheme(prefs.theme); tplacesNow(); const as = Number(S.config?.autosave ?? 60); $$("[data-autosave]", root).forEach((x) => x.classList.toggle("on", Number(x.dataset.autosave) === as)); };
   $$("[data-theme-set]", root).forEach((x) => x.onclick = () => { prefs.theme = x.dataset.themeSet; savePrefs(); shown(); });
   $$("[data-tplaces]", root).forEach((x) => x.onclick = () => { prefs.timePlaces = Number(x.dataset.tplaces); savePrefs(); shown(); render(); toast(`Times now to ${tstep()} s`); });
   $$("[data-autosave]", root).forEach((x) => x.onclick = async () => {
@@ -219,11 +221,23 @@ $$("[data-theme-set]").forEach((b) => b.onclick = () => { prefs.theme = b.datase
 applyTheme(prefs.theme);
 
 
+// ------------------------------------------------------------ Auto-pilot's chat box: shown or hidden (Site Settings, or ⌘J)
+// (2026-12-17) The add-on's pinned chat reads prefs.apDockHidden (its page/pinned-chat.js) and follows within a second.
+function setApDock(show) {
+  prefs.apDockHidden = !show; savePrefs();
+  toast(show ? "Auto-pilot chat box shown (⌘J hides it)" : "Auto-pilot chat box hidden (⌘J shows it)");
+}
+document.addEventListener("keydown", (e) => {
+  if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "j" || $("#modal").open || !agentsOn()) return;
+  e.preventDefault();
+  setApDock(!!prefs.apDockHidden);
+});
+
 // ------------------------------------------------------------ Shortcuts (⚙ ▾ → Shortcuts…, or press ?)
 // (2026-12-17) One list of every keyboard shortcut. ⌘ is Ctrl on Windows and Linux. Keep this list in step with the key handlers
 // (main.js: save, undo/redo, left menu, sections).
 const SHORTCUTS = [
-  ["Everywhere", [["⌘S", "Save now"], ["⌘Z", "Undo the last change"], ["⇧⌘Z", "Redo"], ["⌘⇧E", "Close every section on the page (or open them all, when all are closed)"], ["?", "Show this list"], ["Esc", "Close a pop-up or menu"], ["Tab", "Move to the next control; the first stop skips the menu and goes to the page"]]],
+  ["Everywhere", [["⌘S", "Save now"], ["⌘Z", "Undo the last change"], ["⇧⌘Z", "Redo"], ["⌘⇧E", "Close every section on the page (or open them all, when all are closed)"], ["⌘J", "Show or hide the Auto-pilot chat box"], ["?", "Show this list"], ["Esc", "Close a pop-up or menu"], ["Tab", "Move to the next control; the first stop skips the menu and goes to the page"]]],
   ["Voice studio", [["R", "Start or stop recording"], ["⌘Z / ⇧⌘Z", "Undo / redo in the recording"]]],
   ["Writing desk", [["⌘F", "Find in the text"], ["⌘S", "Save the text"]]],
   ["Film editor and drawing", [["⌘Z / ⇧⌘Z", "Undo / redo"], ["⌘Y", "Redo"]]],

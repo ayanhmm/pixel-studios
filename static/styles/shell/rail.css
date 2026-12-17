@@ -56,3 +56,16 @@ body.guide-mode aside#sidebar { display: flex; }
 #btn-settings > span:not(.rail-ic), #btn-save .save-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 #btn-save:not(.ghost) .save-txt { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
 .rail-foot .rail-ic { font-size: 22px; }
+/* line pictures (js/ui/line-icons.js) */
+.line-ic { display: block; }
+#rail-nav .style-item .line-ic { width: 28px; height: 28px; }
+.menu-ic { display: inline-grid; place-items: center; width: 18px; height: 18px; flex: none; align-self: center; color: var(--muted); }
+.menu button:hover .menu-ic { color: var(--accent); }
+/* a rail group (Concepts, Connections, Branding, Catalog) is a button that opens its pages in a small menu, like Settings */
+#rail-nav button.style-item { font: inherit; font-size: 12px; cursor: pointer; }
+.rail-fly { position: fixed; z-index: 30; min-width: 230px; right: auto; bottom: auto; padding: 6px; }
+.rail-fly .fly-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: var(--text); text-decoration: none; font-size: 14px; }
+.rail-fly .fly-item:hover, .rail-fly .fly-item:focus-visible { background: var(--panel2); }
+.rail-fly .fly-item.on { color: var(--accent); font-weight: 600; }
+.rail-fly .fly-l { flex: 1; }
+.rail-fly .fly-n { font-size: 12px; }

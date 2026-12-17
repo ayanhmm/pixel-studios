@@ -1,0 +1,49 @@
+// ------------------------------------------------------------ Left rail: the pages of a group open from its picture (2026-12-17)
+// Concepts, Connections, Branding and Catalog each hold several pages (Connections: video, image, audio, AI agents…). Those used to
+// be a row of tabs at the top of every page. Now the row is gone and pressing the group's picture in the rail opens a small menu
+// (like Settings) with its pages; the sections inside one page (the second row of tabs) stay on the page.
+let CAT_TAB = "templates";   // the Catalog page showing (catalogNav, js/videos/page/cards.js, says which)
+const RAIL_GROUPS = {
+  concepts: () => CONCEPT_TABS.map(([k, l, ic, n]) => ({ href: addr(k), label: l, ic, n: n(), on: view.page === k })),
+  connections: () => CONN_GROUPS.map(([g, gl, gic, subs]) => {
+    const first = subs.find(([p]) => p === prefs["conn_" + g]) || subs[0];
+    return { href: addr(first[0]), label: gl, ic: gic, n: subs.reduce((n, [p]) => n + connSites(p).length, 0), on: CONN_PAGE[view.page]?.group === g };
+  }),
+  branding: () => BRANDING_TABS.map(([k, l, ic, n]) => ({ href: addr(k), label: l, ic, n: n(), on: view.page === k || (k === "hashtags" && view.page === "library") })),
+  catalog: () => [["templates", "Templates", "templates", TPL().templates.length], ["audios", "Audios", "audio", (S.audio || []).length],
+    ["images", "Images", "images", (S.images || []).length], ["videos", "Videos", "video-sites", (S.videos || []).length]]
+    .map(([k, l, ic, n]) => ({ href: addr("templates", k), label: l, ic, n, on: (view.page === "templates" || view.page === "template") && (k === CAT_TAB || (k === "templates" && !["audios", "images", "videos"].includes(CAT_TAB))) })),
+};
+let flyFor = null;
+function closeFly() {
+  $("#rail-fly")?.remove();
+  if (flyFor) { flyFor.setAttribute("aria-expanded", "false"); flyFor = null; }
+}
+function openFly(btn) {
+  const key = btn.dataset.railGroup;
+  closeFly();
+  const items = RAIL_GROUPS[key]();
+  const fly = document.createElement("div");
+  fly.id = "rail-fly"; fly.className = "menu rail-fly"; fly.setAttribute("role", "menu"); fly.setAttribute("aria-label", btn.textContent.trim());
+  fly.innerHTML = items.map((x) => `<a role="menuitem" class="fly-item ${x.on ? "on" : ""}" href="${esc(x.href)}" ${x.on ? 'aria-current="page"' : ""}>${appIcon(x.ic, 22)}<span class="fly-l">${esc(x.label)}</span><span class="fly-n muted">${x.n || ""}</span></a>`).join("");
+  btn.after(fly);
+  btn.setAttribute("aria-expanded", "true"); flyFor = btn;
+  const r = btn.getBoundingClientRect();
+  fly.style.left = Math.round(r.right + 6) + "px";
+  fly.style.top = Math.max(8, Math.min(innerHeight - fly.offsetHeight - 8, Math.round(r.top))) + "px";
+  (fly.querySelector(".on") || fly.querySelector("a"))?.focus();
+}
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest?.("[data-rail-group]");
+  if (btn) { e.preventDefault(); e.stopPropagation(); flyFor === btn ? closeFly() : openFly(btn); return; }
+  if (flyFor && (e.target.closest?.("#rail-fly a") || !e.target.closest?.("#rail-fly"))) closeFly();   // a pick, or a click elsewhere
+}, true);
+document.addEventListener("keydown", (e) => {
+  if (!flyFor) return;
+  if (e.key === "Escape") { const b = flyFor; closeFly(); b.focus(); return; }
+  if (["ArrowDown", "ArrowUp"].includes(e.key)) {
+    e.preventDefault();
+    const items = $$("#rail-fly a"), i = items.indexOf(document.activeElement);
+    items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
+  }
+});

@@ -5,7 +5,7 @@
   const ALONE = !!new URLSearchParams(location.search).get("alone") && location.pathname.startsWith("/autopilot");   // (on its own the page is Auto-pilot: no pinned chat; AP.runner is set by any visit to the page, so it can't tell)
   const DOCK = { open: !!prefs.apDock?.open, ctx: prefs.apDock?.ctx !== false, sig: "" };
   const saveDock = () => { prefs.apDock = { open: DOCK.open, ctx: DOCK.ctx }; savePrefs(); };
-  const dockShown = () => agentsOn() && !onPage() && !ALONE;
+  const dockShown = () => agentsOn() && !onPage() && !ALONE && !prefs.apDockHidden;   // (2026-12-17) Site Settings and ⌘J hide the chat box
   function dockWhere() {   // what's on screen: the video and scene or Final video, so "fix this" means this
     try {
       if (typeof RE === "undefined" || !RE.reel || view.page === "autopilot") return "";
@@ -16,7 +16,7 @@
   function drawDock() {
     let d = $("#ap-dock");
     if (!d) { d = document.createElement("div"); d.id = "ap-dock"; d.setAttribute("role", "complementary"); d.setAttribute("aria-label", "Auto-pilot chat"); document.body.append(d); }
-    const show = agentsOn() && !onPage() && !ALONE;
+    const show = dockShown();   // (2026-12-17) includes the Site Settings / ⌘J choice
     d.hidden = !show;
     if (!show) return;
     const c = AP.chat, working = c && (c.state === "working" || c.queued), waiting = c && c.state === "waiting";
@@ -93,7 +93,7 @@
   }
   // the pinned chat follows the studio's pages: shown off Auto-pilot's own page, hidden on it
   setInterval(() => { try { dockTick(); } catch (e) { console.error("pinned chat:", e); } }, 1000);
-  const dockTick = () => { const d = $("#ap-dock"), want = agentsOn() && !onPage() && !ALONE; if (!d || d.hidden === want) { if (want && !AP.st) loadState(false).then(drawDock); drawDock(); if (dockShown() && AP.cid && !AP.timer) pollChat(); } };
+  const dockTick = () => { const d = $("#ap-dock"), want = dockShown(); if (!d || d.hidden === want) { if (want && !AP.st) loadState(false).then(drawDock); drawDock(); if (dockShown() && AP.cid && !AP.timer) pollChat(); } };
 
   // In the background on any page of this tab: the chat list's dots and waiting builds stay current.
   setInterval(() => { if (onPage() && !typing() && !(AP.chat && AP.chat.state === "working")) loadState(); }, 15000);

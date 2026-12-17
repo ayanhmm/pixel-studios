@@ -43,20 +43,17 @@ function pageTabs() {
   const pg = view.page === "library" ? "hashtags" : view.page;
   const set = CATALOG_TABS.some(([k]) => k === view.page) ? ["catalog", "Connections", CATALOG_TABS] : CONCEPT_TABS.some(([k]) => k === view.page) ? ["concept", "Concepts", CONCEPT_TABS]
     : BRANDING_TABS.some(([k]) => k === pg) && !view.reelId ? ["branding", "Branding", BRANDING_TABS] : null;
-  if (!set || $("#main > .page-tabs")) return;
+  if (!set || $("#main > .sub-nav")) return;
   const [key, title, tabs] = set;
   prefs[key + "Page"] = pg; savePrefs();
   if (key === "catalog") {   // Connections: the three groups, then the sections of this one as sub-tabs
     const c = CONN_PAGE[pg], group = CONN_GROUPS.find(([g]) => g === c.group);
     const groupN = (subs) => subs.reduce((n, [p]) => n + connSites(p).length, 0);
-    $("#main").insertAdjacentHTML("afterbegin", `<nav class="page-tabs" aria-label="Connections"><span class="pt-title">${appIcon("catalog", 22)} Connections</span>
-      ${CONN_GROUPS.map(([g, gl, gic, subs]) => { const first = subs.find(([p]) => p === prefs["conn_" + g]) || subs[0]; return `<a href="${addr(first[0])}" class="pt-tab ${g === c.group ? "on" : ""}" ${g === c.group ? 'aria-current="page"' : ""}>${appIcon(gic, 18)} ${esc(gl)} <span class="pt-n">${groupN(subs)}</span></a>`; }).join("")}</nav>
-      <nav class="re-tabs sub-nav" aria-label="${esc(c.groupLabel)}">${group[3].map(([p, , l, , , ic]) => `<a href="${addr(p)}" class="re-tab ${p === pg ? "on" : ""}" ${p === pg ? 'aria-current="page"' : ""}>${appIcon(ic, 14)} ${esc(l)} <span class="muted">${connSites(p).length}</span></a>`).join("")}</nav>`);
+    $("#main").insertAdjacentHTML("afterbegin", `<nav class="re-tabs sub-nav" aria-label="${esc(c.groupLabel)}">${group[3].map(([p, , l, , , ic]) => `<a href="${addr(p)}" class="re-tab ${p === pg ? "on" : ""}" ${p === pg ? 'aria-current="page"' : ""}>${appIcon(ic, 14)} ${esc(l)} <span class="muted">${connSites(p).length}</span></a>`).join("")}</nav>`);
     prefs["conn_" + c.group] = pg; savePrefs();
     return;
   }
-  $("#main").insertAdjacentHTML("afterbegin", `<nav class="page-tabs" aria-label="${esc(title)}"><span class="pt-title">${appIcon({ catalog: "catalog", concept: "concepts", branding: "branding" }[key], 22)} ${esc(title)}</span>
-    ${tabs.map(([k, l, ic, n]) => `<a href="${addr(k)}" class="pt-tab ${k === pg ? "on" : ""}" ${k === pg ? 'aria-current="page"' : ""}>${appIcon(ic, 18)} ${esc(l)} <span class="pt-n">${n()}</span></a>`).join("")}</nav>`);
+  // (2026-12-17) no row of tabs here: the rail's Concepts / Branding menu lists these pages (js/ui/rail-flyout.js)
 }
 // The left menu (2026-12-17): a narrow rail, each entry a picture above its name. The four "resources" are entries of their own;
 // the projects and the dashboards have a page each (Projects, Dashboards) instead of dropping open here. Saved, Settings and the
@@ -65,19 +62,25 @@ function renderSidebar() {
   if (DRAG) { renderSidebar.pending = true; return; }   // never redraw under a drag
   const pg = view.page;
   const first = (tabs, pref, dflt) => tabs.some(([k]) => k === pref) ? pref : dflt;   // the page of a group you were last on
+    const PIC = { home: "logo", all: "all-generations", connections: "catalog", catalog: "templates" };   // the rail's pictures are the coloured round ones again (line pictures are for Save and Settings only)
+  const item = (id, label, name, on, tip) => navItem(id, label, "", on, appIcon(PIC[name] || name))
+    .replace("<a ", tip ? `<a data-tip="${esc(tip)}" ` : "<a ");
+  // A group (Concepts, Connections, Branding, Catalog): a button that opens a small menu of its pages (js/ui/rail-flyout.js)
+  const group = (key, label, name, on, tip) => item(key, label, name, on, tip)
+    .replace(/^<a [^>]*?(data-tip="[^"]*")?[^>]*>/, (m, t) => `<button type="button" class="style-item ${on ? "active" : ""}" data-rail-group="${key}" aria-haspopup="menu" aria-expanded="false" ${t || ""} ${on ? 'aria-current="page"' : ""}>`).replace(/<\/a>\s*$/, "</button>");
   $("#rail-nav").innerHTML = `
-    ${navItem("home", "Home", "", pg === "home", appIcon("logo"))}
-    ${navItem("all", "All generations", "", pg === "all", appIcon("all-generations"))}
-    ${navItem("compiling", "Compiling", "", pg === "compiling", appIcon("compiling"))}
+    ${item("home", "Home", "home", pg === "home", "Home: what the studio does, and where to start")}
+    ${item("all", "All", "all", pg === "all", "All generations: every video you have made")}
+    ${item("compiling", "Builds", "compiling", pg === "compiling", "Builds: what is being made now and what is waiting")}
     ${Object.entries(ADDON_PAGES).map(([id, x]) => navItem(id, x.label, "", pg === id, appIcon(x.icon))).join("")}
     <div class="rail-sep" role="separator"></div>
-    ${navItem(first(CONCEPT_TABS, prefs.conceptPage, "inbox"), "Concepts", "", CONCEPT_TABS.some(([k]) => k === pg), appIcon("concepts"))}
-    ${navItem(first(CATALOG_TABS, prefs.catalogPage, "sites"), "Connections", "", CATALOG_TABS.some(([k]) => k === pg), appIcon("catalog"))}
-    ${navItem(first(BRANDING_TABS, prefs.brandingPage, "hashtags"), "Branding", "", pg === "library" || BRANDING_TABS.some(([k]) => k === pg), appIcon("branding"))}
-    ${navItem("templates", "Catalog", "", pg === "templates" || pg === "template", appIcon("templates"))}
+    ${group("concepts", "Concepts", "concepts", CONCEPT_TABS.some(([k]) => k === pg), "Concepts: AI scripts, the idea board, your instructions")}
+    ${group("connections", "Connections", "connections", CATALOG_TABS.some(([k]) => k === pg), "Connections: the sites, models and services the studio uses")}
+    ${group("branding", "Branding", "branding", pg === "library" || BRANDING_TABS.some(([k]) => k === pg), "Branding: hashtags, captions, watermarks, thumbnails")}
+    ${group("catalog", "Catalog", "catalog", pg === "templates" || pg === "template", "Catalog: templates, blocks, movements and poses")}
     <div class="rail-sep" role="separator"></div>
-    ${navItem("projects", "Projects", "", pg === "projects" || !!projectOf(pg), appIcon("projects"))}
-    ${navItem("dashboards", "Dashboards", "", pg === "dashboards" || pg.startsWith("dash-"), appIcon("dashboards"))}`;
+    ${item("projects", "Projects", "projects", pg === "projects" || !!projectOf(pg), "Projects: your projects and folders")}
+    ${item("dashboards", "Dashboards", "dashboards", pg === "dashboards" || pg.startsWith("dash-"), "Dashboards: Instagram and YouTube")}`;
 }
 const PLATFORMS = () => Object.keys(PLAT);
 

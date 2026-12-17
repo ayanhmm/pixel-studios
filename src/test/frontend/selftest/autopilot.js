@@ -22,7 +22,7 @@ export default async function (check) {
     if (!apOn()) return true;
     go("ai-agents");
     for (let i = 0; i < 40 && !document.querySelector(".ap-preset"); i++) await wait(100);
-    const got = { tab: [...document.querySelectorAll(".page-tabs .pt-tab")].some((a) => /AI agents/.test(a.textContent)), presets: document.querySelectorAll(".ap-preset").length,
+    const got = { tab: RAIL_GROUPS.connections().some((x) => /AI agents/.test(x.label)), presets: document.querySelectorAll(".ap-preset").length,
       other: [...document.querySelectorAll(".ap-preset")].some((b) => b.dataset.preset === "") };
     go("home"); await wait(200);
     return got.tab && got.presets >= 3 && got.other || JSON.stringify(got);

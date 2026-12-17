@@ -70,18 +70,18 @@
       <h1 class="sr-only">Pixel Studios</h1>
       <nav id="rail-nav" aria-label="Pages"></nav>
       <div class="rail-foot">
-        <a id="top-back" class="rail-btn" href="/intro" aria-label="Back to the intro page" data-tip="Back to the intro page" hidden><span class="rail-ic">←</span><span>Back</span></a>
-        <button type="button" id="btn-builds" class="rail-btn builds-btn" hidden data-tip="The build queue: what's compiling and what's waiting" aria-label="Build queue"><span class="rail-ic">⏳</span><span class="builds-n"></span></button>
-        <button type="button" id="btn-save" class="rail-btn save-btn" disabled><span class="rail-ic" aria-hidden="true">💾</span><span class="save-txt">Saved</span></button>
+        <a id="top-back" class="rail-btn" href="/intro" aria-label="Back to the intro page" data-tip="Back to the intro page" hidden><span class="rail-ic" data-ic="back" data-size="22"></span><span>Back</span></a>
+        <button type="button" id="btn-builds" class="rail-btn builds-btn" hidden data-tip="The build queue: what's compiling and what's waiting" aria-label="Build queue"><span class="rail-ic" data-ic="builds" data-size="22"></span><span class="builds-n"></span></button>
+        <button type="button" id="btn-save" class="rail-btn save-btn" disabled><span class="rail-ic" data-ic="saved" data-size="22" aria-hidden="true"></span><span class="save-txt">Saved</span></button>
         <div class="menu-wrap">
-          <button type="button" id="btn-settings" class="rail-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="settings-menu" aria-label="Settings" data-tip="Settings"><span class="rail-ic" aria-hidden="true">⚙</span><span>Settings</span></button>
+          <button type="button" id="btn-settings" class="rail-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="settings-menu" aria-label="Settings" data-tip="Settings"><span class="rail-ic" data-ic="settings" data-size="22" aria-hidden="true"></span><span>Settings</span></button>
           <div class="menu" id="settings-menu" role="menu" hidden>
-        <button type="button" role="menuitem" data-menu="site" data-tip="Appearance (light or dark), autosave, time precision, and where your data and downloads live">⚙ Site Settings…</button>
-        <button type="button" role="menuitem" data-menu="shortcuts" data-tip="Every keyboard shortcut in one list (or press ? on any page)">⌨ Shortcuts…</button>
+        <button type="button" role="menuitem" data-menu="site" data-tip="Appearance (light or dark), autosave, time precision, and where your data and downloads live"><span class="menu-ic" data-ic="settings" data-size="18"></span>Site Settings…</button>
+        <button type="button" role="menuitem" data-menu="shortcuts" data-tip="Every keyboard shortcut in one list (or press ? on any page)"><span class="menu-ic" data-ic="keyboard" data-size="18"></span>Shortcuts…</button>
         <div class="menu-sep"></div>
-        <button type="button" role="menuitem" data-menu="bin" data-tip="What you deleted, with its files: restore it, or delete it for good (one or many at once)">🗑 Recently deleted…</button>
-        <button type="button" role="menuitem" data-menu="backup" data-tip="Save projects (and, sealed with a passphrase, your sign-ins) to a zip, or add them back from one">📦 Export &amp; import…</button>
-        <button type="button" role="menuitem" data-menu="help" data-tip="The guides: how to use the studio, connecting Instagram and YouTube, AI agents">❓ How to use</button>
+        <button type="button" role="menuitem" data-menu="bin" data-tip="What you deleted, with its files: restore it, or delete it for good (one or many at once)"><span class="menu-ic" data-ic="trash" data-size="18"></span>Recently deleted…</button>
+        <button type="button" role="menuitem" data-menu="backup" data-tip="Save projects (and, sealed with a passphrase, your sign-ins) to a zip, or add them back from one"><span class="menu-ic" data-ic="export" data-size="18"></span>Export &amp; import…</button>
+        <button type="button" role="menuitem" data-menu="help" data-tip="The guides: how to use the studio, connecting Instagram and YouTube, AI agents"><span class="menu-ic" data-ic="help" data-size="18"></span>How to use</button>
           </div>
         </div>
       </div>
@@ -106,7 +106,9 @@
   <script src="/js/pages/agent-slots.js"></script>
   <script src="/js/pages/projects-and-dashboards.js"></script>
   <script src="/js/nav/left-menu.js"></script>
+  <script src="/js/ui/line-icons.js"></script>
   <script src="/js/ui/tooltips.js"></script>
+  <script src="/js/ui/rail-flyout.js"></script>
   <script src="/js/ui/video-loading.js"></script>
   <script src="/js/pages/all-generations.js"></script>
   <script src="/js/pages/compiling.js"></script>
