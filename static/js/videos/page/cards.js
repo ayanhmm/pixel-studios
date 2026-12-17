@@ -75,7 +75,7 @@ const tpUsedBy = (id) => S.projects.filter((p) => p.template === id || (p.templa
 // The menu along the top of Resources → Catalog (it was called Templates): templates, each kind of block, and your own audio and pictures.
 const tpTabs = (tab) => TP_TABS.filter((k) => !["motion", "explainers", "movements", "poses", "aspects"].includes(k)).map((k) => `<a href="${addr("templates", k)}" class="pt-tab ${k === tab || (k === "templates" && ["motion", "explainers", "movements", "poses", "aspects"].includes(tab)) ? "on" : ""}">${k === "templates" ? "▤ Templates" : k === "motion" ? "🎞 Template blocks" : k === "audios" ? "🎵 Audios" : k === "videos" ? "📹 Videos" : "🖼 Images"}
   <span class="pt-n">${k === "templates" ? TPL().templates.length : k === "motion" ? TPL().blocks.length : k === "audios" ? (S.audio || []).length : k === "videos" ? (S.videos || []).length : (S.images || []).length}</span></a>`).join("");
-const catalogNav = (tab) => { CAT_TAB = tab; return LIBRARY_TABS.includes(tab) ? `<div class="group-head">${appIcon("images", 22)} Library</div>` : `<div class="group-head">${appIcon("templates", 22)} Catalog</div>`; };   // (2026-12-17) the pages of Catalog are in the rail's Catalog menu now (js/ui/rail-flyout.js); this only says which one is showing
+const catalogNav = (tab) => { CAT_TAB = tab; return ""; };   // (2026-12-17) the pages of Catalog and Library are in the rail menus; the top bar names the page (renderTopbar, js/ui/tooltips.js); this only says which Catalog page is open
 // Catalog → Audios / Images: the same files as Catalog → Audios / Images (one library), with adding,
 // and Openverse for audio. Sound blocks pick a track from here; background blocks a picture.
 function renderTemplateMedia(tab) {

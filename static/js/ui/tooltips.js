@@ -49,7 +49,7 @@ function pageTabs() {
   if (key === "catalog") {   // Connections: the three groups, then the sections of this one as sub-tabs
     const c = CONN_PAGE[pg], group = CONN_GROUPS.find(([g]) => g === c.group);
     const groupN = (subs) => subs.reduce((n, [p]) => n + connSites(p).length, 0);
-    $("#main").insertAdjacentHTML("afterbegin", `<div class="group-head">${appIcon("connections", 22)} Connections <span class="muted">· ${esc(c.groupLabel)}</span></div><nav class="re-tabs sub-nav" aria-label="${esc(c.groupLabel)}">${group[3].map(([p, , l, , , ic]) => `<a href="${addr(p)}" class="re-tab ${p === pg ? "on" : ""}" ${p === pg ? 'aria-current="page"' : ""}>${appIcon(ic, 14)} ${esc(l)} <span class="muted">${connSites(p).length}</span></a>`).join("")}</nav>`);
+    $("#main").insertAdjacentHTML("afterbegin", `<nav class="re-tabs sub-nav" aria-label="${esc(c.groupLabel)}">${group[3].map(([p, , l, , , ic]) => `<a href="${addr(p)}" class="re-tab ${p === pg ? "on" : ""}" ${p === pg ? 'aria-current="page"' : ""}>${appIcon(ic, 14)} ${esc(l)} <span class="muted">${connSites(p).length}</span></a>`).join("")}</nav>`);
     prefs["conn_" + c.group] = pg; savePrefs();
     return;
   }
@@ -79,10 +79,8 @@ function renderSidebar() {
     ${group("connections", "Connections", "connections", CATALOG_TABS.some(([k]) => k === pg), "Connections: the sites, models and services the studio uses")}
     ${group("branding", "Branding", "branding", pg === "library" || BRANDING_TABS.some(([k]) => k === pg), "Branding: hashtags, captions, watermarks, thumbnails")}
     ${group("catalog", "Catalog", "catalog", (pg === "templates" || pg === "template") && !LIBRARY_TABS.includes(catTab()), "Catalog: templates, blocks, movements and poses")}
-    ${group("library", "Library", "library", (pg === "templates" || pg === "template") && LIBRARY_TABS.includes(catTab()), "Library: your audios, pictures and videos")}
-    <div class="rail-sep" role="separator"></div>
-    ${item("projects", "Projects", "projects", pg === "projects" || !!projectOf(pg), "Projects: your projects and folders")}
-    ${item("dashboards", "Dashboards", "dashboards", pg === "dashboards" || pg.startsWith("dash-"), "Dashboards: Instagram and YouTube")}`;
+    ${group("library", "Library", "library", (pg === "templates" || pg === "template") && LIBRARY_TABS.includes(catTab()), "Library: your audios, pictures and videos")}`;
+  renderTopbar();
 }
 const PLATFORMS = () => Object.keys(PLAT);
 
@@ -90,8 +88,50 @@ const PLATFORMS = () => Object.keys(PLAT);
 // (2026-12-17) "Videos": All videos and Compiling are two tabs of one page (the rail has one button for them)
 function videosTabs() {
   const pg = view.page;
-  if (($("#main > .group-head")) || (pg !== "all" && pg !== "compiling")) return;
-  $("#main").insertAdjacentHTML("afterbegin", `<div class="group-head">${lineIcon("all", 22)} Videos</div><nav class="re-tabs sub-nav" aria-label="Videos">
+  if (($("#main > .sub-nav")) || (pg !== "all" && pg !== "compiling")) return;
+  $("#main").insertAdjacentHTML("afterbegin", `<nav class="re-tabs sub-nav" aria-label="Videos">
     <a href="${addr("all")}" class="re-tab ${pg === "all" ? "on" : ""}" ${pg === "all" ? 'aria-current="page"' : ""}>All videos</a>
     <a href="${addr("compiling")}" class="re-tab ${pg === "compiling" ? "on" : ""}" ${pg === "compiling" ? 'aria-current="page"' : ""}>Compiling</a></nav>`);
+}
+
+// (2026-12-17) The top bar: the name of the page you are on (what used to be each page's heading above its tabs), and the two
+// places that are not in the rail, Projects and Dashboards, as tabs.
+function topbarTitle() {
+  const pg = view.page, tab = (typeof catTab === "function") ? catTab() : "";
+  if (pg === "home") return ["home", "Home"];
+  if (pg === "all" || pg === "compiling") return ["videos", "Videos"];
+  if (ADDON_PAGES[pg]) return ["autopilot", ADDON_PAGES[pg].label];
+  if (CONCEPT_TABS.some(([k]) => k === pg)) return ["concepts", "Concepts"];
+  if (CATALOG_TABS.some(([k]) => k === pg)) { const c = CONN_PAGE[pg]; return ["connections", "Connections" + (c ? " · " + c.groupLabel : "")]; }
+  if (pg === "library" || BRANDING_TABS.some(([k]) => k === pg)) return ["branding", "Branding"];
+  if (pg === "templates" || pg === "template") return LIBRARY_TABS.includes(tab) ? ["images", "Library"] : ["templates", "Catalog"];
+  return null;
+}
+// The page's own heading (the first h2 near the top of the page) moves up into the bar: it is hidden in the page and named here.
+function pageHeading() {
+  const main = $("#main"); if (!main || view.page === "home" || document.body.classList.contains("guide-mode")) return null;
+  const h = main.querySelector("h2, h1");
+  if (!h || h.closest("dialog, details, .home-hero")) return null;
+  let top = h; while (top.parentElement && top.parentElement !== main) top = top.parentElement;
+  const kids = [...main.children].filter((c) => !c.matches("nav, .sub-nav"));
+  if (kids.indexOf(top) > 1) return null;   // a heading further down is a section's, not the page's
+  return h;
+}
+const plainTitle = (el) => el.textContent.replace(/^[^\p{L}\p{N}]+/u, "").replace(/\s+/g, " ").trim();
+function renderTopbar() {
+  const bar = $("#topbar"); if (!bar) return;
+  const pg = view.page, t = topbarTitle(), h = pageHeading(), ht = h ? plainTitle(h) : "";
+  let help = "";
+  if (h) {
+    h.classList.add("tb-moved");
+    const hb = h.parentElement.querySelector(".help-i");   // the "?" that sat beside the heading goes up with it
+    if (hb) { help = hb.outerHTML; hb.classList.add("tb-moved"); }
+    let top = h; while (top.parentElement && top.parentElement.id !== "main") top = top.parentElement;
+    if (top.classList.contains("card")) top.classList.add("tb-head");   // what is left of the old heading card: plain text and buttons, no box
+  }
+  const label = t ? (ht && t[0] !== "connections" && ht !== t[1] && !t[1].includes(ht) ? t[1] + " · " + ht : t[1]) : ht;
+  const onProjects = pg === "projects" || !!projectOf(pg), onDash = pg === "dashboards" || pg.startsWith("dash-");
+  const tab = (id, label, on) => `<a href="${addr(id)}" data-nav="${id}" class="tb-tab ${on ? "on" : ""}" ${on ? 'aria-current="page"' : ""}>${label}</a>`;
+  bar.innerHTML = `<div class="tb-title">${label ? (t ? (t[0] === "videos" ? lineIcon("videos", 22) : t[0] === "autopilot" ? lineIcon("robot", 22) : t[0] === "home" ? appIcon("logo", 22) : appIcon(({ concepts: "concepts", connections: "catalog", branding: "branding", images: "images", templates: "templates" })[t[0]] || t[0], 22)) + " " : "") + esc(label) : ""}${help}</div>
+    <nav class="tb-tabs" aria-label="Projects and dashboards">${tab("projects", "Projects", onProjects)}${tab("dashboards", "Dashboards", onDash)}</nav>`;
 }

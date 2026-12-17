@@ -7,18 +7,18 @@ const LIBRARY_TABS = ["audios", "images", "videos"];   // the Library menu's pag
 const catTab = () => (TP_TABS.includes(view.reelId) || TPL_ADDON_TABS[view.reelId]) ? view.reelId : "templates";
 const onCatalogTab = (k) => (view.page === "templates" || view.page === "template") && catTab() === k;   // the Catalog page showing (catalogNav, js/videos/page/cards.js, says which)
 const RAIL_GROUPS = {
-  concepts: () => CONCEPT_TABS.map(([k, l, ic, n]) => ({ href: addr(k), label: l, ic, n: n(), on: view.page === k })),
+  concepts: () => CONCEPT_TABS.map(([k, l, ic, n]) => ({ href: addr(k), label: l, ic: "line:" + ({ inbox: "script", ideas: "bulb", instructions: "compass" }[k] || "script"), n: n(), on: view.page === k })),
   connections: () => CONN_GROUPS.map(([g, gl, gic, subs]) => {
     const first = subs.find(([p]) => p === prefs["conn_" + g]) || subs[0];
-    return { href: addr(first[0]), label: gl, ic: gic, n: subs.reduce((n, [p]) => n + connSites(p).length, 0), on: CONN_PAGE[view.page]?.group === g };
+    return { href: addr(first[0]), label: gl, ic: "line:" + ({ video: "clip", image: "photo", audio: "music", agents: "chip" }[g] || "chip"), n: subs.reduce((n, [p]) => n + connSites(p).length, 0), on: CONN_PAGE[view.page]?.group === g };
   }),
-  branding: () => BRANDING_TABS.map(([k, l, ic, n]) => ({ href: addr(k), label: l, ic, n: n(), on: view.page === k || (k === "hashtags" && view.page === "library") })),
-  catalog: () => [["templates", "Templates", () => TPL().templates.length], ["motion", "Template blocks", () => TPL().blocks.length],
-    ...Object.entries(TPL_ADDON_TABS).map(([k, x]) => [k, x.label, () => x.count()]), ["explainers", "Explainer blocks", () => ADDONS["explainer-blocks"]?.count?.() ?? 0],
-    ["movements", "Movements", () => (S.movements || []).length], ["poses", "Poses", () => (S.poses || []).length], ["aspects", "Movable aspects", () => (S.aspects || []).length]]
-    .map(([k, l, n]) => ({ href: addr("templates", k), label: l, ic: "templates", n: n(), on: onCatalogTab(k) })),
-  library: () => [["audios", "Audios", "audio", (S.audio || []).length], ["images", "Images", "images", (S.images || []).length], ["videos", "Videos", "video-sites", (S.videos || []).length]]
-    .map(([k, l, ic, n]) => ({ href: addr("templates", k), label: l, ic, n, on: onCatalogTab(k) })),
+  branding: () => BRANDING_TABS.map(([k, l, ic, n]) => ({ href: addr(k), label: l, ic: "line:" + ({ hashtags: "hashtag", captions: "captions", watermarks: "watermark", thumbnails: "thumbnail" }[k] || "photo"), n: n(), on: view.page === k || (k === "hashtags" && view.page === "library") })),
+  catalog: () => [["templates", "Templates", "templates", () => TPL().templates.length], ["motion", "Template blocks", "blocks", () => TPL().blocks.length],
+    ...Object.entries(TPL_ADDON_TABS).map(([k, x]) => [k, x.label, "effects", () => x.count()]), ["explainers", "Explainer blocks", "explainer", () => ADDONS["explainer-blocks"]?.count?.() ?? 0],
+    ["movements", "Movements", "movement", () => (S.movements || []).length], ["poses", "Poses", "pose", () => (S.poses || []).length], ["aspects", "Movable aspects", "aspects", () => (S.aspects || []).length]]
+    .map(([k, l, ic, n]) => ({ href: addr("templates", k), label: l, ic: "line:" + ic, n: n(), on: onCatalogTab(k) })),
+  library: () => [["audios", "Audios", "music", (S.audio || []).length], ["images", "Images", "photo", (S.images || []).length], ["videos", "Videos", "clip", (S.videos || []).length]]
+    .map(([k, l, ic, n]) => ({ href: addr("templates", k), label: l, ic: "line:" + ic, n, on: onCatalogTab(k) })),
 };
 let flyFor = null;
 function closeFly() {
@@ -31,7 +31,7 @@ function openFly(btn) {
   const items = RAIL_GROUPS[key]();
   const fly = document.createElement("div");
   fly.id = "rail-fly"; fly.className = "menu rail-fly"; fly.setAttribute("role", "menu"); fly.setAttribute("aria-label", btn.textContent.trim());
-  fly.innerHTML = items.map((x) => `<a role="menuitem" class="fly-item ${x.on ? "on" : ""}" href="${esc(x.href)}" ${x.on ? 'aria-current="page"' : ""}>${appIcon(x.ic, 22)}<span class="fly-l">${esc(x.label)}</span><span class="fly-n muted">${x.n || ""}</span></a>`).join("");
+  fly.innerHTML = items.map((x) => `<a role="menuitem" class="fly-item ${x.on ? "on" : ""}" href="${esc(x.href)}" ${x.on ? 'aria-current="page"' : ""}>${x.ic.startsWith("line:") ? lineIcon(x.ic.slice(5), 22) : appIcon(x.ic, 22)}<span class="fly-l">${esc(x.label)}</span><span class="fly-n muted">${x.n || ""}</span></a>`).join("");
   btn.after(fly);
   btn.setAttribute("aria-expanded", "true"); flyFor = btn;
   const r = btn.getBoundingClientRect();
