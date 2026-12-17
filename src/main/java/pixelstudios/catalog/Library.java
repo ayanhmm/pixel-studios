@@ -45,6 +45,7 @@ public final class Library {
         o.put(Keys.URL, "user-data/" + U.str(a, Keys.FILE));
         SoundTriggers.Triggers t = SoundTriggers.dictionary().triggersOf(a);
         if (!t.own() && !t.words().isEmpty()) o.put(CatalogKeys.BUILT_IN_TRIGGERS, t.words());   // (2026-12-11) what suggests it when it has no own trigger words
+        withScoreAndSources(o, a);
         return o;
     }
 
@@ -55,7 +56,15 @@ public final class Library {
         if (!U.str(a, Keys.LOTTIE).isEmpty()) o.put(CatalogKeys.LOTTIE_URL, "user-data/" + U.str(a, Keys.LOTTIE));
         if (!o.containsKey(Keys.TAGS)) o.put(Keys.TAGS, List.of());
         if (!Variants.list(a).isEmpty()) o.put(Keys.VARIANTS, Variants.out(a));   // (2026-12-03) its other versions, each with its url
+        withScoreAndSources(o, a);
         return o;
+    }
+
+    /** (2026-12-17) its source tags (older saves: its one source) and its accuracy, the average of its scores on 0 to 100 (none: unscored). */
+    public static void withScoreAndSources(Map<String, Object> o, Map<String, Object> a) {
+        o.put(CatalogKeys.SOURCES, Sources.of(a));
+        Double v = Accuracy.value(a, null);
+        if (v != null) o.put(CatalogKeys.ACCURACY_SCORE, v); else o.remove(CatalogKeys.ACCURACY_SCORE);
     }
 
     public static double r4(double v) { return Math.round(v * 10000) / 10000.0; }

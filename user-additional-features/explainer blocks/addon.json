@@ -8,7 +8,8 @@
     "core/timing.js",
     "core/svg.js",
     "core/registry.js",
-    "page/explainer-blocks.js"
+    "page/explainer-blocks.js",
+    "page/catalog-tab.js"
   ],
   "styles": [
     "page/explainer-blocks.css"

@@ -100,23 +100,48 @@ function noBgOf(id) {
 // ---- Accuracy score: how well it matches its name and description, judged by a connection from Connections → Scoring.
 // A scorer on this Mac is asked at once; a website or open API is opened with the name and description copied, and what
 // it said is pasted back and kept.
+// Accuracy score (2026-12-17, owner: your own scores, scores left out or deleted, one value from 0 to 100). Each kept
+// score shows as said and on 0 to 100; "Leave out" keeps it but doesn't count it; Delete removes it.
 function scorePanel(kind, x) {
-  const list = scorersFor(kind), past = x.accuracy || [], what = MEDIA_KINDS[kind][0];
-  return `<div class="muted" style="font-size:13px;margin:8px 0">Sends its name${x.description ? " and description" : ""} with the ${MEDIA_KINDS[kind][0]} to a scorer, and keeps what it says.${x.description ? "" : " <b>Add a description in Details first</b> for a fairer score."}</div>
-    ${past.length ? `<div class="sc-past">${past.map((s) => `<details class="clip-prompt sc-row"><summary><b>${s.score != null ? esc(String(+Number(s.score).toFixed(3))) : "—"}</b> by ${esc(s.by_name || s.by)} · ${esc(fmtDate(s.at))}</summary><pre class="sc-out">${esc(s.output)}</pre></details>`).join("")}</div>` : ""}
+  const list = scorersFor(kind), past = x.accuracy || [], what = MEDIA_KINDS[kind][0], v = accValue({ accuracy: past }, "");
+  const counted = past.filter((s) => accPercent(s) != null).length;
+  const row = (s) => { const pc = accPercent(s), key = s.id || s.at;
+    return `<details class="clip-prompt sc-row ${s.invalid ? "sc-invalid" : ""}" data-sc="${esc(key)}"><summary><b>${s.score != null ? esc(String(+Number(s.score).toFixed(3))) : "—"}</b>${pc != null || s.invalid ? ` <span class="muted">${s.invalid ? "left out" : `${esc(String(pc))} of 100`}</span>` : ""} by ${esc(s.by_name || s.by)} · ${esc(fmtDate(s.at))}</summary><pre class="sc-out">${esc(s.output)}</pre>
+      <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small sc-invalid-btn" data-tip="${s.invalid ? "Count this score again" : "Keep it here, but don't count it in the accuracy (a wrong or unfair score)"}">${s.invalid ? "↺ Count again" : "⊘ Leave out"}</button><button type="button" class="ghost small danger sc-del" data-tip="Remove this score">Delete</button></div></details>`; };
+  return `<div class="muted" style="font-size:13px;margin:8px 0">Sends its name${x.description ? " and description" : ""} with the ${MEDIA_KINDS[kind][0]} to a scorer, and keeps what it says. You can give your own score too, as often as you like.${x.description ? "" : " <b>Add a description in Details first</b> for a fairer score."}</div>
+    ${past.length ? `<div class="sc-total"><b>Accuracy: ${v == null ? "unscored" : `${esc(String(v))} of 100`}</b> <span class="muted">${v == null ? "no score that counts" : `the average of ${counted} score${counted === 1 ? "" : "s"}`}</span></div><div class="sc-past">${past.map(row).join("")}</div>` : ""}
+    <div class="sc-mine"><label>Your score <span class="muted" style="font-weight:400">0 to 100, how well it matches its name and description</span></label>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><input type="number" class="sc-mine-n" min="0" max="100" step="1" placeholder="e.g. 85" style="width:90px" data-nodirty aria-label="Your score, 0 to 100"><input type="text" class="sc-mine-note grow" maxlength="2000" placeholder="A note (optional): why" data-nodirty aria-label="A note about your score"><button type="button" class="small sc-mine-go">Keep your score</button></div></div>
     ${list.length ? `<label>Score with <span class="muted" style="font-weight:400">scorers for ${what}s</span></label><select class="sc-via"><option value="">Choose a scorer…</option>${connOptions(list)}</select>
       <div class="sc-about"></div>
-      <div class="sc-site" hidden><div class="row" style="gap:8px;margin-top:8px"><button type="button" class="ghost small sc-open">Copy name &amp; description, open it ↗</button></div>
+      <div class="sc-site" hidden><div class="row" style="gap:8px;margin-top:8px"><button type="button" class="ghost small sc-site-open">Copy name &amp; description, open it ↗</button></div>
         <label>What it said</label><textarea class="sc-out-in" rows="3" placeholder="Paste its score or answer, e.g. 0.82"></textarea></div>
       <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="sc-go" disabled>Score it</button><span class="muted sc-note" style="font-size:12px"></span></div>`
     : `<div class="empty">No scorers for ${what}s yet: see <a href="/connections/${kind === "images" ? "image" : kind === "audio" ? "audio" : "video"}/scoring">Connections → ${kind === "images" ? "Image" : kind === "audio" ? "Audio" : "Video"} based → Scoring</a>.</div>`}`;
 }
 function wireScorePanel(box, kind, x) {
+  const again = async (accuracy) => {
+    await refresh(true).catch(() => {});
+    const fresh = { ...(mediaOf(kind, x.id) || x), accuracy };
+    box.innerHTML = scorePanel(kind, fresh);
+    wireScorePanel(box, kind, fresh);
+  };
+  $$(".sc-row", box).forEach((r) => {
+    const key = r.dataset.sc, s = (x.accuracy || []).find((e) => (e.id || e.at) === key);
+    $(".sc-invalid-btn", r).onclick = () => call("POST", `${kind}/${x.id}/score/${encodeURIComponent(key)}`, { invalid: !s?.invalid }).then((d) => again(d.accuracy || [])).catch((e) => showError(e.message));
+    $(".sc-del", r).onclick = () => { if (confirm("Delete this score? Leave out keeps it without counting it.")) call("DELETE", `${kind}/${x.id}/score/${encodeURIComponent(key)}`).then((d) => again(d.accuracy || [])).catch((e) => showError(e.message)); };
+  });
+  $(".sc-mine-go", box).onclick = () => {
+    const raw = $(".sc-mine-n", box).value.trim(), n = Number(raw);
+    if (raw === "" || !(n >= 0 && n <= 100)) return toast("Your score is a number from 0 to 100");
+    call("POST", `${kind}/${x.id}/score`, { via: "user", score: n, note: $(".sc-mine-note", box).value.trim() })
+      .then((d) => { toast(`Your score kept: ${n}`); return again(d.accuracy || []); }).catch((e) => showError(e.message));
+  };
   const via = $(".sc-via", box);
   if (!via) return;
   const go = $(".sc-go", box), note = $(".sc-note", box), text = `${x.name}${x.description ? ". " + x.description : ""}`;
   via.onchange = () => { const s = siteOf(via.value); $(".sc-site", box).hidden = !s || !!s.local; go.disabled = !s; go.textContent = s?.local ? "Score it now" : "Keep this score"; $(".sc-about", box).innerHTML = s ? connInfo(s.id) : ""; };
-  $(".sc-open", box).onclick = () => { copyText(text); window.open(siteOf(via.value)?.url, "_blank", "noopener"); toast("Name and description copied: upload the file there and paste it"); };
+  $(".sc-site-open", box).onclick = () => { copyText(text); const u = siteOf(via.value)?.url || ""; if (/^https?:\/\//i.test(u)) window.open(u, "_blank", "noopener"); toast("Name and description copied: upload the file there and paste it"); };
   go.onclick = async () => {
     const s = siteOf(via.value);
     if (!s.local && !$(".sc-out-in", box).value.trim()) return toast("Paste what it said first");
@@ -127,8 +152,6 @@ function wireScorePanel(box, kind, x) {
     if (!d) return;
     note.textContent = "";
     toast(`Score kept${d.score.score != null ? `: ${+Number(d.score.score).toFixed(3)}` : ""}`);
-    const fresh = mediaOf(kind, x.id) || { ...x, accuracy: d.accuracy };
-    box.innerHTML = scorePanel(kind, { ...fresh, accuracy: d.accuracy });
-    wireScorePanel(box, kind, { ...fresh, accuracy: d.accuracy });
+    await again(d.accuracy);
   };
 }

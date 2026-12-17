@@ -48,6 +48,21 @@ final class AutopilotCatalog {
         ok(path, J.obj("state", "failed", "report", J.obj("failed", J.arr("no page in the test"))));
     }
 
+    /** (2026-12-17, owner) With "Use accuracy scores when picking Catalog items" on, each hit says use, review or (left out) create. */
+    private static void accuracyAdvice(String cid) {
+        check(Http.call("POST", Ap.SETTINGS, J.obj("catalog_accuracy", J.obj("use_at", 20, "review_at", 40))).status() == 400, "review above use");
+        check(Http.call("POST", Ap.SETTINGS, J.obj("catalog_accuracy", J.obj("formula", "avg +"))).status() == 400, "a formula that doesn't read");
+        ok(Ap.SETTINGS, J.obj("catalog_accuracy", J.obj("on", true, "use_at", 1, "review_at", 0.5)));
+        Ap.local(Ap.use("search_catalog", J.obj("query", "zebra", "kind", "images")), Ap.say("Seen."));
+        String d = Ap.lastOf(Ap.message(cid, "find the zebra"), "search_catalog").str("detail");
+        check(d.contains("\"advice\"") && d.contains("use") && d.contains("Scored zebra"), Support.head(d, 400));
+        ok(Ap.SETTINGS, J.obj("catalog_accuracy", J.obj("use_at", 100, "review_at", 99.9)));
+        Ap.local(Ap.use("search_catalog", J.obj("query", "zebra", "kind", "images")), Ap.say("Seen."));
+        d = Ap.lastOf(Ap.message(cid, "find the zebra again"), "search_catalog").str("detail");
+        check(!d.contains("Scored zebra") && d.contains("left out"), Support.head(d, 400));
+        ok(Ap.SETTINGS, J.obj("catalog_accuracy", J.obj("on", false)));
+    }
+
     /** Accuracy scores: seen in a search, listed per item; making one is "Ask me" (Models on this Mac). */
     private static void scores(String cid) {
         String scorer = Ap.state().get("sites").find(s -> s.opt("kind").is("scoring") && s.has("media") && s.get("media").contains("image")).str("id");
@@ -70,6 +85,7 @@ final class AutopilotCatalog {
             String d = Ap.lastOf(c, tool).str("detail");
             check(d.contains("31.4"), tool, Support.head(d, 300));
         }
+        accuracyAdvice(cid);
         Api.delete("/api/images/" + id);
     }
 

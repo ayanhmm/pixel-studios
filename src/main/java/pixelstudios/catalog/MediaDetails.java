@@ -2,6 +2,7 @@ package pixelstudios.catalog;
 
 import java.util.function.Consumer;
 import pixelstudios.util.Keys;
+import pixelstudios.catalog.api.CatalogKeys;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.store.Bin;
 import pixelstudios.store.StoreFiles;
@@ -37,11 +38,13 @@ public final class MediaDetails {
         if (body.containsKey(Keys.DESCRIPTION) && U.str(body, Keys.DESCRIPTION).length() > 2000) return "A description is at most 2000 characters.";
         if (body.containsKey(Keys.SOURCE) && U.str(body, Keys.SOURCE).length() > 120) return "source is at most 120 characters.";
         if (body.containsKey(Keys.ALIASES) && aliases(body.get(Keys.ALIASES)) == null) return "At most 30 aliases, each at most 100 characters.";
+        if (body.containsKey(CatalogKeys.SOURCES) && Sources.parse(body.get(CatalogKeys.SOURCES)) == null) return Sources.ERROR;
         return null;
     }
 
     static void applyDetails(Map<String, Object> e, Map<String, Object> body) {
         if (body.containsKey(Keys.DESCRIPTION)) { String d = U.str(body, Keys.DESCRIPTION).strip(); if (d.isEmpty()) e.remove(Keys.DESCRIPTION); else e.put(Keys.DESCRIPTION, d); }
+        Sources.apply(e, body);   // (2026-12-17) source tags; before the one source, which an older page may change
         if (body.containsKey(Keys.SOURCE) && !U.str(body, Keys.SOURCE).isBlank()) e.put(Keys.SOURCE, U.str(body, Keys.SOURCE).strip());
         if (body.containsKey(Keys.ALIASES)) { List<Object> a = aliases(body.get(Keys.ALIASES)); if (a == null || a.isEmpty()) e.remove(Keys.ALIASES); else e.put(Keys.ALIASES, a); }
     }

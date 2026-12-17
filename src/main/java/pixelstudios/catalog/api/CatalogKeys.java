@@ -17,4 +17,7 @@ public final class CatalogKeys {
     public static final String SUGGESTIONS = "suggestions", TRIGGER = "trigger", TRIGGERS = "triggers";
     // (2026-12-13) one search of the Catalog: by meaning or by words, and a match close enough to use as it is
     public static final String CLOSE = "close", LIMIT = "limit", MEANING = "meaning", WORDS = "words";
+    // (2026-12-17) accuracy filtering (a minimum, a formula, unscored items), scores that are left out, source tags
+    public static final String ACCURACY_SCORE = "accuracy_score", FORMULA = "formula", INVALID = "invalid", MIN_ACCURACY = "min_accuracy";
+    public static final String NOTE = "note", SOURCES = "sources", UNSCORED = "unscored", VARIANT = "variant";
 }

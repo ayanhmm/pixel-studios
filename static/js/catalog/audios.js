@@ -9,16 +9,16 @@ const audKind = (a) => a.kind === "voice" ? ["🎙", "Voiceover"] : a.kind === "
 const isSceneVoice = (a) => a.kind === "voice" && (!!a.reel || / · scene \d+ voice$/.test(a.name || ""));
 const sceneVoiceVideo = (a) => (a.reel && reelOf(a.reel)?.title) || String(a.name || "").replace(/ · scene \d+ voice$/, "") || "Other";
 const AUD_AUTO = ["music", "sound effect", "voiceover", "scene voice", "openverse", "needs credit"];
-const audTagsOf = (a) => [audKind(a)[1].toLowerCase(), ...(isSceneVoice(a) ? ["scene voice"] : []), ...(a.source === "openverse" ? ["openverse"] : []),
+const audTagsOf = (a) => [audKind(a)[1].toLowerCase(), ...(isSceneVoice(a) ? ["scene voice"] : []), ...srcTagsOf(a),
   ...(a.license && !["cc0", "pdm"].includes(a.license) ? ["needs credit"] : []), ...(a.tags || [])];
 let SHOW_HIDDEN_AUD = false, SHOW_HIDDEN_VID = false;   // Catalog → Audios / Videos: also the hidden ones
 function audioLibrary() {
-  const atab = mTab("audio"), every = (S.audio || []).filter((x) => inMTab("audio", atab, x)), hiddenN = every.filter((a) => a.hidden).length, everything = SHOW_HIDDEN_AUD ? every : every.filter((a) => !a.hidden), tf = tagFilter("aud", everything, audTagsOf);
+  const atab = mTab("audio"), every = (S.audio || []).filter((x) => inMTab("audio", atab, x)), hiddenN = every.filter((a) => a.hidden).length, everything = SHOW_HIDDEN_AUD ? every : every.filter((a) => !a.hidden), tf = tagFilter("aud", everything, audTagsOf), af = accFilter("aud", tf.list);
   const sort = AUD_SORTS[prefs.audsort] ? prefs.audsort : "newest";
-  const list = byMeaning("aud", tf.list) || tf.list.filter((a) => matches("aud", [mediaText(a), a.note, a.license, ...audTagsOf(a), isSceneVoice(a) ? sceneVoiceVideo(a) : ""].join(" "))).sort(AUD_SORTS[sort][1]);   // by meaning: closest first
+  const list = byMeaning("aud", af.list) || af.list.filter((a) => matches("aud", [mediaText(a), a.note, a.license, ...audTagsOf(a), isSceneVoice(a) ? sceneVoiceVideo(a) : ""].join(" "))).sort(AUD_SORTS[sort][1]);   // by meaning: closest first
   const card = (a) => { const [ic, kn] = audKind(a); return `<div class="au-card" data-aud="${esc(a.id)}">
       <div class="au-top"><button type="button" class="au-play" data-tip="Play" aria-label="Play">▶</button>
-        <div class="grow" style="min-width:0"><div class="au-title" data-tip="${esc(a.name)}">${esc(a.name)}${a.hidden ? ` <span class="badge im-hid">hidden</span>` : ""}${meaningBadge("aud", a.id)}</div><div class="muted au-sub">${ic} ${kn} · ${secs(a.duration)} s</div></div></div>
+        <div class="grow" style="min-width:0"><div class="au-title" data-tip="${esc(a.name)}">${esc(a.name)}${a.hidden ? ` <span class="badge im-hid">hidden</span>` : ""}${meaningBadge("aud", a.id)}</div><div class="muted au-sub">${ic} ${kn} · ${secs(a.duration)} s ${accBadge(af.valOf(a))}</div></div></div>
       ${(a.tags || []).length ? `<div class="au-tags">${a.tags.map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>` : ""}
       <div class="au-bar"><i></i></div>
       ${a.license ? `<div class="au-lic"><a class="badge ${a.license_warning ? "waiting" : "ready"}" href="${safeHref(a.license_url || "#")}" target="_blank" rel="noopener" data-tip="${esc(a.license_warning || (a.license === "by" ? "Fine for monetised videos; credit the creator" : "Fine for monetised videos, no credit needed"))}">${esc(licenceCode(a))}</a>
@@ -32,7 +32,7 @@ function audioLibrary() {
     <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden sounds"><input type="checkbox" id="au-hidden" ${SHOW_HIDDEN_AUD ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label>${searchBox("aud", "Search names, descriptions, aliases, tags…")}${meaningToggle("aud")}
       <select class="au-sort" aria-label="Sort" style="width:auto">${Object.entries(AUD_SORTS).map(([k, [l]]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${l}</option>`).join("")}</select></div>
     <span class="muted" id="au-note" style="font-size:12px"></span>${meaningNote("aud")}
-    ${tf.html}
+    ${tf.html}${af.html}
     ${everything.length ? `<div data-pg-anchor="aud"></div>${bar}<div class="card-grid au-grid">${pg.items.map(card).join("") || emptyBox()}</div>${bar}`
       : `<div class="empty">No audio yet. Press ＋ to add music you may use or a voiceover, or find free ones in Online libraries.</div>`}</div>`;
 }
@@ -43,11 +43,11 @@ const audUrl = (a) => "/" + String(a.url).replace(/^\//, "").split("/").map(enco
 // id is already playing. o: btn (shows ⏸ or o.icon while playing, ▶ otherwise), group (buttons set back to ▶ first),
 // volume (0–100), drop (stopping lets go instead of pausing), tag (for listenStop), fail (the toast), and hooks
 // play(), stop(ended), time(audio).
-const LISTEN = { audio: null, id: "", tag: "", off: null };
+const LISTEN = { audio: null, id: "", tag: "", off: null, inModal: false };   // inModal: played from a pop-up (closing it stops it)
 function listenStop(tag) {
   if (tag && LISTEN.tag !== tag) return;
   const { audio, off } = LISTEN;
-  Object.assign(LISTEN, { audio: null, id: "", tag: "", off: null });
+  Object.assign(LISTEN, { audio: null, id: "", tag: "", off: null, inModal: false });
   dropMedia(audio); off?.(false);   // let go, so only the one being played is ever loaded
 }
 function playToggle(id, url, o = {}) {
@@ -55,18 +55,19 @@ function playToggle(id, url, o = {}) {
   listenStop();
   const au = new Audio(url), b = o.btn;
   const off = (ended) => { if (b) b.textContent = "▶"; o.stop?.(ended); };
-  Object.assign(LISTEN, { audio: au, id, tag: o.tag || "", off });
+  Object.assign(LISTEN, { audio: au, id, tag: o.tag || "", off, inModal: !!b?.closest?.("#modal") });
   if (o.volume != null) au.volume = Math.min(1, o.volume / 100);
   if (o.time) au.ontimeupdate = () => o.time(au);
   au.onplay = () => { (o.group || []).forEach((x) => { x.textContent = "▶"; }); if (b) b.textContent = o.icon || "⏸"; o.play?.(); };
   au.onpause = () => { if (LISTEN.audio === au) off(false); };
-  au.onended = () => { if (LISTEN.audio !== au) return; Object.assign(LISTEN, { audio: null, id: "", tag: "", off: null }); off(true); dropMedia(au); };
+  au.onended = () => { if (LISTEN.audio !== au) return; Object.assign(LISTEN, { audio: null, id: "", tag: "", off: null, inModal: false }); off(true); dropMedia(au); };
   au.play().catch(() => toast(o.fail || "Couldn't play it"));
   return au;
 }
 function wireAudioLibrary() {
   const again = () => { listenStop(); delete PG.aud; render(); };   // a new tag, search or order starts at page 1
   wireTagFilter("aud", again);
+  wireAccFilter("aud", again);
   wireSearch("aud", again);
   wireMeaning("aud", again);
   $("#au-hidden")?.addEventListener("change", (e) => { SHOW_HIDDEN_AUD = e.target.checked; again(); });

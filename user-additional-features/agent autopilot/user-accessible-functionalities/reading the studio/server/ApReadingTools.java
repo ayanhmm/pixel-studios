@@ -32,11 +32,11 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
         new ApTools.Tool("studio_overview", "reading", "The studio now: each project (id, name, topic, its site, voices) and its videos (id, title, stage, scene count), and how much is in the Catalog. Start here.", ApTools.schema()),
         new ApTools.Tool("open_video", "reading", "One video as its whole video document (the JSON the importer takes). Long: pass part to read the rest.", ApTools.schema("video_id", "string", "The video's id", true, "part", "integer", "Which part of a long answer (1, 2…)", false)),
         new ApTools.Tool("open_project", "reading", "One project's settings, voices, images (cards), videos, and its own instructions and creation style (project_instructions: follow them for this project; where they differ from the owner's general instructions, the project's win).", ApTools.schema("project_id", "string", "The project's id", true)),
-        new ApTools.Tool("search_catalog", "reading", "Search the Catalog (images: characters, places, things, with variants; audio; videos) by words and/or tags, best match first. Do this before drawing, generating or saving anything new: search by the thing's name and by its kind of tags (catalog_tags lists every tag), and look at a found picture (look_at_picture) before you rely on it matching what was asked; when the owner asks for a new one, make it. Words match whole words (plurals too) in names, tags, descriptions, aliases and variants; tags must all match. With search by meaning on (and match not all), plain descriptions work too (\"a sound of rain on a roof\"): the closest come first (match: 0 to 1) and close matches are marked: use a close one rather than make a near copy.", ApTools.schema("query", "string", "Words to look for (optional when tags are given)", false, "tags", "array", "Tags the item must all have (whole tags, for example [\"character\", \"rigged\"]); catalog_tags lists them", false, "match", "string", "any (default: an item matching any word counts, best first) or all (every word must match)", false, "kind", "string", "images, audio or videos (all when left out)", false, "video_id", "string", "A video: each picture then says whether it is a card of that video or its project, with the card id a scene's images take", false)),
+        new ApTools.Tool("search_catalog", "reading", "Search the Catalog (images: characters, places, things, with variants; audio; videos) by words and/or tags, best match first. Do this before drawing, generating or saving anything new: search by the thing's name and by its kind of tags (catalog_tags lists every tag), and look at a found picture (look_at_picture) before you rely on it matching what was asked; when the owner asks for a new one, make it. Words match whole words (plurals too) in names, tags, descriptions, aliases and variants; tags must all match. Each hit gives its accuracy_score (0 to 100, how well the file matches its words; none = unscored), its source tags, and its variants with their details (variant: the one matching your words best); when the owner turned accuracy on, each hit also has advice: use, review (look at it first) or create. With search by meaning on (and match not all), plain descriptions work too (\"a sound of rain on a roof\"): the closest come first (match: 0 to 1) and close matches are marked: use a close one rather than make a near copy.", ApTools.schema("query", "string", "Words to look for (optional when tags are given)", false, "tags", "array", "Tags the item must all have (whole tags, for example [\"character\", \"rigged\"]); catalog_tags lists them", false, "match", "string", "any (default: an item matching any word counts, best first) or all (every word must match)", false, "kind", "string", "images, audio or videos (all when left out)", false, "video_id", "string", "A video: each picture then says whether it is a card of that video or its project, with the card id a scene's images take", false, "min_accuracy", "number", "Only items scored at least this (0 to 100); unscored items still come", false, "formula", "string", "How an item's accuracy is worked out (default: the average of its scores), e.g. min, latest, user, by(\"Scorer name\"), either(user, avg)", false)),
         new ApTools.Tool("search_studio", "reading", "Search everything in the studio in one go instead of reading whole lists: Catalog pictures, sounds and videos, projects, videos (titles, scripts, narration), movements, poses, movable aspects, templates, blocks, the owner's instructions, creation styles, guides, and add-ons' things such as the drawing desk's ready-made shapes (sources lists them all). Sources the owner put in the semantic index are searched by meaning (closest first, close matches marked: use one rather than make a near copy), the rest by words. Each result has its source, id and name; open it with that kind's own tool (open_video, open_project, read_guide…) or use it by id.", ApTools.schema("query", "string", "What you're looking for, in plain words (\"a calm sea at night\", \"how to write a hook\")", true, "sources", "array", "Which sources to search, by id (for example [\"guides\", \"instructions\"]); all when left out. sources_list: true lists them", false, "tags", "array", "Tags each item must have (whole tags)", false, "by", "string", "meaning or words (left out: meaning where the index has it)", false, "limit", "integer", "How many results, 1 to 50 (default 20)", false, "sources_list", "boolean", "true: list the sources (id, what's in it, whether it's searched by meaning) and search nothing", false)),
         new ApTools.Tool("catalog_tags", "reading", "Every tag used in the Catalog with how many items have it (images, audio or videos), most used first: pick tags here for search_catalog.", ApTools.schema("kind", "string", "images, audio or videos (all when left out)", false)),
         new ApTools.Tool("list_scorers", "reading", "The scorers that can give a Catalog item an accuracy score (how well the file matches its words): models on this Mac (score_catalog_item runs them) and scoring websites (the owner runs those and gives you their answer).", ApTools.schema()),
-        new ApTools.Tool("accuracy_scores", "reading", "All the accuracy scores kept for one Catalog item (newest first, at most 10): who scored it, when, the score and the scorer's answer.", ApTools.schema("kind", "string", "images, audio or videos", true, "id", "string", "The item's id", true)),
+        new ApTools.Tool("accuracy_scores", "reading", "All the accuracy scores kept for one Catalog item (newest first, at most 20; the owner's own are by \"Your score\"; left-out ones are marked invalid): who scored it, when, the score and the scorer's answer.", ApTools.schema("kind", "string", "images, audio or videos", true, "id", "string", "The item's id", true)),
         new ApTools.Tool("studio_resources", "reading", "Everything a video can use, in short lines: templates and blocks, a project's voice cards and cards, voice emotions, movements, movable aspects, Catalog pictures (3D, rigged, variants), sounds and music, background videos, watermarks, generators, models on this Mac. The writing model gets the same list.", ApTools.schema("project_id", "string", "A project, for its voice cards and cards (optional)", false, "part", "integer", "Which part of a long answer", false)),
         new ApTools.Tool("build_status", "reading", "How a video's build is going or went.", ApTools.schema("video_id", "string", "The video's id", true)),
         new ApTools.Tool("wait_for_page_jobs", "reading", "Wait (up to 5 minutes) for this chat's page jobs (a build, a 3D character being saved) to finish, and get what each made: a saved 3D character's picture id, to look at.", ApTools.schema()));
@@ -72,7 +72,13 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
                 yield r.status() == 200 ? ApTools.Out.ok(ApTools.part((cards.isEmpty() ? "" : cards + "\n\n") + ApTools.json(r.body()), a)) : ApTools.Out.err(ApTools.bad(r));
             }
             case "open_project" -> openProject(U.str(a, Keys.PROJECT_ID));
-            case "search_catalog" -> search(U.str(a, Keys.QUERY), U.str(a, Keys.KIND), tagList(a.get(Keys.TAGS)), U.str(a, AutopilotKeys.MATCH), U.str(a, Keys.VIDEO_ID).strip());
+            case "search_catalog" -> {
+                String formula = U.str(a, "formula").strip(), bad = pixelstudios.catalog.Accuracy.check(formula);   // (2026-12-17) accuracy filtering
+                if (bad != null) yield ApTools.Out.err(bad);
+                Double min;
+                try { min = pixelstudios.catalog.Accuracy.min(a.get("min_accuracy")); } catch (IllegalArgumentException e) { yield ApTools.Out.err(e.getMessage()); }
+                yield search(U.str(a, Keys.QUERY), U.str(a, Keys.KIND), tagList(a.get(Keys.TAGS)), U.str(a, AutopilotKeys.MATCH), U.str(a, Keys.VIDEO_ID).strip(), min, formula);
+            }
             case "search_studio" -> ApStudioSearch.run(a);
             case "catalog_tags" -> tags(U.str(a, Keys.KIND));
             case "build_status" -> {
@@ -84,7 +90,7 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
     }
 
     private static Map<String, Object> brief(Map<String, Object> e) {
-        return U.clean(U.obj(Keys.SCORE, e.get(Keys.SCORE), Keys.SCALE, e.get(Keys.SCALE), Keys.BY, U.str(e, Keys.BY_NAME), Keys.AT, U.str(e, Keys.AT)));
+        return U.clean(U.obj(Keys.SCORE, e.get(Keys.SCORE), Keys.SCALE, e.get(Keys.SCALE), Keys.BY, U.str(e, Keys.BY_NAME), Keys.AT, U.str(e, Keys.AT), "invalid", U.truthy(e, "invalid") ? true : null));
     }
 
     private static ApTools.Out scores(String kind, String id) throws IOException {
@@ -178,7 +184,9 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
 
     /** (2026-12-09, found testing: "hanuman bheem bhima" found nothing, so the model searched ten times) any word counts, best
      *  first; (2026-12-12) whole words with plurals, tags (all must match), match all, variants' tags and descriptions. */
-    private static ApTools.Out search(String query, String kind, List<String> tags, String match, String videoId) throws IOException {
+    private static ApTools.Out search(String query, String kind, List<String> tags, String match, String videoId, Double min, String formula) throws IOException {
+        ApAccuracyAdvice.Choice choice = ApAccuracyAdvice.Choice.load();
+        long low = 0;
         List<String> words = ApCatalogMatch.words(query);
         if (words.isEmpty() && tags.isEmpty()) return ApTools.Out.err("Give words (query), tags, or both. catalog_tags lists the tags.");
         boolean all = "all".equals(match);
@@ -201,6 +209,10 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
                 ranked.sort((p, q) -> ApCatalogMatch.score(q, words) - ApCatalogMatch.score(p, words));
             }
             for (Map<String, Object> x : ranked) {
+                Double acc = ApAccuracyAdvice.value(x, formula, choice);   // (2026-12-17, owner) accuracy: a minimum, and the owner's use / review / create
+                if (min != null && acc != null && acc < min) continue;
+                String advice = ApAccuracyAdvice.advice(acc, choice);
+                if (choice.on() && advice.equals("create")) { low++; continue; }
                 // (2026-12-09, found testing) the movable parts themselves (what movements can move), 3D models marked; no empty fields
                 Map<String, Object> h = new java.util.LinkedHashMap<>(U.obj(Keys.ID, U.str(x, Keys.ID), Keys.NAME, U.str(x, Keys.NAME)));
                 if (meaning != null) ApMeaningSearch.mark(h, meaning.get(k));
@@ -211,9 +223,24 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
                 if (k.equals("images") && ApDocFixes.icon(x)) h.put(Keys.ICON, "emoji-like: the owner doesn't want these in videos");
                 if (x.get(Keys.DURATION) != null) h.put(Keys.DURATION, x.get(Keys.DURATION));
                 if (!U.maps(x.get(Keys.ACCURACY)).isEmpty()) h.put(Keys.ACCURACY, brief(U.maps(x.get(Keys.ACCURACY)).get(0)));   // (2026-12-10, owner) its latest score
+                if (acc != null) h.put("accuracy_score", acc);
+                if (choice.on()) h.put(AutopilotKeys.ADVICE, advice);
+                if (!U.list(x.get("sources")).isEmpty()) h.put("sources", x.get("sources"));
+                // (2026-12-17, owner) variants with their details, and the one the words match best
                 List<Object> vs = new ArrayList<>();
-                for (Map<String, Object> v : U.maps(x.get(Keys.VARIANTS))) vs.add(U.str(v, Keys.NAME));
+                String bestVariant = "";
+                int bestHits = 0;
+                for (Map<String, Object> v : U.maps(x.get(Keys.VARIANTS))) {
+                    Map<String, Object> vo = new LinkedHashMap<>(U.obj(Keys.ID, U.str(v, Keys.ID), Keys.NAME, U.str(v, Keys.NAME)));
+                    if (!U.str(v, Keys.DESCRIPTION).isBlank()) vo.put(Keys.DESCRIPTION, U.cut(U.str(v, Keys.DESCRIPTION), 160));
+                    if (!U.list(v.get(Keys.TAGS)).isEmpty()) vo.put(Keys.TAGS, v.get(Keys.TAGS));
+                    vs.add(vo);
+                    String vt = (U.str(v, Keys.NAME) + " " + U.str(v, Keys.DESCRIPTION) + " " + U.list(v.get(Keys.TAGS))).toLowerCase(java.util.Locale.ROOT);
+                    int n = (int) words.stream().filter(vt::contains).count();
+                    if (n > bestHits) { bestHits = n; bestVariant = U.str(v, Keys.NAME); }
+                }
                 if (!vs.isEmpty()) h.put(Keys.VARIANTS, vs);
+                if (!bestVariant.isEmpty()) h.put("variant", bestVariant);
                 if (k.equals("images")) {   // (2026-12-15) the card id a scene's images take, or how to make it a card
                     List<String> cards = ApCardIds.cardsOf(U.str(x, Keys.ID), U.str(x, Keys.NAME), videoId);
                     if (!cards.isEmpty()) h.put("card", cards);
@@ -225,12 +252,15 @@ public final class ApReadingTools implements AddOns.Server, ApTools.Part {
             out.put(k, hits);
             if (ranked.size() > hits.size()) out.put(k + "_more", (long) (ranked.size() - hits.size()) + " more match: add words or tags to narrow it");
         }
+        String head = (meaning != null ? ApMeaningSearch.header(out) : "") + (choice.on() ? ApAccuracyAdvice.header(choice) : "")
+                + (low > 0 ? low + " more matched but scored below " + (long) choice.review() + ": make a new one if nothing here fits.\n" : "");
         // (2026-12-09, found testing: a model searched the Catalog for a project's name five times, getting {} each time)
+        if (low > 0 && out.values().stream().filter(v -> v instanceof List<?>).allMatch(v -> U.list(v).isEmpty())) return ApTools.Out.ok(head + "Nothing that matches scored well enough to use: make a new one.");
         if (out.values().stream().allMatch(v -> U.list(v).isEmpty()))
             return ApTools.Out.ok("Nothing in the Catalog matches “" + query + "”" + (tags.isEmpty() ? "" : " tagged " + tags) + (kind.isBlank() ? "" : " (" + kind + ")")
                     + (tags.isEmpty() ? "" : ". Tags must match whole tags: catalog_tags lists them; try fewer tags")
                     + ". The Catalog holds pictures, sounds and videos only: projects and their videos are in studio_overview and open_project. Try other words, or make it new.");
-        return ApTools.Out.ok((meaning != null ? ApMeaningSearch.header(out) : "") + ApTools.part(ApTools.json(out), Map.of()));
+        return ApTools.Out.ok(head + ApTools.part(ApTools.json(out), Map.of()));
     }
 
     /** (2026-12-12) every tag in the Catalog with its count, most used first. */

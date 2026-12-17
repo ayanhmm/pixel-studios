@@ -45,8 +45,11 @@ function xbItemHtml(r, c, items, k) {
     </div>
     <div class="ss-grid xb-form" style="margin-top:8px">${b ? b.form(it.data || {}, r) : `<div class="muted">This block's folder isn't on this Mac: it is kept as it is. ${ADDON_ASK}</div>`}</div></div>`;
 }
-function xbSceneDialog(r, c, i) {
+// add: a block to add as it opens (Catalog → Explainer blocks' ＋ Add to a scene…), when the scene has room for it.
+function xbSceneDialog(r, c, i, add = null) {
   const ui = XB_UI[c.id] = { items: JSON.parse(JSON.stringify(xbOf(r, c))) };
+  const added = !!add && ui.items.length < XB_MAX;
+  if (added) ui.items.push(add);
   const readAll = () => { $$(".xb-item").forEach((el) => {
     const k = Number(el.dataset.k), it = ui.items[k], b = xbBlock(it.block), q = (s) => $(s, el), len = q(".xb-len").value;
     it.when = q(".xb-when").value; it.offset = Number(q(".xb-off").value) || 0; if (len) it.length = Number(len); else delete it.length;
@@ -84,28 +87,7 @@ function xbSceneDialog(r, c, i) {
     play();
   };
   draw();
+  if (added) MODAL.dirty = true;   // (the added block is a change to save)
+  else if (add) toast(`This scene already has ${XB_MAX} blocks: take one out to add another`);
 }
-
-// ---- Catalog → Templates → Explainer blocks: each block with a short sample that plays while the pointer is on it (or
-// once tapped), and where it is set. Nothing here is saved.
-function xbCatalog(main) {
-  const story = tplOf("story-card"), list = XB_BLOCKS;
-  main.innerHTML = `${catalogNav("explainers")}${tplSubNav("explainers")}
-    <div class="card"><div class="row" style="gap:6px"><h2>Explainer blocks</h2>${help("Blocks from the explainer blocks add-on. Point at a card to see it. To use one, open a video, pick a scene made from a template, and press 📊 Explainer blocks… in its Scene tab: up to 3 blocks per scene, each coming in at a moment of the scene (its start, a word).")}</div>
-      <div class="muted" style="font-size:13px;margin-top:4px">${list.length} block${list.length === 1 ? "" : "s"}. Each is set per scene with 📊 Explainer blocks….</div></div>
-    <div class="xb-grid">${list.map((b) => `<button type="button" class="xb-card" data-xb="${xbE(b.id)}" aria-label="Play ${xbE(b.name)}"><div class="tp-stage xb-cstage">${b.sample ? "" : `<div class="muted" style="padding:12px;font-size:12px">Made on this Mac with Manim: see the guide's Manim clips steps.</div>`}</div><span class="xb-name">${xbE(b.icon)} ${xbE(b.name)}</span><span class="muted" style="font-size:12px;text-align:left">${xbE(xbList().find((x) => x.id === b.id)?.what || "")}</span></button>`).join("")}</div>`;
-  if (!story) return;
-  const slots = story.slots;
-  const play = (card) => {
-    const b = xbBlock(card.dataset.xb); if (!b?.sample) return;
-    const settings = { ...(story.settings || {}), big_text: { ...(story.settings?.big_text || {}) }, explainers: [{ block: b.id, place: { x: 50, y: 50, w: 88 }, look: { theme: "dark" }, data: b.sample }] };
-    tplPreview($(".xb-cstage", card), slots, settings, true, { place: SAMPLE.place, chars: [], things: [], text: "", narration: "" }, 7);
-    card.classList.add("on");
-  };
-  const stop = (card) => { const st = $(".xb-cstage", card); st._stop?.(); if (xbBlock(card.dataset.xb)?.sample) st.innerHTML = ""; card.classList.remove("on"); };
-  $$(".xb-card").forEach((c) => {
-    c.addEventListener("mouseenter", () => play(c));
-    c.addEventListener("mouseleave", () => stop(c));
-    c.addEventListener("click", () => (c.classList.contains("on") ? stop(c) : play(c)));
-  });
-}
+// (Catalog → Templates → Explainer blocks: catalog-tab.js)

@@ -19,6 +19,10 @@ import java.util.Map;
  * AI agents → Semantic index); by words otherwise (every word must be there, "-word" or "not word" must not), with a
  * note saying why. What an item is read as ({@link #text}) starts with what kind of thing it is, so "rain" finds the
  * sound effect before a picture of rain when the words say "sound of rain".
+ *
+ * <p>(2026-12-17, owner) A {@link Filter} keeps only items whose accuracy ({@link Accuracy}) is at least a minimum, and
+ * that have the wanted source tags ({@link Sources}). A picture's variants are part of what it reads as, and each result
+ * carries its accuracy, its source tags, its variants and the variant that matches the words best.</p>
  */
 public final class CatalogSearch {
     private CatalogSearch() {}
@@ -28,8 +32,16 @@ public final class CatalogSearch {
     /** Most results one search gives. */
     public static final int MOST = 50;
 
-    /** One item as a search reads it: its list, what kind of thing it is, its name, the text read, its own tags. */
-    public record Item(String id, String kind, String type, String name, String text, List<String> tags) {}
+    /** One item as a search reads it: its list, what kind of thing it is, its name, the text read, its own tags, and
+     *  (2026-12-17) a copy of it, for filtering and for its variants. */
+    public record Item(String id, String kind, String type, String name, String text, List<String> tags, Map<String, Object> item) {}
+
+    /** (2026-12-17) Which items a search keeps: accuracy at least min (0 to 100; null: any) by the formula (blank: the
+     *  average), unscored items dropped or kept, and every one of these source tags. */
+    public record Filter(Double min, String formula, boolean dropUnscored, List<String> sources) {
+        public static final Filter NONE = new Filter(null, "", false, List.of());
+        boolean keeps(Item it) { return Accuracy.passes(it.item(), min, formula, dropUnscored) && Sources.hasAll(it.item(), sources); }
+    }
 
     /** The items of these lists (all three when empty), hidden ones left out, as they are now. */
     public static List<Item> items(List<String> kinds) {
@@ -40,7 +52,7 @@ public final class CatalogSearch {
                 Map<String, Map<String, Object>> list = switch (k) { case "images" -> Store.IMAGES; case "audio" -> Store.AUDIO; case "videos" -> Store.VIDEOS; default -> Map.of(); };
                 for (Map<String, Object> x : list.values()) {
                     if (U.truthy(x, Keys.HIDDEN)) continue;
-                    out.add(new Item(U.str(x, Keys.ID), k, type(k, x), U.str(x, Keys.NAME), text(k, x), tags(x)));
+                    out.add(new Item(U.str(x, Keys.ID), k, type(k, x), U.str(x, Keys.NAME), text(k, x), tags(x), new LinkedHashMap<>(x)));
                 }
             }
         }
@@ -68,7 +80,21 @@ public final class CatalogSearch {
         if (!also.isEmpty()) b.append(". Also called: ").append(String.join(", ", also));
         List<String> t = tags(x);
         if (!t.isEmpty()) b.append(". Tags: ").append(String.join(", ", t));
+        String v = variantText(x);   // (2026-12-17, owner) its variants are found too
+        if (!v.isEmpty()) b.append(". Variants: ").append(v);
         return b.toString();
+    }
+
+    /** A picture's variants as a search reads them: "name (description; tags)", separated by "; " ("" when none). */
+    public static String variantText(Map<String, Object> x) {
+        List<String> out = new ArrayList<>();
+        for (Map<String, Object> v : Variants.list(x)) {
+            String d = U.str(v, Keys.DESCRIPTION).strip();
+            List<String> vt = tags(v);
+            String more = (d.isEmpty() ? "" : d) + (vt.isEmpty() ? "" : (d.isEmpty() ? "" : "; ") + String.join(", ", vt));
+            out.add(U.str(v, Keys.NAME).strip() + (more.isEmpty() ? "" : " (" + more + ")"));
+        }
+        return String.join("; ", out);
     }
 
     static List<String> tags(Map<String, Object> x) {
@@ -84,8 +110,15 @@ public final class CatalogSearch {
      * close enough to use as it is rather than make a near copy.
      */
     public static Map<String, Object> search(String q, List<String> kinds, List<String> tags, String by, int limit) {
+        return search(q, kinds, tags, by, limit, Filter.NONE);
+    }
+
+    /** A search keeping only what the filter keeps (2026-12-17); its results carry accuracy, sources, variants and variant. */
+    public static Map<String, Object> search(String q, List<String> kinds, List<String> tags, String by, int limit, Filter filter) {
         int most = Math.max(1, Math.min(MOST, limit <= 0 ? 20 : limit));
-        List<Item> items = items(kinds);
+        Filter f = filter == null ? Filter.NONE : filter;
+        List<Item> items = new ArrayList<>();
+        for (Item it : items(kinds)) if (f.keeps(it)) items.add(it);
         Map<String, Object> out = U.obj();
         AddOns.Meaning m = AddOns.meaning();
         if (!by.equals("words") && !q.isBlank()) {
@@ -98,7 +131,7 @@ public final class CatalogSearch {
             else {
                 try {
                     out.put(Keys.BY, CatalogKeys.MEANING);
-                    out.put(Keys.RESULTS, byMeaning(m, q, items, tags, most));
+                    out.put(Keys.RESULTS, more(byMeaning(m, q, items, tags, most), items, q, f));
                     return out;
                 } catch (IOException | RuntimeException e) {
                     note(out, "failed", "Search by meaning didn't answer (" + (e.getMessage() == null ? e.toString() : e.getMessage()) + "). Found by words instead.");
@@ -106,8 +139,39 @@ public final class CatalogSearch {
             }
         }
         out.put(Keys.BY, CatalogKeys.WORDS);
-        out.put(Keys.RESULTS, byWords(q, items, tags, most));
+        out.put(Keys.RESULTS, more(byWords(q, items, tags, most), items, q, f));
         return out;
+    }
+
+    /** (2026-12-17) Each result's accuracy (by the filter's formula), source tags, variants and the variant the words match best. */
+    private static List<Map<String, Object>> more(List<Map<String, Object>> results, List<Item> items, String q, Filter f) {
+        Map<String, Item> by = new LinkedHashMap<>();
+        for (Item it : items) by.put(it.kind() + "/" + it.id(), it);
+        List<String> words = new ArrayList<>();
+        for (String w : q.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+")) if (w.length() > 1) words.add(w);
+        for (Map<String, Object> r : results) {
+            Item it = by.get(U.str(r, Keys.KIND) + "/" + U.str(r, Keys.ID));
+            if (it == null) continue;
+            Double a = Accuracy.value(it.item(), f.formula());
+            if (a != null) r.put(Keys.ACCURACY, a);
+            List<String> src = Sources.of(it.item());
+            if (!src.isEmpty()) r.put(CatalogKeys.SOURCES, src);
+            List<Object> vs = new ArrayList<>();
+            Map<String, Object> best = null;
+            int bestHits = 0;
+            for (Map<String, Object> v : Variants.list(it.item())) {
+                Map<String, Object> vo = U.obj(Keys.ID, U.str(v, Keys.ID), Keys.NAME, U.str(v, Keys.NAME));
+                if (!U.str(v, Keys.DESCRIPTION).isBlank()) vo.put(Keys.DESCRIPTION, U.str(v, Keys.DESCRIPTION));
+                if (!tags(v).isEmpty()) vo.put(Keys.TAGS, tags(v));
+                vs.add(vo);
+                String vt = (U.str(v, Keys.NAME) + " " + U.str(v, Keys.DESCRIPTION) + " " + String.join(" ", tags(v))).toLowerCase(Locale.ROOT);
+                int hits = (int) words.stream().filter(vt::contains).count();
+                if (hits > bestHits) { bestHits = hits; best = vo; }
+            }
+            if (!vs.isEmpty()) r.put(Keys.VARIANTS, vs);
+            if (best != null) r.put(CatalogKeys.VARIANT, best);
+        }
+        return results;
     }
 
     private static void note(Map<String, Object> out, String why, String text) { out.put(CatalogKeys.MEANING, why); out.put(Keys.NOTE, text); }

@@ -20,7 +20,7 @@ function feBin() {
     <input class="fe-bq" placeholder="Search" value="${esc(FE.binQ || "")}" aria-label="Search the files">
     <div class="fe-blist">${body}</div>`;
   $$("[data-bt]", b).forEach((x) => x.onclick = () => { FE.binTab = x.dataset.bt; feBin(); });
-  $(".fe-bq", b).oninput = (e) => { FE.binQ = e.target.value; const pos = e.target.selectionStart; feBin(); const i = $(".fe-bq", b); i.focus(); i.setSelectionRange(pos, pos); };
+  $(".fe-bq", b).oninput = (e) => { FE.binQ = e.target.value; if (e.isComposing) return; const [p0, p1] = [e.target.selectionStart, e.target.selectionEnd]; feBin(); const i = $(".fe-bq", b); i.focus(); i.setSelectionRange(p0, p1); };
   $$(".fe-bitem", b).forEach((el) => {
     el.ondragstart = (e) => { e.dataTransfer.setData("text/fe-src", el.dataset.src); e.dataTransfer.effectAllowed = "copy"; };
     $(".fe-badd", el).onclick = () => feAddSrc(JSON.parse(el.dataset.src), FE.t, null);

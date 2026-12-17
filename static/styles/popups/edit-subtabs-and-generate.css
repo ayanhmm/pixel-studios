@@ -13,6 +13,10 @@
   background: repeating-conic-gradient(var(--panel2) 0% 25%, transparent 0% 50%) 50% / 14px 14px; }
 .cut-have figcaption { font-size: 11px; color: var(--muted); }
 .sc-past { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.sc-total { margin: 4px 0 6px; }
+.sc-invalid summary { opacity: .6; }
+.sc-invalid summary b { text-decoration: line-through; }
+.sc-mine { margin: 6px 0 10px; }
 .sc-out { white-space: pre-wrap; font-size: 12px; background: var(--panel2); padding: 8px; border-radius: 8px; max-height: 180px; overflow: auto; }
 
 /* Sub-tabs inside a video's and a project's tabs (2026-11-29): one section at a time, picked from a row of small tabs */

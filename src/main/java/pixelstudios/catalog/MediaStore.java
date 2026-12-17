@@ -36,6 +36,7 @@ public final class MediaStore {
                 for (String k : List.of("id", "name", "description", "aliases", "tags", "rig", "moves", "file", "source", "license", "license_name", "creator", "credit", "landing", "lottie", "transparent", "hidden", "parent", "accuracy", "created", "variant_id", "variant_name", "variant_description", "variant_tags", "drawn_facing")) if (x.get(k) != null && !"".equals(x.get(k))) e.put(k, x.get(k));
                 e.put(Keys.KIND, !U.str(x, Keys.LOTTIE).isEmpty() ? "lottie" : U.str(x, Keys.FILE).toLowerCase(Locale.ROOT).endsWith(".svg") ? "svg" : "picture");
                 e.put(Keys.URL, "/user-data/" + U.str(x, Keys.FILE));
+                Library.withScoreAndSources(e, x);   // (2026-12-17) source tags and accuracy, to filter by
                 List<Object> vs = new ArrayList<>();   // (2026-12-03) its variants: what a scene or card may pick
                 for (Map<String, Object> v : Variants.list(x)) {
                     Map<String, Object> vo = U.obj(Keys.ID, U.str(v, Keys.ID), Keys.NAME, U.str(v, Keys.NAME), Keys.URL, "/user-data/" + U.str(v, Keys.FILE));

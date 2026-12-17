@@ -14,6 +14,7 @@ Tests the Catalog, Recently deleted, ideas and generating files.
 - `VideosTests`: group `videos`.
 - `CatalogCardsTests`: group `catalog_cards` (Add from catalog: cards made from a Catalog picture or video; 2026-12-15).
 - `MediaDetailsTests`, `MediaModelChecks`: group `media_details`.
+- `AccuracyFilterTests`: group `accuracy_filter`: your own scores, leaving a score out or removing it, and the Catalog search by accuracy, formula, source tags and variants (2026-12-17).
 - `SoundSuggestionsTests`: group `sound_suggestions` (sound effects' trigger words, and Suggested sounds at a scene's words; 2026-12-11).
 - `GenerateTests`, `IdeasTests`: groups `generate`, `ideas`.
 - `CommonsTests`, `OpenverseTests`, `LottieTests`: groups `commons` and `transparency`, `openverse`, `lottie`.

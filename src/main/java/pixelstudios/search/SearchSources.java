@@ -38,7 +38,8 @@ public final class SearchSources {
     public static final List<String> CATALOG = List.copyOf(CatalogSearch.KINDS);
 
     private static final Field NAME = new Field(Keys.NAME, "Name", ""), DESCRIPTION = new Field(Keys.DESCRIPTION, "Description", ""),
-            ALIASES = new Field(Keys.ALIASES, "Other names", "Also called: "), TAGS = new Field(Keys.TAGS, "Tags", "Tags: ");
+            ALIASES = new Field(Keys.ALIASES, "Other names", "Also called: "), TAGS = new Field(Keys.TAGS, "Tags", "Tags: "),
+            VARIANTS = new Field(Keys.VARIANTS, "Variants", "Variants: ");   // (2026-12-17, owner) a picture's variants: their names, descriptions and tags
 
     /** Every source: the studio's, then the add-ons'. An add-on source whose id the studio already uses is left out. */
     public static List<IndexSource> all() {
@@ -61,7 +62,7 @@ public final class SearchSources {
         for (String k : CATALOG) {
             String label = switch (k) { case "images" -> "Catalog pictures"; case "audio" -> "Catalog sounds"; default -> "Catalog videos"; };
             out.add(new IndexSource(k, label, "Catalog → " + (k.equals("images") ? "Pictures" : k.equals("audio") ? "Sounds" : "Videos") + "; GET /api/" + k + " lists them",
-                    List.of(NAME, DESCRIPTION, ALIASES, TAGS), () -> catalog(k)));
+                    k.equals("images") ? List.of(NAME, DESCRIPTION, ALIASES, TAGS, VARIANTS) : List.of(NAME, DESCRIPTION, ALIASES, TAGS), () -> catalog(k)));
         }
         out.add(new IndexSource("projects", "Projects", "a project's name, topic and description; GET /api/state lists them",
                 List.of(NAME, new Field(SearchKeys.TOPIC, "Topic", "About: "), DESCRIPTION), () -> locked(() -> rows(Store.PROJECTS.values(), x -> "project", Keys.NAME,
@@ -102,7 +103,7 @@ public final class SearchSources {
                 for (Object a : U.list(x.get(Keys.ALIASES))) if (!String.valueOf(a).isBlank()) also.add(String.valueOf(a).strip());
                 List<String> tags = tags(x);
                 out.add(new Item(U.str(x, Keys.ID), CatalogSearch.type(k, x), U.str(x, Keys.NAME), Map.of(Keys.NAME, U.str(x, Keys.NAME), Keys.DESCRIPTION, U.str(x, Keys.DESCRIPTION),
-                        Keys.ALIASES, String.join(", ", also), Keys.TAGS, String.join(", ", tags)), tags, Map.of()));
+                        Keys.ALIASES, String.join(", ", also), Keys.TAGS, String.join(", ", tags), Keys.VARIANTS, CatalogSearch.variantText(x)), tags, Map.of()));
             }
             return out;
         }

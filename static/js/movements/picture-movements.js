@@ -167,6 +167,7 @@ function wireImageLibrary() {
   wireMTabs("images", () => { renderPage(); lazyMedia(); });
   const again = () => { delete PG.img; renderPage(); lazyMedia(); };
   wireTagFilter("img", again);
+  wireAccFilter("img", again);
   wireSearch("img", again);
   wireMeaning("img", again);
   wirePageBars($("#img-lib"), () => {   // another page: the shown pictures are let go first

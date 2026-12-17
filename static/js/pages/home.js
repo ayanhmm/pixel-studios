@@ -38,6 +38,19 @@ function renderHome() {
       <p class="muted">More help: <a href="/help">How to use</a>.</p>
     </div>`;
   $$("[data-go]", $("#main")).forEach((b) => b.onclick = () => go(b.dataset.go));
-  $("#home-new").onclick = () => first ? go(first.id) : editProject(null);
+  $("#home-new").onclick = () => first ? homeNewVideo() : editProject(null);
+}
+// (2026-12-17, owner) Home's + New video makes a new video. It went to the first project in the list, which looked like a
+// random project opening. One project: its New video pop-up at once; more: which project first (the one used last on top).
+function homeNewVideo() {
+  const ps = S.projects || [];
+  if (ps.length === 1) return newVideoDialog(ps[0]);
+  const last = (p) => reelsOf(p.id).reduce((m, r) => (r.created || "") > m ? r.created || "" : m, p.created || "");
+  const sorted = [...ps].sort((a, b) => last(b).localeCompare(last(a)) || String(a.name).localeCompare(String(b.name)));
+  modal(`<h2>New video</h2><label>In which project?</label>
+    <select name="project" class="hn-project">${sorted.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select>
+    <div class="muted" style="font-size:12px;margin-top:4px">A project keeps one site, one shape and one look, so its videos match.</div>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" data-save>Next</button></div>`,
+  (fd) => { const p = projectOf(String(fd.get("project") || "")); if (p) setTimeout(() => newVideoDialog(p), 0); return true; }, { nodirty: true });
 }
 

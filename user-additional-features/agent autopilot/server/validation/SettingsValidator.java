@@ -22,6 +22,24 @@ public final class SettingsValidator {
      * @param toolExists whether there is a tool of this name (for a "tool:name" permission)
      * @return the new rules for every chat, or null when the request doesn't change them
      */
+    /** (2026-12-17, owner) Accuracy scores when Auto-pilot picks Catalog items: {on, use_at, review_at (0–100, review_at
+     *  at most use_at), formula}; what isn't sent stays as it was. */
+    static Map<String, Object> catalogAccuracy(Map<String, Object> was, Map<String, Object> b) {
+        Map<String, Object> c = new java.util.LinkedHashMap<>(was);
+        if (b.containsKey(Keys.ON)) c.put(Keys.ON, U.truthy(b, Keys.ON));
+        for (String k : List.of(AutopilotKeys.USE_AT, AutopilotKeys.REVIEW_AT)) if (b.containsKey(k)) {
+            if (!(b.get(k) instanceof Number n) || n.doubleValue() < 0 || n.doubleValue() > 100) throw new IllegalArgumentException(k + " must be a number from 0 to 100.");
+            c.put(k, n.doubleValue() == Math.rint(n.doubleValue()) ? (Object) (long) n.doubleValue() : (Object) n.doubleValue());
+        }
+        if (b.containsKey("formula")) {
+            String f = U.str(b, "formula").strip(), bad = pixelstudios.catalog.Accuracy.check(f);
+            if (bad != null) throw new IllegalArgumentException(bad);
+            c.put("formula", f);
+        }
+        if (U.num(c, AutopilotKeys.REVIEW_AT) > U.num(c, AutopilotKeys.USE_AT)) throw new IllegalArgumentException("“Review from” can't be above “Use from”.");
+        return c;
+    }
+
     public static String apply(Map<String, Object> s, Map<String, Object> b, Predicate<String> toolExists) {
         if (b.containsKey(Keys.JOBS)) s.put(Keys.JOBS, jobs(U.map(b.get(Keys.JOBS))));
         if (b.containsKey(AutopilotKeys.PERMISSIONS)) s.put(AutopilotKeys.PERMISSIONS, permissions(U.map(b.get(AutopilotKeys.PERMISSIONS)), toolExists));
@@ -41,6 +59,7 @@ public final class SettingsValidator {
             if (v < 0 || v > 3) throw new IllegalArgumentException("review_rounds must be 0–3.");
             s.put(AutopilotKeys.REVIEW_ROUNDS, v);
         }
+        if (b.containsKey(AutopilotKeys.CATALOG_ACCURACY)) s.put(AutopilotKeys.CATALOG_ACCURACY, catalogAccuracy(U.map(s.get(AutopilotKeys.CATALOG_ACCURACY)), U.map(b.get(AutopilotKeys.CATALOG_ACCURACY))));
         if (b.containsKey(Keys.PROMPTS)) s.put(Keys.PROMPTS, prompts(U.maps(b.get(Keys.PROMPTS))));   // saved prompts (2026-12-09): /name in the chat, {field} for fill-ins
         if (!b.containsKey(AutopilotKeys.RULES)) return null;
         String r = U.str(b, AutopilotKeys.RULES);   // rules for every chat (rules.md)

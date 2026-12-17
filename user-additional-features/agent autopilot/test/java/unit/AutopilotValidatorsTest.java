@@ -47,6 +47,12 @@ final class AutopilotValidatorsTest {
         eq(s.get("currency"), "rup…");
         eq(SettingsValidator.apply(s, U.obj("jobs", U.obj("talking", List.of("a/m", "a/m", "bad"))), name -> false), null);
         eq(U.list(U.map(s.get("jobs")).get("talking")), List.of("a/m"));
+        // (2026-12-17, owner) accuracy when picking Catalog items: 0 to 100, review not above use, a formula that reads
+        eq(settingsError("catalog_accuracy", U.obj("use_at", 101L)), "use_at must be a number from 0 to 100.");
+        eq(settingsError("catalog_accuracy", U.obj("use_at", 40L, "review_at", 60L)), "“Review from” can't be above “Use from”.");
+        check(settingsError("catalog_accuracy", U.obj("formula", "avg +")) != null, "a formula that doesn't read");
+        SettingsValidator.apply(s, U.obj("catalog_accuracy", U.obj("on", true, "use_at", 75L, "review_at", 40.5, "formula", " min ")), name -> false);
+        eq(s.get("catalog_accuracy"), U.obj("on", true, "use_at", 75L, "review_at", 40.5, "formula", "min"));
     }
 
     private static void providers() {

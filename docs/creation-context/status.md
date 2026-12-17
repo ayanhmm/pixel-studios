@@ -1,5 +1,10 @@
 # Status
 
+## 2026-12-17: platform wide bug fixes (branch fix/platform-wide-bug-fixes; merges after #19 and #20)
+- The owner's 16 points: accuracy filter (Catalog and Auto-pilot), average by default or a formula, the owner's own scores, leaving out and deleting scores, Auto-pilot's use / review / create thresholds (opt-in, off), source tags (several, general names, filterable), variants' details in search, the search box cursor, the cover maker taking `window.open`, the background blur (now 6.4× softer on vertical videos, 3.6× on wide ones: saved videos look softer when remade), dragging Auto-pilot job models, a pop-up's sound stopping on close, Motion effects and Explainer blocks pages like Template blocks, Home's + New video, leftover heading lines and sticky panels under the top bar, the top bar's ? on every page.
+- Backward compatible: an item's old single `source` still counts as one source tag; scores saved before have no id and are found by their time; old settings have no `catalog_accuracy` (off). The rename of PR #20 is run on this branch before its CI run.
+- Tests: page checks `platform-fixes.js`, unit `AccuracyTest`, group `accuracy_filter`, Auto-pilot `AutopilotCatalog.accuracyAdvice` and validator checks. Not checked here: the Auto-pilot group (needs Chrome), a real scorer, Safari.
+
 ## 2026-12-17: UI review fixes (uncommitted)
 - Follow-up to the review of ten pages: what was fixed is in history (2026-12-17 UI review). New: `static/styles/shell/small-screens-and-access.css` and `static/js/ui/page-access.js`; the left menu is `<a href>` now (`navItem` in `pages/agent-slots.js`, no click binding: `core/dom.js` handles it); the self-test "menu entries are real links" and "the skip link is the first stop" replace the old keyboard check.
 - Seen, not changed: the Dronacharya picture in Catalog → Images is a black silhouette because its SVG writes colours as `cls-4="#…"` attributes that browsers ignore (a drawing Auto-pilot made; `draw_picture` accepted it). The project avatars' initials are 7 px (decorative). The page's own title is an `h2`, the studio name the `h1`.

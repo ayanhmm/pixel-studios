@@ -1,4 +1,9 @@
 // background: a picture of the place (or the block's own picture or colours)
+// (2026-12-17, owner) The "Blurred behind" block's blur is what its setting says: px on a frame 1080 px wide (so the same
+// share of the width on any frame). It was drawn as blur/3 % of the frame's height, 6.4 times what the setting said on a
+// vertical video (8 px showed as 51 px) and 3.6 times on a landscape one. Its default is 8 px and darken 25 %, as the block says.
+const BG_BLUR = { blur: 8, dim: 25 };
+const bgBlurFilter = (num) => `blur(${+(num("background", "blur", BG_BLUR.blur) / 10.8).toFixed(3)}cqw) brightness(${1 - num("background", "dim", BG_BLUR.dim) / 100})`;
 function sceneBackground(ctx) {
   const { content, opts, bg, val, num, A, D, id } = ctx;
   const libPic = imageOf(val("background", "picture"));
@@ -8,13 +13,13 @@ function sceneBackground(ctx) {
   const placeSvg = !bgVid && bg.motion !== "colour" && place ? svgChar(place) : null;
   const placeRig = typeof placeSvg === "object" && placeSvg?.svg && /id\s*=\s*["']ps-/.test(placeSvg.svg) ? scenePlaceRig(ctx, placeSvg.svg, movesOf(place)) : null;
   const bgLook = bgVid ? (() => {
-      const pm = content.morphs?.place, fl = [bg.motion === "blur" ? `blur(${num("background", "blur", 6) / 3}cqh) brightness(${1 - num("background", "dim", 30) / 100})` : "", morphFilter(pm, false)].filter(Boolean).join(" ");
+      const pm = content.morphs?.place, fl = [bg.motion === "blur" ? bgBlurFilter(num) : "", morphFilter(pm, false)].filter(Boolean).join(" ");
       return `background:#000;${fl ? `filter:${fl}` : ""}`;
     })()
     : bg.motion === "colour" ? `background:linear-gradient(160deg, ${val("background", "colour")}, ${val("background", "colour2")})`
     : place ? (() => {   // the place, with its own morph (focus point, filters) on top of the block's blur
       const pm = libPic ? null : content.morphs?.place, fx = pm?.focus_x ?? 50, fy = pm?.focus_y ?? 50;
-      const fl = [bg.motion === "blur" ? `blur(${num("background", "blur", 6) / 3}cqh) brightness(${1 - num("background", "dim", 30) / 100})` : "", morphFilter(pm, false)].filter(Boolean).join(" ");
+      const fl = [bg.motion === "blur" ? bgBlurFilter(num) : "", morphFilter(pm, false)].filter(Boolean).join(" ");
       return `${placeRig ? "background:#0b0c0e;" : `background:url('${String(place).replace(/'/g, "%27")}') ${fx}% ${fy}%/cover;`}${fl ? `filter:${fl}` : ""}`;
     })()
     : "background:radial-gradient(120% 80% at 50% 20%, #2a2f45, #0b0c10)";
@@ -38,7 +43,7 @@ function sceneBackground(ctx) {
   }) : null;
   const swPlace = swPl ? swPl.extra + swPl.flash.replace("inset:-15%", "inset:0").replace("closest-side", "farthest-side") : "";
   ctx.placeSegs = placeSegs(ctx, content.placeVar);   // which variant the place shows when (for elements tied to one)
-  const elHtml = sceneElements(ctx, bg.motion === "blur" ? `filter:blur(${num("background", "blur", 6) / 3}cqh) brightness(${1 - num("background", "dim", 30) / 100});` : "");
+  const elHtml = sceneElements(ctx, bg.motion === "blur" ? `filter:${bgBlurFilter(num)};` : "");
   return { bgLook, placeMorph, bgVidHtml: bgVidHtml + (placeRig?.html || "") + swPlace, bgm, pxBg, pxFg, bgAnim, bgCu, elHtml };
 }
 // A place picture with moving parts, as its SVG (covering the frame) with its movements: its elements' own (always) and

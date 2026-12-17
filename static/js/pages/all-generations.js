@@ -66,18 +66,30 @@ function filterShown(q, items, { text = (el) => el.dataset.text || el.textConten
   }
   return n;
 }
+// (2026-12-17, owner) The list is drawn again 200 ms after the last key, and that draws a new box: the new one gets the
+// cursor where it was in the old one (it went to the end, so a space typed between two words jumped the cursor), its
+// scroll, and nothing is drawn while a word is being composed (an input method). Each box has its own timer.
+const SEARCH_TIMERS = {};
 function wireSearch(key, redraw = render) {
-  const box = $(`.f-q[data-q="${CSS.escape(key)}"]`);
+  const sel = `.f-q[data-q="${CSS.escape(key)}"]`, box = $(sel);
   if (!box) return;
-  box.oninput = () => {
-    SEARCH[key] = box.value;
-    clearTimeout(wireSearch.t);
-    wireSearch.t = setTimeout(() => {
+  const later = () => {
+    clearTimeout(SEARCH_TIMERS[key]);
+    SEARCH_TIMERS[key] = setTimeout(() => {
+      const old = $(sel), had = old && document.activeElement === old;
+      const at = had ? [old.selectionStart, old.selectionEnd, old.selectionDirection, old.scrollLeft] : null;
+      if (old) SEARCH[key] = old.value;
       redraw();
-      const b = $(`.f-q[data-q="${CSS.escape(key)}"]`);
-      if (b) { b.focus(); b.setSelectionRange(b.value.length, b.value.length); }
+      const b = $(sel);
+      if (!b || !had || b === old) return;   // the same box is still there: its cursor never moved
+      if (b.value !== SEARCH[key]) b.value = SEARCH[key];
+      b.focus();
+      try { b.setSelectionRange(Math.min(at[0], b.value.length), Math.min(at[1], b.value.length), at[2] || "none"); } catch { /* */ }
+      b.scrollLeft = at[3];
     }, 200);
   };
+  box.oninput = (e) => { SEARCH[key] = box.value; if (!e.isComposing) later(); };
+  box.addEventListener("compositionend", () => { SEARCH[key] = box.value; later(); });
 }
 // A list shown as cards: filter chips, a search box and a sort menu (the filter and sort are remembered).
 // textOf(x) = what the search looks in; extra = more controls before the search box (projectPick: the Project menu);
