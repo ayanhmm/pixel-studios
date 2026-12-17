@@ -1,5 +1,6 @@
 package pixelstudios.catalog;
 
+import pixelstudios.util.Log;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.catalog.MediaStore;
@@ -62,7 +63,7 @@ public final class Transparency {
         cache().putAll(found);
         try {
             StoreFiles.writeFileNow(cachePath(), Json.pretty(new LinkedHashMap<String, Object>(cache())));
-        } catch (IOException e) { System.err.println("Couldn't keep the transparency checks: " + e.getMessage()); }
+        } catch (IOException e) { Log.warn("Couldn't keep the transparency checks: " + e.getMessage()); }
     }
 
     /** From the file type alone: svg true, jpeg false, else null (it has to be looked at). */

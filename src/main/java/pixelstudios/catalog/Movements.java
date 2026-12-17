@@ -1,5 +1,6 @@
 package pixelstudios.catalog;
 
+import pixelstudios.util.Log;
 import java.util.Collections;
 import pixelstudios.catalog.api.CatalogKeys;
 import pixelstudios.util.Keys;
@@ -61,8 +62,8 @@ public final class Movements {
             if (changed) MediaStore.saveImage(img);
         }
         StoreFiles.writeJson(marker, Util.obj(Keys.DONE, Util.stamp(), CatalogKeys.REMOVED, removed));
-        if (removed.isEmpty()) System.out.println("Movement types (2D and 3D): no picture had a movement of the other type.");
-        else for (Object o : removed) { Map<String, Object> r = Util.map(o); System.out.println("Movement types: took “" + Util.str(r, Keys.NAME) + "” off “" + Util.str(r, Keys.PICTURE) + "”" + (Util.truthy(r, Keys.VARIANT) ? " (variant “" + Util.str(r, Keys.VARIANT) + "”)" : "") + "; it stays in the catalog."); }
+        if (removed.isEmpty()) Log.info("Movement types (2D and 3D): no picture had a movement of the other type.");
+        else for (Object o : removed) { Map<String, Object> r = Util.map(o); Log.info("Movement types: took “" + Util.str(r, Keys.NAME) + "” off “" + Util.str(r, Keys.PICTURE) + "”" + (Util.truthy(r, Keys.VARIANT) ? " (variant “" + Util.str(r, Keys.VARIANT) + "”)" : "") + "; it stays in the catalog."); }
         if (!removed.isEmpty()) MediaStore.writeIndex();
     }
     private static boolean takeOff(Map<String, Object> img, Map<String, Object> holder, String type, String variant, List<Object> removed) {

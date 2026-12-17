@@ -1,5 +1,6 @@
 package pixelstudios.store;
 
+import pixelstudios.util.Log;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
 import java.io.IOException;
@@ -76,7 +77,7 @@ public final class StoreChanges {
                     PENDING.remove(e.getKey());
                     n++;
                 } catch (RuntimeException | IOException ex) {
-                    System.err.println("Couldn't save " + e.getKey() + ": " + ex.getMessage());   // stays waiting; tried again next save
+                    Log.warn("Couldn't save " + e.getKey() + ": " + ex.getMessage());   // stays waiting; tried again next save
                 }
             }
             savedAt = Util.stamp();

@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot.chat;
 
+import pixelstudios.util.Log;
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.addons.autopilot.dao.AutopilotData;
 import pixelstudios.addons.autopilot.dao.ChatDao;
@@ -52,7 +53,7 @@ public final class AutopilotChat {
                 try { turn(id); }
                 catch (RuntimeException e) {
                     synchronized (AutopilotData.LOCK) { Map<String, Object> c = chat(id); if (c != null) { log(c, "error", "Auto-pilot stopped on an error: " + e); finish(c, "failed", "Stopped on an error"); } }
-                    e.printStackTrace();
+                    Log.warn("Auto-pilot: chat " + id + " stopped on an error", e);
                 } finally {
                     // (review 2026-12-11 #4) cleared under the lock the owner's actions hold, and a chat they queued while this
                     // turn was ending (an approval answered between finish(…, "waiting") and here) goes back in line
@@ -126,7 +127,7 @@ public final class AutopilotChat {
                 if (changed != 0) LIGHT.put(id, new Object[] { changed, new LinkedHashMap<>(row) });
                 out.add(row);
             }
-        } catch (IOException e) { System.err.println("Auto-pilot chats: " + e.getMessage()); }
+        } catch (IOException e) { Log.warn("Auto-pilot chats: " + e.getMessage()); }
         out.sort((a, b) -> Util.str(b, Keys.UPDATED).compareTo(Util.str(a, Keys.UPDATED)));
         return out;
     }

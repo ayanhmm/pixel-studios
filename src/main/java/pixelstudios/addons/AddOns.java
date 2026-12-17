@@ -1,5 +1,6 @@
 package pixelstudios.addons;
 
+import pixelstudios.util.Log;
 import java.util.Collections;
 import pixelstudios.util.Keys;
 import pixelstudios.config.AddOnFolders;
@@ -226,7 +227,7 @@ public final class AddOns {
         List<IndexSource> out = new ArrayList<>();
         for (AddOn a : ON.values())
             if (a.problem() == null && a.server() instanceof Indexable ix)
-                try { out.addAll(ix.indexSources()); } catch (RuntimeException e) { System.err.println("Add-on " + a.id() + ": its search sources: " + e.getMessage()); }
+                try { out.addAll(ix.indexSources()); } catch (RuntimeException e) { Log.warn("Add-on " + a.id() + ": its search sources: " + e.getMessage()); }
         return out;
     }
 
@@ -287,9 +288,9 @@ public final class AddOns {
         for (Path f : AddOnFolders.folders()) {
             Map<String, Object> m;
             try { m = Util.map(Json.parse(Files.readString(f.resolve("addon.json")))); }
-            catch (IOException | RuntimeException e) { System.err.println("Add-on " + f.getFileName() + ": its addon.json can't be read: " + e.getMessage()); continue; }
+            catch (IOException | RuntimeException e) { Log.warn("Add-on " + f.getFileName() + ": its addon.json can't be read: " + e.getMessage()); continue; }
             String id = Util.str(m, Keys.ID);
-            if (!id.matches("[a-z0-9][a-z0-9-]{1,40}")) { System.err.println("Add-on " + f.getFileName() + ": its id must be lower-case letters, digits and -"); continue; }
+            if (!id.matches("[a-z0-9][a-z0-9-]{1,40}")) { Log.warn("Add-on " + f.getFileName() + ": its id must be lower-case letters, digits and -"); continue; }
             Server server = null;
             String problem = null;
             if (Util.truthy(m, Keys.SERVER)) {
@@ -298,18 +299,18 @@ public final class AddOns {
                     if (o instanceof Server s) server = s; else problem = "its server class isn't an add-on";
                 } catch (ReflectiveOperationException | LinkageError e) { problem = "its server part isn't built (the studio's run.sh builds it)"; }
             }
-            if (problem != null) System.err.println("Add-on " + id + ": " + problem);
+            if (problem != null) Log.warn("Add-on " + id + ": " + problem);
             loaded.put(id, new AddOn(id, Util.truthy(m, Keys.NAME) ? Util.str(m, Keys.NAME) : id, f, m, server, problem));
         }
-        if (!ON.isEmpty()) System.out.println("Add-ons: " + String.join(", ", ON.values().stream().map(AddOn::name).toList()));
+        if (!ON.isEmpty()) Log.info("Add-ons: " + String.join(", ", ON.values().stream().map(AddOn::name).toList()));
         if (!AddOnFolders.switches().all()) {   // (2026-12-16) server.json "addons": the ones this install turns off, as if missing
             List<Path> every = AddOnFolders.folders(AddOnFolders.dir(), pixelstudios.config.AddOnSwitches.ALL);
             every.removeAll(AddOnFolders.folders());
-            if (!every.isEmpty()) System.out.println("Add-ons turned off here (server.json \"addons\"): " + String.join(", ", every.stream().map(p -> AddOnFolders.dir().relativize(p).toString()).toList()));
+            if (!every.isEmpty()) Log.info("Add-ons turned off here (server.json \"addons\"): " + String.join(", ", every.stream().map(p -> AddOnFolders.dir().relativize(p).toString()).toList()));
         }
     }
 
-    public static void start() { for (AddOn a : ON.values()) if (a.server() != null) try { a.server().start(); } catch (RuntimeException e) { System.err.println("Add-on " + a.id() + ": " + e.getMessage()); } }
+    public static void start() { for (AddOn a : ON.values()) if (a.server() != null) try { a.server().start(); } catch (RuntimeException e) { Log.warn("Add-on " + a.id() + ": " + e.getMessage()); } }
 
     /** What a missing agent-autopilot add-on says (2026-12-03, owner). */
     public static final String NO_AGENT = "Agent autopilot cannot connect. With it, an AI agent can write your scripts, build your videos and manage your library for you. Ask the administrator.";

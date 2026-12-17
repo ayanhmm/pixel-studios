@@ -105,8 +105,9 @@ public final class Sources {
         return out;
     }
 
-    /** A method that routes a request: it takes a Req and is called route, network, or …Route. */
-    private static final Pattern ROUTE = Pattern.compile("\\bResp\\s+(route|network|\\w+Route)\\s*\\(\\s*Req\\b");
+    /** A method that routes a request: it takes a Request, is called route, network, or …Route, and has a body (the bare
+     *  declaration in the http.Routes interface routes nothing). */
+    private static final Pattern ROUTE = Pattern.compile("\\bResponse\\s+(route|network|\\w+Route)\\s*\\(\\s*Request\\b[^)]*\\)[^{;]*\\{");
 
     /** Core files outside web that route requests. Add-ons plug their own routes in through the addons package. */
     public static List<String> routingOutsideWeb() throws IOException {

@@ -1,5 +1,6 @@
 package pixelstudios.store;
 
+import pixelstudios.util.Log;
 import java.util.function.BiConsumer;
 import pixelstudios.util.Keys;
 import pixelstudios.store.Accounts;
@@ -42,7 +43,7 @@ public final class StoreLoader {
             Map<String, Object> c = StoreFiles.readJson(cf);
             if (c == null && Files.exists(cf)) {   // (code review 2026-12-02 #15) damaged: its latest saved version that reads
                 c = StoreFiles.latestVersion(cf);
-                System.err.println("Scene file " + Store.udRel(cf) + " couldn't be read: " + (c != null ? "using its latest saved version" : "no saved version reads either; its id is kept in the video's order"));
+                Log.warn("Scene file " + Store.udRel(cf) + " couldn't be read: " + (c != null ? "using its latest saved version" : "no saved version reads either; its id is kept in the video's order"));
             }
             if (c != null) { Map<String, Object> x = Util.clean(c); Layout.renameKeys(x, "clip"); clips.add(x); }
             else if (Files.exists(cf)) damaged.add(String.valueOf(cid));   // kept, so a later save doesn't drop it from the video
@@ -81,7 +82,7 @@ public final class StoreLoader {
         List<Path> fs = new ArrayList<>();
         if (Files.isDirectory(dir)) {
             try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir, "*.json")) { ds.forEach(fs::add); }
-            catch (IOException e) { if (what != null) System.err.println("Couldn't read " + what + ": " + e.getMessage()); return; }
+            catch (IOException e) { if (what != null) Log.warn("Couldn't read " + what + ": " + e.getMessage()); return; }
         }
         fs.sort(null);
         for (Path f : fs) loadFile(f, key, put);

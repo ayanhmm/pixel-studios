@@ -1,5 +1,6 @@
 package pixelstudios.addons.localmodels.service;
 
+import pixelstudios.util.Log;
 import pixelstudios.ai.api.AiKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.store.Store;
@@ -158,7 +159,7 @@ public final class ModelRunner {
                             if (!up && "running".equals(LocalModels.STATUS.get(id))) { LocalModels.running.remove(id); setStatus(id, "stopped", null); }
                         }
                     }
-                } catch (RuntimeException ex) { System.err.println("local models: " + ex); }
+                } catch (RuntimeException ex) { Log.warn("local models: " + ex); }
             }
         });
     }

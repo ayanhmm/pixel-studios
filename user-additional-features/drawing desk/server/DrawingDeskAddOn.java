@@ -1,5 +1,6 @@
 package pixelstudios.addons.drawingdesk;
 
+import pixelstudios.util.Log;
 import pixelstudios.addons.drawingdesk.dao.PackDao;
 import pixelstudios.addons.drawingdesk.service.ShapeLibraryServiceImpl;
 import pixelstudios.addons.drawingdesk.web.DrawingDeskRoutes;
@@ -76,7 +77,7 @@ public final class DrawingDeskAddOn implements AddOns.Server, AddOns.Indexable {
                         Map.of(Keys.NAME, name, Keys.DESCRIPTION, Util.str(s, Keys.DESCRIPTION), Keys.CATEGORY, cat, DrawingDeskKeys.PACK, Util.str(s, DrawingDeskKeys.PACK_NAME)),
                         tags, Map.of("get", get, DrawingDeskKeys.PACK, pack, Keys.CATEGORY, cat, Keys.NAME, name)));
             }
-        } catch (java.io.IOException e) { System.err.println("Drawing desk: its shapes can't be listed for search: " + e.getMessage()); }
+        } catch (java.io.IOException e) { Log.warn("Drawing desk: its shapes can't be listed for search: " + e.getMessage()); }
         return out;
     }
 

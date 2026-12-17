@@ -1,5 +1,6 @@
 package pixelstudios.catalog;
 
+import pixelstudios.util.Log;
 import java.util.Collections;
 import pixelstudios.catalog.api.CatalogKeys;
 import pixelstudios.util.Keys;
@@ -89,7 +90,7 @@ public final class CardLibrary {
         cards.clear();
         own.clear();
         for (Object o : Util.list(Util.map(StoreFiles.readJson(foldersPath())).get(foldersKey))) if (folderError(String.valueOf(o)) == null) own.add(String.valueOf(o).strip());
-        try { Files.createDirectories(dir()); } catch (IOException e) { System.err.println("Couldn't read " + api + ": " + e.getMessage()); }
+        try { Files.createDirectories(dir()); } catch (IOException e) { Log.warn("Couldn't read " + api + ": " + e.getMessage()); }
         StoreLoader.loadDir(dir(), "id", cards, api);
         changed.run();
     }
@@ -147,6 +148,6 @@ public final class CardLibrary {
 
     /** A Markdown file written whole (the copy agents read). */
     public static void writeMarkdown(Path p, String text) {
-        try { StoreFiles.writeFileNow(p, text); } catch (IOException e) { System.err.println("Couldn't write " + p.getFileName() + ": " + e.getMessage()); }
+        try { StoreFiles.writeFileNow(p, text); } catch (IOException e) { Log.warn("Couldn't write " + p.getFileName() + ": " + e.getMessage()); }
     }
 }

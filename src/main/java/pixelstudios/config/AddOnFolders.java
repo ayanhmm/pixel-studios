@@ -1,5 +1,6 @@
 package pixelstudios.config;
 
+import pixelstudios.util.Log;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
 import pixelstudios.util.Json;
@@ -57,7 +58,7 @@ public final class AddOnFolders {
         List<Path> out = new ArrayList<>();
         if (!Files.isDirectory(d)) return out;
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(d)) { for (Path f : ds) if (Files.isDirectory(f)) out.add(f); }
-        catch (IOException e) { System.err.println("Add-ons: " + e.getMessage()); }
+        catch (IOException e) { Log.warn("Add-ons: " + e.getMessage()); }
         return out;
     }
 }

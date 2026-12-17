@@ -1,5 +1,6 @@
 package pixelstudios.templates;
 
+import pixelstudios.util.Log;
 import pixelstudios.templates.api.TemplateKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.store.TemplateData;
@@ -127,7 +128,7 @@ public final class Facing {
         try {
             Files.createDirectories(marker().getParent());
             Files.writeString(marker(), "Faces written out " + Util.stamp() + ": " + templates + " templates, " + scenes + " scenes.\n");
-        } catch (java.io.IOException e) { System.err.println("Facing: " + e.getMessage()); }
-        if (templates + scenes > 0) System.out.println("Facing: wrote out how " + templates + " template(s) and " + scenes + " scene(s) faced, so nothing turns.");
+        } catch (java.io.IOException e) { Log.warn("Facing: " + e.getMessage()); }
+        if (templates + scenes > 0) Log.info("Facing: wrote out how " + templates + " template(s) and " + scenes + " scene(s) faced, so nothing turns.");
     }
 }

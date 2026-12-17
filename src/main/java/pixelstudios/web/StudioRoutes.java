@@ -4,6 +4,7 @@ import pixelstudios.util.Keys;
 import pixelstudios.store.dao.SettingsDao;
 import pixelstudios.http.Request;
 import pixelstudios.http.Response;
+import pixelstudios.http.Routes;
 import pixelstudios.ai.Ideas;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreFiles;
@@ -19,6 +20,30 @@ import java.util.Map;
 
 /** Routes that need no network. */
 public final class StudioRoutes {
+    /** The groups asked under the lock, in this order: the first that knows the request answers it. */
+    private static final List<Routes> LOCKED = List.of(
+            SiteExtraRoutes::route,
+            SiteRoutes::sites,
+            StoryRoutes::project,   // a project's common characters and places
+            ProjectRoutes::projects,
+            ReviewRoutes::route,   // (2026-12-09) a video's reviews: comments pinned to a time
+            ReelRoutes::reels,
+            IdeaRoutes::route,
+            CaptionLibraryRoutes::route,
+            CardRoutes::route,   // a project's and a video's video cards
+            VariantRoutes::route,   // (2026-12-03) an image's variants
+            MediaRoutes::route,
+            CatalogVideoRoutes::route,   // Catalog → Videos: rename, tags, delete
+            TemplateRoutes::route,
+            InstructionRoutes::instructions,   // the owner's own rules for AI agents (Concepts → User's instructions)
+            InstructionRoutes::styles,   // User's instructions → Creation style
+            InstructionRoutes::guides,   // User's instructions → Guides
+            MovementRoutes::route,   // Catalog → Templates → Movements
+            PoseRoutes::route,   // Catalog → Templates → Poses
+            AspectRoutes::route,   // Catalog → Templates → Movable aspects
+            BinRoutes::route,   // Settings → Recently deleted
+            BackupRoutes::route);
+
     // ------------------------------------------------------------ routes that need no network
     public static Response locked(Request q) throws IOException {
         Map<String, Object> body = q.body();
@@ -82,27 +107,6 @@ public final class StudioRoutes {
             return Response.ok(Util.obj(Keys.OK, true));
         }
 
-        Response r = SiteExtraRoutes.route(q);
-        if (r == null) r = SiteRoutes.sites(q);
-        if (r == null) r = StoryRoutes.project(q);   // a project's common characters and places
-        if (r == null) r = ProjectRoutes.projects(q);
-        if (r == null) r = ReviewRoutes.route(q);   // (2026-12-09) a video's reviews: comments pinned to a time
-        if (r == null) r = ReelRoutes.reels(q);
-        if (r == null) r = IdeaRoutes.route(q);
-        if (r == null) r = CaptionLibraryRoutes.route(q);
-        if (r == null) r = CardRoutes.route(q);   // a project's and a video's video cards
-        if (r == null) r = VariantRoutes.route(q);   // (2026-12-03) an image's variants
-        if (r == null) r = MediaRoutes.route(q);
-        if (r == null) r = CatalogVideoRoutes.route(q);   // Catalog → Videos: rename, tags, delete
-        if (r == null) r = TemplateRoutes.route(q);
-        if (r == null) r = InstructionRoutes.instructions(q);   // the owner's own rules for AI agents (Concepts → User's instructions)
-        if (r == null) r = InstructionRoutes.styles(q);   // User's instructions → Creation style
-        if (r == null) r = InstructionRoutes.guides(q);   // User's instructions → Guides
-        if (r == null) r = MovementRoutes.route(q);   // Catalog → Templates → Movements
-        if (r == null) r = PoseRoutes.route(q);   // Catalog → Templates → Poses
-        if (r == null) r = AspectRoutes.route(q);   // Catalog → Templates → Movable aspects
-        if (r == null) r = BinRoutes.route(q);   // Settings → Recently deleted
-        if (r == null) r = BackupRoutes.route(q);
-        return r;
+        return Routes.first(LOCKED, q);
     }
 }

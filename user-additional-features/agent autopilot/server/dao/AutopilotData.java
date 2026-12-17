@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot.dao;
 
+import pixelstudios.util.Log;
 import java.util.Collections;
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.addons.autopilot.api.ToolGroup;
@@ -47,7 +48,7 @@ public final class AutopilotData {
         Path p = dir().resolve(name);
         if (!Files.isRegularFile(p)) return new LinkedHashMap<>();
         try { return Util.map(Json.parse(Files.readString(p))); }
-        catch (IOException | RuntimeException e) { System.err.println("Auto-pilot: " + name + " can't be read: " + (name.startsWith("keys") ? e.getClass().getSimpleName() : e.getMessage())); return new LinkedHashMap<>(); }   // (never a key's text)
+        catch (IOException | RuntimeException e) { Log.warn("Auto-pilot: " + name + " can't be read: " + (name.startsWith("keys") ? e.getClass().getSimpleName() : e.getMessage())); return new LinkedHashMap<>(); }   // (never a key's text)
     }
 
     /** Atomic write; priv = only the owner may read it (the keys). */

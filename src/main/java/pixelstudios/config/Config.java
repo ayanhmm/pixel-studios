@@ -1,5 +1,6 @@
 package pixelstudios.config;
 
+import pixelstudios.util.Log;
 import java.util.Collections;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
@@ -50,6 +51,9 @@ public final class Config {
     /** Built-in sites, in order (the studio's, then each add-on's): id -> site. Read-only; load() fills it. */
     public static final Map<String, Map<String, Object>> BUILTIN_SITES = Collections.unmodifiableMap(builtinSites);
 
+    /** How much the log keeps (server.json "log_level": debug, info, warn or error), or "" when not set. */
+    public static String logLevel() { return get(AddressConfigReader.LOG_LEVEL); }
+
     /** A name from server.json or an addresses.json; "" when nothing sets it. */
     public static String get(String key) { return registry == null ? "" : registry.value(key); }
 
@@ -99,7 +103,7 @@ public final class Config {
     }
 
     private static void fail(String msg) {
-        System.err.println(msg);
+        Log.warn(msg);
         System.exit(1);
     }
 

@@ -1,5 +1,6 @@
 package pixelstudios.videos;
 
+import pixelstudios.util.Log;
 import pixelstudios.util.Keys;
 import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.store.dao.VideoDao;
@@ -52,7 +53,7 @@ public final class FinishedChecks {
         try {
             StoreFiles.writeFileNow(dir.resolve(PLAN), Json.pretty(Util.obj(Keys.BUILT, Util.str(reel, Keys.FINAL_BUILT), Keys.SCENES, scenes, Keys.AUDIO, plan.sound())));
             Files.deleteIfExists(dir.resolve(RESULT));   // the last video's findings go with it
-        } catch (IOException e) { System.err.println("Finished-video checks: " + e.getMessage()); }
+        } catch (IOException e) { Log.warn("Finished-video checks: " + e.getMessage()); }
         if (on(reel)) { String rid = Util.str(reel, Keys.ID); Util.daemon(() -> run(rid)); }
     }
 
@@ -102,7 +103,7 @@ public final class FinishedChecks {
                     Map<String, Object> reel = Store.REELS.get(rid);
                     if (reel != null && !Util.str(reel, Keys.FINAL_BUILT).equals(built) && tries < 2) continue;
                 }
-                try { StoreFiles.writeFileNow(dir.resolve(RESULT), Json.pretty(result)); } catch (IOException e) { System.err.println("Finished-video checks: " + e.getMessage()); }
+                try { StoreFiles.writeFileNow(dir.resolve(RESULT), Json.pretty(result)); } catch (IOException e) { Log.warn("Finished-video checks: " + e.getMessage()); }
                 return result;
             }
         } finally { RUNNING.remove(rid); }

@@ -1,5 +1,6 @@
 package pixelstudios.addons.player3d.service;
 
+import pixelstudios.util.Log;
 import pixelstudios.catalog.api.CatalogFiles;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
@@ -39,7 +40,7 @@ public final class ModelServiceImpl implements ModelService {
                     Files.copy(was, now, StandardCopyOption.REPLACE_EXISTING);
                     e.remove(Keys.CROPPED); e.remove(Keys.FIT);
                     MediaStore.saveImage(e);
-                } catch (IOException x) { System.err.println("3D player: a poster couldn't be put back whole: " + x.getMessage()); }
+                } catch (IOException x) { Log.warn("3D player: a poster couldn't be put back whole: " + x.getMessage()); }
             }
         }
     }

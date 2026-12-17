@@ -1,5 +1,6 @@
 package pixelstudios.bin.service;
 
+import pixelstudios.util.Log;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.bin.api.BinService;
@@ -88,7 +89,7 @@ public final class BinServiceImpl implements BinService {
                 moved.add(new Path[] {from, to});
             }
         } catch (IOException e) {
-            for (Path[] m : moved.reversed()) try { Files.move(m[1], m[0]); } catch (IOException back) { System.err.println("Couldn't put " + m[1] + " back in the bin: " + back.getMessage()); }
+            for (Path[] m : moved.reversed()) try { Files.move(m[1], m[0]); } catch (IOException back) { Log.warn("Couldn't put " + m[1] + " back in the bin: " + back.getMessage()); }
             throw e;
         }
         for (Path[] m : moved) StoreChanges.touch(m[1]);

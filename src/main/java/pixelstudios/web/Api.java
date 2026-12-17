@@ -6,6 +6,7 @@ import pixelstudios.videos.validation.ProgressReportValidator;
 import pixelstudios.videos.ClipExport;
 import pixelstudios.http.Request;
 import pixelstudios.http.Response;
+import pixelstudios.http.Routes;
 import pixelstudios.addons.AddOns;
 import pixelstudios.ai.Models;
 import pixelstudios.store.Layout;
@@ -28,6 +29,18 @@ public final class Api {
     private static LongSupplier watcherScans = () -> 0L;
 
     public static void useWatcherScans(LongSupplier scans) { watcherScans = scans; }
+
+    /** Routes answered outside the lock, in this order, before the locked ones: each waits on something slow. */
+    private static final List<Routes> OUTSIDE_LOCK = List.of(
+            BuildRoutes::route,   // the build queue: answered while a build runs
+            FinishedCheckRoutes::route,   // the compiled video's checks: ffmpeg reads the whole video, so outside the lock
+            AddOns::openApi,   // the installed open APIs (free online libraries): searches and saves wait on the site
+            q -> q.is("POST", "videos", "upload") ? CatalogVideoRoutes.upload(q) : null,   // Catalog → Videos: converting takes a while
+            CutoutRoutes::route,   // Remove background (a local model takes a moment; a site is waited for)
+            CatalogSearchRoutes::route,   // the Catalog's one search: by meaning waits on the embedder
+            SearchRoutes::route,   // (2026-12-16) the one search across every source: by meaning waits on the embedder
+            ScoreRoutes::route,   // Accuracy score
+            GenerateRoutes::route);   // a card's file got from a prompt (searching, downloading, scoring)
 
     public static Response handle(Request q) throws IOException {
         boolean change = !q.method().equals("GET");
@@ -54,24 +67,8 @@ public final class Api {
                 else Progress.failed(video, report.error(), report.steps());
                 return Response.ok(Progress.get(pp.get(1)));
             }
-            Response bq = BuildRoutes.route(q);   // the build queue: answered while a build runs
-            if (bq != null) return bq;
-            Response fc = FinishedCheckRoutes.route(q);   // the compiled video's checks: ffmpeg reads the whole video, so outside the lock
-            if (fc != null) return fc;
-            // the installed open APIs (free online libraries): searches and saves wait on the site, so outside the lock
-            Response oa = AddOns.openApi(q);
-            if (oa != null) return oa;
-            if (q.is("POST", "videos", "upload")) return CatalogVideoRoutes.upload(q);   // Catalog → Videos: converting takes a while, so outside the lock
-            Response cut = CutoutRoutes.route(q);   // Remove background (a local model takes a moment; a site is waited for): outside the lock
-            if (cut != null) return cut;
-            Response cs = CatalogSearchRoutes.route(q);   // the Catalog's one search: by meaning waits on the embedder, so outside the lock
-            if (cs != null) return cs;
-            Response se = SearchRoutes.route(q);   // (2026-12-16) the one search across every source: by meaning waits on the embedder, so outside the lock
-            if (se != null) return se;
-            Response sc = ScoreRoutes.route(q);   // Accuracy score: outside the lock
-            if (sc != null) return sc;
-            Response gn = GenerateRoutes.route(q);   // a card's file got from a prompt (searching, downloading, scoring): outside the lock
-            if (gn != null) return gn;
+            Response slow = Routes.first(OUTSIDE_LOCK, q);   // routes that wait on ffmpeg, a site or a model: outside the lock
+            if (slow != null) return slow;
             if (q.method().equals("POST") && pp.size() == 3 && pp.get(0).equals("reels") && pp.get(2).equals("build") && "1".equals(q.query().get(Keys.WAIT))) {
                 synchronized (Store.LOCK) { r = StudioRoutes.locked(q); }   // put in line (or refused at once)
                 if (r == null || r.status() != 200) return r;

@@ -1,5 +1,6 @@
 package pixelstudios.app;
 
+import pixelstudios.util.Log;
 import pixelstudios.store.StudioSettings;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.VideoDao;
@@ -141,7 +142,7 @@ final class Watcher {
             try {
                 tick(sizes, skipped);   // takes the lock itself, only for what it reads and changes
             } catch (Exception e) {
-                System.err.println("watcher: " + e);
+                Log.warn("watcher: " + e);
             } finally {
                 SCANS.incrementAndGet();
             }
@@ -236,7 +237,7 @@ final class Watcher {
                     Files.deleteIfExists(f);   // kept as a copy in the studio
                 } catch (IOException | IllegalArgumentException e) {
                     skipped.add(f + "@" + mtimes.get(f));
-                    System.err.println("watcher: picture " + f.getFileName() + ": " + e.getMessage());
+                    Log.warn("watcher: picture " + f.getFileName() + ": " + e.getMessage());
                 }
                 continue;
             }

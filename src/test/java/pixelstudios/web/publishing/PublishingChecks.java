@@ -128,12 +128,17 @@ final class PublishingChecks {
         Path kept = data.resolve("work/reels/" + made.body().str("folder") + "/publish");
         eq(Text.json(kept.resolve("instagram/" + ig + ".json")).get("caption"), "kept caption");
         eq(Text.json(kept.resolve("youtube/" + yt + ".json")).get("title"), "Kept title");
+        // the dashboards stay in reach: the top bar's Dashboards tab on every page, and that page's Instagram and YouTube cards
+        // (the left menu listed them until the 2026-12-17 top bar)
         for (String path : List.of("/dash-instagram", "/dash-youtube", "/help-instagram")) {
             String html = Variants.pageText(port, path);
             if (html != null)
                 check(html.contains(NO_PUBLISH) && html.contains("Publishing sends your finished videos")
-                        && html.contains("data-nav=\"dash-instagram\"") && html.contains("data-nav=\"dash-youtube\""), path);
+                        && html.contains("data-nav=\"dashboards\""), path);
         }
+        String dashboards = Variants.pageText(port, "/dashboards");
+        if (dashboards != null)
+            check(dashboards.contains("data-nav=\"dash-instagram\"") && dashboards.contains("data-nav=\"dash-youtube\""), "/dashboards");
         unchanged(data, "");
     }
 
@@ -160,7 +165,7 @@ final class PublishingChecks {
             historyAndMarking(port, data, s);
             String shown = Variants.pageText(port, "/dash-" + here), hidden = Variants.pageText(port, "/dash-" + there);
             if (shown != null) {
-                String main = shown.split("<main id=\"main\">", -1)[1].split("</main>", -1)[0];
+                String main = shown.split("<main id=\"main\"[^>]*>", -1)[1].split("</main>", -1)[0];   // the tag may carry more attributes (tabindex)
                 check(!main.contains(NO_PUBLISH) && shown.contains("id=\"acct-add\""), here);
                 check(hidden.contains(NO_PUBLISH) && !hidden.contains("id=\"acct-add\""), there);
             }

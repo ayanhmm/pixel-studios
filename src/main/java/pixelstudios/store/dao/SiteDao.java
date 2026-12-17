@@ -8,6 +8,11 @@ import java.nio.file.Path;
 public final class SiteDao {
     private SiteDao() {}
 
+    /** The owner's own limit and icon for each site. */
+    public static final EntryFolder SETTINGS = EntryFolder.at("site-settings");
+    /** What came from each site, and when. */
+    public static final EntryFolder USAGE = EntryFolder.at("site-usage");
+
     public static Path dir() { return Layout.dir("sites"); }
 
     public static Path file(String id) { return Store.customSitePath(id); }
@@ -18,12 +23,12 @@ public final class SiteDao {
     public static Path marksFile(String id) { return Store.siteMarksPath(id); }
 
     /** The owner's own limit and icon for a site. */
-    public static Path settingsDir() { return Layout.dir("site-settings"); }
+    public static Path settingsDir() { return SETTINGS.dir(); }
 
-    public static Path settingsFile(String id) { return settingsDir().resolve(id + ".json"); }
+    public static Path settingsFile(String id) { return SETTINGS.file(id); }
 
     /** What came from a site, and when. */
-    public static Path usageDir() { return Layout.dir("site-usage"); }
+    public static Path usageDir() { return USAGE.dir(); }
 
-    public static Path usageFile(String id) { return usageDir().resolve(id + ".json"); }
+    public static Path usageFile(String id) { return USAGE.file(id); }
 }

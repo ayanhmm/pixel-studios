@@ -1,5 +1,6 @@
 package pixelstudios.connections;
 
+import pixelstudios.util.Log;
 import pixelstudios.util.Keys;
 import pixelstudios.store.Accounts;
 import pixelstudios.store.Records;
@@ -76,7 +77,7 @@ public final class Posts {
         Util.daemon(() -> {
             while (true) {
                 Util.sleep(FAST ? 1 : 20);
-                try { tick(); } catch (RuntimeException e) { System.err.println("scheduler: " + e.getMessage()); }
+                try { tick(); } catch (RuntimeException e) { Log.warn("scheduler: " + e.getMessage()); }
             }
         });
     }

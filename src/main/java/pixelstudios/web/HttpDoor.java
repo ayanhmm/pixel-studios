@@ -1,6 +1,7 @@
 package pixelstudios.web;
 
 import pixelstudios.util.Keys;
+import pixelstudios.util.Log;
 import pixelstudios.util.Util;
 import pixelstudios.util.Json;
 import pixelstudios.http.Response;
@@ -42,7 +43,7 @@ public final class HttpDoor {
             if (path.equals("/") && query.containsKey(Keys.STATE)) { signInReturn(ex, query); return; }   // back from Google sign-in
             FileServing.get(ex, path);
         } catch (Exception e) {
-            e.printStackTrace();
+            Log.warn("Request failed: " + ex.getRequestMethod() + " " + ex.getRequestURI().getRawPath(), e);
             try { sendJson(ex, 500, Util.obj(Keys.ERROR, String.valueOf(e.getMessage()))); } catch (IOException ignored) { /* client gone */ }
         }
     }

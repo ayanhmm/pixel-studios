@@ -1,5 +1,6 @@
 package pixelstudios.store;
 
+import pixelstudios.util.Log;
 import pixelstudios.util.Keys;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
@@ -125,7 +126,7 @@ public final class Layout {
         }
         Files.createDirectories(mark.getParent());
         Files.writeString(mark, "{\n  \"layout\": 3,\n  \"note\": \"user-data/ is in layout 3: folders and fields named as the screen names them\"\n}\n");
-        if (files > 0) System.out.println("user-data/ is in layout 3 (connections/, catalog/, images/ folders; fields named as on screen): " + files + " files updated.");
+        if (files > 0) Log.info("user-data/ is in layout 3 (connections/, catalog/, images/ folders; fields named as on screen): " + files + " files updated.");
     }
 
     /** src → dst; when both are folders, their contents are merged (nothing is overwritten). */
@@ -143,7 +144,7 @@ public final class Layout {
             try (DirectoryStream<Path> ds = Files.newDirectoryStream(src)) { if (!ds.iterator().hasNext()) Files.delete(src); }
             return true;
         }
-        System.err.println("Not moved (both exist): " + src + " and " + dst);
+        Log.warn("Not moved (both exist): " + src + " and " + dst);
         return false;
     }
 
@@ -162,7 +163,7 @@ public final class Layout {
             StoreFiles.writeFileNow(f, Json.pretty(out));
             return true;
         } catch (Exception e) {
-            System.err.println("Couldn't update paths in " + f + ": " + e.getMessage());
+            Log.warn("Couldn't update paths in " + f + ": " + e.getMessage());
             return false;
         }
     }

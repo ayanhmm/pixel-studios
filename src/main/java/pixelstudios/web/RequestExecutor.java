@@ -1,5 +1,6 @@
 package pixelstudios.web;
 
+import pixelstudios.util.Log;
 import pixelstudios.http.Request;
 import pixelstudios.http.Response;
 import pixelstudios.store.ReadCounter;
@@ -38,13 +39,12 @@ public final class RequestExecutor {
         try {
             return call(q);
         } catch (Exception e) {
-            System.err.println(name(q) + " failed after " + since(started) + " ms");
-            e.printStackTrace();
+            Log.warn(name(q) + " failed after " + since(started) + " ms", e);
             return Response.err(500, String.valueOf(e.getMessage()));
         } finally {
             ReadCounts.note(readBefore);
             long ms = since(started);
-            if (ms > SLOW_MS) System.out.println(name(q) + " took " + ms + " ms");
+            if (ms > SLOW_MS) Log.info(name(q) + " took " + ms + " ms");
         }
     }
 
