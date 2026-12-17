@@ -1,5 +1,10 @@
 # Status
 
+## 2026-12-17: improve Auto-pilot efficiency (branch feat/autopilot-efficiency; the owner's Dec 16 queue step 3 and Dec 17 additions)
+- Guides reach the writing model (the always-give setting `writer_guides`, and guides the chat read), a found picture becomes a card in one call (`set_video_card {image_id}`; empty cards refused), `check_built_video` (ffmpeg facts, no model), build_status hints, step-by-step building (`agents/steps/`, `GET /api/docs/agents/steps…`, step_guide, start_video), undo of one owner message (↶ Undo, `POST …/chats/<id>/undo`, the model's undo_turn), and the chat list as the side panel's Chats tab. Details: features.md → Added 2026-12-17.
+- Backward compatible: old chats (no turns) keep Revert; old settings read `writer_guides` as none; the old search hint wording still starts the same; the whole-document import is unchanged.
+- Not tried with a real model or a real compile on the Mac (check_built_video's numbers come from ffmpeg on the compiled file); GitHub runs the tests.
+
 ## 2026-12-17: UI review fixes (uncommitted)
 - Follow-up to the review of ten pages: what was fixed is in history (2026-12-17 UI review). New: `static/styles/shell/small-screens-and-access.css` and `static/js/ui/page-access.js`; the left menu is `<a href>` now (`navItem` in `pages/agent-slots.js`, no click binding: `core/dom.js` handles it); the self-test "menu entries are real links" and "the skip link is the first stop" replace the old keyboard check.
 - Seen, not changed: the Dronacharya picture in Catalog → Images is a black silhouette because its SVG writes colours as `cls-4="#…"` attributes that browsers ignore (a drawing Auto-pilot made; `draw_picture` accepted it). The project avatars' initials are 7 px (decorative). The page's own title is an `h2`, the studio name the `h1`.

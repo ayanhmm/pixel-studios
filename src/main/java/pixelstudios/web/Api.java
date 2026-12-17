@@ -94,7 +94,8 @@ public final class Api {
             if (!pp.isEmpty() && pp.get(0).equals("watermarks") && AddOns.watermarks() == null) return Resp.err(404, AddOns.NO_WATERMARKS);
             if (!pp.isEmpty() && pp.get(0).equals("semantic-index") && AddOns.meaning() == null) return Resp.err(404, AddOns.NO_MEANING);   // the semantic search add-on isn't there
             if (!pp.isEmpty() && pp.get(0).equals("local-models") && !Models.installed()) return Resp.err(404, Models.NO_MODELS);   // (2026-12-13) the locally hosted models add-on isn't there
-            if (!pp.isEmpty() && (pp.get(0).equals("agent-scripts") || q.is("GET", "docs", "agents"))) return Resp.err(404, AddOns.NO_AGENT);   // the agent autopilot add-on isn't there
+            if (!pp.isEmpty() && (pp.get(0).equals("agent-scripts") || q.is("GET", "docs", "agents") || (pp.size() > 2 && pp.get(0).equals("docs") && pp.get(1).equals("agents"))))
+                return Resp.err(404, AddOns.NO_AGENT);   // the agent autopilot add-on isn't there (2026-12-17: and its steps, docs/agents/steps…)
             if (q.method().equals("GET") && pp.size() == 2 && pp.get(0).equals("docs")) return Resp.err(404, "No such guide");
             return Resp.err(404, "No route " + q.method() + " /api/" + String.join("/", q.parts()));
         } finally {

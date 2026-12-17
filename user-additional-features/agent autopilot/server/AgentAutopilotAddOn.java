@@ -28,6 +28,11 @@ public final class AgentAutopilotAddOn implements AddOns.Server {
 
     @Override public Resp route(Req q) throws Exception {
         if (q.is("GET", "docs", "agents")) return Resp.ok(guide.text());
+        if (q.is("GET", "docs", "agents", "steps")) return Resp.ok(guide.steps());   // (2026-12-17) building a video step by step
+        if (q.method().equals("GET") && q.parts().size() == 4 && q.parts().subList(0, 3).equals(java.util.List.of("docs", "agents", "steps"))) {
+            Map<String, Object> s = guide.step(q.parts().get(3), q.query().getOrDefault("video", "").strip(), q.query().getOrDefault("project", "").strip());
+            return s == null ? Resp.err(404, "No step " + U.cut(q.parts().get(3), 40) + ": setup, audio, scenes or check.") : Resp.ok(s);
+        }
         Resp ap = autopilotRoutes.route(q);   // (2026-12-08) Auto-pilot: chats with an AI model the owner connects
         if (ap != null) return ap;
         return scriptRoutes.route(q);

@@ -1,16 +1,17 @@
 # Auto-pilot: building videos
 
-Auto-pilot's "Building videos" tools: build a video (a page job; held back while its warnings say pictures are missing or a scene is left out, unless `anyway`), save a copy of a built video, render one scene, cancel a build.
+Auto-pilot's "Building videos" tools: build a video (a page job; held back while its warnings say pictures are missing or a scene is left out, unless `anyway`), save a copy of a built video, render one scene, cancel a build, and (2026-12-17) measure a compiled video (`check_built_video`).
 
 A folder taken away takes its tools with it: Auto-pilot isn't offered them, and Settings → Permissions lists the group under Not available.
 
 ## Classes
 
-- `ApBuildTools`: its tools are all studio routes (`ApTools.RoutePart`).
+- `ApBuildTools`: its tools are studio routes (`ApTools.RoutePart`), and check_built_video.
+- `ApBuiltVideoCheck`: check_built_video (2026-12-17): the studio's final checks of the compiled video plus ffmpeg's measurements, as facts with numbers (length against the project's target, loudness and peak, scene lengths, blank-looking scenes, the sounds the credit doesn't name, voices); no model judges it. With `look`, three pictures of each scene go to the Looking at pictures model.
 
 ## Depends on
 
-The add-on's `tools` package; the studio's `http`, `util`.
+The add-on's `tools` and `llm` packages; the studio's `http`, `util`, `store` (the video's files), ffmpeg.
 
 ## Used by
 
@@ -18,4 +19,4 @@ Nothing imports it: the studio loads it from `../addon.json`, and Auto-pilot (`t
 
 ## Tests
 
-In the add-on's `test/`: `AutopilotBuild.java`, `AutopilotLimits.java`.
+In the add-on's `test/`: `AutopilotBuild.java`, `AutopilotLimits.java`, `AutopilotEfficiency.java`.

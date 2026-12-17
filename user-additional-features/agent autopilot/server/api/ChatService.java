@@ -36,6 +36,9 @@ public interface ChatService {
     /** Puts back what the chat changed. */
     Resp revert(String id, Map<String, Object> body) throws IOException;
 
+    /** (2026-12-17) Undo what one owner message led to: body {turn?} (none: the newest one that did something). */
+    Resp undo(String id, Map<String, Object> body) throws IOException;
+
     /** An open page takes a job, or says how it went. */
     Resp pageJob(String id, String jobId, Map<String, Object> body);
 }

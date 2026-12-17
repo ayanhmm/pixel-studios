@@ -33,4 +33,10 @@ public final class AgentGuideServiceImpl implements AgentGuideService {
         }
         return U.obj(Keys.NAME, "agents/main.md", Keys.FILES, order, Keys.TEXT, text.toString(), Keys.UPDATED, U.stamp(newest == 0 ? System.currentTimeMillis() : newest));
     }
+
+    @Override public Map<String, Object> steps() { return pixelstudios.addons.autopilot.tools.ApSteps.list(); }
+
+    @Override public Map<String, Object> step(String stage, String video, String project) throws IOException {
+        return pixelstudios.addons.autopilot.tools.ApSteps.step(stage, video, project);
+    }
 }

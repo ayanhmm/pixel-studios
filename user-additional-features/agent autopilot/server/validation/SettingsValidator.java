@@ -41,6 +41,16 @@ public final class SettingsValidator {
             if (v < 0 || v > 3) throw new IllegalArgumentException("review_rounds must be 0–3.");
             s.put(AutopilotKeys.REVIEW_ROUNDS, v);
         }
+        if (b.containsKey(AutopilotKeys.WRITER_GUIDES)) {   // (2026-12-17, owner) guides always given to the writing model: the owner's own, by id
+            List<Object> l = new ArrayList<>();
+            for (Object o : U.list(b.get(AutopilotKeys.WRITER_GUIDES))) {
+                String g = String.valueOf(o).strip();
+                if (!g.matches("gd-[a-z0-9]{4,12}")) throw new IllegalArgumentException("writer_guides: give guide ids (gd-…), not “" + U.cut(g, 40) + "”.");
+                if (!l.contains(g)) l.add(g);
+            }
+            if (l.size() > 5) throw new IllegalArgumentException("writer_guides: at most 5 guides.");
+            s.put(AutopilotKeys.WRITER_GUIDES, l);
+        }
         if (b.containsKey(Keys.PROMPTS)) s.put(Keys.PROMPTS, prompts(U.maps(b.get(Keys.PROMPTS))));   // saved prompts (2026-12-09): /name in the chat, {field} for fill-ins
         if (!b.containsKey(AutopilotKeys.RULES)) return null;
         String r = U.str(b, AutopilotKeys.RULES);   // rules for every chat (rules.md)

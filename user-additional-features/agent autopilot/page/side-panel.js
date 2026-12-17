@@ -3,9 +3,9 @@
   function drawSide() {
     const box = $("#ap-side");
     if (!box || box.contains(document.activeElement) && document.activeElement.matches("input, select, textarea")) return;
-    box.innerHTML = tabBar(SIDE.map(([k, l]) => [k, l]), AP.side, { attr: "apside", label: "Auto-pilot settings", cls: "ap-tabs" }) + `<div class="ap-pane">${{ chat: sideChat, usage: sideUsage }[AP.side]()}</div>`;
+    box.innerHTML = tabBar(SIDE.map(([k, l]) => [k, l]), AP.side, { attr: "apside", label: "Auto-pilot settings", cls: "ap-tabs" }) + `<div class="ap-pane">${{ chats: sideChats, chat: sideChat, usage: sideUsage }[AP.side]()}</div>`;
     $$("[data-apside]", box).forEach((b) => b.onclick = () => { AP.side = prefs.apSide = b.dataset.apside; savePrefs(); drawSide(); if (AP.side === "usage") loadUsage(); });
-    ({ chat: wireChat, usage: wireUsage })[AP.side](box);
+    ({ chats: wireChats, chat: wireChat, usage: wireUsage })[AP.side](box);
     a11y(box);
   }
   // ⚙ Settings: a pop-up with the settings every chat shares. Each change is saved as it's made.
@@ -33,9 +33,20 @@
   }
   const redrawPanels = () => { drawSide(); drawSettings(); };
 
+  // (2026-12-17) the chat list: ＋ New chat, a search in names and everything said or done, then the chats
+  function sideChats() {
+    return `<div class="row between"><b>Chats</b><button type="button" class="icon-only" id="ap-new" data-tip="New chat" aria-label="New chat">＋</button></div>
+      <input type="search" id="ap-q" class="ap-q" placeholder="Search chats" aria-label="Search chats (names and what was said)" value="${esc(AP.q || "")}">
+      <div class="ap-chats">${chatList(AP.st)}</div>`;
+  }
+  function wireChats(box) {
+    $("#ap-new", box).onclick = () => newChat();
+    $("#ap-q", box).oninput = (e) => { clearTimeout(AP.qTimer); AP.qTimer = setTimeout(() => search(e.target.value), 250); };
+    wireRows(AP.st);
+  }
   function sideChat() {
     const c = AP.chat;
-    if (!c) return `<div class="muted" style="font-size:12px">Start a chat, or pick one on the left. Here you'll see what it made, what it used, and Revert.</div>`;
+    if (!c) return `<div class="muted" style="font-size:12px">Start a chat, or pick one under Chats. Here you'll see what it made, what it used, and Revert.</div>`;
     const made = c.made || [];
     const link = (m) => m.kind === "video" && reelOf(m.id) ? `<a href="${addr(m.project || reelOf(m.id).project_id, m.id)}">${esc(m.name || m.id)}</a>` : m.kind === "project" && projectOf(m.id) ? `<a href="${addr(m.id)}">${esc(m.name || m.id)}</a>` : esc(m.name || m.id);
     return `<div class="ap-kv"><span>Model</span><b>${esc(c.model || "none yet")}</b></div>
@@ -159,9 +170,22 @@
 
   // Rules & prompts (2026-12-09): rules every chat follows (the add-on's user-data/autopilot/rules.md), and saved
   // prompts the chat box runs as /name.
+  // (2026-12-17, owner) The owner's guides the writing model always gets (Settings → Rules & prompts), at most 5.
+  let GUIDES = null;
+  async function loadGuides() { try { GUIDES = (await fetch("/api/guides").then((r) => r.json())).guides || []; } catch { GUIDES = []; } if (AP.set === "rules" && onPage()) drawSettings(); }
+  function writerGuidesBox() {
+    const picked = AP.st.settings.writer_guides || [];
+    if (!GUIDES) { loadGuides(); return `<div class="muted" style="font-size:12px">Loading your guides…</div>`; }
+    if (!GUIDES.length) return `<div class="muted" style="font-size:12px">You have no guides yet. Write one in Instructions → Guides, then pick it here.</div>`;
+    return GUIDES.map((g) => `<label class="ap-tool" style="gap:6px"><input type="checkbox" data-wguide="${esc(g.id)}" ${picked.includes(g.id) ? "checked" : ""}><span class="grow">${esc(g.title || g.id)}${g.group ? ` <span class="muted">${esc(g.group)}</span>` : ""}</span></label>`).join("")
+      + picked.filter((id) => !GUIDES.some((g) => g.id === id)).map((id) => `<label class="ap-tool" style="gap:6px"><input type="checkbox" data-wguide="${esc(id)}" checked><span class="grow muted">${esc(id)} (deleted)</span></label>`).join("");
+  }
   function sideRules() {
-    const st = AP.st, prompts = st.settings.prompts || [];
-    return `<details class="ap-perm" data-rules="rules" ${AP.rulesOpen.has("rules") ? "open" : ""}><summary><span class="grow">Rules for every chat</span><span class="muted" style="font-size:12px">${st.rules ? "set" : "none"}</span></summary>
+    const st = AP.st, prompts = st.settings.prompts || [], wg = st.settings.writer_guides || [];
+    return `<details class="ap-perm" data-rules="writer" ${AP.rulesOpen.has("writer") ? "open" : ""}><summary><span class="grow">Always give the writer these guides</span><span class="muted" style="font-size:12px">${wg.length ? `${wg.length} of 5` : "none"}</span></summary>
+        <div class="muted" style="font-size:12px;margin:6px 0">${help("The model that writes whole video documents gets these with its first request, so it never has to ask for them. Guides a chat read are given too. At most 5 guides in all, each cut at about 30,000 characters.")} Pick up to 5 of your guides.</div>
+        ${writerGuidesBox()}</details>`
+      + `<details class="ap-perm" data-rules="rules" ${AP.rulesOpen.has("rules") ? "open" : ""}><summary><span class="grow">Rules for every chat</span><span class="muted" style="font-size:12px">${st.rules ? "set" : "none"}</span></summary>
         <div class="muted" style="font-size:12px;margin:6px 0">${help("Told to every model in every chat, and to the one writing video documents: length, voices, views, what never to do. Your studio's own instructions (Instructions) are told too; these are for Auto-pilot only. Kept in the add-on's user-data as rules.md.")} For example: “Videos are 30 seconds. Front views. Never delete anything.”</div>
         <textarea id="ap-rules" rows="8" maxlength="20000" aria-label="Rules for every chat">${esc(st.rules || "")}</textarea>
         <div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="small" id="ap-rules-save">Save rules</button></div></details>
@@ -173,6 +197,11 @@
   }
   function wireRules(box) {
     $$("[data-rules]", box).forEach((d) => d.addEventListener("toggle", () => d.open ? AP.rulesOpen.add(d.dataset.rules) : AP.rulesOpen.delete(d.dataset.rules)));
+    $$("[data-wguide]", box).forEach((x) => x.onchange = () => {
+      const ids = $$("[data-wguide]", box).filter((y) => y.checked).map((y) => y.dataset.wguide);
+      if (ids.length > 5) { x.checked = false; toast("At most 5 guides."); return; }
+      saveSettings({ writer_guides: ids });
+    });
     $("#ap-rules-save", box).onclick = async () => { const t = $("#ap-rules", box).value; await saveSettings({ rules: t }); };
     const prompts = () => [...(AP.st.settings.prompts || [])];
     const edit = (i) => {

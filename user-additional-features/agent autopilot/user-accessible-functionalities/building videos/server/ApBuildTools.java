@@ -28,11 +28,15 @@ public final class ApBuildTools extends ApTools.RoutePart {
         ApTools.rt("cancel_build", "building", "Cancelled the build of", "Cancel a video's build at any stage.", "DELETE", "builds/{video_id}", null, "video_id", "string", "The video's id", true));
     static final String ANYWAY = "anyway";
     @Override public List<ApTools.RouteTool> routes() { return ROUTES; }
-    @Override public List<ApTools.Tool> tools() { List<ApTools.Tool> l = new ArrayList<>(List.of(BUILD)); l.addAll(super.tools()); return l; }
+    @Override public List<ApTools.Tool> tools() { List<ApTools.Tool> l = new ArrayList<>(List.of(BUILD, ApBuiltVideoCheck.TOOL)); l.addAll(super.tools()); return l; }
 
-    @Override public String summary(String name, Map<String, Object> a) { return name.equals("build_video") ? "Asked to build video " + U.str(a, Keys.VIDEO_ID) : super.summary(name, a); }
+    @Override public String summary(String name, Map<String, Object> a) {
+        if (name.equals("check_built_video")) return "Measured the compiled video " + U.str(a, Keys.VIDEO_ID);
+        return name.equals("build_video") ? "Asked to build video " + U.str(a, Keys.VIDEO_ID) : super.summary(name, a);
+    }
 
     @Override public ApTools.Out run(ApCtx ctx, String name, Map<String, Object> a) throws IOException {
+        if (name.equals("check_built_video")) return ApBuiltVideoCheck.run(ctx, U.str(a, Keys.VIDEO_ID).strip(), U.truthy(a, ApBuiltVideoCheck.LOOK));   // (2026-12-17)
         if (!name.equals("build_video")) return super.run(ctx, name, a);
         String rid = U.str(a, Keys.VIDEO_ID);
         Resp r = ApTools.api("GET", null, "reels", rid);

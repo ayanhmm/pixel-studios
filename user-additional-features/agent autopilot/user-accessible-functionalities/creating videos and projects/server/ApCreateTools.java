@@ -24,8 +24,11 @@ import java.util.Map;
 public final class ApCreateTools implements AddOns.Server, ApTools.Part {
     static final List<ApTools.Tool> TOOLS = List.of(
         new ApTools.Tool("create_video", "creating", "Make a new video in a project from a draft (after checking it). choices: issue id → choice, for issues you want fixed otherwise than the default.", ApTools.schema("draft_id", "string", "The draft", true, "project_id", "string", "The project", true, "choices_json", "string", "Optional JSON object of issue id → choice", false, "as_is", "boolean", "true only when the owner asked for still characters or an emoji-like icon picture", false)),
+        new ApTools.Tool("start_video", "creating", "Make an empty video in a project, to build it step by step (step_guide): cards, audio, then scenes one at a time. To make a whole video at once, write a draft and use create_video.", ApTools.schema("project_id", "string", "The project", true, "title", "string", "The video's title", true)),
         new ApTools.Tool("update_video", "creating", "Import a draft into an existing video (mode update: change matching scenes and add new ones; append: add scenes at the end). The video as it was is kept so this chat can be reverted.", ApTools.schema("draft_id", "string", "The draft", true, "video_id", "string", "The video", true, "mode", "string", "update (default) or append", false, "choices_json", "string", "Optional JSON object of issue id → choice", false, "as_is", "boolean", "true only when the owner asked for still characters or an emoji-like icon picture", false)),
-        new ApTools.Tool("create_project", "creating", "Make a new project from a project document (format pixel-studios-project; see read_guide video-json.md → A whole new project). Checked first; made when it has no blocking issue.", ApTools.schema("document_json", "string", "The project document as JSON", true, "apply", "boolean", "false = only check (default true)", false)));
+        new ApTools.Tool("create_project", "creating", "Make a new project from a project document (format pixel-studios-project; see read_guide video-json.md → A whole new project). Checked first; made when it has no blocking issue.", ApTools.schema("document_json", "string", "The project document as JSON", true, "apply", "boolean", "false = only check (default true)", false)),
+        // (2026-12-17) its own undo, for when a change made things worse
+        new ApTools.Tool("undo_turn", "creating", "Undo everything your answer to the owner's message did: the videos it changed go back to how they were before it, and the videos, projects and pictures it made go to Recently deleted. Use it when your changes made a video worse (a regression) and fixing forward is harder; which = this (default: what you did since the owner's last message) or previous (what you did for the message before it). Say in your report what you undid.", ApTools.schema("which", "string", "this (default) or previous", false)));
     @Override public List<ApTools.Tool> tools() { return TOOLS; }
 
     @Override public String summary(String name, Map<String, Object> a) {
@@ -33,6 +36,8 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
         return switch (name) {
             case "create_video" -> "Made a video from draft " + d + " in project " + U.str(a, Keys.PROJECT_ID);
             case "update_video" -> "Imported draft " + d + " into video " + U.str(a, Keys.VIDEO_ID);
+            case "undo_turn" -> U.str(a, "which").equals("previous") ? "Undid what it did for the message before" : "Undid what it did for this message";
+            case "start_video" -> "Made an empty video “" + U.cut(U.str(a, Keys.TITLE), 60) + "” in project " + U.str(a, Keys.PROJECT_ID);
             case "create_project" -> U.truthy(a, Keys.APPLY) || !a.containsKey(Keys.APPLY) ? "Made a project" : "Checked a project document";
             default -> null;
         };
@@ -42,6 +47,8 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
         return switch (name) {
             case "create_video" -> createVideo(ctx, a);
             case "update_video" -> updateVideo(ctx, a);
+            case "start_video" -> startVideo(a);
+            case "undo_turn" -> ctx.undoTurn(U.str(a, "which").equals("previous"));
             case "create_project" -> createProject(a);
             default -> ApTools.Out.err("No tool " + name);
         };
@@ -76,6 +83,18 @@ public final class ApCreateTools implements AddOns.Server, ApTools.Part {
         Map<String, Object> reel = U.map(U.map(r.body()).get(Keys.REEL));
         return new ApTools.Out("Made video " + U.str(reel, Keys.ID) + " (“" + U.str(reel, Keys.TITLE) + "”). " + ApResources.issues(U.map(r.body())) + ApWarnings.note(U.str(reel, Keys.ID), List.of(), null), false,
                 U.obj(Keys.KIND, "video", Keys.ID, U.str(reel, Keys.ID), Keys.NAME, U.str(reel, Keys.TITLE), Keys.PROJECT, U.str(reel, Keys.PROJECT_ID), Keys.ACTION, "created"), null);
+    }
+
+    /** (2026-12-17) An empty video, for building step by step. */
+    private static ApTools.Out startVideo(Map<String, Object> a) throws IOException {
+        String title = U.str(a, Keys.TITLE).strip();
+        if (title.isEmpty()) return ApTools.Out.err("Give the video a title.");
+        Resp r = ApTools.api("POST", U.obj(Keys.PROJECT_ID, U.str(a, Keys.PROJECT_ID).strip(), Keys.TITLE, title, Keys.PROMPTS, new java.util.ArrayList<>()), "reels");
+        if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r));
+        Map<String, Object> b = U.map(r.body()), reel = U.map(b.get(Keys.REEL)).containsKey(Keys.ID) ? U.map(b.get(Keys.REEL)) : b;
+        String rid = U.str(reel, Keys.ID);
+        return new ApTools.Out("Made the empty video " + rid + " (“" + title + "”). Next: step_guide stage setup with video_id " + rid + " (its cards), then audio, scenes and check.", false,
+                U.obj(Keys.KIND, "video", Keys.ID, rid, Keys.NAME, title, Keys.PROJECT, U.str(a, Keys.PROJECT_ID), Keys.ACTION, "created"), null);
     }
 
     private static ApTools.Out updateVideo(ApCtx ctx, Map<String, Object> a) throws IOException {

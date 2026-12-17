@@ -70,6 +70,7 @@
     lg.innerHTML = c ? AP.log.map(entry).join("") : `<div class="ap-hello muted">Say what you'd like made or fixed. Try “fix the open reviews on this video”.</div>`;
     if (atEnd) lg.scrollTop = lg.scrollHeight;
     $$("[data-copy]", lg).forEach((b) => b.onclick = () => { const l = AP.log.find((x) => x.n === +b.dataset.copy); if (l) copyToast(l.text, "Copied."); });
+    wireUndo(lg);
     $$("details.ap-step", lg).forEach((x) => x.addEventListener("toggle", () => { const n = +x.dataset.n; x.open ? AP.openSteps.add(n) : AP.openSteps.delete(n); }));
     $$(".ap-ask.open", lg).forEach((card) => {
       const id = card.dataset.ap;
