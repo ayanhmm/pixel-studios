@@ -42,10 +42,8 @@ final class ApBuiltVideoCheck {
 
     static final ApTools.Tool TOOL = new ApTools.Tool("check_built_video", "reading",   // it only reads: allowed like the reading tools
            
-            "Facts about a compiled video, measured with no model: its length against the project's target length, loudness (LUFS) and peak (dBFS), each scene's length, scenes that look blank, "
-                    + "the studio's findings (black or still picture, dead air), and the sounds and voices it used next to the credit the video states. "
-                    + "Run it after build_status says compiled and before telling the owner it's done, and quote its numbers in your report. look: true also shows three pictures of each scene to the model that reads pictures (costs tokens).",
-            ApTools.schema("video_id", "string", "The video's id (r-…)", true, LOOK, "boolean", "true: also show 3 pictures of each scene to the picture-reading model (costs tokens)", false));
+            "Facts about a compiled video, with no model: length against the target, loudness and peak, scene lengths, blank-looking scenes, the studio's findings, and sounds used next to the credit. Run it once build_status says compiled.",
+            ApTools.schema("video_id", "string", "The video's id (r-…)", true, LOOK, "boolean", "true: also show 3 pictures of each scene to the picture model (costs tokens)", false));
 
     static ApTools.Out run(ApCtx ctx, String rid, boolean look) throws IOException {
         Resp g = ApTools.api("GET", null, "reels", rid);

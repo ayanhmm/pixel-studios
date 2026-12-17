@@ -171,14 +171,14 @@
   // Rules & prompts (2026-12-09): rules every chat follows (the add-on's user-data/autopilot/rules.md), and saved
   // prompts the chat box runs as /name.
   // (2026-12-17, owner) The owner's guides the writing model always gets (Settings → Rules & prompts), at most 5.
-  let GUIDES = null;
-  async function loadGuides() { try { GUIDES = (await fetch("/api/guides").then((r) => r.json())).guides || []; } catch { GUIDES = []; } if (AP.set === "rules" && onPage()) drawSettings(); }
+  let AP_GUIDES = null;
+  async function loadApGuides() { try { AP_GUIDES = (await fetch("/api/guides").then((r) => r.json())).guides || []; } catch { AP_GUIDES = []; } if (AP.set === "rules" && onPage()) drawSettings(); }
   function writerGuidesBox() {
     const picked = AP.st.settings.writer_guides || [];
-    if (!GUIDES) { loadGuides(); return `<div class="muted" style="font-size:12px">Loading your guides…</div>`; }
-    if (!GUIDES.length) return `<div class="muted" style="font-size:12px">You have no guides yet. Write one in Instructions → Guides, then pick it here.</div>`;
-    return GUIDES.map((g) => `<label class="ap-tool" style="gap:6px"><input type="checkbox" data-wguide="${esc(g.id)}" ${picked.includes(g.id) ? "checked" : ""}><span class="grow">${esc(g.title || g.id)}${g.group ? ` <span class="muted">${esc(g.group)}</span>` : ""}</span></label>`).join("")
-      + picked.filter((id) => !GUIDES.some((g) => g.id === id)).map((id) => `<label class="ap-tool" style="gap:6px"><input type="checkbox" data-wguide="${esc(id)}" checked><span class="grow muted">${esc(id)} (deleted)</span></label>`).join("");
+    if (!AP_GUIDES) { loadApGuides(); return `<div class="muted" style="font-size:12px">Loading your guides…</div>`; }
+    if (!AP_GUIDES.length) return `<div class="muted" style="font-size:12px">You have no guides yet. Write one in Instructions → Guides, then pick it here.</div>`;
+    return AP_GUIDES.map((g) => `<label class="ap-tool" style="gap:6px"><input type="checkbox" data-wguide="${esc(g.id)}" ${picked.includes(g.id) ? "checked" : ""}><span class="grow">${esc(g.title || g.id)}${g.group ? ` <span class="muted">${esc(g.group)}</span>` : ""}</span></label>`).join("")
+      + picked.filter((id) => !AP_GUIDES.some((g) => g.id === id)).map((id) => `<label class="ap-tool" style="gap:6px"><input type="checkbox" data-wguide="${esc(id)}" checked><span class="grow muted">${esc(id)} (deleted)</span></label>`).join("");
   }
   function sideRules() {
     const st = AP.st, prompts = st.settings.prompts || [], wg = st.settings.writer_guides || [];
