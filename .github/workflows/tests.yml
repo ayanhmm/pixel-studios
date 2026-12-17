@@ -13,8 +13,8 @@
 # "pr") run the whole suite, as before; "full" forces it for a PR's run.
 # Later pushes (2026-12-17, the owner's ask): a PR's run that finds the record an earlier run on its branch left (the
 # "test-record" artifact: the files it tested and the groups that failed) reruns only those failed groups plus the groups
-# the files changed since then need, not the PR's whole diff again. With no record it works as above. Before merging, one
-# full run: start this workflow by hand on the PR's branch with "pr" filled in and "full" ticked, and merge when it passes.
+# the files changed since then need, not the PR's whole diff again. With no record it works as above. There is no full
+# run before merging: the whole suite runs only on PRs whose number is a multiple of 5 (or by hand).
 name: Tests
 
 on:
