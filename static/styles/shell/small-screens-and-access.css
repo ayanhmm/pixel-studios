@@ -1,0 +1,43 @@
+/* Small screens and access (2026-12-17, from the UI review against Vercel's web interface rules and WCAG 2.2).
+   Four things, none of them changes how the studio looks on a Mac window:
+   1. controls are at least 24 px to hit (WCAG 2.5.8), the look kept where a smaller circle is the design;
+   2. the skip link: Tab's first stop, jumps over the top bar and the whole left menu to the page;
+   3. less motion when the Mac asks for it;
+   4. the top bar fits a phone (it was 491 px wide in a 375 px window: Saved and Settings were out of reach). */
+
+/* 1 ─ targets */
+summary { min-height: 24px; }
+.mini-btn, .tf-not { min-width: 24px; min-height: 24px; }
+.tog, button.small { min-height: 24px; }
+a.small { display: inline-flex; align-items: center; min-height: 24px; }
+.help-i { position: relative; }
+.help-i::after { content: ""; position: absolute; inset: -4px; }   /* the "?" keeps its size; its hit area grows */
+
+a.style-item { color: inherit; text-decoration: none; }   /* the left menu's entries are real links now */
+
+/* 2 ─ skip link (first element in the page, see index.html and js/ui/page-access.js) */
+.skip-link { position: absolute; left: 8px; top: -56px; z-index: 40; padding: 8px 14px; border-radius: 8px; background: var(--accent);
+  color: var(--on-accent); font-weight: 600; text-decoration: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+.skip-link:focus { top: 8px; }
+main:focus { outline: none; }   /* main is focused only by the skip link, to start reading there */
+
+/* 3 ─ less motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* 4 ─ the top bar on a phone: the name goes (the logo stays; the heading stays for screen readers), then the fold button */
+@media (max-width: 560px) {
+  .top { gap: 6px; padding: 10px; }
+  .brand h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .save-btn { min-width: 0; padding-inline: 8px; }
+  .menu-wrap { margin-left: 0; }
+  .undo-btns { margin-right: 0; }
+}
+@media (max-width: 420px) {
+  .folds-btn { display: none; }
+  .builds-btn { padding-inline: 6px; }
+}
+
+/* (2026-12-17 review, catalog pages) Section headers that were 20 px tall: the whole bar is the button, so it reaches 24 px. */
+.fold-head { min-height: 24px; }

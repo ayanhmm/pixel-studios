@@ -17,16 +17,16 @@
 .re-stage-note { color: #aaa; font-size: 11px; margin-top: 6px; text-align: center; }
 .re-stage > .crop-stage { position: relative; }
 .re-desk .re-pane-h .ghost { text-transform: none; letter-spacing: 0; font-weight: 500; }
-.split-parts { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; }
+.split-parts { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
 .story-common { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-.story-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 2px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; }
+.story-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 2px; border: 1px solid var(--line); border-radius: 99px; font-size: 12px; }
 .story-chip img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
 #proj-story .re-sec { padding: 0; border: 0; }
 
 /* ---- a site's watermark per shape; a new project's basics */
 .mark-stage.inherited .mark-box { opacity: .45; border-style: dashed; pointer-events: none; }
 .m-tabs { margin-top: 0; }
-.ep-basics { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.ep-basics { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
 .bk-projects { display: grid; gap: 4px; max-height: 240px; overflow: auto; margin: 6px 0 10px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
 .vcard-pic:not(:has(video)) { aspect-ratio: 16/7; }
 

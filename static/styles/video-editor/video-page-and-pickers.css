@@ -13,7 +13,7 @@
 /* Script inbox grouped by project */
 .ib-group { margin-top: 12px; }
 .ib-group > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; padding: 10px 14px;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
 .ib-group > .card { margin-left: 14px; }
 
 /* Clip names */
@@ -33,7 +33,7 @@
 .we-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
 .we-tab.on, .m-tab.on, .bk-tab.on { border-color: var(--accent); font-weight: 600; }
 .we-tab.own::after, .m-tab.own::after { content: "•"; color: var(--accent); margin-left: 3px; }
-.we-stage-box { display: grid; place-items: center; min-height: 240px; background: var(--panel2); border-radius: 10px; padding: 10px; }
+.we-stage-box { display: grid; place-items: center; min-height: 240px; background: var(--panel2); border-radius: 8px; padding: 10px; }
 .we-stage { position: relative; container-type: size; overflow: hidden; border-radius: 6px; max-height: 340px;
   background: linear-gradient(160deg, #3b4a6b, #1f2a3d 55%, #5a4a3b); }
 .we-sample { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255,255,255,.35); font-size: 12px; }

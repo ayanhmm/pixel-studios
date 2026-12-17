@@ -19,7 +19,7 @@ function cropEditor(c = {}, srcFmt = "vertical", projectId = "", v = null) {
         <div class="wm-layer">${wmAreas(projectOf(projectId)?.site, srcFmt)}</div>
       </div>
       <div class="crop-side">
-        <div class="crop-grid">${EDGES.map((k) => `<div><span class="muted" style="font-size:11px">${k} %</span><input type="number" min="0" max="90" step="0.5" data-edge="${k}" value="${edgeNum(c[k])}"></div>`).join("")}</div>
+        <div class="crop-grid">${EDGES.map((k) => `<div><span class="muted" style="font-size:11px">${k} %</span><input type="number" aria-label="Crop ${k}, percent" min="0" max="90" step="0.5" data-edge="${k}" value="${edgeNum(c[k])}"></div>`).join("")}</div>
         <div class="row" style="margin-top:8px;gap:6px">
           ${projectOf(projectId) || !projectId ? `<button type="button" class="ghost small crop-site" data-tip="Set the box so it cuts away the site's watermark areas (Connections → the site → Watermark areas)">⌖ Site's marks</button>` : ""}
           <button type="button" class="ghost small icon-only crop-reset" data-tip="Reset: cut nothing off (or, locked, the biggest box in this shape)" aria-label="Reset">↺</button>

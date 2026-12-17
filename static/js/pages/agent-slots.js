@@ -31,8 +31,8 @@ function renderInbox() {
 
 function navItem(id, label, meta, active, logo) {   // meta is no longer shown (no counts in the left menu); kept so callers and add-ons stay as they are
   if (!logo) console.error(`Left menu entry "${label}" has no logo. Every entry needs one (see navItem).`);
-  return `<div class="style-item ${active ? "active" : ""}" data-nav="${esc(id)}" role="link" tabindex="0" ${active ? 'aria-current="page"' : ""}>
-    ${logo || avatar(null)}<div><div>${esc(label)}</div></div></div>`;   // the name only: no counts in the left menu
+  return `<a class="style-item ${active ? "active" : ""}" href="${esc(addr(id))}" data-nav="${esc(id)}" ${active ? 'aria-current="page"' : ""}>
+    ${logo || avatar(null)}<div><div>${esc(label)}</div></div></a>`;   // the name only: no counts in the left menu. A real link (2026-12-17): ⌘-click opens it in a new tab; the plain click is the app's own link handler (core/dom.js)
 }
 // One of the app's built-in pictures, from static/icons/ (or the app logo).
 const appIcon = (name, size = 26) =>
@@ -40,10 +40,10 @@ const appIcon = (name, size = 26) =>
 
 // A project's picture, or a coloured circle with its first letter when it has none.
 function avatar(p, size = 26) {
-  if (!p) return `<span class="avatar letter" style="width:${size}px;height:${size}px;background:#888;font-size:${Math.round(size * 0.48)}px">?</span>`;
+  if (!p) return `<span class="avatar letter" style="width:${size}px;height:${size}px;background:#888;font-size:${Math.max(9, Math.round(size * 0.48))}px">?</span>`;
   if (p.picture) return `<img class="avatar" src="/user-data/${esc(p.picture)}" alt="" style="width:${size}px;height:${size}px">`;
   const letter = ([...(p.name || "?").trim()][0] || "?").toUpperCase();
-  return `<span class="avatar letter" style="width:${size}px;height:${size}px;background:${esc(p.color || "#888")};font-size:${Math.round(size * 0.48)}px">${esc(letter)}</span>`;
+  return `<span class="avatar letter" style="width:${size}px;height:${size}px;background:${esc(p.color || "#888")};font-size:${Math.max(9, Math.round(size * 0.48))}px">${esc(letter)}</span>`;
 }
 
 // A collapsible group in the left column. It starts closed; what you open stays open while you move between pages

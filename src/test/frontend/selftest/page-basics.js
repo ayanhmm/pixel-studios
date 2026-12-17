@@ -2,9 +2,13 @@
 import { wait, stand } from "./helpers.js";
 
 export default async function (check) {
-  await check("menu entries work with the keyboard", () => {
+  await check("menu entries are real links (keyboard, ⌘-click, new tab)", () => {   // (2026-12-17) were div role=link
     const n = [...document.querySelectorAll("[data-nav]")];
-    return n.length > 0 && n.every((x) => x.getAttribute("role") === "link" && x.tabIndex === 0) || `${n.length} entries`;
+    return n.length > 0 && n.every((x) => x.tagName === "A" && x.getAttribute("href")?.startsWith("/") && x.tabIndex === 0) || `${n.length} entries`;
+  });
+  await check("the skip link is the first stop and a page title says where you are", () => {   // (2026-12-17)
+    const skip = document.querySelector("body > .skip-link");
+    return !!skip && skip.getAttribute("href") === "#main" && document.getElementById("main").tabIndex === -1 && /Pixel Studios$/.test(document.title) || document.title;
   });
   await check("characters stand where the cast sliders start", () => {
     const two = castXs(2, "", 30), one = castXs(1, "one-left"), three = castXs(3, "");

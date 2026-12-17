@@ -170,7 +170,7 @@ function reelPageHtml(v) {
           <span class="grow"></span><button type="button" class="ghost small" id="split-script" data-tip="Split the script into parts, one clip for each">⑂ Split into clips</button><button type="button" class="ghost small icon-only" id="script-full" data-tip="Writing desk: the script full screen, with tools for writing it" aria-label="Writing desk">⛶</button></div>
         ${r.kind === "clipping" ? `<input id="r-source" type="url" value="${esc(r.source_url || "")}" placeholder="Long video to clip: https://…" aria-label="Long video to clip">
           <input id="r-credit" value="${esc(r.credit || "")}" placeholder="Credit line${reelProject(r)?.credit ? ": " + esc(reelProject(r).credit) : ""}" aria-label="Credit line">` : ""}
-        <textarea id="r-script" class="re-paper" placeholder="Hook, voiceover, on-screen text…">${esc(r.script)}</textarea>
+        <textarea id="r-script" class="re-paper" aria-label="The script" placeholder="Hook, voiceover, on-screen text…">${esc(r.script)}</textarea>
         <button class="danger small" id="del-reel" style="margin-top:8px">Delete video</button>
       </div>
       ${["style", "look", "parts", "publish"].includes(RE.btab) ? `<div class="re-bpane re-body re-vbody">${reelTabBody(v)}</div>` : ""}

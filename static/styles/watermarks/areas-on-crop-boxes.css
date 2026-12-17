@@ -1,9 +1,9 @@
 /* Watermark areas: shaded and marked on every crop box */
 .wm-layer { position: absolute; inset: 0; pointer-events: none; }
-.wm-area { position: absolute; border: 1px dashed rgba(255, 214, 102, .9); border-radius: 3px;
+.wm-area { position: absolute; border: 1px dashed rgba(255, 214, 102, .9); border-radius: 4px;
   background: repeating-linear-gradient(135deg, rgba(255, 196, 61, .38) 0 6px, rgba(255, 196, 61, .2) 6px 12px);
   display: grid; place-items: center; overflow: hidden; }
-.wm-area span { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .55); font-weight: 600; white-space: nowrap; }
+.wm-area span { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .55); font-weight: 600; white-space: nowrap; }
 
 /* A clip: the original, with what the crop cuts off greyed out */
 .clip-ed { display: block; }
@@ -20,17 +20,17 @@
 .clip .clip-ed .crop-stage video { background: #000; }
 
 /* Catalog: a site's watermark areas */
-.site-marks { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; }
-.site-marks > summary { cursor: pointer; padding: 8px 12px; font-weight: 600; font-size: 13px; border-radius: 10px; }
+.site-marks { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.site-marks > summary { cursor: pointer; padding: 8px 12px; font-weight: 600; font-size: 13px; border-radius: 8px; }
 .site-marks > summary:hover { background: var(--panel2); }
 .mark-ed { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; padding: 4px 12px 12px; }
 .mark-stage { position: relative; flex: none; border-radius: 8px; border: 1px solid var(--line); overflow: hidden; touch-action: none;
   background: linear-gradient(160deg, #2c3550, #4a2f52); }
 .mark-bg { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255,255,255,.25); font-size: 12px; text-align: center; padding: 6px; }
-.mark-box { position: absolute; cursor: move; border: 1.5px dashed #ffd666; border-radius: 3px; display: grid; place-items: center;
+.mark-box { position: absolute; cursor: move; border: 1.5px dashed #ffd666; border-radius: 4px; display: grid; place-items: center;
   background: repeating-linear-gradient(135deg, rgba(255, 196, 61, .45) 0 6px, rgba(255, 196, 61, .25) 6px 12px); }
-.mark-box span { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.7); font-weight: 600; pointer-events: none; }
-.mark-box .mh { position: absolute; right: -5px; bottom: -5px; width: 11px; height: 11px; background: #fff; border: 2px solid var(--accent); border-radius: 3px; cursor: nwse-resize; }
+.mark-box span { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.7); font-weight: 600; pointer-events: none; }
+.mark-box .mh { position: absolute; right: -5px; bottom: -5px; width: 11px; height: 11px; background: #fff; border: 2px solid var(--accent); border-radius: 4px; cursor: nwse-resize; }
 .mark-box .mx { position: absolute; top: -9px; right: -9px; width: 18px; height: 18px; padding: 0; border-radius: 50%; font-size: 12px; line-height: 1;
   background: var(--panel); color: var(--text); border: 1px solid var(--line); display: none; }
 .mark-box:hover .mx { display: block; }

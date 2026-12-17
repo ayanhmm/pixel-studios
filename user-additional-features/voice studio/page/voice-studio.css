@@ -12,7 +12,7 @@
 .vs-recbtn:hover { transform: scale(1.05); filter: none; }
 .vs-recbtn span { width: 26px; height: 26px; border-radius: 50%; background: var(--bad); transition: border-radius .15s, width .15s, height .15s; }
 .vs-rec.on .vs-recbtn { border-color: var(--bad); animation: vs-pulse 1.4s ease-in-out infinite; }
-.vs-rec.on .vs-recbtn span { width: 22px; height: 22px; border-radius: 5px; }
+.vs-rec.on .vs-recbtn span { width: 22px; height: 22px; border-radius: 4px; }
 @keyframes vs-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--bad) 45%, transparent); } 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--bad) 0%, transparent); } }
 .vs-time { font: 600 26px/1.1 ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
 .vs-rec.on .vs-time { color: var(--bad); }
@@ -24,10 +24,10 @@
 .vs-recset { margin-top: 10px; font-size: 13px; }
 .vs-recset summary { cursor: pointer; color: var(--muted); }
 .vs-script { display: flex; flex-direction: column; }
-.vs-prompter { margin-top: 8px; max-height: 150px; min-height: 90px; overflow-y: auto; font-size: 20px; line-height: 1.55; padding: 10px 12px; border-radius: 10px; background: var(--panel2); scroll-behavior: smooth; }
+.vs-prompter { margin-top: 8px; max-height: 150px; min-height: 90px; overflow-y: auto; font-size: 20px; line-height: 1.55; padding: 10px 12px; border-radius: 8px; background: var(--panel2); scroll-behavior: smooth; }
 .vs-takes { display: flex; flex-direction: column; gap: 8px; }
-.vs-empty { padding: 22px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; }
-.vs-take { display: grid; grid-template-columns: auto auto 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.vs-empty { padding: 22px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; }
+.vs-take { display: grid; grid-template-columns: auto auto 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
 .vs-take.dragging { opacity: .45; }
 .vs-take.drop-above { box-shadow: 0 -3px 0 var(--accent); }
 .vs-take.drop-below { box-shadow: 0 3px 0 var(--accent); }
@@ -40,7 +40,7 @@
 .vs-tbtns { display: flex; flex-direction: column; gap: 2px; }
 .vs-ptabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
 .vs-switches { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; }
-.vs-switch { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; cursor: pointer; }
+.vs-switch { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; cursor: pointer; }
 .vs-switch:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .vs-v { min-width: 92px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .vs-sfx { display: flex; flex-direction: column; gap: 6px; }
@@ -58,7 +58,7 @@
 .vs-take { cursor: pointer; }
 .vs-take.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
 .vs-take input, .vs-take select { cursor: auto; }
-.vs-tset { margin-left: auto; border: 1px solid var(--line); background: var(--panel2); color: var(--muted); border-radius: 999px; padding: 1px 10px; font-size: 11px; white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+.vs-tset { margin-left: auto; border: 1px solid var(--line); background: var(--panel2); color: var(--muted); border-radius: 99px; padding: 1px 10px; font-size: 11px; white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
 .vs-tset.on { color: var(--text); border-color: var(--accent); }
 .vs-for { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-size: 13px; }
 .vs-forsel { width: auto; min-width: 140px; }

@@ -11,14 +11,14 @@
 .re-warn { white-space: nowrap; flex: none; color: var(--warn); border-color: color-mix(in srgb, var(--warn) 50%, var(--line)); font-weight: 600; }
 /* (2026-12-01) a cast member's Visibility: its picture's parts, each shown or hidden */
 .vis-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 12px; }
-.vis-row { margin: 0; font-size: 12.5px; }
+.vis-row { margin: 0; font-size: 12px; }
 .vis-pop .vis-o { display: flex; gap: 8px; align-items: center; white-space: nowrap; }   /* (2026-12-08) Staging → Layers: Visibility, a searchable tick-list */
 .vis-pop .vis-o input { width: auto; margin: 0; }
 .vis-pop .vis-o:hover { background: var(--hover, rgba(127,127,127,.15)); color: inherit; }
 .vis-pop .vis-o:hover .muted { color: var(--muted); }
 .vis-pop-foot { padding: 6px 8px; border-top: 1px solid var(--line); }
 .vis-btn { min-width: 160px; text-align: left; }
-.act-row .act-l { display: inline-flex; gap: 6px; align-items: center; margin: 0; font-size: 12.5px; }
+.act-row .act-l { display: inline-flex; gap: 6px; align-items: center; margin: 0; font-size: 12px; }
 .act-row .act-n { min-width: 1.2em; }
 .stage-tabs { margin: 6px 0 4px; }
 /* the video's warnings: a folder per scene, one per kind inside */
@@ -31,11 +31,11 @@
 .cc-sec { border: 1px solid var(--line); border-radius: 8px; margin-top: 8px; background: var(--panel); }
 .cc-sec > summary { cursor: pointer; padding: 7px 10px; font-weight: 600; font-size: 13px; }
 .cc-sec-b { padding: 4px 10px 10px; }
-.rw-n2 { margin-left: 8px; font-size: 10.5px; padding: 1px 7px; }
+.rw-n2 { margin-left: 8px; font-size: 11px; padding: 1px 7px; }
 /* (2026-12-01) the speed picker: a button, and pressed, presets and a slider */
 .spd { position: relative; display: inline-flex; }
 .spd-btn { white-space: nowrap; }
-.spd-pop { position: fixed; z-index: 200; width: 250px; padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.spd-pop { position: fixed; z-index: 200; width: 250px; padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
 .spd-pop .spd-r { flex: 1; }
-.spd-pop .tog.small { font-size: 11.5px; padding: 2px 7px; }
+.spd-pop .tog.small { font-size: 12px; padding: 2px 7px; }
 

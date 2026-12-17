@@ -1,5 +1,11 @@
 package pixelstudios.util;
 
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -157,6 +163,53 @@ public final class Json {
         StringBuilder b = new StringBuilder();
         write(b, v, -1, 0);
         return b.toString();
+    }
+
+    /**
+     * (2026-12-17) The same text as {@link #write}, sent to a stream a piece at a time. The page's state is about 4 MB, and a
+     * String of it, its builder and its bytes at once took 20 to 30 MB for every request: on the server's 256 MB heap, a few
+     * asking together ran it out of memory (log of 2026-12-17). Here the top level, the lists in it and the items of those
+     * lists are written one by one (a video at a time), so what is held at once is the biggest item, not the whole answer.
+     */
+    public static void writeTo(OutputStream os, Object v) throws IOException {
+        Writer w = new BufferedWriter(new OutputStreamWriter(os, StandardCharsets.UTF_8), 32 * 1024);
+        piece(w, v, 0, new StringBuilder(4096));
+        w.flush();
+    }
+
+    /** Down to this depth the parts are written one by one (state → list → item); below it, an item whole. */
+    private static final int PIECE_DEPTH = 2;
+
+    private static void piece(Writer w, Object v, int depth, StringBuilder tmp) throws IOException {
+        boolean split = depth < PIECE_DEPTH;
+        if (split && v instanceof Map<?, ?> m && !m.isEmpty()) {
+            w.write('{');
+            boolean first = true;
+            for (Map.Entry<?, ?> e : m.entrySet()) {
+                if (!first) w.write(',');
+                first = false;
+                tmp.setLength(0);
+                str(tmp, String.valueOf(e.getKey()));
+                tmp.append(':');
+                w.append(tmp);
+                piece(w, e.getValue(), depth + 1, tmp);
+            }
+            w.write('}');
+        } else if (split && v instanceof Iterable<?> it && it.iterator().hasNext()) {
+            w.write('[');
+            boolean first = true;
+            for (Object o : it) {
+                if (!first) w.write(',');
+                first = false;
+                piece(w, o, depth + 1, tmp);
+            }
+            w.write(']');
+        } else {
+            tmp.setLength(0);
+            write(tmp, v, -1, 0);
+            w.append(tmp);
+            if (tmp.capacity() > 1 << 20) { tmp.setLength(0); tmp.trimToSize(); }   // a rare big item: don't keep its buffer
+        }
     }
 
     /** Form used for files: two-space indent, non-ASCII kept as is. */

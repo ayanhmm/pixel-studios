@@ -2,7 +2,7 @@
 .mv-grid { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(260px, 340px); gap: 14px; align-items: start; }
 .mv-cards, .mv-pick { display: grid; gap: 6px; }
 .mv-pick { max-height: 280px; overflow: auto; margin-top: 8px; }
-.mv-card { display: grid; gap: 2px; text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); color: var(--text); font-weight: 400; }
+.mv-card { display: grid; gap: 2px; text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); color: var(--text); font-weight: 400; }
 .mv-card b { font-size: 13px; }
 .mv-card .muted { font-size: 12px; }
 .mv-card .badge { justify-self: start; }
@@ -12,7 +12,7 @@
 .mv-right .mv-stage { width: 100%; max-width: 240px; }
 .mv-sel { margin-top: 10px; }
 .mf-steps { display: grid; gap: 6px; margin-top: 6px; }
-.mf-step { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; }
+.mf-step { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
 .mf-step .mf-part { width: 120px; }
 .mf-step .mf-sname { flex: 1 1 100%; }
 .mf-pick-row { gap: 8px; align-items: center; margin: 4px 0 6px; }

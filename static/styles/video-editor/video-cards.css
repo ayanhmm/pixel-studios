@@ -21,14 +21,14 @@
 .vp-area .tp-play-pv { max-height: 70vh; }
 
 /* ===== Recently deleted as cards ===== */
-.bin-list { max-height: min(56vh, 520px); overflow: auto; border: 0; border-radius: 10px; padding: 2px; }
+.bin-list { max-height: min(56vh, 520px); overflow: auto; border: 0; border-radius: 8px; padding: 2px; }
 .bin-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
-.bin-card { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); cursor: pointer; user-select: none; min-height: 118px; }
+.bin-card { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); cursor: pointer; user-select: none; min-height: 118px; }
 .bin-card:hover { border-color: var(--accent); }
 .bin-card.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel2)); }
 .bin-top { display: flex; align-items: center; gap: 6px; }
 .bin-top input { margin: 0; width: auto; }
-.bin-card .bin-ic { font-size: 22px; width: auto; }
+.bin-card .bin-ic { font-size: 20px; width: auto; }
 .bin-title { font-size: 13px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
 .bin-meta { font-size: 11px; margin-top: auto; }
 .bin-list .im-pager { margin: 6px 0; }

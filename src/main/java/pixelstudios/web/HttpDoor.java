@@ -95,14 +95,20 @@ public final class HttpDoor {
                 return;
             }
         }
+        // (2026-12-17) The page's whole state is about 4 MB and builds 20 to 30 MB of working copies: only a few at a time, the rest
+        // wait their turn (they took a second at most), or a few tabs and agents asking together ran the 256 MB heap out.
+        boolean heavy = method.equals("GET") && parts.size() == 1 && parts.get(0).equals("state");
+        if (heavy) STATE_GATE.acquireUninterruptibly();
         try {
             Resp r = RequestExecutor.run(new Req(method, parts, body, raw, upload, filename, query(ex.getRequestURI().getRawQuery()),
                     "1".equals(ex.getRequestHeaders().getFirst("X-Defer"))), ex.getRemoteAddress().getAddress().getHostAddress());
             sendJson(ex, r.status(), r.body());
         } finally {
+            if (heavy) STATE_GATE.release();
             if (upload != null) Files.deleteIfExists(upload);
         }
     }
+    private static final java.util.concurrent.Semaphore STATE_GATE = new java.util.concurrent.Semaphore(3);
     static Map<String, String> query(String raw) {
         Map<String, String> q = new LinkedHashMap<>();
         if (raw == null || raw.isEmpty()) return q;
@@ -150,8 +156,13 @@ public final class HttpDoor {
             return "http".equalsIgnoreCase(u.getScheme()) && ourName(u.getHost()) && port == Config.port();
         } catch (IllegalArgumentException e) { return false; }
     }
+    /** The answer goes out as it is written, a piece at a time (Json.writeTo): never the whole of it as one String and one byte[]. */
     static void sendJson(HttpExchange ex, int status, Object body) throws IOException {
-        send(ex, status, "application/json", Json.write(body).getBytes(StandardCharsets.UTF_8));
+        ex.getResponseHeaders().set("Content-Type", "application/json");
+        ex.getResponseHeaders().set("Cache-Control", "no-store");
+        if (ex.getRequestMethod().equalsIgnoreCase("HEAD")) { ex.sendResponseHeaders(status, -1); return; }
+        ex.sendResponseHeaders(status, 0);   // no length first: it is sent in chunks as it is written
+        try (OutputStream os = ex.getResponseBody()) { Json.writeTo(os, body); }
     }
     static void send(HttpExchange ex, int status, String type, byte[] data) throws IOException {
         ex.getResponseHeaders().set("Content-Type", type);

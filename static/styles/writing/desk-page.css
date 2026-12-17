@@ -9,7 +9,7 @@
 .wd-doc .dl-scene:first-child { margin-top: 0; }
 .wd-doc .dl-os { font-family: "Avenir Next Condensed", "Avenir Next", "Kohinoor Devanagari", -apple-system, sans-serif; font-weight: 700; font-size: 1.05em; }
 .wd-doc .tk { display: inline-block; line-height: 1.45; border-radius: 6px; padding: 0 7px; margin-right: 3px; font-family: -apple-system, system-ui, sans-serif; vertical-align: baseline; }
-.wd-doc .tk-vo, .wd-doc .tk-os, .wd-doc .tk-vis { font-size: .68em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; position: relative; top: -.12em; }
+.wd-doc .tk-vo, .wd-doc .tk-os, .wd-doc .tk-vis { font-size: .8em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; position: relative; top: -.12em; }
 .wd-doc .tk-vo { background: color-mix(in srgb, #2fa36b 18%, transparent); color: #2fa36b; }
 .wd-doc .tk-os { background: color-mix(in srgb, #d08a1c 20%, transparent); color: #d08a1c; }
 .wd-doc .tk-emo { font-family: "Iowan Old Style", Georgia, serif; font-style: italic; font-size: .9em; color: #b066d6; background: color-mix(in srgb, #b066d6 12%, transparent); }

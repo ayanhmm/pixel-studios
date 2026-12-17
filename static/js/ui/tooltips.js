@@ -81,7 +81,6 @@ function renderSidebar() {
     ${sideGroup("dashboards", "Dashboards", publishing()?.toPost() || "",
       PLATFORMS().map((p) => navItem("dash-" + p, PLAT[p].name, platformPage(p) ? publishing().meta(p) : "", pg === "dash-" + p, platformIcon(p, 26))).join(""), pg.startsWith("dash-"))}
 `;
-  $$("[data-nav]").forEach((el) => el.onclick = () => go(el.dataset.nav));
   $("#new-project").onclick = () => editProject(null);
   $("#new-folder").onclick = () => folderDialog();
   $$("[data-folder-rename], [data-folder-remove], [data-folder-sub]").forEach((b) => b.onclick = (e) => {

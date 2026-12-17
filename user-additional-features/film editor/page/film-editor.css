@@ -3,7 +3,7 @@
 html.fe-open { overflow: hidden; }
 .fe { position: fixed; inset: 0; z-index: 900; background: var(--bg); color: var(--text); display: grid; grid-template-rows: auto minmax(200px, 1fr) minmax(190px, 42vh); font-size: 13px; }
 .fe-loading { grid-row: 1 / -1; align-self: center; justify-self: center; display: grid; gap: 10px; text-align: center; min-width: 320px; }
-.fe-bar { height: 6px; background: var(--panel2); border-radius: 3px; overflow: hidden; }
+.fe-bar { height: 6px; background: var(--panel2); border-radius: 4px; overflow: hidden; }
 .fe-bar i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
 .fe-top { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
 .fe-top .fe-name { max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -52,12 +52,12 @@ html.fe-open { overflow: hidden; }
 .fe-ruler { position: sticky; top: 0; z-index: 5; height: 24px; background: var(--panel2); border-bottom: 1px solid var(--line); cursor: ew-resize; overflow: hidden; }
 .fe-ruler i { position: absolute; bottom: 0; width: 1px; height: 6px; background: var(--muted); }
 .fe-ruler i.big { height: 12px; }
-.fe-ruler i span { position: absolute; left: 3px; bottom: 9px; font-size: 10px; color: var(--muted); white-space: nowrap; font-style: normal; }
+.fe-ruler i span { position: absolute; left: 3px; bottom: 9px; font-size: 11px; color: var(--muted); white-space: nowrap; font-style: normal; }
 .fe-lane { position: relative; border-bottom: 1px solid var(--line); box-sizing: border-box; }
 .fe-lane.video { background: color-mix(in srgb, var(--accent) 4%, transparent); }
 .fe-lane.locked { background-image: repeating-linear-gradient(45deg, transparent 0 8px, color-mix(in srgb, var(--muted) 10%, transparent) 8px 9px); }
 .fe-lane.off .fe-item { opacity: .45; }
-.fe-item { position: absolute; top: 3px; bottom: 3px; border-radius: 5px; overflow: hidden; cursor: grab; box-sizing: border-box; border: 1px solid rgba(0,0,0,.35);
+.fe-item { position: absolute; top: 3px; bottom: 3px; border-radius: 4px; overflow: hidden; cursor: grab; box-sizing: border-box; border: 1px solid rgba(0,0,0,.35);
   background: #3d6fb5; color: #fff; user-select: none; touch-action: none; }
 .fe-item.scene { background: #3a62a8; }
 .fe-item.video { background: #2f7f86; }
@@ -94,7 +94,7 @@ html.fe-open { overflow: hidden; }
 .fep-row { gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
 @media (max-width: 900px) { .fe-mid { grid-template-columns: 1fr; } .fe-bin, .fe-insp { display: none; } }
 .fe .warn-note { font-size: 12px; color: var(--warn); }
-.fe button.tiny { padding: 1px 6px; font-size: 11px; border-radius: 5px; }
+.fe button.tiny { padding: 1px 6px; font-size: 11px; border-radius: 4px; }
 /* (2026-12-08) a piece placed on the frame: its box, the region that shows (its shape), and the handles of the selected one */
 .fe-lw { position: absolute; inset: 0; pointer-events: none; }
 .fe-lr { position: absolute; inset: 0; overflow: hidden; }
@@ -121,7 +121,7 @@ html.fe-open { overflow: hidden; }
 .fe-head.small .fe-tname { min-width: 0; padding: 0 2px; font-size: 11px; }
 .fe-head.small .fe-tbadges { display: none; }
 .fe-head.small .fe-tbtns > button:not(.fe-tmenu):not([aria-pressed=true]) { display: none; }   /* small: the menu and what's on (the rest are in the menu) */
-.fe-tbadges { font-size: 10px; display: flex; gap: 4px; white-space: nowrap; flex: none; }
+.fe-tbadges { font-size: 11px; display: flex; gap: 4px; white-space: nowrap; flex: none; }
 .fe-head.fe-tdrag { opacity: .6; }
 .fe-head.fe-drop-above { box-shadow: inset 0 3px 0 #ffd54a; }
 .fe-head.fe-drop-below { box-shadow: inset 0 -3px 0 #ffd54a; }

@@ -4,16 +4,16 @@
 .lm-tile .lm-tile-ic { font-size: 34px; line-height: 1; margin: 4px 0 2px; }
 .lm-tile .st-used.err { color: var(--bad); }
 .lm-card { padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; gap: 4px; }
-.lm-ic { font-size: 22px; width: 36px; height: 36px; display: grid; place-items: center; background: var(--panel2); border-radius: 10px; flex: none; }
-.lm-name { font-weight: 700; font-size: 13.5px; }
-.lm-sub { font-size: 11.5px; overflow-wrap: anywhere; }
+.lm-ic { font-size: 20px; width: 36px; height: 36px; display: grid; place-items: center; background: var(--panel2); border-radius: 8px; flex: none; }
+.lm-name { font-weight: 700; font-size: 14px; }
+.lm-sub { font-size: 12px; overflow-wrap: anywhere; }
 .lm-err { font-size: 12px; white-space: pre-wrap; max-height: 120px; overflow: auto; }
 .lm-test-res { margin-top: 8px; padding: 8px; border-radius: 8px; background: var(--panel2); display: grid; gap: 6px; }
 .lm-test-res.bad { border: 1px solid var(--bad); }
 .lm-test-res audio, .lm-test-res video { width: 100%; }
 .lm-words { display: flex; flex-wrap: wrap; gap: 4px; }
 .lm-words span { font-size: 12px; padding: 2px 6px; border-radius: 6px; background: var(--panel); }
-.lm-words i { font-style: normal; color: var(--muted); font-size: 10px; margin-left: 4px; }
+.lm-words i { font-style: normal; color: var(--muted); font-size: 11px; margin-left: 4px; }
 .lm-pop .lm-card { border: 0; padding: 0; background: transparent; }
 
 /* ===== The local model pop-up: a header and tabs (2026-11-28) ===== */
@@ -21,5 +21,5 @@
 .lm-tabs { margin: 12px 0 10px; border-radius: 10px 10px 0 0; }
 
 /* A background remover's Test result: the cut-out sample on a checkerboard (its see-through parts show) */
-.lm-cut { margin-top: 8px; width: 160px; height: 160px; border-radius: 10px; background: repeating-conic-gradient(#0000 0 25%, #8884 0 50%) 0 0/16px 16px; display: grid; place-items: center; }
+.lm-cut { margin-top: 8px; width: 160px; height: 160px; border-radius: 8px; background: repeating-conic-gradient(#0000 0 25%, #8884 0 50%) 0 0/16px 16px; display: grid; place-items: center; }
 .lm-cut img { max-width: 100%; max-height: 100%; }

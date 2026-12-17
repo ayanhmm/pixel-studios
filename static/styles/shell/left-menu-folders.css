@@ -33,7 +33,7 @@
 .mini-btn:hover { background: var(--panel2); color: var(--text); filter: none; }
 
 /* Hover labels (data-tip) */
-#tip { position: fixed; z-index: 1000; pointer-events: none; max-width: 260px; padding: 5px 9px; border-radius: 7px; font-size: 12px; line-height: 1.35; background: var(--text); color: var(--bg); box-shadow: 0 6px 18px rgba(0,0,0,.3); opacity: 0; transform: translateY(-2px); transition: opacity .12s, transform .12s; border: 0; }
+#tip { position: fixed; z-index: 1000; pointer-events: none; max-width: 260px; padding: 5px 9px; border-radius: 6px; font-size: 12px; line-height: 1.35; background: var(--text); color: var(--bg); box-shadow: 0 6px 18px rgba(0,0,0,.3); opacity: 0; transform: translateY(-2px); transition: opacity .12s, transform .12s; border: 0; }
 #tip.show { opacity: 1; transform: none; }
 /* on the top layer (popover), so they show over pop-ups: undo the browser's popover look */
 #tip, #help-pop, #toast, #undo-note { margin: 0; overflow: visible; }

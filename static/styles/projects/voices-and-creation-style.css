@@ -26,7 +26,7 @@
 .ly-row.off .grow { opacity: .5; text-decoration: line-through; }
 /* a project's creation style: one pick per header */
 .pst-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-top: 10px; }
-.pst-row { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.pst-row { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
 .pst-row > label { font-weight: 600; font-size: 13px; margin: 0; }
 .pst-row select { flex: 1; min-width: 0; }
 .pst-text { font-size: 12px; }

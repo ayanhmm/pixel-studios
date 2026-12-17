@@ -1,5 +1,5 @@
 /* ---- licence lines on audio */
-.au-warn { font-size: 11.5px; color: var(--warn, #d9a441); }
+.au-warn { font-size: 12px; color: var(--warn, #d9a441); }
 .au-lic { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); padding-left: 4px; }
 
 /* ---- Your audio as cards */
@@ -9,15 +9,15 @@
 .au-top { display: flex; align-items: center; gap: 10px; }
 .au-play { width: 38px; height: 38px; border-radius: 50%; padding: 0; flex: none; font-size: 14px; display: grid; place-items: center; }
 .au-title { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.au-sub { font-size: 11.5px; }
+.au-sub { font-size: 12px; }
 .au-bar { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
 .au-bar i { display: block; height: 100%; width: 0; background: var(--accent); }
-.au-card .au-lic { padding: 0; flex-basis: auto; font-size: 11.5px; }
+.au-card .au-lic { padding: 0; flex-basis: auto; font-size: 12px; }
 .au-acts { display: flex; justify-content: flex-end; gap: 6px; margin-top: auto; }   /* icons only (their names are in their tips), so the name and tags get the card's width */
 .au-acts .icon-only { width: 34px; height: 30px; padding: 0 !important; display: grid; place-items: center; font-size: 16px; }
 
 /* ---- preview spots: empty until ▶ */
-.tp-pv { position: relative; background: var(--stage); border-radius: 10px; overflow: hidden; }
+.tp-pv { position: relative; background: var(--stage); border-radius: 8px; overflow: hidden; }
 .tp-pv .tp-stage { width: 100%; height: 100%; border-radius: 0; }
 .tp-pv:not(.on) .tp-stage { visibility: hidden; }
 .tp-pv-play { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%; padding: 0; font-size: 16px; display: grid; place-items: center; z-index: 2; box-shadow: 0 4px 16px rgba(0,0,0,.4); }
@@ -28,7 +28,7 @@
 .tp-pv.tp-big { height: min(62vh, 560px); aspect-ratio: 9/16; }
 .tp-pv .tp-stage.tp-mid, .tp-pv .tp-stage.tp-big { width: 100%; height: 100%; max-height: none; }
 .tp-pv .tp-stage { aspect-ratio: auto; }
-.tp-instr { white-space: pre-wrap; font-size: 11.5px; line-height: 1.5; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; max-height: 320px; overflow: auto; margin: 6px 0 0; }
+.tp-instr { white-space: pre-wrap; font-size: 12px; line-height: 1.5; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; max-height: 320px; overflow: auto; margin: 6px 0 0; }
 
 
 /* Scenes are made: a second dropdown for another video site */

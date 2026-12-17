@@ -5,7 +5,7 @@
 .home-hero p { max-width: 60ch; margin: 0; }
 .home-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .home-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-bottom: 14px; }
-.home-stats > div { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; }
+.home-stats > div { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; display: flex; flex-direction: column; }
 .home-stats b { font-size: 20px; }
 .home-stats span { color: var(--muted); font-size: 12px; }
 .home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }

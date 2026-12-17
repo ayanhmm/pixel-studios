@@ -52,6 +52,7 @@
   <link rel="stylesheet" href="/styles/shell/tab-bars-and-warnings.css">
   <link rel="stylesheet" href="/styles/video-editor/layers-voice-variants.css">
   <link rel="stylesheet" href="/styles/reviews/reviews.css">
+  <link rel="stylesheet" href="/styles/shell/small-screens-and-access.css">
   <script>
     // Apply the saved theme before the page is drawn, so it never flashes the wrong one.
     try {
@@ -61,6 +62,7 @@
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to the page</a>
   <header class="top">
     <button type="button" id="side-toggle" class="ghost icon-btn" data-tip="Show or hide the menu (⌘\)" aria-label="Show or hide the menu" aria-controls="sidebar">☰</button>
     <a id="top-back" class="top-back" href="/intro" data-tip="Back to the intro page" aria-label="Back to the intro page">←</a>
@@ -88,7 +90,7 @@
   <div id="alerts" aria-live="assertive"></div>
   <div class="layout">
     <aside id="sidebar"></aside>
-    <main id="main"></main>
+    <main id="main" tabindex="-1"></main>
   </div>
   <dialog id="modal"><button type="button" class="modal-x" aria-label="Close" data-tip="Close">×</button><form method="dialog" id="modal-body"></form></dialog>
   <dialog id="ask-save"><form method="dialog">
@@ -113,6 +115,7 @@
   <script src="/js/pages/compiling.js"></script>
   <script src="/js/ui/alerts.js"></script>
   <script src="/js/ui/rich-text.js"></script>
+  <script src="/js/ui/page-access.js"></script>
   <script src="/js/instructions/card-library.js"></script>
   <script src="/js/instructions/project-components.js"></script>
   <script src="/js/instructions/project-voices.js"></script>

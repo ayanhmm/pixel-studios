@@ -20,7 +20,7 @@ function projectVoices(p, o = {}) {
         <label>Made</label><select class="pv-style"><option value="">As ${whose}</option><option value="plain" ${v.style === "plain" ? "selected" : ""}>Plain</option><option value="expressive" ${v.style === "expressive" ? "selected" : ""}>Expressive</option></select>
         <label>Speed</label><span class="row" style="gap:6px"><input type="number" class="pv-speed" min="0.5" max="2" step="0.05" value="${v.speed ?? ""}" placeholder="1" style="width:80px"> ×</span>
         <label>Language</label><select class="pv-lang"><option value="">As ${whose}</option>${langs.map(([k, l]) => `<option value="${esc(k)}" ${v.language === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>
-      <input class="pv-note" maxlength="200" value="${esc(v.note || "")}" placeholder="Who it is, how it sounds (optional; agents read it)">
+      <input class="pv-note" aria-label="About this voice (optional)" maxlength="200" value="${esc(v.note || "")}" placeholder="Who it is, how it sounds (optional; agents read it)">
       <button type="button" class="ghost small pv-fx" data-tip="The voice studio's cleaning and voice settings (clean it, pitch, bass, echo, autotune…), put on every voice this card makes, right after it's made">🎛 Effects: ${esc(fxSummary(v.effects))}</button></div>`; };
   const fromProj = isV ? (proj?.voices || []) : [];
   return `<div class="pv-box" data-pvo="${esc(p.id)}"><div class="row between" style="margin-top:12px"><b style="font-size:13px">Voices of this ${isV ? "video" : "project"}</b>${help(isV

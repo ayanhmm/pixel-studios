@@ -8,7 +8,7 @@
 
 /* Your images in pages of 20 */
 .im-pager { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0; padding: 8px 10px; flex-wrap: wrap;
-  background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; font-size: 13px; }
+  background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
 .im-pager .pg-prev:disabled, .im-pager .pg-next:disabled { opacity: .35; cursor: default; }
 .im-pager .pg-mid { display: inline-flex; align-items: center; gap: 6px; }
 .im-pager .pg-in { width: 58px; text-align: center; padding: 3px 4px; }
@@ -19,12 +19,12 @@
 .tp-play .tp-play-pv { width: 100%; aspect-ratio: 9/16; }
 .tp-play .tp-play-pv:not(.on) .tp-pv-note { top: 50%; bottom: auto; transform: translateY(-50%); padding: 0 16px; }
 .tp-play-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tp-card-play { flex: none; width: 26px; height: 26px; border-radius: 50%; font-size: 10px; display: grid; place-items: center; background: var(--accent); color: #fff; }
+.tp-card-play { flex: none; width: 26px; height: 26px; border-radius: 50%; font-size: 11px; display: grid; place-items: center; background: var(--accent); color: #fff; }
 .tp-card.playing { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 @media (max-width: 900px) { .tp-layout { grid-template-columns: 1fr; } .tp-play { order: -1; position: sticky; top: 53px; z-index: 3; } .tp-play .tp-play-pv { aspect-ratio: 9/16; height: 32vh; width: auto; align-self: center; } .tp-play .tp-play-note { display: none; } }
 
 /* Your images: the tag filter folds into a dropdown */
-.im-filter { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); }
+.im-filter { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); }
 .im-filter > summary { cursor: pointer; padding: 7px 10px; display: flex; align-items: center; gap: 6px; font-size: 13px; }
 .im-filter > summary .im-filter-clear { margin-left: auto; }
 .im-filter .im-tagbar { margin: 0; padding: 0 10px 10px; max-height: 220px; overflow-y: auto; }

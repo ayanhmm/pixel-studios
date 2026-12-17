@@ -5,7 +5,7 @@
 .sp-badge { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 99px; font-size: 11px; background: var(--panel2); color: var(--muted); white-space: nowrap; }
 .sp-mpanel { grid-column: 1 / -1; margin: 2px 0 8px; }
 .mp { display: grid; grid-template-columns: 120px 1fr; gap: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel2); }
-.mp-prev { position: relative; width: 120px; height: 120px; border-radius: 10px; overflow: hidden; background: repeating-conic-gradient(#0000 0 25%, #8882 0 50%) 0 0/16px 16px; }
+.mp-prev { position: relative; width: 120px; height: 120px; border-radius: 8px; overflow: hidden; background: repeating-conic-gradient(#0000 0 25%, #8882 0 50%) 0 0/16px 16px; }
 .mp-prev.wide { height: 213px; }
 .mp-img, .mp-layers, .mp-layers .mo { position: absolute; inset: 0; }
 .mp-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
@@ -20,11 +20,11 @@
 .cp-problems li { margin: 4px 0; }
 
 /* The image picker: a picture with a background, offered for a thing or character */
-.ip-bg { position: absolute; top: 4px; left: 4px; font-size: 10px; padding: 1px 6px; border-radius: 99px; background: rgba(0,0,0,.65); color: #fff; }
+.ip-bg { position: absolute; top: 4px; left: 4px; font-size: 11px; padding: 1px 6px; border-radius: 99px; background: rgba(0,0,0,.65); color: #fff; }
 
 /* Something didn't work: a red box near the top for 5 seconds (errorBox), over pop-ups too */
 #errbox { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); margin: 0; inset: 64px auto auto 50%; width: min(520px, 92vw); box-sizing: border-box;
-  display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: var(--bad-bg); border: 1px solid var(--bad-line);
+  display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; background: var(--bad-bg); border: 1px solid var(--bad-line);
   color: var(--text); box-shadow: 0 8px 24px rgba(0,0,0,.35); opacity: 0; transition: opacity .2s; overflow: visible; z-index: 1000; }
 #errbox.show { opacity: 1; }
 /* (2026-12-12) Closed, it takes no clicks: its display:flex above beat the browser's own "a closed pop-up isn't shown", so

@@ -1,5 +1,5 @@
 /* Crop versions */
-.crop-versions .crop-ed { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-top: 10px; display: block; }
+.crop-versions .crop-ed { border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-top: 10px; display: block; }
 .crop-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .crop-head .crop-name { flex: 1; min-width: 140px; width: auto; }
 .crop-head .crop-lock-label { margin: 0 0 0 auto; font-size: 12px; }
@@ -8,8 +8,8 @@
 
 /* Undo / redo, next to Save, and the note that says what they did (bottom left) */
 .undo-btns { display: flex; gap: 4px; margin-left: auto; margin-right: 6px; }
-.undo-btns .icon-btn { font-size: 17px; }
-#undo-note { position: fixed; left: 16px; bottom: 16px; z-index: 60; max-width: min(520px, 80vw); padding: 9px 14px; border-radius: 10px;
+.undo-btns .icon-btn { font-size: 16px; }
+#undo-note { position: fixed; left: 16px; bottom: 16px; z-index: 60; max-width: min(520px, 80vw); padding: 9px 14px; border-radius: 8px;
   background: var(--panel); border: 1px solid var(--line); box-shadow: 0 10px 28px rgba(0,0,0,.35); font-size: 13px;
   opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s; }
 #undo-note.show { opacity: 1; transform: none; }
@@ -24,7 +24,7 @@
 .size-tag { font-size: 11px; color: var(--muted); margin-left: auto; padding-left: 8px; }
 .size-caret { font-size: 11px; color: var(--muted); }
 .size-menu { position: absolute; z-index: 40; top: calc(100% + 4px); left: 0; width: 280px; max-height: 360px; overflow: auto; padding: 6px;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.35); }
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 12px 30px rgba(0,0,0,.35); }
 .size-grp > summary { cursor: pointer; padding: 6px 8px; border-radius: 6px; font-weight: 600; font-size: 13px; }
 .size-grp > summary:hover { background: var(--panel2); }
 .size-n { margin-left: auto; font-size: 11px; color: var(--muted); font-weight: 400; }

@@ -4,7 +4,7 @@
    3 folders (.side-folder .wm-folder .ib-group, menu groups): folder tabs with 📁, no chevron
    4 small "more" disclosures (.clip-prompt .d-box .clip-idea): muted links with ＋ / −
    5 guide sections (.doc-sec)            : chapters with a numbered left rule */
-.ep-sec, .pd-sec { border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px; margin-top: 10px; padding: 0;
+.ep-sec, .pd-sec { border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; margin-top: 10px; padding: 0;
   background: color-mix(in srgb, var(--accent) 4%, var(--panel)); }
 .ep-sec > summary, .pd-sec > summary { padding: 9px 12px; font-weight: 600; font-size: 13px; border-radius: 0 9px 9px 0;
   background: color-mix(in srgb, var(--accent) 9%, transparent); display: flex; align-items: center; }
@@ -14,11 +14,11 @@
 .ep-sec > summary::before, .pd-sec > summary::before { border-color: var(--accent) !important; }
 
 .wm-folder > summary::before, .ib-group > summary::before, .size-grp > summary::before { content: none !important; display: none !important; }
-.wm-folder, .ib-group { border-radius: 10px; margin-top: 8px; }
+.wm-folder, .ib-group { border-radius: 8px; margin-top: 8px; }
 .wm-folder > summary, .ib-group > summary { background: color-mix(in srgb, var(--warn) 10%, var(--panel)); border: 1px solid color-mix(in srgb, var(--warn) 30%, var(--line));
   border-radius: 4px 10px 10px 10px; padding: 8px 12px; position: relative; }
 .wm-folder[open] > summary, .ib-group[open] > summary { border-radius: 4px 10px 0 0; }
-.wm-folder[open], .ib-group[open] { background: color-mix(in srgb, var(--warn) 4%, transparent); border-radius: 10px; padding-bottom: 6px; }
+.wm-folder[open], .ib-group[open] { background: color-mix(in srgb, var(--warn) 4%, transparent); border-radius: 8px; padding-bottom: 6px; }
 .size-grp > summary::after { content: "▾"; margin-left: 6px; color: var(--muted); font-size: 11px; }
 .size-grp[open] > summary::after { content: "▴"; }
 

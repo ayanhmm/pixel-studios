@@ -1,6 +1,6 @@
 /* Reviews (2026-12-09): notes pinned to a time; red = to do, yellow = picked by the agent, green = resolved */
 .fin-tabs { margin: 0 -12px 8px; padding: 4px 8px 0; background: transparent; }
-.rv-count { display: inline-block; min-width: 16px; padding: 0 5px; margin-left: 3px; border-radius: 9px; background: #d64545; color: #fff; font-size: 11px; line-height: 16px; text-align: center; }
+.rv-count { display: inline-block; min-width: 16px; padding: 0 5px; margin-left: 3px; border-radius: 8px; background: #d64545; color: #fff; font-size: 11px; line-height: 16px; text-align: center; }
 .rv-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
 .rv-legend { font-size: 12px; color: var(--muted, #888); display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .rv-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 2px 0 8px; }
@@ -16,7 +16,7 @@
 .rv-time { font-variant-numeric: tabular-nums; font-weight: 600; border: 1px solid currentColor; border-radius: 12px; padding: 1px 9px; background: transparent; color: inherit; cursor: pointer; font-size: 12px; }
 .rv-time.none { opacity: .55; font-weight: 400; cursor: default; }
 .rv-where { font-size: 12px; opacity: .75; }
-.rv-badge { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 10px; background: rgba(128, 128, 128, .25); }
+.rv-badge { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 8px; background: rgba(128, 128, 128, .25); }
 .rv-text { white-space: pre-wrap; word-break: break-word; }
 .rv-flag { font-size: 12px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 .rv-thread summary { cursor: pointer; font-size: 12px; opacity: .85; }
@@ -33,7 +33,7 @@
 .rv-chip.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .rv-chip.open b { color: #d64545; } .rv-chip.picked b { color: #c99a10; } .rv-chip.resolved b { color: #3aa655; } .rv-chip.on b { color: inherit; }
 .rb-card { position: relative; }
-.rb-rv { position: absolute; top: 4px; right: 4px; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 10px; color: #fff; }
+.rb-rv { position: absolute; top: 4px; right: 4px; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 8px; color: #fff; }
 .rb-rv.open { background: #d64545; } .rb-rv.picked { background: #c99a10; }
 /* Reviews: named, collapsible cards edited in place */
 details.rv-card > summary.rv-h { cursor: pointer; list-style: none; flex-wrap: nowrap; }
