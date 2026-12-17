@@ -1,5 +1,5 @@
 // ------------------------------------------------------------ Left rail: the pages of a group open from its picture (2026-12-17)
-// Concepts, Connections, Branding and Catalog each hold several pages (Connections: video, image, audio, AI agents…). Those used to
+// Instructions, Branding, Catalog and Library each hold several pages (Connections: video, image, audio, AI agents…). Those used to
 // be a row of tabs at the top of every page. Now the row is gone and pressing the group's picture in the rail opens a small menu
 // (like Settings) with its pages; the sections inside one page (the second row of tabs) stay on the page.
 let CAT_TAB = "templates";
@@ -7,7 +7,8 @@ const LIBRARY_TABS = ["audios", "images", "videos"];   // the Library menu's pag
 const catTab = () => (TP_TABS.includes(view.reelId) || TPL_ADDON_TABS[view.reelId]) ? view.reelId : "templates";
 const onCatalogTab = (k) => (view.page === "templates" || view.page === "template") && catTab() === k;   // the Catalog page showing (catalogNav, js/videos/page/cards.js, says which)
 const RAIL_GROUPS = {
-  concepts: () => CONCEPT_TABS.map(([k, l, ic, n]) => ({ href: addr(k), label: l, ic: "line:" + ({ inbox: "script", ideas: "bulb", instructions: "compass" }[k] || "script"), n: n(), on: view.page === k })),
+  instructions: () => [["", "Global instructions", "compass", () => LIBS.instructions.items().length], ["styles", "Creation style", "effects", () => LIBS.styles.items().length], ["guides", "Guides", "script", () => LIBS.guides.items().length]]
+    .map(([k, l, ic, n]) => ({ href: addr("instructions", k), label: l, ic: "line:" + ic, n: n(), on: view.page === "instructions" && (view.reelId || "") === k })),
   connections: () => CONN_GROUPS.map(([g, gl, gic, subs]) => {
     const first = subs.find(([p]) => p === prefs["conn_" + g]) || subs[0];
     return { href: addr(first[0]), label: gl, ic: "line:" + ({ video: "clip", image: "photo", audio: "music", agents: "chip" }[g] || "chip"), n: subs.reduce((n, [p]) => n + connSites(p).length, 0), on: CONN_PAGE[view.page]?.group === g };

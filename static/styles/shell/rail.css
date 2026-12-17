@@ -76,7 +76,7 @@ body.guide-mode aside#sidebar { display: flex; }
 .group-head .muted { font-size: 14px; font-weight: 500; }
 .sub-nav.re-tabs { flex-wrap: wrap; overflow: visible; }
 /* Videos and Auto-pilot: two pictures side by side, like Save and Settings */
-.rail-pair { display: flex; }
+.rail-pair { display: flex; flex-wrap: wrap; }
 .rail-icon-btn { flex: 1 1 50%; display: grid; place-items: center; padding: 10px 0; min-height: 39px; border-radius: 10px; color: var(--muted); text-decoration: none; }
 .rail-icon-btn:hover { color: var(--text); background: var(--panel2); }
 .rail-icon-btn.active { color: var(--accent); }
@@ -93,6 +93,15 @@ body.guide-mode #topbar { display: none; }
 /* what is left of a page's heading card once the heading is in the top bar: a plain line of text and buttons, not a box */
 #main .tb-head { background: none; border: 0; box-shadow: none; padding: 0 2px; margin: 0 0 10px; }
 #main .tb-head > .row:not(:has(*:not(.tb-moved))) { display: none; }
+/* (2026-12-17) an info card: the page's description on top, and under it the "?", its count and its add button */
+#main .tb-head:has(> .tb-sub) { display: flex; flex-direction: column; align-items: stretch; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 0 0 14px; }
+#main .tb-head > .tb-sub { margin: 0 !important; flex: none; min-width: 0; color: var(--muted, #8b93a7); font-size: 13px; line-height: 1.5; display: block; }
+#main .tb-head:has(> .tb-sub) > .row { flex: none; margin-left: 0; justify-content: flex-start; gap: 10px; }
+#main .tb-head:has(> .tb-sub) > .row > .row, #main .tb-head:has(> .tb-sub) > .row > span.row { justify-content: flex-start; }
+/* …and its bare "＋" becomes a button that says what it adds (the name it already has for the screen reader) */
+#main .tb-head:has(> .tb-sub) .icon-only[aria-label] { font-size: 0; width: auto; min-width: 0; padding: 5px 12px !important; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; }
+#main .tb-head:has(> .tb-sub) .icon-only[aria-label]::before { content: "＋"; font-size: 14px; line-height: 1; }
+#main .tb-head:has(> .tb-sub) .icon-only[aria-label]::after { content: attr(aria-label); font-size: 13px; line-height: 1; }
 .tb-title .help-i { flex: none; }
 /* (2026-12-17) Parts of a page that stay in view while it scrolls stop below the top bar, not behind it (they were set
    for pages with no top bar). In a guide the bar is hidden. Pop-ups are outside #main, so they keep their own. */
@@ -102,3 +111,8 @@ body.guide-mode { --topbar-h: 0px; }
 #main .tpe-parts, #main .tpe-stage { top: calc(var(--topbar-h) + 8px); }
 #main .mv-right, #main .cvm-right, #main .cel-side { top: var(--topbar-h); }
 @media (max-width: 900px) { #main .tp-play { top: var(--topbar-h); } }
+
+/* (2026-12-17) Connections at the bottom of the rail: a line, a tiny caption, then their four pictures two by two, above the line over Saved and Settings */
+#rail-conn { margin-top: auto; }
+#rail-conn + .rail-foot { margin-top: 0; }
+.rail-cap { font-size: 11px; color: var(--muted); text-align: center; margin: 0 0 2px; white-space: nowrap; }
