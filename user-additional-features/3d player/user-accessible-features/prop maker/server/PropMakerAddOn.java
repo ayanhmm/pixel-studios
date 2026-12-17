@@ -1,5 +1,6 @@
 package pixelstudios.addons.player3d.propmaker;
 
+import pixelstudios.util.Log;
 import pixelstudios.addons.player3d.api.Player3dKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.http.Request;
@@ -64,7 +65,7 @@ public final class PropMakerAddOn implements AddOns.Server {
         List<Path> files = new ArrayList<>();
         if (!Files.isDirectory(dir)) return out;
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir, "*.json")) { for (Path f : ds) files.add(f); }
-        catch (IOException e) { System.err.println("Prop maker: " + e.getMessage()); return out; }
+        catch (IOException e) { Log.warn("Prop maker: " + e.getMessage()); return out; }
         files.sort(null);
         for (Path f : files) {
             try {
@@ -73,7 +74,7 @@ public final class PropMakerAddOn implements AddOns.Server {
                 String bad = recipeError(r);
                 if (bad != null) throw new IOException(bad);
                 out.add(r);
-            } catch (IOException | RuntimeException e) { System.err.println("Prop maker: the recipe " + f.getFileName() + " was left out (" + e.getMessage() + ")"); }
+            } catch (IOException | RuntimeException e) { Log.warn("Prop maker: the recipe " + f.getFileName() + " was left out (" + e.getMessage() + ")"); }
         }
         return out;
     }

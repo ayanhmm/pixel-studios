@@ -1,5 +1,6 @@
 package pixelstudios.addons.publishing.service;
 
+import pixelstudios.util.Log;
 import pixelstudios.addons.publishing.api.SignInHealthService;
 import pixelstudios.addons.publishing.channel.Channel;
 import pixelstudios.util.Keys;
@@ -65,7 +66,7 @@ public final class SignInHealthServiceImpl implements SignInHealthService {
         Util.daemon(() -> {
             Util.sleep(20);
             while (true) {
-                try { checkAll(); } catch (RuntimeException e) { System.err.println("connection check: " + e); }
+                try { checkAll(); } catch (RuntimeException e) { Log.warn("connection check: " + e); }
                 Util.sleep(6 * 3600);
             }
         });

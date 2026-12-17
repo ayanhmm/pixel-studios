@@ -1,5 +1,6 @@
 package pixelstudios.web;
 
+import pixelstudios.util.Log;
 import pixelstudios.config.Config;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -19,6 +20,6 @@ public final class Uploads {
         if (!Files.isDirectory(dir)) return;
         try (var ds = Files.newDirectoryStream(dir, ".incoming-*.part")) {
             for (Path p : ds) Files.deleteIfExists(p);
-        } catch (IOException e) { System.err.println("Couldn't tidy unfinished uploads: " + e.getMessage()); }
+        } catch (IOException e) { Log.warn("Couldn't tidy unfinished uploads: " + e.getMessage()); }
     }
 }

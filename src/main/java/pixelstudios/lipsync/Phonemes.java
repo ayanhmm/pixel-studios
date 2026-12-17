@@ -1,6 +1,7 @@
 package pixelstudios.lipsync;
 
 import pixelstudios.config.Config;
+import pixelstudios.util.Lazy;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -28,20 +29,13 @@ public final class Phonemes {
 
     /** The bundled dictionary, inside the app folder. */
     public static final String DICTIONARY = "src/main/resources/lipsync/cmudict.txt.gz";
-    private static volatile Map<String, String[]> cmu;
+    private static final Lazy<Map<String, String[]>> CMU = Lazy.of(() -> {
+        Path f = Config.app() == null ? Path.of(DICTIONARY) : Config.app().resolve(DICTIONARY);
+        try { return read(f); } catch (IOException e) { return Map.of(); }
+    });
 
-    /** The CMU dictionary (word → sounds), read once; empty if its file is missing. */
-    public static Map<String, String[]> dictionary() {
-        Map<String, String[]> d = cmu;
-        if (d != null) return d;
-        synchronized (Phonemes.class) {
-            if (cmu == null) {
-                Path f = Config.app() == null ? Path.of(DICTIONARY) : Config.app().resolve(DICTIONARY);
-                try { cmu = read(f); } catch (IOException e) { cmu = Map.of(); }
-            }
-            return cmu;
-        }
-    }
+    /** The CMU dictionary (word → sounds), read once, at the first word that needs it; empty if its file is missing. */
+    public static Map<String, String[]> dictionary() { return CMU.get(); }
 
     /** Reads a dictionary file: gzip, one word per line, "word SOUND SOUND…". */
     public static Map<String, String[]> read(Path gz) throws IOException {

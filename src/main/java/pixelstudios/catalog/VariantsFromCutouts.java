@@ -1,5 +1,6 @@
 package pixelstudios.catalog;
 
+import pixelstudios.util.Log;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
 import pixelstudios.store.StoreSaves;
@@ -42,7 +43,7 @@ public final class VariantsFromCutouts {
             if (changed) StoreSaves.saveReel(r);
         }
         MediaStore.writeIndex();
-        System.out.println("Variants: " + moved.size() + " picture(s) without their background became a variant of their picture.");
+        Log.info("Variants: " + moved.size() + " picture(s) without their background became a variant of their picture.");
         return true;
     }
     private static boolean remapCards(Map<String, Object> owner, Map<String, String[]> moved) {

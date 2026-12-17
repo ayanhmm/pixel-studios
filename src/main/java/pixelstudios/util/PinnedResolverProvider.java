@@ -44,7 +44,7 @@ public final class PinnedResolverProvider extends InetAddressResolverProvider {
         InetAddress.getAllByName("localhost");   // Java picks its resolver at the first lookup of a name: make sure it has
         InetAddressResolver b = builtin;
         if (b == null) {
-            if (!warned) { warned = true; System.err.println("Downloads: built without run.sh's META-INF/services, so a checked name isn't pinned for the download."); }
+            if (!warned) { warned = true; Log.warn("Downloads: built without run.sh's META-INF/services, so a checked name isn't pinned for the download."); }
             return InetAddress.getAllByName(host);
         }
         InetAddress[] all = b.lookupByName(host, InetAddressResolver.LookupPolicy.of(InetAddressResolver.LookupPolicy.IPV4 | InetAddressResolver.LookupPolicy.IPV6)).toArray(InetAddress[]::new);

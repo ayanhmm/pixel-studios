@@ -1,5 +1,6 @@
 package pixelstudios.connections;
 
+import pixelstudios.util.Log;
 import pixelstudios.connections.api.ConnectionKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.SiteDao;
@@ -111,7 +112,7 @@ public final class Sites {
                     String now = sig.toString();
                     if (!last.isEmpty() && !now.equals(last)) StoreChanges.bump();
                     last = now;
-                } catch (RuntimeException e) { System.err.println("site usage clock: " + e); }
+                } catch (RuntimeException e) { Log.warn("site usage clock: " + e); }
             }
         });
     }

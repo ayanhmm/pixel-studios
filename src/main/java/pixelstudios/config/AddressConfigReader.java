@@ -12,11 +12,14 @@ final class AddressConfigReader {
     static final String SERVER = "server/server.json", ADDRESSES = "addresses.json";
 
     /** The host, the port and the request limits; the file must be there. */
+    /** server.json's log level, as {@link Config#logLevel()} gives it. */
+    static final String LOG_LEVEL = "log_level";
+
     static Map<String, String> server(ConfigFolder folder) {
         Path file = folder.file(SERVER);
         if (file == null) return Map.of();
         ConfigObject o = ConfigObject.of(ConfigFolder.read(file), ConfigFolder.name(file));
-        o.only(java.util.List.of("host", "port", "requestsPerMinute", "heavyRequestsPerMinute", "addons"));
+        o.only(java.util.List.of("host", "port", "requestsPerMinute", "heavyRequestsPerMinute", "addons", "log_level"));
         Map<String, String> limits = new LinkedHashMap<>();
         for (String name : java.util.List.of("requestsPerMinute", "heavyRequestsPerMinute"))
             if (o.has(name)) {
@@ -30,6 +33,11 @@ final class AddressConfigReader {
             long port = o.number("port", 0);
             if (port < 1 || port > 65535) throw o.bad("port", "must be a number from 1 to 65535");
             out.put(Keys.PORT, String.valueOf(port));
+        }
+        if (o.has("log_level")) {   // (2026-12-17) how much the log keeps: debug, info, warn or error
+            String level = o.text("log_level").strip().toLowerCase(java.util.Locale.ROOT);
+            if (!java.util.List.of("debug", "info", "warn", "error").contains(level)) throw o.bad("log_level", "must be debug, info, warn or error");
+            out.put(LOG_LEVEL, level);
         }
         return out;
     }

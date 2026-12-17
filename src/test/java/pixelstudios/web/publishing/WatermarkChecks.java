@@ -154,7 +154,7 @@ final class WatermarkChecks {
         for (String what : List.of("final", "clip:" + pcid))
             check(!on(port, "/api/reels/" + plain + "/export", JsonValue.obj("what", what, "quiet", true)).has("warning"), what);
         Map<String, List<String>> pages = new LinkedHashMap<>();
-        pages.put("/watermarks", List.of(NO_WATERMARKS, "stamped on your videos", "href=\"/watermarks\""));
+        pages.put("/watermarks", List.of(NO_WATERMARKS, "stamped on your videos", "data-rail-group=\"branding\""));   // the Branding menu leads back here
         pages.put("/" + pid + "/" + marked, List.of("This build has no watermark"));
         for (Map.Entry<String, List<String>> e : pages.entrySet()) {
             String shown = Variants.pageText(port, e.getKey());

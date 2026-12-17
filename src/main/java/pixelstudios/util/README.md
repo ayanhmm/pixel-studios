@@ -5,6 +5,8 @@ Small tools used everywhere. This package uses nothing else in the studio.
 ## Classes
 
 - `Util`: maps, text, ids, times, files, running programs.
+- `Log`: the studio's one logger (Java's `java.util.logging`): the terminal as before, and `user-data/logs/studio.0.log` with time and level once the data folder is known. Level from `log_level` in server.json or `PIXEL_STUDIOS_LOG_LEVEL`.
+- `Lazy`: a value made at its first use, once; `Lazy.proxy` hands over a service (an interface) that is made at its first call.
 - `Json`: reads and writes JSON (Java has none built in).
 - `Net`: requests to outside sites, and downloads from them (each address checked, the whole download under one time limit).
 - `PinnedResolverProvider`: Java's name lookups, with a name `Net` checked for a download pinned to the addresses it checked (so a name server can't answer something else to the download). `run.sh` writes `META-INF/services/java.net.spi.InetAddressResolverProvider` into the build so Java uses it.
@@ -25,4 +27,4 @@ No other package of the studio.
 
 ## Tests
 
-`ImageToolTest` (in `src/test/java/pixelstudios/util/`, run with `src/test/run.sh unit`) checks `ImageTool`'s ImageIO way; `NetTest` the refused addresses, the pinned names and a download's time limit. The rest is exercised by all the other tests.
+`ImageToolTest` (in `src/test/java/pixelstudios/util/`, run with `src/test/run.sh unit`) checks `ImageTool`'s ImageIO way; `LogTest` the logger and its file; `LazyTest` lazy values and services; `NetTest` the refused addresses, the pinned names and a download's time limit. The rest is exercised by all the other tests.

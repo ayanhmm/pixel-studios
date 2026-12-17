@@ -5,6 +5,7 @@
 - **Who runs it now (2026-12-09):** started detached by the Auto-pilot session on the owner's word (`nohup ./run.sh > build/studio-run.log`), so it keeps running after any session ends. To restart: check nothing renders (below), `./run.sh --build-only`, stop the java on 8765, start it the same way. A studio started from a session's own shell stops when that session ends.
 - Page-only changes (`static/`) need no restart: reload the page (open pages also show a Reload notice).
 - Needs Java 21+ and ffmpeg; local models need their own setup (user guide → Local models).
+- **The log (2026-12-17):** the terminal shows what it always showed; the same lines, with time and level, are in `user-data/logs/studio.0.log` (1 MB a file, `studio.1.log` and `studio.2.log` are older). More detail: `"log_level": "debug"` in `user-data/configs/server/server.json`, or `PIXEL_STUDIOS_LOG_LEVEL=debug ./run.sh` for one run (the variable wins). `warn` or `error` show less. A tool started on its own writes no log file.
 
 ## Tests (in Java since 2026-12-10; under `src/test/` since 2026-12-11)
 - **Who runs them now:** since PR #17 (2026-12-16, the owner: "since github will now build maps and test runs, make sure you donot do that anymore"), sessions don't run `src/test/run.sh --make-map` or the whole suite themselves: GitHub's map job and tests do both on every PR. A quick run of the few groups a change touches (`src/test/run.sh <group> …`) is still fine. Lines below that say to run the whole suite or rebuild the map before a commit are from before that.

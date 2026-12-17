@@ -20,7 +20,7 @@ public final class FeatureData {
     private static final Map<String, String> OWNERS = Map.of("CatalogDao", "catalog", "VideoDao", "videos", "ProjectDao", "projects",
             "IdeaDao", "ai", "SiteDao", "connections", "TemplateDao", "templates", "ModelDao", "ai", "BinDao", "bin", "SettingsDao", "web");
     /** The DAOs everyone may use. */
-    private static final Set<String> SHARED = Set.of("UserData", "AddOnDao");
+    private static final Set<String> SHARED = Set.of("UserData", "AddOnDao", "EntryFolder");   // EntryFolder: the shape of a folder, no data of its own
     private static final Pattern DAO = Pattern.compile("\\bpixelstudios\\.store\\.dao\\.(\\w+|\\*)");
 
     /** What is wrong with one file's use of the DAOs. {@code pkg} is its package, without "pixelstudios.". */

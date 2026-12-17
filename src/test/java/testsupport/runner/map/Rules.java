@@ -11,10 +11,10 @@ import java.util.Map;
 final class Rules {
     private Rules() {}
 
-    private static final List<String> CORE_JAVA = List.of("web/Api", "web/ApiState", "web/StudioRoutes", "web/HttpDoor", "web/RequestExecutor", "app/Main",
+    private static final List<String> CORE_JAVA = List.of("web/Api", "web/ApiState", "web/StudioRoutes", "web/HttpDoor", "web/RequestExecutor", "app/Main", "app/RouteWiring", "app/RequiredTools", "app/OneTimeFixes", "app/BackgroundJobs", "app/WebServer",
             "web/SiteRoutes", "projects/validation/ProjectValidator", "web/ProjectRoutes", "web/ReelRoutes",
             "http/Request", "http/Response", "http/Internal", "app/StartUp", "store/Store", "store/StoreChanges", "store/StoreFiles", "store/StoreLoader",
-            "store/StoreSaves", "store/Layout", "addons/AddOns", "util/Json", "util/Util", "config/Config", "config/ConfigRegistry", "config/ConfigFolder",
+            "store/StoreSaves", "store/Layout", "addons/AddOns", "util/Json", "util/Util", "util/Log", "util/Lazy", "config/Config", "config/ConfigRegistry", "config/ConfigFolder",
             "config/ConfigObject", "config/SiteConfigReader", "config/SiteValidator", "config/Site", "config/AddressConfigReader",
             "config/ProviderConfigReader", "config/AddOnFolders");
 

@@ -1,5 +1,6 @@
 package pixelstudios.store;
 
+import pixelstudios.util.Log;
 import pixelstudios.util.Keys;
 import pixelstudios.config.Config;
 import pixelstudios.util.Util;
@@ -48,7 +49,7 @@ public final class Bin {
                 moved.add(rel);
                 StoreChanges.touch(abs);
             }
-        } catch (IOException e) { System.err.println("Couldn't move into Recently deleted: " + e.getMessage()); }
+        } catch (IOException e) { Log.warn("Couldn't move into Recently deleted: " + e.getMessage()); }
         if (moved.isEmpty() && !"card".equals(kind) && !"video-card".equals(kind) && !"voice-preset".equals(kind)) return null;   // (a card with no picture of its own is still kept, to restore; a voice preset is only its settings)
         StoreFiles.writeJson(item.resolve("item.json"), Util.obj(Keys.ID, id, Keys.KIND, kind, Keys.NAME, name.isBlank() ? kind : name.strip(),
                 Keys.DELETED, Util.stamp(), Keys.FILES, moved, Keys.META, meta == null ? Util.obj() : meta));

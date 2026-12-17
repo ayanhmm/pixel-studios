@@ -1,5 +1,12 @@
 # Status
 
+## 2026-12-17: backend refactor (branch refactor/backend; merges after #19, with the joint full test run on GitHub)
+- Class names in full words (77 classes: `Ap…` → `Autopilot…`, `U` → `Util`, `Req`/`Resp` → `Request`/`Response`, test helpers too); the acronyms the owner kept are in [class-names.md](class-names.md).
+- `app.Main` split into steps (`RouteWiring`, `RequiredTools`, `OneTimeFixes`, `BackgroundJobs`, `WebServer`), same order; route services made at their first request (`util.Lazy.proxy`).
+- Built-in logger `util.Log` (terminal unchanged, plus `user-data/logs/studio.0.log`; `log_level` / `PIXEL_STUDIOS_LOG_LEVEL`); every `System.out`/`System.err` print in studio and add-on server code goes through it.
+- `http.Routes` route tables (`StudioRoutes.LOCKED`, `Api.OUTSIDE_LOCK`) and `store.dao.EntryFolder`.
+- Backward compatibility is now a written rule (rules.md). Nothing saved changes: same routes, fields, files, add-on ids.
+
 ## 2026-12-17: faster CI on later pushes (straight to master, the owner's ask)
 - `tests.yml` only: a PR's later push reruns the groups that failed on the last run on its branch plus the groups the files changed since then need, from that run's `test-record` download; no full run before merging (only PRs numbered in fives run everything). No app or test code changed. Details in testing-and-running.md, "On GitHub".
 

@@ -1,5 +1,6 @@
 package pixelstudios.instructions;
 
+import pixelstudios.util.Log;
 import pixelstudios.util.Keys;
 import pixelstudios.catalog.CardLibrary;
 import pixelstudios.store.Store;
@@ -91,7 +92,7 @@ public final class Instructions {
         if (!Files.isDirectory(projectDir())) return;
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(projectDir(), "*.md")) {   // a project with no cards any more: its file goes
             for (Path f : ds) if (!pids.contains(f.getFileName().toString().replaceFirst("\\.md$", ""))) Files.deleteIfExists(f);
-        } catch (IOException e) { System.err.println("Couldn't tidy project-instructions/: " + e.getMessage()); }
+        } catch (IOException e) { Log.warn("Couldn't tidy project-instructions/: " + e.getMessage()); }
     }
 
 }

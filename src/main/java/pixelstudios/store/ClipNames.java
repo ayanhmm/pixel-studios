@@ -1,5 +1,6 @@
 package pixelstudios.store;
 
+import pixelstudios.util.Log;
 import pixelstudios.util.Keys;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreSaves;
@@ -59,7 +60,7 @@ public final class ClipNames {
         try {
             Files.createDirectories(marker().getParent());
             Files.writeString(marker(), "Unnamed clips given the label they showed (" + n + " clips), " + Util.stamp() + "\n");
-        } catch (java.io.IOException e) { System.err.println("Clip names: " + e.getMessage()); }
-        if (n > 0) System.out.println("Clip names: " + n + " unnamed clips now keep the name they showed.");
+        } catch (java.io.IOException e) { Log.warn("Clip names: " + e.getMessage()); }
+        if (n > 0) Log.info("Clip names: " + n + " unnamed clips now keep the name they showed.");
     }
 }

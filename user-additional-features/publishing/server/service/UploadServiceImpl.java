@@ -1,5 +1,6 @@
 package pixelstudios.addons.publishing.service;
 
+import pixelstudios.util.Log;
 import pixelstudios.videos.api.VideoFiles;
 import pixelstudios.addons.publishing.api.PublishingKeys;
 import pixelstudios.addons.publishing.api.SignInHealthService;
@@ -74,7 +75,7 @@ public final class UploadServiceImpl implements UploadService {
             // and every retry then said "Already uploading" until a restart. A thumbnail that can't be made doesn't stop the post.
             Object prepared;
             try { prepared = channel.prepare(reel); }
-            catch (RuntimeException e) { prepared = null; System.err.println("Upload: the thumbnail couldn't be made: " + e.getMessage()); }
+            catch (RuntimeException e) { prepared = null; Log.warn("Upload: the thumbnail couldn't be made: " + e.getMessage()); }
             Map<String, Object> result = channel.upload(accountId, reel, details, s -> {
                 synchronized (Store.LOCK) {
                     rec.put(Keys.STATUS, s);

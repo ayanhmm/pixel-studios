@@ -1,5 +1,6 @@
 package pixelstudios.videos;
 
+import pixelstudios.util.Log;
 import pixelstudios.util.Keys;
 import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.store.dao.UserData;
@@ -31,7 +32,7 @@ public final class Builder {
             for (Path d : List.of(Builds.building(), Builds.queued()))   // a scene's place in line: its request ended with the last run
                 for (Path f : BuildPlan.files(d)) if ("scene".equals(Util.map(BuildPlan.readJob(f)).get(Keys.KIND))) Util.deleteQuietly(f);
             for (Path f : BuildPlan.files(Builds.building())) Files.move(f, Builds.queued().resolve(f.getFileName()), StandardCopyOption.REPLACE_EXISTING);
-        } catch (IOException e) { System.err.println("Build queue: " + e.getMessage()); }
+        } catch (IOException e) { Log.warn("Build queue: " + e.getMessage()); }
         Builds.positions();
         Thread t = new Thread(Builder::loop, "builder");
         t.setDaemon(true);
@@ -65,7 +66,7 @@ public final class Builder {
                     Progress.finish(rid, why);
                     Progress.markStuck(rid);
                 }
-            } catch (RuntimeException e) { System.err.println("Build watch: " + e.getMessage()); }
+            } catch (RuntimeException e) { Log.warn("Build watch: " + e.getMessage()); }
         }
     }
 

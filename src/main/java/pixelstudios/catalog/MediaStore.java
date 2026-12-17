@@ -1,5 +1,6 @@
 package pixelstudios.catalog;
 
+import pixelstudios.util.Log;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.store.dao.CatalogDao;
@@ -51,7 +52,7 @@ public final class MediaStore {
                     Keys.UPDATED, Util.stamp(), Keys.COUNT, (long) all.size(), Keys.IMAGES, all);
             StoreFiles.writeFileNow(indexPath(), Json.pretty(idx));
         } catch (IOException e) {
-            System.err.println("Couldn't write the image index: " + e.getMessage());
+            Log.warn("Couldn't write the image index: " + e.getMessage());
         }
     }
 

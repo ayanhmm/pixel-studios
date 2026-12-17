@@ -7,25 +7,33 @@ import java.nio.file.Path;
 public final class CatalogDao {
     private CatalogDao() {}
 
-    public static Path videosDir() { return Layout.dir("videos"); }
+    /** Catalog → Videos, one entry per video. */
+    public static final EntryFolder VIDEOS = EntryFolder.at("videos");
+    /** Catalog → Audio, one entry per sound. */
+    public static final EntryFolder AUDIO = EntryFolder.at("audio");
+    /** Catalog → Images, one entry per picture. */
+    public static final EntryFolder IMAGE_ENTRIES = EntryFolder.at("image-library");
+    public static final EntryFolder WATERMARKS = EntryFolder.at("watermarks");
 
-    public static Path videoFile(String id) { return videosDir().resolve(id + ".json"); }
+    public static Path videosDir() { return VIDEOS.dir(); }
+
+    public static Path videoFile(String id) { return VIDEOS.file(id); }
 
     public static Path videoFiles() { return videosDir().resolve("files"); }
 
     /** A library of cards of one kind (instructions, creation styles, guides). */
     public static Path cards(String kind) { return Layout.dir(kind); }
 
-    public static Path audioDir() { return Layout.dir("audio"); }
+    public static Path audioDir() { return AUDIO.dir(); }
 
-    public static Path audioFile(String id) { return audioDir().resolve(id + ".json"); }
+    public static Path audioFile(String id) { return AUDIO.file(id); }
 
     /** The sound files themselves. */
     public static Path audioFiles() { return audioDir().resolve("files"); }
 
-    public static Path imageEntriesDir() { return Layout.dir("image-library"); }
+    public static Path imageEntriesDir() { return IMAGE_ENTRIES.dir(); }
 
-    public static Path imageEntryFile(String id) { return imageEntriesDir().resolve(id + ".json"); }
+    public static Path imageEntryFile(String id) { return IMAGE_ENTRIES.file(id); }
 
     /** Every picture file is somewhere under this. */
     public static Path picturesDir() { return Layout.dir("images"); }
@@ -44,9 +52,9 @@ public final class CatalogDao {
     /** A file about the Catalog as a whole, beside the pictures folder (the picture index, the owner's tabs). */
     public static Path catalogFile(String name) { return picturesDir().getParent().resolve(name); }
 
-    public static Path watermarksDir() { return Layout.dir("watermarks"); }
+    public static Path watermarksDir() { return WATERMARKS.dir(); }
 
-    public static Path watermarkFile(String id) { return watermarksDir().resolve(id + ".json"); }
+    public static Path watermarkFile(String id) { return WATERMARKS.file(id); }
 
     public static Path watermarkFoldersFile() { return Layout.dir("watermark-folders.json"); }
 }

@@ -25,6 +25,8 @@ The studio checks both sign-ins about 20 seconds after it starts and every 6 hou
 
 **Video site logins expire too** (Kling, PixVerse…). The studio can't see those, but if a clip has waited **15 minutes or more** for its download, the clip shows how long it has waited. It also suggests signing in on the site again, checking that the browser saves into the studio's downloads folder, or adding the file by hand.
 
+
+**The studio's log.** What the studio writes in its terminal is also kept in `user-data/logs/studio.0.log`, with the time of each line (older lines move to `studio.1.log` and `studio.2.log`). It helps when something went wrong while the terminal was closed. For more detail, add `"log_level": "debug"` to `user-data/configs/server/server.json` and restart; `"warn"` or `"error"` keep it shorter. The default is `"info"`.
 ---
 
 ## Problems
