@@ -5,7 +5,7 @@ import pixelstudios.util.Keys;
 import pixelstudios.projects.ProjectFolders;
 import pixelstudios.addons.AddOnData;
 import pixelstudios.store.SiteData;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import pixelstudios.addons.AddOns;
 import pixelstudios.ai.Generate;
 import pixelstudios.ai.Ideas;
@@ -34,7 +34,7 @@ import pixelstudios.instructions.Guides;
 import pixelstudios.instructions.Instructions;
 import pixelstudios.instructions.Styles;
 import pixelstudios.util.Fonts;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -59,7 +59,7 @@ public final class ApiState {
 
     private static List<Map<String, Object>> reelsNewestFirst() {
         List<Map<String, Object>> reels = new ArrayList<>(Store.REELS.values());
-        reels.sort(Comparator.comparing((Map<String, Object> x) -> U.str(x, Keys.CREATED)).reversed());
+        reels.sort(Comparator.comparing((Map<String, Object> x) -> Util.str(x, Keys.CREATED)).reversed());
         return reels;
     }
 
@@ -84,26 +84,26 @@ public final class ApiState {
             o.put(Keys.MATCH_DOMAINS, Config.sortedDomains(x));
             if (Config.BY_MEDIA.contains(Config.siteKind(x))) o.put(Keys.MEDIA, Config.siteMedia(x));   // what a scorer or remover works on
             // where its watermark is: the owner's own areas, else the researched default (with a note on how sure it is)
-            String sid = U.str(x, Keys.ID);
-            Map<String, Object> dflt = U.map(SiteData.watermarkDefaults().get(sid));
+            String sid = Util.str(x, Keys.ID);
+            Map<String, Object> dflt = Util.map(SiteData.watermarkDefaults().get(sid));
             o.put(Keys.WATERMARKS, SiteData.siteAreas(sid));
             o.put(Keys.WATERMARKS_OWN, Store.SITE_MARKS.containsKey(sid));
-            o.put(Keys.WATERMARKS_DEFAULT, U.list(dflt.get(Keys.AREAS)));
-            o.put(Keys.WATERMARKS_NOTE, U.str(dflt, Keys.NOTE));
+            o.put(Keys.WATERMARKS_DEFAULT, Util.list(dflt.get(Keys.AREAS)));
+            o.put(Keys.WATERMARKS_NOTE, Util.str(dflt, Keys.NOTE));
             o.put(Keys.WATERMARKS_BY_SHAPE, Store.SITE_SHAPE_MARKS.getOrDefault(sid, Map.of()));   // its own areas for one shape of video
             double[] tr = SiteData.siteTrim(sid);
             o.put(Keys.TRIM_START, tr[0]);
             o.put(Keys.TRIM_END, tr[1]);
             o.put(Keys.TIMES, SiteData.siteTimes(sid));   // the parts of its videos with a mark on the whole picture
-            o.put(Keys.TIMES_NOTE, U.str(dflt, Keys.TIMES_NOTE));
+            o.put(Keys.TIMES_NOTE, Util.str(dflt, Keys.TIMES_NOTE));
             o.put(Keys.TRIM_OWN, Store.SITE_TRIMS.containsKey(sid));
             Sites.addOut(sid, o);   // its limit, how much of it is used, its icon
             sites.add(o);
         }
         List<Map<String, Object>> projects = new ArrayList<>(Store.PROJECTS.values());
-        List<Object> order = U.list(Store.LAYOUT.get(Keys.ORDER));   // the owner's order (drag and drop); new ones go last, oldest first
-        projects.sort(Comparator.comparing((Map<String, Object> p) -> { int i = order.indexOf(U.str(p, Keys.ID)); return i < 0 ? Integer.MAX_VALUE : i; })
-                .thenComparing(p -> U.str(p, Keys.CREATED)));
+        List<Object> order = Util.list(Store.LAYOUT.get(Keys.ORDER));   // the owner's order (drag and drop); new ones go last, oldest first
+        projects.sort(Comparator.comparing((Map<String, Object> p) -> { int i = order.indexOf(Util.str(p, Keys.ID)); return i < 0 ? Integer.MAX_VALUE : i; })
+                .thenComparing(p -> Util.str(p, Keys.CREATED)));
         Map<String, Object> st = new LinkedHashMap<>();
         st.put(Keys.SITES, sites);
         List<Object> projOut = new ArrayList<>();
@@ -111,7 +111,7 @@ public final class ApiState {
         st.put(Keys.PROJECTS, projOut);
         st.put(Keys.FOLDERS, ProjectFolders.all());
         List<Object> marks = new ArrayList<>();
-        for (Object w : Brand.all()) marks.add(Brand.out(U.map(w)));
+        for (Object w : Brand.all()) marks.add(Brand.out(Util.map(w)));
         st.put(Keys.WATERMARKS, marks);   // the saved ones; making and stamping them is the watermarks add-on's
         st.put(Keys.WATERMARK_FOLDERS, AddOns.watermarks() == null ? List.of() : AddOns.watermarks().folders());
         st.put(Keys.WATERMARK_FONTS, Fonts.out());   // templates' font settings too
@@ -128,8 +128,8 @@ public final class ApiState {
         st.put(Keys.STYLE_HEADERS, Styles.headers());   // blocks and templates (Resources → Templates)
         st.put(Keys.LIBRARY, Extras.library());
         List<Object> aud = new ArrayList<>(), imgs = new ArrayList<>();
-        for (Object a : Library.list(Store.AUDIO)) aud.add(Library.audioOut(U.map(a)));
-        for (Object a : Library.list(Store.IMAGES)) imgs.add(Library.imageOut(U.map(a)));
+        for (Object a : Library.list(Store.AUDIO)) aud.add(Library.audioOut(Util.map(a)));
+        for (Object a : Library.list(Store.IMAGES)) imgs.add(Library.imageOut(Util.map(a)));
         st.put(Keys.AUDIO, aud);
         st.put(Keys.IMAGES, imgs);
         st.put(Keys.IMAGE_TABS, MediaDetails.mediaTabs("images"));   // Catalog → Images, Audios, Videos: the owner's tabs beside "All …"
@@ -143,11 +143,11 @@ public final class ApiState {
         st.put(Keys.VIDEO_QUALITIES, Videos.QUALITIES);
         st.put(Keys.ACCOUNTS, Accounts.allOut());
         for (AddOns.Platform p : AddOns.platforms()) st.putAll(p.state());   // (YouTube: its Google app)
-        st.put(Keys.CONFIG, U.obj(Keys.WATCH_FOLDERS, s.get(Keys.WATCH_FOLDERS), Keys.FFMPEG_THREADS, s.get(Keys.FFMPEG_THREADS),
+        st.put(Keys.CONFIG, Util.obj(Keys.WATCH_FOLDERS, s.get(Keys.WATCH_FOLDERS), Keys.FFMPEG_THREADS, s.get(Keys.FFMPEG_THREADS),
                 Keys.ACCEPT_UNKNOWN_SOURCE, s.getOrDefault(Keys.ACCEPT_UNKNOWN_SOURCE, true), Keys.AUTOSAVE, s.get(Keys.AUTOSAVE),
-                Keys.CUSTOM_SIZES, U.list(s.get(Keys.CUSTOM_SIZES)), Keys.UNSAVED, (long) StoreChanges.unsaved(), Keys.SAVED_AT, StoreChanges.savedAt(),
+                Keys.CUSTOM_SIZES, Util.list(s.get(Keys.CUSTOM_SIZES)), Keys.UNSAVED, (long) StoreChanges.unsaved(), Keys.SAVED_AT, StoreChanges.savedAt(),
                 Keys.INBOX, VideoFiles.get().downloads(null).toString(), Keys.USER_DATA, Config.ud().toString(), Keys.APP_DIR, Config.app().toString(), Keys.PAGE_VERSION, pageVersion()));
-        U.map(st.get(Keys.CONFIG)).putAll(AddOnData.config());   // what add-ons add (the script inbox's count)
+        Util.map(st.get(Keys.CONFIG)).putAll(AddOnData.config());   // what add-ons add (the script inbox's count)
         return st;
     }
 
@@ -159,7 +159,7 @@ public final class ApiState {
     static Map<String, Object> outline(String sinceText) {
         long rev = StoreChanges.rev(), since;
         try { since = sinceText == null ? 0 : Long.parseLong(sinceText); } catch (NumberFormatException e) { since = 0; }
-        if (since == rev) return U.obj(Keys.SAME, true, Keys.REV, rev);
+        if (since == rev) return Util.obj(Keys.SAME, true, Keys.REV, rev);
         boolean full = since < StoreChanges.START || since > rev || since < StoreChanges.globalRev();
         Map<String, Object> st = baseState();
         List<Object> ids = new ArrayList<>(), out = new ArrayList<>();
@@ -176,12 +176,12 @@ public final class ApiState {
     }
 
     /** A file saved from a search keeps the words searched (body.q) as an alias, so searching them again finds it. */
-    public static Resp withAlias(Resp r, String key, Map<String, Map<String, Object>> all, Map<String, Object> body) {
-        if (r == null || r.status() != 200 || U.str(body, Keys.Q).isBlank()) return r;
-        Map<String, Object> out = U.map(U.map(r.body()).get(key));
+    public static Response withAlias(Response r, String key, Map<String, Map<String, Object>> all, Map<String, Object> body) {
+        if (r == null || r.status() != 200 || Util.str(body, Keys.Q).isBlank()) return r;
+        Map<String, Object> out = Util.map(Util.map(r.body()).get(key));
         synchronized (Store.LOCK) {
-            Map<String, Object> e = all.get(U.str(out, Keys.ID));
-            if (e == null || !MediaDetails.addAlias(e, U.str(body, Keys.Q))) return r;
+            Map<String, Object> e = all.get(Util.str(out, Keys.ID));
+            if (e == null || !MediaDetails.addAlias(e, Util.str(body, Keys.Q))) return r;
             if (key.equals("image")) MediaStore.saveImageAndIndex(e); else if (key.equals("audio")) MediaStore.saveAudio(e); else Videos.save(e);
             out.put(Keys.ALIASES, e.get(Keys.ALIASES));
         }

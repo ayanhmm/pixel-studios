@@ -1,7 +1,7 @@
 package pixelstudios.web;
 
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import pixelstudios.videos.api.CaptionLibraryService;
 import java.io.IOException;
 import java.util.List;
@@ -15,7 +15,7 @@ public final class CaptionLibraryRoutes {
         CaptionLibraryRoutes.service = service;
     }
 
-    public static Resp route(Req q) throws IOException {
+    public static Response route(Request q) throws IOException {
         List<String> parts = q.parts();
         if (parts.isEmpty() || !parts.get(0).equals("library")) return null;
         if (q.is("POST", "library")) return service.save(q.body());

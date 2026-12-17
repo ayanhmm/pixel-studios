@@ -3,10 +3,10 @@ package pixelstudios.addons;
 import java.util.Collections;
 import pixelstudios.util.Keys;
 import pixelstudios.config.AddOnFolders;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import pixelstudios.util.Json;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -36,7 +36,7 @@ public final class AddOns {
     /** An add-on's server part. */
     public interface Server {
         /** Its API routes (outside the studio's lock), or null when the request isn't one of them. */
-        default Resp route(Req q) throws Exception { return null; }
+        default Response route(Request q) throws Exception { return null; }
         /** Run once at start. */
         default void start() {}
         /** Whether this request's body is a file to stream to disk (an upload). */
@@ -73,26 +73,26 @@ public final class AddOns {
      */
     public interface OpenApi {
         /** Its routes, answered outside the studio's lock (a search waits on the site), or null when it isn't one of them. */
-        Resp ask(Req q);
+        Response ask(Request q);
         /** What Generate can fetch: [{id (its Connections entry), medium: image | video, order, things_only?, things_only_why?, options}]. */
         List<Map<String, Object>> searches();
         /** A search's starting query for a card's slot (place, characters.0…), and what stays whatever the options say. */
         default Map<String, String> starting(String via, String key) { return Map.of(); }
         default Map<String, String> fixed(String via) { return Map.of(); }
         /** Runs a search: {results: [...]}. */
-        Resp search(String via, Map<String, String> q);
+        Response search(String via, Map<String, String> q);
         /** Another slot word to try when nothing was found (a looser search), or null. */
         default String wider(String via, String key, Map<String, Object> opts) { return null; }
         /** A result's file to look at. */
         default Found file(String via, Map<String, Object> x) throws IOException {
-            String url = U.str(x, Keys.THUMB), low = url.toLowerCase(java.util.Locale.ROOT);
-            return new Found(url, U.str(x, Keys.NAME), low.contains(".png") ? ".png" : low.contains(".svg") ? ".svg" : ".jpg");
+            String url = Util.str(x, Keys.THUMB), low = url.toLowerCase(java.util.Locale.ROOT);
+            return new Found(url, Util.str(x, Keys.NAME), low.contains(".png") ? ".png" : low.contains(".svg") ? ".svg" : ".jpg");
         }
         /** The API's own server (as set in its config: the real site, a mirror or a stand-in), the one place Generate may
          *  download a result's file from over plain http or a private address (Net.fetchFile); null for none. */
         default String server(String via) { return null; }
         /** Saves a result into the Catalog the way its own Save does: {image: …} or {video: …}. */
-        Resp keep(String via, Map<String, Object> x, String prompt, Map<String, Object> opts);
+        Response keep(String via, Map<String, Object> x, String prompt, Map<String, Object> opts);
     }
 
     public record Found(String url, String name, String ext) {}
@@ -173,20 +173,20 @@ public final class AddOns {
     public static List<Map<String, Object>> searches() {
         List<Map<String, Object>> out = new ArrayList<>();
         for (AddOn a : ON.values()) if (a.problem() == null && a.server() != null && a.server() instanceof OpenApi o) out.addAll(o.searches());
-        out.sort(java.util.Comparator.comparingDouble((Map<String, Object> m) -> U.num(m, Keys.ORDER)));
+        out.sort(java.util.Comparator.comparingDouble((Map<String, Object> m) -> Util.num(m, Keys.ORDER)));
         return out;
     }
 
     /** The installed open API that has this search, or null. */
     public static OpenApi searching(String via) {
         for (AddOn a : ON.values()) if (a.problem() == null && a.server() != null && a.server() instanceof OpenApi o)
-            for (Map<String, Object> s : o.searches()) if (U.str(s, Keys.ID).equals(via)) return o;
+            for (Map<String, Object> s : o.searches()) if (Util.str(s, Keys.ID).equals(via)) return o;
         return null;
     }
 
-    public static Resp openApi(Req q) {
+    public static Response openApi(Request q) {
         for (AddOn a : ON.values()) if (a.problem() == null && a.server() != null && a.server() instanceof OpenApi o) {
-            Resp r = o.ask(q);
+            Response r = o.ask(q);
             if (r != null) return r;
         }
         return null;
@@ -286,20 +286,20 @@ public final class AddOns {
         loaded.clear();
         for (Path f : AddOnFolders.folders()) {
             Map<String, Object> m;
-            try { m = U.map(Json.parse(Files.readString(f.resolve("addon.json")))); }
+            try { m = Util.map(Json.parse(Files.readString(f.resolve("addon.json")))); }
             catch (IOException | RuntimeException e) { System.err.println("Add-on " + f.getFileName() + ": its addon.json can't be read: " + e.getMessage()); continue; }
-            String id = U.str(m, Keys.ID);
+            String id = Util.str(m, Keys.ID);
             if (!id.matches("[a-z0-9][a-z0-9-]{1,40}")) { System.err.println("Add-on " + f.getFileName() + ": its id must be lower-case letters, digits and -"); continue; }
             Server server = null;
             String problem = null;
-            if (U.truthy(m, Keys.SERVER)) {
+            if (Util.truthy(m, Keys.SERVER)) {
                 try {
-                    Object o = Class.forName(U.str(m, Keys.SERVER)).getDeclaredConstructor().newInstance();
+                    Object o = Class.forName(Util.str(m, Keys.SERVER)).getDeclaredConstructor().newInstance();
                     if (o instanceof Server s) server = s; else problem = "its server class isn't an add-on";
                 } catch (ReflectiveOperationException | LinkageError e) { problem = "its server part isn't built (the studio's run.sh builds it)"; }
             }
             if (problem != null) System.err.println("Add-on " + id + ": " + problem);
-            loaded.put(id, new AddOn(id, U.truthy(m, Keys.NAME) ? U.str(m, Keys.NAME) : id, f, m, server, problem));
+            loaded.put(id, new AddOn(id, Util.truthy(m, Keys.NAME) ? Util.str(m, Keys.NAME) : id, f, m, server, problem));
         }
         if (!ON.isEmpty()) System.out.println("Add-ons: " + String.join(", ", ON.values().stream().map(AddOn::name).toList()));
         if (!AddOnFolders.switches().all()) {   // (2026-12-16) server.json "addons": the ones this install turns off, as if missing
@@ -328,8 +328,8 @@ public final class AddOns {
         return a != null && a.problem() == null && kind.isInstance(a.server()) ? kind.cast(a.server()) : null;
     }
 
-    public static Resp route(Req q) throws Exception {
-        for (AddOn a : ON.values()) if (a.server() != null) { Resp r = a.server().route(q); if (r != null) return r; }
+    public static Response route(Request q) throws Exception {
+        for (AddOn a : ON.values()) if (a.server() != null) { Response r = a.server().route(q); if (r != null) return r; }
         return null;
     }
 

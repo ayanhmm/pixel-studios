@@ -1,6 +1,6 @@
 package pixelstudios.web.imports;
 
-import testsupport.helpers.J;
+import testsupport.helpers.JsonValue;
 
 import java.util.List;
 
@@ -12,17 +12,17 @@ import static testsupport.helpers.Api.state;
 final class GoldenNewProject {
     private GoldenNewProject() {}
 
-    private static J o(Object... pairs) { return J.obj(pairs); }
-    private static J a(Object... items) { return J.arr(items); }
+    private static JsonValue o(Object... pairs) { return JsonValue.obj(pairs); }
+    private static JsonValue a(Object... items) { return JsonValue.arr(items); }
 
-    private static J repeat(int n) {
-        J l = a();
+    private static JsonValue repeat(int n) {
+        JsonValue l = a();
         for (int i = 0; i < n; i++) l.add(o());
         return l;
     }
 
-    private static J doc(GoldenF2Tests.Made m) {
-        J project = o("name", "Gf2 Imported project " + "p".repeat(70), "site", "Klingg", "language", "hinglish", "subtitles", "on", "templates", a("Story card", "Nope tpl", "Storry card"),
+    private static JsonValue doc(GoldenF2Tests.Made m) {
+        JsonValue project = o("name", "Gf2 Imported project " + "p".repeat(70), "site", "Klingg", "language", "hinglish", "subtitles", "on", "templates", a("Story card", "Nope tpl", "Storry card"),
                 "format", "square", "yt_privacy", "secret", "mood", "x", "topic", 5, "description", "d", "color", "blue", "clip_length", "6", "crop", o("top", 95),
                 "brand", o("mark", "nope"), "audio", o("mode", "loud"), "times", "x", "crops", repeat(5), "caption_site", "No caption site",
                 "thumb_mode", "auto", "thumb_pool", a("Gf2 Hero", "Gf2 Twin", "Missing pic"), "yt_category", 22, "yt_made_for_kids", "no", "yt_synthetic", true,
@@ -47,40 +47,40 @@ final class GoldenNewProject {
     }
 
     /** Checks and imports the project document; returns the new project's id. */
-    static String run(Gf2 g, GoldenF2Tests.Made m) {
-        J pdoc = doc(m);
+    static String run(GoldenF2Answers g, GoldenF2Tests.Made m) {
+        JsonValue pdoc = doc(m);
         String path = "/api/projects/import";
         g.put("project_import_check", ok(path, o("doc", pdoc)));
         g.put("project_import_choices", ok(path, o("doc", pdoc, "choices", o("project.site", "kling", "project.images[1].picture", "skip-item",
                 "videos[0].scenes[0].image_refs[1]", "skip", "project.templates[2]", "skip"))));
-        J small = a();
-        for (J b : List.of(
+        JsonValue small = a();
+        for (JsonValue b : List.of(
                 o("doc", o("videos", a())), o("doc", o("format", "pixel-studios-video", "project", o())), o("doc", "{x"), o("doc", a(1)),
                 o("doc", o("project", o("name", "", "site", "kling"))), o("doc", o("project", o("name", "X", "site", ""))), o("doc", o("project", o("name", "X", "site", "Klingg"))),
                 o("doc", o("project", o("name", "X", "site", "kling"), "images", "x", "videos", "x")), o("doc", o("project", o("name", "X", "site", "kling"), "videos", repeat(201)))))
-            small.add(g.norm(Gf2.answer("POST", path, b)));   // each answer on its own: its ids are numbered from 1
+            small.add(g.norm(GoldenF2Answers.answer("POST", path, b)));   // each answer on its own: its ids are numbered from 1
         g.got.put("project_import_small", small);
-        J pa = ok(path, o("doc", pdoc, "apply", true, "choices", o("project.site", "kling")));
+        JsonValue pa = ok(path, o("doc", pdoc, "apply", true, "choices", o("project.site", "kling")));
         String ppid = pa.get("project").str("id");
         g.named.put(ppid, "<imported-project>");
-        J pj = state().get("projects").byId(ppid);
+        JsonValue pj = state().get("projects").byId(ppid);
         if (pj.has("images"))
-            for (J x : pj.get("images")) g.nameNew(x, "<pimg:" + x.str("name") + ">");
+            for (JsonValue x : pj.get("images")) g.nameNew(x, "<pimg:" + x.str("name") + ">");
         // in the order the import says it made them: the state's newest-first order changes when they fall in different seconds
-        J made = state().get("reels");
-        List<J> preels = pa.get("summary").get("video_ids").map(id -> made.byId(id.str()));
+        JsonValue made = state().get("reels");
+        List<JsonValue> preels = pa.get("summary").get("video_ids").map(id -> made.byId(id.str()));
         testsupport.helpers.Check.eq(made.filter(x -> x.str("project").equals(ppid)).size(), preels.size());
         for (int i = 0; i < preels.size(); i++) {
             g.nameNew(preels.get(i), "<preel" + i + ">");
             int j = 0;
-            for (J c : reel(preels.get(i).str("id")).get("clips")) g.nameNew(c, "<preel" + i + "clip" + j++ + ">");
+            for (JsonValue c : reel(preels.get(i).str("id")).get("clips")) g.nameNew(c, "<preel" + i + "clip" + j++ + ">");
         }
-        for (J s : testsupport.helpers.Api.get("/api/styles").get("styles"))
+        for (JsonValue s : testsupport.helpers.Api.get("/api/styles").get("styles"))
             if (s.str("header").equals("Gf2 New")) g.nameNew(s, "<new-style>");
         g.put("project_import_apply", pa);
         g.put("project_import_project", pj);
-        J reels = a();
-        for (J x : preels) reels.add(g.norm(reel(x.str("id"))));
+        JsonValue reels = a();
+        for (JsonValue x : preels) reels.add(g.norm(reel(x.str("id"))));
         g.got.put("project_import_reels", reels);
         return ppid;
     }

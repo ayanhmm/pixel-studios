@@ -1,7 +1,7 @@
 package pixelstudios.catalog.api;
 
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -12,14 +12,14 @@ public record LibraryTab(String id, String name, List<Object> tags, boolean any,
     /** From a tab as sent; one without an id gets a new one. */
     public static LibraryTab of(Map<String, Object> t) {
         List<Object> tags = new ArrayList<>();
-        for (Object x : U.list(t.get(Keys.TAGS))) if (!String.valueOf(x).isBlank()) tags.add(String.valueOf(x).strip().toLowerCase(Locale.ROOT));
-        return new LibraryTab(U.truthy(t, Keys.ID) ? U.str(t, Keys.ID) : U.newId("it"), U.str(t, Keys.NAME).strip(), tags, U.truthy(t, CatalogKeys.ANY),
-                U.str(t, Keys.Q), U.str(t, Keys.KIND));
+        for (Object x : Util.list(t.get(Keys.TAGS))) if (!String.valueOf(x).isBlank()) tags.add(String.valueOf(x).strip().toLowerCase(Locale.ROOT));
+        return new LibraryTab(Util.truthy(t, Keys.ID) ? Util.str(t, Keys.ID) : Util.newId("it"), Util.str(t, Keys.NAME).strip(), tags, Util.truthy(t, CatalogKeys.ANY),
+                Util.str(t, Keys.Q), Util.str(t, Keys.KIND));
     }
 
     /** The form it is saved in: only what it has. */
     public Map<String, Object> saved() {
-        Map<String, Object> c = U.obj(Keys.ID, id, Keys.NAME, name);
+        Map<String, Object> c = Util.obj(Keys.ID, id, Keys.NAME, name);
         if (!tags.isEmpty()) c.put(Keys.TAGS, tags);
         if (any) c.put(CatalogKeys.ANY, true);
         if (!search.isBlank()) c.put(Keys.Q, search.strip());

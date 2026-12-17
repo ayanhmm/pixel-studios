@@ -2,7 +2,7 @@ package pixelstudios.store;
 
 import pixelstudios.util.Keys;
 import pixelstudios.util.Json;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.AtomicMoveNotSupportedException;
@@ -25,7 +25,7 @@ public final class StoreFiles {
             if (!Files.isRegularFile(p)) return null;
             ReadCounter.count();
             Object v = Json.parse(Files.readString(p));
-            return v instanceof Map ? U.map(v) : null;
+            return v instanceof Map ? Util.map(v) : null;
         } catch (IOException | IllegalArgumentException e) {
             return null;
         }
@@ -56,7 +56,7 @@ public final class StoreFiles {
     private static void keepVersion(Path p, String suffix) throws IOException {
         Path vdir = Store.ud().resolve("versions").resolve(Store.udRel(p));
         Files.createDirectories(vdir);
-        Files.copy(p, vdir.resolve(LocalDateTime.now().format(Store.VERSION_NAME) + "-" + U.hex(2) + suffix),
+        Files.copy(p, vdir.resolve(LocalDateTime.now().format(Store.VERSION_NAME) + "-" + Util.hex(2) + suffix),
                 StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
         List<Path> all;
         try (Stream<Path> s = Files.list(vdir)) { all = new ArrayList<>(s.sorted(VERSION_ORDER).toList()); }
@@ -66,7 +66,7 @@ public final class StoreFiles {
     /** Atomic write with a stamp; the previous version goes to user-data/versions/ (never for private files). */
     public static void writeJson(Path p, Map<String, Object> obj, boolean priv) {
         synchronized (Store.LOCK) {
-            Map<String, Object> body = U.clean(obj);
+            Map<String, Object> body = Util.clean(obj);
             StoreChanges.touch(p);
             if (StoreChanges.DEFER.get() && !priv) {   // wait for Save: keep a copy as it is now
                 StoreChanges.Pending old = StoreChanges.PENDING.get(p);
@@ -86,12 +86,12 @@ public final class StoreFiles {
         String text = Json.write(body);
         String last = StoreChanges.LAST.get(p);
         boolean exists = Files.isRegularFile(p);
-        if (last == null && exists) { Map<String, Object> old = readJson(p); if (old != null) last = Json.write(U.clean(old)); }
+        if (last == null && exists) { Map<String, Object> old = readJson(p); if (old != null) last = Json.write(Util.clean(old)); }
         if (exists && text.equals(last)) return;   // nothing changed
         if (exists && !priv) keepVersion(p, ".json");
         Map<String, Object> out = new LinkedHashMap<>();
         out.put(Keys._V, (long) Store.FORMAT);
-        out.put(Keys._AT, U.stamp());
+        out.put(Keys._AT, Util.stamp());
         out.putAll(body);
         atomicWrite(p, Json.pretty(out), priv);
         StoreChanges.LAST.put(p, text);
@@ -170,7 +170,7 @@ public final class StoreFiles {
         forget(p);
         if (!Files.exists(p)) return;
         try (Stream<Path> s = Files.walk(p)) {
-            s.sorted((a, b) -> b.getNameCount() - a.getNameCount()).forEach(U::deleteQuietly);
+            s.sorted((a, b) -> b.getNameCount() - a.getNameCount()).forEach(Util::deleteQuietly);
         } catch (IOException ignored) { /* best effort */ }
     }
 }

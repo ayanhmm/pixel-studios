@@ -2,7 +2,7 @@ package pixelstudios.addons.publishing.instagram.validation;
 
 import pixelstudios.addons.publishing.api.PublishingKeys;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.Map;
 
 /** Whether an Instagram account's details can be used. */
@@ -20,7 +20,7 @@ public final class InstagramAccountValidator {
 
     /** Why the account can't be saved as it stands (something missing), or null. */
     public static String missingError(Map<String, Object> account) {
-        if (!U.truthy(account, Keys.IG_USER_ID) || !U.truthy(account, PublishingKeys.ACCESS_TOKEN))
+        if (!Util.truthy(account, Keys.IG_USER_ID) || !Util.truthy(account, PublishingKeys.ACCESS_TOKEN))
             return "An Instagram account needs its user ID (a number) and an access token.";
         return null;
     }

@@ -21,11 +21,11 @@ public final class Media {
 
     /** ffmpeg -y -v error …; it must succeed. */
     public static void ffmpeg(Object... args) {
-        Proc.must("ffmpeg", "-y", "-v", "error", List.of(args));
+        Programs.must("ffmpeg", "-y", "-v", "error", List.of(args));
     }
 
     public static String probe(Path p, String entries) {
-        return Proc.run("ffprobe", "-v", "error", "-show_entries", entries, "-of", "csv=p=0", p).stdout().strip();
+        return Programs.run("ffprobe", "-v", "error", "-show_entries", entries, "-of", "csv=p=0", p).stdout().strip();
     }
 
     public static Path makeVideo(Path path, int w, int h) { return makeVideo(path, w, h, 3, true, 30); }
@@ -33,7 +33,7 @@ public final class Media {
         List<Object> c = new ArrayList<>(List.of("ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=" + w + "x" + h + ":rate=" + rate));
         if (audio) c.addAll(List.of("-f", "lavfi", "-i", "sine=f=300:sample_rate=48000", "-shortest"));
         c.addAll(List.of("-t", secs == Math.floor(secs) ? String.valueOf((long) secs) : String.valueOf(secs), path.toString()));
-        Proc.must(c.toArray());
+        Programs.must(c.toArray());
         return path;
     }
 
@@ -58,13 +58,13 @@ public final class Media {
                 throw new AssertionError("could not read " + p + ": " + e);
             }
         }
-        return Proc.run("sips", "-g", "pixelWidth", "-g", "pixelHeight", p).stdout().lines().skip(1).limit(2)
+        return Programs.run("sips", "-g", "pixelWidth", "-g", "pixelHeight", p).stdout().lines().skip(1).limit(2)
                 .map(l -> Integer.parseInt(l.split(":")[1].strip())).toList();
     }
 
     /** The raw pixels of one area of a video's first frame (to tell whether something was stamped there). */
     public static byte[] region(Path p, int x, int y, int w, int h) {
-        return Proc.must("ffmpeg", "-v", "error", "-ss", "0.5", "-i", p, "-frames:v", "1", "-vf", "crop=" + w + ":" + h + ":" + x + ":" + y,
+        return Programs.must("ffmpeg", "-v", "error", "-ss", "0.5", "-i", p, "-frames:v", "1", "-vf", "crop=" + w + ":" + h + ":" + x + ":" + y,
                 "-f", "rawvideo", "-pix_fmt", "rgb24", "-").stdoutBytes();
     }
 
@@ -87,8 +87,8 @@ public final class Media {
             Path plist = Files.createTempFile("ps-tag-", ".plist");
             try {
                 Files.writeString(plist, x);
-                Proc.must("plutil", "-convert", "binary1", plist);
-                Proc.must("xattr", "-wx", "com.apple.metadata:kMDItemWhereFroms", HexFormat.of().formatHex(Files.readAllBytes(plist)), file);
+                Programs.must("plutil", "-convert", "binary1", plist);
+                Programs.must("xattr", "-wx", "com.apple.metadata:kMDItemWhereFroms", HexFormat.of().formatHex(Files.readAllBytes(plist)), file);
             } finally {
                 Files.deleteIfExists(plist);
             }
@@ -134,13 +134,13 @@ public final class Media {
     }
 
     /** The 3D player's test model (needs python3 with numpy: left out, with a note, when it hasn't got it). */
-    public static Path testGlb(Ctx ctx) {
+    public static Path testGlb(TestContext ctx) {
         Path out = ctx.tmp().resolve("box-man.glb");
-        if (Proc.run("python3", "-I", "-c", "import numpy").code() != 0) {
-            Env.skip("its 3D model checks (python3 has no numpy)");
+        if (Programs.run("python3", "-I", "-c", "import numpy").code() != 0) {
+            TestEnvironment.skip("its 3D model checks (python3 has no numpy)");
             return null;
         }
-        Proc.must("python3", "-I", Env.ROOT.resolve("user-additional-features/3d player/tools/make-test-model.py"), out);
+        Programs.must("python3", "-I", TestEnvironment.ROOT.resolve("user-additional-features/3d player/tools/make-test-model.py"), out);
         return out;
     }
 }

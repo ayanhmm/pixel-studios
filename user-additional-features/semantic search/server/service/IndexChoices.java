@@ -3,7 +3,7 @@ package pixelstudios.addons.semantic.service;
 import pixelstudios.addons.IndexSource;
 import pixelstudios.addons.semantic.api.SemanticKeys;
 import pixelstudios.search.SearchSources;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,8 +29,8 @@ public final class IndexChoices {
     /** From settings.json's {@code sources} (anything else, or nothing: the defaults). */
     public static IndexChoices read(Object saved) {
         Map<String, Choice> out = new LinkedHashMap<>();
-        for (Map.Entry<String, Object> e : U.map(saved).entrySet()) {
-            Map<String, Object> c = U.map(e.getValue());
+        for (Map.Entry<String, Object> e : Util.map(saved).entrySet()) {
+            Map<String, Object> c = Util.map(e.getValue());
             List<String> fs = new ArrayList<>();
             if (c.get(SemanticKeys.FIELDS) instanceof List<?> l) for (Object f : l) if (f instanceof String s) fs.add(s);
             out.put(e.getKey(), new Choice(Boolean.TRUE.equals(c.get(SemanticKeys.ON)), List.copyOf(fs)));
@@ -59,8 +59,8 @@ public final class IndexChoices {
     /** These choices with a request's {@code sources} laid over them (checked first with {@link #error}). */
     public IndexChoices with(Object sources) {
         Map<String, Choice> out = new LinkedHashMap<>(chosen);
-        for (Map.Entry<String, Object> e : U.map(sources).entrySet()) {
-            Map<String, Object> c = U.map(e.getValue());
+        for (Map.Entry<String, Object> e : Util.map(sources).entrySet()) {
+            Map<String, Object> c = Util.map(e.getValue());
             Choice had = chosen.get(e.getKey());
             boolean on = c.get(SemanticKeys.ON) instanceof Boolean b ? b : on(e.getKey());
             List<String> fs = had == null ? List.of() : had.fields();
@@ -79,7 +79,7 @@ public final class IndexChoices {
     public Map<String, Object> saved() {
         Map<String, Object> out = new LinkedHashMap<>();
         for (Map.Entry<String, Choice> e : chosen.entrySet()) {
-            Map<String, Object> c = U.obj(SemanticKeys.ON, e.getValue().on());
+            Map<String, Object> c = Util.obj(SemanticKeys.ON, e.getValue().on());
             if (!e.getValue().fields().isEmpty()) c.put(SemanticKeys.FIELDS, e.getValue().fields());
             out.put(e.getKey(), c);
         }

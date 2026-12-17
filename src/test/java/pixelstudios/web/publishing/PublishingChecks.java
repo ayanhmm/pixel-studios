@@ -1,7 +1,7 @@
 package pixelstudios.web.publishing;
 
 import testsupport.helpers.Api;
-import testsupport.helpers.J;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.Text;
 
 import java.nio.file.Files;
@@ -33,14 +33,14 @@ final class PublishingChecks {
         this.signins = signins;
     }
 
-    private record Route(String method, String path, J body) {}
+    private record Route(String method, String path, JsonValue body) {}
 
-    private static Route post(String path, Object... body) { return new Route("POST", path, J.obj(body)); }
+    private static Route post(String path, Object... body) { return new Route("POST", path, JsonValue.obj(body)); }
 
     private static void gone(int port, List<Route> routes) {
         for (Route x : routes) {
             Variants.Answer a = Variants.call(port, x.method(), x.path(), x.body());
-            check(a.status() == 404 && a.body().is(J.obj("error", NO_PUBLISH)), x.method(), x.path(), a);
+            check(a.status() == 404 && a.body().is(JsonValue.obj("error", NO_PUBLISH)), x.method(), x.path(), a);
         }
     }
 
@@ -60,13 +60,13 @@ final class PublishingChecks {
         return out;
     }
 
-    private static J record(int port, String video, String pl, String aid) {
+    private static JsonValue record(int port, String video, String pl, String aid) {
         return Variants.call(port, "GET", "/api/reels/" + video, null).body().get("publish").get(pl).get(aid);
     }
 
     private static void cameDue(int port, String video, String pl, String aid, String words) {
-        J x = Api.waitFor(() -> {
-            J now = record(port, video, pl, aid);
+        JsonValue x = Api.waitFor(() -> {
+            JsonValue now = record(port, video, pl, aid);
             return now.truthy("schedule") ? null : now;
         }, "the overdue schedule", 30);
         check(x.get("state").is("failed") && x.str("error").contains(words) && x.str("error").startsWith("Scheduled for "), x);
@@ -80,31 +80,31 @@ final class PublishingChecks {
         });
     }
 
-    private void historyAndMarking(int port, Path data, J s) {
-        J x = record(port, rid, "instagram", ig);
+    private void historyAndMarking(int port, Path data, JsonValue s) {
+        JsonValue x = record(port, rid, "instagram", ig);
         check(x.get("state").is("posted") && x.get("media_id").is("MEDIA42") && x.get("sent").get("caption").is("Addon video #addon"), x);
         eq(s.get("accounts").get("instagram").byId(ig).get("label"), "Addon page");
         String base = "/api/reels/" + rid + "/publish/youtube/" + yt + "/mark";
-        Variants.Answer a = Variants.call(port, "POST", base, J.obj("posted", true, "url", "https://www.youtube.com/watch?v=BYHAND"));
+        Variants.Answer a = Variants.call(port, "POST", base, JsonValue.obj("posted", true, "url", "https://www.youtube.com/watch?v=BYHAND"));
         check(a.status() == 200 && a.body().get("publish").get("youtube").get(yt).get("state").is("posted")
                 && a.body().get("publish").get("youtube").get(yt).get("manual").isTrue(), a);
         check(!a.body().get("publish").get("youtube").get(yt).has("error"), a);
-        a = Variants.call(port, "POST", base, J.obj("posted", false));
+        a = Variants.call(port, "POST", base, JsonValue.obj("posted", false));
         check(a.status() == 200 && a.body().get("publish").get("youtube").get(yt).get("state").is("ready"), a);
-        a = Variants.call(port, "POST", "/api/reels/" + rid, J.obj("posted", J.obj("where", "elsewhere")));
+        a = Variants.call(port, "POST", "/api/reels/" + rid, JsonValue.obj("posted", JsonValue.obj("where", "elsewhere")));
         check(a.status() == 200 && a.body().get("posted").get("where").is("elsewhere"), a);
-        a = Variants.call(port, "POST", "/api/reels/" + rid + "/thumbnail", J.obj("frame", 0.5));
+        a = Variants.call(port, "POST", "/api/reels/" + rid + "/thumbnail", JsonValue.obj("frame", 0.5));
         check(a.status() == 200 && Files.exists(data.resolve(a.body().get("thumb").str("file"))), a);
     }
 
-    void absent(int port, Path data, J s) {
+    void absent(int port, Path data, JsonValue s) {
         check(s.get("addons").strs("id").stream().filter(a -> !a.startsWith("autopilot-")).toList().equals(List.of("agent-autopilot"))
                 && !s.has("youtube_client"), s.get("addons"));
         cameDue(port, rid, "youtube", yt, NO_PUBLISH);
         cameDue(port, rid2, "instagram", ig, NO_PUBLISH);
-        J onDisk = Text.json(data.resolve("work/reels/" + folder + "/publish/youtube/" + yt + ".json"));
+        JsonValue onDisk = Text.json(data.resolve("work/reels/" + folder + "/publish/youtube/" + yt + ".json"));
         check(onDisk.get("status").is("error") && onDisk.str("error").contains(NO_PUBLISH) && !onDisk.has("schedule"), onDisk);
-        J v = Variants.call(port, "GET", "/api/reels/" + rid, null).body();
+        JsonValue v = Variants.call(port, "GET", "/api/reels/" + rid, null).body();
         check(!v.has("youtube_kind") && !v.get("publish").get("instagram").get(ig).has("details"), v.get("publish"));
         eq(Api.callOn(port, "GET", "/api/outline", null).status(), 200);
         List<Route> all = new ArrayList<>(routes("instagram", ig, rid));
@@ -116,14 +116,14 @@ final class PublishingChecks {
         eq(Api.callOn(port, "GET", "/addons/publishing/page/publishing.js", null).status(), 404);
         historyAndMarking(port, data, s);
         // a project saved meanwhile keeps its publishing settings and accounts
-        Variants.Answer a = Variants.call(port, "POST", "/api/projects", J.obj("id", pid, "name", "Renamed", "yt_privacy", "nonsense"));
-        J d = a.body();
+        Variants.Answer a = Variants.call(port, "POST", "/api/projects", JsonValue.obj("id", pid, "name", "Renamed", "yt_privacy", "nonsense"));
+        JsonValue d = a.body();
         check(a.status() == 200 && d.get("yt_privacy").is("unlisted") && d.get("caption_template").is("{title} #addon")
-                && d.get("accounts").is(J.obj("instagram", J.arr(ig), "youtube", J.arr(yt))), a);
+                && d.get("accounts").is(JsonValue.obj("instagram", JsonValue.arr(ig), "youtube", JsonValue.arr(yt))), a);
         // an agent's script still makes its video, and its captions wait in the records
-        a = Variants.call(port, "POST", "/api/agent-scripts", J.obj("title", "Addon script", "project", pid, "caption", "kept caption", "youtube_title", "Kept title"));
+        a = Variants.call(port, "POST", "/api/agent-scripts", JsonValue.obj("title", "Addon script", "project", pid, "caption", "kept caption", "youtube_title", "Kept title"));
         eq(a.status(), 200, a);
-        Variants.Answer made = Variants.call(port, "POST", "/api/agent-scripts/" + a.body().str("name") + "/create", J.obj());
+        Variants.Answer made = Variants.call(port, "POST", "/api/agent-scripts/" + a.body().str("name") + "/create", JsonValue.obj());
         eq(made.status(), 200, made);
         Path kept = data.resolve("work/reels/" + made.body().str("folder") + "/publish");
         eq(Text.json(kept.resolve("instagram/" + ig + ".json")).get("caption"), "kept caption");
@@ -147,11 +147,11 @@ final class PublishingChecks {
             cameDue(port, thereRid, there, thereId, NO_PUBLISH);
             cameDue(port, hereRid, here, hereId, "wasn't running");
             gone(port, routes(there, thereId, rid));
-            Variants.Answer a = Variants.call(port, "POST", "/api/accounts/" + here + "/" + hereId + "/test", J.obj());
+            Variants.Answer a = Variants.call(port, "POST", "/api/accounts/" + here + "/" + hereId + "/test", JsonValue.obj());
             eq(a.status(), 200, a);
-            a = Variants.call(port, "POST", "/api/connections/check", J.obj());
+            a = Variants.call(port, "POST", "/api/connections/check", JsonValue.obj());
             check(a.status() == 200 && a.body().get("result").has(hereId) && !a.body().get("result").has(thereId), a);
-            a = Variants.call(port, "POST", "/api/reels/" + hereRid + "/publish/" + here + "/" + hereId, J.obj("reset", true));
+            a = Variants.call(port, "POST", "/api/reels/" + hereRid + "/publish/" + here + "/" + hereId, JsonValue.obj("reset", true));
             check(a.status() == 200 && a.body().get("publish").get(here).get(hereId).truthy("details"), a);
             if (here.equals("instagram")) {
                 a = Variants.call(port, "GET", "/api/docs/instagram", null);

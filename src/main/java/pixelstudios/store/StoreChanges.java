@@ -1,7 +1,7 @@
 package pixelstudios.store;
 
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -41,10 +41,10 @@ public final class StoreChanges {
         }
     }
     public static void touchReel(Map<String, Object> reel) {
-        synchronized (Store.LOCK) { TOUCHED.put("reel:" + U.str(reel, Keys.FOLDER), REV.incrementAndGet()); }
+        synchronized (Store.LOCK) { TOUCHED.put("reel:" + Util.str(reel, Keys.FOLDER), REV.incrementAndGet()); }
     }
     public static long reelRev(Map<String, Object> reel) {
-        synchronized (Store.LOCK) { return TOUCHED.getOrDefault("reel:" + U.str(reel, Keys.FOLDER), START); }
+        synchronized (Store.LOCK) { return TOUCHED.getOrDefault("reel:" + Util.str(reel, Keys.FOLDER), START); }
     }
     public static long globalRev() { return globalRev; }
 
@@ -71,7 +71,7 @@ public final class StoreChanges {
             for (var e : new ArrayList<>(PENDING.entrySet())) {
                 try {
                     Pending pd = e.getValue();
-                    if (pd.json()) StoreFiles.writeJsonNow(e.getKey(), U.map(pd.body()), false);
+                    if (pd.json()) StoreFiles.writeJsonNow(e.getKey(), Util.map(pd.body()), false);
                     else StoreFiles.writeTextNow(e.getKey(), (String) pd.body());
                     PENDING.remove(e.getKey());
                     n++;
@@ -79,7 +79,7 @@ public final class StoreChanges {
                     System.err.println("Couldn't save " + e.getKey() + ": " + ex.getMessage());   // stays waiting; tried again next save
                 }
             }
-            savedAt = U.stamp();
+            savedAt = Util.stamp();
             REV.incrementAndGet();
             return n;
         }
@@ -87,9 +87,9 @@ public final class StoreChanges {
 
     /** Autosave: every second, save if the oldest waiting change is older than settings.autosave seconds (0 = off). */
     public static void startAutosave() {
-        U.daemon(() -> {
+        Util.daemon(() -> {
             while (true) {
-                U.sleep(1);
+                Util.sleep(1);
                 long oldest;
                 synchronized (Store.LOCK) { oldest = PENDING.values().stream().mapToLong(Pending::since).min().orElse(0); }
                 if (oldest == 0) continue;

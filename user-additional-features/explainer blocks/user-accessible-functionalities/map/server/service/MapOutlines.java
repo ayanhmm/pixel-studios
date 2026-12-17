@@ -1,7 +1,7 @@
 package pixelstudios.addons.explainerblocks.map.service;
 
 import pixelstudios.config.Config;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -35,7 +35,7 @@ public final class MapOutlines {
                 if (size > MOST_BYTES) continue;
                 String name = f.substring(0, f.length() - ".geojson".length());
                 if (!name.matches("[A-Za-z0-9 _.-]{1,80}")) continue;   // what a video may name (ExplainerCheck)
-                out.add(U.obj("name", name, "url", "user-data/explainer-blocks/maps/" + f, "size", size));
+                out.add(Util.obj("name", name, "url", "user-data/explainer-blocks/maps/" + f, "size", size));
                 if (out.size() >= 200) break;
             }
         }

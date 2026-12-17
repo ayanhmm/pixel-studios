@@ -4,7 +4,7 @@ import pixelstudios.util.Keys;
 import pixelstudios.ai.ModelRole;
 import pixelstudios.ai.Models;
 import pixelstudios.store.Store;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpRequest;
@@ -32,22 +32,22 @@ final class VoiceTiming {
             double s0 = spans.get(i)[0], s1 = spans.get(i)[1];
             List<Map<String, Object>> here = new ArrayList<>();
             for (Object o : heard) {
-                Map<String, Object> w = U.map(o);
-                double mid = (U.num(w, Keys.START) + U.num(w, Keys.END)) / 2;
+                Map<String, Object> w = Util.map(o);
+                double mid = (Util.num(w, Keys.START) + Util.num(w, Keys.END)) / 2;
                 if (mid >= s0 && mid < s1) here.add(w);
             }
             if (here.size() == ws.length) {
-                for (int k = 0; k < ws.length; k++) out.add(U.obj(Keys.WORD, ws[k], Keys.START, U.round3(U.num(here.get(k), Keys.START)), Keys.END, U.round3(U.num(here.get(k), Keys.END))));
+                for (int k = 0; k < ws.length; k++) out.add(Util.obj(Keys.WORD, ws[k], Keys.START, Util.round3(Util.num(here.get(k), Keys.START)), Keys.END, Util.round3(Util.num(here.get(k), Keys.END))));
                 continue;
             }
-            double a = here.isEmpty() ? s0 : Math.max(s0, U.num(here.get(0), Keys.START)), b = here.isEmpty() ? s1 : Math.min(s1, U.num(here.get(here.size() - 1), Keys.END));
+            double a = here.isEmpty() ? s0 : Math.max(s0, Util.num(here.get(0), Keys.START)), b = here.isEmpty() ? s1 : Math.min(s1, Util.num(here.get(here.size() - 1), Keys.END));
             if (b - a < 0.05 * ws.length) { a = s0; b = s1; }
             double total = 0;
             for (String w : ws) total += weight(w);
             double t = a;
             for (String w : ws) {
                 double d = (b - a) * weight(w) / total;
-                out.add(U.obj(Keys.WORD, w, Keys.START, U.round3(t), Keys.END, U.round3(t + d)));
+                out.add(Util.obj(Keys.WORD, w, Keys.START, Util.round3(t), Keys.END, Util.round3(t + d)));
                 t += d;
             }
         }

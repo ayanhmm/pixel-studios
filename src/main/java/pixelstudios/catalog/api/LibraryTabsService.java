@@ -1,6 +1,6 @@
 package pixelstudios.catalog.api;
 
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import java.io.IOException;
 
 /** The owner's tabs beside "All …" in the Catalog. */
@@ -9,5 +9,5 @@ public interface LibraryTabsService {
     boolean hasTabs(String media);
 
     /** Keeps the tabs sent, in place of the ones before. */
-    Resp save(String media, Object tabs) throws IOException;
+    Response save(String media, Object tabs) throws IOException;
 }

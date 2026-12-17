@@ -1,9 +1,9 @@
 package pixelstudios.web.catalog;
 
 import testsupport.helpers.Api;
-import testsupport.helpers.Ctx;
-import testsupport.helpers.J;
-import testsupport.helpers.Proc;
+import testsupport.helpers.TestContext;
+import testsupport.helpers.JsonValue;
+import testsupport.helpers.Programs;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -13,14 +13,14 @@ import java.util.stream.Stream;
 
 /** A studio of a test's own, beside the main one, on its own data folder: started, used and stopped, as often as asked. */
 public final class SecondStudio {
-    public final int port = Proc.freePort();
+    public final int port = Programs.freePort();
     public final Path data;
     private final Path log, configs;
     private final String what;
     private final Object[] command;
 
     /** name: "variants" gives the folder variants-data and the log variants-server.log. No command: ./run.sh. */
-    public SecondStudio(Ctx ctx, String name, String what, Object... command) {
+    public SecondStudio(TestContext ctx, String name, String what, Object... command) {
         this.data = ctx.tmp().resolve(name + "-data");
         this.log = ctx.tmp().resolve(name + "-server.log");
         this.configs = ctx.tmp().resolve("configs");
@@ -31,7 +31,7 @@ public final class SecondStudio {
 
     /** Start it, do this, and stop it. */
     public void run(Runnable fn) {
-        ProcessBuilder b = Proc.builder(command);
+        ProcessBuilder b = Programs.builder(command);
         b.environment().put("PIXEL_STUDIOS_DATA", data.toString());
         b.environment().put("PIXEL_STUDIOS_PORT", String.valueOf(port));
         b.environment().put("PIXEL_STUDIOS_CONFIGS", configs.toString());
@@ -47,7 +47,7 @@ public final class SecondStudio {
             Api.waitFor(() -> Api.callOn(port, "GET", "/api/state", null).status() == 200 || !proc.isAlive(), what + " start", 120);
             fn.run();
         } finally {
-            Proc.kill(proc);
+            Programs.kill(proc);
         }
     }
 
@@ -56,7 +56,7 @@ public final class SecondStudio {
     public Api.Other call(String method, String path, Object body) { return Api.callOn(port, method, path, body); }
 
     /** A call that must succeed; its JSON. */
-    public J ok(String method, String path, Object body) {
+    public JsonValue ok(String method, String path, Object body) {
         Api.Other r = call(method, path, body);
         if (r.status() != 200) throw new AssertionError(path + " -> " + r);
         return r.json();

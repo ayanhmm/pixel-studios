@@ -1,7 +1,7 @@
 package testsupport.runner.map;
 
-import testsupport.helpers.Env;
-import testsupport.helpers.J;
+import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.JsonValue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -14,7 +14,7 @@ public final class Choose {
 
     /** files: those named with --files, or empty to compare against the last passing run. */
     public static List<String> groups(List<String> all, List<String> files, boolean changed) {
-        J stamp = Stamp.read();
+        JsonValue stamp = Stamp.read();
         List<String> paths;
         if (!files.isEmpty()) {
             paths = files;
@@ -34,7 +34,7 @@ public final class Choose {
             System.out.println(count + "; the whole suite is due (" + due + "), so everything runs.");
             return all;
         }
-        J m;
+        JsonValue m;
         try {
             m = TestMap.load();
         } catch (AssertionError | IllegalArgumentException none) {
@@ -67,8 +67,8 @@ public final class Choose {
         List<String> out = new ArrayList<>();
         for (String f : names) {
             Path p = Path.of(f);
-            p = (Files.exists(p) ? p.toAbsolutePath() : Env.ROOT.resolve(f)).normalize();
-            out.add(p.startsWith(Env.ROOT) ? Env.ROOT.relativize(p).toString() : f);
+            p = (Files.exists(p) ? p.toAbsolutePath() : TestEnvironment.ROOT.resolve(f)).normalize();
+            out.add(p.startsWith(TestEnvironment.ROOT) ? TestEnvironment.ROOT.relativize(p).toString() : f);
         }
         return out;
     }

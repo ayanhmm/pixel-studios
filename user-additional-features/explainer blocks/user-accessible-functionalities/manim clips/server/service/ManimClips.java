@@ -3,11 +3,11 @@ package pixelstudios.addons.explainerblocks.manim.service;
 import pixelstudios.addons.AddOns;
 import pixelstudios.catalog.Videos;
 import pixelstudios.config.Config;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.util.Json;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -48,24 +48,24 @@ public final class ManimClips {
         if (!again && status != null && System.currentTimeMillis() - statusAt < 60_000) return status;
         Map<String, Object> s;
         if (!Files.isRegularFile(python()))
-            s = U.obj("ready", false, "latex", false, "why", "Manim isn't set up on this Mac yet: the guide's Manim clips steps make user-data/explainer-blocks/manim/.venv.");
+            s = Util.obj("ready", false, "latex", false, "why", "Manim isn't set up on this Mac yet: the guide's Manim clips steps make user-data/explainer-blocks/manim/.venv.");
         else {
             Out o = run(List.of(python().toString(), "-I", host().toString(), "--status"), 60);
             Map<String, Object> a = o.json();
-            if (a == null) s = U.obj("ready", false, "latex", false, "why", "Manim's Python didn't answer" + (o.err.isBlank() ? "." : ": " + U.head(o.err.strip(), 200)));
-            else if (!Boolean.TRUE.equals(a.get("manim"))) s = U.obj("ready", false, "latex", Boolean.TRUE.equals(a.get("latex")), "why", "Manim isn't installed in user-data/explainer-blocks/manim/.venv: see the guide's Manim clips steps.");
-            else s = U.obj("ready", true, "latex", Boolean.TRUE.equals(a.get("latex")), "version", U.str(a, "version"));
+            if (a == null) s = Util.obj("ready", false, "latex", false, "why", "Manim's Python didn't answer" + (o.err.isBlank() ? "." : ": " + Util.head(o.err.strip(), 200)));
+            else if (!Boolean.TRUE.equals(a.get("manim"))) s = Util.obj("ready", false, "latex", Boolean.TRUE.equals(a.get("latex")), "why", "Manim isn't installed in user-data/explainer-blocks/manim/.venv: see the guide's Manim clips steps.");
+            else s = Util.obj("ready", true, "latex", Boolean.TRUE.equals(a.get("latex")), "version", Util.str(a, "version"));
         }
         status = s; statusAt = System.currentTimeMillis();
         return s;
     }
 
-    public static Resp render(Map<String, Object> body) throws IOException {
-        Map<String, Object> spec = U.obj("recipe", U.str(body, "recipe"), "params", U.map(body.get("params")), "shape", body.get("shape") == null ? "wide" : U.str(body, "shape"));
-        if (Json.write(spec).length() > 4000) return Resp.err(400, "That clip's recipe is too long.");
+    public static Response render(Map<String, Object> body) throws IOException {
+        Map<String, Object> spec = Util.obj("recipe", Util.str(body, "recipe"), "params", Util.map(body.get("params")), "shape", body.get("shape") == null ? "wide" : Util.str(body, "shape"));
+        if (Json.write(spec).length() > 4000) return Response.err(400, "That clip's recipe is too long.");
         Map<String, Object> st = status(true);
-        if (!Boolean.TRUE.equals(st.get("ready"))) return Resp.err(409, U.str(st, "why"));
-        if (!MAKING.tryLock()) return Resp.err(409, "A Manim clip is being made already: try again once it's done.");
+        if (!Boolean.TRUE.equals(st.get("ready"))) return Response.err(409, Util.str(st, "why"));
+        if (!MAKING.tryLock()) return Response.err(409, "A Manim clip is being made already: try again once it's done.");
         Path work = null;
         try {
             work = Files.createTempDirectory("pixel-manim-");
@@ -73,16 +73,16 @@ public final class ManimClips {
             Files.writeString(specFile, Json.write(spec), StandardCharsets.UTF_8);
             Out o = run(List.of(python().toString(), "-I", host().toString(), specFile.toString(), work.resolve("out").toString()), MOST_SECONDS);
             Map<String, Object> a = o.json();
-            if (o.timedOut) return Resp.err(504, "Manim took more than " + MOST_SECONDS / 60 + " minutes, so it was stopped: try fewer lines or shapes.");
-            if (a != null && a.get("error") != null) return Resp.err(400, U.str(a, "error"));
-            Path made = a == null ? null : Path.of(U.str(a, "file")).toAbsolutePath().normalize();
+            if (o.timedOut) return Response.err(504, "Manim took more than " + MOST_SECONDS / 60 + " minutes, so it was stopped: try fewer lines or shapes.");
+            if (a != null && a.get("error") != null) return Response.err(400, Util.str(a, "error"));
+            Path made = a == null ? null : Path.of(Util.str(a, "file")).toAbsolutePath().normalize();
             if (made == null || !made.startsWith(work.toAbsolutePath().normalize()) || !Files.isRegularFile(made))
-                return Resp.err(502, "Manim didn't make the clip" + (o.err.isBlank() ? "." : ": " + U.head(lastLines(o.err, 3), 400)));
+                return Response.err(502, "Manim didn't make the clip" + (o.err.isBlank() ? "." : ": " + Util.head(lastLines(o.err, 3), 400)));
             String name = name(spec);
             Map<String, Object> v = Videos.convert(made, name, "720", 0, 0);
-            synchronized (Store.LOCK) { return Resp.ok(Videos.out(Videos.add(name, v, "manim", new ArrayList<>(List.of("manim", "explainer"))))); }
+            synchronized (Store.LOCK) { return Response.ok(Videos.out(Videos.add(name, v, "manim", new ArrayList<>(List.of("manim", "explainer"))))); }
         } catch (IllegalArgumentException e) {
-            return Resp.err(400, e.getMessage());
+            return Response.err(400, e.getMessage());
         } finally {
             MAKING.unlock();
             if (work != null) StoreFiles.deleteTree(work);
@@ -91,15 +91,15 @@ public final class ManimClips {
 
     /** The clip's name in Catalog → Videos: what it shows, shortly. */
     static String name(Map<String, Object> spec) {
-        Map<String, Object> p = U.map(spec.get("params"));
-        String what = switch (U.str(spec, "recipe")) {
-            case "equation" -> "Equation " + U.list(p.get("lines")).stream().findFirst().map(String::valueOf).orElse("");
-            case "graph" -> "Graph y = " + U.str(p, "expression");
-            case "shapes" -> "Shapes " + String.join(" → ", U.list(p.get("shapes")).stream().map(String::valueOf).toList());
-            default -> "Number line " + U.str(p, "min") + " to " + U.str(p, "max");
+        Map<String, Object> p = Util.map(spec.get("params"));
+        String what = switch (Util.str(spec, "recipe")) {
+            case "equation" -> "Equation " + Util.list(p.get("lines")).stream().findFirst().map(String::valueOf).orElse("");
+            case "graph" -> "Graph y = " + Util.str(p, "expression");
+            case "shapes" -> "Shapes " + String.join(" → ", Util.list(p.get("shapes")).stream().map(String::valueOf).toList());
+            default -> "Number line " + Util.str(p, "min") + " to " + Util.str(p, "max");
         };
         what = "Manim: " + what.strip();
-        return what.length() > 70 ? U.head(what, 70).strip() + "…" : what;
+        return what.length() > 70 ? Util.head(what, 70).strip() + "…" : what;
     }
 
     record Out(int code, String out, String err, boolean timedOut) {
@@ -130,8 +130,8 @@ public final class ManimClips {
             Thread.currentThread().interrupt();
             return new Out(-1, "", "stopped", false);
         } finally {
-            if (errFile != null) U.deleteQuietly(errFile);
-            if (outFile != null) U.deleteQuietly(outFile);
+            if (errFile != null) Util.deleteQuietly(errFile);
+            if (outFile != null) Util.deleteQuietly(outFile);
         }
     }
 

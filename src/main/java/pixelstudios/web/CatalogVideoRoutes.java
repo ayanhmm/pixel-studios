@@ -2,8 +2,8 @@ package pixelstudios.web;
 
 import pixelstudios.util.Keys;
 import pixelstudios.catalog.api.CatalogVideoService;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import java.util.List;
 
 /** Catalog → Videos: the routes. */
@@ -18,12 +18,12 @@ public final class CatalogVideoRoutes {
     }
 
     // ------------------------------------------------------------ bringing videos in (outside the lock)
-    static Resp upload(Req q) {
+    static Response upload(Request q) {
         return service.upload(q.upload(), q.filename(), q.query());
     }
 
     // ------------------------------------------------------------ renaming, tags, deleting (under the lock)
-    static Resp route(Req q) {
+    static Response route(Request q) {
         List<String> parts = q.parts();
         if (parts.size() != 2 || !parts.get(0).equals("videos") || List.of("upload", "commons").contains(parts.get(1))) return null;
         String id = parts.get(1);

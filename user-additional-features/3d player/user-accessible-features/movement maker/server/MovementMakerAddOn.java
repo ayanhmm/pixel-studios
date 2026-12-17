@@ -5,7 +5,7 @@ import pixelstudios.addons.player3d.api.Movement3d;
 import pixelstudios.addons.AddOns;
 import pixelstudios.catalog.Movements;
 import pixelstudios.util.Json;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -27,10 +27,10 @@ public final class MovementMakerAddOn implements AddOns.Server {
         List<Map<String, Object>> out = new ArrayList<>();
         try {
             if (!Files.isRegularFile(f)) return out;
-            for (Object o : U.list(U.map(Json.parse(Files.readString(f))).get(Keys.MOVEMENTS))) {
-                Map<String, Object> c = U.map(o);
-                if (!U.str(c, Keys.ID).startsWith("m3d-clip-") || !(c.get(Keys.STEPS) instanceof List) || Movements.stepsError(c.get(Keys.STEPS)) != null) { System.err.println("Movement maker: a starter clip was left out (" + U.str(c, Keys.ID) + ")"); continue; }
-                Map<String, Object> m = Movement3d.m(U.str(c, Keys.ID), U.str(c, Keys.NAME), U.str(c, Keys.DESCRIPTION), U.str(c, Keys.WHEN).isEmpty() ? "always" : U.str(c, Keys.WHEN), Boolean.TRUE.equals(c.get(Keys.ONCE)), U.list(c.get(Keys.STEPS)));
+            for (Object o : Util.list(Util.map(Json.parse(Files.readString(f))).get(Keys.MOVEMENTS))) {
+                Map<String, Object> c = Util.map(o);
+                if (!Util.str(c, Keys.ID).startsWith("m3d-clip-") || !(c.get(Keys.STEPS) instanceof List) || Movements.stepsError(c.get(Keys.STEPS)) != null) { System.err.println("Movement maker: a starter clip was left out (" + Util.str(c, Keys.ID) + ")"); continue; }
+                Map<String, Object> m = Movement3d.m(Util.str(c, Keys.ID), Util.str(c, Keys.NAME), Util.str(c, Keys.DESCRIPTION), Util.str(c, Keys.WHEN).isEmpty() ? "always" : Util.str(c, Keys.WHEN), Boolean.TRUE.equals(c.get(Keys.ONCE)), Util.list(c.get(Keys.STEPS)));
                 m.put(Keys.TAGS, List.of("3d", "clip"));
                 out.add(m);
             }

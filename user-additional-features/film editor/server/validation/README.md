@@ -4,7 +4,7 @@ Checks an edit the page sends, and keeps only what belongs in the saved edit lis
 
 ## Classes
 
-- `FilmDocCheck`: why an edit list can't be kept, and the cleaned copy that is saved.
+- `FilmDocumentCheck`: why an edit list can't be kept, and the cleaned copy that is saved.
 - `FilmPlaceCheck`: a piece's place on the frame, its crop and its shape.
 
 ## Depends on

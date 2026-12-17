@@ -2,8 +2,8 @@ package pixelstudios.addons.explainerblocks.manim;
 
 import pixelstudios.addons.AddOns;
 import pixelstudios.addons.explainerblocks.manim.web.ManimRoutes;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import java.io.IOException;
 
 /**
@@ -16,5 +16,5 @@ import java.io.IOException;
 public final class ManimClipsAddOn implements AddOns.Server {
     public ManimClipsAddOn() {}
 
-    @Override public Resp route(Req q) throws IOException { return ManimRoutes.route(q); }
+    @Override public Response route(Request q) throws IOException { return ManimRoutes.route(q); }
 }

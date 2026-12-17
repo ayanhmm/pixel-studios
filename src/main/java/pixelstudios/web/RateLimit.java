@@ -1,8 +1,8 @@
 package pixelstudios.web;
 
 import pixelstudios.config.Config;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,7 +34,7 @@ final class RateLimit {
     }
 
     /** Null lets the request through; else the refusal to send back. */
-    synchronized Resp check(String caller, Req q) {
+    synchronized Response check(String caller, Request q) {
         long now = System.nanoTime() / 1_000_000;
         if (minutes.size() > 1000) minutes.values().removeIf(m -> now - m[0] >= MINUTE_MS);
         if (isHeavy(q) && over("heavy " + caller, mostHeavy, now)) return refusal(mostHeavy, "builds and generations");
@@ -42,7 +42,7 @@ final class RateLimit {
         return null;
     }
 
-    private static boolean isHeavy(Req q) {
+    private static boolean isHeavy(Request q) {
         return q.method().equals("POST") && !q.parts().isEmpty() && HEAVY.contains(q.parts().get(q.parts().size() - 1));
     }
 
@@ -53,7 +53,7 @@ final class RateLimit {
         return ++m[1] > limit;
     }
 
-    private static Resp refusal(long limit, String what) {
-        return Resp.err(429, "Too many " + what + " in one minute (the limit is " + limit + "). Wait a minute and try again.");
+    private static Response refusal(long limit, String what) {
+        return Response.err(429, "Too many " + what + " in one minute (the limit is " + limit + "). Wait a minute and try again.");
     }
 }

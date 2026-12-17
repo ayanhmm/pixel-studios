@@ -1,7 +1,7 @@
 package pixelstudios.addons.player3d.web;
 
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import pixelstudios.addons.player3d.api.LookService;
 import pixelstudios.addons.player3d.api.ModelService;
 import java.io.IOException;
@@ -18,7 +18,7 @@ public final class Player3dRoutes {
 
     public Player3dRoutes(ModelService models, LookService looks) { this.models = models; this.looks = looks; }
 
-    public Resp route(Req q) throws IOException {
+    public Response route(Request q) throws IOException {
         if (q.parts().size() < 2 || !q.parts().get(0).equals("3d-player")) return null;
         if (q.is("POST", "3d-player", "upload")) return models.upload(q);
         if (q.is("POST", "3d-player", "models")) return models.add(q.body());

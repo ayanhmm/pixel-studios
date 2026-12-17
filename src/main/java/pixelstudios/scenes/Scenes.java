@@ -10,7 +10,7 @@ import pixelstudios.templates.TemplateScene;
 import pixelstudios.templates.Templates;
 import pixelstudios.voices.Voice;
 import pixelstudios.config.Config;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -103,7 +103,7 @@ public final class Scenes {
         if (bad == null) bad = text(body, "on_screen_text", 300);
         if (bad == null) bad = text(body, "camera", 80);
         if (bad == null && body.get(Keys.LENGTH) != null) {
-            if (!(body.get(Keys.LENGTH) instanceof Number) || U.num(body, Keys.LENGTH) < 0.5 || U.num(body, Keys.LENGTH) > 600) bad = "length must be 0.5 to 600 seconds";
+            if (!(body.get(Keys.LENGTH) instanceof Number) || Util.num(body, Keys.LENGTH) < 0.5 || Util.num(body, Keys.LENGTH) > 600) bad = "length must be 0.5 to 600 seconds";
         }
         if (bad == null && body.get(Keys.MAKER) != null && !"".equals(body.get(Keys.MAKER))) bad = makerError(body.get(Keys.MAKER));
         if (bad == null) bad = Voice.sceneError(body);   // emotion, intensity, speed, pause_after, lines (an expressive voice)
@@ -149,13 +149,13 @@ public final class Scenes {
      *  ([{kind, name}]) until they're matched to story items. */
     public static Map<String, Object> clipFrom(Object o) {
         if (!(o instanceof Map<?, ?> mm)) return newClip(o == null ? "" : String.valueOf(o).strip());
-        Map<String, Object> m = U.map(mm);
-        String idea = U.str(m, Keys.VISUAL).isBlank() ? U.str(m, Keys.PROMPT) : U.str(m, Keys.VISUAL);
+        Map<String, Object> m = Util.map(mm);
+        String idea = Util.str(m, Keys.VISUAL).isBlank() ? Util.str(m, Keys.PROMPT) : Util.str(m, Keys.VISUAL);
         Map<String, Object> clip = newClip(idea.strip());
         applyScene(clip, m);
         List<Object> names = new ArrayList<>();
         for (String[] kv : new String[][] {{"characters", "character"}, {"places", "place"}, {"things", "thing"}})
-            for (Object n : namesOf(m.get(kv[0]))) names.add(U.obj(Keys.KIND, kv[1], Keys.NAME, n));
+            for (Object n : namesOf(m.get(kv[0]))) names.add(Util.obj(Keys.KIND, kv[1], Keys.NAME, n));
         if (!names.isEmpty()) clip.put(Keys._NAMES, names);
         return clip;
     }
@@ -163,7 +163,7 @@ public final class Scenes {
     public static List<Object> namesOf(Object v) {
         List<Object> out = new ArrayList<>();
         if (v instanceof String s) { for (String x : s.split(",")) if (!x.isBlank()) out.add(x.strip()); }
-        else for (Object x : U.list(v)) if (x != null && !String.valueOf(x).isBlank()) out.add(String.valueOf(x).strip());
+        else for (Object x : Util.list(v)) if (x != null && !String.valueOf(x).isBlank()) out.add(String.valueOf(x).strip());
         return out;
     }
 
@@ -174,16 +174,16 @@ public final class Scenes {
         for (Object o : prompts) {
             n++;
             if (o instanceof Map<?, ?> m) {
-                String bad = sceneError(U.map(m));
+                String bad = sceneError(Util.map(m));
                 if (bad != null) return "Scene " + n + ": " + bad;
             } else if (o != null && String.valueOf(o).length() > MAX_PROMPT) return "Scene " + n + ": prompt is at most " + MAX_PROMPT + " characters";
         }
         if (storyItems != null && !(storyItems instanceof List)) return "images must be a list of {kind, name, notes} (characters, places and things)";
-        for (Object o : U.list(storyItems)) {
-            Map<String, Object> x = U.map(o);
-            if (U.str(x, Keys.NAME).isBlank() || U.str(x, Keys.NAME).length() > 60) return "Each image (a character, place or thing) needs a name of at most 60 characters";
-            if (x.get(Keys.KIND) != null && !Story.KINDS.contains(U.str(x, Keys.KIND))) return "An image's kind must be one of " + Story.KINDS;
-            if (U.str(x, Keys.NOTES).length() > 1000) return "An image's notes are at most 1000 characters";
+        for (Object o : Util.list(storyItems)) {
+            Map<String, Object> x = Util.map(o);
+            if (Util.str(x, Keys.NAME).isBlank() || Util.str(x, Keys.NAME).length() > 60) return "Each image (a character, place or thing) needs a name of at most 60 characters";
+            if (x.get(Keys.KIND) != null && !Story.KINDS.contains(Util.str(x, Keys.KIND))) return "An image's kind must be one of " + Story.KINDS;
+            if (Util.str(x, Keys.NOTES).length() > 1000) return "An image's notes are at most 1000 characters";
         }
         return null;
     }
@@ -191,51 +191,51 @@ public final class Scenes {
     /** A new video's story: its own items from story_items, and each scene's names matched to them, or to the
      *  project's common ones, or added as new items. The video becomes a story when it has any. */
     public static void linkStory(Map<String, Object> reel, Object storyItems) {
-        List<Object> items = new ArrayList<>(U.list(reel.get(Keys.IMAGES)));
-        for (Object o : U.list(storyItems)) {
-            Map<String, Object> x = U.map(o);
-            if (find(items, U.str(x, Keys.NAME)) != null || items.size() >= Story.MAX) continue;
-            items.add(U.obj(Keys.ID, U.newId("s"), Keys.CREATED, U.stamp(), Keys.IMAGE, "", Keys.KIND, Story.KINDS.contains(U.str(x, Keys.KIND)) ? U.str(x, Keys.KIND) : "character",
-                    Keys.NAME, U.str(x, Keys.NAME).strip(), Keys.NOTES, U.str(x, Keys.NOTES).strip()));
+        List<Object> items = new ArrayList<>(Util.list(reel.get(Keys.IMAGES)));
+        for (Object o : Util.list(storyItems)) {
+            Map<String, Object> x = Util.map(o);
+            if (find(items, Util.str(x, Keys.NAME)) != null || items.size() >= Story.MAX) continue;
+            items.add(Util.obj(Keys.ID, Util.newId("s"), Keys.CREATED, Util.stamp(), Keys.IMAGE, "", Keys.KIND, Story.KINDS.contains(Util.str(x, Keys.KIND)) ? Util.str(x, Keys.KIND) : "character",
+                    Keys.NAME, Util.str(x, Keys.NAME).strip(), Keys.NOTES, Util.str(x, Keys.NOTES).strip()));
         }
-        List<Object> common = U.list(Records.project(reel).get(Keys.IMAGES));
-        for (Map<String, Object> c : U.maps(reel.get(Keys.CLIPS))) {
-            List<Object> refs = new ArrayList<>(U.list(c.get(Keys.IMAGE_REFS)));
-            for (Object n : U.list(c.remove(Keys._NAMES))) {
-                Map<String, Object> want = U.map(n);
-                Map<String, Object> hit = find(items, U.str(want, Keys.NAME));
-                if (hit == null) hit = find(common, U.str(want, Keys.NAME));
+        List<Object> common = Util.list(Records.project(reel).get(Keys.IMAGES));
+        for (Map<String, Object> c : Util.maps(reel.get(Keys.CLIPS))) {
+            List<Object> refs = new ArrayList<>(Util.list(c.get(Keys.IMAGE_REFS)));
+            for (Object n : Util.list(c.remove(Keys._NAMES))) {
+                Map<String, Object> want = Util.map(n);
+                Map<String, Object> hit = find(items, Util.str(want, Keys.NAME));
+                if (hit == null) hit = find(common, Util.str(want, Keys.NAME));
                 if (hit == null && items.size() < Story.MAX) {
-                    hit = U.obj(Keys.ID, U.newId("s"), Keys.CREATED, U.stamp(), Keys.IMAGE, "", Keys.KIND, U.str(want, Keys.KIND), Keys.NAME, U.str(want, Keys.NAME), Keys.NOTES, "");
+                    hit = Util.obj(Keys.ID, Util.newId("s"), Keys.CREATED, Util.stamp(), Keys.IMAGE, "", Keys.KIND, Util.str(want, Keys.KIND), Keys.NAME, Util.str(want, Keys.NAME), Keys.NOTES, "");
                     items.add(hit);
                 }
-                if (hit != null && !refs.contains(U.str(hit, Keys.ID))) refs.add(U.str(hit, Keys.ID));
+                if (hit != null && !refs.contains(Util.str(hit, Keys.ID))) refs.add(Util.str(hit, Keys.ID));
             }
             if (!refs.isEmpty()) c.put(Keys.IMAGE_REFS, refs);
         }
         if (!items.isEmpty()) reel.put(Keys.IMAGES, items);
-        for (Map<String, Object> c : U.maps(reel.get(Keys.CLIPS))) Story.refsToImages(reel, c);   // the names become each scene's own pictures (its Images tab)
+        for (Map<String, Object> c : Util.maps(reel.get(Keys.CLIPS))) Story.refsToImages(reel, c);   // the names become each scene's own pictures (its Images tab)
     }
 
     private static Map<String, Object> find(List<Object> items, String name) {
         String want = name.strip().toLowerCase(Locale.ROOT);
-        for (Object o : items) if (U.str(U.map(o), Keys.NAME).strip().toLowerCase(Locale.ROOT).equals(want)) return U.map(o);
+        for (Object o : items) if (Util.str(Util.map(o), Keys.NAME).strip().toLowerCase(Locale.ROOT).equals(want)) return Util.map(o);
         return null;
     }
 
     /** A scene in a script file, cleaned: a plain idea stays a line of text; anything more is an object. */
     public static Object cleanScene(Object o) {
         if (!(o instanceof Map<?, ?> mm)) { String p = o == null ? "" : String.valueOf(o).strip(); return p.isEmpty() ? null : p; }
-        Map<String, Object> m = U.map(mm), out = new LinkedHashMap<>();
-        String idea = U.str(m, Keys.VISUAL).isBlank() ? U.str(m, Keys.PROMPT) : U.str(m, Keys.VISUAL);
+        Map<String, Object> m = Util.map(mm), out = new LinkedHashMap<>();
+        String idea = Util.str(m, Keys.VISUAL).isBlank() ? Util.str(m, Keys.PROMPT) : Util.str(m, Keys.VISUAL);
         out.put(Keys.VISUAL, idea.strip());
-        for (String k : List.of("narration", "on_screen_text", "camera", "maker")) if (!U.str(m, k).isBlank()) out.put(k, U.str(m, k).strip());
+        for (String k : List.of("narration", "on_screen_text", "camera", "maker")) if (!Util.str(m, k).isBlank()) out.put(k, Util.str(m, k).strip());
         if (m.get(Keys.LENGTH) instanceof Number) out.put(Keys.LENGTH, m.get(Keys.LENGTH));
         for (String k : List.of("characters", "places", "things")) { List<Object> ns = namesOf(m.get(k)); if (!ns.isEmpty()) out.put(k, ns); }
         String tpl = TemplateNeeds.resolve(m.get(Keys.TEMPLATE));   // a template it names (unknown ones are left out)
         if (tpl != null) out.put(Keys.TEMPLATE, tpl);
         Map<String, Object> ov = new LinkedHashMap<>();
-        for (Map.Entry<String, Object> e : U.map(m.get(Keys.OVERRIDES)).entrySet()) {
+        for (Map.Entry<String, Object> e : Util.map(m.get(Keys.OVERRIDES)).entrySet()) {
             String b = Templates.SLOTS.contains(e.getKey()) ? TemplateNeeds.resolveBlock(e.getKey(), e.getValue()) : null;
             if (b != null) ov.put(e.getKey(), b);
         }
@@ -246,6 +246,6 @@ public final class Scenes {
 
     public static final int MAX_SCENES = 200;
     public static Map<String, Object> newClip(String prompt) {
-        return U.obj(Keys.ID, U.newId("c"), Keys.PROMPT, prompt, Keys.STATUS, "new", Keys.ORIGINAL, "", Keys.ERROR, "");
+        return Util.obj(Keys.ID, Util.newId("c"), Keys.PROMPT, prompt, Keys.STATUS, "new", Keys.ORIGINAL, "", Keys.ERROR, "");
     }
 }

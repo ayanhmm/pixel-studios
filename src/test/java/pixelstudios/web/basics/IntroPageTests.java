@@ -6,9 +6,9 @@ import java.util.ArrayList;
 import java.nio.file.Path;
 import testsupport.helpers.Text;
 import testsupport.helpers.TempDirs;
-import testsupport.helpers.Proc;
-import testsupport.helpers.Env;
-import testsupport.helpers.Ctx;
+import testsupport.helpers.Programs;
+import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.TestContext;
 
 /** The welcome page with reduced motion. Test group: intro_reduced_motion. */
 final class IntroPageTests {
@@ -18,10 +18,10 @@ final class IntroPageTests {
     private static List<String> videos(String... flags) {
         Path profile = TempDirs.make("pixelstudios-chrome-");
         try {
-            List<Object> cmd = new ArrayList<>(List.of(Env.CHROME, "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check"));
+            List<Object> cmd = new ArrayList<>(List.of(TestEnvironment.CHROME, "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check"));
             cmd.addAll(List.of(flags));
-            cmd.addAll(List.of("--user-data-dir=" + profile, "--virtual-time-budget=3000", "--dump-dom", Env.B + "/intro.html"));
-            return Text.findAll("<video[^>]*>", Proc.run(Proc.builder(cmd.toArray()), 60).stdout());
+            cmd.addAll(List.of("--user-data-dir=" + profile, "--virtual-time-budget=3000", "--dump-dom", TestEnvironment.B + "/intro.html"));
+            return Text.findAll("<video[^>]*>", Programs.run(Programs.builder(cmd.toArray()), 60).stdout());
         } finally {
             TempDirs.remove(profile);
         }
@@ -30,9 +30,9 @@ final class IntroPageTests {
      * Code review 2026-12-08 #43: the welcome page's clips have their controls, and with reduced motion asked for they
      * don't loop or load ahead (and aren't started: the page's script skips play() then).
      */
-    static void introReducedMotion(Ctx ctx) {
-        if (!Env.chromeThere()) {
-            Env.skip("the welcome page check (Google Chrome isn't installed)");
+    static void introReducedMotion(TestContext ctx) {
+        if (!TestEnvironment.chromeThere()) {
+            TestEnvironment.skip("the welcome page check (Google Chrome isn't installed)");
             return;
         }
         List<String> still = videos("--force-prefers-reduced-motion"), moving = videos();

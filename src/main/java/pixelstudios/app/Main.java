@@ -62,7 +62,7 @@ import pixelstudios.store.backup.service.BackupServiceImpl;
 import pixelstudios.templates.Facing;
 import pixelstudios.templates.Templates;
 import pixelstudios.templates.service.TemplateServiceImpl;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import pixelstudios.videos.Builder;
 import pixelstudios.videos.ClipViewsImpl;
 import pixelstudios.videos.Media;
@@ -110,7 +110,7 @@ import pixelstudios.web.SiteRoutes;
 import pixelstudios.web.StoryRoutes;
 import pixelstudios.web.StudioRoutes;
 import pixelstudios.web.TemplateRoutes;
-import pixelstudios.web.ThumbRoutes;
+import pixelstudios.web.ThumbnailRoutes;
 import pixelstudios.web.ToProjectRoutes;
 import pixelstudios.web.Uploads;
 import pixelstudios.web.VariantRoutes;
@@ -148,7 +148,7 @@ public final class Main {
         BuildRoutes.use(new BuildQueueServiceImpl());
         FinishedCheckRoutes.use(new FinishedCheckServiceImpl());
         ClipRoutes.use(new ClipServiceImpl(), new SceneServiceImpl(), new ClipVideoServiceImpl());
-        ThumbRoutes.use(new ThumbnailServiceImpl());
+        ThumbnailRoutes.use(new ThumbnailServiceImpl());
         WarningRoutes.use(new VideoWarningServiceImpl());
         CaptionRoutes.use(new CaptionServiceImpl());
         ToProjectRoutes.use(new ToProjectServiceImpl());
@@ -173,7 +173,7 @@ public final class Main {
         CaptionLibraryRoutes.use(new CaptionLibraryServiceImpl());
         SiteData.useLocalSites(Models::asSites);   // the models on this Mac are sites too (the locally hosted models add-on's)
         for (String tool : List.of("ffmpeg", "ffprobe")) {
-            if (U.run(tool, "-version").code() != 0) {
+            if (Util.run(tool, "-version").code() != 0) {
                 System.err.println(tool + " not found. Install it with:  brew install ffmpeg");
                 System.exit(1);
             }
@@ -194,8 +194,8 @@ public final class Main {
             for (Map<String, Object> reel : Store.REELS.values()) Media.ensureProbed(reel);   // length and size of every clip, saved
             for (Map<String, Object> reel : Store.REELS.values()) if (VoiceRetime.dropFingerprintWords(reel)) StoreSaves.saveReel(reel);   // (2026-12-02) wrong subtitle timings from a bug
             for (Map<String, Object> reel : Store.REELS.values())
-                for (Map<String, Object> clip : U.maps(reel.get(Keys.CLIPS)))
-                    if (U.str(clip, Keys.STATUS).equals("processing") && U.truthy(clip, Keys.ORIGINAL)) Media.reprocess(reel, clip);   // interrupted last time: redo
+                for (Map<String, Object> clip : Util.maps(reel.get(Keys.CLIPS)))
+                    if (Util.str(clip, Keys.STATUS).equals("processing") && Util.truthy(clip, Keys.ORIGINAL)) Media.reprocess(reel, clip);   // interrupted last time: redo
         }
         if (Config.tool()) {   // (2026-12-03) one tool on its own (its start.sh): what it uses, nothing written at start
             synchronized (Store.LOCK) { Movements.load(); Aspects.load(); Poses.load(); }
@@ -229,6 +229,6 @@ public final class Main {
         server.start();
         String url = Config.siteUrl();
         System.out.println("Pixel Studios running at " + url + "   user data: " + Config.ud() + "   (Ctrl+C to stop)");
-        if (List.of(args).contains("--open")) U.daemon(() -> { U.sleep(0.8); U.run("open", url); });
+        if (List.of(args).contains("--open")) Util.daemon(() -> { Util.sleep(0.8); Util.run("open", url); });
     }
 }

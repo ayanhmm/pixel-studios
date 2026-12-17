@@ -9,7 +9,7 @@ import pixelstudios.addons.AddOns;
 import pixelstudios.catalog.Brand;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreSaves;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -29,7 +29,7 @@ public final class Builder {
             Files.createDirectories(Builds.queued());
             Files.createDirectories(Builds.building());
             for (Path d : List.of(Builds.building(), Builds.queued()))   // a scene's place in line: its request ended with the last run
-                for (Path f : BuildPlan.files(d)) if ("scene".equals(U.map(BuildPlan.readJob(f)).get(Keys.KIND))) U.deleteQuietly(f);
+                for (Path f : BuildPlan.files(d)) if ("scene".equals(Util.map(BuildPlan.readJob(f)).get(Keys.KIND))) Util.deleteQuietly(f);
             for (Path f : BuildPlan.files(Builds.building())) Files.move(f, Builds.queued().resolve(f.getFileName()), StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) { System.err.println("Build queue: " + e.getMessage()); }
         Builds.positions();
@@ -70,7 +70,7 @@ public final class Builder {
     }
 
     private static void loop() {
-        U.onStart((pr) -> { Builds.process = pr; if (Builds.cancelled) pr.destroy(); });   // ffmpeg's process, so a running build can be stopped (at once, if Cancel came first)
+        Util.onStart((pr) -> { Builds.process = pr; if (Builds.cancelled) pr.destroy(); });   // ffmpeg's process, so a running build can be stopped (at once, if Cancel came first)
         while (true) {
             Path job = next();
             if (job == null) {
@@ -91,7 +91,7 @@ public final class Builder {
                 // a stuck stop's interrupt doesn't carry over to the next build. (review 2026-12-11 #1) Cleared inside the lock,
                 // after current is reset: watch() interrupts only while holding it and seeing this build as current, so no
                 // interrupt can land after this point any more.
-                synchronized (Builds.class) { U.deleteQuietly(job); Builds.current = ""; Builds.currentScene = false; Builds.cancelled = false; Builds.stuck = null; Builds.process = null; Thread.interrupted(); }
+                synchronized (Builds.class) { Util.deleteQuietly(job); Builds.current = ""; Builds.currentScene = false; Builds.cancelled = false; Builds.stuck = null; Builds.process = null; Thread.interrupted(); }
                 Builds.positions();
             }
         }
@@ -117,13 +117,13 @@ public final class Builder {
             Map<String, Object> bestJob = null;
             for (Path f : BuildPlan.files(Builds.queued())) {   // scenes first, then the oldest
                 Map<String, Object> j = BuildPlan.readJob(f);
-                if (j == null) j = U.obj(VideoKeys.REQUESTED_MS, 0L);
+                if (j == null) j = Util.obj(VideoKeys.REQUESTED_MS, 0L);
                 if (bestJob == null || Builds.lineOrder(j, bestJob) < 0) { bestJob = j; best = f; }
             }
             if (best == null) return null;
             Path to = Builds.building().resolve(best.getFileName());
             try { Files.move(best, to, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); }
-            catch (IOException e) { try { Files.move(best, to, StandardCopyOption.REPLACE_EXISTING); } catch (IOException e2) { U.deleteQuietly(best); return null; } }
+            catch (IOException e) { try { Files.move(best, to, StandardCopyOption.REPLACE_EXISTING); } catch (IOException e2) { Util.deleteQuietly(best); return null; } }
             Builds.current = to.getFileName().toString().replaceFirst("\\.json$", "");
             Builds.cancelled = false;
             return to;
@@ -165,28 +165,28 @@ public final class Builder {
             BuildPlan.check(rid);
             for (int vi = 0; vi < plan.versions().size(); vi++) {   // the same video in each of the project's other formats
                 Map<String, Object> v = plan.versions().get(vi);
-                String vid = U.str(v, Keys.ID);
+                String vid = Util.str(v, Keys.ID);
                 List<VideoBuild.Part> vp = new ArrayList<>();
                 for (VideoBuild.Part pt : plan.parts()) vp.add(new VideoBuild.Part(pt.src(), v, pt.duration(), pt.brand(), pt.edit()));
                 Path vo = plan.dir().resolve("final--" + vid + ".building.mp4");
                 made.add(vo);
                 final int at = plan.finishStep() + 1 + vi, n = vi + 1;
-                Progress.at(rid, at, U.str(v, Keys.NAME) + " version: starting", share * n);
+                Progress.at(rid, at, Util.str(v, Keys.NAME) + " version: starting", share * n);
                 try {
-                    VideoBuild.build(vp, Model.sizeOf(v), vo, plan.sound(), (t) -> Progress.at(rid, at, String.format(java.util.Locale.ROOT, "%s version: %.0f%%", U.str(v, Keys.NAME), Math.min(100, 100 * t / whole)), share * (n + t / whole)));
-                } catch (RuntimeException e) { throw new IllegalStateException(U.str(v, Keys.NAME) + ": " + e.getMessage()); }
+                    VideoBuild.build(vp, Model.sizeOf(v), vo, plan.sound(), (t) -> Progress.at(rid, at, String.format(java.util.Locale.ROOT, "%s version: %.0f%%", Util.str(v, Keys.NAME), Math.min(100, 100 * t / whole)), share * (n + t / whole)));
+                } catch (RuntimeException e) { throw new IllegalStateException(Util.str(v, Keys.NAME) + ": " + e.getMessage()); }
                 BuildPlan.check(rid);
                 fv.put(vid, vo);
             }
         } catch (RuntimeException e) {
-            for (Path f : made) U.deleteQuietly(f);   // the old video stays as it was
+            for (Path f : made) Util.deleteQuietly(f);   // the old video stays as it was
             if (Builds.stuck != null) { Progress.finish(rid, Builds.stuck); Progress.markStuck(rid); }
             else if (Builds.cancelled) Progress.cancel(rid); else Progress.finish(rid, String.valueOf(e.getMessage()));
             return;
         }
         synchronized (Store.LOCK) {   // the new files take the old ones' place
             Map<String, Object> reel = Store.REELS.get(rid);
-            if (reel == null || !VideoDao.dir(reel).equals(plan.dir())) { for (Path f : made) U.deleteQuietly(f); Progress.finish(rid, "The video was deleted while it was being built."); return; }
+            if (reel == null || !VideoDao.dir(reel).equals(plan.dir())) { for (Path f : made) Util.deleteQuietly(f); Progress.finish(rid, "The video was deleted while it was being built."); return; }
             boolean changed = !BuildPlan.signature(reel).equals(plan.signature());
             try {
                 Path fin = plan.dir().resolve("final.mp4");
@@ -195,13 +195,13 @@ public final class Builder {
                 for (var e : fv.entrySet()) {
                     Path dst = plan.dir().resolve("final--" + e.getKey() + ".mp4");
                     Files.move((Path) e.getValue(), dst, StandardCopyOption.REPLACE_EXISTING);
-                    versions.put(e.getKey(), U.obj(Keys.FILE, UserData.relative(dst), Keys.BUILT, U.stamp(), Keys.DURATION, Probe.duration(dst)));
+                    versions.put(e.getKey(), Util.obj(Keys.FILE, UserData.relative(dst), Keys.BUILT, Util.stamp(), Keys.DURATION, Probe.duration(dst)));
                 }
-                for (String old : U.map(reel.get(VideoKeys.FINAL_VERSIONS)).keySet())   // formats removed from the project: their files go
+                for (String old : Util.map(reel.get(VideoKeys.FINAL_VERSIONS)).keySet())   // formats removed from the project: their files go
                     if (!versions.containsKey(old)) Files.deleteIfExists(plan.dir().resolve("final--" + old + ".mp4"));
                 reel.put(Keys.FINAL, UserData.relative(fin));
                 reel.put(Keys.FINAL_DURATION, Probe.duration(fin));
-                reel.put(Keys.FINAL_BUILT, U.stamp());
+                reel.put(Keys.FINAL_BUILT, Util.stamp());
                 reel.put(Keys.FINAL_STALE, changed);   // edited while it built: this build is out of date
                 if (plan.unmarked()) reel.put(Keys.FINAL_UNMARKED, true); else reel.remove(Keys.FINAL_UNMARKED);
                 reel.put(Keys.FINAL_FORMAT, plan.fmt());
@@ -209,14 +209,14 @@ public final class Builder {
                 // (2026-12-08) a newly compiled video is the Final video again; an edit made in the film editor is kept
                 // (its edit list and its last export), out of date until it's exported again
                 reel.remove(Keys.FINAL_COMPILED);
-                Map<String, Object> post = U.map(reel.get(Keys.POST));
-                if (U.truthy(post, Keys.FILE)) { post.put(Keys.USE, false); post.put(Keys.STALE, true); reel.put(Keys.POST, post); }
-                Map<String, Object> cap = U.map(reel.get(Keys.CAPTIONED));   // a captioned version made from the old build is out of date
-                if (U.truthy(cap, Keys.FILE)) { cap.put(Keys.STALE, true); reel.put(Keys.CAPTIONED, cap); }
+                Map<String, Object> post = Util.map(reel.get(Keys.POST));
+                if (Util.truthy(post, Keys.FILE)) { post.put(Keys.USE, false); post.put(Keys.STALE, true); reel.put(Keys.POST, post); }
+                Map<String, Object> cap = Util.map(reel.get(Keys.CAPTIONED));   // a captioned version made from the old build is out of date
+                if (Util.truthy(cap, Keys.FILE)) { cap.put(Keys.STALE, true); reel.put(Keys.CAPTIONED, cap); }
                 StoreSaves.saveReel(reel);
                 FinishedChecks.afterBuild(reel, plan, ends);
             } catch (IOException e) {
-                for (Path f : made) U.deleteQuietly(f);
+                for (Path f : made) Util.deleteQuietly(f);
                 Progress.finish(rid, "Couldn't save the new video: " + e.getMessage());
                 return;
             }

@@ -1,7 +1,7 @@
 package pixelstudios.web;
 
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import pixelstudios.projects.api.ToProjectService;
 import java.io.IOException;
 import java.util.List;
@@ -16,7 +16,7 @@ public final class ToProjectRoutes {
         ToProjectRoutes.service = service;
     }
 
-    public static Resp route(Req q, Map<String, Object> reel, List<String> sub) throws IOException {
+    public static Response route(Request q, Map<String, Object> reel, List<String> sub) throws IOException {
         if (sub.size() != 1 || !sub.get(0).equals("to-project") || !q.method().equals("POST")) return null;
         return service.move(reel, q.body());
     }

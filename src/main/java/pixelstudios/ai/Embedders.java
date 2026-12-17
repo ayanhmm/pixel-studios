@@ -3,7 +3,7 @@ package pixelstudios.ai;
 import pixelstudios.ai.api.AiKeys;
 import pixelstudios.util.Json;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -28,13 +28,13 @@ public final class Embedders {
     public static List<Map<String, Object>> list() {
         List<Map<String, Object>> out = new ArrayList<>();
         for (Map<String, Object> e : Models.all(ModelRole.EMBEDDER))
-            if (U.str(e, Keys.TYPE).equals("service")) out.add(U.obj(Keys.ID, U.str(e, Keys.ID), Keys.NAME, U.str(e, Keys.NAME)));
+            if (Util.str(e, Keys.TYPE).equals("service")) out.add(Util.obj(Keys.ID, Util.str(e, Keys.ID), Keys.NAME, Util.str(e, Keys.NAME)));
         return out;
     }
 
     /** Its name, or null when there is no such embedder. */
     public static String name(String id) {
-        for (Map<String, Object> e : list()) if (U.str(e, Keys.ID).equals(id)) return U.str(e, Keys.NAME);
+        for (Map<String, Object> e : list()) if (Util.str(e, Keys.ID).equals(id)) return Util.str(e, Keys.NAME);
         return null;
     }
 
@@ -43,7 +43,7 @@ public final class Embedders {
         List<float[]> out = new ArrayList<>();
         for (int i = 0; i < texts.size(); i += BATCH) {
             List<String> part = texts.subList(i, Math.min(texts.size(), i + BATCH));
-            byte[] body = Json.write(U.obj(AiKeys.TEXTS, new ArrayList<Object>(part))).getBytes(StandardCharsets.UTF_8);
+            byte[] body = Json.write(Util.obj(AiKeys.TEXTS, new ArrayList<Object>(part))).getBytes(StandardCharsets.UTF_8);
             out.addAll(vectors(Models.call(id, ModelRole.EMBEDDER, body, "application/json", 120), part.size(), out.isEmpty() ? 0 : out.get(0).length));
         }
         return out;
@@ -54,11 +54,11 @@ public final class Embedders {
         Object parsed;
         try { parsed = Json.parse(new String(answer, StandardCharsets.UTF_8)); }
         catch (RuntimeException e) { throw new IOException("its /embed answer isn't JSON"); }
-        List<Object> vs = parsed instanceof Map<?, ?> ? U.list(U.map(parsed).get(AiKeys.VECTORS)) : List.of();
+        List<Object> vs = parsed instanceof Map<?, ?> ? Util.list(Util.map(parsed).get(AiKeys.VECTORS)) : List.of();
         if (vs.size() != n) throw new IOException("its /embed answer has " + vs.size() + " vectors for " + n + " texts");
         List<float[]> out = new ArrayList<>();
         for (Object v : vs) {
-            List<Object> nums = U.list(v);
+            List<Object> nums = Util.list(v);
             if (nums.isEmpty() || nums.size() > 8192) throw new IOException("a vector in its /embed answer has " + nums.size() + " numbers");
             if (dims == 0) dims = nums.size();
             if (nums.size() != dims) throw new IOException("its /embed vectors aren't all the same length");
@@ -84,7 +84,7 @@ public final class Embedders {
         List<float[]> v = embed(id, List.of("a red apple on a table", "a green apple", "a city street at night"));
         double near = alike(v.get(0), v.get(1)), far = alike(v.get(0), v.get(2));
         String said = String.format(java.util.Locale.ROOT, "“a red apple on a table” is %.2f alike “a green apple” and %.2f alike “a city street at night”", near, far);
-        return near > far ? U.obj(Keys.OK, true, Keys.MESSAGE, "It answers /embed with " + v.get(0).length + " numbers a text; " + said + ".")
-                : U.obj(Keys.OK, false, Keys.MESSAGE, "It answers /embed, but the apples don't come out closest: " + said + ".");
+        return near > far ? Util.obj(Keys.OK, true, Keys.MESSAGE, "It answers /embed with " + v.get(0).length + " numbers a text; " + said + ".")
+                : Util.obj(Keys.OK, false, Keys.MESSAGE, "It answers /embed, but the apples don't come out closest: " + said + ".");
     }
 }

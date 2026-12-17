@@ -1,8 +1,8 @@
 package pixelstudios.addons.localmodels.web;
 
 import pixelstudios.addons.localmodels.api.LocalModelService;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import pixelstudios.store.Store;
 import java.util.List;
 
@@ -17,7 +17,7 @@ public final class LocalModelRoutes {
      *  start_timeout?, languages?, voices?, note?}; DELETE /local-models/&lt;id&gt;; POST /local-models/read-folder {folder};
      *  GET /local-models/&lt;id&gt;/log (under the lock). POST /local-models/pick-folder {folder?} and
      *  POST /local-models/&lt;id&gt;/start | stop | check | test {text?, language?, voice?} (outside it: they wait). */
-    public Resp route(Req q) {
+    public Response route(Request q) {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("local-models")) return null;
         if (q.is("POST", "local-models", "pick-folder")) return service.pickFolder(q.body());   // the folder window: waits while it's open

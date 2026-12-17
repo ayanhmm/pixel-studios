@@ -6,7 +6,7 @@ import pixelstudios.util.Keys;
 import pixelstudios.addons.AddOnData;
 import pixelstudios.store.StoreLoader;
 import pixelstudios.config.Config;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -44,20 +44,20 @@ public final class Poses {
     /** A joint: the part held at these angles. */
     public static Map<String, Object> joint(String part, double deg) { return joint(part, deg, 0, 0); }
     public static Map<String, Object> joint(String part, double deg, double swing, double twist) {
-        Map<String, Object> j = U.obj(Keys.PART, part);
+        Map<String, Object> j = Util.obj(Keys.PART, part);
         if (deg != 0) j.put(Keys.DEG, deg);
         if (swing != 0) j.put(Keys.SWING, swing);
         if (twist != 0) j.put(Keys.TWIST, twist);
         return j;
     }
     public static Map<String, Object> moved(String part, double x, double y) {
-        Map<String, Object> j = U.obj(Keys.PART, part);
+        Map<String, Object> j = Util.obj(Keys.PART, part);
         if (x != 0) j.put(Keys.X, x);
         if (y != 0) j.put(Keys.Y, y);
         return j;
     }
     public static Map<String, Object> pose(String id, String name, String description, String type, List<Object> tags, List<Object> joints) {
-        return U.obj(Keys.ID, id, Keys.NAME, name, Keys.DESCRIPTION, description, Keys.TYPE, type, Keys.TAGS, tags, Keys.BUILTIN, true, CatalogKeys.JOINTS, joints);
+        return Util.obj(Keys.ID, id, Keys.NAME, name, Keys.DESCRIPTION, description, Keys.TYPE, type, Keys.TAGS, tags, Keys.BUILTIN, true, CatalogKeys.JOINTS, joints);
     }
 
     /** The studio's own, for drawn (2D) jointed characters seen from the front: arms and legs hang from shoulders and hips
@@ -94,14 +94,14 @@ public final class Poses {
     }
 
     public static Map<String, Object> get(String id) {
-        for (Map<String, Object> b : builtins()) if (U.str(b, Keys.ID).equals(id)) return b;
+        for (Map<String, Object> b : builtins()) if (Util.str(b, Keys.ID).equals(id)) return b;
         return MINE.get(id);
     }
 
     /** Yours first (newest first), then the built-in ones. */
     public static List<Object> list() {
         List<Map<String, Object>> mine = new ArrayList<>(MINE.values());
-        mine.sort((a, b) -> U.str(b, Keys.CREATED).compareTo(U.str(a, Keys.CREATED)));
+        mine.sort((a, b) -> Util.str(b, Keys.CREATED).compareTo(Util.str(a, Keys.CREATED)));
         List<Object> out = new ArrayList<>();
         for (Map<String, Object> m : mine) { Map<String, Object> o = new LinkedHashMap<>(m); o.put(Keys.BUILTIN, false); out.add(o); }
         out.addAll(builtins());
@@ -115,7 +115,7 @@ public final class Poses {
         if (p == null) return "no pose '" + s + "' in Catalog → Templates → Poses";
         if (pictureType == null) return null;
         if (pictureType.isEmpty()) return "this picture isn't rigged (it has no named parts), so it takes no pose";
-        return Movements.typeOf(p).equals(pictureType) ? null : "“" + U.str(p, Keys.NAME) + "” is a pose for " + (pictureType.equals("3d") ? "drawn (2D) pictures" : "3D objects") + ", and this picture is one of the " + (pictureType.equals("3d") ? "3D characters" : "drawn (2D) pictures");
+        return Movements.typeOf(p).equals(pictureType) ? null : "“" + Util.str(p, Keys.NAME) + "” is a pose for " + (pictureType.equals("3d") ? "drawn (2D) pictures" : "3D objects") + ", and this picture is one of the " + (pictureType.equals("3d") ? "3D characters" : "drawn (2D) pictures");
     }
 
     /** Whether this part of a picture, template, cast or scene holds the pose. */

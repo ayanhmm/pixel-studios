@@ -19,7 +19,7 @@ public final class Mock {
         public volatile long total, got;
         public volatile boolean failedOnce, failMid = true;
         public volatile int uploads;
-        public volatile testsupport.helpers.J meta;
+        public volatile testsupport.helpers.JsonValue meta;
     }
     public static final Yt yt = new Yt();
     public static final Map<String, String> tokens = new ConcurrentHashMap<>();

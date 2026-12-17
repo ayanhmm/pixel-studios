@@ -4,7 +4,7 @@ import pixelstudios.addons.AddOns;
 import pixelstudios.addons.IndexSource;
 import pixelstudios.search.api.SearchKeys;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -39,7 +39,7 @@ public final class Search {
         int most = Math.max(1, Math.min(MOST, limit <= 0 ? 20 : limit));
         List<IndexSource> sources = new ArrayList<>();
         for (IndexSource s : SearchSources.all()) if (sourceIds.isEmpty() || sourceIds.contains(s.id())) sources.add(s);
-        Map<String, Object> out = U.obj();
+        Map<String, Object> out = Util.obj();
         List<String> notes = new ArrayList<>();
         AddOns.Meaning m = AddOns.meaning();
         List<String> byMeaning = new ArrayList<>();
@@ -73,9 +73,9 @@ public final class Search {
         double close = m.close();
         boolean tagged = tags.stream().anyMatch(t -> !t.isBlank());
         for (Map<String, Object> hit : m.nearest(q, ids, tagged ? Integer.MAX_VALUE : most + 20)) {
-            Hit h = now.get(U.str(hit, Keys.KIND) + "/" + U.str(hit, Keys.ID));
+            Hit h = now.get(Util.str(hit, Keys.KIND) + "/" + Util.str(hit, Keys.ID));
             if (h == null) continue;   // gone, hidden or filtered out since it was read
-            double s = Math.round(U.num(hit, Keys.SCORE) * 1000) / 1000.0;
+            double s = Math.round(Util.num(hit, Keys.SCORE) * 1000) / 1000.0;
             Map<String, Object> r = result(h, s, SearchKeys.MEANING);
             if (s >= close) r.put(SearchKeys.CLOSE, true);
             out.add(r);
@@ -105,7 +105,7 @@ public final class Search {
                 out.add(result(new Hit(s, it), sc, SearchKeys.WORDS));
             }
         }
-        out.sort(Comparator.comparingDouble((Map<String, Object> r) -> -U.num(r, Keys.SCORE)).thenComparing(r -> U.str(r, Keys.NAME).toLowerCase(Locale.ROOT)));
+        out.sort(Comparator.comparingDouble((Map<String, Object> r) -> -Util.num(r, Keys.SCORE)).thenComparing(r -> Util.str(r, Keys.NAME).toLowerCase(Locale.ROOT)));
         return out.size() > most ? new ArrayList<>(out.subList(0, most)) : out;
     }
 
@@ -115,10 +115,10 @@ public final class Search {
     }
 
     private static Map<String, Object> result(Hit h, double score, String by) {
-        Map<String, Object> r = U.obj(Keys.SOURCE, h.src().id(), Keys.ID, h.item().id(), Keys.TYPE, h.item().type(), Keys.NAME, h.item().name(), Keys.SCORE, score, Keys.BY, by);
+        Map<String, Object> r = Util.obj(Keys.SOURCE, h.src().id(), Keys.ID, h.item().id(), Keys.TYPE, h.item().type(), Keys.NAME, h.item().name(), Keys.SCORE, score, Keys.BY, by);
         String t = h.src().text(h.item(), h.src().fieldIds());   // (2026-12-16) a peek at what it says, so a short look needs no second call
         t = t.substring(Math.min(t.length(), h.item().type().length() + 1)).strip();
-        if (!t.isEmpty()) r.put(Keys.TEXT, U.cut(t, 240));
+        if (!t.isEmpty()) r.put(Keys.TEXT, Util.cut(t, 240));
         if (!h.item().ref().isEmpty()) r.put(SearchKeys.REF, h.item().ref());
         return r;
     }
@@ -130,10 +130,10 @@ public final class Search {
         List<Object> out = new ArrayList<>();
         for (IndexSource s : SearchSources.all()) {
             List<Object> fs = new ArrayList<>();
-            for (IndexSource.Field f : s.fields()) fs.add(U.obj(Keys.ID, f.id(), SearchKeys.LABEL, f.label()));
-            out.add(U.obj(Keys.ID, s.id(), SearchKeys.LABEL, s.label(), SearchKeys.ABOUT, s.about(), SearchKeys.FIELDS, fs, SearchKeys.INDEXED, indexed.contains(s.id())));
+            for (IndexSource.Field f : s.fields()) fs.add(Util.obj(Keys.ID, f.id(), SearchKeys.LABEL, f.label()));
+            out.add(Util.obj(Keys.ID, s.id(), SearchKeys.LABEL, s.label(), SearchKeys.ABOUT, s.about(), SearchKeys.FIELDS, fs, SearchKeys.INDEXED, indexed.contains(s.id())));
         }
-        return U.obj(SearchKeys.SOURCES, out, Keys.NOTE, m == null ? AddOns.NO_MEANING + " Every source is searched by words."
+        return Util.obj(SearchKeys.SOURCES, out, Keys.NOTE, m == null ? AddOns.NO_MEANING + " Every source is searched by words."
                 : !m.ready() ? "No embedder is chosen (Connections → AI agents → Semantic index): every source is searched by words." : "Sources marked indexed are searched by meaning; the others by words.");
     }
 }

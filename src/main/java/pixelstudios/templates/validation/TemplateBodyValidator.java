@@ -6,7 +6,7 @@ import pixelstudios.catalog.Videos;
 import pixelstudios.templates.TemplateElements;
 import pixelstudios.templates.TemplateNeeds;
 import pixelstudios.templates.Templates;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.Map;
 
 /** Whether what is sent to save a template or block can be kept. Each answers with the problem, or null. */
@@ -22,15 +22,15 @@ public final class TemplateBodyValidator {
     public static String nameError(String name, String id) {
         if (name.isEmpty() || name.length() > 60) return "Give the template a name of at most 60 characters.";
         for (Object o : Templates.allTemplates()) {
-            Map<String, Object> other = U.map(o);
-            if (U.str(other, Keys.NAME).equalsIgnoreCase(name) && !U.str(other, Keys.ID).equals(id)) return "There's already a template called “" + name + "”.";
+            Map<String, Object> other = Util.map(o);
+            if (Util.str(other, Keys.NAME).equalsIgnoreCase(name) && !Util.str(other, Keys.ID).equals(id)) return "There's already a template called “" + name + "”.";
         }
         return null;
     }
 
     /** Every slot sent names a block of that slot. */
     public static String slotsError(Map<String, Object> body) {
-        if (body.get(Keys.SLOTS) != null) for (Map.Entry<String, Object> e : U.map(body.get(Keys.SLOTS)).entrySet()) {
+        if (body.get(Keys.SLOTS) != null) for (Map.Entry<String, Object> e : Util.map(body.get(Keys.SLOTS)).entrySet()) {
             String bid = Templates.SLOTS.contains(e.getKey()) ? TemplateNeeds.resolveBlock(e.getKey(), e.getValue()) : null;
             if (bid == null) return "slot " + e.getKey() + ": no such " + e.getKey().replace('_', ' ') + " block “" + e.getValue() + "”";
         }
@@ -41,7 +41,7 @@ public final class TemplateBodyValidator {
     public static String partsError(Map<String, Object> body, String note) {
         if (note.length() > 300) return "The note is at most 300 characters.";
         if (body.containsKey(TemplateKeys.INSTRUCTIONS_OWN)) {
-            String io = body.get(TemplateKeys.INSTRUCTIONS_OWN) == null ? "" : U.str(body, TemplateKeys.INSTRUCTIONS_OWN).strip();
+            String io = body.get(TemplateKeys.INSTRUCTIONS_OWN) == null ? "" : Util.str(body, TemplateKeys.INSTRUCTIONS_OWN).strip();
             if (io.length() > 6000) return "Its instructions are at most 6,000 characters.";
         }
         if (body.containsKey(Keys.CAST)) {

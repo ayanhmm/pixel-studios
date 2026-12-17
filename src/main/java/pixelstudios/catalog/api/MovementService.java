@@ -1,16 +1,16 @@
 package pixelstudios.catalog.api;
 
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import java.util.Map;
 
 /** The movements: the built-in ones and the owner's own. */
 public interface MovementService {
     /** All of them. */
-    Resp list();
+    Response list();
 
     /** A new one, a change to one of the owner's (by id), or a built-in one's ways for kinds of picture. */
-    Resp save(Map<String, Object> body);
+    Response save(Map<String, Object> body);
 
     /** One of the owner's, into Recently deleted, unless something uses it. */
-    Resp delete(String id);
+    Response delete(String id);
 }

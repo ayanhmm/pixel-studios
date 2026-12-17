@@ -1,7 +1,7 @@
 package pixelstudios.web;
 
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import pixelstudios.store.backup.api.BackupService;
 import java.io.IOException;
 import java.util.List;
@@ -17,7 +17,7 @@ public final class BackupRoutes {
         BackupRoutes.service = service;
     }
 
-    static Resp route(Req q) throws IOException {
+    static Response route(Request q) throws IOException {
         List<String> p = q.parts();
         if (p.size() != 2 || !p.get(0).equals("backup") || !q.method().equals("POST")) return null;
         return switch (p.get(1)) {

@@ -1,13 +1,13 @@
 package pixelstudios.bin.api;
 
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import java.util.List;
 
 /** Recently deleted: what is in it, bringing items back, and deleting them for good. */
 public interface BinService {
-    Resp list();
+    Response list();
 
-    Resp restore(List<Object> ids);
+    Response restore(List<Object> ids);
 
-    Resp delete(List<Object> ids);
+    Response delete(List<Object> ids);
 }

@@ -1,7 +1,7 @@
 package pixelstudios.addons.filmeditor.export;
 
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import pixelstudios.addons.filmeditor.api.FilmEditorKeys;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -18,7 +18,7 @@ final class FilmPlacement {
      * edges cut). The page draws it the same way (film-editor.js feGeo, feShapePath). */
 
     static boolean placed(Map<String, Object> it) {
-        return it.get(Keys.BOX) instanceof Map || it.get(Keys.CROP) instanceof Map || (U.truthy(it, Keys.SHAPE) && !"rect".equals(U.str(it, Keys.SHAPE)));
+        return it.get(Keys.BOX) instanceof Map || it.get(Keys.CROP) instanceof Map || (Util.truthy(it, Keys.SHAPE) && !"rect".equals(Util.str(it, Keys.SHAPE)));
     }
 
     /** Where it's drawn: its size (rw × rh, even) and place (rx, ry) on the frame, and the filters that make it that size. */
@@ -27,15 +27,15 @@ final class FilmPlacement {
     static int even(double v) { return Math.max(2, (int) Math.round(v / 2) * 2); }
 
     static Geo geo(Map<String, Object> it, int w, int h, int[] dims) {
-        Map<String, Object> bx = U.map(it.get(Keys.BOX)), cr = U.map(it.get(Keys.CROP));
-        double x = bx.isEmpty() ? 0 : U.num(bx, Keys.X), y = bx.isEmpty() ? 0 : U.num(bx, Keys.Y), bw = bx.isEmpty() ? 1 : U.num(bx, Keys.W), bh = bx.isEmpty() ? 1 : U.num(bx, Keys.H);
+        Map<String, Object> bx = Util.map(it.get(Keys.BOX)), cr = Util.map(it.get(Keys.CROP));
+        double x = bx.isEmpty() ? 0 : Util.num(bx, Keys.X), y = bx.isEmpty() ? 0 : Util.num(bx, Keys.Y), bw = bx.isEmpty() ? 1 : Util.num(bx, Keys.W), bh = bx.isEmpty() ? 1 : Util.num(bx, Keys.H);
         int sw = dims[0] > 0 ? dims[0] : w, sh = dims[1] > 0 ? dims[1] : h;
-        int cx = (int) Math.floor(sw * U.num(cr, FilmEditorKeys.L)), cy = (int) Math.floor(sh * U.num(cr, FilmEditorKeys.T));
-        int cw = Math.max(2, (int) Math.floor(sw * (1 - U.num(cr, FilmEditorKeys.L) - U.num(cr, FilmEditorKeys.R)))), ch = Math.max(2, (int) Math.floor(sh * (1 - U.num(cr, FilmEditorKeys.T) - U.num(cr, Keys.B))));
+        int cx = (int) Math.floor(sw * Util.num(cr, FilmEditorKeys.L)), cy = (int) Math.floor(sh * Util.num(cr, FilmEditorKeys.T));
+        int cw = Math.max(2, (int) Math.floor(sw * (1 - Util.num(cr, FilmEditorKeys.L) - Util.num(cr, FilmEditorKeys.R)))), ch = Math.max(2, (int) Math.floor(sh * (1 - Util.num(cr, FilmEditorKeys.T) - Util.num(cr, Keys.B))));
         cw = Math.min(cw, sw - cx); ch = Math.min(ch, sh - cy);
         double pw = bw * w, ph = bh * h;
         String crop = String.format(Locale.ROOT, "crop=%d:%d:%d:%d", cw, ch, cx, cy);
-        if ("fill".equals(U.str(it, Keys.FIT))) {   // it covers the box: scaled up to cover, the middle kept
+        if ("fill".equals(Util.str(it, Keys.FIT))) {   // it covers the box: scaled up to cover, the middle kept
             double k = Math.max(pw / cw, ph / ch);
             int rw = even(pw), rh = even(ph), sx = Math.max(rw, even(cw * k + 1)), sy = Math.max(rh, even(ch * k + 1));
             return new Geo(rw, rh, (int) Math.round(x * w), (int) Math.round(y * h), String.format(Locale.ROOT, "%s,scale=%d:%d,crop=%d:%d:(iw-ow)/2:(ih-oh)/2,setsar=1", crop, sx, sy, rw, rh));
@@ -56,7 +56,7 @@ final class FilmPlacement {
         gr.fill(sh);
         gr.dispose();
         try {
-            Path f = dir.resolve(".mask-" + U.hex(4) + ".png");
+            Path f = dir.resolve(".mask-" + Util.hex(4) + ".png");
             javax.imageio.ImageIO.write(im, "png", f.toFile());
             return f;
         } catch (IOException e) { throw new java.io.UncheckedIOException(e); }
@@ -99,11 +99,11 @@ final class FilmPlacement {
         while (s > 2.0001) { tempo.append(",atempo=2"); s /= 2; }
         while (s < 0.4999) { tempo.append(",atempo=0.5"); s /= 0.5; }
         if (Math.abs(s - 1) > 1e-4) tempo.append(String.format(Locale.ROOT, ",atempo=%.4f", s));
-        double vol = it.get(Keys.VOLUME) == null ? 100 : U.num(it, Keys.VOLUME);
-        double fi = Math.min(U.num(it, Keys.FADE_IN), len / 2), fo = Math.min(U.num(it, Keys.FADE_OUT), len / 2);
-        long ms = Math.round(U.num(it, Keys.AT) * 1000);
+        double vol = it.get(Keys.VOLUME) == null ? 100 : Util.num(it, Keys.VOLUME);
+        double fi = Math.min(Util.num(it, Keys.FADE_IN), len / 2), fo = Math.min(Util.num(it, Keys.FADE_OUT), len / 2);
+        long ms = Math.round(Util.num(it, Keys.AT) * 1000);
         f.append(String.format(Locale.ROOT, "[%d:a:0]atrim=start=%s:duration=%s,asetpts=PTS-STARTPTS%s,aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=duration=%s,volume=%.3f%s%s,adelay=%d|%d[q%d];",
-                in, FilmExportJob.f3(U.num(it, FilmEditorKeys.IN)), FilmExportJob.f3(len * sp), tempo, FilmExportJob.f3(len), vol / 100 * trackVol,
+                in, FilmExportJob.f3(Util.num(it, FilmEditorKeys.IN)), FilmExportJob.f3(len * sp), tempo, FilmExportJob.f3(len), vol / 100 * trackVol,
                 fi > 0 ? ",afade=t=in:st=0:d=" + FilmExportJob.f3(fi) : "", fo > 0 ? ",afade=t=out:st=" + FilmExportJob.f3(len - fo) + ":d=" + FilmExportJob.f3(fo) : "", ms, ms, in));
         return "[q" + in + "]";
     }

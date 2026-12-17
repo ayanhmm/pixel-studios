@@ -12,7 +12,7 @@ Tests accounts, posting and scheduling against stand-in Instagram and YouTube si
 - `LostAnswerTests`: group `lost_post_answer`.
 - `PublishingAddonTests`, `PublishingChecks`: group `publishing_addon` (without publishing, or with one platform).
 - `WatermarksAddonTests`, `WatermarkChecks`: group `watermarks_addon` (without the add-on, then with it).
-- Helpers: `Pub` (shared bits), `Variants` (a second studio with only some add-ons).
+- Helpers: `PublishingHelp` (shared bits), `Variants` (a second studio with only some add-ons).
 
 ## Depends on
 

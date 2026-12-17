@@ -1,6 +1,6 @@
 package pixelstudios.web.basics.layout;
 
-import testsupport.helpers.Env;
+import testsupport.helpers.TestEnvironment;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -45,7 +45,7 @@ public final class FeatureData {
         List<String> out = new ArrayList<>();
         List<Sources.Source> all = new ArrayList<>(Sources.core());
         all.addAll(Sources.addOns());
-        for (Sources.Source s : all) out.addAll(of(s.path(), s.declared(), Files.readString(Env.ROOT.resolve(s.path()))));
+        for (Sources.Source s : all) out.addAll(of(s.path(), s.declared(), Files.readString(TestEnvironment.ROOT.resolve(s.path()))));
         for (Sources.Source s : Sources.core()) {
             String name = s.path().substring(s.path().lastIndexOf('/') + 1, s.path().length() - ".java".length());
             if (s.declared().equals("store.dao") && !SHARED.contains(name) && !OWNERS.containsKey(name))

@@ -1,13 +1,13 @@
 # Auto-pilot: reading the studio
 
-Auto-pilot's "Reading the studio" tools: projects, videos, the Catalog (by words and tags: `search_catalog`, `catalog_tags`), everything in the studio in one search (`search_studio`, through the add-on's ApStudioSearch: 2026-12-16), the studio's resources, how builds are going, and waiting for page jobs. Changes nothing.
+Auto-pilot's "Reading the studio" tools: projects, videos, the Catalog (by words and tags: `search_catalog`, `catalog_tags`), everything in the studio in one search (`search_studio`, through the add-on's AutopilotStudioSearch: 2026-12-16), the studio's resources, how builds are going, and waiting for page jobs. Changes nothing.
 
 A folder taken away takes its tools with it: Auto-pilot isn't offered them, and Settings → Permissions lists the group under Not available.
 
 ## Classes
 
-- `ApReadingTools`: its tools (`ApTools.Part`).
-- `ApMeaningSearch`: search_catalog by meaning, through the studio's own Catalog search (by words when that can't).
+- `AutopilotReadingTools`: its tools (`AutopilotTools.Part`).
+- `AutopilotMeaningSearch`: search_catalog by meaning, through the studio's own Catalog search (by words when that can't).
 
 ## Depends on
 
@@ -15,8 +15,8 @@ The add-on's `api`, `chat`, `dao`, `tools` packages; the studio's `addons`, `con
 
 ## Used by
 
-Nothing imports it: the studio loads it from `../addon.json`, and Auto-pilot (`tools.ApToolOffering`) finds it as an `ApTools.Part`.
+Nothing imports it: the studio loads it from `../addon.json`, and Auto-pilot (`tools.AutopilotToolOffering`) finds it as an `AutopilotTools.Part`.
 
 ## Tests
 
-In the add-on's `test/`: `AutopilotCatalog.java`, `AutopilotFixes.java`, `AutopilotMaking.java`, `AutopilotRouteTools.java`, `AutopilotTests.java`.
+In the add-on's `test/`: `AutopilotCatalog.java`, `AutopilotFixes.java`, `AutopilotMaking.java`, `AutopilotRouteToolsTests.java`, `AutopilotTests.java`.

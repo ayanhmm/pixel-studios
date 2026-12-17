@@ -1,7 +1,7 @@
 package pixelstudios.addons.player3d;
 
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import pixelstudios.addons.AddOns;
 import pixelstudios.addons.player3d.api.LookService;
 import pixelstudios.addons.player3d.api.ModelService;
@@ -49,7 +49,7 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
 
     @Override public Map<String, Path> served() { return Map.of(".glb", ModelFiles.modelsDir(), ".gltf", ModelFiles.modelsDir()); }
 
-    @Override public Resp route(Req q) throws IOException { return routes.route(q); }
+    @Override public Response route(Request q) throws IOException { return routes.route(q); }
 
     @Override public String expand(String html) throws IOException { return scenes.expand(html); }
 }

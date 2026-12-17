@@ -3,7 +3,7 @@ package pixelstudios.ai;
 import pixelstudios.addons.AddOns;
 import pixelstudios.store.dao.ModelDao;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
@@ -50,14 +50,14 @@ public final class Models {
     /** An entry of that role, or null. */
     public static Map<String, Object> entry(String id, ModelRole role) {
         Map<String, Object> e = entry(id);
-        return e != null && role.id.equals(U.str(e, Keys.ROLE)) ? e : null;
+        return e != null && role.id.equals(Util.str(e, Keys.ROLE)) ? e : null;
     }
 
     /** Every entry of that role, in order (copies). */
     public static List<Map<String, Object>> all(ModelRole role) {
         AddOns.ModelHost h = host();
         List<Map<String, Object>> out = new ArrayList<>();
-        if (h != null) for (Map<String, Object> e : h.entries()) if (role.id.equals(U.str(e, Keys.ROLE))) out.add(e);
+        if (h != null) for (Map<String, Object> e : h.entries()) if (role.id.equals(Util.str(e, Keys.ROLE))) out.add(e);
         return out;
     }
 
@@ -76,7 +76,7 @@ public final class Models {
     /** Its name, or "". */
     public static String name(String id) {
         Map<String, Object> e = entry(id);
-        return e == null ? "" : U.str(e, Keys.NAME);
+        return e == null ? "" : Util.str(e, Keys.NAME);
     }
 
     // ------------------------------------------------------------ asking one (outside the lock)
@@ -122,7 +122,7 @@ public final class Models {
             try {
                 HttpResponse<byte[]> r = ask(e, role, data, type, Map.of(), timeout);
                 used(id);
-                if (r.statusCode() != 200) throw new IOException(U.str(e, Keys.NAME) + ": " + errorText(r));
+                if (r.statusCode() != 200) throw new IOException(Util.str(e, Keys.NAME) + ": " + errorText(r));
                 return r.body();
             } finally {
                 status(id, "running");

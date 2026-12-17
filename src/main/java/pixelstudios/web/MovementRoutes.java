@@ -1,8 +1,8 @@
 package pixelstudios.web;
 
 import pixelstudios.catalog.api.MovementService;
-import pixelstudios.http.Resp;
-import pixelstudios.http.Req;
+import pixelstudios.http.Response;
+import pixelstudios.http.Request;
 import java.util.List;
 
 /** The movements: the routes. */
@@ -16,7 +16,7 @@ public final class MovementRoutes {
         MovementRoutes.movements = movements;
     }
 
-    public static Resp route(Req q) {
+    public static Response route(Request q) {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("movements")) return null;
         if (p.size() == 1 && q.method().equals("GET")) return movements.list();

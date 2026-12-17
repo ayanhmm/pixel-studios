@@ -6,7 +6,7 @@ import pixelstudios.addons.AddOnData;
 import pixelstudios.catalog.Brand;
 import pixelstudios.scenes.Scenes;
 import pixelstudios.scenes.validation.SceneListsValidator;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import pixelstudios.videos.AudioMix;
 import pixelstudios.videos.Model;
 import java.util.List;
@@ -20,9 +20,9 @@ public final class VideoBodyValidator {
     public static String newError(Map<String, Object> body) {
         String badText = VideoTextValidator.reelTextError(body, true);
         if (badText != null) return badText + ".";
-        String stage = body.containsKey(Keys.STAGE) ? U.str(body, Keys.STAGE) : "making";
+        String stage = body.containsKey(Keys.STAGE) ? Util.str(body, Keys.STAGE) : "making";
         if (!List.of("script", "making").contains(stage)) return "stage must be 'script' or 'making'";
-        List<Object> scenes = U.list(body.get(body.containsKey(Keys.SCENES) ? "scenes" : "prompts"));
+        List<Object> scenes = Util.list(body.get(body.containsKey(Keys.SCENES) ? "scenes" : "prompts"));
         String badScene = Scenes.scenesError(scenes, body.get(Keys.IMAGES));
         if (badScene == null) badScene = Scenes.videoError(body);
         if (badScene == null) badScene = SceneListsValidator.error(body, true);
@@ -33,10 +33,10 @@ public final class VideoBodyValidator {
     public static String editError(Map<String, Object> body) {
         String badText = VideoTextValidator.reelTextError(body, false);
         if (badText != null) return badText + ".";
-        if (body.get(Keys.STAGE) != null && !List.of("script", "making").contains(U.str(body, Keys.STAGE)))
+        if (body.get(Keys.STAGE) != null && !List.of("script", "making").contains(Util.str(body, Keys.STAGE)))
             return "stage must be 'script' or 'making'";
         if (body.get(Keys.CROP) != null) {   // one crop for every clip of this video ("the same size"), null = the project's
-            String bad = Model.cropError(U.map(body.get(Keys.CROP)));
+            String bad = Model.cropError(Util.map(body.get(Keys.CROP)));
             if (bad != null) return "Crop: " + bad;
         }
         String badMark = Brand.error(body.get(Keys.BRAND));
@@ -53,12 +53,12 @@ public final class VideoBodyValidator {
             String badF = AddOnData.videoFieldError(f, body.get(f));
             if (badF != null) return badF;
         }
-        if (body.containsKey(Keys.CAPTIONS) && body.get(Keys.CAPTIONS) != null && !List.of("none", "site").contains(U.str(body, Keys.CAPTIONS)))
+        if (body.containsKey(Keys.CAPTIONS) && body.get(Keys.CAPTIONS) != null && !List.of("none", "site").contains(Util.str(body, Keys.CAPTIONS)))
             return "captions must be \"none\", \"site\" or null (the project's choice)";
         if (body.get(VideoKeys.POSTED) != null) {
             Object pv = body.get(VideoKeys.POSTED);
-            Map<String, Object> pm = U.map(pv);
-            String where = U.str(pm, Keys.WHERE).strip(), url = U.str(pm, Keys.URL).strip();
+            Map<String, Object> pm = Util.map(pv);
+            String where = Util.str(pm, Keys.WHERE).strip(), url = Util.str(pm, Keys.URL).strip();
             if (!(pv instanceof Map) || where.length() > 60 || (!url.isEmpty() && !url.matches("https?://\\S{3,500}"))) return "posted is {where?: at most 60 characters, url?: https://…} or null";
         }
         return null;

@@ -2,7 +2,7 @@ package testsupport.helpers.standins;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
-import testsupport.helpers.J;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.Text;
 
 import java.io.IOException;
@@ -15,11 +15,11 @@ import java.util.concurrent.Executors;
 /** A small web server that stands in for a real site, so no test ever goes outside. */
 public abstract class StandIn {
     /** One request, and the ways to answer it. */
-    public static final class Req {
+    public static final class Request {
         private final HttpExchange x;
         private final byte[] body;
 
-        Req(HttpExchange x, byte[] body) {
+        Request(HttpExchange x, byte[] body) {
             this.x = x;
             this.body = body;
         }
@@ -38,19 +38,19 @@ public abstract class StandIn {
         public String bodyText() { return new String(body, StandardCharsets.UTF_8); }
         /** A form body (a=1&b=2) as a map. */
         public Map<String, String> form() { return Text.query(bodyText()); }
-        public J json() { return body.length == 0 ? J.obj() : J.parse(bodyText()); }
+        public JsonValue json() { return body.length == 0 ? JsonValue.obj() : JsonValue.parse(bodyText()); }
 
         public void send(Object json) { send(json, 200); }
         public void send(Object json, int code) { send(json, code, Map.of()); }
         /** A JSON answer (null: an empty one). */
         public void send(Object json, int code, Map<String, String> headers) {
-            byte[] b = json == null ? new byte[0] : J.of(json).toString().getBytes(StandardCharsets.UTF_8);
+            byte[] b = json == null ? new byte[0] : JsonValue.of(json).toString().getBytes(StandardCharsets.UTF_8);
             x.getResponseHeaders().set("Content-Type", "application/json");
             headers.forEach((k, v) -> x.getResponseHeaders().set(k, v));
             write(code, b);
         }
 
-        public void error(String message, int code) { send(J.obj("error", J.obj("message", message)), code); }
+        public void error(String message, int code) { send(JsonValue.obj("error", JsonValue.obj("message", message)), code); }
 
         /** A file. type may be null. */
         public void bytes(byte[] data, String type) { bytes(200, data, type); }
@@ -79,7 +79,7 @@ public abstract class StandIn {
     }
 
     /** Answer one request (GET, POST, PUT…). */
-    public abstract void handle(Req r) throws Exception;
+    public abstract void handle(Request r) throws Exception;
 
     /** Listen on this port until the run ends (or the returned server is stopped). */
     public HttpServer serve(int port) {
@@ -92,7 +92,7 @@ public abstract class StandIn {
             }));
             s.createContext("/", x -> {
                 try {
-                    handle(new Req(x, x.getRequestBody().readAllBytes()));
+                    handle(new Request(x, x.getRequestBody().readAllBytes()));
                 } catch (Throwable e) {
                     System.out.println("    (stand-in on " + port + " failed on " + x.getRequestURI() + ": " + e + ")");
                     x.close();

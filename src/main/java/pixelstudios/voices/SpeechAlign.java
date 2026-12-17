@@ -1,7 +1,7 @@
 package pixelstudios.voices;
 
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -25,7 +25,7 @@ final class SpeechAlign {
             double a = speechAt(speech, cum / wt * total, true);
             cum += VoiceTiming.weight(w);
             double b = speechAt(speech, cum / wt * total, false);
-            out.add(U.obj(Keys.WORD, w, Keys.START, U.round3(a), Keys.END, U.round3(Math.max(b, a + 0.05))));
+            out.add(Util.obj(Keys.WORD, w, Keys.START, Util.round3(a), Keys.END, Util.round3(Math.max(b, a + 0.05))));
         }
         return out;
     }
@@ -51,12 +51,12 @@ final class SpeechAlign {
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("silence_(start|end): ([0-9.]+)").matcher(log);
             while (m.find()) {
                 double t = Double.parseDouble(m.group(2));
-                if (m.group(1).equals("start")) { if (t - at > 0.08) out.add(new double[] {U.round3(at), U.round3(t)}); }
+                if (m.group(1).equals("start")) { if (t - at > 0.08) out.add(new double[] {Util.round3(at), Util.round3(t)}); }
                 else at = t;
             }
             if (at < dur && dur - at > 0.08 && (out.isEmpty() || out.get(out.size() - 1)[1] <= at)) {   // talking until the end
                 boolean silentToEnd = log.lastIndexOf("silence_start") > log.lastIndexOf("silence_end");
-                if (!silentToEnd) out.add(new double[] {U.round3(at), U.round3(dur)});
+                if (!silentToEnd) out.add(new double[] {Util.round3(at), Util.round3(dur)});
             }
         } catch (IOException e) {
             return out;
@@ -72,32 +72,32 @@ final class SpeechAlign {
         for (int j = 0; j < m; j++) {
             boolean in = start ? f < fe[j] || j == m - 1 : f <= fe[j] || j == m - 1;
             if (in && (start || f > fs[j] || j == 0)) {
-                double s0 = U.num(hs.get(j), Keys.START), e0 = U.num(hs.get(j), Keys.END), span = fe[j] - fs[j];
+                double s0 = Util.num(hs.get(j), Keys.START), e0 = Util.num(hs.get(j), Keys.END), span = fe[j] - fs[j];
                 return s0 + (e0 - s0) * (span <= 0 ? 0 : Math.max(0, Math.min(1, (f - fs[j]) / span)));
             }
         }
-        return U.num(hs.get(m - 1), Keys.END);
+        return Util.num(hs.get(m - 1), Keys.END);
     }
     static List<Object> speechOut(List<double[]> sp) { List<Object> o = new ArrayList<>(); for (double[] x : sp) o.add(List.of(x[0], x[1])); return o; }
     static List<double[]> speechIn(Object v) {
         List<double[]> o = new ArrayList<>();
-        for (Object x : U.list(v)) { List<Object> l = U.list(x); if (l.size() == 2 && l.get(0) instanceof Number a && l.get(1) instanceof Number b) o.add(new double[] {a.doubleValue(), b.doubleValue()}); }
+        for (Object x : Util.list(v)) { List<Object> l = Util.list(x); if (l.size() == 2 && l.get(0) instanceof Number a && l.get(1) instanceof Number b) o.add(new double[] {a.doubleValue(), b.doubleValue()}); }
         return o.isEmpty() ? null : o;
     }
 
     /** The heard words as {word, start, end}, in order, without empty ones. */
     static List<Object> cleanHeard(List<Object> raw) {
         List<Object> out = new ArrayList<>();
-        for (Map<String, Object> h : U.maps(raw)) {
-            String w = U.str(h, Keys.WORD).strip();
+        for (Map<String, Object> h : Util.maps(raw)) {
+            String w = Util.str(h, Keys.WORD).strip();
             if (w.isEmpty() || !(h.get(Keys.START) instanceof Number) || !(h.get(Keys.END) instanceof Number)) continue;
-            out.add(U.obj(Keys.WORD, w, Keys.START, U.round3(U.num(h, Keys.START)), Keys.END, U.round3(U.num(h, Keys.END))));
+            out.add(Util.obj(Keys.WORD, w, Keys.START, Util.round3(Util.num(h, Keys.START)), Keys.END, Util.round3(Util.num(h, Keys.END))));
         }
         return out;
     }
     static String heardText(List<Object> heard) {
         StringBuilder b = new StringBuilder();
-        for (Map<String, Object> h : U.maps(heard)) b.append(b.length() == 0 ? "" : " ").append(U.str(h, Keys.WORD));
+        for (Map<String, Object> h : Util.maps(heard)) b.append(b.length() == 0 ? "" : " ").append(Util.str(h, Keys.WORD));
         return b.toString();
     }
     /** Does the voice say something other than the narration? Nothing written while it says something; or, in the same

@@ -5,10 +5,10 @@ import pixelstudios.web.addons.SideStudio;
 import pixelstudios.web.addons.Support;
 import pixelstudios.web.catalog.Calls;
 import testsupport.helpers.Api;
-import testsupport.helpers.Ctx;
-import testsupport.helpers.Env;
+import testsupport.helpers.TestContext;
+import testsupport.helpers.TestEnvironment;
 import testsupport.helpers.Http;
-import testsupport.helpers.J;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.TempDirs;
 import testsupport.helpers.Text;
 
@@ -35,9 +35,9 @@ final class ExplainerBlocksTests {
      * it needs and its recipes refuse anything but numbers and known LaTeX, the blocks themselves draw for real in node,
      * and the studio without the blocks' folders still opens a scene's button with the contact-admin box.
      */
-    static void explainerBlocks(Ctx ctx) {
-        J st = state();
-        Map<String, J> by = Support.by(st.get("addons"), "id");
+    static void explainerBlocks(TestContext ctx) {
+        JsonValue st = state();
+        Map<String, JsonValue> by = Support.by(st.get("addons"), "id");
         check(by.containsKey("explainer-blocks") && !by.get("explainer-blocks").truthy("problem"), by.keySet());
         for (String id : BLOCKS) check(by.containsKey(id) && !by.get(id).truthy("problem"), id, by.get(id));
         for (String id : List.of("explainer-blocks", "explainer-quiz", "explainer-map", "explainer-manim-clips"))
@@ -48,45 +48,45 @@ final class ExplainerBlocksTests {
         fieldOfAVideo();
         maps(ctx);
         manim(ctx);
-        Support.nodeTest(Env.ROOT.resolve(HOME + "/test/frontend/explainer_blocks.mjs"), 120, "the blocks' drawing and timing (no node)");
+        Support.nodeTest(TestEnvironment.ROOT.resolve(HOME + "/test/frontend/explainer_blocks.mjs"), 120, "the blocks' drawing and timing (no node)");
         withoutBlocks(ctx);
     }
 
     /** A video's explainers: kept, refused when wrong, cleared; out to a video document by scene number and back. */
     static void fieldOfAVideo() {
-        J p = ok("/api/projects", J.obj("name", "Explainer Test", "site", "kling"));
-        J r = Api.newReel(p.str("id"), "Explainers", List.of("one", "two"));
+        JsonValue p = ok("/api/projects", JsonValue.obj("name", "Explainer Test", "site", "kling"));
+        JsonValue r = Api.newReel(p.str("id"), "Explainers", List.of("one", "two"));
         String rid = r.str("id"), c1 = r.get("clips").get(0).str("id"), c2 = r.get("clips").get(1).str("id");
-        J quiz = J.obj("block", "quiz", "when", "word:2", "offset", 0.5, "place", J.obj("x", 50, "y", 40, "w", 70), "look", J.obj("theme", "light", "accent", "#ff8800"),
-                "data", J.obj("question", "Which planet is the largest?", "options", J.arr("Earth", "Jupiter"), "answer", 1, "think", 3));
-        J chart = J.obj("block", "chart", "length", 4, "data", J.obj("kind", "number", "values", J.arr(J.obj("label", "people", "value", 1400000000)), "grouping", "indian"));
-        J saved = ok("/api/reels/" + rid, J.obj("explainers", J.obj(c2, J.arr(quiz, chart))));
+        JsonValue quiz = JsonValue.obj("block", "quiz", "when", "word:2", "offset", 0.5, "place", JsonValue.obj("x", 50, "y", 40, "w", 70), "look", JsonValue.obj("theme", "light", "accent", "#ff8800"),
+                "data", JsonValue.obj("question", "Which planet is the largest?", "options", JsonValue.arr("Earth", "Jupiter"), "answer", 1, "think", 3));
+        JsonValue chart = JsonValue.obj("block", "chart", "length", 4, "data", JsonValue.obj("kind", "number", "values", JsonValue.arr(JsonValue.obj("label", "people", "value", 1400000000)), "grouping", "indian"));
+        JsonValue saved = ok("/api/reels/" + rid, JsonValue.obj("explainers", JsonValue.obj(c2, JsonValue.arr(quiz, chart))));
         check(saved.get("explainers").get(c2).size() == 2 && Api.reel(rid).get("explainers").get(c2).get(0).str("block").equals("quiz"), saved.opt("explainers"));
-        for (J bad : J.arr(J.obj(c1, J.arr(J.obj("block", "fireworks", "data", J.obj()))),
-                J.obj(c1, J.arr(quiz, quiz, quiz, quiz)),
-                J.obj(c1, J.arr(quiz.copy().put("wings", 2))),
-                J.obj(c1, J.arr(quiz.copy().put("when", "word 2!"))),
-                J.obj(c1, J.arr(quiz.copy().put("look", J.obj("accent", "orange")))),
-                J.obj(c1, J.arr(quiz.copy().put("place", J.obj("x", 50, "y", 40, "w", 5)))),
-                J.obj(c1, J.arr(J.obj("block", "quiz", "data", J.obj("question", "Q", "options", J.arr("only one"))))),
-                J.obj(c1, J.arr(J.obj("block", "map", "data", J.obj("pins", J.arr(J.obj("lat", 95, "lon", 0)))))),
-                J.obj(c1, J.arr(J.obj("block", "map", "data", J.obj("outline", "../../settings", "pins", J.arr(J.obj("lat", 1, "lon", 0)))))),
-                J.obj(c1, J.arr(J.obj("block", "chart", "data", J.obj("kind", "pie", "values", J.arr(J.obj("value", 1), J.obj("value", 2)))))),
-                J.obj(c1, J.arr(J.obj("block", "comic-panels", "data", J.obj("panels", J.arr(J.obj("bubble", "x"))))))))
-            check(Calls.post("/api/reels/" + rid, J.obj("explainers", bad)) == 400, bad);
+        for (JsonValue bad : JsonValue.arr(JsonValue.obj(c1, JsonValue.arr(JsonValue.obj("block", "fireworks", "data", JsonValue.obj()))),
+                JsonValue.obj(c1, JsonValue.arr(quiz, quiz, quiz, quiz)),
+                JsonValue.obj(c1, JsonValue.arr(quiz.copy().put("wings", 2))),
+                JsonValue.obj(c1, JsonValue.arr(quiz.copy().put("when", "word 2!"))),
+                JsonValue.obj(c1, JsonValue.arr(quiz.copy().put("look", JsonValue.obj("accent", "orange")))),
+                JsonValue.obj(c1, JsonValue.arr(quiz.copy().put("place", JsonValue.obj("x", 50, "y", 40, "w", 5)))),
+                JsonValue.obj(c1, JsonValue.arr(JsonValue.obj("block", "quiz", "data", JsonValue.obj("question", "Q", "options", JsonValue.arr("only one"))))),
+                JsonValue.obj(c1, JsonValue.arr(JsonValue.obj("block", "map", "data", JsonValue.obj("pins", JsonValue.arr(JsonValue.obj("lat", 95, "lon", 0)))))),
+                JsonValue.obj(c1, JsonValue.arr(JsonValue.obj("block", "map", "data", JsonValue.obj("outline", "../../settings", "pins", JsonValue.arr(JsonValue.obj("lat", 1, "lon", 0)))))),
+                JsonValue.obj(c1, JsonValue.arr(JsonValue.obj("block", "chart", "data", JsonValue.obj("kind", "pie", "values", JsonValue.arr(JsonValue.obj("value", 1), JsonValue.obj("value", 2)))))),
+                JsonValue.obj(c1, JsonValue.arr(JsonValue.obj("block", "comic-panels", "data", JsonValue.obj("panels", JsonValue.arr(JsonValue.obj("bubble", "x"))))))))
+            check(Calls.post("/api/reels/" + rid, JsonValue.obj("explainers", bad)) == 400, bad);
         check(Api.reel(rid).get("explainers").get(c2).size() == 2, "a refused save changes nothing");
 
         // out to a video document (by scene number) and back
-        J exp = Api.get("/api/reels/" + rid + "/export");
+        JsonValue exp = Api.get("/api/reels/" + rid + "/export");
         check(exp.get("explainers").keys().equals(java.util.Set.of("2")) && exp.get("explainers").get("2").get(0).str("block").equals("quiz"), exp.opt("explainers"));
-        J doc = J.obj("explainers", J.obj("1", J.arr(chart), "9", J.arr(quiz), "2", J.arr(J.obj("block", "nope", "data", J.obj()), quiz)));
-        J chk = ok("/api/reels/" + rid + "/import", J.obj("doc", doc));
+        JsonValue doc = JsonValue.obj("explainers", JsonValue.obj("1", JsonValue.arr(chart), "9", JsonValue.arr(quiz), "2", JsonValue.arr(JsonValue.obj("block", "nope", "data", JsonValue.obj()), quiz)));
+        JsonValue chk = ok("/api/reels/" + rid + "/import", JsonValue.obj("doc", doc));
         String issues = chk.get("issues").toString();
         check(issues.contains("scene 9") && issues.contains("nope"), issues);
-        ok("/api/reels/" + rid + "/import", J.obj("doc", doc, "apply", true));
-        J now = Api.reel(rid).get("explainers");
+        ok("/api/reels/" + rid + "/import", JsonValue.obj("doc", doc, "apply", true));
+        JsonValue now = Api.reel(rid).get("explainers");
         check(now.get(c1).get(0).str("block").equals("chart") && now.get(c2).size() == 1 && now.get(c2).get(0).str("block").equals("quiz") && now.size() == 2, now);
-        ok("/api/reels/" + rid, J.obj("explainers", null));
+        ok("/api/reels/" + rid, JsonValue.obj("explainers", null));
         check(!Api.reel(rid).has("explainers"), "cleared");
         Api.delete("/api/reels/" + rid);
         Api.delete("/api/projects/" + p.str("id"));
@@ -98,16 +98,16 @@ final class ExplainerBlocksTests {
     }
 
     /** Map outlines: listed from user-data/explainer-blocks/maps (only .geojson, sensible names), served from there only. */
-    static void maps(Ctx ctx) {
+    static void maps(TestContext ctx) {
         Path dir = ctx.data.resolve("explainer-blocks/maps");
         Support.mkdirs(dir);
         Text.write(dir.resolve("India states.geojson"), "{\"type\":\"FeatureCollection\",\"features\":[]}");
         Text.write(dir.resolve("notes.txt"), "not a map");
         Text.write(dir.resolve("bad$name.geojson"), "{}");
         try {
-            J m = Api.get("/api/explainer-blocks/maps");
+            JsonValue m = Api.get("/api/explainer-blocks/maps");
             check(m.get("maps").strs("name").equals(List.of("India states")), m);
-            J one = m.get("maps").get(0);
+            JsonValue one = m.get("maps").get(0);
             check(one.str("url").equals("user-data/explainer-blocks/maps/India states.geojson") && Support.status("/user-data/explainer-blocks/maps/India%20states.geojson") == 200, one);
             check(Support.status("/user-data/explainer-blocks/maps/notes.txt") != 200);
             check(Support.status("/user-data/settings.geojson") != 200, "only from the maps folder");
@@ -117,29 +117,29 @@ final class ExplainerBlocksTests {
     }
 
     /** Manim: its status says what's missing (no .venv here); a clip can't be asked for then; the recipes' own checks. */
-    static void manim(Ctx ctx) {
-        J s = Api.get("/api/explainer-blocks/manim");
+    static void manim(TestContext ctx) {
+        JsonValue s = Api.get("/api/explainer-blocks/manim");
         check(s.has("ready") && s.has("latex"), s);
         if (!Files.exists(ctx.data.resolve("explainer-blocks/manim/.venv"))) {
             check(!s.truthy("ready") && s.str("why").contains("guide"), s);
-            Http.Res r = Http.call("POST", "/api/explainer-blocks/manim/render", J.obj("recipe", "graph", "params", J.obj("expression", "x**2"), "shape", "wide"));
+            Http.Res r = Http.call("POST", "/api/explainer-blocks/manim/render", JsonValue.obj("recipe", "graph", "params", JsonValue.obj("expression", "x**2"), "shape", "wide"));
             check(r.status() == 409 && r.error().contains("Manim"), r);
         }
         String py = Support.which("python3");
         if (py == null) { System.out.println("  (skipped the Manim recipes' checks: no python3)"); return; }
-        Path host = Env.ROOT.resolve(HOME + "/user-accessible-functionalities/manim clips/host/pixel_manim.py"), spec = ctx.tmp().resolve("manim-spec.json");
+        Path host = TestEnvironment.ROOT.resolve(HOME + "/user-accessible-functionalities/manim clips/host/pixel_manim.py"), spec = ctx.tmp().resolve("manim-spec.json");
         for (Object[] c : new Object[][] {
-                {J.obj("recipe", "graph", "params", J.obj("expression", "x**2 - sin(x)", "x_min", -3, "x_max", 3)), true},
-                {J.obj("recipe", "graph", "params", J.obj("expression", "__import__('os').system('x')")), false},
-                {J.obj("recipe", "graph", "params", J.obj("expression", "x.real")), false},
-                {J.obj("recipe", "equation", "params", J.obj("lines", J.arr("a^2 + b^2 = c^2", "c = \\sqrt{a^2 + b^2}"))), true},
-                {J.obj("recipe", "equation", "params", J.obj("lines", J.arr("\\input{/etc/passwd}"))), false},
-                {J.obj("recipe", "equation", "params", J.obj("lines", J.arr("a % b"))), false},
-                {J.obj("recipe", "shapes", "params", J.obj("shapes", J.arr("circle", "star"))), true},
-                {J.obj("recipe", "shapes", "params", J.obj("shapes", J.arr("circle", "dragon"))), false},
-                {J.obj("recipe", "number_line", "params", J.obj("min", 0, "max", 10, "marks", J.arr(3, 7))), true},
-                {J.obj("recipe", "number_line", "params", J.obj("min", 0, "max", 10, "marks", J.arr(30))), false},
-                {J.obj("recipe", "shell", "params", J.obj()), false}}) {
+                {JsonValue.obj("recipe", "graph", "params", JsonValue.obj("expression", "x**2 - sin(x)", "x_min", -3, "x_max", 3)), true},
+                {JsonValue.obj("recipe", "graph", "params", JsonValue.obj("expression", "__import__('os').system('x')")), false},
+                {JsonValue.obj("recipe", "graph", "params", JsonValue.obj("expression", "x.real")), false},
+                {JsonValue.obj("recipe", "equation", "params", JsonValue.obj("lines", JsonValue.arr("a^2 + b^2 = c^2", "c = \\sqrt{a^2 + b^2}"))), true},
+                {JsonValue.obj("recipe", "equation", "params", JsonValue.obj("lines", JsonValue.arr("\\input{/etc/passwd}"))), false},
+                {JsonValue.obj("recipe", "equation", "params", JsonValue.obj("lines", JsonValue.arr("a % b"))), false},
+                {JsonValue.obj("recipe", "shapes", "params", JsonValue.obj("shapes", JsonValue.arr("circle", "star"))), true},
+                {JsonValue.obj("recipe", "shapes", "params", JsonValue.obj("shapes", JsonValue.arr("circle", "dragon"))), false},
+                {JsonValue.obj("recipe", "number_line", "params", JsonValue.obj("min", 0, "max", 10, "marks", JsonValue.arr(3, 7))), true},
+                {JsonValue.obj("recipe", "number_line", "params", JsonValue.obj("min", 0, "max", 10, "marks", JsonValue.arr(30))), false},
+                {JsonValue.obj("recipe", "shell", "params", JsonValue.obj()), false}}) {
             Text.write(spec, c[0].toString());
             String out = run(List.of(py, "-I", host.toString(), "--check", spec.toString()));
             check(out.contains("\"ok\": true") == (Boolean) c[1], c[0], out);
@@ -157,9 +157,9 @@ final class ExplainerBlocksTests {
 
     /** The studio with the add-on but none of its blocks' folders: it loads cleanly, saved blocks are still checked and
      *  kept (a block whose folder isn't there is only not drawn), and nothing of the maps or Manim answers. */
-    static void withoutBlocks(Ctx ctx) {
+    static void withoutBlocks(TestContext ctx) {
         Path base = ctx.tmp().resolve("explainer-blocks-bare"), addons = base.resolve("addons"), app = base.resolve("app"), data = base.resolve("data");
-        Path real = Env.ROOT.resolve(HOME), mine = addons.resolve("explainer blocks");
+        Path real = TestEnvironment.ROOT.resolve(HOME), mine = addons.resolve("explainer blocks");
         Support.copyTree(real, mine, p -> p.getFileName().toString().equals("user-accessible-functionalities"));
         Support.mkdirs(data);
         int port = SideStudio.quietPort();

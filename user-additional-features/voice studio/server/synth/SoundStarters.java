@@ -2,7 +2,7 @@ package pixelstudios.addons.voicestudio.synth;
 
 import pixelstudios.addons.voicestudio.api.VoiceStudioKeys;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.Map;
 import java.util.List;
 
@@ -10,9 +10,9 @@ import java.util.List;
 public final class SoundStarters {
     private SoundStarters() {}
 
-    private static Map<String, Object> L(Object... kv) { return U.obj(kv); }
-    private static Map<String, Object> R(double length, double reverb, Object... layers) { return U.obj(Keys.LENGTH, length, Keys.REVERB, reverb, VoiceStudioKeys.SEED, 1, Keys.LAYERS, List.of(layers)); }
-    private static Map<String, Object> starter(String id, String name, String about, Map<String, Object> recipe) { return U.obj(Keys.ID, id, Keys.NAME, name, VoiceStudioKeys.ABOUT, about, Keys.RECIPE, recipe); }
+    private static Map<String, Object> L(Object... kv) { return Util.obj(kv); }
+    private static Map<String, Object> R(double length, double reverb, Object... layers) { return Util.obj(Keys.LENGTH, length, Keys.REVERB, reverb, VoiceStudioKeys.SEED, 1, Keys.LAYERS, List.of(layers)); }
+    private static Map<String, Object> starter(String id, String name, String about, Map<String, Object> recipe) { return Util.obj(Keys.ID, id, Keys.NAME, name, VoiceStudioKeys.ABOUT, about, Keys.RECIPE, recipe); }
     /** Ready recipes to start from (each is a copy: change it freely). */
     public static final List<Map<String, Object>> STARTERS = List.of(
         starter("bell", "Bell", "A struck bell: three tones that ring at different lengths, and a tiny click.",

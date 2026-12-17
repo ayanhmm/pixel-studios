@@ -2,7 +2,7 @@ package pixelstudios.addons.voicestudio.service;
 
 import pixelstudios.addons.voicestudio.dao.StudioFiles;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import pixelstudios.voices.VoiceEffects;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -19,22 +19,22 @@ final class VoiceTakeKeeper {
         Files.createDirectories(StudioFiles.keptDir());
         List<Object> ps = new ArrayList<>();
         Map<String, String> copied = new java.util.HashMap<>();   // a take split in two is kept once
-        for (Map<String, Object> x : U.maps(plan.get(Keys.PIECES))) {
+        for (Map<String, Object> x : Util.maps(plan.get(Keys.PIECES))) {
             Map<String, Object> y = new java.util.LinkedHashMap<>(x);
             // a take, or (2026-12-02) a Catalog audio: kept as a copy, as editing a voice sends the one before to Recently deleted
-            String src = U.str(x, Keys.PIECE).startsWith("piece-") ? U.str(x, Keys.PIECE) : U.truthy(x, Keys.AUDIO) ? "audio:" + U.str(x, Keys.AUDIO) : "";
+            String src = Util.str(x, Keys.PIECE).startsWith("piece-") ? Util.str(x, Keys.PIECE) : Util.truthy(x, Keys.AUDIO) ? "audio:" + Util.str(x, Keys.AUDIO) : "";
             if (!src.isEmpty()) {
                 String id = copied.get(src);
                 if (id == null) {
-                    id = "kept-" + U.hex(6);
+                    id = "kept-" + Util.hex(6);
                     if (src.startsWith("audio:")) VoiceEffects.toWav(StudioFiles.pieceFile(x), StudioFiles.keptDir().resolve(id + ".wav")); else Files.copy(StudioFiles.pieceFile(x), StudioFiles.keptDir().resolve(id + ".wav"));
                     copied.put(src, id);
                 }
                 y.remove(Keys.AUDIO);
                 y.put(Keys.PIECE, id);
             }
-            if (U.truthy(y, Keys.PIECE)) y.put(Keys.URL, StudioFiles.url((U.str(y, Keys.PIECE).startsWith("kept-") ? StudioFiles.keptDir() : StudioFiles.dir()).resolve(U.str(y, Keys.PIECE) + ".wav")));
-            if (U.str(y, Keys.NAME).length() > 40) y.put(Keys.NAME, U.head(U.str(y, Keys.NAME), 40));
+            if (Util.truthy(y, Keys.PIECE)) y.put(Keys.URL, StudioFiles.url((Util.str(y, Keys.PIECE).startsWith("kept-") ? StudioFiles.keptDir() : StudioFiles.dir()).resolve(Util.str(y, Keys.PIECE) + ".wav")));
+            if (Util.str(y, Keys.NAME).length() > 40) y.put(Keys.NAME, Util.head(Util.str(y, Keys.NAME), 40));
             ps.add(y);
         }
         Map<String, Object> out = new java.util.LinkedHashMap<>(plan);

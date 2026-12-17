@@ -1,6 +1,6 @@
 package testsupport.runner.map;
 
-import testsupport.helpers.J;
+import testsupport.helpers.JsonValue;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -15,9 +15,9 @@ import java.util.TreeSet;
 /** The map's Java part: every method each group ran. A method that runs while the studio starts (or stops) maps to everything. */
 final class JavaEntries {
     /** path → its map entry. */
-    final Map<String, J> entries = new LinkedHashMap<>();
+    final Map<String, JsonValue> entries = new LinkedHashMap<>();
     /** path → {method key: ALL or the groups}. */
-    final Map<String, J> methods = new TreeMap<>();
+    final Map<String, JsonValue> methods = new TreeMap<>();
     /** Bare file name → path. */
     final Map<String, String> java = new LinkedHashMap<>();
     private final List<Text> texts = new ArrayList<>();
@@ -47,10 +47,10 @@ final class JavaEntries {
 
         for (String p : out.java.values()) {
             if (Rules.NOT_TESTED.containsKey(p)) {
-                out.entries.put(p, J.obj("how", "none", "why", Rules.NOT_TESTED.get(p)));
+                out.entries.put(p, JsonValue.obj("how", "none", "why", Rules.NOT_TESTED.get(p)));
                 continue;
             }
-            J per = J.obj();
+            JsonValue per = JsonValue.obj();
             Set<String> all = new LinkedHashSet<>();
             ran.getOrDefault(p, Map.of()).forEach((key, gs) -> {
                 if (startup.getOrDefault(p, Set.of()).contains(key)) {
@@ -64,11 +64,11 @@ final class JavaEntries {
             out.methods.put(p, per);   // core files too: other files' "who reads it"
             List<String> gs = inOrder(all, groups);
             if (Rules.isCoreJava(p))
-                out.entries.put(p, J.obj("how", "smoke", "groups", Rules.SMOKE.stream().filter(groups::contains).toList(), "why", "a shared core file: the smoke set"));
+                out.entries.put(p, JsonValue.obj("how", "smoke", "groups", Rules.SMOKE.stream().filter(groups::contains).toList(), "why", "a shared core file: the smoke set"));
             else if (!gs.isEmpty())
-                out.entries.put(p, J.obj("how", "traced", "groups", gs));
+                out.entries.put(p, JsonValue.obj("how", "traced", "groups", gs));
             else
-                out.entries.put(p, J.obj("how", "everything", "why", "only runs while the studio starts, or no test runs it"));
+                out.entries.put(p, JsonValue.obj("how", "everything", "why", "only runs while the studio starts, or no test runs it"));
         }
         for (String p : out.java.values()) {
             List<String> code = JavaMethods.blank(AppFiles.read(p), true).lines().toList();
@@ -95,7 +95,7 @@ final class JavaEntries {
         boolean startup = false;
         for (Text t : texts) {
             if (!t.code().contains(token)) continue;
-            J v = methods.containsKey(t.path()) ? methods.get(t.path()).opt(t.key()) : J.NULL;
+            JsonValue v = methods.containsKey(t.path()) ? methods.get(t.path()).opt(t.key()) : JsonValue.NULL;
             if (v.is(TestMap.ALL)) startup = true;
             else if (v.isList()) out.addAll(v.strs());
         }

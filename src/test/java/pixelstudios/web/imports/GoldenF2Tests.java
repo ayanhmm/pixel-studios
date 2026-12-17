@@ -1,9 +1,9 @@
 package pixelstudios.web.imports;
 
-import testsupport.helpers.Ctx;
-import testsupport.helpers.Env;
+import testsupport.helpers.TestContext;
+import testsupport.helpers.TestEnvironment;
 import testsupport.helpers.Http;
-import testsupport.helpers.J;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.Text;
 
 import java.nio.file.Path;
@@ -20,25 +20,25 @@ final class GoldenF2Tests {
     private GoldenF2Tests() {}
 
     /** The Catalog items, watermark and writing style golden_f2 works with. */
-    record Made(J hero, J prop, J scape, J twin1, J twin2, J tune, J pop, J sky, J mark, J style) {}
+    record Made(JsonValue hero, JsonValue prop, JsonValue scape, JsonValue twin1, JsonValue twin2, JsonValue tune, JsonValue pop, JsonValue sky, JsonValue mark, JsonValue style) {}
 
-    private static J picture(String name, String tag) {
+    private static JsonValue picture(String name, String tag) {
         String sq = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><rect width=\"10\" height=\"10\" fill=\"#c93\"/></svg>";
-        return ok("/api/images/code", J.obj("name", name, "svg", sq, "tags", tag));
+        return ok("/api/images/code", JsonValue.obj("name", name, "svg", sq, "tags", tag));
     }
 
-    private static Made make(Ctx ctx, Gf2 g) {
-        J hero = picture("Gf2 Hero", "character");
-        J prop = picture("Gf2 Prop", "thing");
-        J scape = picture("Gf2 Scape", "place");
-        J twin1 = picture("Gf2 Twin", "thing");
-        J twin2 = picture("Gf2 Twin", "thing");
+    private static Made make(TestContext ctx, GoldenF2Answers g) {
+        JsonValue hero = picture("Gf2 Hero", "character");
+        JsonValue prop = picture("Gf2 Prop", "thing");
+        JsonValue scape = picture("Gf2 Scape", "place");
+        JsonValue twin1 = picture("Gf2 Twin", "thing");
+        JsonValue twin2 = picture("Gf2 Twin", "thing");
         Path snd = ctx.tmp().resolve("ov.mp3");
-        J tune = okRaw("/api/audio/upload?kind=music&name=Gf2%20Tune", snd);
-        J pop = okRaw("/api/audio/upload?kind=effect&name=Gf2%20Pop", snd);
-        J sky = okRaw("/api/videos/upload?name=Gf2%20Sky&quality=360", ctx.wide);
-        J mark = ok("/api/watermarks", J.obj("name", "Gf2 Handle", "kind", "text", "text", "@gf2", "color", "#ff3366"));
-        J style = ok("/api/styles", J.obj("header", "Gf2 Tone", "title", "Gf2 Calm", "text", "Speak calmly."));
+        JsonValue tune = okRaw("/api/audio/upload?kind=music&name=Gf2%20Tune", snd);
+        JsonValue pop = okRaw("/api/audio/upload?kind=effect&name=Gf2%20Pop", snd);
+        JsonValue sky = okRaw("/api/videos/upload?name=Gf2%20Sky&quality=360", ctx.wide);
+        JsonValue mark = ok("/api/watermarks", JsonValue.obj("name", "Gf2 Handle", "kind", "text", "text", "@gf2", "color", "#ff3366"));
+        JsonValue style = ok("/api/styles", JsonValue.obj("header", "Gf2 Tone", "title", "Gf2 Calm", "text", "Speak calmly."));
         g.name(hero, "<hero>");
         g.name(prop, "<prop>");
         g.name(scape, "<scape>");
@@ -58,8 +58,8 @@ final class GoldenF2Tests {
      * video's and a new project's: summaries, every issue with its choices, and what an import makes). Any change is a
      * regression. Set PS_GOLDEN_CAPTURE=&lt;file&gt; to write the answers instead of checking them.
      */
-    static void goldenF2(Ctx ctx) {
-        Gf2 g = new Gf2();
+    static void goldenF2(TestContext ctx) {
+        GoldenF2Answers g = new GoldenF2Answers();
         Made m = make(ctx, g);
         String pid = GoldenProjects.run(g, m);
         GoldenVideos.Target target = GoldenVideos.check(g, m, pid);
@@ -70,30 +70,30 @@ final class GoldenF2Tests {
 
         String out = System.getenv("PS_GOLDEN_CAPTURE");
         if (out != null && !out.isEmpty()) {
-            Text.write(Path.of(out), String.join("\n", g.got.keys().stream().map(k -> J.of(k) + ": " + g.got.get(k) + ",").toList()));
+            Text.write(Path.of(out), String.join("\n", g.got.keys().stream().map(k -> JsonValue.of(k) + ": " + g.got.get(k) + ",").toList()));
             return;
         }
         // what each import of golden_f2 must still give (data/golden_f2.json)
-        J golden = Text.json(Env.ROOT.resolve("src/test/resources/golden_f2.json"));
+        JsonValue golden = Text.json(TestEnvironment.ROOT.resolve("src/test/resources/golden_f2.json"));
         check(List.copyOf(g.got.keys()).equals(List.copyOf(golden.keys())), g.got.keys(), golden.keys());
         List<String> bad = new ArrayList<>();
         for (String k : g.got.keys()) {
-            String d = Gf2.diff(g.got.get(k), golden.get(k), "$");
+            String d = GoldenF2Answers.diff(g.got.get(k), golden.get(k), "$");
             if (d != null) bad.add(k + ": " + d);
         }
         check(bad.isEmpty(), "golden answers changed:\n" + String.join("\n", bad));
     }
 
     private static void cleanUp(Made m, String pid, String ppid) {
-        J s = state();
-        List<J> reels = new ArrayList<>(s.get("reels").filter(x -> x.str("project").equals(ppid)));
+        JsonValue s = state();
+        List<JsonValue> reels = new ArrayList<>(s.get("reels").filter(x -> x.str("project").equals(ppid)));
         reels.addAll(state().get("reels").filter(x -> x.str("project").equals(pid)));
-        for (J x : reels) testsupport.helpers.Api.delete("/api/reels/" + x.str("id"));
+        for (JsonValue x : reels) testsupport.helpers.Api.delete("/api/reels/" + x.str("id"));
         for (String p : List.of(pid, ppid)) testsupport.helpers.Api.delete("/api/projects/" + p);
-        for (J st : testsupport.helpers.Api.get("/api/styles").get("styles"))
+        for (JsonValue st : testsupport.helpers.Api.get("/api/styles").get("styles"))
             if (st.str("header").startsWith("Gf2")) Http.call("DELETE", "/api/styles/" + st.str("id"));
-        for (J im : List.of(m.hero(), m.prop(), m.scape(), m.twin1(), m.twin2())) Http.call("DELETE", "/api/images/" + im.str("id"));
-        for (J au : List.of(m.tune(), m.pop())) Http.call("DELETE", "/api/audio/" + au.str("id"));
+        for (JsonValue im : List.of(m.hero(), m.prop(), m.scape(), m.twin1(), m.twin2())) Http.call("DELETE", "/api/images/" + im.str("id"));
+        for (JsonValue au : List.of(m.tune(), m.pop())) Http.call("DELETE", "/api/audio/" + au.str("id"));
         Http.call("DELETE", "/api/videos/" + m.sky().str("id") + "?force=1");
         Http.call("DELETE", "/api/watermarks/" + m.mark().str("id"));
     }

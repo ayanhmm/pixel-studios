@@ -6,12 +6,12 @@ import pixelstudios.ai.ModelRole;
 import pixelstudios.ai.Models;
 import pixelstudios.ai.api.AiKeys;
 import pixelstudios.util.Keys;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.store.StoreLoader;
 import pixelstudios.config.Config;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.net.http.HttpClient;
 import java.nio.file.Files;
@@ -145,20 +145,20 @@ public final class LocalModels {
         return command.substring(i, end).contains(from);
     }
 
-    static String base(Map<String, Object> e) { return "http://127.0.0.1:" + (long) U.num(e, Keys.PORT); }
+    static String base(Map<String, Object> e) { return "http://127.0.0.1:" + (long) Util.num(e, Keys.PORT); }
 
     public static Map<String, Object> out(Map<String, Object> e) {
         Map<String, Object> o = new LinkedHashMap<>(e);
-        String id = U.str(e, Keys.ID);
-        Path f = folderOf(U.str(e, Keys.FOLDER));
+        String id = Util.str(e, Keys.ID);
+        Path f = folderOf(Util.str(e, Keys.FOLDER));
         o.put(AiKeys.FOLDER_PATH, f == null ? "" : f.toString());
         o.put(AiKeys.FOLDER_MISSING, f != null && !Files.isDirectory(f));
         o.put(Keys.STATUS, STATUS.getOrDefault(id, "stopped"));
         o.put(AiKeys.STARTED_HERE, RUNNING.containsKey(id) && RUNNING.get(id).process() != null);
         o.put(Keys.ERROR, ERROR.getOrDefault(id, ""));
         o.put(Keys.LAST_TEST, LAST_TEST.get(id));
-        o.put(Keys.ADDRESS, base(e) + (U.str(e, Keys.TYPE).equals("page") ? U.str(e, AiKeys.PAGE_PATH) : ""));
-        o.put(AiKeys.SHOW_IN, defaultSection(U.str(e, Keys.ROLE)));   // always from its role (entries saved before the 2026-11-29 renames said "generation" or "caption")
+        o.put(Keys.ADDRESS, base(e) + (Util.str(e, Keys.TYPE).equals("page") ? Util.str(e, AiKeys.PAGE_PATH) : ""));
+        o.put(AiKeys.SHOW_IN, defaultSection(Util.str(e, Keys.ROLE)));   // always from its role (entries saved before the 2026-11-29 renames said "generation" or "caption")
         return o;
     }
 
@@ -170,38 +170,38 @@ public final class LocalModels {
 
     // ------------------------------------------------------------ pixel-host.json
     /** A model folder's pixel-host.json, as the fields of an entry (to fill the Add form). */
-    public static Resp readFolder(Map<String, Object> body) {
-        Path f = folderOf(U.str(body, Keys.FOLDER));
-        if (f == null) return Resp.err(400, "Say which folder.");
-        if (!Files.isDirectory(f)) return Resp.err(400, "There's no folder at " + f + ".");
+    public static Response readFolder(Map<String, Object> body) {
+        Path f = folderOf(Util.str(body, Keys.FOLDER));
+        if (f == null) return Response.err(400, "Say which folder.");
+        if (!Files.isDirectory(f)) return Response.err(400, "There's no folder at " + f + ".");
         Map<String, Object> m = StoreFiles.readJson(f.resolve("pixel-host.json"));
-        if (m == null) return Resp.err(400, "No pixel-host.json in " + f + ". Write one (see How to use → Local models), or fill the fields in yourself.");
-        Map<String, Object> o = U.obj(Keys.FOLDER, U.str(body, Keys.FOLDER).strip(), AiKeys.FOLDER_PATH, f.toString());
+        if (m == null) return Response.err(400, "No pixel-host.json in " + f + ". Write one (see How to use → Local models), or fill the fields in yourself.");
+        Map<String, Object> o = Util.obj(Keys.FOLDER, Util.str(body, Keys.FOLDER).strip(), AiKeys.FOLDER_PATH, f.toString());
         for (String k : List.of("name", "role", "type", "start", "port", "health", "page_path", "idle_minutes", "start_timeout", "languages", "voices", "note", "media"))
             if (m.containsKey(k)) o.put(k, m.get(k));
-        return Resp.ok(o);
+        return Response.ok(o);
     }
 
     // ------------------------------------------------------------ saving
     public static String error(Map<String, Object> e, String id) {
-        String name = U.str(e, Keys.NAME).strip();
+        String name = Util.str(e, Keys.NAME).strip();
         if (name.isEmpty() || name.length() > 60) return "Give it a name of at most 60 characters.";
-        if (!ROLES.contains(U.str(e, Keys.ROLE))) return "role must be one of " + ROLES + ".";
-        if (!TYPES.contains(U.str(e, Keys.TYPE))) return "type must be service (answers the endpoints) or page (has a web page).";
-        if (!(e.get(Keys.PORT) instanceof Number) || U.num(e, Keys.PORT) != Math.floor(U.num(e, Keys.PORT)) || U.num(e, Keys.PORT) < 1024 || U.num(e, Keys.PORT) > 65535)
+        if (!ROLES.contains(Util.str(e, Keys.ROLE))) return "role must be one of " + ROLES + ".";
+        if (!TYPES.contains(Util.str(e, Keys.TYPE))) return "type must be service (answers the endpoints) or page (has a web page).";
+        if (!(e.get(Keys.PORT) instanceof Number) || Util.num(e, Keys.PORT) != Math.floor(Util.num(e, Keys.PORT)) || Util.num(e, Keys.PORT) < 1024 || Util.num(e, Keys.PORT) > 65535)
             return "port must be a whole number from 1024 to 65535 (the studio uses 127.0.0.1 only).";
-        if ((long) U.num(e, Keys.PORT) == Config.port()) return "That's the studio's own port.";
+        if ((long) Util.num(e, Keys.PORT) == Config.port()) return "That's the studio's own port.";
         for (Map<String, Object> o : ALL.values())
-            if (!U.str(o, Keys.ID).equals(id) && (long) U.num(o, Keys.PORT) == (long) U.num(e, Keys.PORT)) return "“" + U.str(o, Keys.NAME) + "” already uses port " + (long) U.num(e, Keys.PORT) + ".";
-        Path f = folderOf(U.str(e, Keys.FOLDER));
+            if (!Util.str(o, Keys.ID).equals(id) && (long) Util.num(o, Keys.PORT) == (long) Util.num(e, Keys.PORT)) return "“" + Util.str(o, Keys.NAME) + "” already uses port " + (long) Util.num(e, Keys.PORT) + ".";
+        Path f = folderOf(Util.str(e, Keys.FOLDER));
         if (f != null && !Files.isDirectory(f)) return "There's no folder at " + f + ".";
-        if (U.str(e, Keys.START).length() > 2000) return "The start command is too long.";
-        if (!U.str(e, Keys.START).isBlank() && f == null) return "A start command needs the model's folder (it's run there).";
-        if (!U.str(e, AiKeys.HEALTH).startsWith("/")) return "health must be a path like /health.";
-        if (U.str(e, Keys.TYPE).equals("page") && !U.str(e, AiKeys.PAGE_PATH).startsWith("/")) return "page_path must be a path like /.";
-        if (U.num(e, AiKeys.IDLE_MINUTES) < 0 || U.num(e, AiKeys.IDLE_MINUTES) > 1440) return "idle_minutes is 0 (never) to 1440.";
-        if (U.num(e, AiKeys.START_TIMEOUT) < 5 || U.num(e, AiKeys.START_TIMEOUT) > 900) return "start_timeout is 5 to 900 seconds.";
-        if (U.str(e, Keys.NOTE).length() > 500) return "The note is at most 500 characters.";
+        if (Util.str(e, Keys.START).length() > 2000) return "The start command is too long.";
+        if (!Util.str(e, Keys.START).isBlank() && f == null) return "A start command needs the model's folder (it's run there).";
+        if (!Util.str(e, AiKeys.HEALTH).startsWith("/")) return "health must be a path like /health.";
+        if (Util.str(e, Keys.TYPE).equals("page") && !Util.str(e, AiKeys.PAGE_PATH).startsWith("/")) return "page_path must be a path like /.";
+        if (Util.num(e, AiKeys.IDLE_MINUTES) < 0 || Util.num(e, AiKeys.IDLE_MINUTES) > 1440) return "idle_minutes is 0 (never) to 1440.";
+        if (Util.num(e, AiKeys.START_TIMEOUT) < 5 || Util.num(e, AiKeys.START_TIMEOUT) > 900) return "start_timeout is 5 to 900 seconds.";
+        if (Util.str(e, Keys.NOTE).length() > 500) return "The note is at most 500 characters.";
         return null;
     }
 
@@ -212,12 +212,12 @@ public final class LocalModels {
         Map<String, Map<String, Object>> out = new LinkedHashMap<>();
         synchronized (Store.LOCK) {
             for (Map<String, Object> e : ALL.values()) {
-                if (List.of(ModelRole.OTHER.id, ModelRole.EMBEDDER.id).contains(U.str(e, Keys.ROLE))) continue;   // an embedder makes nothing: the studio asks it to search by meaning
-                String id = U.str(e, Keys.ID);
-                String page = U.str(e, Keys.TYPE).equals("page") ? U.str(e, AiKeys.PAGE_PATH) : "/";
-                out.put(id, U.obj(Keys.ID, id, Keys.NAME, U.str(e, Keys.NAME), Keys.URL, "http://127.0.0.1:" + (long) U.num(e, Keys.PORT) + (page.isEmpty() ? "/" : page),
-                        Keys.NOTE, U.str(e, Keys.NOTE), Keys.DOMAINS, List.of(), Keys.PLAN, "on this Mac", Keys.CUSTOM, false, Keys.LOCAL, true,
-                        Keys.ROLE, U.str(e, Keys.ROLE), Keys.KIND, defaultSection(U.str(e, Keys.ROLE))));
+                if (List.of(ModelRole.OTHER.id, ModelRole.EMBEDDER.id).contains(Util.str(e, Keys.ROLE))) continue;   // an embedder makes nothing: the studio asks it to search by meaning
+                String id = Util.str(e, Keys.ID);
+                String page = Util.str(e, Keys.TYPE).equals("page") ? Util.str(e, AiKeys.PAGE_PATH) : "/";
+                out.put(id, Util.obj(Keys.ID, id, Keys.NAME, Util.str(e, Keys.NAME), Keys.URL, "http://127.0.0.1:" + (long) Util.num(e, Keys.PORT) + (page.isEmpty() ? "/" : page),
+                        Keys.NOTE, Util.str(e, Keys.NOTE), Keys.DOMAINS, List.of(), Keys.PLAN, "on this Mac", Keys.CUSTOM, false, Keys.LOCAL, true,
+                        Keys.ROLE, Util.str(e, Keys.ROLE), Keys.KIND, defaultSection(Util.str(e, Keys.ROLE))));
                 if (e.get(Keys.MEDIA) != null) out.get(id).put(Keys.MEDIA, e.get(Keys.MEDIA));
             }
         }
@@ -226,7 +226,7 @@ public final class LocalModels {
 
     /** The project that uses this entry as its site, if any. */
     public static String usedBy(String id) {
-        for (Map<String, Object> p : Store.PROJECTS.values()) if (U.str(p, Keys.SITE).equals(id)) return U.str(p, Keys.NAME);
+        for (Map<String, Object> p : Store.PROJECTS.values()) if (Util.str(p, Keys.SITE).equals(id)) return Util.str(p, Keys.NAME);
         return null;
     }
 
@@ -235,22 +235,22 @@ public final class LocalModels {
     /** POST /local-models/pick-folder {folder?}: the Mac's own "choose a folder" window (Finder's), opening at the
      *  typed folder or user-data/models/. Answers {folder} (a name inside user-data/models/ when it's there, else the
      *  full path), {cancelled: true}, or an error. Waits while the window is open; one at a time. */
-    public static Resp pickFolder(Map<String, Object> body) {
-        if (!System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("mac")) return Resp.err(400, "Choosing a folder in Finder works only on a Mac: type its path instead.");
-        if (!PICKING.compareAndSet(false, true)) return Resp.err(409, "A folder window is already open: look for it behind this one.");
+    public static Response pickFolder(Map<String, Object> body) {
+        if (!System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("mac")) return Response.err(400, "Choosing a folder in Finder works only on a Mac: type its path instead.");
+        if (!PICKING.compareAndSet(false, true)) return Response.err(409, "A folder window is already open: look for it behind this one.");
         try {
-            Path start = folderOf(U.str(body, Keys.FOLDER));
+            Path start = folderOf(Util.str(body, Keys.FOLDER));
             if (start == null || !Files.isDirectory(start)) start = modelsDir();
             try { Files.createDirectories(start); } catch (IOException ignored) { /* the window opens elsewhere */ }
             String esc = start.toString().replace("\\", "\\\\").replace("\"", "\\\"");
-            U.Run r = U.run("osascript", "-e", "activate",
+            Util.Run r = Util.run("osascript", "-e", "activate",
                     "-e", "POSIX path of (choose folder with prompt \"Choose the model's folder\" default location (POSIX file \"" + esc + "\"))");
             if (r.code() != 0) return r.err().contains("-128") || r.err().toLowerCase(Locale.ROOT).contains("cancel")
-                    ? Resp.ok(U.obj(AiKeys.CANCELLED, true)) : Resp.err(500, "The folder window didn't open: " + r.err());
+                    ? Response.ok(Util.obj(AiKeys.CANCELLED, true)) : Response.err(500, "The folder window didn't open: " + r.err());
             Path chosen = Path.of(new String(r.out()).strip()).normalize();
             Path models = modelsDir().normalize();
             String folder = chosen.startsWith(models) && !chosen.equals(models) ? models.relativize(chosen).toString() : chosen.toString();
-            return Resp.ok(U.obj(Keys.FOLDER, folder, AiKeys.FOLDER_PATH, chosen.toString(), AiKeys.HAS_MANIFEST, Files.isRegularFile(chosen.resolve("pixel-host.json"))));
+            return Response.ok(Util.obj(Keys.FOLDER, folder, AiKeys.FOLDER_PATH, chosen.toString(), AiKeys.HAS_MANIFEST, Files.isRegularFile(chosen.resolve("pixel-host.json"))));
         } finally {
             PICKING.set(false);
         }

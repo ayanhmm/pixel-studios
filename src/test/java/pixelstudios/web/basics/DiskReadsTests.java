@@ -2,10 +2,10 @@ package pixelstudios.web.basics;
 
 import testsupport.helpers.Api;
 import testsupport.helpers.Check;
-import testsupport.helpers.Ctx;
-import testsupport.helpers.Env;
-import testsupport.helpers.J;
-import testsupport.helpers.Proc;
+import testsupport.helpers.TestContext;
+import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.JsonValue;
+import testsupport.helpers.Programs;
 import testsupport.helpers.Text;
 
 import java.nio.file.Path;
@@ -25,18 +25,18 @@ final class DiskReadsTests {
      * The studio keeps its data in memory, so the requests the page makes all the time read next to nothing from disk.
      * src/test/resources/read-counts.json says how many files each of them reads; none may read more.
      */
-    static void diskReads(Ctx ctx) {
-        int port = Proc.freePort();
+    static void diskReads(TestContext ctx) {
+        int port = Programs.freePort();
         if (callOn(port, "GET", "/api/state", null).status() != 0) Check.fail("port " + port + " is busy");
         Path data = ctx.tmp().resolve("reads-data");
         Map<String, String> env = ExamplesKeptTests.env(ctx, data, port);
         env.put("PIXEL_STUDIOS_COUNT_READS", "1");
-        J allowed = Text.json(Env.ROOT.resolve("src/test/resources/read-counts.json"));
+        JsonValue allowed = Text.json(TestEnvironment.ROOT.resolve("src/test/resources/read-counts.json"));
         ExamplesKeptTests.withServer(ctx.tmp().resolve("reads-server.log"), env, port, "a studio that counts its reads", () -> {
             String project = callOn(port, "GET", "/api/state", null).json().get("projects").strs("id").get(0);
             String video = "";
             for (int i = 1; i <= 3; i++) {
-                Api.Other made = callOn(port, "POST", "/api/reels", J.obj("project_id", project, "title", "Reads " + i));
+                Api.Other made = callOn(port, "POST", "/api/reels", JsonValue.obj("project_id", project, "title", "Reads " + i));
                 eq(made.status(), 200, made.text());
                 video = made.json().str("id");
             }

@@ -7,8 +7,8 @@ import pixelstudios.addons.covermaker.service.VideoCoverDocument;
 import pixelstudios.addons.covermaker.validation.CoverValidator;
 import pixelstudios.addons.covermaker.web.CoverTemplateRoutes;
 import pixelstudios.addons.AddOns;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -36,7 +36,7 @@ public final class CoverMakerAddOn implements AddOns.Server {
 
     @Override public void start() { templates.load(); }
 
-    @Override public Resp route(Req q) { return routes.route(q); }
+    @Override public Response route(Request q) { return routes.route(q); }
 
     @Override public String videoFieldError(String field, Object v) { return CoverValidator.fieldError(field, v); }
     @Override public java.util.Set<String> videoFields() { return java.util.Set.of("cover", "covers"); }

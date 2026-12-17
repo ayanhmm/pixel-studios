@@ -8,7 +8,7 @@ import pixelstudios.store.Store;
 import pixelstudios.templates.TemplateNeeds;
 import pixelstudios.templates.Templates;
 import pixelstudios.voices.VoiceMore;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -36,18 +36,18 @@ final class ImportSoundSteps {
                     // its template's own elements count too: the file's, else the scene's own, else the video's (as the
                     // server checks it; code review 2026-12-02 #20f: an existing scene's own template was skipped)
                     Object tref = s.get(Keys.TEMPLATE) != null ? TemplateNeeds.resolve(s.get(Keys.TEMPLATE))
-                            : target != null && U.truthy(target, Keys.TEMPLATE) ? U.str(target, Keys.TEMPLATE) : Records.effective(imp.project, imp.view).get(Keys.TEMPLATE);
-                    List<Map<String, Object>> tplEls = U.maps(U.map(Templates.rawTemplate(String.valueOf(tref))).get(Keys.ELEMENTS));
-                    for (Map<String, Object> e : U.maps(els)) {
+                            : target != null && Util.truthy(target, Keys.TEMPLATE) ? Util.str(target, Keys.TEMPLATE) : Records.effective(imp.project, imp.view).get(Keys.TEMPLATE);
+                    List<Map<String, Object>> tplEls = Util.maps(Util.map(Templates.rawTemplate(String.valueOf(tref))).get(Keys.ELEMENTS));
+                    for (Map<String, Object> e : Util.maps(els)) {
                         i++;
                         if (TemplateElements.ownElement(imp.view, imp.project, e) || TemplateElements.sameEl(imp.elsToAdd, e) || TemplateElements.sameEl(imp.elsAdded, e) || TemplateElements.sameEl(tplEls, e)) { kept.add(e); continue; }
-                        String blk = U.str(Templates.block(U.str(e, Keys.ELEMENT)), Keys.NAME), pic = U.truthy(e, Keys.IMAGE) ? U.str(Store.IMAGES.get(U.str(e, Keys.IMAGE)), Keys.NAME) : "no picture";
+                        String blk = Util.str(Templates.block(Util.str(e, Keys.ELEMENT)), Keys.NAME), pic = Util.truthy(e, Keys.IMAGE) ? Util.str(Store.IMAGES.get(Util.str(e, Keys.IMAGE)), Keys.NAME) : "no picture";
                         if (imp.issue(where + ".elements[" + (i - 1) + "].own", label + " → elements → " + blk, "“" + blk + " · " + pic + "” isn't one of this video's or its project's ready elements (Components → Elements): a scene only shows those.", "add",
                                 "add", "Add it to this video's Components → Elements", "skip", "Leave it out of this scene").equals("add")) {
                             Map<String, Object> ready = new LinkedHashMap<>(e);
                             ready.remove(Keys.CARRY);
-                            String nm = blk + (U.truthy(e, Keys.IMAGE) ? " · " + pic : "");
-                            ready.put(Keys.NAME, nm.length() > 80 ? U.head(nm, 80) : nm);
+                            String nm = blk + (Util.truthy(e, Keys.IMAGE) ? " · " + pic : "");
+                            ready.put(Keys.NAME, nm.length() > 80 ? Util.head(nm, 80) : nm);
                             imp.elsToAdd.add(ready);
                             kept.add(e);
                         }
@@ -59,13 +59,13 @@ final class ImportSoundSteps {
         if (s.get(Keys.VOICE_MORE) instanceof List<?> vm) {   // (2026-12-08) its voice pieces after the first, their audio by name or id
             List<Object> l = new ArrayList<>();
             int k = 0;
-            for (Map<String, Object> x : U.maps(vm)) {
-                String id = ImportFileSteps.audio(imp, U.str(x, Keys.AUDIO), where + ".voice_more[" + k + "].audio", label + " → voice_more → " + U.str(x, Keys.AUDIO), "voice");
+            for (Map<String, Object> x : Util.maps(vm)) {
+                String id = ImportFileSteps.audio(imp, Util.str(x, Keys.AUDIO), where + ".voice_more[" + k + "].audio", label + " → voice_more → " + Util.str(x, Keys.AUDIO), "voice");
                 k++;
                 if (id == null) continue;
                 Map<String, Object> o = new LinkedHashMap<>(x); o.put(Keys.AUDIO, id);
                 Map<String, Object> au = Store.AUDIO.get(id);
-                if (au != null && U.num(au, Keys.DURATION) > 0) o.put(Keys.DURATION, U.round3(U.num(au, Keys.DURATION)));
+                if (au != null && Util.num(au, Keys.DURATION) > 0) o.put(Keys.DURATION, Util.round3(Util.num(au, Keys.DURATION)));
                 l.add(o);
             }
             String bad = VoiceMore.error(l, true);
@@ -76,8 +76,8 @@ final class ImportSoundSteps {
         if (!(s.get(Keys.SFX) instanceof List)) { imp.note(where + ".sfx", label + " → sfx", "sfx must be a list of {audio, when, offset?, volume?}: left out."); return; }
         List<Object> l = new ArrayList<>();
         int k = 0;
-        for (Map<String, Object> x : U.maps(s.get(Keys.SFX))) {
-            String id = ImportFileSteps.audio(imp, U.str(x, Keys.AUDIO), where + ".sfx[" + k + "].audio", label + " → sfx → " + U.str(x, Keys.AUDIO), "effect");
+        for (Map<String, Object> x : Util.maps(s.get(Keys.SFX))) {
+            String id = ImportFileSteps.audio(imp, Util.str(x, Keys.AUDIO), where + ".sfx[" + k + "].audio", label + " → sfx → " + Util.str(x, Keys.AUDIO), "effect");
             k++;
             if (id == null) continue;
             Map<String, Object> o = new LinkedHashMap<>(x); o.put(Keys.AUDIO, id); l.add(o);
@@ -92,10 +92,10 @@ final class ImportSoundSteps {
         String vp = s.get(Keys.VOICE_PICK) == null ? "" : String.valueOf(s.get(Keys.VOICE_PICK)).strip();
         if (vp.isEmpty() || vp.equals("same")) { b.put(Keys.VOICE_PICK, vp); return; }
         // the video's own voices, then the project's (the one being read: a project import's isn't in the studio yet)
-        List<Map<String, Object>> docVoices = ImportVideoSteps.docVoices(imp) != null ? U.maps(ImportVideoSteps.docVoices(imp)) : U.maps(imp.reel.get(Keys.VOICES));
-        Map<String, Object> v = java.util.stream.Stream.concat(docVoices.stream(), U.maps(imp.project.get(Keys.VOICES)).stream()).filter(x -> U.str(x, Keys.ID).equals(vp) || U.str(x, Keys.NAME).equalsIgnoreCase(vp)).findFirst().orElse(null);
+        List<Map<String, Object>> docVoices = ImportVideoSteps.docVoices(imp) != null ? Util.maps(ImportVideoSteps.docVoices(imp)) : Util.maps(imp.reel.get(Keys.VOICES));
+        Map<String, Object> v = java.util.stream.Stream.concat(docVoices.stream(), Util.maps(imp.project.get(Keys.VOICES)).stream()).filter(x -> Util.str(x, Keys.ID).equals(vp) || Util.str(x, Keys.NAME).equalsIgnoreCase(vp)).findFirst().orElse(null);
         if (v == null) imp.note(where + ".voice_pick", label + " → voice_pick", "Neither the video nor its project has a voice called “" + vp + "” (the video's Setup → Voice, or the project's page → Default settings → Voice): it speaks with the default voice.");
-        else if (U.truthy(v, Keys.ID)) b.put(Keys.VOICE_PICK, U.str(v, Keys.ID));
+        else if (Util.truthy(v, Keys.ID)) b.put(Keys.VOICE_PICK, Util.str(v, Keys.ID));
     }
 
     /** A picture a scene uses that isn't one of the video's or project's images yet: added to the video's. */
@@ -116,16 +116,16 @@ final class ImportSoundSteps {
         for (String v : new ArrayList<>(imp.vidsToAdd)) {
             imp.vidsToAdd.remove(v); imp.vidsAdded.add(v);
             imp.summary.merge(ImportKeys.VIDEOS_ADDED, 1L, (a, b) -> ((Number) a).longValue() + 1);
-            String nm = U.str(Store.VIDEOS.get(v), Keys.NAME);
-            if (imp.apply) imp.call("POST", U.obj(Keys.VIDEO, v, Keys.NAME, nm.isEmpty() ? "Video" : nm.length() > 60 ? U.head(nm, 60) : nm), "reels", imp.rid, "videos");
+            String nm = Util.str(Store.VIDEOS.get(v), Keys.NAME);
+            if (imp.apply) imp.call("POST", Util.obj(Keys.VIDEO, v, Keys.NAME, nm.isEmpty() ? "Video" : nm.length() > 60 ? Util.head(nm, 60) : nm), "reels", imp.rid, "videos");
         }
         if (imp.elsToAdd.isEmpty()) return;
         imp.summary.merge(ImportKeys.ELEMENTS_ADDED, (long) imp.elsToAdd.size(), (a, b) -> ((Number) a).longValue() + ((Number) b).longValue());
         if (imp.apply) {
             Map<String, Object> now = Store.REELS.getOrDefault(imp.rid, imp.reel);
-            List<Object> all = new ArrayList<>(U.list(now.get(Keys.ELEMENTS)));
+            List<Object> all = new ArrayList<>(Util.list(now.get(Keys.ELEMENTS)));
             all.addAll(imp.elsToAdd);
-            imp.call("POST", U.obj(Keys.ELEMENTS, all), "reels", imp.rid);
+            imp.call("POST", Util.obj(Keys.ELEMENTS, all), "reels", imp.rid);
         }
         imp.elsAdded.addAll(imp.elsToAdd); imp.elsToAdd.clear();
     }

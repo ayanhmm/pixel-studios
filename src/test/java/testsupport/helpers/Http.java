@@ -27,9 +27,9 @@ public final class Http {
             return l == null || l.isEmpty() ? "" : l.get(0);
         }
         /** The answer as JSON. */
-        public J json() {
+        public JsonValue json() {
             try {
-                return J.parse(text());
+                return JsonValue.parse(text());
             } catch (IllegalArgumentException e) {
                 throw new AssertionError(status + ", not JSON: " + (text().length() > 300 ? text().substring(0, 300) : text()));
             }
@@ -49,15 +49,15 @@ public final class Http {
         Map<String, String> h = new LinkedHashMap<>(headers);
         byte[] data = null;
         if (body != null) {
-            data = J.of(body).toString().getBytes(StandardCharsets.UTF_8);
+            data = JsonValue.of(body).toString().getBytes(StandardCharsets.UTF_8);
             h.putIfAbsent("Content-Type", "application/json");
         }
-        return send(Env.B + path, method, data, h, 120);
+        return send(TestEnvironment.B + path, method, data, h, 120);
     }
 
     /** A call with these bytes as the body. */
     public static Res raw(String method, String path, byte[] data, Map<String, String> headers) {
-        return send(Env.B + path, method, data, headers, 120);
+        return send(TestEnvironment.B + path, method, data, headers, 120);
     }
 
     /** Upload a file, naming it as the page does. */

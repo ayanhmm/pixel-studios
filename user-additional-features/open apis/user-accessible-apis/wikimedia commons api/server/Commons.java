@@ -2,11 +2,11 @@ package pixelstudios.addons.openapis.commons;
 
 import pixelstudios.addons.openapis.api.OpenApiKeys;
 import pixelstudios.util.Keys;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import pixelstudios.catalog.Transparency;
 import pixelstudios.util.Json;
 import pixelstudios.util.Net;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -46,7 +46,7 @@ public final class Commons {
     /** A file whose name says it's a logo (Commons doesn't always mark trademarks). */
     static boolean logo(String title) { return title.toLowerCase(Locale.ROOT).matches(".*\\blogos?\\b.*"); }
 
-    static String val(Map<String, Object> meta, String k) { return U.str(U.map(meta.get(k)), Keys.VALUE).strip(); }
+    static String val(Map<String, Object> meta, String k) { return Util.str(Util.map(meta.get(k)), Keys.VALUE).strip(); }
 
     /** HTML from Commons (an author's name with a link) as plain text. */
     static String text(String html) {
@@ -55,26 +55,26 @@ public final class Commons {
 
     /** One file as the page sees it, or null when its licence isn't offered. */
     public static Map<String, Object> out(Map<String, Object> page) {
-        List<Map<String, Object>> infos = U.maps(page.get(page.containsKey(OpenApiKeys.VIDEOINFO) ? "videoinfo" : "imageinfo"));
+        List<Map<String, Object>> infos = Util.maps(page.get(page.containsKey(OpenApiKeys.VIDEOINFO) ? "videoinfo" : "imageinfo"));
         if (infos.isEmpty()) return null;
-        Map<String, Object> ii = infos.get(0), meta = U.map(ii.get(OpenApiKeys.EXTMETADATA));
+        Map<String, Object> ii = infos.get(0), meta = Util.map(ii.get(OpenApiKeys.EXTMETADATA));
         String lic = licence(meta);
         if (lic.isEmpty()) return null;
-        String title = U.str(page, Keys.TITLE), name = val(meta, "ObjectName").isEmpty() ? title.replaceFirst("^File:", "").replaceFirst("\\.[A-Za-z0-9]+$", "") : text(val(meta, "ObjectName"));
+        String title = Util.str(page, Keys.TITLE), name = val(meta, "ObjectName").isEmpty() ? title.replaceFirst("^File:", "").replaceFirst("\\.[A-Za-z0-9]+$", "") : text(val(meta, "ObjectName"));
         String author = text(val(meta, "Artist")), short_ = val(meta, "LicenseShortName");
-        String credit = "“" + name + "”" + (author.isEmpty() ? "" : " by " + author) + ", " + (short_.isEmpty() ? lic.toUpperCase(Locale.ROOT) : short_) + ", via Wikimedia Commons" + (U.str(ii, OpenApiKeys.DESCRIPTIONURL).isEmpty() ? "" : " (" + U.str(ii, OpenApiKeys.DESCRIPTIONURL) + ")");
-        Map<String, Object> o = U.obj(Keys.TITLE, title, Keys.NAME, U.head(name, 80), Keys.MIME, U.str(ii, Keys.MIME), Keys.WIDTH, U.number(ii.get(Keys.WIDTH)), Keys.HEIGHT, U.number(ii.get(Keys.HEIGHT)), Keys.SIZE, U.number(ii.get(Keys.SIZE)),
-                Keys.URL, U.str(ii, Keys.URL), Keys.THUMB, U.str(ii, OpenApiKeys.THUMBURL).isEmpty() ? U.str(ii, Keys.URL) : U.str(ii, OpenApiKeys.THUMBURL), OpenApiKeys.LANDING, U.webUrl(ii.get(OpenApiKeys.DESCRIPTIONURL)),
-                OpenApiKeys.LICENSE, lic, OpenApiKeys.LICENSE_NAME, short_, OpenApiKeys.LICENSE_URL, U.webUrl(val(meta, "LicenseUrl")), OpenApiKeys.CREATOR, author.length() > 200 ? author.substring(0, 200) : author, Keys.CREDIT, credit,
+        String credit = "“" + name + "”" + (author.isEmpty() ? "" : " by " + author) + ", " + (short_.isEmpty() ? lic.toUpperCase(Locale.ROOT) : short_) + ", via Wikimedia Commons" + (Util.str(ii, OpenApiKeys.DESCRIPTIONURL).isEmpty() ? "" : " (" + Util.str(ii, OpenApiKeys.DESCRIPTIONURL) + ")");
+        Map<String, Object> o = Util.obj(Keys.TITLE, title, Keys.NAME, Util.head(name, 80), Keys.MIME, Util.str(ii, Keys.MIME), Keys.WIDTH, Util.number(ii.get(Keys.WIDTH)), Keys.HEIGHT, Util.number(ii.get(Keys.HEIGHT)), Keys.SIZE, Util.number(ii.get(Keys.SIZE)),
+                Keys.URL, Util.str(ii, Keys.URL), Keys.THUMB, Util.str(ii, OpenApiKeys.THUMBURL).isEmpty() ? Util.str(ii, Keys.URL) : Util.str(ii, OpenApiKeys.THUMBURL), OpenApiKeys.LANDING, Util.webUrl(ii.get(OpenApiKeys.DESCRIPTIONURL)),
+                OpenApiKeys.LICENSE, lic, OpenApiKeys.LICENSE_NAME, short_, OpenApiKeys.LICENSE_URL, Util.webUrl(val(meta, "LicenseUrl")), OpenApiKeys.CREATOR, author.length() > 200 ? author.substring(0, 200) : author, Keys.CREDIT, credit,
                 Keys.CATEGORIES, java.util.Arrays.stream(val(meta, "Categories").split("\\|")).map(String::strip).filter(c -> !c.isEmpty()).limit(8).toList(),
-                Keys.DESCRIPTION, U.cut(text(val(meta, "ImageDescription")), 300),
+                Keys.DESCRIPTION, Util.cut(text(val(meta, "ImageDescription")), 300),
                 OpenApiKeys.SAFE, !lic.equals("by-sa") && !logo(title), Keys.WARNING, (lic.equals("by-sa") ? "Share-alike: what you make with it may have to carry the same licence. Credit the author. " : "")
                         + (logo(title) ? "Looks like a logo: a brand's logo can be a trademark even when the file itself is free. Use it only if it's yours or allowed." : "").strip());
         if (page.containsKey(OpenApiKeys.VIDEOINFO)) {   // a video: how long, and the qualities it can be saved at (its own size and Commons' ready-made copies)
             o.put(Keys.DURATION, ii.get(Keys.DURATION));
             java.util.TreeSet<Long> q = new java.util.TreeSet<>();
-            long own = (long) Math.min(U.num(ii, Keys.WIDTH), U.num(ii, Keys.HEIGHT));
-            for (Map<String, Object> d : U.maps(ii.get(OpenApiKeys.DERIVATIVES))) q.add((long) Math.min(U.num(d, Keys.WIDTH), U.num(d, Keys.HEIGHT)));
+            long own = (long) Math.min(Util.num(ii, Keys.WIDTH), Util.num(ii, Keys.HEIGHT));
+            for (Map<String, Object> d : Util.maps(ii.get(OpenApiKeys.DERIVATIVES))) q.add((long) Math.min(Util.num(d, Keys.WIDTH), Util.num(d, Keys.HEIGHT)));
             if (own > 0) q.add(own);
             o.put(OpenApiKeys.SHORT_SIDE, own);
             o.put(OpenApiKeys.SIZES, new ArrayList<>(q));
@@ -126,17 +126,17 @@ public final class Commons {
         if (r.status() != 200) throw new Net.PubError("Wikimedia Commons answered " + r.status() + ".");
         Object v = Json.parse(new String(r.body(), StandardCharsets.UTF_8));
         if (!(v instanceof Map<?, ?> m)) throw new Net.PubError("Wikimedia Commons sent something unexpected.");
-        return U.map(m);
+        return Util.map(m);
     }
 
     public static String query(String extra) {
         return api() + "?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=url%7Cmime%7Csize%7Cextmetadata&iiurlwidth=320&iiextmetadatafilter=" + Net.enc(META) + extra;
     }
 
-    public static Resp search(Map<String, String> q) {
+    public static Response search(Map<String, String> q) {
         String words = q.getOrDefault(Keys.Q, "").strip();
-        if (words.isEmpty() || words.length() > 200) return Resp.err(400, "Type what to search for.");
-        if (api().isEmpty()) return Resp.err(400, "commonsApi isn't set in the Wikimedia Commons add-on's addresses.json.");
+        if (words.isEmpty() || words.length() > 200) return Response.err(400, "Type what to search for.");
+        if (api().isEmpty()) return Response.err(400, "commonsApi isn't set in the Wikimedia Commons add-on's addresses.json.");
         String type = List.of("svg", "photo", "png", "any", "video").contains(q.getOrDefault(Keys.TYPE, "")) ? q.get(Keys.TYPE) : "svg";
         String shape = List.of("tall", "wide", "square").contains(q.getOrDefault(Keys.SHAPE, "")) ? q.get(Keys.SHAPE) : "any";
         // which licences: free (CC0, public domain, CC BY; the default), nocredit (CC0 and public domain), one of cc0 | pd |
@@ -152,7 +152,7 @@ public final class Commons {
         try { offset = Math.max(0, Math.min(5000, Integer.parseInt(q.getOrDefault(Keys.OFFSET, "0")))); } catch (NumberFormatException ignored) { /* 0 */ }
         boolean deep = "1".equals(q.get(OpenApiKeys.DEEP));
         String narrow = filters(q, deep), note = "";
-        if (narrow.startsWith("!")) return Resp.err(400, narrow.substring(1));
+        if (narrow.startsWith("!")) return Response.err(400, narrow.substring(1));
         try {
             Map<String, Object> d;
             try {
@@ -164,31 +164,31 @@ public final class Commons {
                 note = "That category has too many sub-categories to search them all, so only the category itself was searched.";
                 d = getJson((video ? videoQuery("") : query("")) + "&generator=search&gsrnamespace=6&gsrlimit=40&gsroffset=" + offset + "&gsrsearch=" + Net.enc(words + mime + narrow));
             }
-            List<Map<String, Object>> pages = new ArrayList<>(U.maps(U.map(d.get(Keys.QUERY)).get(OpenApiKeys.PAGES)));
-            pages.sort((a, b) -> Double.compare(U.num(a, Keys.INDEX), U.num(b, Keys.INDEX)));   // in Commons' order of relevance
+            List<Map<String, Object>> pages = new ArrayList<>(Util.maps(Util.map(d.get(Keys.QUERY)).get(OpenApiKeys.PAGES)));
+            pages.sort((a, b) -> Double.compare(Util.num(a, Keys.INDEX), Util.num(b, Keys.INDEX)));   // in Commons' order of relevance
             List<Object> res = new ArrayList<>();
             int hidden = 0;
             for (Map<String, Object> p : pages) {
                 Map<String, Object> o = out(p);
-                if (o == null || !allowed.contains(U.str(o, OpenApiKeys.LICENSE)) || (!logos && logo(U.str(o, Keys.TITLE)))) { hidden++; continue; }
-                double w = U.num(o, Keys.WIDTH), h = U.num(o, Keys.HEIGHT), r = h > 0 ? w / h : 1;
+                if (o == null || !allowed.contains(Util.str(o, OpenApiKeys.LICENSE)) || (!logos && logo(Util.str(o, Keys.TITLE)))) { hidden++; continue; }
+                double w = Util.num(o, Keys.WIDTH), h = Util.num(o, Keys.HEIGHT), r = h > 0 ? w / h : 1;
                 if ((shape.equals("tall") && r > 0.8) || (shape.equals("wide") && r < 1.25) || (shape.equals("square") && (r < 0.8 || r > 1.25))) { hidden++; continue; }
                 res.add(o);
             }
             // no background (for props): marked from the file type and the checks kept; transparent=1 looks at the rest and keeps only those
             boolean bare = !video && "1".equals(q.get(Keys.TRANSPARENT));
-            if (!video) Transparency.mark(res, (x) -> new Transparency.Item("commons:" + U.str(x, Keys.TITLE), U.str(x, Keys.MIME), U.str(x, Keys.THUMB), U.str(x, Keys.URL)), bare);
+            if (!video) Transparency.mark(res, (x) -> new Transparency.Item("commons:" + Util.str(x, Keys.TITLE), Util.str(x, Keys.MIME), Util.str(x, Keys.THUMB), Util.str(x, Keys.URL)), bare);
             if (bare) {
                 int before = res.size();
-                res.removeIf((o) -> !Boolean.TRUE.equals(U.map(o).get(Keys.TRANSPARENT)));
+                res.removeIf((o) -> !Boolean.TRUE.equals(Util.map(o).get(Keys.TRANSPARENT)));
                 hidden += before - res.size();
                 if (before > res.size()) note = (note.isEmpty() ? "" : note + " ") + (before - res.size()) + " with a background (or that couldn't be checked) left out.";
             }
-            Object next = U.map(d.get(OpenApiKeys.CONTINUE)).get(OpenApiKeys.GSROFFSET);
-            return Resp.ok(U.obj(Keys.RESULTS, res, Keys.HIDDEN, (long) hidden, Keys.OFFSET, (long) offset, OpenApiKeys.NEXT, next instanceof Number n ? n.longValue() : null,
+            Object next = Util.map(d.get(OpenApiKeys.CONTINUE)).get(OpenApiKeys.GSROFFSET);
+            return Response.ok(Util.obj(Keys.RESULTS, res, Keys.HIDDEN, (long) hidden, Keys.OFFSET, (long) offset, OpenApiKeys.NEXT, next instanceof Number n ? n.longValue() : null,
                     OpenApiKeys.SEARCHED, (words + mime + narrow).strip(), Keys.NOTE, note));
         } catch (Net.PubError | RuntimeException e) {
-            return Resp.err(502, "Couldn't search Wikimedia Commons: " + e.getMessage());
+            return Response.err(502, "Couldn't search Wikimedia Commons: " + e.getMessage());
         }
     }
 }

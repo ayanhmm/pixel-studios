@@ -2,10 +2,10 @@ package pixelstudios.web.publishing;
 
 import testsupport.helpers.Api;
 import testsupport.helpers.Check;
-import testsupport.helpers.Ctx;
-import testsupport.helpers.Env;
-import testsupport.helpers.J;
-import testsupport.helpers.Proc;
+import testsupport.helpers.TestContext;
+import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.JsonValue;
+import testsupport.helpers.Programs;
 import testsupport.helpers.TempDirs;
 
 import java.io.IOException;
@@ -26,17 +26,17 @@ final class Variants {
 
     /** What to look at while that studio runs: its port, its data folder and its state. */
     interface Look {
-        void at(int port, Path data, J state) throws Exception;
+        void at(int port, Path data, JsonValue state) throws Exception;
     }
 
     /** An answer of another studio: the JSON, or the text when it wasn't an object. */
-    record Answer(int status, J body) {
+    record Answer(int status, JsonValue body) {
         @Override public String toString() { return status + " " + body; }
     }
 
     static Answer call(int port, String method, String path, Object body) {
         Api.Other o = Api.callOn(port, method, path, body);
-        if (o.status() >= 400) return new Answer(o.status(), o.text().startsWith("{") ? J.parse(o.text()) : J.of(o.text()));
+        if (o.status() >= 400) return new Answer(o.status(), o.text().startsWith("{") ? JsonValue.parse(o.text()) : JsonValue.of(o.text()));
         return new Answer(o.status(), o.json());
     }
 
@@ -82,10 +82,10 @@ final class Variants {
      * autopilot, on a copy of the seeded data; look.at(port, data, state) while it runs. The add-ons are copied without
      * their user-data folders: those hold the owner's own files (auto-pilot's chats, its hidden page's Chrome profile).
      */
-    static void publishing(Ctx ctx, String name, List<String> platforms, Path seed, Look look) throws Exception {
+    static void publishing(TestContext ctx, String name, List<String> platforms, Path seed, Look look) throws Exception {
         Path base = ctx.tmp().resolve("publishing-" + name);
         Path addons = base.resolve("addons"), app = base.resolve("app"), data = base.resolve("data");
-        Path real = Env.ROOT.resolve("user-additional-features");
+        Path real = TestEnvironment.ROOT.resolve("user-additional-features");
         copyTree(real.resolve("agent autopilot"), addons.resolve("agent autopilot"), "user-data");
         if (platforms != null) {
             copyTree(real.resolve("publishing"), addons.resolve("publishing"), "user-accessible-dashboards", "user-data");
@@ -98,10 +98,10 @@ final class Variants {
     }
 
     /** The studio built (run.sh) beside the agent autopilot, with or without the watermarks add-on, on this data folder. */
-    static void watermarks(Ctx ctx, String name, boolean there, Path data, Look look) throws Exception {
+    static void watermarks(TestContext ctx, String name, boolean there, Path data, Look look) throws Exception {
         Path base = ctx.tmp().resolve("watermarks-" + name);
         Path addons = base.resolve("addons"), app = base.resolve("app");
-        Path real = Env.ROOT.resolve("user-additional-features");
+        Path real = TestEnvironment.ROOT.resolve("user-additional-features");
         copyTree(real.resolve("agent autopilot"), addons.resolve("agent autopilot"), "user-data");
         if (there) copyTree(real.resolve("watermarks"), addons.resolve("watermarks"), "user-data");
         copyApp(app);
@@ -114,46 +114,46 @@ final class Variants {
     }
 
     private static void copyApp(Path app) {
-        copyTree(Env.ROOT.resolve("src"), app.resolve("src"));
-        copy(Env.ROOT.resolve("run.sh"), app.resolve("run.sh"));
+        copyTree(TestEnvironment.ROOT.resolve("src"), app.resolve("src"));
+        copy(TestEnvironment.ROOT.resolve("run.sh"), app.resolve("run.sh"));
     }
 
     /** Build the studio in base/app, start it with base/addons on this data, look, stop it, drop the built app. */
-    private static void run(Ctx ctx, Path base, Path data, String starting, Map<String, String> more, Look look) throws Exception {
+    private static void run(TestContext ctx, Path base, Path data, String starting, Map<String, String> more, Look look) throws Exception {
         Path app = base.resolve("app");
-        int port = Proc.freePort();
+        int port = Programs.freePort();
         if (Api.callOn(port, "GET", "/api/state", null).status() != 0) throw new AssertionError("port " + port + " is busy");
         Map<String, String> env = new LinkedHashMap<>();
         env.put("PIXEL_STUDIOS_CLASSES", app.resolve("build/classes").toString());
         env.put("PIXEL_STUDIOS_ADDONS", base.resolve("addons").toString());
-        env.put("PIXEL_STUDIOS_APP", Env.ROOT.toString());
+        env.put("PIXEL_STUDIOS_APP", TestEnvironment.ROOT.toString());
         env.put("PIXEL_STUDIOS_DATA", data.toString());
         env.put("PIXEL_STUDIOS_PORT", String.valueOf(port));
         env.put("PIXEL_STUDIOS_CONFIGS", ctx.tmp().resolve("configs").toString());
         env.putAll(more);
-        ProcessBuilder build = Proc.builder(app.resolve("run.sh"), "--build-only");
+        ProcessBuilder build = Programs.builder(app.resolve("run.sh"), "--build-only");
         build.environment().putAll(env);
-        Proc.Out built = Proc.run(build, 300);
+        Programs.Out built = Programs.run(build, 300);
         Check.check(built.code() == 0, "the build failed", built.all());
-        Process server = Proc.start(base.resolve("server.log"), env, "java", "-cp", app.resolve("build/classes"), "pixelstudios.app.Main");
+        Process server = Programs.start(base.resolve("server.log"), env, "java", "-cp", app.resolve("build/classes"), "pixelstudios.app.Main");
         try {
             Api.waitFor(() -> Api.callOn(port, "GET", "/api/state", null).status() == 200 || !server.isAlive(), starting, 120);
             look.at(port, data, Api.callOn(port, "GET", "/api/state", null).json());
         } finally {
-            Proc.kill(server);
+            Programs.kill(server);
         }
         TempDirs.remove(app);
     }
 
     /** A page as headless Chrome draws it (its DOM), or null without Google Chrome. */
     static String pageText(int port, String path) {
-        if (!Env.chromeThere()) {
-            Env.skip("pages drawn in Chrome (Google Chrome isn't installed)");
+        if (!TestEnvironment.chromeThere()) {
+            TestEnvironment.skip("pages drawn in Chrome (Google Chrome isn't installed)");
             return null;
         }
         Path prof = TempDirs.make("pixelstudios-chrome-");
         try {
-            return Proc.run(Proc.builder(Env.CHROME, "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+            return Programs.run(Programs.builder(TestEnvironment.CHROME, "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
                     "--user-data-dir=" + prof, "--virtual-time-budget=8000", "--dump-dom", "http://127.0.0.1:" + port + path), 120).stdout();
         } finally {
             TempDirs.remove(prof);

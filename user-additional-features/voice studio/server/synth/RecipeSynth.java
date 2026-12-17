@@ -3,7 +3,7 @@ package pixelstudios.addons.voicestudio.synth;
 import pixelstudios.addons.voicestudio.api.VoiceStudioKeys;
 import pixelstudios.addons.voicestudio.dao.StudioFiles;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -27,7 +27,7 @@ public final class RecipeSynth {
         String src = String.valueOf(l.get(Keys.SOURCE));
         double start = dbl(l, "start"), dur = l.get(VoiceStudioKeys.DUR) != null ? dbl(l, "dur") : lengthSec - start;
         dur = Math.max(0.01, Math.min(dur, lengthSec - start));
-        Map<String, Object> echo = l.get(VoiceStudioKeys.ECHO) == null ? null : U.map(l.get(VoiceStudioKeys.ECHO));
+        Map<String, Object> echo = l.get(VoiceStudioKeys.ECHO) == null ? null : Util.map(l.get(VoiceStudioKeys.ECHO));
         double tail = 0;
         if (echo != null && dbl(echo, "feedback") > 0) tail = Math.min(3, dbl(echo, "delay") * Math.ceil(Math.log(0.01) / Math.log(dbl(echo, "feedback"))));
         int len = (int) Math.round(dur * SR), total = len + (int) Math.round(tail * SR);
@@ -61,7 +61,7 @@ public final class RecipeSynth {
             if (rel > 0) e *= Math.min(1, (dur - t) / rel);
             x[i] = (float) (s * e * gain);
         }
-        if (l.get(VoiceStudioKeys.FILTER) != null) filter(x, len, U.map(l.get(VoiceStudioKeys.FILTER)), dur);
+        if (l.get(VoiceStudioKeys.FILTER) != null) filter(x, len, Util.map(l.get(VoiceStudioKeys.FILTER)), dur);
         if (echo != null && dbl(echo, "feedback") > 0) {
             int d = Math.max(1, (int) Math.round(dbl(echo, "delay") * SR));
             double fb = dbl(echo, "feedback");
@@ -98,10 +98,10 @@ public final class RecipeSynth {
         float[] mix = new float[(int) Math.round(length * SR)];
         int idx = 0;
         for (Object o : (List<?>) r.get(Keys.LAYERS)) {
-            Map<String, Object> l = U.map(o);
+            Map<String, Object> l = Util.map(o);
             float[] x = layer(l, length, new Random(seed * 131 + idx++));
-            int count = l.get(VoiceStudioKeys.REPEAT) == null ? 1 : (int) dbl(U.map(l.get(VoiceStudioKeys.REPEAT)), "count");
-            double every = l.get(VoiceStudioKeys.REPEAT) == null ? 0 : dbl(U.map(l.get(VoiceStudioKeys.REPEAT)), "every");
+            int count = l.get(VoiceStudioKeys.REPEAT) == null ? 1 : (int) dbl(Util.map(l.get(VoiceStudioKeys.REPEAT)), "count");
+            double every = l.get(VoiceStudioKeys.REPEAT) == null ? 0 : dbl(Util.map(l.get(VoiceStudioKeys.REPEAT)), "every");
             for (int k = 0; k < count; k++) {
                 int s0 = (int) Math.round((dbl(l, "start") + k * every) * SR);
                 for (int i = 0; i < x.length && s0 + i < mix.length; i++) mix[s0 + i] += x[i];

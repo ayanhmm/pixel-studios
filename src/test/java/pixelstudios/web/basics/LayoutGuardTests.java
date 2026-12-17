@@ -5,7 +5,7 @@ import pixelstudios.web.basics.layout.SharedState;
 import pixelstudios.web.basics.layout.FeatureData;
 import pixelstudios.web.basics.layout.Sources;
 import pixelstudios.web.basics.layout.Sources.Source;
-import testsupport.helpers.Ctx;
+import testsupport.helpers.TestContext;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,15 +28,15 @@ final class LayoutGuardTests {
     /** What an api package (a package's own interfaces and records) may use of the studio. */
     private static final Set<String> FOR_API = Set.of("util", "http");
 
-    static void layoutGuard(Ctx ctx) throws Exception {
+    static void layoutGuard(TestContext ctx) throws Exception {
         // the guard reads references the way javac would: comments and text don't count, a full name does
         eq(Sources.uses("""
                 package pixelstudios.a;
-                import pixelstudios.util.U;
+                import pixelstudios.util.Util;
                 import static pixelstudios.store.backup.Zip.write;
                 // import pixelstudios.commented.Out;
                 /* pixelstudios.commented.Too */
-                class A { String s = "pixelstudios.quoted.Text"; Object o = pixelstudios.http.Req.class; }
+                class A { String s = "pixelstudios.quoted.Text"; Object o = pixelstudios.http.Request.class; }
                 """).stream().toList(), List.of("http", "store.backup", "util"));
         // …and it sees a feature using another's DAO, and shared state that can be changed
         String asks = "import pixelstudios.store.dao.VideoDao; import pixelstudios.store.dao.UserData;";

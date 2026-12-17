@@ -1,9 +1,9 @@
 package pixelstudios.addons.autopilot.validation;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
-import pixelstudios.addons.autopilot.dao.ApData;
+import pixelstudios.addons.autopilot.dao.AutopilotData;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -21,17 +21,17 @@ public final class ProviderValidator {
     public record Fields(String name, String style, String url, String plan, String memory, List<Object> models) {}
 
     public static Fields fields(Map<String, Object> b) {
-        String name = U.str(b, Keys.NAME).strip(), style = U.str(b, Keys.STYLE), url = U.str(b, Keys.URL).strip().replaceAll("/+$", ""), plan = U.str(b, Keys.PLAN);
+        String name = Util.str(b, Keys.NAME).strip(), style = Util.str(b, Keys.STYLE), url = Util.str(b, Keys.URL).strip().replaceAll("/+$", ""), plan = Util.str(b, Keys.PLAN);
         if (name.isEmpty() || name.length() > 60) throw new IllegalArgumentException("Give it a name (up to 60 characters).");
         if (!STYLES.contains(style)) throw new IllegalArgumentException("API style must be openai, anthropic or gemini.");
         if (!PLANS.contains(plan)) plan = "free + paid";
-        Map<String, Object> probe = U.obj(Keys.URL, url);
-        if (!url.matches("https?://[^\\s]+") || (!ApData.loopback(url) && !url.startsWith("https://"))) throw new IllegalArgumentException("The address must start with https:// (http:// only for this Mac).");
-        if (ApData.local(probe)) plan = "local";
-        String memory = U.str(b, AutopilotKeys.MEMORY).isEmpty() ? "none" : U.str(b, AutopilotKeys.MEMORY);
+        Map<String, Object> probe = Util.obj(Keys.URL, url);
+        if (!url.matches("https?://[^\\s]+") || (!AutopilotData.loopback(url) && !url.startsWith("https://"))) throw new IllegalArgumentException("The address must start with https:// (http:// only for this Mac).");
+        if (AutopilotData.local(probe)) plan = "local";
+        String memory = Util.str(b, AutopilotKeys.MEMORY).isEmpty() ? "none" : Util.str(b, AutopilotKeys.MEMORY);
         if (!MEMORY.contains(memory)) throw new IllegalArgumentException("Memory must be none, prefix or explicit.");
         if (memory.equals("explicit") && !style.equals("gemini")) throw new IllegalArgumentException("A saved copy (explicit) is only built for the gemini style.");
-        return new Fields(name, style, url, plan, memory, models(style, U.maps(b.get(Keys.MODELS))));
+        return new Fields(name, style, url, plan, memory, models(style, Util.maps(b.get(Keys.MODELS))));
     }
 
     /** The models to keep: each id once, with its settings. */
@@ -39,17 +39,17 @@ public final class ProviderValidator {
         List<Object> models = new ArrayList<>();
         java.util.Set<String> seen = new java.util.HashSet<>();
         for (Map<String, Object> x : in) {
-            String mid = U.str(x, Keys.ID).strip();
+            String mid = Util.str(x, Keys.ID).strip();
             if (mid.isEmpty() || mid.length() > 200 || !seen.add(mid)) continue;
-            Map<String, Object> mo = U.obj(Keys.ID, mid, Keys.LABEL, U.cut(U.str(x, Keys.LABEL).strip(), 60), AutopilotKeys.VISION, U.truthy(x, AutopilotKeys.VISION), AutopilotKeys.TOOLS, !x.containsKey(AutopilotKeys.TOOLS) || U.truthy(x, AutopilotKeys.TOOLS),
-                    AutopilotKeys.DISABLED, U.truthy(x, AutopilotKeys.DISABLED), AutopilotKeys.PAID, U.truthy(x, AutopilotKeys.PAID));
-            String mem = U.str(x, AutopilotKeys.MEMORY);
+            Map<String, Object> mo = Util.obj(Keys.ID, mid, Keys.LABEL, Util.cut(Util.str(x, Keys.LABEL).strip(), 60), AutopilotKeys.VISION, Util.truthy(x, AutopilotKeys.VISION), AutopilotKeys.TOOLS, !x.containsKey(AutopilotKeys.TOOLS) || Util.truthy(x, AutopilotKeys.TOOLS),
+                    AutopilotKeys.DISABLED, Util.truthy(x, AutopilotKeys.DISABLED), AutopilotKeys.PAID, Util.truthy(x, AutopilotKeys.PAID));
+            String mem = Util.str(x, AutopilotKeys.MEMORY);
             if (!mem.isEmpty()) {   // (2026-12-16) a model's own memory mode; empty = its provider's
                 if (!MEMORY.contains(mem)) throw new IllegalArgumentException("Memory must be none, prefix or explicit.");
                 if (mem.equals("explicit") && !style.equals("gemini")) throw new IllegalArgumentException("A saved copy (explicit) is only built for the gemini style.");
                 mo.put(AutopilotKeys.MEMORY, mem);
             }
-            for (String k : List.of("context", "rpd", "price_in", "price_out")) { double v = U.num(x, k); if (v < 0 || v > 1e9) throw new IllegalArgumentException(k + " must be 0 or more."); if (v > 0) mo.put(k, k.startsWith("price") ? v : (Object) (long) v); }
+            for (String k : List.of("context", "rpd", "price_in", "price_out")) { double v = Util.num(x, k); if (v < 0 || v > 1e9) throw new IllegalArgumentException(k + " must be 0 or more."); if (v > 0) mo.put(k, k.startsWith("price") ? v : (Object) (long) v); }
             models.add(mo);
             if (models.size() >= 1000) break;   // (2026-12-09) FreeLLMAPI lists 326; "Add all" kept only 200
         }
@@ -63,9 +63,9 @@ public final class ProviderValidator {
 
     /** The model a Test asks: the one named, else the provider's first that isn't switched off. Refused without a model, or without a key when one is needed. */
     public static String testModel(Map<String, Object> prov, String model) {
-        if (model.isBlank()) for (Map<String, Object> x : U.maps(prov.get(Keys.MODELS))) if (!U.truthy(x, AutopilotKeys.DISABLED)) { model = U.str(x, Keys.ID); break; }
+        if (model.isBlank()) for (Map<String, Object> x : Util.maps(prov.get(Keys.MODELS))) if (!Util.truthy(x, AutopilotKeys.DISABLED)) { model = Util.str(x, Keys.ID); break; }
         if (model.isBlank()) throw new IllegalArgumentException("Add a model first (Models tab).");
-        if (!ApData.local(prov) && !ApData.hasKey(U.str(prov, Keys.ID))) throw new IllegalArgumentException("Paste its key first.");
+        if (!AutopilotData.local(prov) && !AutopilotData.hasKey(Util.str(prov, Keys.ID))) throw new IllegalArgumentException("Paste its key first.");
         return model;
     }
 }

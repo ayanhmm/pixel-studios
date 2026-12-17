@@ -4,7 +4,7 @@ import pixelstudios.addons.publishing.api.PublishingKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.addons.AddOns;
 import pixelstudios.util.Net;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -40,7 +40,7 @@ public interface Channel extends AddOns.Platform {
 
     @Override default void account(Map<String, Object> account, Map<String, Object> out) {
         out.put(PublishingKeys.CONNECTED, connected(account));
-        out.put(PublishingKeys.CHECKED, U.str(account, PublishingKeys.CHECKED));
+        out.put(PublishingKeys.CHECKED, Util.str(account, PublishingKeys.CHECKED));
         out.put(Keys.PROBLEM, account.get(Keys.PROBLEM));
     }
 }

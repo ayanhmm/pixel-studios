@@ -2,10 +2,10 @@ package addontests.player3d;
 
 import pixelstudios.web.addons.Support;
 import testsupport.helpers.Api;
-import testsupport.helpers.Env;
+import testsupport.helpers.TestEnvironment;
 import testsupport.helpers.Http;
-import testsupport.helpers.J;
-import testsupport.helpers.Proc;
+import testsupport.helpers.JsonValue;
+import testsupport.helpers.Programs;
 import testsupport.helpers.TempDirs;
 import testsupport.helpers.Text;
 
@@ -42,27 +42,27 @@ final class Models3dChecks {
         byte[] ext = "{\"asset\":{\"version\":\"2.0\"},\"buffers\":[{\"uri\":\"model.bin\",\"byteLength\":4}]}".getBytes(StandardCharsets.UTF_8);
         Http.Res d = Support.raw("/api/3d-player/upload", ext, "outside.gltf");
         check(d.status() == 400 && d.error().contains("one .glb"), d);
-        J up = Api.okRaw("/api/3d-player/upload?name=Box%20man", glb);
+        JsonValue up = Api.okRaw("/api/3d-player/upload?name=Box%20man", glb);
         check(up.str("file").startsWith("media/images/models/box-man-") && up.str("file").endsWith(".glb") && up.num("bytes") == glb.toFile().length(), up);
         eq(magic("/user-data/" + up.str("file")), "glTF");   // served, nothing else in that folder
         // a model is a picture: its poster; one more field, model
-        for (J bad : List.of(J.obj("name", "", "file", up.str("file"), "poster", PNG), J.obj("name", "X", "file", "media/images/models/../../../settings.txt", "poster", PNG),
-                J.obj("name", "X", "file", up.str("file"), "poster", "data:image/png;base64,AAAA"), J.obj("name", "X", "file", up.str("file"), "poster", "nope")))
+        for (JsonValue bad : List.of(JsonValue.obj("name", "", "file", up.str("file"), "poster", PNG), JsonValue.obj("name", "X", "file", "media/images/models/../../../settings.txt", "poster", PNG),
+                JsonValue.obj("name", "X", "file", up.str("file"), "poster", "data:image/png;base64,AAAA"), JsonValue.obj("name", "X", "file", up.str("file"), "poster", "nope")))
             check(Support.status("POST", "/api/3d-player/models", bad) == 400, bad);
-        J im = ok("/api/3d-player/models", J.obj("name", "Box man", "file", up.str("file"), "poster", PNG, "meta", J.obj("joints", J.arr("head"), "aspect", 0.6)));
+        JsonValue im = ok("/api/3d-player/models", JsonValue.obj("name", "Box man", "file", up.str("file"), "poster", PNG, "meta", JsonValue.obj("joints", JsonValue.arr("head"), "aspect", 0.6)));
         check(im.str("model").equals(up.str("file")) && im.str("kind").equals("picture") && im.str("url").endsWith(".png") && im.get("tags").contains("3d") && im.get("model_meta").get("aspect").is(0.6), im);
         eq(magic("/" + im.str("url")), "\u0089PNG");
         eq(Api.get("/api/3d-player/models").get("models").strs("id"), List.of(im.str("id")));
         // made again (✎ Edit): the same picture, new files; the old ones are gone
-        J up2 = Api.okRaw("/api/3d-player/upload?name=Box%20man%202", glb);
-        J im2 = ok("/api/3d-player/models", J.obj("id", im.str("id"), "name", "Renamed", "file", up2.str("file"), "poster", PNG, "rename", true));
+        JsonValue up2 = Api.okRaw("/api/3d-player/upload?name=Box%20man%202", glb);
+        JsonValue im2 = ok("/api/3d-player/models", JsonValue.obj("id", im.str("id"), "name", "Renamed", "file", up2.str("file"), "poster", PNG, "rename", true));
         check(im2.str("id").equals(im.str("id")) && im2.str("model").equals(up2.str("file")) && im2.str("name").equals("Renamed") && !im2.str("url").equals(im.str("url")), im2);
         for (String gone : List.of("/user-data/" + up.str("file"), "/" + im.str("url"))) Support.notServed(gone, "still there");
-        check(Support.status("POST", "/api/3d-player/models", J.obj("id", "img-nope", "name", "X", "file", up2.str("file"), "poster", PNG)) == 404);
+        check(Support.status("POST", "/api/3d-player/models", JsonValue.obj("id", "img-nope", "name", "X", "file", up2.str("file"), "poster", PNG)) == 404);
         // (2026-12-03) another view angle: the same .glb with a new poster keeps the model's file, and the angle is kept
-        J turned = ok("/api/3d-player/models", J.obj("id", im.str("id"), "name", "Renamed", "file", up2.str("file"), "poster", PNG,
-                "meta", J.obj("view", J.obj("turn", 35, "tilt", 20, "spin", 8), "aspect", 1.4)));
-        check(turned.str("model").equals(up2.str("file")) && turned.get("model_meta").get("view").is(J.obj("turn", 35, "tilt", 20, "spin", 8)) && !turned.str("url").equals(im2.str("url")), turned);
+        JsonValue turned = ok("/api/3d-player/models", JsonValue.obj("id", im.str("id"), "name", "Renamed", "file", up2.str("file"), "poster", PNG,
+                "meta", JsonValue.obj("view", JsonValue.obj("turn", 35, "tilt", 20, "spin", 8), "aspect", 1.4)));
+        check(turned.str("model").equals(up2.str("file")) && turned.get("model_meta").get("view").is(JsonValue.obj("turn", 35, "tilt", 20, "spin", 8)) && !turned.str("url").equals(im2.str("url")), turned);
         look(turned.str("id"));
         eq(magic("/user-data/" + up2.str("file")), "glTF");
         Set<String> ids = Support.set(state().get("movements"), "id");
@@ -74,13 +74,13 @@ final class Models3dChecks {
     private static void look(String id) {
         check(Support.status("/addons/3d-player/page/look.html") == 200);
         String node = Support.which("node");
-        if (node == null || !Env.chromeThere()) {
-            Env.skip("looking at a model from an angle (no Google Chrome or node)");
+        if (node == null || !TestEnvironment.chromeThere()) {
+            TestEnvironment.skip("looking at a model from an angle (no Google Chrome or node)");
             return;
         }
         Path folder = TempDirs.make("ps-look-");
         Path shot = folder.resolve("look.png");
-        Proc.Out r = runLook(node, id, "front,top,45:-30", shot);
+        Programs.Out r = runLook(node, id, "front,top,45:-30", shot);
         byte[] png = Files.exists(shot) ? Text.bytes(shot) : new byte[0];
         check(r.code() == 0 && png.length > 2000 && new String(Arrays.copyOf(png, 4), StandardCharsets.ISO_8859_1).equals("\u0089PNG"), Support.tail(r.all(), 800));
         r = runLook(node, id, "sideways", shot);
@@ -93,10 +93,10 @@ final class Models3dChecks {
         TempDirs.remove(folder);
     }
 
-    private static Proc.Out runLook(String node, String id, String views, Path shot) {
-        ProcessBuilder b = Proc.builder(node, Env.ROOT.resolve("user-additional-features/3d player/tools/look.mjs"), id, views, shot);
-        b.environment().put("PIXEL_STUDIOS_PORT", String.valueOf(Env.PORT));
-        b.environment().put("PIXEL_STUDIOS_CHROME", Env.CHROME);   // the Chrome the tests found (Linux CI too)
-        return Proc.run(b, 150);
+    private static Programs.Out runLook(String node, String id, String views, Path shot) {
+        ProcessBuilder b = Programs.builder(node, TestEnvironment.ROOT.resolve("user-additional-features/3d player/tools/look.mjs"), id, views, shot);
+        b.environment().put("PIXEL_STUDIOS_PORT", String.valueOf(TestEnvironment.PORT));
+        b.environment().put("PIXEL_STUDIOS_CHROME", TestEnvironment.CHROME);   // the Chrome the tests found (Linux CI too)
+        return Programs.run(b, 150);
     }
 }

@@ -3,21 +3,21 @@ package pixelstudios.addons.autopilot.service;
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.addons.autopilot.api.AutopilotService;
 import pixelstudios.addons.autopilot.api.ToolGroup;
-import pixelstudios.addons.autopilot.chat.ApChat;
-import pixelstudios.addons.autopilot.chat.ApPageJobs;
-import pixelstudios.addons.autopilot.chat.ApPageRunner;
-import pixelstudios.addons.autopilot.dao.ApData;
+import pixelstudios.addons.autopilot.chat.AutopilotChat;
+import pixelstudios.addons.autopilot.chat.AutopilotPageJobs;
+import pixelstudios.addons.autopilot.chat.AutopilotPageRunner;
+import pixelstudios.addons.autopilot.dao.AutopilotData;
 import pixelstudios.addons.autopilot.dao.PresetDao;
 import pixelstudios.config.Provider;
-import pixelstudios.addons.autopilot.llm.ApRouter;
-import pixelstudios.addons.autopilot.llm.ApRouterNotes;
-import pixelstudios.addons.autopilot.tools.ApToolOffering;
-import pixelstudios.addons.autopilot.tools.ApTools;
+import pixelstudios.addons.autopilot.llm.AutopilotRouter;
+import pixelstudios.addons.autopilot.llm.AutopilotRouterNotes;
+import pixelstudios.addons.autopilot.tools.AutopilotToolOffering;
+import pixelstudios.addons.autopilot.tools.AutopilotTools;
 import pixelstudios.addons.autopilot.validation.ProviderValidator;
 import pixelstudios.addons.autopilot.validation.SettingsValidator;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -31,7 +31,7 @@ public final class AutopilotServiceImpl implements AutopilotService {
         List<Object> out = new ArrayList<>();
         for (Provider p : PresetDao.all()) {
             if (!ProviderValidator.STYLES.contains(p.style()) || !p.url().matches("https?://.+")) continue;
-            out.add(U.obj(Keys.ID, U.slug(p.name(), "provider"), Keys.NAME, p.name(), Keys.STYLE, p.style(), Keys.URL, p.url(), Keys.PLAN, ProviderValidator.PLANS.contains(p.plan()) ? p.plan() : "free + paid", AutopilotKeys.KEYS_AT, p.keysAt()));
+            out.add(Util.obj(Keys.ID, Util.slug(p.name(), "provider"), Keys.NAME, p.name(), Keys.STYLE, p.style(), Keys.URL, p.url(), Keys.PLAN, ProviderValidator.PLANS.contains(p.plan()) ? p.plan() : "free + paid", AutopilotKeys.KEYS_AT, p.keysAt()));
         }
         return out;
     }
@@ -39,54 +39,54 @@ public final class AutopilotServiceImpl implements AutopilotService {
     /** A provider as the page sees it: no key, only whether one is saved. */
     static Map<String, Object> providerOut(Map<String, Object> p) {
         Map<String, Object> o = new LinkedHashMap<>(p);
-        o.put(AutopilotKeys.HAS_KEY, ApData.hasKey(U.str(p, Keys.ID)));
-        o.put(AutopilotKeys.KEY_COUNT, ApData.keyCount(U.str(p, Keys.ID)));   // how many, never the keys
-        o.put(Keys.LOCAL, ApData.local(p));
+        o.put(AutopilotKeys.HAS_KEY, AutopilotData.hasKey(Util.str(p, Keys.ID)));
+        o.put(AutopilotKeys.KEY_COUNT, AutopilotData.keyCount(Util.str(p, Keys.ID)));   // how many, never the keys
+        o.put(Keys.LOCAL, AutopilotData.local(p));
         return o;
     }
 
     static Map<String, Object> stateMap() {
-        Map<String, Object> s = ApData.settings();
+        Map<String, Object> s = AutopilotData.settings();
         List<Object> providers = new ArrayList<>();
-        for (Map<String, Object> p : ApData.providers()) providers.add(providerOut(p));
+        for (Map<String, Object> p : AutopilotData.providers()) providers.add(providerOut(p));
         List<Object> tools = new ArrayList<>();
-        for (ApTools.Tool t : ApToolOffering.tools()) tools.add(U.obj(Keys.NAME, t.name(), Keys.GROUP, t.group(), Keys.DESCRIPTION, t.description(), Keys.MODE, ApToolOffering.mode(s, t)));
+        for (AutopilotTools.Tool t : AutopilotToolOffering.tools()) tools.add(Util.obj(Keys.NAME, t.name(), Keys.GROUP, t.group(), Keys.DESCRIPTION, t.description(), Keys.MODE, AutopilotToolOffering.mode(s, t)));
         // (2026-12-09) every group, and whether its folder (user-accessible-functionalities/…) is installed
         List<Object> groups = new ArrayList<>();
-        java.util.Set<String> have = ApToolOffering.installed();
-        for (ToolGroup g : ToolGroup.ALL) groups.add(U.obj(Keys.ID, g.id(), Keys.NAME, g.name(), Keys.DEFAULT, g.mode(), Keys.WHAT, g.what(), AutopilotKeys.INSTALLED, have.contains(g.id()),
-                AutopilotKeys.NEEDS, ApToolOffering.needs(g.id())));   // (2026-12-16) "" or the add-on it works through, which is missing
+        java.util.Set<String> have = AutopilotToolOffering.installed();
+        for (ToolGroup g : ToolGroup.ALL) groups.add(Util.obj(Keys.ID, g.id(), Keys.NAME, g.name(), Keys.DEFAULT, g.mode(), Keys.WHAT, g.what(), AutopilotKeys.INSTALLED, have.contains(g.id()),
+                AutopilotKeys.NEEDS, AutopilotToolOffering.needs(g.id())));   // (2026-12-16) "" or the add-on it works through, which is missing
         List<Object> jobs = new ArrayList<>();
-        ApData.JOB_NAMES.forEach((k, v) -> jobs.add(U.obj(Keys.ID, k, Keys.NAME, v)));
+        AutopilotData.JOB_NAMES.forEach((k, v) -> jobs.add(Util.obj(Keys.ID, k, Keys.NAME, v)));
         List<Object> models = new ArrayList<>();
-        for (ApRouter.Pick p : ApRouter.allPicks()) models.add(U.obj(AutopilotKeys.PM, p.pm(), Keys.LABEL, ApRouter.label(p), AutopilotKeys.PAID, p.paid(), Keys.LOCAL, ApData.local(p.provider()),
-                AutopilotKeys.VISION, U.truthy(p.model(), AutopilotKeys.VISION), AutopilotKeys.TOOLS, !p.model().containsKey(AutopilotKeys.TOOLS) || U.truthy(p.model(), AutopilotKeys.TOOLS), AutopilotKeys.READY, ApData.local(p.provider()) || ApData.hasKey(U.str(p.provider(), Keys.ID))));
-        return U.obj(Keys.SETTINGS, s, AutopilotKeys.PROVIDERS, providers, Keys.PRESETS, presets(), AutopilotKeys.TOOLS, tools, AutopilotKeys.GROUPS, groups, Keys.JOBS, jobs, AutopilotKeys.HIDDEN_PAGE, ApPageRunner.status(), Keys.MODELS, models,
-                AutopilotKeys.CHATS, ApChat.list(), AutopilotKeys.RUNNING, ApChat.running(), AutopilotKeys.PAGE_JOBS, ApPageJobs.waitingJobs(),
-                AutopilotKeys.TODAY, U.obj(AutopilotKeys.TOKENS, ApData.tokensToday(), AutopilotKeys.COST, ApData.spentToday()), Keys.DATA, ApData.dir().toString(), AutopilotKeys.RULES, ApData.rules());
+        for (AutopilotRouter.Pick p : AutopilotRouter.allPicks()) models.add(Util.obj(AutopilotKeys.PM, p.pm(), Keys.LABEL, AutopilotRouter.label(p), AutopilotKeys.PAID, p.paid(), Keys.LOCAL, AutopilotData.local(p.provider()),
+                AutopilotKeys.VISION, Util.truthy(p.model(), AutopilotKeys.VISION), AutopilotKeys.TOOLS, !p.model().containsKey(AutopilotKeys.TOOLS) || Util.truthy(p.model(), AutopilotKeys.TOOLS), AutopilotKeys.READY, AutopilotData.local(p.provider()) || AutopilotData.hasKey(Util.str(p.provider(), Keys.ID))));
+        return Util.obj(Keys.SETTINGS, s, AutopilotKeys.PROVIDERS, providers, Keys.PRESETS, presets(), AutopilotKeys.TOOLS, tools, AutopilotKeys.GROUPS, groups, Keys.JOBS, jobs, AutopilotKeys.HIDDEN_PAGE, AutopilotPageRunner.status(), Keys.MODELS, models,
+                AutopilotKeys.CHATS, AutopilotChat.list(), AutopilotKeys.RUNNING, AutopilotChat.running(), AutopilotKeys.PAGE_JOBS, AutopilotPageJobs.waitingJobs(),
+                AutopilotKeys.TODAY, Util.obj(AutopilotKeys.TOKENS, AutopilotData.tokensToday(), AutopilotKeys.COST, AutopilotData.spentToday()), Keys.DATA, AutopilotData.dir().toString(), AutopilotKeys.RULES, AutopilotData.rules());
     }
 
-    @Override public Resp state() { return Resp.ok(stateMap()); }
+    @Override public Response state() { return Response.ok(stateMap()); }
 
-    @Override public Resp saveSettings(Map<String, Object> body) {
+    @Override public Response saveSettings(Map<String, Object> body) {
         save(body);
         return state();
     }
 
     /** Saving Auto-pilot's settings: nothing is written unless everything given is right. */
     static void save(Map<String, Object> body) {
-        Map<String, Object> s = ApData.read("settings.json");
-        String rules = SettingsValidator.apply(s, body, name -> ApToolOffering.tool(name) != null);
-        if (rules != null) ApData.saveRules(rules);
-        ApData.write("settings.json", s, false);
+        Map<String, Object> s = AutopilotData.read("settings.json");
+        String rules = SettingsValidator.apply(s, body, name -> AutopilotToolOffering.tool(name) != null);
+        if (rules != null) AutopilotData.saveRules(rules);
+        AutopilotData.write("settings.json", s, false);
     }
 
-    @Override public Resp usage() {
-        return Resp.ok(U.obj(AutopilotKeys.TODAY, ApData.usageToday(), AutopilotKeys.OUTLOOK, ApRouterNotes.outlook(), AutopilotKeys.DAYS, U.map(ApData.read("usage.json").get(AutopilotKeys.DAYS)), AutopilotKeys.CURRENCY, U.str(ApData.settings(), AutopilotKeys.CURRENCY)));
+    @Override public Response usage() {
+        return Response.ok(Util.obj(AutopilotKeys.TODAY, AutopilotData.usageToday(), AutopilotKeys.OUTLOOK, AutopilotRouterNotes.outlook(), AutopilotKeys.DAYS, Util.map(AutopilotData.read("usage.json").get(AutopilotKeys.DAYS)), AutopilotKeys.CURRENCY, Util.str(AutopilotData.settings(), AutopilotKeys.CURRENCY)));
     }
 
-    @Override public Resp jobs(boolean runner) {
-        if (runner) ApPageRunner.polled();
-        return Resp.ok(U.obj(Keys.JOBS, ApPageJobs.waitingJobs()));
+    @Override public Response jobs(boolean runner) {
+        if (runner) AutopilotPageRunner.polled();
+        return Response.ok(Util.obj(Keys.JOBS, AutopilotPageJobs.waitingJobs()));
     }
 }

@@ -1,7 +1,7 @@
 package testsupport.runner.map;
 
-import testsupport.helpers.Env;
-import testsupport.helpers.J;
+import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.Text;
 
 import java.io.IOException;
@@ -26,15 +26,15 @@ public final class AppFiles {
     public static List<String> tracked() {
         List<String> out = new ArrayList<>();
         try {
-            Files.walkFileTree(Env.ROOT, new SimpleFileVisitor<>() {
+            Files.walkFileTree(TestEnvironment.ROOT, new SimpleFileVisitor<>() {
                 @Override public FileVisitResult preVisitDirectory(Path d, BasicFileAttributes a) {
-                    return !d.equals(Env.ROOT) && SKIP_DIRS.contains(d.getFileName().toString()) ? FileVisitResult.SKIP_SUBTREE : FileVisitResult.CONTINUE;
+                    return !d.equals(TestEnvironment.ROOT) && SKIP_DIRS.contains(d.getFileName().toString()) ? FileVisitResult.SKIP_SUBTREE : FileVisitResult.CONTINUE;
                 }
                 @Override public FileVisitResult visitFile(Path f, BasicFileAttributes a) {
                     String n = f.getFileName().toString();
                     // .index.json: the drawing desk writes them beside its packs
                     if (Files.isRegularFile(f) && !n.equals(".DS_Store") && !n.endsWith(".pyc") && !n.endsWith(".index.json") && !SKIP_DIRS.contains(n))
-                        out.add(Env.ROOT.relativize(f).toString());
+                        out.add(TestEnvironment.ROOT.relativize(f).toString());
                     return FileVisitResult.CONTINUE;
                 }
             });
@@ -50,18 +50,18 @@ public final class AppFiles {
         return path.endsWith(".java") && (path.startsWith("src/test/") || path.startsWith("user-additional-features/") && path.contains("/test/"));
     }
 
-    public static boolean there(String path) { return Files.isRegularFile(Env.ROOT.resolve(path)); }
+    public static boolean there(String path) { return Files.isRegularFile(TestEnvironment.ROOT.resolve(path)); }
 
-    public static String read(String path) { return new String(Text.bytes(Env.ROOT.resolve(path)), StandardCharsets.UTF_8); }
+    public static String read(String path) { return new String(Text.bytes(TestEnvironment.ROOT.resolve(path)), StandardCharsets.UTF_8); }
 
-    public static String hash(String path) { return JavaMethods.hash(Text.bytes(Env.ROOT.resolve(path))); }
+    public static String hash(String path) { return JavaMethods.hash(Text.bytes(TestEnvironment.ROOT.resolve(path))); }
 
     /** The name without its folders. */
     public static String base(String path) { return path.substring(path.lastIndexOf('/') + 1); }
 
     /** {method key: hash} of a Java file. */
-    public static J methodHashes(String path) {
-        J out = J.obj();
+    public static JsonValue methodHashes(String path) {
+        JsonValue out = JsonValue.obj();
         JavaMethods.of(read(path)).forEach((k, v) -> out.put(k, v.hash()));
         return out;
     }

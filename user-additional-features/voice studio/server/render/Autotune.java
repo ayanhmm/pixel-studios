@@ -3,7 +3,7 @@ package pixelstudios.addons.voicestudio.render;
 import java.util.ArrayList;
 import pixelstudios.addons.voicestudio.dao.StudioFiles;
 import pixelstudios.voices.VoiceEffects;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -32,7 +32,7 @@ public final class Autotune {
     static final int RATE = 16000, WIN = 1024, HOP = 320;
 
     public static Path tune(Path in, String pre, boolean hard, String key, String scale, String name) throws IOException, InterruptedException {
-        Path cut = StudioFiles.dir().resolve("render-" + U.hex(6) + ".wav"), cmds = StudioFiles.dir().resolve("render-" + U.hex(6) + ".txt"), out = StudioFiles.dir().resolve("render-" + U.hex(6) + ".wav");
+        Path cut = StudioFiles.dir().resolve("render-" + Util.hex(6) + ".wav"), cmds = StudioFiles.dir().resolve("render-" + Util.hex(6) + ".txt"), out = StudioFiles.dir().resolve("render-" + Util.hex(6) + ".wav");
         try {
             Ffmpeg.run(List.of("-i", in.toString(), "-af", pre, "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", cut.toString()));
             float[] x = pcm16k(cut);

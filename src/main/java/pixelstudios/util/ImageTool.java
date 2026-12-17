@@ -32,7 +32,7 @@ public final class ImageTool {
     public static int longestSide(Path p) {
         if (SIPS) {
             int best = 0;
-            for (String line : U.run("sips", "-g", "pixelWidth", "-g", "pixelHeight", p.toString()).outText().split("\n")) {
+            for (String line : Util.run("sips", "-g", "pixelWidth", "-g", "pixelHeight", p.toString()).outText().split("\n")) {
                 String t = line.strip();
                 if (t.startsWith("pixelWidth:") || t.startsWith("pixelHeight:")) {
                     try { best = Math.max(best, Integer.parseInt(t.substring(t.indexOf(':') + 1).strip())); } catch (NumberFormatException ignored) { /* skip */ }
@@ -71,7 +71,7 @@ public final class ImageTool {
             if (!png) cmd.addAll(List.of("-s", "formatOptions", "85"));
             if (maxSide > 0) cmd.addAll(List.of("-Z", String.valueOf(maxSide)));
             cmd.addAll(List.of(src.toString(), "--out", out.toString()));
-            return U.run(cmd, null).code() == 0;
+            return Util.run(cmd, null).code() == 0;
         }
         try {
             BufferedImage img = read(src);
@@ -90,7 +90,7 @@ public final class ImageTool {
         if (img != null) return img;
         Path tmp = Files.createTempFile("ps-picture-", ".png");
         try {
-            U.Run r = U.run("ffmpeg", "-v", "error", "-y", "-i", src.toString(), "-frames:v", "1", tmp.toString());
+            Util.Run r = Util.run("ffmpeg", "-v", "error", "-y", "-i", src.toString(), "-frames:v", "1", tmp.toString());
             return r.code() == 0 && Files.size(tmp) > 0 ? ImageIO.read(tmp.toFile()) : null;
         } finally {
             Files.deleteIfExists(tmp);

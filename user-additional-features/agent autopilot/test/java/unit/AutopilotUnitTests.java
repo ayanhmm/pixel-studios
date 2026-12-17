@@ -1,6 +1,6 @@
 package addontests.autopilot.unit;
 
-import pixelstudios.addons.autopilot.dao.ApData;
+import pixelstudios.addons.autopilot.dao.AutopilotData;
 import pixelstudios.config.Config;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -16,7 +16,7 @@ public final class AutopilotUnitTests {
         // where the app is (the studio sets it when it starts): any folder whose user-data isn't the unit data folder
         if (before == null) Config.useApp(Path.of("").toAbsolutePath());
         try {
-            check(ApData.dir().startsWith(Config.ud()), "unit tests only touch their own data folder", ApData.dir());
+            check(AutopilotData.dir().startsWith(Config.ud()), "unit tests only touch their own data folder", AutopilotData.dir());
             AutopilotDaoTest.run();
             AutopilotValidatorsTest.run();
             AutopilotServicesTest.run();

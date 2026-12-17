@@ -10,7 +10,7 @@ public final class Internal {
     private Internal() {}
 
     public interface Routes {
-        Resp answer(Req q) throws IOException;
+        Response answer(Request q) throws IOException;
     }
 
     /** The studio's routes; set when it starts. */
@@ -18,7 +18,7 @@ public final class Internal {
 
     public static void use(Routes routes) { studio = routes; }
 
-    public static Resp call(String method, Map<String, Object> body, String... parts) throws IOException {
-        return studio.answer(new Req(method, List.of(parts), body, new byte[0], null, ""));
+    public static Response call(String method, Map<String, Object> body, String... parts) throws IOException {
+        return studio.answer(new Request(method, List.of(parts), body, new byte[0], null, ""));
     }
 }

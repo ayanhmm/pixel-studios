@@ -3,12 +3,12 @@ package addontests.autopilot.unit;
 import pixelstudios.addons.autopilot.api.ChatService;
 import pixelstudios.addons.autopilot.api.ProviderService;
 import pixelstudios.addons.autopilot.api.ScriptInboxService;
-import pixelstudios.addons.autopilot.dao.ApData;
+import pixelstudios.addons.autopilot.dao.AutopilotData;
 import pixelstudios.addons.autopilot.service.ChatServiceImpl;
 import pixelstudios.addons.autopilot.service.ProviderServiceImpl;
 import pixelstudios.addons.autopilot.service.ScriptInboxServiceImpl;
-import pixelstudios.http.Resp;
-import pixelstudios.util.U;
+import pixelstudios.http.Response;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.util.List;
 
@@ -29,32 +29,32 @@ final class AutopilotServicesTest {
 
     private static void keys() {
         ProviderService providers = new ProviderServiceImpl();
-        ApData.saveProviders(List.of(U.obj("id", "unit", "url", "https://far.example")));
+        AutopilotData.saveProviders(List.of(Util.obj("id", "unit", "url", "https://far.example")));
         eq(providers.has("unit"), true);
         eq(providers.has("none"), false);
-        Resp r = providers.key("unit", U.obj("key", "first-key"));
-        eq(U.map(r.body()).get("key_count"), 1);
-        eq(U.map(providers.key("unit", U.obj("key", "second-key", "add", true)).body()).get("key_count"), 2);
-        eq(U.map(providers.key("unit", U.obj("remove", 1L)).body()).get("key_count"), 1);
-        eq(ApData.key("unit"), "second-key");
-        eq(providers.ask("none", "models", U.obj()).status(), 404);
-        providers.key("unit", U.obj("key", ""));
-        eq(ApData.hasKey("unit"), false);
-        ApData.saveProviders(List.of());
+        Response r = providers.key("unit", Util.obj("key", "first-key"));
+        eq(Util.map(r.body()).get("key_count"), 1);
+        eq(Util.map(providers.key("unit", Util.obj("key", "second-key", "add", true)).body()).get("key_count"), 2);
+        eq(Util.map(providers.key("unit", Util.obj("remove", 1L)).body()).get("key_count"), 1);
+        eq(AutopilotData.key("unit"), "second-key");
+        eq(providers.ask("none", "models", Util.obj()).status(), 404);
+        providers.key("unit", Util.obj("key", ""));
+        eq(AutopilotData.hasKey("unit"), false);
+        AutopilotData.saveProviders(List.of());
     }
 
     private static void inbox() throws IOException {
         ScriptInboxService inbox = new ScriptInboxServiceImpl();
         int before = inbox.count();
-        eq(inbox.handIn(U.obj()).status(), 400);
-        Resp made = inbox.handIn(U.obj("title", "Unit fox"));
+        eq(inbox.handIn(Util.obj()).status(), 400);
+        Response made = inbox.handIn(Util.obj("title", "Unit fox"));
         eq(made.status(), 200);
-        String name = U.str(U.map(made.body()), "name");
+        String name = Util.str(Util.map(made.body()), "name");
         eq(inbox.count(), before + 1);
         eq(inbox.has(name), true);
-        inbox.change(name, U.obj("notes", "shorter"));
-        eq(U.map(inbox.get(name).body()).get("notes"), "shorter");
-        eq(inbox.create(name, U.obj()).status(), 400);   // no project picked
+        inbox.change(name, Util.obj("notes", "shorter"));
+        eq(Util.map(inbox.get(name).body()).get("notes"), "shorter");
+        eq(inbox.create(name, Util.obj()).status(), 400);   // no project picked
         eq(inbox.discard(name).status(), 200);
         check(!inbox.has(name), "a discarded script isn't waiting any more", name);
     }

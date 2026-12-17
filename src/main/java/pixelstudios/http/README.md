@@ -4,8 +4,8 @@ The two simple objects every route works with, and a way for the studio to call 
 
 ## Classes
 
-- `Req`: one request (method, path, JSON body, uploaded file, query).
-- `Resp`: the answer: a status and a body sent back as JSON.
+- `Request`: one request (method, path, JSON body, uploaded file, query).
+- `Response`: the answer: a status and a body sent back as JSON.
 - `Internal`: calls a route from inside the studio, so the work is checked and saved like a request from the page.
 
 ## Depends on

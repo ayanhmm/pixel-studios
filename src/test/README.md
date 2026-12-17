@@ -20,7 +20,7 @@ sites, so nothing goes outside and user-data/ is never touched. Needs Java 21+, 
 
 On GitHub (`.github/workflows/tests.yml`) they run on Linux for every pull request and every push to `master`, after
 `src/test/check-pages.sh` (every page file parses). Off a Mac, a group listed in `Order.MAC_ONLY` and a part wrapped
-in `Env.macOnly(…)` are skipped and listed at the end, and a stale test map is a warning, not a failure. Before them, a
+in `TestEnvironment.macOnly(…)` are skipped and listed at the end, and a stale test map is a warning, not a failure. Before them, a
 Linux runner rebuilds a PR's map when it is out of date and pushes it to the PR's branch. A PR numbered 5, 10, 15, … runs the
 whole suite and a full map rebuild; other PRs run only the groups their changed files need. `PS_TEST_CHROME` points the
 Chrome checks at another Chrome.

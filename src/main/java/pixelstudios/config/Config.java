@@ -2,7 +2,7 @@ package pixelstudios.config;
 
 import java.util.Collections;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -123,7 +123,7 @@ public final class Config {
         Object m = site.get(Keys.MEDIA);
         for (Object o : m instanceof List<?> l ? l : m == null || "".equals(m) ? List.of() : List.of(m)) { String v = String.valueOf(o).strip(); if (MEDIA.contains(v) && !out.contains(v)) out.add(v); }
         if (!out.isEmpty()) return out;
-        String note = U.str(site, Keys.NOTE), head = note.contains(":") ? note.substring(0, note.indexOf(':')).toLowerCase(java.util.Locale.ROOT) : "";
+        String note = Util.str(site, Keys.NOTE), head = note.contains(":") ? note.substring(0, note.indexOf(':')).toLowerCase(java.util.Locale.ROOT) : "";
         if (head.length() < 40) {
             if (head.contains("image")) out.add("image");
             if (head.contains("video")) out.add("video");
@@ -140,7 +140,7 @@ public final class Config {
     }
     /** A kind as it's named now (older records said generation, caption and image). */
     public static String normKind(String k) { return switch (k) { case "generation" -> "video"; case "caption" -> "captions"; case "image" -> "images"; default -> k; }; }
-    public static String siteKind(Map<String, Object> site) { if (site == null) return ""; String k = normKind(U.str(site, Keys.KIND)); return KINDS.contains(k) ? k : "video"; }
+    public static String siteKind(Map<String, Object> site) { if (site == null) return ""; String k = normKind(Util.str(site, Keys.KIND)); return KINDS.contains(k) ? k : "video"; }
 
     // ------------------------------------------------------------ sites (built-in + the user's own)
 
@@ -153,18 +153,18 @@ public final class Config {
     public static Map<String, Object> cropFromAreas(List<Object> areas) {
         double[] cut = new double[4];   // top, bottom, left, right
         for (Object o : areas) {
-            Map<String, Object> a = U.map(o);
-            double x = U.num(a, Keys.X), y = U.num(a, Keys.Y), w = U.num(a, Keys.W), h = U.num(a, Keys.H);
+            Map<String, Object> a = Util.map(o);
+            double x = Util.num(a, Keys.X), y = Util.num(a, Keys.Y), w = Util.num(a, Keys.W), h = Util.num(a, Keys.H);
             double[] need = {y + h, 100 - y, x + w, 100 - x};
             int best = 0;
             for (int i = 1; i < 4; i++) if (need[i] < need[best]) best = i;
             cut[best] = Math.max(cut[best], Math.min(40, Math.ceil(need[best] * 2) / 2));
         }
-        return U.obj(Keys.TOP, cut[0], Keys.BOTTOM, cut[1], Keys.LEFT, cut[2], Keys.RIGHT, cut[3], Keys.LOCK, false);
+        return Util.obj(Keys.TOP, cut[0], Keys.BOTTOM, cut[1], Keys.LEFT, cut[2], Keys.RIGHT, cut[3], Keys.LOCK, false);
     }
 
     /** One timed mark: {from, to, end} in seconds; end = counted back from the end (from 2 to 0 = the last 2 s). */
-    public static Map<String, Object> time(double from, double to, boolean end) { return U.obj(Keys.FROM, from, Keys.TO, to, Keys.END, end); }
+    public static Map<String, Object> time(double from, double to, boolean end) { return Util.obj(Keys.FROM, from, Keys.TO, to, Keys.END, end); }
 
     /** From an older {start, end} trim: the first and last seconds. */
     public static List<Object> timesFromTrim(double start, double end) {
@@ -179,12 +179,12 @@ public final class Config {
     /** Why a list of timed marks can't be used, or null. */
     public static String timesError(Object o) {
         if (o == null) return null;
-        List<Map<String, Object>> ts = U.maps(o);
+        List<Map<String, Object>> ts = Util.maps(o);
         if (!(o instanceof List) || ts.size() > 8) return "timed marks must be a list of at most 8";
         for (Map<String, Object> t : ts) {
-            double a = U.num(t, Keys.FROM), b = U.num(t, Keys.TO);
+            double a = Util.num(t, Keys.FROM), b = Util.num(t, Keys.TO);
             if (a < 0 || b < 0 || a > 600 || b > 600) return "times are 0 to 600 seconds";
-            if (U.truthy(t, Keys.END) ? a < b + 0.1 : b < a + 0.1) return U.truthy(t, Keys.END)
+            if (Util.truthy(t, Keys.END) ? a < b + 0.1 : b < a + 0.1) return Util.truthy(t, Keys.END)
                     ? "counted from the end, “from” is the larger number (from 2 to 0 = the last 2 s)" : "each mark needs an end at least 0.1 s after its start";
         }
         return null;
@@ -196,9 +196,9 @@ public final class Config {
     public static Set<String> siteDomains(Map<String, Object> site) {
         Set<String> out = new LinkedHashSet<>();
         String own = "";
-        try { own = U.baseDomain(URI.create(U.str(site, Keys.URL)).getHost()); } catch (Exception ignored) { /* bad address */ }
+        try { own = Util.baseDomain(URI.create(Util.str(site, Keys.URL)).getHost()); } catch (Exception ignored) { /* bad address */ }
         if (!own.isEmpty()) out.add(own);
-        for (Object d : U.list(site.get(Keys.DOMAINS))) if (d != null && !d.toString().isEmpty()) out.add(d.toString());
+        for (Object d : Util.list(site.get(Keys.DOMAINS))) if (d != null && !d.toString().isEmpty()) out.add(d.toString());
         return out;
     }
 

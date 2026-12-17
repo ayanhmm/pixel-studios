@@ -2,7 +2,7 @@ package pixelstudios.voices;
 
 import pixelstudios.catalog.api.CatalogFiles;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -40,17 +40,17 @@ public final class VoiceEffects {
         List<String> cmd = new ArrayList<>(List.of("ffmpeg", "-y", "-v", "error", "-nostdin", "-i", in.toString(), "-vn", "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", out.toString()));
         Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();
         String log = new String(p.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        if (p.waitFor() != 0) throw new IOException("ffmpeg: " + U.head(log.strip(), 400));
+        if (p.waitFor() != 0) throw new IOException("ffmpeg: " + Util.head(log.strip(), 400));
     }
 
     /** Why these effects can't be kept, or null. */
     public static String error(Object v) {
         if (v == null) return null;
         if (!(v instanceof Map)) return "effects is {clean, voice} (the voice studio's settings)";
-        Map<String, Object> m = U.map(v);
+        Map<String, Object> m = Util.map(v);
         for (String k : m.keySet()) if (!List.of("clean", "voice", "preset").contains(k)) return "effects has clean, voice and preset, not " + k;
         for (String k : List.of("clean", "voice")) if (m.get(k) != null && !(m.get(k) instanceof Map)) return "effects." + k + " is an object";
-        Map<String, Object> c = U.map(m.get(Keys.CLEAN)), vo = U.map(m.get(Keys.VOICE));
+        Map<String, Object> c = Util.map(m.get(Keys.CLEAN)), vo = Util.map(m.get(Keys.VOICE));
         for (String k : c.keySet()) if (!CLEAN.contains(k)) return "effects.clean: no setting " + k;
         for (String k : vo.keySet()) if (!VOICE.contains(k)) return "effects.voice: no setting " + k;
         for (String k : CLEAN) if (!k.equals("denoise") && c.get(k) != null && !(c.get(k) instanceof Boolean)) return "effects: " + k + " is true or false";
@@ -69,12 +69,12 @@ public final class VoiceEffects {
 
     /** Whether they change anything (all at their defaults: nothing to do). */
     public static boolean any(Map<String, Object> fx) {
-        Map<String, Object> c = U.map(fx.get(Keys.CLEAN)), v = U.map(fx.get(Keys.VOICE));
-        for (String k : CLEAN) if (k.equals("denoise") ? c.get(k) != null && !"off".equals(U.str(c, k)) : Boolean.TRUE.equals(c.get(k))) return true;
+        Map<String, Object> c = Util.map(fx.get(Keys.CLEAN)), v = Util.map(fx.get(Keys.VOICE));
+        for (String k : CLEAN) if (k.equals("denoise") ? c.get(k) != null && !"off".equals(Util.str(c, k)) : Boolean.TRUE.equals(c.get(k))) return true;
         for (String k : List.of("pitch", "bass", "treble")) if (v.get(k) instanceof Number n && n.doubleValue() != 0) return true;
         if (v.get(Keys.SPEED) instanceof Number n && n.doubleValue() != 1) return true;
-        for (String k : List.of("echo", "look")) if (v.get(k) != null && !"none".equals(U.str(v, k))) return true;
-        return v.get(Keys.AUTOTUNE) != null && !"off".equals(U.str(v, Keys.AUTOTUNE));
+        for (String k : List.of("echo", "look")) if (v.get(k) != null && !"none".equals(Util.str(v, k))) return true;
+        return v.get(Keys.AUTOTUNE) != null && !"off".equals(Util.str(v, Keys.AUTOTUNE));
     }
 
     private static String range(Map<String, Object> m, String k, Range r) {

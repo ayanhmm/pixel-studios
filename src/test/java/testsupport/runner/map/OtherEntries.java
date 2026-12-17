@@ -1,7 +1,7 @@
 package testsupport.runner.map;
 
-import testsupport.helpers.Env;
-import testsupport.helpers.J;
+import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.Text;
 
 import java.util.ArrayList;
@@ -35,11 +35,11 @@ final class OtherEntries {
         findAddons();
     }
 
-    static void add(Map<String, J> entries, List<String> groups, List<String> files, Map<String, String> sources, JavaEntries java, List<String> core) {
+    static void add(Map<String, JsonValue> entries, List<String> groups, List<String> files, Map<String, String> sources, JavaEntries java, List<String> core) {
         OtherEntries o = new OtherEntries(groups, files, sources, java);
         for (String p : files) {
             if (p.endsWith(".java") || core.contains(p)) continue;
-            J e = o.entry(p);
+            JsonValue e = o.entry(p);
             if (e != null) entries.put(p, e);   // null: a pattern covers it
         }
     }
@@ -49,7 +49,7 @@ final class OtherEntries {
         List<String> folders = files.stream().filter(p -> p.endsWith("/addon.json")).map(p -> p.substring(0, p.lastIndexOf('/')))
                 .sorted(Comparator.comparingInt(String::length).reversed()).toList();
         for (String u : folders) {
-            J meta = Text.json(Env.ROOT.resolve(u).resolve("addon.json"));
+            JsonValue meta = Text.json(TestEnvironment.ROOT.resolve(u).resolve("addon.json"));
             Set<String> tokens = new LinkedHashSet<>(List.of(AppFiles.base(u)));
             if (meta.truthy("id")) tokens.add(meta.str("id"));
             Set<String> gs = new LinkedHashSet<>();
@@ -58,7 +58,7 @@ final class OtherEntries {
                     if (sources.get(g).contains("\"" + t + "\"") || sources.get(g).contains("/" + t + "/") || sources.get(g).contains("'" + t + "'")) gs.add(g);
             for (String jp : java.java.values()) {   // its own Java code
                 if (!jp.startsWith(u + "/") || !java.entries.containsKey(jp) || !java.entries.get(jp).str("how").equals("traced")) continue;
-                for (J v : java.methods.get(jp).values()) if (v.isList() && v.size() < groups.size() / 3.0) gs.addAll(v.strs());
+                for (JsonValue v : java.methods.get(jp).values()) if (v.isList() && v.size() < groups.size() / 3.0) gs.addAll(v.strs());
             }
             addonGroups.put(u, gs);
         }
@@ -76,10 +76,10 @@ final class OtherEntries {
         return out;
     }
 
-    private J named(Set<String> gs, String why) { return J.obj("how", "named", "groups", JavaEntries.inOrder(gs, groups), "why", why); }
+    private JsonValue named(Set<String> gs, String why) { return JsonValue.obj("how", "named", "groups", JavaEntries.inOrder(gs, groups), "why", why); }
 
-    private J entry(String p) {
-        if (Rules.NOT_TESTED.containsKey(p)) return J.obj("how", "none", "why", Rules.NOT_TESTED.get(p));
+    private JsonValue entry(String p) {
+        if (Rules.NOT_TESTED.containsKey(p)) return JsonValue.obj("how", "none", "why", Rules.NOT_TESTED.get(p));
         if (Rules.patterns().keys().stream().anyMatch(pat -> TestMap.matches(p, pat))) {
             if (p.startsWith("archive/")) return null;
             Set<String> gs = fromTests(token(p));
@@ -105,7 +105,7 @@ final class OtherEntries {
             JavaEntries.Named folder = java.naming("\"" + parts[parts.length - 2] + "\"", true);
             if (!folder.startup()) read.addAll(folder.groups());
         }
-        if (j.startup()) return J.obj("how", "everything", "why", "the studio reads it while it starts");
+        if (j.startup()) return JsonValue.obj("how", "everything", "why", "the studio reads it while it starts");
         if (!read.isEmpty()) {
             gs.addAll(read);
             why.add("the groups that run the code that reads it");
@@ -134,7 +134,7 @@ final class OtherEntries {
             why.add("the groups that use the " + AppFiles.base(addon) + " add-on");
         }
         if (!gs.isEmpty()) return named(gs, String.join("; ", why));
-        if (doc || (p.matches(".*\\.(png|svg|jpg|ico)") && !p.startsWith("static/"))) return J.obj("how", "none", "why", "a document or picture no test reads");
-        return J.obj("how", "everything", "why", "no test or code names it, so nothing narrower is safe");
+        if (doc || (p.matches(".*\\.(png|svg|jpg|ico)") && !p.startsWith("static/"))) return JsonValue.obj("how", "none", "why", "a document or picture no test reads");
+        return JsonValue.obj("how", "everything", "why", "no test or code names it, so nothing narrower is safe");
     }
 }

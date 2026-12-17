@@ -6,8 +6,8 @@ A folder taken away takes its tools with it: Auto-pilot isn't offered them, and 
 
 ## Classes
 
-- `ApBuildTools`: its tools are studio routes (`ApTools.RoutePart`), and check_built_video.
-- `ApBuiltVideoCheck`: check_built_video (2026-12-17): the studio's final checks of the compiled video plus ffmpeg's measurements, as facts with numbers (length against the project's target, loudness and peak, scene lengths, blank-looking scenes, the sounds the credit doesn't name, voices); no model judges it. With `look`, three pictures of each scene go to the Looking at pictures model.
+- `AutopilotBuildTools`: its tools are studio routes (`AutopilotTools.RoutePart`), and check_built_video.
+- `AutopilotBuiltVideoCheck`: check_built_video (2026-12-17): the studio's final checks of the compiled video plus ffmpeg's measurements, as facts with numbers (length against the project's target, loudness and peak, scene lengths, blank-looking scenes, the sounds the credit doesn't name, voices); no model judges it. With `look`, three pictures of each scene go to the Looking at pictures model.
 
 ## Depends on
 
@@ -15,7 +15,7 @@ The add-on's `tools` and `llm` packages; the studio's `http`, `util`, `store` (t
 
 ## Used by
 
-Nothing imports it: the studio loads it from `../addon.json`, and Auto-pilot (`tools.ApToolOffering`) finds it as an `ApTools.Part`.
+Nothing imports it: the studio loads it from `../addon.json`, and Auto-pilot (`tools.AutopilotToolOffering`) finds it as an `AutopilotTools.Part`.
 
 ## Tests
 

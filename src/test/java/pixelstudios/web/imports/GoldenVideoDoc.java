@@ -1,20 +1,20 @@
 package pixelstudios.web.imports;
 
-import testsupport.helpers.J;
+import testsupport.helpers.JsonValue;
 
 /** golden_f2: the video document, with every kind of mistake in it. */
 final class GoldenVideoDoc {
     private GoldenVideoDoc() {}
 
-    private static J o(Object... pairs) { return J.obj(pairs); }
-    private static J a(Object... items) { return J.arr(items); }
+    private static JsonValue o(Object... pairs) { return JsonValue.obj(pairs); }
+    private static JsonValue a(Object... items) { return JsonValue.arr(items); }
 
     /** thirdClip is the id of the target video's third scene. */
-    static J make(GoldenF2Tests.Made m, String thirdClip) {
+    static JsonValue make(GoldenF2Tests.Made m, String thirdClip) {
         String sky = m.sky().str("id"), hero = m.hero().str("id"), tune = m.tune().str("id");
-        J tracks = a(o("track", "Gf2 Pop", "volume", 80), o("track", "No such sound"));
+        JsonValue tracks = a(o("track", "Gf2 Pop", "volume", 80), o("track", "No such sound"));
         for (int i = 0; i < 8; i++) tracks.add(o("id", tune));
-        J doc = o("format", "something-else", "version", 9, "title", "Gf2 Imported", "script", "Hello there.", "stage", "script", "project", "x", "wat", 1, "voice", "hf_beta",
+        JsonValue doc = o("format", "something-else", "version", 9, "title", "Gf2 Imported", "script", "Hello there.", "stage", "script", "project", "x", "wat", 1, "voice", "hf_beta",
                 "setup", o("language", "hinglish", "subtitles", "on", "template", "Story crd", "colour", "red", "sound", "No such block", "music_mood", 7),
                 "templates", a("Talking character", "Story card", "Storry card", "Zzqx nothing", "talking-character"),
                 "videos", a(o("name", "Gf2 Sky card", "notes", "the sky", "video", "Gf2 Sky", "gen", o("prompt", "x", "via", "kling")),
@@ -29,7 +29,7 @@ final class GoldenVideoDoc {
         return doc;
     }
 
-    private static J images(String hero) {
+    private static JsonValue images(String hero) {
         return a(
                 o("name", "Mira", "kind", "character", "notes", "red scarf", "picture", "gf2 hero"),
                 o("name", "Ghost", "kind", "ghost", "picture", "Nothing like it"),
@@ -41,8 +41,8 @@ final class GoldenVideoDoc {
                 o("name", "Gf2 Common", "kind", "character", "picture", hero));
     }
 
-    private static J scenes(GoldenF2Tests.Made m, String thirdClip) {
-        J things = a("Gf2 Prop", "Gf2 Twin", "Missing pic");
+    private static JsonValue scenes(GoldenF2Tests.Made m, String thirdClip) {
+        JsonValue things = a("Gf2 Prop", "Gf2 Twin", "Missing pic");
         for (int i = 0; i < 29; i++) things.add("Gf2 Prop");
         return a(
                 o("id", thirdClip, "visual", "third, changed", "narration", "Namaste", "in_scene", a("Mira", "Stranger", "Gf2 Common"), "length", 9999,

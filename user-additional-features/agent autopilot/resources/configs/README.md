@@ -17,7 +17,7 @@ The shapes, and how to keep your own changes in `user-data/configs/addons/…`: 
 
 ## memory.json (2026-12-16)
 
-Model memory (see `server/llm/ApMemory`). Numbers only; a missing or unreadable file means these defaults. Keep your own copy in `user-data/configs/addons/agent autopilot/memory.json` (it replaces this one).
+Model memory (see `server/llm/AutopilotMemory`). Numbers only; a missing or unreadable file means these defaults. Keep your own copy in `user-data/configs/addons/agent autopilot/memory.json` (it replaces this one).
 
 ```json
 {"sticky_cooldown_seconds": 300, "switch_keep_messages": 6, "gemini_cache_ttl_seconds": 3600, "cache_denied_seconds": 3600}

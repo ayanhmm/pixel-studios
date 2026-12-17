@@ -3,7 +3,7 @@ package addontests.publishing.instagram.unit;
 import pixelstudios.addons.publishing.instagram.service.InstagramAccountServiceImpl;
 import pixelstudios.addons.publishing.instagram.validation.InstagramAccountValidator;
 import pixelstudios.addons.publishing.instagram.validation.ReelValidator;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 
 import static testsupport.helpers.Check.check;
 import static testsupport.helpers.Check.eq;
@@ -15,8 +15,8 @@ public final class InstagramUnitTest {
     public static void run() {
         eq(InstagramAccountValidator.userIdError("17841400000000000"), null);
         check(InstagramAccountValidator.userIdError("me/../x").startsWith("An Instagram user ID is a number"), "only digits");
-        eq(InstagramAccountValidator.missingError(U.obj("ig_user_id", "1784")), "An Instagram account needs its user ID (a number) and an access token.");
-        eq(InstagramAccountValidator.missingError(U.obj("ig_user_id", "1784", "access_token", "test-token")), null);
+        eq(InstagramAccountValidator.missingError(Util.obj("ig_user_id", "1784")), "An Instagram account needs its user ID (a number) and an access token.");
+        eq(InstagramAccountValidator.missingError(Util.obj("ig_user_id", "1784", "access_token", "test-token")), null);
 
         eq(ReelValidator.unsuitable("vertical", 30, 1000), "");
         check(ReelValidator.unsuitable("landscape", 30, 1000).startsWith("Landscape"), "no landscape Reels");
@@ -24,8 +24,8 @@ public final class InstagramUnitTest {
         eq(ReelValidator.unsuitable("vertical", 30, 301L * 1024 * 1024), "Instagram Reels must be 300 MB or smaller.");
 
         InstagramAccountServiceImpl accounts = new InstagramAccountServiceImpl();
-        eq((long) accounts.save("ig-ffffff", U.obj()).status(), 404L);
-        eq((long) accounts.save(null, U.obj("ig_user_id", "abc")).status(), 400L);
-        eq((long) accounts.save(null, U.obj("ig_user_id", "1784")).status(), 400L);
+        eq((long) accounts.save("ig-ffffff", Util.obj()).status(), 404L);
+        eq((long) accounts.save(null, Util.obj("ig_user_id", "abc")).status(), 400L);
+        eq((long) accounts.save(null, Util.obj("ig_user_id", "1784")).status(), 400L);
     }
 }

@@ -9,10 +9,10 @@ import java.nio.charset.StandardCharsets;
 import java.io.IOException;
 import testsupport.helpers.Text;
 import testsupport.helpers.Steps;
-import testsupport.helpers.J;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.Http;
-import testsupport.helpers.Env;
-import testsupport.helpers.Ctx;
+import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.TestContext;
 import testsupport.helpers.Api;
 
 /** Requests waiting on a model don't hold up everything else. Test group: model_queue_threads. */
@@ -20,18 +20,18 @@ final class ModelQueueTests {
     private ModelQueueTests() {}
 
     /** A POST with a JSON body that gives up after these seconds. */
-    private static Http.Res within(String path, J body, int seconds) throws IOException {
-        return Http.trySend(Env.B + path, "POST", body.toString().getBytes(StandardCharsets.UTF_8), Map.of("Content-Type", "application/json"), seconds);
+    private static Http.Res within(String path, JsonValue body, int seconds) throws IOException {
+        return Http.trySend(TestEnvironment.B + path, "POST", body.toString().getBytes(StandardCharsets.UTF_8), Map.of("Content-Type", "application/json"), seconds);
     }
     /**
      * Code review 2026-12-08 #44: many requests waiting their turn on a model (here 18 scorings behind a slow one) don't
      * take every request thread: a small change still answers at once.
      */
-    static void modelQueueThreads(Ctx ctx) {
+    static void modelQueueThreads(TestContext ctx) {
         Steps.Model stand = Steps.standIn(ctx, "rv44-score", "score");
-        J m = stand.m();
+        JsonValue m = stand.m();
         Path pic = Steps.png(ctx.tmp().resolve("rv44.png"), "green", "200x200");
-        J im = Steps.under(Steps.upload("/api/images/upload?name=TEST%20rv44", pic, "rv44.png"), "image");
+        JsonValue im = Steps.under(Steps.upload("/api/images/upload?name=TEST%20rv44", pic, "rv44.png"), "image");
         Path slow = Text.write(stand.folder().resolve("slow"), "x");
         List<Steps.Background<Http.Res>> waiting = new ArrayList<>();
         Http.Res answered = null;
@@ -39,12 +39,12 @@ final class ModelQueueTests {
         double took;
         try {
             for (int i = 0; i < 18; i++)
-                waiting.add(new Steps.Background<>(() -> Http.send(Env.B + "/api/images/" + im.str("id") + "/score", "POST",
-                        J.obj("via", m.str("id")).toString().getBytes(StandardCharsets.UTF_8), Map.of("Content-Type", "application/json"), 120)));
+                waiting.add(new Steps.Background<>(() -> Http.send(TestEnvironment.B + "/api/images/" + im.str("id") + "/score", "POST",
+                        JsonValue.obj("via", m.str("id")).toString().getBytes(StandardCharsets.UTF_8), Map.of("Content-Type", "application/json"), 120)));
             Api.sleep(1.5);
             long t0 = System.currentTimeMillis();
             try {
-                answered = within("/api/library", J.obj("kind", "hashtags", "name", "TEST rv44", "text", "#rv44"), 3);
+                answered = within("/api/library", JsonValue.obj("kind", "hashtags", "name", "TEST rv44", "text", "#rv44"), 3);
             } catch (IOException e) {   // (no answer within 3 s)
                 none = "no answer: " + e;
             }

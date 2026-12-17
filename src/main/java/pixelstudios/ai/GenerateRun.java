@@ -2,12 +2,12 @@ package pixelstudios.ai;
 
 import pixelstudios.ai.api.AiKeys;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import pixelstudios.util.Net;
 import pixelstudios.util.Json;
 import pixelstudios.store.StoreChanges;
 import pixelstudios.store.Store;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import pixelstudios.config.Config;
 import pixelstudios.catalog.Videos;
 import pixelstudios.catalog.Transparency;
@@ -35,36 +35,36 @@ public final class GenerateRun {
 
     static final String UA = "PixelStudios/1.0 (local video studio app)";
     record Cand(String name, Path file, Map<String, Object> ref) {}
-    public static Resp run(Map<String, Object> owner, boolean isReel, Map<String, Object> card, String key, Map<String, Object> spec, List<Path> temps) throws IOException, InterruptedException {
+    public static Response run(Map<String, Object> owner, boolean isReel, Map<String, Object> card, String key, Map<String, Object> spec, List<Path> temps) throws IOException, InterruptedException {
         String usedSig = Generate.sig(spec);   // (code review 2026-12-02 #14) what it's made from: these settings, even if the card changes meanwhile
-        String prompt = U.str(spec, Keys.PROMPT), via = U.str(spec, Keys.VIA), med = Generate.medium(key);
+        String prompt = Util.str(spec, Keys.PROMPT), via = Util.str(spec, Keys.VIA), med = Generate.medium(key);
         Map<String, Object> gen = Generate.generator(via);
-        if (gen == null) return Resp.err(400, "What was picked to get it isn't in Connections any more.");
-        int tries = Math.max(1, Math.min(5, (int) U.num(spec, AiKeys.TRIES)));
-        Map<String, Object> score = U.map(spec.get(Keys.SCORE)), cut = U.map(spec.get(AiKeys.CUTOUT));
-        Map<String, Object> opts = U.map(spec.get(Keys.OPTIONS));
-        List<Map<String, Object>> results = U.str(gen, Keys.KIND).equals("search") ? search(via, prompt, key, opts) : List.of();
-        if (U.str(gen, Keys.KIND).equals("search") && results.isEmpty()) return Resp.err(404, U.str(gen, Keys.NAME) + " found nothing for “" + prompt + "”: try other words.");
+        if (gen == null) return Response.err(400, "What was picked to get it isn't in Connections any more.");
+        int tries = Math.max(1, Math.min(5, (int) Util.num(spec, AiKeys.TRIES)));
+        Map<String, Object> score = Util.map(spec.get(Keys.SCORE)), cut = Util.map(spec.get(AiKeys.CUTOUT));
+        Map<String, Object> opts = Util.map(spec.get(Keys.OPTIONS));
+        List<Map<String, Object>> results = Util.str(gen, Keys.KIND).equals("search") ? search(via, prompt, key, opts) : List.of();
+        if (Util.str(gen, Keys.KIND).equals("search") && results.isEmpty()) return Response.err(404, Util.str(gen, Keys.NAME) + " found nothing for “" + prompt + "”: try other words.");
         List<Object> attempts = new ArrayList<>();
         Cand chosen = null, last = null;
         Path chosenCut = null, lastCut = null;
         boolean passed = false;
         for (int i = 0; i < tries; i++) {
             Cand c;
-            if (U.str(gen, Keys.KIND).equals("search")) {
+            if (Util.str(gen, Keys.KIND).equals("search")) {
                 if (i >= results.size()) break;   // no more results to try
                 try {
                     c = download(via, results.get(i), temps);
                 } catch (IOException e) {   // (review 2026-12-11) a file that couldn't or mustn't be downloaded is one failed try
-                    attempts.add(U.obj(Keys.NAME, U.str(results.get(i), Keys.NAME), Keys.OK, false, Keys.NOTE, String.valueOf(e.getMessage())));
+                    attempts.add(Util.obj(Keys.NAME, Util.str(results.get(i), Keys.NAME), Keys.OK, false, Keys.NOTE, String.valueOf(e.getMessage())));
                     continue;
                 }
             } else c = fromModel(via, prompt, key, temps);
-            Map<String, Object> at = U.obj(Keys.NAME, c.name());
+            Map<String, Object> at = Util.obj(Keys.NAME, c.name());
             Path useFile = c.file(), cutFile = null;
             if (!cut.isEmpty() && !Boolean.TRUE.equals(Transparency.ofFile(c.file())) && !c.name().toLowerCase(Locale.ROOT).endsWith(".svg")) {
                 try {
-                    byte[] png = Models.call(U.str(cut, Keys.VIA), ModelRole.CUTOUT, Files.readAllBytes(c.file()), Cutout.mime(c.file()), 180);
+                    byte[] png = Models.call(Util.str(cut, Keys.VIA), ModelRole.CUTOUT, Files.readAllBytes(c.file()), Cutout.mime(c.file()), 180);
                     cutFile = Files.createTempFile("pixel-gen-cut-", ".png");
                     temps.add(cutFile);
                     Files.write(cutFile, png);
@@ -79,52 +79,52 @@ public final class GenerateRun {
             last = c; lastCut = cutFile;
             boolean ok = true;
             if (!score.isEmpty()) {
-                Map<String, Object> ask = U.obj(Keys.KIND, med, Keys.TITLE, prompt, Keys.DESCRIPTION, prompt, Keys.TEXT, prompt, Keys.FILE, useFile.toString(), Keys.MIME, Scores.mime(useFile));
-                String text = new String(Models.call(U.str(score, Keys.VIA), ModelRole.SCORE, Json.write(ask).getBytes(StandardCharsets.UTF_8), "application/json", 300), StandardCharsets.UTF_8);
+                Map<String, Object> ask = Util.obj(Keys.KIND, med, Keys.TITLE, prompt, Keys.DESCRIPTION, prompt, Keys.TEXT, prompt, Keys.FILE, useFile.toString(), Keys.MIME, Scores.mime(useFile));
+                String text = new String(Models.call(Util.str(score, Keys.VIA), ModelRole.SCORE, Json.write(ask).getBytes(StandardCharsets.UTF_8), "application/json", 300), StandardCharsets.UTF_8);
                 Object parsed;
                 try { parsed = Json.parse(text); } catch (RuntimeException e) { parsed = null; }
-                Double s = parsed instanceof Map<?, ?> m && U.map(m).get(Keys.SCORE) instanceof Number n ? Double.valueOf(n.doubleValue()) : Scores.firstNumber(text);
+                Double s = parsed instanceof Map<?, ?> m && Util.map(m).get(Keys.SCORE) instanceof Number n ? Double.valueOf(n.doubleValue()) : Scores.firstNumber(text);
                 at.put(Keys.SCORE, s);
-                ok = s != null && s >= U.num(score, AiKeys.THRESHOLD);
+                ok = s != null && s >= Util.num(score, AiKeys.THRESHOLD);
             }
             at.put(Keys.OK, ok);
             attempts.add(at);
             if (ok) { chosen = c; chosenCut = cutFile; passed = true; break; }
         }
         if (chosen == null) {
-            if (last == null || U.str(spec, AiKeys.ON_FAIL).equals("fail")) {
+            if (last == null || Util.str(spec, AiKeys.ON_FAIL).equals("fail")) {
                 // (review 2026-12-15) when no file could be got at all, say why the first one couldn't (e.g. "isn't on a secure address")
-                String first = last == null && !attempts.isEmpty() ? U.str(U.map(attempts.get(0)), Keys.NOTE) : "";
-                return Resp.err(422, "No try passed for “" + U.str(card, Keys.NAME) + "” (" + prompt + "; " + attempts.size() + " tried" + (score.isEmpty() ? "" : ", needing a score of at least " + U.num(score, AiKeys.THRESHOLD)) + "). "
+                String first = last == null && !attempts.isEmpty() ? Util.str(Util.map(attempts.get(0)), Keys.NOTE) : "";
+                return Response.err(422, "No try passed for “" + Util.str(card, Keys.NAME) + "” (" + prompt + "; " + attempts.size() + " tried" + (score.isEmpty() ? "" : ", needing a score of at least " + Util.num(score, AiKeys.THRESHOLD)) + "). "
                         + (first.isEmpty() ? "" : "The first: " + first + (first.endsWith(".") ? " " : ". ")) + "Change the prompt, lower the score, or allow more tries.");
             }
             chosen = last; chosenCut = lastCut;
         }
         // keep it in the Catalog, then link the card to it
-        Map<String, Object> kept = keep(via, gen, chosen, chosenCut, prompt, key, U.str(cut, Keys.VIA), opts);
+        Map<String, Object> kept = keep(via, gen, chosen, chosenCut, prompt, key, Util.str(cut, Keys.VIA), opts);
         synchronized (Store.LOCK) {
-            String id = U.str(kept, Keys.ID);
+            String id = Util.str(kept, Keys.ID);
             // (code review 2026-12-02 #13) its video or project, or the card, deleted meanwhile: the file stays in the
             // Catalog, nothing is written back
-            String cardId = U.str(card, Keys.ID);
-            Map<String, Object> ownerNow = isReel ? Store.REELS.get(U.str(owner, Keys.ID)) : Store.PROJECTS.get(U.str(owner, Keys.ID));
-            Map<String, Object> cardNow = ownerNow == null ? null : (key.equals("bg_video") ? Cards.videos(ownerNow) : U.maps(ownerNow.get(Keys.IMAGES))).stream()
-                    .filter(x -> U.str(x, Keys.ID).equals(cardId)).findFirst().orElse(null);
-            if (cardNow == null) return Resp.err(409, "“" + U.str(card, Keys.NAME) + "” was deleted while it was being generated; what was found is kept in the Catalog.");
+            String cardId = Util.str(card, Keys.ID);
+            Map<String, Object> ownerNow = isReel ? Store.REELS.get(Util.str(owner, Keys.ID)) : Store.PROJECTS.get(Util.str(owner, Keys.ID));
+            Map<String, Object> cardNow = ownerNow == null ? null : (key.equals("bg_video") ? Cards.videos(ownerNow) : Util.maps(ownerNow.get(Keys.IMAGES))).stream()
+                    .filter(x -> Util.str(x, Keys.ID).equals(cardId)).findFirst().orElse(null);
+            if (cardNow == null) return Response.err(409, "“" + Util.str(card, Keys.NAME) + "” was deleted while it was being generated; what was found is kept in the Catalog.");
             owner = ownerNow;
             card = cardNow;
-            Map<String, Object> s = U.map(card.get(Keys.GEN));
-            s.put(Keys.RESULT, U.obj(Keys.ID, id, Keys.SIG, usedSig, Keys.AT, U.stamp(), AiKeys.PASSED, passed, AiKeys.ATTEMPTS, attempts));
+            Map<String, Object> s = Util.map(card.get(Keys.GEN));
+            s.put(Keys.RESULT, Util.obj(Keys.ID, id, Keys.SIG, usedSig, Keys.AT, Util.stamp(), AiKeys.PASSED, passed, AiKeys.ATTEMPTS, attempts));
             if (key.equals("bg_video")) {
                 card.put(Keys.VIDEO, id);
                 Cards.save(owner, isReel);
             } else {
                 card.put(Keys.LIBRARY, id);   // which of your images it is
-                if (U.truthy(kept, Keys.VARIANT)) card.put(Keys.VARIANT, U.str(kept, Keys.VARIANT)); else card.remove(Keys.VARIANT);   // (2026-12-03) its no-background variant
-                Story.setPicture(new Story.Owner(isReel ? owner : null, isReel ? null : owner), card, Config.ud().resolve(U.str(kept, Keys.FILE)), Path.of(U.str(kept, Keys.FILE)).getFileName().toString());
+                if (Util.truthy(kept, Keys.VARIANT)) card.put(Keys.VARIANT, Util.str(kept, Keys.VARIANT)); else card.remove(Keys.VARIANT);   // (2026-12-03) its no-background variant
+                Story.setPicture(new Story.Owner(isReel ? owner : null, isReel ? null : owner), card, Config.ud().resolve(Util.str(kept, Keys.FILE)), Path.of(Util.str(kept, Keys.FILE)).getFileName().toString());
             }
             if (isReel) StoreChanges.touchReel(owner);
-            return Resp.ok(U.obj(Keys.ID, id, Keys.NAME, U.str(kept, Keys.NAME), Keys.CARD, U.str(card, Keys.ID), AiKeys.PASSED, passed, AiKeys.ATTEMPTS, attempts));
+            return Response.ok(Util.obj(Keys.ID, id, Keys.NAME, Util.str(kept, Keys.NAME), Keys.CARD, Util.str(card, Keys.ID), AiKeys.PASSED, passed, AiKeys.ATTEMPTS, attempts));
         }
     }
     /** Searches with the prompt; with no result, again without its last word, down to two words (a search for every
@@ -143,14 +143,14 @@ public final class GenerateRun {
     static List<Map<String, Object>> searchOnce(String via, String prompt, String key, Map<String, Object> opts) {
         Map<String, String> q = Generate.query(via, prompt, key, opts);
         AddOns.OpenApi api = AddOns.searching(via);
-        Resp r = null;
+        Response r = null;
         for (int round = 0; round < 3; round++) {   // a site's "too many searches": wait a minute and ask again, rather than fail the card
-            r = api == null ? Resp.err(400, "not a search") : api.search(via, q);
-            if (r.status() == 200 || !String.valueOf(U.map(r.body()).get(Keys.ERROR)).contains("too many searches") || round == 2) break;
+            r = api == null ? Response.err(400, "not a search") : api.search(via, q);
+            if (r.status() == 200 || !String.valueOf(Util.map(r.body()).get(Keys.ERROR)).contains("too many searches") || round == 2) break;
             try { Thread.sleep(RATE_WAIT * 1000L); } catch (InterruptedException e) { Thread.currentThread().interrupt(); break; }
         }
-        if (r.status() != 200) throw new IllegalStateException(String.valueOf(U.map(r.body()).get(Keys.ERROR)));
-        List<Map<String, Object>> res = U.maps(U.map(r.body()).get(Keys.RESULTS));
+        if (r.status() != 200) throw new IllegalStateException(String.valueOf(Util.map(r.body()).get(Keys.ERROR)));
+        List<Map<String, Object>> res = Util.maps(Util.map(r.body()).get(Keys.RESULTS));
         String wider = res.isEmpty() ? api.wider(via, key, opts) : null;
         if (wider != null) return searchOnce(via, prompt, wider, opts);
         return res;
@@ -179,41 +179,41 @@ public final class GenerateRun {
     /** One picture from a model on this Mac: POST /generate {prompt, width, height} → a PNG (or JSON {images: [base64]}). */
     static Cand fromModel(String via, String prompt, String key, List<Path> temps) throws IOException, InterruptedException {
         boolean place = key.equals("place");
-        byte[] r = Models.call(via, ModelRole.IMAGE, Json.write(U.obj(Keys.PROMPT, prompt, Keys.WIDTH, 768, Keys.HEIGHT, place ? 1344 : 768)).getBytes(StandardCharsets.UTF_8), "application/json", 600);
+        byte[] r = Models.call(via, ModelRole.IMAGE, Json.write(Util.obj(Keys.PROMPT, prompt, Keys.WIDTH, 768, Keys.HEIGHT, place ? 1344 : 768)).getBytes(StandardCharsets.UTF_8), "application/json", 600);
         if (r.length > 0 && r[0] == '{') {
             Object parsed = Json.parse(new String(r, StandardCharsets.UTF_8));
-            List<Object> imgs = U.list(U.map(parsed).get(Keys.IMAGES));
+            List<Object> imgs = Util.list(Util.map(parsed).get(Keys.IMAGES));
             if (imgs.isEmpty()) throw new IOException("the model sent no picture");
             r = java.util.Base64.getDecoder().decode(String.valueOf(imgs.get(0)).replaceFirst("^data:[^,]*,", ""));
         }
         Path tmp = Files.createTempFile("pixel-gen-", ".png");
         temps.add(tmp);
         Files.write(tmp, r);
-        String name = prompt.length() > 60 ? U.head(prompt, 60).replaceAll("\\s+\\S*$", "") : prompt;
-        return new Cand(name, tmp, U.obj());
+        String name = prompt.length() > 60 ? Util.head(prompt, 60).replaceAll("\\s+\\S*$", "") : prompt;
+        return new Cand(name, tmp, Util.obj());
     }
     /** Keeps what was chosen in the Catalog, the way a save from that connection does, and marks it. */
     static Map<String, Object> keep(String via, Map<String, Object> gen, Cand c, Path cutFile, String prompt, String key, String cutVia, Map<String, Object> opts) throws IOException, InterruptedException {
         String base = key.equals("place") ? "place" : key.equals("bg_video") ? "background" : key.startsWith("things.") ? "thing" : "character";   // its card's kind
         Map<String, Object> rec;
-        boolean video = U.str(gen, Keys.MEDIUM).equals("video");
-        if (U.str(gen, Keys.KIND).equals("search")) {
+        boolean video = Util.str(gen, Keys.MEDIUM).equals("video");
+        if (Util.str(gen, Keys.KIND).equals("search")) {
             AddOns.OpenApi api = AddOns.searching(via);
             if (api == null) throw new IOException("that open API isn't installed");
-            Resp r = api.keep(via, c.ref(), prompt, opts);
-            if (r.status() != 200) throw new IOException(String.valueOf(U.map(r.body()).get(Keys.ERROR)));
-            rec = U.map(U.map(r.body()).get(video ? "video" : "image"));
+            Response r = api.keep(via, c.ref(), prompt, opts);
+            if (r.status() != 200) throw new IOException(String.valueOf(Util.map(r.body()).get(Keys.ERROR)));
+            rec = Util.map(Util.map(r.body()).get(video ? "video" : "image"));
         } else {
             synchronized (Store.LOCK) {
                 String saved = Images.save(c.file(), "generated.png", "library", c.name(), 2048);
-                rec = MediaStore.addImage(c.name(), saved, "generated by " + U.str(gen, Keys.NAME), new ArrayList<>());
+                rec = MediaStore.addImage(c.name(), saved, "generated by " + Util.str(gen, Keys.NAME), new ArrayList<>());
             }
         }
         synchronized (Store.LOCK) {
-            Map<String, Object> e = (video ? Store.VIDEOS : Store.IMAGES).get(U.str(rec, Keys.ID));
+            Map<String, Object> e = (video ? Store.VIDEOS : Store.IMAGES).get(Util.str(rec, Keys.ID));
             if (e == null) throw new IOException("it wasn't kept");
             if (!e.containsKey(Keys.DESCRIPTION)) e.put(Keys.DESCRIPTION, prompt);
-            List<Object> tags = new ArrayList<>(U.list(e.get(Keys.TAGS)));
+            List<Object> tags = new ArrayList<>(Util.list(e.get(Keys.TAGS)));
             for (String t : List.of("auto generated", base)) if (!tags.contains(t) && tags.size() < 12) tags.add(t);
             e.put(Keys.TAGS, tags);
             MediaDetails.addAlias(e, prompt);

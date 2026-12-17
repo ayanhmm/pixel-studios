@@ -11,10 +11,10 @@ import testsupport.helpers.standins.Mock;
 import testsupport.helpers.standins.FakeOpenverse;
 import testsupport.helpers.Text;
 import testsupport.helpers.Steps;
-import testsupport.helpers.J;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.Http;
-import testsupport.helpers.Env;
-import testsupport.helpers.Ctx;
+import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.TestContext;
 import testsupport.helpers.Api;
 
 /** An answer lost at Instagram's last step; outside files only over https. Test group: lost_post_answer. */
@@ -26,10 +26,10 @@ final class LostAnswerTests {
         String pic = FakeOpenverse.RV47;
         Mock.ovRedirect = target;
         try {
-            Http.Res d = Http.call("POST", "/api/openverse/images/save", J.obj("id", pic));
+            Http.Res d = Http.call("POST", "/api/openverse/images/save", JsonValue.obj("id", pic));
             if (d.status() == 200 && d.json().truthy("existing")) {   // saved by an earlier group: out of the way, then saved again
                 Api.delete("/api/images/" + d.json().get("image").str("id"));
-                d = Http.call("POST", "/api/openverse/images/save", J.obj("id", pic));
+                d = Http.call("POST", "/api/openverse/images/save", JsonValue.obj("id", pic));
             }
             return d;
         } finally {
@@ -41,11 +41,11 @@ final class LostAnswerTests {
      * comes over https only (plain http only from the API's own server, as these stand-ins are) and never by a redirect
      * to this Mac; the open APIs' website links and Lottie's licence page come from their config files.
      */
-    static void lostPostAnswer(Ctx ctx) {
+    static void lostPostAnswer(TestContext ctx) {
         String acc = Steps.rvIg(ctx);
         Steps.Made made = Steps.publishVideo(ctx, "RV47 lost answer", List.of(acc), null);
         String rid = made.r().str("id");
-        J rec;
+        JsonValue rec;
         Mock.flag("ig_publish_drop", true);
         try {
             ok("/api/reels/" + rid + "/publish/instagram/" + acc + "/upload");
@@ -56,18 +56,18 @@ final class LostAnswerTests {
         check(rec.str("state").equals("failed") && rec.has("error") && rec.str("error").contains("may already be up"), rec);
         Steps.drop(made.r(), made.p());
         String pic = FakeOpenverse.RV47;
-        String[][] refused = {{"http://localhost:" + Env.OV_PORT + "/files/" + pic + ".png?hop", "https"}, {"https://127.0.0.1:9/files/x.png", "this Mac"}};
+        String[][] refused = {{"http://localhost:" + TestEnvironment.OV_PORT + "/files/" + pic + ".png?hop", "https"}, {"https://127.0.0.1:9/files/x.png", "this Mac"}};
         for (String[] one : refused) {
             Http.Res d = save(one[0]);
             check(d.status() == 400 && d.error().contains(one[1]), one[0], d);
         }
-        Http.Res d = save("http://127.0.0.1:" + Env.OV_PORT + "/files/" + pic + ".png?hop");   // a redirect on the API's own server is followed
+        Http.Res d = save("http://127.0.0.1:" + TestEnvironment.OV_PORT + "/files/" + pic + ".png?hop");   // a redirect on the API's own server is followed
         check(d.status() == 200 && !d.json().truthy("existing"), d);
         Api.delete("/api/images/" + d.json().get("image").str("id"));
-        J cfg = state().get("config");
+        JsonValue cfg = state().get("config");
         eq(Arrays.asList(cfg.opt("openverse_site"), cfg.opt("lottie_site"), cfg.opt("commons_site"), cfg.opt("commons_videos_site")),
                 List.of("https://openverse.org", "https://lottiefiles.com", "https://commons.wikimedia.org", "https://commons.wikimedia.org/wiki/Category:Videos"), cfg);
-        Path oa = Env.ROOT.resolve("user-additional-features").resolve("open apis").resolve("user-accessible-apis");
+        Path oa = TestEnvironment.ROOT.resolve("user-additional-features").resolve("open apis").resolve("user-accessible-apis");
         for (String f : List.of("openverse api/user-accessible-api-functionalities/pictures/page/openverse-pictures.js",
                 "lottiefiles api/user-accessible-api-functionalities/animations/page/lottiefiles-animations.js",
                 "wikimedia commons api/user-accessible-api-functionalities/pictures/page/commons-pictures.js",
@@ -76,8 +76,8 @@ final class LostAnswerTests {
             Path file = oa.resolve(f);
             check(Text.search("https?://[a-z]", Text.read(file)) == null, file.getFileName());   // (config files hold outside addresses)
         }
-        J hf = Text.json(Env.ROOT.resolve("user-additional-features/locally hosted models/user-accessible-models/hyperframes-render/package.json"));
-        J deps = hf.opt("dependencies");
+        JsonValue hf = Text.json(TestEnvironment.ROOT.resolve("user-additional-features/locally hosted models/user-accessible-models/hyperframes-render/package.json"));
+        JsonValue deps = hf.opt("dependencies");
         check(!deps.truthy() || deps.values().stream().allMatch(v -> v.str().matches("\\d+\\.\\d+\\.\\d+")), deps);   // pinned
     }
 }

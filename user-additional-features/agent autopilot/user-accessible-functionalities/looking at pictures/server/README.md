@@ -6,7 +6,7 @@ A folder taken away takes its tools with it: Auto-pilot isn't offered them, and 
 
 ## Classes
 
-- `ApPictureTools`: its tools (`ApTools.Part`).
+- `AutopilotPictureTools`: its tools (`AutopilotTools.Part`).
 
 ## Depends on
 
@@ -14,8 +14,8 @@ The add-on's `api`, `chat`, `tools` packages; the studio's `addons`, `config`, `
 
 ## Used by
 
-Nothing imports it: the studio loads it from `../addon.json`, and Auto-pilot (`tools.ApToolOffering`) finds it as an `ApTools.Part`.
+Nothing imports it: the studio loads it from `../addon.json`, and Auto-pilot (`tools.AutopilotToolOffering`) finds it as an `AutopilotTools.Part`.
 
 ## Tests
 
-In the add-on's `test/`: `AutopilotRouteTools.java`.
+In the add-on's `test/`: `AutopilotRouteToolsTests.java`.

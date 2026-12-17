@@ -2,10 +2,10 @@ package pixelstudios.addons.openapis.openverse;
 
 import pixelstudios.addons.openapis.api.OpenApiKeys;
 import pixelstudios.util.Keys;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import pixelstudios.util.Json;
 import pixelstudios.util.Net;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -41,15 +41,15 @@ public final class Openverse {
         if (r.status() != 200) throw new Net.PubError("Openverse answered " + r.status() + ".");
         Object v = Json.parse(new String(r.body(), java.nio.charset.StandardCharsets.UTF_8));
         if (!(v instanceof Map<?, ?> m)) throw new Net.PubError("Openverse sent something unexpected.");
-        return U.map(m);
+        return Util.map(m);
     }
 
     /** Tags as their names (with how sure a machine was, for machine-made ones). */
     public static List<Object> tagsOf(Map<String, Object> x) {
         List<Object> out = new ArrayList<>();
-        for (Map<String, Object> t : U.maps(x.get(Keys.TAGS))) {
-            if (U.str(t, Keys.NAME).isBlank() || out.size() >= 15) continue;
-            out.add(t.get(Keys.ACCURACY) instanceof Number n ? U.obj(Keys.NAME, U.str(t, Keys.NAME), Keys.ACCURACY, Math.round(n.doubleValue() * 100) / 100.0) : U.obj(Keys.NAME, U.str(t, Keys.NAME)));
+        for (Map<String, Object> t : Util.maps(x.get(Keys.TAGS))) {
+            if (Util.str(t, Keys.NAME).isBlank() || out.size() >= 15) continue;
+            out.add(t.get(Keys.ACCURACY) instanceof Number n ? Util.obj(Keys.NAME, Util.str(t, Keys.NAME), Keys.ACCURACY, Math.round(n.doubleValue() * 100) / 100.0) : Util.obj(Keys.NAME, Util.str(t, Keys.NAME)));
         }
         return out;
     }
@@ -81,17 +81,17 @@ public final class Openverse {
     }
 
     /** More like one result: GET …/related?kind=audio|images&id=. */
-    public static Resp related(String kind, Map<String, String> q, UnaryOperator<Map<String, Object>> shown) {
+    public static Response related(String kind, Map<String, String> q, UnaryOperator<Map<String, Object>> shown) {
         String id = q.getOrDefault(Keys.ID, "");
-        if (!id.matches("[0-9a-fA-F-]{8,64}")) return Resp.err(400, "Say which result (id).");
-        if (api().isEmpty()) return Resp.err(400, "openverseApi isn't set in the Openverse add-on's addresses.json.");
+        if (!id.matches("[0-9a-fA-F-]{8,64}")) return Response.err(400, "Say which result (id).");
+        if (api().isEmpty()) return Response.err(400, "openverseApi isn't set in the Openverse add-on's addresses.json.");
         try {
             Map<String, Object> d = getJson(api() + "/" + kind + "/" + id + "/related/");
             List<Object> res = new ArrayList<>();
-            for (Map<String, Object> x : U.maps(d.get(Keys.RESULTS))) if (kind.equals("audio") || safe(U.str(x, OpenApiKeys.LICENSE)) || "1".equals(q.get(Keys.ALL))) res.add(shown.apply(x));
-            return Resp.ok(U.obj(Keys.RESULTS, res));
+            for (Map<String, Object> x : Util.maps(d.get(Keys.RESULTS))) if (kind.equals("audio") || safe(Util.str(x, OpenApiKeys.LICENSE)) || "1".equals(q.get(Keys.ALL))) res.add(shown.apply(x));
+            return Response.ok(Util.obj(Keys.RESULTS, res));
         } catch (Net.PubError | RuntimeException e) {
-            return Resp.err(502, "Couldn't ask Openverse: " + e.getMessage());
+            return Response.err(502, "Couldn't ask Openverse: " + e.getMessage());
         }
     }
 }
