@@ -14,7 +14,7 @@ export default async function (check) {
     document.querySelector("#ap-settings")?.click(); await wait(200);   // (2026-12-09) the shared settings are in a pop-up
     const sets = $("#modal").open ? document.querySelectorAll("#modal-body [data-apset]").length : 0;
     if ($("#modal").open) $("#modal").close();
-    const got = { nav: !!nav?.querySelector("img[src='/addons/agent-autopilot/page/icons/autopilot.svg']"), page: !!document.querySelector(".ap-page"), input: !!document.querySelector("#ap-input"), tabs, sets };
+    const got = { nav: !!nav?.querySelector("svg.line-ic"), page: !!document.querySelector(".ap-page"), input: !!document.querySelector("#ap-input"), tabs, sets };
     go("home"); await wait(200);
     return got.nav && got.page && got.input && tabs === 2 && sets === 4 || JSON.stringify(got);
   });

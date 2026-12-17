@@ -92,7 +92,7 @@ const LIBS = {
 };
 // User's instructions has two tabs: Global Instructions (rules, each on or off) and Creation style (a library of styles,
 // like skills, that a project picks from, one per header).
-const uiSubNav = (tab) => `<nav class="re-tabs sub-nav" aria-label="User's instructions">${[["", "🧭", "Global Instructions", LIBS.instructions.items().length], ["styles", "🎨", "Creation style", LIBS.styles.items().length], ["guides", "📘", "Guides", LIBS.guides.items().length]].map(([k, ic, l, n]) => `<a href="${addr("instructions", k)}" class="re-tab ${k === tab ? "on" : ""}" ${k === tab ? 'aria-current="page"' : ""}>${ic} ${l} <span class="muted">${n}</span></a>`).join("")}</nav>`;
+const uiSubNav = (tab) => `<div class="group-head">${appIcon("concepts", 22)} Concepts <span class="muted">· User's instructions</span></div><nav class="re-tabs sub-nav" aria-label="User's instructions">${[["", "🧭", "Global Instructions", LIBS.instructions.items().length], ["styles", "🎨", "Creation style", LIBS.styles.items().length], ["guides", "📘", "Guides", LIBS.guides.items().length]].map(([k, ic, l, n]) => `<a href="${addr("instructions", k)}" class="re-tab ${k === tab ? "on" : ""}" ${k === tab ? 'aria-current="page"' : ""}>${ic} ${l} <span class="muted">${n}</span></a>`).join("")}</nav>`;
 function renderInstructions() { if (!agentsOn()) return noAgentPage("User's instructions"); renderCardLibrary(LIBS[view.reelId === "styles" ? "styles" : view.reelId === "guides" ? "guides" : "instructions"]); }
 function renderCardLibrary(L) {
   const all = L.items(), ctl = cardControls(L.searchKey, L.sorts, L.filters, all, (x) => `${x.title} ${x.text} ${x[L.key]} ${x.by || ""}`);

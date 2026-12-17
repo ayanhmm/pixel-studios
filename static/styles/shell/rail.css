@@ -69,3 +69,12 @@ body.guide-mode aside#sidebar { display: flex; }
 .rail-fly .fly-item.on { color: var(--accent); font-weight: 600; }
 .rail-fly .fly-l { flex: 1; }
 .rail-fly .fly-n { font-size: 12px; }
+/* the page's group name above its sections row (the old top tab row carried it) */
+.group-head { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; margin: 2px 2px 10px; }
+.group-head .muted { font-size: 14px; font-weight: 500; }
+.sub-nav.re-tabs { flex-wrap: wrap; overflow: visible; }
+/* Videos and Auto-pilot: two pictures side by side, like Save and Settings */
+.rail-pair { display: flex; }
+.rail-icon-btn { flex: 1 1 50%; display: grid; place-items: center; padding: 10px 0; min-height: 39px; border-radius: 10px; color: var(--muted); text-decoration: none; }
+.rail-icon-btn:hover { color: var(--text); background: var(--panel2); }
+.rail-icon-btn.active { color: var(--accent); }

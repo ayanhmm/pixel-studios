@@ -2,7 +2,10 @@
 // Concepts, Connections, Branding and Catalog each hold several pages (Connections: video, image, audio, AI agents…). Those used to
 // be a row of tabs at the top of every page. Now the row is gone and pressing the group's picture in the rail opens a small menu
 // (like Settings) with its pages; the sections inside one page (the second row of tabs) stay on the page.
-let CAT_TAB = "templates";   // the Catalog page showing (catalogNav, js/videos/page/cards.js, says which)
+let CAT_TAB = "templates";
+const LIBRARY_TABS = ["audios", "images", "videos"];   // the Library menu's pages; the rest of /catalog/… belong to Catalog
+const catTab = () => (TP_TABS.includes(view.reelId) || TPL_ADDON_TABS[view.reelId]) ? view.reelId : "templates";
+const onCatalogTab = (k) => (view.page === "templates" || view.page === "template") && catTab() === k;   // the Catalog page showing (catalogNav, js/videos/page/cards.js, says which)
 const RAIL_GROUPS = {
   concepts: () => CONCEPT_TABS.map(([k, l, ic, n]) => ({ href: addr(k), label: l, ic, n: n(), on: view.page === k })),
   connections: () => CONN_GROUPS.map(([g, gl, gic, subs]) => {
@@ -10,9 +13,12 @@ const RAIL_GROUPS = {
     return { href: addr(first[0]), label: gl, ic: gic, n: subs.reduce((n, [p]) => n + connSites(p).length, 0), on: CONN_PAGE[view.page]?.group === g };
   }),
   branding: () => BRANDING_TABS.map(([k, l, ic, n]) => ({ href: addr(k), label: l, ic, n: n(), on: view.page === k || (k === "hashtags" && view.page === "library") })),
-  catalog: () => [["templates", "Templates", "templates", TPL().templates.length], ["audios", "Audios", "audio", (S.audio || []).length],
-    ["images", "Images", "images", (S.images || []).length], ["videos", "Videos", "video-sites", (S.videos || []).length]]
-    .map(([k, l, ic, n]) => ({ href: addr("templates", k), label: l, ic, n, on: (view.page === "templates" || view.page === "template") && (k === CAT_TAB || (k === "templates" && !["audios", "images", "videos"].includes(CAT_TAB))) })),
+  catalog: () => [["templates", "Templates", () => TPL().templates.length], ["motion", "Template blocks", () => TPL().blocks.length],
+    ...Object.entries(TPL_ADDON_TABS).map(([k, x]) => [k, x.label, () => x.count()]), ["explainers", "Explainer blocks", () => ADDONS["explainer-blocks"]?.count?.() ?? 0],
+    ["movements", "Movements", () => (S.movements || []).length], ["poses", "Poses", () => (S.poses || []).length], ["aspects", "Movable aspects", () => (S.aspects || []).length]]
+    .map(([k, l, n]) => ({ href: addr("templates", k), label: l, ic: "templates", n: n(), on: onCatalogTab(k) })),
+  library: () => [["audios", "Audios", "audio", (S.audio || []).length], ["images", "Images", "images", (S.images || []).length], ["videos", "Videos", "video-sites", (S.videos || []).length]]
+    .map(([k, l, ic, n]) => ({ href: addr("templates", k), label: l, ic, n, on: onCatalogTab(k) })),
 };
 let flyFor = null;
 function closeFly() {

@@ -3,6 +3,8 @@
 // (currentColor), so an open page turns accent-coloured and the rest stay calm. A picture is a few SVG shapes on a 24 × 24 grid.
 const LINE = {
   home: `<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>`,
+  videos: `<path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/>`,
+  robot: `<path d="M10 6.8 Q12.2 11.8 17.2 14 Q12.2 16.2 10 21.2 Q7.8 16.2 2.8 14 Q7.8 11.8 10 6.8z"/><path d="M18.2 2.1999999999999997 Q19.3 4.7 21.8 5.8 Q19.3 6.9 18.2 9.4 Q17.1 6.9 14.6 5.8 Q17.1 4.7 18.2 2.1999999999999997z"/>`,
   all: `<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 9l2-4 3 1.2 3-1.2 3 1.2 3-1.2 2 4"/>`,
   compiling: `<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>`,
   autopilot: `<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>`,

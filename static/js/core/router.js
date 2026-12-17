@@ -146,8 +146,8 @@ function renderPage() {
   if (view.page === "home") return renderHome();
   if (view.page === "projects") return renderProjectsPage();
   if (view.page === "dashboards") return renderDashboardsPage();
-  if (view.page === "all") return renderAll();
-  if (view.page === "compiling") return renderCompiling();
+  if (view.page === "all") { const r = renderAll(); videosTabs(); return r; }
+  if (view.page === "compiling") { const r = renderCompiling(); videosTabs(); return r; }
   if (ADDON_PAGES[view.page]) return ADDON_PAGES[view.page].render();   // a page an add-on added (addOnPage)
   if (view.page === "addon") return renderAddOnPage(view.reelId);   // (2026-12-03) an add-on's own page: /addon/<id>
   if (view.page === "ideas") return renderIdeas();

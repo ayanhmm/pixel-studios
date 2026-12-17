@@ -49,7 +49,7 @@ function pageTabs() {
   if (key === "catalog") {   // Connections: the three groups, then the sections of this one as sub-tabs
     const c = CONN_PAGE[pg], group = CONN_GROUPS.find(([g]) => g === c.group);
     const groupN = (subs) => subs.reduce((n, [p]) => n + connSites(p).length, 0);
-    $("#main").insertAdjacentHTML("afterbegin", `<nav class="re-tabs sub-nav" aria-label="${esc(c.groupLabel)}">${group[3].map(([p, , l, , , ic]) => `<a href="${addr(p)}" class="re-tab ${p === pg ? "on" : ""}" ${p === pg ? 'aria-current="page"' : ""}>${appIcon(ic, 14)} ${esc(l)} <span class="muted">${connSites(p).length}</span></a>`).join("")}</nav>`);
+    $("#main").insertAdjacentHTML("afterbegin", `<div class="group-head">${appIcon("connections", 22)} Connections <span class="muted">· ${esc(c.groupLabel)}</span></div><nav class="re-tabs sub-nav" aria-label="${esc(c.groupLabel)}">${group[3].map(([p, , l, , , ic]) => `<a href="${addr(p)}" class="re-tab ${p === pg ? "on" : ""}" ${p === pg ? 'aria-current="page"' : ""}>${appIcon(ic, 14)} ${esc(l)} <span class="muted">${connSites(p).length}</span></a>`).join("")}</nav>`);
     prefs["conn_" + c.group] = pg; savePrefs();
     return;
   }
@@ -62,7 +62,7 @@ function renderSidebar() {
   if (DRAG) { renderSidebar.pending = true; return; }   // never redraw under a drag
   const pg = view.page;
   const first = (tabs, pref, dflt) => tabs.some(([k]) => k === pref) ? pref : dflt;   // the page of a group you were last on
-    const PIC = { home: "logo", all: "all-generations", connections: "catalog", catalog: "templates" };   // the rail's pictures are the coloured round ones again (line pictures are for Save and Settings only)
+    const PIC = { home: "logo", all: "all-generations", connections: "catalog", catalog: "templates", library: "images" };   // the rail's pictures are the coloured round ones again (line pictures are for Save and Settings only)
   const item = (id, label, name, on, tip) => navItem(id, label, "", on, appIcon(PIC[name] || name))
     .replace("<a ", tip ? `<a data-tip="${esc(tip)}" ` : "<a ");
   // A group (Concepts, Connections, Branding, Catalog): a button that opens a small menu of its pages (js/ui/rail-flyout.js)
@@ -70,17 +70,28 @@ function renderSidebar() {
     .replace(/^<a [^>]*?(data-tip="[^"]*")?[^>]*>/, (m, t) => `<button type="button" class="style-item ${on ? "active" : ""}" data-rail-group="${key}" aria-haspopup="menu" aria-expanded="false" ${t || ""} ${on ? 'aria-current="page"' : ""}>`).replace(/<\/a>\s*$/, "</button>");
   $("#rail-nav").innerHTML = `
     ${item("home", "Home", "home", pg === "home", "Home: what the studio does, and where to start")}
-    ${item("all", "All", "all", pg === "all", "All generations: every video you have made")}
-    ${item("compiling", "Builds", "compiling", pg === "compiling", "Builds: what is being made now and what is waiting")}
-    ${Object.entries(ADDON_PAGES).map(([id, x]) => navItem(id, x.label, "", pg === id, appIcon(x.icon))).join("")}
+    <div class="rail-pair">
+      <a href="${addr("all")}" data-nav="all" class="rail-icon-btn ${pg === "all" || pg === "compiling" ? "active" : ""}" data-tip="Videos: everything you made, and what is being built now" aria-label="Videos" ${pg === "all" || pg === "compiling" ? 'aria-current="page"' : ""}>${lineIcon("videos", 22)}</a>
+      ${Object.entries(ADDON_PAGES).map(([id, x]) => `<a href="${addr(id)}" data-nav="${id}" class="rail-icon-btn ${pg === id ? "active" : ""}" data-tip="${esc(x.label)}: your AI helper that makes scripts and videos" aria-label="${esc(x.label)}" ${pg === id ? 'aria-current="page"' : ""}>${lineIcon("robot", 22)}</a>`).join("")}
+    </div>
     <div class="rail-sep" role="separator"></div>
     ${group("concepts", "Concepts", "concepts", CONCEPT_TABS.some(([k]) => k === pg), "Concepts: AI scripts, the idea board, your instructions")}
     ${group("connections", "Connections", "connections", CATALOG_TABS.some(([k]) => k === pg), "Connections: the sites, models and services the studio uses")}
     ${group("branding", "Branding", "branding", pg === "library" || BRANDING_TABS.some(([k]) => k === pg), "Branding: hashtags, captions, watermarks, thumbnails")}
-    ${group("catalog", "Catalog", "catalog", pg === "templates" || pg === "template", "Catalog: templates, blocks, movements and poses")}
+    ${group("catalog", "Catalog", "catalog", (pg === "templates" || pg === "template") && !LIBRARY_TABS.includes(catTab()), "Catalog: templates, blocks, movements and poses")}
+    ${group("library", "Library", "library", (pg === "templates" || pg === "template") && LIBRARY_TABS.includes(catTab()), "Library: your audios, pictures and videos")}
     <div class="rail-sep" role="separator"></div>
     ${item("projects", "Projects", "projects", pg === "projects" || !!projectOf(pg), "Projects: your projects and folders")}
     ${item("dashboards", "Dashboards", "dashboards", pg === "dashboards" || pg.startsWith("dash-"), "Dashboards: Instagram and YouTube")}`;
 }
 const PLATFORMS = () => Object.keys(PLAT);
 
+
+// (2026-12-17) "Videos": All videos and Compiling are two tabs of one page (the rail has one button for them)
+function videosTabs() {
+  const pg = view.page;
+  if (($("#main > .group-head")) || (pg !== "all" && pg !== "compiling")) return;
+  $("#main").insertAdjacentHTML("afterbegin", `<div class="group-head">${lineIcon("all", 22)} Videos</div><nav class="re-tabs sub-nav" aria-label="Videos">
+    <a href="${addr("all")}" class="re-tab ${pg === "all" ? "on" : ""}" ${pg === "all" ? 'aria-current="page"' : ""}>All videos</a>
+    <a href="${addr("compiling")}" class="re-tab ${pg === "compiling" ? "on" : ""}" ${pg === "compiling" ? 'aria-current="page"' : ""}>Compiling</a></nav>`);
+}
