@@ -93,8 +93,7 @@ function renderTemplateMedia(tab) {
     ${catalogNav(tab)}
     <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>${audio ? "Audios" : "Images"}</h2>
       ${help(audio ? "Your music, sound effects and voiceovers (the sites and models that make audio are in Connections → Audio). A template's Sound block can play one of them (its Track setting); otherwise one is picked by its mood. Find free ones with Openverse below."
-        : "Your pictures: the same as Catalog → Images (adding one here adds it there too). A template's background block can show one of them (its Picture setting) instead of the scene's place, e.g. a logo backdrop for a title card.")}</div>
-      <a href="${addr(audio ? "audio" : "images")}" class="small">Open in Connections → ${audio ? "Audio" : "Images"}</a></div></div>
+        : "Your pictures: the same as Catalog → Images (adding one here adds it there too). A template's background block can show one of them (its Picture setting) instead of the scene's place, e.g. a logo backdrop for a title card.")}</div></div></div>
     ${audio ? audioLibrary() : imageLibrary()}`;
   if (audio) wireAudioLibrary(); else wireImageLibrary();
   foldCards(); lazyMedia();

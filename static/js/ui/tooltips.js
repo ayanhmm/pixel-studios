@@ -170,7 +170,7 @@ function renderTopbar() {
     if (top !== h && top.classList.contains("tb-head")) { const rest = top.cloneNode(true); rest.querySelectorAll(".tb-moved").forEach((x) => x.remove()); if (!rest.textContent.trim() && !rest.querySelector("button, a, input, select, textarea, img, svg, canvas, video")) top.classList.add("tb-moved"); }
     toolbarMode(top);
   }
-  tagsBesideSearch();
+  if (typeof filtersMenu === "function") filtersMenu();   // …and all the page's filters gather in one Filters button beside the search (ui/filters-menu.js)
   const reel = !t && !ht && view.reelId && typeof reelOf === "function" ? reelOf(view.reelId) : null;   // a video's own page has no heading to move: its project and title name it
   if (reel) ht = ((projectOf(reel.project) || {}).name ? projectOf(reel.project).name + " · " : "") + (reel.title || "Video");
   const label = t ? (ht && t[0] !== "connections" && ht !== t[1] && !t[1].includes(ht) ? t[1] + " · " + ht : t[1]) : ht;

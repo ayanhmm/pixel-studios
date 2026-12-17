@@ -68,3 +68,49 @@
 .im-filter > summary { display: inline-flex; align-items: center; gap: 5px; }
 .im-filter > summary .line-ic { display: block; }
 .im-filter > summary::before, .im-filter > summary::after { content: none !important; }
+
+/* (2026-12-17) the Filters button beside the search: one pop-up, a row per filter; tags and accuracy open their lists inside their row */
+.fx-menu { position: relative; display: inline-block; margin: 0; }
+.fx-menu > summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); padding: 5px 11px; font-size: 12px; }
+.fx-menu > summary::before, .fx-menu > summary::after { content: none !important; }
+.fx-menu > summary::-webkit-details-marker { display: none; }
+.fx-menu[open] > summary { border-color: var(--accent); }
+.fx-menu > summary::after { content: "Filters" !important; }
+.fx-menu .fx-n { background: var(--accent); color: #fff; border-radius: 999px; padding: 0 7px; font-size: 11px; order: 3; }
+.fx-menu .fx-pop { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; width: 320px; max-height: 70vh; overflow-y: auto; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .45); }
+.fx-menu .fx-row { padding: 2px 0; }
+.fx-menu .fx-row + .fx-row { border-top: 1px solid var(--line); }
+.fx-menu .fx-row[data-fxl="Show"]::before { content: "Show"; display: block; font-size: 11px; color: var(--muted); padding: 6px 8px 0; }
+.fx-menu .fx-row select, .fx-menu .fx-row label.check, .fx-menu .fx-row .f-meaning { margin: 6px 8px; }
+.fx-menu .fx-row select { width: calc(100% - 16px) !important; }
+.fx-menu .fx-row label.check { display: flex; }
+.fx-menu .im-filter { display: block; margin: 0; position: static; }
+.fx-menu .im-filter > summary { display: flex; width: 100%; border: 0; background: none; padding: 8px; border-radius: 8px; box-sizing: border-box; }
+.fx-menu .im-filter > summary:hover { background: var(--panel2); }
+.fx-menu .im-filter > summary[data-fxl]::after { content: attr(data-fxl) !important; }
+.fx-menu .im-filter > summary .tf-caret { margin-left: auto; }
+.fx-menu .im-filter .im-tagbar { position: static; width: auto; max-height: 220px; box-shadow: none; border: 0; padding: 0 4px 6px; background: none; }
+#main .tb-toolbar .fx-menu { margin: 0; }
+.fx-menu .im-filter > summary { gap: 8px; }
+.fx-menu .im-filter > summary[data-fxl]::after { order: 1; }
+.fx-menu .im-filter > summary .tf-caret { order: 2; margin-left: auto; }
+
+/* one look for every row in the Filters pop-up: outline picture, name, then its value / switch at the right */
+.fx-menu .fx-row[data-fxl="Show"]::before { content: none; }
+.fx-menu .fx-row { padding: 2px; }
+.fx-menu .fx-row.fx-show { display: flex; align-items: center; gap: 8px; padding: 4px 10px; min-height: 34px; }
+.fx-menu .fx-row.fx-show select { margin: 0; width: auto !important; margin-left: auto; }
+.fx-menu .fx-ic { display: inline-flex; color: var(--muted); flex: none; }
+.fx-menu .fx-lbl { font-size: 13px; color: var(--text); }
+.fx-menu .fx-val { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--muted); background: none; padding: 0; }
+.fx-menu .fx-val + .tf-caret { margin-left: 8px !important; }
+.fx-menu .im-filter > summary, .fx-menu .fx-hidden label.check, .fx-menu button.f-meaning {
+  display: flex !important; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; min-height: 34px; margin: 0; padding: 4px 10px;
+  border: 0; border-radius: 8px; background: none; color: var(--text); font-size: 13px; font-weight: 400; cursor: pointer; text-align: left; }
+.fx-menu .im-filter > summary:hover, .fx-menu .fx-hidden label.check:hover, .fx-menu button.f-meaning:hover { background: var(--panel2); }
+.fx-menu .im-filter > summary::after { content: none !important; }
+.fx-menu .fx-hidden label.check input { margin-left: auto; order: 3; }
+.fx-menu button.f-meaning[aria-pressed="true"]::after { content: "✓"; margin-left: auto; color: var(--accent); }
+.fx-menu button.f-meaning[aria-pressed="true"] .fx-ic { color: var(--accent); }
+.fx-menu .fx-val.tf-n { background: var(--accent); color: #fff; border-radius: 999px; padding: 0 7px; }
+.fx-menu .im-filter .im-filter-clear, .fx-menu .af-clear { margin-left: 8px; }
