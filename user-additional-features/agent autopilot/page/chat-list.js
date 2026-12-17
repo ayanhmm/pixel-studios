@@ -6,6 +6,16 @@
     return `<button type="button" class="ap-chat-row ${c.id === AP.cid ? "on" : ""}" data-chat="${esc(c.id)}" data-tip="${esc(c.status || c.state)} · double-click or F2 to rename · Delete key or right-click to delete">
       <span class="ap-dot ${esc(c.waiting ? "waiting" : c.state)}"></span><span class="ap-chat-name"><span class="ap-chat-t">${c.pinned ? `<span aria-label="pinned">📌</span> ` : ""}${esc(c.title || "New chat")}</span>${c.hit ? `<span class="ap-hit">${esc(c.hit)}</span>` : ""}</span>${drafts()[c.id] && c.id !== AP.cid ? `<span class="ap-draft" data-tip="A message you haven't sent yet">draft</span>` : ""}</button>`;
   }
+  // (2026-12-17) undo one message's work (from the chat or the pinned chat)
+  function wireUndo(root) {
+    $$("[data-undo]", root).forEach((b) => b.onclick = async () => {
+      const c = AP.chat; if (!c) return;
+      if (!confirm("Undo everything Auto-pilot did for this message? Videos it changed go back to how they were before it (later edits to them are lost), and videos, projects and pictures it made go to Recently deleted.")) return;
+      b.disabled = true;
+      try { const r = await api("POST", `/chats/${encodeURIComponent(c.id)}/undo`, { turn: +b.dataset.undo }); toast((r.report || []).join("; ") || "Nothing to undo."); await pollChat(); }
+      catch (e) { b.disabled = false; toast(e.message); }
+    });
+  }
   function chatList(st) {
     if (AP.q) return AP.found ? AP.found.map(chatRow).join("") || `<div class="muted" style="font-size:12px">No chat has “${esc(AP.q)}”.</div>` : `<div class="muted" style="font-size:12px">Searching…</div>`;
     const chats = st.chats || [];
@@ -50,7 +60,10 @@
   function entry(l) {
     const c = AP.chat;
     const copy = `<button type="button" class="ghost icon-btn small ap-copy" data-copy="${l.n}" aria-label="Copy this message" data-tip="Copy">⧉</button>`;
-    if (l.kind === "user") return `<div class="ap-msg me">${fmtText(l.text)}${copy}</div>`;
+    // (2026-12-17) ↶ Undo under a message puts back everything Auto-pilot did for it
+    const undo = l.kind === "user" && l.turn && c && c.state !== "working" && !c.running && !c.queued && (c.undoable || []).includes(l.turn)
+      ? `<div class="ap-undo-row"><button type="button" class="ghost small ap-undo" data-undo="${l.turn}" data-tip="Put back everything Auto-pilot did for this message: changed videos go back to how they were before it, and what it made goes to Recently deleted">↶ Undo</button></div>` : "";
+    if (l.kind === "user") return `<div class="ap-msg me">${fmtText(l.text)}${copy}</div>${undo}`;
     if (l.kind === "assistant") return `<div class="ap-msg ai">${fmtText(l.text)}${l.model ? `<div class="ap-by">${esc(l.model)}</div>` : ""}${copy}</div>`;
     if (l.kind === "step") return `<details class="ap-step ${l.ok === false ? "bad" : ""}" data-n="${l.n}" ${AP.openSteps.has(l.n) ? "open" : ""}><summary><span class="ap-tick">${l.ok === false ? "✕" : "✓"}</span> ${esc(l.text)}</summary>${l.detail ? `<pre class="ap-detail">${esc(l.detail)}</pre>` : ""}</details>`;
     if (l.kind === "approval") {
@@ -149,6 +162,7 @@
     lg.onscroll = showDown; showDown();
     down.onclick = () => { lg.scrollTo({ top: lg.scrollHeight, behavior: "smooth" }); AP.newBelow = false; };
     $$("[data-copy]", box).forEach((b) => b.onclick = () => { const l = AP.log.find((x) => x.n === +b.dataset.copy); if (l) copyToast(l.text, "Copied."); });
+    wireUndo(box);
     const titleEl = $(".ap-title", box);
     // (2026-12-09, owner) the title renames on a double-click; Rename, Pin, Export and Delete are in the side panel's This chat
     if (titleEl && c) titleEl.ondblclick = () => renameInline($(".ap-title-row", box), c.id, c.title);

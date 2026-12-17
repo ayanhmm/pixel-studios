@@ -1,5 +1,12 @@
 # Status
 
+## 2026-12-17: faster CI on later pushes (straight to master, the owner's ask)
+- `tests.yml` only: a PR's later push reruns the groups that failed on the last run on its branch plus the groups the files changed since then need, from that run's `test-record` download; no full run before merging (only PRs numbered in fives run everything). No app or test code changed. Details in testing-and-running.md, "On GitHub".
+
+## 2026-12-17: improve Auto-pilot efficiency (branch feat/autopilot-efficiency; the owner's Dec 16 queue step 3 and Dec 17 additions)
+- Guides reach the writing model (the always-give setting `writer_guides`, and guides the chat read), a found picture becomes a card in one call (`set_video_card {image_id}`; empty cards refused), `check_built_video` (ffmpeg facts, no model), build_status hints, step-by-step building (`agents/steps/`, `GET /api/docs/agents/steps…`, step_guide, start_video), undo of one owner message (↶ Undo, `POST …/chats/<id>/undo`, the model's undo_turn), and the chat list as the side panel's Chats tab. Details: features.md → Added 2026-12-17.
+- Backward compatible: old chats (no turns) keep Revert; old settings read `writer_guides` as none; the old search hint wording still starts the same; the whole-document import is unchanged.
+- Not tried with a real model or a real compile on the Mac (check_built_video's numbers come from ffmpeg on the compiled file); GitHub runs the tests.
 ## 2026-12-17: platform wide bug fixes (branch fix/platform-wide-bug-fixes; merges after #19 and #20)
 - The owner's 16 points: accuracy filter (Catalog and Auto-pilot), average by default or a formula, the owner's own scores, leaving out and deleting scores, Auto-pilot's use / review / create thresholds (opt-in, off), source tags (several, general names, filterable), variants' details in search, the search box cursor, the cover maker taking `window.open`, the background blur (now 6.4× softer on vertical videos, 3.6× on wide ones: saved videos look softer when remade), dragging Auto-pilot job models, a pop-up's sound stopping on close, Motion effects and Explainer blocks pages like Template blocks, Home's + New video, leftover heading lines and sticky panels under the top bar, the top bar's ? on every page.
 - Backward compatible: an item's old single `source` still counts as one source tag; scores saved before have no id and are found by their time; old settings have no `catalog_accuracy` (off). The rename of PR #20 is run on this branch before its CI run.

@@ -172,7 +172,8 @@ public final class ApData {
 
     /** settings.json with every default filled in: jobs {job: ["provider/model", …]}, permissions {group or tool: allowed |
      *  ask | never}, caps {chat_tokens, day_tokens, chat_money, day_money} (0 = none), currency, paid (allowed | ask |
-     *  never), paused, max_steps, max_switches, review_rounds (0–3), catalog_accuracy {on, use_at, review_at, formula}, prompts. */
+     *  never), paused, max_steps, max_switches, review_rounds (0–3), catalog_accuracy {on, use_at, review_at, formula}, prompts,
+     *  writer_guides (gd- ids, at most 5). */
     public static Map<String, Object> settings() {
         Map<String, Object> s = read("settings.json");
         Map<String, Object> jobs = U.map(s.get(Keys.JOBS));
@@ -197,6 +198,7 @@ public final class ApData {
         if (!(acc.get("formula") instanceof String)) acc.put("formula", "");
         s.put(AutopilotKeys.CATALOG_ACCURACY, acc);
         if (!(s.get(Keys.PROMPTS) instanceof List<?>)) s.put(Keys.PROMPTS, new ArrayList<>());   // saved prompts [{name, text}]: /name in the chat
+        if (!(s.get(AutopilotKeys.WRITER_GUIDES) instanceof List<?>)) s.put(AutopilotKeys.WRITER_GUIDES, new ArrayList<>());   // (2026-12-17) guides always given to the writing model
         return s;
     }
 

@@ -39,6 +39,17 @@ public final class ApCardIds {
         return out;
     }
 
+    /**
+     * (2026-12-17, owner: found picture to card in one call) What a search result says about a Catalog picture for a video:
+     * its card id when it is one already, else the exact call that makes it one.
+     */
+    public static String cardHint(String imageId, String name, String videoId) {
+        List<String> cards = cardsOf(imageId, name, videoId);
+        if (!cards.isEmpty()) return String.join("; ", cards);
+        if (videoId.isBlank()) return "";
+        return "not a card yet: " + imageId + ", add it in one call: set_video_card {\"video_id\": \"" + videoId + "\", \"image_id\": \"" + imageId + "\"}";
+    }
+
     private static boolean is(Map<String, Object> card, String imageId, String name) {
         return imageId.equals(U.str(card, Keys.LIBRARY)) || (!name.isBlank() && U.str(card, Keys.NAME).strip().equalsIgnoreCase(name.strip()));
     }

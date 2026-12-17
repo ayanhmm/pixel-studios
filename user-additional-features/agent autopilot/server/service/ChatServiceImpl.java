@@ -5,6 +5,7 @@ import pixelstudios.addons.autopilot.api.ChatService;
 import pixelstudios.addons.autopilot.chat.ApChat;
 import pixelstudios.addons.autopilot.chat.ApOwnerActions;
 import pixelstudios.addons.autopilot.chat.ApPageJobs;
+import pixelstudios.addons.autopilot.chat.ApTurnUndo;
 import pixelstudios.addons.autopilot.validation.ChatValidator;
 import pixelstudios.http.Resp;
 import pixelstudios.util.Keys;
@@ -83,6 +84,12 @@ public final class ChatServiceImpl implements ChatService {
         Map<String, Object> c = ApChat.chat(id);
         if (U.str(c, Keys.STATE).equals("working")) throw new IllegalStateException("Stop it first.");
         return Resp.ok(U.obj(AutopilotKeys.REPORT, ApPageJobs.revert(c), AutopilotKeys.CHAT, ApChat.out(c, (long) U.num(b, Keys.SINCE))));
+    }
+
+    @Override public Resp undo(String id, Map<String, Object> b) throws IOException {
+        Map<String, Object> c = ApChat.chat(id);
+        if (U.str(c, Keys.STATE).equals("working")) throw new IllegalStateException("Stop it first.");
+        return Resp.ok(U.obj(AutopilotKeys.REPORT, ApTurnUndo.undo(c, (long) U.num(b, AutopilotKeys.TURN)), AutopilotKeys.CHAT, ApChat.out(c, (long) U.num(b, Keys.SINCE))));
     }
 
     @Override public Resp pageJob(String id, String jobId, Map<String, Object> b) {

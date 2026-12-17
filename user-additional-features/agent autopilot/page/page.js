@@ -43,24 +43,20 @@
         ${help("Tell an AI model what you want and it makes it in the studio: it reads your projects and guides, writes video documents, makes videos and builds them, with the tools you allow (⚙ Settings → Permissions). Connect models under Connections → AI agents; Settings → Jobs says which model does what, and when one runs out it switches to the next and says so here. Your keys stay on this Mac; chats are kept in the add-on's user-data.")}</div>
         <span class="row" style="gap:8px">${st.settings.paused ? `<button type="button" class="badge waiting ap-paused" data-tip="Paused (Settings → Permissions): no tool runs until you turn it back on">paused</button>` : ""}
           <span class="muted" style="font-size:12px" data-tip="Tokens and money used today, all chats, and today's caps (Usage)">${apNum(st.today.tokens)}${st.settings.caps?.day_tokens ? ` of ${apNum(st.settings.caps.day_tokens)}` : ""} tokens today${st.today.cost || st.settings.caps?.day_money ? ` · ${money(st.today.cost)}${st.settings.caps?.day_money ? ` of ${money(st.settings.caps.day_money)}` : ""}` : ""}</span>
+          <button type="button" class="small" id="ap-new-chat" data-tip="Start a new chat (all chats are in the Chats tab on the right)">＋ New chat</button>
           <button type="button" class="small" id="ap-pin" data-tip="Pin this chat to the corner of every other page, so you can chat while you work there (▾ folds it, ✕ closes it)">📌 Pin to screen</button>
           <button type="button" class="ghost small" id="ap-settings" data-tip="Shared by every chat: which models do each job, permissions, rules and saved prompts, caps">⚙ Settings</button>
           <a class="ghost small btn-link" href="/connections/agents/providers" data-tip="Add or change the AI models Auto-pilot can use">AI agents</a></span></div></div>
       ${ready ? "" : `<div class="card ap-empty"><b>Connect a model first.</b> <span class="muted">Open Connections → AI agents, add a provider (free ones: Groq, Google AI Studio (Gemini), OpenRouter… or a model on this Mac like Ollama), paste its key and press Test.</span>
         <div style="margin-top:8px"><a href="/connections/agents/providers" class="btn-link">Open AI agents</a></div></div>`}
       <div class="ap-grid">
-        <div class="ap-list card"><div class="row between"><b>Chats</b><button type="button" class="icon-only" id="ap-new" data-tip="New chat" aria-label="New chat">＋</button></div>
-          <input type="search" id="ap-q" class="ap-q" placeholder="Search chats" aria-label="Search chats (names and what was said)" value="${esc(AP.q || "")}">
-          <div class="ap-chats">${chatList(st)}</div></div>
         <div class="ap-main card" id="ap-main"></div>
         <div class="ap-side card" id="ap-side"></div>
       </div></div>`;
-    $("#ap-new").onclick = () => newChat();
+    $("#ap-new-chat").onclick = () => newChat();
     $("#ap-pin").onclick = () => { DOCK.open = true; saveDock(); toast("Pinned: the chat is at the bottom right of every other page"); go("home"); };
     $("#ap-settings").onclick = () => apOpenSettings();
     $(".ap-paused") && ($(".ap-paused").onclick = () => apOpenSettings("perm"));
-    $("#ap-q").oninput = (e) => { clearTimeout(AP.qTimer); AP.qTimer = setTimeout(() => search(e.target.value), 250); };
-    wireRows(st);
     if (keepMain) $("#ap-main").replaceWith(keepMain);
     if (hadFocus && document.activeElement !== active) { active.focus(); if (sel) try { active.setSelectionRange(sel[0], sel[1]); } catch { /* not a text box */ } }   // (2026-12-12) taken out and put back: the box being typed in keeps the cursor
     drawChat(); drawSide();

@@ -1,13 +1,11 @@
-/* Auto-pilot (2026-12-08): chats down the left, the chat in the middle, settings on the right. Uses the studio's colours. */
+/* Auto-pilot (2026-12-08): the chat on the left, the side panel on the right (Chats, This chat, Usage; 2026-12-17). Uses the studio's colours. */
 .ap-head h2 { margin: 0; }
 .ap-empty { border-color: var(--warn); }
-.ap-grid { display: grid; grid-template-columns: 200px minmax(0, 1fr) 300px; gap: 12px; align-items: start; }
+.ap-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; align-items: start; }
 .ap-grid > .card { margin: 0; }
-@media (max-width: 1180px) { .ap-grid { grid-template-columns: 170px minmax(0, 1fr); } .ap-side { grid-column: 1 / -1; } }
-@media (max-width: 760px) { .ap-grid { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .ap-grid { grid-template-columns: 1fr; } }
 
-.ap-list { position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow-y: auto; }
-.ap-chats { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
+.ap-chats { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; max-height: calc(100vh - 240px); overflow-y: auto; }
 .ap-chat-row { display: flex; align-items: center; gap: 8px; background: transparent; color: var(--text); font-weight: 500; text-align: left; padding: 6px 8px; border-radius: 6px; }
 .ap-chat-row:hover { background: var(--panel2); }
 .ap-chat-row.on { background: color-mix(in srgb, var(--accent) 18%, transparent); }
@@ -114,6 +112,9 @@
 .ap-msg { position: relative; }
 .ap-copy { position: absolute; top: 2px; right: 2px; opacity: 0; font-size: 12px; padding: 0 4px; }
 .ap-msg:hover .ap-copy, .ap-copy:focus-visible { opacity: .8; }
+.ap-undo-row { display: flex; justify-content: flex-end; margin: -2px 0 6px; }
+.ap-undo { font-size: 11px; padding: 1px 6px; opacity: .75; }
+.ap-undo:hover, .ap-undo:focus-visible { opacity: 1; }
 .ap-main { position: relative; }
 .ap-down { position: absolute; left: 50%; transform: translateX(-50%); bottom: 86px; z-index: 2; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
 .ap-pin { opacity: .45; filter: grayscale(1); }

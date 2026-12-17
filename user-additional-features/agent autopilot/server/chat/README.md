@@ -12,6 +12,7 @@ The chats and their one worker: the owner's message, the model, the tools it cal
 - `ApWriteDocument`: writing a video document and checking it.
 - `ApSpending`: paid models, caps and costs.
 - `ApPageJobs`: builds the open page does, Revert, deleting a chat.
+- `ApTurnUndo`: (2026-12-17) undoing one owner message's work: each message is a turn; a video is kept before its first change in a turn, what a turn made carries its number, and Undo puts the videos back and moves what it made to Recently deleted.
 - `ApPageRunner`: the hidden Chrome page the studio opens when a job waits and no tab takes it.
 
 ## Depends on

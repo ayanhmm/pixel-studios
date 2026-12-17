@@ -67,7 +67,7 @@ public final class ApPageJobs {
                     + (U.truthy(rep, Keys.BUILT) ? ", compiled." : ", not compiled.")
                     + (kind.isBlank() || kind.equals("build") ? review(rep) : "");
             if (picture && state.equals("done") && !U.str(rep, Keys.IMAGE).isBlank())
-                U.list(c.get(Keys.MADE)).add(U.obj(Keys.KIND, "image", Keys.ID, U.str(rep, Keys.IMAGE), Keys.NAME, U.str(j, Keys.TITLE), Keys.ACTION, U.str(j, Keys.IMAGE).isBlank() ? "created" : "changed"));
+                U.list(c.get(Keys.MADE)).add(U.obj(Keys.KIND, "image", Keys.ID, U.str(rep, Keys.IMAGE), Keys.NAME, U.str(j, Keys.TITLE), Keys.ACTION, U.str(j, Keys.IMAGE).isBlank() ? "created" : "changed", AutopilotKeys.TURN, j.get(AutopilotKeys.TURN)));
             log(c, "page_job", text, "job", jobId, "ok", state.equals("done"));
             U.list(c.get(Keys.NOTES)).add(text);
         } else throw new IllegalArgumentException("state must be taken, done or failed");

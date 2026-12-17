@@ -36,6 +36,17 @@ Pixel Studios is a local HTTP app (Java 21 standard library only, in `src/main/j
 | A project's creation style (styles it picked per header); **saving a skill** (a reusable way of making things) as a Creation style card; suggesting styles | [user-instructions.md](user-instructions.md) → Creation style; samples in [sample-creation-styles.md](sample-creation-styles.md) |
 | Arranging where characters and things end up (Layers), a template's cast, ways in and out, paths | [video-json.md](video-json.md) → *Cast* and *Layers*; [scripts.md](scripts.md) → templates |
 
+## Step by step (2026-12-17)
+
+A long video, or one you build scene by scene, doesn't need this whole guide at once. **`GET /api/docs/agents/steps`** lists four stages, and **`GET /api/docs/agents/steps/<stage>?video=<rid>`** (or `?project=<pid>` before the video exists) answers with that stage's rules only, plus what the video has so far, one line each: its cards (with or without a picture), voices, scenes, warnings (`must_fix` counted) and, from the scenes stage on, the story so far (the last scenes' narration). The files are in `agents/steps/`.
+
+1. **setup**: the project, an empty video, its voice, and the cast and places as cards (from Catalog pictures in one call each).
+2. **audio**: background music, sound effects, voices, and the credit.
+3. **scenes**: one scene per call (`POST /api/reels/<rid>/import {doc: {scenes: [one]}, mode: "append", apply: true}`, or add then change one scene), reading the story so far before each.
+4. **check**: warnings, read-through, cover and credit; then compile and measure the result.
+
+Ask each step again after you change something: its answer is the video's state now. Writing the whole video as one document (below) still works and is the fastest way for a short video. Auto-pilot does the same with its `step_guide` and `start_video` tools.
+
 ## New since 2026-12-02 (read the part your task needs)
 
 - **Auto-pilot (2026-12-08):** the studio now has its own chat agent (left menu → Auto-pilot), which reads these same files (its writing model gets video-json.md and rules.md). You don't drive it; never read or change its `user-data/autopilot/` (it holds the owner's API keys), and don't press its approval buttons for the owner. Its routes are listed in [api.md](api.md) → Auto-pilot only so you can tell the owner what it did.

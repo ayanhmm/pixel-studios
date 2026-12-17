@@ -142,6 +142,7 @@ public final class ApChat {
         o.put(AutopilotKeys.DRAFTS, new ArrayList<>(U.map(c.get(AutopilotKeys.DRAFTS)).keySet()));
         o.put(AutopilotKeys.RUNNING, running.equals(U.str(c, Keys.ID)));
         o.put(Keys.QUEUED, QUEUE.contains(U.str(c, Keys.ID)));
+        o.put(AutopilotKeys.UNDOABLE, ApTurnUndo.undoable(c));   // (2026-12-17) messages whose changes can be undone
         return o;
     }
 

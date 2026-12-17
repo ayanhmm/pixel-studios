@@ -11,6 +11,10 @@
 # rebuild happens only on those fifth PRs). The map is built on Linux, so Mac-only groups (Order.MAC_ONLY) keep the lines of
 # their last trace and never count as stale here. A push to master and a run by hand (Actions tab, no
 # "pr") run the whole suite, as before; "full" forces it for a PR's run.
+# Later pushes (2026-12-17, the owner's ask): a PR's run that finds the record an earlier run on its branch left (the
+# "test-record" artifact: the files it tested and the groups that failed) reruns only those failed groups plus the groups
+# the files changed since then need, not the PR's whole diff again. With no record it works as above. There is no full
+# run before merging: the whole suite runs only on PRs whose number is a multiple of 5 (or by hand).
 name: Tests
 
 on:
@@ -159,6 +163,9 @@ jobs:
     if: ${{ !cancelled() && needs.map.outputs.pushed != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read     # read the record an earlier run on this branch left
     env:
       LC_ALL: C.UTF-8
       LANG: C.UTF-8
@@ -183,6 +190,31 @@ jobs:
           fi
           echo "The whole suite: $why"
           echo "full=true" >> "$GITHUB_OUTPUT"
+
+      - name: What the last run on this branch found
+        id: last
+        if: steps.mode.outputs.full == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          # the newest earlier run of this workflow on this branch (of this repository) that left a record
+          dir="$RUNNER_TEMP/last-record"
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?branch=$BRANCH&per_page=20" \
+            --jq ".workflow_runs[] | select(.id != $RUN_ID and .head_repository.full_name == \"$GITHUB_REPOSITORY\") | .id" || true)
+          for id in $runs; do
+            has=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts" \
+              --jq '[.artifacts[] | select(.name == "test-record" and (.expired | not))] | length' || echo 0)
+            [ "${has:-0}" -gt 0 ] || continue
+            rm -rf "$dir"
+            gh run download "$id" --repo "$GITHUB_REPOSITORY" -n test-record -D "$dir" || continue
+            [ -s "$dir/tree.txt" ] && [ -f "$dir/failed.txt" ] || continue
+            echo "Run $id left a record: $(wc -l < "$dir/failed.txt") failed group(s): $(tr '\n' ' ' < "$dir/failed.txt")"
+            echo "dir=$dir" >> "$GITHUB_OUTPUT"
+            exit 0
+          done
+          echo "No earlier run on $BRANCH left a record: the PR's whole diff against its base decides, as before."
 
       - uses: actions/setup-java@v5
         with:
@@ -213,23 +245,68 @@ jobs:
           TMPDIR: ${{ runner.temp }}
           FULL: ${{ steps.mode.outputs.full }}
           BASE: ${{ github.base_ref || inputs.base || 'master' }}
+          LAST: ${{ steps.last.outputs.dir }}
         run: |
           set -o pipefail
-          if [ "$FULL" = "true" ]; then
-            src/test/run.sh 2>&1 | tee "$RUNNER_TEMP/test-output.txt"
-            exit 0
+          out="$RUNNER_TEMP/test-output.txt"
+          : > "$out"
+          run=()   # empty: the whole suite
+          if [ "$FULL" != "true" ] && [ -n "$LAST" ]; then
+            # since the last run's record: the files whose content differs from what it tested (the map files left out, as
+            # below), and the groups that failed there. Content, not commits, so a rebase or a merge of master is covered too.
+            git -c core.quotePath=false ls-tree -r --full-tree HEAD | sort > "$RUNNER_TEMP/tree-now.txt"
+            mapfile -t files < <(sort "$LAST/tree.txt" | diff - "$RUNNER_TEMP/tree-now.txt" | sed -n 's/^[<>] [^\t]*\t//p' \
+              | sort -u | grep -v '^src/test/test-map/' || true)
+            order=$(sed -n '/GROUPS = List.of(/,/);/p' src/test/java/testsupport/runner/Order.java | grep -o '"[^"]*"' | tr -d '"')
+            [ -n "$order" ] || echo "::warning::No group list found in Order.java: the whole suite runs."
+            failed=$(grep -Fxf <(printf '%s\n' "$order") "$LAST/failed.txt" || true)   # groups that still exist
+            echo "${#files[@]} changed files since the last run; failed there: ${failed:-none}" | tee -a "$out"
+            want="$failed"$'\n'"unit"$'\n'"layout_guard"
+            if [ ${#files[@]} -gt 0 ]; then
+              src/test/run.sh --files "${files[@]}" --list 2>&1 | tee -a "$out"
+              if grep -qi 'everything runs' "$out"; then
+                want=""
+              else
+                picked=$(sed -n 's/^So [0-9]* of [0-9]* groups run: //p' "$out" | tail -1)
+                [ -n "$picked" ] && want="$want"$'\n'"$(printf '%s\n' $picked)" || want=""
+              fi
+            fi
+            if [ -n "$want" ]; then
+              for g in $order; do grep -qFx "$g" <<< "$want" && run+=("$g"); done
+              echo "So ${#run[@]} groups run: ${run[*]}" | tee -a "$out"
+            else
+              echo "So everything runs." | tee -a "$out"
+            fi
+          elif [ "$FULL" != "true" ]; then
+            # no record: the PR's own changes, from where it left its base to here (the map files are left out: the map job
+            # changes them on every PR, and they would run everything; the code that made them stale is in the list itself)
+            git fetch -q origin "$BASE"
+            from=$(git merge-base FETCH_HEAD HEAD)
+            mapfile -d '' files < <(git diff --name-only --no-renames -z "$from" HEAD -- . ':(exclude)src/test/test-map')
+            echo "${#files[@]} changed files since $(git rev-parse --short "$from")"
+            if [ ${#files[@]} -eq 0 ]; then run=(unit layout_guard); else run=(--files "${files[@]}"); fi
           fi
-          # the PR's own changes: from where it left its base to here (the map files are left out: the map job changes
-          # them on every PR, and they would run everything; the code that made them stale is in the list itself)
-          git fetch -q origin "$BASE"
-          from=$(git merge-base FETCH_HEAD HEAD)
-          mapfile -d '' files < <(git diff --name-only --no-renames -z "$from" HEAD -- . ':(exclude)src/test/test-map')
-          echo "${#files[@]} changed files since $(git rev-parse --short "$from")"
-          if [ ${#files[@]} -eq 0 ]; then
-            src/test/run.sh unit layout_guard 2>&1 | tee "$RUNNER_TEMP/test-output.txt"
-          else
-            src/test/run.sh --files "${files[@]}" 2>&1 | tee "$RUNNER_TEMP/test-output.txt"
+          set +e
+          src/test/run.sh "${run[@]}" 2>&1 | tee -a "$out"
+          code=$?
+          set -e
+          # the record the next push's run starts from, only when the run got to its summary line
+          if grep -q '^java: [0-9]* passed, [0-9]* failed' "$out"; then
+            mkdir -p "$RUNNER_TEMP/test-record"
+            git -c core.quotePath=false ls-tree -r --full-tree HEAD > "$RUNNER_TEMP/test-record/tree.txt"
+            sed -n 's/^  FAIL  //p' "$out" | sort -u > "$RUNNER_TEMP/test-record/failed.txt"
           fi
+          exit $code
+
+      - name: Keep what this run found, for the next push's run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-record
+          path: ${{ runner.temp }}/test-record/
+          retention-days: 30
+          if-no-files-found: ignore
+          overwrite: true
 
       - name: Keep the log of a failed run
         if: failure()

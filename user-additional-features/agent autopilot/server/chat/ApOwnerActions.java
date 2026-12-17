@@ -39,7 +39,7 @@ public final class ApOwnerActions {
         if (U.str(c, Keys.STATE).equals("working") || QUEUE.contains(U.str(c, Keys.ID))) throw new IllegalStateException("It's still working: wait, or press Stop first.");
         if (!openApprovals(c).isEmpty()) throw new IllegalStateException("Answer the question in the chat first (or press Stop).");
         U.list(c.get(AutopilotKeys.MESSAGES)).add(U.obj(Keys.ROLE, "user", Keys.TEXT, text));
-        log(c, "user", text);
+        log(c, "user", text, AutopilotKeys.TURN, ApTurnUndo.next(c));   // (2026-12-17) each message is a turn that can be undone whole
         c.put(AutopilotKeys.TURN_STEPS, 0L);
         c.remove(AutopilotKeys.CHECK_NUDGED);   // (2026-12-12) the check before it says done: once per message
         c.remove(AutopilotKeys.CHECK_TODO);     // (review 2026-12-15 #10) a stopped or failed turn's lists don't carry over

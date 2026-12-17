@@ -55,4 +55,7 @@ public abstract class ApCtx {
     }
 
     public abstract ApTools.Out writeDocument(Map<String, Object> a) throws IOException;
+
+    /** (2026-12-17) Undo what one owner message led to (this one, or the one before); where there is no chat, nothing to undo. */
+    public ApTools.Out undoTurn(boolean previous) throws IOException { return ApTools.Out.err("There is nothing to undo here."); }
 }

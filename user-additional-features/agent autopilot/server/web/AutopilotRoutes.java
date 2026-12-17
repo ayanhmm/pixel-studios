@@ -84,6 +84,7 @@ public final class AutopilotRoutes {
             case "pin" -> { return chats.pin(id, b); }
             case "rename" -> { return chats.rename(id, b); }
             case "revert" -> { return chats.revert(id, b); }
+            case "undo" -> { return chats.undo(id, b); }
             default -> { /* below */ }
         }
         if (p.size() == 5 && p.get(3).equals("jobs") && m.equals("POST")) return chats.pageJob(id, p.get(4), b);
