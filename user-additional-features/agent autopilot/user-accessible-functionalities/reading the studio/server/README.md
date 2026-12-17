@@ -8,6 +8,7 @@ A folder taken away takes its tools with it: Auto-pilot isn't offered them, and 
 
 - `AutopilotReadingTools`: its tools (`AutopilotTools.Part`).
 - `AutopilotMeaningSearch`: search_catalog by meaning, through the studio's own Catalog search (by words when that can't).
+- `AutopilotAccuracyAdvice` (2026-12-17): each search_catalog hit's accuracy and, with the owner's setting on, use / review / left out (make a new one).
 
 ## Depends on
 

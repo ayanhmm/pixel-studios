@@ -1,13 +1,14 @@
 // ------------------------------------------------------------ ✎ Edit: one pop-up for a picture, a sound or a video
 // Catalog → Images, Audios and Videos: each card has one ✎ Edit button. Its pop-up has tabs along the top: Details
 // (name, description, source, aliases, tags; for audio its kind and note; licence and credit; Delete), Remove background
-// (pictures) and Accuracy score. Where something came from is its source, not a tag; aliases are other names to find it
+// (pictures) and Accuracy score. Where something came from is in its source tags (2026-12-17: several, picked or
+// added, in general names), not its own tags; aliases are other names to find it
 // by (a search it was saved from adds one by itself).
 const MEDIA_KINDS = { images: ["picture", () => S.images || []], audio: ["sound", () => S.audio || []], videos: ["video", () => S.videos || []] };
 const mediaOf = (kind, id) => MEDIA_KINDS[kind][1]().find((x) => x.id === id);
 const SOURCE_NAMES = { commons: "Wikimedia Commons", openverse: "Openverse", lottiefiles: "LottieFiles", upload: "Uploaded", code: "SVG code", thumbnail: "Kept thumbnail", "background removal": "Background removal", "3d characters": "3D characters builder", "3d model": "Imported 3D model", "voice studio": "Voice studio" };
 const sourceName = (x) => SOURCE_NAMES[x.source] || x.source || "";
-const mediaText = (x) => [x.name, x.description, ...(x.aliases || []), sourceName(x), x.credit, x.creator, ...(x.tags || [])].filter(Boolean).join(" ");   // what a search looks through
+const mediaText = (x) => [x.name, x.description, ...(x.aliases || []), sourceName(x), ...srcTagsOf(x), x.credit, x.creator, ...(x.tags || [])].filter(Boolean).join(" ");   // what a search looks through
 // The tab Edit opens on, per kind, so a second Edit opens where you were.
 const ME_TAB = {};
 function mediaEdit(kind, id, tab) {
@@ -26,7 +27,7 @@ function mediaEdit(kind, id, tab) {
     <div class="me-pane" data-mp="details" ${on === "details" ? "" : "hidden"}>
       <label>Name</label><input name="name" maxlength="80" required value="${esc(x.name)}">
       <label>Description <span class="muted" style="font-weight:400">what it shows; sent with it for an accuracy score</span></label><textarea name="description" rows="3" maxlength="2000" placeholder="e.g. A red horseshoe magnet with N and S on its ends, drawn in a bold glossy style">${esc(x.description || "")}</textarea>
-      <div class="me-two"><div><label>Source <span class="muted" style="font-weight:400">where it came from</span></label><input name="source" maxlength="120" value="${esc(x.source || "")}" placeholder="e.g. upload, commons, openverse, a site's name">${x.landing ? `<a href="${safeHref(x.landing)}" target="_blank" rel="noopener" class="small">Its page ↗</a>` : ""}</div>
+      <div class="me-two"><div><label>Source tags <span class="muted" style="font-weight:400">where it came from; pick or add, several are fine</span></label>${tagEditor("sources", srcTagsOf(x).join(", "), { known: "sources", max: 40, placeholder: "Add a source, then Enter…", label: "Add a source tag" })}${x.landing ? `<a href="${safeHref(x.landing)}" target="_blank" rel="noopener" class="small">Its page ↗</a>` : ""}</div>
         ${kind === "audio" ? `<div><label>Kind</label><select name="kind">${[["music", "🎵 Music"], ["effect", "🔊 Sound effect"], ["voice", "🎙 Voiceover"]].map(([k, l]) => `<option value="${k}" ${(x.kind || "music") === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>` : ""}</div>
       <label>Aliases <span class="muted" style="font-weight:400">other names to find it by, one per line (what it was searched as is added by itself)</span></label><textarea name="aliases" rows="2" placeholder="e.g. horseshoe magnet">${esc((x.aliases || []).join("\n"))}</textarea>
       <label>Tags</label>${tagEditor("tags", (x.tags || []).join(", "))}
@@ -43,10 +44,10 @@ function mediaEdit(kind, id, tab) {
     ${canCut ? `<div class="me-pane" data-mp="cutout" ${on === "cutout" ? "" : "hidden"}>${cutoutPanel(x)}</div>` : ""}
     <div class="me-pane" data-mp="score" ${on === "score" ? "" : "hidden"}>${scorePanel(kind, x)}</div>`,
   async (fd) => {
-    const body = { name: String(fd.get("name") || "").trim() || x.name, description: String(fd.get("description") || ""), source: String(fd.get("source") || "").trim(),
+    const body = { name: String(fd.get("name") || "").trim() || x.name, description: String(fd.get("description") || ""), sources: String(fd.get("sources") || ""),
       aliases: String(fd.get("aliases") || "").split("\n").map((t) => t.trim()).filter(Boolean), tags: String(fd.get("tags") || ""), hidden: fd.get("hidden") === "on",
       ...(kind === "audio" ? { kind: String(fd.get("kind")), note: String(fd.get("note") || ""), triggers: String(fd.get("triggers") || "").split(/[\n,]/).map((t) => t.trim()).filter(Boolean) } : {}), ...(img ? { drawn_facing: String(fd.get("drawn_facing") || "") } : {}) };
-    const was = { ...(img ? { drawn_facing: x.drawn_facing || "" } : {}), name: x.name, description: x.description || "", source: x.source || "", aliases: x.aliases || [], tags: x.tags || [], hidden: !!x.hidden, ...(kind === "audio" ? { kind: x.kind || "music", note: x.note || "", triggers: x.triggers || [] } : {}) };
+    const was = { ...(img ? { drawn_facing: x.drawn_facing || "" } : {}), name: x.name, description: x.description || "", sources: srcTagsOf(x), aliases: x.aliases || [], tags: x.tags || [], hidden: !!x.hidden, ...(kind === "audio" ? { kind: x.kind || "music", note: x.note || "", triggers: x.triggers || [] } : {}) };
     return editStep(`Changed the ${what} “${x.name}”`, `${kind}/${id}`, body, was, location.pathname, false).then(() => true).catch(() => false);
   }, { cls: "wide" });
   const root = $("#modal-body"), m = $("#modal");

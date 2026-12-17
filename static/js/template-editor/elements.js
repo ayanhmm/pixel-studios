@@ -112,7 +112,7 @@ function wireElements(root, ed, changed) {
   });
   box.addEventListener("input", (e) => {
     const t = e.target, x = cur();
-    if (t.matches(".el-q")) { ui.elq = t.value; clearTimeout(wireElements.t); wireElements.t = setTimeout(() => { ed.redraw(); const q = $(".el-q", root); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }, 250); return; }
+    if (t.matches(".el-q")) { ui.elq = t.value; if (e.isComposing) return; clearTimeout(wireElements.t); wireElements.t = setTimeout(() => { const old = $(".el-q", root), at = old ? [old.selectionStart, old.selectionEnd] : null; ed.redraw(); const q = $(".el-q", root); if (q && at && q !== old) { q.focus(); q.setSelectionRange(Math.min(at[0], q.value.length), Math.min(at[1], q.value.length)); } }, 250); return; }   // (2026-12-17) the cursor stays where it was
     if (x && t.matches(".el-name")) { x.name = t.value; const o = $(".el-who", root)?.selectedOptions[0]; if (o) o.textContent = `${ui.eltab + 1}. ${t.value ? t.value + " · " : ""}${blockOf(x.element)?.name || "?"} · ${imageOf(x.image)?.name || "no picture yet"}`; changed(); return; }
     const mrow = t.closest(".elm-row");
     if (x && mrow && (t.matches(".elm-sp") || t.matches(".elm-am"))) {

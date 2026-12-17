@@ -173,7 +173,8 @@ public final class AutopilotData {
 
     /** settings.json with every default filled in: jobs {job: ["provider/model", …]}, permissions {group or tool: allowed |
      *  ask | never}, caps {chat_tokens, day_tokens, chat_money, day_money} (0 = none), currency, paid (allowed | ask |
-     *  never), paused, max_steps, max_switches, review_rounds (0–3), prompts, writer_guides (gd- ids, at most 5). */
+     *  never), paused, max_steps, max_switches, review_rounds (0–3), catalog_accuracy {on, use_at, review_at, formula}, prompts,
+     *  writer_guides (gd- ids, at most 5). */
     public static Map<String, Object> settings() {
         Map<String, Object> s = read("settings.json");
         Map<String, Object> jobs = Util.map(s.get(Keys.JOBS));
@@ -191,8 +192,14 @@ public final class AutopilotData {
         if (Util.num(s, AutopilotKeys.MAX_STEPS) < 1) s.put(AutopilotKeys.MAX_STEPS, 30L);
         if (Util.num(s, AutopilotKeys.MAX_SWITCHES) < 1) s.put(AutopilotKeys.MAX_SWITCHES, 6L);
         if (!(s.get(AutopilotKeys.REVIEW_ROUNDS) instanceof Number)) s.put(AutopilotKeys.REVIEW_ROUNDS, 0L);   // (2026-12-14) reviews of a compiled video per message: 0 = off
-        if (!(s.get(Keys.PROMPTS) instanceof List<?>)) s.put(Keys.PROMPTS, new ArrayList<>());
-        if (!(s.get(AutopilotKeys.WRITER_GUIDES) instanceof List<?>)) s.put(AutopilotKeys.WRITER_GUIDES, new ArrayList<>());   // (2026-12-17) guides always given to the writing model   // saved prompts [{name, text}]: /name in the chat
+        Map<String, Object> acc = Util.map(s.get(AutopilotKeys.CATALOG_ACCURACY));   // (2026-12-17) accuracy scores when picking Catalog items: off by default
+        if (!(acc.get(Keys.ON) instanceof Boolean)) acc.put(Keys.ON, false);
+        if (!(acc.get(AutopilotKeys.USE_AT) instanceof Number)) acc.put(AutopilotKeys.USE_AT, 80L);
+        if (!(acc.get(AutopilotKeys.REVIEW_AT) instanceof Number)) acc.put(AutopilotKeys.REVIEW_AT, 50L);
+        if (!(acc.get("formula") instanceof String)) acc.put("formula", "");
+        s.put(AutopilotKeys.CATALOG_ACCURACY, acc);
+        if (!(s.get(Keys.PROMPTS) instanceof List<?>)) s.put(Keys.PROMPTS, new ArrayList<>());   // saved prompts [{name, text}]: /name in the chat
+        if (!(s.get(AutopilotKeys.WRITER_GUIDES) instanceof List<?>)) s.put(AutopilotKeys.WRITER_GUIDES, new ArrayList<>());   // (2026-12-17) guides always given to the writing model
         return s;
     }
 

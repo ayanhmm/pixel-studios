@@ -1,5 +1,6 @@
 package pixelstudios.web;
 
+import pixelstudios.catalog.Accuracy;
 import pixelstudios.catalog.CatalogSearch;
 import pixelstudios.catalog.api.CatalogKeys;
 import pixelstudios.http.Request;
@@ -10,7 +11,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The Catalog's one search (2026-12-13): {@code GET /catalog/search?q=&kind=images,audio&tags=&by=meaning|words&limit=}.
+ * The Catalog's one search (2026-12-13): {@code GET /catalog/search?q=&kind=images,audio&tags=&by=meaning|words&limit=}
+ * and (2026-12-17) {@code &min_accuracy=0-100&formula=&unscored=keep|drop&sources=a,b}.
  * Outside the lock: a search by meaning waits on the embedder. Catalog's "By meaning" and Auto-pilot's Catalog search ask it.
  */
 public final class CatalogSearchRoutes {
@@ -27,7 +29,14 @@ public final class CatalogSearchRoutes {
         try { limit = Integer.parseInt(p.getOrDefault(CatalogKeys.LIMIT, "20").strip()); }
         catch (NumberFormatException e) { limit = -1; }
         if (limit < 1 || limit > CatalogSearch.MOST) return Response.err(400, "limit must be a whole number from 1 to " + CatalogSearch.MOST + ".");
-        return Response.ok(CatalogSearch.search(p.getOrDefault(Keys.Q, "").strip(), kinds, list(p.get(Keys.TAGS)), by, limit));
+        Double min;
+        try { min = Accuracy.min(p.get(CatalogKeys.MIN_ACCURACY)); } catch (IllegalArgumentException e) { return Response.err(400, e.getMessage()); }
+        String formula = p.getOrDefault(CatalogKeys.FORMULA, "").strip(), bad = Accuracy.check(formula);
+        if (bad != null) return Response.err(400, bad);
+        String unscored = p.getOrDefault(CatalogKeys.UNSCORED, "keep");
+        if (!List.of("keep", "drop").contains(unscored)) return Response.err(400, "unscored is keep or drop (items with no accuracy score).");
+        CatalogSearch.Filter f = new CatalogSearch.Filter(min, formula, unscored.equals("drop"), list(p.get(CatalogKeys.SOURCES)));
+        return Response.ok(CatalogSearch.search(p.getOrDefault(Keys.Q, "").strip(), kinds, list(p.get(Keys.TAGS)), by, limit, f));
     }
 
     private static List<String> list(String s) {

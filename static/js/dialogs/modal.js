@@ -56,6 +56,13 @@ function wireModalFrame(body) {
 }
 wireModalFrame($("#modal-body"));
 $("#modal").addEventListener("close", () => { if (!$("#modal").open) MODAL.dirty = false; });
+// (2026-12-17, owner) Closing a pop-up stops what it plays: its own <audio> and <video> (a <dialog> that closes stays in the
+// page, so they went on playing) and a sound started from one of its buttons (playToggle).
+function stopModalMedia() {
+  $$("#modal-body audio, #modal-body video").forEach((m) => { try { m.pause(); } catch { /* */ } });
+  if (LISTEN.inModal) listenStop();
+}
+$("#modal").addEventListener("close", () => { if (!$("#modal").open) stopModalMedia(); });
 // opts: cls = classes for the pop-up while it's open ("wide", "wide xwide", "wide src-pop"…), taken off when it closes;
 // nodirty = its choices aren't changes to save; onClose = run when it closes.
 function modal(html, onSubmit, { cls = "", nodirty = false, onClose = null } = {}) {

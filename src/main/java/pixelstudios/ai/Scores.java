@@ -5,8 +5,9 @@ import java.nio.file.Path;
 
 /**
  * Accuracy score: how well a picture, sound or video in the Catalog matches what it's meant to show (its name and
- * description), judged by a connection from Connections → Scoring. Kept on the item as {@code accuracy: [{by, by_name,
- * at, score?, output, sent: {title, description}}]}, newest first, at most 10.
+ * description), judged by a connection from Connections → Scoring, or (2026-12-17) given by the owner ({@code by: "user"}).
+ * Kept on the item as {@code accuracy: [{id, by, by_name, at, score?, scale?, output, sent: {title, description}, invalid?}]},
+ * newest first, at most 20; {@code invalid} ones are left out of the item's accuracy ({@code catalog.Accuracy}).
  *
  * <ul>
  *   <li>A locally hosted scorer (role score): {@code POST /score} with JSON {kind: image | audio | video, title,

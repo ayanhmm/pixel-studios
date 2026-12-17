@@ -1,7 +1,2 @@
-/* Motion effects: Catalog → Templates → Motion effects (2026-12-12) */
-.mfx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
-.mfx-card { display: flex; flex-direction: column; gap: 6px; padding: 6px; background: transparent; border: 1px solid #8884; border-radius: 8px; cursor: pointer; text-align: left; color: inherit; }
-.mfx-card:hover, .mfx-card.on, .mfx-card:focus-visible { border-color: var(--accent, #6a5cff); }
-.mfx-card:focus-visible { outline: 2px solid var(--accent, #6a5cff); outline-offset: 2px; }   /* (seen from the keyboard, not only a colour) */
-.mfx-stage { position: relative; aspect-ratio: 9 / 16; width: 100%; overflow: hidden; border-radius: 6px; background: #0002; }
-.mfx-name { font-size: 12px; font-weight: 600; }
+/* Motion effects: Catalog → Templates → Motion effects (2026-12-12). Since 2026-12-17 the page uses Template blocks' own
+   cards and play area (.tp-card, .tp-play: static/styles/catalog), so it needs no styles of its own here. */

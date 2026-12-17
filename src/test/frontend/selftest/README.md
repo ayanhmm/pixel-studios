@@ -17,3 +17,4 @@ Run by opening the page with `?selftest=1` (test group `page_checks`). `index.js
 - `warnings.js`: the video's Warnings tab shows the studio's whole-video warning (no cover) once, and none of the scene ones twice (2026-12-15)
 - `lip-sync.js`: who moves a mouth (only a character the scene or cast names the speaker), and a mouth stops at its word's last sound (2026-12-15)
 - `drawing-mouths.js`: the drawing desk's nine lip-sync mouth shapes: the ready-made Mouth shapes group and the Make all mouth shapes button (2026-12-16)
+- `platform-fixes.js`: accuracy scores and source tags on the Catalog's pages, the search box's cursor, pop-ups that stop their sound, Home's + New video, the background blur, the shared play area (Templates, Motion effects, Explainer blocks) and the top bar's ? on every page (2026-12-17)

@@ -22,7 +22,7 @@ function strip(r, box) {
   box.querySelectorAll(".th-cv").forEach((el) => {
     const x = all.find((a) => a.k === Number(el.dataset.k)), cv = $(".th-cv-pv", el);
     renderDesign(r, x.d, cv).catch(() => {});
-    $(".th-cv-edit", el).onclick = () => open(r, x.k);
+    $(".th-cv-edit", el).onclick = () => coverOpen(r, x.k);
     $(".th-cv-use", el).onclick = async (e) => {
       e.target.disabled = true;
       const big = document.createElement("canvas"); await renderDesign(r, x.d, big);
@@ -63,4 +63,4 @@ async function page(main) {
   charRows(); redraw();
 }
 
-ADDONS["cover-maker"] = { open, page, thumbs, count, strip, renderDesign, draw, reelPics, sceneStill, stillScenes, charImage, okSize, CM_SIZES, editTemplate };
+ADDONS["cover-maker"] = { open: coverOpen, page, thumbs, count, strip, renderDesign, draw, reelPics, sceneStill, stillScenes, charImage, okSize, CM_SIZES, editTemplate };

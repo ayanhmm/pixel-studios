@@ -42,6 +42,8 @@ public final class AutopilotKeys {
     public static final String RESTING_UNTIL = "resting_until", RESTING_WHY = "resting_why", REVERTED = "reverted", REVIEW_ID = "review_id";
     public static final String RPD = "rpd", RULES = "rules", RUNNER = "runner", RUNNING = "running", RUNS_OUT_AT = "runs_out_at";
     public static final String REVIEW_ROUNDS = "review_rounds", REVIEWED = "reviewed", WARNINGS = "warnings";   // (2026-12-14) review_video
+    // (2026-12-17) accuracy scores in search_catalog: the owner's setting {on, use_at, review_at, formula} and each hit's advice
+    public static final String ADVICE = "advice", CATALOG_ACCURACY = "catalog_accuracy", REVIEW_AT = "review_at", USE_AT = "use_at";
     public static final String SAVE_RECIPE = "save_recipe", SCHEMA = "schema", SCORES = "scores", SEEN = "seen", SKIN = "skin", SKINS = "skins";
     public static final String SLIDERS = "sliders", SLIM = "slim", SNAPSHOT = "snapshot", SNAPSHOTS = "snapshots", START_WITH = "start_with";
     public static final String STOP_REASON = "stop_reason", STOPPING = "stopping", SUMMARISING = "summarising";

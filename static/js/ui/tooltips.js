@@ -117,19 +117,23 @@ function pageHeading() {
   if (kids.indexOf(top) > 1) return null;   // a heading further down is a section's, not the page's
   return h;
 }
-const plainTitle = (el) => el.textContent.replace(/^[^\p{L}\p{N}]+/u, "").replace(/\s+/g, " ").trim();
+// (2026-12-17) without what sits inside the heading beside its name (a count, a badge, a button): "Projects", not "Projects 3"
+const plainTitle = (el) => { const c = el.cloneNode(true); c.querySelectorAll(".muted, .badge, button, .help-i").forEach((x) => x.remove()); return c.textContent.replace(/^[^\p{L}\p{N}]+/u, "").replace(/\s+/g, " ").trim(); };
 function renderTopbar() {
   const bar = $("#topbar"); if (!bar) return;
   const pg = view.page, t = topbarTitle(), h = pageHeading(), ht = h ? plainTitle(h) : "";
   let help = "";
   if (h) {
     h.classList.add("tb-moved");
-    const hb = h.parentElement.querySelector(".help-i");   // the "?" that sat beside the heading goes up with it
+    const hb = h.parentElement.querySelector(".help-i[data-help]");   // the "?" that sat beside the heading goes up with it (a real one: not the "?" of a ? Instructions link)
     if (hb) { help = hb.outerHTML; hb.classList.add("tb-moved"); }
     let top = h; while (top.parentElement && top.parentElement.id !== "main") top = top.parentElement;
     if (top.classList.contains("card")) top.classList.add("tb-head");   // what is left of the old heading card: plain text and buttons, no box
+    // (2026-12-17) …and a heading card with nothing else left in it goes too, so no empty line hangs above the page
+    if (top !== h && top.classList.contains("tb-head")) { const rest = top.cloneNode(true); rest.querySelectorAll(".tb-moved").forEach((x) => x.remove()); if (!rest.textContent.trim() && !rest.querySelector("button, a, input, select, textarea, img, svg, canvas, video")) top.classList.add("tb-moved"); }
   }
   const label = t ? (ht && t[0] !== "connections" && ht !== t[1] && !t[1].includes(ht) ? t[1] + " · " + ht : t[1]) : ht;
+  if (!help && typeof pageHelpButton === "function" && (label || pageHelpText())) help = pageHelpButton();   // (2026-12-17) every page's "?" says something (ui/page-help.js)
   const onProjects = pg === "projects" || !!projectOf(pg), onDash = pg === "dashboards" || pg.startsWith("dash-");
   const tab = (id, label, on) => `<a href="${addr(id)}" data-nav="${id}" class="tb-tab ${on ? "on" : ""}" ${on ? 'aria-current="page"' : ""}>${label}</a>`;
   bar.innerHTML = `<div class="tb-title">${label ? (t ? (t[0] === "videos" ? lineIcon("videos", 22) : t[0] === "autopilot" ? lineIcon("robot", 22) : t[0] === "home" ? appIcon("logo", 22) : appIcon(({ concepts: "concepts", connections: "catalog", branding: "branding", images: "images", templates: "templates" })[t[0]] || t[0], 22)) + " " : "") + esc(label) : ""}${help}</div>

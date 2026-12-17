@@ -39,9 +39,9 @@ function editTags(name, tags, save) {
 }
 const IMG_AUTO = ["picture", "svg", "animation", "rigged", "hidden", "wikimedia commons", "openverse", "lottiefiles", "uploaded", "background removal"];
 const imgTagsOf = (x) => [x.kind === "svg" ? "svg" : x.kind === "lottie" ? "animation" : "picture", ...(x.rig ? ["rigged"] : []), ...(x.hidden ? ["hidden"] : []),
-  ...(x.source && SOURCE_NAMES[x.source] ? [SOURCE_NAMES[x.source].toLowerCase()] : []), ...(x.tags || [])];   // where it came from is its source, shown as a tag here
+  ...srcTagsOf(x), ...(x.tags || [])];   // where it came from: its source tags (2026-12-17: several, in general names), shown as tags here
 let SHOW_HIDDEN = false;   // Catalog → Images: also the hidden ones (pictures without their background, made from another)
-const userTag = (t, auto) => (Array.isArray(t) ? t : t ? [t] : []).filter((x) => !auto.includes(x)).slice(0, 12).join(", ");   // the tags picked in the filter that new files can get ("a, b")
+const userTag = (t, auto) => (Array.isArray(t) ? t : t ? [t] : []).filter((x) => !auto.includes(x) && !allSourceTags().includes(x)).slice(0, 12).join(", ");   // the tags picked in the filter that new files can get ("a, b")
 // Long lists come in pages of 20 (images per section, audio, templates, each folder of Template blocks): only that
 // page's cards are put on the page (and their pictures loaded); changing page lets the old ones go. PG = {list key: page}.
 const PER_PAGE = 20;

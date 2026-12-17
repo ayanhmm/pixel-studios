@@ -94,3 +94,11 @@ body.guide-mode #topbar { display: none; }
 #main .tb-head { background: none; border: 0; box-shadow: none; padding: 0 2px; margin: 0 0 10px; }
 #main .tb-head > .row:not(:has(*:not(.tb-moved))) { display: none; }
 .tb-title .help-i { flex: none; }
+/* (2026-12-17) Parts of a page that stay in view while it scrolls stop below the top bar, not behind it (they were set
+   for pages with no top bar). In a guide the bar is hidden. Pop-ups are outside #main, so they keep their own. */
+:root { --topbar-h: 53px; }
+body.guide-mode { --topbar-h: 0px; }
+#main .tp-play { top: calc(var(--topbar-h) + 12px); }
+#main .tpe-parts, #main .tpe-stage { top: calc(var(--topbar-h) + 8px); }
+#main .mv-right, #main .cvm-right, #main .cel-side { top: var(--topbar-h); }
+@media (max-width: 900px) { #main .tp-play { top: var(--topbar-h); } }

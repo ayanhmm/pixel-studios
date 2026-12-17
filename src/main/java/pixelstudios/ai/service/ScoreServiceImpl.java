@@ -5,7 +5,9 @@ import pixelstudios.ai.ModelRole;
 import pixelstudios.ai.Models;
 import pixelstudios.ai.Scores;
 import pixelstudios.ai.api.ScoreService;
+import pixelstudios.catalog.Accuracy;
 import pixelstudios.catalog.Library;
+import pixelstudios.catalog.api.CatalogKeys;
 import pixelstudios.catalog.MediaStore;
 import pixelstudios.catalog.Videos;
 import pixelstudios.config.Config;
@@ -22,8 +24,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** Scoring an item with a scorer on this Mac, or keeping what the owner pasted from a site. */
+/** Scoring an item with a scorer on this Mac, keeping what the owner pasted from a site, or (2026-12-17) the owner's own
+ *  score; leaving a score out or removing it. */
 public final class ScoreServiceImpl implements ScoreService {
+    /** At most this many scores on an item, newest first (2026-12-17: was 10; the owner may give several of their own). */
+    static final int MAX_SCORES = 20;
+
     private static Map<String, Map<String, Object>> store(String kind) {
         return switch (kind) { case "images" -> Store.IMAGES; case "audio" -> Store.AUDIO; case "videos" -> Store.VIDEOS; default -> null; };
     }
@@ -40,6 +46,13 @@ public final class ScoreServiceImpl implements ScoreService {
         String title = Util.str(item, Keys.NAME), description = Util.str(item, Keys.DESCRIPTION);
         Map<String, Object> local = Models.entry(via, ModelRole.SCORE), site = SiteData.allSites().get(via);
         if (site == null && local == null && !Models.installed() && via.startsWith("lm-")) return Response.err(404, Models.NO_MODELS);   // (2026-12-13) a scorer on this Mac, without the locally hosted models add-on
+        if (via.equals(Accuracy.USER)) {   // (2026-12-17, owner) the owner's own score, 0 to 100; several are kept
+            if (!(body.get(Keys.SCORE) instanceof Number n) || n.doubleValue() < 0 || n.doubleValue() > 100) return Response.err(400, "Your score is a number from 0 to 100.");
+            String note = Util.str(body, CatalogKeys.NOTE).strip();
+            if (note.length() > 2000) return Response.err(400, "A note is at most 2000 characters.");
+            Map<String, Object> mine = Util.obj(Keys.BY, Accuracy.USER, Keys.BY_NAME, "Your score", Keys.AT, Util.stamp(), Keys.SCORE, n.doubleValue(), Keys.SCALE, "0-100", Keys.OUTPUT, note.isEmpty() ? "Your score: " + n : note);
+            return keep(kind, id, item, mine, title, description);
+        }
         String medium = kind.equals("images") ? "image" : kind.equals("audio") ? "audio" : "video";
         if (site != null && "scoring".equals(Config.siteKind(site)) && !Config.siteMedia(site).contains(medium))
             return Response.err(400, Util.str(site, Keys.NAME) + " scores " + String.join(" and ", Config.siteMedia(site)) + ", not " + (medium.equals("image") ? "pictures" : medium.equals("audio") ? "sounds" : "videos") + ".");
@@ -75,17 +88,51 @@ public final class ScoreServiceImpl implements ScoreService {
             Double n = Scores.firstNumber(output);
             if (n != null) entry.put(Keys.SCORE, n);
         }
+        return keep(kind, id, item, entry, title, description);
+    }
+
+    private static Response keep(String kind, String id, Map<String, Object> item, Map<String, Object> entry, String title, String description) {
+        entry.put(Keys.ID, Util.newId("sc"));   // (2026-12-17) to leave it out or remove it later
         entry.put(Keys.SENT, Util.obj(Keys.TITLE, title, Keys.DESCRIPTION, description));
         synchronized (Store.LOCK) {
             // Re-check under the lock (review 2026-12-08 #11): scoring can take minutes, and a deleted item mustn't be written back.
             if (store(kind).get(id) != item) return Response.err(409, "It was deleted meanwhile, so the score wasn't saved.");
             List<Object> all = new ArrayList<>(Util.list(item.get(Keys.ACCURACY)));
             all.add(0, entry);
-            while (all.size() > 10) all.remove(all.size() - 1);
+            while (all.size() > MAX_SCORES) all.remove(all.size() - 1);
             item.put(Keys.ACCURACY, all);
-            StoreFiles.writeJson(recordPath(kind, id), item);
-            if (kind.equals("images")) MediaStore.writeIndex();
+            save(kind, id, item);
         }
-        return Response.ok(Util.obj(Keys.SCORE, entry, Keys.ACCURACY, item.get(Keys.ACCURACY)));
+        return Response.ok(Util.obj(Keys.SCORE, entry, Keys.ACCURACY, item.get(Keys.ACCURACY), CatalogKeys.ACCURACY_SCORE, Accuracy.value(item, null)));
+    }
+
+    private static void save(String kind, String id, Map<String, Object> item) {
+        StoreFiles.writeJson(recordPath(kind, id), item);
+        if (kind.equals("images")) MediaStore.writeIndex();
+    }
+
+    @Override public Response change(String kind, String id, String key, Map<String, Object> body, boolean remove) {
+        if (store(kind) == null) return Response.err(404, "Not found.");
+        if (!remove && !(body.get(CatalogKeys.INVALID) instanceof Boolean)) return Response.err(400, "Send {invalid: true} to leave the score out, or {invalid: false} to count it again.");
+        synchronized (Store.LOCK) {
+            Map<String, Object> item = store(kind).get(id);
+            if (item == null) return Response.err(404, "Not found.");
+            List<Object> all = new ArrayList<>(Util.list(item.get(Keys.ACCURACY)));
+            int at = -1;
+            for (int i = 0; i < all.size(); i++) {
+                Map<String, Object> e = Util.map(all.get(i));
+                if (key.equals(Util.str(e, Keys.ID)) || (Util.str(e, Keys.ID).isEmpty() && key.equals(Util.str(e, Keys.AT)))) { at = i; break; }
+            }
+            if (at < 0) return Response.err(404, "That score isn't on it any more.");
+            if (remove) all.remove(at);
+            else {
+                Map<String, Object> e = new java.util.LinkedHashMap<>(Util.map(all.get(at)));
+                if (Boolean.TRUE.equals(body.get(CatalogKeys.INVALID))) e.put(CatalogKeys.INVALID, true); else e.remove(CatalogKeys.INVALID);
+                all.set(at, e);
+            }
+            if (all.isEmpty()) item.remove(Keys.ACCURACY); else item.put(Keys.ACCURACY, all);
+            save(kind, id, item);
+            return Response.ok(Util.obj(Keys.ACCURACY, all, CatalogKeys.ACCURACY_SCORE, Accuracy.value(item, null)));
+        }
     }
 }

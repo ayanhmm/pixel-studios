@@ -53,6 +53,7 @@ public final class Videos {
         o.put(Keys.URL, "user-data/" + Util.str(v, Keys.FILE));
         if (Util.truthy(v, Keys.POSTER)) o.put(CatalogKeys.POSTER_URL, "user-data/" + Util.str(v, Keys.POSTER));
         if (!o.containsKey(Keys.TAGS)) o.put(Keys.TAGS, List.of());
+        Library.withScoreAndSources(o, v);   // (2026-12-17)
         return o;
     }
 

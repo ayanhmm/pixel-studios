@@ -15,7 +15,7 @@ function renderTemplates() {
   const here = tab === "templates" ? TPL().templates : TPL().blocks.filter((b) => b.kind === MI_KIND);
   const tf = tagFilter(sk, [...here.filter((x) => !x.builtin), ...here.filter((x) => x.builtin)], tagsOf);   // yours first
   const list = tf.list.filter((x) => matches(sk, [x.name, x.note, ...tagsOf(x)].join(" ")));
-  const playBtn = `<span class="tp-card-play" aria-hidden="true">▶</span>`;   // shows ▶, or ⏹ while it plays
+  const playBtn = PLAY_BTN;   // shows ▶, or ⏹ while it plays (play-area.js)
   const tplCard = (t) => `<div class="tp-card" data-tpl="${esc(t.id)}" tabindex="0" role="button">
       <div class="tp-card-body"><div class="row between" style="gap:4px;align-items:flex-start">${playBtn}<b class="tp-name grow">${esc(t.name)}</b>
         ${kebab(t.builtin ? [["open", "👁 Open"], ["dup", "⧉ Duplicate"], ["tags", "🏷 Tags"]] : [["open", "✎ Edit"], ["dup", "⧉ Duplicate"], ["tags", "🏷 Tags"], ["del", "🗑 Delete", "danger"]])}</div>
@@ -43,40 +43,17 @@ function renderTemplates() {
     ${miTabs}
     <div class="tp-layout"><div class="tp-list"><div class="row tp-search">${tab === "motion" ? `<span class="muted" style="font-size:12px">${esc(kindNote(MI_KIND))}</span>` : ""}<span class="grow"></span>${searchBox(sk, tab === "templates" ? "Search templates…" : `Search ${kindName(MI_KIND)}…`)}</div>
     ${tf.html}${grid}</div>
-    <div class="tp-play card" role="region" aria-label="Play area"><div class="row between" style="gap:6px"><b class="tp-play-name">Play area</b>
-      <button type="button" class="ghost small tp-play-stop" hidden data-tip="Stop it">⏹ Stop</button></div>
-      <div class="tp-pv tp-play-pv"><div class="tp-stage"></div><span class="tp-pv-note">Press ▶ on a card to play it here</span></div>
-      <div class="muted tp-play-note" style="font-size:12px">With sample pictures. Only one plays at a time.</div></div></div>`;
+    ${playAreaHtml()}</div>`;
   wirePageBars($("#main"), () => renderPage());
   wireSearch(sk, () => { delete PG[sk]; renderPage(); });
   wireTagFilter(sk, () => { delete PG[sk]; renderPage(); });
   $("#tp-new")?.addEventListener("click", () => go("template", "new"));
   $("#blk-new")?.addEventListener("click", () => newBlockDialog(MI_KIND));
-  // the play area: one stage on the right; ▶ on a card plays that card there (again: stops it). It carries on after the
-  // page is drawn again (TP_PLAYING), and stops when another page is opened.
-  const pa = $(".tp-play"), paStage = $(".tp-stage", pa), paStop = () => {
-    paStage._stop?.(); paStage.innerHTML = ""; $(".tp-play-pv", pa).classList.remove("on"); $(".tp-play-stop", pa).hidden = true;
-    $(".tp-play-name", pa).textContent = "Play area"; $$(".tp-card.playing").forEach((c) => { c.classList.remove("playing"); $(".tp-card-play", c).textContent = "▶"; });
-    TP_PLAYING = "";
-  };
-  const paPlay = (el, name, get) => {
-    paStop();
-    const [slots, settings] = get();
-    tplPreview(paStage, slots, settings, true);
-    $(".tp-play-pv", pa).classList.add("on"); $(".tp-play-stop", pa).hidden = false; $(".tp-play-name", pa).textContent = "▶ " + name;
-    el.classList.add("playing"); $(".tp-card-play", el).textContent = "⏹";
-    TP_PLAYING = el.dataset.tpl ? "tpl:" + el.dataset.tpl : "blk:" + el.dataset.blk;
-  };
-  $(".tp-play-stop", pa).onclick = paStop;
-  const wirePlay = (el, name, get) => {   // clicking the card (not its ⋮) plays it in the play area; again stops it
-    const toggle = () => { hideTip(); if (el.classList.contains("playing")) paStop(); else paPlay(el, name, get); };
-    el.onclick = (e) => { if (!e.target.closest(".kebab")) toggle(); };
-    el.onkeydown = (e) => { if (e.target === el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggle(); } };
-    if (TP_PLAYING === (el.dataset.tpl ? "tpl:" + el.dataset.tpl : "blk:" + el.dataset.blk)) paPlay(el, name, get);
-  };
+  // the play area: one stage on the right; ▶ on a card plays that card there (again: stops it). See play-area.js.
+  const pa = wirePlayArea($("#main"));
   $$("[data-tpl]").forEach((el) => {
     const t = tplOf(el.dataset.tpl);
-    wirePlay(el, t.name, () => [t.slots, t.settings]);
+    pa.wire(el, "tpl:" + t.id, t.name, (st) => tplPreview(st, t.slots, t.settings, true));
     const open = () => go("template", t.id);
     el.addEventListener("kebab", (e) => {
       if (e.detail === "open") open();
@@ -87,7 +64,7 @@ function renderTemplates() {
   });
   $$("[data-blk]").forEach((el) => {
     const b = blockOf(el.dataset.blk);
-    wirePlay(el, b.name, () => b.kind === "bg_element" ? elementSolo(b) : [soloSlots(b), {}]);
+    pa.wire(el, "blk:" + b.id, b.name, (st) => { const [sl, se] = b.kind === "bg_element" ? elementSolo(b) : [soloSlots(b), {}]; tplPreview(st, sl, se, true); });
     el.addEventListener("kebab", (e) => {
       if (e.detail === "edit") blockDialog(b, !b.builtin);
       if (e.detail === "dup") blockDialog(b, false);

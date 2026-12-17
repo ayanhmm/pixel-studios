@@ -1,6 +1,8 @@
 // ---- The pop-up for a studio video: its frames, characters and title. It opens with the video's own design (r.cover) if
 // it has one.
-async function open(r, k = 0) {   // k: which of the video's covers (0 the main cover, then its more covers, covers[k-1])
+// (2026-12-17) Not named "open": a page-wide function called open replaced window.open, so every "open it ↗" in the
+// studio (the accuracy score's site, links to sites) opened this pop-up instead.
+async function coverOpen(r, k = 0) {   // k: which of the video's covers (0 the main cover, then its more covers, covers[k-1])
   await loadTemplates();
   if (!CVM.layout) return toast("No cover templates could be read.");
   const pics = reelPics(r), dur = Number(r.final_duration) || 0, scenes = stillScenes(r);
@@ -124,7 +126,7 @@ ${field("Title", `<input class="cvm-title" maxlength="120" value="${esc(was?.tit
     if (k) { const l = extra.map((x) => clone(x)); l[k - 1] = { ...d, name: extra[k - 1].name }; body.covers = more ? [...l, more] : l; } else { body.cover = d; if (more) body.covers = [...extra, more]; }
     return call("POST", `reels/${r.id}`, body).then((x) => { if (x) { r.cover = x.cover; r.covers = x.covers; } return x; }).catch(() => null);
   };
-  const reopen = async (n) => { const full = await (await fetch(`/api/reels/${r.id}`)).json().catch(() => null); if (full) { Object.assign(r, { cover: full.cover, covers: full.covers }); if (!full.covers) delete r.covers; if (!full.cover) delete r.cover; } open(r, n); };
+  const reopen = async (n) => { const full = await (await fetch(`/api/reels/${r.id}`)).json().catch(() => null); if (full) { Object.assign(r, { cover: full.cover, covers: full.covers }); if (!full.covers) delete r.covers; if (!full.cover) delete r.cover; } coverOpen(r, n); };
   $(".cvm-cover-pick", root).onchange = async (e) => { const n = Number(e.target.value); if (await keep()) reopen(n); };
   $(".cvm-cover-add", root).onclick = async () => {
     const name = prompt("A name for the new cover:", `Cover ${extra.length + 2}`.slice(0, 40));

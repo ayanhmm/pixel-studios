@@ -106,7 +106,7 @@
     if (!models.length) return `<div class="muted" style="font-size:12px">No models yet: add a provider under <a href="/connections/agents/providers" onclick="document.getElementById('modal').close()">AI agents</a>.</div>`;
     return `<div class="muted" style="font-size:12px;margin-bottom:6px">Which models do each job, in order. When one is out of requests or tokens, the next takes over (the chat says so). Empty: uses Talking and planning's list, else models on this Mac, then free, then paid. ${help("Talking and planning: the chat itself and its tools. Writing video documents: writes the JSON the importer takes. Reading and checking: answers questions about the guides. Looking at pictures: needs a model that can see. Summarising: shortens long chats. A model without tool use can't talk and plan; one without pictures can't look.")}</div>
       ${st.jobs.map((j) => { const list = st.settings.jobs[j.id] || []; return `<details class="ap-job" data-job="${esc(j.id)}"><summary><b>${esc(j.name)}</b> <span class="muted">${list.length ? esc(modelLabel(list[0])) + (list.length > 1 ? ` +${list.length - 1}` : "") : "default order"}</span></summary>
-        <ol class="ap-order">${list.map((pm, i) => { const m = models.find((x) => x.pm === pm); return `<li><span class="grow">${esc(modelLabel(pm))}${m?.paid ? ` <span class="badge waiting">paid</span>` : ""}${m && !m.ready ? ` <span class="badge error" data-tip="No key yet">no key</span>` : ""}${!m ? ` <span class="badge error">gone</span>` : ""}</span>
+        <ol class="ap-order">${list.map((pm, i) => { const m = models.find((x) => x.pm === pm); return `<li draggable="true" data-li="${i}"><span class="ap-grip" aria-hidden="true" data-tip="Drag to change the order">⠿</span><span class="grow">${esc(modelLabel(pm))}${m?.paid ? ` <span class="badge waiting">paid</span>` : ""}${m && !m.ready ? ` <span class="badge error" data-tip="No key yet">no key</span>` : ""}${!m ? ` <span class="badge error">gone</span>` : ""}</span>
           <button type="button" class="ghost icon-btn small" data-mv="-1" data-i="${i}" aria-label="Move up" ${i ? "" : "disabled"}>↑</button><button type="button" class="ghost icon-btn small" data-mv="1" data-i="${i}" aria-label="Move down" ${i < list.length - 1 ? "" : "disabled"}>↓</button><button type="button" class="ghost icon-btn small" data-rm="${i}" aria-label="Take off the list">×</button></li>`; }).join("")}</ol>
         <select class="ap-add" aria-label="Add a model to ${esc(j.name)}"><option value="">＋ Add a model…</option>${models.filter((m) => !list.includes(m.pm)).map((m) => `<option value="${esc(m.pm)}">${esc(m.label)}${m.paid ? " (paid)" : m.local ? " (this Mac)" : ""}</option>`).join("")}</select></details>`; }).join("")}
       <label class="row" style="gap:8px;margin-top:10px;align-items:flex-start"><input type="checkbox" id="ap-auto-rank" style="width:auto;margin-top:3px" ${st.settings.auto_rank ? "checked" : ""}>
@@ -129,10 +129,38 @@
       d.addEventListener("toggle", () => d.open ? KEEP_JOB.add(job) : KEEP_JOB.delete(job));
       $$("[data-mv]", d).forEach((b) => b.onclick = () => { const i = +b.dataset.i, j = i + +b.dataset.mv; [list[i], list[j]] = [list[j], list[i]]; save(job, list); });
       $$("[data-rm]", d).forEach((b) => b.onclick = () => { list.splice(+b.dataset.rm, 1); save(job, list); });
+      // (2026-12-17, owner) drag a model up or down the list (↑ and ↓ stay, for the keyboard)
+      let from = -1;
+      $$(".ap-order li", d).forEach((li) => {
+        li.addEventListener("dragstart", (e) => { from = +li.dataset.li; li.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", String(from)); } catch { /* */ } });
+        li.addEventListener("dragend", () => { from = -1; $$(".ap-order li", d).forEach((x) => x.classList.remove("dragging", "drop-before", "drop-after")); });
+        li.addEventListener("dragover", (e) => {
+          if (from < 0) return;
+          e.preventDefault();
+          const r = li.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2;
+          $$(".ap-order li", d).forEach((x) => x.classList.remove("drop-before", "drop-after"));
+          li.classList.add(after ? "drop-after" : "drop-before");
+        });
+        li.addEventListener("drop", (e) => {
+          e.preventDefault();
+          const r = li.getBoundingClientRect(), to = +li.dataset.li + (e.clientY > r.top + r.height / 2 ? 1 : 0);
+          if (from < 0) return;
+          const moved = apMove(list, from, to);
+          from = -1;
+          if (moved) save(job, moved);
+        });
+      });
       $(".ap-add", d).onchange = (e) => { if (e.target.value) { list.push(e.target.value); save(job, list); } };
     });
   }
   const KEEP_JOB = new Set();
+  // The list with item `from` moved so it lands before item `to` (to = length: last); null when nothing moves.
+  function apMove(list, from, to) {
+    if (from < 0 || from >= list.length || to < 0 || to > list.length || to === from || to === from + 1) return null;
+    const out = [...list], [x] = out.splice(from, 1);
+    out.splice(to > from ? to - 1 : to, 0, x);
+    return out;
+  }
 
   // Permissions: each group of tools Allowed / Ask me / Never, a tool on its own if you like; Pause; paid models.
   function sidePerm() {
@@ -148,7 +176,11 @@
       ${st.groups.filter((g) => g.installed === false).map((g) => `<div class="ap-perm ap-notyet"><span class="grow">${esc(g.name)} ${g.what ? help(g.what) : ""}</span><span class="muted" style="font-size:12px">${g.needs ? esc("Needs " + g.needs + ". ") : ""}${esc(ADDON_ASK)}</span></div>`).join("")}
       <div class="ap-kv" style="margin-top:10px"><span>Steps per message ${help("At most this many model calls for one message; then it stops and you can press Continue.")}</span><input type="number" id="ap-steps" min="1" max="200" value="${st.settings.max_steps}" style="width:70px"></div>
       <div class="ap-kv"><span>Switches per call ${help("How many models one call may try before it gives up.")}</span><input type="number" id="ap-switches" min="1" max="200" value="${st.settings.max_switches}" style="width:70px"></div>
-      <div class="ap-kv"><span>Reviews after a Compile ${help("After it compiles a video, Auto-pilot watches it: the studio's checks (loudness, voice over music, dead air, black or still picture, words cut off or too small, captions over faces) and pictures of each scene against its script. It fixes what it finds and compiles again, this many times for one message. 0: it doesn't, unless you ask.")}</span><input type="number" id="ap-review" min="0" max="3" value="${st.settings.review_rounds ?? 0}" style="width:70px"></div>`;
+      <div class="ap-kv"><span>Reviews after a Compile ${help("After it compiles a video, Auto-pilot watches it: the studio's checks (loudness, voice over music, dead air, black or still picture, words cut off or too small, captions over faces) and pictures of each scene against its script. It fixes what it finds and compiles again, this many times for one message. 0: it doesn't, unless you ask.")}</span><input type="number" id="ap-review" min="0" max="3" value="${st.settings.review_rounds ?? 0}" style="width:70px"></div>
+      ${(() => { const ca = st.settings.catalog_accuracy || {}; return `<label class="ap-switch" style="margin-top:10px"><input type="checkbox" id="ap-acc-on" ${ca.on ? "checked" : ""}> Use accuracy scores when picking Catalog items ${help("When Auto-pilot searches the Catalog, each item's accuracy (0 to 100, from its scores in ✎ Edit → Accuracy score) says what to do with it: use it as it is, look at it first, or make a new one. Off: it sees the accuracy but decides itself.")}</label>
+      <div class="ap-acc" ${ca.on ? "" : "hidden"}><div class="ap-kv"><span>Use as it is from ${help("Items with at least this accuracy are used as they are.")}</span><input type="number" id="ap-acc-use" min="0" max="100" value="${ca.use_at ?? 80}" style="width:70px"></div>
+        <div class="ap-kv"><span>Look at it first from ${help("Items with at least this accuracy (and items with no score) are looked at before they are used. Below it, Auto-pilot doesn't get them and makes a new one when nothing else fits.")}</span><input type="number" id="ap-acc-review" min="0" max="100" value="${ca.review_at ?? 50}" style="width:70px"></div>
+        <div class="ap-kv"><span>Formula ${help("How an item's accuracy is worked out. Empty: the average of its scores. Also: min, max, latest, user (your own scores), scorers (everyone else's), by(\"Scorer name\"), either(user, avg), numbers, + - * / and brackets.")}</span><input type="text" id="ap-acc-formula" value="${esc(ca.formula || "")}" placeholder="avg" style="width:160px"></div></div>`; })()}`;
   }
   async function saveSettings(body) {
     try { AP.st = await api("POST", "/settings", body); redrawPanels(); toast("Saved."); }
@@ -166,6 +198,12 @@
     $("#ap-steps", box).onchange = (e) => saveSettings({ max_steps: +e.target.value });
     $("#ap-switches", box).onchange = (e) => saveSettings({ max_switches: +e.target.value });
     $("#ap-review", box).onchange = (e) => saveSettings({ review_rounds: +e.target.value });
+    // (2026-12-17, owner) accuracy scores when Auto-pilot picks Catalog items: off by default
+    const acc = (part) => saveSettings({ catalog_accuracy: part });
+    $("#ap-acc-on", box).onchange = (e) => acc({ on: e.target.checked });
+    $("#ap-acc-use", box).onchange = (e) => acc({ use_at: +e.target.value });
+    $("#ap-acc-review", box).onchange = (e) => acc({ review_at: +e.target.value });
+    $("#ap-acc-formula", box).onchange = (e) => acc({ formula: e.target.value.trim() });
   }
 
   // Rules & prompts (2026-12-09): rules every chat follows (the add-on's user-data/autopilot/rules.md), and saved

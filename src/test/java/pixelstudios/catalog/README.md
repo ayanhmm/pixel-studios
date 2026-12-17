@@ -5,6 +5,7 @@ Tests the Catalog's classes directly, with no running studio.
 ## Classes
 
 - `SoundTriggersTest`: sound effects' trigger words in English and Hindi, and the effects a scene's spoken words suggest (2026-12-11).
+- `AccuracyTest`: one accuracy value from an item's scores (the average, or a formula), the minimum a search asks for, and source tags in general names (2026-12-17).
 
 Sub-packages: `validation` (the Catalog's checks).
 
