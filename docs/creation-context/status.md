@@ -1,5 +1,8 @@
 # Status
 
+## 2026-12-17: faster CI on later pushes (straight to master, the owner's ask)
+- `tests.yml` only: a PR's later push reruns the groups that failed on the last run on its branch plus the groups the files changed since then need, from that run's `test-record` download; no full run before merging (only PRs numbered in fives run everything). No app or test code changed. Details in testing-and-running.md, "On GitHub".
+
 ## 2026-12-17: improve Auto-pilot efficiency (branch feat/autopilot-efficiency; the owner's Dec 16 queue step 3 and Dec 17 additions)
 - Guides reach the writing model (the always-give setting `writer_guides`, and guides the chat read), a found picture becomes a card in one call (`set_video_card {image_id}`; empty cards refused), `check_built_video` (ffmpeg facts, no model), build_status hints, step-by-step building (`agents/steps/`, `GET /api/docs/agents/steps…`, step_guide, start_video), undo of one owner message (↶ Undo, `POST …/chats/<id>/undo`, the model's undo_turn), and the chat list as the side panel's Chats tab. Details: features.md → Added 2026-12-17.
 - Backward compatible: old chats (no turns) keep Revert; old settings read `writer_guides` as none; the old search hint wording still starts the same; the whole-document import is unchanged.
