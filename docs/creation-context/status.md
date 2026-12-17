@@ -1,5 +1,8 @@
 # Status
 
+## 2026-12-17: faster CI on later pushes (straight to master, the owner's ask)
+- `tests.yml` only: a PR's later push reruns the groups that failed on the last run on its branch plus the groups the files changed since then need, from that run's `test-record` download; one full run by hand ("full" ticked) before merging. No app or test code changed. Details in testing-and-running.md, "On GitHub".
+
 ## 2026-12-17: UI review fixes (uncommitted)
 - Follow-up to the review of ten pages: what was fixed is in history (2026-12-17 UI review). New: `static/styles/shell/small-screens-and-access.css` and `static/js/ui/page-access.js`; the left menu is `<a href>` now (`navItem` in `pages/agent-slots.js`, no click binding: `core/dom.js` handles it); the self-test "menu entries are real links" and "the skip link is the first stop" replace the old keyboard check.
 - Seen, not changed: the Dronacharya picture in Catalog → Images is a black silhouette because its SVG writes colours as `cls-4="#…"` attributes that browsers ignore (a drawing Auto-pilot made; `draw_picture` accepted it). The project avatars' initials are 7 px (decorative). The page's own title is an `h2`, the studio name the `h1`.
