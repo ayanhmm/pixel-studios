@@ -15,6 +15,8 @@
 # "test-record" artifact: the files it tested and the groups that failed) reruns only those failed groups plus the groups
 # the files changed since then need, not the PR's whole diff again. With no record it works as above. There is no full
 # run before merging: the whole suite runs only on PRs whose number is a multiple of 5 (or by hand).
+# Against the base too (2026-12-17): a file counts as changed since the last run only if it also differs from the base branch,
+# so files a rebase merely brought in from master (already tested by master's run) don't rerun.
 name: Tests
 
 on:
@@ -257,6 +259,15 @@ jobs:
             git -c core.quotePath=false ls-tree -r --full-tree HEAD | sort > "$RUNNER_TEMP/tree-now.txt"
             mapfile -t files < <(sort "$LAST/tree.txt" | diff - "$RUNNER_TEMP/tree-now.txt" | sed -n 's/^[<>] [^\t]*\t//p' \
               | sort -u | grep -v '^src/test/test-map/' || true)
+            # ...and only those that also differ from the base branch: a file the base already has, with this very content
+            # (a rebase onto a master that renamed or changed it), was tested by the base's own run, so it doesn't count here
+            if git fetch -q origin "$BASE"; then
+              git -c core.quotePath=false ls-tree -r --full-tree FETCH_HEAD | sort > "$RUNNER_TEMP/tree-base.txt"
+              mapfile -t files < <(comm -12 <(printf '%s\n' "${files[@]}" | sort -u) \
+                <(sort "$RUNNER_TEMP/tree-base.txt" | diff - "$RUNNER_TEMP/tree-now.txt" | sed -n 's/^[<>] [^\t]*\t//p' | sort -u))
+            else
+              echo "::warning::Could not fetch $BASE: files the base already has are counted as changed."
+            fi
             order=$(sed -n '/GROUPS = List.of(/,/);/p' src/test/java/testsupport/runner/Order.java | grep -o '"[^"]*"' | tr -d '"')
             [ -n "$order" ] || echo "::warning::No group list found in Order.java: the whole suite runs."
             failed=$(grep -Fxf <(printf '%s\n' "$order") "$LAST/failed.txt" || true)   # groups that still exist
