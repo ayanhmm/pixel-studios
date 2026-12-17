@@ -41,8 +41,10 @@ export default async function (check) {
     let paused = false;
     modal(`<h2>Sound</h2><audio src="data:audio/wav;base64,"></audio><button value="cancel">Close</button>`, () => true, { nodirty: true });
     const a = $("#modal-body audio"); a.pause = () => { paused = true; };
-    $("#modal").close(); await wait(30);
-    return paused;
+    // the dialog's close event comes a moment later, and later still on a busy machine: wait for it, not a fixed time
+    const closed = new Promise((ok) => { $("#modal").addEventListener("close", () => setTimeout(ok, 0), { once: true }); setTimeout(ok, 2000); });
+    $("#modal").close(); await closed;
+    return paused || JSON.stringify({ open: $("#modal").open, audio: !!a.isConnected });
   });
 
   // ---- Home's + New video asks which project when there are several (it opened the first one, which looked random)
