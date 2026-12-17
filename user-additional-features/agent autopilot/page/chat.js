@@ -4,7 +4,7 @@
 // what the studio calls is put on ADDONS["agent-autopilot"] (autopilot, agentsPage, providers). The page, its left-menu
 // entry and Connections → AI agents are added from here (addOnPage, addOnConnGroup: 2026-12-09), so none of it is in app.js.
   const AP_ICON = "/addons/agent-autopilot/page/icons/autopilot.svg";   // (the add-on's own picture)
-  const AP = { st: null, loading: null, cid: prefs.apChat || "", chat: null, log: [], since: 0, side: ["chat", "usage"].includes(prefs.apSide) ? prefs.apSide : "chat", set: prefs.apSet || "jobs", timer: 0, listTimer: 0,
+  const AP = { st: null, loading: null, cid: prefs.apChat || "", chat: null, log: [], since: 0, side: ["chats", "chat", "usage"].includes(prefs.apSide) ? prefs.apSide : "chat", set: prefs.apSet || "jobs", timer: 0, listTimer: 0,
     runner: false, jobBusy: "", lastState: {}, draft: "", openSteps: new Set(), permOpen: new Set(), rulesOpen: new Set(), edits: {}, reasons: {} };
   const api = (method, path, body) => fetch("/api/autopilot" + path, { method, headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined })
     .then(async (r) => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || d.message || `failed (${r.status})`); return d; });
@@ -14,7 +14,8 @@
   const money = (v) => `${AP.st?.settings?.currency || "$"}${(+v || 0).toFixed(v && v < 0.01 ? 4 : 2)}`;
   const apNum = (n) => (+n || 0).toLocaleString();
   const MODES = [["allowed", "Allowed"], ["ask", "Ask me"], ["never", "Never"]];
-  const SIDE = [["chat", "This chat"], ["usage", "Usage"]];
+  // (2026-12-17, owner: "move the chat list to the right menu as a tab only") the chat list is the side panel's Chats tab
+  const SIDE = [["chats", "Chats"], ["chat", "This chat"], ["usage", "Usage"]];
   // (2026-12-09, owner) what every chat shares is in ⚙ Settings (a pop-up from the page's header), not the side panel
   const SETS = [["jobs", "Jobs"], ["perm", "Permissions"], ["rules", "Rules & prompts"], ["limits", "Caps"]];
 

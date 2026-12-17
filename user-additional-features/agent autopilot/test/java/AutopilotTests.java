@@ -53,6 +53,7 @@ final class AutopilotTests {
         severalKeys(p);
         geminiShape(p, first);
         AutopilotMaking.makingAVideo();
+        AutopilotEfficiency.efficiency();   // (2026-12-17) guides for the writer, cards in one call, build hints, steps, undo
         AutopilotWarnings.warnings();
         AutopilotRules.Made made = AutopilotRules.rulesAndReviews(p.gem());
         AutopilotCatalog.catalogAndDrafts(made.cid(), made.still());

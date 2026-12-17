@@ -20,12 +20,12 @@ owner allows (user guide: docs/guide/06-ai-scripts-and-auto-pilot.md → Auto-pi
 - `server/tools/`: what every group's tools share (`ApTools`: calling the studio's own API with `RequestExecutor.call`, cutting long answers into parts) and which tools a chat is offered, found in the installed folders below (`Part`). `server/api/ToolGroup.java`: the permission groups (name, default, what each lets Auto-pilot do).
 - `user-accessible-functionalities/` (2026-12-09, owner; built like `open apis/user-accessible-apis/`, named in `addon.json` → `holds`): **one folder per group of tools**, each with its `addon.json` and `server/<Class>.java` (an add-on server that is also an `ApTools.Part`: its tools, their one-line summaries, running them):
   - `reading the studio/` (`ApReadingTools`): studio_overview, open_video, open_project, search_catalog (by meaning when the studio can, close matches marked; else any word, best first; gives movable parts, 3D, variants; an empty search says so and where projects are), search_studio (2026-12-16: the studio's one search, `GET /api/search`, across every source, by meaning for the sources the owner put in the semantic index, else by words; one line per result; `sources_list: true` lists the sources), studio_resources (lists the semantic index reads are cut short, with a pointer to searching), build_status, wait_for_page_jobs (waits up to 5 min for this chat's builds and 3D saves; gives a saved 3D character's picture id)
-  - `reading the guides/` (`ApGuideTools`): list_guides, read_guide, ask_guides
+  - `reading the guides/` (`ApGuideTools`): list_guides, read_guide, step_guide (2026-12-17: one stage of building a video step by step, with what the video has so far), ask_guides
   - `looking at pictures/` (`ApPictureTools`): look_at_picture (an SVG drawing, or one of its variants, is first drawn as a PNG by headless Chrome, else rsvg-convert, so Auto-pilot can check its own drawings)
   - `watching compiled videos/` (`ApVideoReview`): review_video (2026-12-14): after a Compile, the studio's checks of the finished video, the page's warnings sent with the build, and three pictures of each scene judged against its words by the Looking at pictures model; capped per owner message by Settings → Reviews after a Compile (`review_rounds`, 0–3, 0 = only when asked)
   - `writing video documents/` (`ApDraftTools`): write_video_document, check_video_document, show_draft
-  - `creating videos and projects/` (`ApCreateTools`): create_video, update_video, create_project
-  - `building videos/` (`ApBuildTools`): build_video (a page job), save_video_copy, render_scene, cancel_build
+  - `creating videos and projects/` (`ApCreateTools`): create_video, start_video (2026-12-17: an empty video to build step by step), update_video, create_project, undo_turn (2026-12-17: undo what it did for this or the previous owner message)
+  - `building videos/` (`ApBuildTools`): build_video (a page job), save_video_copy, render_scene, cancel_build, check_built_video (2026-12-17: ffmpeg's facts about the compiled video: length, loudness, scenes, blank-looking scenes, credits; `ApBuiltVideoCheck`)
   - `deleting/` (`ApDeleteTools`): delete_video, and scenes, cards, pictures, variants, audio, templates, blocks, movements, aspects, watermarks, ideas, film projects, saved edits (all to Recently deleted)
   - (later 2026-12-09, owner: "all functionalities that the website provides") `scenes and video settings/`, `pictures and cards/`, `drawing pictures/`, `templates and blocks/`, `movements and movable parts/`, `voices/`, `sounds and music/`, `film editor/`, `watermarks/`, `ideas/`, `models on this mac/`, `changing instructions/`, `publishing/` (made by a generator: each tool is one studio route, `ApTools.RoutePart` / `RouteTool`: `{id}` parts of the path are checked as ids, `?a,b` are query values, `?@k` sends the Catalog picture `k` as the uploaded file, the rest is the body; `made` records it in This chat), and `3d characters/` (`ApCharacter3dTools`: character_parts, try_3d_character, save_3d_character as a page job; character_parts starts with how a spec looks, and a spec with keys, ids or colours the builder doesn't know is refused, saying which).
   - Ready-made pieces (2026-12-09, owner: "allow the models to access the user-readymade items from the drawing desk"): `drawing_shapes` reads the packs' index (all packs' names, or one pack's layers and colours), `get_shapes` a few shapes' SVG, `compose_from_shapes` puts a character (on the rig, jointed if asked, recoloured), place or thing together from them and saves it (or redoes `image_id`); these are the drawing desk's own routes (its README).
@@ -130,3 +130,21 @@ right?" Auto-pilot never imports another add-on; it asks core whether one is on 
   page jobs say the same.
 - `search_studio` lists only the sources that are there (`GET /api/search/sources`).
 - The `autopilot_missing_group` test runs a studio with only this add-on and checks all of the above.
+
+## Efficiency (2026-12-17, owner: "improve auto-pilot efficiency")
+
+All of it is backward compatible: old chats, settings and saved videos work as before, and nothing new is on until it's used.
+
+- **Guides for the writer:** Settings → Rules & prompts → *Always give the writer these guides* (at most 5 of the owner's
+  guides, `writer_guides`). The writing model gets them, and the guides the chat read with read_guide, in its first
+  request, each cut at about 30,000 characters; it never asks again for one it was given.
+- **A found picture to a card in one call:** search results for a video carry each picture's card id or the exact
+  `set_video_card {video_id, image_id}` call; set_video_card makes the card from the picture in that one call, and a new
+  card with neither a picture nor Generate settings is refused with close Catalog matches.
+- **check_built_video:** ffmpeg's facts about a compiled video; the prompt asks the model to quote its numbers.
+- **build_status:** says when nothing is building and what to do next; the same answer twice says to stop checking.
+- **Step by step:** `agents/steps/` (setup, audio, scenes, check), `GET /api/docs/agents/steps[/<stage>]`, the
+  step_guide and start_video tools. The whole-document import stays.
+- **Undo one message:** ↶ Undo under an owner message (and the model's `undo_turn`) puts back what Auto-pilot did for
+  it. Revert still undoes the whole chat.
+- **The chat list** is the side panel's Chats tab (＋ New chat is in the header too); the chat takes the rest of the page.

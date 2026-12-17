@@ -11,12 +11,25 @@ export default async function (check) {
     go("autopilot");
     for (let i = 0; i < 40 && !document.querySelector(".ap-page"); i++) await wait(100);
     const tabs = document.querySelectorAll("#ap-side [data-apside]").length;
+    // (2026-12-17) the chat list is the side panel's Chats tab only: no list down the left
+    const chatsTab = !!document.querySelector('#ap-side [data-apside="chats"]'), noLeft = !document.querySelector(".ap-list");
     document.querySelector("#ap-settings")?.click(); await wait(200);   // (2026-12-09) the shared settings are in a pop-up
     const sets = $("#modal").open ? document.querySelectorAll("#modal-body [data-apset]").length : 0;
     if ($("#modal").open) $("#modal").close();
-    const got = { nav: !!nav?.querySelector("svg.line-ic"), page: !!document.querySelector(".ap-page"), input: !!document.querySelector("#ap-input"), tabs, sets };
+    const got = { nav: !!nav?.querySelector("svg.line-ic"), page: !!document.querySelector(".ap-page"), input: !!document.querySelector("#ap-input"), tabs, sets, chatsTab, noLeft, newChat: !!document.querySelector("#ap-new-chat") };
     go("home"); await wait(200);
-    return got.nav && got.page && got.input && tabs === 2 && sets === 4 || JSON.stringify(got);
+    return got.nav && got.page && got.input && tabs === 3 && sets === 4 && chatsTab && noLeft && got.newChat || JSON.stringify(got);
+  });
+  await check("Auto-pilot's ↶ Undo shows under a message whose work can still be undone, and only while it isn't working (2026-12-17)", async () => {
+    if (!apOn()) return true;
+    const { entry } = ADDONS["agent-autopilot"].apParts, st = ADDONS["agent-autopilot"].autopilotState();
+    const keep = st.chat;
+    try {
+      const has = (chat, l) => { st.chat = chat; const d = document.createElement("div"); d.innerHTML = entry(l); return !!d.querySelector("[data-undo]"); };
+      const got = { yes: has({ state: "done", undoable: [2] }, { n: 5, kind: "user", text: "make it", turn: 2 }), other: has({ state: "done", undoable: [2] }, { n: 6, kind: "user", text: "hi", turn: 3 }),
+        working: has({ state: "working", undoable: [2] }, { n: 5, kind: "user", text: "make it", turn: 2 }), old: has({ state: "done", undoable: [2] }, { n: 1, kind: "user", text: "old" }) };
+      return got.yes && !got.other && !got.working && !got.old || JSON.stringify(got);
+    } finally { st.chat = keep; }
   });
   await check("Connections has an AI agents tab offering the providers from its config file and Other (2026-12-08)", async () => {
     if (!apOn()) return true;

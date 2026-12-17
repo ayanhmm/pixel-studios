@@ -19,7 +19,7 @@ import java.util.Map;
 public final class ApStudioSearch {
     private ApStudioSearch() {}
 
-    /** search_studio: {query, sources?, tags?, by?, limit?} or {sources_list: true}. */
+    /** search_studio: {query, sources?, tags?, by?, limit?, video_id?} or {sources_list: true}. */
     public static ApTools.Out run(Map<String, Object> a) throws IOException {
         if (U.truthy(a, "sources_list")) {
             Resp r = ApTools.api("GET", null, "search", "sources");
@@ -43,7 +43,7 @@ public final class ApStudioSearch {
         if (a.get("limit") instanceof Number n) q.put("limit", String.valueOf(n.intValue()));
         Resp r = ApTools.api("GET", null, q, "search");
         if (r.status() != 200) return ApTools.Out.err(ApTools.bad(r) + (r.status() == 400 ? " (search_studio with sources_list: true lists the sources)" : ""));
-        return ApTools.Out.ok(lines(U.map(r.body()), sources));
+        return ApTools.Out.ok(lines(U.map(r.body()), sources, U.str(a, Keys.VIDEO_ID).strip()));
     }
 
     /** One search for the writing model's need_search: the result lines, or why it failed. */
@@ -51,10 +51,10 @@ public final class ApStudioSearch {
         Map<String, String> q = new LinkedHashMap<>(Map.of(Keys.Q, query.strip(), "limit", String.valueOf(limit)));
         if (!source.isBlank()) q.put(Keys.SOURCE, source.strip());
         Resp r = ApTools.api("GET", null, q, "search");
-        return r.status() == 200 ? lines(U.map(r.body()), source.isBlank() ? List.of() : List.of(source.strip())) : "That search didn't work: " + ApTools.bad(r);
+        return r.status() == 200 ? lines(U.map(r.body()), source.isBlank() ? List.of() : List.of(source.strip()), "") : "That search didn't work: " + ApTools.bad(r);
     }
 
-    private static String lines(Map<String, Object> found, List<String> sources) {
+    private static String lines(Map<String, Object> found, List<String> sources, String videoId) {
         List<Map<String, Object>> results = U.maps(found.get(Keys.RESULTS));
         StringBuilder out = new StringBuilder();
         if (!U.str(found, Keys.NOTE).isBlank()) out.append(U.str(found, Keys.NOTE)).append('\n');
@@ -67,6 +67,10 @@ public final class ApStudioSearch {
                     .append(" (").append(U.str(x, Keys.TYPE)).append("; ").append(U.str(x, Keys.BY)).append(' ').append(x.get(Keys.SCORE))
                     .append(U.truthy(x, "close") ? "; close" : "").append(')');
             if (!U.str(x, Keys.TEXT).isBlank()) out.append(" — ").append(U.str(x, Keys.TEXT));
+            if (U.str(x, Keys.SOURCE).equals("images") && !videoId.isBlank()) {   // (2026-12-17) its card id, or the exact call that makes it one
+                String card = ApCardIds.cardHint(U.str(x, Keys.ID), U.str(x, Keys.NAME), videoId);
+                if (!card.isEmpty()) out.append(" [card: ").append(card).append(']');
+            }
             out.append('\n');
         }
         return out.toString().strip();

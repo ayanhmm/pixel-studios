@@ -13,6 +13,7 @@ import static pixelstudios.addons.autopilot.chat.ApPrompt.*;
 import static pixelstudios.addons.autopilot.chat.ApSpending.*;
 import pixelstudios.util.Keys;
 import pixelstudios.util.U;
+import java.util.List;
 import java.io.IOException;
 import java.util.Map;
 
@@ -48,4 +49,13 @@ final class ApChatCtx extends ApCtx {
     @Override public void picture(String url, String caption) { synchronized (ApData.LOCK) { log(c, "picture", caption, "url", url); save(c); } }
 
     @Override public ApTools.Out writeDocument(Map<String, Object> a) throws IOException { return ApWriteDocument.write(this, a); }
+
+    @Override public ApTools.Out undoTurn(boolean previous) throws IOException {
+        long now = ApTurnUndo.turn(c), turn = previous ? now - 1 : now;
+        if (turn <= 0 || !ApTurnUndo.undoable(c).contains(turn))
+            return ApTools.Out.err((previous ? "The message before this one" : "This message") + " has nothing left to undo.");
+        List<Object> report = ApTurnUndo.undo(c, turn);
+        return ApTools.Out.ok("Undone: " + String.join("; ", report.stream().map(String::valueOf).toList())
+                + ". Read the videos again before changing them: they are as they were before " + (previous ? "the owner's previous message" : "this message") + ".");
+    }
 }

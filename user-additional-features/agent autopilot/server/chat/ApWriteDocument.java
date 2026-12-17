@@ -18,12 +18,41 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 
 /** Auto-pilot: writing a whole video document with the writing model, then checking it. */
 final class ApWriteDocument {
     private ApWriteDocument() {}
+
+    /** (2026-12-17, owner) At most this many guides reach the writing model, each cut to this many characters. */
+    static final int MAX_GUIDES = 5, GUIDE_CHARS = 30_000;
+
+    /** The owner's always-given guides (Settings → Rules & prompts), gd- ids. */
+    static List<String> writerGuides() {
+        List<String> out = new ArrayList<>();
+        for (Object o : U.list(ApData.settings().get(AutopilotKeys.WRITER_GUIDES))) { String g = String.valueOf(o).strip(); if (g.matches("gd-[a-z0-9]{4,12}") && !out.contains(g)) out.add(g); }
+        return out;
+    }
+
+    /**
+     * The guides given to the writing model in its first call: the owner's always-given ones first, then the ones this
+     * chat read with read_guide (the owner's gd- guides and the format guides the writer may ask for), newest read last,
+     * at most {@link #MAX_GUIDES}. video-json.md and rules.md are always given anyway.
+     */
+    static List<String> attachedGuides(Map<String, Object> c) {
+        LinkedHashSet<String> ids = new LinkedHashSet<>(writerGuides());
+        for (Map<String, Object> m : U.maps(c.get(AutopilotKeys.MESSAGES)))
+            for (Map<String, Object> k : U.maps(m.get(AutopilotKeys.CALLS))) {
+                if (!U.str(k, Keys.NAME).equals("read_guide")) continue;
+                Map<String, Object> args = U.map(k.get(AutopilotKeys.ARGS));
+                String g = (U.str(args, Keys.NAME).isBlank() ? U.str(args, Keys.ID) : U.str(args, Keys.NAME)).strip();
+                if (g.matches("gd-[a-z0-9]{4,12}") || ApResources.FORMAT_GUIDES.contains(g)) ids.add(g);
+            }
+        List<String> out = new ArrayList<>(ids);
+        return out.size() > MAX_GUIDES ? out.subList(0, MAX_GUIDES) : out;
+    }
 
     static ApTools.Out write(ApCtx ctx, Map<String, Object> a) throws IOException {
         Map<String, Object> c = ctx.c;
@@ -50,7 +79,19 @@ final class ApWriteDocument {
         // (2026-12-16, owner: model memory) the request is ordered fixed → changing: the instructions (the same for every draft: the
         // format first, then the owner's) are the standing text; what depends on the project and the brief (the project's own
         // instructions, the studio's resources, the brief itself) comes in the message, the brief last
+        // (2026-12-17, owner: guides reach the writing model) the owner's always-given guides and the ones this chat read go
+        // in the first call, so the writing model doesn't have to ask for them first
+        List<String> read = new ArrayList<>();
+        StringBuilder always = new StringBuilder(), chatRead = new StringBuilder();
+        List<String> fixed = writerGuides();
+        for (String gid : attachedGuides(c)) {
+            String t = ApResources.guideText(gid);
+            if (t == null) continue;
+            read.add(gid);
+            (fixed.contains(gid) ? always : chatRead).append("\n=== ").append(gid).append(" ===\n\n").append(U.cut(t, GUIDE_CHARS)).append("\n");
+        }
         StringBuilder user = new StringBuilder();
+        if (chatRead.length() > 0) user.append("# Guides this chat read (given to you, so don't ask for them)\n").append(chatRead).append("\n");
         if (!projectOwn.isBlank()) user.append("# The project's own instructions\n\n").append(U.cut(projectOwn, 30_000)).append("\n\n");
         user.append("# The studio's resources\n\n").append(U.cut(resources, 60_000)).append("\n\n");
         String briefText = "Write one Pixel Studios video document (JSON) for this brief.\n\nBrief: " + U.str(a, AutopilotKeys.BRIEF) + "\n";
@@ -86,17 +127,17 @@ final class ApWriteDocument {
                 + "Put the video's main character(s), at most three, in chars by picture name, side by side without overlapping (one: x 70; two: x 30 and 70; three: x 20, 50, 80; y 95, h about 60–80); a light title colour with a dark outline over a dimmed background, never covering the faces. " : "")
                 + "Tell the story with characters acting it (2D rigged characters or 3D objects from the Catalog, with movements), places, and props drawn in the video's style (a card with Generate settings, or a Catalog drawing that isn't an icon)."
                 + "\n\n# More format guides\n\nThe format guides " + ApResources.FORMAT_GUIDES + " explain templates and their settings, cast, slots, sfx and elements (templates.md), pictures, rigged parts, movements, variants and 3D (media.md), voices and the voice studio (local-models.md). "
-                + "Reply first with only {\"need_guides\": [names or gd- ids]} (at most 5) when you need one to use a resource well; you'll be given them, then write the document."
+                + "Reply first with only {\"need_guides\": [names or gd- ids]} (at most 5 in all, counting the guides already given) when you need one to use a resource well; you'll be given them, then write the document. Never ask for a guide you were already given."
                 + "\n\n# Searching the studio (2026-12-16, the owner)\n\nThe lists with the brief are short. To find more (a Catalog picture, sound or video, a movement, pose, template, block, ready-made shape, guide, instruction or creation style), "
                 + "ask in that same first reply with {\"need_search\": [{\"source\": a source id, \"q\": what you need in plain words}]} (at most 5; source left out searches everything); you'll be given the matches (id, name, what it says), then write the document. "
                 + "Sources: " + ApResources.searchSources() + ".";
         sys += "\n\n# The owner's instructions\n\n" + owner;
+        if (always.length() > 0) sys += "\n\n# Guides the owner always gives you (follow them)\n" + always;
         if (!index.isBlank()) sys += "\n\n# The owner's guides (index only)\n\nHow-tos and skills the owner wrote. If any fits this brief (its \"when\"), for example a Story writing guide for a short, "
                 + "ask for it the same way ({\"need_guides\": [\"gd-…\"]}). If none is needed, write the document straight away.\n\n" + U.cut(index, 20_000);
         List<Map<String, Object>> msgs = new ArrayList<>(List.of(U.obj(Keys.ROLE, "user", Keys.TEXT, user.toString())));
         ApLlm.Answer ans = ctx.llm("writing", a2 -> jsonIn(a2.text()) == null ? "it didn't give a JSON document" : null, new ApLlm.Ask(sys, msgs, List.of(), 16_000));
         Map<String, Object> doc = jsonIn(ans.text());
-        List<String> read = new ArrayList<>();
         if (doc != null && asks(doc) && !doc.containsKey(Keys.SCENES) && !doc.containsKey(Keys.CLIPS)) {   // it asked for guides or searches: give them, once
             StringBuilder given = new StringBuilder("Here is what you asked for. Now write the document; reply with only the JSON document.\n");
             int searched = 0;
@@ -107,13 +148,17 @@ final class ApWriteDocument {
                 given.append("\n=== search ").append(U.str(want, Keys.SOURCE).isBlank() ? "everything" : U.str(want, Keys.SOURCE)).append(": ").append(U.cut(q, 120)).append(" ===\n")
                         .append(ApStudioSearch.find(q, U.str(want, Keys.SOURCE), 10)).append("\n");
             }
+            int before = read.size();
+            boolean already = false;
             for (Object g : U.list(doc.get(AutopilotKeys.NEED_GUIDES))) {
                 String gid = String.valueOf(g).strip();
-                if (read.size() >= 5 || !(gid.matches("gd-[a-z0-9]{4,12}") || ApResources.FORMAT_GUIDES.contains(gid))) continue;
+                if (read.contains(gid)) { already = true; given.append("\n(").append(gid).append(" was given to you already, above.)\n"); continue; }
+                if (read.size() >= MAX_GUIDES || !(gid.matches("gd-[a-z0-9]{4,12}") || ApResources.FORMAT_GUIDES.contains(gid))) continue;
                 String t = ApResources.guideText(gid);
-                if (t != null) { read.add(gid); given.append("\n=== ").append(gid).append(" ===\n\n").append(U.cut(t, 30_000)).append("\n"); }
+                if (t != null) { read.add(gid); given.append("\n=== ").append(gid).append(" ===\n\n").append(U.cut(t, GUIDE_CHARS)).append("\n"); }
             }
-            if (read.isEmpty() && !U.list(doc.get(AutopilotKeys.NEED_GUIDES)).isEmpty()) given.append("\n(None of those guides exist.)\n");
+            if (read.size() == before && !already && !U.list(doc.get(AutopilotKeys.NEED_GUIDES)).isEmpty())
+                given.append(read.size() >= MAX_GUIDES ? "\n(You have " + MAX_GUIDES + " guides already, the most there can be.)\n" : "\n(None of those guides exist.)\n");
             msgs.add(U.obj(Keys.ROLE, "assistant", Keys.TEXT, ans.text()));
             msgs.add(U.obj(Keys.ROLE, "user", Keys.TEXT, given.toString()));
             ans = ctx.llm("writing", a2 -> { Map<String, Object> d2 = jsonIn(a2.text()); return d2 == null || asks(d2) ? "it didn't give a JSON document" : null; }, new ApLlm.Ask(sys, msgs, List.of(), 16_000));
@@ -160,7 +205,7 @@ final class ApWriteDocument {
             save(c);
         }
         String head = "Draft " + id + ": “" + U.str(doc, Keys.TITLE) + "”, " + Math.max(U.list(doc.get(Keys.SCENES)).size(), U.list(doc.get(Keys.CLIPS)).size()) + " scenes."
-                + (read.isEmpty() ? "" : " The writing model read the guides " + String.join(", ", read) + ".")
+                + (read.isEmpty() ? "" : " The writing model had the guides " + String.join(", ", read) + ".")
                 + (projectOwn.isBlank() ? "" : " It followed the project's own instructions.")
                 + voiceFix + again
                 + (icons.isEmpty() ? "" : " It still uses emoji-like icon pictures the owner dislikes (" + String.join(", ", icons) + "): give a fix to replace them.");

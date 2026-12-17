@@ -172,7 +172,7 @@ public final class ApData {
 
     /** settings.json with every default filled in: jobs {job: ["provider/model", …]}, permissions {group or tool: allowed |
      *  ask | never}, caps {chat_tokens, day_tokens, chat_money, day_money} (0 = none), currency, paid (allowed | ask |
-     *  never), paused, max_steps, max_switches, review_rounds (0–3), prompts. */
+     *  never), paused, max_steps, max_switches, review_rounds (0–3), prompts, writer_guides (gd- ids, at most 5). */
     public static Map<String, Object> settings() {
         Map<String, Object> s = read("settings.json");
         Map<String, Object> jobs = U.map(s.get(Keys.JOBS));
@@ -190,7 +190,8 @@ public final class ApData {
         if (U.num(s, AutopilotKeys.MAX_STEPS) < 1) s.put(AutopilotKeys.MAX_STEPS, 30L);
         if (U.num(s, AutopilotKeys.MAX_SWITCHES) < 1) s.put(AutopilotKeys.MAX_SWITCHES, 6L);
         if (!(s.get(AutopilotKeys.REVIEW_ROUNDS) instanceof Number)) s.put(AutopilotKeys.REVIEW_ROUNDS, 0L);   // (2026-12-14) reviews of a compiled video per message: 0 = off
-        if (!(s.get(Keys.PROMPTS) instanceof List<?>)) s.put(Keys.PROMPTS, new ArrayList<>());   // saved prompts [{name, text}]: /name in the chat
+        if (!(s.get(Keys.PROMPTS) instanceof List<?>)) s.put(Keys.PROMPTS, new ArrayList<>());
+        if (!(s.get(AutopilotKeys.WRITER_GUIDES) instanceof List<?>)) s.put(AutopilotKeys.WRITER_GUIDES, new ArrayList<>());   // (2026-12-17) guides always given to the writing model   // saved prompts [{name, text}]: /name in the chat
         return s;
     }
 

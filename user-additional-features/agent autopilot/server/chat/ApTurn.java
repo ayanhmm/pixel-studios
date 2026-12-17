@@ -144,6 +144,7 @@ final class ApTurn {
                     + " Don't try another way around it; follow their reason, or ask them if needed.");
             else {
                 synchronized (ApData.LOCK) { c.put(Keys.STATUS, sum + "…"); }
+                ApTurnUndo.before(c, t.group(), args);   // (2026-12-17) the first change to a video in a turn keeps it as it was
                 try { out = ApTools.run(ctx, name, args); }
                 catch (Wait w) {
                     synchronized (ApData.LOCK) { if (!w.getMessage().startsWith("needs a yes")) log(c, "note", w.getMessage()); finish(c, openApprovals(c).isEmpty() ? "stopped" : "waiting", openApprovals(c).isEmpty() ? w.getMessage() : "Waiting for you"); }
@@ -159,10 +160,10 @@ final class ApTurn {
                 ApFinalCheck.after(c, name, args, ok, out.made());   // (2026-12-12) what to check before it's done
                 toolResult(c, call, edit + (out.error() ? "Error: " + out.text() : out.text() + more));
                 log(c, "step", sum, "tool", name, "ok", !out.error(), "detail", U.cut(out.text(), 1500));
-                if (out.made() != null) { U.list(c.get(Keys.MADE)).add(new LinkedHashMap<>(out.made())); }
+                if (out.made() != null) { Map<String, Object> m = new LinkedHashMap<>(out.made()); m.put(AutopilotKeys.TURN, ApTurnUndo.turn(c)); U.list(c.get(Keys.MADE)).add(m); }
                 if (out.pageJob() != null) {
                     Map<String, Object> j = new LinkedHashMap<>(out.pageJob());
-                    j.put(Keys.ID, "pj-" + U.hex(3)); j.put(Keys.STATE, "waiting"); j.put(Keys.AT, U.stamp());
+                    j.put(Keys.ID, "pj-" + U.hex(3)); j.put(Keys.STATE, "waiting"); j.put(Keys.AT, U.stamp()); j.put(AutopilotKeys.TURN, ApTurnUndo.turn(c));
                     U.list(c.get(AutopilotKeys.PAGE_JOBS)).add(j);
                     log(c, "page_job", jobWhat(U.str(j, Keys.KIND)) + " “" + U.str(j, Keys.TITLE) + "” waits for an Auto-pilot page", "job", U.str(j, Keys.ID));
                     ApPageRunner.wake();
