@@ -33,7 +33,7 @@ public final class Text {
         }
     }
 
-    public static J json(Path p) { return J.parse(read(p)); }
+    public static JsonValue json(Path p) { return JsonValue.parse(read(p)); }
 
     /** Write text (or bytes), making the folders on the way. */
     public static Path write(Path p, String text) { return write(p, text.getBytes(StandardCharsets.UTF_8)); }

@@ -1,6 +1,6 @@
 package pixelstudios.web.basics.layout;
 
-import testsupport.helpers.Env;
+import testsupport.helpers.TestEnvironment;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -48,14 +48,14 @@ public final class Sources {
 
     /** Every Java file of the studio itself (add-ons keep their own folders). */
     public static List<Source> core() throws IOException {
-        Path base = Env.ROOT.resolve("src/main/java/pixelstudios");
+        Path base = TestEnvironment.ROOT.resolve("src/main/java/pixelstudios");
         List<Source> all = new ArrayList<>();
         try (var files = Files.walk(base)) {
             for (Path f : files.filter(p -> p.toString().endsWith(".java")).sorted().toList()) {
                 String text = Files.readString(f);
                 Matcher m = DECLARED.matcher(text);
                 String folder = base.relativize(f.getParent()).toString().replace('/', '.');
-                all.add(new Source(Env.ROOT.relativize(f).toString(), m.find() ? m.group(1) : "", folder, uses(text)));
+                all.add(new Source(TestEnvironment.ROOT.relativize(f).toString(), m.find() ? m.group(1) : "", folder, uses(text)));
             }
         }
         return all;
@@ -68,7 +68,7 @@ public final class Sources {
         for (String path : live().keySet()) {
             int at = path.indexOf("/server/");
             if (!path.startsWith("user-additional-features/") || !path.endsWith(".java") || at < 0 || path.contains("/test/")) continue;
-            String text = Files.readString(Env.ROOT.resolve(path));
+            String text = Files.readString(TestEnvironment.ROOT.resolve(path));
             Matcher m = DECLARED.matcher(text);
             String inside = path.substring(at + "/server/".length());
             String folder = inside.contains("/") ? inside.substring(0, inside.lastIndexOf('/')).replace('/', '.') : "";
@@ -86,7 +86,7 @@ public final class Sources {
         for (String path : live().keySet()) {
             if (!path.endsWith(".java")) continue;
             String folder = path.substring(0, path.lastIndexOf('/'));
-            if (!Files.exists(Env.ROOT.resolve(folder).resolve("README.md"))) missing.add(folder);
+            if (!Files.exists(TestEnvironment.ROOT.resolve(folder).resolve("README.md"))) missing.add(folder);
         }
         return new ArrayList<>(missing);
     }
@@ -100,7 +100,7 @@ public final class Sources {
         List<String> out = new ArrayList<>();
         for (String path : live().keySet()) {
             if (!path.endsWith(".java") || path.startsWith("src/test/") || path.contains("/test/") || path.startsWith("src/main/java/pixelstudios/store/")) continue;
-            if (STORAGE.matcher(NOT_CODE.matcher(Files.readString(Env.ROOT.resolve(path))).replaceAll(" ")).find()) out.add(path);
+            if (STORAGE.matcher(NOT_CODE.matcher(Files.readString(TestEnvironment.ROOT.resolve(path))).replaceAll(" ")).find()) out.add(path);
         }
         return out;
     }
@@ -113,7 +113,7 @@ public final class Sources {
         List<String> out = new ArrayList<>();
         for (Source s : core()) {
             if (s.folder().equals("web") || s.folder().equals("addons")) continue;
-            if (ROUTE.matcher(NOT_CODE.matcher(Files.readString(Env.ROOT.resolve(s.path()))).replaceAll(" ")).find()) out.add(s.path());
+            if (ROUTE.matcher(NOT_CODE.matcher(Files.readString(TestEnvironment.ROOT.resolve(s.path()))).replaceAll(" ")).find()) out.add(s.path());
         }
         return out;
     }
@@ -122,7 +122,7 @@ public final class Sources {
     public static Map<String, Integer> live() throws IOException {
         Map<String, Integer> lines = new TreeMap<>();
         for (String top : List.of("src", "static", "user-additional-features")) {
-            Files.walkFileTree(Env.ROOT.resolve(top), new SimpleFileVisitor<>() {
+            Files.walkFileTree(TestEnvironment.ROOT.resolve(top), new SimpleFileVisitor<>() {
                 @Override public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes a) {
                     return SKIPPED_FOLDERS.contains(dir.getFileName().toString()) ? FileVisitResult.SKIP_SUBTREE : FileVisitResult.CONTINUE;
                 }
@@ -131,7 +131,7 @@ public final class Sources {
                     String name = f.getFileName().toString();
                     if (CODE_FILE.matcher(name).matches() && !name.endsWith(".min.js")) {
                         // (read as Latin-1 so a stray byte can't stop the count)
-                        lines.put(Env.ROOT.relativize(f).toString(), (int) Files.readString(f, StandardCharsets.ISO_8859_1).lines().count());
+                        lines.put(TestEnvironment.ROOT.relativize(f).toString(), (int) Files.readString(f, StandardCharsets.ISO_8859_1).lines().count());
                     }
                     return FileVisitResult.CONTINUE;
                 }

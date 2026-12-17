@@ -1,9 +1,9 @@
 package pixelstudios.web.publishing;
 
 import testsupport.helpers.Api;
-import testsupport.helpers.Ctx;
+import testsupport.helpers.TestContext;
 import testsupport.helpers.Http;
-import testsupport.helpers.J;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.Media;
 import testsupport.helpers.Text;
 import testsupport.helpers.standins.FakeCommons;
@@ -28,14 +28,14 @@ import static testsupport.helpers.Check.eq;
 final class WatermarkChecks {
     private static final String NO_WATERMARKS = "Watermarks cannot connect. Ask the administrator.";
 
-    private final Ctx ctx;
+    private final TestContext ctx;
     private final Path data;
     private final String site, mark, waiting, pid, marked, plain, cid;
-    private final J setting;
+    private final JsonValue setting;
     private final Map<String, String> folders;
     private final byte[] stamped;
 
-    WatermarkChecks(Ctx ctx, Path data, String site, String mark, String waiting, J setting, String pid, String marked, String plain, String cid,
+    WatermarkChecks(TestContext ctx, Path data, String site, String mark, String waiting, JsonValue setting, String pid, String marked, String plain, String cid,
                     Map<String, String> folders, byte[] stamped) {
         this.ctx = ctx;
         this.data = data;
@@ -54,21 +54,21 @@ final class WatermarkChecks {
     /** The pixels where the watermark goes, in a video's final.mp4. */
     static byte[] area(Path data, String folder) { return Media.region(data.resolve("work/reels/" + folder + "/final.mp4"), 340, 900, 400, 120); }
 
-    private static J on(int port, String method, String path, Object body) {
+    private static JsonValue on(int port, String method, String path, Object body) {
         Variants.Answer a = Variants.call(port, method, path, body);
         eq(a.status(), 200, path, a);
         return a.body();
     }
 
-    private static J on(int port, String path) { return on(port, "GET", path, null); }
-    private static J on(int port, String path, Object body) { return on(port, "POST", path, body); }
+    private static JsonValue on(int port, String path) { return on(port, "GET", path, null); }
+    private static JsonValue on(int port, String path, Object body) { return on(port, "POST", path, body); }
 
-    private record Built(J progress, J video) {}
+    private record Built(JsonValue progress, JsonValue video) {}
 
     private static Built compile(int port, String rid) {
-        on(port, "/api/reels/" + rid + "/build", J.obj());
+        on(port, "/api/reels/" + rid + "/build", JsonValue.obj());
         Api.waitFor(() -> List.of("done", "failed").contains(on(port, "/api/reels/" + rid + "/progress").str("state")), "the build", 120);
-        J pg = on(port, "/api/reels/" + rid + "/progress");
+        JsonValue pg = on(port, "/api/reels/" + rid + "/progress");
         eq(pg.get("state"), "done", pg);
         return new Built(pg, on(port, "/api/reels/" + rid));
     }
@@ -86,7 +86,7 @@ final class WatermarkChecks {
         return out;
     }
 
-    private J record(String rid) { return Text.json(data.resolve("work/reels/" + folders.get(rid) + "/reel.json")); }
+    private JsonValue record(String rid) { return Text.json(data.resolve("work/reels/" + folders.get(rid) + "/reel.json")); }
 
     private Path markPicture() {
         Path f = ctx.tmp().resolve("mark-picture.png");
@@ -94,25 +94,25 @@ final class WatermarkChecks {
         return f;
     }
 
-    private record Route(String method, String path, J body) {}
+    private record Route(String method, String path, JsonValue body) {}
 
-    void absent(int port, Path data, J s) throws IOException {
+    void absent(int port, Path data, JsonValue s) throws IOException {
         check(s.get("addons").strs("id").stream().filter(a -> !a.startsWith("autopilot-")).toList().equals(List.of("agent-autopilot")), s.get("addons"));
         check(s.get("watermarks").strs("id").containsAll(List.of(mark, waiting)) && s.get("watermark_folders").is(List.of())
                 && s.get("watermark_fonts").is(Api.state().get("watermark_fonts")), s.get("watermarks"), s.get("watermark_fonts"));   // (the fonts this computer has: none off a Mac)
         Map<String, String> before = savedFiles();
-        for (Route x : List.of(new Route("GET", "/api/watermarks", null), new Route("POST", "/api/watermarks", J.obj("name", "x")),
-                new Route("POST", "/api/watermarks/" + mark, J.obj()), new Route("DELETE", "/api/watermarks/" + mark, null),
-                new Route("POST", "/api/watermarks/" + waiting + "/await", J.obj("site", site)),
-                new Route("POST", "/api/watermarks/" + waiting + "/cancel", J.obj()), new Route("POST", "/api/watermarks/folders", J.obj("name", "x")),
+        for (Route x : List.of(new Route("GET", "/api/watermarks", null), new Route("POST", "/api/watermarks", JsonValue.obj("name", "x")),
+                new Route("POST", "/api/watermarks/" + mark, JsonValue.obj()), new Route("DELETE", "/api/watermarks/" + mark, null),
+                new Route("POST", "/api/watermarks/" + waiting + "/await", JsonValue.obj("site", site)),
+                new Route("POST", "/api/watermarks/" + waiting + "/cancel", JsonValue.obj()), new Route("POST", "/api/watermarks/folders", JsonValue.obj("name", "x")),
                 new Route("DELETE", "/api/watermarks/folders/Addon%20folder", null))) {
             Variants.Answer a = Variants.call(port, x.method(), x.path(), x.body());
-            check(a.status() == 404 && a.body().is(J.obj("error", NO_WATERMARKS)), x.method(), x.path(), a);
+            check(a.status() == 404 && a.body().is(JsonValue.obj("error", NO_WATERMARKS)), x.method(), x.path(), a);
         }
         Http.Res up = Http.send("http://127.0.0.1:" + port + "/api/watermarks/" + waiting + "/image", "POST",
                 new byte[] {(byte) 0x89, 'P', 'N', 'G'}, Map.of("Content-Type", "image/png", "X-Filename", "a.png"), 5);
         check(up.status() >= 400, "the picture upload was answered", up);
-        check(up.status() == 404 && up.json().is(J.obj("error", NO_WATERMARKS)), up);
+        check(up.status() == 404 && up.json().is(JsonValue.obj("error", NO_WATERMARKS)), up);
         eq(Api.callOn(port, "GET", "/addons/watermarks/page/watermarks.js", null).status(), 404);
         // a picture downloaded from the site a watermark waits on: it keeps waiting
         Path inbox = data.resolve("downloads");
@@ -120,30 +120,30 @@ final class WatermarkChecks {
         Media.tag(dropped, "https://marks.example.org/x.png", "https://marks.example.org/make");
         long scans = on(port, "/api/watcher").num("scans");
         Api.waitFor(() -> on(port, "/api/watcher").num("scans") >= scans + 4, "the watcher", 60);
-        J w = on(port, "/api/state").get("watermarks").byId(waiting);
+        JsonValue w = on(port, "/api/state").get("watermarks").byId(waiting);
         check(w.get("waiting").get("site").is(site) && !w.get("image").truthy() && Files.exists(dropped), w);
         // settings saved meanwhile stay
-        eq(on(port, "/api/projects", J.obj("id", pid, "name", "Addon marks renamed")).get("brand"), setting);
-        check(on(port, "/api/reels/" + marked, J.obj("title", "Marked renamed")).opt("brand").isNull());
-        eq(on(port, "/api/reels/" + marked + "/clips/" + cid, J.obj("name", "Hook")).get("brand"), setting);
-        eq(on(port, "/api/reels/" + plain, J.obj("title", "Plain renamed")).get("brand"), J.obj("off", true));
-        J doc = on(port, "/api/reels/" + marked + "/export");
+        eq(on(port, "/api/projects", JsonValue.obj("id", pid, "name", "Addon marks renamed")).get("brand"), setting);
+        check(on(port, "/api/reels/" + marked, JsonValue.obj("title", "Marked renamed")).opt("brand").isNull());
+        eq(on(port, "/api/reels/" + marked + "/clips/" + cid, JsonValue.obj("name", "Hook")).get("brand"), setting);
+        eq(on(port, "/api/reels/" + plain, JsonValue.obj("title", "Plain renamed")).get("brand"), JsonValue.obj("off", true));
+        JsonValue doc = on(port, "/api/reels/" + marked + "/export");
         eq(doc.get("scenes").get(0).get("brand"), setting, doc.get("scenes").get(0));
-        J copy = on(port, "/api/reels", J.obj("project_id", pid, "title", "Imported", "prompts", J.arr("a")));
-        J got = on(port, "/api/reels/" + copy.str("id") + "/import",
-                J.obj("doc", J.obj("format", doc.get("format"), "version", doc.get("version"), "brand", setting), "apply", true));
+        JsonValue copy = on(port, "/api/reels", JsonValue.obj("project_id", pid, "title", "Imported", "prompts", JsonValue.arr("a")));
+        JsonValue got = on(port, "/api/reels/" + copy.str("id") + "/import",
+                JsonValue.obj("doc", JsonValue.obj("format", doc.get("format"), "version", doc.get("version"), "brand", setting), "apply", true));
         eq(on(port, "/api/reels/" + copy.str("id")).get("brand"), setting, got);
         // built anyway, without the watermark, and said so
         Built b = compile(port, marked);
-        J pg = b.progress(), v = b.video();
+        JsonValue pg = b.progress(), v = b.video();
         check(pg.get("warning").is(v.get("no_watermark")) && v.get("no_watermark").is(v.get("build").get("warning"))
                 && v.str("no_watermark").contains(NO_WATERMARKS) && v.str("no_watermark").contains("no watermark"), pg, v.opt("no_watermark"));
         check(v.get("phase").is("ready") && !v.get("final_stale").truthy() && record(marked).get("final_unmarked").isTrue(), v.get("phase"));
         check(!Arrays.equals(area(data, folders.get(marked)), stamped), "nothing is stamped without the add-on");
-        J light = on(port, "/api/outline").get("reels").byId(marked);
+        JsonValue light = on(port, "/api/outline").get("reels").byId(marked);
         eq(light.get("no_watermark"), v.get("no_watermark"), light);
         for (String what : List.of("final", "clip:" + cid)) {
-            J ex = on(port, "/api/reels/" + marked + "/export", J.obj("what", what, "quiet", true));
+            JsonValue ex = on(port, "/api/reels/" + marked + "/export", JsonValue.obj("what", what, "quiet", true));
             check(ex.str("warning").contains(NO_WATERMARKS) && Files.exists(data.resolve(ex.str("file"))), ex);
         }
         b = compile(port, plain);
@@ -152,7 +152,7 @@ final class WatermarkChecks {
         check(!pg.has("warning") && !v.has("no_watermark") && !record(plain).has("final_unmarked"), v);
         String pcid = v.get("clips").get(0).str("id");
         for (String what : List.of("final", "clip:" + pcid))
-            check(!on(port, "/api/reels/" + plain + "/export", J.obj("what", what, "quiet", true)).has("warning"), what);
+            check(!on(port, "/api/reels/" + plain + "/export", JsonValue.obj("what", what, "quiet", true)).has("warning"), what);
         Map<String, List<String>> pages = new LinkedHashMap<>();
         pages.put("/watermarks", List.of(NO_WATERMARKS, "stamped on your videos", "href=\"/watermarks\""));
         pages.put("/" + pid + "/" + marked, List.of("This build has no watermark"));
@@ -162,31 +162,31 @@ final class WatermarkChecks {
                 for (String words : e.getValue()) check(shown.contains(words), e.getKey(), words);
         }
         // set to carry none: the warning goes; set again: it's back until the video is built with them
-        on(port, "/api/reels/" + marked + "/clips/" + cid, J.obj("brand", J.obj("off", true)));
-        v = on(port, "/api/reels/" + marked, J.obj("brand", J.obj("off", true)));
+        on(port, "/api/reels/" + marked + "/clips/" + cid, JsonValue.obj("brand", JsonValue.obj("off", true)));
+        v = on(port, "/api/reels/" + marked, JsonValue.obj("brand", JsonValue.obj("off", true)));
         check(!v.has("no_watermark") && v.get("final_stale").isTrue(), v.opt("no_watermark"));
-        on(port, "/api/reels/" + marked + "/clips/" + cid, J.obj("brand", setting));
+        on(port, "/api/reels/" + marked + "/clips/" + cid, JsonValue.obj("brand", setting));
         check(on(port, "/api/reels/" + marked).has("no_watermark"));
         v = compile(port, marked).video();
         check(v.has("no_watermark") && !v.get("final_stale").truthy(), v);
         eq(savedFiles().equals(before), true, "saved watermarks changed without the add-on");
-        J z = on(port, "/api/backup/export", J.obj("projects", J.arr(pid), "media", false));
+        JsonValue z = on(port, "/api/backup/export", JsonValue.obj("projects", JsonValue.arr(pid), "media", false));
         try (ZipFile zip = new ZipFile(data.resolve(z.str("file")).toFile())) {
             check(zip.getEntry("branding/watermarks/" + mark + ".json") != null, "the watermark is not in the backup");
         }
         Files.delete(dropped);
     }
 
-    void back(int port, Path data, J s) {
+    void back(int port, Path data, JsonValue s) {
         Set<String> on = s.get("addons").filter(a -> !a.truthy("problem") && !a.str("id").startsWith("autopilot-")).stream().map(a -> a.str("id")).collect(Collectors.toSet());
         check(on.equals(Set.of("watermarks", "agent-autopilot")) && s.get("watermark_folders").contains("Addon folder"), s.get("addons"));
-        J v = on(port, "/api/reels/" + marked);
+        JsonValue v = on(port, "/api/reels/" + marked);
         check(v.get("final_stale").isTrue() && v.get("phase").is("in progress") && v.str("no_watermark").contains("Rebuild"), v.get("phase"), v.opt("no_watermark"));
         eq(on(port, "/api/reels/" + plain).get("phase"), "ready");
-        Variants.Answer a = Variants.call(port, "POST", "/api/reels/" + marked + "/export", J.obj("what", "final", "quiet", true));
+        Variants.Answer a = Variants.call(port, "POST", "/api/reels/" + marked + "/export", JsonValue.obj("what", "final", "quiet", true));
         check(a.status() == 400 && a.body().str("error").contains("Rebuild"), a);
         Built b = compile(port, marked);
-        J pg = b.progress();
+        JsonValue pg = b.progress();
         v = b.video();
         check(!pg.has("warning") && !v.has("no_watermark") && v.get("phase").is("ready") && !record(marked).has("final_unmarked"), v.opt("no_watermark"));
         check(!Arrays.equals(area(data, folders.get(marked)), area(data, folders.get(plain))), "stamped again");

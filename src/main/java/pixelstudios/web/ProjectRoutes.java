@@ -1,7 +1,7 @@
 package pixelstudios.web;
 
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import pixelstudios.projects.api.ProjectService;
 import java.util.Map;
 
@@ -14,13 +14,13 @@ public final class ProjectRoutes {
         ProjectRoutes.service = service;
     }
 
-    public static Resp projects(Req q) {
+    public static Response projects(Request q) {
         Map<String, Object> body = q.body();
         // ---- the left menu's layout: {folders: [names in order], items: [{id, folder}] in order}
         if (q.is("POST", "projects", "layout")) return service.saveLayout(body);
-        Resp pimp = ImportRoutes.newProject(q);   // a whole new project from JSON (New project → Import from JSON)
+        Response pimp = ImportRoutes.newProject(q);   // a whole new project from JSON (New project → Import from JSON)
         if (pimp != null) return pimp;
-        Resp vimp = ImportRoutes.newVideo(q);   // a whole new video from JSON (New video → Import from JSON)
+        Response vimp = ImportRoutes.newVideo(q);   // a whole new video from JSON (New video → Import from JSON)
         if (vimp != null) return vimp;
         if (q.is("POST", "projects")) return service.save(body);   // New project, Edit project
         if (q.method().equals("DELETE") && q.parts().size() == 2 && q.parts().get(0).equals("projects"))

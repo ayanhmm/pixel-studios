@@ -1,7 +1,7 @@
 package testsupport.runner.map;
 
-import testsupport.helpers.Env;
-import testsupport.helpers.J;
+import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.Text;
 
 import java.nio.file.Files;
@@ -18,9 +18,9 @@ import java.util.TreeSet;
 public final class SavedTrace {
     private SavedTrace() {}
 
-    static final Path FILE = Env.ROOT.resolve("src/test/test-map/test-trace.tsv");
+    static final Path FILE = TestEnvironment.ROOT.resolve("src/test/test-map/test-trace.tsv");
     /** What the trace was made from: each group's test code, each Java file. */
-    static final Path STAMP = Env.ROOT.resolve("src/test/test-map/test-trace-stamp.json");
+    static final Path STAMP = TestEnvironment.ROOT.resolve("src/test/test-map/test-trace-stamp.json");
     /** A full traced run once in a while catches what a partial one cannot (a new call between files). */
     private static final int DAYS = 14, PARTIALS = 10;
 
@@ -51,7 +51,7 @@ public final class SavedTrace {
         Text.write(FILE, b.toString());
     }
 
-    public static J readStamp() {
+    public static JsonValue readStamp() {
         try {
             return Text.json(STAMP);
         } catch (AssertionError | IllegalArgumentException none) {
@@ -60,7 +60,7 @@ public final class SavedTrace {
     }
 
     static void writeStamp(double madeFull, long partials, Map<String, String> groups, Map<String, String> java) {
-        Text.write(STAMP, J.obj("made_full", madeFull, "partials", partials, "groups", groups, "java", java).toString() + "\n");
+        Text.write(STAMP, JsonValue.obj("made_full", madeFull, "partials", partials, "groups", groups, "java", java).toString() + "\n");
     }
 
     /** {bare file name: hash} of the studio's Java files (the tests' own are not traced). */
@@ -75,7 +75,7 @@ public final class SavedTrace {
      * names of the Java files that changed. A group the stamp knows that ran no studio code (test_map) has no trace lines
      * and is not stale for that (2026-12-16: it was, so every check asked for a rebuild).
      */
-    public static List<String> stale(Map<Key, TreeSet<Integer>> trace, J stamp, List<String> groups, Map<String, String> groupHashes,
+    public static List<String> stale(Map<Key, TreeSet<Integer>> trace, JsonValue stamp, List<String> groups, Map<String, String> groupHashes,
                               Map<String, String> javaHashes, Set<String> changed) {
         javaHashes.forEach((f, h) -> {
             if (!stamp.get("java").opt(f).is(h)) changed.add(f);
@@ -99,12 +99,12 @@ public final class SavedTrace {
     }
 
     /** "no saved trace yet" when there is nothing to rebuild from (a full run is the only way), else null. */
-    static String missing(J stamp) {
+    static String missing(JsonValue stamp) {
         return stamp == null || !Files.isRegularFile(FILE) ? "no saved trace yet" : null;
     }
 
     /** Why a full traced run is due (null when a partial one will do). */
-    static String due(J stamp) {
+    static String due(JsonValue stamp) {
         if (missing(stamp) != null) return missing(stamp);
         double days = (System.currentTimeMillis() / 1000.0 - stamp.dbl("made_full")) / 86400;
         if (days >= DAYS) return "the last full traced run was " + Math.round(days) + " days ago (every " + DAYS + " days)";

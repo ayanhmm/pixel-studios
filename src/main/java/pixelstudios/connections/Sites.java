@@ -9,7 +9,7 @@ import pixelstudios.store.Store;
 import pixelstudios.store.StoreChanges;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.config.Config;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -40,13 +40,13 @@ public final class Sites {
     public static Map<String, Object> limit(String id) {
         Map<String, Object> own = SiteSettings.limit(id);
         if (!own.isEmpty()) return own;
-        Map<String, Object> d = U.map(Config.siteLimits().get(id));
-        return d.isEmpty() ? U.obj(Keys.COUNT, 0L, ConnectionKeys.PER, "day") : d;
+        Map<String, Object> d = Util.map(Config.siteLimits().get(id));
+        return d.isEmpty() ? Util.obj(Keys.COUNT, 0L, ConnectionKeys.PER, "day") : d;
     }
 
     /** When the current period began (epoch seconds): the last hour, today, the last 7 days, this month. */
     static double periodStart(String per) {
-        double now = U.now();
+        double now = Util.now();
         ZoneId z = ZoneId.systemDefault();
         return switch (per) {
             case "hour" -> now - 3600;
@@ -59,19 +59,19 @@ public final class Sites {
     public static long used(String id, String per) {
         double from = periodStart(per);
         long n = 0;
-        for (Object t : U.list(U.map(Store.SITE_USAGE.get(id)).get(Keys.TIMES))) if (t instanceof Number x && x.doubleValue() >= from) n++;
+        for (Object t : Util.list(Util.map(Store.SITE_USAGE.get(id)).get(Keys.TIMES))) if (t instanceof Number x && x.doubleValue() >= from) n++;
         return n;
     }
 
     /** One more generation from this site (or one fewer). Older than 32 days is forgotten. Call under the lock. */
     public static void record(String id, int add) {
         if (id == null || id.isEmpty()) return;
-        double now = U.now();
+        double now = Util.now();
         List<Object> times = new ArrayList<>();
-        for (Object t : U.list(U.map(Store.SITE_USAGE.get(id)).get(Keys.TIMES))) if (t instanceof Number x && x.doubleValue() > now - 32 * 86400) times.add(t);
+        for (Object t : Util.list(Util.map(Store.SITE_USAGE.get(id)).get(Keys.TIMES))) if (t instanceof Number x && x.doubleValue() > now - 32 * 86400) times.add(t);
         if (add > 0) times.add(Math.floor(now));
         else if (add < 0 && !times.isEmpty()) times.remove(times.size() - 1);
-        Map<String, Object> u = U.obj(Keys.SITE, id, Keys.TIMES, times);
+        Map<String, Object> u = Util.obj(Keys.SITE, id, Keys.TIMES, times);
         Store.putSiteUsage(id, u);
         StoreFiles.writeJson(usagePath(id), u);
     }
@@ -79,15 +79,15 @@ public final class Sites {
     /** The owner says how many they've used in the current period (made elsewhere, or before the studio counted):
      *  the count is set to n, newest uses taken off or uses added now. Call under the lock. */
     public static void setUsed(String id, long n) {
-        String per = U.str(limit(id), ConnectionKeys.PER).isEmpty() ? "day" : U.str(limit(id), ConnectionKeys.PER);
-        double from = periodStart(per), now = Math.floor(U.now());
+        String per = Util.str(limit(id), ConnectionKeys.PER).isEmpty() ? "day" : Util.str(limit(id), ConnectionKeys.PER);
+        double from = periodStart(per), now = Math.floor(Util.now());
         List<Object> old = new ArrayList<>(), in = new ArrayList<>();
-        for (Object t : U.list(U.map(Store.SITE_USAGE.get(id)).get(Keys.TIMES)))
+        for (Object t : Util.list(Util.map(Store.SITE_USAGE.get(id)).get(Keys.TIMES)))
             if (t instanceof Number x) { if (x.doubleValue() >= from) in.add(t); else if (x.doubleValue() > now - 32 * 86400) old.add(t); }
         while (in.size() > n) in.remove(in.size() - 1);
         while (in.size() < n) in.add(now);
         old.addAll(in);
-        Map<String, Object> u = U.obj(Keys.SITE, id, Keys.TIMES, old);
+        Map<String, Object> u = Util.obj(Keys.SITE, id, Keys.TIMES, old);
         Store.putSiteUsage(id, u);
         StoreFiles.writeJson(usagePath(id), u);
     }
@@ -96,15 +96,15 @@ public final class Sites {
      *  30 s the counts are looked at; when one changed, the page is told (the change counter goes up), so the
      *  catalog, the limits and an open site pop-up always show what's used now. */
     public static void startClock() {
-        U.daemon(() -> {
+        Util.daemon(() -> {
             String last = "";
             while (true) {
-                U.sleep(30);
+                Util.sleep(30);
                 try {
                     StringBuilder sig = new StringBuilder();
                     synchronized (Store.LOCK) {
                         for (String id : SiteData.allSites().keySet()) {
-                            String per = U.str(limit(id), ConnectionKeys.PER);
+                            String per = Util.str(limit(id), ConnectionKeys.PER);
                             sig.append(id).append(':').append(used(id, per.isEmpty() ? "day" : per)).append(';');
                         }
                     }
@@ -120,9 +120,9 @@ public final class Sites {
     public static void addOut(String id, Map<String, Object> o) {
         Map<String, Object> l = limit(id);
         o.put(ConnectionKeys.LIMIT, l);
-        o.put(ConnectionKeys.LIMIT_DEFAULT, Config.siteLimits().containsKey(id) ? Config.siteLimits().get(id) : U.obj(Keys.COUNT, 0L, ConnectionKeys.PER, "day"));
+        o.put(ConnectionKeys.LIMIT_DEFAULT, Config.siteLimits().containsKey(id) ? Config.siteLimits().get(id) : Util.obj(Keys.COUNT, 0L, ConnectionKeys.PER, "day"));
         o.put(ConnectionKeys.LIMIT_OWN, !SiteSettings.limit(id).isEmpty());
-        o.put(Keys.USED, used(id, U.str(l, ConnectionKeys.PER).isEmpty() ? "day" : U.str(l, ConnectionKeys.PER)));
+        o.put(Keys.USED, used(id, Util.str(l, ConnectionKeys.PER).isEmpty() ? "day" : Util.str(l, ConnectionKeys.PER)));
         String own = SiteSettings.icon(id);
         o.put(Keys.ICON, !own.isEmpty() && Files.isRegularFile(Config.ud().resolve(own)) ? "/user-data/" + own
                 : Files.isRegularFile(Config.staticDir().resolve("site-logos").resolve(id + ".png")) ? "/site-logos/" + id + ".png" : AddOns.logo(id));

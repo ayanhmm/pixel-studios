@@ -1,6 +1,6 @@
 package pixelstudios.addons.watermarks.api;
 
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import java.util.List;
 import java.util.Map;
 
@@ -10,8 +10,8 @@ public interface WatermarkFolderService {
     List<String> folders();
 
     /** {name, from?}: adds a folder, or renames `from`. */
-    Resp save(Map<String, Object> body);
+    Response save(Map<String, Object> body);
 
     /** Removes a folder; its watermarks stay, outside any folder. */
-    Resp delete(String name);
+    Response delete(String name);
 }

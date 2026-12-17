@@ -6,7 +6,7 @@ import pixelstudios.addons.publishing.api.SignInHealthService;
 import pixelstudios.addons.publishing.api.UploadService;
 import pixelstudios.addons.publishing.channel.Channel;
 import pixelstudios.util.Keys;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import pixelstudios.addons.AddOns;
 import pixelstudios.store.Accounts;
 import pixelstudios.connections.Posts;
@@ -16,7 +16,7 @@ import pixelstudios.store.StoreFiles;
 import pixelstudios.store.StoreSaves;
 import pixelstudios.videos.Model;
 import pixelstudios.util.Net;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.nio.file.Path;
 import java.util.Map;
 
@@ -26,31 +26,31 @@ public final class UploadServiceImpl implements UploadService {
 
     public UploadServiceImpl(SignInHealthService signIns) { this.signIns = signIns; }
 
-    @Override public Resp start(Map<String, Object> reel, String platform, String accountId) {
+    @Override public Response start(Map<String, Object> reel, String platform, String accountId) {
         Map<String, Object> acc = Accounts.get(platform, accountId);
-        if (acc == null) return Resp.err(404, "No such " + Accounts.name(platform) + " account.");
+        if (acc == null) return Response.err(404, "No such " + Accounts.name(platform) + " account.");
         Channel channel = Channel.of(platform);
-        if (channel == null) return Resp.err(404, AddOns.NO_PUBLISH);
+        if (channel == null) return Response.err(404, AddOns.NO_PUBLISH);
         String who = Accounts.label(platform, accountId);
         if (!Model.linked(reel, platform).contains(accountId))
-            return Resp.err(400, "This video's project isn't linked to " + who + ". Link it in Edit project → Publish to, if it should go there.");
+            return Response.err(400, "This video's project isn't linked to " + who + ". Link it in Edit project → Publish to, if it should go there.");
         String state = Model.platformState(reel, platform, accountId);
-        if (state.equals("posted")) return Resp.err(400, "Already on " + who + ".");
-        if (state.equals("uploading")) return Resp.err(400, "Already uploading to " + who + ".");
-        if (!Model.phase(reel).equals("ready")) return Resp.err(400, "Build the video first (and rebuild if its clips changed).");
+        if (state.equals("posted")) return Response.err(400, "Already on " + who + ".");
+        if (state.equals("uploading")) return Response.err(400, "Already uploading to " + who + ".");
+        if (!Model.phase(reel).equals("ready")) return Response.err(400, "Build the video first (and rebuild if its clips changed).");
         String why = channel.unsuitable(reel);
-        if (!why.isEmpty()) return Resp.err(400, why);
+        if (!why.isEmpty()) return Response.err(400, why);
         if (!channel.connected(acc))
-            return Resp.err(400, who + " isn't connected. Open Dashboards → " + Accounts.name(platform) + " and connect it.");
+            return Response.err(400, who + " isn't connected. Open Dashboards → " + Accounts.name(platform) + " and connect it.");
         if (signIns.problemOf(platform, accountId) != null)
-            return Resp.err(409, who + " needs reconnecting first. " + channel.advice());
+            return Response.err(409, who + " needs reconnecting first. " + channel.advice());
         Map<String, Object> rec = Posts.rec(reel, platform, accountId);
         rec.put(Keys.STATUS, "queued");
         rec.put(Keys.ERROR, "");
         StoreSaves.savePublish(reel, platform, accountId);
-        String rid = U.str(reel, Keys.ID);
-        U.daemon(() -> worker(rid, channel, accountId));
-        return Resp.ok(Model.reelOut(reel));
+        String rid = Util.str(reel, Keys.ID);
+        Util.daemon(() -> worker(rid, channel, accountId));
+        return Response.ok(Model.reelOut(reel));
     }
 
     private void worker(String rid, Channel channel, String accountId) {
@@ -67,8 +67,8 @@ public final class UploadServiceImpl implements UploadService {
             // (review 2026-12-15) inside the try too: a channel that couldn't build its details left the post "queued"
             synchronized (Store.LOCK) {
                 details = channel.details(reel, accountId);
-                Map<String, Object> sched = U.map(rec.get(Keys.SCHEDULE));
-                if (U.str(sched, Keys.MODE).equals(channel.publishAtMode())) details.put(PublishingKeys.PUBLISH_AT, U.str(sched, Keys.AT));   // the platform makes it public then
+                Map<String, Object> sched = Util.map(rec.get(Keys.SCHEDULE));
+                if (Util.str(sched, Keys.MODE).equals(channel.publishAtMode())) details.put(PublishingKeys.PUBLISH_AT, Util.str(sched, Keys.AT));   // the platform makes it public then
             }
             // (review 2026-12-11 #6) inside the try: a failure here used to end this thread before the record left "queued",
             // and every retry then said "Already uploading" until a restart. A thumbnail that can't be made doesn't stop the post.
@@ -87,7 +87,7 @@ public final class UploadServiceImpl implements UploadService {
                 rec.put(PublishingKeys.THUMBNAIL_ERROR, after);
                 rec.putAll(result);
                 rec.put(Keys.STATUS, "posted");
-                rec.put(Keys.POSTED_AT, U.stamp());
+                rec.put(Keys.POSTED_AT, Util.stamp());
                 rec.put(Keys.ERROR, "");
                 rec.put(Keys.SENT, details);
                 save(reel, platform, accountId, rid);
@@ -102,10 +102,10 @@ public final class UploadServiceImpl implements UploadService {
                         : String.valueOf(e.getMessage()));
                 // (code review 2026-12-08 #30) "the platform makes it public later" failed: its time is cleared, so a retry
                 // doesn't send a time that may have passed
-                Map<String, Object> sched = U.map(rec.get(Keys.SCHEDULE));
-                if (channel.publishAtMode() != null && U.str(sched, Keys.MODE).equals(channel.publishAtMode())) {
+                Map<String, Object> sched = Util.map(rec.get(Keys.SCHEDULE));
+                if (channel.publishAtMode() != null && Util.str(sched, Keys.MODE).equals(channel.publishAtMode())) {
                     rec.remove(Keys.SCHEDULE);
-                    rec.put(Keys.ERROR, U.str(rec, Keys.ERROR) + " (Its public time, " + U.str(sched, Keys.AT).replace('T', ' ') + ", was cleared: upload it again to post it now, or schedule it again.)");
+                    rec.put(Keys.ERROR, Util.str(rec, Keys.ERROR) + " (Its public time, " + Util.str(sched, Keys.AT).replace('T', ' ') + ", was cleared: upload it again to post it now, or schedule it again.)");
                 }
                 save(reel, platform, accountId, rid);
             }
@@ -118,6 +118,6 @@ public final class UploadServiceImpl implements UploadService {
     private static void save(Map<String, Object> reel, String platform, String accountId, String rid) {
         if (Store.REELS.get(rid) == reel) { StoreSaves.savePublish(reel, platform, accountId); return; }
         Path in = Bin.binned(VideoFiles.get().publishFile(reel, platform, accountId));
-        if (in != null) StoreFiles.writeJson(in, U.map(U.map(U.map(reel.get(Keys.PUBLISH)).get(platform)).get(accountId)));
+        if (in != null) StoreFiles.writeJson(in, Util.map(Util.map(Util.map(reel.get(Keys.PUBLISH)).get(platform)).get(accountId)));
     }
 }

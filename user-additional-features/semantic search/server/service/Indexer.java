@@ -7,7 +7,7 @@ import pixelstudios.ai.Embedders;
 import pixelstudios.search.SearchSources;
 import pixelstudios.store.StoreChanges;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -42,7 +42,7 @@ public final class Indexer {
     private IndexChoices choices = IndexChoices.read(null);
     private Map<String, Entry> entries = new LinkedHashMap<>();   // "<source>/<id>" → entry
     private int dims;
-    private Map<String, Object> lastSync = U.obj();
+    private Map<String, Object> lastSync = Util.obj();
     private String problem = "";
     private volatile boolean syncing;
     private volatile long seen = Long.MIN_VALUE;   // the studio's change number the index was last checked at
@@ -57,16 +57,16 @@ public final class Indexer {
     public void start() {
         Map<String, Object> s = IndexDao.settings();
         synchronized (lock) {
-            provider = U.str(s, SemanticKeys.PROVIDER);
+            provider = Util.str(s, SemanticKeys.PROVIDER);
             if (s.get(SemanticKeys.MIN_SCORE) instanceof Number n) minScore = n.doubleValue();
             if (s.get(SemanticKeys.CLOSE_SCORE) instanceof Number n) closeScore = n.doubleValue();
             choices = IndexChoices.read(s.get(SemanticKeys.SOURCES));
             load();
         }
-        U.daemon(() -> {
+        Util.daemon(() -> {
             while (true) {
                 if (ready() && due()) sync();
-                U.sleep(3);
+                Util.sleep(3);
             }
         });
     }
@@ -92,17 +92,17 @@ public final class Indexer {
     private void load() {   // under lock
         entries = new LinkedHashMap<>();
         dims = 0;
-        lastSync = U.obj();
+        lastSync = Util.obj();
         if (provider.isEmpty()) return;
         Map<String, Object> ix = IndexDao.index(provider);
         if (ix == null) return;
-        dims = (int) U.num(ix, SemanticKeys.DIMS);
-        lastSync = U.map(ix.get(SemanticKeys.LAST_SYNC));
-        Map<String, Object> es = U.map(ix.get(SemanticKeys.ENTRIES));
+        dims = (int) Util.num(ix, SemanticKeys.DIMS);
+        lastSync = Util.map(ix.get(SemanticKeys.LAST_SYNC));
+        Map<String, Object> es = Util.map(ix.get(SemanticKeys.ENTRIES));
         for (Map.Entry<String, Object> e : es.entrySet()) {
-            Map<String, Object> m = U.map(e.getValue());
-            float[] v = Vectors.of(U.str(m, SemanticKeys.VEC), dims);
-            if (v != null) entries.put(e.getKey(), new Entry(U.str(m, Keys.KIND), U.str(m, Keys.TYPE), U.str(m, SemanticKeys.FP), v));
+            Map<String, Object> m = Util.map(e.getValue());
+            float[] v = Vectors.of(Util.str(m, SemanticKeys.VEC), dims);
+            if (v != null) entries.put(e.getKey(), new Entry(Util.str(m, Keys.KIND), Util.str(m, Keys.TYPE), Util.str(m, SemanticKeys.FP), v));
         }
     }
 
@@ -114,8 +114,8 @@ public final class Indexer {
             double lo = body.get(SemanticKeys.MIN_SCORE) instanceof Number n ? n.doubleValue() : minScore;
             double hi = body.get(SemanticKeys.CLOSE_SCORE) instanceof Number n ? n.doubleValue() : closeScore;
             if (lo > hi) throw new IllegalArgumentException("min_score can't be above close_score.");   // one sent alone is held against the other as saved
-            if (body.containsKey(SemanticKeys.PROVIDER) && !U.str(body, SemanticKeys.PROVIDER).equals(provider)) {
-                provider = U.str(body, SemanticKeys.PROVIDER);
+            if (body.containsKey(SemanticKeys.PROVIDER) && !Util.str(body, SemanticKeys.PROVIDER).equals(provider)) {
+                provider = Util.str(body, SemanticKeys.PROVIDER);
                 problem = "";
                 load();
                 seen = Long.MIN_VALUE;   // check it soon (the background loop)
@@ -128,7 +128,7 @@ public final class Indexer {
                 seen = Long.MIN_VALUE;   // read what was turned on, drop what was turned off (the background loop)
                 retryAt = 0;
             }
-            IndexDao.saveSettings(U.obj(SemanticKeys.PROVIDER, provider, SemanticKeys.MIN_SCORE, minScore, SemanticKeys.CLOSE_SCORE, closeScore,
+            IndexDao.saveSettings(Util.obj(SemanticKeys.PROVIDER, provider, SemanticKeys.MIN_SCORE, minScore, SemanticKeys.CLOSE_SCORE, closeScore,
                     SemanticKeys.SOURCES, choices.saved()));
         }
         return status();
@@ -168,7 +168,7 @@ public final class Indexer {
         }
         synchronized (lock) {
             long indexed = 0, total = 0;
-            Map<String, Object> byKind = U.obj();
+            Map<String, Object> byKind = Util.obj();
             for (IndexSource src : SearchSources.all()) {
                 boolean on = fps.containsKey(src.id());
                 long read = 0;
@@ -176,12 +176,12 @@ public final class Indexer {
                 long n = totals.getOrDefault(src.id(), 0);
                 if (on) { indexed += read; total += n; }
                 List<Object> all = new ArrayList<>();
-                for (IndexSource.Field f : src.fields()) all.add(U.obj(Keys.ID, f.id(), SemanticKeys.LABEL, f.label()));
-                sources.add(U.obj(Keys.ID, src.id(), SemanticKeys.LABEL, src.label(), SemanticKeys.ABOUT, src.about(), SemanticKeys.ON, on,
+                for (IndexSource.Field f : src.fields()) all.add(Util.obj(Keys.ID, f.id(), SemanticKeys.LABEL, f.label()));
+                sources.add(Util.obj(Keys.ID, src.id(), SemanticKeys.LABEL, src.label(), SemanticKeys.ABOUT, src.about(), SemanticKeys.ON, on,
                         SemanticKeys.FIELDS, c.fields(src), SemanticKeys.ALL_FIELDS, all, SemanticKeys.TOTAL, n, SemanticKeys.INDEXED, on ? read : 0L));
-                if (IndexChoices.DEFAULT_ON.contains(src.id())) byKind.put(src.id(), U.obj(SemanticKeys.TOTAL, on ? n : 0L, SemanticKeys.INDEXED, on ? read : 0L));
+                if (IndexChoices.DEFAULT_ON.contains(src.id())) byKind.put(src.id(), Util.obj(SemanticKeys.TOTAL, on ? n : 0L, SemanticKeys.INDEXED, on ? read : 0L));
             }
-            return U.obj(SemanticKeys.PROVIDER, p, SemanticKeys.PROVIDER_NAME, p.isEmpty() ? "" : String.valueOf(name),   // p: as read above (changed meanwhile: the tab's next look shows it)
+            return Util.obj(SemanticKeys.PROVIDER, p, SemanticKeys.PROVIDER_NAME, p.isEmpty() ? "" : String.valueOf(name),   // p: as read above (changed meanwhile: the tab's next look shows it)
                     SemanticKeys.READY, !p.isEmpty() && name != null, SemanticKeys.EMBEDDERS, Embedders.list(),
                     SemanticKeys.INDEXED, indexed, SemanticKeys.TOTAL, total, SemanticKeys.SOURCES, sources, SemanticKeys.BY_KIND, byKind, SemanticKeys.DIMS, (long) dims,
                     SemanticKeys.LAST_SYNC, lastSync, SemanticKeys.SYNCING, syncing, SemanticKeys.PROBLEM, problem,
@@ -238,7 +238,7 @@ public final class Indexer {
                     }
                     if (!vs.isEmpty()) dims = vs.get(0).length;
                     if (!read.isEmpty() || !gone.isEmpty() || lastSync.isEmpty()) {
-                        lastSync = U.obj(SemanticKeys.ADDED, (long) added, SemanticKeys.CHANGED, (long) (read.size() - added), SemanticKeys.REMOVED, (long) gone.size(), Keys.AT, U.stamp());
+                        lastSync = Util.obj(SemanticKeys.ADDED, (long) added, SemanticKeys.CHANGED, (long) (read.size() - added), SemanticKeys.REMOVED, (long) gone.size(), Keys.AT, Util.stamp());
                         save();
                     }
                     problem = "";
@@ -259,8 +259,8 @@ public final class Indexer {
     private void save() throws IOException {   // under lock
         Map<String, Object> es = new LinkedHashMap<>();
         for (Map.Entry<String, Entry> e : entries.entrySet())
-            es.put(e.getKey(), U.obj(Keys.KIND, e.getValue().kind(), Keys.TYPE, e.getValue().type(), SemanticKeys.FP, e.getValue().fp(), SemanticKeys.VEC, Vectors.text(e.getValue().vec())));
-        IndexDao.saveIndex(provider, U.obj(SemanticKeys.PROVIDER, provider, SemanticKeys.DIMS, (long) dims, SemanticKeys.LAST_SYNC, lastSync, SemanticKeys.ENTRIES, es));
+            es.put(e.getKey(), Util.obj(Keys.KIND, e.getValue().kind(), Keys.TYPE, e.getValue().type(), SemanticKeys.FP, e.getValue().fp(), SemanticKeys.VEC, Vectors.text(e.getValue().vec())));
+        IndexDao.saveIndex(provider, Util.obj(SemanticKeys.PROVIDER, provider, SemanticKeys.DIMS, (long) dims, SemanticKeys.LAST_SYNC, lastSync, SemanticKeys.ENTRIES, es));
     }
 
     /** The items closest in meaning to the words, of these sources ([] = all that are read), best first, those under the
@@ -279,10 +279,10 @@ public final class Indexer {
             for (Map.Entry<String, Entry> e : entries.entrySet()) {
                 if (!kinds.isEmpty() && !kinds.contains(e.getValue().kind())) continue;
                 double s = Vectors.alike(q, e.getValue().vec());
-                if (s >= minScore) out.add(U.obj(Keys.ID, e.getKey().substring(e.getKey().indexOf('/') + 1), Keys.KIND, e.getValue().kind(), Keys.SCORE, s));
+                if (s >= minScore) out.add(Util.obj(Keys.ID, e.getKey().substring(e.getKey().indexOf('/') + 1), Keys.KIND, e.getValue().kind(), Keys.SCORE, s));
             }
         }
-        out.sort(Comparator.comparingDouble((Map<String, Object> m) -> -U.num(m, Keys.SCORE)));
+        out.sort(Comparator.comparingDouble((Map<String, Object> m) -> -Util.num(m, Keys.SCORE)));
         return out.size() > most ? new ArrayList<>(out.subList(0, most)) : out;
     }
 

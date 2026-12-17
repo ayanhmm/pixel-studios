@@ -3,10 +3,10 @@ package pixelstudios.web.addons;
 import addontests.drawingdesk.DrawingDeskChecks;
 import addontests.openapis.OpenApiAloneChecks;
 import testsupport.helpers.Api;
-import testsupport.helpers.Ctx;
-import testsupport.helpers.Env;
+import testsupport.helpers.TestContext;
+import testsupport.helpers.TestEnvironment;
 import testsupport.helpers.Http;
-import testsupport.helpers.J;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.Text;
 
 import java.nio.file.Path;
@@ -28,40 +28,40 @@ final class AddonsTests {
      * the state, its page files served (never its server code). Absent: its routes say how to get it, voice cards keep
      * their effects (checked, not applied), and the studio works.
      */
-    static void addons(Ctx ctx) {
-        J st = state();
-        J all = st.opt("addons").isNull() ? J.arr() : st.get("addons");
-        Map<String, J> apis = Support.by(J.of(all.filter(a -> a.str("folder").equals("open apis") || a.str("folder").startsWith("open apis/"))), "id");
+    static void addons(TestContext ctx) {
+        JsonValue st = state();
+        JsonValue all = st.opt("addons").isNull() ? JsonValue.arr() : st.get("addons");
+        Map<String, JsonValue> apis = Support.by(JsonValue.of(all.filter(a -> a.str("folder").equals("open apis") || a.str("folder").startsWith("open apis/"))), "id");
         check(apis.keySet().equals(Set.of("open-apis-search", "wikimedia-commons-api", "wikimedia-commons-pictures", "wikimedia-commons-videos", "openverse-api", "openverse-pictures", "openverse-sounds",
                 "lottiefiles-api", "lottiefiles-animations", "huggingface-spaces-api", "huggingface-spaces-scoring", "huggingface-spaces-picture-removal", "huggingface-spaces-video-removal", "renderer-apis"))
                 && apis.values().stream().noneMatch(a -> a.truthy("problem")), all);
         eq(apis.get("openverse-sounds").str("folder"), "open apis/user-accessible-apis/openverse api/user-accessible-api-functionalities/sounds", apis.get("openverse-sounds").str("folder"));
         for (String bad : List.of("open-apis-search/user-accessible-apis/openverse api/server/Openverse.java", "openverse-api/user-accessible-api-functionalities/sounds/server/OpenverseSounds.java"))
             Support.notServed("/addons/" + Text.quote(bad), "served it");   // (an inner add-on's server code, asked through an outer one)
-        Map<String, J> sites = Support.by(st.get("sites"), "id");
+        Map<String, JsonValue> sites = Support.by(st.get("sites"), "id");
         for (String i : List.of("wikimedia-commons", "wikimedia-commons-videos", "openverse", "openverse-images", "lottiefiles")) {
             String icon = sites.get(i).str("icon");
             check(icon.startsWith("/addons/") && Support.status(icon) == 200, i, icon);
         }
-        String studios = Support.filesUnder(Env.ROOT.resolve("src/main/resources/configs")).stream()
+        String studios = Support.filesUnder(TestEnvironment.ROOT.resolve("src/main/resources/configs")).stream()
                 .filter(f -> f.toString().endsWith(".json")).map(Text::read).collect(java.util.stream.Collectors.joining("\n"));
         check(studios.contains("\"Kling\"") && List.of("commonsApi", "openverseApi", "lottieApi", "wikidataApi", "\"Openverse\"", "\"LottieFiles\"").stream().noneMatch(studios::contains), "an open API is back in the studio's configs");
         // (2026-12-10, owner: "make sure all open apis codes are only saved there") no built-in open API is listed outside the add-on
         check(Text.search("\"type\"\\s*:\\s*\"api\"", studios) == null, "an open API's file is back in the studio's configs");
-        Map<String, J> byName = Support.by(st.get("sites"), "name");
+        Map<String, JsonValue> byName = Support.by(st.get("sites"), "name");
         String[][] kinds = {{"Hugging Face Spaces API", "scoring"}, {"RemBG", "background-removal"}, {"MatAnyone", "background-removal"}, {"Shotstack API", "render"}};
         for (String[] k : kinds) check(byName.get(k[0]).str("kind").equals(k[1]) && byName.get(k[0]).str("type").equals("api"), k[0], byName.get(k[0]));
         OpenApiAloneChecks.oneOpenApiAlone(ctx);
         eq(st.get("generators").filter(g -> g.str("kind").equals("search")).stream().map(g -> g.str("id")).toList(),
                 List.of("wikimedia-commons", "openverse-images", "lottiefiles", "wikimedia-commons-videos"), st.get("generators"));
-        J vs = all.findOrNull(a -> a.str("id").equals("voice-studio"));
+        JsonValue vs = all.findOrNull(a -> a.str("id").equals("voice-studio"));
         check(vs.truthy() && vs.get("scripts").get(0).str().equals("/addons/voice-studio/page/studio/open.js") && !vs.truthy("problem"), all);
         check(Support.status(vs.get("scripts").get(0).str()) == 200);
         for (String bad : List.of("/addons/voice-studio/server/VoiceStudioAddOn.java", "/addons/voice-studio/../../run.sh", "/addons/nope/page/x.js")) {
             int code = Support.status(bad);
             check(code == 404, bad, code);
         }
-        J dd = all.findOrNull(a -> a.str("id").equals("drawing-desk"));   // the drawing desk: page only
+        JsonValue dd = all.findOrNull(a -> a.str("id").equals("drawing-desk"));   // the drawing desk: page only
         check(dd.truthy() && dd.get("scripts").get(0).str().equals("/addons/drawing-desk/page/character-builder/parts.js") && !dd.truthy("problem"), all);
         Http.Res first = Support.get(dd.get("scripts").get(0).str());
         check(first.status() == 200 && !Support.get("/").text().contains("desk-parts"));
@@ -79,7 +79,7 @@ final class AddonsTests {
     /** An add-on's page script declares nothing the studio's page already does (one page, one global scope). */
     private static void pageNames() {
         Set<String> core = top(Api.pageSource());
-        List<Path> pages = Support.filesUnder(Env.ROOT.resolve("user-additional-features")).stream()
+        List<Path> pages = Support.filesUnder(TestEnvironment.ROOT.resolve("user-additional-features")).stream()
                 .filter(f -> f.getFileName().toString().endsWith(".js") && f.getParent().getFileName().toString().equals("page")).toList();
         List<String> names = pages.stream().map(f -> f.getFileName().toString()).toList();
         check(names.contains("ai-scripts.js"));

@@ -2,11 +2,11 @@ package addontests.player3d;
 
 import pixelstudios.web.addons.Support;
 import testsupport.helpers.Api;
-import testsupport.helpers.Ctx;
-import testsupport.helpers.Env;
-import testsupport.helpers.J;
+import testsupport.helpers.TestContext;
+import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.Media;
-import testsupport.helpers.Proc;
+import testsupport.helpers.Programs;
 import testsupport.helpers.Text;
 
 import java.io.IOException;
@@ -33,12 +33,12 @@ final class Addons3dTests {
      * 2026-12-03: the 3D player and 3D characters add-ons: a model is kept as a picture (poster) with its .glb, served,
      * replaced in place, listed; the characters builder bakes a spec into a .glb (cached by its hash) and keeps the spec.
      */
-    static void addons3d(Ctx ctx) {
-        J st = state();
-        Map<String, J> by = Support.by(st.get("addons"), "id");
+    static void addons3d(TestContext ctx) {
+        JsonValue st = state();
+        Map<String, JsonValue> by = Support.by(st.get("addons"), "id");
         check(by.keySet().containsAll(Set.of("3d-player", "3d-characters")) && !by.get("3d-player").truthy("problem") && !by.get("3d-characters").truthy("problem"), st.get("addons"));
         // looking at a model is the player's own route (Auto-pilot asks it; it names none of the player's files): a picture that isn't a 3D object is refused
-        check(testsupport.helpers.Http.call("POST", "/api/3d-player/look", J.obj("image_id", "img-nope")).status() == 404, "look at a missing model");
+        check(testsupport.helpers.Http.call("POST", "/api/3d-player/look", JsonValue.obj("image_id", "img-nope")).status() == 404, "look at a missing model");
         String p = "/addons/3d-player/page/";
         check(by.get("3d-player").get("scripts").is(List.of(p + "runtime/three-loader.js", p + "runtime/skeleton-names.js", p + "runtime/face-and-keys.js", p + "runtime/wearables.js",
                 p + "runtime/model.js", p + "runtime/orbit.js", p + "runtime/scene-driver.js", p + "3d-player.js", p + "prop-form.js", p + "prop-draw.js")), by.get("3d-player").get("scripts"));
@@ -55,11 +55,11 @@ final class Addons3dTests {
         Models3dChecks.modelsAndCharacters(glb);
     }
 
-    private static J nod() { return J.obj("part", "head", "kind", "nod"); }
+    private static JsonValue nod() { return JsonValue.obj("part", "head", "kind", "nod"); }
 
     private static void movements() {
         // (2026-12-03) the 3D player brings ready movements to the catalog; they can't be changed or have their names taken
-        Map<String, J> mv = Support.by(state().get("movements"), "id");
+        Map<String, JsonValue> mv = Support.by(state().get("movements"), "id");
         check(mv.keySet().containsAll(Set.of("m3d-walk-right", "m3d-run-left", "m3d-bow", "m3d-fist", "m3d-wink")) && mv.get("m3d-walk-right").truthy("builtin"), mv.keySet());
         check(mv.get("m3d-walk-right").get("steps").any(s -> s.str("part").equals("body")) && mv.get("m3d-bow").truthy("once"));
         // (2026-12-03) gestures, faces and body moves; only the three named ones move the chest, seat or pelvis (the player plays those
@@ -71,21 +71,21 @@ final class Addons3dTests {
                 .map(Map.Entry::getKey).collect(Collectors.toSet());
         check(softOnes.equals(Set.of("m3d-pec-bounce", "m3d-pelvic", "m3d-walk-pretty")), softOnes);
         check(state().get("aspects").strs("id").containsAll(Set.of("breast-l", "seat-r", "pelvis")));
-        Path runtime = Env.ROOT.resolve("user-additional-features/3d player/page/runtime");
+        Path runtime = TestEnvironment.ROOT.resolve("user-additional-features/3d player/page/runtime");
         check(Support.filesIn(runtime, ".js").stream().map(Text::read).collect(Collectors.joining()).contains("&& !grown) continue;"));   // (the drawing loop: needs a screen to run)
         playerRules();
         // (2026-12-04) a movement may have 24 steps, so every built-in one can be duplicated to change
-        for (J m : mv.values().stream().filter(m -> m.str("id").startsWith("m3d-")).toList()) {
-            J copy = ok("/api/movements", J.obj("from", m.str("id"), "name", "TEST copy", "type", "3d", "steps", m.get("steps"), "when", m.get("when")));
+        for (JsonValue m : mv.values().stream().filter(m -> m.str("id").startsWith("m3d-")).toList()) {
+            JsonValue copy = ok("/api/movements", JsonValue.obj("from", m.str("id"), "name", "TEST copy", "type", "3d", "steps", m.get("steps"), "when", m.get("when")));
             Api.delete("/api/movements/" + copy.str("id"));
         }
-        check(Support.status("POST", "/api/movements", J.obj("name", "TEST long", "steps", Collections.nCopies(25, nod()))) == 400);
+        check(Support.status("POST", "/api/movements", JsonValue.obj("name", "TEST long", "steps", Collections.nCopies(25, nod()))) == 400);
         check(Support.status("DELETE", "/api/movements/m3d-bow", null) == 400);
-        check(Support.status("POST", "/api/movements", J.obj("name", "Bow", "steps", J.arr(nod()))) == 400);
-        J keyed = J.obj("name", "TEST 3d swing", "steps", J.arr(J.obj("part", "index-l", "kind", "keys", "keys", J.arr(J.obj("at", 0, "swing", -20), J.obj("at", 1, "twist", 15)))));
-        J own = ok("/api/movements", keyed);   // keys may carry swing and twist
+        check(Support.status("POST", "/api/movements", JsonValue.obj("name", "Bow", "steps", JsonValue.arr(nod()))) == 400);
+        JsonValue keyed = JsonValue.obj("name", "TEST 3d swing", "steps", JsonValue.arr(JsonValue.obj("part", "index-l", "kind", "keys", "keys", JsonValue.arr(JsonValue.obj("at", 0, "swing", -20), JsonValue.obj("at", 1, "twist", 15)))));
+        JsonValue own = ok("/api/movements", keyed);   // keys may carry swing and twist
         check(own.get("steps").get(0).get("keys").get(0).get("swing").is(-20), own);
-        check(Support.status("POST", "/api/movements", J.obj("name", "TEST bad", "steps", J.arr(J.obj("part", "head", "kind", "keys", "keys", J.arr(J.obj("at", 0, "swing", 900), J.obj("at", 1)))))) == 400);
+        check(Support.status("POST", "/api/movements", JsonValue.obj("name", "TEST bad", "steps", JsonValue.arr(JsonValue.obj("part", "head", "kind", "keys", "keys", JsonValue.arr(JsonValue.obj("at", 0, "swing", 900), JsonValue.obj("at", 1)))))) == 400);
         Api.delete("/api/movements/" + own.str("id"));
     }
 
@@ -93,14 +93,14 @@ final class Addons3dTests {
     private static void playerRules() {
         String node = Support.which("node");
         if (node == null) {
-            Env.skip("the 3D player's rules (no node)");
+            TestEnvironment.skip("the 3D player's rules (no node)");
             return;
         }
         try {
             Path f = Files.createTempFile("ps-movements-", ".json");
             try {
                 Files.writeString(f, state().get("movements").toString(), StandardCharsets.UTF_8);
-                Proc.Out r = Proc.run(Proc.builder(node, Env.ROOT.resolve("user-additional-features/3d player/test/frontend/p3_plan.js"), f), 60);
+                Programs.Out r = Programs.run(Programs.builder(node, TestEnvironment.ROOT.resolve("user-additional-features/3d player/test/frontend/p3_plan.js"), f), 60);
                 check(r.code() == 0, Support.tail(r.stderr(), 1500));
             } finally {
                 Files.deleteIfExists(f);

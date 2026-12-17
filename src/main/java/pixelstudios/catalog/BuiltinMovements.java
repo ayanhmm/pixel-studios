@@ -2,7 +2,7 @@ package pixelstudios.catalog;
 
 import pixelstudios.catalog.api.CatalogKeys;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.Map;
 import java.util.List;
 
@@ -11,14 +11,14 @@ public final class BuiltinMovements {
     private BuiltinMovements() {}
 
     private static Map<String, Object> step(String part, String kind, double amount, boolean mirror) {
-        Map<String, Object> s = U.obj(Keys.PART, part, Keys.KIND, kind);
+        Map<String, Object> s = Util.obj(Keys.PART, part, Keys.KIND, kind);
         if (amount != 1) s.put(Keys.AMOUNT, amount);
         if (mirror) s.put(CatalogKeys.MIRROR, true);
         return s;
     }
-    private static Map<String, Object> show(String part, String position, double duration) { return U.obj(Keys.PART, part, Keys.KIND, "show", Keys.POSITION, position, Keys.DURATION, duration); }
+    private static Map<String, Object> show(String part, String position, double duration) { return Util.obj(Keys.PART, part, Keys.KIND, "show", Keys.POSITION, position, Keys.DURATION, duration); }
     private static Map<String, Object> builtin(String id, String name, String description, List<Object> tags, String action, List<Object> steps, String when) {
-        Map<String, Object> m = U.obj(Keys.ID, id, Keys.NAME, name, Keys.DESCRIPTION, description, Keys.TAGS, tags, Keys.BUILTIN, true);
+        Map<String, Object> m = Util.obj(Keys.ID, id, Keys.NAME, name, Keys.DESCRIPTION, description, Keys.TAGS, tags, Keys.BUILTIN, true);
         if (action != null) m.put(Keys.ACTION, action);
         if (steps != null) m.put(Keys.STEPS, steps);
         if (when != null) m.put(Keys.WHEN, when);

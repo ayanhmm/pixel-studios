@@ -4,7 +4,7 @@ import pixelstudios.addons.AddOns;
 import pixelstudios.catalog.api.CatalogKeys;
 import pixelstudios.store.Store;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -51,8 +51,8 @@ public final class CatalogSearch {
             for (String k : ks) {
                 Map<String, Map<String, Object>> list = switch (k) { case "images" -> Store.IMAGES; case "audio" -> Store.AUDIO; case "videos" -> Store.VIDEOS; default -> Map.of(); };
                 for (Map<String, Object> x : list.values()) {
-                    if (U.truthy(x, Keys.HIDDEN)) continue;
-                    out.add(new Item(U.str(x, Keys.ID), k, type(k, x), U.str(x, Keys.NAME), text(k, x), tags(x), new LinkedHashMap<>(x)));
+                    if (Util.truthy(x, Keys.HIDDEN)) continue;
+                    out.add(new Item(Util.str(x, Keys.ID), k, type(k, x), Util.str(x, Keys.NAME), text(k, x), tags(x), new LinkedHashMap<>(x)));
                 }
             }
         }
@@ -62,21 +62,21 @@ public final class CatalogSearch {
     /** What kind of thing an item is, in plain words: picture, character, 3d model, drawing, animation; music, sound
      *  effect, voiceover; video. */
     public static String type(String kind, Map<String, Object> x) {
-        if (kind.equals("audio")) return switch (U.str(x, Keys.KIND)) { case "effect" -> "sound effect"; case "voice" -> "voiceover"; default -> "music"; };
+        if (kind.equals("audio")) return switch (Util.str(x, Keys.KIND)) { case "effect" -> "sound effect"; case "voice" -> "voiceover"; default -> "music"; };
         if (kind.equals("videos")) return "video";
         if (x.get(Keys.MODEL) != null) return "3d model";
         if (x.get(Keys.RIG) != null || tags(x).contains("character")) return "character";
-        return switch (U.str(x, Keys.KIND)) { case "svg" -> "drawing"; case "lottie" -> "animation"; default -> "picture"; };
+        return switch (Util.str(x, Keys.KIND)) { case "svg" -> "drawing"; case "lottie" -> "animation"; default -> "picture"; };
     }
 
     /** What a search reads of an item: its kind first ("sound effect: rain on a tin roof. …"), then its name, description,
      *  other names and tags. Who made it isn't part of what it shows. */
     public static String text(String kind, Map<String, Object> x) {
-        StringBuilder b = new StringBuilder(type(kind, x)).append(": ").append(U.str(x, Keys.NAME).strip());
-        String d = U.str(x, Keys.DESCRIPTION).strip();
+        StringBuilder b = new StringBuilder(type(kind, x)).append(": ").append(Util.str(x, Keys.NAME).strip());
+        String d = Util.str(x, Keys.DESCRIPTION).strip();
         if (!d.isEmpty()) b.append(". ").append(d);
         List<String> also = new ArrayList<>();
-        for (Object a : U.list(x.get(Keys.ALIASES))) if (!String.valueOf(a).isBlank()) also.add(String.valueOf(a).strip());
+        for (Object a : Util.list(x.get(Keys.ALIASES))) if (!String.valueOf(a).isBlank()) also.add(String.valueOf(a).strip());
         if (!also.isEmpty()) b.append(". Also called: ").append(String.join(", ", also));
         List<String> t = tags(x);
         if (!t.isEmpty()) b.append(". Tags: ").append(String.join(", ", t));
@@ -89,17 +89,17 @@ public final class CatalogSearch {
     public static String variantText(Map<String, Object> x) {
         List<String> out = new ArrayList<>();
         for (Map<String, Object> v : Variants.list(x)) {
-            String d = U.str(v, Keys.DESCRIPTION).strip();
+            String d = Util.str(v, Keys.DESCRIPTION).strip();
             List<String> vt = tags(v);
             String more = (d.isEmpty() ? "" : d) + (vt.isEmpty() ? "" : (d.isEmpty() ? "" : "; ") + String.join(", ", vt));
-            out.add(U.str(v, Keys.NAME).strip() + (more.isEmpty() ? "" : " (" + more + ")"));
+            out.add(Util.str(v, Keys.NAME).strip() + (more.isEmpty() ? "" : " (" + more + ")"));
         }
         return String.join("; ", out);
     }
 
     static List<String> tags(Map<String, Object> x) {
         List<String> out = new ArrayList<>();
-        for (Object t : U.list(x.get(Keys.TAGS))) if (!String.valueOf(t).isBlank()) out.add(String.valueOf(t).strip().toLowerCase(Locale.ROOT));
+        for (Object t : Util.list(x.get(Keys.TAGS))) if (!String.valueOf(t).isBlank()) out.add(String.valueOf(t).strip().toLowerCase(Locale.ROOT));
         return out;
     }
 
@@ -119,7 +119,7 @@ public final class CatalogSearch {
         Filter f = filter == null ? Filter.NONE : filter;
         List<Item> items = new ArrayList<>();
         for (Item it : items(kinds)) if (f.keeps(it)) items.add(it);
-        Map<String, Object> out = U.obj();
+        Map<String, Object> out = Util.obj();
         AddOns.Meaning m = AddOns.meaning();
         if (!by.equals("words") && !q.isBlank()) {
             if (m == null) { if (by.equals("meaning")) note(out, "missing", AddOns.NO_MEANING); }
@@ -150,7 +150,7 @@ public final class CatalogSearch {
         List<String> words = new ArrayList<>();
         for (String w : q.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+")) if (w.length() > 1) words.add(w);
         for (Map<String, Object> r : results) {
-            Item it = by.get(U.str(r, Keys.KIND) + "/" + U.str(r, Keys.ID));
+            Item it = by.get(Util.str(r, Keys.KIND) + "/" + Util.str(r, Keys.ID));
             if (it == null) continue;
             Double a = Accuracy.value(it.item(), f.formula());
             if (a != null) r.put(Keys.ACCURACY, a);
@@ -160,11 +160,11 @@ public final class CatalogSearch {
             Map<String, Object> best = null;
             int bestHits = 0;
             for (Map<String, Object> v : Variants.list(it.item())) {
-                Map<String, Object> vo = U.obj(Keys.ID, U.str(v, Keys.ID), Keys.NAME, U.str(v, Keys.NAME));
-                if (!U.str(v, Keys.DESCRIPTION).isBlank()) vo.put(Keys.DESCRIPTION, U.str(v, Keys.DESCRIPTION));
+                Map<String, Object> vo = Util.obj(Keys.ID, Util.str(v, Keys.ID), Keys.NAME, Util.str(v, Keys.NAME));
+                if (!Util.str(v, Keys.DESCRIPTION).isBlank()) vo.put(Keys.DESCRIPTION, Util.str(v, Keys.DESCRIPTION));
                 if (!tags(v).isEmpty()) vo.put(Keys.TAGS, tags(v));
                 vs.add(vo);
-                String vt = (U.str(v, Keys.NAME) + " " + U.str(v, Keys.DESCRIPTION) + " " + String.join(" ", tags(v))).toLowerCase(Locale.ROOT);
+                String vt = (Util.str(v, Keys.NAME) + " " + Util.str(v, Keys.DESCRIPTION) + " " + String.join(" ", tags(v))).toLowerCase(Locale.ROOT);
                 int hits = (int) words.stream().filter(vt::contains).count();
                 if (hits > bestHits) { bestHits = hits; best = vo; }
             }
@@ -187,9 +187,9 @@ public final class CatalogSearch {
         // a few more: some may be gone since they were read; with tags, all of them, since the closest may lack the tags
         boolean tagged = tags.stream().anyMatch(t -> !t.isBlank());
         for (Map<String, Object> hit : m.nearest(q, kinds, tagged ? Integer.MAX_VALUE : most + 20)) {
-            Item it = now.get(U.str(hit, Keys.KIND) + "/" + U.str(hit, Keys.ID));
+            Item it = now.get(Util.str(hit, Keys.KIND) + "/" + Util.str(hit, Keys.ID));
             if (it == null) continue;   // deleted, hidden or filtered out since it was read
-            double s = Math.round(U.num(hit, Keys.SCORE) * 1000) / 1000.0;
+            double s = Math.round(Util.num(hit, Keys.SCORE) * 1000) / 1000.0;
             Map<String, Object> r = result(it, s);
             if (s >= close) r.put(CatalogKeys.CLOSE, true);
             out.add(r);
@@ -217,7 +217,7 @@ public final class CatalogSearch {
             double s = want.isEmpty() ? 1 : want.stream().mapToDouble(w -> n.contains(w) ? 1 : 0.5).sum() / want.size();
             out.add(result(it, s));
         }
-        out.sort(Comparator.comparingDouble((Map<String, Object> r) -> -U.num(r, Keys.SCORE)).thenComparing(r -> U.str(r, Keys.NAME).toLowerCase(Locale.ROOT)));
+        out.sort(Comparator.comparingDouble((Map<String, Object> r) -> -Util.num(r, Keys.SCORE)).thenComparing(r -> Util.str(r, Keys.NAME).toLowerCase(Locale.ROOT)));
         return out.size() > most ? new ArrayList<>(out.subList(0, most)) : out;
     }
 
@@ -227,6 +227,6 @@ public final class CatalogSearch {
     }
 
     private static Map<String, Object> result(Item it, double score) {
-        return U.obj(Keys.ID, it.id(), Keys.KIND, it.kind(), Keys.TYPE, it.type(), Keys.NAME, it.name(), Keys.SCORE, score);
+        return Util.obj(Keys.ID, it.id(), Keys.KIND, it.kind(), Keys.TYPE, it.type(), Keys.NAME, it.name(), Keys.SCORE, score);
     }
 }

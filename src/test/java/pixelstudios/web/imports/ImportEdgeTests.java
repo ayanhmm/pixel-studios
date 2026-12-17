@@ -9,9 +9,9 @@ import java.util.ArrayList;
 import java.nio.file.Path;
 import testsupport.helpers.Text;
 import testsupport.helpers.Steps;
-import testsupport.helpers.J;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.Http;
-import testsupport.helpers.Ctx;
+import testsupport.helpers.TestContext;
 import testsupport.helpers.Api;
 
 /** A file's own settings, sound names in Hindi, many video cards. Test groups: import_own_settings, import_hindi_names, import_many_video_cards. */
@@ -22,41 +22,41 @@ final class ImportEdgeTests {
      * Code review 2026-12-08 #24: an import's check sees the file's own video settings (here its Components →
      * Elements), as the import puts them on before the scenes: no "isn't one of this video's ready elements" for them.
      */
-    static void importOwnSettings(Ctx ctx) {
+    static void importOwnSettings(TestContext ctx) {
         String sq = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><rect width=\"10\" height=\"10\" fill=\"#39c\"/></svg>";
-        J b = ok("/api/images/code", J.obj("name", "TEST rv24 leaf", "svg", sq, "tags", "thing"));
-        J pr = Steps.project("TEST rv24", "template", "story-card");
-        J r = Api.newReel(pr.str("id"), "TEST rv24 v", List.of("a"));
+        JsonValue b = ok("/api/images/code", JsonValue.obj("name", "TEST rv24 leaf", "svg", sq, "tags", "thing"));
+        JsonValue pr = Steps.project("TEST rv24", "template", "story-card");
+        JsonValue r = Api.newReel(pr.str("id"), "TEST rv24 v", List.of("a"));
         String imp = "/api/reels/" + r.str("id") + "/import";
         try {
-            J doc = J.obj("elements", J.arr(J.obj("name", "Leaves", "element", "el-drift", "image", b.str("id"))),
-                    "scenes", J.arr(J.obj("id", r.get("clips").get(0).str("id"), "elements", J.arr(J.obj("element", "el-drift", "image", b.str("id"))))));
-            J chk = ok(imp, J.obj("doc", doc));
+            JsonValue doc = JsonValue.obj("elements", JsonValue.arr(JsonValue.obj("name", "Leaves", "element", "el-drift", "image", b.str("id"))),
+                    "scenes", JsonValue.arr(JsonValue.obj("id", r.get("clips").get(0).str("id"), "elements", JsonValue.arr(JsonValue.obj("element", "el-drift", "image", b.str("id"))))));
+            JsonValue chk = ok(imp, JsonValue.obj("doc", doc));
             check(chk.get("issues").filter(i -> i.str("id").contains(".elements[")).isEmpty(), chk.get("issues"));
-            ok(imp, J.obj("doc", doc, "apply", true));
-            J els = reel(r.str("id")).get("clips").get(0).opt("elements");
+            ok(imp, JsonValue.obj("doc", doc, "apply", true));
+            JsonValue els = reel(r.str("id")).get("clips").get(0).opt("elements");
             eq(els.truthy() ? els.map(e -> e.str("element")) : List.of(), List.of("el-drift"));
         } finally {
             Steps.drop(r, pr);
             Api.delete("/api/images/" + b.str("id"));
         }
     }
-    private static J track(String name) { return J.obj("doc", J.obj("audio", J.obj("tracks", J.arr(J.obj("track", name))))); }
+    private static JsonValue track(String name) { return JsonValue.obj("doc", JsonValue.obj("audio", JsonValue.obj("tracks", JsonValue.arr(JsonValue.obj("track", name))))); }
     /**
      * Code review 2026-12-08 #25: a sound named in Hindi isn't taken for another with no Latin letters (every such name
      * came out empty, so they all matched).
      */
-    static void importHindiNames(Ctx ctx) {
+    static void importHindiNames(TestContext ctx) {
         Path wav = Steps.sine(ctx.tmp().resolve("rv25.wav"), "sine=f=300:duration=0.5");
-        J a = Steps.send("/api/audio/upload?kind=music&name=" + Text.quote("बारिश"), Text.bytes(wav), "rv25.wav").json();
+        JsonValue a = Steps.send("/api/audio/upload?kind=music&name=" + Text.quote("बारिश"), Text.bytes(wav), "rv25.wav").json();
         String aid = Steps.under(a, "audio").str("id");
-        J pr = Steps.project("TEST rv25");
-        J r = Api.newReel(pr.str("id"), "TEST rv25 v", List.of("a"));
+        JsonValue pr = Steps.project("TEST rv25");
+        JsonValue r = Api.newReel(pr.str("id"), "TEST rv25 v", List.of("a"));
         String imp = "/api/reels/" + r.str("id") + "/import";
         try {
-            J chk = ok(imp, track("महल"));
+            JsonValue chk = ok(imp, track("महल"));
             check(chk.get("issues").any(i -> (i.has("message") ? i.str("message") : i.toString()).contains("महल")), chk);
-            J chk2 = ok(imp, track("बारिश"));
+            JsonValue chk2 = ok(imp, track("बारिश"));
             check(chk2.get("issues").filter(i -> i.str("id").contains("tracks")).isEmpty(), chk2.get("issues"));
         } finally {
             Steps.drop(r, pr);
@@ -67,18 +67,18 @@ final class ImportEdgeTests {
      * Code review 2026-12-08 #26: an import with more than 40 video cards keeps the first 40 (with a note) and the
      * rest of the video's settings; it used to lose them all.
      */
-    static void importManyVideoCards(Ctx ctx) {
-        J pr = Steps.project("TEST rv26");
-        J r = Api.newReel(pr.str("id"), "TEST rv26 v", List.of("a"));
+    static void importManyVideoCards(TestContext ctx) {
+        JsonValue pr = Steps.project("TEST rv26");
+        JsonValue r = Api.newReel(pr.str("id"), "TEST rv26 v", List.of("a"));
         String imp = "/api/reels/" + r.str("id") + "/import";
         try {
-            List<J> cards = new ArrayList<>();
-            for (int i = 0; i < 41; i++) cards.add(J.obj("name", "Card " + i));
-            J doc = J.obj("title", "TEST rv26 imported", "videos", cards);
-            J chk = ok(imp, J.obj("doc", doc));
+            List<JsonValue> cards = new ArrayList<>();
+            for (int i = 0; i < 41; i++) cards.add(JsonValue.obj("name", "Card " + i));
+            JsonValue doc = JsonValue.obj("title", "TEST rv26 imported", "videos", cards);
+            JsonValue chk = ok(imp, JsonValue.obj("doc", doc));
             check(chk.get("issues").any(i -> i.str("id").equals("videos.max")), chk.get("issues"));
-            ok(imp, J.obj("doc", doc, "apply", true));
-            J rr = reel(r.str("id"));
+            ok(imp, JsonValue.obj("doc", doc, "apply", true));
+            JsonValue rr = reel(r.str("id"));
             check(rr.str("title").equals("TEST rv26 imported") && rr.get("videos").size() == 40, rr.str("title"), rr.get("videos").size());
         } finally {
             Steps.drop(r, pr);

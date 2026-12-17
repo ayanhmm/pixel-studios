@@ -1,8 +1,8 @@
 package pixelstudios.web;
 
 import pixelstudios.templates.api.TemplateService;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -19,7 +19,7 @@ public final class TemplateRoutes {
     // ------------------------------------------------------------ routes
     /** POST /templates/blocks {id?, from, name, note?, values?}; DELETE /templates/blocks/&lt;id&gt;;
      *  POST /templates {id?, from?, name, note?, slots, settings?}; DELETE /templates/&lt;id&gt;. */
-    public static Resp route(Req q) throws IOException {
+    public static Response route(Request q) throws IOException {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("templates")) return null;
         service.load();

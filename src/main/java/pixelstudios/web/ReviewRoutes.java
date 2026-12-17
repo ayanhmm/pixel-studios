@@ -2,8 +2,8 @@ package pixelstudios.web;
 
 import pixelstudios.util.Keys;
 import pixelstudios.ai.api.ReviewService;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import java.util.List;
 
 /** A video's reviews, under {@code /reels/<id>/reviews} (the list of them is in {@code ai.Reviews}). Under the lock. */
@@ -15,11 +15,11 @@ public final class ReviewRoutes {
         ReviewRoutes.service = service;
     }
 
-    static Resp route(Req q) {
+    static Response route(Request q) {
         List<String> p = q.parts();
         if (p.size() < 3 || !p.get(0).equals("reels") || !p.get(2).equals("reviews")) return null;
         String reel = p.get(1), m = q.method();
-        Resp missing = service.missingVideo(reel);
+        Response missing = service.missingVideo(reel);
         if (missing != null) return missing;
         if (p.size() == 3 && m.equals("GET")) return service.list(reel, "1".equals(q.query().get(Keys.OPEN)) || "true".equals(q.query().get(Keys.OPEN)));
         if (p.size() == 3 && m.equals("POST")) return service.add(reel, q.body());
@@ -40,5 +40,5 @@ public final class ReviewRoutes {
         return noRoute();
     }
 
-    private static Resp noRoute() { return Resp.err(404, "No such review route."); }
+    private static Response noRoute() { return Response.err(404, "No such review route."); }
 }

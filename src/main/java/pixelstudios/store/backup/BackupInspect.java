@@ -1,10 +1,10 @@
 package pixelstudios.store.backup;
 
 import pixelstudios.util.Keys;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import pixelstudios.store.Store;
 import pixelstudios.util.Json;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -30,10 +30,10 @@ import java.util.zip.ZipFile;
 /** Looking at a backup before importing it. */
 public final class BackupInspect {
     // ------------------------------------------------------------ inspect: the zip arrives, nothing changes yet
-    public static Resp inspect(Path upload) throws IOException {
-        if (upload == null) return Resp.err(400, "Send the backup file's bytes.");
+    public static Response inspect(Path upload) throws IOException {
+        if (upload == null) return Response.err(400, "Send the backup file's bytes.");
         Files.createDirectories(Backup.incomingDir());
-        String token = U.hex(8);
+        String token = Util.hex(8);
         Path kept = Backup.incomingDir().resolve(token + ".zip");
         Files.move(upload, kept, StandardCopyOption.REPLACE_EXISTING);
         Map<String, Object> man;
@@ -41,22 +41,22 @@ public final class BackupInspect {
             man = manifest(zip);
             if (man == null) throw new IOException("no manifest");
             List<Object> projects = new ArrayList<>();
-            Map<String, Object> names = U.map(man.get(Keys.NAMES));
+            Map<String, Object> names = Util.map(man.get(Keys.NAMES));
             synchronized (Store.LOCK) {   // (2026-12-02) inspect runs outside the lock; only this reads the studio
-                Map<String, Object> vp = U.map(man.get(Keys.VIDEO_PROJECTS));
-                for (Object id : U.list(man.get(Keys.PROJECTS))) {
+                Map<String, Object> vp = Util.map(man.get(Keys.VIDEO_PROJECTS));
+                for (Object id : Util.list(man.get(Keys.PROJECTS))) {
                     String pid = String.valueOf(id);
                     long nv = 0, fresh = 0;   // (2026-12-09) its videos in the file, and those not here: a project already here takes only those
-                    for (Object v : U.list(man.get(Keys.VIDEOS))) if (pid.equals(U.str(vp, String.valueOf(v)))) { nv++; if (!Store.REELS.containsKey(String.valueOf(v))) fresh++; }
-                    projects.add(U.obj(Keys.ID, pid, Keys.NAME, U.str(names, pid), Keys.EXISTS, Store.PROJECTS.containsKey(pid), Keys.VIDEOS, nv, Keys.NEW_VIDEOS, fresh));
+                    for (Object v : Util.list(man.get(Keys.VIDEOS))) if (pid.equals(Util.str(vp, String.valueOf(v)))) { nv++; if (!Store.REELS.containsKey(String.valueOf(v))) fresh++; }
+                    projects.add(Util.obj(Keys.ID, pid, Keys.NAME, Util.str(names, pid), Keys.EXISTS, Store.PROJECTS.containsKey(pid), Keys.VIDEOS, nv, Keys.NEW_VIDEOS, fresh));
                 }
             }
-            return Resp.ok(U.obj(Keys.TOKEN, token, Keys.MADE, U.str(man, Keys.MADE), Keys.SCOPE, U.truthy(man, Keys.SCOPE) ? U.str(man, Keys.SCOPE) : "projects", Keys.PROJECTS, projects, Keys.VIDEOS, (long) U.list(man.get(Keys.VIDEOS)).size(),
-                    Keys.MEDIA, U.truthy(man, Keys.MEDIA), Keys.EXTRAS, U.truthy(man, Keys.EXTRAS), Keys.CONNECTIONS, U.truthy(man, Keys.CONNECTIONS),
-                    Keys.CONNECTIONS_COUNT, U.truthy(man, Keys.CONNECTIONS) ? U.map(man.get(Keys.CONNECTIONS_COUNT)) : U.obj()));
+            return Response.ok(Util.obj(Keys.TOKEN, token, Keys.MADE, Util.str(man, Keys.MADE), Keys.SCOPE, Util.truthy(man, Keys.SCOPE) ? Util.str(man, Keys.SCOPE) : "projects", Keys.PROJECTS, projects, Keys.VIDEOS, (long) Util.list(man.get(Keys.VIDEOS)).size(),
+                    Keys.MEDIA, Util.truthy(man, Keys.MEDIA), Keys.EXTRAS, Util.truthy(man, Keys.EXTRAS), Keys.CONNECTIONS, Util.truthy(man, Keys.CONNECTIONS),
+                    Keys.CONNECTIONS_COUNT, Util.truthy(man, Keys.CONNECTIONS) ? Util.map(man.get(Keys.CONNECTIONS_COUNT)) : Util.obj()));
         } catch (IOException | RuntimeException e) {
             Files.deleteIfExists(kept);
-            return Resp.err(400, "That isn't a Pixel Studios backup (a .zip made by Back up).");
+            return Response.err(400, "That isn't a Pixel Studios backup (a .zip made by Back up).");
         }
     }
 
@@ -65,8 +65,8 @@ public final class BackupInspect {
         if (e == null) return null;
         try (InputStream in = zip.getInputStream(e)) {
             Object v = Json.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-            Map<String, Object> m = U.map(v);
-            return "Pixel Studios".equals(m.get(Keys.APP)) && U.num(m, Keys._V) == 1 ? m : null;
+            Map<String, Object> m = Util.map(v);
+            return "Pixel Studios".equals(m.get(Keys.APP)) && Util.num(m, Keys._V) == 1 ? m : null;
         } catch (IllegalArgumentException bad) {
             return null;
         }

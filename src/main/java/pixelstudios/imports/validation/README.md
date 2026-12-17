@@ -4,7 +4,7 @@ Whether what was sent really is a document. It gives back the document, or the r
 
 ## Classes
 
-- `ImportDocValidator`: a video's or project's document, as an object or as pasted text.
+- `ImportDocumentValidator`: a video's or project's document, as an object or as pasted text.
 
 ## Depends on
 

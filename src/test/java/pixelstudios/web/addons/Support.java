@@ -1,10 +1,10 @@
 package pixelstudios.web.addons;
 
 import testsupport.helpers.Check;
-import testsupport.helpers.Env;
+import testsupport.helpers.TestEnvironment;
 import testsupport.helpers.Http;
-import testsupport.helpers.J;
-import testsupport.helpers.Proc;
+import testsupport.helpers.JsonValue;
+import testsupport.helpers.Programs;
 
 import java.io.File;
 import java.io.IOException;
@@ -49,28 +49,28 @@ public final class Support {
     }
 
     /** This text field of every item, as a set. */
-    public static Set<String> set(J list, String key) { return new LinkedHashSet<>(list.strs(key)); }
+    public static Set<String> set(JsonValue list, String key) { return new LinkedHashSet<>(list.strs(key)); }
 
     /** The items of a list by one of their text fields (a later one wins). */
-    public static Map<String, J> by(J list, String key) {
-        Map<String, J> out = new LinkedHashMap<>();
-        for (J x : list) out.put(x.str(key), x);
+    public static Map<String, JsonValue> by(JsonValue list, String key) {
+        Map<String, JsonValue> out = new LinkedHashMap<>();
+        for (JsonValue x : list) out.put(x.str(key), x);
         return out;
     }
 
-    public static J last(List<J> l) {
+    public static JsonValue last(List<JsonValue> l) {
         Check.check(!l.isEmpty(), "nothing in the list");
         return l.get(l.size() - 1);
     }
 
     /** The last n items. */
-    public static List<J> tail(List<J> l, int n) { return l.subList(Math.max(0, l.size() - n), l.size()); }
+    public static List<JsonValue> tail(List<JsonValue> l, int n) { return l.subList(Math.max(0, l.size() - n), l.size()); }
 
     public static String tail(String s, int n) { return s.substring(Math.max(0, s.length() - n)); }
     public static String head(String s, int n) { return s.substring(0, Math.min(n, s.length())); }
 
     /** The length Python's json.dumps gives (it writes every non-ASCII character as six). */
-    public static int asciiLength(J j) {
+    public static int asciiLength(JsonValue j) {
         String s = j.toString();
         int n = 0;
         for (int i = 0; i < s.length(); i++) n += s.charAt(i) < 128 ? 1 : 6;
@@ -92,10 +92,10 @@ public final class Support {
     public static void nodeTest(Path script, int seconds, String skipped) {
         String node = which("node");
         if (node == null) {
-            Env.skip(skipped);
+            TestEnvironment.skip(skipped);
             return;
         }
-        Proc.Out r = Proc.run(Proc.builder(node, script), seconds);
+        Programs.Out r = Programs.run(Programs.builder(node, script), seconds);
         Check.check(r.code() == 0, tail(r.all(), 1500));
     }
 

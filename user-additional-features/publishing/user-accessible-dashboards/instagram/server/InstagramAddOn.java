@@ -8,14 +8,14 @@ import pixelstudios.addons.publishing.instagram.validation.ReelValidator;
 import pixelstudios.addons.publishing.instagram.web.InstagramRoutes;
 import pixelstudios.util.Keys;
 import pixelstudios.store.Records;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import pixelstudios.addons.AddOns;
 import pixelstudios.videos.Captions;
 import pixelstudios.videos.Model;
 import pixelstudios.config.Config;
 import pixelstudios.util.Net;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -45,19 +45,19 @@ public final class InstagramAddOn implements AddOns.Server, Channel {
     @Override public Map<String, Object> details(Map<String, Object> reel, String accountId) {
         Map<String, Object> project = Records.project(reel);
         Map<String, Object> rec = Model.record(reel, "instagram", accountId);
-        return U.obj(Keys.CAPTION, rec.get(Keys.CAPTION) != null ? U.str(rec, Keys.CAPTION)
-                : Model.fill(project.containsKey(PublishingKeys.CAPTION_TEMPLATE) ? U.str(project, PublishingKeys.CAPTION_TEMPLATE) : "{title}", reel));
+        return Util.obj(Keys.CAPTION, rec.get(Keys.CAPTION) != null ? Util.str(rec, Keys.CAPTION)
+                : Model.fill(project.containsKey(PublishingKeys.CAPTION_TEMPLATE) ? Util.str(project, PublishingKeys.CAPTION_TEMPLATE) : "{title}", reel));
     }
 
     @Override public String unsuitable(Map<String, Object> reel) {
-        if (!U.truthy(reel, Keys.FINAL)) return "";
+        if (!Util.truthy(reel, Keys.FINAL)) return "";
         Path f = Captions.postFile(reel);
-        double d = f.toString().equals(Config.ud().resolve(U.str(reel, Keys.FINAL)).toString()) ? U.num(reel, Keys.FINAL_DURATION) : U.num(U.map(reel.get(Keys.CAPTIONED)), Keys.DURATION);
+        double d = f.toString().equals(Config.ud().resolve(Util.str(reel, Keys.FINAL)).toString()) ? Util.num(reel, Keys.FINAL_DURATION) : Util.num(Util.map(reel.get(Keys.CAPTIONED)), Keys.DURATION);
         long size = 0;
         try {
             if (Files.exists(f)) size = Files.size(f);
         } catch (IOException ignored) { /* treat as 0 */ }
-        return ReelValidator.unsuitable(U.str(reel, Keys.FINAL_FORMAT), d, size);
+        return ReelValidator.unsuitable(Util.str(reel, Keys.FINAL_FORMAT), d, size);
     }
 
     @Override public List<String> projectFields() { return List.of("caption_template"); }
@@ -65,23 +65,23 @@ public final class InstagramAddOn implements AddOns.Server, Channel {
     @Override public String projectFieldsAfter() { return "prompt_suffix"; }
 
     // ------------------------------------------------------------ accounts
-    @Override public boolean connected(Map<String, Object> a) { return U.truthy(a, Keys.IG_USER_ID) && U.truthy(a, PublishingKeys.ACCESS_TOKEN); }
+    @Override public boolean connected(Map<String, Object> a) { return Util.truthy(a, Keys.IG_USER_ID) && Util.truthy(a, PublishingKeys.ACCESS_TOKEN); }
 
     @Override public void account(Map<String, Object> a, Map<String, Object> out) {
         Channel.super.account(a, out);
         long age = tokenAgeDays(a);
-        out.put(Keys.IG_USER_ID, U.str(a, Keys.IG_USER_ID));
-        out.put(Keys.USERNAME, U.str(a, Keys.USERNAME));
-        out.put(PublishingKeys.TOKEN_SAVED, U.str(a, PublishingKeys.TOKEN_SAVED));
+        out.put(Keys.IG_USER_ID, Util.str(a, Keys.IG_USER_ID));
+        out.put(Keys.USERNAME, Util.str(a, Keys.USERNAME));
+        out.put(PublishingKeys.TOKEN_SAVED, Util.str(a, PublishingKeys.TOKEN_SAVED));
         out.put(PublishingKeys.TOKEN_AGE_DAYS, age);
         out.put(PublishingKeys.TOKEN_LIFETIME_DAYS, (long) IG_LIFETIME_DAYS);
-        out.put(PublishingKeys.EXPIRES_SOON, U.truthy(a, PublishingKeys.ACCESS_TOKEN) && age >= IG_WARN_DAYS);
+        out.put(PublishingKeys.EXPIRES_SOON, Util.truthy(a, PublishingKeys.ACCESS_TOKEN) && age >= IG_WARN_DAYS);
     }
 
     /** Days since the Instagram token was pasted in (-1 if unknown). */
     private static long tokenAgeDays(Map<String, Object> ig) {
         try {
-            return Duration.between(OffsetDateTime.parse(U.str(ig, PublishingKeys.TOKEN_SAVED)), OffsetDateTime.now()).toDays();
+            return Duration.between(OffsetDateTime.parse(Util.str(ig, PublishingKeys.TOKEN_SAVED)), OffsetDateTime.now()).toDays();
         } catch (RuntimeException e) {
             return -1;
         }
@@ -107,5 +107,5 @@ public final class InstagramAddOn implements AddOns.Server, Channel {
     @Override public Map<String, Object> test(String accountId) throws Net.PubError { return Instagram.test(accountId); }
 
     // ------------------------------------------------------------ its routes
-    @Override public Resp route(Req q) throws Exception { return routes.route(q); }
+    @Override public Response route(Request q) throws Exception { return routes.route(q); }
 }

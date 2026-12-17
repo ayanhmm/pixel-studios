@@ -1,7 +1,7 @@
 package pixelstudios.web;
 
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import pixelstudios.videos.api.CaptionService;
 import java.io.IOException;
 import java.util.List;
@@ -17,7 +17,7 @@ public final class CaptionRoutes {
     }
 
     /** /reels/&lt;id&gt;/captions: POST {site} (waiting for it from that site) or {use}; POST …/captions/upload; DELETE. Under the lock. */
-    public static Resp route(Req q, Map<String, Object> reel, List<String> sub) throws IOException {
+    public static Response route(Request q, Map<String, Object> reel, List<String> sub) throws IOException {
         if (sub.isEmpty() || !sub.get(0).equals("captions")) return null;
         Map<String, Object> body = q.body();
         if (q.method().equals("DELETE") && sub.size() == 1) return service.remove(reel);

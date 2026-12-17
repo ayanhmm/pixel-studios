@@ -3,14 +3,14 @@ package pixelstudios.store.backup;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.util.Keys;
 import pixelstudios.addons.AddOnData;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import pixelstudios.store.Accounts;
 import pixelstudios.store.Layout;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreChanges;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -45,12 +45,12 @@ import javax.crypto.Cipher;
 /** Writing a backup zip. */
 public final class BackupExport {
     // ------------------------------------------------------------ export
-    public static Resp export(Map<String, Object> body) throws IOException {
+    public static Response export(Map<String, Object> body) throws IOException {
         boolean media = !Boolean.FALSE.equals(body.get(Keys.MEDIA)), extras = !Boolean.FALSE.equals(body.get(Keys.EXTRAS));
         boolean conns = Boolean.TRUE.equals(body.get(Keys.CONNECTIONS));
-        String pass = U.str(body, Keys.PASSPHRASE);
+        String pass = Util.str(body, Keys.PASSPHRASE);
         if (conns && pass.length() < 8)
-            return Resp.err(400, "Backing up the sign-ins needs a passphrase of at least 8 characters (you'll need it to bring them back).");
+            return Response.err(400, "Backing up the sign-ins needs a passphrase of at least 8 characters (you'll need it to bring them back).");
         // (code review 2026-12-02 #7) what goes in is gathered under the lock; sealing the sign-ins (210,000 rounds) and
         // copying the files into the zip happen outside it, so the studio isn't frozen while a big backup is written
         List<String> pids = new ArrayList<>();
@@ -64,26 +64,26 @@ public final class BackupExport {
         // settings and pictures (so the other Mac can make the project if it hasn't got it), never the project's other videos
         Set<String> onlyVideos = null;
         if (body.get(Keys.VIDEOS) != null) {
-            if (!(body.get(Keys.VIDEOS) instanceof List<?> vl) || vl.isEmpty()) return Resp.err(400, "videos is a list of video ids.");
-            if (body.get(Keys.PROJECTS) != null) return Resp.err(400, "Say projects or videos, not both.");
-            if (conns) return Resp.err(400, "A video's own file never holds the sign-ins.");
+            if (!(body.get(Keys.VIDEOS) instanceof List<?> vl) || vl.isEmpty()) return Response.err(400, "videos is a list of video ids.");
+            if (body.get(Keys.PROJECTS) != null) return Response.err(400, "Say projects or videos, not both.");
+            if (conns) return Response.err(400, "A video's own file never holds the sign-ins.");
             onlyVideos = new LinkedHashSet<>();
             for (Object o : vl) {
                 Map<String, Object> r = Store.REELS.get(String.valueOf(o));
-                if (r == null) return Resp.err(400, "There's no video '" + o + "'.");
-                if (!Store.PROJECTS.containsKey(U.str(r, Keys.PROJECT))) return Resp.err(400, "The video “" + U.str(r, Keys.TITLE) + "” has no project.");
+                if (r == null) return Response.err(400, "There's no video '" + o + "'.");
+                if (!Store.PROJECTS.containsKey(Util.str(r, Keys.PROJECT))) return Response.err(400, "The video “" + Util.str(r, Keys.TITLE) + "” has no project.");
                 onlyVideos.add(String.valueOf(o));
-                if (!pids.contains(U.str(r, Keys.PROJECT))) pids.add(U.str(r, Keys.PROJECT));
+                if (!pids.contains(Util.str(r, Keys.PROJECT))) pids.add(Util.str(r, Keys.PROJECT));
             }
         } else if ("all".equals(body.get(Keys.PROJECTS))) pids.addAll(Store.PROJECTS.keySet());
         else if (body.get(Keys.PROJECTS) instanceof List<?> l) {
             for (Object o : l) {
                 String id = String.valueOf(o);
-                if (!Store.PROJECTS.containsKey(id)) return Resp.err(400, "There's no project '" + id + "'.");
+                if (!Store.PROJECTS.containsKey(id)) return Response.err(400, "There's no project '" + id + "'.");
                 if (!pids.contains(id)) pids.add(id);
             }
-        } else return Resp.err(400, "Say which projects to back up: a list of project ids, or \"all\".");
-        if (pids.isEmpty()) return Resp.err(400, "There are no projects to back up.");
+        } else return Response.err(400, "Say which projects to back up: a list of project ids, or \"all\".");
+        if (pids.isEmpty()) return Response.err(400, "There are no projects to back up.");
 
         // what belongs to whom: published path -> "project:<id>", "reel:<id>", "watermark:<id>", "site:<id>", "library:<id>" or "extra"
         Map<String, Object> names = new LinkedHashMap<>(), videoProjects = new LinkedHashMap<>(), videoFolders = new LinkedHashMap<>();
@@ -91,7 +91,7 @@ public final class BackupExport {
         Map<String, Object> catalogUsers = new LinkedHashMap<>();   // (code review 2026-12-08 #1) Catalog id -> the projects using it
         for (String pid : pids) {
             Map<String, Object> proj = Store.PROJECTS.get(pid);
-            names.put(pid, U.str(proj, Keys.NAME));
+            names.put(pid, Util.str(proj, Keys.NAME));
             String own = "project:" + pid;
             add(files, Store.projectPath(pid), own, media);
             refs(proj, own, files, media);
@@ -100,14 +100,14 @@ public final class BackupExport {
             Set<String> used = new LinkedHashSet<>();
             catalogIds(proj, used);
             for (Map<String, Object> r : Store.REELS.values()) {
-                if (!U.str(r, Keys.PROJECT).equals(pid) || (onlyVideos != null && !onlyVideos.contains(U.str(r, Keys.ID)))) continue;
-                String rid = U.str(r, Keys.ID), ro = "reel:" + rid;
+                if (!Util.str(r, Keys.PROJECT).equals(pid) || (onlyVideos != null && !onlyVideos.contains(Util.str(r, Keys.ID)))) continue;
+                String rid = Util.str(r, Keys.ID), ro = "reel:" + rid;
                 rids.add(rid);
                 videoProjects.put(rid, pid);
-                videoFolders.put(rid, U.str(r, Keys.FOLDER));
+                videoFolders.put(rid, Util.str(r, Keys.FOLDER));
                 addTree(files, Store.reelDir(r), ro, media);
                 try (Stream<Path> sites = Files.list(Config.ud().resolve("downloads"))) {   // its originals, under whichever site
-                    for (Path siteDir : sites.toList()) addTree(files, siteDir.resolve(U.str(r, Keys.FOLDER)), ro, media);
+                    for (Path siteDir : sites.toList()) addTree(files, siteDir.resolve(Util.str(r, Keys.FOLDER)), ro, media);
                 } catch (IOException ignored) { /* nothing downloaded */ }
                 for (Path addOnDir : AddOnData.reelFiles(r)) addTree(files, addOnDir, ro, media);   // (2026-12-08) add-ons' own files of it (the film editor's uploads and stills)
                 refs(r, ro, files, media);
@@ -121,7 +121,7 @@ public final class BackupExport {
                 String id = todo.get(i);
                 Map<String, Object> e = catalogEntry(id);
                 if (e == null) continue;
-                List<Object> users = new ArrayList<>(U.list(catalogUsers.get(id)));
+                List<Object> users = new ArrayList<>(Util.list(catalogUsers.get(id)));
                 if (!users.contains(pid)) users.add(pid);
                 catalogUsers.put(id, users);
                 String co = catalogKind(id) + ":" + id;
@@ -147,7 +147,7 @@ public final class BackupExport {
             add(files, Store.settingsPath(), "extra", media);
         }
 
-        manifest = U.obj(Keys._V, 1L, Keys.MADE, U.stamp(), Keys.APP, "Pixel Studios", Keys.PROJECTS, new ArrayList<Object>(pids),
+        manifest = Util.obj(Keys._V, 1L, Keys.MADE, Util.stamp(), Keys.APP, "Pixel Studios", Keys.PROJECTS, new ArrayList<Object>(pids),
                 Keys.NAMES, names, Keys.VIDEOS, rids, Keys.VIDEO_PROJECTS, videoProjects, Keys.VIDEO_FOLDERS, videoFolders, Keys.CATALOG_USERS, catalogUsers,
                 Keys.MEDIA, media, Keys.EXTRAS, extras, Keys.CONNECTIONS, conns);
         if (onlyVideos != null) manifest.put(Keys.SCOPE, "videos");
@@ -160,28 +160,28 @@ public final class BackupExport {
         byte[] sealed = null;
         if (conns) {
             byte[] salt = new byte[16], iv = new byte[12];
-            U.RANDOM.nextBytes(salt);
-            U.RANDOM.nextBytes(iv);
+            Util.RANDOM.nextBytes(salt);
+            Util.RANDOM.nextBytes(iv);
             try {
                 sealed = BackupZip.crypt(Cipher.ENCRYPT_MODE, plain, pass, salt, iv, Backup.ITERATIONS);
             } catch (GeneralSecurityException e) {
-                return Resp.err(500, "Couldn't seal the sign-ins: " + e.getMessage());
+                return Response.err(500, "Couldn't seal the sign-ins: " + e.getMessage());
             } finally {
                 Arrays.fill(plain, (byte) 0);
             }
-            manifest.put(Keys.CONNECTIONS_CRYPTO, U.obj(Keys.CIPHER, "AES-256-GCM", Keys.KDF, "PBKDF2WithHmacSHA256", Keys.ITERATIONS, (long) Backup.ITERATIONS,
+            manifest.put(Keys.CONNECTIONS_CRYPTO, Util.obj(Keys.CIPHER, "AES-256-GCM", Keys.KDF, "PBKDF2WithHmacSHA256", Keys.ITERATIONS, (long) Backup.ITERATIONS,
                     Keys.SALT, Base64.getEncoder().encodeToString(salt), Keys.IV, Base64.getEncoder().encodeToString(iv)));
         }
         manifest.put(Keys.FILES, new LinkedHashMap<String, Object>(files));
 
         Files.createDirectories(Backup.exportsDir());
         // (2026-12-09) Export as one file names it after the project or video
-        String label = U.str(body, Keys.LABEL).replaceAll("[^\\p{L}\\p{N} ._()'-]", " ").replaceAll("\\s+", " ").strip();
+        String label = Util.str(body, Keys.LABEL).replaceAll("[^\\p{L}\\p{N} ._()'-]", " ").replaceAll("\\s+", " ").strip();
         if (label.length() > 60) label = label.substring(0, 60).strip();
         String base = (label.isEmpty() ? "Pixel Studios backup " : "Pixel Studios – " + label + " ") + LocalDateTime.now().format(Backup.NAME);
         Path dst = Backup.exportsDir().resolve(base + ".zip");
         for (int n = 2; Files.exists(dst); n++) dst = Backup.exportsDir().resolve(base + " (" + n + ").zip");
-        Path part = Backup.exportsDir().resolve("." + U.hex(6) + ".zip.part");
+        Path part = Backup.exportsDir().resolve("." + Util.hex(6) + ".zip.part");
         try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(part))) {
             zip.putNextEntry(new ZipEntry("backup.json"));
             zip.write(Json.pretty(manifest).getBytes(StandardCharsets.UTF_8));
@@ -208,10 +208,10 @@ public final class BackupExport {
             throw e;
         }
         Files.move(part, dst);
-        if (Boolean.TRUE.equals(body.get(Keys.REVEAL))) U.run("open", "-R", dst.toString());
-        Map<String, Object> count = U.map(manifest.get(Keys.CONNECTIONS_COUNT));
-        long nConn = (long) (U.num(count, Keys.INSTAGRAM) + U.num(count, Keys.YOUTUBE));
-        return Resp.ok(U.obj(Keys.FILE, Store.udRel(dst), Keys.NAME, dst.getFileName().toString(), Keys.SIZE, Files.size(dst),
+        if (Boolean.TRUE.equals(body.get(Keys.REVEAL))) Util.run("open", "-R", dst.toString());
+        Map<String, Object> count = Util.map(manifest.get(Keys.CONNECTIONS_COUNT));
+        long nConn = (long) (Util.num(count, Keys.INSTAGRAM) + Util.num(count, Keys.YOUTUBE));
+        return Response.ok(Util.obj(Keys.FILE, Store.udRel(dst), Keys.NAME, dst.getFileName().toString(), Keys.SIZE, Files.size(dst),
                 Keys.PROJECTS, (long) pids.size(), Keys.VIDEOS, (long) rids.size(), Keys.CONNECTIONS, nConn));
     }
 

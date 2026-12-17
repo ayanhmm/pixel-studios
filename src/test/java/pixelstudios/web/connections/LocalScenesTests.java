@@ -1,7 +1,7 @@
 package pixelstudios.web.connections;
 
 import testsupport.helpers.Http;
-import testsupport.helpers.J;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.Media;
 import testsupport.helpers.Text;
 
@@ -27,44 +27,44 @@ final class LocalScenesTests {
 
     /** a scene made on this Mac: the page's HTML goes to the project's renderer, the MP4 becomes the clip's video */
     static void scenes(LocalRun run) {
-        J rr = ok("/api/reels", J.obj("project_id", run.project.get("id"), "title", "Made here", "prompts", J.arr(J.obj("visual", "a sea"), J.obj("visual", "a hill", "maker", "site:kling"))));
+        JsonValue rr = ok("/api/reels", JsonValue.obj("project_id", run.project.get("id"), "title", "Made here", "prompts", JsonValue.arr(JsonValue.obj("visual", "a sea"), JsonValue.obj("visual", "a hill", "maker", "site:kling"))));
         run.rr = rr.str("id");
         run.c1 = rr.get("clips").get(0).str("id");
         run.c2 = rr.get("clips").get(1).str("id");
         String render = run.render(run.c1);
-        eq(post(render, J.obj("html", "", "duration", 2)), 400);
-        eq(post(render, J.obj("html", SCENE, "duration", 0)), 400);
-        Http.Res online = Http.call("POST", run.render(run.c2), J.obj("html", SCENE, "duration", 2));
+        eq(post(render, JsonValue.obj("html", "", "duration", 2)), 400);
+        eq(post(render, JsonValue.obj("html", SCENE, "duration", 0)), 400);
+        Http.Res online = Http.call("POST", run.render(run.c2), JsonValue.obj("html", SCENE, "duration", 2));
         check(online.status() == 400 && online.error().contains("online site"), online);   // that scene is made on Kling
-        J d = ok(render, J.obj("html", SCENE, "duration", 1.5, "sig", "abc123"));
+        JsonValue d = ok(render, JsonValue.obj("html", SCENE, "duration", 1.5, "sig", "abc123"));
         eq(d.get("rendered").str("sig"), "abc123");   // what it was drawn from: Compile makes it again when that changes
         watermarks(run);
         templateLayer();
         // a background video (Catalog → Videos) is cut to the scene's length and sent as a file, never inside the HTML
-        J bv = okRaw("/api/videos/upload?name=Render%20bg&quality=360", run.ctx.wide);
+        JsonValue bv = okRaw("/api/videos/upload?name=Render%20bg&quality=360", run.ctx.wide);
         String vscene = "<div class=\"ps-scene\"><div class=\"bg\"><video data-start=\"0\" data-duration=\"1.5\" muted playsinline src=\"/" + Text.quote(bv.str("url")) + "#t=0.5\"></video></div></div>";
-        d = ok(render, J.obj("html", vscene, "duration", 1.5));
+        d = ok(render, JsonValue.obj("html", vscene, "duration", 1.5));
         String ren = run.renderer.str("id");
         eq(d.get("rendered").str("renderer"), ren, d);
         testsupport.helpers.Api.delete("/api/videos/" + bv.str("id") + "?force=1");
         threeD(run);
-        J rd = d.get("rendered");
+        JsonValue rd = d.get("rendered");
         check(rd.str("renderer").equals(ren) && rd.num("width") == 1080 && rd.num("height") == 1920 && !d.truthy("rendering"), d);
         waitFor(() -> reel(run.rr).get("clips").get(0).str("status").equals("ready"), "rendered clip processed", 60);
-        J cl = reel(run.rr).get("clips").get(0);
+        JsonValue cl = reel(run.rr).get("clips").get(0);
         check(cl.str("original").startsWith("downloads/" + ren + "/") && Math.abs(cl.dbl("duration") - 1.5) < 0.2 && cl.str("source_site").equals(ren), cl);
     }
 
     /** A scene made and built: what the render answered, and the pixels where the watermark goes. */
-    private record Built(J clip, byte[] area) {}
+    private record Built(JsonValue clip, byte[] area) {}
 
     private static byte[] red(LocalRun run) {
         return Media.region(run.ctx.data.resolve("work/reels/" + reel(run.rr).str("folder") + "/final.mp4"), 160, 800, 760, 320);
     }
 
     private static Built made(LocalRun run, Object... extra) {
-        J d = ok(run.render(run.c1), J.obj("html", SCENE, "duration", 1.5, "sig", "abc123").with(extra));
-        ok(run.clip(run.c2), J.obj("edit", J.obj("skip", true)));
+        JsonValue d = ok(run.render(run.c1), JsonValue.obj("html", SCENE, "duration", 1.5, "sig", "abc123").with(extra));
+        ok(run.clip(run.c2), JsonValue.obj("edit", JsonValue.obj("skip", true)));
         Http.Res said = null;
         for (int i = 0; i < 60; i++) {   // (the new file is read first)
             said = Http.call("POST", "/api/reels/" + run.rr + "/build?wait=1");
@@ -77,26 +77,26 @@ final class LocalScenesTests {
 
     /** (2026-12-04) a template's watermark layer draws the watermarks into the scene: that file isn't stamped again at Build */
     private static void watermarks(LocalRun run) {
-        String wm = ok("/api/watermarks", J.obj("name", "In scene", "kind", "text", "text", "@in", "color", "#ff0000", "place", J.obj("x", 50, "y", 50, "size", 20, "opacity", 100))).str("id");
-        ok(run.clip(run.c1), J.obj("brand", J.obj("marks", J.arr(J.obj("mark", wm)))));
+        String wm = ok("/api/watermarks", JsonValue.obj("name", "In scene", "kind", "text", "text", "@in", "color", "#ff0000", "place", JsonValue.obj("x", 50, "y", 50, "size", 20, "opacity", 100))).str("id");
+        ok(run.clip(run.c1), JsonValue.obj("brand", JsonValue.obj("marks", JsonValue.arr(JsonValue.obj("mark", wm)))));
         Built stamped = made(run);
         check(!stamped.clip().get("rendered").has("marked_file"), stamped.clip().get("rendered"));
         Built drawn = made(run, "watermarks_drawn", true, "sig_plain", "plain1");
-        J rd = drawn.clip().get("rendered");
+        JsonValue rd = drawn.clip().get("rendered");
         check(rd.str("sig_plain").equals("plain1") && drawn.clip().str("original_file").endsWith(rd.str("marked_file")), rd);
         check(!Arrays.equals(stamped.area(), drawn.area()), "the watermark is stamped on a plain scene, and not a second time on one drawn with it");
-        ok(run.clip(run.c1), J.obj("brand", null));
-        ok(run.clip(run.c2), J.obj("edit", null));
+        ok(run.clip(run.c1), JsonValue.obj("brand", null));
+        ok(run.clip(run.c2), JsonValue.obj("edit", null));
         testsupport.helpers.Api.delete("/api/watermarks/" + wm);
     }
 
     private static void templateLayer() {
-        J tpl = ok("/api/templates", J.obj("name", "TEST marked tpl", "from", state().get("templates").get("templates").get(0).get("id")));
+        JsonValue tpl = ok("/api/templates", JsonValue.obj("name", "TEST marked tpl", "from", state().get("templates").get("templates").get(0).get("id")));
         String tid = tpl.str("id");
-        J kept = ok("/api/templates", J.obj("id", tid, "cast", J.obj("layers", J.obj("watermark", J.obj("x", 20, "y", 30, "size", 25, "opacity", 60, "z", 3)))));
+        JsonValue kept = ok("/api/templates", JsonValue.obj("id", tid, "cast", JsonValue.obj("layers", JsonValue.obj("watermark", JsonValue.obj("x", 20, "y", 30, "size", 25, "opacity", 60, "z", 3)))));
         eq(kept.get("cast").get("layers").get("watermark").num("z"), 3, kept.opt("cast"));
-        eq(post("/api/templates", J.obj("id", tid, "cast", J.obj("layers", J.obj("watermark", J.obj("size", 200))))), 400);
-        eq(post("/api/templates", J.obj("id", tid, "cast", J.obj("layers", J.obj("watermark", J.obj("rotate", 1))))), 400);
+        eq(post("/api/templates", JsonValue.obj("id", tid, "cast", JsonValue.obj("layers", JsonValue.obj("watermark", JsonValue.obj("size", 200))))), 400);
+        eq(post("/api/templates", JsonValue.obj("id", tid, "cast", JsonValue.obj("layers", JsonValue.obj("watermark", JsonValue.obj("rotate", 1))))), 400);
         testsupport.helpers.Api.delete("/api/templates/" + tid);
     }
 
@@ -105,13 +105,13 @@ final class LocalScenesTests {
         Path glb = Media.testGlb(run.ctx);
         if (glb == null) return;
         String render = run.render(run.c1);
-        J up = okRaw("/api/3d-player/upload?name=Render%20model", glb);
+        JsonValue up = okRaw("/api/3d-player/upload?name=Render%20model", glb);
         String file = up.str("file");
         String tscene = "<div class=\"ps-scene\"><div class=\"c\"><img src=\"/template-samples/character-a.svg\" data-ps3d=\"/user-data/" + file + "\" data-ps3d-moves=\"[]\"></div></div>";
-        J d3 = ok(render, J.obj("html", tscene, "duration", 1.5));
+        JsonValue d3 = ok(render, JsonValue.obj("html", tscene, "duration", 1.5));
         eq(d3.get("rendered").str("renderer"), run.renderer.str("id"), d3);
         String bad3 = tscene.replace(file, "media/images/models/../../../settings.txt");
-        Http.Res r = Http.call("POST", render, J.obj("html", bad3, "duration", 1.5));
+        Http.Res r = Http.call("POST", render, JsonValue.obj("html", bad3, "duration", 1.5));
         check(r.status() == 502 && (r.error().contains("3D model was not put inside") || r.error().contains("pictures were not put inside")), r);   // a path outside the models folder is left alone, never read
         // (code review 2026-12-08 #35) a model too big for the renderer: a warning when it's added, a clear refusal when rendered
         Path big = run.ctx.tmp().resolve("big-model.glb");
@@ -119,14 +119,14 @@ final class LocalScenesTests {
         new SecureRandom().nextBytes(bytes);
         System.arraycopy("glTF".getBytes(java.nio.charset.StandardCharsets.US_ASCII), 0, bytes, 0, 4);
         Text.write(big, bytes);
-        J upb = okRaw("/api/3d-player/upload?name=Big%20model", big);
+        JsonValue upb = okRaw("/api/3d-player/upload?name=Big%20model", big);
         try {
             Files.delete(big);
         } catch (java.io.IOException e) {
             throw new AssertionError("cannot delete " + big + ": " + e);
         }
         check(upb.has("warning") && upb.str("warning").contains("can't be made"), upb);
-        r = Http.call("POST", render, J.obj("html", tscene.replace(file, upb.str("file")), "duration", 1.5));
+        r = Http.call("POST", render, JsonValue.obj("html", tscene.replace(file, upb.str("file")), "duration", 1.5));
         check(r.status() == 502 && r.error().contains("too big to render together"), r);
     }
 }

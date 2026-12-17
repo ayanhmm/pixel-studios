@@ -14,7 +14,7 @@ Tests videos, clips, editing and the download watcher.
 - `VideoEditTests`: groups `refused_video_edit`, `reprocess_and_thumbnail`.
 - `VideoOptionsTests`: groups `video_options`, `video_voice_and_layout`.
 - `VideoReviewsTests`: group `video_reviews`.
-- `Vid`: small things these groups share.
+- `VideoHelp`: small things these groups share.
 
 ## Depends on
 

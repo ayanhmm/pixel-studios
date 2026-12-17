@@ -1,8 +1,8 @@
 package pixelstudios.addons.covermaker.web;
 
 import pixelstudios.addons.covermaker.api.CoverTemplateService;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import java.util.List;
 
 /** GET /cover-maker/templates; POST /cover-maker/templates {id?, from?, name, layout}; DELETE /cover-maker/templates/&lt;id&gt;
@@ -12,7 +12,7 @@ public final class CoverTemplateRoutes {
 
     public CoverTemplateRoutes(CoverTemplateService templates) { this.templates = templates; }
 
-    public Resp route(Req q) {
+    public Response route(Request q) {
         List<String> p = q.parts();
         if (p.size() < 2 || !p.get(0).equals("cover-maker") || !p.get(1).equals("templates")) return null;
         if (p.size() == 2 && q.method().equals("GET")) return templates.list();

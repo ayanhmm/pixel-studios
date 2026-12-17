@@ -1,7 +1,7 @@
 package pixelstudios.addons.player3d.movements;
 
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.function.DoubleUnaryOperator;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -23,19 +23,19 @@ public final class Player3dMovements {
 
     private static List<Object> keys(String field, double... atValue) {
         List<Object> out = new ArrayList<>();
-        for (int i = 0; i + 1 < atValue.length; i += 2) out.add(U.obj(Keys.AT, atValue[i], field, atValue[i + 1]));
+        for (int i = 0; i + 1 < atValue.length; i += 2) out.add(Util.obj(Keys.AT, atValue[i], field, atValue[i + 1]));
         return out;
     }
     private static Map<String, Object> k(String part, double duration, String field, double... atValue) {
-        return U.obj(Keys.PART, part, Keys.KIND, "keys", Keys.DURATION, duration, Keys.KEYS, keys(field, atValue));
+        return Util.obj(Keys.PART, part, Keys.KIND, "keys", Keys.DURATION, duration, Keys.KEYS, keys(field, atValue));
     }
     private static Map<String, Object> hold(String part, String field, double value) { return k(part, 2, field, 0, value, 1, value); }
     /** The body turned to a side while it bobs (y: percent of its height, up is negative). */
     private static Map<String, Object> turned(double deg, double duration, double bob) {
         List<Object> out = new ArrayList<>();
         double[] at = {0, 0.25, 0.5, 0.75, 1};
-        for (int i = 0; i < at.length; i++) out.add(U.obj(Keys.AT, at[i], Keys.DEG, deg, Keys.Y, i % 2 == 1 ? -bob : 0));
-        return U.obj(Keys.PART, "body", Keys.KIND, "keys", Keys.DURATION, duration, Keys.KEYS, out);
+        for (int i = 0; i < at.length; i++) out.add(Util.obj(Keys.AT, at[i], Keys.DEG, deg, Keys.Y, i % 2 == 1 ? -bob : 0));
+        return Util.obj(Keys.PART, "body", Keys.KIND, "keys", Keys.DURATION, duration, Keys.KEYS, out);
     }
     private static List<Object> walk(double side) {
         return List.of(turned(side, 1, 1.2),
@@ -71,19 +71,19 @@ public final class Player3dMovements {
         double flip = side.equals("l") ? -1 : 1;
         for (int j = 0; j < 3; j++) {
             List<Object> keys = new ArrayList<>();
-            for (int i = 0; i < at.length; i++) keys.add(U.obj(Keys.AT, at[i], Keys.DEG, flip * poses[i][j * 3], Keys.SWING, poses[i][j * 3 + 1], Keys.TWIST, flip * poses[i][j * 3 + 2]));
-            out.add(U.obj(Keys.PART, parts[j] + side, Keys.KIND, "keys", Keys.DURATION, duration, Keys.KEYS, keys));
+            for (int i = 0; i < at.length; i++) keys.add(Util.obj(Keys.AT, at[i], Keys.DEG, flip * poses[i][j * 3], Keys.SWING, poses[i][j * 3 + 1], Keys.TWIST, flip * poses[i][j * 3 + 2]));
+            out.add(Util.obj(Keys.PART, parts[j] + side, Keys.KIND, "keys", Keys.DURATION, duration, Keys.KEYS, keys));
         }
         return out;
     }
     private static List<Object> held(String side, double[] pose) { return arm(side, 2, new double[]{0, 1}, pose, pose); }
     /** A step started a part of its cycle late. */
     private static Map<String, Object> late(Map<String, Object> step, double phase) { Map<String, Object> s = new LinkedHashMap<>(step); s.put(Keys.PHASE, phase); return s; }
-    private static List<Object> late(List<Object> steps, double phase) { return steps.stream().<Object>map(x -> late(U.map(x), phase)).toList(); }
+    private static List<Object> late(List<Object> steps, double phase) { return steps.stream().<Object>map(x -> late(Util.map(x), phase)).toList(); }
     /** An expression: the model's own shape for it, and (a built character) its small face shapes on top, which read much better. A
      *  name ending in * is both sides. */
     private static List<Object> face(String position, Object... shapes) {
-        List<Object> out = new ArrayList<>(List.of(U.obj(Keys.PART, "mouth", Keys.KIND, "show", Keys.POSITION, position, Keys.DURATION, 2.5)));
+        List<Object> out = new ArrayList<>(List.of(Util.obj(Keys.PART, "mouth", Keys.KIND, "show", Keys.POSITION, position, Keys.DURATION, 2.5)));
         for (int i = 0; i + 1 < shapes.length; i += 2) {
             String n = (String) shapes[i];
             double v = (Integer) shapes[i + 1];
@@ -103,7 +103,7 @@ public final class Player3dMovements {
     private static Map<String, Object> cycle(String part, double duration, Object... fieldThenWave) {
         List<Object> keys = new ArrayList<>();
         for (int i = 0; i <= 12; i++) {
-            Map<String, Object> key = U.obj(Keys.AT, Math.round(i / 12.0 * 10000) / 10000.0);
+            Map<String, Object> key = Util.obj(Keys.AT, Math.round(i / 12.0 * 10000) / 10000.0);
             for (int f = 0; f + 1 < fieldThenWave.length; f += 2) {
                 double v = ((DoubleUnaryOperator) fieldThenWave[f + 1]).applyAsDouble((i % 12) / 12.0);
                 key.put((String) fieldThenWave[f], Math.round(v * 100) / 100.0);
@@ -111,7 +111,7 @@ public final class Player3dMovements {
             key.put(Keys.EASE, "linear");
             keys.add(key);
         }
-        return U.obj(Keys.PART, part, Keys.KIND, "keys", Keys.DURATION, duration, Keys.KEYS, keys);
+        return Util.obj(Keys.PART, part, Keys.KIND, "keys", Keys.DURATION, duration, Keys.KEYS, keys);
     }
     private static DoubleUnaryOperator w(DoubleUnaryOperator f) { return f; }
     private static double sin(double u) { return Math.sin(2 * Math.PI * u); }
@@ -187,7 +187,7 @@ public final class Player3dMovements {
             m("m3d-pec-bounce", "Pec bounce", "3D, grown-up built characters only: the chest goes up and down one side at a time, right, left, right.", "always", false,
                 List.of(k("breast-r", 0.9, "y", 0, 0, 0.14, -2.3, 0.3, 0.5, 0.42, 0, 1, 0), late(k("breast-l", 0.9, "y", 0, 0, 0.14, -2.3, 0.3, 0.5, 0.42, 0, 1, 0), 0.5))),
             m("m3d-pelvic", "Pelvic bounce", "3D, grown-up built characters only: the hips rock and the crotch goes up and down, knees giving a little. A dance move.", "always", false,
-                steps(U.obj(Keys.PART, "pelvis", Keys.KIND, "keys", Keys.DURATION, 0.8, Keys.KEYS, List.of(U.obj(Keys.AT, 0, Keys.Y, 0.9, Keys.SWING, 10), U.obj(Keys.AT, 0.5, Keys.Y, -1.3, Keys.SWING, -16), U.obj(Keys.AT, 1, Keys.Y, 0.9, Keys.SWING, 10))),
+                steps(Util.obj(Keys.PART, "pelvis", Keys.KIND, "keys", Keys.DURATION, 0.8, Keys.KEYS, List.of(Util.obj(Keys.AT, 0, Keys.Y, 0.9, Keys.SWING, 10), Util.obj(Keys.AT, 0.5, Keys.Y, -1.3, Keys.SWING, -16), Util.obj(Keys.AT, 1, Keys.Y, 0.9, Keys.SWING, 10))),
                     k("body", 0.8, "y", 0, 0.9, 0.5, 0, 1, 0.9), k("shin-l", 0.8, "swing", 0, 14, 0.5, 4, 1, 14), k("shin-r", 0.8, "swing", 0, 14, 0.5, 4, 1, 14),
                     k("leg-l", 0.8, "swing", 0, -7, 0.5, -2, 1, -7), k("leg-r", 0.8, "swing", 0, -7, 0.5, -2, 1, -7), held("r", ON_HIP), held("l", ON_HIP))),
             m("m3d-walk-pretty", "Pretty walk", "3D, grown-up built characters only: a model's walk facing the front: a full stride with bending knees, hips swaying over the standing leg, shoulders answering, one hand on the hip, chest and seat bouncing with each step. Loops without a seam; over and over, or as the way in.", "always", false, prettyWalk()));
@@ -223,15 +223,15 @@ public final class Player3dMovements {
             m("m3d-fist", "Make fists", "3D: both hands closed.", "always", false, List.of(hold("fingers-l", "deg", 82), hold("fingers-r", "deg", 82))),
             m("m3d-point", "Point (one arm out)", "3D: the arm on the screen's right goes out and the index finger points.", "always", false, point),
             m("m3d-wiggle-fingers", "Wiggle fingers", "3D: the fingers move one after another.", "always", false,
-                List.of(U.obj(Keys.PART, "index-l", Keys.KIND, "swing", Keys.AMOUNT, 2.4), U.obj(Keys.PART, "middle-l", Keys.KIND, "swing", Keys.AMOUNT, 2.4, Keys.PHASE, 0.2), U.obj(Keys.PART, "ring-l", Keys.KIND, "swing", Keys.AMOUNT, 2.4, Keys.PHASE, 0.4), U.obj(Keys.PART, "pinky-l", Keys.KIND, "swing", Keys.AMOUNT, 2.4, Keys.PHASE, 0.6),
-                    U.obj(Keys.PART, "index-r", Keys.KIND, "swing", Keys.AMOUNT, 2.4), U.obj(Keys.PART, "middle-r", Keys.KIND, "swing", Keys.AMOUNT, 2.4, Keys.PHASE, 0.2), U.obj(Keys.PART, "ring-r", Keys.KIND, "swing", Keys.AMOUNT, 2.4, Keys.PHASE, 0.4), U.obj(Keys.PART, "pinky-r", Keys.KIND, "swing", Keys.AMOUNT, 2.4, Keys.PHASE, 0.6))),
-            m("m3d-wiggle-toes", "Wiggle toes", "3D: the toes curl and stretch (bare feet).", "always", false, List.of(U.obj(Keys.PART, "toes-l", Keys.KIND, "swing", Keys.AMOUNT, 3), U.obj(Keys.PART, "toes-r", Keys.KIND, "swing", Keys.AMOUNT, 3, Keys.PHASE, 0.5))),
+                List.of(Util.obj(Keys.PART, "index-l", Keys.KIND, "swing", Keys.AMOUNT, 2.4), Util.obj(Keys.PART, "middle-l", Keys.KIND, "swing", Keys.AMOUNT, 2.4, Keys.PHASE, 0.2), Util.obj(Keys.PART, "ring-l", Keys.KIND, "swing", Keys.AMOUNT, 2.4, Keys.PHASE, 0.4), Util.obj(Keys.PART, "pinky-l", Keys.KIND, "swing", Keys.AMOUNT, 2.4, Keys.PHASE, 0.6),
+                    Util.obj(Keys.PART, "index-r", Keys.KIND, "swing", Keys.AMOUNT, 2.4), Util.obj(Keys.PART, "middle-r", Keys.KIND, "swing", Keys.AMOUNT, 2.4, Keys.PHASE, 0.2), Util.obj(Keys.PART, "ring-r", Keys.KIND, "swing", Keys.AMOUNT, 2.4, Keys.PHASE, 0.4), Util.obj(Keys.PART, "pinky-r", Keys.KIND, "swing", Keys.AMOUNT, 2.4, Keys.PHASE, 0.6))),
+            m("m3d-wiggle-toes", "Wiggle toes", "3D: the toes curl and stretch (bare feet).", "always", false, List.of(Util.obj(Keys.PART, "toes-l", Keys.KIND, "swing", Keys.AMOUNT, 3), Util.obj(Keys.PART, "toes-r", Keys.KIND, "swing", Keys.AMOUNT, 3, Keys.PHASE, 0.5))),
             m("m3d-wink", "Wink", "3D face: one eye shuts for a moment.", "always", true, List.of(k("f-eye-closure-r", 0.9, "deg", 0, 0, 0.25, 100, 0.65, 100, 1, 0))),
             m("m3d-brow", "Raise one eyebrow", "3D face: one eyebrow goes up: doubt, a question.", "always", false, List.of(hold("f-eyebrows-up-r", "deg", 100), hold("f-eyebrows-extern-up-r", "deg", 100))),
-            m("m3d-obj-spin", "Spin round (3D)", "3D: turns round on the spot, over and over: a thing shown from every side.", "always", false, List.of(U.obj(Keys.PART, "whole", Keys.KIND, "spin"))),
-            m("m3d-obj-bob", "Bob up and down (3D)", "3D: the whole model rises and settles: floating, hovering.", "always", false, List.of(U.obj(Keys.PART, "whole", Keys.KIND, "bob"))),
-            m("m3d-obj-pulse", "Pulse (3D)", "3D: the whole model swells a little and back.", "always", false, List.of(U.obj(Keys.PART, "whole", Keys.KIND, "pulse"))),
-            m("m3d-obj-shake", "Shake (3D)", "3D: the whole model trembles side to side.", "always", false, List.of(U.obj(Keys.PART, "whole", Keys.KIND, "shake"))),
+            m("m3d-obj-spin", "Spin round (3D)", "3D: turns round on the spot, over and over: a thing shown from every side.", "always", false, List.of(Util.obj(Keys.PART, "whole", Keys.KIND, "spin"))),
+            m("m3d-obj-bob", "Bob up and down (3D)", "3D: the whole model rises and settles: floating, hovering.", "always", false, List.of(Util.obj(Keys.PART, "whole", Keys.KIND, "bob"))),
+            m("m3d-obj-pulse", "Pulse (3D)", "3D: the whole model swells a little and back.", "always", false, List.of(Util.obj(Keys.PART, "whole", Keys.KIND, "pulse"))),
+            m("m3d-obj-shake", "Shake (3D)", "3D: the whole model trembles side to side.", "always", false, List.of(Util.obj(Keys.PART, "whole", Keys.KIND, "shake"))),
             m("m3d-pout", "Pout", "3D face: lips pushed out.", "always", false, List.of(hold("f-mouth-pursing", "deg", 75)))));
         out.addAll(more());
         return out;

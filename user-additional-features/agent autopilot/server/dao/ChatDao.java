@@ -12,15 +12,15 @@ import java.util.Map;
 public final class ChatDao {
     private ChatDao() {}
 
-    private static Path dir() { return ApData.dir().resolve("chats"); }
+    private static Path dir() { return AutopilotData.dir().resolve("chats"); }
 
     public static Path file(String id) { return dir().resolve(id + ".json"); }
 
     /** A chat's file by its name (ch-….json); empty when it isn't there or can't be read. */
-    public static Map<String, Object> read(String fileName) { return ApData.read("chats/" + fileName); }
+    public static Map<String, Object> read(String fileName) { return AutopilotData.read("chats/" + fileName); }
 
     /** (2026-12-12) written compact, not pretty-printed: a chat holds every message and drawing, and is saved several times a step. */
-    public static void write(String id, Map<String, Object> chat) { ApData.write("chats/" + id + ".json", chat, false, true); }
+    public static void write(String id, Map<String, Object> chat) { AutopilotData.write("chats/" + id + ".json", chat, false, true); }
 
     /** The names of the chat files there are. */
     public static List<String> fileNames() throws IOException {

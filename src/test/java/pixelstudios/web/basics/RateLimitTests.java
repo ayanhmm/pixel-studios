@@ -2,8 +2,8 @@ package pixelstudios.web.basics;
 
 import testsupport.helpers.Api;
 import testsupport.helpers.Check;
-import testsupport.helpers.Ctx;
-import testsupport.helpers.Proc;
+import testsupport.helpers.TestContext;
+import testsupport.helpers.Programs;
 import testsupport.helpers.Text;
 
 import java.nio.file.Files;
@@ -20,8 +20,8 @@ final class RateLimitTests {
     private RateLimitTests() {}
 
     /** Heavy work has the lower limit; past either limit the answer is 429 and says to wait. */
-    static void rateLimit(Ctx ctx) {
-        int port = Proc.freePort();
+    static void rateLimit(TestContext ctx) {
+        int port = Programs.freePort();
         if (callOn(port, "GET", "/api/state", null).status() != 0) Check.fail("port " + port + " is busy");
         Path data = ctx.tmp().resolve("limits-data");
         try {

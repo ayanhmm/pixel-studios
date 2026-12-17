@@ -1,8 +1,8 @@
 package pixelstudios.web.catalog;
 
 import testsupport.helpers.Api;
-import testsupport.helpers.Ctx;
-import testsupport.helpers.J;
+import testsupport.helpers.TestContext;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.Media;
 import testsupport.helpers.Text;
 import testsupport.helpers.standins.FakeCommons;
@@ -23,7 +23,7 @@ import static testsupport.helpers.Check.eq;
 final class CommonsTests {
     private CommonsTests() {}
 
-    private static Set<String> titles(J search) { return Set.copyOf(search.get("results").strs("title")); }
+    private static Set<String> titles(JsonValue search) { return Set.copyOf(search.get("results").strs("title")); }
 
     /** The titles a search with these extra words in its address gives, sorted. */
     private static List<String> names(String q) {
@@ -35,15 +35,15 @@ final class CommonsTests {
         return URLDecoder.decode(FakeCommons.SEEN.get(FakeCommons.SEEN.size() - 1), StandardCharsets.UTF_8);
     }
 
-    private static J index(Ctx ctx) { return Text.json(ctx.data.resolve("media/image-index.json")); }
+    private static JsonValue index(TestContext ctx) { return Text.json(ctx.data.resolve("media/image-index.json")); }
 
     /**
      * Wikimedia Commons: search by kind of file and shape, only free-to-use licences (share-alike only when asked),
      * save an SVG as its cleaned code and a picture as a picture, with licence and credit; the image index lists them.
      */
-    static void commons(Ctx ctx) {
+    static void commons(TestContext ctx) {
         check(Calls.getStatus("/api/commons/search?q=") == 400);
-        J d = get("/api/commons/search?q=moon&type=svg");
+        JsonValue d = get("/api/commons/search?q=moon&type=svg");
         check(d.get("results").strs("title").equals(List.of("File:Moon drawing.svg")) && d.num("hidden") == 3 && d.get("next").is(40), d);   // BY-SA, GFDL and a trademarked logo left out
         List<String> seen = List.copyOf(FakeCommons.SEEN);
         check(seen.stream().anyMatch(u -> u.contains("filemime%3Aimage%2Fsvg%2Bxml") || Text.unquote(u).contains("filemime:image/svg+xml")), seen.get(seen.size() - 1));
@@ -51,9 +51,9 @@ final class CommonsTests {
         check(titles(d).equals(Set.of("File:Moon drawing.svg", "File:Share tree.svg")) && d.get("results").find(x -> x.str("license").equals("by-sa")).get("safe").isFalse());
         FakeCommons.FILES.put("File:Old ROCKET logo.png", new FakeCommons.F("cc0", "CC0", "image/png", 300, 400, "rocket.png"));   // a logo Commons didn't mark
         check(!get("/api/commons/search?q=rocket&type=png").get("results").any(x -> x.str("title").contains("logo")));   // hidden unless asked
-        J lg = get("/api/commons/search?q=rocket&type=png&sa=1").get("results").find(x -> x.str("title").contains("logo"));
+        JsonValue lg = get("/api/commons/search?q=rocket&type=png&sa=1").get("results").find(x -> x.str("title").contains("logo"));
         check(lg.get("safe").isFalse() && lg.str("warning").contains("logo"), lg);
-        check(Calls.post("/api/commons/save", J.obj("title", "File:Old ROCKET logo.png")) == 400);   // asks first
+        check(Calls.post("/api/commons/save", JsonValue.obj("title", "File:Old ROCKET logo.png")) == 400);   // asks first
         FakeCommons.FILES.remove("File:Old ROCKET logo.png");
         // the licence filter: no credit needed, one licence, or all with share-alike
         eq(names("license=nocredit"), List.of("File:Moon drawing.svg", "File:Wide sea.jpg"));
@@ -73,29 +73,29 @@ final class CommonsTests {
         check(d.get("results").get(0).has("categories") && d.get("results").get(0).has("description"));
         d = get("/api/commons/search?q=x&type=any&shape=wide");
         eq(d.get("results").strs("title"), List.of("File:Wide sea.jpg"), d);
-        J m = get("/api/commons/search?q=moon&type=svg").get("results").get(0);
+        JsonValue m = get("/api/commons/search?q=moon&type=svg").get("results").get(0);
         check(m.str("license").equals("cc0") && m.str("creator").equals("Ana Painter") && m.str("credit").contains("via Wikimedia Commons"), m);
         saving(ctx);
     }
 
-    private static void saving(Ctx ctx) {
-        for (J bad : J.arr(J.obj("title", "Moon.svg"), J.obj("title", "File:Gfdl thing.svg"), J.obj("title", "File:Share tree.svg"),
-                J.obj("title", "File:Moon drawing.svg", "tags", J.arr("x".repeat(31)))))
+    private static void saving(TestContext ctx) {
+        for (JsonValue bad : JsonValue.arr(JsonValue.obj("title", "Moon.svg"), JsonValue.obj("title", "File:Gfdl thing.svg"), JsonValue.obj("title", "File:Share tree.svg"),
+                JsonValue.obj("title", "File:Moon drawing.svg", "tags", JsonValue.arr("x".repeat(31)))))
             check(Calls.post("/api/commons/save", bad) == 400, bad);
-        J sv = ok("/api/commons/save", J.obj("title", "File:Moon drawing.svg", "tags", "thing, space")).get("image");
+        JsonValue sv = ok("/api/commons/save", JsonValue.obj("title", "File:Moon drawing.svg", "tags", "thing, space")).get("image");
         String text = Text.read(ctx.data.resolve(sv.str("file")));
-        check(sv.str("kind").equals("svg") && sv.get("tags").is(J.arr("thing", "space")) && sv.str("license").equals("cc0") && sv.str("source").equals("commons")
+        check(sv.str("kind").equals("svg") && sv.get("tags").is(JsonValue.arr("thing", "space")) && sv.str("license").equals("cc0") && sv.str("source").equals("commons")
                 && !text.contains("<script") && !text.contains("onclick"), sv, text);
-        check(ok("/api/commons/save", J.obj("title", "File:Moon drawing.svg")).get("existing").isTrue());
-        J pic = ok("/api/commons/save", J.obj("title", "File:Red rocket.png")).get("image");
+        check(ok("/api/commons/save", JsonValue.obj("title", "File:Moon drawing.svg")).get("existing").isTrue());
+        JsonValue pic = ok("/api/commons/save", JsonValue.obj("title", "File:Red rocket.png")).get("image");
         check(pic.str("kind").equals("picture") && pic.str("file").endsWith(".png") && pic.str("license").equals("by") && pic.str("credit").contains("Ana Painter"), pic);
-        J sa = ok("/api/commons/save", J.obj("title", "File:Share tree.svg", "allow", true)).get("image");
+        JsonValue sa = ok("/api/commons/save", JsonValue.obj("title", "File:Share tree.svg", "allow", true)).get("image");
         check(sa.str("license").equals("by-sa") && sa.truthy("license_warning"), sa);
-        J idx = index(ctx);
-        J all = idx.get("images");
+        JsonValue idx = index(ctx);
+        JsonValue all = idx.get("images");
         check(idx.num("count") == all.size() && all.strs("id").contains(sv.str("id")) && all.byId(sv.str("id")).str("kind").equals("svg")
                 && all.byId(pic.str("id")).str("license").equals("by") && all.byId(sv.str("id")).str("url").startsWith("/user-data/"), idx);
-        for (J x : List.of(sv, pic, sa)) Api.delete("/api/images/" + x.str("id"));
+        for (JsonValue x : List.of(sv, pic, sa)) Api.delete("/api/images/" + x.str("id"));
         check(!index(ctx).get("images").strs("id").contains(sv.str("id")));
     }
 
@@ -103,9 +103,9 @@ final class CommonsTests {
      * No background (for props): search results marked transparent true | false | null; transparent=1 checks them
      * and keeps only the background-less ones; checks are kept; saved pictures record it.
      */
-    static void transparency(Ctx ctx) {
-        J d = get("/api/commons/search?q=thing&type=any&logos=1");
-        J by = transparentByTitle(d);
+    static void transparency(TestContext ctx) {
+        JsonValue d = get("/api/commons/search?q=thing&type=any&logos=1");
+        JsonValue by = transparentByTitle(d);
         check(by.get("File:Moon drawing.svg").isTrue() && by.get("File:Wide sea.jpg").isFalse() && by.get("File:Red rocket.png").isNull(), by);   // unknown until checked
         d = get("/api/commons/search?q=thing&type=any&logos=1&transparent=1");
         check(d.truthy("results") && d.get("results").all(x -> x.get("transparent").isTrue()) && !titles(d).contains("File:Red rocket.png"), d.get("results"));
@@ -113,30 +113,30 @@ final class CommonsTests {
         d = get("/api/commons/search?q=thing&type=any&logos=1");
         check(transparentByTitle(d).get("File:Red rocket.png").isFalse());   // the check was kept
         check(Text.json(ctx.data.resolve("media/transparency.json")).get("commons:File:Red rocket.png").isFalse());
-        J o = get("/api/openverse/images/search?q=planet&transparent=1");
-        check(o.get("results").is(J.arr()) && o.num("hidden") == 1, o);
+        JsonValue o = get("/api/openverse/images/search?q=planet&transparent=1");
+        check(o.get("results").is(JsonValue.arr()) && o.num("hidden") == 1, o);
         // saved pictures record it
         Path clear = ctx.tmp().resolve("clear.png"), solid = ctx.tmp().resolve("solid.png");
         Media.ffmpeg("-f", "lavfi", "-i", "color=c=black@0.0:s=100x100,format=rgba", "-vf", "drawbox=x=30:y=30:w=40:h=40:color=red@1:t=fill", "-frames:v", "1", clear);
         Media.ffmpeg("-f", "lavfi", "-i", "color=c=red:s=100x100", "-frames:v", "1", solid);
         Path cwebp = ctx.tmp().resolve("clear.webp");   // a WebP without a background stays without one (kept as a PNG, not a JPEG)
         Media.ffmpeg("-i", clear, "-c:v", "libwebp", "-lossless", "1", cwebp);
-        J w = Api.okRaw("/api/images/upload?name=Clear%20webp", cwebp);
+        JsonValue w = Api.okRaw("/api/images/upload?name=Clear%20webp", cwebp);
         check(w.str("file").endsWith(".png") && w.get("transparent").isTrue(), w);
         Api.delete("/api/images/" + w.str("id"));
-        J a = Api.okRaw("/api/images/upload?name=Clear%20prop", clear);
-        J b = Api.okRaw("/api/images/upload?name=Solid%20pic", solid);
-        J imgs = state().get("images");
+        JsonValue a = Api.okRaw("/api/images/upload?name=Clear%20prop", clear);
+        JsonValue b = Api.okRaw("/api/images/upload?name=Solid%20pic", solid);
+        JsonValue imgs = state().get("images");
         check(imgs.byId(a.str("id")).get("transparent").isTrue() && imgs.byId(b.str("id")).get("transparent").isFalse(), imgs.byId(a.str("id")), imgs.byId(b.str("id")));
         Api.waitFor(() -> index(ctx).get("images").strs("id").contains(a.str("id")), "the image index", 20);   // written a moment after a change
         check(index(ctx).get("images").byId(a.str("id")).get("transparent").isTrue());
-        for (J x : List.of(a, b)) Api.delete("/api/images/" + x.str("id"));
+        for (JsonValue x : List.of(a, b)) Api.delete("/api/images/" + x.str("id"));
     }
 
     /** {title: transparent} of a search's results. */
-    private static J transparentByTitle(J search) {
-        J out = J.obj();
-        for (J x : search.get("results")) out.put(x.str("title"), x.get("transparent"));
+    private static JsonValue transparentByTitle(JsonValue search) {
+        JsonValue out = JsonValue.obj();
+        for (JsonValue x : search.get("results")) out.put(x.str("title"), x.get("transparent"));
         return out;
     }
 }

@@ -9,9 +9,9 @@ import pixelstudios.addons.publishing.service.StatsServiceImpl;
 import pixelstudios.addons.publishing.service.UploadServiceImpl;
 import pixelstudios.addons.publishing.channel.Channel;
 import pixelstudios.store.Store;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import pixelstudios.store.Accounts;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -27,15 +27,15 @@ public final class PublishingServicesTest {
         SignInHealthService signIns = new SignInHealthServiceImpl();
         AccountService accounts = new AccountServiceImpl(signIns);
         String id = "ig-0a0a0a";
-        Accounts.save("instagram", U.obj("id", id, "name", "Old", "problem", U.obj("kind", "expired")));
+        Accounts.save("instagram", Util.obj("id", id, "name", "Old", "problem", Util.obj("kind", "expired")));
 
         check(signIns.problemOf("instagram", id) != null, "the saved problem is read");
         signIns.ok("instagram", id);
         eq(signIns.problemOf("instagram", id), null);
 
-        eq((long) accounts.rename("instagram", id, U.obj("name", "  New ")).status(), 200L);
-        eq(U.str(Accounts.get("instagram", id), "name"), "New");
-        eq((long) accounts.rename("instagram", "ig-ffffff", U.obj()).status(), 404L);
+        eq((long) accounts.rename("instagram", id, Util.obj("name", "  New ")).status(), 200L);
+        eq(Util.str(Accounts.get("instagram", id), "name"), "New");
+        eq((long) accounts.rename("instagram", "ig-ffffff", Util.obj()).status(), 404L);
         eq((long) accounts.test("instagram", "ig-ffffff").status(), 404L);
         eq((long) accounts.remove("instagram", "ig-ffffff").status(), 404L);
         Accounts.delete("instagram", id);
@@ -43,8 +43,8 @@ public final class PublishingServicesTest {
         eq((long) new StatsServiceImpl(signIns).refresh("instagram", null, null).status(), 404L);
 
         // a post the studio is to send at a set time isn't uploaded now as well
-        Resp scheduled = new PostRecordServiceImpl((reel, platform, account) -> Resp.ok(U.obj())).upload(
-                U.obj("publish", U.obj("instagram", U.obj(id, U.obj("schedule", U.obj("mode", "studio", "at", "2027-01-01T10:00"))))), "instagram", id);
+        Response scheduled = new PostRecordServiceImpl((reel, platform, account) -> Response.ok(Util.obj())).upload(
+                Util.obj("publish", Util.obj("instagram", Util.obj(id, Util.obj("schedule", Util.obj("mode", "studio", "at", "2027-01-01T10:00"))))), "instagram", id);
         eq((long) scheduled.status(), 409L);
 
         detailsFail(signIns);
@@ -54,15 +54,15 @@ public final class PublishingServicesTest {
      *  not left "queued" (every retry then said "Already uploading" until a restart). */
     private static void detailsFail(SignInHealthService signIns) throws ReflectiveOperationException {
         String rid = "r-detailsfail", acc = "ig-0b0b0b";
-        Map<String, Object> reel = U.obj("id", rid, "folder", "details-fail", "publish", U.obj("instagram", U.obj(acc, U.obj("status", "queued"))));
+        Map<String, Object> reel = Util.obj("id", rid, "folder", "details-fail", "publish", Util.obj("instagram", Util.obj(acc, Util.obj("status", "queued"))));
         Store.putReel(rid, reel);
         try {
             var worker = UploadServiceImpl.class.getDeclaredMethod("worker", String.class, Channel.class, String.class);
             worker.setAccessible(true);
             worker.invoke(new UploadServiceImpl(signIns), rid, new BrokenChannel(), acc);
-            Map<String, Object> rec = U.map(U.map(U.map(reel.get("publish")).get("instagram")).get(acc));
-            eq(U.str(rec, "status"), "error");
-            check(U.str(rec, "error").contains("no caption"), U.str(rec, "error"));
+            Map<String, Object> rec = Util.map(Util.map(Util.map(reel.get("publish")).get("instagram")).get(acc));
+            eq(Util.str(rec, "status"), "error");
+            check(Util.str(rec, "error").contains("no caption"), Util.str(rec, "error"));
         } finally {
             Store.removeReel(rid);
         }

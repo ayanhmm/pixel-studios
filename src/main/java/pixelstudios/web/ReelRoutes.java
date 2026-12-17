@@ -1,8 +1,8 @@
 package pixelstudios.web;
 
 import pixelstudios.videos.api.VideoService;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -19,15 +19,15 @@ public final class ReelRoutes {
 
     // ------------------------------------------------------------ videos (reels) and their clips
 
-    public static Resp reels(Req q) throws IOException {
+    public static Response reels(Request q) throws IOException {
         Map<String, Object> body = q.body();
         List<String> parts = q.parts();
         if (q.is("POST", "reels")) return service.create(body);
         if (parts.size() < 2 || !parts.get(0).equals("reels")) return null;
         Map<String, Object> reel = service.find(parts.get(1));
-        if (reel == null) return Resp.err(404, "Reel not found");
+        if (reel == null) return Response.err(404, "Reel not found");
         List<String> sub = parts.subList(2, parts.size());
-        Resp thumb = ThumbRoutes.route(q, reel, sub);
+        Response thumb = ThumbnailRoutes.route(q, reel, sub);
         if (thumb == null) thumb = WarningRoutes.route(q, reel, sub);   // the video's warnings that need no drawing
         if (thumb == null) thumb = CaptionRoutes.route(q, reel, sub);
         if (thumb == null) thumb = StoryRoutes.reel(q, reel, sub);

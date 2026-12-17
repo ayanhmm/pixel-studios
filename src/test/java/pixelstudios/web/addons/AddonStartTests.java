@@ -17,10 +17,10 @@ import java.nio.file.FileVisitResult;
 import java.nio.file.FileVisitOption;
 import java.io.IOException;
 import testsupport.helpers.Text;
-import testsupport.helpers.Proc;
+import testsupport.helpers.Programs;
 import testsupport.helpers.Http;
-import testsupport.helpers.Env;
-import testsupport.helpers.Ctx;
+import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.TestContext;
 import testsupport.helpers.Api;
 
 /** Every add-on's start.sh runs. Test group: addon_start_scripts. */
@@ -62,7 +62,7 @@ final class AddonStartTests {
     }
     /** bash <folder>/start.sh <port>, run from base with the copy's environment. */
     private static ProcessBuilder startSh(Path folder, int port, Path base, Map<String, String> env) {
-        ProcessBuilder b = Proc.builder("bash", folder.resolve("start.sh"), port).directory(base.toFile());
+        ProcessBuilder b = Programs.builder("bash", folder.resolve("start.sh"), port).directory(base.toFile());
         b.environment().putAll(env);
         b.environment().remove("PIXEL_STUDIOS_CLASSES");   // (the copy's own build/classes; the data folder is the add-on's, as start.sh sets it)
         b.environment().remove("PIXEL_STUDIOS_DATA");
@@ -73,20 +73,20 @@ final class AddonStartTests {
      * written into the real add-on folders): it builds, starts the studio as that one tool on the add-on's own
      * user-data/, which gets only its settings, and serves the tool's page; put one folder too deep and it says so.
      */
-    static void addonStartScripts(Ctx ctx) throws IOException {
+    static void addonStartScripts(TestContext ctx) throws IOException {
         Path base = ctx.tmp().resolve("start-sh");
         Path app = base.resolve("Pixel Studios"), addons = app.resolve("user-additional-features");
         Files.createDirectories(app);
-        copyTree(Env.ROOT.resolve("src"), app.resolve("src"), Set.of());
-        Files.copy(Env.ROOT.resolve("run.sh"), app.resolve("run.sh"), StandardCopyOption.COPY_ATTRIBUTES);
-        copyTree(Env.ROOT.resolve("user-additional-features"), addons, Set.of("user-data", "node_modules", "__pycache__"));
+        copyTree(TestEnvironment.ROOT.resolve("src"), app.resolve("src"), Set.of());
+        Files.copy(TestEnvironment.ROOT.resolve("run.sh"), app.resolve("run.sh"), StandardCopyOption.COPY_ATTRIBUTES);
+        copyTree(TestEnvironment.ROOT.resolve("user-additional-features"), addons, Set.of("user-data", "node_modules", "__pycache__"));
         List<Path> starts = new ArrayList<>(folders(addons).stream().filter(p -> Files.exists(p.resolve("start.sh"))).toList());
         for (Path addon : folders(addons))   // (2026-12-10) the 3D character maker sits inside the 3D player
             starts.addAll(folders(addon.resolve("user-accessible-features")).stream().filter(p -> Files.exists(p.resolve("start.sh"))).toList());
         check(starts.size() >= 5, starts);
-        Map<String, String> env = Map.of("NO_OPEN", "1", "PIXEL_STUDIOS_APP", Env.ROOT.toString(), "PIXEL_STUDIOS_ADDONS", addons.toString(),
+        Map<String, String> env = Map.of("NO_OPEN", "1", "PIXEL_STUDIOS_APP", TestEnvironment.ROOT.toString(), "PIXEL_STUDIOS_ADDONS", addons.toString(),
                 "PIXEL_STUDIOS_CONFIGS", ctx.tmp().resolve("configs").toString());
-        int port = Proc.freePort();   // (2026-12-09) not a fixed 8782: two test runs at once (two sessions) each get their own
+        int port = Programs.freePort();   // (2026-12-09) not a fixed 8782: two test runs at once (two sessions) each get their own
         Path log = base.resolve("start.log");
         for (Path folder : starts) {
             String name = folder.getFileName().toString();
@@ -101,13 +101,13 @@ final class AddonStartTests {
                 check(res.status() == 200 && res.text().toLowerCase().contains("<html"), name, res.status());
                 eq(names(folder.resolve("user-data")), List.of("settings"), name, names(folder.resolve("user-data")));
             } finally {
-                Proc.kill(proc);
+                Programs.kill(proc);
             }
         }
         // a folder put one level too deep is refused with a message, and nothing starts
         Path deep = addons.resolve("kept").resolve(starts.get(0).getFileName().toString());
         copyTree(starts.get(0), deep, Set.of("user-data"));
-        Proc.Out r = Proc.run(startSh(deep, port, base, env), 60);
+        Programs.Out r = Programs.run(startSh(deep, port, base, env), 60);
         check(r.code() == 1 && r.stdout().contains("Put this folder directly in Pixel Studios/user-additional-features/"), r.code(), r.stdout(), r.stderr());
         check(!Files.exists(deep.resolve("user-data")));
     }

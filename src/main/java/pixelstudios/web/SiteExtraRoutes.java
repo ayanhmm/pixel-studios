@@ -1,8 +1,8 @@
 package pixelstudios.web;
 
 import pixelstudios.connections.api.SiteExtrasService;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import java.io.IOException;
 import java.util.List;
 
@@ -18,7 +18,7 @@ public final class SiteExtraRoutes {
     }
 
     /** POST /sites/&lt;id&gt;/test. Called outside the studio's lock (a slow answer must not hold it up). */
-    static Resp test(Req q) {
+    static Response test(Request q) {
         List<String> p = q.parts();
         if (p.size() != 3 || !p.get(0).equals("sites") || !p.get(2).equals("test") || !q.method().equals("POST")) return null;
         return service.test(p.get(1));
@@ -26,7 +26,7 @@ public final class SiteExtraRoutes {
 
     /** POST /sites/&lt;id&gt;/limit {count, per} | {reset: true}; POST /sites/&lt;id&gt;/usage {add: 1 | -1};
      *  POST /sites/&lt;id&gt;/icon (raw picture, header X-Filename); DELETE /sites/&lt;id&gt;/icon (back to its logo). */
-    static Resp route(Req q) throws IOException {
+    static Response route(Request q) throws IOException {
         List<String> parts = q.parts();
         if (parts.size() != 3 || !parts.get(0).equals("sites")) return null;
         String id = parts.get(1), what = parts.get(2);

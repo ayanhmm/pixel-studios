@@ -3,8 +3,8 @@ package pixelstudios.web;
 import pixelstudios.catalog.api.VariantAddService;
 import pixelstudios.catalog.api.VariantEditService;
 import pixelstudios.catalog.api.VariantService;
-import pixelstudios.http.Resp;
-import pixelstudios.http.Req;
+import pixelstudios.http.Response;
+import pixelstudios.http.Request;
 import java.util.List;
 import java.io.IOException;
 
@@ -23,11 +23,11 @@ public final class VariantRoutes {
         VariantRoutes.edits = edits;
     }
 
-    public static Resp route(Req q) throws IOException {
+    public static Response route(Request q) throws IOException {
         List<String> p = q.parts();
         if (p.size() < 3 || !p.get(0).equals("images") || !p.get(2).equals("variants")) return null;
         String image = p.get(1);
-        Resp refused = variants.pictureRefusal(image);
+        Response refused = variants.pictureRefusal(image);
         if (refused != null) return refused;
         if (p.size() == 3 && q.method().equals("POST")) return additions.draw(image, q.body());   // drawn on the desk (or pasted SVG code)
         if (p.size() == 4 && p.get(3).equals("upload") && q.method().equals("POST")) return additions.upload(image, q.upload(), q.filename(), q.query());   // a file from the Mac

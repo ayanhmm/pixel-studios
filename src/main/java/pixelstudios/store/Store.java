@@ -3,7 +3,7 @@ package pixelstudios.store;
 import java.util.Collections;
 import pixelstudios.util.Keys;
 import pixelstudios.config.Config;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.nio.file.Path;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -99,7 +99,7 @@ public final class Store {
 
     static final DateTimeFormatter VERSION_NAME = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
     static final Map<String, Object> DEFAULT_SETTINGS =
-            U.obj(Keys.WATCH_FOLDERS, new ArrayList<>(), Keys.FFMPEG_THREADS, 2L, Keys.ACCEPT_UNKNOWN_SOURCE, true, Keys.AUTOSAVE, 60L);
+            Util.obj(Keys.WATCH_FOLDERS, new ArrayList<>(), Keys.FFMPEG_THREADS, 2L, Keys.ACCEPT_UNKNOWN_SOURCE, true, Keys.AUTOSAVE, 60L);
 
     // ------------------------------------------------------------ paths
     public static Path ud() { return Config.ud(); }
@@ -117,24 +117,24 @@ public final class Store {
      *  wrote outside its folder). Anything else is refused here, whoever asked. */
     public static boolean okId(String id) { return id != null && id.matches("[A-Za-z0-9][A-Za-z0-9_-]{0,99}"); }
     static String fileId(String id) {
-        if (!okId(id)) throw new IllegalArgumentException("Not a usable id: " + U.cut(String.valueOf(id), 40));
+        if (!okId(id)) throw new IllegalArgumentException("Not a usable id: " + Util.cut(String.valueOf(id), 40));
         return id;
     }
-    public static Path reelDir(Map<String, Object> reel) { return Layout.dir("reels").resolve(U.str(reel, Keys.FOLDER)); }
+    public static Path reelDir(Map<String, Object> reel) { return Layout.dir("reels").resolve(Util.str(reel, Keys.FOLDER)); }
     public static Path clipPath(Map<String, Object> reel, String cid) { return reelDir(reel).resolve("clips").resolve(cid + ".json"); }
     public static Path publishPath(Map<String, Object> reel, String p, String accountId) {
         return reelDir(reel).resolve("publish").resolve(p).resolve(accountId + ".json");
     }
 
     public static String reelSiteId(Map<String, Object> reel) {
-        String s = U.str(Records.project(reel), Keys.SITE);   // the site this video was made on (kept if the project's changed later)
+        String s = Util.str(Records.project(reel), Keys.SITE);   // the site this video was made on (kept if the project's changed later)
         return s.isEmpty() ? "unknown-site" : s;
     }
 
     /** Inbox = user-data/downloads/; a reel's originals = user-data/downloads/&lt;site&gt;/&lt;reel-folder&gt;/. */
     public static Path downloadsDir(Map<String, Object> reel) {
         Path inbox = ud().resolve("downloads");
-        return reel == null ? inbox : inbox.resolve(reelSiteId(reel)).resolve(U.str(reel, Keys.FOLDER));
+        return reel == null ? inbox : inbox.resolve(reelSiteId(reel)).resolve(Util.str(reel, Keys.FOLDER));
     }
 
     public static String udRel(Path p) { return ud().relativize(p.toAbsolutePath().normalize()).toString().replace('\\', '/'); }

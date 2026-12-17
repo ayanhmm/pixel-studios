@@ -4,9 +4,9 @@ import pixelstudios.addons.AddOns;
 import pixelstudios.addons.semantic.api.SemanticKeys;
 import pixelstudios.addons.semantic.service.Indexer;
 import pixelstudios.addons.semantic.web.IndexRoutes;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
-import pixelstudios.util.U;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -26,10 +26,10 @@ public final class SemanticSearchAddOn implements AddOns.Server, AddOns.Meaning 
 
     @Override public void start() { index.start(); }
 
-    @Override public Resp route(Req q) throws IOException { return routes.route(q); }
+    @Override public Response route(Request q) throws IOException { return routes.route(q); }
 
     /** The page learns whether searching by meaning is ready (Catalog's By meaning). */
-    @Override public Map<String, Object> config() { return Map.of(SemanticKeys.ADDON, U.obj(SemanticKeys.READY, index.ready())); }
+    @Override public Map<String, Object> config() { return Map.of(SemanticKeys.ADDON, Util.obj(SemanticKeys.READY, index.ready())); }
 
     @Override public boolean ready() { return index.ready(); }
 

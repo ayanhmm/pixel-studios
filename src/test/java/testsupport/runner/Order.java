@@ -29,7 +29,7 @@ public final class Order {
     /**
      * Groups that need the Mac itself (its own apps or files), with why. Off a Mac (the Linux CI on GitHub, 2026-12-15)
      * they are skipped and listed at the end, not failed. A group with only some Mac-only parts keeps running and asks
-     * Env.macOnly(...) around those parts instead. None needs it today.
+     * TestEnvironment.macOnly(...) around those parts instead. None needs it today.
      */
     public static final Map<String, String> MAC_ONLY = Map.of();
 }

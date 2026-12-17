@@ -6,8 +6,8 @@ import pixelstudios.addons.watermarks.service.Stamp;
 import pixelstudios.addons.watermarks.service.WatermarkFolderServiceImpl;
 import pixelstudios.addons.watermarks.service.WatermarkServiceImpl;
 import pixelstudios.addons.watermarks.web.WatermarkRoutes;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import pixelstudios.addons.AddOns;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -26,7 +26,7 @@ public final class WatermarksAddOn implements AddOns.Server, AddOns.Watermarks {
 
     public WatermarksAddOn() {}
 
-    @Override public Resp route(Req q) throws IOException { return routes.route(q); }
+    @Override public Response route(Request q) throws IOException { return routes.route(q); }
 
     @Override public String filter(List<Map<String, Object>> items, int[] wh, String in, String out, List<String> inputs, int next, List<Path> temp) throws IOException {
         return Stamp.filter(items, wh, in, out, inputs, next, temp);

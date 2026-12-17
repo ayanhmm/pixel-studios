@@ -1,6 +1,6 @@
 package pixelstudios.web.basics.layout;
 
-import testsupport.helpers.Env;
+import testsupport.helpers.TestEnvironment;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -104,7 +104,7 @@ public final class SharedState {
         List<String> out = new ArrayList<>();
         List<Sources.Source> all = new ArrayList<>(Sources.core());
         all.addAll(Sources.addOns());
-        for (Sources.Source s : all) out.addAll(of(s.path(), Files.readString(Env.ROOT.resolve(s.path()))));
+        for (Sources.Source s : all) out.addAll(of(s.path(), Files.readString(TestEnvironment.ROOT.resolve(s.path()))));
         return out;
     }
 }

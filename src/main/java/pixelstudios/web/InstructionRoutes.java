@@ -2,8 +2,8 @@ package pixelstudios.web;
 
 import pixelstudios.util.Keys;
 import pixelstudios.catalog.api.CardLibraryService;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import pixelstudios.instructions.api.InstructionService;
 import java.util.List;
 
@@ -23,7 +23,7 @@ public final class InstructionRoutes {
         InstructionRoutes.guideCards = guideCards;
     }
 
-    static Resp instructions(Req q) {
+    static Response instructions(Request q) {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("instructions")) return null;
         if (p.size() == 1 && q.method().equals("GET"))
@@ -31,14 +31,14 @@ public final class InstructionRoutes {
         return CardLibraryRoutes.route(q, "instructions", "topics", instructionCards);
     }
 
-    static Resp styles(Req q) {
+    static Response styles(Request q) {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("styles")) return null;
         if (p.size() == 1 && q.method().equals("GET")) return service.styles();
         return CardLibraryRoutes.route(q, "styles", "headers", styleCards);
     }
 
-    static Resp guides(Req q) {
+    static Response guides(Request q) {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("guides")) return null;
         if (p.size() == 1 && q.method().equals("GET")) return service.guides();

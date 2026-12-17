@@ -1,7 +1,7 @@
 package pixelstudios.catalog;
 
 import pixelstudios.store.StoreFiles;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -15,7 +15,7 @@ public final class SoundTriggersTest {
     private SoundTriggersTest() {}
 
     private static Map<String, Object> effect(String id, String name, Object... more) {
-        Map<String, Object> a = U.obj("id", id, "name", name, "kind", "effect", "tags", List.of("sfx", "synth", "claude generated"));
+        Map<String, Object> a = Util.obj("id", id, "name", name, "kind", "effect", "tags", List.of("sfx", "synth", "claude generated"));
         for (int i = 0; i + 1 < more.length; i += 2) a.put(String.valueOf(more[i]), more[i + 1]);
         return a;
     }
@@ -26,12 +26,12 @@ public final class SoundTriggersTest {
         SoundTriggers d = SoundTriggers.of(StoreFiles.readJson(Path.of("src/main/resources/configs/options/sound-triggers.json"), new LinkedHashMap<>()));
         // every concept has English and Hindi words (Devanagari and Roman) and a level between 1 and 20 %
         Map<String, Object> raw = StoreFiles.readJson(Path.of("src/main/resources/configs/options/sound-triggers.json"), new LinkedHashMap<>());
-        for (Object o : U.list(raw.get("concepts"))) {
-            Map<String, Object> c = U.map(o);
-            List<Object> hi = U.list(c.get("hi"));
-            check(!U.list(c.get("en")).isEmpty() && !U.list(c.get("match")).isEmpty(), "English words and match words", c.get("id"));
+        for (Object o : Util.list(raw.get("concepts"))) {
+            Map<String, Object> c = Util.map(o);
+            List<Object> hi = Util.list(c.get("hi"));
+            check(!Util.list(c.get("en")).isEmpty() && !Util.list(c.get("match")).isEmpty(), "English words and match words", c.get("id"));
             check(hi.stream().anyMatch(w -> String.valueOf(w).chars().anyMatch(ch -> ch >= 0x0900 && ch <= 0x097F)) && hi.stream().anyMatch(w -> String.valueOf(w).matches("[a-z ]+")), "Hindi in both scripts", c.get("id"));
-            check(U.num(c, "volume") >= 1 && U.num(c, "volume") <= 20, "a level for a word", c.get("id"));
+            check(Util.num(c, "volume") >= 1 && Util.num(c, "volume") <= 20, "a level for a word", c.get("id"));
         }
 
         // words compared: case, punctuation, nukta and chandrabindu don't matter
@@ -47,7 +47,7 @@ public final class SoundTriggersTest {
         check(!t.own() && t.words().contains("conch") && t.words().contains("शंख") && t.words().contains("shankh") && t.volume() == 15, t);
         check(d.triggersOf(effect("aud-2", "Temple bells (synth)")).words().contains("घंटी"), "bells named in the plural");
         check(d.triggersOf(effect("aud-x", "Singing bowl (synth)")).words().stream().noneMatch(w -> w.equals("arrow")), "bowl is not bow");
-        eq(d.triggersOf(U.obj("id", "aud-m", "name", "Conch song", "kind", "music")).words(), List.of());
+        eq(d.triggersOf(Util.obj("id", "aud-m", "name", "Conch song", "kind", "music")).words(), List.of());
         // its own words win
         SoundTriggers.Triggers own = d.triggersOf(effect("aud-3", "Gong (synth)", "triggers", List.of("victory bell")));
         check(own.own() && own.words().equals(List.of("victory bell")) && own.volume() == 13, own);
@@ -59,10 +59,10 @@ public final class SoundTriggersTest {
 
         // suggestions: at the word said, in order, with the word's time when known; hidden effects and music left out
         Map<String, Object> bell = effect("aud-2", "Temple bells (synth)"), drum = effect("aud-4", "War drum (synth)"), hidden = effect("aud-5", "Gong (synth)", "hidden", true);
-        Map<String, Object> music = U.obj("id", "aud-6", "name", "Bell song", "kind", "music");
-        List<Object> words = List.of(U.obj("word", "Then", "start", 0.2), U.obj("word", "Krishna", "start", 0.5), U.obj("word", "blew", "start", 0.9),
-                U.obj("word", "the", "start", 1.1), U.obj("word", "conch,", "start", 1.3), U.obj("word", "and", "start", 1.8), U.obj("word", "the", "start", 1.9),
-                U.obj("word", "bells", "start", 2.0), U.obj("word", "rang", "start", 2.4), U.obj("word", "ghadiyal", "start", 2.8));
+        Map<String, Object> music = Util.obj("id", "aud-6", "name", "Bell song", "kind", "music");
+        List<Object> words = List.of(Util.obj("word", "Then", "start", 0.2), Util.obj("word", "Krishna", "start", 0.5), Util.obj("word", "blew", "start", 0.9),
+                Util.obj("word", "the", "start", 1.1), Util.obj("word", "conch,", "start", 1.3), Util.obj("word", "and", "start", 1.8), Util.obj("word", "the", "start", 1.9),
+                Util.obj("word", "bells", "start", 2.0), Util.obj("word", "rang", "start", 2.4), Util.obj("word", "ghadiyal", "start", 2.8));
         List<Map<String, Object>> s = d.suggest(words, List.of(), List.of(bell, conch, drum, hidden, music));
         eq(s.stream().map(x -> x.get("n") + ":" + x.get("audio")).toList(), List.of("4:aud-1", "7:aud-2"));
         Map<String, Object> first = s.get(0);
@@ -75,8 +75,8 @@ public final class SoundTriggersTest {
         eq(d.suggest(said("mandir mein ghantiyan baji"), List.of(), List.of(bell)).stream().map(x -> x.get("when")).toList(), List.of("word:2"));
         eq(d.suggest(said("रथों की आवाज़"), List.of(), List.of(effect("aud-7", "Chariot wheels (synth)"))).size(), 1);
         // a sound already at that word isn't offered again (word:first and word:last count)
-        eq(d.suggest(said("conch at the start"), List.of(U.obj("audio", "aud-1", "when", "word:first")), List.of(conch)), List.of());
-        eq(d.suggest(said("a war drum"), List.of(U.obj("audio", "aud-4", "when", "word:last")), List.of(drum)).stream().map(x -> x.get("n")).toList(), List.of(1));
+        eq(d.suggest(said("conch at the start"), List.of(Util.obj("audio", "aud-1", "when", "word:first")), List.of(conch)), List.of());
+        eq(d.suggest(said("a war drum"), List.of(Util.obj("audio", "aud-4", "when", "word:last")), List.of(drum)).stream().map(x -> x.get("n")).toList(), List.of(1));
         // no time: none given; at most 3 at a word, 2 of one effect, 24 in all
         check(!d.suggest(said("conch"), List.of(), List.of(conch)).get(0).containsKey("at"), "no time when none was given");
         List<Map<String, Object>> many = new java.util.ArrayList<>();

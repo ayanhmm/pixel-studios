@@ -3,7 +3,7 @@ package pixelstudios.lipsync;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -29,10 +29,10 @@ public final class LipSyncTest {
 
     /** (owner's review) voice pieces sent back with their words' shapes are kept without them. */
     static void neverSaved() {
-        Map<String, Object> w = U.obj(Keys.WORD, "hi", Keys.START, 0.0, Keys.END, 0.4, Keys.MOUTH, List.of(U.obj(Keys.AT, 0.0, "shape", "C")));
-        List<Object> kept = pixelstudios.voices.VoiceMore.withoutMouths(List.of(U.obj(Keys.AUDIO, "a-1", Keys.WORDS, List.of(w))));
-        Map<String, Object> k = U.map(U.list(U.map(kept.get(0)).get(Keys.WORDS)).get(0));
-        check(!k.containsKey(Keys.MOUTH) && U.str(k, Keys.WORD).equals("hi") && w.containsKey(Keys.MOUTH), kept);
+        Map<String, Object> w = Util.obj(Keys.WORD, "hi", Keys.START, 0.0, Keys.END, 0.4, Keys.MOUTH, List.of(Util.obj(Keys.AT, 0.0, "shape", "C")));
+        List<Object> kept = pixelstudios.voices.VoiceMore.withoutMouths(List.of(Util.obj(Keys.AUDIO, "a-1", Keys.WORDS, List.of(w))));
+        Map<String, Object> k = Util.map(Util.list(Util.map(kept.get(0)).get(Keys.WORDS)).get(0));
+        check(!k.containsKey(Keys.MOUTH) && Util.str(k, Keys.WORD).equals("hi") && w.containsKey(Keys.MOUTH), kept);
     }
 
     private static List<String> s(String spaced) { return List.of(spaced.split(" ")); }
@@ -62,7 +62,7 @@ public final class LipSyncTest {
 
     static void shapes() {
         // lips together for M, wide open for AA; a vowel twice a consonant's time
-        eq(MouthShapes.word(s("M AA"), 0.3), List.of(U.obj(Keys.AT, 0.0, Keys.SHAPE, "A"), U.obj(Keys.AT, 0.1, Keys.SHAPE, "D")));
+        eq(MouthShapes.word(s("M AA"), 0.3), List.of(Util.obj(Keys.AT, 0.0, Keys.SHAPE, "A"), Util.obj(Keys.AT, 0.1, Keys.SHAPE, "D")));
         // a gliding vowel is two shapes; an H takes the shape after it
         eq(MouthShapes.word(s("HH AY"), 0.3).stream().map(c -> c.get(Keys.SHAPE)).toList(), List.of("D", "B"));
         eq(MouthShapes.word(s("Y UW"), 0.3).stream().map(c -> c.get(Keys.SHAPE)).toList(), List.of("B", "F"));
@@ -81,29 +81,29 @@ public final class LipSyncTest {
             List<Map<String, Object>> cues = MouthShapes.word(Phonemes.of(w, "hinglish"), 0.45);
             double t = -1;
             for (Map<String, Object> c : cues) {
-                check(MouthShapes.SHAPES.contains(U.str(c, Keys.SHAPE)) && U.num(c, Keys.AT) > t && U.num(c, Keys.AT) < 0.45, w, cues);
-                t = U.num(c, Keys.AT);
+                check(MouthShapes.SHAPES.contains(Util.str(c, Keys.SHAPE)) && Util.num(c, Keys.AT) > t && Util.num(c, Keys.AT) < 0.45, w, cues);
+                t = Util.num(c, Keys.AT);
             }
         }
         // words: the shapes added to a copy, the words given left as they were
-        List<Map<String, Object>> words = List.of(U.obj(Keys.WORD, "mama", Keys.START, 0.2, Keys.END, 0.6));
+        List<Map<String, Object>> words = List.of(Util.obj(Keys.WORD, "mama", Keys.START, 0.2, Keys.END, 0.6));
         List<Map<String, Object>> out = MouthShapes.words(words, "en", Map.of());
-        check(!words.get(0).containsKey(Keys.MOUTH) && U.list(out.get(0).get(Keys.MOUTH)).size() == 4, out);
+        check(!words.get(0).containsKey(Keys.MOUTH) && Util.list(out.get(0).get(Keys.MOUTH)).size() == 4, out);
     }
 
     static void cache() throws IOException {
         Path audio = Files.createDirectories(Config.ud().resolve("lipsync-test")).resolve("voice.wav");
         Files.write(audio, new byte[]{0});
-        List<Map<String, Object>> words = new ArrayList<>(List.of(U.obj(Keys.WORD, "hello", Keys.START, 0.1, Keys.END, 0.5), U.obj(Keys.WORD, "there", Keys.START, 0.6, Keys.END, 0.9)));
+        List<Map<String, Object>> words = new ArrayList<>(List.of(Util.obj(Keys.WORD, "hello", Keys.START, 0.1, Keys.END, 0.5), Util.obj(Keys.WORD, "there", Keys.START, 0.6, Keys.END, 0.9)));
         List<Map<String, Object>> a = MouthCache.words(audio, words, "en");
         Path kept = MouthCache.fileFor(audio);
         check(Files.isRegularFile(kept) && kept.getFileName().toString().equals("voice.wav.mouth.json"), kept);
         Map<String, Object> file = Json.parseObject(Files.readString(kept));
-        eq(U.list(file.get(Keys.WORDS)).size(), 2, file);
-        check(a.size() == 2 && !U.list(a.get(0).get(Keys.MOUTH)).isEmpty() && !words.get(0).containsKey(Keys.MOUTH), a);
+        eq(Util.list(file.get(Keys.WORDS)).size(), 2, file);
+        check(a.size() == 2 && !Util.list(a.get(0).get(Keys.MOUTH)).isEmpty() && !words.get(0).containsKey(Keys.MOUTH), a);
         // the same words again: the same shapes; words timed again: worked out afresh, and the file follows
         eq(MouthCache.words(audio, words, "en"), a);
-        words.set(1, U.obj(Keys.WORD, "there", Keys.START, 0.6, Keys.END, 1.4));
+        words.set(1, Util.obj(Keys.WORD, "there", Keys.START, 0.6, Keys.END, 1.4));
         List<Map<String, Object>> b = MouthCache.words(audio, words, "en");
         check(!Json.parseObject(Files.readString(kept)).get(Keys.SIG).equals(file.get(Keys.SIG)) && !b.get(1).equals(a.get(1)), b);
         // a broken file is only worked out again
@@ -140,14 +140,14 @@ public final class LipSyncTest {
         double len = e.soundLength(0.1, 1.0);
         check(Math.abs(len - 0.5) < 0.05, "the sound ends at 0.6 s, not at the word's end 1.0: ", len);
         eq(e.soundLength(1.0, 1.8), 0.0);
-        List<Map<String, Object>> words = List.of(U.obj(Keys.WORD, "hello", Keys.START, 0.1, Keys.END, 1.0), U.obj(Keys.WORD, "there", Keys.START, 1.1, Keys.END, 1.6));
+        List<Map<String, Object>> words = List.of(Util.obj(Keys.WORD, "hello", Keys.START, 0.1, Keys.END, 1.0), Util.obj(Keys.WORD, "there", Keys.START, 1.1, Keys.END, 1.6));
         List<Map<String, Object>> out = MouthCache.words(wav, words, "en");
-        double mouthLen = U.num(out.get(0), Keys.MOUTH_LEN);
+        double mouthLen = Util.num(out.get(0), Keys.MOUTH_LEN);
         check(Math.abs(mouthLen - len) < 1e-9, out.get(0));
-        for (Object c : U.list(out.get(0).get(Keys.MOUTH))) check(U.num(U.map(c), Keys.AT) < mouthLen, "a shape after the last sound", c);
-        check(U.list(out.get(0).get(Keys.MOUTH)).size() >= 2, out.get(0));   // the shapes are spread over the sound, none lost
-        eq(U.num(out.get(1), Keys.MOUTH_LEN), 0.0);
-        check(U.list(out.get(1).get(Keys.MOUTH)).isEmpty(), "a word said over silence keeps its mouth shut", out.get(1));
+        for (Object c : Util.list(out.get(0).get(Keys.MOUTH))) check(Util.num(Util.map(c), Keys.AT) < mouthLen, "a shape after the last sound", c);
+        check(Util.list(out.get(0).get(Keys.MOUTH)).size() >= 2, out.get(0));   // the shapes are spread over the sound, none lost
+        eq(Util.num(out.get(1), Keys.MOUTH_LEN), 0.0);
+        check(Util.list(out.get(1).get(Keys.MOUTH)).isEmpty(), "a word said over silence keeps its mouth shut", out.get(1));
         // the saved file keeps the length, and a second asking gives the same
         eq(MouthCache.words(wav, words, "en"), out);
         // no readable audio (not a WAV): the word's own end, no length

@@ -13,7 +13,7 @@ import pixelstudios.templates.TemplateLayerChecks;
 import pixelstudios.templates.TemplateNeeds;
 import pixelstudios.templates.Templates;
 import pixelstudios.voices.VoiceMore;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import pixelstudios.videos.Model;
 import pixelstudios.videos.VideoBuild;
 import java.util.List;
@@ -27,7 +27,7 @@ public final class ClipEditValidator {
     /** Its crop, watermark, trim and name: the 400 message, or null. */
     public static String fieldsError(Map<String, Object> body) {
         if (body.containsKey(Keys.CROP) && body.get(Keys.CROP) != null) {
-            String bad = Model.cropError(U.map(body.get(Keys.CROP)));
+            String bad = Model.cropError(Util.map(body.get(Keys.CROP)));
             if (bad != null) return "Crop: " + bad;
         }
         String badMark = Brand.error(body.get(Keys.BRAND));
@@ -35,7 +35,7 @@ public final class ClipEditValidator {
         String badEdit = VideoBuild.editError(body.get(Keys.EDIT));
         if (badEdit != null) return "Edit: " + badEdit;
         if (body.containsKey(Keys.NAME)) {   // its own name (double-click it on the video's page); empty = a "Clip <n>" name again (ClipNames), never changed by moving it
-            String nm = U.str(body, Keys.NAME).strip();
+            String nm = Util.str(body, Keys.NAME).strip();
             if (nm.length() > Scenes.MAX_NAME) return "Clip names are at most " + Scenes.MAX_NAME + " characters.";
         }
         return null;
@@ -45,7 +45,7 @@ public final class ClipEditValidator {
     public static String error(Map<String, Object> reel, Map<String, Object> clip, Map<String, Object> body) {
         if (body.containsKey(Keys.IMAGE_REFS)) {   // the story's characters and places in this clip
             if (!(body.get(Keys.IMAGE_REFS) instanceof List)) return "image_refs must be a list of ids (its characters, places and things).";
-            for (Object o : U.list(body.get(Keys.IMAGE_REFS))) if (Story.item(reel, String.valueOf(o)) == null) return "No character or place '" + o + "' in this video.";
+            for (Object o : Util.list(body.get(Keys.IMAGE_REFS))) if (Story.item(reel, String.valueOf(o)) == null) return "No character or place '" + o + "' in this video.";
         }
         if (body.containsKey(Keys.IMAGES)) {   // this scene's own pictures, from your images: {place, characters, things}
             String shared = CardNames.mapNames(reel, body.get(Keys.IMAGES));   // a card's name is read as its id (2026-12-15); a shared name is refused with the ids
@@ -59,8 +59,8 @@ public final class ClipEditValidator {
         }
         if (body.containsKey(Keys.VOICE_REMAKE) && body.get(Keys.VOICE_REMAKE) != null && !(body.get(Keys.VOICE_REMAKE) instanceof Boolean)) return "voice_remake is true or false";
         if (body.containsKey(Keys.VOICE_PICK)) {   // which of the project's voices speaks it: "" (the default), "same" (the scene before's), or a voice's id
-            String vp = U.str(body, Keys.VOICE_PICK);
-            if (!vp.isEmpty() && !vp.equals("same") && ProjectVoices.voicesFor(reel).stream().noneMatch(x -> U.str(x, Keys.ID).equals(vp)))
+            String vp = Util.str(body, Keys.VOICE_PICK);
+            if (!vp.isEmpty() && !vp.equals("same") && ProjectVoices.voicesFor(reel).stream().noneMatch(x -> Util.str(x, Keys.ID).equals(vp)))
                 return "voice_pick is \"\", \"same\" or one of the video's or project's voices";
         }
         String badScene = Scenes.sceneError(body);
@@ -69,9 +69,9 @@ public final class ClipEditValidator {
         if (badScene == null && body.get(Keys.ELEMENTS) instanceof List) {   // (2026-12-01) its own background elements: only the video's or project's ready ones
             int i = 0;
             Map<String, Object> video = Records.effective(Records.project(reel), reel);   // its template's own elements count too (a scene may change their settings)
-            String tid = body.containsKey(Keys.TEMPLATE) ? String.valueOf(TemplateNeeds.resolve(body.get(Keys.TEMPLATE))) : U.truthy(clip, Keys.TEMPLATE) ? U.str(clip, Keys.TEMPLATE) : U.str(video, Keys.TEMPLATE);
-            List<Map<String, Object>> tplEls = U.maps(U.map(Templates.rawTemplate(tid)).get(Keys.ELEMENTS));
-            for (Map<String, Object> e : U.maps(body.get(Keys.ELEMENTS))) { i++; if (!TemplateElements.ownElement(reel, e) && !TemplateElements.sameEl(tplEls, U.obj(Keys.ELEMENT, TemplateNeeds.resolveBlock(Templates.ELEMENT, e.get(Keys.ELEMENT)), Keys.IMAGE, U.str(e, Keys.IMAGE)))) { badScene = "elements: element " + i + " (" + U.str(e, Keys.ELEMENT) + ", " + (U.truthy(e, Keys.IMAGE) ? U.str(e, Keys.IMAGE) : "no picture") + ") isn't one of this video's or its project's ready elements (Components → Elements) or its template's: add it there first"; break; } }
+            String tid = body.containsKey(Keys.TEMPLATE) ? String.valueOf(TemplateNeeds.resolve(body.get(Keys.TEMPLATE))) : Util.truthy(clip, Keys.TEMPLATE) ? Util.str(clip, Keys.TEMPLATE) : Util.str(video, Keys.TEMPLATE);
+            List<Map<String, Object>> tplEls = Util.maps(Util.map(Templates.rawTemplate(tid)).get(Keys.ELEMENTS));
+            for (Map<String, Object> e : Util.maps(body.get(Keys.ELEMENTS))) { i++; if (!TemplateElements.ownElement(reel, e) && !TemplateElements.sameEl(tplEls, Util.obj(Keys.ELEMENT, TemplateNeeds.resolveBlock(Templates.ELEMENT, e.get(Keys.ELEMENT)), Keys.IMAGE, Util.str(e, Keys.IMAGE)))) { badScene = "elements: element " + i + " (" + Util.str(e, Keys.ELEMENT) + ", " + (Util.truthy(e, Keys.IMAGE) ? Util.str(e, Keys.IMAGE) : "no picture") + ") isn't one of this video's or its project's ready elements (Components → Elements) or its template's: add it there first"; break; } }
         }
         if (badScene != null) return "Scene: " + badScene;
         return null;

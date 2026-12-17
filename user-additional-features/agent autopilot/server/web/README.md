@@ -4,7 +4,7 @@ Matches a request's path and method and asks a service; takes the lock the work 
 
 ## Classes
 
-- `AutopilotRoutes`: `/api/autopilot/…`, under `ApData.LOCK` except when a provider is asked over the network.
+- `AutopilotRoutes`: `/api/autopilot/…`, under `AutopilotData.LOCK` except when a provider is asked over the network.
 - `AgentScriptRoutes`: `/api/agent-scripts…`, under `Store.LOCK`.
 
 ## Depends on

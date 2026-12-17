@@ -2,7 +2,7 @@ package pixelstudios.web.addons;
 
 import testsupport.helpers.Http;
 import testsupport.helpers.Media;
-import testsupport.helpers.Proc;
+import testsupport.helpers.Programs;
 import testsupport.helpers.Text;
 
 import java.nio.ByteBuffer;
@@ -76,7 +76,7 @@ public final class AudioChecks {
     /** The colour {r, g, b} at a share of a 1080x1920 frame, t seconds in. */
     public static int[] pixel(Path video, double t, double fx, double fy) {
         int w = 1080, h = 1920;
-        byte[] raw = Proc.run("ffmpeg", "-v", "error", "-ss", t, "-i", video, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-").stdoutBytes();
+        byte[] raw = Programs.run("ffmpeg", "-v", "error", "-ss", t, "-i", video, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-").stdoutBytes();
         int i = ((int) (fy * h) * w + (int) (fx * w)) * 3;
         check(raw.length >= i + 3, "no frame at", t, video);
         return new int[] {raw[i] & 255, raw[i + 1] & 255, raw[i + 2] & 255};
@@ -84,7 +84,7 @@ public final class AudioChecks {
 
     /** The mean or max loudness (dB) of a stretch of a file's sound; silent when ffmpeg says nothing. */
     public static double loudness(Path file, String which, double from, double seconds, double silent) {
-        String err = Proc.run("ffmpeg", "-v", "info", "-ss", from, "-t", seconds, "-i", file, "-af", "volumedetect", "-f", "null", "-").stderr();
+        String err = Programs.run("ffmpeg", "-v", "info", "-ss", from, "-t", seconds, "-i", file, "-af", "volumedetect", "-f", "null", "-").stderr();
         Matcher m = Text.search(which + "_volume: (-?[\\d.]+|-inf) dB", err);
         return m == null || m.group(1).equals("-inf") ? silent : Double.parseDouble(m.group(1));
     }

@@ -2,7 +2,7 @@ package addontests.voicestudio.unit;
 
 import pixelstudios.addons.voicestudio.dao.StudioFiles;
 import pixelstudios.addons.voicestudio.dao.VoicePresetDao;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -25,7 +25,7 @@ public final class VoiceStudioDaoTest {
             Path piece = StudioFiles.newPiece();
             Files.write(piece, new byte[] {1});
             String id = piece.getFileName().toString().replace(".wav", "");
-            eq(StudioFiles.pieceFile(U.obj("piece", id)).toString(), piece.toString());
+            eq(StudioFiles.pieceFile(Util.obj("piece", id)).toString(), piece.toString());
             refused("../etc", "No such piece: ../etc");
             refused("piece-000000000000", "A take is gone (the studio keeps them a day): record it again.");
             StudioFiles.clearOld();
@@ -34,7 +34,7 @@ public final class VoiceStudioDaoTest {
             Files.delete(render);
 
             eq((long) VoicePresetDao.list().size(), 0L);
-            VoicePresetDao.write(List.of(U.obj("id", "vv-unit", "name", "Unit")));
+            VoicePresetDao.write(List.of(Util.obj("id", "vv-unit", "name", "Unit")));
             eq(VoicePresetDao.list().get(0).get("name"), "Unit");
             VoicePresetDao.write(List.of());
         } catch (IOException e) {
@@ -43,7 +43,7 @@ public final class VoiceStudioDaoTest {
     }
 
     private static void refused(String id, String why) {
-        try { StudioFiles.pieceFile(U.obj("piece", id)); } catch (IllegalArgumentException e) { eq(e.getMessage(), why); return; }
+        try { StudioFiles.pieceFile(Util.obj("piece", id)); } catch (IllegalArgumentException e) { eq(e.getMessage(), why); return; }
         throw fail("accepted", id);
     }
 }

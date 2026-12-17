@@ -1,9 +1,9 @@
 package pixelstudios.web.publishing;
 
 import testsupport.helpers.Api;
-import testsupport.helpers.Ctx;
+import testsupport.helpers.TestContext;
 import testsupport.helpers.Http;
-import testsupport.helpers.J;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.Text;
 import testsupport.helpers.standins.Mock;
 
@@ -22,25 +22,25 @@ final class ExpiryTests {
     private ExpiryTests() {}
 
     /** Expired or revoked sign-ins are noticed per account, block uploads with a clear message, and clear on reconnecting. */
-    static void expiry(Ctx ctx) {
-        String vr = Pub.verticalReel(ctx);
+    static void expiry(TestContext ctx) {
+        String vr = PublishingHelp.verticalReel(ctx);
         String ig = Api.igAccount("Expiry test", "777").str("id");
         Api.link("cinematic-nature", List.of(ig), null);
-        J c = account("instagram", ig);
+        JsonValue c = account("instagram", ig);
         check(c.get("problem").isNull() && c.truthy("token_saved") && c.get("token_age_days").is(0) && c.get("expires_soon").isFalse(), c);
         Mock.flag("ig_expired", true);
-        J r = ok("/api/connections/check");
+        JsonValue r = ok("/api/connections/check");
         eq(r.get("result").get(ig), "expired", r);
-        J p = account("instagram", ig).get("problem");
+        JsonValue p = account("instagram", ig).get("problem");
         check(p.get("kind").is("expired") && p.str("message").contains("sign-in") && p.str("detail").contains("190"), p);
         Http.Res d = Http.call("POST", "/api/reels/" + vr + "/publish/instagram/" + ig + "/upload");
         check(d.status() == 409 && d.error().contains("needs reconnecting"), d);
         Mock.flag("ig_expired", false);
-        ok("/api/accounts/instagram/" + ig, J.obj("access_token", "IGTOKEN"));   // pasting a token again clears it
+        ok("/api/accounts/instagram/" + ig, JsonValue.obj("access_token", "IGTOKEN"));   // pasting a token again clears it
         check(account("instagram", ig).get("problem").isNull());
         ok("/api/reels/" + vr + "/publish/instagram/" + ig + "/upload");
         Mock.flag("ig_expired", true);
-        J x = Api.posted(vr, "instagram", ig, 30);
+        JsonValue x = Api.posted(vr, "instagram", ig, 30);
         Mock.flag("ig_expired", false);
         if (x.get("state").is("failed")) {
             check(x.str("error").contains("sign-in expired") && account("instagram", ig).truthy("problem"), x);
@@ -48,8 +48,8 @@ final class ExpiryTests {
             check(account("instagram", ig).get("problem").isNull());
         }
         Path f = ctx.data.resolve("accounts/instagram/" + ig + ".json");
-        J data = Text.json(f);
-        String old = Pub.iso(OffsetDateTime.now().minusDays(55));
+        JsonValue data = Text.json(f);
+        String old = PublishingHelp.iso(OffsetDateTime.now().minusDays(55));
         Text.write(f, data.with("token_saved", old).toString());
         c = account("instagram", ig);
         check(c.get("expires_soon").isTrue() && c.get("token_age_days").is(55), c);
@@ -60,7 +60,7 @@ final class ExpiryTests {
             yt = ctx.str("yt_main") != null ? ctx.str("yt_main") : state().get("accounts").get("youtube").find(a -> a.truthy("connected")).str("id");
         if (yt == null) {
             Api.ytSignin();
-            yt = Pub.channel("Test Channel");
+            yt = PublishingHelp.channel("Test Channel");
         }
         Api.link("cinematic-nature", null, List.of(yt));
         ok("/api/reels/" + vr + "/publish/youtube/" + yt + "/forget");

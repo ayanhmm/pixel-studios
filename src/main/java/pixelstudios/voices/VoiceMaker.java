@@ -4,7 +4,7 @@ import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.util.Probe;
 import pixelstudios.store.Records;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import pixelstudios.addons.AddOns;
 import pixelstudios.ai.ModelRole;
 import pixelstudios.ai.Models;
@@ -16,7 +16,7 @@ import pixelstudios.store.Store;
 import pixelstudios.store.StoreChanges;
 import pixelstudios.store.StoreSaves;
 import pixelstudios.util.Json;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
@@ -39,7 +39,7 @@ public final class VoiceMaker {
         VoiceTiming.ffmpeg(List.of("-i", in.toString(), "-af", String.join(",", af), "-ac", "1", "-ar", String.valueOf(Voice.SR), "-c:a", "pcm_s16le", out.toString()));
     }
 
-    public static Resp make(String rid, String cid, Map<String, Object> body) {
+    public static Response make(String rid, String cid, Map<String, Object> body) {
         body = new LinkedHashMap<>(body == null ? Map.of() : body);   // the scene's project voice is added to it below
         Map<String, Object> reel, clip, project;
         boolean expressive;
@@ -50,26 +50,26 @@ public final class VoiceMaker {
         synchronized (Store.LOCK) {
             reel = Store.REELS.get(rid);
             clip = reel == null ? null : Records.findClip(reel, cid);
-            if (clip == null) return Resp.err(404, "Clip not found");
+            if (clip == null) return Response.err(404, "Clip not found");
             project = Records.project(reel);
-            timingPick = U.str(Store.PROJECTS.getOrDefault(U.str(reel, Keys.PROJECT), U.obj()), Keys.TIMING_MODEL);   // the project's word-timing model (2026-12-02)
+            timingPick = Util.str(Store.PROJECTS.getOrDefault(Util.str(reel, Keys.PROJECT), Util.obj()), Keys.TIMING_MODEL);   // the project's word-timing model (2026-12-02)
             Map<String, Object> eff = Records.effective(project, reel);
             Map<String, Object> pv = ProjectVoices.voiceOf(reel, clip);   // the scene's voice (a project voice), if the project has named voices
             if (pv != null) {
-                if (!U.truthy(body, Keys.MODEL) && U.truthy(pv, Keys.MODEL)) body.put(Keys.MODEL, U.str(pv, Keys.MODEL));
-                if (!U.truthy(body, Keys.VOICE) && U.truthy(pv, Keys.VOICE)) body.put(Keys.VOICE, U.str(pv, Keys.VOICE));
-                if (!U.truthy(body, Keys.STYLE) && U.truthy(pv, Keys.STYLE)) body.put(Keys.STYLE, U.str(pv, Keys.STYLE));
-                if (!U.truthy(body, Keys.LANGUAGE) && U.truthy(pv, Keys.LANGUAGE)) body.put(Keys.LANGUAGE, U.str(pv, Keys.LANGUAGE));
+                if (!Util.truthy(body, Keys.MODEL) && Util.truthy(pv, Keys.MODEL)) body.put(Keys.MODEL, Util.str(pv, Keys.MODEL));
+                if (!Util.truthy(body, Keys.VOICE) && Util.truthy(pv, Keys.VOICE)) body.put(Keys.VOICE, Util.str(pv, Keys.VOICE));
+                if (!Util.truthy(body, Keys.STYLE) && Util.truthy(pv, Keys.STYLE)) body.put(Keys.STYLE, Util.str(pv, Keys.STYLE));
+                if (!Util.truthy(body, Keys.LANGUAGE) && Util.truthy(pv, Keys.LANGUAGE)) body.put(Keys.LANGUAGE, Util.str(pv, Keys.LANGUAGE));
                 if (pv.get(Keys.SPEED) instanceof Number n && !body.containsKey(Keys.SPEED_X)) body.put(Keys.SPEED_X, n.doubleValue());
-                body.put(Keys._VOICE_NAME, U.str(pv, Keys.NAME));
-                if (pv.get(Keys.EFFECTS) instanceof Map<?, ?> fx && VoiceEffects.any(U.map(fx))) effects = new LinkedHashMap<>(U.map(fx));
+                body.put(Keys._VOICE_NAME, Util.str(pv, Keys.NAME));
+                if (pv.get(Keys.EFFECTS) instanceof Map<?, ?> fx && VoiceEffects.any(Util.map(fx))) effects = new LinkedHashMap<>(Util.map(fx));
             }
-            String style = Voice.STYLES.contains(U.str(body, Keys.STYLE)) ? U.str(body, Keys.STYLE) : U.str(eff, Keys.VOICE_STYLE);
+            String style = Voice.STYLES.contains(Util.str(body, Keys.STYLE)) ? Util.str(body, Keys.STYLE) : Util.str(eff, Keys.VOICE_STYLE);
             expressive = style.equals("expressive");
-            lang = U.truthy(body, Keys.LANGUAGE) ? U.str(body, Keys.LANGUAGE) : U.str(eff, Keys.LANGUAGE).isBlank() ? "hinglish" : U.str(eff, Keys.LANGUAGE);
-            voice = U.truthy(body, Keys.VOICE) ? U.str(body, Keys.VOICE) : U.str(eff, Keys.VOICE);
-            title = U.str(reel, Keys.TITLE);
-            List<Map<String, Object>> cs = U.maps(reel.get(Keys.CLIPS));
+            lang = Util.truthy(body, Keys.LANGUAGE) ? Util.str(body, Keys.LANGUAGE) : Util.str(eff, Keys.LANGUAGE).isBlank() ? "hinglish" : Util.str(eff, Keys.LANGUAGE);
+            voice = Util.truthy(body, Keys.VOICE) ? Util.str(body, Keys.VOICE) : Util.str(eff, Keys.VOICE);
+            title = Util.str(reel, Keys.TITLE);
+            List<Map<String, Object>> cs = Util.maps(reel.get(Keys.CLIPS));
             int at = 0;
             for (int i = 0; i < cs.size(); i++) if (cs.get(i) == clip) at = i + 1;
             index = at;
@@ -78,13 +78,13 @@ public final class VoiceMaker {
             pcs = VoiceLines.pieces(clip, project, expressive);
             saidThen = VoiceRetime.said(clip);
         }
-        if (pcs.isEmpty()) return Resp.err(400, "This scene has no narration to speak.");
-        Map<String, Object> e = ProjectVoices.modelFor(reel, U.str(body, Keys.MODEL));
-        if (e == null && !Models.installed()) return Resp.err(404, Models.NO_MODELS);   // (2026-12-13) voices are spoken by a model on this Mac: the locally hosted models add-on isn't there
-        if (e == null) return Resp.err(400, "No voice model to speak it: add one in Connections → Audio → Locally hosted (goonj, Kokoro…), or choose another.");
-        if (voice.isBlank() && !U.list(e.get(Keys.VOICES)).isEmpty()) voice = String.valueOf(U.list(e.get(Keys.VOICES)).get(0));
-        String bad = Models.ensure(U.str(e, Keys.ID));
-        if (bad != null) return Resp.err(502, bad);
+        if (pcs.isEmpty()) return Response.err(400, "This scene has no narration to speak.");
+        Map<String, Object> e = ProjectVoices.modelFor(reel, Util.str(body, Keys.MODEL));
+        if (e == null && !Models.installed()) return Response.err(404, Models.NO_MODELS);   // (2026-12-13) voices are spoken by a model on this Mac: the locally hosted models add-on isn't there
+        if (e == null) return Response.err(400, "No voice model to speak it: add one in Connections → Audio → Locally hosted (goonj, Kokoro…), or choose another.");
+        if (voice.isBlank() && !Util.list(e.get(Keys.VOICES)).isEmpty()) voice = String.valueOf(Util.list(e.get(Keys.VOICES)).get(0));
+        String bad = Models.ensure(Util.str(e, Keys.ID));
+        if (bad != null) return Response.err(502, bad);
         Path work = null;
         try {
             work = Files.createTempDirectory("pixel-voice-");
@@ -94,10 +94,10 @@ public final class VoiceMaker {
             double at = 0;
             for (VoiceLines.Piece pc : pcs) {
                 double sx = body.get(Keys.SPEED_X) instanceof Number nx ? nx.doubleValue() : 1;   // the project voice's own speed
-                byte[] req = Json.write(U.obj(Keys.TEXT, pc.text(), Keys.LANGUAGE, lang, Keys.VOICE, voice, Keys.SPEED, U.round3(pc.speed() * sx))).getBytes(StandardCharsets.UTF_8);
+                byte[] req = Json.write(Util.obj(Keys.TEXT, pc.text(), Keys.LANGUAGE, lang, Keys.VOICE, voice, Keys.SPEED, Util.round3(pc.speed() * sx))).getBytes(StandardCharsets.UTF_8);
                 HttpResponse<byte[]> r = VoiceTiming.post(e, ModelRole.VOICE, req, "application/json", Map.of());
-                Models.used(U.str(e, Keys.ID));
-                if (r.statusCode() != 200) return Resp.err(502, U.str(e, Keys.NAME) + " couldn't speak “" + VoiceLines.cut(pc.text(), 60) + "”: it answered " + r.statusCode() + ".");
+                Models.used(Util.str(e, Keys.ID));
+                if (r.statusCode() != 200) return Response.err(502, Util.str(e, Keys.NAME) + " couldn't speak “" + VoiceLines.cut(pc.text(), 60) + "”: it answered " + r.statusCode() + ".");
                 Path raw = work.resolve("raw-" + n + ".audio"), shaped = work.resolve("p-" + n + ".wav");
                 Files.write(raw, r.body());
                 shape(raw, shaped, pc);
@@ -116,7 +116,7 @@ public final class VoiceMaker {
             Files.writeString(listFile, list.toString());
             VoiceTiming.ffmpeg(List.of("-f", "concat", "-safe", "0", "-i", listFile.toString(), "-c:a", "pcm_s16le", joined.toString()));
             double dur = Probe.duration(joined);
-            if (dur <= 0) return Resp.err(502, "The joined voice couldn't be read.");
+            if (dur <= 0) return Response.err(502, "The joined voice couldn't be read.");
             AddOns.VoiceEffects studio = AddOns.as("voice-studio", AddOns.VoiceEffects.class);
             boolean fxSkipped = effects != null && studio == null;   // (2026-12-03) the voice studio isn't installed: kept on the card, not applied
             if (effects != null && studio != null) {   // its voice card's effects (cleaned, pitched, tuned…), before its words are timed
@@ -127,32 +127,32 @@ public final class VoiceMaker {
             // word timings from Connections' word-timing model, when there is one (the scene's mouth and captions follow them)
             List<Object> words = null;
             Map<String, Object> tm = VoiceTiming.timingModel(timingPick);
-            if (tm != null && Models.ensure(U.str(tm, Keys.ID)) == null) {
+            if (tm != null && Models.ensure(Util.str(tm, Keys.ID)) == null) {
                 HttpResponse<byte[]> r = VoiceTiming.post(tm, ModelRole.TIMING, Files.readAllBytes(joined), "audio/wav", Map.of("X-Language", lang));
-                Models.used(U.str(tm, Keys.ID));
-                if (r.statusCode() == 200) words = VoiceTiming.align(pcs, spans, U.list(U.map(Json.parse(new String(r.body(), StandardCharsets.UTF_8))).get(Keys.WORDS)));
+                Models.used(Util.str(tm, Keys.ID));
+                if (r.statusCode() == 200) words = VoiceTiming.align(pcs, spans, Util.list(Util.map(Json.parse(new String(r.body(), StandardCharsets.UTF_8))).get(Keys.WORDS)));
             }
             synchronized (Store.LOCK) {
                 clip = Store.sceneNow(rid, cid);   // (2026-12-02) as it is now; gone: nothing is saved
-                if (clip == null) return Resp.err(409, "The scene was deleted while its voice was being made, so nothing was saved.");
+                if (clip == null) return Response.err(409, "The scene was deleted while its voice was being made, so nothing was saved.");
                 reel = Store.REELS.get(rid);
-                Map<String, Object> old = U.map(clip.get(Keys.VOICE));
-                Map<String, Object> was = Store.AUDIO.get(U.str(old, Keys.AUDIO));
+                Map<String, Object> old = Util.map(clip.get(Keys.VOICE));
+                Map<String, Object> was = Store.AUDIO.get(Util.str(old, Keys.AUDIO));
                 if (was != null) {   // made again: the old one goes to Recently deleted
-                    Store.removeAudio(U.str(was, Keys.ID));
-                    Bin.put(Keys.AUDIO, U.str(was, Keys.NAME), java.util.Arrays.asList(Bin.ud(U.str(was, Keys.FILE)), pixelstudios.lipsync.MouthCache.fileFor(Bin.ud(U.str(was, Keys.FILE))), Library.audioDir().resolve(U.str(was, Keys.ID) + ".json")), U.obj(Keys.ID, U.str(was, Keys.ID)));
-                    StoreChanges.touch(Library.audioDir().resolve(U.str(was, Keys.ID) + ".json"));
+                    Store.removeAudio(Util.str(was, Keys.ID));
+                    Bin.put(Keys.AUDIO, Util.str(was, Keys.NAME), java.util.Arrays.asList(Bin.ud(Util.str(was, Keys.FILE)), pixelstudios.lipsync.MouthCache.fileFor(Bin.ud(Util.str(was, Keys.FILE))), Library.audioDir().resolve(Util.str(was, Keys.ID) + ".json")), Util.obj(Keys.ID, Util.str(was, Keys.ID)));
+                    StoreChanges.touch(Library.audioDir().resolve(Util.str(was, Keys.ID) + ".json"));
                 }
                 String name = VoiceLines.cut(title, 50) + " · scene " + index + " voice";
                 Path dst = MediaStore.freeFile(Library.audioDir().resolve("files"), name, ".wav");
                 Files.move(joined, dst);
-                Map<String, Object> a = U.obj(Keys.ID, U.newId("aud"), Keys.NAME, name, Keys.KIND, "voice", Keys.FILE, UserData.relative(dst), Keys.DURATION, dur,
-                        Keys.CREATED, U.stamp(), Keys.NOTE, (expressive ? "Expressive voice" : "Voice") + " made by " + U.str(e, Keys.NAME) + (voice.isBlank() ? "" : " (" + voice + ")"),
+                Map<String, Object> a = Util.obj(Keys.ID, Util.newId("aud"), Keys.NAME, name, Keys.KIND, "voice", Keys.FILE, UserData.relative(dst), Keys.DURATION, dur,
+                        Keys.CREATED, Util.stamp(), Keys.NOTE, (expressive ? "Expressive voice" : "Voice") + " made by " + Util.str(e, Keys.NAME) + (voice.isBlank() ? "" : " (" + voice + ")"),
                         Keys.REEL, rid, Keys.CLIP, cid, Keys.SCENE, (long) index, Keys.TAGS, new ArrayList<Object>(List.of("generated voice")));
-                Store.putAudio(U.str(a, Keys.ID), a);
+                Store.putAudio(Util.str(a, Keys.ID), a);
                 MediaStore.saveAudio(a);
-                Map<String, Object> v = U.obj(Keys.AUDIO, U.str(a, Keys.ID), Keys.FILE, UserData.relative(dst), Keys.DURATION, dur, Keys.STYLE, expressive ? "expressive" : "plain",
-                        Keys.MODEL, U.str(e, Keys.ID), Keys.VOICE, voice, Keys.LANGUAGE, lang, Keys.LINES, (long) pcs.size(), Keys.MADE, U.stamp(), Keys.VOICE_NAME, U.str(body, Keys._VOICE_NAME));
+                Map<String, Object> v = Util.obj(Keys.AUDIO, Util.str(a, Keys.ID), Keys.FILE, UserData.relative(dst), Keys.DURATION, dur, Keys.STYLE, expressive ? "expressive" : "plain",
+                        Keys.MODEL, Util.str(e, Keys.ID), Keys.VOICE, voice, Keys.LANGUAGE, lang, Keys.LINES, (long) pcs.size(), Keys.MADE, Util.stamp(), Keys.VOICE_NAME, Util.str(body, Keys._VOICE_NAME));
                 if (words != null && !words.isEmpty()) v.put(Keys.WORDS, words);
                 v.put(Keys.SAID, saidThen);   // what it said, so Compile can tell when the scene's words changed since
                 if (effects != null && !fxSkipped) v.put(Keys.EFFECTS, effects);   // the card's studio effects it was made with
@@ -161,23 +161,23 @@ public final class VoiceMaker {
                 // (2026-12-01) made again: its Needs remake is done, unless the words changed while it was being made
                 if (saidThen.equals(VoiceRetime.said(clip))) clip.remove(Keys.VOICE_REMAKE); else clip.put(Keys.VOICE_REMAKE, true);
                 // the scene lasts as long as its voice (plus a short breath), unless the owner set its length by hand
-                if (!clip.containsKey(Keys.LENGTH) || U.truthy(clip, Keys.LENGTH_AUTO)) {
+                if (!clip.containsKey(Keys.LENGTH) || Util.truthy(clip, Keys.LENGTH_AUTO)) {
                     // (code review 2026-12-08 #3) its voice pieces after it count too (the same as dur + 0.8 when it has none)
-                    clip.put(Keys.LENGTH, Math.round((U.maps(clip.get(Keys.VOICE_MORE)).isEmpty() ? dur + 0.8 : VoiceMore.chainEnd(clip) + 0.65) * 10) / 10.0);
+                    clip.put(Keys.LENGTH, Math.round((Util.maps(clip.get(Keys.VOICE_MORE)).isEmpty() ? dur + 0.8 : VoiceMore.chainEnd(clip) + 0.65) * 10) / 10.0);
                     clip.put(Keys.LENGTH_AUTO, true);
                 }
                 // (2026-12-02) the built video has the old voice mixed in: it's out of date until Compile builds it again
                 // (owner heard Meera in a built video after making a scene's voice again with another voice)
-                if (U.truthy(reel, Keys.FINAL)) reel.put(Keys.FINAL_STALE, true);
+                if (Util.truthy(reel, Keys.FINAL)) reel.put(Keys.FINAL_STALE, true);
                 StoreSaves.saveClip(reel, clip);   // (2026-12-01) the scene's own file too: saved only in the video's, its new voice was lost at a restart
                 StoreSaves.saveReel(reel);
-                return Resp.ok(VoicesNeeds.clips().clipOut(reel, clip));
+                return Response.ok(VoicesNeeds.clips().clipOut(reel, clip));
             }
         } catch (IOException ex) {
-            return Resp.err(502, "Making the voice didn't work: " + ex.getMessage());
+            return Response.err(502, "Making the voice didn't work: " + ex.getMessage());
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            return Resp.err(500, "Interrupted");
+            return Response.err(500, "Interrupted");
         } finally {
             if (work != null) try (var s = Files.walk(work)) { s.sorted(java.util.Comparator.reverseOrder()).forEach(f -> { try { Files.deleteIfExists(f); } catch (IOException ignored) { /* temp */ } }); }
             catch (IOException ignored) { /* temp folder */ }

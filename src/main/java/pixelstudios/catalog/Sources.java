@@ -2,7 +2,7 @@ package pixelstudios.catalog;
 
 import pixelstudios.catalog.api.CatalogKeys;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -44,7 +44,7 @@ public final class Sources {
     public static List<String> of(Map<String, Object> item) {
         List<String> out = new ArrayList<>();
         Object list = item == null ? null : item.get(CatalogKeys.SOURCES);
-        for (Object o : list != null ? U.list(list) : List.of((Object) U.str(item, Keys.SOURCE))) {
+        for (Object o : list != null ? Util.list(list) : List.of((Object) Util.str(item, Keys.SOURCE))) {
             String c = canonical(String.valueOf(o));
             if (!c.isEmpty() && !out.contains(c)) out.add(c);
         }
@@ -55,7 +55,7 @@ public final class Sources {
     public static List<Object> parse(Object v) {
         List<Object> out = new ArrayList<>();
         if (v == null) return out;
-        for (Object o : v instanceof String s ? List.of((Object[]) s.split(",")) : U.list(v)) {
+        for (Object o : v instanceof String s ? List.of((Object[]) s.split(",")) : Util.list(v)) {
             String c = canonical(String.valueOf(o));
             if (c.isEmpty() || out.contains(c)) continue;
             if (c.length() > MAX_LEN || out.size() >= MAX) return null;
@@ -79,12 +79,12 @@ public final class Sources {
             if (s == null || s.isEmpty()) e.put(CatalogKeys.SOURCES, List.of());
             else {
                 e.put(CatalogKeys.SOURCES, s);
-                if (U.str(e, Keys.SOURCE).isBlank() || !s.contains(canonical(U.str(e, Keys.SOURCE)))) e.put(Keys.SOURCE, String.valueOf(s.get(0)));
+                if (Util.str(e, Keys.SOURCE).isBlank() || !s.contains(canonical(Util.str(e, Keys.SOURCE)))) e.put(Keys.SOURCE, String.valueOf(s.get(0)));
             }
-        } else if (body.containsKey(Keys.SOURCE) && !U.str(body, Keys.SOURCE).isBlank() && e.get(CatalogKeys.SOURCES) != null) {
+        } else if (body.containsKey(Keys.SOURCE) && !Util.str(body, Keys.SOURCE).isBlank() && e.get(CatalogKeys.SOURCES) != null) {
             // an older page changed the one source: it becomes the main (first) source tag
-            List<Object> s = new ArrayList<>(U.list(e.get(CatalogKeys.SOURCES)));
-            String c = canonical(U.str(body, Keys.SOURCE));
+            List<Object> s = new ArrayList<>(Util.list(e.get(CatalogKeys.SOURCES)));
+            String c = canonical(Util.str(body, Keys.SOURCE));
             if (s.isEmpty()) s.add(c); else s.set(0, c);
             List<Object> kept = parse(new ArrayList<>(new java.util.LinkedHashSet<>(s)));
             if (kept != null) e.put(CatalogKeys.SOURCES, kept);

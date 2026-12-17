@@ -1,15 +1,15 @@
 package pixelstudios.instructions.api;
 
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 
 /** The lists of User's instructions, as the page and agents read them. */
 public interface InstructionService {
     /** Global Instructions: all of them (project ""), or one project's own. */
-    Resp instructions(String project);
+    Response instructions(String project);
 
     /** The Creation styles. */
-    Resp styles();
+    Response styles();
 
     /** The Guides. */
-    Resp guides();
+    Response guides();
 }

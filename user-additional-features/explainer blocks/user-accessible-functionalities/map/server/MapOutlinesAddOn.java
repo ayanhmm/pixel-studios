@@ -3,8 +3,8 @@ package pixelstudios.addons.explainerblocks.map;
 import pixelstudios.addons.AddOns;
 import pixelstudios.addons.explainerblocks.map.service.MapOutlines;
 import pixelstudios.addons.explainerblocks.map.web.MapRoutes;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Map;
@@ -19,5 +19,5 @@ public final class MapOutlinesAddOn implements AddOns.Server {
 
     @Override public Map<String, Path> served() { return Map.of(".geojson", MapOutlines.dir()); }
 
-    @Override public Resp route(Req q) throws IOException { return MapRoutes.route(q); }
+    @Override public Response route(Request q) throws IOException { return MapRoutes.route(q); }
 }

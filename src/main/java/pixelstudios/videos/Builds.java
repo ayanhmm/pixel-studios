@@ -3,10 +3,10 @@ package pixelstudios.videos;
 import pixelstudios.util.Keys;
 import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.store.dao.VideoDao;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import pixelstudios.store.Store;
 import pixelstudios.config.Config;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -70,32 +70,32 @@ public final class Builds {
     /** Why this video can't be built now, or null (a scene still being made; no ready scene). */
     static String check(Map<String, Object> reel) {
         List<String> busy = new ArrayList<>();
-        List<Map<String, Object>> clips = U.maps(reel.get(Keys.CLIPS));
+        List<Map<String, Object>> clips = Util.maps(reel.get(Keys.CLIPS));
         int ready = 0;
         for (int i = 0; i < clips.size(); i++) {
             Map<String, Object> c = clips.get(i);
-            if (U.truthy(U.map(c.get(Keys.EDIT)), Keys.SKIP)) continue;
-            if (U.truthy(c, VideoKeys.RENDERING)) busy.add("scene " + (i + 1) + " (being rendered)");
-            else if (U.str(c, Keys.STATUS).equals("processing")) busy.add("scene " + (i + 1) + " (its video is being read)");
-            else if (U.str(c, Keys.STATUS).equals("ready") && U.truthy(c, Keys.ORIGINAL)) ready++;
+            if (Util.truthy(Util.map(c.get(Keys.EDIT)), Keys.SKIP)) continue;
+            if (Util.truthy(c, VideoKeys.RENDERING)) busy.add("scene " + (i + 1) + " (being rendered)");
+            else if (Util.str(c, Keys.STATUS).equals("processing")) busy.add("scene " + (i + 1) + " (its video is being read)");
+            else if (Util.str(c, Keys.STATUS).equals("ready") && Util.truthy(c, Keys.ORIGINAL)) ready++;
         }
         if (!busy.isEmpty()) return "Not built: " + String.join(", ", busy) + " isn't ready yet, so it would be left out. Build again in a moment.";
         if (ready == 0) return "No ready clips to build (or every clip is left out).";
         // (2026-12-01) a scene whose voice recording is gone (in Recently deleted, or its file missing) would be built silent
         List<String> mute = new ArrayList<>(), mutePieces = new ArrayList<>();
         for (int i = 0; i < clips.size(); i++) {
-            Map<String, Object> c = clips.get(i), v = U.map(c.get(Keys.VOICE));
-            if (v.isEmpty() || U.truthy(U.map(c.get(Keys.EDIT)), Keys.SKIP) || !U.str(c, Keys.STATUS).equals("ready")) continue;
-            Map<String, Object> a = Store.AUDIO.get(U.str(v, Keys.AUDIO));
+            Map<String, Object> c = clips.get(i), v = Util.map(c.get(Keys.VOICE));
+            if (v.isEmpty() || Util.truthy(Util.map(c.get(Keys.EDIT)), Keys.SKIP) || !Util.str(c, Keys.STATUS).equals("ready")) continue;
+            Map<String, Object> a = Store.AUDIO.get(Util.str(v, Keys.AUDIO));
             // (2026-12-08) or one of its voice pieces after the first: named, since making the scene's voice again doesn't bring
             // it back (code review 2026-12-08 #22)
             int k = 1;
-            for (Map<String, Object> pc : U.maps(c.get(Keys.VOICE_MORE))) { k++; Map<String, Object> pa = Store.AUDIO.get(U.str(pc, Keys.AUDIO)); if (pa == null || !java.nio.file.Files.isRegularFile(Config.ud().resolve(U.str(pa, Keys.FILE)))) mutePieces.add("voice " + k + " of scene " + (i + 1)); }
-            if (a == null || !java.nio.file.Files.isRegularFile(Config.ud().resolve(U.str(a, Keys.FILE)))) mute.add("scene " + (i + 1));
+            for (Map<String, Object> pc : Util.maps(c.get(Keys.VOICE_MORE))) { k++; Map<String, Object> pa = Store.AUDIO.get(Util.str(pc, Keys.AUDIO)); if (pa == null || !java.nio.file.Files.isRegularFile(Config.ud().resolve(Util.str(pa, Keys.FILE)))) mutePieces.add("voice " + k + " of scene " + (i + 1)); }
+            if (a == null || !java.nio.file.Files.isRegularFile(Config.ud().resolve(Util.str(a, Keys.FILE)))) mute.add("scene " + (i + 1));
         }
         List<String> gone = new ArrayList<>();   // a ready scene whose video file is gone
         for (int i = 0; i < clips.size(); i++) { Map<String, Object> c = clips.get(i);
-            if (!U.truthy(U.map(c.get(Keys.EDIT)), Keys.SKIP) && U.str(c, Keys.STATUS).equals("ready") && U.truthy(c, Keys.ORIGINAL) && !java.nio.file.Files.isRegularFile(Config.ud().resolve(U.str(c, Keys.ORIGINAL)))) gone.add("scene " + (i + 1)); }
+            if (!Util.truthy(Util.map(c.get(Keys.EDIT)), Keys.SKIP) && Util.str(c, Keys.STATUS).equals("ready") && Util.truthy(c, Keys.ORIGINAL) && !java.nio.file.Files.isRegularFile(Config.ud().resolve(Util.str(c, Keys.ORIGINAL)))) gone.add("scene " + (i + 1)); }
         if (!gone.isEmpty()) return "Not built: the video file of " + String.join(", ", gone) + " is missing. Compile makes a scene from a template again; for one made on a site, add its video again (📎).";
         if (!mute.isEmpty()) return "Not built: the voice recording for " + String.join(", ", mute) + " is missing (moved to Recently deleted, or its file is gone), so it would be silent. Make its voice again (its Voice tab → 🎙 Make it again, or tick Needs remake and Compile), then build again.";
         if (!mutePieces.isEmpty()) return "Not built: the audio of " + String.join(", ", mutePieces) + " is missing (moved to Recently deleted, or its file is gone), so it would be silent. In that scene's Voice tab, give that piece another audio (pick one, or ✎ make, upload or record it) or take it off, then build again.";
@@ -103,29 +103,29 @@ public final class Builds {
     }
 
     /** POST /reels/&lt;id&gt;/build: checked now (a refusal is said at once), then put in line. */
-    static Resp request(Map<String, Object> reel) { return request(reel, ""); }
+    static Response request(Map<String, Object> reel) { return request(reel, ""); }
     /** run: the page's Compile run (2026-12-01): one cancelled while it was getting ready can't join the line after. */
-    public static Resp request(Map<String, Object> reel, String run) {
-        String rid = U.str(reel, Keys.ID);
-        if (!run.isEmpty() && Progress.wasCancelled(rid, run)) return Resp.err(409, "Cancelled while getting ready: it isn't compiled.");
+    public static Response request(Map<String, Object> reel, String run) {
+        String rid = Util.str(reel, Keys.ID);
+        if (!run.isEmpty() && Progress.wasCancelled(rid, run)) return Response.err(409, "Cancelled while getting ready: it isn't compiled.");
         String bad = check(reel);
         if (bad != null) {
             Progress.start(rid, BuildPlan.stepsFor(reel, null));
             Progress.finish(rid, bad);
-            return Resp.err(bad.startsWith("Not built") ? 409 : 400, bad);
+            return Response.err(bad.startsWith("Not built") ? 409 : 400, bad);
         }
         boolean already;
         synchronized (Builds.class) {
             already = Files.exists(queued().resolve(rid + ".json"));   // building now: it's built again after (it may have changed)
             if (!already) {
                 long now = System.currentTimeMillis();
-                BuildPlan.writeJob(queued().resolve(rid + ".json"), U.obj(Keys.VIDEO, rid, Keys.TITLE, U.str(reel, Keys.TITLE), VideoKeys.REQUESTED, U.stamp(), VideoKeys.REQUESTED_MS, now));
+                BuildPlan.writeJob(queued().resolve(rid + ".json"), Util.obj(Keys.VIDEO, rid, Keys.TITLE, Util.str(reel, Keys.TITLE), VideoKeys.REQUESTED, Util.stamp(), VideoKeys.REQUESTED_MS, now));
             }
         }
         positions();
         synchronized (WAKE) { WAKE.notifyAll(); }
-        Map<String, Object> out = U.obj(Keys.QUEUED, true, VideoKeys.ALREADY, already, Keys.POSITION, (long) position(rid), VideoKeys.BUILDING, current.equals(rid));
-        return Resp.ok(out);
+        Map<String, Object> out = Util.obj(Keys.QUEUED, true, VideoKeys.ALREADY, already, Keys.POSITION, (long) position(rid), VideoKeys.BUILDING, current.equals(rid));
+        return Response.ok(out);
     }
 
     // ------------------------------------------------------------ the line
@@ -135,7 +135,7 @@ public final class Builds {
         List<Map<String, Object>> out = new ArrayList<>();
         for (String rid : Progress.preparingIds()) {   // getting ready: its voices and scenes being made first (by the page)
             Map<String, Object> p = Progress.get(rid), r = Store.REELS.get(rid);   // preparing, or stalled (its page went away)
-            out.add(U.obj(Keys.VIDEO, rid, Keys.TITLE, r == null ? rid : U.str(r, Keys.TITLE), VideoKeys.REQUESTED, p.get(VideoKeys.STARTED), VideoKeys.REQUESTED_MS, 0L, Keys.STATE, U.str(p, Keys.STATE), Keys.PERCENT, p.get(Keys.PERCENT), Keys.NOW, p.get(Keys.NOW)));
+            out.add(Util.obj(Keys.VIDEO, rid, Keys.TITLE, r == null ? rid : Util.str(r, Keys.TITLE), VideoKeys.REQUESTED, p.get(VideoKeys.STARTED), VideoKeys.REQUESTED_MS, 0L, Keys.STATE, Util.str(p, Keys.STATE), Keys.PERCENT, p.get(Keys.PERCENT), Keys.NOW, p.get(Keys.NOW)));
         }
         synchronized (Builds.class) {
             for (Path d : List.of(building(), queued())) {
@@ -151,13 +151,13 @@ public final class Builds {
             j.put(Keys.POSITION, (long) ++n);
             if ("scene".equals(j.get(Keys.KIND))) {   // a scene: its renderer says nothing while it works, so the time it should take is the guide
                 if (j.get(Keys.STATE).equals("building")) {
-                    long took = System.currentTimeMillis() - (long) U.num(j, VideoKeys.STARTED_MS), expect = Math.max(5_000, (long) U.num(j, VideoKeys.EXPECT_MS));
+                    long took = System.currentTimeMillis() - (long) Util.num(j, VideoKeys.STARTED_MS), expect = Math.max(5_000, (long) Util.num(j, VideoKeys.EXPECT_MS));
                     j.put(Keys.PERCENT, Math.min(95L, 100 * took / expect));
-                    j.put(Keys.NOW, "Making " + U.str(j, Keys.SCENE) + " on this Mac (" + Progress.mins(took) + " so far, about " + Progress.mins(expect) + " in all)");
+                    j.put(Keys.NOW, "Making " + Util.str(j, Keys.SCENE) + " on this Mac (" + Progress.mins(took) + " so far, about " + Progress.mins(expect) + " in all)");
                 }
                 continue;
             }
-            Map<String, Object> p = Progress.get(U.str(j, Keys.VIDEO));
+            Map<String, Object> p = Progress.get(Util.str(j, Keys.VIDEO));
             if (j.get(Keys.STATE).equals("building")) { j.put(Keys.PERCENT, p.get(Keys.PERCENT)); j.put(Keys.NOW, p.get(Keys.NOW)); }
         }
         return out;
@@ -166,39 +166,39 @@ public final class Builds {
     /** The order of the line: scenes before videos (2026-12-03), then oldest first. */
     static int lineOrder(Map<String, Object> a, Map<String, Object> b) {
         int k = Boolean.compare(!"scene".equals(a.get(Keys.KIND)), !"scene".equals(b.get(Keys.KIND)));
-        return k != 0 ? k : Long.compare((long) U.num(a, VideoKeys.REQUESTED_MS), (long) U.num(b, VideoKeys.REQUESTED_MS));
+        return k != 0 ? k : Long.compare((long) Util.num(a, VideoKeys.REQUESTED_MS), (long) Util.num(b, VideoKeys.REQUESTED_MS));
     }
 
     /** Its place in line (1 = building or next), or 0 when it isn't in line. */
     static int position(String rid) {
-        for (Map<String, Object> j : jobs()) if (U.str(j, Keys.VIDEO).equals(rid)) return (int) U.num(j, Keys.POSITION);
+        for (Map<String, Object> j : jobs()) if (Util.str(j, Keys.VIDEO).equals(rid)) return (int) Util.num(j, Keys.POSITION);
         return 0;
     }
 
     /** Each waiting video's progress says where it is in line. */
     static void positions() {
-        for (Map<String, Object> j : jobs()) if (j.get(Keys.STATE).equals("queued") && !"scene".equals(j.get(Keys.KIND)) && !current.equals(U.str(j, Keys.VIDEO))) Progress.queued(U.str(j, Keys.VIDEO), (int) U.num(j, Keys.POSITION));
+        for (Map<String, Object> j : jobs()) if (j.get(Keys.STATE).equals("queued") && !"scene".equals(j.get(Keys.KIND)) && !current.equals(Util.str(j, Keys.VIDEO))) Progress.queued(Util.str(j, Keys.VIDEO), (int) Util.num(j, Keys.POSITION));
     }
 
     /** The line as the page is told about it: {jobs, building, failed}. */
     public static Map<String, Object> line() {
-        return U.obj(Keys.JOBS, new ArrayList<Object>(jobs()), VideoKeys.BUILDING, current, Keys.FAILED, Progress.failures());
+        return Util.obj(Keys.JOBS, new ArrayList<Object>(jobs()), VideoKeys.BUILDING, current, Keys.FAILED, Progress.failures());
     }
 
     /** Cancels one video's build (waiting: taken out of line; building: stopped, the old video kept). */
-    public static Resp cancel(String rid) {
+    public static Response cancel(String rid) {
         boolean was;
         synchronized (Builds.class) {
-            if (current.equals(rid) && currentScene) { STOP_SCENE.add(rid); return Resp.ok(U.obj(Keys.OK, true, Keys.WAS, "scene-making")); }   // (2026-12-08) stopped midway: nothing is saved
-            was = U.deleteQuietly(queued().resolve(rid + ".json"));
-            if (was && TURNS.containsKey(rid)) { positions(); return Resp.ok(U.obj(Keys.OK, true, Keys.WAS, "scene")); }   // its request sees it's gone
+            if (current.equals(rid) && currentScene) { STOP_SCENE.add(rid); return Response.ok(Util.obj(Keys.OK, true, Keys.WAS, "scene-making")); }   // (2026-12-08) stopped midway: nothing is saved
+            was = Util.deleteQuietly(queued().resolve(rid + ".json"));
+            if (was && TURNS.containsKey(rid)) { positions(); return Response.ok(Util.obj(Keys.OK, true, Keys.WAS, "scene")); }   // its request sees it's gone
             if (current.equals(rid)) { cancelled = true; Process pr = process; if (pr != null) pr.destroy(); was = true; }   // (code review 2026-12-08 #48) building and queued again: both stop
         }
-        if (!was && Progress.preparingIds().contains(rid)) { Progress.cancel(rid); return Resp.ok(U.obj(Keys.OK, true, Keys.WAS, "preparing")); }   // getting ready (or stalled): its page stops at its next word
-        if (!was) return Resp.err(404, "That video isn't in the build queue.");
+        if (!was && Progress.preparingIds().contains(rid)) { Progress.cancel(rid); return Response.ok(Util.obj(Keys.OK, true, Keys.WAS, "preparing")); }   // getting ready (or stalled): its page stops at its next word
+        if (!was) return Response.err(404, "That video isn't in the build queue.");
         if (!current.equals(rid)) Progress.cancel(rid);
         positions();
-        return Resp.ok(U.obj(Keys.OK, true));
+        return Response.ok(Util.obj(Keys.OK, true));
     }
 
     /** Waits (outside the lock) until this video's build is no longer in line: POST …/build?wait=1. */
@@ -221,7 +221,7 @@ public final class Builds {
         Turn t = new Turn();
         synchronized (Builds.class) {
             if (TURNS.containsKey(key)) return "This scene is already waiting to be made, or being made: see Compiling.";
-            BuildPlan.writeJob(f, U.obj(Keys.VIDEO, rid, Keys.CLIP, cid, Keys.KIND, "scene", Keys.TITLE, title, Keys.SCENE, scene, VideoKeys.REQUESTED, U.stamp(),
+            BuildPlan.writeJob(f, Util.obj(Keys.VIDEO, rid, Keys.CLIP, cid, Keys.KIND, "scene", Keys.TITLE, title, Keys.SCENE, scene, VideoKeys.REQUESTED, Util.stamp(),
                     VideoKeys.REQUESTED_MS, System.currentTimeMillis(), VideoKeys.EXPECT_MS, (long) (expectS * 1000)));
             TURNS.put(key, t);
         }
@@ -234,12 +234,12 @@ public final class Builds {
                 synchronized (Builds.class) {
                     if (t.go.getCount() == 0) return null;
                     if (!Files.exists(f) && !current.equals(key)) { TURNS.remove(key); return "Cancelled: taken out of the build queue, so it wasn't made."; }
-                    if (System.currentTimeMillis() > until) { U.deleteQuietly(f); TURNS.remove(key); positions(); return "Not made: it waited " + Progress.mins(maxMs) + " in the build queue. Try again when the line is shorter (Compiling)."; }
+                    if (System.currentTimeMillis() > until) { Util.deleteQuietly(f); TURNS.remove(key); positions(); return "Not made: it waited " + Progress.mins(maxMs) + " in the build queue. Try again when the line is shorter (Compiling)."; }
                 }
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            synchronized (Builds.class) { if (t.go.getCount() > 0) { U.deleteQuietly(f); TURNS.remove(key); return "Interrupted while waiting in the build queue."; } }
+            synchronized (Builds.class) { if (t.go.getCount() > 0) { Util.deleteQuietly(f); TURNS.remove(key); return "Interrupted while waiting in the build queue."; } }
             return null;
         }
     }

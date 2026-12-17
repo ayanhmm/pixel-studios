@@ -1,8 +1,8 @@
 package pixelstudios.web;
 
 import pixelstudios.ai.api.ScoreService;
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import java.util.List;
 
 /** Accuracy score: {@code POST /<images|audio|videos>/<id>/score {via, output?}} (via "user": the owner's own {score, note?});
@@ -15,7 +15,7 @@ public final class ScoreRoutes {
         ScoreRoutes.service = service;
     }
 
-    static Resp route(Req q) {
+    static Response route(Request q) {
         List<String> p = q.parts();
         if (p.size() < 3 || p.size() > 4 || !p.get(2).equals("score") || !List.of("images", "audio", "videos").contains(p.get(0))) return null;
         if (p.size() == 4 && q.method().equals("DELETE")) return service.change(p.get(0), p.get(1), p.get(3), java.util.Map.of(), true);

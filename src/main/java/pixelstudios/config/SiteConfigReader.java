@@ -1,6 +1,6 @@
 package pixelstudios.config;
 
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -38,7 +38,7 @@ final class SiteConfigReader {
         o.only(FIELDS);
         if (o.has("description") && o.has("freePlan")) throw o.bad("freePlan", "and \"description\" are the same text: keep one");
         Site site = new Site(o.required("id"), o.required("name"), o.required("url"), o.text(o.has("freePlan") ? "freePlan" : "description"),
-                o.text("plan").isEmpty() ? "free + paid" : o.text("plan"), U.splitDomains(String.join(",", o.texts("domains"))),
+                o.text("plan").isEmpty() ? "free + paid" : o.text("plan"), Util.splitDomains(String.join(",", o.texts("domains"))),
                 o.required("kind"), o.text("type").isEmpty() ? "website" : o.text("type"),
                 o.has("media") ? o.texts("media") : null, o.text("testUrl"), o.text("testBody"));
         SiteValidator.check(site, fileId, o);

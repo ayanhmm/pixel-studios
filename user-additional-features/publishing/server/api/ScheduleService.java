@@ -1,6 +1,6 @@
 package pixelstudios.addons.publishing.api;
 
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import java.time.OffsetDateTime;
 import java.util.Map;
 
@@ -13,7 +13,7 @@ import java.util.Map;
  */
 public interface ScheduleService {
     /** POST /reels/&lt;id&gt;/publish/&lt;platform&gt;/&lt;account&gt;/schedule {at, mode?} or {cancel: true}. Under the lock. */
-    Resp schedule(Map<String, Object> reel, String platform, String account, Map<String, Object> body);
+    Response schedule(Map<String, Object> reel, String platform, String account, Map<String, Object> body);
 
     /** A studio-scheduled post is due: start it, or mark it missed (the studio was closed then). Under the lock. */
     void postDue(Map<String, Object> reel, String platform, String accountId, OffsetDateTime at, double now);

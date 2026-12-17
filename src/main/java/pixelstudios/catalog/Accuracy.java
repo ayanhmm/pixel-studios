@@ -2,7 +2,7 @@ package pixelstudios.catalog;
 
 import pixelstudios.catalog.api.CatalogKeys;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -32,10 +32,10 @@ public final class Accuracy {
 
     /** One score on the 0 to 100 scale, or null when it has none or it can't be read. */
     public static Double percent(Map<String, Object> entry) {
-        if (entry == null || U.truthy(entry, CatalogKeys.INVALID) || !(entry.get(Keys.SCORE) instanceof Number n)) return null;
+        if (entry == null || Util.truthy(entry, CatalogKeys.INVALID) || !(entry.get(Keys.SCORE) instanceof Number n)) return null;
         double s = n.doubleValue();
         if (Double.isNaN(s) || s < 0) return null;
-        String scale = U.str(entry, Keys.SCALE).replace(" ", "").toLowerCase(Locale.ROOT);
+        String scale = Util.str(entry, Keys.SCALE).replace(" ", "").toLowerCase(Locale.ROOT);
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(-?\\d+(?:\\.\\d+)?)(?:-|to|–|/)(\\d+(?:\\.\\d+)?)$").matcher(scale);
         double v;
         if (m.find()) {
@@ -52,7 +52,7 @@ public final class Accuracy {
 
     /** The item's value with the formula (blank: the average); null when unscored. Throws IllegalArgumentException on a bad formula. */
     public static Double value(Map<String, Object> item, String formula) {
-        return new Parser(formula == null || formula.isBlank() ? "avg" : formula, U.maps(item == null ? null : item.get(Keys.ACCURACY))).run();
+        return new Parser(formula == null || formula.isBlank() ? "avg" : formula, Util.maps(item == null ? null : item.get(Keys.ACCURACY))).run();
     }
 
     /** Null when the formula reads, otherwise what is wrong with it. */
@@ -190,13 +190,13 @@ public final class Accuracy {
             for (Map<String, Object> e : all) {
                 Double v = percent(e);
                 if (v == null) continue;
-                String by = U.str(e, Keys.BY);
+                String by = Util.str(e, Keys.BY);
                 if (who != null) {
                     if (who.equals(USER) && !by.equals(USER)) continue;
                     if (who.equals("!" + USER) && by.equals(USER)) continue;
                     if (who.startsWith("=")) {
                         String w = who.substring(1).strip();
-                        if (!by.equalsIgnoreCase(w) && !U.str(e, Keys.BY_NAME).equalsIgnoreCase(w)) continue;
+                        if (!by.equalsIgnoreCase(w) && !Util.str(e, Keys.BY_NAME).equalsIgnoreCase(w)) continue;
                     }
                 }
                 out.add(v);

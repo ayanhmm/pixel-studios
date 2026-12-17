@@ -2,9 +2,9 @@ package addontests.openapis;
 
 import pixelstudios.web.addons.SideStudio;
 import pixelstudios.web.addons.Support;
-import testsupport.helpers.Ctx;
-import testsupport.helpers.Env;
-import testsupport.helpers.J;
+import testsupport.helpers.TestContext;
+import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.Text;
 
 import java.io.IOException;
@@ -26,10 +26,10 @@ public final class OpenApiAloneChecks {
     public static final Set<String> OPEN_API_SITES = Set.of("wikimedia-commons", "wikimedia-commons-videos", "openverse", "openverse-images", "lottiefiles");
 
     /** Here only Wikimedia Commons' videos stay (with the folders they sit in), and the studio builds (run.sh) and runs. */
-    public static void oneOpenApiAlone(Ctx ctx) {
+    public static void oneOpenApiAlone(TestContext ctx) {
         Path base = ctx.tmp().resolve("one-api");
         Path addons = base.resolve("addons"), app = base.resolve("app");
-        Path real = Env.ROOT.resolve("user-additional-features").resolve("open apis");
+        Path real = TestEnvironment.ROOT.resolve("user-additional-features").resolve("open apis");
         Path api = Path.of("user-accessible-apis", "wikimedia commons api");
         for (Path outer : List.of(Path.of(""), api)) {   // each outer folder's own files
             Path to = Support.mkdirs(addons.resolve("open apis").resolve(outer));
@@ -46,12 +46,12 @@ public final class OpenApiAloneChecks {
         Path videos = api.resolve("user-accessible-api-functionalities").resolve("videos");
         Support.copyTree(real.resolve(videos), addons.resolve("open apis").resolve(videos));
         Support.mkdirs(app);
-        Support.copyTree(Env.ROOT.resolve("src"), app.resolve("src"));
-        Support.copy(Env.ROOT.resolve("run.sh"), app.resolve("run.sh"));
+        Support.copyTree(TestEnvironment.ROOT.resolve("src"), app.resolve("src"));
+        Support.copy(TestEnvironment.ROOT.resolve("run.sh"), app.resolve("run.sh"));
         int port = SideStudio.quietPort();
         Map<String, String> env = SideStudio.env(ctx, base.resolve("data"), port, addons);
         env.put("PIXEL_STUDIOS_CLASSES", app.resolve("build/classes").toString());
-        env.put("PIXEL_STUDIOS_APP", Env.ROOT.toString());
+        env.put("PIXEL_STUDIOS_APP", TestEnvironment.ROOT.toString());
 
         Consumer<Consumer<SideStudio>> run = checks -> {
             SideStudio.compile(app, env);
@@ -69,14 +69,14 @@ public final class OpenApiAloneChecks {
         Support.copyTree(openverse.resolve("user-accessible-api-functionalities").resolve("sounds"), addons.resolve("open apis").resolve("sounds"));
 
         run.accept(s -> {
-            J state = s.state();
+            JsonValue state = s.state();
             check(Support.set(state.get("addons"), "id").equals(Set.of("open-apis-search", "wikimedia-commons-api", "wikimedia-commons-videos", "other-tool")), state.get("addons").strs("id"));
             videosOnly(s);
         });
     }
 
     private static void videosOnly(SideStudio s) {
-        J state = s.state();
+        JsonValue state = s.state();
         eq(state.get("generators").filter(g -> g.str("kind").equals("search")).stream().map(g -> g.str("id")).toList(), List.of("wikimedia-commons-videos"), state.get("generators"));
         check(s.call("GET", "/api/commons/search?q=clouds&type=video", null).status() == 200);
         check(s.call("GET", "/api/commons/search?q=moon", null).status() == 404 && s.call("GET", "/api/openverse/search?q=flute", null).status() == 404);

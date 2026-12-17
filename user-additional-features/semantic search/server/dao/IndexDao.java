@@ -3,7 +3,7 @@ package pixelstudios.addons.semantic.dao;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.store.dao.AddOnDao;
 import pixelstudios.util.Json;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,7 +19,7 @@ public final class IndexDao {
 
     private static Path dir() { return AddOnDao.dir("semantic-index"); }
 
-    public static Map<String, Object> settings() { return StoreFiles.readJson(dir().resolve("settings.json"), U.obj()); }
+    public static Map<String, Object> settings() { return StoreFiles.readJson(dir().resolve("settings.json"), Util.obj()); }
 
     public static void saveSettings(Map<String, Object> s) throws IOException { StoreFiles.writeFileNow(dir().resolve("settings.json"), Json.pretty(s)); }
 

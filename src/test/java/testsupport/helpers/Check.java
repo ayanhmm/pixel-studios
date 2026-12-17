@@ -13,8 +13,8 @@ public final class Check {
 
     /** Same value (numbers by size, lists and objects item by item); says both when not. */
     public static void eq(Object actual, Object expected, Object... why) {
-        if (!J.of(actual).is(expected))
-            throw new AssertionError("expected " + cut(J.of(expected).toString()) + " but got " + cut(J.of(actual).toString())
+        if (!JsonValue.of(actual).is(expected))
+            throw new AssertionError("expected " + cut(JsonValue.of(expected).toString()) + " but got " + cut(JsonValue.of(actual).toString())
                     + (why.length > 0 ? " | " + text(why) : ""));
     }
 

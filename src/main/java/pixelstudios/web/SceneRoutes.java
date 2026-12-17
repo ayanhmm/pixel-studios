@@ -1,7 +1,7 @@
 package pixelstudios.web;
 
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import pixelstudios.videos.api.SceneRenderService;
 import java.util.List;
 
@@ -14,7 +14,7 @@ public final class SceneRoutes {
         SceneRoutes.service = service;
     }
 
-    static Resp route(Req q) {
+    static Response route(Request q) {
         List<String> p = q.parts();
         if (p.size() < 5 || !p.get(0).equals("reels") || !p.get(2).equals("clips") || !q.method().equals("POST")) return null;
         String reel = p.get(1), clip = p.get(3);

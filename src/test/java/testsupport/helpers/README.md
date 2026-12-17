@@ -6,11 +6,11 @@ What many test groups share.
 
 - `Api`: studio actions many groups need.
 - `Http`: plain web calls.
-- `J`, `JsonText`: reading JSON (the tests have their own, so a fault in the studio's JSON code cannot hide).
+- `JsonValue`, `JsonText`: reading JSON (the tests have their own, so a fault in the studio's JSON code cannot hide).
 - `Check`: what must be true.
-- `Ctx`: what the groups share. `Group`: one test group.
-- `Env`: ports and paths. `Fixtures`: files fed to the studio.
-- `Media`: test videos and pictures. `Proc`: running other programs. `Text`: files and patterns.
+- `TestContext`: what the groups share. `Group`: one test group.
+- `TestEnvironment`: ports and paths. `Fixtures`: files fed to the studio.
+- `Media`: test videos and pictures. `Programs`: running other programs. `Text`: files and patterns.
 - `Steps`: steps several of the review-fix groups use.
 - `TempDirs`: temporary folders.
 

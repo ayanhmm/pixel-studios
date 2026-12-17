@@ -2,7 +2,7 @@ package pixelstudios.voices;
 
 import java.util.Collections;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.LinkedHashMap;
@@ -39,7 +39,7 @@ public final class Voice {
             {"curious", 1.0, 1.0, 0.0, 0.0, 0.35}, {"calm", 0.92, -0.5, -1.0, 0.1, 0.45}, {"sad", 0.86, -1.5, -2.0, 0.1, 0.6},
             {"serious", 0.95, -1.0, 0.0, 0.0, 0.4}, {"dramatic", 0.9, -1.0, 1.0, 0.25, 0.7}, {"whisper", 0.92, 0.0, -6.0, 0.05, 0.35},
             {"angry", 1.08, -0.5, 3.0, 0.0, 0.2}};
-        for (Object[] r : rows) emotions.put((String) r[0], U.obj(Keys.SPEED, r[1], Keys.PITCH, r[2], Keys.VOLUME, r[3], Keys.REVERB, r[4], Keys.PAUSE, r[5]));
+        for (Object[] r : rows) emotions.put((String) r[0], Util.obj(Keys.SPEED, r[1], Keys.PITCH, r[2], Keys.VOLUME, r[3], Keys.REVERB, r[4], Keys.PAUSE, r[5]));
     }
     private static final double[][] LIMITS = {{0.5, 2}, {-6, 6}, {-12, 12}, {0, 1}, {0, 3}};
     private static final List<String> COLS = List.of("speed", "pitch", "volume", "reverb", "pause");
@@ -58,7 +58,7 @@ public final class Voice {
             if (!name.matches("[a-z][a-z0-9 _-]{0,29}")) return "emotion names are lower-case words (at most 30 characters): '" + name + "'";
             if (!(e.getValue() instanceof Map<?, ?> row)) return "emotion '" + name + "' must be {speed, pitch, volume, reverb, pause}";
             for (int i = 0; i < COLS.size(); i++) {
-                Object x = U.map(row).get(COLS.get(i));
+                Object x = Util.map(row).get(COLS.get(i));
                 if (x == null) continue;
                 if (!(x instanceof Number n) || n.doubleValue() < LIMITS[i][0] || n.doubleValue() > LIMITS[i][1])
                     return "emotion '" + name + "': " + COLS.get(i) + " is " + LIMITS[i][0] + " to " + LIMITS[i][1];
@@ -69,9 +69,9 @@ public final class Voice {
 
     public static Map<String, Object> cleanEmotions(Object v) {
         Map<String, Object> out = new LinkedHashMap<>();
-        for (Map.Entry<String, Object> e : U.map(v).entrySet()) {
-            Map<String, Object> row = new LinkedHashMap<>(), d = U.map(DEFAULT_EMOTIONS.getOrDefault(e.getKey(), DEFAULT_EMOTIONS.get(Keys.NEUTRAL)));
-            for (String c : COLS) row.put(c, U.map(e.getValue()).get(c) instanceof Number n ? n.doubleValue() : d.get(c));
+        for (Map.Entry<String, Object> e : Util.map(v).entrySet()) {
+            Map<String, Object> row = new LinkedHashMap<>(), d = Util.map(DEFAULT_EMOTIONS.getOrDefault(e.getKey(), DEFAULT_EMOTIONS.get(Keys.NEUTRAL)));
+            for (String c : COLS) row.put(c, Util.map(e.getValue()).get(c) instanceof Number n ? n.doubleValue() : d.get(c));
             out.put(e.getKey(), row);
         }
         return out;
@@ -80,7 +80,7 @@ public final class Voice {
     /** The table that applies: the defaults, with the project's own rows over them. */
     static Map<String, Object> emotions(Map<String, Object> project) {
         Map<String, Object> out = new LinkedHashMap<>(DEFAULT_EMOTIONS);
-        if (project != null) out.putAll(U.map(project.get(Keys.EMOTIONS)));
+        if (project != null) out.putAll(Util.map(project.get(Keys.EMOTIONS)));
         return out;
     }
 
@@ -100,8 +100,8 @@ public final class Voice {
         int n = 0;
         for (Object o : ls) {
             n++;
-            if (!(o instanceof Map<?, ?> m) || !(U.map(m).get(Keys.TEXT) instanceof String t) || t.isBlank() || t.length() > 600) return "line " + n + " needs text (at most 600 characters)";
-            bad = fieldsError(U.map(m), "line " + n + ": ");
+            if (!(o instanceof Map<?, ?> m) || !(Util.map(m).get(Keys.TEXT) instanceof String t) || t.isBlank() || t.length() > 600) return "line " + n + " needs text (at most 600 characters)";
+            bad = fieldsError(Util.map(m), "line " + n + ": ");
             if (bad != null) return bad;
         }
         return null;

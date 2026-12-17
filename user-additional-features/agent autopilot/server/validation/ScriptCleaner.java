@@ -7,7 +7,7 @@ import pixelstudios.store.Records;
 import pixelstudios.store.Store;
 import pixelstudios.templates.TemplateNeeds;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -39,23 +39,23 @@ public final class ScriptCleaner {
         List<Object> prompts = new ArrayList<>();
         Object raw = in.get(in.containsKey(Keys.PROMPTS) ? "prompts" : "scenes");
         if (raw instanceof String s) raw = List.of((Object[]) s.split("\n"));
-        for (Object o : U.list(raw)) {
+        for (Object o : Util.list(raw)) {
             Object sc = Scenes.cleanScene(o);
             if (sc != null) prompts.add(sc);
         }
         out.put(Keys.PROMPTS, prompts);
         for (String k : Records.VIDEO_KEYS)   // the video's settings: only ones that are fine (the rest come from the project)
-            if (in.get(k) != null && !"".equals(in.get(k)) && Scenes.videoError(U.obj(k, in.get(k))) == null)
+            if (in.get(k) != null && !"".equals(in.get(k)) && Scenes.videoError(Util.obj(k, in.get(k))) == null)
                 out.put(k, k.equals("template") ? TemplateNeeds.resolve(in.get(k)) : in.get(k) instanceof String s ? s.strip() : in.get(k));
         List<Object> items = new ArrayList<>();
-        for (Object o : U.list(in.get(in.containsKey(Keys.IMAGES) ? "images" : "story_items"))) {   // story_items: the older name
-            Map<String, Object> x = U.map(o);
-            if (U.str(x, Keys.NAME).isBlank()) continue;
-            items.add(U.obj(Keys.KIND, Story.KINDS.contains(U.str(x, Keys.KIND)) ? U.str(x, Keys.KIND) : "character", Keys.NAME, U.str(x, Keys.NAME).strip(), Keys.NOTES, U.str(x, Keys.NOTES).strip()));
+        for (Object o : Util.list(in.get(in.containsKey(Keys.IMAGES) ? "images" : "story_items"))) {   // story_items: the older name
+            Map<String, Object> x = Util.map(o);
+            if (Util.str(x, Keys.NAME).isBlank()) continue;
+            items.add(Util.obj(Keys.KIND, Story.KINDS.contains(Util.str(x, Keys.KIND)) ? Util.str(x, Keys.KIND) : "character", Keys.NAME, Util.str(x, Keys.NAME).strip(), Keys.NOTES, Util.str(x, Keys.NOTES).strip()));
         }
         if (!items.isEmpty()) out.put(Keys.IMAGES, items);
-        if (!Store.PROJECTS.containsKey(U.str(out, Keys.PROJECT))) {
-            if (!U.str(out, Keys.PROJECT).isEmpty()) out.put(AutopilotKeys.PROJECT_UNKNOWN, U.str(out, Keys.PROJECT));
+        if (!Store.PROJECTS.containsKey(Util.str(out, Keys.PROJECT))) {
+            if (!Util.str(out, Keys.PROJECT).isEmpty()) out.put(AutopilotKeys.PROJECT_UNKNOWN, Util.str(out, Keys.PROJECT));
             out.put(Keys.PROJECT, "");
         }
         return out;

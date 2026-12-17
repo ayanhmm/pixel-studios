@@ -15,7 +15,7 @@ import pixelstudios.search.api.SearchKeys;
 import pixelstudios.store.Store;
 import pixelstudios.templates.Templates;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -66,21 +66,21 @@ public final class SearchSources {
         }
         out.add(new IndexSource("projects", "Projects", "a project's name, topic and description; GET /api/state lists them",
                 List.of(NAME, new Field(SearchKeys.TOPIC, "Topic", "About: "), DESCRIPTION), () -> locked(() -> rows(Store.PROJECTS.values(), x -> "project", Keys.NAME,
-                        Map.of(Keys.NAME, x -> U.str(x, Keys.NAME), SearchKeys.TOPIC, x -> U.str(x, SearchKeys.TOPIC), Keys.DESCRIPTION, x -> U.str(x, Keys.DESCRIPTION)), ""))));
+                        Map.of(Keys.NAME, x -> Util.str(x, Keys.NAME), SearchKeys.TOPIC, x -> Util.str(x, SearchKeys.TOPIC), Keys.DESCRIPTION, x -> Util.str(x, Keys.DESCRIPTION)), ""))));
         out.add(new IndexSource("reels", "Videos in projects", "a video's title, script and what its scenes say; GET /api/reels/<id>",
                 List.of(new Field(Keys.TITLE, "Title", ""), new Field(Keys.SCRIPT, "Script", "Script: "), new Field(Keys.NARRATION, "What the scenes say", "Says: ")),
                 () -> locked(() -> rows(Store.REELS.values(), x -> "video", Keys.TITLE,
-                        Map.of(Keys.TITLE, x -> U.str(x, Keys.TITLE), Keys.SCRIPT, x -> U.cut(U.str(x, Keys.SCRIPT), 4000), Keys.NARRATION, SearchSources::narration), "/api/reels/"))));
+                        Map.of(Keys.TITLE, x -> Util.str(x, Keys.TITLE), Keys.SCRIPT, x -> Util.cut(Util.str(x, Keys.SCRIPT), 4000), Keys.NARRATION, SearchSources::narration), "/api/reels/"))));
         out.add(listed("movements", "Movements", "Catalog → Templates → Movements; GET /api/movements", () -> Movements.list(), x -> "movement (" + Movements.typeOf(x) + ")"));
         out.add(listed("poses", "Poses", "Catalog → Templates → Poses; GET /api/poses", () -> Poses.list(), x -> "pose"));
         out.add(listed("aspects", "Movable aspects", "Catalog → Templates → Movable aspects; GET /api/aspects", () -> Aspects.list(), x -> "movable aspect"));
         Field note = new Field(Keys.NOTE, "Note", ""), instruction = new Field(SearchKeys.INSTRUCTION, "Instruction", "");
         out.add(new IndexSource("templates", "Templates", "Catalog → Templates; GET /api/templates", List.of(NAME, note),
-                () -> locked(() -> rows(U.maps(Templates.out().get(Keys.TEMPLATES)), x -> "template", Keys.NAME,
-                        Map.of(Keys.NAME, x -> U.str(x, Keys.NAME), Keys.NOTE, x -> U.str(x, Keys.NOTE)), ""))));
+                () -> locked(() -> rows(Util.maps(Templates.out().get(Keys.TEMPLATES)), x -> "template", Keys.NAME,
+                        Map.of(Keys.NAME, x -> Util.str(x, Keys.NAME), Keys.NOTE, x -> Util.str(x, Keys.NOTE)), ""))));
         out.add(new IndexSource("blocks", "Template blocks", "the blocks templates are made of (layout, background, camera…); GET /api/templates", List.of(NAME, note, instruction),
-                () -> locked(() -> rows(U.maps(Templates.out().get(Keys.BLOCKS)), x -> U.str(x, Keys.KIND).replace('_', ' ') + " block", Keys.NAME,
-                        Map.of(Keys.NAME, x -> U.str(x, Keys.NAME), Keys.NOTE, x -> U.str(x, Keys.NOTE), SearchKeys.INSTRUCTION, x -> U.str(x, SearchKeys.INSTRUCTION)), ""))));
+                () -> locked(() -> rows(Util.maps(Templates.out().get(Keys.BLOCKS)), x -> Util.str(x, Keys.KIND).replace('_', ' ') + " block", Keys.NAME,
+                        Map.of(Keys.NAME, x -> Util.str(x, Keys.NAME), Keys.NOTE, x -> Util.str(x, Keys.NOTE), SearchKeys.INSTRUCTION, x -> Util.str(x, SearchKeys.INSTRUCTION)), ""))));
         Field title = new Field(Keys.TITLE, "Title", ""), text = new Field(Keys.TEXT, "Text", ""), group = new Field(Keys.GROUP, "Group", "Group: ");
         out.add(new IndexSource("instructions", "Your instructions", "Instructions → your instruction cards (on or off); GET /api/instructions",
                 List.of(title, text, group), () -> locked(() -> cards(Instructions.list(), "instruction", List.of(Keys.TITLE, Keys.TEXT, Keys.GROUP)))));
@@ -98,11 +98,11 @@ public final class SearchSources {
             Map<String, Map<String, Object>> list = switch (k) { case "images" -> Store.IMAGES; case "audio" -> Store.AUDIO; default -> Store.VIDEOS; };
             List<Item> out = new ArrayList<>();
             for (Map<String, Object> x : list.values()) {
-                if (U.truthy(x, Keys.HIDDEN)) continue;
+                if (Util.truthy(x, Keys.HIDDEN)) continue;
                 List<String> also = new ArrayList<>();
-                for (Object a : U.list(x.get(Keys.ALIASES))) if (!String.valueOf(a).isBlank()) also.add(String.valueOf(a).strip());
+                for (Object a : Util.list(x.get(Keys.ALIASES))) if (!String.valueOf(a).isBlank()) also.add(String.valueOf(a).strip());
                 List<String> tags = tags(x);
-                out.add(new Item(U.str(x, Keys.ID), CatalogSearch.type(k, x), U.str(x, Keys.NAME), Map.of(Keys.NAME, U.str(x, Keys.NAME), Keys.DESCRIPTION, U.str(x, Keys.DESCRIPTION),
+                out.add(new Item(Util.str(x, Keys.ID), CatalogSearch.type(k, x), Util.str(x, Keys.NAME), Map.of(Keys.NAME, Util.str(x, Keys.NAME), Keys.DESCRIPTION, Util.str(x, Keys.DESCRIPTION),
                         Keys.ALIASES, String.join(", ", also), Keys.TAGS, String.join(", ", tags), Keys.VARIANTS, CatalogSearch.variantText(x)), tags, Map.of()));
             }
             return out;
@@ -113,10 +113,10 @@ public final class SearchSources {
     private static IndexSource listed(String id, String label, String about, Supplier<List<Object>> list, Function<Map<String, Object>, String> type) {
         return new IndexSource(id, label, about, List.of(NAME, DESCRIPTION, TAGS), () -> locked(() -> {
             List<Item> out = new ArrayList<>();
-            for (Map<String, Object> x : U.maps(list.get())) {
+            for (Map<String, Object> x : Util.maps(list.get())) {
                 List<String> tags = tags(x);
-                out.add(new Item(U.str(x, Keys.ID), type.apply(x), U.str(x, Keys.NAME),
-                        Map.of(Keys.NAME, U.str(x, Keys.NAME), Keys.DESCRIPTION, U.str(x, Keys.DESCRIPTION), Keys.TAGS, String.join(", ", tags)), tags, Map.of()));
+                out.add(new Item(Util.str(x, Keys.ID), type.apply(x), Util.str(x, Keys.NAME),
+                        Map.of(Keys.NAME, Util.str(x, Keys.NAME), Keys.DESCRIPTION, Util.str(x, Keys.DESCRIPTION), Keys.TAGS, String.join(", ", tags)), tags, Map.of()));
             }
             return out;
         }));
@@ -126,38 +126,38 @@ public final class SearchSources {
                                    Map<String, Function<Map<String, Object>, String>> values, String route) {
         List<Item> out = new ArrayList<>();
         for (Map<String, Object> x : xs) {
-            if (U.truthy(x, Keys.HIDDEN) || !U.truthy(x, Keys.ID)) continue;
+            if (Util.truthy(x, Keys.HIDDEN) || !Util.truthy(x, Keys.ID)) continue;
             Map<String, String> v = new LinkedHashMap<>();
             values.forEach((k, f) -> v.put(k, f.apply(x)));
-            String id = U.str(x, Keys.ID);
-            out.add(new Item(id, type.apply(x), U.str(x, nameKey), v, tags(x), route.isEmpty() ? Map.of() : Map.of(SearchKeys.GET, route + id)));
+            String id = Util.str(x, Keys.ID);
+            out.add(new Item(id, type.apply(x), Util.str(x, nameKey), v, tags(x), route.isEmpty() ? Map.of() : Map.of(SearchKeys.GET, route + id)));
         }
         return out;
     }
 
     private static List<Item> cards(List<Object> list, String type, List<String> keys) {
         List<Item> out = new ArrayList<>();
-        for (Map<String, Object> x : U.maps(list)) {
+        for (Map<String, Object> x : Util.maps(list)) {
             Map<String, String> v = new LinkedHashMap<>();
-            for (String k : keys) v.put(k, k.equals(Keys.TEXT) ? U.cut(U.str(x, k), 6000) : U.str(x, k));
-            out.add(new Item(U.str(x, Keys.ID), type, U.str(x, Keys.TITLE), v, List.of(), Map.of()));
+            for (String k : keys) v.put(k, k.equals(Keys.TEXT) ? Util.cut(Util.str(x, k), 6000) : Util.str(x, k));
+            out.add(new Item(Util.str(x, Keys.ID), type, Util.str(x, Keys.TITLE), v, List.of(), Map.of()));
         }
         return out;
     }
 
     private static String narration(Map<String, Object> reel) {
         StringBuilder b = new StringBuilder();
-        for (Map<String, Object> c : U.maps(reel.get(Keys.CLIPS))) {
-            String n = U.str(c, Keys.NARRATION).strip();
+        for (Map<String, Object> c : Util.maps(reel.get(Keys.CLIPS))) {
+            String n = Util.str(c, Keys.NARRATION).strip();
             if (!n.isEmpty()) b.append(b.length() == 0 ? "" : " ").append(n);
             if (b.length() > 4000) break;
         }
-        return U.cut(b.toString(), 4000);
+        return Util.cut(b.toString(), 4000);
     }
 
     static List<String> tags(Map<String, Object> x) {
         List<String> out = new ArrayList<>();
-        for (Object t : U.list(x.get(Keys.TAGS))) if (!String.valueOf(t).isBlank()) out.add(String.valueOf(t).strip().toLowerCase(Locale.ROOT));
+        for (Object t : Util.list(x.get(Keys.TAGS))) if (!String.valueOf(t).isBlank()) out.add(String.valueOf(t).strip().toLowerCase(Locale.ROOT));
         return out;
     }
 }

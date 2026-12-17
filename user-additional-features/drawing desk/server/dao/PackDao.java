@@ -2,7 +2,7 @@ package pixelstudios.addons.drawingdesk.dao;
 
 import pixelstudios.addons.AddOns;
 import pixelstudios.util.Json;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -91,23 +91,23 @@ public final class PackDao {
         String name = fileName(pack);
         List<Object> cats = new ArrayList<>();
         int count = 0;
-        for (Map<String, Object> c : U.maps(m.get("categories"))) {
-            Map<String, Object> cat = U.obj();
+        for (Map<String, Object> c : Util.maps(m.get("categories"))) {
+            Map<String, Object> cat = Util.obj();
             cat.putAll(c);
             List<Object> shapes = new ArrayList<>();
-            String folder = U.str(c, "folder");
-            boolean wanted = only == null || U.str(c, "name").equalsIgnoreCase(only);
-            if (wanted && !U.list(c.get("shapes")).isEmpty()) shapes.addAll(U.list(c.get("shapes")));   // shapes written in pack.json itself
+            String folder = Util.str(c, "folder");
+            boolean wanted = only == null || Util.str(c, "name").equalsIgnoreCase(only);
+            if (wanted && !Util.list(c.get("shapes")).isEmpty()) shapes.addAll(Util.list(c.get("shapes")));   // shapes written in pack.json itself
             else if (wanted) {
                 Path dir = folder.matches("[A-Za-z0-9][A-Za-z0-9 ._-]{0,80}") && !folder.contains("..") ? pack.resolve(folder) : null;
-                if (dir == null || !Files.isDirectory(dir)) problems.add("“" + name + "” → " + U.str(c, "name") + ": its folder “" + folder + "” isn't there");
+                if (dir == null || !Files.isDirectory(dir)) problems.add("“" + name + "” → " + Util.str(c, "name") + ": its folder “" + folder + "” isn't there");
                 else {
                     List<Map<String, Object>> read = new ArrayList<>();
                     try (Stream<Path> fs = Files.list(dir)) {
                         for (Path f : fs.filter(p -> p.getFileName().toString().toLowerCase().endsWith(".json") && !p.getFileName().toString().startsWith(".")).sorted().toList()) {
                             if (++count > MOST_SHAPES) { problems.add("“" + name + "” has more than " + MOST_SHAPES + " shapes: the rest are left out"); break; }
                             try { Map<String, Object> s = readJson(f, MAX_SHAPE); s.putIfAbsent("order", 1000L); read.add(s); }
-                            catch (IOException | RuntimeException e) { problems.add("“" + name + "” → " + U.str(c, "name") + " → " + f.getFileName() + " can't be read (a shape is JSON with name and svg)"); }
+                            catch (IOException | RuntimeException e) { problems.add("“" + name + "” → " + Util.str(c, "name") + " → " + f.getFileName() + " can't be read (a shape is JSON with name and svg)"); }
                         }
                     }
                     read.sort(Comparator.comparingDouble(s -> s.get("order") instanceof Number n ? n.doubleValue() : 1000));
@@ -124,7 +124,7 @@ public final class PackDao {
 
     private static Map<String, Object> readJson(Path f, long most) throws IOException {
         if (Files.size(f) > most) throw new IOException("too big");
-        return U.map(Json.parse(Files.readString(f)));
+        return Util.map(Json.parse(Files.readString(f)));
     }
 
     private Path indexFile(Path pack) {

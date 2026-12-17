@@ -7,7 +7,7 @@ import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.addons.AddOns;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.store.StoreLoader;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -61,7 +61,7 @@ public final class CardLibrary {
     public List<String> folders() {
         List<String> out = new ArrayList<>(builtin);
         for (String t : own) if (!out.contains(t)) out.add(t);
-        for (Map<String, Object> x : all.values()) if (!U.str(x, key).isEmpty() && !out.contains(U.str(x, key))) out.add(U.str(x, key));
+        for (Map<String, Object> x : all.values()) if (!Util.str(x, key).isEmpty() && !out.contains(Util.str(x, key))) out.add(Util.str(x, key));
         return out;
     }
 
@@ -88,7 +88,7 @@ public final class CardLibrary {
     public void load() {
         cards.clear();
         own.clear();
-        for (Object o : U.list(U.map(StoreFiles.readJson(foldersPath())).get(foldersKey))) if (folderError(String.valueOf(o)) == null) own.add(String.valueOf(o).strip());
+        for (Object o : Util.list(Util.map(StoreFiles.readJson(foldersPath())).get(foldersKey))) if (folderError(String.valueOf(o)) == null) own.add(String.valueOf(o).strip());
         try { Files.createDirectories(dir()); } catch (IOException e) { System.err.println("Couldn't read " + api + ": " + e.getMessage()); }
         StoreLoader.loadDir(dir(), "id", cards, api);
         changed.run();
@@ -99,28 +99,28 @@ public final class CardLibrary {
         List<String> order = folders();
         List<Map<String, Object>> xs = new ArrayList<>(all.values());
         xs.sort((a, b) -> {
-            int ga = order.indexOf(U.str(a, key)), gb = order.indexOf(U.str(b, key));
-            return ga != gb ? Integer.compare(ga < 0 ? 99 : ga, gb < 0 ? 99 : gb) : U.str(a, Keys.CREATED).compareTo(U.str(b, Keys.CREATED));
+            int ga = order.indexOf(Util.str(a, key)), gb = order.indexOf(Util.str(b, key));
+            return ga != gb ? Integer.compare(ga < 0 ? 99 : ga, gb < 0 ? 99 : gb) : Util.str(a, Keys.CREATED).compareTo(Util.str(b, Keys.CREATED));
         });
         return new ArrayList<>(xs);
     }
 
     /** A card's own fields: problem, or null. */
     public String error(Map<String, Object> x) {
-        String t = U.str(x, Keys.TITLE).strip(), body = U.str(x, Keys.TEXT).strip();
+        String t = Util.str(x, Keys.TITLE).strip(), body = Util.str(x, Keys.TEXT).strip();
         // (code review 2026-12-02 #23) these become one line (or a heading) of the agents' instructions: a line break in one
         // could add a heading and rules of its own
-        for (String k : List.of("title", "when", "by", key)) if (U.str(x, k).matches("(?s).*[\\r\\n\\u2028\\u2029].*")) return "The " + (k.equals(key) ? folder : k) + " is one line (no line breaks).";
+        for (String k : List.of("title", "when", "by", key)) if (Util.str(x, k).matches("(?s).*[\\r\\n\\u2028\\u2029].*")) return "The " + (k.equals(key) ? folder : k) + " is one line (no line breaks).";
         if (t.isEmpty() || t.length() > 100) return "Give it a title of at most 100 characters.";
         if (body.isEmpty()) return "Write " + textWhat + ".";
         if (textMax > 0 && body.length() > textMax) return "Write " + textWhat + " (at most " + String.format("%,d", textMax) + " characters).";
-        if (!U.str(x, key).isEmpty() && folderError(U.str(x, key)) != null) return folderError(U.str(x, key));
-        if (U.str(x, Keys.BY).length() > 60) return "by is at most 60 characters.";
+        if (!Util.str(x, key).isEmpty() && folderError(Util.str(x, key)) != null) return folderError(Util.str(x, key));
+        if (Util.str(x, Keys.BY).length() > 60) return "by is at most 60 characters.";
         return null;
     }
 
-    public void saveFolders() { StoreFiles.writeJson(foldersPath(), U.obj(foldersKey, new ArrayList<Object>(own))); }
-    public void save(Map<String, Object> x) { StoreFiles.writeJson(dir().resolve(U.str(x, Keys.ID) + ".json"), x); }
+    public void saveFolders() { StoreFiles.writeJson(foldersPath(), Util.obj(foldersKey, new ArrayList<Object>(own))); }
+    public void save(Map<String, Object> x) { StoreFiles.writeJson(dir().resolve(Util.str(x, Keys.ID) + ".json"), x); }
 
     /** The samples file ("## Folder" then "- **Title:** text"), each with have: true when you have one with that title (there). */
     public List<Object> samples() {
@@ -135,8 +135,8 @@ public final class CardLibrary {
                 java.util.regex.Matcher m = line.matcher(l);
                 if (!m.matches()) continue;
                 String title = m.group(1).strip(), gg = g;
-                boolean have = all.values().stream().anyMatch(x -> U.str(x, Keys.TITLE).equalsIgnoreCase(title) && (key.equals("group") || U.str(x, key).equals(gg)));
-                out.add(U.obj(key, g, Keys.TITLE, title, Keys.TEXT, m.group(2).strip(), CatalogKeys.HAVE, have));
+                boolean have = all.values().stream().anyMatch(x -> Util.str(x, Keys.TITLE).equalsIgnoreCase(title) && (key.equals("group") || Util.str(x, key).equals(gg)));
+                out.add(Util.obj(key, g, Keys.TITLE, title, Keys.TEXT, m.group(2).strip(), CatalogKeys.HAVE, have));
             }
         } catch (IOException e) { /* no samples */ }
         return out;

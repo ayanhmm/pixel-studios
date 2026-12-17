@@ -1,7 +1,7 @@
 package pixelstudios.web;
 
-import pixelstudios.http.Req;
-import pixelstudios.http.Resp;
+import pixelstudios.http.Request;
+import pixelstudios.http.Response;
 import pixelstudios.store.Store;
 import pixelstudios.videos.api.ClipService;
 import pixelstudios.videos.api.ClipVideoService;
@@ -23,7 +23,7 @@ public final class ClipRoutes {
         ClipRoutes.videos = videos;
     }
 
-    public static Resp route(Req q, Map<String, Object> reel, List<String> sub) throws IOException {
+    public static Response route(Request q, Map<String, Object> reel, List<String> sub) throws IOException {
         Map<String, Object> body = q.body();
         String m = q.method();
         if (sub.equals(List.of("clips")) && m.equals("POST")) return service.add(reel, body);
@@ -40,11 +40,11 @@ public final class ClipRoutes {
     }
 
     // ------------------------------------------------------------ /reels/<id>/clips/<cid>[/action]
-    private static Resp clip(Req q, Map<String, Object> reel, List<String> sub) throws IOException {
+    private static Response clip(Request q, Map<String, Object> reel, List<String> sub) throws IOException {
         Map<String, Object> body = q.body();
         String m = q.method();
         Map<String, Object> clip = scenes.find(reel, sub.get(1));
-        if (clip == null) return Resp.err(404, "Clip not found");
+        if (clip == null) return Response.err(404, "Clip not found");
         String action = sub.size() > 2 ? sub.get(2) : "";
         if (action.equals("template-spec") && m.equals("GET")) return scenes.templateSpec(reel, clip);   // what to make, exactly
         switch (action) {

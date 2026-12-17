@@ -3,7 +3,7 @@ package pixelstudios.lipsync;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -60,16 +60,16 @@ public final class MouthCache {
             double[] sound = null;
             if (energy != null) {
                 sound = new double[words.size()];
-                for (int i = 0; i < sound.length; i++) sound[i] = energy.soundLength(U.num(words.get(i), Keys.START), U.num(words.get(i), Keys.END));
+                for (int i = 0; i < sound.length; i++) sound[i] = energy.soundLength(Util.num(words.get(i), Keys.START), Util.num(words.get(i), Keys.END));
             }
             shapes = new ArrayList<>();
-            for (Map<String, Object> w : MouthShapes.words(words, language, null, sound)) shapes.add(U.obj(Keys.MOUTH, w.get(Keys.MOUTH), Keys.MOUTH_LEN, w.get(Keys.MOUTH_LEN)));
+            for (Map<String, Object> w : MouthShapes.words(words, language, null, sound)) shapes.add(Util.obj(Keys.MOUTH, w.get(Keys.MOUTH), Keys.MOUTH_LEN, w.get(Keys.MOUTH_LEN)));
             if (keepBeside(audio)) write(fileFor(audio), sig, shapes);
         }
         synchronized (recent) { recent.put(audio + "\n" + sig, shapes); }
         List<Map<String, Object>> out = new ArrayList<>();
         for (int i = 0; i < words.size(); i++) {
-            Map<String, Object> w = new LinkedHashMap<>(words.get(i)), kept = U.map(shapes.get(i));
+            Map<String, Object> w = new LinkedHashMap<>(words.get(i)), kept = Util.map(shapes.get(i));
             w.put(Keys.MOUTH, kept.get(Keys.MOUTH) == null ? List.of() : kept.get(Keys.MOUTH));
             if (kept.get(Keys.MOUTH_LEN) != null) w.put(Keys.MOUTH_LEN, kept.get(Keys.MOUTH_LEN));
             out.add(w);
@@ -83,7 +83,7 @@ public final class MouthCache {
         try { size = audio != null && Files.isRegularFile(audio) ? Files.size(audio) : 0; } catch (IOException e) { /* no size: the sig is the words' */ }
         StringBuilder sb = new StringBuilder("v").append(MouthShapes.VERSION).append('|').append(language).append('|').append(size);   // (the audio's size: a voice made again is read again)
         for (Map<String, Object> w : words)
-            sb.append('|').append(U.truthy(w, Keys.WORD) ? U.str(w, Keys.WORD) : U.str(w, Keys.TEXT)).append('@').append(U.num(w, Keys.START)).append('-').append(U.num(w, Keys.END));
+            sb.append('|').append(Util.truthy(w, Keys.WORD) ? Util.str(w, Keys.WORD) : Util.str(w, Keys.TEXT)).append('@').append(Util.num(w, Keys.START)).append('-').append(Util.num(w, Keys.END));
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(sb.toString().getBytes(StandardCharsets.UTF_8))).substring(0, 24);
         } catch (NoSuchAlgorithmException e) {
@@ -95,8 +95,8 @@ public final class MouthCache {
         try {
             if (!Files.isRegularFile(f) || Files.size(f) > 2_000_000) return null;
             Map<String, Object> m = Json.parseObject(Files.readString(f));
-            List<Object> shapes = U.list(m.get(Keys.WORDS));
-            return sig.equals(U.str(m, Keys.SIG)) && shapes.size() == n ? shapes : null;
+            List<Object> shapes = Util.list(m.get(Keys.WORDS));
+            return sig.equals(Util.str(m, Keys.SIG)) && shapes.size() == n ? shapes : null;
         } catch (IOException | RuntimeException e) {
             return null;   // unreadable: worked out again
         }
@@ -105,7 +105,7 @@ public final class MouthCache {
     private static void write(Path f, String sig, List<Object> shapes) {
         try {
             Path tmp = f.resolveSibling(f.getFileName() + ".tmp");
-            Files.writeString(tmp, Json.write(U.obj(Keys.SIG, sig, Keys.WORDS, shapes)));
+            Files.writeString(tmp, Json.write(Util.obj(Keys.SIG, sig, Keys.WORDS, shapes)));
             Files.move(tmp, f, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException | RuntimeException e) {
             // not kept: the next asking works them out again

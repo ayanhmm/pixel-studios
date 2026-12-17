@@ -4,7 +4,7 @@ Small tools used everywhere. This package uses nothing else in the studio.
 
 ## Classes
 
-- `U`: maps, text, ids, times, files, running programs.
+- `Util`: maps, text, ids, times, files, running programs.
 - `Json`: reads and writes JSON (Java has none built in).
 - `Net`: requests to outside sites, and downloads from them (each address checked, the whole download under one time limit).
 - `PinnedResolverProvider`: Java's name lookups, with a name `Net` checked for a download pinned to the addresses it checked (so a name server can't answer something else to the download). `run.sh` writes `META-INF/services/java.net.spi.InetAddressResolverProvider` into the build so Java uses it.

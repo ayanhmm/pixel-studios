@@ -6,7 +6,7 @@ import pixelstudios.store.StoreChanges;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.store.StoreLoader;
 import pixelstudios.util.Keys;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -21,11 +21,11 @@ public final class CoverTemplateDao {
     /** Every template file, by its id, into the map. */
     public static void readInto(Map<String, Map<String, Object>> into) { StoreLoader.loadDir(dir(), "id", into, "the cover templates"); }
 
-    public static void write(Map<String, Object> template) { StoreFiles.writeJson(file(U.str(template, Keys.ID)), template); }
+    public static void write(Map<String, Object> template) { StoreFiles.writeJson(file(Util.str(template, Keys.ID)), template); }
 
     /** Into Recently deleted. */
     public static void delete(String id, String name) {
-        Bin.put("cover-template", name, List.of(file(id)), U.obj(Keys.ID, id));
+        Bin.put("cover-template", name, List.of(file(id)), Util.obj(Keys.ID, id));
         StoreChanges.touch(file(id));
     }
 }

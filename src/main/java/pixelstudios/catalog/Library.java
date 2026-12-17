@@ -3,7 +3,7 @@ package pixelstudios.catalog;
 import pixelstudios.catalog.api.CatalogKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.CatalogDao;
-import pixelstudios.util.U;
+import pixelstudios.util.Util;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,13 +36,13 @@ public final class Library {
 
     public static List<Object> list(Map<String, Map<String, Object>> m) {
         List<Object> out = new ArrayList<>(m.values());
-        out.sort((a, b) -> U.str(U.map(b), Keys.CREATED).compareTo(U.str(U.map(a), Keys.CREATED)));   // newest first
+        out.sort((a, b) -> Util.str(Util.map(b), Keys.CREATED).compareTo(Util.str(Util.map(a), Keys.CREATED)));   // newest first
         return out;
     }
 
     public static Map<String, Object> audioOut(Map<String, Object> a) {
         Map<String, Object> o = new java.util.LinkedHashMap<>(a);
-        o.put(Keys.URL, "user-data/" + U.str(a, Keys.FILE));
+        o.put(Keys.URL, "user-data/" + Util.str(a, Keys.FILE));
         SoundTriggers.Triggers t = SoundTriggers.dictionary().triggersOf(a);
         if (!t.own() && !t.words().isEmpty()) o.put(CatalogKeys.BUILT_IN_TRIGGERS, t.words());   // (2026-12-11) what suggests it when it has no own trigger words
         withScoreAndSources(o, a);
@@ -51,9 +51,9 @@ public final class Library {
 
     public static Map<String, Object> imageOut(Map<String, Object> a) {
         Map<String, Object> o = new java.util.LinkedHashMap<>(a);
-        o.put(Keys.URL, "user-data/" + U.str(a, Keys.FILE));
-        o.put(Keys.KIND, !U.str(a, Keys.LOTTIE).isEmpty() ? "lottie" : U.str(a, Keys.FILE).toLowerCase(Locale.ROOT).endsWith(".svg") ? "svg" : "picture");   // an animation (its picture is its still), drawn in code, or a picture
-        if (!U.str(a, Keys.LOTTIE).isEmpty()) o.put(CatalogKeys.LOTTIE_URL, "user-data/" + U.str(a, Keys.LOTTIE));
+        o.put(Keys.URL, "user-data/" + Util.str(a, Keys.FILE));
+        o.put(Keys.KIND, !Util.str(a, Keys.LOTTIE).isEmpty() ? "lottie" : Util.str(a, Keys.FILE).toLowerCase(Locale.ROOT).endsWith(".svg") ? "svg" : "picture");   // an animation (its picture is its still), drawn in code, or a picture
+        if (!Util.str(a, Keys.LOTTIE).isEmpty()) o.put(CatalogKeys.LOTTIE_URL, "user-data/" + Util.str(a, Keys.LOTTIE));
         if (!o.containsKey(Keys.TAGS)) o.put(Keys.TAGS, List.of());
         if (!Variants.list(a).isEmpty()) o.put(Keys.VARIANTS, Variants.out(a));   // (2026-12-03) its other versions, each with its url
         withScoreAndSources(o, a);

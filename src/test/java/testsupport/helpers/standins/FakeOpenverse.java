@@ -1,7 +1,7 @@
 package testsupport.helpers.standins;
 
-import testsupport.helpers.Env;
-import testsupport.helpers.J;
+import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.JsonValue;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -21,34 +21,34 @@ public final class FakeOpenverse extends StandIn {
     private static final String FLUTE = "aaaaaaaa-1111-2222-3333-444444444444", DRUMS = "bbbbbbbb-1111-2222-3333-444444444444",
             BELL = "cccccccc-1111-2222-3333-444444444444";
 
-    private static String site() { return "http://127.0.0.1:" + Env.OV_PORT; }
+    private static String site() { return "http://127.0.0.1:" + TestEnvironment.OV_PORT; }
 
-    public static J record(String id, String license, String title) {
+    public static JsonValue record(String id, String license, String title) {
         boolean cc0 = license.equals("cc0");
-        return J.obj("id", id, "title", title, "creator", "Test Artist", "creator_url", "http://example.invalid/artist", "license", license, "license_version", "4.0",
+        return JsonValue.obj("id", id, "title", title, "creator", "Test Artist", "creator_url", "http://example.invalid/artist", "license", license, "license_version", "4.0",
                 "license_url", "https://creativecommons.org/licenses/" + license + "/4.0/", "foreign_landing_url", "http://example.invalid/track",
                 "url", site() + "/files/" + id + "." + (cc0 ? "aif" : "mp3"), "filetype", cc0 ? "aiff" : "mp32", "duration", 2000, "category", "music", "source", "jamendo",
                 "attribution", "\"" + title + "\" by Test Artist is licensed under CC " + license.toUpperCase() + " 4.0.");
     }
 
-    public static J image() { return image(""); }
-    public static J image(String own) {
+    public static JsonValue image() { return image(""); }
+    public static JsonValue image(String own) {
         String id = own.isEmpty() ? IMG_ID : own, title = own.isEmpty() ? IMG_TITLE : "RV47 planet";
-        return J.obj("id", id, "title", title, "creator", "Pic Maker", "license", IMG_LICENSE, "license_version", "4.0", "license_url", "https://creativecommons.org/licenses/by/4.0/",
+        return JsonValue.obj("id", id, "title", title, "creator", "Pic Maker", "license", IMG_LICENSE, "license_version", "4.0", "license_url", "https://creativecommons.org/licenses/by/4.0/",
                 "foreign_landing_url", "http://example.invalid/pic", "url", site() + "/files/" + id + ".png", "thumbnail", site() + "/files/" + id + ".png",
                 "width", Mock.flag("bad_numbers") ? "<b>wide</b>" : (Object) 1080, "height", 1920, "filetype", "png", "category", "illustration", "source", "flickr",
                 "attribution", "\"" + title + "\" by Pic Maker is licensed under CC BY 4.0.",
-                "tags", J.arr(J.obj("name", "planet"), J.obj("name", "blue", "accuracy", 0.912)));
+                "tags", JsonValue.arr(JsonValue.obj("name", "planet"), JsonValue.obj("name", "blue", "accuracy", 0.912)));
     }
 
-    private static J results(List<J> r) { return J.obj("result_count", r.size(), "page_count", 1, "results", r); }
+    private static JsonValue results(List<JsonValue> r) { return JsonValue.obj("result_count", r.size(), "page_count", 1, "results", r); }
 
-    @Override public void handle(Req r) {
+    @Override public void handle(Request r) {
         String p = r.full();
         SEEN.add(p);
         if (p.startsWith("/v1/images/?")) {
             if (p.contains("q=jslink")) {
-                J bad = image().with("foreign_landing_url", "javascript:alert(1)", "license_url", " JavaScript:alert(2)", "creator_url", "data:text/html,x");
+                JsonValue bad = image().with("foreign_landing_url", "javascript:alert(1)", "license_url", " JavaScript:alert(2)", "creator_url", "data:text/html,x");
                 r.send(results(List.of(bad)));
             } else {
                 r.send(results(List.of(image())));
@@ -58,14 +58,14 @@ public final class FakeOpenverse extends StandIn {
         if (p.equals("/v1/images/" + IMG_ID + "/")) { r.send(image()); return; }
         if (p.equals("/v1/images/" + RV47 + "/")) { r.send(image(RV47)); return; }
         if (p.endsWith("/related/")) {
-            r.send(J.obj("results", J.arr(p.contains("/images/") ? image() : record(FLUTE, "by", "Calm Flute"))));
+            r.send(JsonValue.obj("results", JsonValue.arr(p.contains("/images/") ? image() : record(FLUTE, "by", "Calm Flute"))));
             return;
         }
         List<String> pics = List.of("/files/" + IMG_ID + ".png", "/files/" + RV47 + ".png");
         if (pics.contains(p) && !Mock.ovRedirect.isEmpty()) { r.redirect(Mock.ovRedirect); return; }
         if (pics.contains(p) || pics.stream().anyMatch(x -> p.equals(x + "?hop"))) { r.bytes(FakeCommons.PNG, null); return; }
         if (p.startsWith("/v1/audio/?")) {
-            List<J> res = new ArrayList<>(List.of(record(FLUTE, "by", "Calm Flute")));
+            List<JsonValue> res = new ArrayList<>(List.of(record(FLUTE, "by", "Calm Flute")));
             if (!p.contains("license=")) res.add(record(DRUMS, "by-nc", "Night Drums"));
             r.send(results(res));
             return;
@@ -76,6 +76,6 @@ public final class FakeOpenverse extends StandIn {
             if (p.equals("/files/" + s[0] + ".aif")) { r.bytes(AIFF, null); return; }
             if (p.equals("/files/" + s[0] + ".mp3")) { r.bytes(SOUND, "audio/mpeg"); return; }
         }
-        r.send(J.obj("detail", "not found"), 404);
+        r.send(JsonValue.obj("detail", "not found"), 404);
     }
 }

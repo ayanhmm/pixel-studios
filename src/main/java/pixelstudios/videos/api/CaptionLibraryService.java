@@ -1,14 +1,14 @@
 package pixelstudios.videos.api;
 
-import pixelstudios.http.Resp;
+import pixelstudios.http.Response;
 import java.io.IOException;
 import java.util.Map;
 
 /** The caption and hashtag library. */
 public interface CaptionLibraryService {
     /** Adds an entry, or changes the one whose id is sent. */
-    Resp save(Map<String, Object> body) throws IOException;
+    Response save(Map<String, Object> body) throws IOException;
 
     /** Deletes an entry into Recently deleted. */
-    Resp remove(String id) throws IOException;
+    Response remove(String id) throws IOException;
 }
