@@ -82,7 +82,7 @@ function renderSidebar() {
     ${group("library", "Library", "library", (pg === "templates" || pg === "template") && LIBRARY_TABS.includes(catTab()), "Library: your audios, pictures and videos")}`;
   // (2026-12-17) Connections live at the bottom of the rail, above Saved and Settings: a line and one plain text button that opens a menu of the four
   const conn = $("#rail-conn");
-  if (conn) { const on = CATALOG_TABS.some(([k]) => k === pg); conn.innerHTML = `<div class="rail-sep" role="separator"></div><button type="button" class="rail-cap ${on ? "active" : ""}" data-rail-group="connections" aria-haspopup="menu" aria-expanded="false" ${on ? 'aria-current="page"' : ""} data-tip="Connections: the sites, models and services the studio uses (video, image, audio, AI agents)">Connections</button>`; }
+  if (conn) { const on = CATALOG_TABS.some(([k]) => k === pg); conn.innerHTML = `<div class="rail-sep" role="separator"></div><button type="button" class="rail-cap ${on ? "active" : ""}" data-rail-group="connections" aria-haspopup="menu" aria-expanded="false" ${on ? 'aria-current="page"' : ""} data-tip="Connections: the sites, models and services the studio uses (video, image, audio, AI agents)">Connections</button><button type="button" class="rail-cap ${onToolPage() ? "active" : ""}" data-rail-group="tools" aria-haspopup="menu" aria-expanded="false" ${onToolPage() ? 'aria-current="page"' : ""} data-tip="Workshop: the add-ons you work in, like the drawing desk and voice studio">Workshop</button>`; }
   renderTopbar();
 }
 const PLATFORMS = () => Object.keys(PLAT);
@@ -172,6 +172,8 @@ function renderTopbar() {
   }
   if (typeof flattenCards === "function") flattenCards();
   if (typeof filtersMenu === "function") filtersMenu();   // …and all the page's filters gather in one Filters button beside the search (ui/filters-menu.js)
+  if (typeof sortMenu === "function") sortMenu();   // …and every order menu becomes a Sort button beside it
+  if (typeof createButtons === "function") createButtons();   // …and a page's one add button is called Create
   if (typeof urlStateSync === "function") urlStateSync();   // …and what it shows goes into the address (ui/url-state.js)
   const reel = !t && !ht && view.reelId && typeof reelOf === "function" ? reelOf(view.reelId) : null;   // a video's own page has no heading to move: its project and title name it
   if (reel) ht = ((projectOf(reel.project) || {}).name ? projectOf(reel.project).name + " · " : "") + (reel.title || "Video");

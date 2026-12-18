@@ -12,6 +12,12 @@ function renderProject(p) {
           <button class="ghost small" id="export-project" data-tip="Export as one file: this project with its videos, pictures, voices and settings, to back up or move to another Mac (bring it back with ⚙ ▾ → Export &amp; import → Import). Sign-ins never go in.">⬇ Export as one file</button>
           <button class="ghost small" id="edit-project">Edit project</button></div>
       </div>
+
+      </div>
+    </div>
+    ${tabBar([["videos", `Videos <span class="muted">${reels.length}</span>`], ["about", "Description"], ["defaults", "Default settings"], ["crop", "Branding"], ...(isClipping(p) ? [] : [["images", "Components"]]),
+      ["instructions", `User instructions <span class="muted">${(S.instructions || []).filter((x) => x.project === p.id).length}</span>`]], PJ_TAB, { attr: "pj-tab", cls: "pj-tabs", label: "The project" })}
+    <div class="card nofold pj-pane" id="proj-about" data-pj="about" ${PJ_TAB === "about" ? "" : "hidden"}>
       <div class="project-desc ${p.description ? "" : "muted"}">${p.description ? linkify(p.description) : "No description yet. Add one with <b>Edit project</b>."}</div>
       <dl class="pj-facts">
         <dt>Made by</dt><dd>${site?.local ? `On this Mac, by <a href="/sites">${esc(site.name)}</a>` : site ? `<a href="${safeHref(site.url)}" target="_blank" rel="noopener">${esc(site.name)} ↗</a>${site.plan || site.note ? `<div class="muted pj-note">${esc(site.plan || "")}${site.plan && site.note ? ": " : ""}${esc(site.note || "")}</div>` : ""}` : `<span class="err">Site “${esc(p.site)}” is missing</span>`}</dd>
@@ -21,10 +27,7 @@ function renderProject(p) {
         <dt>Credit · length</dt><dd>${esc(p.credit || "no credit line")} · about ${esc(p.clip_length || 30)} s</dd>`
           : `<dt>Every prompt</dt><dd><span class="pj-prompt"><b>${esc(p.prompt_prefix)}</b>, <i>your idea</i>, <b>${esc(p.prompt_suffix)}</b></span></dd>`}
       </dl>
-      </div>
     </div>
-    ${tabBar([["videos", `Videos <span class="muted">${reels.length}</span>`], ["defaults", "Default settings"], ["crop", "Branding"], ...(isClipping(p) ? [] : [["images", "Components"]]),
-      ["instructions", `User instructions <span class="muted">${(S.instructions || []).filter((x) => x.project === p.id).length}</span>`]], PJ_TAB, { attr: "pj-tab", cls: "pj-tabs", label: "The project" })}
     <div class="card nofold pj-pane" id="proj-ui" data-pj="instructions" ${PJ_TAB === "instructions" ? "" : "hidden"}>${projectInstructions(p)}</div>
     <div class="card nofold pj-pane" id="proj-crop" data-pj="crop" ${PJ_TAB === "crop" ? "" : "hidden"}>
       <div class="row between"><h3>Branding</h3><span class="muted crop-sum" style="font-size:12px">${esc(cropsSummary(p.crop, p.crops))}</span></div>

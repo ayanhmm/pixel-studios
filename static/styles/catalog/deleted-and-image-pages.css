@@ -143,3 +143,22 @@
 .tp-search.tb-toolbar > button:last-child, .tp-search.tb-toolbar > .btn-add { margin-left: auto; }
 .fx-sub nav .fx-cat-help { margin: 0 0 0 4px; }
 .fx-sub nav:has(.fx-cat-help) { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+
+/* (2026-12-18) Sort button beside Filters */
+.sx-menu { position: relative; display: inline-block; margin: 0; }
+.sx-menu > summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); padding: 5px 11px; font-size: 12px; }
+.sx-menu > summary::-webkit-details-marker { display: none; }
+.sx-menu > summary::before { content: none !important; }
+.sx-menu > summary::after { content: "Sort"; }
+.sx-menu[open] > summary { border-color: var(--accent); }
+.sx-pop { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; min-width: 190px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .45); display: grid; gap: 2px; }
+.sx-opt { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; padding: 7px 10px; font-size: 13px; color: var(--text); cursor: pointer; }
+.sx-opt:hover, .sx-opt:focus-visible { background: var(--panel2); }
+.sx-opt.on { color: var(--accent); font-weight: 600; }
+.sx-tick { width: 14px; flex: none; }
+#main .tb-toolbar .sx-menu { margin: 0; order: 1; }
+
+/* (2026-12-18) Create: the page's add button, drawn like Filters and Sort */
+button.cr-btn { display: inline-flex; align-items: center; gap: 6px; width: auto; flex: none; margin: 0; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); padding: 5px 11px; font-size: 12px; font-weight: 400; white-space: nowrap; cursor: pointer; }
+button.cr-btn:hover, button.cr-btn:focus-visible { border-color: var(--accent); }
+button.cr-btn .line-ic { color: var(--accent); }

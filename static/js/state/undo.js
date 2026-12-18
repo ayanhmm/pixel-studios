@@ -67,13 +67,13 @@ function renderSaveState() {
   if (!b) return;
   b.disabled = !n;
   b.classList.toggle("ghost", !n);
-  $(".save-txt", b).textContent = n ? `Save (${n})` : "Saved";
+  $(".save-txt", b).textContent = n ? "Save" : "Saved";   // same size either way; the count is in the hover label
   // The hover label (2026-12-17): the state in words, when it saved last, what autosave does, and the shortcut.
   const auto = S.config?.autosave ? `Autosave saves ${autosaveLabel(S.config.autosave)} after your last change.` : "Autosave is off: press ⌘S to save.";
   b.dataset.tip = n ? `${n} change${n === 1 ? "" : "s"} not saved yet. ${auto} Click or press ⌘S to save now.`
     : `Saved: everything is up to date${S.config?.saved_at ? ` (last saved ${new Date(S.config.saved_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })})` : ""}. ${auto}`;
   b.setAttribute("aria-label", b.dataset.tip);
-  $(".rail-ic", b).innerHTML = lineIcon(n ? "save" : "saved", 22);
+  $(".rail-ic", b).innerHTML = lineIcon(n ? "unsaved" : "saved", 22);
   $$("[data-autosave]").forEach((x) => {
     const on = Number(x.dataset.autosave) === Number(S.config?.autosave ?? 60);
     x.setAttribute("aria-checked", String(on)); x.classList.toggle("on", on);

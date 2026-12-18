@@ -6,7 +6,16 @@ let CAT_TAB = "templates";
 const LIBRARY_TABS = ["audios", "images", "videos"];   // the Library menu's pages; the rest of /catalog/… belong to Catalog
 const catTab = () => (TP_TABS.includes(view.reelId) || TPL_ADDON_TABS[view.reelId]) ? view.reelId : "templates";
 const onCatalogTab = (k) => (view.page === "templates" || view.page === "template") && catTab() === k;   // the Catalog page showing (catalogNav, js/videos/page/cards.js, says which)
+// (2026-12-18, owner) Workshop (was "Tools"): the add-ons that are tools to work in (drawing desk, voice studio…), one click from the left menu. An add-on that is not
+// there is not listed; with none of them, the menu says to contact the administrator. An add-on adds itself by having a page (ADDONS[id].page).
+const TOOL_ADDONS = [["voice-studio", "music"], ["drawing-desk", "effects"], ["film-editor", "clip"], ["cover-maker", "thumbnail"], ["3d-player", "aspects"], ["3d-characters", "pose"], ["movement-maker", "movement"], ["prop-maker", "blocks"], ["sculta-prop-maker", "blocks"]];
+const onToolPage = () => view.page === "addon" && TOOL_ADDONS.some(([id]) => id === view.reelId);
 const RAIL_GROUPS = {
+  tools: () => {
+    const items = TOOL_ADDONS.filter(([id]) => installed(id) && ADDONS[id]?.page)
+      .map(([id, ic]) => ({ href: addr("addon", id), label: (ADDON_INFO[id] || {}).name || id, ic: "line:" + ic, n: "", on: view.page === "addon" && view.reelId === id }));
+    return items.length ? items : [{ href: "#", label: "Nothing in the workshop yet. " + ADDON_ASK, ic: "line:help", n: "", on: false, none: true }];
+  },
   concepts: () => [["inbox", "AI scripts", "script", () => agentsOn() ? addOn("agent-autopilot")?.waiting() || S.config?.agent_scripts || 0 : 0], ["ideas", "Idea board", "bulb", () => (S.ideas || []).length]]
     .map(([k, l, ic, n]) => ({ href: addr(k), label: l, ic: "line:" + ic, n: n(), on: view.page === k })),
   instructions: () => [["", "Global instructions", "compass", () => LIBS.instructions.items().length], ["styles", "Creation style", "effects", () => LIBS.styles.items().length], ["guides", "Guides", "script", () => LIBS.guides.items().length]]

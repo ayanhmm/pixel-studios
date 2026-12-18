@@ -19,3 +19,7 @@
 
 .ps3d-help { position: absolute; top: 6px; right: 6px; z-index: 2; pointer-events: auto; }
 button.help-i.ps3d-help { width: 22px; height: 22px; font-size: 13px; background: var(--panel); color: var(--text); }
+
+.p3-bar { gap: 8px; flex-wrap: wrap; margin: 0 0 4px; }
+.p3-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 12px; }
+.p3-grid > .card { margin: 0; }

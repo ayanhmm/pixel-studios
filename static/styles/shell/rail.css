@@ -20,6 +20,7 @@ body.guide-mode aside#sidebar { display: flex; }
 .rail-ic { font-size: 20px; line-height: 1; }
 .rail-btn .builds-n { font-size: 11px; }
 .rail-btn.save-btn:not(.ghost) { color: var(--accent); font-weight: 600; }
+.rail-btn.save-btn:not(:disabled) { background: none; border-color: transparent; min-width: 0; color: var(--accent); }
 .rail-btn:disabled { opacity: .7; cursor: default; }
 .rail-btn:disabled:hover { background: transparent; color: var(--muted); }
 .menu-wrap { margin: 0; position: static; width: 100%; }
@@ -54,7 +55,6 @@ body.guide-mode aside#sidebar { display: flex; }
 /* (2026-12-17) Save and Settings are just their pictures; the name shows in the hover label and to screen readers. Save shows
    its words only while something is unsaved ("Save (3)"), so that can't be missed. */
 #btn-settings > span:not(.rail-ic), #btn-save .save-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-#btn-save:not(.ghost) .save-txt { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
 .rail-foot .rail-ic { font-size: 22px; }
 /* line pictures (js/ui/line-icons.js) */
 .line-ic { display: block; }
@@ -115,7 +115,7 @@ body.guide-mode { --topbar-h: 0px; }
 /* (2026-12-17) Connections at the bottom of the rail: a line, a tiny caption, then their four pictures two by two, above the line over Saved and Settings */
 #rail-conn { margin-top: auto; }
 #rail-conn + .rail-foot { margin-top: 0; }
-.rail-cap { display: block; width: 100%; font: inherit; font-size: 12px; font-weight: 400; line-height: 1.2; color: var(--muted); text-align: center; margin: 0 0 4px; padding: 9px 2px 8px; white-space: nowrap; border-radius: 12px; background: none; border: 0; cursor: pointer; }
+.rail-cap { display: block; width: 100%; font: inherit; font-size: 11.5px; letter-spacing: -.01em; font-weight: 400; line-height: 1.2; color: var(--muted); text-align: center; margin: 0 0 4px; padding: 9px 2px 8px; white-space: nowrap; border-radius: 12px; background: none; border: 0; cursor: pointer; }
 .rail-cap:hover { color: var(--text); background: var(--panel); }
 .rail-cap.active { color: var(--accent); font-weight: 600; }
 

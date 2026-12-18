@@ -13,6 +13,46 @@ const FX_ROWS = [
 ];
 // A page whose list sits in a card with its own heading ("Your audio", "Thumbnails"): the card goes flat, the heading goes, and its
 // buttons (add…) and count join the page's one row of controls, with the search first.
+// (2026-12-18, owner) Sort: wherever a page offers an order, it is a Sort button beside Filters with the choices in a small list (the page's own menu stays inside, hidden, and gets the change)
+const SORT_SEL = ".f-csort, .au-sort, .lt-sort, select[aria-label=Sort]";
+function sortMenu() {
+  const main = $("#main"); if (!main) return;
+  main.querySelectorAll(SORT_SEL).forEach((sel) => {
+    if (sel.closest(".sx-menu, dialog") || sel.tagName !== "SELECT") return;
+    const menu = document.createElement("details");
+    menu.className = "sx-menu";
+    const cur = () => sel.options[sel.selectedIndex]?.textContent.trim() || "";
+    menu.innerHTML = `<summary aria-label="Sort" data-tip="Sort: ${esc(cur())}">${lineIcon("sort", 17)}</summary><div class="sx-pop" role="menu">${[...sel.options].map((o) => `<button type="button" role="menuitemradio" class="sx-opt ${o.selected ? "on" : ""}" aria-checked="${o.selected}" data-v="${esc(o.value)}"><span class="sx-tick">${o.selected ? "✓" : ""}</span>${esc(o.textContent.trim())}</button>`).join("")}</div>`;
+    const hold = document.createElement("span"); hold.hidden = true;
+    const filters = sel.closest(".card, #main, .list-bar, .tp-search")?.querySelector(".fx-menu");
+    if (filters && filters.parentElement === sel.parentElement) { filters.after(menu); } else { sel.replaceWith(menu); }
+    hold.append(sel); menu.append(hold);
+    menu.addEventListener("click", (e) => {
+      const b = e.target.closest(".sx-opt"); if (!b) return;
+      menu.open = false;
+      if (sel.value === b.dataset.v) return;
+      sel.value = b.dataset.v; sel.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  });
+}
+document.addEventListener("mousedown", (e) => { document.querySelectorAll(".sx-menu[open]").forEach((m) => { if (!m.contains(e.target)) m.open = false; }); });
+// (2026-12-18, owner) Create: the one "add" button of a page's toolbar (＋ Add audio, ＋ New video, ＋ Make an SVG…) looks like Filters and Sort and is called Create everywhere.
+// It still does what it did (opens its pop-up); its old name is in its hover label. A toolbar with several add buttons keeps them.
+function createButtons() {
+  const main = $("#main"); if (!main) return;
+  const isAdd = (b) => /^\s*[＋+]/.test(b.textContent) && !b.closest("nav, .re-tabs, [role=tablist], dialog, .fx-menu, .sx-menu, .home-actions");
+  const rows = new Set();
+  main.querySelectorAll(".tb-toolbar, .tp-search, .proj-head .row, :scope > .card:first-child > .row.between").forEach((r) => rows.add(r));
+  rows.forEach((row) => {
+    const adds = [...row.children].filter((c) => c.tagName === "BUTTON" && isAdd(c));
+    if (adds.length !== 1) return;
+    const b = adds[0]; if (b.dataset.cr) return;
+    const name = (b.getAttribute("data-tip") || b.getAttribute("aria-label") || b.textContent.replace(/^\s*[＋+]\s*/, "")).trim() || "Create";
+    b.dataset.cr = "1"; b.classList.remove("icon-only", "ghost", "small"); b.classList.add("cr-btn");
+    b.dataset.tip = "Create: " + name.replace(/^Create:\s*/, ""); b.setAttribute("aria-label", "Create: " + name);
+    b.innerHTML = `${lineIcon("plus", 17)}<span>Create</span>`;
+  });
+}
 function flattenCards() {
   const main = $("#main"); if (!main) return;
   const kids = [...main.children].filter((c) => !c.matches("nav, .sub-nav, template"));
@@ -52,7 +92,7 @@ function filtersMenu() {
     found.push([el, kind]);
   }));
   // menus in the search row that are not the sort (status, size, project…) are filters too
-  bar.querySelectorAll("select").forEach((s) => { if (!s.closest(".fx-menu") && !s.matches(".f-csort, [aria-label=Sort]")) found.unshift([s, "Select"]); });
+  bar.querySelectorAll("select").forEach((s) => { if (!s.closest(".fx-menu") && !s.matches(SORT_SEL)) found.unshift([s, "Select"]); });
   // the page's tabs (Library: All images, Rigged, Backgrounds…) are one more filter: the collection
   const tabs = scope.querySelector("nav[data-mtabs]") || main.querySelector("nav[data-mtabs]")
     // …and so is any other row of section tabs above the search (Template blocks: Layouts, Backgrounds…; Explainer blocks; Motion effects)

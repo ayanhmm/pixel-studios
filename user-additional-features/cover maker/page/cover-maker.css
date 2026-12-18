@@ -1,5 +1,5 @@
 /* Cover maker (an add-on): its pop-up and its page on its own */
-.cvm-grid { display: grid; grid-template-columns: minmax(300px, 360px) 1fr; gap: 18px; margin-top: 14px; align-items: start; }
+.cvm-grid { display: grid; grid-template-columns: minmax(300px, 360px) 1fr; gap: 14px; margin-top: 6px; align-items: start; }
 .cvm-left { display: flex; flex-direction: column; min-width: 0; }
 .cvm-right { position: sticky; top: 0; min-width: 0; }
 .cvm-tpls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -42,3 +42,6 @@
 .cvm-ways .seg-b { padding: 6px 12px; font-size: 13px; }
 .cvm-ways .seg-b:disabled { opacity: .5; }
 @media (max-width: 760px) { .cvm-right { position: static; } }
+
+.cvm-left, .cvm-right { margin: 0; }
+.cvm-left { gap: 8px; }

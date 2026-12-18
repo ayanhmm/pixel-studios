@@ -233,10 +233,11 @@ const P3_LIVE = [];   // the stages the page is showing (so they stop when the p
 function p3Page(main) {
   P3_LIVE.splice(0).forEach((s) => { try { s.stop = true; s.dispose(); } catch { /* gone */ } });
   const ms = p3Models();
-  main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🧊 3D player</h2>
-      <label class="ghost-btn" data-tip="A 3D character from your Mac: a .glb file (one file with the body, its bones and its look)">⬆ Import a 3D model<input type="file" class="p3-file" accept=".glb,.gltf,model/gltf-binary" multiple hidden></label>
-      <span class="p3-tools">${P3_TOOLS.map((t) => `<button type="button" class="ghost-btn p3-tool" data-tool="${esc(t.id)}" data-tip="${esc(t.tip || "")}">${esc(t.label)}</button>`).join("")}<button type="button" class="ghost-btn p3-tool" data-tool="prop" data-tip="Make a simple 3D prop (a sword, a wheel, a throne…) from sliders and save it as a 3D thing">🧱 Make a prop</button></span></div>
-    <div class="muted" style="margin-top:6px">3D characters and things (.glb) play in scenes like drawn ones (🧊 View angle chooses the side they're seen from): placed, sized and timed the same way, and moved by the same movements when the player knows their skeleton (head, arms, forearms, legs, shins). Each is also a picture in Catalog → Images (its poster).</div></div>
+  main.innerHTML = `<div class="row tb-toolbar p3-bar">
+      <label class="ghost-btn p3-import" data-tip="A 3D character from your Mac: a .glb file (one file with the body, its bones and its look)">⬆ Import a 3D model<input type="file" class="p3-file" accept=".glb,.gltf,model/gltf-binary" multiple hidden></label>
+      <span class="p3-tools">${P3_TOOLS.map((t) => `<button type="button" class="ghost p3-tool" data-tool="${esc(t.id)}" data-tip="${esc(t.tip || "")}">${esc(t.label)}</button>`).join("")}<button type="button" class="ghost p3-tool" data-tool="prop" data-tip="Make a simple 3D prop (a sword, a wheel, a throne…) from sliders and save it as a 3D thing">🧱 Make a prop</button></span></div>
+    <div class="muted tb-desc">3D characters and things (.glb) play in scenes like drawn ones (🧊 View angle chooses the side they're seen from): placed, sized and timed the same way, and moved by the same movements when the player knows their skeleton (head, arms, forearms, legs, shins). Each is also a picture in Catalog → Images (its poster).</div>
+    <div class="p3-grid">
     ${ms.length ? ms.map((m) => `<div class="card p3-card" data-id="${esc(m.id)}"><div class="row" style="gap:16px;align-items:flex-start;flex-wrap:wrap">
       <div class="p3-view" style="position:relative;width:200px;height:${Math.round(200 / (m.model_meta?.aspect || 0.6))}px;background:repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/16px 16px;border-radius:8px"><img src="/${esc(m.url)}" alt="" style="position:absolute;inset:0;width:100%;height:100%" class="p3-poster"></div>
       <div style="flex:1;min-width:220px"><b>${esc(m.name)}</b>
@@ -244,7 +245,7 @@ function p3Page(main) {
         <div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0"><select class="p3-clip" style="width:auto" aria-label="Its own animation"></select>
           ${P3_TEST_MOVES.map((t, k) => `<button type="button" class="ghost small p3-try" data-k="${k}">${esc(t.name)}</button>`).join("")}
           <button type="button" class="ghost small p3-view-btn">🧊 View angle</button><button type="button" class="ghost small p3-talk">Talk</button><button type="button" class="ghost small p3-stop">Still</button></div></div></div></div>`).join("")
-      : `<div class="card muted">No 3D models yet: ⬆ Import a 3D model.</div>`}`;
+      : `<div class="card muted">No 3D models yet: ⬆ Import a 3D model.</div>`}</div>`;
   $$(".p3-tool", main).forEach((b) => b.onclick = () => (b.dataset.tool === "prop" ? p3PropMaker() : P3_TOOLS.find((t) => t.id === b.dataset.tool)?.open()));
   onFiles($(".p3-file", main), async (files) => {
     for (const f of files) await p3Import(f);

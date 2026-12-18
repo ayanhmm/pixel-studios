@@ -38,15 +38,15 @@ async function page(main) {
   await loadTemplates();
   if (!CVM.layout) { main.innerHTML = `<div class="card"><h2>🎨 Cover maker</h2><div class="muted">No cover templates could be read.</div></div>`; return; }
   const st = { layout: clone(CVM.layout), size: { ...CVM.size } };
-  main.innerHTML = `<div class="card"><h2>🎨 Cover maker</h2><div class="muted" style="font-size:13px">A cover (a YouTube thumbnail, a Shorts or Instagram cover, or any size) from a background picture, up to three characters and a title. In the studio it uses a video's own frames, characters and title, and saves the cover as its thumbnail.</div>
-    <div class="cvm-grid"><div class="cvm-left">
+  main.innerHTML = `<div class="muted tb-desc">A cover (a YouTube thumbnail, a Shorts or Instagram cover, or any size) from a background picture, up to three characters and a title. In the studio it uses a video's own frames, characters and title, and saves the cover as its thumbnail.</div>
+    <div class="cvm-grid"><div class="cvm-left card">
       <div class="row" style="gap:8px;align-items:center"><b style="font-size:13px">Size</b>${sizePick(st.size)}</div>
       <b style="font-size:13px">Cover template</b><div class="cvm-tpls">${tplCards()}</div>
       ${field("Title", `<input class="cvm-title" maxlength="120" value="Your title here">`)}
       ${field("Background", `<input type="file" class="cvm-bgfile" accept="image/*">`)}
       <div class="cvm-chars"></div>${cmStyleFields(st.layout)}</div>
-    <div class="cvm-right">${stageHtml(st.size)}
-      <div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="cvm-dl">⬇ Download the cover</button></div></div></div></div>`;
+    <div class="cvm-right card">${stageHtml(st.size)}
+      <div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="cvm-dl">⬇ Download the cover</button></div></div></div>`;
   const files = { bg: null, chars: [] };
   const fromFile = (f) => f ? loadImg(URL.createObjectURL(f)) : Promise.resolve(null);
   const charRows = () => { $(".cvm-chars", main).innerHTML = (st.layout.chars || []).map((_, i) => field(`Character ${i + 1}`, `<input type="file" class="cvm-chfile" data-i="${i}" accept="image/*">`)).join(""); };
