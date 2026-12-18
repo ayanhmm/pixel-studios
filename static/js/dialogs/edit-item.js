@@ -24,7 +24,7 @@ function mediaEdit(kind, id, tab) {
     x.license ? `Licence: ${esc(x.license_name || String(x.license).toUpperCase())}` : "", x.parent ? `No background, cut from “${esc(mediaOf("images", x.parent)?.name || "its picture")}”` : ""].filter(Boolean);
   modal(`<div class="me-head">${pic}<div><h2 style="margin:0">${esc(x.name)}</h2><div class="muted" style="font-size:12px">${info.join(" · ") || esc(what)}</div></div></div>
     ${tabBar(tabs, on, { attr: "me", cls: "imp-tabs", label: "Edit" })}
-    <div class="me-pane" data-mp="details" ${on === "details" ? "" : "hidden"}>
+    <div class="me-pane" data-mp="details" ${on === "details" ? "" : "hidden"}>${img ? imgWarnBox(x) : ""}
       <label>Name</label><input name="name" maxlength="80" required value="${esc(x.name)}">
       <label>Description <span class="muted" style="font-weight:400">what it shows; sent with it for an accuracy score</span></label><textarea name="description" rows="3" maxlength="2000" placeholder="e.g. A red horseshoe magnet with N and S on its ends, drawn in a bold glossy style">${esc(x.description || "")}</textarea>
       <div class="me-two"><div><label>Source tags <span class="muted" style="font-weight:400">where it came from; pick or add, several are fine</span></label>${tagEditor("sources", srcTagsOf(x).join(", "), { known: "sources", max: 40, placeholder: "Add a source, then Enter…", label: "Add a source tag" })}${x.landing ? `<a href="${safeHref(x.landing)}" target="_blank" rel="noopener" class="small">Its page ↗</a>` : ""}</div>

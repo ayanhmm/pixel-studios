@@ -114,34 +114,39 @@ function addDialog(kind, tab) {
     note.textContent = files.length ? `Added ${files.length} 3D model${files.length === 1 ? "" : "s"}.` : "";
   });
   onFiles($(".add-file", root), async (files) => {
-    const note = $(".add-note", root), span = kind === "videos" ? readSpan(root, "vq") : null;
+    const note = $(".add-note", root), span = kind === "videos" ? readSpan(root, "vq") : null, warned = [];
     for (const f of files) {
       const name = f.name.replace(/\.[^.]*$/, "");
       note.textContent = kind === "videos" ? `Adding ${f.name} at ${vqName(VQ.quality)} (converting can take a minute)…` : `Adding ${f.name}…`;
       const path = kind === "images" ? `images/upload?name=${encodeURIComponent(name)}${userTag(TAGF.img, IMG_AUTO) ? `&tags=${encodeURIComponent(userTag(TAGF.img, IMG_AUTO))}` : ""}`
         : kind === "audio" ? `audio/upload?kind=${$(".add-akind", root).value}&name=${encodeURIComponent(name)}`
         : `videos/upload?${new URLSearchParams({ name, quality: VQ.quality, ...span, ...(userTag(TAGF.vid, ["video", "uploaded", "wikimedia commons"]) ? { tags: userTag(TAGF.vid, ["video", "uploaded", "wikimedia commons"]) } : {}) })}`;
-      await upload(path, f).catch(() => {});
+      const got = await upload(path, f).catch(() => null);
+      if (got?.warnings?.length) warned.push(`“${got.name}”: ${got.warnings.map((w) => w.kind.toLowerCase()).join(", ")}`);   // (2026-12-18) e.g. a rigged picture with no eyes
     }
-    note.textContent = files.length ? `Added ${files.length} file${files.length === 1 ? "" : "s"}.` : "";
+    note.textContent = files.length ? `Added ${files.length} file${files.length === 1 ? "" : "s"}.${warned.length ? ` ⚠ ${warned.join("; ")} (its ⚠ on the card says more).` : ""}` : "";
     toast(`Added to your ${kind === "audio" ? "audio" : kind}`);
   });
 }
 function imageLibrary() {
   const tab = imgTab(), every = (S.images || []).filter((x) => inImgTab(tab, x)), hiddenN = every.filter((x) => x.hidden).length, all = SHOW_HIDDEN ? every : every.filter((x) => !x.hidden), tf = tagFilter("img", all, imgTagsOf), af = accFilter("img", tf.list);
-  const shown = byMeaning("img", af.list) || af.list.filter((x) => matches("img", [mediaText(x), ...imgTagsOf(x)].join(" ")));
+  const shown = sortList("img", byMeaning("img", af.list) || af.list.filter((x) => matches("img", [mediaText(x), ...imgTagsOf(x)].join(" "))));
   const item = (x) => `<figure class="img-item ${x.kind === "svg" ? "is-svg" : ""} ${x.hidden ? "is-hidden" : ""} ${x.transparent && x.kind === "picture" ? "is-bare" : ""}" data-img="${esc(x.id)}" ${x.lottie_url ? `data-anim="/${esc(x.lottie_url)}"` : ""}><img data-src="/${esc(x.url)}" alt="">
-      <figcaption><span class="im-nm" data-tip="${esc(x.name)}">${esc(x.name)}</span>${meaningBadge("img", x.id)}${accBadge(af.valOf(x))}
-        <button type="button" class="ghost small im-edit" data-tip="Edit: details, remove background, accuracy score" aria-label="Edit ${esc(x.name)}">✎ Edit</button>
-        ${(x.variants || []).length ? `<span class="badge" data-tip="Its variants: ${esc([x.variant_name || "Default", ...x.variants.map((v) => v.name)].join(", "))} (✎ → Variants)">🎭 ${x.variants.length + 1} variants</span>` : ""}
+      <figcaption><span class="im-nm" data-tip="${esc(x.name)}">${esc(x.name)}</span>${meaningBadge("img", x.id)}<span class="ct-wrap" data-ct="accuracy">${accBadge(af.valOf(x))}</span>
+        <button type="button" class="ghost small im-edit" data-tip="Edit: details, remove background, accuracy score" aria-label="Edit ${esc(x.name)}">✎ Edit</button>${imgWarnBadge(x)}
+        ${(x.variants || []).length ? `<span class="badge" data-ct="variants" data-tip="Its variants: ${esc([x.variant_name || "Default", ...x.variants.map((v) => v.name)].join(", "))} (✎ → Variants)">🎭 ${x.variants.length + 1} variants</span>` : ""}
         ${x.hidden ? (x.parent ? `<span class="badge im-hid" data-tip="Hidden: a copy without its background, made from “${esc(mediaOf("images", x.parent)?.name || "another picture")}”. Lists show only the main picture.">hidden · no background</span>` : `<span class="badge im-hid">hidden</span>`) : ""}
-        <span class="im-tagline">${(x.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("") || `<span class="muted">no tags of yours</span>`}</span>
-        <span class="muted im-src" ${x.model ? `data-tip="A 3D model: it plays in scenes with the 3D player; without it only this poster shows"` : x.rig ? `data-tip="🦴 = rigged: its parts (head, eyes, mouth, arms, legs) are named, so scenes can move them"` : ""}>${x.model ? (addOn("3d-player") ? `🧊 ${esc(sourceName(x).toLowerCase())}` : "⚠ 3D model: the 3D player isn't installed, so only its poster shows") : x.rig ? `🦴 rigged: ${esc(rigSummary(x.rig))}` : x.kind === "lottie" ? `<span data-tip="${esc(x.credit || "")}">▶ animation · LottieFiles</span>${blankNote(x)}` : x.kind === "svg" ? (x.source === "code" ? "SVG code" : "SVG file") : x.parent ? `no background · ${esc(x.tags?.[1] || "removed here")}` : esc(srcTagsOf(x).join(", ") || "uploaded")}</span></figcaption></figure>`;
+        <span class="im-tagline" data-ct="tags">${(x.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("") || `<span class="muted">no tags of yours</span>`}</span>
+        <span class="muted im-src" data-ct="source" ${x.model ? `data-tip="A 3D model: it plays in scenes with the 3D player; without it only this poster shows"` : x.rig ? `data-tip="🦴 = rigged: its parts (head, eyes, mouth, arms, legs) are named, so scenes can move them"` : ""}>${x.model ? (addOn("3d-player") ? `🧊 ${esc(sourceName(x).toLowerCase())}` : "⚠ 3D model: the 3D player isn't installed, so only its poster shows") : x.rig ? `🦴 rigged: ${esc(rigSummary(x.rig))}` : x.kind === "lottie" ? `<span data-tip="${esc(x.credit || "")}">▶ animation · LottieFiles</span>${blankNote(x)}` : x.kind === "svg" ? (x.source === "code" ? "SVG code" : "SVG file") : x.parent ? `no background · ${esc(x.tags?.[1] || "removed here")}` : esc(srcTagsOf(x).join(", ") || "uploaded")}</span></figcaption></figure>`;
   const pg = pageOf("img", shown), bar = pageBar("img", pg, shown.length);
-  return `<div class="card nofold" id="img-lib">${imgTabsBar()}<div class="row between" style="margin-top:10px"><h3>${tab ? esc(tab.name) : "Your images"}</h3><span class="muted" style="font-size:12px">${all.length} image${all.length === 1 ? "" : "s"}${tab ? ` · ${esc(imgTabText(tab))}` : ""}</span></div>
+  return `<div class="card nofold" id="img-lib">${imgTabsBar()}<div class="row between" style="margin-top:10px"><h3>${tab ? esc(tab.name) : "Your images"}</h3><span class="muted" style="font-size:12px" data-tip="${esc(`${all.length} image${all.length === 1 ? "" : "s"}${tab ? ` · ${imgTabText(tab)}` : ""}`)}">${resultsCount(shown.length)}</span></div>
     <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="small" id="im-add" data-tip="Upload pictures or SVG files, make an SVG, or find free ones (Wikimedia Commons, Openverse, LottieFiles)">＋ Add images</button>
-      <span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden pictures: copies without their background, made from another picture"><input type="checkbox" id="im-hidden" ${SHOW_HIDDEN ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label>${searchBox("img", "Search names, descriptions, aliases, tags…")}${meaningToggle("img")}</div>
+      <span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden pictures: copies without their background, made from another picture"><input type="checkbox" id="im-hidden" ${SHOW_HIDDEN ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label>${searchBox("img", "Search names, descriptions, aliases, tags…")}${meaningToggle("img")}${sortSelect("img", all)}</div>
     <span class="muted" id="im-note" style="font-size:12px"></span>${meaningNote("img")}
     ${tf.html}${af.html}
-    <div data-pg-anchor="img"></div>${bar}<div class="img-grid">${pg.items.map(item).join("") || emptyBox(all.length ? NOTHING : "No images yet: press ＋ to add some, make an SVG, or find free ones in Online libraries.")}</div>${bar}</div>`;
+    <div data-pg-anchor="img"></div>${bar}<div class="img-grid" data-ct-page="images">${pg.items.map(item).join("") || emptyBox(all.length ? NOTHING : "No images yet: press ＋ to add some, make an SVG, or find free ones in Online libraries.")}</div>${bar}</div>`;
 }
+// (2026-12-18) a picture's warnings (the studio works them out: a rigged picture with no eyes, no mouth…), as ⚠ on its card
+const imgWarnBadge = (x) => (x.warnings || []).length ? `<span class="badge im-warn" data-ct="warnings" data-tip="${esc(x.warnings.map((w) => `${w.kind}: ${w.text}`).join("\n"))}" aria-label="${x.warnings.length} warning${x.warnings.length === 1 ? "" : "s"}">⚠ ${x.warnings.length}</span>` : "";
+// The same in its ✎ Edit, above its details
+const imgWarnBox = (x) => (x.warnings || []).length ? `<div class="im-warn-box"><b>⚠ ${x.warnings.length === 1 ? "A warning" : `${x.warnings.length} warnings`} about this picture</b><ul class="cp-problems">${x.warnings.map((w) => `<li><b>${esc(w.kind)}:</b> ${esc(w.text)}</li>`).join("")}</ul></div>` : "";

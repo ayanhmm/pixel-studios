@@ -58,7 +58,7 @@ function renderMotionEffects() {
   const all = mfxList(), slots = mfxSampleSlots();
   if (MFX_TAB && !all.some((e) => e.id === MFX_TAB)) MFX_TAB = "";
   const shown = MFX_TAB ? all.filter((e) => e.id === MFX_TAB) : all, eff = MFX_TAB ? shown[0] : null;
-  const looks = shown.flatMap((e) => e.looks.map((l, li) => ({ e, l, li }))).filter(({ e, l }) => matches("mfx", [l.name, e.name, e.what].join(" ")));
+  const looks = sortList("mfx", shown.flatMap((e) => e.looks.map((l, li) => ({ e, l, li }))).filter(({ e, l }) => matches("mfx", [l.name, e.name, e.what].join(" "))), (x) => x.l.name || "");
   const card = ({ e, l, li }) => `<div class="tp-card" data-mfx="${esc(e.id)}" data-look="${li}" tabindex="0" role="button" aria-label="Play ${esc(e.name)}: ${esc(l.name)}">
       <div class="tp-card-body"><div class="row between" style="gap:4px;align-items:flex-start">${slots ? PLAY_BTN : ""}<b class="tp-name grow">${esc(l.name)}</b>
         ${kebab([["try", "✎ Change and try"], ...(mfxBase(e) ? [["new", "＋ Make a block with it"]] : [])])}</div>
@@ -72,7 +72,7 @@ function renderMotionEffects() {
     <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Motion effects</h2>${help("Effects from the motion effects add-on, with a tab for each. Press a card to play it in the play area on the right; its ⋮ lets you change it and try it with your own words, or make a big text or captions block of your own with it (＋ at the top too). To use an effect on a template or a scene, pick its Big text or Captions part and set the effect in its Settings tab (each effect starts as None, so nothing changes until you pick one). Motion paths also add Smooth curve and Turns along the way to a cast member's path.")}</div>
       <button type="button" class="icon-only" id="mfx-new" data-tip="A new block of your own with a motion effect" aria-label="New block with a motion effect">＋</button></div></div>
     ${tabs}
-    <div class="tp-layout"><div class="tp-list"><div class="row tp-search"><span class="muted" style="font-size:12px">${esc(eff ? eff.what : `${all.length} effect${all.length === 1 ? "" : "s"}. Each one is set in a block's Settings tab.`)}</span><span class="grow"></span>${searchBox("mfx", "Search motion effects…")}</div>
+    <div class="tp-layout"><div class="tp-list"><div class="row tp-search"><span class="muted" style="font-size:12px">${esc(eff ? eff.what : `${all.length} effect${all.length === 1 ? "" : "s"}. Each one is set in a block's Settings tab.`)}</span><span class="grow"></span>${searchBox("mfx", "Search motion effects…")}${sortSelect("mfx", [])}</div>
       <div class="card-grid tp-grid">${looks.map(card).join("") || emptyBox()}</div></div>
     ${playAreaHtml("With a sample scene. Only one plays at a time.")}</div>`;
   wireSearch("mfx", () => renderMotionEffects());

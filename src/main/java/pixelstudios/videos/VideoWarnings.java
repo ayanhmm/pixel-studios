@@ -2,6 +2,7 @@ package pixelstudios.videos;
 
 import pixelstudios.addons.AddOnData;
 import pixelstudios.catalog.Cards;
+import pixelstudios.catalog.ImageWarnings;
 import pixelstudios.catalog.Story;
 import pixelstudios.config.Config;
 import pixelstudios.store.Records;
@@ -26,7 +27,8 @@ import java.util.Map;
 public final class VideoWarnings {
     private VideoWarnings() {}
 
-    public static final String LEFT_OUT = "Left out", MISSING = "Missing pictures", NOT_OWN = "Not this video's or project's", VOICE = "Voice", CAMERA = "Camera", COVER = "Cover";
+    public static final String LEFT_OUT = "Left out", MISSING = "Missing pictures", NOT_OWN = "Not this video's or project's", VOICE = "Voice", CAMERA = "Camera", COVER = "Cover",
+            PICTURE = "Picture warnings";
     /** The label of the warnings about the whole video. */
     public static final String WHOLE = "Whole video";
 
@@ -130,6 +132,13 @@ public final class VideoWarnings {
             if (!Cards.ownPicture(reel, p)) continue;   // not shown at all: said under "not this video's"
             String m = noPicture(reel, p);
             if (m != null) missing.add("a picture of " + m);
+        }
+        k = 0;
+        for (String p : chars) {   // (2026-12-18) the pictures' own warnings (a rigged character with no eyes…), for the characters it shows
+            if (k++ >= need) break;
+            Map<String, Object> pic = Cards.picture(reel, p);
+            for (Map<String, Object> w : ImageWarnings.ofScenePicture(reel, p))
+                if (!Util.str(w, Keys.KIND).equals("Missing file")) out.add(warn(label, id, PICTURE, "“" + Util.str(pic, Keys.NAME) + "”: " + Util.str(w, Keys.TEXT)));
         }
         if (!missing.isEmpty()) out.add(warn(label, id, MISSING, String.join(", ", missing) + (missing.size() == 1 ? " is" : " are") + " missing, so it's made without " + (missing.size() == 1 ? "it" : "them") + "."));
         if (notOwn > 0) out.add(warn(label, id, NOT_OWN, notOwn + " of its pictures " + (notOwn == 1 ? "isn't" : "aren't") + " this video's or project's, so " + (notOwn == 1 ? "it isn't" : "they aren't") + " shown. Add " + (notOwn == 1 ? "it" : "them") + " to the video's Images."));

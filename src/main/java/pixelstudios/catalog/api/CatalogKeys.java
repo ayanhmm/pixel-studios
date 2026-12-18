@@ -20,4 +20,8 @@ public final class CatalogKeys {
     // (2026-12-17) accuracy filtering (a minimum, a formula, unscored items), scores that are left out, source tags
     public static final String ACCURACY_SCORE = "accuracy_score", FORMULA = "formula", INVALID = "invalid", MIN_ACCURACY = "min_accuracy";
     public static final String NOTE = "note", SOURCES = "sources", UNSCORED = "unscored", VARIANT = "variant";
+    /** (2026-12-18) a picture's warnings (ImageWarnings), in its page copy. */
+    public static final String WARNINGS = "warnings";
+    /** (2026-12-18) the search's order: az, za, newest, oldest (the Library pages' Sort). */
+    public static final String SORT = "sort";
 }

@@ -15,7 +15,7 @@ public final class WarningRoutes {
         WarningRoutes.service = service;
     }
 
-    /** GET /reels/&lt;id&gt;/warnings[?only=video]. Under the lock. */
+    /** GET /reels/&lt;id&gt;/warnings[?only=video or ?only=video,pictures]. Under the lock. */
     public static Response route(Request q, Map<String, Object> reel, List<String> sub) {
         if (!q.method().equals("GET") || sub.size() != 1 || !sub.get(0).equals("warnings")) return null;
         return service.warnings(reel, q.query().getOrDefault("only", ""));

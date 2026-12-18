@@ -113,8 +113,12 @@ async function reelWarnings(r, { force = false } = {}) {
   out.push(...await finishedWarnings(r, { force }).catch(() => []));
   // (2026-12-15) the warnings about the whole video come from the studio (no cover, no covers: the cover maker's); the ones
   // about scenes are measured above, so only the video's own are taken, never the same warning twice
-  const whole = await fetch(`/api/reels/${encodeURIComponent(r.id)}/warnings?only=video`).then((x) => x.json()).catch(() => null);
-  for (const w of whole?.warnings || []) if (!w.scene_id) out.push({ scene: w.scene, kind: w.kind, text: w.text });
+  // (2026-12-18) and the warnings of the pictures its scenes show (a rigged character with no eyes…), from the same place
+  const whole = await fetch(`/api/reels/${encodeURIComponent(r.id)}/warnings?only=video,pictures`).then((x) => x.json()).catch(() => null);
+  for (const w of whole?.warnings || []) {
+    const i = w.scene_id ? (r.clips || []).findIndex((c) => c.id === w.scene_id) : -1;
+    if (!w.scene_id || (i >= 0 && w.kind === "Picture warnings")) out.push({ scene: i >= 0 ? clipLabel(r.clips[i], i) : w.scene, kind: w.kind, text: w.text, clip: w.scene_id || "" });
+  }
   return out;
 }
 // The ⚠ beside Import and Export: how many warnings, and a click lists them

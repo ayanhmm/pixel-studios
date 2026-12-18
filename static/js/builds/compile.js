@@ -34,7 +34,7 @@ window.addEventListener("beforeunload", (e) => {   // leaving while this page ge
 // fails. Answers {done: [names], failed: {name, why} | null}. Project cards are read again after (the page's copy).
 async function generateDue(rid, due, onStep = () => {}, stopped = () => false) {
   const out = { done: [], failed: null };
-  const r = REELS_FULL[rid] || reelOf(rid);
+  const r = REELS_FULL.get(rid) || reelOf(rid);   // (2026-12-18) a Map: [rid] was always empty
   for (let n = 0; n < due.length; n++) {
     if (stopped()) break;
     const g = due[n], gp = g.owner === "project" ? `projects/${reelProject(r)?.id}` : `reels/${rid}`;

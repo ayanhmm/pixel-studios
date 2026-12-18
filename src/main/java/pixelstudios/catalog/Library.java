@@ -56,6 +56,8 @@ public final class Library {
         if (!Util.str(a, Keys.LOTTIE).isEmpty()) o.put(CatalogKeys.LOTTIE_URL, "user-data/" + Util.str(a, Keys.LOTTIE));
         if (!o.containsKey(Keys.TAGS)) o.put(Keys.TAGS, List.of());
         if (!Variants.list(a).isEmpty()) o.put(Keys.VARIANTS, Variants.out(a));   // (2026-12-03) its other versions, each with its url
+        var warnings = ImageWarnings.of(a);   // (2026-12-18) e.g. a rigged picture with no eyes: shown on its card, its ✎ Edit and the videos that use it
+        if (!warnings.isEmpty()) o.put(CatalogKeys.WARNINGS, warnings);
         withScoreAndSources(o, a);
         return o;
     }

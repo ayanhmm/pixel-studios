@@ -139,7 +139,7 @@ function wireSceneStrip(v) {
     render();
   });
   const order = r.clips.map((x) => x.id);
-  const reorder = (o, label) => editStep(label, `reels/${r.id}/order`, { clip_ids: o }, { clip_ids: [...order] }).catch(() => {});
+  const reorder = (o, label, was = order) => editStep(label, `reels/${r.id}/order`, { clip_ids: o }, { clip_ids: [...was] }).then(() => true, () => false);
   strip.addEventListener("dragstart", (e) => { const b = e.target.closest?.(".rb-card[data-pick]:not(.rb-final)"); if (!b) return; e.dataTransfer.setData("text/x-clip", b.dataset.pick); e.dataTransfer.effectAllowed = "move"; b.classList.add("dragging"); hideTip(); });
   strip.addEventListener("dragend", () => $$(".rb-card.dragging, .rb-card.drop-before, .rb-card.drop-after").forEach((x) => x.classList.remove("dragging", "drop-before", "drop-after")));
   const spot = (e) => { const b = e.target.closest(".rb-card[data-pick]:not(.rb-final)"); if (!b) return null; const rr = b.getBoundingClientRect(); return { b, after: e.clientX > rr.left + rr.width / 2 }; };

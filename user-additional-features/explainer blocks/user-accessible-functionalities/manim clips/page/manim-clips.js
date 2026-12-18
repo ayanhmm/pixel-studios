@@ -19,6 +19,8 @@ xbRegister({
   id: "manim-clips", name: "Manim clip", icon: "∑", order: 60,
   aspect: (d) => (Number(d.width) > 0 && Number(d.height) > 0 ? Number(d.width) / Number(d.height) : 16 / 9),
   sample: null,   // (a clip is made on this Mac: the Catalog shows how to set it up)
+  // (2026-12-18) the Catalog's card plays the newest clip made here, so it can be tried (✎ Change and try makes one too)
+  sampleNow: () => { const v = (typeof S === "object" ? S.videos || [] : []).filter((x) => (x.tags || []).includes("manim")).sort((a, b) => String(b.created || "").localeCompare(String(a.created || "")))[0]; return v ? { clip: v.id } : null; },
   moments: () => [["end", "When the clip ends"]],
   draw(b, d) {
     if (!d.url) return "";
@@ -51,7 +53,7 @@ xbRegister({
       try {
         const v = await call("POST", "explainer-blocks/manim/render", { recipe, params, shape: q(".xbf-shape").value });
         if (typeof S === "object" && Array.isArray(S.videos) && !S.videos.some((x) => x.id === v.id)) S.videos.push(v);
-        const sel = q(".xbf-clip"); sel.insertAdjacentHTML("beforeend", `<option value="${xbE(v.id)}">${xbE(v.name)}</option>`); sel.value = v.id;
+        const sel = q(".xbf-clip"); sel.insertAdjacentHTML("beforeend", `<option value="${xbE(v.id)}">${xbE(v.name)}</option>`); sel.value = v.id; sel.dispatchEvent(new Event("change", { bubbles: true }));   // (2026-12-18) so the preview beside it plays the new clip
         d.recipe = recipe; d.params = params; d.shape = q(".xbf-shape").value;
         toast("The clip is made: it's in Catalog → Videos too.");
       } catch { /* the studio showed why */ } finally { btn.disabled = false; btn.textContent = "Make the clip"; }
