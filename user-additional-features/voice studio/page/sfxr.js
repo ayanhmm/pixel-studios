@@ -64,7 +64,7 @@ function voiceStudioPage(main) {
   const fxs = (S.audio || []).filter((a) => a.recipe || a.sfxr).sort((a, b) => String(b.created || "").localeCompare(String(a.created || "")));
   const beds = (S.audio || []).filter((a) => a.music).sort((a, b) => String(b.created || "").localeCompare(String(a.created || "")));
   const alone = document.documentElement.classList.contains("alone");
-  main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🎙 Voice studio</h2><span class="row" style="gap:6px"><button type="button" class="vsp-new">🎙 Record a new voice</button><button type="button" class="ghost vsp-music" data-tip="Quiet music for under a voice, made on this Mac by code">🎼 Make a music bed</button><button type="button" class="ghost vsp-sfx" data-tip="A whoosh, a bell, a drum hit… built from layers of tone and noise on this Mac">🔊 Make a sound effect</button><button type="button" class="ghost vsp-sfxr" data-tip="A retro sound (coin, laser, explosion…) written as sfxr / jsfxr text: paste it, or draw a random one">📝 Sound from text</button></span></div>
+  main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🎙 Voice studio</h2><span class="row" style="gap:6px"><button type="button" class="vsp-new">🎙 Record a new voice</button><button type="button" class="ghost vsp-music" data-tip="Quiet music for under a voice, made on this Mac by code">🎼 Make a music bed</button><button type="button" class="ghost vsp-sfx" data-tip="A whoosh, a bell, a drum hit… built from layers of tone and noise on this Mac">🔊 Make a sound effect</button><button type="button" class="ghost vsp-sfxr" data-tip="A retro sound (coin, laser, explosion…) written as sfxr / jsfxr text: paste it, or draw a random one">📝 Sound from text</button><button type="button" class="ghost vsp-eq" data-tip="Shape any audio's sound (rumble, mud, presence, air): try the ready-made equalisers or make your own">🎚 Equaliser</button></span></div>
     <div class="muted" style="margin-top:6px">Record a voice live, take after take; join, split and trim the takes; clean them, change the voice, autotune it, add fades and sound effects. Everything runs on this Mac. ${alone ? "What you save is kept in this folder's user-data/ (its Catalog → Audios)." : "What you save goes to Catalog → Audios."}</div></div>
     <div class="card"><div class="row" style="gap:8px"><h3 style="margin:0">Your voices</h3><span class="muted">${mine.length}</span></div>
     ${mine.length ? mine.map((a) => `<div class="row vsp-row" style="gap:12px;padding:8px 0;border-top:1px solid var(--line)"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.name)}</b><span class="muted">${secs(a.duration)} s</span>
@@ -82,6 +82,7 @@ function voiceStudioPage(main) {
   $(".vsp-music", main).onclick = () => musicBed({ saved: back });
   $(".vsp-sfx", main).onclick = () => soundMaker({ saved: back });
   $(".vsp-sfxr", main).onclick = () => sfxrMaker({ saved: back });
+  $(".vsp-eq", main).onclick = () => equaliserDialog({ saved: back });
   $$(".vsp-fx", main).forEach((b) => b.onclick = () => { const a = audioOf(b.dataset.aud); if (a.sfxr) return sfxrMaker({ start: a.sfxr, name: `${short(a.name, 60)} (changed)`, title: `(a new sound; “${short(a.name, 40)}” stays)`, saved: back }); soundMaker({ start: a.recipe, name: `${short(a.name, 60)} (changed)`, title: `(a new sound; “${short(a.name, 40)}” stays)`, saved: back }); });
   $(".vsp-new", main).onclick = () => voiceStudio({ title: "a new voice", script: "", target: null, name: "My voice", saved: back });
   $$(".vsp-bed", main).forEach((b) => b.onclick = () => { const a = audioOf(b.dataset.aud); musicBed({ start: a.music, name: `${short(a.name, 60)} (changed)`, title: `(a new bed; “${short(a.name, 40)}” stays)`, saved: back }); });
@@ -90,4 +91,5 @@ function voiceStudioPage(main) {
 }
 
 // What the studio's page calls (2026-12-03)
-ADDONS["voice-studio"] = { open: voiceStudio, music: musicBed, sfx: soundMaker, sfxr: sfxrMaker, effectsDialog: voiceEffectsDialog, summary: vsFxSummary, page: voiceStudioPage };
+ADDONS["voice-studio"] = { open: voiceStudio, music: musicBed, sfx: soundMaker, sfxr: sfxrMaker, effectsDialog: voiceEffectsDialog, summary: vsFxSummary, page: voiceStudioPage,
+  eq: equaliserDialog, eqOptions, eqName, eqLoad };   // (2026-12-18) the equaliser: its window, and what a video's Setup offers

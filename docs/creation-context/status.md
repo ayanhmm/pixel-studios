@@ -5,6 +5,11 @@
 - Backward compatible: new page settings (`cardFields`, `ls-sort:<page>`) start empty; `warnings` is an output-only field; `/catalog/search` and every old address still work; old watermarks and captions unchanged.
 - Not checked here: a real Manim run on the Mac (fixes found by reading), Safari; GitHub runs the tests (page checks `platform-fixes-2.js`).
 
+## 2026-12-18: equaliser (branch equaliser; the owner's ask of 2026-12-17, resumed 2026-12-18)
+- In the voice studio add-on: a 🎚 equaliser window (8 bands on one curve, live A/B, nine ready-made, up to 40 own), saving any Catalog audio through one as a new audio, the studio's Finish tab, a voice card's 🎛 Effects, and four Auto-pilot tools.
+- A whole video's (or project's) setting `equaliser` (the owner, 2026-12-18: the hook in core, the equaliser itself only in the add-on; without the add-on the row opens the contact-admin box and a value chosen earlier is kept, not applied).
+- Backward compatible: a new setting defaulting to off (old videos and projects read it as off and sound as before); a voice card's effects may now hold `eq`, old cards have none; `user-data/settings/voice-studio-eq.json` is new. Not listened to on the Mac; GitHub runs the tests (group `equaliser`, unit checks).
+
 ## 2026-12-17: backend refactor (branch refactor/backend; merges after #19, with the joint full test run on GitHub)
 - Class names in full words (77 classes: `Ap…` → `Autopilot…`, `U` → `Util`, `Req`/`Resp` → `Request`/`Response`, test helpers too); the acronyms the owner kept are in [class-names.md](class-names.md).
 - `app.Main` split into steps (`RouteWiring`, `RequiredTools`, `OneTimeFixes`, `BackgroundJobs`, `WebServer`), same order; route services made at their first request (`util.Lazy.proxy`).

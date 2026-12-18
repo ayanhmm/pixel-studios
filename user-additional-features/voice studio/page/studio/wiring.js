@@ -64,6 +64,9 @@ function wireVoiceStudio(root) {
     const t = e.target, tk = t.closest(".vs-take"), p = tk ? st().pieces[Number(tk.dataset.i)] : null;
     if (!t.closest(".vs-takes, .vs-pbody")) return;
     e.stopPropagation();
+    if (t.closest(".eq-ed")) return;   // (2026-12-18) the equaliser's own fields: it keeps them itself
+    if (t.matches(".vs-eq")) { if (t.value === "custom") return; vsSnap(); if (t.value === "off") delete st().eq; else st().eq = t.value; return vsChanged(root, "polish"); }
+    if (t.matches(".vs-fxeq")) { const c1 = st().pieces[st().sel]; if (c1) { if (t.value === "off") delete c1.eq; else c1.eq = t.value; } MODAL.dirty = true; return; }
     if (t.matches(".vs-forsel")) { st().sel = Number(t.value); vsTakes(root); vsPolish(root); return; }
     if (t.matches(".vs-mine-in")) return;   // a name being typed
     if (t.matches(".vs-preset")) {   // a voice picked: its settings copied onto the take (yours: its Clean ones too)

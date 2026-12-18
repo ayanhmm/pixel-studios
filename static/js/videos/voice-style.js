@@ -3,12 +3,15 @@
 // allowed for voice, template, music mood and camera; the lists are only suggestions (src/main/resources/configs/options/render-options.json).
 // voice_volume and loudness (2026-12-02): how loud the voices are mixed (50–300 %), and the finished sound levelled or not
 // video_checks (2026-12-14): the compiled video checked after each Compile (sound, picture, words), shown in ⚠ Warnings
-const SS_KEYS = ["language", "voice", "subtitles", "template", "music_mood", "maker", "camera", "voice_style", "voice_model", "voice_volume", "loudness", "video_checks"];
-const SS_DEFAULTS = { language: "", voice: "", subtitles: null, template: "", music_mood: "", maker: "site", camera: "", voice_style: "plain", voice_model: "", voice_volume: 100, loudness: "off", video_checks: "off" };
+// equaliser (2026-12-18): the finished sound through one of the voice studio add-on's equalisers (off, or its id). The
+// equaliser itself is the add-on's; without it the row stays and opens the contact-admin box (needAddOn)
+const SS_KEYS = ["language", "voice", "subtitles", "template", "music_mood", "maker", "camera", "voice_style", "voice_model", "voice_volume", "loudness", "video_checks", "equaliser"];
+const SS_DEFAULTS = { language: "", voice: "", subtitles: null, template: "", music_mood: "", maker: "site", camera: "", voice_style: "plain", voice_model: "", voice_volume: 100, loudness: "off", video_checks: "off", equaliser: "off" };
 const RO = () => S.render_options || {};
 const langName = (v) => (RO().languages || []).find(([k]) => k === v)?.[1] || v || "";
 const makerName = (v) => v === "site" ? "on the project's site" : v === "render" ? "from a template" : v === "custom" ? "custom (Claude)" : String(v || "").startsWith("site:") ? `on ${siteOf(v.slice(5))?.name || v.slice(5)}` : v || "";
-const ssShow = (k, v) => k === "video_checks" ? (v === "on" ? "checked after each Compile" : "not checked") : k === "voice_volume" ? `${v ?? 100} %` : k === "loudness" ? (v === "normal" ? "levelled" : "as mixed") : k === "voice_style" ? (v === "expressive" ? "expressive" : "plain") : k === "voice_model" ? (S.local_models || []).find((x) => x.id === v)?.name || "the first voice model" : k === "template" ? tplOf(v)?.name || "none" : k === "language" ? langName(v) || "none" : k === "subtitles" ? (v === false ? "off" : v === true ? "on" : "none") : k === "maker" ? makerName(v) : v || "none";
+const eqShow = (v) => !v || v === "off" ? "off" : ADDONS["voice-studio"]?.eqName?.(v) || v;
+const ssShow = (k, v) => k === "equaliser" ? eqShow(v) : k === "video_checks" ? (v === "on" ? "checked after each Compile" : "not checked") : k === "voice_volume" ? `${v ?? 100} %` : k === "loudness" ? (v === "normal" ? "levelled" : "as mixed") : k === "voice_style" ? (v === "expressive" ? "expressive" : "plain") : k === "voice_model" ? (S.local_models || []).find((x) => x.id === v)?.name || "the first voice model" : k === "template" ? tplOf(v)?.name || "none" : k === "language" ? langName(v) || "none" : k === "subtitles" ? (v === false ? "off" : v === true ? "on" : "none") : k === "maker" ? makerName(v) : v || "none";
 const projectSS = (p) => Object.fromEntries(SS_KEYS.map((k) => [k, p?.[k] ?? SS_DEFAULTS[k]]));
 // A template picker: the given ones first (a project's), then the rest, built in and yours. attr = its data attribute.
 // onlyPreferred: just the given ones (a scene: its project's and video's templates), plus the one it has if that's another.
@@ -150,6 +153,10 @@ function styleFields(own = {}, above = SS_DEFAULTS, aboveName = "the project", p
   rows.voice_volume = `<label>Voice volume ${help("How loud the scenes' voices are in the finished video: 100 % as made, up to 300 %. Sound effects and music keep their own volumes. A limiter stops the loudest moments from clipping.")}</label><span class="row" style="gap:6px"><input type="number" data-ss="voice_volume" min="50" max="300" step="5" value="${esc(own.voice_volume ?? "")}" placeholder="${aboveName === null ? "100" : esc(String(above.voice_volume ?? 100))}" style="width:90px"> %</span>`;
   rows.loudness = `<label>Loudness</label><select data-ss="loudness"><option value="">${aboveName === null ? "As mixed (default)" : esc(same("loudness"))}</option><option value="off" ${own.loudness === "off" ? "selected" : ""}>As mixed</option><option value="normal" ${own.loudness === "normal" ? "selected" : ""}>Levelled (about -16 LUFS, like most reels)</option></select>`;
   rows.video_checks = `<label>Check the video ${help("After each Compile, the studio measures the finished video with no model: how loud it is, the voice against the music, silence, black or still picture, and words cut off, too small or over a face. What it finds is listed only in the video editor's ⚠ Warnings about this video. Off by default.")}</label><select data-ss="video_checks"><option value="">${aboveName === null ? "Off (default)" : esc(same("video_checks"))}</option><option value="off" ${own.video_checks === "off" ? "selected" : ""}>Off</option><option value="on" ${own.video_checks === "on" ? "selected" : ""}>On: check it after each Compile</option></select>`;
+  const vsx = ADDONS["voice-studio"], eqHelp = help("The whole finished sound (voices, music, effects) through an equaliser before it's levelled: Voice clarity, Podcast, Remove mud, Under a voice for music, or one of your own. Make and try them in Voice studio → 🎚 Equaliser.");
+  rows.equaliser = vsx?.eqOptions
+    ? `<label>Equaliser ${eqHelp}</label><select data-ss="equaliser"><option value="" ${own.equaliser ? "" : "selected"}>${aboveName === null ? "Off (default)" : esc(same("equaliser"))}</option>${vsx.eqOptions(own.equaliser ?? null)}</select>`
+    : `<label>Equaliser ${eqHelp}</label><span class="row" style="gap:6px"><input type="hidden" data-ss="equaliser" value="${esc(own.equaliser ?? "")}"><button type="button" class="ghost small ss-eq-need">🎚 ${own.equaliser && own.equaliser !== "off" ? esc(own.equaliser) : "Choose an equaliser"}</button><span class="muted" style="font-size:12px">${own.equaliser && own.equaliser !== "off" ? "kept, not applied: " : ""}the voice studio add-on</span></span>`;
   if (grouped) return rows;   // the caller puts them in its own sections (a video's Setup tab)
   return `<div class="ss-grid">${SS_KEYS.map((k) => rows[k]).join("")}</div>`;
 }
@@ -193,4 +200,5 @@ const sceneTweaked = (c) => !!(Object.keys({ ...(c.overrides || {}), ...(c.templ
 const SC_NUM = ["length", "intensity", "speed", "pause_after"];
 const readScene = (root) => Object.fromEntries($$("[data-sc]", root).map((f) => [f.dataset.sc, SC_NUM.includes(f.dataset.sc) ? (f.value === "" ? null : Number(f.value)) : f.value.trim() || null]));
 const sceneSummary = (c) => [c.template ? tplOf(c.template)?.name : "", (c.template_check || []).length ? "⚠" : "", c.narration ? "narration" : "", c.on_screen_text ? "text" : "", c.camera ? c.camera : "", c.length ? `${c.length} s` : "", c.maker ? makerName(c.maker) : ""].filter(Boolean).join(" · ");
-
+// (2026-12-18) the video's equaliser without the voice studio add-on: the contact-admin box
+document.addEventListener("click", (e) => { if (e.target.closest?.(".ss-eq-need")) { e.preventDefault(); needAddOn("voice-studio"); } });

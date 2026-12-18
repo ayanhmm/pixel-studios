@@ -1,6 +1,8 @@
 package pixelstudios.addons.voicestudio;
 
+import pixelstudios.addons.voicestudio.api.EqualiserService;
 import pixelstudios.addons.voicestudio.api.VoiceService;
+import pixelstudios.addons.voicestudio.service.EqualiserServiceImpl;
 import pixelstudios.addons.voicestudio.service.MusicBedServiceImpl;
 import pixelstudios.addons.voicestudio.service.SfxrServiceImpl;
 import pixelstudios.addons.voicestudio.service.SoundRecipeServiceImpl;
@@ -15,10 +17,12 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
-/** The voice studio as an add-on (2026-12-03): its routes, its start-up tidy, its uploads, and voice cards' effects. */
-public final class VoiceStudioAddOn implements AddOns.Server, AddOns.VoiceEffects {
+/** The voice studio as an add-on (2026-12-03): its routes, its start-up tidy, its uploads, voice cards' effects, and
+ *  (2026-12-18) a video's equaliser. */
+public final class VoiceStudioAddOn implements AddOns.Server, AddOns.VoiceEffects, AddOns.Equaliser {
     private final VoiceService voice = new VoiceServiceImpl();
-    private final VoiceStudioRoutes routes = new VoiceStudioRoutes(voice, new VoicePresetServiceImpl(), new MusicBedServiceImpl(), new SoundRecipeServiceImpl(), new SfxrServiceImpl());
+    private final EqualiserService eq = new EqualiserServiceImpl();
+    private final VoiceStudioRoutes routes = new VoiceStudioRoutes(voice, new VoicePresetServiceImpl(), new MusicBedServiceImpl(), new SoundRecipeServiceImpl(), new SfxrServiceImpl(), eq);
 
     public VoiceStudioAddOn() {}
 
@@ -31,4 +35,6 @@ public final class VoiceStudioAddOn implements AddOns.Server, AddOns.VoiceEffect
     }
 
     @Override public Path apply(Path wav, Map<String, Object> fx) throws IOException, InterruptedException { return voice.applyEffects(wav, fx); }
+
+    @Override public String filters(String id) { return eq.filters(id); }   // (2026-12-18) a video's equaliser, on its final mix
 }

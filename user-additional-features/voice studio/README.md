@@ -16,9 +16,11 @@ builds it). It then opens from:
 - a scene's **Voice** tab → **Voiceover** (and **✎ Edit in studio** on its voice);
 - **Catalog → Audios** → ＋ Add audio → **🎙 Voiceover**, and **🎙 Studio** on any audio;
 - a voice card's **🎛 Effects** (projects and videos): the effects are put on every voice the card makes.
+- **🎚 Equaliser** on the voice studio's page, **🎚** on every card in Catalog → Audios, the studio's **Finish** tab, a voice card's **🎛 Effects**, and a video's (or project's) **Setup → Voice → Equaliser**.
 
 Without this folder, those buttons say "Contact the app administrator to get it." A voice card keeps its effects but doesn't apply them (the card
-and the scene's voice say so); everything else works.
+and the scene's voice say so); everything else works. A video's equaliser setting stays in its Setup as a button that says the same; a value chosen earlier is kept and
+not applied (the build's Sound step says so).
 
 ## On its own
 
@@ -63,3 +65,9 @@ Retro sound effects (coin, laser, explosion, power-up, hit, jump, blip) written 
 
 ## 🎵 Tunes in ABC notation (2026-12-09)
 In the 🎼 music bed dialog, **🎵 Write the tune (ABC notation)**: paste or write a tune in the standard ABC text format (notes `C D E F G A B c d`, lengths `C2 C/2`, rests `z`, bars `|`, repeats `|: :|`, chords `[CEG]`, ties `-`, triplets `(3`, voices `V:`, chord symbols in quotes like `"Am"` that drive the pad and bass; header lines `L: Q: K:`). It is the melody (played by flute or piano); the key, tempo and length fill in from it and it repeats to fill the length. Read strictly (`server/abc/AbcNotation.java`): anything not understood is refused with its line, and nothing in it runs. Not understood: key/meter/tempo changes inside the tune, numbered endings, inline fields, more than 3 voices, more than 2000 notes.
+
+## 🎚 Equaliser (2026-12-18)
+Shape any sound's tone: up to 8 bands (low cut, low shelf, bell, notch, high shelf, high cut) drawn as one curve. Drag a band's dot left or right for its frequency and up or down for its gain, turn the wheel over a bell or notch to make it wider or narrower, click the curve to add a bell; each band also has its own row of numbers and an on/off switch, and there's an output gain. You hear it live while you change it (the browser's own filters, with an A/B switch), and the studio makes the sound with ffmpeg's matching filters (`server/render/EqualiserFilters.java`), so what you heard is what you get. Ready-made: Flat, Voice clarity, Warm narrator, Podcast, Remove mud, Under a voice (for music), Bass boost, Brighten, Remove hum. ＋ Keep as my equaliser saves your own (at most 40, in `user-data/settings/voice-studio-eq.json`).
+
+Where it's used: 💾 Save as a new audio (any Catalog audio through it, saved as a new audio of the same kind, tagged “equalised”; the first stays as it was); the studio's Finish tab (the whole voice, before the gain); a voice card's 🎛 Effects (every voice the card makes); and a video's or project's Setup → Voice → Equaliser (the whole finished sound, after the mix and before it's levelled). Auto-pilot has it too: `equalisers`, `try_equaliser`, `equalise_audio`, `save_equaliser`, and `equaliser` in `set_video_settings`. Our own code; the layout of the window follows weq8 (github.com/teropa/weq8, ISC licence), nothing copied.
+
