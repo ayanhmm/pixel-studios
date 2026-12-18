@@ -19,7 +19,6 @@ document.addEventListener("keydown", (e) => {
 $$("[data-menu]").forEach((b) => b.onclick = () => {
   setMenu(false);
   if (b.dataset.menu === "site") siteSettings();
-  if (b.dataset.menu === "shortcuts") shortcutsDialog();
   if (b.dataset.menu === "backup") backupDialog();
   if (b.dataset.menu === "bin") binDialog();
   if (b.dataset.menu === "help") go("help");
@@ -180,30 +179,7 @@ function backupDialog(tab = "export") {
 }
 
 // ------------------------------------------------------------ ⚙ ▾ → Site Settings: appearance, autosave, time precision (a pop-up)
-function siteSettings() {
-  const row = (title, tip, items) => `<div class="ss-row"><div><b>${title}</b><div class="muted" style="font-size:12px">${tip}</div></div><div class="seg">${items}</div></div>`;
-  const b = (attr, v, label, tip) => `<button type="button" class="seg-b" ${attr}="${v}" data-tip="${esc(tip)}">${label}</button>`;
-  modal(`<h2>⚙ Site Settings</h2>
-    ${row("Appearance", "Light, dark, or the same as your Mac.", b("data-theme-set", "auto", "◐ Auto", "The same as your Mac (changes with it)") + b("data-theme-set", "light", "☀ Light", "Always light") + b("data-theme-set", "dark", "☾ Dark", "Always dark"))}
-    ${row("Autosave", "Save your changes by themselves after a while, or only when you press Save (⌘S).", b("data-autosave", 0, "Off", "Only when you press Save") + b("data-autosave", 30, "30 s", "30 seconds after your last change") + b("data-autosave", 60, "1 min", "A minute after your last change") + b("data-autosave", 300, "5 min", "5 minutes after your last change"))}
-    ${row("Time precision", "How many decimals the time boxes (start, end, cuts) show and step by.", b("data-tplaces", 1, "0.1 s", "Times like 12.3 s") + b("data-tplaces", 2, "0.01 s", "Times like 12.34 s") + b("data-tplaces", 3, "0.001 s", "Times like 12.345 s, to the millisecond"))}
-    ${agentsOn() ? row("Auto-pilot chat box", "The small chat bar at the bottom of every page. Shortcut: ⌘J.", b("data-apdock", 1, "Show", "Show the chat box on every page") + b("data-apdock", 0, "Hide", "Hide it (Auto-pilot's own page still works)")) : ""}
-    <div class="ss-row"><div><b>Storage</b><div class="muted" style="font-size:12px">Where your data lives, the folder downloads arrive in, and extra folders to watch.</div></div><div class="seg"><button type="button" class="seg-b" id="ss-storage">🗂 Open Storage…</button></div></div>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
-  const root = $("#modal-body");
-  root.dataset.nodirty = "";
-  $("#ss-storage", root).onclick = () => openSettings();
-  $$("[data-apdock]", root).forEach((x) => x.onclick = () => { setApDock(x.dataset.apdock === "1"); shown(); });
-  const shown = () => { $$("[data-apdock]", root).forEach((x) => x.classList.toggle("on", (x.dataset.apdock === "1") === !prefs.apDockHidden)); applyTheme(prefs.theme); tplacesNow(); const as = Number(S.config?.autosave ?? 60); $$("[data-autosave]", root).forEach((x) => x.classList.toggle("on", Number(x.dataset.autosave) === as)); };
-  $$("[data-theme-set]", root).forEach((x) => x.onclick = () => { prefs.theme = x.dataset.themeSet; savePrefs(); shown(); });
-  $$("[data-tplaces]", root).forEach((x) => x.onclick = () => { prefs.timePlaces = Number(x.dataset.tplaces); savePrefs(); shown(); render(); toast(`Times now to ${tstep()} s`); });
-  $$("[data-autosave]", root).forEach((x) => x.onclick = async () => {
-    const sec = Number(x.dataset.autosave);
-    await call("POST", "settings", { autosave: sec }).catch(() => null);
-    shown(); toast(sec ? `Autosave after ${autosaveLabel(sec)}` : "Autosave is off: press Save (⌘S) to save");
-  });
-  shown();
-}
+// (2026-12-18) the pop-up itself: settings/site-settings.js (one list, SITE_SETTINGS)
 
 // ------------------------------------------------------------ theme: auto (follow the Mac), light or dark
 function applyTheme(mode) {
@@ -227,45 +203,26 @@ function setApDock(show) {
   prefs.apDockHidden = !show; savePrefs();
   toast(show ? "Auto-pilot chat box shown (⌘J hides it)" : "Auto-pilot chat box hidden (⌘J shows it)");
 }
-document.addEventListener("keydown", (e) => {
-  if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "j" || $("#modal").open || !agentsOn()) return;
-  e.preventDefault();
-  setApDock(!!prefs.apDockHidden);
-});
+defineShortcut({ id: "apdock", area: "Everywhere", label: "Show or hide the Auto-pilot chat box", keys: ["mod+j"], addon: "Auto-pilot", available: () => agentsOn(), run: () => { if (!agentsOn()) { toast("The Auto-pilot add-on isn't installed. " + ADDON_ASK); return; } setApDock(!!prefs.apDockHidden); } });
 
-// ------------------------------------------------------------ Shortcuts (⚙ ▾ → Shortcuts…, or press ?)
-// (2026-12-17) One list of every keyboard shortcut. ⌘ is Ctrl on Windows and Linux. Keep this list in step with the key handlers
-// (main.js: save, undo/redo, left menu, sections).
+// ------------------------------------------------------------ Shortcuts that belong to one editor (fixed, read-only in Site Settings → Shortcuts)
+// (2026-12-18) The site-wide ones are defined with defineShortcut() (settings/keymap.js) and can be changed there; these cannot.
 const SHORTCUTS = [
-  ["Everywhere", [["⌘S", "Save now"], ["⌘Z", "Undo the last change"], ["⇧⌘Z", "Redo"], ["⌘⇧E", "Close every section on the page (or open them all, when all are closed)"], ["⌘J", "Show or hide the Auto-pilot chat box"], ["⌘⇧K", "Hide or show every ? button (the explanations stay one press away: press it again)"], ["?", "Show this list"], ["Esc", "Close a pop-up or menu"], ["Tab", "Move to the next control; the first stop skips the menu and goes to the page"]]],
   ["Voice studio", [["R", "Start or stop recording"], ["⌘Z / ⇧⌘Z", "Undo / redo in the recording"]]],
   ["Writing desk", [["⌘F", "Find in the text"], ["⌘S", "Save the text"]]],
   ["Film editor and drawing", [["⌘Z / ⇧⌘Z", "Undo / redo"], ["⌘Y", "Redo"]]],
 ];
-function shortcutsDialog() {
-  const kbd = (k) => `<span class="kbd-row">${k.split(" / ").map((x) => `<kbd>${esc(x)}</kbd>`).join(" / ")}</span>`;
-  modal(`<h2>⌨ Shortcuts</h2><div class="muted" style="font-size:12px;margin-bottom:6px">On Windows and Linux, ⌘ is Ctrl.</div>
-    ${SHORTCUTS.map(([area, rows]) => `<h3 style="margin:14px 0 4px;font-size:14px">${esc(area)}</h3>
-      <div class="kbd-list">${rows.map(([k, what]) => `<div class="kbd-line">${kbd(k)}<span>${esc(what)}</span></div>`).join("")}</div>`).join("")}
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { nodirty: true });
-}
-document.addEventListener("keydown", (e) => {
-  if (e.key !== "?" || e.metaKey || e.ctrlKey || e.altKey || $("#modal").open) return;
-  const t = document.activeElement;
-  if (t && (["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName) || t.isContentEditable)) return;
-  e.preventDefault();
-  shortcutsDialog();
-});
+defineShortcut({ id: "shortcuts", area: "Everywhere", label: "Open the shortcuts list", keys: ["?"], run: () => siteSettings({ group: "shortcuts" }) });
+defineShortcut({ id: "sitesettings", area: "Everywhere", label: "Open or close Site Settings", keys: ["mod+shift+s"], inModal: true, typing: true, run: () => siteSettingsToggle() });
 
 // (2026-12-18, owner) ⌘⇧K hides every "?" button on every page (and shows them again); the choice is kept. Only how they look changes:
 // they stay in the page, so everything that reads or counts them (the top bar's "?", the help pop-up) works the same when they come back.
 const HELP_HIDE_KEY = "ps-hide-help";
 const setHelpHidden = (on) => { document.documentElement.classList.toggle("hide-help", on); try { localStorage.setItem(HELP_HIDE_KEY, on ? "1" : ""); } catch { /* private mode */ } if (on) { const p = document.getElementById("help-pop"); if (p) p.hidden = true; } };
 try { if (localStorage.getItem(HELP_HIDE_KEY)) document.documentElement.classList.add("hide-help"); } catch { /* */ }
-document.addEventListener("keydown", (e) => {
-  if (!(e.metaKey || e.ctrlKey) || !e.shiftKey || e.altKey || e.code !== "KeyK") return;
-  e.preventDefault();
-  const on = !document.documentElement.classList.contains("hide-help");
-  setHelpHidden(on);
-  toast(on ? "? buttons hidden (⌘⇧K shows them again)" : "? buttons shown");
-});
+defineShortcut({ id: "helpbtn", area: "Everywhere", label: "Hide or show every ? button", keys: ["mod+shift+k"], inModal: true, run: () => { const on = !document.documentElement.classList.contains("hide-help"); setHelpHidden(on); toast(on ? "? buttons hidden" : "? buttons shown"); } });
+
+// (2026-12-18, owner) the hover labels on icons can be hidden or shown with the shortcut below (Site Settings has the same switch).
+// Rule: every switch like this (the chat box, the "?" buttons, the hover labels) has a row in Site Settings and a line in Shortcuts.
+function setHoverTips(on) { prefs.hoverTipsOff = !on; savePrefs(); if (!on) hideTip(); }
+defineShortcut({ id: "hovertips", area: "Everywhere", label: "Hide or show the hover labels on icons", keys: ["mod+shift+l"], inModal: true, run: () => { setHoverTips(!!prefs.hoverTipsOff); toast(prefs.hoverTipsOff ? "Hover labels hidden" : "Hover labels shown"); } });

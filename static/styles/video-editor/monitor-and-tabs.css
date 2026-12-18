@@ -39,3 +39,29 @@
 .cs-help { float: right; }
 .cs-pane .ss-grid { margin-top: 0; }
 
+/* Site Settings: categories left, settings right (settings/site-settings.js) */
+.ss-wrap { display: grid; grid-template-columns: 180px 1fr; gap: 18px; min-height: 340px; }
+.ss-nav { display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--line); padding-right: 12px; }
+.ss-cat { display: flex; align-items: center; gap: 8px; text-align: left; background: transparent; border: 0; color: var(--text); padding: 8px 10px; border-radius: 8px; font-weight: 500; }
+.ss-cat:hover { background: var(--panel2); }
+.ss-cat.on { background: var(--panel2); color: var(--accent); }
+.ss-pane { min-width: 0; }
+.ss-key { font-size: 11px; margin-left: 4px; }
+@media (max-width: 640px) { .ss-wrap { grid-template-columns: 1fr; } .ss-nav { flex-direction: row; flex-wrap: wrap; border-right: 0; padding: 0 0 8px; } }
+.ss-sub { border: 1px solid var(--line); border-radius: 8px; margin: 8px 0; }
+.ss-sub > summary { padding: 9px 12px; cursor: pointer; font-weight: 600; }
+.ss-sub-body { padding: 4px 12px 10px; }
+.ss-key-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.ss-key-row:last-child { border-bottom: 0; }
+.ss-key-chips { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ss-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 8px; }
+.ss-chip-x { background: transparent; border: 0; color: var(--muted); padding: 0 4px; font-size: 11px; cursor: pointer; }
+.ss-chip-x:hover { color: var(--text); }
+.ss-panel-box { padding: 6px 0; }
+.ss-caret { margin-left: auto; font-style: normal; color: var(--muted); font-size: 11px; }
+.ss-subnav { display: flex; flex-direction: column; gap: 1px; margin: 0 0 4px 22px; }
+.ss-subcat { text-align: left; background: transparent; border: 0; color: var(--muted); padding: 5px 10px; border-radius: 6px; font-size: 13px; }
+.ss-subcat:hover { background: var(--panel2); color: var(--text); }
+.ss-subcat.on { color: var(--accent); font-weight: 600; }
+.ss-panel-box input[type=checkbox], .ss-panel-box input[type=radio] { width: auto; flex: none; }
+.ss-qmark { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); color: var(--muted); font-size: 11px; font-weight: 700; line-height: 1; vertical-align: 1px; margin-right: 2px; }

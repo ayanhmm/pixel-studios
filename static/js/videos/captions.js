@@ -119,6 +119,26 @@ function guideFor() {
   if (typeof CATALOG_TABS !== "undefined" && CATALOG_TABS.some(([k]) => k === p)) return /local/.test(p) ? "help-local" : "help-catalog";
   return "help";
 }
+// (2026-12-18, owner) more links under "Go to instructions" in a page's "?" pop-up: the pages that belong with this one (Connections ↔ Library,
+// AI agents ↔ Auto-pilot). PAGE_LINKS holds functions: (page) => [{ label, href } or { label, run }]. An add-on pushes its own.
+const PAGE_LINKS = [
+  (pg) => {
+    const c = typeof CONN_PAGE !== "undefined" ? CONN_PAGE[pg] : null;
+    if (!c) return [];
+    const lib = { video: ["videos", "Video library"], audio: ["audios", "Audio library"], image: ["images", "Image library"] }[c.group];
+    if (lib) return [{ label: lib[1] + " →", href: "/library/" + lib[0] }];
+    if (c.group === "agents" && agentsOn() && typeof ADDON_PAGES !== "undefined" && ADDON_PAGES.autopilot) return [{ label: "Auto-pilot →", href: addr("autopilot") }];
+    return [];
+  },
+  (pg) => {
+    if (pg !== "templates" && pg !== "template") return [];
+    const t = typeof catTab === "function" ? catTab() : "";
+    const g = { audios: "audio", images: "image", videos: "video" }[t];
+    const conn = g && Object.keys(CONN_PAGE).find((k) => CONN_PAGE[k].group === g);
+    return conn ? [{ label: g[0].toUpperCase() + g.slice(1) + " connections →", href: "/connections/" + CONN_ADDR[conn] }] : [];
+  },
+];
+const pageLinks = () => PAGE_LINKS.flatMap((f) => { try { return f(view.page) || []; } catch { return []; } });
 const help = (text) => `<button type="button" class="help-i" data-help="${esc(text)}" aria-label="How this works">?</button>`;
 const helpMore = (text) => `<button type="button" class="help-i help-plus" data-help="${esc(text)}" aria-label="Adding more">+</button>`;
 const HELP_POP = document.createElement("div");
@@ -132,6 +152,11 @@ document.addEventListener("click", (e) => {
   HELP_POP.textContent = b.dataset.help; HELP_POP.dataset.for = b.dataset.help;
   const g = b.closest(".tb-title") ? guideFor() : "";
   if (g) { const a = document.createElement("a"); a.className = "help-go"; a.href = "/" + g; a.textContent = "Go to instructions →"; a.onclick = () => { HELP_POP.hidden = true; }; HELP_POP.append(a); }
+  if (b.closest(".tb-title")) pageLinks().forEach((l, i) => {
+    const a = document.createElement("a"); a.className = "help-go" + (g || i ? " help-go-more" : ""); a.textContent = l.label;
+    if (l.href) a.href = l.href; else { a.href = "#"; a.onclick = (ev) => { ev.preventDefault(); l.run(); }; }
+    a.addEventListener("click", () => { HELP_POP.hidden = true; }); HELP_POP.append(a);
+  });
   HELP_POP.hidden = false; HELP_POP.dataset.at = Date.now(); onTop(HELP_POP); hideTip();
   const rr = b.getBoundingClientRect(), w = Math.min(340, innerWidth - 20);
   HELP_POP.style.width = w + "px";

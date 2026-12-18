@@ -1,4 +1,4 @@
-// Auto-pilot: the side panel and the Settings pop-up.
+// Auto-pilot: the side panel, and the settings panels in Site Settings → Auto-pilot.
   // ---------------------------------------------------------------- the side panel
   function drawSide() {
     const box = $("#ap-side");
@@ -8,30 +8,16 @@
     ({ chats: wireChats, chat: wireChat, usage: wireUsage })[AP.side](box);
     a11y(box);
   }
-  // ⚙ Settings: a pop-up with the settings every chat shares. Each change is saved as it's made.
-  function apOpenSettings(tab = AP.set) {
-    AP.set = prefs.apSet = SETS.some(([k]) => k === tab) ? tab : "jobs"; savePrefs();
-    modal(`<div class="row" style="gap:8px">${appIcon(AP_ICON, 22)}<h2 style="margin:0">Auto-pilot settings</h2>${help("Shared by every chat. Each change is saved as you make it: Done only closes this.")}</div>
-      ${tabBar(SETS, AP.set, { attr: "apset", label: "Auto-pilot settings", cls: "ap-tabs" })}
-      <div class="ap-pane ap-set-pane" id="ap-set-pane"></div>
-      <div class="row" style="margin-top:14px;justify-content:flex-end"><button value="ok">Done</button></div>`, () => true, { cls: "wide", nodirty: true });
-    const root = $("#modal-body");
-    $$("[data-apset]", root).forEach((b) => b.onclick = () => {
-      AP.set = prefs.apSet = b.dataset.apset; savePrefs();
-      $$("[data-apset]", root).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", String(x === b)); });
-      drawSettings(true);
-    });
-    drawSettings(true);
-  }
-  function drawSettings(force = false) {
-    const box = $("#ap-set-pane");
-    if (!box || !$("#modal").open || !AP.st?.settings) return;
-    if (!force && box.contains(document.activeElement) && document.activeElement.matches("textarea, input[type=text], input:not([type])")) return;   // (not while typing)
-    box.innerHTML = { jobs: sideJobs, perm: sidePerm, rules: sideRules, limits: sideLimits }[AP.set]();
-    ({ jobs: wireJobs, perm: wirePerm, rules: wireRules, limits: wireLimits })[AP.set](box);
-    a11y(box);
-  }
-  const redrawPanels = () => { drawSide(); drawSettings(); };
+  // (2026-12-18, owner) The settings every chat shares are no longer a pop-up of their own: they are the sub-sections of Site Settings → Auto-pilot
+  // (Jobs, Permissions, Rules & prompts, Caps; the chat box switch is core's). Each change is saved as it's made.
+  const SET_PANEL = { general: [sideGeneral, wireGeneral], jobs: [sideJobs, wireJobs], perm: [sidePerm, wirePerm], rules: [sideRules, wireRules], limits: [sideLimits, wireLimits] };
+  if (typeof SITE_SETTINGS !== "undefined") SETS.forEach(([k, label]) => {
+    if (SITE_SETTINGS.some((x) => x.id === "ap-" + k)) return;
+    SITE_SETTINGS.push({ id: "ap-" + k, group: "autopilot", sub: label, when: () => agentsOn(),
+      panel: { load: () => (AP.st?.settings ? Promise.resolve() : loadState(false)), render: () => (AP.st?.settings ? SET_PANEL[k][0]() : `<div class="muted">Not loaded yet.</div>`), wire: (box) => { if (AP.st?.settings) { SET_PANEL[k][1](box); a11y(box); } } } });
+  });
+  function apOpenSettings(tab = "jobs") { siteSettings({ group: "autopilot", sub: (SETS.find(([k]) => k === tab) || SETS[0])[1] }); }
+  const redrawPanels = () => { drawSide(); if (typeof ssPanelsRedraw === "function") ssPanelsRedraw(); };
 
   // (2026-12-17) the chat list: ＋ New chat, a search in names and everything said or done, then the chats
   function sideChats() {
@@ -163,17 +149,10 @@
   }
 
   // Permissions: each group of tools Allowed / Ask me / Never, a tool on its own if you like; Pause; paid models.
-  function sidePerm() {
-    const st = AP.st, perm = st.settings.permissions || {};
-    const seg = (key, val, withGroup = false) => `<select class="ap-mode" data-perm="${esc(key)}" aria-label="${esc(key)}">${withGroup ? `<option value="" ${val ? "" : "selected"}>As its group</option>` : ""}${MODES.map(([v, l]) => `<option value="${v}" ${val === v ? "selected" : ""}>${l}</option>`).join("")}</select>`;
+  // (2026-12-18, owner) General: what is not a permission (pause, limits of one message, reviews, accuracy scores)
+  function sideGeneral() {
+    const st = AP.st;
     return `<label class="ap-switch"><input type="checkbox" id="ap-pause" ${st.settings.paused ? "checked" : ""}> Pause Auto-pilot ${help("While paused no tool runs in any chat: models can still talk, but every tool answers that Auto-pilot is paused.")}</label>
-      <div class="ap-kv" style="margin-top:8px"><span>Paid models ${help("A model costs money when its provider's plan is paid or it has a price. Ask me: a card asks before the first paid answer (once, or for the whole chat). Never: only free and local models are used.")}</span>
-        <select id="ap-paid">${MODES.map(([v, l]) => `<option value="${v}" ${st.settings.paid === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
-      <div class="side-title">What it may do ${help("Each group: Allowed (it just does it), Ask me (a card asks you first) or Never (Auto-pilot isn't even offered it). Open a group to set one of its tools on its own; “As its group” means that tool follows the group's setting, and changes when the group does.")}</div>
-      ${st.groups.filter((g) => g.installed !== false).map((g) => { const tools = st.tools.filter((t) => t.group === g.id); return `<details class="ap-perm" data-group="${esc(g.id)}" ${AP.permOpen.has(g.id) ? "open" : ""}><summary><span class="grow">${esc(g.name)} ${g.what ? help(g.what) : ""}</span>${seg(g.id, perm[g.id] || g.default)}</summary>
-        ${tools.map((t) => `<div class="ap-tool"><span class="grow">${esc(t.name.replace(/_/g, " "))} ${help(t.description)}</span>${seg("tool:" + t.name, perm["tool:" + t.name] || "", true)}</div>`).join("")}</details>`; }).join("")}
-      ${st.groups.some((g) => g.installed === false) ? `<div class="side-title">Not available ${help("These groups of tools aren't installed in this studio (each is a folder of the agent autopilot add-on, and some work through another add-on, named beside them), so Auto-pilot can't do them. " + ADDON_ASK)}</div>` : ""}
-      ${st.groups.filter((g) => g.installed === false).map((g) => `<div class="ap-perm ap-notyet"><span class="grow">${esc(g.name)} ${g.what ? help(g.what) : ""}</span><span class="muted" style="font-size:12px">${g.needs ? esc("Needs " + g.needs + ". ") : ""}${esc(ADDON_ASK)}</span></div>`).join("")}
       <div class="ap-kv" style="margin-top:10px"><span>Steps per message ${help("At most this many model calls for one message; then it stops and you can press Continue.")}</span><input type="number" id="ap-steps" min="1" max="200" value="${st.settings.max_steps}" style="width:70px"></div>
       <div class="ap-kv"><span>Switches per call ${help("How many models one call may try before it gives up.")}</span><input type="number" id="ap-switches" min="1" max="200" value="${st.settings.max_switches}" style="width:70px"></div>
       <div class="ap-kv"><span>Reviews after a Compile ${help("After it compiles a video, Auto-pilot watches it: the studio's checks (loudness, voice over music, dead air, black or still picture, words cut off or too small, captions over faces) and pictures of each scene against its script. It fixes what it finds and compiles again, this many times for one message. 0: it doesn't, unless you ask.")}</span><input type="number" id="ap-review" min="0" max="3" value="${st.settings.review_rounds ?? 0}" style="width:70px"></div>
@@ -181,6 +160,17 @@
       <div class="ap-acc" ${ca.on ? "" : "hidden"}><div class="ap-kv"><span>Use as it is from ${help("Items with at least this accuracy are used as they are.")}</span><input type="number" id="ap-acc-use" min="0" max="100" value="${ca.use_at ?? 80}" style="width:70px"></div>
         <div class="ap-kv"><span>Look at it first from ${help("Items with at least this accuracy (and items with no score) are looked at before they are used. Below it, Auto-pilot doesn't get them and makes a new one when nothing else fits.")}</span><input type="number" id="ap-acc-review" min="0" max="100" value="${ca.review_at ?? 50}" style="width:70px"></div>
         <div class="ap-kv"><span>Formula ${help("How an item's accuracy is worked out. Empty: the average of its scores. Also: min, max, latest, user (your own scores), scorers (everyone else's), by(\"Scorer name\"), either(user, avg), numbers, + - * / and brackets.")}</span><input type="text" id="ap-acc-formula" value="${esc(ca.formula || "")}" placeholder="avg" style="width:160px"></div></div>`; })()}`;
+  }
+  function sidePerm() {
+    const st = AP.st, perm = st.settings.permissions || {};
+    const seg = (key, val, withGroup = false) => `<select class="ap-mode" data-perm="${esc(key)}" aria-label="${esc(key)}">${withGroup ? `<option value="" ${val ? "" : "selected"}>As its group</option>` : ""}${MODES.map(([v, l]) => `<option value="${v}" ${val === v ? "selected" : ""}>${l}</option>`).join("")}</select>`;
+    return `<div class="ap-kv" style="margin-top:8px"><span>Paid models ${help("A model costs money when its provider's plan is paid or it has a price. Ask me: a card asks before the first paid answer (once, or for the whole chat). Never: only free and local models are used.")}</span>
+        <select id="ap-paid">${MODES.map(([v, l]) => `<option value="${v}" ${st.settings.paid === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+      <div class="side-title">What it may do ${help("Each group: Allowed (it just does it), Ask me (a card asks you first) or Never (Auto-pilot isn't even offered it). Open a group to set one of its tools on its own; “As its group” means that tool follows the group's setting, and changes when the group does.")}</div>
+      ${st.groups.filter((g) => g.installed !== false).map((g) => { const tools = st.tools.filter((t) => t.group === g.id); return `<details class="ap-perm" data-group="${esc(g.id)}" ${AP.permOpen.has(g.id) ? "open" : ""}><summary><span class="grow">${esc(g.name)} ${g.what ? help(g.what) : ""}</span>${seg(g.id, perm[g.id] || g.default)}</summary>
+        ${tools.map((t) => `<div class="ap-tool"><span class="grow">${esc(t.name.replace(/_/g, " "))} ${help(t.description)}</span>${seg("tool:" + t.name, perm["tool:" + t.name] || "", true)}</div>`).join("")}</details>`; }).join("")}
+      ${st.groups.some((g) => g.installed === false) ? `<div class="side-title">Not available ${help("These groups of tools aren't installed in this studio (each is a folder of the agent autopilot add-on, and some work through another add-on, named beside them), so Auto-pilot can't do them. " + ADDON_ASK)}</div>` : ""}
+      ${st.groups.filter((g) => g.installed === false).map((g) => `<div class="ap-perm ap-notyet"><span class="grow">${esc(g.name)} ${g.what ? help(g.what) : ""}</span><span class="muted" style="font-size:12px">${g.needs ? esc("Needs " + g.needs + ". ") : ""}${esc(ADDON_ASK)}</span></div>`).join("")}`;
   }
   async function saveSettings(body) {
     try { AP.st = await api("POST", "/settings", body); redrawPanels(); toast("Saved."); }
@@ -193,8 +183,10 @@
       s.onclick = (e) => e.stopPropagation();   // (it sits in a summary: choosing doesn't fold the group)
       s.onchange = () => { const perm = { ...AP.st.settings.permissions }; if (s.value) perm[s.dataset.perm] = s.value; else delete perm[s.dataset.perm]; saveSettings({ permissions: perm }); };
     });
-    $("#ap-pause", box).onchange = (e) => saveSettings({ paused: e.target.checked });
     $("#ap-paid", box).onchange = (e) => saveSettings({ paid: e.target.value });
+  }
+  function wireGeneral(box) {
+    $("#ap-pause", box).onchange = (e) => saveSettings({ paused: e.target.checked });
     $("#ap-steps", box).onchange = (e) => saveSettings({ max_steps: +e.target.value });
     $("#ap-switches", box).onchange = (e) => saveSettings({ max_switches: +e.target.value });
     $("#ap-review", box).onchange = (e) => saveSettings({ review_rounds: +e.target.value });
@@ -210,7 +202,7 @@
   // prompts the chat box runs as /name.
   // (2026-12-17, owner) The owner's guides the writing model always gets (Settings → Rules & prompts), at most 5.
   let AP_GUIDES = null;
-  async function loadApGuides() { try { AP_GUIDES = (await fetch("/api/guides").then((r) => r.json())).guides || []; } catch { AP_GUIDES = []; } if (AP.set === "rules" && onPage()) drawSettings(); }
+  async function loadApGuides() { try { AP_GUIDES = (await fetch("/api/guides").then((r) => r.json())).guides || []; } catch { AP_GUIDES = []; } if (typeof ssPanelsRedraw === "function") ssPanelsRedraw(); }
   function writerGuidesBox() {
     const picked = AP.st.settings.writer_guides || [];
     if (!AP_GUIDES) { loadApGuides(); return `<div class="muted" style="font-size:12px">Loading your guides…</div>`; }

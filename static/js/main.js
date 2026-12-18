@@ -13,27 +13,15 @@ function toggleFolds() {
   dets.forEach((d) => { d.open = !anyOpen; });
   toast(anyOpen ? "Every section closed (⌘⇧E opens them)" : "Every section open (⌘⇧E closes them)");
 }
-document.addEventListener("keydown", (e) => {
-  if (!(e.metaKey || e.ctrlKey) || !e.shiftKey || e.altKey || e.key.toLowerCase() !== "e" || $("#modal").open) return;
-  e.preventDefault();
-  toggleFolds();
-});
+defineShortcut({ id: "folds", area: "Everywhere", label: "Close every section on the page (or open them all, when all are closed)", keys: ["mod+shift+e"], run: toggleFolds });
 undoButtons();
-document.addEventListener("keydown", (e) => {   // ⌘Z / ⇧⌘Z: inside a text box they undo the typing there, as usual
-  if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "z" || e.altKey) return;
-  const t = document.activeElement;
-  if (t && (["INPUT", "TEXTAREA"].includes(t.tagName) && !["checkbox", "radio", "button"].includes(t.type) || t.isContentEditable)) return;
-  if ($("#modal").open) return;
-  e.preventDefault();
-  stepHistory(e.shiftKey ? "redo" : "undo");
-});
-document.addEventListener("keydown", (e) => {
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {   // finish the field being typed in (it sends on change), then save
-    e.preventDefault();
-    document.activeElement?.blur?.();
-    setTimeout(saveNow, 150);
-  }
-});
+// ⌘Z / ⇧⌘Z: inside a text box they undo the typing there, as usual (so not while typing in one)
+defineShortcut({ id: "undo", area: "Everywhere", label: "Undo the last change", keys: ["mod+z"], notInBox: true, run: () => stepHistory("undo") });
+defineShortcut({ id: "redo", area: "Everywhere", label: "Redo", keys: ["mod+shift+z"], notInBox: true, run: () => stepHistory("redo") });
+defineShortcut({ id: "save", area: "Everywhere", label: "Save now", keys: ["mod+s"], typing: true, inModal: true, run: () => {   // finish the field being typed in (it sends on change), then save
+  document.activeElement?.blur?.();
+  setTimeout(saveNow, 150);
+} });
 const tplacesNow = () => { const tp = $("#tplaces-now"); if (tp) tp.textContent = tstep() + " s"; $$("[data-tplaces]").forEach((b) => b.classList.toggle("on", Number(b.dataset.tplaces) === timePlaces())); };
 $$("[data-tplaces]").forEach((b) => b.onclick = () => {
   setMenu(false);

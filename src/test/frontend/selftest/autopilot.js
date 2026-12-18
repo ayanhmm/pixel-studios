@@ -13,12 +13,14 @@ export default async function (check) {
     const tabs = document.querySelectorAll("#ap-side [data-apside]").length;
     // (2026-12-17) the chat list is the side panel's Chats tab only: no list down the left
     const chatsTab = !!document.querySelector('#ap-side [data-apside="chats"]'), noLeft = !document.querySelector(".ap-list");
-    document.querySelector("#ap-settings")?.click(); await wait(200);   // (2026-12-09) the shared settings are in a pop-up
-    const sets = $("#modal").open ? document.querySelectorAll("#modal-body [data-apset]").length : 0;
+    // (2026-12-18) the shared settings are sub-sections of Site Settings → Auto-pilot (no pop-up or button of the page's own)
+    const noBtn = !document.querySelector("#ap-settings");
+    siteSettings({ group: "autopilot" }); await wait(200);
+    const sets = $("#modal").open ? Math.max(0, document.querySelectorAll("#modal-body .ss-subcat").length - 1) : 0;   // its sub-sections (Chat box, then General, Jobs, Permissions, Rules & prompts, Caps)
     if ($("#modal").open) $("#modal").close();
-    const got = { nav: !!nav?.querySelector("svg.line-ic"), page: !!document.querySelector(".ap-page"), input: !!document.querySelector("#ap-input"), tabs, sets, chatsTab, noLeft, newChat: !!document.querySelector("#ap-new-chat") };
+    const got = { nav: !!nav?.querySelector("svg.line-ic"), page: !!document.querySelector(".ap-page"), input: !!document.querySelector("#ap-input"), tabs, sets, noBtn, chatsTab, noLeft, newChat: !!document.querySelector("#ap-new-chat") };
     go("home"); await wait(200);
-    return got.nav && got.page && got.input && tabs === 3 && sets === 4 && chatsTab && noLeft && got.newChat || JSON.stringify(got);
+    return got.nav && got.page && got.input && tabs === 3 && sets === 5 && noBtn && chatsTab && noLeft && got.newChat || JSON.stringify(got);
   });
   await check("Auto-pilot's ↶ Undo shows under a message whose work can still be undone, and only while it isn't working (2026-12-17)", async () => {
     if (!apOn()) return true;

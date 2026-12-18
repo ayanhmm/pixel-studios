@@ -1,0 +1,140 @@
+// ---- ⚙ ▾ → Site Settings (2026-12-18, owner): categories on the left, that category's settings on the right, a search box on top.
+// Everything on it comes from ONE list, SITE_SETTINGS. To add a switch, push one entry (an add-on can too):
+//   { id, group: "help", title, tip, key: "⌘⇧L" (its shortcut, shown), options: [[value, label, tip], …],
+//     get: () => current value, set: (value) => …, when: () => show it? (optional) }
+// or a button: { id, group, title, tip, button: "🗂 Open Storage…", run: () => … },
+// or a whole panel an add-on draws: { id, group, sub: "Jobs", panel: { load: async () => …, render: () => html, wire: (box) => … }, when }.
+// An entry with `sub` sits in a collapsible sub-section of its category (Auto-pilot: Chat box, Jobs, Permissions…).
+// Rule (owner): every on/off switch added to the site has a shortcut, an entry here, and a line in Shortcuts (settings/menu.js).
+const SS_GROUPS = [
+  ["appearance", "🎨", "Appearance"],
+  ["saving", "💾", "Saving and time"],
+  ["help", "❔", "Help and labels"],
+  ["autopilot", "🤖", "Auto-pilot", () => agentsOn(), "Auto-pilot"],   // [id, icon, name, installed?, add-on name]: without the add-on the category says to contact the administrator
+  ["storage", "🗂", "Storage"],
+  ["shortcuts", "⌨", "Shortcuts"],
+];
+const SITE_SETTINGS = [
+  { id: "theme", group: "appearance", title: "Appearance", tip: "Light, dark, or the same as your Mac.", dataAttr: "data-theme-set",
+    options: [["auto", "◐ Auto", "The same as your Mac (changes with it)"], ["light", "☀ Light", "Always light"], ["dark", "☾ Dark", "Always dark"]],
+    get: () => prefs.theme || "auto", set: (v) => { prefs.theme = v; savePrefs(); applyTheme(v); } },
+  { id: "autosave", group: "saving", dataAttr: "data-autosave", title: "Autosave", tip: "Save your changes by themselves after a while, or only when you press Save (⌘S).", key: "⌘S saves now",
+    options: [[0, "Off", "Only when you press Save"], [30, "30 s", "30 seconds after your last change"], [60, "1 min", "A minute after your last change"], [300, "5 min", "5 minutes after your last change"]],
+    get: () => Number(S.config?.autosave ?? 60),
+    set: async (sec) => { await call("POST", "settings", { autosave: sec }).catch(() => null); toast(sec ? `Autosave after ${autosaveLabel(sec)}` : "Autosave is off: press Save (⌘S) to save"); } },
+  { id: "tplaces", group: "saving", dataAttr: "data-tplaces", title: "Time precision", tip: "How many decimals the time boxes (start, end, cuts) show and step by.",
+    options: [[1, "0.1 s", "Times like 12.3 s"], [2, "0.01 s", "Times like 12.34 s"], [3, "0.001 s", "Times like 12.345 s, to the millisecond"]],
+    get: () => Number(prefs.timePlaces || 1), set: (v) => { prefs.timePlaces = Number(v); savePrefs(); tplacesNow(); render(); toast(`Times now to ${tstep()} s`); } },
+  { id: "helpbtn", group: "help", title: "? help buttons", titleHtml: `<span class="ss-qmark" aria-hidden="true">?</span> help buttons`, tip: "The small ? buttons that explain things.", key: "⌘⇧K",
+    options: [[1, "Show", "Show the ? buttons everywhere"], [0, "Hide", "Hide them everywhere"]],
+    get: () => (document.documentElement.classList.contains("hide-help") ? 0 : 1), set: (v) => setHelpHidden(Number(v) === 0) },
+  { id: "hovertips", group: "help", title: "Hover labels", tip: "The small labels that appear when you rest the pointer on an icon.", key: "⌘⇧L",
+    options: [[1, "Show", "Show hover labels on icons"], [0, "Hide", "Hide hover labels"]],
+    get: () => (prefs.hoverTipsOff ? 0 : 1), set: (v) => setHoverTips(Number(v) === 1) },
+  { id: "apdock", group: "autopilot", sub: "Chat box", title: "Auto-pilot chat box", tip: "The small chat bar at the bottom of every page.", key: "⌘J", when: () => agentsOn(),
+    options: [[1, "Show", "Show the chat box on every page"], [0, "Hide", "Hide it (Auto-pilot's own page still works)"]],
+    get: () => (prefs.apDockHidden ? 0 : 1), set: (v) => setApDock(Number(v) === 1) },
+  { id: "storage", group: "storage", title: "Storage", tip: "Where your data lives, the folder downloads arrive in, and extra folders to watch.", button: "🗂 Open Storage…", run: () => openSettings() },
+];
+const SS = { group: "appearance", sub: "", q: "", isOpen: false };   // sub: the picked sub-section of a category that has some (Auto-pilot, Shortcuts)
+const SS_PANEL_BOX = (id) => `<div class="ss-panel-box ap-pane" data-ss-panel="${esc(id)}"></div>`;
+// the panel boxes on screen are drawn again by their owner (an add-on calls this after it changed something)
+function ssPanelsRedraw() { $$("[data-ss-panel]").forEach((box) => { const e = SITE_SETTINGS.find((x) => x.id === box.dataset.ssPanel); if (e?.panel && !box.contains(document.activeElement)) { box.innerHTML = e.panel.render(); e.panel.wire?.(box); } }); }
+// without the add-on that owns a category, it says so and who to ask (the same words every missing add-on uses: ADDON_ASK, core/addons.js)
+const missingAddOnHtml = (name) => `<div class="card" style="margin:6px 0"><b>${esc(name)} is an add-on that isn't installed here.</b><div class="muted" style="margin-top:4px">${esc(typeof ADDON_ASK === "string" ? ADDON_ASK : "Contact the app administrator to get it.")}</div></div>`;
+function siteSettingsToggle() { if (SS.isOpen && $("#modal").open) $("#modal").close(); else siteSettings(); }
+function siteSettings(opts = {}) {
+  if (opts.group) { SS.group = opts.group; SS.q = ""; }
+  if (opts.group) SS.sub = opts.sub || "";
+  const root0 = () => $("#modal-body");
+  const shown = (s) => (!s.when || s.when());
+  const rowHtml = (s) => `<div class="ss-row" data-ss="${esc(s.id)}"><div><b>${s.titleHtml || esc(s.title)}</b>${s.key ? ` <kbd class="ss-key">${esc(s.key)}</kbd>` : ""}<div class="muted" style="font-size:12px">${esc(s.tip)}</div></div>
+    <div class="seg">${s.button ? `<button type="button" class="seg-b" data-ss-run="${esc(s.id)}">${esc(s.button)}</button>`
+      : s.options.map(([v, label, tip]) => `<button type="button" class="seg-b ${String(s.get()) === String(v) ? "on" : ""}" ${s.dataAttr ? `${s.dataAttr}="${esc(v)}"` : ""} data-ss-set="${esc(s.id)}" data-v="${esc(v)}" data-tip="${esc(tip)}">${label}</button>`).join("")}</div></div>`;
+  const entryHtml = (s) => (s.panel ? SS_PANEL_BOX(s.id) : rowHtml(s));
+  // a category's sub-sections are listed in the left menu under it; the right side shows the picked one, not collapsible
+  const subsOf = (g) => {
+    if (g === "shortcuts") return [...new Set(KEYMAP.defs.map((d) => d.area))].concat(SHORTCUTS.map(([a]) => a));
+    return [...new Set(SITE_SETTINGS.filter((x) => x.group === g && shown(x) && x.sub).map((x) => x.sub))];
+  };
+  const groupHtml = (g) => {
+    const es = SITE_SETTINGS.filter((x) => x.group === g && shown(x)), subs = subsOf(g);
+    const pick = SS.sub && subs.includes(SS.sub) ? SS.sub : subs[0] || "";
+    return es.filter((x) => !x.sub).map(entryHtml).join("") + (pick ? es.filter((x) => x.sub === pick).map(entryHtml).join("") : "");
+  };
+  const right = () => {
+    const q = SS.q.trim().toLowerCase();
+    if (q) {
+      const hits = SITE_SETTINGS.filter((s) => shown(s) && !s.panel && (s.title + " " + s.tip + " " + (s.key || "") + " " + (s.sub || "")).toLowerCase().includes(q));
+      const keys = KEYMAP.defs.filter((d) => d.label.toLowerCase().includes(q));
+      return (hits.map(rowHtml).join("") + keys.map(keyRowHtml).join("")) || `<div class="muted" style="padding:16px 0">Nothing is called that.</div>`;
+    }
+    if (SS.group === "shortcuts") return shortcutsPane();
+    const grp = SS_GROUPS.find(([g]) => g === SS.group);
+    if (grp?.[3] && !grp[3]()) return missingAddOnHtml(grp[4]);
+    return groupHtml(SS.group);
+  };
+  const groups = () => SS_GROUPS.filter(([g, , , has]) => g === "shortcuts" || (has && !has()) || SITE_SETTINGS.some((s) => s.group === g && shown(s)));
+  const draw = () => {
+    const r = root0(); if (!r) return;
+    if (!groups().some(([g]) => g === SS.group)) SS.group = "appearance";
+    $(".ss-nav", r).innerHTML = groups().map(([g, ic, label]) => {
+      const subs = subsOf(g), here = !SS.q.trim() && g === SS.group, cur = SS.sub && subs.includes(SS.sub) ? SS.sub : subs[0];
+      return `<button type="button" class="ss-cat ${here ? "on" : ""}" data-ss-group="${g}"><span>${ic}</span>${esc(label)}${subs.length ? `<i class="ss-caret">${here ? "▾" : "▸"}</i>` : ""}</button>`
+        + (here && subs.length ? `<div class="ss-subnav">${subs.map((sb) => `<button type="button" class="ss-subcat ${sb === cur ? "on" : ""}" data-ss-pick="${esc(sb)}">${esc(sb)}</button>`).join("")}</div>` : "");
+    }).join("");
+    $(".ss-pane", r).innerHTML = right();
+    wire(r);
+  };
+  // ---- shortcuts: one collapsible per area; each shortcut shows its keys (✕ takes one away), ＋ adds another, ↺ puts the defaults back
+  const keyRowHtml = (d) => `<div class="ss-key-row" data-ss-key="${esc(d.id)}"><span class="ss-key-label">${esc(d.label)}${d.available && !d.available() ? ` <span class="muted" style="font-size:12px">(needs the ${esc(d.addon || "add-on")} add-on. ${esc(typeof ADDON_ASK === "string" ? ADDON_ASK : "Contact the app administrator to get it.")})</span>` : ""}</span>
+    <span class="ss-key-chips">${keysOf(d).map((c) => `<kbd class="ss-chip">${esc(comboShow(c))}<button type="button" class="ss-chip-x" data-ss-keydel="${esc(d.id)}" data-combo="${esc(c)}" aria-label="Remove ${esc(comboShow(c))}" data-tip="Remove this key">✕</button></kbd>`).join("") || `<span class="muted">no key</span>`}
+    <button type="button" class="ghost small ss-key-add" data-ss-keyadd="${esc(d.id)}" data-tip="Press the keys you want for this">＋ Add key</button>
+    ${prefs.keymap?.[d.id] ? `<button type="button" class="ghost small" data-ss-keyreset="${esc(d.id)}" data-tip="Back to the original keys">↺</button>` : ""}</span></div>`;
+  const shortcutsPane = () => {
+    const subs = subsOf("shortcuts"), pick = SS.sub && subs.includes(SS.sub) ? SS.sub : subs[0];
+    const fixed = SHORTCUTS.find(([a]) => a === pick);
+    const hint = `<div class="muted" style="font-size:12px;margin-bottom:6px">${fixed ? "These belong to one editor and cannot be changed." : "Click ＋ Add key, then press the keys. A shortcut can have several. On Windows and Linux, ⌘ is Ctrl. Esc cancels."}</div>`;
+    if (fixed) return hint + `<div class="kbd-list">${fixed[1].map(([k, what]) => `<div class="kbd-line"><span class="kbd-row">${k.split(" / ").map((x) => `<kbd>${esc(x)}</kbd>`).join(" / ")}</span><span>${esc(what)}</span></div>`).join("")}</div>`;
+    return hint + KEYMAP.defs.filter((d) => d.area === pick).map(keyRowHtml).join("");
+  };
+  const wire = (r) => {
+    $$("[data-ss-group]", r).forEach((x) => x.onclick = () => { if (SS.group !== x.dataset.ssGroup) SS.sub = ""; SS.group = x.dataset.ssGroup; SS.q = ""; $(".ss-q", r).value = ""; draw(); });
+    $$("[data-ss-pick]", r).forEach((x) => x.onclick = () => { SS.sub = x.dataset.ssPick; draw(); });
+    $$("[data-ss-set]", r).forEach((x) => x.onclick = async () => { const s = SITE_SETTINGS.find((y) => y.id === x.dataset.ssSet); const raw = s.options.find(([v]) => String(v) === x.dataset.v)[0]; await s.set(raw); draw(); });
+    $$("[data-ss-run]", r).forEach((x) => x.onclick = () => SITE_SETTINGS.find((y) => y.id === x.dataset.ssRun).run());
+    drawPanels(r);
+    $$("[data-ss-keyadd]", r).forEach((x) => x.onclick = () => {
+      const d = KEYMAP.defs.find((y) => y.id === x.dataset.ssKeyadd);
+      x.textContent = "Press the keys…"; x.disabled = true;
+      KEYCAPTURE = (combo) => {
+        if (combo) {
+          const other = shortcutUsedBy(combo, d.id);
+          if (other) toast(`${comboShow(combo)} already does “${other.label}”: change that one first`);
+          else if (!keysOf(d).includes(combo)) setShortcutKeys(d.id, [...keysOf(d), combo]);
+        }
+        draw();
+      };
+    });
+    $$("[data-ss-keydel]", r).forEach((x) => x.onclick = () => { const d = KEYMAP.defs.find((y) => y.id === x.dataset.ssKeydel); setShortcutKeys(d.id, keysOf(d).filter((c) => c !== x.dataset.combo)); draw(); });
+    $$("[data-ss-keyreset]", r).forEach((x) => x.onclick = () => { delete prefs.keymap[x.dataset.ssKeyreset]; savePrefs(); draw(); });
+  };
+  // an add-on's panel is drawn when its section is open (it may need to fetch its state first)
+  async function drawPanels(d) {
+    for (const box of $$("[data-ss-panel]", d)) {
+      const e = SITE_SETTINGS.find((x) => x.id === box.dataset.ssPanel); if (!e?.panel || box.dataset.ready) continue;
+      box.dataset.ready = "1"; box.innerHTML = `<div class="muted">Loading…</div>`;
+      try { await e.panel.load?.(); } catch { /* shown empty */ }
+      if (!box.isConnected) return;
+      box.innerHTML = e.panel.render(); e.panel.wire?.(box);
+    }
+  }
+  SS.isOpen = true;
+  modal(`<h2>⚙ Site Settings</h2>
+    <input type="search" class="ss-q" placeholder="Search settings…" aria-label="Search settings" value="${esc(SS.q)}" style="width:100%;margin:6px 0 10px">
+    <div class="ss-wrap"><nav class="ss-nav" aria-label="Settings categories"></nav><div class="ss-pane"></div></div>
+    <div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide", nodirty: true, onClose: () => { SS.isOpen = false; KEYCAPTURE = null; } });
+  const r = root0(); r.dataset.nodirty = "";
+  $(".ss-q", r).oninput = (e) => { SS.q = e.target.value; draw(); $(".ss-q", r).focus(); };
+  draw();
+}

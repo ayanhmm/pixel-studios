@@ -59,3 +59,4 @@ video[preload="none"]:not(.md-rec video) { background: var(--pv-art); }
 .ep-sites-none { grid-column: 1 / -1; font-size: 12px; }
 
 #help-pop .help-go { display: block; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; font-weight: 500; color: var(--accent); }
+#help-pop .help-go.help-go-more { margin-top: 4px; padding-top: 0; border-top: 0; }

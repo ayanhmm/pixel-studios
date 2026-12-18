@@ -105,6 +105,8 @@
   Object.assign(ADDONS["agent-autopilot"] ||= {}, { page: (main) => view.page === "addon" ? apPage() : scriptsPage?.(main), autopilot: () => apPage(), agentsPage: () => agentsPage(), providers: () => providers(), autopilotState: () => AP, apParts: { entry, holdButton } });   // (apParts: for the page checks, src/test/frontend/selftest.js)
   // Its place in the studio: the Auto-pilot page with its left-menu entry, and Connections → AI agents → Providers
   const offOr = (fn) => () => agentsOn() ? fn() : null;
+  // (2026-12-18, owner) the Auto-pilot page's "?" pop-up links to its AI agents and to its settings (they are no longer buttons on the page)
+  if (typeof PAGE_LINKS !== "undefined") PAGE_LINKS.push((pg) => (pg === "autopilot" && agentsOn() ? [{ label: "AI agents →", href: "/connections/agents/providers" }, { label: "Auto-pilot settings →", run: () => siteSettings({ group: "autopilot" }) }] : []));
   addOnPage("autopilot", { label: "Auto-pilot", icon: AP_ICON, render: () => agentsOn() ? apPage() : noAgentPage(`${appIcon(AP_ICON, 26)} Auto-pilot`) });
   addOnConnGroup(["agents", "AI agents", "ai-agents", [["ai-agents", "providers", "Providers", "llm", "", "ai-agents",
     { render: () => { if (agentsOn()) return agentsPage(); $("#main").innerHTML = noAgent("AI agents"); pageTabs(); }, list: () => offOr(providers)() || [] }]]]);

@@ -8,7 +8,7 @@ document.addEventListener("mouseover", (e) => {
   const el = e.target.closest?.("[data-tip]");
   if (el === tipFor) return;
   hideTip();
-  if (!el || DRAG) return;
+  if (!el || DRAG || prefs.hoverTipsOff) return;   // (2026-12-18) off in Site Settings, or with the shortcut
   tipFor = el;
   TIP.t = setTimeout(() => {
     if (!el.isConnected) return;
