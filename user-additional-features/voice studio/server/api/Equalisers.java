@@ -39,8 +39,9 @@ public final class Equalisers {
     }
 
     /** The ready-made equalisers, by id (their ids never change: videos and voice cards keep them). */
-    public static final Map<String, Map<String, Object>> READY;
-    static {
+    public static final Map<String, Map<String, Object>> READY = Collections.unmodifiableMap(ready());
+
+    private static Map<String, Map<String, Object>> ready() {
         Map<String, Map<String, Object>> m = new LinkedHashMap<>();
         for (Map<String, Object> e : List.of(
                 eq("flat", "Flat", "No change.", 0, List.of()),
@@ -58,6 +59,6 @@ public final class Equalisers {
                 eq("remove_hum", "Remove hum", "Narrow cuts at 50, 100 and 150 Hz for mains hum.", 0,
                         List.of(band("notch", 50, 0, 10), band("notch", 100, 0, 10), band("notch", 150, 0, 10)))))
             m.put(Util.str(e, Keys.ID), e);
-        READY = Collections.unmodifiableMap(m);
+        return m;
     }
 }
