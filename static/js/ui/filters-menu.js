@@ -214,7 +214,7 @@ function filtersMenu() {
   // (2026-12-18, owner) every filter that is on glows like Semantic search does, and "Remove all filters" at the bottom turns them all off
   const on = fxActive(main);
   pop.querySelectorAll(".fx-row").forEach((r) => r.classList.toggle("fx-on", on.some((x) => r.contains(x.el))));
-  let clr = pop.querySelector(".fx-clear-all");
+  let clr = pop.querySelector(".fx-clear-row");
   if (!clr) {
     clr = document.createElement("div"); clr.className = "fx-row fx-clear-row";
     clr.innerHTML = `<button type="button" class="fx-clear-all" data-tip="Turn off every filter in this list (the search words stay)">${lineIcon("cross", 15)}<span>Remove all filters</span></button>`;

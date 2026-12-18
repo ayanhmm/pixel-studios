@@ -205,7 +205,7 @@ body:has(#main > nav.sub-nav:first-child) #topbar { border-bottom-color: transpa
 .ct-menu > summary::after { content: "Contents"; }
 .ct-menu[open] > summary { border-color: var(--accent); }
 .ct-pop { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; min-width: 230px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .45); display: grid; gap: 1px; }
-.ct-opt { display: flex !important; align-items: center; gap: 8px; margin: 0 !important; padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 400; color: var(--text); cursor: pointer; white-space: nowrap; }
+.ct-menu .ct-opt { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 400; color: var(--text); cursor: pointer; white-space: nowrap; }
 .ct-opt:hover { background: var(--panel2); }
 .ct-opt input { margin: 0; flex: none; }
 .ct-opt.ct-fixed { cursor: default; opacity: .75; }
