@@ -63,7 +63,9 @@ public final class VideoServiceImpl implements VideoService {
         Map<String, Object> soundWas = Records.effective(Records.project(reel), reel);
         Scenes.applyVideo(reel, body);
         Map<String, Object> soundNow = Records.effective(Records.project(reel), reel);   // (2026-12-02) a louder or levelled voice: build again
-        if (Util.truthy(reel, Keys.FINAL) && (!String.valueOf(soundWas.get(Keys.VOICE_VOLUME)).equals(String.valueOf(soundNow.get(Keys.VOICE_VOLUME))) || !String.valueOf(soundWas.get(Keys.LOUDNESS)).equals(String.valueOf(soundNow.get(Keys.LOUDNESS))))) reel.put(Keys.FINAL_STALE, true);
+        if (Util.truthy(reel, Keys.FINAL))
+            for (String k : java.util.List.of(Keys.VOICE_VOLUME, Keys.LOUDNESS, Keys.EQUALISER))   // (2026-12-18) and a changed equaliser
+                if (!String.valueOf(soundWas.get(k)).equals(String.valueOf(soundNow.get(k)))) reel.put(Keys.FINAL_STALE, true);
         SceneElementFields.applyLists(reel, body, true);   // more templates for this video, and its own sound
         if (body.containsKey(Keys.CAPTIONS)) { if (body.get(Keys.CAPTIONS) == null) reel.remove(Keys.CAPTIONS); else reel.put(Keys.CAPTIONS, body.get(Keys.CAPTIONS)); }
         if (body.containsKey(VideoKeys.POSTED)) {   // posted somewhere by hand (another app or account): {where?, url?} or null

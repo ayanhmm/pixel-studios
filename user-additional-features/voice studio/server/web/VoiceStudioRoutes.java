@@ -1,5 +1,6 @@
 package pixelstudios.addons.voicestudio.web;
 
+import pixelstudios.addons.voicestudio.api.EqualiserService;
 import pixelstudios.addons.voicestudio.api.MusicBedService;
 import pixelstudios.addons.voicestudio.api.SfxrService;
 import pixelstudios.addons.voicestudio.api.SoundRecipeService;
@@ -31,7 +32,7 @@ import java.util.List;
  * volume? (%), clean?, voice? (this take's own, else the plan's)}] (1–40), clean: {trim_silence, denoise: off|light|strong, rumble, gate, deess, compress, normalize},
  * voice: {pitch: -12–12 semitones, speed: 0.5–2, echo: none|room|hall|cave, look: none|radio|telephone|robot, bass:
  * -10–10 dB, treble: -10–10 dB}, finish: {fade_in, fade_out: 0–5 s, gain: -12–12 dB}, sfx: [{audio, at: s, volume: %}]
- * (up to 12)}.
+ * (up to 12), eq?: an equaliser (2026-12-18: its id or {bands, gain}, on the whole voice before the gain)}.
  */
 public final class VoiceStudioRoutes {
     private final VoiceService voice;
@@ -39,13 +40,15 @@ public final class VoiceStudioRoutes {
     private final MusicBedRoutes music;
     private final SoundRecipeRoutes sfx;
     private final SfxrRoutes sfxr;
+    private final EqualiserRoutes eq;
 
-    public VoiceStudioRoutes(VoiceService voice, VoicePresetService presets, MusicBedService music, SoundRecipeService recipes, SfxrService sfxr) {
+    public VoiceStudioRoutes(VoiceService voice, VoicePresetService presets, MusicBedService music, SoundRecipeService recipes, SfxrService sfxr, EqualiserService eq) {
         this.voice = voice;
         this.presets = presets;
         this.music = new MusicBedRoutes(music);
         this.sfx = new SoundRecipeRoutes(recipes);
         this.sfxr = new SfxrRoutes(sfxr);
+        this.eq = new EqualiserRoutes(eq);
     }
 
     public Response route(Request q) {
@@ -55,6 +58,7 @@ public final class VoiceStudioRoutes {
         if (p.size() == 3 && p.get(1).equals("music")) return music.route(q);   // (2026-12-09) music beds
         if (p.size() == 3 && p.get(1).equals("sfx")) return sfx.route(q);   // (2026-12-09) sound effects from recipes
         if (p.size() == 3 && p.get(1).equals("sfxr")) return sfxr.route(q);   // (2026-12-09) sounds written as sfxr text
+        if (p.size() >= 2 && p.get(1).equals("eq")) return eq.route(q);   // (2026-12-18) the equaliser
         if (p.size() != 2 || !q.method().equals("POST")) return null;
         try {
             return switch (p.get(1)) {

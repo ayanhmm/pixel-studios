@@ -11,6 +11,7 @@ The work behind the routes, behind the interfaces in `api`.
 - `MusicBedServiceImpl`: music beds.
 - `SoundRecipeServiceImpl`: sound effects from recipes.
 - `SfxrServiceImpl`: sounds from sfxr text.
+- `EqualiserServiceImpl`: the equaliser.
 - `MadeSounds`: keeping a made sound in Catalog → Audios.
 
 ## Depends on

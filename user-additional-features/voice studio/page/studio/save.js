@@ -34,19 +34,21 @@ async function vsSave(fd) {
 
 // ---- A voice card's effects (Projects → Voices, a video's Setup → Voice): the studio's Clean and Voice tabs
 // (2026-12-02, owner) a voice card's studio effects, in a few words
-const vsFxSummary = (fx) => fx ? vsSummary({ clean: fx.clean || {}, voice: { ...VS_VOICE0, ...(fx.voice || {}) }, preset: fx.preset || "" }).replace("as recorded", "none") : "none";
+const vsFxSummary = (fx) => { if (!fx) return "none"; const s = vsSummary({ clean: fx.clean || {}, voice: { ...VS_VOICE0, ...(fx.voice || {}) }, preset: fx.preset || "" }), eq = fx.eq && fx.eq !== "off" ? `🎚 ${eqName(fx.eq)}` : "";
+  return s === "as recorded" ? eq || "none" : [s, eq].filter(Boolean).join("  "); };
 // only what differs from "as made" is kept (null: no effects)
 function tidyEffects(p) {
   const clean = Object.fromEntries(Object.entries(p.clean || {}).filter(([k, v]) => k === "denoise" ? v && v !== "off" : !!v));
   const voice = Object.fromEntries(Object.entries(p.voice || {}).filter(([k, v]) => v !== VS_VOICE0[k]));
   if (voice.autotune === undefined || voice.autotune === "off") { delete voice.key; delete voice.scale; }
-  const out = { ...(Object.keys(clean).length ? { clean } : {}), ...(Object.keys(voice).length ? { voice } : {}), ...(p.preset && p.preset !== "natural" && Object.keys(voice).length ? { preset: p.preset } : {}) };
+  const out = { ...(Object.keys(clean).length ? { clean } : {}), ...(Object.keys(voice).length ? { voice } : {}), ...(p.preset && p.preset !== "natural" && Object.keys(voice).length ? { preset: p.preset } : {}),
+    ...(typeof p.eq === "string" && p.eq && p.eq !== "off" ? { eq: p.eq } : {}) };   // (2026-12-18) its equaliser
   return Object.keys(out).length ? out : null;
 }
 // 🎛 Effects for a voice card (2026-12-02): the voice studio's Clean and Voice tabs, for every voice the card makes
 function voiceEffectsDialog(card, done) {
   VS.fxOnly = true; VS.opts = { target: null, script: "" };
-  VS.st = { pieces: [{ name: card.name || "this voice", clean: { ...VS_CLEAN0, ...(card.effects?.clean || {}) }, voice: { ...VS_VOICE0, ...(card.effects?.voice || {}) }, preset: card.effects?.preset || "", url: "", duration: 1 }],
+  VS.st = { pieces: [{ name: card.name || "this voice", clean: { ...VS_CLEAN0, ...(card.effects?.clean || {}) }, voice: { ...VS_VOICE0, ...(card.effects?.voice || {}) }, preset: card.effects?.preset || "", ...(card.effects?.eq ? { eq: card.effects.eq } : {}), url: "", duration: 1 }],
     sel: 0, finish: { fade_in: 0, fade_out: 0, gain: 0 }, sfx: [] };
   VS.hist = []; VS.fut = []; VS.tab = "voice"; VS.preview = null; VS.naming = null;
   modal(`<div class="vs vs-fx"><h2>🎛 Effects for “${esc(card.name || "this voice")}”</h2>

@@ -2,8 +2,10 @@ package pixelstudios.addons.voicestudio.service;
 
 import pixelstudios.addons.voicestudio.api.VoiceLimits;
 import pixelstudios.addons.voicestudio.api.VoiceService;
+import pixelstudios.addons.voicestudio.api.VoiceStudioKeys;
 import pixelstudios.addons.voicestudio.dao.StudioFiles;
 import pixelstudios.addons.voicestudio.render.Autotune;
+import pixelstudios.addons.voicestudio.render.EqualiserFilters;
 import pixelstudios.addons.voicestudio.render.VoiceRenderChain;
 import pixelstudios.http.Response;
 import pixelstudios.store.Store;
@@ -45,7 +47,10 @@ public final class VoiceServiceImpl implements VoiceService {
         Path piece = StudioFiles.newPiece();
         VoiceEffects.toWav(wav, piece);
         try {
-            return VoiceRenderChain.render(Util.obj(Keys.PIECES, List.of(Util.obj(Keys.PIECE, piece.getFileName().toString().replaceFirst("\\.wav$", ""), Keys.CLEAN, Util.map(fx.get(Keys.CLEAN)), Keys.VOICE, Util.map(fx.get(Keys.VOICE))))));
+            Map<String, Object> plan = Util.obj(Keys.PIECES, List.of(Util.obj(Keys.PIECE, piece.getFileName().toString().replaceFirst("\\.wav$", ""), Keys.CLEAN, Util.map(fx.get(Keys.CLEAN)), Keys.VOICE, Util.map(fx.get(Keys.VOICE)))));
+            String eq = fx.get(VoiceStudioKeys.EQ) instanceof String s ? s : "";   // (2026-12-18) the card's equaliser: one deleted since is left out
+            if (EqualiserFilters.forId(eq) != null) plan.put(VoiceStudioKeys.EQ, eq);
+            return VoiceRenderChain.render(plan);
         } finally { Files.deleteIfExists(piece); }
     }
 

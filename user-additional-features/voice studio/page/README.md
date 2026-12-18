@@ -9,5 +9,6 @@ Loaded in the order `../addon.json` lists them (one shared global scope).
 - `studio/wiring.js`: its buttons
 - `studio/save.js`: hearing, saving, a voice card's effects
 - `music-beds.js`: music beds
+- `equaliser.js`: the 🎚 equaliser window, its curve, and the equaliser menus
 - `sound-recipes.js`: sound effects from recipes
 - `sfxr.js`: sfxr sounds; registers the add-on

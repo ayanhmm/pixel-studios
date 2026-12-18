@@ -41,11 +41,21 @@ final class BuildPlan {
         double voiceVol = eff.get(Keys.VOICE_VOLUME) instanceof Number n ? n.doubleValue() : 100;   // (2026-12-02) the video's voice volume
         Map<String, Object> sound = AudioMix.withBackground(AudioMix.withSfx(AudioMix.withVoices(AudioMix.audioFor(project, reel), ready, parts, voiceVol), ready, parts), reel);
         if ("normal".equals(Util.str(eff, Keys.LOUDNESS))) { sound = new LinkedHashMap<>(sound == null ? Util.obj(Keys.CLIP_VOLUME, 100.0) : sound); sound.put(Keys.LOUDNESS, "normal"); }   // music etc., each scene's voice and sound effects at its scene, and the background music
+        String eq = equaliser(eff);   // (2026-12-18) the video's equaliser, on the whole mix (the voice studio add-on's)
+        if (eq != null) { sound = new LinkedHashMap<>(sound == null ? Util.obj(Keys.CLIP_VOLUME, 100.0) : sound); sound.put(Keys.EQUALISER_FILTERS, eq); }
         List<Map<String, Object>> versions = new ArrayList<>(Model.versions(project));
         int finishStep = steps.size() - 1 - versions.size();
         Progress.start(rid, steps);
         return new Builder.Plan(rid, VideoDao.dir(reel), fmt, parts, Json.copy(sound), versions, stepOf, finishStep, signature(reel),
                 ready.stream().map(c -> Util.str(c, Keys.ID)).toList());
+    }
+
+    /** The ffmpeg filters of the video's equaliser, or null (off, or the voice studio add-on isn't installed: kept, not applied). */
+    static String equaliser(Map<String, Object> eff) {
+        String id = Util.str(eff, Keys.EQUALISER);
+        if (id.isEmpty() || "off".equals(id)) return null;
+        AddOns.Equaliser eq = AddOns.as("voice-studio", AddOns.Equaliser.class);
+        return eq == null ? null : eq.filters(id);
     }
 
     /** The steps a build of this video shows: each scene (or left out, and why), the sound and finishing, each other format. */
@@ -65,7 +75,9 @@ final class BuildPlan {
                 steps.add(Progress.step(label, "waiting", "trimmed, cropped to " + fmt + stamped));
             }
         }
-        steps.add(Progress.step("Sound and finishing", "waiting", "the clips' sound, the voices, music and background music mixed in; the file made ready to post"));
+        String eqId = Util.str(Records.effective(project, reel), Keys.EQUALISER);
+        String eqText = eqId.isEmpty() || "off".equals(eqId) ? "" : AddOns.as("voice-studio", AddOns.Equaliser.class) != null ? "; its equaliser" : "; without its equaliser (the voice studio add-on isn't installed)";
+        steps.add(Progress.step("Sound and finishing", "waiting", "the clips' sound, the voices, music and background music mixed in" + eqText + "; the file made ready to post"));
         for (Map<String, Object> v : Model.versions(project)) steps.add(Progress.step(Util.str(v, Keys.NAME) + " version", "waiting", "the same video in that shape, from the originals"));
         return steps;
     }
@@ -79,7 +91,8 @@ final class BuildPlan {
                     Keys.CROP, c.get(Keys.CROP), Keys.BRAND, c.get(Keys.BRAND), Keys.VOICE, Util.map(c.get(Keys.VOICE)).get(Keys.FILE), Keys.SFX, c.get(Keys.SFX_TIMES)));
         Map<String, Object> s = Util.obj(Keys.CLIPS, clips, Keys.CROP, reel.get(Keys.CROP), Keys.BRAND, reel.get(Keys.BRAND), Keys.AUDIO, reel.get(Keys.AUDIO), Keys.BACKGROUND_MUSIC, reel.get(Keys.BACKGROUND_MUSIC),
                 VideoKeys.P_CROP, project.get(Keys.CROP), VideoKeys.P_CROPS, project.get(Keys.CROPS), VideoKeys.P_BRAND, project.get(Keys.BRAND), VideoKeys.P_FORMAT, project.get(Keys.FORMAT), VideoKeys.P_AUDIO, project.get(Keys.AUDIO),
-                Keys.VOICE_VOLUME, Records.effective(project, reel).get(Keys.VOICE_VOLUME), Keys.LOUDNESS, Records.effective(project, reel).get(Keys.LOUDNESS));   // (2026-12-02)
+                Keys.VOICE_VOLUME, Records.effective(project, reel).get(Keys.VOICE_VOLUME), Keys.LOUDNESS, Records.effective(project, reel).get(Keys.LOUDNESS),   // (2026-12-02)
+                Keys.EQUALISER, equaliser(Records.effective(project, reel)));   // (2026-12-18) its filters, so an edited equaliser builds again
         return Json.write(s);
     }
 

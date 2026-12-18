@@ -5,6 +5,7 @@ A voice plan made into sound with ffmpeg: cleaning, voice changes, autotune, fad
 ## Classes
 
 - `VoiceRenderChain`: the ffmpeg filters of a plan.
+- `EqualiserFilters`: an equaliser as ffmpeg filters, and an audio rendered through them.
 - `Autotune`: the pitch found and moved to the key.
 - `Ffmpeg`: one ffmpeg command.
 

@@ -15,7 +15,7 @@ import java.util.Map;
  * (then they're kept, not applied: the page warns). {clean?: {trim_silence, denoise: off|light|strong, rumble, gate,
  * deess, compress, normalize}, voice?: {pitch: -12–12, speed: 0.5–2, bass, treble: -10–10, echo: none|room|hall|cave,
  * look: none|radio|telephone|robot, autotune: off|soft|hard, key: auto|C…B, scale: auto|chromatic|major|minor},
- * preset?}. Also the studio's working folder and its WAV conversion, which the scene's Upload uses too.
+ * preset?, eq?: an equaliser's id (2026-12-18, the voice studio's equalisers)}. Also the studio's working folder and its WAV conversion, which the scene's Upload uses too.
  */
 public final class VoiceEffects {
     private VoiceEffects() {}
@@ -48,7 +48,8 @@ public final class VoiceEffects {
         if (v == null) return null;
         if (!(v instanceof Map)) return "effects is {clean, voice} (the voice studio's settings)";
         Map<String, Object> m = Util.map(v);
-        for (String k : m.keySet()) if (!List.of("clean", "voice", "preset").contains(k)) return "effects has clean, voice and preset, not " + k;
+        for (String k : m.keySet()) if (!List.of("clean", "voice", "preset", "eq").contains(k)) return "effects has clean, voice, preset and eq, not " + k;
+        if (m.get("eq") != null && !(m.get("eq") instanceof String s && s.matches("[A-Za-z0-9_-]{0,80}"))) return "effects.eq is an equaliser's id";
         for (String k : List.of("clean", "voice")) if (m.get(k) != null && !(m.get(k) instanceof Map)) return "effects." + k + " is an object";
         Map<String, Object> c = Util.map(m.get(Keys.CLEAN)), vo = Util.map(m.get(Keys.VOICE));
         for (String k : c.keySet()) if (!CLEAN.contains(k)) return "effects.clean: no setting " + k;
@@ -74,6 +75,8 @@ public final class VoiceEffects {
         for (String k : List.of("pitch", "bass", "treble")) if (v.get(k) instanceof Number n && n.doubleValue() != 0) return true;
         if (v.get(Keys.SPEED) instanceof Number n && n.doubleValue() != 1) return true;
         for (String k : List.of("echo", "look")) if (v.get(k) != null && !"none".equals(Util.str(v, k))) return true;
+        String eq = Util.str(fx, "eq");   // (2026-12-18) an equaliser
+        if (!eq.isEmpty() && !"off".equals(eq) && !"flat".equals(eq)) return true;
         return v.get(Keys.AUTOTUNE) != null && !"off".equals(Util.str(v, Keys.AUTOTUNE));
     }
 

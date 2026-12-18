@@ -6,6 +6,7 @@ Where the add-on's files are in user-data, and reading and writing them.
 
 - `StudioFiles`: the working folder: takes, previews, kept takes, and the file a plan's piece names.
 - `VoicePresetDao`: `settings/voice-studio-voices.json`.
+- `EqualiserDao`: `settings/voice-studio-eq.json` (the owner's own equalisers).
 
 ## Depends on
 
