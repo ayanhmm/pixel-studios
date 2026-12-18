@@ -236,7 +236,7 @@ function fxActive(main) {
     const k = d.querySelectorAll(":scope > summary .tf-n, :scope > summary .tf-not-sum").length && d.querySelector(".im-filter-clear");
     if (k) out.push({ el: d, n: (Number(d.querySelector(".tf-n")?.textContent) || 0) + (d.querySelector(".tf-not-sum") ? 1 : 0) || 1, off: () => d.querySelector(".im-filter-clear").click() });
   });
-  all(".acc-filter").forEach((d) => { const c = d.querySelector(".af-clear"); if (c && (d.querySelector("summary b")?.textContent.trim() || "Any") !== "Any") out.push({ el: d, n: 1, off: () => c.click() }); else if (c) out.push({ el: d, n: 0, off: () => c.click() }); });
+  all(".acc-filter").forEach((d) => { const c = d.querySelector(".af-clear"); if (c && (d.querySelector("summary b")?.textContent.trim() || "Any") !== "Any") out.push({ el: d, n: 1, off: () => c.click() }); });
   all("label.check").forEach((l) => { const i = l.querySelector("input"); if (i?.checked && /hidden/i.test(l.textContent) && !l.closest(".acc-filter, .im-filter")) out.push({ el: l, n: 1, off: () => { i.checked = false; i.dispatchEvent(new Event("change", { bubbles: true })); } }); });
   all(".f-meaning[aria-pressed='true']").forEach((b) => out.push({ el: b, n: 1, off: () => b.click() }));
   const sels = new Set([...q.parentElement.querySelectorAll("select"), ...main.querySelectorAll(".fx-show select")]);

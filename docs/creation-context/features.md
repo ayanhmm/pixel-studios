@@ -158,3 +158,12 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 | **Accuracy and source tags** | `catalog/Accuracy`, `catalog/Sources`, `CatalogSearch.Filter`, `web/CatalogSearchRoutes`, `web/ScoreRoutes` (`score/<id>`), `static/js/catalog/accuracy.js`, Auto-pilot `reading/AutopilotAccuracyAdvice`; tests `accuracy_filter`, unit `AccuracyTest`, page checks `platform-fixes.js` | the owner: filter the Catalog by how well items match, for the owner and Auto-pilot; average by default, or a formula; the owner's own scores; scores that can be left out or deleted. Opt-in thresholds tell Auto-pilot to use, look first, or make new. |
 | **One play area for Catalog → Templates** | `static/js/templates-ui/play-area.js`; Motion effects `page/catalog-tab.js`, Explainer blocks `page/catalog-tab.js` | the owner: Motion effects and Explainer blocks should look and work like Template blocks (tabs, cards, a shared stage, edit and add new). |
 | **A ? on every page** | `static/js/ui/page-help.js`, `ui/tooltips.js renderTopbar` | the owner: the top bar's ? was empty on many pages. |
+
+## Added 2026-12-18 (platform wide bug fixes 2)
+
+| Feature | Where | Why / how |
+|---|---|---|
+| **Picture warnings** | `catalog/ImageWarnings`, `Library.imageOut` (`warnings`), `videos/VideoWarnings` ("Picture warnings"), `WarningRoutes` (`?only=video,pictures`), `static/js/catalog/images.js` (`imgWarnBadge`, `imgWarnBox`), `builds/overlaps.js` | the owner: warnings for pictures too, e.g. a rigged picture with no eyes, also shown with the video's warnings in the clips editor. |
+| **Contents menu** | `static/js/ui/card-contents.js` (`CARD_FIELDS`, `prefs.cardFields`) | the owner: choose what cards show (name always). |
+| **Sort everywhere** | `ui/filters-menu.js` (`sortList`, `sortSelect`), `catalog/CatalogSearch.sortResults`, `web/CatalogSearchRoutes` (`sort`) | the owner: a Sort button wherever there is a Filters button. |
+| **Remove all filters, glow** | `ui/filters-menu.js` (`fxActive`, `fxClearAll`) | the owner: one button to clear, and every active filter glows like Semantic search. |

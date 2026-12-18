@@ -7,7 +7,7 @@ function renderProjectsPage() {
   const searching = !!(SEARCH.projects || "").trim(), found = searching ? S.projects.filter((p) => matches("projects", [p.name, p.description, folderOf(p) ? folderName(folderOf(p)) : ""].join(" "))) : [];
   // (2026-12-18, owner: Projects and Dashboards still had the old look) the page's name is in the top bar and its description behind the
   // top bar's "?" (ui/page-help.js); one row of controls: the search, then Create and the New folder icon button at its right end
-  $("#main").innerHTML = `<h2 class="row" style="gap:8px">${appIcon("projects", 28)} Projects <span class="muted" style="font-size:13px;font-weight:400">${S.projects.length}</span></h2>
+  $("#main").innerHTML = `<h2 class="row" style="gap:8px">${appIcon("projects", 28)} Projects</h2>
     <div class="row tb-toolbar proj-bar">${searchBox("projects", "Search projects…")}<span class="muted tb-count" ${searching ? "" : `data-tip="${S.projects.length} project${S.projects.length === 1 ? "" : "s"}"`}>${resultsCount(searching ? found.length : S.projects.length)}</span><span class="grow"></span>
       <button type="button" id="new-project" data-tip="New project">+ New project</button>
       <button type="button" class="ghost icon-btn" id="new-folder" data-tip="New folder" aria-label="New folder">${ICON.folderPlus}</button></div>

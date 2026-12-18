@@ -1,0 +1,66 @@
+package pixelstudios.catalog;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import static testsupport.helpers.Check.check;
+import static testsupport.helpers.Check.eq;
+
+/**
+ * Unit tests (2026-12-18, the owner: "a warnings system for creating images too, e.g. a warning for rigged images if eyes
+ * are missing"): the warnings of one Catalog picture, and the Catalog search's Sort (az, za; newest and oldest keep items
+ * with no date last). The page's badge and list are checked in src/test/frontend/selftest/platform-fixes-2.js.
+ */
+public final class ImageWarningsTest {
+    private ImageWarningsTest() {}
+
+    private static Map<String, Object> pic(Object... kv) {
+        Map<String, Object> x = new LinkedHashMap<>();
+        for (int i = 0; i + 1 < kv.length; i += 2) x.put(String.valueOf(kv[i]), kv[i + 1]);
+        return x;
+    }
+
+    private static List<String> kinds(Map<String, Object> img) {
+        List<String> out = new ArrayList<>();
+        for (Map<String, Object> w : ImageWarnings.of(img)) out.add(String.valueOf(w.get("kind")));
+        return out;
+    }
+
+    public static void run() {
+        // a plain picture, and a whole rig, have nothing to say
+        eq(kinds(pic("name", "Sky")), List.of());
+        eq(kinds(pic("rig", List.of("head", "eyes", "mouth-open"))), List.of());
+        eq(kinds(pic("rig", List.of("head", "eye-l", "eye-r", "mouth-a", "mouth-b"))), List.of());
+        check(ImageWarnings.of(null).isEmpty(), "no picture");
+
+        // the owner's example: rigged with no eyes
+        eq(kinds(pic("rig", List.of("head", "mouth-open", "arm-l"))), List.of("Missing eyes"));
+        eq(kinds(pic("rig", List.of("head", "eye-l", "mouth-open"))), List.of("One eye only"));
+        eq(kinds(pic("rig", List.of("arm-l"))), List.of("Missing eyes", "Missing mouth", "Missing head"));
+
+        // a 3D model's parts are bones: not checked; a file that is gone always is
+        eq(kinds(pic("model", true, "rig", List.of("arm-l"))), List.of());
+        eq(kinds(pic("file", "images/not-there-" + System.nanoTime() + ".svg")), List.of("Missing file"));
+
+        // a variant missing parts its movements use (the default variant is the picture itself)
+        Map<String, Object> v = pic("rig", List.of("head", "eyes", "mouth-open"), "variants", List.of(
+            pic("name", "Main", "default", true, "rig", List.of("head", "eyes", "mouth-open")),
+            pic("name", "Winter", "rig", List.of("head", "mouth-open"))));
+        eq(kinds(v), List.of("Variant missing parts"));
+        check(String.valueOf(ImageWarnings.of(v).get(0).get("text")).contains("Winter") && String.valueOf(ImageWarnings.of(v).get(0).get("text")).contains("eyes"), "names the variant and the part");
+
+        // Sort: by name either way; an unknown kind has no date, so newest keeps the order it came in
+        List<Map<String, Object>> r = new ArrayList<>(List.of(pic("name", "b"), pic("name", "C"), pic("name", "a")));
+        CatalogSearch.sortResults(r, "az");
+        eq(r.stream().map(x -> x.get("name")).toList(), List.of("a", "b", "C"));
+        CatalogSearch.sortResults(r, "za");
+        eq(r.stream().map(x -> x.get("name")).toList(), List.of("C", "b", "a"));
+        CatalogSearch.sortResults(r, "newest");
+        eq(r.stream().map(x -> x.get("name")).toList(), List.of("C", "b", "a"));
+        CatalogSearch.sortResults(r, "");
+        eq(r.stream().map(x -> x.get("name")).toList(), List.of("C", "b", "a"));
+        check(CatalogSearch.SORTS.contains("oldest") && !CatalogSearch.SORTS.contains("bogus"), "sorts");
+    }
+}

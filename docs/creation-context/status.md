@@ -1,5 +1,10 @@
 # Status
 
+## 2026-12-18: platform wide bug fixes 2 (branch fix/platform-wide-bug-fixes-2; closes issue #23)
+- The owner's 16 points: picture warnings (also in the clips editor), Move earlier/later, Manim clips, the Filters pop-up (layout with "?", glow, Remove all filters), "N results", a Contents menu for cards, Sort on every page with Filters (also on the server), pinned tab rows, Captions and Watermarks fixes, /projects and /dashboards layout, Create and New folder placement.
+- Backward compatible: new page settings (`cardFields`, `ls-sort:<page>`) start empty; `warnings` is an output-only field; `/catalog/search` and every old address still work; old watermarks and captions unchanged.
+- Not checked here: a real Manim run on the Mac (fixes found by reading), Safari; GitHub runs the tests (page checks `platform-fixes-2.js`).
+
 ## 2026-12-17: backend refactor (branch refactor/backend; merges after #19, with the joint full test run on GitHub)
 - Class names in full words (77 classes: `Ap…` → `Autopilot…`, `U` → `Util`, `Req`/`Resp` → `Request`/`Response`, test helpers too); the acronyms the owner kept are in [class-names.md](class-names.md).
 - `app.Main` split into steps (`RouteWiring`, `RequiredTools`, `OneTimeFixes`, `BackgroundJobs`, `WebServer`), same order; route services made at their first request (`util.Lazy.proxy`).

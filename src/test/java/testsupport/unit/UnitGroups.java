@@ -21,6 +21,7 @@ import addontests.voicestudio.unit.VoiceStudioValidatorsTest;
 import addontests.watermarks.unit.WatermarkServicesTest;
 import addontests.watermarks.unit.WatermarkValidatorTest;
 import pixelstudios.catalog.AccuracyTest;
+import pixelstudios.catalog.ImageWarningsTest;
 import pixelstudios.catalog.SoundTriggersTest;
 import pixelstudios.catalog.validation.CatalogValidatorsTest;
 import pixelstudios.config.Config;
@@ -65,6 +66,7 @@ public final class UnitGroups {
             CatalogValidatorsTest.run();
             SoundTriggersTest.run();
             AccuracyTest.run();
+            ImageWarningsTest.run();
             ProjectValidatorsTest.run();
             ProgressReportValidatorTest.run();
             FileServingTest.run();
