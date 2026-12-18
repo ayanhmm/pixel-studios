@@ -40,9 +40,10 @@ public final class Records {
     /** Settings a video has, each defaulting to its project's. */
     /** (2026-12-02, asked by the script session for the owner: the narrator came out at about -27 dB) voice_volume: how loud the
      *  scenes' voices are mixed, 50–300 %; loudness: "off" or "normal" (the finished sound levelled to about -16 LUFS); (2026-12-14) video_checks: "off" or "on" (the
-     *  compiled video measured after each Compile, FinishedChecks). */
-    public static final List<String> VIDEO_KEYS = List.of("language", "voice", "subtitles", "template", "music_mood", "maker", "camera", "voice_style", "voice_model", "voice_volume", "loudness", "video_checks");
-    static final Map<String, Object> DEFAULTS = Util.obj(Keys.LANGUAGE, "", Keys.VOICE, "", Keys.SUBTITLES, null, Keys.TEMPLATE, "", Keys.MUSIC_MOOD, "", Keys.MAKER, "site", Keys.CAMERA, "", Keys.VOICE_STYLE, "plain", Keys.VOICE_MODEL, "", Keys.VOICE_VOLUME, 100.0, Keys.LOUDNESS, "off", Keys.VIDEO_CHECKS, "off");
+     *  compiled video measured after each Compile, FinishedChecks); (2026-12-18) equaliser: "off" or an equaliser's id (the whole
+     *  sound through the voice studio add-on's equaliser; without the add-on the setting stays and isn't applied). */
+    public static final List<String> VIDEO_KEYS = List.of("language", "voice", "subtitles", "template", "music_mood", "maker", "camera", "voice_style", "voice_model", "voice_volume", "loudness", "video_checks", "equaliser");
+    static final Map<String, Object> DEFAULTS = Util.obj(Keys.LANGUAGE, "", Keys.VOICE, "", Keys.SUBTITLES, null, Keys.TEMPLATE, "", Keys.MUSIC_MOOD, "", Keys.MAKER, "site", Keys.CAMERA, "", Keys.VOICE_STYLE, "plain", Keys.VOICE_MODEL, "", Keys.VOICE_VOLUME, 100.0, Keys.LOUDNESS, "off", Keys.VIDEO_CHECKS, "off", Keys.EQUALISER, "off");
     /** What applies to a video: its own settings, else its project's, else the studio's defaults. */
     public static Map<String, Object> effective(Map<String, Object> project, Map<String, Object> reel) {
         Map<String, Object> out = new LinkedHashMap<>();

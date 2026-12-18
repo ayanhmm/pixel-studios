@@ -74,7 +74,7 @@ function defaultsCard(p) {
     <details class="pd-sec" id="pd-voice"><summary>Voice<span class="ep-hint">${esc([langName(p.language), p.voice, p.voice_style === "expressive" ? "expressive" : ""].filter(Boolean).join(" · ") || "the studio's")}</span></summary>
       <div class="row" style="gap:6px;margin-top:6px"><span class="muted" style="font-size:12px">Every video starts with these; each video (and each scene's maker and camera) can change its own.</span>
         ${help("For videos the studio makes itself: the language and voice of the narration, words on the video, the template, the music's mood, and how scenes are made (on the video site, from a template, or a custom scene by Claude) with their camera move. The camera also goes into prompts copied to video sites.")}</div>
-      <div class="ss-grid">${pdf.language}${pdf.voice}${pdf.voice_style}${pdf.voice_model}${pdf.voice_volume}${pdf.loudness}</div>
+      <div class="ss-grid">${pdf.language}${pdf.voice}${pdf.voice_style}${pdf.voice_model}${pdf.voice_volume}${pdf.loudness}${pdf.equaliser}</div>
       ${projectVoices(p)}
       ${emotionTable(p)}</details>
     <details class="pd-sec" id="pd-style"><summary>Style<span class="ep-hint">${esc([tplOf(p.template)?.name, p.music_mood].filter(Boolean).join(" · ") || "how its scenes look")}</span></summary>

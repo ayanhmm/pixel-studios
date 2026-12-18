@@ -58,7 +58,8 @@ public final class VoiceRenderChain {
         for (int k = 0; k < i; k++) f.append("[p").append(k).append("]");
         f.append("concat=n=").append(i).append(":v=0:a=1[j]");
         double gain = Values.num(fin, "gain", -12, 12, 0);
-        f.append(";[j]").append(gain == 0 ? "anull" : "volume=" + Values.fmt(gain) + "dB").append("[v]");
+        String eq = plan.get(VoiceStudioKeys.EQ) == null || "".equals(plan.get(VoiceStudioKeys.EQ)) ? "" : EqualiserFilters.text(EqualiserFilters.find(plan.get(VoiceStudioKeys.EQ)));   // (2026-12-18) the equaliser, on the whole voice
+        f.append(";[j]").append(eq.isEmpty() ? "" : eq + ",").append(gain == 0 ? "anull" : "volume=" + Values.fmt(gain) + "dB").append("[v]");
         Path voiced = StudioFiles.dir().resolve("render-" + Util.hex(6) + ".wav");
         List<String> a1 = new ArrayList<>(args);
         a1.addAll(List.of("-filter_complex", f.toString(), "-map", "[v]", "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", voiced.toString()));

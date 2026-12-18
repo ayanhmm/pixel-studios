@@ -15,5 +15,6 @@ public final class VoiceStudioGroups {
         groups.put("sfxr_text", SfxrTextTests::sfxrText);
         groups.put("voice_studio_own_voices", OwnStudioVoicesTests::voiceStudioOwnVoices);
         groups.put("voice_studio", VoiceStudioTests::voiceStudio);
+        groups.put("equaliser", EqualiserTests::equaliser);
     }
 }

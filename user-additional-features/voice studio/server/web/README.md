@@ -8,6 +8,7 @@ Matches each request under `voice-studio`, calls a service, and turns what goes 
 - `MusicBedRoutes`: `voice-studio/music/…`.
 - `SoundRecipeRoutes`: `voice-studio/sfx/…`.
 - `SfxrRoutes`: `voice-studio/sfxr/…`.
+- `EqualiserRoutes`: `voice-studio/eq/…`.
 
 ## Depends on
 

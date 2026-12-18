@@ -10,6 +10,7 @@ Whether what was sent can be used, and the settings filled in where something wa
 - `SfxrValidator`: sfxr parameters, kind and seed.
 - `SoundNameValidator`: the name a made sound is saved under.
 - `VoicePresetValidator`: one of the owner's own voices.
+- `EqualiserValidator`: an equaliser and its bands.
 
 ## Depends on
 

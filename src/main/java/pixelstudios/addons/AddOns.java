@@ -265,6 +265,10 @@ public final class AddOns {
     /** The voice studio's: a made voice with a voice card's effects on it (a new WAV). */
     public interface VoiceEffects { Path apply(Path wav, Map<String, Object> fx) throws IOException, InterruptedException; }
 
+    /** (2026-12-18) The voice studio's equaliser: the ffmpeg filters of the equaliser with this id, or null (off, flat or
+     *  not found). The text holds only a-z, 0-9 and = : . , _ | - (the audio mix refuses anything else). */
+    public interface Equaliser { String filters(String id); }
+
     public record AddOn(String id, String name, Path folder, Map<String, Object> manifest, Server server, String problem) {}
 
     private static final Map<String, AddOn> loaded = new LinkedHashMap<>();

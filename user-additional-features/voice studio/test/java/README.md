@@ -5,6 +5,7 @@ The add-on's tests through the running studio. Its unit tests are in `unit/`.
 ## Classes
 
 - `AbcTunesTests`: group `abc_tunes`.
+- `EqualiserTests`: group `equaliser`.
 - `MusicBedsTests`: group `music_beds`.
 - `OwnStudioVoicesTests`: group `voice_studio_own_voices`.
 - `SfxrTextTests`: group `sfxr_text`.

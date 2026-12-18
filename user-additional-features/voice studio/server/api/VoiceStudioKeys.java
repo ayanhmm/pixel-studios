@@ -27,4 +27,6 @@ public final class VoiceStudioKeys {
     public static final String STUDIO = "studio", SUS = "sus", SUS2 = "sus2", SUS4 = "sus4", TEMPO = "tempo", TONIC = "tonic";
     public static final String TRIM_SILENCE = "trim_silence", WAVE_TYPE = "wave_type", WOBBLE_DEPTH = "wobble_depth";
     public static final String WOBBLE_RATE = "wobble_rate";
+    // (2026-12-18) the equaliser
+    public static final String BANDS = "bands", BUILT_IN = "built_in", EQ = "eq", EQUALISER = "equaliser", EQUALISED = "equalised", EQUALISERS = "equalisers", SLOPE = "slope", TYPES = "types";
 }

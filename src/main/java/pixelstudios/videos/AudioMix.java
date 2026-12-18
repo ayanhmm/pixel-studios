@@ -180,6 +180,9 @@ public final class AudioMix {
         return out;
     }
 
+    /** What an equaliser's filters may hold (they go into the filter text as they are), as AddOns.Equaliser promises. */
+    private static final String EQ_TEXT = "[a-z0-9=:.,_|-]{1,2000}";
+
     /**
      * The extra inputs and filter text that mix a video's tracks into its sound: [a] (the joined clips' sound) becomes
      * [aout]. Returns null when there's nothing to add.
@@ -189,7 +192,9 @@ public final class AudioMix {
         List<Map<String, Object>> ts = new ArrayList<>();
         for (Map<String, Object> t : Util.maps(audio.get(Keys.TRACKS))) if (Store.AUDIO.containsKey(Util.str(t, Keys.ID))) ts.add(t);
         double cv = audio.get(Keys.CLIP_VOLUME) == null ? 100 : Util.num(audio, Keys.CLIP_VOLUME);
-        if (ts.isEmpty() && cv == 100 && !"normal".equals(Util.str(audio, Keys.LOUDNESS))) return null;
+        String eq = Util.str(audio, Keys.EQUALISER_FILTERS);   // (2026-12-18) the video's equaliser (the voice studio's filters)
+        if (!eq.matches(EQ_TEXT)) eq = "";
+        if (ts.isEmpty() && cv == 100 && !"normal".equals(Util.str(audio, Keys.LOUDNESS)) && eq.isEmpty()) return null;
         StringBuilder f = new StringBuilder(String.format(Locale.ROOT, "[a]volume=%.2f[a0];", cv / 100));
         StringBuilder mixIn = new StringBuilder("[a0]");
         int k = 0;
@@ -212,7 +217,7 @@ public final class AudioMix {
         double fade = Math.max(0, total - 1);
         // (2026-12-02) levelled to about -16 LUFS when the video asks for it; always a limiter at -1 dB last, so a raised voice
         // plus effects can't clip
-        String level = "normal".equals(Util.str(audio, Keys.LOUDNESS)) ? ",loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100" : "";
+        String level = (eq.isEmpty() ? "" : "," + eq) + ("normal".equals(Util.str(audio, Keys.LOUDNESS)) ? ",loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100" : "");   // the equaliser before the levelling
         f.append(mixIn).append(String.format(Locale.ROOT, "amix=inputs=%d:duration=first:normalize=0%s,alimiter=limit=0.891:level=false,afade=t=out:st=%.3f:d=1[aout]", k + 1, level, fade));
         return f.toString();
     }

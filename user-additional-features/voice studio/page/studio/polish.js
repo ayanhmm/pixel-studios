@@ -20,13 +20,28 @@ function vsPolish(root) {
         <span class="row" style="gap:6px;flex-wrap:wrap">${["off", "soft", "hard"].map((k) => `<button type="button" class="tog small vs-at" data-at="${k}" aria-pressed="${(v.autotune || "off") === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}
           <select class="vs-key" aria-label="Key" style="width:auto" ${(v.autotune || "off") === "off" || v.scale === "chromatic" ? "disabled" : ""}><option value="auto" ${(v.key || "auto") === "auto" ? "selected" : ""}>Key: find it</option>${VS_KEYS.map((k) => `<option ${v.key === k ? "selected" : ""}>${k}</option>`).join("")}</select>
           <select class="vs-scale" aria-label="Scale" style="width:auto" ${(v.autotune || "off") === "off" ? "disabled" : ""}>${[["auto", "Major or minor: find it"], ["major", "Major"], ["minor", "Minor"], ["chromatic", "Chromatic (every note)"]].map(([k, l]) => `<option value="${k}" ${(v.scale || "auto") === k ? "selected" : ""}>${l}</option>`).join("")}</select></span>
-        <label>Sounds like</label><select class="vs-look">${[["none", "Itself"], ["radio", "An old radio"], ["telephone", "A telephone"], ["robot", "A robot"]].map(([k, l]) => `<option value="${k}" ${v.look === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>`
+        <label>Sounds like</label><select class="vs-look">${[["none", "Itself"], ["radio", "An old radio"], ["telephone", "A telephone"], ["robot", "A robot"]].map(([k, l]) => `<option value="${k}" ${v.look === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+        ${VS.fxOnly ? `<label>Equaliser ${help("(2026-12-18) The voice through one of the equalisers too: a ready-made one or yours (made in Voice studio → 🎚 Equaliser).")}</label><select class="vs-fxeq">${eqOptions(cur?.eq)}</select>` : ""}</div>`
     : t === "sfx" ? `<div class="muted" style="font-size:12px;margin-bottom:6px">Sound effects from Catalog → Audios, each at a moment of the voice (seconds from its start).</div>
       <div class="vs-sfx">${st.sfx.map((x, i) => `<div class="vs-sfx-row" data-i="${i}"><select class="vs-sa">${sfxA.map((a) => `<option value="${esc(a.id)}" ${a.id === x.audio ? "selected" : ""}>${a.kind === "effect" ? "🔊" : "🎵"} ${esc(a.name)}</option>`).join("")}</select>
           <label>At <input type="number" class="vs-sat" min="0" max="600" step="any" value="${x.at ?? 0}"> s</label><label>Volume <input type="number" class="vs-svol" min="0" max="300" step="any" value="${x.volume ?? 70}"> %</label>
           <button type="button" class="small icon-only vs-splay" aria-label="Listen" data-tip="Listen">▶</button><button type="button" class="mini-btn vs-sdel" aria-label="Take it out" data-tip="Take it out">${ICON.cross}</button></div>`).join("") || `<div class="muted" style="font-size:12px">None yet.</div>`}</div>
       ${st.sfx.length >= 12 ? "" : `<button type="button" class="ghost small vs-sadd" style="margin-top:6px" ${sfxA.length ? "" : `disabled data-tip="Add sound effects in Catalog → Audios first"`}>＋ A sound effect</button>`}`
-    : `<div class="ss-grid">${sl("vs-fin", "Fade in", 0, 5, 0.1, f.fade_in, " s")}${sl("vs-fout", "Fade out", 0, 5, 0.1, f.fade_out, " s")}${sl("vs-gain", "Louder or softer", -12, 12, 1, f.gain, " dB", "After everything else. A limiter keeps the loudest moments from clipping either way.")}</div>`);
+    : `<div class="ss-grid">${sl("vs-fin", "Fade in", 0, 5, 0.1, f.fade_in, " s")}${sl("vs-fout", "Fade out", 0, 5, 0.1, f.fade_out, " s")}${sl("vs-gain", "Louder or softer", -12, 12, 1, f.gain, " dB", "After everything else. A limiter keeps the loudest moments from clipping either way.")}
+        <label>Equaliser ${help("(2026-12-18) The whole voice through an equaliser, before the gain: pick a ready-made one or yours, then drag its curve here to change it.")}</label><select class="vs-eq">${eqOptions(st.eq, { custom: true })}</select></div><div class="vs-eqed" style="margin-top:8px"></div>`);
+  if (t === "finish" && st.eq && st.eq !== "off") vsEqMount(root);
+}
+
+// (2026-12-18) the Finish tab's equaliser: its curve, changed here (then it's this voice's own settings)
+function vsEqMount(root) {
+  const host = $(".vs-eqed", root); if (!host) return;
+  const st = VS.st;
+  eqEditor(host, typeof st.eq === "object" ? st.eq : eqOf(st.eq), (e) => {
+    st.eq = { bands: e.bands.map((b) => ({ ...b })), gain: e.gain };
+    const sel = $(".vs-eq", root);
+    if (sel && sel.value !== "custom") { if (!sel.querySelector('option[value="custom"]')) sel.insertAdjacentHTML("afterbegin", `<option value="custom">Your own settings (not saved)</option>`); sel.value = "custom"; }
+    MODAL.dirty = true; vsResultNote(root);
+  });
 }
 
 // (2026-12-08, owner) the Voice tab's voices as a dropdown (the ready-made ones, then yours; searchable when long, like
