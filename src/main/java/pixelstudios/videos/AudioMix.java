@@ -217,6 +217,7 @@ public final class AudioMix {
         StringBuilder mixIn = new StringBuilder("[a0]");
         String duck = Util.str(audio, Keys.DUCKING_FILTERS);   // (2026-12-18) auto-ducking: the music lowered under the voices
         if (!duck.matches(EQ_TEXT)) duck = "";
+        boolean keyOnly = Util.truthy(audio, Keys.DUCK_KEY_ONLY);   // (2026-12-18) the video checks' music alone: the voices only lower it
         List<String> voices = new ArrayList<>(), music = new ArrayList<>();
         int k = 0;
         for (Map<String, Object> t : ts) {
@@ -233,13 +234,15 @@ public final class AudioMix {
             f.append(String.format(Locale.ROOT, "[%d:a:0]atrim=start=%.3f,asetpts=PTS-STARTPTS,atrim=duration=%.3f,aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,volume=%.2f%s,adelay=%d|%d[t%d];",
                     next + k, Util.num(t, Keys.OFFSET), len, vol / 100, fades, delay, delay, k));
             String label = "[t" + k + "]";
-            if (!duck.isEmpty() && Util.truthy(t, Keys.VOICE)) voices.add(label);
+            if (keyOnly && duck.isEmpty() && Util.truthy(t, Keys.VOICE)) f.append(label).append("anullsink;");
+            else if (!duck.isEmpty() && Util.truthy(t, Keys.VOICE)) voices.add(label);
             else if (!duck.isEmpty() && !Util.truthy(t, Keys.SFX)) music.add(label);
             else mixIn.append(label);
             k++;
         }
         int mixed = k + 1;
-        if (!voices.isEmpty() && !music.isEmpty()) mixed = duckMusic(f, mixIn, voices, music, duck, k + 1);
+        if (!voices.isEmpty() && !music.isEmpty()) mixed = duckMusic(f, mixIn, voices, music, duck, k + 1, keyOnly);
+        else if (keyOnly) { voices.forEach((v) -> f.append(v).append("anullsink;")); music.forEach(mixIn::append); mixed = k + 1 - voices.size(); }
         else { voices.forEach(mixIn::append); music.forEach(mixIn::append); }   // nothing to duck under (no voice, or no music)
         double fade = Math.max(0, total - 1);
         // (2026-12-02) levelled to about -16 LUFS when the video asks for it; always a limiter at -1 dB last, so a raised voice
@@ -252,13 +255,15 @@ public final class AudioMix {
     /**
      * (2026-12-18) Auto-ducking: the voices mixed into one, which goes into the final mix and also drives the add-on's filter
      * (padded with silence, so it never ends before the music); the music mixed into one and lowered by it. Returns how many
-     * inputs the final mix now has (the clips' sound, the other tracks, the voices, the lowered music).
+     * inputs the final mix now has (the clips' sound, the other tracks, the voices, the lowered music). keyOnly (the video checks
+     * measuring the music alone): the voices only lower the music and are not heard.
      */
-    static int duckMusic(StringBuilder f, StringBuilder mixIn, List<String> voices, List<String> music, String duck, int inputsBefore) {
+    static int duckMusic(StringBuilder f, StringBuilder mixIn, List<String> voices, List<String> music, String duck, int inputsBefore, boolean keyOnly) {
         f.append(String.join("", voices)).append(voices.size() > 1 ? String.format(Locale.ROOT, "amix=inputs=%d:duration=longest:normalize=0,", voices.size()) : "anull,").append("asplit=2[vx][vsc];");
         f.append("[vsc]apad[vkey];");
         f.append(String.join("", music)).append(music.size() > 1 ? String.format(Locale.ROOT, "amix=inputs=%d:duration=longest:normalize=0[mu];", music.size()) : "anull[mu];");
         f.append("[mu][vkey]").append(duck).append("[mud];");
+        if (keyOnly) { f.append("[vx]anullsink;"); mixIn.append("[mud]"); return inputsBefore - voices.size() - music.size() + 1; }
         mixIn.append("[vx][mud]");
         return inputsBefore - voices.size() - music.size() + 2;
     }

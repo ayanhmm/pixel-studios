@@ -62,7 +62,7 @@ function needAddOn(id) {   // what it offers, or null after a pop-up saying who 
   modal(`<h2>${esc(i.name)} isn't ${there ? "ready" : "installed"}</h2>
     <div class="muted" style="font-size:13px;margin:8px 0">${esc(i.name)} is an add-on: ${esc(i.what)}.</div>
     <div style="font-size:13px">${there ? "It's there but can't start yet. " : ""}${ADDON_ASK}</div>
-    <div class="row" style="margin-top:14px;justify-content:flex-end"><button value="cancel" formnovalidate>OK</button></div>`, () => {}, { nodirty: true });
+    <div class="row" style="margin-top:14px;justify-content:flex-end"><button value="cancel" formnovalidate>OK</button></div>`, () => {}, { nodirty: true, popup: true });
   return null;
 }
 // An add-on's own page (/addon/<id>; ?alone=1 shows it without the studio's menus: how an add-on opens on its own)

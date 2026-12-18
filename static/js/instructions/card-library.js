@@ -152,12 +152,17 @@ function wireLibCard(L, el, x, back) {
 // new card of the library (not an edit, not a project's own instruction, not Guides, which have no samples).
 const libNewNav = (L, on) => L.noSamples ? "" : tabBar([["new", `Write your own ${esc(L.noun)}`], ["samples", "From samples"]], on, { attr: "libtab", cls: "imp-tabs add-tabs", label: `Ways to add ${L.noun}s` });
 function wireLibNewNav(L, on, folder = "") {
-  $$("[data-libtab]", $("#modal-body")).forEach((b) => b.onclick = () => { if (b.dataset.libtab !== on) (b.dataset.libtab === "samples" ? libSamplesDialog(L) : libCardDialog(L, null, folder)); });
+  $$("[data-libtab]", $("#modal-body")).forEach((b) => b.onclick = () => {
+    if (b.dataset.libtab === on) return;
+    if (modalDirty() && !confirm("Leave what you've written? It isn't saved.")) return;   // switching tabs throws away what's typed
+    MODAL.dirty = false;
+    b.dataset.libtab === "samples" ? libSamplesDialog(L, folder) : libCardDialog(L, null, folder);
+  });
 }
 // From samples (agents/sample-user-instructions.md, agents/sample-creation-styles.md): the ones ticked become your own cards.
-async function libSamplesDialog(L) {
+async function libSamplesDialog(L, folder = "") {
   const d = await call("GET", `${L.api}/samples`).catch(() => null);
-  if (!d) return;
+  if (!d) { toast("The samples couldn't be loaded. Try again in a moment."); return; }
   const groups = [...new Set(d.samples.map((x) => x[L.key]))];
   modal(`${libNewNav(L, "samples")}<h2>${L.samplesTitle}</h2><div class="muted" style="font-size:13px;margin-bottom:10px">${L.samplesNote}</div>
     <div class="smp-list">${groups.map((g) => `<div class="smp-group"><div class="smp-gh">${L.icon(g)} ${esc(g)}</div>${d.samples.map((x, i) => x[L.key] !== g ? "" : `<label class="smp-item ${x.have ? "have" : ""}"><input type="checkbox" value="${i}" ${x.have ? "disabled" : ""}><span><b>${esc(x.title)}</b>${x.have ? ` <span class="badge ready">you have it</span>` : ""}<span class="muted">${esc(x.text)}</span></span></label>`).join("")}</div>`).join("")}</div>
@@ -169,7 +174,7 @@ async function libSamplesDialog(L) {
     return true;
   }, { cls: "wide", nodirty: true });
   const root = $("#modal-body");
-  wireLibNewNav(L, "samples");
+  wireLibNewNav(L, "samples", folder);
   const count = () => { $(".smp-n", root).textContent = `${$$(".smp-item input:checked", root).length} ticked`; };
   $(".smp-list", root).addEventListener("change", count); count();   // on the list, so it goes with this pop-up
 }

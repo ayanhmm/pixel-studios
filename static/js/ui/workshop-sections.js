@@ -7,8 +7,9 @@
 // How: modal() (dialogs/modal.js) asks workshopInline() before it opens #modal; on a Workshop page the <dialog> is moved into the
 // section and opened with show() (not showModal), and goes back to the end of <body> when it closes, so every other page keeps its
 // pop-ups. Nothing in the add-ons changes: they still call modal(). A page that is drawn again while the window is open keeps it.
-// What is not a window stays as it was: the film editor's full-screen editor and the 3D stages open over the page as before.
-const WS = { want: "", dlg: null, page: "" };
+// What is not a window stays as it was: the film editor's full-screen editor opens over the page as before; windows opened from outside
+// the page (top bar menus, the command palette, needAddOn's box: modal(..., { popup: true })) stay pop-ups.
+const WS = { want: "", dlg: null, page: "", fromPage: false };
 const wsDialog = () => WS.dlg || (WS.dlg = document.getElementById("modal"));
 const wsLabel = (b) => (b.getAttribute("aria-label") || b.textContent || "").replace(/\s+/g, " ").trim().replace(/^[^\p{L}\p{N}]+/u, "").replace(/^Create:\s*/, "").replace(/[…:]+$/, "").trim() || "Open";
 // The page's own buttons at its top (its heading row or toolbar): not the Filters / Sort / Contents menus, not "?" or file pickers
@@ -37,10 +38,19 @@ function wsMark(on) {
   }
   $$("[data-wstab]", nav).forEach((t) => { const me = t.dataset.wstab === key; t.classList.toggle("on", me); t.setAttribute("aria-selected", String(me)); });
 }
+// Only the page's own windows open in it: one opened from a click (or Enter / Space) inside the page. Site Settings, the command
+// palette's actions and the top bar's menus still open as pop-ups.
+const wsFrom = (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) WS.fromPage = false;   // a shortcut (⌘, Site Settings…) is not the page's own window
+  else if (e.type === "pointerdown" || e.key === "Enter" || e.key === " ") WS.fromPage = !!e.target?.closest?.("#main") && !e.target.closest("dialog");
+};
+document.addEventListener("pointerdown", wsFrom, true);
+document.addEventListener("keydown", wsFrom, true);
 // modal() asks this first: true = it opened #modal in the page's section
-function workshopInline(m) {
+function workshopInline(m, popup = false) {
   const pane = $("#ws-pane");
-  if (!pane || !onToolPage() || m.open) return false;
+  if (popup || !pane || !onToolPage() || m.open || !(WS.fromPage || WS.want)) return false;
+  WS.page = view.reelId;   // the page it belongs to: on another page it closes (wsKeep)
   pane.append(m);
   m.classList.add("ws-inline");
   m.show();
@@ -76,7 +86,6 @@ function workshopSections() {
   if (!main || !onToolPage() || $(":scope > .ws-tabs", main)) { wsKeep(); return; }
   const btns = wsHeadButtons(main);
   if (!btns.length) { wsKeep(); return; }
-  WS.page = view.reelId;
   btns.forEach((b, n) => { b.dataset.wsBtn = String(n); b.classList.add("ws-moved"); });
   const name = ((ADDON_INFO[view.reelId] || {}).name || "this page").replace(/^Pixel Studios /, "");
   main.insertAdjacentHTML("afterbegin", tabBar([["list", "Overview"], ...btns.map((b, n) => [String(n), esc(wsLabel(b))])], "list",
@@ -96,5 +105,7 @@ function workshopSections() {
   wsKeep();
 }
 wsDialog()?.addEventListener("close", wsClosed);
+// Esc closes a window in the page as it closes a pop-up (a dialog opened with show() gets no "cancel" from the browser)
+wsDialog()?.addEventListener("keydown", (e) => { const m = wsDialog(); if (e.key === "Escape" && m.open && m.classList.contains("ws-inline")) { e.preventDefault(); closeModal(); } });
 AFTER_RENDER.add(workshopSections);
 new MutationObserver(() => { const m = wsDialog(); if (m && !m.isConnected) wsKeep(); }).observe(document.getElementById("main") || document.body, { childList: true });

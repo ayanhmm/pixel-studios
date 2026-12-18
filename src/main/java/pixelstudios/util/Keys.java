@@ -53,7 +53,7 @@ public final class Keys {
     public static final String LIBRARY_EXAMPLES = "library_examples", LIFT = "lift", LIGHT = "light", LIKES = "likes", LINES = "lines", LIPSYNC = "lipsync";
     public static final String LOCAL = "local", LOCAL_MODELS = "local_models", LOCK = "lock", LOG = "log", LOOP = "loop", LOTTIE = "lottie";
     public static final String EQUALISER = "equaliser", EQUALISER_FILTERS = "equaliser_filters";   // (2026-12-18) a video's equaliser (the voice studio add-on's)
-    public static final String AUTO_DUCKING = "auto_ducking", DUCKING_FILTERS = "ducking_filters";   // (2026-12-18) music lowered under the voice (the voice studio add-on's)
+    public static final String AUTO_DUCKING = "auto_ducking", DUCKING_FILTERS = "ducking_filters", DUCK_KEY_ONLY = "duck_key_only";   // (2026-12-18) music lowered under the voice (the voice studio add-on's)
     public static final String LOUDNESS = "loudness", MADE = "made", MAKER = "maker", MAKER_EFFECTIVE = "maker_effective", MARK = "mark";
     public static final String MARKED_FILE = "marked_file", MATCH_DOMAINS = "match_domains", MAX = "max", MEDIA = "media", MEDIUM = "medium";
     public static final String MESSAGE = "message", META = "meta", MIME = "mime", MIN = "min", MISMATCH = "mismatch", MISSING = "missing";

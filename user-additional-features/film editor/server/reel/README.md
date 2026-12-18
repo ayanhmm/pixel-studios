@@ -4,7 +4,7 @@ Lays a video's scenes, voices, sound effects and music out as pieces on tracks, 
 
 ## Classes
 
-- `FilmReelDocument`: makes each scene's piece ready and lays them out as Compile joins them (a video with auto-ducking on gets its Music track ducked under the voices, 2026-12-18).
+- `FilmReelDocument`: makes each scene's piece ready and lays them out as Compile joins them (a video with auto-ducking on, while the voice studio add-on applies it, gets its Music track ducked under the other sound with the film editor's own ducking, 2026-12-18).
 - `FilmReelVoices`: the voices of a video as pieces on the editor's tracks.
 - `FilmReelFollow`: a saved edit against the video as it is now, and the Catalog things an edit uses.
 - `FilmTracks`: making a track, and never two pieces at once on one.

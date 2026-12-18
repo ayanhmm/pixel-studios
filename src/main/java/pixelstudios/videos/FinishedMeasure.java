@@ -97,12 +97,21 @@ final class FinishedMeasure {
 
     // ------------------------------------------------------------ the voice against the music, scene by scene
 
-    /** The build's sound with only some of its tracks: the voices, or the music (neither voices nor sound effects). */
+    /**
+     * The build's sound with only some of its tracks: the voices, or the music (neither voices nor sound effects). (2026-12-18)
+     * With auto-ducking on, the music is measured as heard: lowered under the voices, which are not heard themselves.
+     */
     static Map<String, Object> only(Map<String, Object> audio, boolean voices) {
-        List<Object> keep = new ArrayList<>();
-        for (Map<String, Object> t : Util.maps(audio.get(Keys.TRACKS))) if (Util.truthy(t, Keys.VOICE) == voices && (voices || !Util.truthy(t, Keys.SFX))) keep.add(t);
+        List<Object> keep = new ArrayList<>(), keys = new ArrayList<>();
+        for (Map<String, Object> t : Util.maps(audio.get(Keys.TRACKS))) {
+            if (Util.truthy(t, Keys.VOICE) == voices && (voices || !Util.truthy(t, Keys.SFX))) keep.add(t);
+            else if (!voices && Util.truthy(t, Keys.VOICE)) keys.add(t);
+        }
         if (keep.isEmpty()) return null;
-        return Util.obj(Keys.CLIP_VOLUME, 0.0, Keys.TRACKS, keep);
+        String duck = Util.str(audio, Keys.DUCKING_FILTERS);
+        if (voices || duck.isEmpty() || keys.isEmpty()) return Util.obj(Keys.CLIP_VOLUME, 0.0, Keys.TRACKS, keep);
+        keep.addAll(keys);
+        return Util.obj(Keys.CLIP_VOLUME, 0.0, Keys.TRACKS, keep, Keys.DUCKING_FILTERS, duck, Keys.DUCK_KEY_ONLY, true);
     }
 
     /** The momentary loudness (every 0.1 s) of the given tracks mixed alone, as the build mixed them. */

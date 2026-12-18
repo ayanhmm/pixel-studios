@@ -1,6 +1,6 @@
 // Platform wide bug fixes, third round (2026-12-18): one Create pop-up with tabs on Global instructions and Creation styles, the
 // command palette (⌘K), a project page's tabs as the first thing on the page (pinned under the top bar) with Export in its
-// Description tab, and Workshop pages opening their windows inside the page.
+// Description tab, the clips editor without its second header, and Workshop pages opening their windows inside the page.
 import { wait, stand } from "./helpers.js";
 
 export default async function (check) {
@@ -47,8 +47,27 @@ export default async function (check) {
     return (tabsFirst && inAbout) || JSON.stringify({ first: first?.className, inAbout });
   });
 
+  // ---- the clips editor: no second header; Import / Export / Templates editor in the clip panel, Compile and ⚠ in the Timeline tab
+  await check("the clip panel's buttons: Import and Export always, the scene's template only on a scene", () => {
+    const scene = reelDocButtons(false, true), final = reelDocButtons(false, false), script = reelDocButtons(true, true);
+    const ok = ["re-import", "re-export", "re-tpl"].every((id) => scene.includes(`id="${id}"`)) && final.includes('id="re-export"') && !final.includes('id="re-tpl"') && !script.includes('id="re-tpl"');
+    return ok || [scene, final].join(" | ");
+  });
+  await check("a video's page starts with its tabs, and Compile and its warnings are in the Timeline tab", async () => {
+    const r = (S.reels || []).find((x) => x.project_id);
+    if (!r) return true;   // no video in this install
+    const was = RE.btab;
+    RE.btab = "scenes"; go(r.project_id, r.id);
+    for (let i = 0; i < 30 && !$("#main > nav.re-btabs"); i++) await wait(100);
+    const main = $("#main"), first = main.firstElementChild, tools = $(".tl-tools", main);
+    const ok = !!first && first.matches("nav.sub-nav.re-btabs") && !!tools && !!$("#re-warn", tools) && !!($("#build", tools) || $("#start-making", tools));
+    const why = { first: first?.className, tools: !!tools };
+    RE.btab = was; go("home"); await wait(200);
+    return ok || JSON.stringify(why);
+  });
+
   // ---- Workshop pages: a window opens inside the page, not as a pop-up, and the list comes back when it closes
-  await check("on a Workshop page a window opens in the page's section (not a pop-up) and goes back when it closes", async () => {
+  await check("on a Workshop page a window opens in the page's section (not a pop-up) and goes back when it closes; a window from outside the page stays a pop-up", async () => {
     const id = TOOL_ADDONS.map(([a]) => a).find((a) => installed(a) && ADDONS[a]?.page);
     if (!id) return true;   // no Workshop add-on in this install
     go("addon", id); await wait(400);
@@ -56,11 +75,16 @@ export default async function (check) {
     if (!pane || !nav) { go("home"); await wait(200); return JSON.stringify({ pane: !!pane, nav: !!nav }); }
     const back = stand(["refresh"], [async () => {}]);
     try {
+      WS.fromPage = true;   // as after a click on the page's own button
       modal("<h2>Selftest window</h2><p>Hello</p>", null, { nodirty: true }); await wait(50);
       const m = $("#modal"), inPage = pane.contains(m) && m.open && m.classList.contains("ws-inline") && $("#main").classList.contains("ws-busy");
       m.close(); await wait(50);
       const gone = m.parentElement === document.body && !m.classList.contains("ws-inline") && pane.hidden && !$("#main").classList.contains("ws-busy");
-      return (inPage && gone) || JSON.stringify({ inPage, gone });
+      WS.fromPage = false;   // from the top bar (Site Settings…) or the command palette: still a pop-up
+      modal("<h2>Selftest pop-up</h2>", null, { nodirty: true }); await wait(50);
+      const popup = m.open && m.parentElement === document.body && !m.classList.contains("ws-inline");
+      m.close(); await wait(50);
+      return (inPage && gone && popup) || JSON.stringify({ inPage, gone, popup });
     } finally { back(); if ($("#modal").open) $("#modal").close(); go("home"); await wait(200); }
   });
 }
