@@ -48,6 +48,7 @@ document.addEventListener("pointerdown", wsFrom, true);
 document.addEventListener("keydown", wsFrom, true);
 // modal() asks this first: true = it opened #modal in the page's section
 function workshopInline(m, popup = false) {
+  if (!m.open && (m.classList.contains("ws-inline") || m.classList.contains("ws-float"))) wsClosed();   // closed, but its "close" event hasn't come yet
   const pane = $("#ws-pane");
   if (popup || !pane || !onToolPage() || m.open || !(WS.fromPage || WS.want)) return false;
   WS.page = view.reelId;   // the page it belongs to: on another page it closes (wsKeep)
