@@ -113,7 +113,7 @@
     // (2026-12-14) the ⚠ Warnings about this video as the page sees them (text cut off or too small, captions over faces,
     // overlaps), with the compiled video's own checks: Auto-pilot's review_video reads them from here
     if (report.built && typeof reelWarnings === "function") try {
-      const r = (S.reels || []).find((x) => x.id === j.video) || await call("GET", `reels/${j.video}`);
+      const r = await call("GET", `reels/${j.video}`);   // (2026-12-18) the full video, fresh after the build: S.reels only holds each video's outline (no scene details), which made every scene read "no template"
       report.warnings = (await reelWarnings(r, { force: true })).slice(0, 40).map((w) => ({ scene: w.scene, kind: w.kind, text: String(w.text).slice(0, 300) }));
     } catch { /* the review reads the server's own checks without them */ }
     try { await api("POST", path, { state: ok ? "done" : "failed", report }); } catch { /* reported next time the chat is read */ }
