@@ -38,7 +38,8 @@ final class EqualiserTests {
      * of a take through one (48 kHz, its length, a low cut quietens a low tone, a bell raises it); wrong bands refused;
      * the owner's own kept, renamed, deleted (a ready-made one can't be changed); a Catalog audio saved through one as a
      * new audio of the same kind, tagged "equalised", the original left as it was; a voice rendered with one; a video's
-     * "equaliser" setting off by default and checked; the page, the Auto-pilot tools and the docs say so.
+     * "equaliser" setting off by default and checked; (2026-12-18) its "auto_ducking" setting the same; the page, the
+     * Auto-pilot tools and the docs say so.
      */
     static void equaliser(TestContext ctx) {
         Path tmp = TempDirs.make("ps-eq-");
@@ -104,12 +105,19 @@ final class EqualiserTests {
             ok(video, JsonValue.obj("equaliser", "voice_clarity"));
             eq(reel(r.str("id")).get("setup").str("equaliser"), "voice_clarity");
             ok("/api/projects", JsonValue.obj("id", p.str("id"), "equaliser", "podcast"));
+            // (2026-12-18) auto-ducking, through the same hook: off by default, off or on only, kept
+            eq(reel(r.str("id")).get("setup").str("auto_ducking"), "off");
+            eq(Steps.post(video, JsonValue.obj("auto_ducking", "loud")), 400);
+            ok(video, JsonValue.obj("auto_ducking", "on"));
+            eq(reel(r.str("id")).get("setup").str("auto_ducking"), "on");
+            ok("/api/projects", JsonValue.obj("id", p.str("id"), "auto_ducking", "on"));
             // the page, the Auto-pilot tools and the docs
             String vs = Api.addonSource("voice studio");
             for (String part : List.of("function equaliserDialog(", "voice-studio/eq/presets", "voice-studio/eq/save", "eq: equaliserDialog", "vsp-eq", "getFrequencyResponse"))
                 check(vs.contains(part), part);
             String app = Api.pageSource();
             check(app.contains("au-eq") && app.contains("eqOptions") && app.contains("ss-eq-need"), "the audio cards and the video's settings (the contact-admin box without the add-on)");
+            check(app.contains("rows.auto_ducking") && app.contains("Turn on auto-ducking"), "the video's Auto-ducking row (the contact-admin box without the add-on)");
             String ap = Text.read(TestEnvironment.ROOT.resolve("user-additional-features/agent autopilot/user-accessible-functionalities/sounds and music/server/AutopilotSoundTools.java"));
             for (String tool : List.of("\"equalisers\"", "\"try_equaliser\"", "\"equalise_audio\"", "\"save_equaliser\""))
                 check(ap.contains(tool), tool);

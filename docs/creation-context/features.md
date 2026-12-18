@@ -168,3 +168,9 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 | **Contents menu** | `static/js/ui/card-contents.js` (`CARD_FIELDS`, `prefs.cardFields`) | the owner: choose what cards show (name always). |
 | **Sort everywhere** | `ui/filters-menu.js` (`sortList`, `sortSelect`), `catalog/CatalogSearch.sortResults`, `web/CatalogSearchRoutes` (`sort`) | the owner: a Sort button wherever there is a Filters button. |
 | **Remove all filters, glow** | `ui/filters-menu.js` (`fxActive`, `fxClearAll`) | the owner: one button to clear, and every active filter glows like Semantic search. |
+
+## Added 2026-12-18 (platform wide bug fixes 3)
+
+| Feature | Where | Why / how |
+|---|---|---|
+| **Platform wide bug fixes 3** (2026-12-18) | Pages: `instructions/card-library.js` (one Create, tabs), `pages/project.js` (tabs first, pinned), `videos/page/reel-page.js` (no second header, tabs pinned, Timeline tab), `ui/command-palette.js` (⌘K), `ui/workshop-sections.js` + `dialogs/modal.js` (`workshopInline`), styles `shell/palette-and-workshop.css`. Server: `Keys.AUTO_DUCKING`, `Records`, `Scenes`, `AudioMix.duckMusic` / `equaliserFilters` / `duckingFilter`, `BuildPlan`, `AddOns.Equaliser.ducking()`; voice studio `EqualiserFilters.DUCKING`; film editor `FilmExportJob` (equaliser), `ReelExportServiceImpl`, `FilmReelDocument` (Music ducked). | Prompts pages have one Create; ⌘K jumps anywhere; project and video pages have pinned tabs; Workshop windows open in the page; auto-ducking; post production keeps the equaliser |

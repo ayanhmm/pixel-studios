@@ -26,6 +26,10 @@ import java.util.Map;
 public final class EqualiserFilters {
     private EqualiserFilters() {}
 
+    /** (2026-12-18) Auto-ducking: the music (first input) about 8 times quieter above the threshold while the voice (second
+     *  input) speaks, coming down in 20 ms and back up over 0.4 s, as the film editor's ducked tracks. */
+    public static final String DUCKING = "sidechaincompress=threshold=0.04:ratio=8:attack=20:release=400";
+
     /** The equaliser a plan or a request names: a ready-made one's id, one of the owner's, or {bands, gain} itself. */
     public static Map<String, Object> find(Object v) {
         if (v instanceof String id) {

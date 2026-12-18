@@ -70,7 +70,7 @@ function reelStyleTab(v) {
   const f = styleFields(r, projectSS(p), "the project", [...(p.templates || []), ...(r.templates || [])], true);
   const own = (ks) => ks.filter((k) => r[k] != null && r[k] !== "").length, hint = (ks) => own(ks) ? `${own(ks)} of its own` : "the project's";
   return `<div class="re-sec" id="video-style"><div class="row" style="gap:6px"><h3 class="re-h">Setup</h3>${help("How the studio makes this video: the narration's language and voice, words on the video, the template, how its scenes are made and their camera move, and the music. Empty = the project's (its page → Default settings → Voice & style). A scene can still choose its own maker and camera (Clip tab → Scene).")}</div>
-  <details class="pd-sec" id="su-voice"><summary>Voice<span class="ep-hint">${hint(["language", "voice", "voice_style", "voice_model", "voice_volume", "loudness", "equaliser"])}</span></summary><div class="ss-grid">${f.language}${f.voice}${f.voice_style}${f.voice_model}${f.voice_volume}${f.loudness}${f.equaliser}</div>${projectVoices(r, { kind: "reels", project: p })}</details>
+  <details class="pd-sec" id="su-voice"><summary>Voice<span class="ep-hint">${hint(["language", "voice", "voice_style", "voice_model", "voice_volume", "loudness", "equaliser", "auto_ducking"])}</span></summary><div class="ss-grid">${f.language}${f.voice}${f.voice_style}${f.voice_model}${f.voice_volume}${f.loudness}${f.equaliser}${f.auto_ducking}</div>${projectVoices(r, { kind: "reels", project: p })}</details>
   <details class="pd-sec" id="su-words"><summary>Subtitles<span class="ep-hint">${hint(["subtitles"])}</span></summary><div class="ss-grid">${f.subtitles}</div></details>
   <details class="pd-sec" id="su-scenes"><summary>Visuals<span class="ep-hint">${hint(["template", "camera", "maker", "music_mood", "sound"])}</span></summary><div class="ss-grid">${setupTemplate(r, p)}${f.camera}${f.maker}${f.music_mood}<label>Music (sound)</label><select data-vsound><option value="">${esc(`The template's`)}</option>${TPL().blocks.filter((b) => b.kind === "sound").map((b) => `<option value="${esc(b.id)}" ${r.sound === b.id ? "selected" : ""}>${esc(b.name)}${b.builtin ? "" : " (yours)"}</option>`).join("")}</select></div></details>
   <details class="pd-sec" id="su-checks"><summary>Checks<span class="ep-hint">${hint(["video_checks"])}</span></summary><div class="ss-grid">${f.video_checks}</div></details>
@@ -119,53 +119,63 @@ function postSavesInfo(r) {
       : `<div class="muted">Nothing saved yet. Open 🎞 Post production (the Final video card) and press 💾 Save: each save is kept here as a version.</div>`}
     <div class="row" style="margin-top:10px"><button type="button" class="ghost small re-post-open" data-tip="Open the film editor on this video">🎞 Post production</button></div></div>`;
 }
-// The video editor's page: the top bar, the player and the clip's inspector, and the board with its tabs
-function reelPageHtml(v) {
-  const { r, p, site, scriptOnly, ready, fmt, tabs, ci, c, total, lookOn } = v;
-  return `<div class="reel-ed ${fmt === "landscape" ? "wide" : ""}">
-    <div class="re-top">
-      <a href="/${esc(p.id)}" class="re-back" data-tip="Back to ${esc(p.name)}">←</a>
-      <span class="desk-name" data-tip="Where a video is made: its scenes, voice, setup, components and publishing">🎬 Clips editor</span>${avatar(p, 22)}
-      <input id="r-title" class="re-title" value="${esc(r.title)}" aria-label="Title">
+// (2026-12-18, owner) Import, Export and the scene's template: on the right (the clip's inspector), before ← Move earlier and
+// → Move later; on the Final video, in the inspector's own heading
+function reelDocButtons(scriptOnly, clip) {
+  return `<button type="button" class="ghost small icon-only" id="re-import" data-tip="Import: fill this video from JSON (made by an AI agent, or exported from another video), a JSON file, another video or a plain script" aria-label="Import">⤓</button>
+    <button type="button" class="ghost small icon-only" id="re-export" data-tip="Export: this whole video as JSON (its setup, images, components and every scene), to keep, share or give an AI agent" aria-label="Export">⤒</button>
+    ${scriptOnly || !clip ? "" : `<button type="button" class="ghost small icon-only" id="re-tpl" data-tip="This scene's template (Templates desk): swap any part, change its settings, cast, layers, sounds and background elements, for this scene only" aria-label="This scene's template">🧩</button>`}`;
+}
+// The Timeline tab's own buttons (2026-12-18, owner): the folders, back to script, how far it is, its warnings and Compile
+function reelTimelineTools(v) {
+  const { r, scriptOnly, ready } = v;
+  return `<span class="row tl-tools" style="gap:4px;margin-left:auto">${scriptOnly ? "" : `<button class="ghost small icon-only" id="open-dl" data-tip="Open this video's downloads folder in Finder" aria-label="Downloads folder">📥</button>`}
+      <button class="ghost small icon-only" id="open-reel" data-tip="Open this video's folder in Finder" aria-label="Video folder">📂</button>
+      ${scriptOnly ? "" : `<button class="ghost small icon-only" id="back-to-script" data-tip="Back to script only (nothing is deleted)" aria-label="Back to script only">📝</button>`}
       ${phaseBadge(r)}
-      <span class="grow"></span>
-      <button class="ghost small icon-only" id="re-import" data-tip="Import: fill this video from JSON (made by an AI agent, or exported from another video), a JSON file, another video or a plain script" aria-label="Import">⤓</button>
-      <button class="ghost small icon-only" id="re-export" data-tip="Export: this whole video as JSON (its setup, images, components and every scene), to keep, share or give an AI agent" aria-label="Export">⤒</button>
-      ${scriptOnly ? "" : `<button class="ghost small icon-only" id="re-tpl" data-tip="This scene's template (Templates desk): swap any part, change its settings, cast, layers, sounds and background elements, for this scene only" aria-label="This scene's template">🧩</button>`}
-      <button class="ghost small re-warn" id="re-warn" hidden aria-label="Warnings about this video">⚠ <span class="rw-n">0</span></button>
-      ${scriptOnly ? `<button id="start-making">Start making clips</button>`
-        : `<button id="build" ${ready ? "" : "disabled"} data-tip="Join the ready scenes, in the board's order, with their voices, music, crop and watermarks, into the finished video${r.final ? " (again)" : ""}. It joins the build queue: one video is built at a time, and you can keep working meanwhile">🎬 Compile</button>`}
-    </div>
+      <button type="button" class="ghost small re-warn" id="re-warn" hidden aria-label="Warnings about this video">⚠ <span class="rw-n">0</span></button>
+      ${scriptOnly ? `<button type="button" id="start-making">Start making clips</button>`
+        : `<button type="button" id="build" ${ready ? "" : "disabled"} data-tip="Join the ready scenes, in the board's order, with their voices, music, crop and watermarks, into the finished video${r.final ? " (again)" : ""}. It joins the build queue: one video is built at a time, and you can keep working meanwhile">🎬 Compile</button>`}</span>`;
+}
+// The video editor's page (2026-12-18, owner: one row of tabs, pinned under the top bar like the Connections pages'; no second
+// header): the tabs; the Timeline tab holds the scenes and the clips editor (the player and the picked clip's inspector); the
+// Branding tab shows the player too (its crop box, and the finished video for Captions and Thumbnail). The video's name is in
+// the top bar (its project's name there goes back to the project); its title is changed in the Script tab.
+function reelPageHtml(v) {
+  const { r, p, site, scriptOnly, fmt, tabs, ci, c, total, lookOn } = v;
+  const tl = RE.btab === "scenes", stageOn = tl || RE.btab === "look";
+  const docBtns = reelDocButtons(scriptOnly, !!c);
+  return `${tabBar(tabs.map(([k, l]) => [k, `${l}${k === "scenes" ? ` <span class="muted">${r.clips.length}</span>` : ""}`]), RE.btab, { attr: "btab", cls: "re-btabs sub-nav", label: "The video" })}
+  <div class="reel-ed ${fmt === "landscape" ? "wide" : ""}">
     ${r.final_stale && !(r.no_watermark && installed("watermarks")) ? `<div class="err re-stale">Clips changed since the last build. Rebuild before posting.</div>` : ""}
     ${noMarkNote(r, "re-stale")}
     ${(() => { const b = COMPILE.rid === r.id && COMPILE.p ? COMPILE.p : r.build;   // a Compile stalled, or getting ready in another page (2026-12-01)
       return b?.state === "stalled" ? `<div class="err re-stale re-prep">⚠ ${esc(b.now || "Compile stalled")} <button type="button" class="small re-resume">Resume here</button> <button type="button" class="ghost small re-cancel-prep">Cancel</button></div>`
         : b?.state === "preparing" && COMPILE.local !== r.id ? `<div class="muted re-stale re-prep">Another page is getting this video ready for Compile: ${esc(b.now || "")} <button type="button" class="ghost small re-cancel-prep">Cancel it</button></div>` : ""; })()}
-    <div class="re-grid">
-      <div class="re-clip ${lookOn ? "crop-ed" : ""}" ${c ? `data-clip="${esc(c.id)}"` : ""} ${lookOn ? `data-project="${esc(p.id)}" data-main data-shape="${esc(fmt)}" data-ratio="${SHAPES[fmt][1]}" data-src="${esc(shapeOfRatio(((c?.file && c) || r.clips.find((x) => x.file))?.width / ((c?.file && c) || r.clips.find((x) => x.file))?.height || SHAPES[fmt][1]))}"` : ""}>
-        <section class="re-stage ${prefs.reBare ? "bare" : ""}">${reelStage(v)}
-          <button type="button" class="tog re-eye" aria-pressed="${!prefs.reBare}" data-tip="${prefs.reBare ? "Show the crop box and watermarks on the video" : "Hide the crop box and watermarks, to see the video as it is"}" aria-label="Show or hide the crop and watermarks">👁</button></section>
-        <section class="re-insp">
-          <div class="re-insp-h">${c ? `${clippingView ? "Moment" : "Scene"} ${ci + 1} of ${r.clips.length}` : RE.sel === "postsaves" ? "Post production video" : "Final video"}</div>
-          <div class="re-body">${c ? clipTabs(clipInspector(r, c, ci, site, scriptOnly), r, c) : finalTabs(RE.sel === "postsaves" ? postSavesInfo(r) : finalInfo(r), r)}</div>
-        </section>
-      </div>
-    </div>
-    <div class="re-board">
-      ${tabBar(tabs.map(([k, l]) => [k, `${l}${k === "scenes" ? ` <span class="muted">${r.clips.length}</span>` : ""}`]), RE.btab, { attr: "btab", cls: "re-btabs", label: "The video" })}
-      <div class="re-bpane" ${RE.btab === "scenes" ? "" : "hidden"}>
+    <div class="re-board re-tl" ${tl ? "" : "hidden"}>
+      <div class="re-bpane">
       <div class="re-pane-h">${clippingView ? "Moments" : "Timeline"} <span class="muted">${r.clips.length} · ${esc(FORMATS[fmt])}${total ? ` · about ${secs(total)} s` : ""}</span>
-        <span class="row tl-tools" style="gap:4px;margin-left:auto">${scriptOnly ? "" : `<button class="ghost small icon-only" id="open-dl" data-tip="Open this video's downloads folder in Finder" aria-label="Downloads folder">📥</button>`}
-          <button class="ghost small icon-only" id="open-reel" data-tip="Open this video's folder in Finder" aria-label="Video folder">📂</button>
-          ${scriptOnly ? "" : `<button class="ghost small icon-only" id="back-to-script" data-tip="Back to script only (nothing is deleted)" aria-label="Back to script only">📝</button>`}</span>
-        ${scriptOnly ? "" : site?.local ? help(`Click a scene to work on it; drag to change the order (the video is joined in this order). This project's scenes are made on this Mac by ${site.name}, so there's no site to paste into: “Copy scene instructions” copies what's needed to make one, and 📎 adds a video you made. A scene can still be made on an online site (Scene → Made → Another video site or model…).`) : help(`Click a scene to work on it; drag to change the order (the video is joined in this order). Press “Copy prompt & open”, paste into ${site?.name || "the site"}, generate${fmt === "landscape" ? " in 16:9" : " in 9:16"}, then download: the studio picks up the new video by itself.`)}</div>
+        ${scriptOnly ? "" : site?.local ? help(`Click a scene to work on it; drag to change the order (the video is joined in this order). This project's scenes are made on this Mac by ${site.name}, so there's no site to paste into: “Copy scene instructions” copies what's needed to make one, and 📎 adds a video you made. A scene can still be made on an online site (Scene → Made → Another video site or model…).`) : help(`Click a scene to work on it; drag to change the order (the video is joined in this order). Press “Copy prompt & open”, paste into ${site?.name || "the site"}, generate${fmt === "landscape" ? " in 16:9" : " in 9:16"}, then download: the studio picks up the new video by itself.`)}
+        ${reelTimelineTools(v)}</div>
       <div class="rb-strip">${r.clips.map((x, i) => sceneCard(x, i, r)).join("")}
         <button type="button" class="rb-card rb-add" id="add-clip" data-tip="Add a clip at the end"><span class="rb-empty">＋</span><span class="rb-name">Add clip</span></button>
         ${scriptOnly ? "" : `<button type="button" class="rb-card rb-final ${RE.sel === "final" ? "on" : ""}" data-pick="final" data-tip="The finished video"><span class="rb-empty">🎬</span><span class="rb-name">Final video</span><span class="rb-sub">${r.final ? `${esc(r.final_duration)} s` : "not built"}</span></button>`}
         ${scriptOnly || !(ADDONS["film-editor"] || (r.post_saves || []).length) ? "" : `<button type="button" class="rb-card rb-final rb-post ${RE.sel === "postsaves" ? "on" : ""}" data-pick="postsaves" data-tip="Post-production videos saved from 🎞 Post production (💾 Save)"><span class="rb-empty">🎞</span><span class="rb-name">Post production video</span><span class="rb-sub">${(r.post_saves || []).length ? `${r.post_saves.length} saved` : "none saved"}</span></button>`}</div>
       </div>
-      <div class="re-bpane re-script" ${RE.btab === "script" ? "" : "hidden"}>
-
+    </div>
+    <div class="re-grid ${tl ? "" : "re-solo"}" ${stageOn ? "" : "hidden"}>
+      <div class="re-clip ${lookOn ? "crop-ed" : ""}" ${c ? `data-clip="${esc(c.id)}"` : ""} ${lookOn ? `data-project="${esc(p.id)}" data-main data-shape="${esc(fmt)}" data-ratio="${SHAPES[fmt][1]}" data-src="${esc(shapeOfRatio(((c?.file && c) || r.clips.find((x) => x.file))?.width / ((c?.file && c) || r.clips.find((x) => x.file))?.height || SHAPES[fmt][1]))}"` : ""}>
+        <section class="re-stage ${prefs.reBare ? "bare" : ""}">${reelStage(v)}
+          <button type="button" class="tog re-eye" aria-pressed="${!prefs.reBare}" data-tip="${prefs.reBare ? "Show the crop box and watermarks on the video" : "Hide the crop box and watermarks, to see the video as it is"}" aria-label="Show or hide the crop and watermarks">👁</button></section>
+        <section class="re-insp" ${tl ? "" : "hidden"}>
+          <div class="re-insp-h">${c ? `${clippingView ? "Moment" : "Scene"} ${ci + 1} of ${r.clips.length}` : `${RE.sel === "postsaves" ? "Post production video" : "Final video"}<span class="row re-insp-btns">${docBtns}</span>`}</div>
+          <div class="re-body">${c ? clipTabs(clipInspector(r, c, ci, site, scriptOnly).replace('<span class="row" style="gap:4px"><button class="ghost small icon-only c-up"', `<span class="row" style="gap:4px">${docBtns}<button class="ghost small icon-only c-up"`), r, c) : finalTabs(RE.sel === "postsaves" ? postSavesInfo(r) : finalInfo(r), r)}</div>
+        </section>
+      </div>
+    </div>
+    <div class="re-board re-script-box" ${RE.btab === "script" ? "" : "hidden"}>
+      <div class="re-bpane re-script">
+        <label class="re-title-l">Title <input id="r-title" class="re-title" value="${esc(r.title)}" aria-label="Title"></label>
         <div class="re-pane-h">Script ${help("Voiceover, on-screen text and notes, as plain text. Saved as script.md in the video's folder. ⑂ splits it into parts, one clip each.")}
           <span class="grow"></span><button type="button" class="ghost small" id="split-script" data-tip="Split the script into parts, one clip for each">⑂ Split into clips</button><button type="button" class="ghost small icon-only" id="script-full" data-tip="Writing desk: the script full screen, with tools for writing it" aria-label="Writing desk">⛶</button></div>
         ${r.kind === "clipping" ? `<input id="r-source" type="url" value="${esc(r.source_url || "")}" placeholder="Long video to clip: https://…" aria-label="Long video to clip">
@@ -173,6 +183,7 @@ function reelPageHtml(v) {
         <textarea id="r-script" class="re-paper" aria-label="The script" placeholder="Hook, voiceover, on-screen text…">${esc(r.script)}</textarea>
         <button class="danger small" id="del-reel" style="margin-top:8px">Delete video</button>
       </div>
-      ${["style", "look", "parts", "publish"].includes(RE.btab) ? `<div class="re-bpane re-body re-vbody">${reelTabBody(v)}</div>` : ""}
-    </div></div>`;
+    </div>
+    ${["style", "look", "parts", "publish"].includes(RE.btab) ? `<div class="re-board"><div class="re-bpane re-body re-vbody">${reelTabBody(v)}</div></div>` : ""}
+  </div>`;
 }

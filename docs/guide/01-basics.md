@@ -68,6 +68,8 @@ Point at anything in this menu to read what it does.
 
 ### Opening and closing everything
 
+**⌘K** (Ctrl+K off a Mac; 2026-12-18), or **Settings → Go to…**, opens a box to jump anywhere: type a few letters of a page (Global instructions, Voice studio, Audio connections…), a project, a video or an action (Site Settings, Recently deleted, Create on this page, any shortcut's action), then ↑ ↓ and Enter. A Workshop add-on that isn't installed is listed too and says to contact the administrator. Its keys can be changed in Site Settings → Shortcuts.
+
 **⌘⇧E** closes every section on the page you're on (cards, clips, guide parts); when everything is closed it opens them all. A note says which it did. The left menu isn't touched.
 
 ### Undo and redo

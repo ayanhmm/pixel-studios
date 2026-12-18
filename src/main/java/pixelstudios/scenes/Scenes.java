@@ -85,6 +85,7 @@ public final class Scenes {
                 case "loudness" -> List.of("off", "normal").contains(String.valueOf(v)) || "".equals(v) ? null : "loudness must be off or normal";
                 case "equaliser" -> "".equals(v) || v instanceof String s && s.matches("[A-Za-z0-9_-]{1,80}") ? null : "equaliser must be off or an equaliser's id (the voice studio's equalisers)";
                 case "video_checks" -> List.of("off", "on").contains(String.valueOf(v)) || "".equals(v) ? null : "video_checks must be off or on";
+                case "auto_ducking" -> List.of("off", "on").contains(String.valueOf(v)) || "".equals(v) ? null : "auto_ducking must be off or on";
                 default -> text(body, k, 80);
             };
             if (bad != null) return bad;

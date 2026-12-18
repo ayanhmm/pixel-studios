@@ -37,6 +37,8 @@ import pixelstudios.util.LogTest;
 import pixelstudios.util.LazyTest;
 import pixelstudios.http.RoutesTest;
 import pixelstudios.videos.validation.ProgressReportValidatorTest;
+import pixelstudios.videos.AudioMixTest;
+import addontests.filmeditor.unit.FilmExportEqualiserTest;
 import pixelstudios.web.FileServingTest;
 import testsupport.helpers.TestContext;
 import testsupport.helpers.Group;
@@ -69,6 +71,7 @@ public final class UnitGroups {
             ImageWarningsTest.run();
             ProjectValidatorsTest.run();
             ProgressReportValidatorTest.run();
+            AudioMixTest.run();
             FileServingTest.run();
             ModelRunnerTest.run();
             ImageToolTest.run(ctx.tmp());
@@ -85,6 +88,7 @@ public final class UnitGroups {
             FilmDaoTest.run();
             FilmServicesTest.run();
             FilmValidationTest.run();
+            FilmExportEqualiserTest.run();
             ModelServiceTest.run();
             ModelValidatorTest.run();
             InstagramUnitTest.run();

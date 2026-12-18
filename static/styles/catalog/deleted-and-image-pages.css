@@ -219,3 +219,8 @@ body:has(#main > nav.sub-nav:first-child) #topbar { border-bottom-color: transpa
 /* (2026-12-18) the section tab row reaches the right edge like the top bar (the page itself stops at 1100px) */
 .main-col { container-type: inline-size; }
 #main > nav.sub-nav:first-child { margin-right: calc(-22px - max(0px, 100cqw - 1100px)); padding-right: calc(22px + max(0px, 100cqw - 1100px)); }
+/* (2026-12-18, owner) a project's page: its tabs are the pinned row; its picture, topic, Export and Edit project open the Description tab */
+#main > .pj-title { margin: 0 0 10px; }
+#main > .pj-title > .row:not(:has(> :not(.tb-moved))) { display: none; }
+.pj-about-head { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); gap: 10px; flex-wrap: wrap; }
+.pj-about-head .pj-name { font-size: 17px; }

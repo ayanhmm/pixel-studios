@@ -18,6 +18,7 @@ import catalogCards from "./catalog-cards.js";
 import warnings from "./warnings.js";
 import platformFixes from "./platform-fixes.js";
 import platformFixes2 from "./platform-fixes-2.js";
+import platformFixes3 from "./platform-fixes-3.js";
 import { wait } from "./helpers.js";
 
 export async function run() {
@@ -27,7 +28,7 @@ export async function run() {
     catch (e) { results.push({ name, ok: false, got: String(e && e.stack || e) }); }
   };
   for (let i = 0; i < 100 && !(S.templates && document.querySelector("[data-nav]")); i++) await wait(100);   // the studio's state is in
-  for (const area of [page_basics, scene_drawing, film_editor, page_fixes, review_fixes, autopilot, threeD, rigNames, svgMovements, smooth, catalogCards, warnings, lipSync, drawingMouths, batchFixes, platformFixes, platformFixes2]) await area(check);
+  for (const area of [page_basics, scene_drawing, film_editor, page_fixes, review_fixes, autopilot, threeD, rigNames, svgMovements, smooth, catalogCards, warnings, lipSync, drawingMouths, batchFixes, platformFixes, platformFixes2, platformFixes3]) await area(check);
 
   const out = document.createElement("pre");
   out.id = "selftest-out";

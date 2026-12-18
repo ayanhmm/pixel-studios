@@ -114,8 +114,12 @@ public final class FilmReelDocument {
         // used twice is shown twice), with the pieces after a scene's own voice; the sound effects and music as Compile mixes them
         Map<String, Object> sound = AudioMix.withBackground(AudioMix.withSfx(AudioMix.audioFor(project, reel), ready, parts), reel);
         double clipVol = sound == null || sound.get(Keys.CLIP_VOLUME) == null ? 100 : Util.num(sound, Keys.CLIP_VOLUME);
+        Map<String, Object> music = FilmTracks.track("a3", "audio", "Music");
+        // (2026-12-18) the video's auto-ducking: the Music track gets the film editor's own ducking (under the other sound), only
+        // while the voice studio add-on applies it (core's hook gives its filter), so with the add-on absent the setting is kept, not applied
+        if (AudioMix.duckingFilter(eff) != null) music.put(FilmEditorKeys.DUCK, true);
         List<Object> tracks = new ArrayList<>(List.of(FilmTracks.track("v2", "video", "Overlay"), FilmTracks.track("v1", "video", "Video"),
-                FilmTracks.track("a1", "audio", "Voices"), FilmTracks.track("a2", "audio", "Sound effects"), FilmTracks.track("a3", "audio", "Music")));
+                FilmTracks.track("a1", "audio", "Voices"), FilmTracks.track("a2", "audio", "Sound effects"), music));
         List<Object> items = new ArrayList<>();
         double at = 0;
         Map<String, Double> starts = new HashMap<>();

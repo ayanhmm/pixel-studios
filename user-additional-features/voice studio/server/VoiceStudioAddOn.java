@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /** The voice studio as an add-on (2026-12-03): its routes, its start-up tidy, its uploads, voice cards' effects, and
- *  (2026-12-18) a video's equaliser. */
+ *  (2026-12-18) a video's equaliser and auto-ducking. */
 public final class VoiceStudioAddOn implements AddOns.Server, AddOns.VoiceEffects, AddOns.Equaliser {
     private final VoiceService voice = new VoiceServiceImpl();
     private final EqualiserService eq = new EqualiserServiceImpl();
@@ -37,4 +37,6 @@ public final class VoiceStudioAddOn implements AddOns.Server, AddOns.VoiceEffect
     @Override public Path apply(Path wav, Map<String, Object> fx) throws IOException, InterruptedException { return voice.applyEffects(wav, fx); }
 
     @Override public String filters(String id) { return eq.filters(id); }   // (2026-12-18) a video's equaliser, on its final mix
+
+    @Override public String ducking() { return eq.ducking(); }   // (2026-12-18) auto-ducking: the music lowered under the voice
 }

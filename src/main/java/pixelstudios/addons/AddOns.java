@@ -267,7 +267,13 @@ public final class AddOns {
 
     /** (2026-12-18) The voice studio's equaliser: the ffmpeg filters of the equaliser with this id, or null (off, flat or
      *  not found). The text holds only a-z, 0-9 and = : . , _ | - (the audio mix refuses anything else). */
-    public interface Equaliser { String filters(String id); }
+    public interface Equaliser {
+        String filters(String id);
+        /** (2026-12-18) Auto-ducking: the ffmpeg filter that lowers the music under the voice (its first input the music, its
+         *  second the voice that drives it, as sidechaincompress), or null (an add-on without it). The same characters as
+         *  filters(). A default, so an equaliser made before it still loads. */
+        default String ducking() { return null; }
+    }
 
     public record AddOn(String id, String name, Path folder, Map<String, Object> manifest, Server server, String problem) {}
 

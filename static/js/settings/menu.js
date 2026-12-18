@@ -18,6 +18,7 @@ document.addEventListener("keydown", (e) => {
 });
 $$("[data-menu]").forEach((b) => b.onclick = () => {
   setMenu(false);
+  if (b.dataset.menu === "palette") openCommandPalette();
   if (b.dataset.menu === "site") siteSettings();
   if (b.dataset.menu === "backup") backupDialog();
   if (b.dataset.menu === "bin") binDialog();
