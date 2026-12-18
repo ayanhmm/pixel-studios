@@ -5,16 +5,15 @@
 function renderProjectsPage() {
   if (DRAG) { renderSidebar.pending = true; return; }   // never redraw under a drag (the drag's end redraws)
   const searching = !!(SEARCH.projects || "").trim(), found = searching ? S.projects.filter((p) => matches("projects", [p.name, p.description, folderOf(p) ? folderName(folderOf(p)) : ""].join(" "))) : [];
-  $("#main").innerHTML = `<div class="card">
-    <div class="row between"><h2 class="row" style="gap:8px">${appIcon("projects", 28)} Projects <span class="muted" style="font-size:13px;font-weight:400">${S.projects.length}</span></h2>
-      <div class="row" style="gap:6px"><button type="button" id="new-project">+ New project</button>
-        <button type="button" class="ghost" id="new-folder">${ICON.folderPlus} New folder</button></div></div>
-    <p class="muted" style="margin:6px 0 10px">Click a project to open it. Drag a project to put it in order or into a folder, and a folder to move it.</p>
-    <div class="row" style="gap:8px;margin:0 0 10px">${searchBox("projects", "Search projects…")}</div>
-    ${searching ? (found.length ? `<div class="proj-tree">${found.map((p) => projectItem(p, "")).join("")}</div>` : `<div class="empty">No project matches.</div>`)
+  // (2026-12-18, owner: Projects and Dashboards still had the old look) the page's name is in the top bar and its description behind the
+  // top bar's "?" (ui/page-help.js); one row of controls: the search, then Create and the New folder icon button at its right end
+  $("#main").innerHTML = `<h2 class="row" style="gap:8px">${appIcon("projects", 28)} Projects</h2>
+    <div class="row tb-toolbar proj-bar">${searchBox("projects", "Search projects…")}<span class="muted tb-count" ${searching ? "" : `data-tip="${S.projects.length} project${S.projects.length === 1 ? "" : "s"}"`}>${resultsCount(searching ? found.length : S.projects.length)}</span><span class="grow"></span>
+      <button type="button" id="new-project" data-tip="New project">+ New project</button>
+      <button type="button" class="ghost icon-btn" id="new-folder" data-tip="New folder" aria-label="New folder">${ICON.folderPlus}</button></div>
+    <div class="card proj-list">${searching ? (found.length ? `<div class="proj-tree">${found.map((p) => projectItem(p, "")).join("")}</div>` : `<div class="empty">No project matches.</div>`)
       : S.projects.length || (S.folders || []).length ? `<div class="proj-tree">${projectTree("")}</div>`
-      : `<div class="empty">No projects yet. Press <b>+ New project</b> to make the first.</div>`}
-  </div>`;
+      : `<div class="empty">No projects yet. Press <b>Create</b> to make the first.</div>`}</div>`;
   wireSearch("projects", renderProjectsPage);
   $("#new-project").onclick = () => editProject(null);
   $("#new-folder").onclick = () => folderDialog();
@@ -31,9 +30,8 @@ function renderProjectsPage() {
 }
 
 function renderDashboardsPage() {
-  $("#main").innerHTML = `<div class="card"><h2 class="row" style="gap:8px">${appIcon("dashboards", 28)} Dashboards</h2>
-    <p class="muted" style="margin:6px 0 10px">Where your finished videos are posted: your accounts, what was posted and how it is doing.</p>
+  // (2026-12-18, owner) the new look: name in the top bar, description behind its "?", the dashboards as a grid of cards
+  $("#main").innerHTML = `<h2 class="row" style="gap:8px">${appIcon("dashboards", 28)} Dashboards</h2>
     <div class="dash-cards">${PLATFORMS().map((p) => `<a class="dash-card" href="${esc(addr("dash-" + p))}" data-nav="${esc("dash-" + p)}">
-        ${platformIcon(p, 40)}<div><b>${esc(PLAT[p].name)}</b><div class="muted" style="font-size:12px">${esc(platformPage(p) ? String(publishing().meta(p) || "") : "Publishing isn't connected")}</div></div></a>`).join("")}</div>
-  </div>`;
+        ${platformIcon(p, 40)}<div><b>${esc(PLAT[p].name)}</b><div class="muted" style="font-size:12px">${esc(platformPage(p) ? String(publishing().meta(p) || "") : "Publishing isn't connected")}</div></div></a>`).join("")}</div>`;
 }

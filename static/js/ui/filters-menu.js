@@ -14,7 +14,27 @@ const FX_ROWS = [
 // A page whose list sits in a card with its own heading ("Your audio", "Thumbnails"): the card goes flat, the heading goes, and its
 // buttons (add…) and count join the page's one row of controls, with the search first.
 // (2026-12-18, owner) Sort: wherever a page offers an order, it is a Sort button beside Filters with the choices in a small list (the page's own menu stays inside, hidden, and gets the change)
-const SORT_SEL = ".f-csort, .au-sort, .lt-sort, select[aria-label=Sort]";
+const SORT_SEL = ".f-csort, .au-sort, .lt-sort, .ls-sort, select[aria-label=Sort]";
+// (2026-12-18, owner: a Sort button on every page that has Filters) A list that had no order of its own gets one here: sortSelect(key, items)
+// draws the menu (made into the Sort button above), sortList(key, items) puts the items in the order picked. Kept per list in prefs.
+const LIST_SORTS = { "": "Default order", az: "Name A–Z", za: "Name Z–A", newest: "Newest first", oldest: "Oldest first" };
+const lsName = (x) => String(x?.name ?? x?.title ?? x?.label ?? x?.id ?? "");
+const lsWhen = (x) => String(x?.created ?? x?.created_at ?? x?.made ?? x?.added ?? "");
+const lsKinds = (items, whenOf = lsWhen) => Object.keys(LIST_SORTS).filter((k) => !/newest|oldest/.test(k) || (items || []).some((x) => whenOf(x)));
+function sortSelect(key, items, whenOf = lsWhen) {
+  const kinds = lsKinds(items, whenOf), cur = kinds.includes(prefs["ls-sort:" + key]) ? prefs["ls-sort:" + key] : "";
+  return `<select class="ls-sort" data-ls="${esc(key)}" aria-label="Sort" style="width:auto">${kinds.map((k) => `<option value="${k}" ${k === cur ? "selected" : ""}>${LIST_SORTS[k]}</option>`).join("")}</select>`;
+}
+function sortList(key, items, nameOf = lsName, whenOf = lsWhen) {
+  const k = prefs["ls-sort:" + key] || "";
+  const by = { az: (a, b) => nameOf(a).localeCompare(nameOf(b)), za: (a, b) => nameOf(b).localeCompare(nameOf(a)),
+    newest: (a, b) => whenOf(b).localeCompare(whenOf(a)), oldest: (a, b) => whenOf(a).localeCompare(whenOf(b)) }[k];
+  return by ? [...items].sort(by) : items;
+}
+document.addEventListener("change", (e) => {
+  const sel = e.target.closest?.(".ls-sort"); if (!sel) return;
+  prefs["ls-sort:" + sel.dataset.ls] = sel.value; savePrefs(); render();
+});
 function sortMenu() {
   const main = $("#main"); if (!main) return;
   main.querySelectorAll(SORT_SEL).forEach((sel) => {
@@ -38,21 +58,48 @@ function sortMenu() {
 document.addEventListener("mousedown", (e) => { document.querySelectorAll(".sx-menu[open]").forEach((m) => { if (!m.contains(e.target)) m.open = false; }); });
 // (2026-12-18, owner) Create: the one "add" button of a page's toolbar (＋ Add audio, ＋ New video, ＋ Make an SVG…) looks like Filters and Sort and is called Create everywhere.
 // It still does what it did (opens its pop-up); its old name is in its hover label. A toolbar with several add buttons keeps them.
+// (2026-12-18, owner) …and Create always sits in the row of the page's search box, at its right end (as on Projects), with New folder as an
+// icon button just right of it (as on Watermarks). Buttons are moved, not copied, so they keep what they do.
+const crSearchRow = (main) => [...main.querySelectorAll(".f-q")].find((e) => !e.closest("dialog, details, .fx-menu, .proj-tree"))?.parentElement || null;
 function createButtons() {
   const main = $("#main"); if (!main) return;
-  const isAdd = (b) => /^\s*[＋+]/.test(b.textContent) && !b.closest("nav, .re-tabs, [role=tablist], dialog, .fx-menu, .sx-menu, .home-actions");
+  const isAdd = (b) => (/^\s*[＋+]/.test(b.textContent) || b.classList.contains("cr-btn")) && !b.closest("nav, .re-tabs, [role=tablist], dialog, .fx-menu, .sx-menu, .ct-menu, .home-actions");
+  const isFolder = (b) => (/^new folder$/i.test((b.getAttribute("aria-label") || b.getAttribute("data-tip") || b.textContent || "").replace(/^[^\p{L}]+/u, "").trim()) || b.matches(".lib-folder, .nf-btn, #wm-newfolder")) && !b.closest("dialog, .fx-menu, .sx-menu, nav");
   const rows = new Set();
-  main.querySelectorAll(".tb-toolbar, .tp-search, .proj-head .row, :scope > .card:first-child > .row.between").forEach((r) => rows.add(r));
+  main.querySelectorAll(".tb-toolbar, .tp-search, .list-bar, .proj-head .row, :scope > .card:first-child > .row.between, :scope > .card:first-child > .row.between > .row, :scope > .card:first-child > .row.between > span.row, :scope > .tb-head .row").forEach((r) => rows.add(r));
+  const search = crSearchRow(main);
+  if (search) rows.add(search);
+  const folders = [], creates = [];
   rows.forEach((row) => {
-    const adds = [...row.children].filter((c) => c.tagName === "BUTTON" && isAdd(c));
-    if (adds.length !== 1) return;
-    const b = adds[0]; if (b.dataset.cr) return;
+    const kids = [...row.children].filter((c) => c.tagName === "BUTTON");
+    kids.filter(isFolder).forEach((f) => { if (!folders.includes(f)) folders.push(f); });
+    const adds = kids.filter((c) => !isFolder(c) && isAdd(c));
+    if (adds.length !== 1) return;   // a row with several add buttons (Voice studio, 3D characters) keeps them as they are
+    const b = adds[0];
+    if (!creates.includes(b)) creates.push(b);
+    if (b.dataset.cr) return;
     const name = (b.getAttribute("data-tip") || b.getAttribute("aria-label") || b.textContent.replace(/^\s*[＋+]\s*/, "")).trim() || "Create";
     b.dataset.cr = "1"; b.classList.remove("icon-only", "ghost", "small"); b.classList.add("cr-btn");
-    b.dataset.tip = "Create: " + name.replace(/^Create:\s*/, ""); b.setAttribute("aria-label", "Create: " + name);
+    b.dataset.tip = "Create: " + name.replace(/^Create:\s*/, ""); b.setAttribute("aria-label", "Create: " + name.replace(/^Create:\s*/, ""));
     b.innerHTML = `${lineIcon("plus", 17)}<span>Create</span>`;
   });
+  const create = creates.length === 1 ? creates[0] : null;
+  folders.forEach((f) => {
+    if (f.dataset.nf) return;
+    f.dataset.nf = "1"; f.classList.remove("small"); f.classList.add("nf-btn");
+    if (f.classList.contains("icon-btn")) return;   // already an icon button (Watermarks, Prompts): its own name stays
+    f.classList.add("ghost", "icon-btn"); f.dataset.tip = "New folder"; f.setAttribute("aria-label", "New folder");
+    f.innerHTML = ICON.folderPlus;
+  });
+  if (!search) return;
+  search.classList.add("cr-row");
+  if (create && create.parentElement !== search) search.append(create);
+  if (create) { let at = create; folders.forEach((f) => { if (at.nextElementSibling !== f) at.after(f); at = f; }); }
+  else folders.forEach((f) => { if (f.parentElement !== search) search.append(f); });
 }
+// (2026-12-18, owner) one wording for a list's count on every page: "155 results", not "155 images · tagged rigged" (the old words are its hover label)
+const resultsCount = (n) => `${n} result${n === 1 ? "" : "s"}`;
+const resultsText = (t) => { const m = String(t || "").replace(/,/g, "").match(/\d+/); return m ? resultsCount(Number(m[0])) : String(t || "").trim(); };
 function flattenCards() {
   const main = $("#main"); if (!main) return;
   const kids = [...main.children].filter((c) => !c.matches("nav, .sub-nav, template"));
@@ -66,7 +113,7 @@ function flattenCards() {
     if (head) {
       [...head.querySelectorAll("button, a")].filter((b) => !b.classList.contains("help-i") && !b.closest(".tb-moved")).forEach((b) => bar.append(b));
       const count = [...head.querySelectorAll("span.muted")].find((s) => /\d/.test(s.textContent) && !s.querySelector("button"));
-      if (count) { const c = document.createElement("span"); c.className = "muted tb-count"; c.textContent = count.textContent; bar.append(c); }
+      if (count) { const c = document.createElement("span"); c.className = "muted tb-count"; c.textContent = resultsText(count.textContent); if (count.dataset.tip) c.dataset.tip = count.dataset.tip; else if (c.textContent !== count.textContent.trim()) c.dataset.tip = count.textContent.trim(); bar.append(c); }
       head.classList.add("tb-moved");
     }
     card.classList.add("tb-flat"); bar.classList.add("tb-toolbar");
@@ -121,7 +168,8 @@ function filtersMenu() {
     row.querySelector("details").append(tabs);
     const qm = (t) => `<span class="help-i fx-help fx-cat-help" role="button" tabindex="0" aria-label="What is this?" data-help="${esc(t)}">?</span>`;
     const tipped = [...tabs.children].filter((c) => (c.dataset.tip || "").length > 24);
-    if (tipped.length) tipped.forEach((c) => { const t = c.dataset.tip; c.removeAttribute("data-tip"); c.insertAdjacentHTML("afterend", qm(t)); });
+    // (2026-12-18, owner: the list broke with "?" on) each tab and its "?" share one line, so a tab without one, or "?" hidden, leaves the rest in place
+    if (tipped.length) tipped.forEach((c) => { const t = c.dataset.tip; c.removeAttribute("data-tip"); const line = document.createElement("div"); line.className = "fx-tabline"; c.before(line); line.append(c); line.insertAdjacentHTML("beforeend", qm(t)); });
     else if (pageNote) row.querySelector("summary .fx-lbl").insertAdjacentHTML("afterend", qm(pageNote));
     pop.prepend(row);
   }
@@ -163,14 +211,48 @@ function filtersMenu() {
     inp.onkeydown = (e) => { if (e.key === "Enter") inp.onchange(); };
     pop.append(row);
   }
+  // (2026-12-18, owner) every filter that is on glows like Semantic search does, and "Remove all filters" at the bottom turns them all off
+  const on = fxActive(main);
+  pop.querySelectorAll(".fx-row").forEach((r) => r.classList.toggle("fx-on", on.some((x) => r.contains(x.el))));
+  let clr = pop.querySelector(".fx-clear-row");
+  if (!clr) {
+    clr = document.createElement("div"); clr.className = "fx-row fx-clear-row";
+    clr.innerHTML = `<button type="button" class="fx-clear-all" data-tip="Turn off every filter in this list (the search words stay)">${lineIcon("cross", 15)}<span>Remove all filters</span></button>`;
+    clr.querySelector("button").onclick = (e) => { e.preventDefault(); FX_OPEN = true; fxClearAll(); };
+  }
+  pop.append(clr);   // always the last row
+  clr.querySelector("button").disabled = !on.length;
   // how many are on: the badge on the button
-  let n = 0;
-  menu.querySelectorAll(".tf-n").forEach((b) => { n += Number(b.textContent) || 0; });
-  menu.querySelectorAll(".tf-not-sum").forEach(() => { n += 1; });
-  menu.querySelectorAll(".acc-filter summary b").forEach((b) => { if (b.textContent.trim() && b.textContent.trim() !== "Any") n += 1; });
-  menu.querySelectorAll(".fx-hidden label.check input:checked").forEach(() => { n += 1; });
-  menu.querySelectorAll(".f-meaning[aria-pressed='true']").forEach(() => { n += 1; });
-  menu.querySelectorAll(".fx-show select").forEach((s) => { if (s.selectedIndex > 0) n += 1; });
+  const n = on.reduce((a, x) => a + x.n, 0);
   const badge = menu.querySelector(".fx-n"); badge.textContent = n; badge.hidden = !n;
+}
+// The filters that are on in the page's list, each with what turns it off (whether or not they are gathered in the pop-up yet).
+function fxActive(main) {
+  const out = [], q = [...main.querySelectorAll(".f-q")].find((e) => !e.closest("dialog, details, .fx-menu"));
+  if (!q) return out;
+  const scope = q.closest(".card") || main;
+  const all = (sel) => [...scope.querySelectorAll(sel)].filter((x) => !x.closest("dialog"));
+  all(".im-filter:not(.acc-filter)").forEach((d) => {
+    const k = d.querySelectorAll(":scope > summary .tf-n, :scope > summary .tf-not-sum").length && d.querySelector(".im-filter-clear");
+    if (k) out.push({ el: d, n: (Number(d.querySelector(".tf-n")?.textContent) || 0) + (d.querySelector(".tf-not-sum") ? 1 : 0) || 1, off: () => d.querySelector(".im-filter-clear").click() });
+  });
+  all(".acc-filter").forEach((d) => { const c = d.querySelector(".af-clear"); if (c && (d.querySelector("summary b")?.textContent.trim() || "Any") !== "Any") out.push({ el: d, n: 1, off: () => c.click() }); });
+  all("label.check").forEach((l) => { const i = l.querySelector("input"); if (i?.checked && /hidden/i.test(l.textContent) && !l.closest(".acc-filter, .im-filter")) out.push({ el: l, n: 1, off: () => { i.checked = false; i.dispatchEvent(new Event("change", { bubbles: true })); } }); });
+  all(".f-meaning[aria-pressed='true']").forEach((b) => out.push({ el: b, n: 1, off: () => b.click() }));
+  const sels = new Set([...q.parentElement.querySelectorAll("select"), ...main.querySelectorAll(".fx-show select")]);
+  sels.forEach((s) => { if (!s.matches(SORT_SEL) && !s.closest(".sx-menu, dialog") && s.selectedIndex > 0) out.push({ el: s, n: 1, off: () => { s.selectedIndex = 0; s.dispatchEvent(new Event("change", { bubbles: true })); } }); });
+  // the page's collection tabs count only when their first tab is "All…" and another is picked
+  const tabs = scope.querySelector("nav[data-mtabs]") || main.querySelector("nav[data-mtabs]");
+  if (tabs) { const first = tabs.querySelector(".re-tab, [role=tab], button, a"), cur = tabs.querySelector("[aria-selected=true], .on, [aria-current], [aria-pressed=true]");
+    if (first && cur && cur !== first && /^\s*all\b/i.test(first.textContent)) out.push({ el: tabs, n: 1, off: () => first.click() }); }
+  return out;
+}
+// Turn the filters off one at a time: each one redraws the page, so look again after each (at most a dozen steps).
+function fxClearAll() {
+  for (let i = 0; i < 12; i++) {
+    const main = $("#main"), next = main && fxActive(main)[0];
+    if (!next) break;
+    try { next.off(); } catch (e) { console.error("remove filters:", e); break; }
+  }
 }
 document.addEventListener("mousedown", (e) => { document.querySelectorAll(".fx-menu[open]").forEach((m) => { if (!m.contains(e.target)) m.open = false; }); });

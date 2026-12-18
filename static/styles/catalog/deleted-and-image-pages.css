@@ -81,9 +81,9 @@
 .fx-menu .fx-row { padding: 2px 0; }
 .fx-menu .fx-row + .fx-row { border-top: 1px solid var(--line); }
 .fx-menu .fx-row[data-fxl="Show"]::before { content: "Show"; display: block; font-size: 11px; color: var(--muted); padding: 6px 8px 0; }
-.fx-menu .fx-row select, .fx-menu .fx-row label.check, .fx-menu .fx-row .f-meaning { margin: 6px 8px; }
+.fx-menu .fx-row select, .fx-menu .fx-hidden label.check, .fx-menu .fx-row .f-meaning { margin: 6px 8px; }
 .fx-menu .fx-row select { width: calc(100% - 16px) !important; }
-.fx-menu .fx-row label.check { display: flex; }
+.fx-menu .fx-hidden label.check { display: flex; }
 .fx-menu .im-filter { display: block; margin: 0; position: static; }
 .fx-menu .im-filter > summary { display: flex; width: 100%; border: 0; background: none; padding: 8px; border-radius: 8px; box-sizing: border-box; }
 .fx-menu .im-filter > summary:hover { background: var(--panel2); }
@@ -129,9 +129,9 @@
 .fx-menu .fx-lbl { white-space: nowrap; }
 .fx-menu .fx-help { margin-left: 2px; pointer-events: auto; }
 /* (2026-12-18) Show hidden and Semantic search: the same row (same left edge, same box at the right) */
-.fx-menu .fx-row .f-meaning, .fx-menu .fx-row label.check { margin: 0 !important; width: 100% !important; padding: 4px 10px !important; box-sizing: border-box; min-height: 34px; }
-.fx-menu .fx-row .f-meaning .fx-ic, .fx-menu .fx-row label.check .fx-ic { width: 17px; justify-content: center; }
-.fx-menu .fx-row .f-meaning input[type=checkbox], .fx-menu .fx-row label.check input[type=checkbox] { margin: 0 0 0 auto !important; width: 14px; height: 14px; flex: none; }
+.fx-menu .fx-row .f-meaning, .fx-menu .fx-hidden label.check { margin: 0 !important; width: 100% !important; padding: 4px 10px !important; box-sizing: border-box; min-height: 34px; }
+.fx-menu .fx-row .f-meaning .fx-ic, .fx-menu .fx-hidden label.check .fx-ic { width: 17px; justify-content: center; }
+.fx-menu .fx-row .f-meaning input[type=checkbox], .fx-menu .fx-hidden label.check input[type=checkbox] { margin: 0 0 0 auto !important; width: 14px; height: 14px; flex: none; }
 .fx-menu .fx-row .f-meaning .fx-help { flex: none; width: 16px; height: 16px; font-size: 10px; margin-left: 2px; }
 .fx-menu .fx-row.fx-perpage input.fx-per-in { width: 84px; margin: 0 0 0 auto; }
 /* (2026-12-18) Catalog pages: the note on its own line, the controls one row that never wraps */
@@ -142,7 +142,6 @@
 .tp-search.tb-toolbar .fx-menu { flex: none; width: auto; }
 .tp-search.tb-toolbar > button:last-child, .tp-search.tb-toolbar > .btn-add { margin-left: auto; }
 .fx-sub nav .fx-cat-help { margin: 0 0 0 4px; }
-.fx-sub nav:has(.fx-cat-help) { display: grid; grid-template-columns: 1fr auto; align-items: center; }
 
 /* (2026-12-18) Sort button beside Filters */
 .sx-menu { position: relative; display: inline-block; margin: 0; }
@@ -162,3 +161,58 @@
 button.cr-btn { display: inline-flex; align-items: center; gap: 6px; width: auto; flex: none; margin: 0; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); padding: 5px 11px; font-size: 12px; font-weight: 400; white-space: nowrap; cursor: pointer; }
 button.cr-btn:hover, button.cr-btn:focus-visible { border-color: var(--accent); }
 button.cr-btn .line-ic { color: var(--accent); }
+
+/* (2026-12-18, owner) the Filters pop-up with "?" marks on: nothing moves. Each tab of the Category list and its "?" share one line; the accuracy
+   row's formula box takes what room is left; every "?" keeps its size and never pushes a row wider than the pop-up. */
+.fx-menu .fx-pop { box-sizing: border-box; overflow-x: hidden; }
+.fx-menu .fx-tabline { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.fx-menu .fx-tabline > .re-tab { flex: 1 1 auto; min-width: 0; }
+.fx-menu .fx-tabline > .help-i { flex: none; margin: 0 4px 0 0; }
+.fx-menu .fx-row .help-i { flex: none; }
+.fx-menu .acc-filter .af-row { padding: 0 10px 8px; margin-top: 2px !important; flex-wrap: wrap; }
+.fx-menu .acc-filter .af-row > label.grow { min-width: 0 !important; flex: 1 1 100%; display: flex; align-items: center; gap: 6px; }
+.fx-menu .acc-filter .af-row > label.grow input { flex: 1 1 auto; min-width: 0; width: auto; }
+.fx-menu .acc-filter .af-row > label.check { margin: 0; padding: 0; min-height: 0; width: auto; }
+.fx-menu .fx-row .fx-lbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* every filter that is on glows like Semantic search: its picture turns the accent colour */
+.fx-menu .fx-row.fx-on .fx-ic, .fx-menu .fx-row.fx-on summary > svg.fx-ic { color: var(--accent); }
+.fx-menu .fx-row.fx-on .fx-lbl { color: var(--accent); }
+/* "Remove all filters": the last row */
+.fx-menu .fx-row.fx-clear-row { padding: 4px 2px 2px; }
+.fx-menu .fx-clear-all { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin: 0; padding: 7px 10px; border: 0; border-radius: 8px; background: none; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; }
+.fx-menu .fx-clear-all:hover:not(:disabled) { background: var(--panel2); }
+.fx-menu .fx-clear-all:disabled { color: var(--muted); opacity: .6; cursor: default; }
+
+/* (2026-12-18, owner) Create sits at the right end of the search row, New folder (an icon button) just right of it */
+#main .cr-row { display: flex; align-items: center; flex-wrap: nowrap; gap: 8px; }
+#main .cr-row > .cr-btn { margin-left: auto !important; order: 6 !important; }
+#main .cr-row > .nf-btn { order: 7 !important; margin-left: 0 !important; flex: none; }
+#main .cr-row > .grow { flex: 1 1 auto; }
+button.nf-btn { display: inline-grid; place-items: center; width: 32px; height: 30px; padding: 0 !important; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); }
+button.nf-btn:hover, button.nf-btn:focus-visible { border-color: var(--accent); color: var(--accent); }
+
+/* (2026-12-18, owner) a page's top row of tabs (Connections: Generation, Scoring…; Videos: All videos, Compiling) is pinned to the top bar:
+   it joins the bar and stays under it while the page scrolls */
+#main > nav.sub-nav:first-child { position: sticky; top: var(--topbar-h); z-index: 19; margin: -18px -22px 14px; padding: 6px 22px 0; background: var(--bg); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+body:has(#main > nav.sub-nav:first-child) #topbar { border-bottom-color: transparent; }
+
+/* (2026-12-18, owner) Contents: what the cards show, beside Filters and Sort */
+.ct-wrap { display: contents; }
+.ct-menu { position: relative; display: inline-block; margin: 0; flex: none; }
+.ct-menu > summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); padding: 5px 11px; font-size: 12px; white-space: nowrap; }
+.ct-menu > summary::-webkit-details-marker { display: none; }
+.ct-menu > summary::before { content: none !important; }
+.ct-menu > summary::after { content: "Contents"; }
+.ct-menu[open] > summary { border-color: var(--accent); }
+.ct-pop { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; min-width: 230px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .45); display: grid; gap: 1px; }
+.ct-menu .ct-opt { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 400; color: var(--text); cursor: pointer; white-space: nowrap; }
+.ct-opt:hover { background: var(--panel2); }
+.ct-opt input { margin: 0; flex: none; }
+.ct-opt.ct-fixed { cursor: default; opacity: .75; }
+.ct-opt .muted { margin-left: auto; font-size: 11px; }
+.ct-all { margin: 4px 0 0; padding: 6px 10px; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; background: none; color: var(--accent); font-size: 12px; cursor: pointer; text-align: center; }
+#main .tb-toolbar .ct-menu { order: 1; }
+/* (2026-12-18) a picture's warnings: ⚠ on its card, and a box in its ✎ Edit */
+.im-warn { background: color-mix(in srgb, var(--warn, #c98a00) 18%, transparent); color: var(--warn, #c98a00); }
+.im-warn-box { border: 1px solid color-mix(in srgb, var(--warn, #c98a00) 45%, transparent); border-radius: 8px; padding: 8px 10px; margin: 4px 0 8px; font-size: 13px; }
+.im-warn-box .cp-problems { margin: 4px 0 0; }

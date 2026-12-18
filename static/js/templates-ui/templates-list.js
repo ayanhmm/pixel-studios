@@ -14,22 +14,22 @@ function renderTemplates() {
   const sk = tab === "templates" ? "tp-templates" : "mi-" + MI_KIND, tagsOf = tab === "templates" ? tplTagsOf : blkTagsOf;
   const here = tab === "templates" ? TPL().templates : TPL().blocks.filter((b) => b.kind === MI_KIND);
   const tf = tagFilter(sk, [...here.filter((x) => !x.builtin), ...here.filter((x) => x.builtin)], tagsOf);   // yours first
-  const list = tf.list.filter((x) => matches(sk, [x.name, x.note, ...tagsOf(x)].join(" ")));
+  const list = sortList(sk, tf.list.filter((x) => matches(sk, [x.name, x.note, ...tagsOf(x)].join(" "))));
   const playBtn = PLAY_BTN;   // shows ▶, or ⏹ while it plays (play-area.js)
   const tplCard = (t) => `<div class="tp-card" data-tpl="${esc(t.id)}" tabindex="0" role="button">
       <div class="tp-card-body"><div class="row between" style="gap:4px;align-items:flex-start">${playBtn}<b class="tp-name grow">${esc(t.name)}</b>
         ${kebab(t.builtin ? [["open", "👁 Open"], ["dup", "⧉ Duplicate"], ["tags", "🏷 Tags"]] : [["open", "✎ Edit"], ["dup", "⧉ Duplicate"], ["tags", "🏷 Tags"], ["del", "🗑 Delete", "danger"]])}</div>
-        <div class="muted tp-note">${esc(t.note || "")}</div>${tagLine(t)}
-        <div class="tp-needs">Needs: ${esc(needsText(t.needs))}</div>
-        <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${t.builtin ? "" : "ready"}">${t.builtin ? "built in" : "yours"}</span>${tpUsedBy(t.id).length ? `<span class="badge">${tpUsedBy(t.id).length} project${tpUsedBy(t.id).length === 1 ? "" : "s"}</span>` : ""}</div></div></div>`;
+        <div class="muted tp-note" data-ct="desc">${esc(t.note || "")}</div><div class="ct-wrap" data-ct="tags">${tagLine(t)}</div>
+        <div class="tp-needs" data-ct="needs">Needs: ${esc(needsText(t.needs))}</div>
+        <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${t.builtin ? "" : "ready"}" data-ct="creator">${t.builtin ? "built in" : "yours"}</span>${tpUsedBy(t.id).length ? `<span class="badge" data-ct="used">${tpUsedBy(t.id).length} project${tpUsedBy(t.id).length === 1 ? "" : "s"}</span>` : ""}</div></div></div>`;
   const blkCard = (b) => `<div class="tp-card" data-blk="${esc(b.id)}" tabindex="0" role="button">
       <div class="tp-card-body"><div class="row between" style="gap:4px;align-items:flex-start">${playBtn}<b class="tp-name grow">${esc(b.name)}</b>
         ${kebab(b.builtin ? [["edit", "👁 Open"], ["dup", "⧉ Duplicate to change"], ["tags", "🏷 Tags"]] : [["edit", "✎ Edit"], ["dup", "⧉ Duplicate"], ["tags", "🏷 Tags"], ["del", "🗑 Delete", "danger"]])}</div>
-        <div class="muted tp-note">${esc(b.note || "")}</div>${tagLine(b)}
-        <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${b.builtin ? "" : "ready"}">${b.builtin ? "built in" : `yours · like ${esc(blockOf(b.base)?.name || b.base)}`}</span></div></div></div>`;
+        <div class="muted tp-note" data-ct="desc">${esc(b.note || "")}</div><div class="ct-wrap" data-ct="tags">${tagLine(b)}</div>
+        <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${b.builtin ? "" : "ready"}" data-ct="creator">${b.builtin ? "built in" : `yours · like ${esc(blockOf(b.base)?.name || b.base)}`}</span></div></div></div>`;
   const card = tab === "templates" ? tplCard : blkCard;
   const pg = pageOf(sk, list), bar = pageBar(sk, pg, list.length);
-  const grid = `<div data-pg-anchor="${esc(sk)}"></div>${bar}<div class="card-grid tp-grid">${pg.items.map(card).join("") || emptyBox()}</div>${bar}`;
+  const grid = `<div data-pg-anchor="${esc(sk)}"></div>${bar}<div class="card-grid tp-grid" data-ct-page="${tab === "templates" ? "templates" : "blocks"}">${pg.items.map(card).join("") || emptyBox()}</div>${bar}`;
   // Template blocks: a tab along the top for each kind of block
   const tplSub = tplSubNav(tab);
   const miTabs = tab === "motion" ? `<nav class="re-tabs sub-nav mi-nav" aria-label="Kinds of block">${BLOCK_KINDS.map((k) => `<a href="${addr("templates", k)}" class="re-tab ${k === MI_KIND ? "on" : ""}" ${k === MI_KIND ? 'aria-current="page"' : ""} data-tip="${esc(kindNote(k))}"><span class="mi-ic">${KIND_ICON[k]}</span> ${esc(kindName(k))} <span class="muted">${TPL().blocks.filter((b) => b.kind === k).length}</span></a>`).join("")}</nav>` : "";
@@ -41,7 +41,7 @@ function renderTemplates() {
         : "The building blocks of templates: how the picture is laid out, how the background, characters, big text and captions move, the camera, the transition to the next scene, and the sound. One folder per kind. Blocks are styles and moves, never pictures. Built-in ones can't be changed: duplicate one to make your own, with its own settings. Click a card to play it in a sample scene, in the play area on the right; its ⋮ opens it.")}</div>
       ${tab === "templates" ? `<button type="button" class="icon-only" id="tp-new" data-tip="New template (starts as a copy of Story card)" aria-label="New template">＋</button>` : `<button type="button" class="icon-only" id="blk-new" data-tip="A new ${esc(kindName(MI_KIND).replace(/s$/, "").toLowerCase())} block of your own" aria-label="New block">＋</button>`}</div></div>
     ${miTabs}
-    <div class="tp-layout"><div class="tp-list"><div class="row tp-search">${tab === "motion" ? `<span class="muted" style="font-size:12px">${esc(kindNote(MI_KIND))}</span>` : ""}<span class="grow"></span>${searchBox(sk, tab === "templates" ? "Search templates…" : `Search ${kindName(MI_KIND)}…`)}</div>
+    <div class="tp-layout"><div class="tp-list"><div class="row tp-search">${tab === "motion" ? `<span class="muted" style="font-size:12px">${esc(kindNote(MI_KIND))}</span>` : ""}<span class="grow"></span>${searchBox(sk, tab === "templates" ? "Search templates…" : `Search ${kindName(MI_KIND)}…`)}${sortSelect(sk, here)}</div>
     ${tf.html}${grid}</div>
     ${playAreaHtml()}</div>`;
   wirePageBars($("#main"), () => renderPage());

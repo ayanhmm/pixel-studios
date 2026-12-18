@@ -20,8 +20,10 @@ function xbPlayOn(stage, b, data, look) {
 }
 // ✎ Change and try: the block's own fields and its look, with the sample scene beside them. ＋ Add to a scene… takes
 // what is set here along.
+// (2026-12-18) a block's sample: its own, or one it finds now (a Manim clip: the newest one made on this Mac)
+const xbSample = (b) => b.sample || (typeof b.sampleNow === "function" ? b.sampleNow() : null);
 function xbTry(b) {
-  const data0 = JSON.parse(JSON.stringify(b.sample || {}));
+  const data0 = JSON.parse(JSON.stringify(xbSample(b) || {}));
   modal(`<h2>${xbE(b.icon)} ${xbE(b.name)}</h2><div class="muted" style="font-size:13px">Change it and see it play. Nothing is kept unless you add it to a scene.</div>
     <div class="xb-dialog"><div class="card"><div class="ss-grid xb-form">${b.form(data0, null)}</div>
       <div class="ss-grid" style="margin-top:8px"><label>Look</label><span class="row" style="gap:6px"><select class="xb-theme" style="width:auto">${[["dark", "Dark panel"], ["light", "Light panel"], ["none", "No panel"]].map(([t, l]) => `<option value="${t}">${l}</option>`).join("")}</select><input type="color" class="xb-accent" value="#ffc83d" style="width:52px;height:30px;padding:2px" data-tip="Its colour"></span></div></div>
@@ -37,7 +39,7 @@ function xbTry(b) {
   const again = () => { clearTimeout(again.t); again.t = setTimeout(pv.refresh, 300); };
   root.addEventListener("input", again);
   root.addEventListener("change", again);
-  if (b.sample) $(".tp-pv-play", root).click();
+  if (xbSample(b)) $(".tp-pv-play", root).click();
 }
 // ＋ Add to a scene…: pick a video and one of its scenes made from a template, then its 📊 Explainer blocks… opens
 // with the block added (saved, with undo, only when that pop-up is saved).
@@ -53,7 +55,7 @@ function xbToScene(b0 = null, given = null) {
     const root = $("#modal-body"), b = b0 || xbBlock($(".xbt-block", root).value), r = reelOf($(".xbt-video", root).value);
     const i = (r?.clips || []).findIndex((c) => c.id === $(".xbt-scene", root).value);
     if (!b || i < 0) return false;
-    const item = { block: b.id, place: { ...XB_PLACE }, look: given?.look || { theme: "dark" }, data: JSON.parse(JSON.stringify(given?.data || b.sample || {})) };
+    const item = { block: b.id, place: { ...XB_PLACE }, look: given?.look || { theme: "dark" }, data: JSON.parse(JSON.stringify(given?.data || xbSample(b) || {})) };
     xbSceneDialog(r, r.clips[i], i, item);
     return false;   // (the scene's pop-up is drawn in this one's place)
   }, { nodirty: true });
@@ -64,12 +66,12 @@ function xbCatalog(main) {
   if (XB_TAB && !groups.some(([g]) => g === XB_TAB)) XB_TAB = "";
   const shown = (XB_TAB ? groups.filter(([g]) => g === XB_TAB) : groups).flatMap(([, , bs]) => bs);
   const what = (b) => xbList().find((x) => x.id === b.id)?.what || "";
-  const list = shown.filter((b) => matches("xb", [b.name, what(b)].join(" ")));
+  const list = sortList("xb", shown.filter((b) => matches("xb", [b.name, what(b)].join(" "))));
   const card = (b) => `<div class="tp-card" data-xb="${xbE(b.id)}" tabindex="0" role="button" aria-label="Play ${xbE(b.name)}">
-      <div class="tp-card-body"><div class="row between" style="gap:4px;align-items:flex-start">${b.sample ? PLAY_BTN : ""}<b class="tp-name grow">${xbE(b.icon)} ${xbE(b.name)}</b>
-        ${kebab([...(b.sample ? [["try", "✎ Change and try"]] : []), ["scene", "＋ Add to a scene…"]])}</div>
+      <div class="tp-card-body"><div class="row between" style="gap:4px;align-items:flex-start">${xbSample(b) ? PLAY_BTN : ""}<b class="tp-name grow">${xbE(b.icon)} ${xbE(b.name)}</b>
+        ${kebab([...(xbSample(b) || b.form ? [["try", "✎ Change and try"]] : []), ["scene", "＋ Add to a scene…"]])}</div>
         <div class="muted tp-note">${xbE(what(b))}</div>
-        ${b.sample ? "" : `<div class="tp-needs">Made on this Mac with Manim: see the guide's Manim clips steps.</div>`}
+        ${b.sample ? "" : `<div class="tp-needs">Made on this Mac with Manim (see the guide's Manim clips steps): ✎ Change and try makes one${xbSample(b) ? ", and the newest plays here" : ""}.</div>`}
         <div class="tp-needs">Set in: a scene's 📊 Explainer blocks…</div></div></div>`;
   const tabs = `<nav class="re-tabs sub-nav mi-nav" aria-label="Groups of explainer blocks">${[["", "All", XB_BLOCKS], ...groups].map(([g, name, bs]) =>
     `<button type="button" class="re-tab ${g === XB_TAB ? "on" : ""}" ${g === XB_TAB ? 'aria-current="page"' : ""} data-xb-tab="${xbE(g)}">${xbE(name)} <span class="muted">${bs.length}</span></button>`).join("")}</nav>`;
@@ -77,7 +79,7 @@ function xbCatalog(main) {
     <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Explainer blocks</h2>${help("Blocks from the explainer blocks add-on, in groups along the top. Press a card to play its sample in the play area on the right; its ⋮ lets you change it and try it, or add it to a scene. A scene made from a template takes up to 3 blocks, each coming in at a moment of the scene (its start, a word), set with 📊 Explainer blocks… in the scene's Scene tab.")}</div>
       <button type="button" class="icon-only" id="xb-new" data-tip="Add an explainer block to a scene" aria-label="Add an explainer block to a scene">＋</button></div></div>
     ${tabs}
-    <div class="tp-layout"><div class="tp-list"><div class="row tp-search"><span class="muted" style="font-size:12px">${XB_BLOCKS.length} block${XB_BLOCKS.length === 1 ? "" : "s"}, up to ${XB_MAX} per scene.</span><span class="grow"></span>${searchBox("xb", "Search explainer blocks…")}</div>
+    <div class="tp-layout"><div class="tp-list"><div class="row tp-search"><span class="muted" style="font-size:12px">${XB_BLOCKS.length} block${XB_BLOCKS.length === 1 ? "" : "s"}, up to ${XB_MAX} per scene.</span><span class="grow"></span>${searchBox("xb", "Search explainer blocks…")}${sortSelect("xb", [])}</div>
       <div class="card-grid tp-grid">${list.map(card).join("") || emptyBox()}</div></div>
     ${playAreaHtml("With a sample scene. Only one plays at a time.")}</div>`;
   wireSearch("xb", () => xbCatalog(main));
@@ -87,7 +89,8 @@ function xbCatalog(main) {
   $$(".tp-card[data-xb]", main).forEach((el) => {
     const b = xbBlock(el.dataset.xb);
     if (!b) return;
-    pa.wire(el, "xb:" + b.id, b.name, b.sample ? (st) => xbPlayOn(st, b, b.sample) : null);
+    const smp = xbSample(b);
+    pa.wire(el, "xb:" + b.id, b.name, smp ? (st) => xbPlayOn(st, b, smp) : null);
     el.addEventListener("kebab", (e) => {
       if (e.detail === "try") xbTry(b);
       if (e.detail === "scene") xbToScene(b);

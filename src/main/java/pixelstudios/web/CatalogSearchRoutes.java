@@ -12,7 +12,8 @@ import java.util.Map;
 
 /**
  * The Catalog's one search (2026-12-13): {@code GET /catalog/search?q=&kind=images,audio&tags=&by=meaning|words&limit=}
- * and (2026-12-17) {@code &min_accuracy=0-100&formula=&unscored=keep|drop&sources=a,b}.
+ * and (2026-12-17) {@code &min_accuracy=0-100&formula=&unscored=keep|drop&sources=a,b}, and (2026-12-18) {@code &sort=az|za|newest|oldest}
+ * (the Library pages' Sort menu; left out: best match first).
  * Outside the lock: a search by meaning waits on the embedder. The Library's "Semantic search" and Auto-pilot's Catalog search ask it.
  *
  * <p>(2026-12-18) The pages it serves are the Library now (audios, images, videos), so its address is
@@ -39,8 +40,17 @@ public final class CatalogSearchRoutes {
         if (bad != null) return Response.err(400, bad);
         String unscored = p.getOrDefault(CatalogKeys.UNSCORED, "keep");
         if (!List.of("keep", "drop").contains(unscored)) return Response.err(400, "unscored is keep or drop (items with no accuracy score).");
+        String sort = p.getOrDefault(CatalogKeys.SORT, "").strip();
+        if (!CatalogSearch.SORTS.contains(sort)) return Response.err(400, "sort is az, za, newest or oldest (or left out: best match first).");
         CatalogSearch.Filter f = new CatalogSearch.Filter(min, formula, unscored.equals("drop"), list(p.get(CatalogKeys.SOURCES)));
-        return Response.ok(CatalogSearch.search(p.getOrDefault(Keys.Q, "").strip(), kinds, list(p.get(Keys.TAGS)), by, limit, f));
+        Map<String, Object> out = CatalogSearch.search(p.getOrDefault(Keys.Q, "").strip(), kinds, list(p.get(Keys.TAGS)), by, limit, f);
+        if (!sort.isEmpty() && out.get(Keys.RESULTS) instanceof List<?> rs) {   // (2026-12-18) the pages' Sort: the matches found, in that order
+            List<Map<String, Object>> sorted = new ArrayList<>(pixelstudios.util.Util.maps(rs));
+            CatalogSearch.sortResults(sorted, sort);
+            out.put(Keys.RESULTS, sorted);
+            out.put(CatalogKeys.SORT, sort);
+        }
+        return Response.ok(out);
     }
 
     private static List<String> list(String s) {

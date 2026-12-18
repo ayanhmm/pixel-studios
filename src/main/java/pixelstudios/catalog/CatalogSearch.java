@@ -229,4 +229,25 @@ public final class CatalogSearch {
     private static Map<String, Object> result(Item it, double score) {
         return Util.obj(Keys.ID, it.id(), Keys.KIND, it.kind(), Keys.TYPE, it.type(), Keys.NAME, it.name(), Keys.SCORE, score);
     }
+
+    /** (2026-12-18) The Library pages' Sort, for the search too ({@code &sort=}): "" keeps the best match first; az, za by
+     *  name; newest, oldest by when it was added (one with no date last). The same choices as the pages' Sort menu. */
+    public static final List<String> SORTS = List.of("", "az", "za", "newest", "oldest");
+    public static void sortResults(List<Map<String, Object>> results, String sort) {
+        if (sort == null || sort.isEmpty()) return;
+        Comparator<Map<String, Object>> byName = Comparator.comparing(r -> Util.str(r, Keys.NAME).toLowerCase(Locale.ROOT));
+        if (sort.equals("az")) results.sort(byName);
+        else if (sort.equals("za")) results.sort(byName.reversed());
+        else {
+            Comparator<Map<String, Object>> when = Comparator.comparing(CatalogSearch::added);
+            if (sort.equals("newest")) when = when.reversed();
+            results.sort(Comparator.comparing((Map<String, Object> r) -> added(r).isEmpty()).thenComparing(when));
+        }
+    }
+
+    private static String added(Map<String, Object> r) {
+        Map<String, Map<String, Object>> list = switch (Util.str(r, Keys.KIND)) { case "images" -> Store.IMAGES; case "audio" -> Store.AUDIO; case "videos" -> Store.VIDEOS; default -> Map.of(); };
+        Map<String, Object> x = list.get(Util.str(r, Keys.ID));
+        return x == null ? "" : Util.str(x, Keys.CREATED);
+    }
 }

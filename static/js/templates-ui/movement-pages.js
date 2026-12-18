@@ -1,6 +1,6 @@
 function renderAspects() {
   const all = S.aspects || [], sk = "asp", tagsOf = (a) => [a.builtin ? "built in" : "yours", ...(a.tags || []), ...(a.positions ? ["positions"] : [])];
-  const tf = tagFilter(sk, all, tagsOf), list = tf.list.filter((a) => matches(sk, [a.id, a.name, a.description, ...tagsOf(a)].join(" ")));
+  const tf = tagFilter(sk, all, tagsOf), list = sortList(sk, tf.list.filter((a) => matches(sk, [a.id, a.name, a.description, ...tagsOf(a)].join(" "))));
   const cur = ASP.draft || all.find((a) => a.id === ASP.sel) || null, ro = false;   // every part can be changed (a built-in one comes back with ↺ As built)
   const posRow = (p) => `<div class="asp-pos"><input class="ap-id" maxlength="16" value="${esc(p.id || "")}" placeholder="open" aria-label="Id" ${ro ? "disabled" : ""}><input class="ap-name" maxlength="30" value="${esc(p.name || "")}" placeholder="Open" aria-label="Name" ${ro ? "disabled" : ""}>${ro ? "<span></span>" : `<button type="button" class="ghost small icon-only ap-del" aria-label="Remove this position" data-tip="Remove this position">✕</button>`}
     <input class="ap-note" maxlength="120" value="${esc(p.note || "")}" placeholder="When it shows, e.g. while a word is spoken" aria-label="When it shows" ${ro ? "disabled" : ""}></div>`;
@@ -9,12 +9,12 @@ function renderAspects() {
     ${tplSubNav("aspects")}
     <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Movable aspects</h2>${help("The parts of a drawing that can move: a head, eyes, a mouth, arms, legs, a tail, wings… Each has an id: in an SVG it's the group id=\"ps-<id>\" (a part with positions has one group per position: ps-mouth-open, ps-mouth-closed). Its tags say what kind of drawing can have it: character, place or thing. The drawing board (Catalog → Images → ＋ Add images → Make an SVG → Draw…) offers a part as a layer only when it's listed here with that kind's tag, so drawings and movements always use the same names. Where it turns from (its pivot) is where a swing or nod turns it. Movements (the tab before this one) move these parts. Places don't move in scenes yet: their parts are kept for later.")}</div>
       <button type="button" class="icon-only asp-new" data-tip="A new movable part" aria-label="New movable part">＋</button></div></div>
-    <div class="tp-layout"><div class="tp-list"><div class="row tp-search"><span class="grow"></span>${searchBox(sk, "Search parts…")}</div>${tf.html}
-      <div class="card-grid tp-grid">${list.map((a) => `<div class="tp-card ${cur?.id === a.id && !ASP.draft ? "on" : ""}" data-asp="${esc(a.id)}" tabindex="0" role="button"><div class="tp-card-body"><b class="tp-name">${esc(a.name)}</b>
-        <code class="muted" style="font-size:11px">ps-${esc(a.id)}${a.positions ? `-{${a.positions.map((p) => esc(p.id)).join(",")}}` : ""}</code>
-        <div class="muted tp-note">${esc(a.description || "")}</div><div class="tag-line">${(a.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>
-        ${a.positions ? `<div class="muted" style="font-size:11px">Positions: ${a.positions.map((p) => esc(p.name)).join(", ")}</div>` : ""}
-        <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${a.builtin ? "" : "ready"}">${a.builtin ? "built in" : "yours"}</span>${a.edited ? `<span class="badge waiting">changed</span>` : ""}</div></div></div>`).join("") || emptyBox()}</div></div>
+    <div class="tp-layout"><div class="tp-list"><div class="row tp-search"><span class="grow"></span>${searchBox(sk, "Search parts…")}${sortSelect(sk, all)}</div>${tf.html}
+      <div class="card-grid tp-grid" data-ct-page="aspects">${list.map((a) => `<div class="tp-card ${cur?.id === a.id && !ASP.draft ? "on" : ""}" data-asp="${esc(a.id)}" tabindex="0" role="button"><div class="tp-card-body"><b class="tp-name">${esc(a.name)}</b>
+        <code class="muted" style="font-size:11px" data-ct="id">ps-${esc(a.id)}${a.positions ? `-{${a.positions.map((p) => esc(p.id)).join(",")}}` : ""}</code>
+        <div class="muted tp-note" data-ct="desc">${esc(a.description || "")}</div><div class="tag-line" data-ct="tags">${(a.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>
+        ${a.positions ? `<div class="muted" style="font-size:11px" data-ct="positions">Positions: ${a.positions.map((p) => esc(p.name)).join(", ")}</div>` : ""}
+        <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${a.builtin ? "" : "ready"}" data-ct="creator">${a.builtin ? "built in" : "yours"}</span>${a.edited ? `<span class="badge waiting">changed</span>` : ""}</div></div></div>`).join("") || emptyBox()}</div></div>
     <div class="tp-play card asp-side">${cur ? `<b>${esc(cur.name || "A new part")}</b>
       <label>Id <span class="muted" style="font-weight:400">its name in drawings (ps-…)</span></label><input class="as-id" maxlength="31" value="${esc(cur.id || "")}" placeholder="e.g. trunk, antenna-l" ${ro || !ASP.draft ? "disabled" : ""}>
       <label>Name</label><input class="as-name" maxlength="40" value="${esc(cur.name || "")}" ${ro ? "disabled" : ""}>
@@ -66,7 +66,7 @@ const readWays = (root) => $$(".way", root).map((w) => ({ tags: $(".way-tags", w
 const MVC = { sel: "", draft: null, on: "", variant: "" };   // on: the picture it plays on; variant: one of its variants ("" = its default)
 function renderMovements() {
   const all = S.movements || [], sk = "mvc", tagsOf = (m) => [m.builtin ? "built in" : "yours", moveType(m) === "3d" ? "3d movement" : "2d movement", ...(m.action ? ["drawn by the studio"] : (m.steps || []).length > 1 ? ["complex"] : []), ...(m.tags || [])];
-  const tf = tagFilter(sk, all, tagsOf), list = tf.list.filter((m) => matches(sk, [m.name, m.description, ...tagsOf(m)].join(" ")));
+  const tf = tagFilter(sk, all, tagsOf), list = sortList(sk, tf.list.filter((m) => matches(sk, [m.name, m.description, ...tagsOf(m)].join(" "))));
   const cur = MVC.draft || all.find((m) => m.id === MVC.sel) || null, curType = moveType(cur);
   const rigged = (S.images || []).filter((x) => pictureType(x) === curType && !x.hidden);
   $("#main").innerHTML = `
@@ -74,11 +74,11 @@ function renderMovements() {
     ${tplSubNav("movements")}
     <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Movements</h2>${help("One shared set of movements for rigged pictures (SVG drawings with named parts: ps-head, ps-arm-l, ps-tail…). The first six are drawn by the studio itself (talking with the words, blinking, nodding, waving, walking in, the idle loops of tails and wings). The rest are made of steps: a named part and a move (swing, nod, bob, pulse, spin, blink, glow, shake); several steps make a complex movement, and one part can do two moves at once. A picture's ✎ Edit → Movements picks from here only. Agents read the descriptions.")}</div>
       <button type="button" class="icon-only mvc-new" data-tip="New movement" aria-label="New movement">＋</button></div></div>
-    <div class="tp-layout"><div class="tp-list"><div class="row tp-search"><span class="grow"></span>${searchBox(sk, "Search movements…")}</div>${tf.html}
-      <div class="card-grid tp-grid">${list.map((m) => `<div class="tp-card ${cur?.id === m.id ? "on" : ""}" data-mvc="${esc(m.id)}" tabindex="0" role="button"><div class="tp-card-body"><b class="tp-name">${esc(m.name)}</b>
-        <div class="muted tp-note">${esc(m.description || "")}</div>${(m.tags || []).length ? `<div class="tag-line">${m.tags.map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>` : ""}
-        <div class="muted" style="font-size:11px">${m.action ? "drawn by the studio" : esc(moveParts(m).join(", "))}</div>
-        <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${m.builtin ? "" : "ready"}">${m.builtin ? "built in" : "yours"}</span><span class="badge">${moveType(m) === "3d" ? "3D" : "2D"}</span>${(m.steps || []).length > 1 ? `<span class="badge">${m.steps.length} steps</span>` : ""}</div></div></div>`).join("") || emptyBox()}</div></div>
+    <div class="tp-layout"><div class="tp-list"><div class="row tp-search"><span class="grow"></span>${searchBox(sk, "Search movements…")}${sortSelect(sk, all)}</div>${tf.html}
+      <div class="card-grid tp-grid" data-ct-page="movements">${list.map((m) => `<div class="tp-card ${cur?.id === m.id ? "on" : ""}" data-mvc="${esc(m.id)}" tabindex="0" role="button"><div class="tp-card-body"><b class="tp-name">${esc(m.name)}</b>
+        <div class="muted tp-note" data-ct="desc">${esc(m.description || "")}</div>${(m.tags || []).length ? `<div class="tag-line" data-ct="tags">${m.tags.map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>` : ""}
+        <div class="muted" style="font-size:11px" data-ct="parts">${m.action ? "drawn by the studio" : esc(moveParts(m).join(", "))}</div>
+        <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${m.builtin ? "" : "ready"}" data-ct="creator">${m.builtin ? "built in" : "yours"}</span><span class="badge" data-ct="type">${moveType(m) === "3d" ? "3D" : "2D"}</span>${(m.steps || []).length ? `<span class="badge" data-ct="steps">${m.steps.length} step${m.steps.length === 1 ? "" : "s"}</span>` : ""}</div></div></div>`).join("") || emptyBox()}</div></div>
     <div class="tp-play card mvc-side" role="region" aria-label="Play area"><div class="row between" style="gap:6px;flex-wrap:wrap"><b>${cur ? esc(cur.name || "A new movement") : "Play area"}</b>
         <span class="row" style="gap:6px"><select class="mvc-on" style="width:auto" aria-label="Played on">${curType === "3d" ? (rigged.length ? "" : `<option value="">No 3D character yet</option>`) : `<option value="">Sample character</option>`}${rigged.map((x) => `<option value="${esc(x.id)}" ${MVC.on === x.id ? "selected" : ""}>${esc(short(x.name, 30))}</option>`).join("")}</select><select class="mvc-var" style="width:auto" aria-label="Variant" hidden></select>${tryWith(cur?.action === "wave" ? "wave" : cur?.action === "walk" ? "walk-in" : "talk")}</span></div>
       <div class="mvc-stage tp-stage"></div>
@@ -155,7 +155,7 @@ const jointRow = (j, three) => `<div class="row pj-row" style="gap:4px;flex-wrap
 const readJoints = (root) => $$(".pj-row", root).map((r) => { const j = { part: $(".pj-part", r).value.trim() }; ["deg", "swing", "twist", "x", "y"].forEach((f) => { const v = $(`.pj-${f}`, r)?.value; if (v !== undefined && v !== "" && Number(v)) j[f] = Number(v); }); return j; }).filter((j) => j.part);
 function renderPoses() {
   const all = S.poses || [], sk = "psc", tagsOf = (q) => [q.builtin ? "built in" : "yours", moveType(q) === "3d" ? "3d pose" : "2d pose", ...(q.tags || [])];
-  const tf = tagFilter(sk, all, tagsOf), list = tf.list.filter((q) => matches(sk, [q.name, q.description, ...tagsOf(q)].join(" ")));
+  const tf = tagFilter(sk, all, tagsOf), list = sortList(sk, tf.list.filter((q) => matches(sk, [q.name, q.description, ...tagsOf(q)].join(" "))));
   const cur = PSC.draft || all.find((q) => q.id === PSC.sel) || null, curType = moveType(cur), three = curType === "3d", ro = !!cur?.builtin && !PSC.draft;
   const rigged = (S.images || []).filter((x) => pictureType(x) === curType && !x.hidden);
   $("#main").innerHTML = `
@@ -163,11 +163,11 @@ function renderPoses() {
     ${tplSubNav("poses")}
     <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Poses</h2>${help("Ready poses for jointed characters: only the angles their arms, legs, head and body are held at, so one pose fits every character with those parts (2D drawings with ps-arm-l, ps-forearm-r…, or 3D characters). Pick one in a picture's ✎ Edit → Movements (🧍 Pose), or for a character in a template or scene. Its movements still play over it; parts a picture hasn't got stay as drawn.")}</div>
       <button type="button" class="icon-only psc-new" data-tip="New pose" aria-label="New pose">＋</button></div></div>
-    <div class="tp-layout"><div class="tp-list"><div class="row tp-search"><span class="grow"></span>${searchBox(sk, "Search poses…")}</div>${tf.html}
-      <div class="card-grid tp-grid">${list.map((q) => `<div class="tp-card ${cur?.id === q.id ? "on" : ""}" data-psc="${esc(q.id)}" tabindex="0" role="button"><div class="tp-card-body"><b class="tp-name">🧍 ${esc(q.name)}</b>
-        <div class="muted tp-note">${esc(q.description || "")}</div>${(q.tags || []).length ? `<div class="tag-line">${q.tags.map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>` : ""}
-        <div class="muted" style="font-size:11px">${esc((q.joints || []).map((j) => j.part).join(", "))}</div>
-        <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${q.builtin ? "" : "ready"}">${q.builtin ? "built in" : "yours"}</span><span class="badge">${moveType(q) === "3d" ? "3D" : "2D"}</span></div></div></div>`).join("") || `<div class="muted">No pose matches.</div>`}</div></div>
+    <div class="tp-layout"><div class="tp-list"><div class="row tp-search"><span class="grow"></span>${searchBox(sk, "Search poses…")}${sortSelect(sk, all)}</div>${tf.html}
+      <div class="card-grid tp-grid" data-ct-page="poses">${list.map((q) => `<div class="tp-card ${cur?.id === q.id ? "on" : ""}" data-psc="${esc(q.id)}" tabindex="0" role="button"><div class="tp-card-body"><b class="tp-name">🧍 ${esc(q.name)}</b>
+        <div class="muted tp-note" data-ct="desc">${esc(q.description || "")}</div>${(q.tags || []).length ? `<div class="tag-line" data-ct="tags">${q.tags.map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>` : ""}
+        <div class="muted" style="font-size:11px" data-ct="parts">${esc((q.joints || []).map((j) => j.part).join(", "))}</div>
+        <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${q.builtin ? "" : "ready"}" data-ct="creator">${q.builtin ? "built in" : "yours"}</span><span class="badge" data-ct="type">${moveType(q) === "3d" ? "3D" : "2D"}</span></div></div></div>`).join("") || `<div class="muted">No pose matches.</div>`}</div></div>
     <div class="tp-play card psc-side" role="region" aria-label="Play area"><div class="row between" style="gap:6px;flex-wrap:wrap"><b>${cur ? esc(cur.name || "A new pose") : "Play area"}</b>
         <span class="row" style="gap:6px"><select class="psc-on" style="width:auto" aria-label="Shown on">${three ? (rigged.length ? "" : `<option value="">No 3D character yet</option>`) : `<option value="">Sample character</option>`}${rigged.map((x) => `<option value="${esc(x.id)}" ${PSC.on === x.id ? "selected" : ""}>${esc(short(x.name, 30))}</option>`).join("")}</select></span></div>
       <div class="psc-stage tp-stage"></div>

@@ -1,7 +1,19 @@
 // moving it, its idea and note, its scene settings and template, renaming it, building it here
 function wireClipEdits(k, order, reorder) {
   const { r, c, i, base, el } = k;
-  const move = (d) => { const o = [...order]; [o[i], o[i + d]] = [o[i + d], o[i]]; reorder(o, `Moved ${clipLabel(c, i)} of “${short(r.title)}” ${d < 0 ? "earlier" : "later"}`); };
+  // (2026-12-18) The order as it is now (not as the page was drawn), one move at a time: both buttons wait until the
+  // page has redrawn with the new order, so a quick second press moves the same clip again instead of swapping it back.
+  const move = (d) => {
+    const now = (reelFull(r.id, false) || r).clips.map((x) => x.id), at = now.indexOf(c.id);
+    if (at < 0 || at + d < 0 || at + d >= now.length) return;
+    $$(".c-up, .c-down", el).forEach((b) => { b.disabled = true; });
+    const o = [...now]; [o[at], o[at + d]] = [o[at + d], o[at]];
+    RE.sel = c.id;   // the moved clip stays chosen
+    const full = reelFull(r.id, false), prev = full?.clips;   // shown in the new order at once; put back if the studio says no
+    if (full) full.clips = o.map((id) => prev.find((x) => x.id === id));
+    reorder(o, `Moved ${clipLabel(c, at)} of “${short(r.title)}” ${d < 0 ? "earlier" : "later"}`, now)
+      .then((ok) => { if (!ok && full) { full.clips = prev; render(); } });
+  };
   $(".c-up", el) && ($(".c-up", el).onclick = () => move(-1));
   $(".c-down", el) && ($(".c-down", el).onclick = () => move(1));
   $(".c-prompt", el) && ($(".c-prompt", el).onchange = (e) => editStep(`Changed clip ${i + 1}'s ${r.kind === "clipping" ? "moment" : "idea"} in “${short(r.title)}”`, base, { prompt: e.target.value }, { prompt: c.prompt || "" }).catch(() => {}));

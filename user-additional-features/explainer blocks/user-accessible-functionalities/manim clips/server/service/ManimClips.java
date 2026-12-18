@@ -27,7 +27,7 @@ import java.util.concurrent.locks.ReentrantLock;
  */
 public final class ManimClips {
     public static final String ID = "explainer-manim-clips";
-    public static final long MOST_SECONDS = 300;
+    public static final long MOST_SECONDS = 300, STATUS_SECONDS = 180;
     static final ReentrantLock MAKING = new ReentrantLock();
     static volatile Map<String, Object> status;
     static volatile long statusAt;
@@ -50,10 +50,14 @@ public final class ManimClips {
         if (!Files.isRegularFile(python()))
             s = Util.obj("ready", false, "latex", false, "why", "Manim isn't set up on this Mac yet: the guide's Manim clips steps make user-data/explainer-blocks/manim/.venv.");
         else {
-            Out o = run(List.of(python().toString(), "-I", host().toString(), "--status"), 60);
+            // (2026-12-18) Manim's first start on a Mac builds its caches and can take minutes: wait up to 3 (it was 1, and then
+            // every clip was refused as "didn't answer"); a slow start is said as one
+            Out o = run(List.of(python().toString(), "-I", host().toString(), "--status"), STATUS_SECONDS);
             Map<String, Object> a = o.json();
-            if (a == null) s = Util.obj("ready", false, "latex", false, "why", "Manim's Python didn't answer" + (o.err.isBlank() ? "." : ": " + Util.head(o.err.strip(), 200)));
-            else if (!Boolean.TRUE.equals(a.get("manim"))) s = Util.obj("ready", false, "latex", Boolean.TRUE.equals(a.get("latex")), "why", "Manim isn't installed in user-data/explainer-blocks/manim/.venv: see the guide's Manim clips steps.");
+            if (a == null && o.timedOut) s = Util.obj("ready", false, "latex", false, "why", "Manim took more than " + STATUS_SECONDS / 60 + " minutes to start (its first start builds its caches): try again in a minute.");
+            else if (a == null) s = Util.obj("ready", false, "latex", false, "why", "Manim's Python didn't answer" + (o.err.isBlank() ? "." : ": " + Util.head(lastLines(o.err, 3), 300)));
+            else if (!Boolean.TRUE.equals(a.get("manim"))) s = Util.obj("ready", false, "latex", Boolean.TRUE.equals(a.get("latex")), "why", Util.str(a, "why").isBlank() ? "Manim isn't installed in user-data/explainer-blocks/manim/.venv: see the guide's Manim clips steps."
+                    : "Manim couldn't start in user-data/explainer-blocks/manim/.venv (" + Util.head(Util.str(a, "why"), 200) + "): see the guide's Manim clips steps.");   // (2026-12-18) what Python said, e.g. a missing Cairo or Pango
             else s = Util.obj("ready", true, "latex", Boolean.TRUE.equals(a.get("latex")), "version", Util.str(a, "version"));
         }
         status = s; statusAt = System.currentTimeMillis();

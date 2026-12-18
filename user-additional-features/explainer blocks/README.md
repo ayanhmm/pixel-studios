@@ -16,3 +16,5 @@ Templates → Explainer blocks. The user guide is `docs/guide/14-add-ons.md`.
 Opt-in: a scene without blocks is drawn exactly as without the add-on. Without the add-on the scene's button and the
 Catalog tab stay and open the contact-admin box. Map outlines and Manim are set up by the owner in user-data (the
 studio downloads nothing).
+
+(2026-12-18) A block may give `sampleNow()` instead of a fixed `sample` (the Catalog tab's `xbSample`), for a sample that comes from the studio.

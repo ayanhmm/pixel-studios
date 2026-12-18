@@ -173,6 +173,7 @@ function renderTopbar() {
   if (typeof flattenCards === "function") flattenCards();
   if (typeof filtersMenu === "function") filtersMenu();   // …and all the page's filters gather in one Filters button beside the search (ui/filters-menu.js)
   if (typeof sortMenu === "function") sortMenu();   // …and every order menu becomes a Sort button beside it
+  if (typeof contentsMenu === "function") contentsMenu();   // …and a Contents button picks what the cards show (ui/card-contents.js)
   if (typeof createButtons === "function") createButtons();   // …and a page's one add button is called Create
   if (typeof urlStateSync === "function") urlStateSync();   // …and what it shows goes into the address (ui/url-state.js)
   const reel = !t && !ht && view.reelId && typeof reelOf === "function" ? reelOf(view.reelId) : null;   // a video's own page has no heading to move: its project and title name it
