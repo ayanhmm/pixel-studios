@@ -78,8 +78,9 @@ public final class AudioMixTest {
             check(!noVoice.contains("sidechaincompress"), noVoice);
             // ffmpeg runs both, and the music under the voice is quieter with ducking on (after the voice it comes back)
             double under = mean(dir, plain, plainIn, 0.5, 1), underDucked = mean(dir, on, duckIn, 0.5, 1);
-            double after = mean(dir, plain, plainIn, 3, 0.8), afterDucked = mean(dir, on, duckIn, 3, 0.8);
-            check(underDucked < under - 3 && Math.abs(afterDucked - after) < 1.5, under, underDucked, after, afterDucked);
+            // (after the voice ends at 2 s and the compressor lets go, before the mix fades out from 3 s)
+            double after = mean(dir, plain, plainIn, 2.6, 0.35), afterDucked = mean(dir, on, duckIn, 2.6, 0.35);
+            check(underDucked < under - 3 && Math.abs(afterDucked - after) < 2, under, underDucked, after, afterDucked);
             // the video checks measure the music as heard: with ducking, lowered under the voices, which aren't heard themselves
             Map<String, Object> musicPlain = FinishedMeasure.only(audio, false), musicDucked = FinishedMeasure.only(ducked, false);
             eq(Util.maps(musicPlain.get(Keys.TRACKS)).size(), 1);

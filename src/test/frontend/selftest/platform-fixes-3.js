@@ -81,12 +81,13 @@ export default async function (check) {
       m.close();
       for (let i = 0; i < 20 && m.parentElement !== document.body; i++) await wait(50);   // its "close" event puts it back
       const pane2 = $("#ws-pane") || pane;
+      const why = { parent: m.parentElement?.id || m.parentElement?.tagName, cls: m.className, open: m.open, hidden: pane2.hidden, busy: $("#main").classList.contains("ws-busy") };
       const gone = m.parentElement === document.body && !m.classList.contains("ws-inline") && pane2.hidden && !$("#main").classList.contains("ws-busy");
       WS.fromPage = false;   // from the top bar (Site Settings…) or the command palette: still a pop-up
       modal("<h2>Selftest pop-up</h2>", null, { nodirty: true }); await wait(50);
       const popup = m.open && m.parentElement === document.body && !m.classList.contains("ws-inline");
       m.close(); await wait(50);
-      return (inPage && gone && popup) || JSON.stringify({ inPage, gone, popup });
+      return (inPage && gone && popup) || JSON.stringify({ inPage, gone, popup, why });
     } finally { back(); if ($("#modal").open) $("#modal").close(); go("home"); await wait(200); }
   });
 }

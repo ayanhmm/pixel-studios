@@ -106,6 +106,8 @@ function workshopSections() {
   wsKeep();
 }
 wsDialog()?.addEventListener("close", wsClosed);
+// and as soon as it closes (its "open" goes), not only when the "close" event comes, which can come later
+if (wsDialog()) new MutationObserver(() => { if (!wsDialog().open) wsClosed(); }).observe(wsDialog(), { attributes: true, attributeFilter: ["open"] });
 // Esc closes a window in the page as it closes a pop-up (a dialog opened with show() gets no "cancel" from the browser)
 wsDialog()?.addEventListener("keydown", (e) => { const m = wsDialog(); if (e.key === "Escape" && m.open && m.classList.contains("ws-inline")) { e.preventDefault(); closeModal(); } });
 AFTER_RENDER.add(workshopSections);
