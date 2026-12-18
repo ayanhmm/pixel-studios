@@ -13,8 +13,7 @@
         <span class="badge ${PLAN_BADGE[p.plan] || ""}">${esc(p.plan)}</span>
         <span class="st-used ${p.plan === "local" || p.has_key ? "" : "err"}">${p.plan === "local" ? "on this Mac" : p.has_key ? "key saved" : "no key yet"} · ${n} model${n === 1 ? "" : "s"}</span>
         <span class="st-used ${p.last_test ? (p.last_test.ok ? "" : "err") : "muted"}">${p.last_test ? (p.last_test.ok ? `✓ answered in ${p.last_test.ms} ms` : "✕ test failed") : "not tested yet"}${req ? ` · ${req} today` : ""}</span></button>`; };
-    $("#main").innerHTML = `<div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>AI agents</h2>${help("The AI models Auto-pilot talks to. Add a provider, paste its key (it stays on this Mac, in the add-on's user-data, and is never shown again), pick its models and press Test. Then, on the Auto-pilot page, Jobs says which model does what. Free providers have daily limits; when one runs out Auto-pilot switches to the next.")}</div>
-        <span class="row" style="gap:8px"><a class="ghost small btn-link" href="/autopilot">Open Auto-pilot</a></span></div>
+    $("#main").innerHTML = `<div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>AI agents</h2>${help("The AI models Auto-pilot talks to. Add a provider, paste its key (it stays on this Mac, in the add-on's user-data, and is never shown again), pick its models and press Test. Then, on the Auto-pilot page, Jobs says which model does what. Free providers have daily limits; when one runs out Auto-pilot switches to the next.")}</div></div>
       <div class="muted">Providers for Auto-pilot: free ones (with daily limits), paid ones (you pay the provider), and models running on this Mac.</div></div>
       <div class="side-title">Your providers</div>
       ${mine.length ? `<div class="site-grid">${mine.map(card).join("")}</div>` : `<div class="muted" style="font-size:12px;margin:6px 0 14px">None yet: add one below.</div>`}
