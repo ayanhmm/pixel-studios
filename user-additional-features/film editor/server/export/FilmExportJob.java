@@ -60,7 +60,15 @@ public final class FilmExportJob {
     public static String f3(double v) { return String.format(Locale.ROOT, "%.3f", v); }
 
     /** The whole ffmpeg command for an edit list (video tracks drawn bottom first, every sound mixed in). */
-    public static RenderJob job(Map<String, Object> doc, Map<String, PieceSource> srcs, Path dst) {
+    public static RenderJob job(Map<String, Object> doc, Map<String, PieceSource> srcs, Path dst) { return job(doc, srcs, dst, null); }
+
+    /** What an equaliser's filters may hold (as the core's audio mix and AddOns.Equaliser promise). */
+    private static final String EQ_TEXT = "[a-z0-9=:.,_|-]{1,2000}";
+
+    /** …with the video's equaliser on the whole sound, before the levelling (2026-12-18: the video's own setting, as Compile
+     *  puts it on; null or "" for none). */
+    public static RenderJob job(Map<String, Object> doc, Map<String, PieceSource> srcs, Path dst, String equaliser) {
+        String eq = equaliser != null && equaliser.matches(EQ_TEXT) ? equaliser + "," : "";
         int w = (int) Util.num(doc, Keys.W) / 2 * 2, h = (int) Util.num(doc, Keys.H) / 2 * 2;
         Map<String, Map<String, Object>> tracks = new LinkedHashMap<>();
         for (Map<String, Object> t : Util.maps(doc.get(Keys.TRACKS))) tracks.put(Util.str(t, Keys.ID), t);
@@ -149,7 +157,7 @@ public final class FilmExportJob {
         }
         String level = "normal".equals(Util.str(doc, Keys.LOUDNESS)) ? "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100," : "";
         double ef = Math.min(doc.get(FilmEditorKeys.END_FADE) == null ? 1 : Util.num(doc, FilmEditorKeys.END_FADE), total / 2);
-        f.append(main).append(level).append("alimiter=limit=0.891:level=false").append(ef > 0 ? ",afade=t=out:st=" + f3(total - ef) + ":d=" + f3(ef) : "").append("[aout]");
+        f.append(main).append(eq).append(level).append("alimiter=limit=0.891:level=false").append(ef > 0 ? ",afade=t=out:st=" + f3(total - ef) + ":d=" + f3(ef) : "").append("[aout]");
         cmd.addAll(List.of("-filter_complex", f.toString(), "-map", "[v]", "-map", "[aout]", "-t", f3(total), "-r", "30"));
         cmd.addAll(Media.encode());
         cmd.addAll(List.of("-progress", "pipe:1", "-nostats", dst.toString()));

@@ -1,5 +1,10 @@
 # Status
 
+## 2026-12-18: platform wide bug fixes 3 (branch fix/platform-wide-bug-fixes-3)
+- The owner's 9 points: Prompts → Global instructions and Creation styles have one Create button (tabs Write your own / From samples in one window); auto-ducking on/off (setting `auto_ducking`, through the equaliser hook); a ⌘K command palette (`js/ui/command-palette.js`); a project's page tabs pinned under the top bar, Export and Edit in its Description tab; the video page's second header gone (Import, Export and Templates editor in the right panel before Move earlier / later; Compile and Warnings in the Timeline's header), its section tabs pinned under the top bar and the timeline in its own Timeline tab; Workshop pages show their windows in a section of the page, with the top buttons as pinned section tabs (`js/ui/workshop-sections.js`); the film editor's post production export keeps the video's equaliser.
+- Backward compatible: `auto_ducking` defaults to off (old videos and projects sound as before); no stored file changes shape; `FilmExportJob.job(doc, srcs, dst)` still works (no equaliser); every add-on still calls `modal()` as before.
+- Not checked here: how the pages look and a real build on the Mac (sound of ducking, the drawing board and voice studio inside the page); GitHub runs the tests.
+
 ## 2026-12-18: platform wide bug fixes 2 (branch fix/platform-wide-bug-fixes-2; closes issue #23)
 - The owner's 16 points: picture warnings (also in the clips editor), Move earlier/later, Manim clips, the Filters pop-up (layout with "?", glow, Remove all filters), "N results", a Contents menu for cards, Sort on every page with Filters (also on the server), pinned tab rows, Captions and Watermarks fixes, /projects and /dashboards layout, Create and New folder placement.
 - Backward compatible: new page settings (`cardFields`, `ls-sort:<page>`) start empty; `warnings` is an output-only field; `/catalog/search` and every old address still work; old watermarks and captions unchanged.

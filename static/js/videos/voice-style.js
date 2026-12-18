@@ -5,13 +5,14 @@
 // video_checks (2026-12-14): the compiled video checked after each Compile (sound, picture, words), shown in ⚠ Warnings
 // equaliser (2026-12-18): the finished sound through one of the voice studio add-on's equalisers (off, or its id). The
 // equaliser itself is the add-on's; without it the row stays and opens the contact-admin box (needAddOn)
-const SS_KEYS = ["language", "voice", "subtitles", "template", "music_mood", "maker", "camera", "voice_style", "voice_model", "voice_volume", "loudness", "video_checks", "equaliser"];
-const SS_DEFAULTS = { language: "", voice: "", subtitles: null, template: "", music_mood: "", maker: "site", camera: "", voice_style: "plain", voice_model: "", voice_volume: 100, loudness: "off", video_checks: "off", equaliser: "off" };
+// auto_ducking (2026-12-18): the music drops under the voice by itself in the sound mix (off or on), through the same add-on
+const SS_KEYS = ["language", "voice", "subtitles", "template", "music_mood", "maker", "camera", "voice_style", "voice_model", "voice_volume", "loudness", "video_checks", "equaliser", "auto_ducking"];
+const SS_DEFAULTS = { language: "", voice: "", subtitles: null, template: "", music_mood: "", maker: "site", camera: "", voice_style: "plain", voice_model: "", voice_volume: 100, loudness: "off", video_checks: "off", equaliser: "off", auto_ducking: "off" };
 const RO = () => S.render_options || {};
 const langName = (v) => (RO().languages || []).find(([k]) => k === v)?.[1] || v || "";
 const makerName = (v) => v === "site" ? "on the project's site" : v === "render" ? "from a template" : v === "custom" ? "custom (Claude)" : String(v || "").startsWith("site:") ? `on ${siteOf(v.slice(5))?.name || v.slice(5)}` : v || "";
 const eqShow = (v) => !v || v === "off" ? "off" : ADDONS["voice-studio"]?.eqName?.(v) || v;
-const ssShow = (k, v) => k === "equaliser" ? eqShow(v) : k === "video_checks" ? (v === "on" ? "checked after each Compile" : "not checked") : k === "voice_volume" ? `${v ?? 100} %` : k === "loudness" ? (v === "normal" ? "levelled" : "as mixed") : k === "voice_style" ? (v === "expressive" ? "expressive" : "plain") : k === "voice_model" ? (S.local_models || []).find((x) => x.id === v)?.name || "the first voice model" : k === "template" ? tplOf(v)?.name || "none" : k === "language" ? langName(v) || "none" : k === "subtitles" ? (v === false ? "off" : v === true ? "on" : "none") : k === "maker" ? makerName(v) : v || "none";
+const ssShow = (k, v) => k === "auto_ducking" ? (v === "on" ? "on" : "off") : k === "equaliser" ? eqShow(v) : k === "video_checks" ? (v === "on" ? "checked after each Compile" : "not checked") : k === "voice_volume" ? `${v ?? 100} %` : k === "loudness" ? (v === "normal" ? "levelled" : "as mixed") : k === "voice_style" ? (v === "expressive" ? "expressive" : "plain") : k === "voice_model" ? (S.local_models || []).find((x) => x.id === v)?.name || "the first voice model" : k === "template" ? tplOf(v)?.name || "none" : k === "language" ? langName(v) || "none" : k === "subtitles" ? (v === false ? "off" : v === true ? "on" : "none") : k === "maker" ? makerName(v) : v || "none";
 const projectSS = (p) => Object.fromEntries(SS_KEYS.map((k) => [k, p?.[k] ?? SS_DEFAULTS[k]]));
 // A template picker: the given ones first (a project's), then the rest, built in and yours. attr = its data attribute.
 // onlyPreferred: just the given ones (a scene: its project's and video's templates), plus the one it has if that's another.
@@ -157,6 +158,10 @@ function styleFields(own = {}, above = SS_DEFAULTS, aboveName = "the project", p
   rows.equaliser = vsx?.eqOptions
     ? `<label>Equaliser ${eqHelp}</label><select data-ss="equaliser"><option value="" ${own.equaliser ? "" : "selected"}>${aboveName === null ? "Off (default)" : esc(same("equaliser"))}</option>${vsx.eqOptions(own.equaliser ?? null)}</select>`
     : `<label>Equaliser ${eqHelp}</label><span class="row" style="gap:6px"><input type="hidden" data-ss="equaliser" value="${esc(own.equaliser ?? "")}"><button type="button" class="ghost small ss-eq-need">🎚 ${own.equaliser && own.equaliser !== "off" ? esc(own.equaliser) : "Choose an equaliser"}</button><span class="muted" style="font-size:12px">${own.equaliser && own.equaliser !== "off" ? "kept, not applied: " : ""}the voice studio add-on</span></span>`;
+  const duckHelp = help("Auto-ducking: while a voice speaks, the music (music tracks and background music) drops under it by itself, and comes back up in the pauses. Sound effects and the clips' own sound stay as they are. Done in the sound mix of each Compile, by the voice studio add-on.");
+  rows.auto_ducking = vsx
+    ? `<label>Auto-ducking ${duckHelp}</label><select data-ss="auto_ducking"><option value="">${aboveName === null ? "Off (default)" : esc(same("auto_ducking"))}</option><option value="off" ${own.auto_ducking === "off" ? "selected" : ""}>Off: the music stays as mixed</option><option value="on" ${own.auto_ducking === "on" ? "selected" : ""}>On: the music drops under the voice</option></select>`
+    : `<label>Auto-ducking ${duckHelp}</label><span class="row" style="gap:6px"><input type="hidden" data-ss="auto_ducking" value="${esc(own.auto_ducking ?? "")}"><button type="button" class="ghost small ss-eq-need">🔉 ${own.auto_ducking === "on" ? "On" : "Turn on auto-ducking"}</button><span class="muted" style="font-size:12px">${own.auto_ducking === "on" ? "kept, not applied: " : ""}the voice studio add-on</span></span>`;
   if (grouped) return rows;   // the caller puts them in its own sections (a video's Setup tab)
   return `<div class="ss-grid">${SS_KEYS.map((k) => rows[k]).join("")}</div>`;
 }

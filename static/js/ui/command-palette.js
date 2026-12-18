@@ -1,0 +1,90 @@
+// ------------------------------------------------------------ Command palette: one shortcut to any page or action (2026-12-18, owner)
+// The menus have grown a lot, so ⌘K (Ctrl+K elsewhere; changeable in Site Settings → Shortcuts) opens a box: type a few letters of a
+// page, a project, a video or an action, then ↑ ↓ and Enter (or a click). It lists what the left rail, its menus and the shortcuts
+// already offer, read fresh each time it opens, so a new page or add-on shows up here by itself. A Workshop add-on that isn't
+// installed stays in the list and opens the contact-admin message, as everywhere else (no disappearing features).
+// It is its own <dialog id="cmdk">, never the shared #modal, so it can open over nothing and never closes a pop-up you were in.
+const CMDK = { all: [], shown: [], at: 0 };
+function cmdkItems() {
+  const out = [], page = (group, label, href, ic = "") => out.push({ group, label, href, ic });
+  page("Pages", "Home", addr("home"), "logo");
+  page("Pages", "Videos: everything you made", addr("all"), "line:videos");
+  page("Pages", "Being built now", addr("compiling"), "line:compiling");
+  page("Pages", "Projects", addr("projects"), "line:projects");
+  page("Pages", "Dashboards", addr("dashboards"), "line:dashboards");
+  Object.entries(typeof ADDON_PAGES === "object" ? ADDON_PAGES : {}).forEach(([id, x]) => page("Pages", x.label, addr(id), "line:robot"));
+  const groups = { concepts: "Concepts", instructions: "Prompts", branding: "Branding", catalog: "Catalog", library: "Library" };
+  for (const [k, g] of Object.entries(groups)) {
+    try { RAIL_GROUPS[k]().filter((x) => !x.none).forEach((x) => page(g, x.label, x.href, x.ic)); } catch { /* a group that can't list now */ }
+  }
+  (typeof CONN_GROUPS !== "undefined" ? CONN_GROUPS : []).forEach(([, gl, , subs]) => subs.forEach(([p, , l]) => page("Connections · " + gl, l, addr(p), "line:chip")));
+  TOOL_ADDONS.forEach(([id, ic]) => {
+    const name = (ADDON_INFO[id] || {}).name || id;
+    if (installed(id) && ADDONS[id]?.page) page("Workshop", name, addr("addon", id), "line:" + ic);
+    else if (ADDON_INFO[id]) out.push({ group: "Workshop", label: name, note: "not installed", run: () => needAddOn(id), ic: "line:" + ic });
+  });
+  (S.projects || []).forEach((p) => page("Projects", p.name || "Untitled project", `/${encodeURIComponent(p.id)}`, "line:projects"));
+  (S.reels || []).forEach((r) => {
+    const p = projectOf(r.project);
+    if (p) page("Videos", `${r.title || "Untitled video"}`, `/${encodeURIComponent(p.id)}/${encodeURIComponent(r.id)}`, "line:clip");
+    if (p) out[out.length - 1].note = p.name || "";
+  });
+  const act = (label, run, note = "") => out.push({ group: "Actions", label, run, note, ic: "line:settings" });
+  const create = $(".cr-btn");
+  if (create && !create.disabled) act("Create on this page", () => create.click());
+  act("Site Settings", () => siteSettings());
+  act("Recently deleted", () => binDialog());
+  act("Export & import", () => backupDialog());
+  act("How to use the studio", () => go("help"));
+  KEYMAP.defs.filter((d) => d.id !== "palette" && (!d.available || d.available())).forEach((d) => act(d.label, () => d.run(new KeyboardEvent("keydown")), keysShow(d)));
+  return out;
+}
+const cmdkScore = (x, words) => {
+  const hay = `${x.label} ${x.group} ${x.note || ""}`.toLowerCase(), name = x.label.toLowerCase();
+  if (!words.every((w) => hay.includes(w))) return -1;
+  return (name.startsWith(words[0] || "") ? 0 : 2) + (name.includes(words.join(" ")) ? 0 : 1);
+};
+function cmdkList() {
+  const box = $("#cmdk"), q = $(".cmdk-q", box).value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
+  CMDK.shown = (words.length ? CMDK.all.map((x, n) => [x, cmdkScore(x, words), n]).filter(([, s]) => s >= 0).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x) : CMDK.all).slice(0, 60);
+  CMDK.at = Math.min(CMDK.at, Math.max(0, CMDK.shown.length - 1));
+  let last = "";
+  $(".cmdk-list", box).innerHTML = CMDK.shown.length ? CMDK.shown.map((x, n) => {
+    const head = x.group !== last ? `<li class="cmdk-g muted" role="presentation">${esc(x.group)}</li>` : ""; last = x.group;
+    const ic = x.ic?.startsWith("line:") ? lineIcon(x.ic.slice(5), 18) : x.ic ? appIcon(x.ic, 18) : "";
+    return `${head}<li role="option" id="cmdk-${n}" class="cmdk-i ${n === CMDK.at ? "on" : ""}" aria-selected="${n === CMDK.at}" data-n="${n}">${ic}<span class="cmdk-l">${esc(x.label)}</span><span class="cmdk-n muted">${esc(x.note || "")}</span></li>`;
+  }).join("") : `<li class="cmdk-none muted" role="presentation">Nothing called that. Try fewer letters.</li>`;
+  $(".cmdk-q", box).setAttribute("aria-activedescendant", CMDK.shown.length ? `cmdk-${CMDK.at}` : "");
+  $(`#cmdk-${CMDK.at}`)?.scrollIntoView({ block: "nearest" });
+}
+function cmdkPick(n) {
+  const x = CMDK.shown[n]; if (!x) return;
+  $("#cmdk").close();
+  if (x.run) x.run();
+  else { const [, a = "", ...rest] = x.href.split("/"); go(decodeURIComponent(a), rest.map(decodeURIComponent).join("/")); }
+}
+function openCommandPalette() {
+  let box = $("#cmdk");
+  if (!box) {
+    document.body.insertAdjacentHTML("beforeend", `<dialog id="cmdk" class="cmdk" aria-label="Go to a page or do an action">
+      <input class="cmdk-q" type="search" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list" placeholder="Go to a page, project, video or action…" autocomplete="off" spellcheck="false">
+      <ul class="cmdk-list" id="cmdk-list" role="listbox" aria-label="Matches"></ul>
+      <p class="cmdk-foot muted">↑ ↓ to move · Enter to open · Esc to close</p></dialog>`);
+    box = $("#cmdk");
+    const q = $(".cmdk-q", box);
+    q.oninput = () => { CMDK.at = 0; cmdkList(); };
+    q.onkeydown = (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); CMDK.at = (CMDK.at + (e.key === "ArrowDown" ? 1 : -1) + CMDK.shown.length) % Math.max(1, CMDK.shown.length); cmdkList(); }
+      if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); cmdkPick(CMDK.at); }
+    };
+    $(".cmdk-list", box).onclick = (e) => { const li = e.target.closest(".cmdk-i"); if (li) cmdkPick(+li.dataset.n); };
+    box.onclick = (e) => { if (e.target === box) box.close(); };   // a click outside the box closes it
+  }
+  if (box.open) { box.close(); return; }
+  CMDK.all = cmdkItems(); CMDK.at = 0;
+  $(".cmdk-q", box).value = "";
+  cmdkList();
+  box.showModal();
+  $(".cmdk-q", box).focus();
+}
+defineShortcut({ id: "palette", area: "Everywhere", label: "Go to any page or action (command palette)", keys: ["mod+k"], typing: true, run: () => openCommandPalette() });

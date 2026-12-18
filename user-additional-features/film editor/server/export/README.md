@@ -4,7 +4,7 @@ Turns an edit list into one ffmpeg command and runs it.
 
 ## Classes
 
-- `FilmExportJob`: what an export has to render: each piece's file, and the whole command.
+- `FilmExportJob`: what an export has to render: each piece's file, and the whole command; a video's post production also puts the video's own equaliser on the final sound, before the levelling (2026-12-18, through the studio's `AudioMix.equaliserFilters`, so it needs no other add-on).
 - `FilmPlacement`: where a placed piece sits on the frame, its shape, and each track's sound.
 - `FilmRender`: runs ffmpeg and reports its progress.
 

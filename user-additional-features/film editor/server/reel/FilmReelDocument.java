@@ -114,8 +114,10 @@ public final class FilmReelDocument {
         // used twice is shown twice), with the pieces after a scene's own voice; the sound effects and music as Compile mixes them
         Map<String, Object> sound = AudioMix.withBackground(AudioMix.withSfx(AudioMix.audioFor(project, reel), ready, parts), reel);
         double clipVol = sound == null || sound.get(Keys.CLIP_VOLUME) == null ? 100 : Util.num(sound, Keys.CLIP_VOLUME);
+        Map<String, Object> music = FilmTracks.track("a3", "audio", "Music");
+        if ("on".equals(Util.str(eff, Keys.AUTO_DUCKING))) music.put(FilmEditorKeys.DUCK, true);   // (2026-12-18) the video's auto-ducking: Music ducked, as Compile does
         List<Object> tracks = new ArrayList<>(List.of(FilmTracks.track("v2", "video", "Overlay"), FilmTracks.track("v1", "video", "Video"),
-                FilmTracks.track("a1", "audio", "Voices"), FilmTracks.track("a2", "audio", "Sound effects"), FilmTracks.track("a3", "audio", "Music")));
+                FilmTracks.track("a1", "audio", "Voices"), FilmTracks.track("a2", "audio", "Sound effects"), music));
         List<Object> items = new ArrayList<>();
         double at = 0;
         Map<String, Double> starts = new HashMap<>();

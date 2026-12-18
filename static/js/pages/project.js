@@ -3,21 +3,21 @@ function renderProject(p) {
   if (PJ_TAB === "images" && isClipping(p)) PJ_TAB = "videos";
   const site = siteOf(p.site);
   const fmt = p.format === "landscape" ? "landscape" : "vertical";
+  // (2026-12-18, owner) the project's tabs are the page's first row, pinned under the top bar like the Connections pages' (one
+  // menu, not a heading card above a row of tabs); its name goes up into the top bar, and its picture, topic, Export and
+  // Edit project are in the Description tab. ＋ New video stays (it becomes the page's Create button, beside the search).
   $("#main").innerHTML = `
-    <div class="card proj-head">
-      <div class="row between">
+    ${tabBar([["videos", `Videos <span class="muted">${reels.length}</span>`], ["about", "Description"], ["defaults", "Default settings"], ["crop", "Branding"], ...(isClipping(p) ? [] : [["images", "Components"]]),
+      ["instructions", `User instructions <span class="muted">${(S.instructions || []).filter((x) => x.project === p.id).length}</span>`]], PJ_TAB, { attr: "pj-tab", cls: "pj-tabs sub-nav", label: "The project" })}
+    <div class="proj-head pj-title"><div class="row" style="gap:8px"><h2>${esc(p.name)}</h2>
+      <button class="icon-only" id="new-video" data-tip="New video" aria-label="New video">＋</button></div></div>
+    <div class="card nofold pj-pane" id="proj-about" data-pj="about" ${PJ_TAB === "about" ? "" : "hidden"}>
+      <div class="row between pj-about-head">
         <div class="row" style="gap:14px"><span id="proj-avatar" style="cursor:pointer" title="Change the project's picture">${avatar(p, 52)}</span>
-          <div><h2>${esc(p.name)}</h2><div class="muted">${esc(p.topic)}</div></div></div>
-        <div class="row"><button class="icon-only" id="new-video" data-tip="New video" aria-label="New video">＋</button>
-          <button class="ghost small" id="export-project" data-tip="Export as one file: this project with its videos, pictures, voices and settings, to back up or move to another Mac (bring it back with ⚙ ▾ → Export &amp; import → Import). Sign-ins never go in.">⬇ Export as one file</button>
+          <div><b class="pj-name">${esc(p.name)}</b><div class="muted">${esc(p.topic)}</div></div></div>
+        <div class="row"><button class="ghost small" id="export-project" data-tip="Export as one file: this project with its videos, pictures, voices and settings, to back up or move to another Mac (bring it back with ⚙ ▾ → Export &amp; import → Import). Sign-ins never go in.">⬇ Export as one file</button>
           <button class="ghost small" id="edit-project">Edit project</button></div>
       </div>
-
-      </div>
-    </div>
-    ${tabBar([["videos", `Videos <span class="muted">${reels.length}</span>`], ["about", "Description"], ["defaults", "Default settings"], ["crop", "Branding"], ...(isClipping(p) ? [] : [["images", "Components"]]),
-      ["instructions", `User instructions <span class="muted">${(S.instructions || []).filter((x) => x.project === p.id).length}</span>`]], PJ_TAB, { attr: "pj-tab", cls: "pj-tabs", label: "The project" })}
-    <div class="card nofold pj-pane" id="proj-about" data-pj="about" ${PJ_TAB === "about" ? "" : "hidden"}>
       <div class="project-desc ${p.description ? "" : "muted"}">${p.description ? linkify(p.description) : "No description yet. Add one with <b>Edit project</b>."}</div>
       <dl class="pj-facts">
         <dt>Made by</dt><dd>${site?.local ? `On this Mac, by <a href="/sites">${esc(site.name)}</a>` : site ? `<a href="${safeHref(site.url)}" target="_blank" rel="noopener">${esc(site.name)} ↗</a>${site.plan || site.note ? `<div class="muted pj-note">${esc(site.plan || "")}${site.plan && site.note ? ": " : ""}${esc(site.note || "")}</div>` : ""}` : `<span class="err">Site “${esc(p.site)}” is missing</span>`}</dd>
@@ -51,7 +51,7 @@ function renderProject(p) {
         const key = "proj" + p.id, pg = pageOf(key, c.list), bar = pageBar(key, pg, c.list.length);
         projCtl = c;
         return c.html + `<div class="tp-layout"><div class="tp-list" data-pg-anchor="${esc(key)}">${pg.items.length ? `${bar}<div class="card-grid vcard-grid">${pg.items.map((r) => videoCard(r)).join("")}</div>${bar}` : emptyBox()}</div>${videoPlayer()}</div>`;
-      })() : `<div class="empty">No videos yet: press <b>＋</b> at the top to make one.</div>`}
+      })() : `<div class="empty">No videos yet: press <b>Create</b> at the top to make one.</div>`}
     </div>`;
   wireTabBar($(".pj-tabs"), "pj-tab", (k) => {   // shown at once: nothing is drawn again, so changes not saved stay
     PJ_TAB = k;
@@ -88,7 +88,7 @@ function renderProject(p) {
 }
 const PROJ_SORTS = Object.fromEntries(Object.entries(SORTS).filter(([k]) => k !== "project"));
 let projCtl = null;
-// ＋ New video (beside Edit project): a pop-up with its title, script and clip ideas.
+// ＋ New video (the project page's Create button): a pop-up with its title, script and clip ideas.
 function newVideoDialog(p) {
   const site = siteOf(p.site);
   modal(`<h2>New video in “${esc(p.name)}”</h2>

@@ -87,7 +87,9 @@ function modal(html, onSubmit, { cls = "", nodirty = false, onClose = null } = {
     $("#modal-body").dataset.submitter = e.submitter?.value || "";
     if (await onSubmit(new FormData($("#modal-body"))) !== false) m.close();
   };
-  if (!m.open) m.showModal();   // already open: its contents are replaced (a pop-up drawn again)
+  // already open: its contents are replaced (a pop-up drawn again). (2026-12-18, owner) on a Workshop page it opens in the page's
+  // own section instead of as a pop-up (ui/workshop-sections.js)
+  if (!m.open && !(typeof workshopInline === "function" && workshopInline(m))) m.showModal();
   libButtons($("#modal-body"));
   const nb = MODAL.nextBack; MODAL.nextBack = null;
   if (nb && Date.now() - nb.at < 15000) {   // (the time limit: a maker that failed to open leaves nothing behind for a later pop-up)

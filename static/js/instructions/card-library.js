@@ -32,10 +32,9 @@ const LIBS = {
     sorts: { group: ["By topic", () => 0], ...BY_DATE }, filters: { all: ["All", () => true], on: ["On", (x) => x.enabled], off: ["Off", (x) => !x.enabled] },
     builtinAdd: false, showEmptyBuiltin: false,   // a built-in topic: no ＋ on it, and hidden while empty
     help: "Your own instructions for AI agents (Claude and others) connected to the studio: how you like scripts written, projects set up and videos made. Turn a card on to make agents follow it, off to set it aside. Agents read the ones that are on from user-data/work/user-instructions.md, before the agents guide's defaults (agents/main.md) (never above its safety rules).",
-    intro: (all) => `User's custom agent instructions: extra rules of your own, so an agent makes scripts and projects the way you like them. ${all.length ? "" : "Press ＋ to write the first one."}`,
+    intro: (all) => `User's custom agent instructions: extra rules of your own, so an agent makes scripts and projects the way you like them. ${all.length ? "" : "Press Create to write the first one, or pick from samples."}`,
     count: (all) => `${all.filter((x) => x.enabled).length} of ${all.length} on`, guide: () => guideLink("help-agents", "How agents use them"),
-    samplesTip: "Pick from sample instructions that have worked well, as a starting point",
-    empty: `<div class="empty">No instructions yet. Press <b>＋</b> to write one, for example “Write narration in Hinglish”.</div>`,
+    empty: `<div class="empty">No instructions yet. Press <b>Create</b> to write one, for example “Write narration in Hinglish”.</div>`,
     folderHelp: "Topics group your instructions, like folders, for example “Mythology videos” or “Thumbnails”.",
     hint: (xs) => xs.length ? `${xs.filter((x) => x.enabled).length} of ${xs.length} on` : "empty",
     card: (x) => ({ border: UI_COLOR[x.group] || "var(--accent)", on: !!x.enabled, sub: `${x.enabled ? "✅ on" : "⏸ off"} · ${x.by && x.by !== "you" ? `suggested by ${esc(x.by)} · ` : ""}${esc(fmtDate(x.updated || x.created))}` }),
@@ -54,9 +53,9 @@ const LIBS = {
     sorts: { group: ["By topic", () => 0], ...BY_DATE, title: ["Title A–Z", (a, b) => (a.title || "").localeCompare(b.title || "")] }, filters: { all: ["All", () => true] },
     builtinAdd: true, showEmptyBuiltin: false,
     help: "How-to knowledge for every project: how to draw and rig a jointed character, an animal's moving parts, a kind of scene… Not rules that always apply (Global Instructions) and not a taste a project picks one of (Creation style): every project's agents see the list, with when to read each, and read a guide's full text when a task needs it (user-data/work/guides.md). Agents also improve a guide themselves when they find it wrong, out of date or missing something that would have helped, and say what they changed in their reply; each card shows when it last changed.",
-    intro: (all) => `Guides every project's agents can use: each says when to read it, and agents open the full text only when a task needs it. Agents keep them up to date too: when one turns out wrong or missing something, they improve it and say what they changed. ${all.length ? "" : "Press ＋ to write the first one."}`,
+    intro: (all) => `Guides every project's agents can use: each says when to read it, and agents open the full text only when a task needs it. Agents keep them up to date too: when one turns out wrong or missing something, they improve it and say what they changed. ${all.length ? "" : "Press Create to write the first one."}`,
     count: (all) => `${all.length} guide${all.length === 1 ? "" : "s"}`, guide: () => "",
-    samplesTip: "", empty: `<div class="empty">No guides yet. Press <b>＋</b> to write one, for example “How to draw a jointed character”.</div>`,
+    empty: `<div class="empty">No guides yet. Press <b>Create</b> to write one, for example “How to draw a jointed character”.</div>`,
     folderHelp: "Topics group your guides, like folders, for example “Characters & rigs” or “Animals & things”.",
     hint: (xs) => xs.length ? `${xs.length} guide${xs.length === 1 ? "" : "s"}` : "empty",
     card: (x) => ({ sub: `${x.when ? `📖 read it when ${esc(short(x.when.replace(/^read it when\s*/i, ""), 90))} · ` : ""}${x.by && x.by !== "you" ? `from ${esc(x.by)} · ` : ""}${esc(fmtDate(x.updated || x.created))}` }),
@@ -75,9 +74,9 @@ const LIBS = {
     filters: { all: ["All", () => true], used: ["Picked by a project", (x) => stUsers(x).length > 0], unused: ["Not picked", (x) => !stUsers(x).length] },
     builtinAdd: true, showEmptyBuiltin: true,
     help: "Your styles, kept like skills: under each header (visual style, character design, colour, camera, narration…) write the ways you like things made. Each project then picks one style per header (its page → User instructions → Creation style), and AI agents keep to those picks when they write its scripts and make its videos. Agents read the picks in user-data/work/project-instructions/<project id>.md, and the whole library in user-data/work/creation-styles.md.",
-    intro: (all) => `How you like videos made, written once and picked per project: for example a “Flat cel anime” visual style, “Grown-up proportions” for characters, a “Warm storyteller” narration.${all.length ? "" : " Press ＋ to write the first one, or ＋ From samples."}`,
+    intro: (all) => `How you like videos made, written once and picked per project: for example a “Flat cel anime” visual style, “Grown-up proportions” for characters, a “Warm storyteller” narration.${all.length ? "" : " Press Create to write the first one, or pick from samples."}`,
     count: (all) => `${all.length} style${all.length === 1 ? "" : "s"} under ${stHeaders().length} headers`, guide: () => "",
-    samplesTip: "Start from sample styles", empty: "",
+    empty: "",
     folderHelp: "A header is a kind of style (a folder), for example “Lettering”, “Transitions” or “Mascot”. A project picks one style under each.",
     hint: (xs) => xs.length ? `${xs.length} style${xs.length === 1 ? "" : "s"}` : "empty",
     card: (x) => { const us = stUsers(x); return { sub: `${us.length ? `✅ picked by ${esc(us.map((p) => p.name).join(", "))}` : "not picked by a project"} · ${x.by && x.by !== "you" ? `from ${esc(x.by)} · ` : ""}${esc(fmtDate(x.updated || x.created))}` }; },
@@ -105,8 +104,7 @@ function renderCardLibrary(L) {
       <div class="row between"><div class="row" style="gap:6px"><h2>${L.title}</h2>${help(L.help)}</div>
         <span class="row" style="gap:8px"><span class="muted">${L.count(all)}</span>${L.guide()}
           <button type="button" class="ghost icon-btn lib-folder" data-tip="New ${L.folder} (a folder for ${L.noun}s)" aria-label="New ${L.folder}">${ICON.folderPlus}</button>
-          ${L.noSamples ? "" : `<button type="button" class="ghost small lib-samples" data-tip="${esc(L.samplesTip)}">＋ From samples</button>`}
-          <button type="button" class="icon-only lib-new" data-tip="New ${L.noun}" aria-label="New ${L.noun}">＋</button></span></div>
+          <button type="button" class="icon-only lib-new" data-tip="New ${L.noun}${L.noSamples ? "" : ", written by you or picked from samples"}" aria-label="New ${L.noun}">＋</button></span></div>
       <div class="muted" style="font-size:13px;margin-top:4px">${L.intro(all)}</div>
     </div>
     ${all.length || L.showEmptyBuiltin ? (all.length ? ctl.html : "") + (ctl.list.length || !all.length ? (byFolder
@@ -117,8 +115,7 @@ function renderCardLibrary(L) {
       : L.empty}`;
   if (all.length) ctl.wire(() => renderCardLibrary(L));
   pageTabs();
-  $(".lib-new").onclick = () => libCardDialog(L, null);
-  const smp = $(".lib-samples"); if (smp) smp.onclick = () => libSamplesDialog(L);   // (Guides have no samples)
+  $(".lib-new").onclick = () => libCardDialog(L, null);   // (2026-12-18) one Create button: its pop-up has "Write your own" and "From samples" tabs (Guides have no samples)
   $(".lib-folder").onclick = () => libFolderDialog(L);
   $$(".lib-folder-box").forEach((d) => d.addEventListener("toggle", () => { if (d.open) L.open.add(d.dataset.folder); else L.open.delete(d.dataset.folder); }));
   $$("[data-folder-add], [data-folder-rename], [data-folder-remove]").forEach((b) => b.onclick = (e) => {
@@ -151,12 +148,18 @@ function wireLibCard(L, el, x, back) {
     if (e.detail === "del" && confirm(L.delText(x))) call("DELETE", `${L.api}/${x.id}`).then(() => toast("Deleted")).catch(() => {});
   });
 }
-// ＋ From samples (agents/sample-user-instructions.md, agents/sample-creation-styles.md): the ones ticked become your own cards.
+// (2026-12-18) The Create pop-up's tabs, like Library → Images' Add pop-up: write your own, or pick from samples. Only for a
+// new card of the library (not an edit, not a project's own instruction, not Guides, which have no samples).
+const libNewNav = (L, on) => L.noSamples ? "" : tabBar([["new", `Write your own ${esc(L.noun)}`], ["samples", "From samples"]], on, { attr: "libtab", cls: "imp-tabs add-tabs", label: `Ways to add ${L.noun}s` });
+function wireLibNewNav(L, on, folder = "") {
+  $$("[data-libtab]", $("#modal-body")).forEach((b) => b.onclick = () => { if (b.dataset.libtab !== on) (b.dataset.libtab === "samples" ? libSamplesDialog(L) : libCardDialog(L, null, folder)); });
+}
+// From samples (agents/sample-user-instructions.md, agents/sample-creation-styles.md): the ones ticked become your own cards.
 async function libSamplesDialog(L) {
   const d = await call("GET", `${L.api}/samples`).catch(() => null);
   if (!d) return;
   const groups = [...new Set(d.samples.map((x) => x[L.key]))];
-  modal(`<h2>${L.samplesTitle}</h2><div class="muted" style="font-size:13px;margin-bottom:10px">${L.samplesNote}</div>
+  modal(`${libNewNav(L, "samples")}<h2>${L.samplesTitle}</h2><div class="muted" style="font-size:13px;margin-bottom:10px">${L.samplesNote}</div>
     <div class="smp-list">${groups.map((g) => `<div class="smp-group"><div class="smp-gh">${L.icon(g)} ${esc(g)}</div>${d.samples.map((x, i) => x[L.key] !== g ? "" : `<label class="smp-item ${x.have ? "have" : ""}"><input type="checkbox" value="${i}" ${x.have ? "disabled" : ""}><span><b>${esc(x.title)}</b>${x.have ? ` <span class="badge ready">you have it</span>` : ""}<span class="muted">${esc(x.text)}</span></span></label>`).join("")}</div>`).join("")}</div>
     <div class="row between" style="margin-top:12px"><span class="muted smp-n" style="font-size:12px"></span><span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Add the ticked ones</button></span></div>`,
   async () => {
@@ -165,7 +168,8 @@ async function libSamplesDialog(L) {
     if (picks.length) { picks.forEach((x) => L.open.add(x[L.key])); toast(`Added ${picks.length} ${L.noun}${picks.length === 1 ? "" : "s"}`); }
     return true;
   }, { cls: "wide", nodirty: true });
-  const m = $("#modal"), root = $("#modal-body");
+  const root = $("#modal-body");
+  wireLibNewNav(L, "samples");
   const count = () => { $(".smp-n", root).textContent = `${$$(".smp-item input:checked", root).length} ticked`; };
   $(".smp-list", root).addEventListener("change", count); count();   // on the list, so it goes with this pop-up
 }
@@ -180,7 +184,8 @@ function libFolderDialog(L, old = "") {
 function libCardDialog(L, x, folder = "", project = "") {
   project = x?.project || project;
   const groups = L.groups(), cur = x?.[L.key] || folder || (L.api === "instructions" ? "Other" : groups[0]), on = L.api === "instructions";
-  modal(`<h2>${x ? `Edit ${L.noun}` : `New ${L.noun}`}${project ? ` <span class="muted" style="font-size:14px;font-weight:500">for ${esc(projectOf(project)?.name || "this project")}</span>` : ""}</h2>
+  const tabs = !x && !project;   // a new card of the library: the Create pop-up's tabs
+  modal(`${tabs ? libNewNav(L, "new") : ""}<h2>${x ? `Edit ${L.noun}` : `New ${L.noun}`}${project ? ` <span class="muted" style="font-size:14px;font-weight:500">for ${esc(projectOf(project)?.name || "this project")}</span>` : ""}</h2>
     <div class="muted" style="font-size:12px">${L.dialogNote}</div>
     <label>Title</label><input name="title" required maxlength="100" value="${esc(x?.title || "")}" placeholder="${esc(L.titlePh)}">
     ${L.when ? `<label>Read it when <span class="muted" style="font-weight:400">(which tasks need it: agents see this line and open the guide only then)</span></label><input name="when" maxlength="300" value="${esc(x?.when || "")}" placeholder="e.g. drawing or moving a character whose arms bend (fights, walks with real steps)">` : ""}
@@ -202,6 +207,7 @@ function libCardDialog(L, x, folder = "", project = "") {
     L.open.add(g);
   });
   wireFolderSelect($("#modal-body"));
+  if (tabs) wireLibNewNav(L, "new", folder);
   $("#modal-body .lib-del")?.addEventListener("click", () => { if (confirm(L.delText(x))) call("DELETE", `${L.api}/${x.id}`).then(() => { $("#modal").close(); toast("Deleted"); }).catch(() => {}); });
 }
 // A folder menu with "＋ New …" (a box to name it appears), and reading it back (making the folder first when it's new).

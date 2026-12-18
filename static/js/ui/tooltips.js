@@ -178,6 +178,9 @@ function renderTopbar() {
   if (typeof urlStateSync === "function") urlStateSync();   // …and what it shows goes into the address (ui/url-state.js)
   const reel = !t && !ht && view.reelId && typeof reelOf === "function" ? reelOf(view.reelId) : null;   // a video's own page has no heading to move: its project and title name it
   if (reel) ht = ((projectOf(reel.project) || {}).name ? projectOf(reel.project).name + " · " : "") + (reel.title || "Video");
+  // (2026-12-18, owner) …and its project's name there goes back to the project (the video page has no header of its own any more)
+  const rp = reel && projectOf(reel.project);
+  const named = rp?.name ? `<a href="/${esc(rp.id)}" class="tb-back" data-tip="Back to ${esc(rp.name)}">${esc(rp.name)}</a> · ${esc(reel.title || "Video")}` : "";
   // (2026-12-18, owner) the bar names the page you are on, the lowest level ("Captions", "Poses"), not its section; the Library and
   // Connections pages say what they hold ("Audio library", "Audio connections"). Page addresses do not change.
   const LIB_NAME = { audios: "Audio library", images: "Image library", videos: "Video library" };
@@ -188,7 +191,7 @@ function renderTopbar() {
   if (!help && typeof pageHelpButton === "function" && (label || pageHelpText())) help = pageHelpButton();   // (2026-12-17) every page's "?" says something (ui/page-help.js)
   const onProjects = pg === "projects" || !!projectOf(pg), onDash = pg === "dashboards" || pg.startsWith("dash-");
   const tab = (id, label, on) => `<a href="${addr(id)}" data-nav="${id}" class="tb-tab ${on ? "on" : ""}" ${on ? 'aria-current="page"' : ""}>${label}</a>`;
-  const html = `<div class="tb-title">${label ? (t ? (t[0] === "videos" ? lineIcon("videos", 22) : t[0] === "autopilot" ? lineIcon("robot", 22) : t[0] === "home" ? appIcon("logo", 22) : t[0].startsWith("line:") ? lineIcon(t[0].slice(5), 22) : appIcon(({ concepts: "concepts", connections: "catalog", branding: "branding", images: "images", templates: "templates" })[t[0]] || t[0], 22)) + " " : "") + esc(label) : ""}${help}</div>
+  const html = `<div class="tb-title">${label ? (t ? (t[0] === "videos" ? lineIcon("videos", 22) : t[0] === "autopilot" ? lineIcon("robot", 22) : t[0] === "home" ? appIcon("logo", 22) : t[0].startsWith("line:") ? lineIcon(t[0].slice(5), 22) : appIcon(({ concepts: "concepts", connections: "catalog", branding: "branding", images: "images", templates: "templates" })[t[0]] || t[0], 22)) + " " : "") + (named && !t ? named : esc(label)) : ""}${help}</div>
     <nav class="tb-tabs" aria-label="Projects and dashboards">${tab("projects", "Projects", onProjects)}${tab("dashboards", "Dashboards", onDash)}</nav>`;
   // (2026-12-18) draw it only when it changed: it was drawn again after every change anywhere in the page, so a click on the "?" could land
   // on a button that was just replaced (mouse down on the old one, up on the new one = no click), and the "?" seemed dead on busy pages

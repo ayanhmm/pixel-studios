@@ -183,6 +183,24 @@ public final class AudioMix {
     /** What an equaliser's filters may hold (they go into the filter text as they are), as AddOns.Equaliser promises. */
     private static final String EQ_TEXT = "[a-z0-9=:.,_|-]{1,2000}";
 
+    /** (2026-12-18) The ffmpeg filters of a video's equaliser (its settings as they apply, Records.effective), or null: off,
+     *  or the voice studio add-on isn't installed (kept, not applied). Also used by the film editor's export. */
+    public static String equaliserFilters(Map<String, Object> eff) {
+        String id = Util.str(eff, Keys.EQUALISER);
+        if (id.isEmpty() || "off".equals(id)) return null;
+        pixelstudios.addons.AddOns.Equaliser eq = pixelstudios.addons.AddOns.as("voice-studio", pixelstudios.addons.AddOns.Equaliser.class);
+        return eq == null ? null : eq.filters(id);
+    }
+
+    /** (2026-12-18) Auto-ducking: the filter that lowers the music under the voice, or null (off, or the voice studio add-on
+     *  isn't installed: kept, not applied). */
+    public static String duckingFilter(Map<String, Object> eff) {
+        if (!"on".equals(Util.str(eff, Keys.AUTO_DUCKING))) return null;
+        pixelstudios.addons.AddOns.Equaliser eq = pixelstudios.addons.AddOns.as("voice-studio", pixelstudios.addons.AddOns.Equaliser.class);
+        String f = eq == null ? null : eq.ducking();
+        return f != null && f.matches(EQ_TEXT) ? f : null;
+    }
+
     /**
      * The extra inputs and filter text that mix a video's tracks into its sound: [a] (the joined clips' sound) becomes
      * [aout]. Returns null when there's nothing to add.
@@ -197,6 +215,9 @@ public final class AudioMix {
         if (ts.isEmpty() && cv == 100 && !"normal".equals(Util.str(audio, Keys.LOUDNESS)) && eq.isEmpty()) return null;
         StringBuilder f = new StringBuilder(String.format(Locale.ROOT, "[a]volume=%.2f[a0];", cv / 100));
         StringBuilder mixIn = new StringBuilder("[a0]");
+        String duck = Util.str(audio, Keys.DUCKING_FILTERS);   // (2026-12-18) auto-ducking: the music lowered under the voices
+        if (!duck.matches(EQ_TEXT)) duck = "";
+        List<String> voices = new ArrayList<>(), music = new ArrayList<>();
         int k = 0;
         for (Map<String, Object> t : ts) {
             Path file = Config.ud().resolve(Util.str(Store.AUDIO.get(Util.str(t, Keys.ID)), Keys.FILE));
@@ -211,14 +232,34 @@ public final class AudioMix {
                     + (fo > 0 ? String.format(Locale.ROOT, ",afade=t=out:st=%.3f:d=%.2f", len - fo, fo) : "");
             f.append(String.format(Locale.ROOT, "[%d:a:0]atrim=start=%.3f,asetpts=PTS-STARTPTS,atrim=duration=%.3f,aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,volume=%.2f%s,adelay=%d|%d[t%d];",
                     next + k, Util.num(t, Keys.OFFSET), len, vol / 100, fades, delay, delay, k));
-            mixIn.append("[t").append(k).append(']');
+            String label = "[t" + k + "]";
+            if (!duck.isEmpty() && Util.truthy(t, Keys.VOICE)) voices.add(label);
+            else if (!duck.isEmpty() && !Util.truthy(t, Keys.SFX)) music.add(label);
+            else mixIn.append(label);
             k++;
         }
+        int mixed = k + 1;
+        if (!voices.isEmpty() && !music.isEmpty()) mixed = duckMusic(f, mixIn, voices, music, duck, k + 1);
+        else { voices.forEach(mixIn::append); music.forEach(mixIn::append); }   // nothing to duck under (no voice, or no music)
         double fade = Math.max(0, total - 1);
         // (2026-12-02) levelled to about -16 LUFS when the video asks for it; always a limiter at -1 dB last, so a raised voice
         // plus effects can't clip
         String level = (eq.isEmpty() ? "" : "," + eq) + ("normal".equals(Util.str(audio, Keys.LOUDNESS)) ? ",loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100" : "");   // the equaliser before the levelling
-        f.append(mixIn).append(String.format(Locale.ROOT, "amix=inputs=%d:duration=first:normalize=0%s,alimiter=limit=0.891:level=false,afade=t=out:st=%.3f:d=1[aout]", k + 1, level, fade));
+        f.append(mixIn).append(String.format(Locale.ROOT, "amix=inputs=%d:duration=first:normalize=0%s,alimiter=limit=0.891:level=false,afade=t=out:st=%.3f:d=1[aout]", mixed, level, fade));
         return f.toString();
+    }
+
+    /**
+     * (2026-12-18) Auto-ducking: the voices mixed into one, which goes into the final mix and also drives the add-on's filter
+     * (padded with silence, so it never ends before the music); the music mixed into one and lowered by it. Returns how many
+     * inputs the final mix now has (the clips' sound, the other tracks, the voices, the lowered music).
+     */
+    static int duckMusic(StringBuilder f, StringBuilder mixIn, List<String> voices, List<String> music, String duck, int inputsBefore) {
+        f.append(String.join("", voices)).append(voices.size() > 1 ? String.format(Locale.ROOT, "amix=inputs=%d:duration=longest:normalize=0,", voices.size()) : "anull,").append("asplit=2[vx][vsc];");
+        f.append("[vsc]apad[vkey];");
+        f.append(String.join("", music)).append(music.size() > 1 ? String.format(Locale.ROOT, "amix=inputs=%d:duration=longest:normalize=0[mu];", music.size()) : "anull[mu];");
+        f.append("[mu][vkey]").append(duck).append("[mud];");
+        mixIn.append("[vx][mud]");
+        return inputsBefore - voices.size() - music.size() + 2;
     }
 }

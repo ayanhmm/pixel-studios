@@ -43,6 +43,8 @@ final class BuildPlan {
         if ("normal".equals(Util.str(eff, Keys.LOUDNESS))) { sound = new LinkedHashMap<>(sound == null ? Util.obj(Keys.CLIP_VOLUME, 100.0) : sound); sound.put(Keys.LOUDNESS, "normal"); }   // music etc., each scene's voice and sound effects at its scene, and the background music
         String eq = equaliser(eff);   // (2026-12-18) the video's equaliser, on the whole mix (the voice studio add-on's)
         if (eq != null) { sound = new LinkedHashMap<>(sound == null ? Util.obj(Keys.CLIP_VOLUME, 100.0) : sound); sound.put(Keys.EQUALISER_FILTERS, eq); }
+        String duck = ducking(eff);   // (2026-12-18) auto-ducking: the music lowered under the voice (the voice studio add-on's)
+        if (duck != null && sound != null) { sound = new LinkedHashMap<>(sound); sound.put(Keys.DUCKING_FILTERS, duck); }
         List<Map<String, Object>> versions = new ArrayList<>(Model.versions(project));
         int finishStep = steps.size() - 1 - versions.size();
         Progress.start(rid, steps);
@@ -51,12 +53,11 @@ final class BuildPlan {
     }
 
     /** The ffmpeg filters of the video's equaliser, or null (off, or the voice studio add-on isn't installed: kept, not applied). */
-    static String equaliser(Map<String, Object> eff) {
-        String id = Util.str(eff, Keys.EQUALISER);
-        if (id.isEmpty() || "off".equals(id)) return null;
-        AddOns.Equaliser eq = AddOns.as("voice-studio", AddOns.Equaliser.class);
-        return eq == null ? null : eq.filters(id);
-    }
+    static String equaliser(Map<String, Object> eff) { return AudioMix.equaliserFilters(eff); }
+
+    /** (2026-12-18) The filter that lowers the music under the voice, or null (auto-ducking off, or the voice studio add-on
+     *  isn't installed: kept, not applied). */
+    static String ducking(Map<String, Object> eff) { return AudioMix.duckingFilter(eff); }
 
     /** The steps a build of this video shows: each scene (or left out, and why), the sound and finishing, each other format. */
     static List<Map<String, Object>> stepsFor(Map<String, Object> reel, List<Integer> stepOf) {
@@ -77,7 +78,8 @@ final class BuildPlan {
         }
         String eqId = Util.str(Records.effective(project, reel), Keys.EQUALISER);
         String eqText = eqId.isEmpty() || "off".equals(eqId) ? "" : AddOns.as("voice-studio", AddOns.Equaliser.class) != null ? "; its equaliser" : "; without its equaliser (the voice studio add-on isn't installed)";
-        steps.add(Progress.step("Sound and finishing", "waiting", "the clips' sound, the voices, music and background music mixed in" + eqText + "; the file made ready to post"));
+        String duckText = !"on".equals(Util.str(Records.effective(project, reel), Keys.AUTO_DUCKING)) ? "" : AddOns.as("voice-studio", AddOns.Equaliser.class) != null ? "; the music lowered under the voice" : "; without auto-ducking (the voice studio add-on isn't installed)";
+        steps.add(Progress.step("Sound and finishing", "waiting", "the clips' sound, the voices, music and background music mixed in" + eqText + duckText + "; the file made ready to post"));
         for (Map<String, Object> v : Model.versions(project)) steps.add(Progress.step(Util.str(v, Keys.NAME) + " version", "waiting", "the same video in that shape, from the originals"));
         return steps;
     }
@@ -92,7 +94,8 @@ final class BuildPlan {
         Map<String, Object> s = Util.obj(Keys.CLIPS, clips, Keys.CROP, reel.get(Keys.CROP), Keys.BRAND, reel.get(Keys.BRAND), Keys.AUDIO, reel.get(Keys.AUDIO), Keys.BACKGROUND_MUSIC, reel.get(Keys.BACKGROUND_MUSIC),
                 VideoKeys.P_CROP, project.get(Keys.CROP), VideoKeys.P_CROPS, project.get(Keys.CROPS), VideoKeys.P_BRAND, project.get(Keys.BRAND), VideoKeys.P_FORMAT, project.get(Keys.FORMAT), VideoKeys.P_AUDIO, project.get(Keys.AUDIO),
                 Keys.VOICE_VOLUME, Records.effective(project, reel).get(Keys.VOICE_VOLUME), Keys.LOUDNESS, Records.effective(project, reel).get(Keys.LOUDNESS),   // (2026-12-02)
-                Keys.EQUALISER, equaliser(Records.effective(project, reel)));   // (2026-12-18) its filters, so an edited equaliser builds again
+                Keys.EQUALISER, equaliser(Records.effective(project, reel)),   // (2026-12-18) its filters, so an edited equaliser builds again
+                Keys.AUTO_DUCKING, ducking(Records.effective(project, reel)));   // (2026-12-18) and auto-ducking
         return Json.write(s);
     }
 

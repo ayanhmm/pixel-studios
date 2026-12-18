@@ -54,6 +54,7 @@
   <link rel="stylesheet" href="/styles/reviews/reviews.css">
   <link rel="stylesheet" href="/styles/shell/small-screens-and-access.css">
   <link rel="stylesheet" href="/styles/shell/rail.css">
+  <link rel="stylesheet" href="/styles/shell/palette-and-workshop.css">
   <script>
     // Apply the saved theme before the page is drawn, so it never flashes the wrong one.
     try {
@@ -77,6 +78,7 @@
         <div class="menu-wrap">
           <button type="button" id="btn-settings" class="rail-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="settings-menu" aria-label="Settings" data-tip="Settings"><span class="rail-ic" data-ic="settings" data-size="22" aria-hidden="true"></span><span>Settings</span></button>
           <div class="menu" id="settings-menu" role="menu" hidden>
+        <button type="button" role="menuitem" data-menu="palette" data-tip="Jump to any page, project, video or action by typing a few letters (⌘K, or Ctrl+K)"><span class="menu-ic" data-ic="keyboard" data-size="18"></span>Go to… <span class="muted">⌘K</span></button>
         <button type="button" role="menuitem" data-menu="site" data-tip="Appearance (light or dark), autosave, time precision, and where your data and downloads live"><span class="menu-ic" data-ic="settings" data-size="18"></span>Site Settings…</button>
         <div class="menu-sep"></div>
         <button type="button" role="menuitem" data-menu="bin" data-tip="What you deleted, with its files: restore it, or delete it for good (one or many at once)"><span class="menu-ic" data-ic="trash" data-size="18"></span>Recently deleted…</button>
@@ -112,6 +114,7 @@
   <script src="/js/ui/line-icons.js"></script>
   <script src="/js/ui/tooltips.js"></script>
   <script src="/js/ui/rail-flyout.js"></script>
+  <script src="/js/ui/workshop-sections.js"></script>
   <script src="/js/ui/filters-menu.js"></script>
   <script src="/js/ui/card-contents.js"></script>
   <script src="/js/ui/page-titles.js"></script>
@@ -197,6 +200,7 @@
   <script src="/js/settings/keymap.js"></script>
   <script src="/js/settings/menu.js"></script>
   <script src="/js/settings/site-settings.js"></script>
+  <script src="/js/ui/command-palette.js"></script>
   <script src="/js/main.js"></script>
 </body>
 </html>

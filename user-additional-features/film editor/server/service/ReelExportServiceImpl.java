@@ -12,6 +12,7 @@ import pixelstudios.store.Records;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.videos.Model;
 import pixelstudios.videos.Captions;
+import pixelstudios.videos.AudioMix;
 import pixelstudios.config.Config;
 import pixelstudios.addons.filmeditor.api.FilmProgress;
 import pixelstudios.addons.filmeditor.api.FilmScene;
@@ -89,6 +90,7 @@ public final class ReelExportServiceImpl implements ReelExportService {
         Map<String, Object> doc;
         Map<String, PieceSource> srcs;
         Path out, tmp;
+        String eqFilters;
         synchronized (Store.LOCK) {
             Map<String, Object> reel = Store.REELS.get(rid);
             if (reel == null) return Response.err(404, "That video isn't there any more.");
@@ -117,9 +119,11 @@ public final class ReelExportServiceImpl implements ReelExportService {
                 tmp = dir.resolve(".making-" + Util.hex(3) + ".mp4");
             }
             srcs = FilmExportJob.sources(doc, "video-" + rid, files);
+            // (2026-12-18) the video's equaliser (its Setup → Voice), as Compile puts it on: a video finished here keeps it
+            eqFilters = AudioMix.equaliserFilters(Records.effective(Records.project(reel), reel));
         }
         RenderJob job;
-        try { job = FilmExportJob.job(doc, srcs, tmp); } catch (IllegalArgumentException e) { return Response.err(400, e.getMessage()); } catch (java.io.UncheckedIOException e) { return Response.err(500, "A shape couldn't be made: " + e.getMessage()); }
+        try { job = FilmExportJob.job(doc, srcs, tmp, eqFilters); } catch (IllegalArgumentException e) { return Response.err(400, e.getMessage()); } catch (java.io.UncheckedIOException e) { return Response.err(500, "A shape couldn't be made: " + e.getMessage()); }
         FilmProgress.put(key, Util.obj(Keys.STATE, "working", Keys.NOW, saveName == null ? "Exporting" : "Saving", Keys.PERCENT, 0.0));
         try { FilmRender.run(job, key); }
         catch (RuntimeException e) { Util.deleteQuietly(tmp); return Response.err(500, (saveName == null ? "The export" : "Saving") + " failed: " + e.getMessage()); }

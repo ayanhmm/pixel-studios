@@ -1237,7 +1237,8 @@
 "voice_volume": 100.0,
 "loudness": "off",
 "video_checks": "off",
-"equaliser": "off"
+"equaliser": "off",
+"auto_ducking": "off"
 },
 "final_versions": [],
 "versions_missing": [],
@@ -1545,7 +1546,7 @@
 {
 "id": "setup.colour",
 "where": "setup → colour",
-"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, equaliser, sound): left out.",
+"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, equaliser, auto_ducking, sound): left out.",
 "choices": [],
 "chosen": "ok"
 },
@@ -2111,7 +2112,7 @@
 {
 "id": "setup.colour",
 "where": "setup → colour",
-"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, equaliser, sound): left out.",
+"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, equaliser, auto_ducking, sound): left out.",
 "choices": [],
 "chosen": "ok"
 },
@@ -2693,7 +2694,7 @@
 {
 "id": "setup.colour",
 "where": "setup → colour",
-"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, equaliser, sound): left out.",
+"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, equaliser, auto_ducking, sound): left out.",
 "choices": [],
 "chosen": "ok"
 },
@@ -3399,7 +3400,7 @@
 {
 "id": "setup.colour",
 "where": "setup → colour",
-"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, equaliser, sound): left out.",
+"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, equaliser, auto_ducking, sound): left out.",
 "choices": [],
 "chosen": "ok"
 },
@@ -4438,7 +4439,8 @@
 "voice_volume": 100.0,
 "loudness": "off",
 "video_checks": "off",
-"equaliser": "off"
+"equaliser": "off",
+"auto_ducking": "off"
 },
 "final_versions": [],
 "versions_missing": [],
@@ -4954,7 +4956,8 @@
 "voice_volume": 100.0,
 "loudness": "off",
 "video_checks": "off",
-"equaliser": "off"
+"equaliser": "off",
+"auto_ducking": "off"
 },
 "final_versions": [],
 "versions_missing": [],
@@ -5637,7 +5640,8 @@
 "voice_volume": 100.0,
 "loudness": "off",
 "video_checks": "off",
-"equaliser": "off"
+"equaliser": "off",
+"auto_ducking": "off"
 },
 "final_versions": [],
 "versions_missing": [],
@@ -6053,7 +6057,8 @@
 "voice_volume": 100.0,
 "loudness": "off",
 "video_checks": "off",
-"equaliser": "off"
+"equaliser": "off",
+"auto_ducking": "off"
 },
 "final_versions": [],
 "versions_missing": [],
@@ -6112,7 +6117,7 @@
 {
 "id": "setup.colour",
 "where": "setup → colour",
-"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, equaliser, sound): left out.",
+"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, equaliser, auto_ducking, sound): left out.",
 "choices": [],
 "chosen": "ok"
 },
@@ -7010,7 +7015,8 @@
 "voice_volume": 100.0,
 "loudness": "off",
 "video_checks": "off",
-"equaliser": "off"
+"equaliser": "off",
+"auto_ducking": "off"
 },
 "final_versions": [],
 "versions_missing": [],
@@ -8823,7 +8829,8 @@
 "voice_volume": 100.0,
 "loudness": "off",
 "video_checks": "off",
-"equaliser": "off"
+"equaliser": "off",
+"auto_ducking": "off"
 },
 "final_versions": [],
 "versions_missing": [],
@@ -8897,7 +8904,8 @@
 "voice_volume": 100.0,
 "loudness": "off",
 "video_checks": "off",
-"equaliser": "off"
+"equaliser": "off",
+"auto_ducking": "off"
 },
 "final_versions": [],
 "versions_missing": [],
@@ -8939,7 +8947,8 @@
 "voice_volume": 100.0,
 "loudness": "off",
 "video_checks": "off",
-"equaliser": "off"
+"equaliser": "off",
+"auto_ducking": "off"
 },
 "final_versions": [],
 "versions_missing": [],

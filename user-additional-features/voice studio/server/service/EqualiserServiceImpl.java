@@ -108,4 +108,6 @@ public final class EqualiserServiceImpl implements EqualiserService {
     }
 
     @Override public String filters(String id) { return EqualiserFilters.forId(id); }
+
+    @Override public String ducking() { return EqualiserFilters.DUCKING; }
 }

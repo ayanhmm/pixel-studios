@@ -23,4 +23,8 @@ public interface EqualiserService {
 
     /** The ffmpeg filters of the equaliser with this id, or null (off, flat or not found): a video's or voice card's equaliser. */
     String filters(String id);
+
+    /** (2026-12-18) Auto-ducking: the filter that lowers a video's music under its voice (sidechaincompress: the music first,
+     *  the voice second). */
+    String ducking();
 }

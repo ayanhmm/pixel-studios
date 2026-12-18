@@ -65,3 +65,16 @@
 .ss-subcat.on { color: var(--accent); font-weight: 600; }
 .ss-panel-box input[type=checkbox], .ss-panel-box input[type=radio] { width: auto; flex: none; }
 .ss-qmark { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); color: var(--muted); font-size: 11px; font-weight: 700; line-height: 1; vertical-align: 1px; margin-right: 2px; }
+/* (2026-12-18, owner) the video page: its tabs are the one row pinned under the top bar (no second header); the Timeline tab holds
+   the scenes, their tools and Compile, and the clips editor under them; Branding shows the player alone */
+#main:has(> .reel-ed) > nav.sub-nav:first-child { margin-right: -22px; padding-right: 22px; }
+.re-tl .re-pane-h { flex-wrap: wrap; }
+.re-tl .tl-tools { flex-wrap: wrap; justify-content: flex-end; text-transform: none; letter-spacing: 0; font-weight: 500; }
+.re-tl .tl-tools .badge { text-transform: none; letter-spacing: 0; }
+.reel-ed .re-grid.re-solo { grid-template-columns: 1fr; }
+.re-insp-h { display: flex; align-items: center; gap: 6px; }
+.re-insp-btns { margin-left: auto; gap: 4px; text-transform: none; letter-spacing: 0; }
+.re-title-l { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+.re-title-l .re-title { flex: 1; max-width: none; }
+.tb-title a.tb-back { color: inherit; text-decoration: none; border-bottom: 1px dashed transparent; }
+.tb-title a.tb-back:hover { color: var(--accent); border-bottom-color: currentColor; }
