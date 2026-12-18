@@ -11,6 +11,7 @@ const SS_GROUPS = [
   ["saving", "💾", "Saving and time"],
   ["help", "❔", "Help and labels"],
   ["autopilot", "🤖", "Auto-pilot", () => agentsOn(), "Auto-pilot"],   // [id, icon, name, installed?, add-on name]: without the add-on the category says to contact the administrator
+  ["semantic", "🧭", "Semantic index", () => installed("semantic-search"), "Semantic search"],
   ["storage", "🗂", "Storage"],
   ["shortcuts", "⌨", "Shortcuts"],
 ];

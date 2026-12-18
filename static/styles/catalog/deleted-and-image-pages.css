@@ -207,7 +207,7 @@ body:has(#main > nav.sub-nav:first-child) #topbar { border-bottom-color: transpa
 .ct-pop { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; min-width: 230px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .45); display: grid; gap: 1px; }
 .ct-menu .ct-opt { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 400; color: var(--text); cursor: pointer; white-space: nowrap; }
 .ct-opt:hover { background: var(--panel2); }
-.ct-opt input { margin: 0; flex: none; }
+.ct-opt input { margin: 0; flex: none; width: auto; }
 .ct-opt.ct-fixed { cursor: default; opacity: .75; }
 .ct-opt .muted { margin-left: auto; font-size: 11px; }
 .ct-all { margin: 4px 0 0; padding: 6px 10px; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; background: none; color: var(--accent); font-size: 12px; cursor: pointer; text-align: center; }
@@ -216,3 +216,6 @@ body:has(#main > nav.sub-nav:first-child) #topbar { border-bottom-color: transpa
 .im-warn { background: color-mix(in srgb, var(--warn, #c98a00) 18%, transparent); color: var(--warn, #c98a00); }
 .im-warn-box { border: 1px solid color-mix(in srgb, var(--warn, #c98a00) 45%, transparent); border-radius: 8px; padding: 8px 10px; margin: 4px 0 8px; font-size: 13px; }
 .im-warn-box .cp-problems { margin: 4px 0 0; }
+/* (2026-12-18) the section tab row reaches the right edge like the top bar (the page itself stops at 1100px) */
+.main-col { container-type: inline-size; }
+#main > nav.sub-nav:first-child { margin-right: calc(-22px - max(0px, 100cqw - 1100px)); padding-right: calc(22px + max(0px, 100cqw - 1100px)); }

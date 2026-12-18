@@ -136,7 +136,7 @@ const PAGE_LINKS = [
     const g = { audios: "audio", images: "image", videos: "video" }[t];
     const conn = g && Object.keys(CONN_PAGE).find((k) => CONN_PAGE[k].group === g);
     return conn ? [{ label: g[0].toUpperCase() + g.slice(1) + " connections →", href: "/connections/" + CONN_ADDR[conn] }] : [];
-  },
+  },  (pg) => (pg === "semantic-index" ? [{ label: "Semantic index settings →", run: () => siteSettings({ group: "semantic" }) }] : []),
 ];
 const pageLinks = () => PAGE_LINKS.flatMap((f) => { try { return f(view.page) || []; } catch { return []; } });
 const help = (text) => `<button type="button" class="help-i" data-help="${esc(text)}" aria-label="How this works">?</button>`;

@@ -9,7 +9,7 @@
     try { const r = await fetch("/api/semantic-index"); if (r.ok) { SI.st = await r.json(); SI.at = Date.now(); } }
     catch { /* the studio didn't answer: the page says so on its own */ }
     finally { SI.loading = false; }
-    if (onTab() && !$("#modal").open) page();
+    if (typeof ssPanelsRedraw === "function") ssPanelsRedraw();
   }
   const kindWord = { images: "pictures", audio: "sounds", videos: "videos" };
   // (2026-12-16, owner) which sources it reads, and in each which fields: a box per source, a box per field
@@ -20,13 +20,14 @@
           <span class="muted" style="font-size:12px;margin-left:auto">${s.on ? (st.provider ? `${s.indexed} of ${s.total} read` : `${s.total}`) : `${s.total} · not read`}</span></label>
         ${s.on ? `<div class="row" style="gap:10px;flex-wrap:wrap;margin:4px 0 0 22px;font-size:12px">${(s.all_fields || []).map((f) => `<label class="row" style="gap:4px"><input type="checkbox" class="si-field" value="${esc(f.id)}" ${(s.fields || []).includes(f.id) ? "checked" : ""}>${esc(f.label)}</label>`).join("")}</div>` : ""}</div>`).join("")}</div>`;
   }
-  function page() {
-    if (!SI.st || Date.now() - SI.at > 4000) { if (!SI.st) { $("#main").innerHTML = `<div class="card"><h2>Semantic index</h2><div class="empty">Loading…</div></div>`; pageTabs(); } load(); if (!SI.st) return; }
+  // (2026-12-18, owner) the settings are in Site Settings → Semantic index; the Connections tab keeps only its connection cards
+  function body() {
+    if (!SI.st) return `<div class="muted">Loading…</div>`;
+    if (Date.now() - SI.at > 4000) load();
     const st = SI.st, ls = st.last_sync || {}, pct = st.total ? Math.round(100 * st.indexed / st.total) : 100;
     const opts = [`<option value="" ${st.provider ? "" : "selected"}>Off: search by words</option>`, ...(st.embedders || []).map((e) => `<option value="${esc(e.id)}" ${e.id === st.provider ? "selected" : ""}>🧭 ${esc(e.name)} (on this Mac)</option>`)];
     if (st.provider && !st.ready) opts.push(`<option value="${esc(st.provider)}" selected>⚠ an embedder that was removed</option>`);
-    $("#main").innerHTML = `<div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Semantic index</h2>${help("Search the studio by what things mean. The embedder you choose reads the sources you turn on below (the Catalog's pictures, sounds and videos to begin with), and in each only the fields you tick, once, and again only when one changes; a deleted one is dropped. A search's words are read the same way and the closest things come first, with how close they are. Catalog's By meaning, Auto-pilot's searches and the AI agents' searches use it; a source left off is searched by words.")}</div></div>
-        <div class="muted">What Catalog's <b>By meaning</b>, Auto-pilot and the AI agents use to find things by what they mean, rather than reading whole lists.</div>
+    return `<div class="muted">What Catalog's <b>By meaning</b>, Auto-pilot and the AI agents use to find things by what they mean, rather than reading whole lists. ${help("Search the studio by what things mean. The embedder you choose reads the sources you turn on below (the Catalog's pictures, sounds and videos to begin with), and in each only the fields you tick, once, and again only when one changes; a deleted one is dropped. A search's words are read the same way and the closest things come first, with how close they are. Catalog's By meaning, Auto-pilot's searches and the AI agents' searches use it; a source left off is searched by words.")}</div>
         <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">
           <div><label>Embedder ${help("The model that reads the Catalog. Add one on this Mac under Locally hosted below (role: Embedder). Online embedders come later. Each embedder keeps its own index, so switching back doesn't read everything again.")}</label><select id="si-provider">${opts.join("")}</select></div>
           <button type="button" class="ghost small" id="si-rebuild" ${st.ready ? "" : "disabled"} data-tip="Forget what was read and read everything again">↻ Rebuild</button></div>
@@ -39,27 +40,36 @@
         ${sourcesList(st)}
         <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:10px;align-items:flex-end">
           <div><label>Lowest match ${help("Matches less alike than this aren't shown (0 to 1).")}</label><input id="si-min" type="number" min="0" max="1" step="0.05" value="${esc(st.min_score)}" style="width:80px"></div>
-          <div><label>Close match ${help("From this score a match is close enough to use as it is: Auto-pilot uses it rather than making a near copy (0 to 1).")}</label><input id="si-close" type="number" min="0" max="1" step="0.05" value="${esc(st.close_score)}" style="width:80px"></div></div></div>
-      <div class="card">${connLocalSection("semantic-index")}</div>`;
-    pageTabs();
-    connWireLocal("semantic-index");
-    const save = (body) => call("POST", "semantic-index", body).then((d) => { SI.st = d; SI.at = Date.now(); if (onTab()) page(); }).catch(() => {});
-    $("#si-provider").onchange = (e) => save({ provider: e.target.value });
-    $("#si-rebuild").onclick = () => { if (confirm("Read everything turned on below again with this embedder?")) call("POST", "semantic-index/rebuild").then((d) => { SI.st = d; SI.at = Date.now(); if (onTab()) page(); }).catch(() => {}); };
-    const scores = () => { const lo = Number($("#si-min").value), hi = Number($("#si-close").value); if (lo >= 0 && hi <= 1 && lo <= hi) save({ min_score: lo, close_score: hi }); else toast("Lowest match must be 0 to 1 and not above Close match."); };
-    $("#si-min").onchange = scores; $("#si-close").onchange = scores;
-    document.querySelectorAll("#main .si-source").forEach((box) => {
-      const id = box.dataset.source;
-      box.querySelector(".si-on").onchange = (e) => save({ sources: { [id]: { on: e.target.checked } } });
-      box.querySelectorAll(".si-field").forEach((f) => f.onchange = () => {
-        const fields = [...box.querySelectorAll(".si-field")].filter((x) => x.checked).map((x) => x.value);
+          <div><label>Close match ${help("From this score a match is close enough to use as it is: Auto-pilot uses it rather than making a near copy (0 to 1).")}</label><input id="si-close" type="number" min="0" max="1" step="0.05" value="${esc(st.close_score)}" style="width:80px"></div></div>`;
+  }
+  function wire(box) {
+    const st = SI.st; if (!st) return;
+    const q = (s) => box.querySelector(s);
+    const save = (b) => call("POST", "semantic-index", b).then((d) => { SI.st = d; SI.at = Date.now(); ssPanelsRedraw(); }).catch(() => {});
+    q("#si-provider").onchange = (e) => save({ provider: e.target.value });
+    q("#si-rebuild").onclick = () => { if (confirm("Read everything turned on below again with this embedder?")) call("POST", "semantic-index/rebuild").then((d) => { SI.st = d; SI.at = Date.now(); ssPanelsRedraw(); }).catch(() => {}); };
+    const scores = () => { const lo = Number(q("#si-min").value), hi = Number(q("#si-close").value); if (lo >= 0 && hi <= 1 && lo <= hi) save({ min_score: lo, close_score: hi }); else toast("Lowest match must be 0 to 1 and not above Close match."); };
+    q("#si-min").onchange = scores; q("#si-close").onchange = scores;
+    box.querySelectorAll(".si-source").forEach((sb) => {
+      const id = sb.dataset.source;
+      sb.querySelector(".si-on").onchange = (e) => save({ sources: { [id]: { on: e.target.checked } } });
+      sb.querySelectorAll(".si-field").forEach((f) => f.onchange = () => {
+        const fields = [...sb.querySelectorAll(".si-field")].filter((x) => x.checked).map((x) => x.value);
         if (!fields.length) { f.checked = true; toast("Leave at least one field ticked, or turn the whole source off."); return; }
         save({ sources: { [id]: { fields } } });
       });
     });
     clearTimeout(SI.timer);
-    if (st.syncing || (st.ready && st.indexed < st.total)) SI.timer = setTimeout(() => { SI.at = 0; if (onTab() && !$("#modal").open) page(); }, 2500);   // while it reads, the count goes up
+    if (st.syncing || (st.ready && st.indexed < st.total)) SI.timer = setTimeout(() => { SI.at = 0; if ($("[data-ss-panel=semantic-index]")) load(); }, 2500);   // while it reads, the count goes up
   }
+  // the Connections tab: only the embedders on this Mac (its connection cards)
+  function page() {
+    $("#main").innerHTML = `<div class="card">${connLocalSection("semantic-index")}</div>`;
+    pageTabs();
+    connWireLocal("semantic-index");
+  }
+  if (typeof SITE_SETTINGS !== "undefined" && !SITE_SETTINGS.some((x) => x.id === "semantic-index")) SITE_SETTINGS.push({ id: "semantic-index", group: "semantic", when: () => installed("semantic-search"),
+    panel: { load: () => { SI.at = 0; return load(); }, render: body, wire } });
   Object.assign(ADDONS["semantic-search"] ||= {}, { indexPage: page, status: () => SI.st });
   if (onTab()) render();
 })();
