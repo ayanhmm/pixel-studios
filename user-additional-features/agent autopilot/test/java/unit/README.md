@@ -10,6 +10,7 @@ Fast tests of the add-on's files, checks and services. No studio is started; the
 - `AutopilotServicesTest`: a provider's keys, the script inbox, a chat that isn't there.
 - `AutopilotMemoryUnitTest`: model memory: records (made, reused, expired, per model and job), the model to stay on, the shortened history, the memory modes.
 - `AutopilotFixesUnitTest`: word stems, tags, the same-name check, which warnings hold a build, the check before done, variants, Stop's signal, trimming old answers, the chat list's cache.
+- `AutopilotWorkingVideoUnitTest`: (2026-12-19) the video a chat works on: its line in the instructions and the summary, reading it again before the closing message, "I couldn't review it" when a review was refused.
 
 ## Depends on
 

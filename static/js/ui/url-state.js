@@ -1,5 +1,5 @@
 // ---- What the page shows is in its address (2026-12-18, owner): like ?popup= (popup-urls.js), the page keeps in its address
-//   ?filters=tags:a|b,not:c,acc:80,unscored:drop,hidden,semantic,show:built,collection:ID   the Filters pop-up's choices
+//   ?filters=tags:a|b,not:c,acc:80,unscored:drop,hidden,faulty,semantic,show:built,collection:ID   the Filters pop-up's choices
 //   ?q=words  what is typed in the search box
 //   ?page=3                                                                                 the page of a long list
 //   ?select=<clip id> | full_video | post_production                                        what a video's timeline has selected
@@ -27,7 +27,8 @@ function urlFilters() {
   const min = m.querySelector(".af-min")?.value;
   if (min !== undefined && min !== "") out.push("acc:" + encodeURIComponent(min));
   if (m.querySelector(".af-unscored") && !m.querySelector(".af-unscored").checked) out.push("unscored:drop");
-  if (m.querySelector(".fx-hidden input:checked")) out.push("hidden");
+  if (m.querySelector(".fx-hidden input:checked:not(#im-faulty)")) out.push("hidden");
+  if (m.querySelector("#im-faulty:checked")) out.push("faulty");   // (2026-12-19) Images → Hide faulty
   if (m.querySelector(".f-meaning[aria-pressed=true]")) out.push("semantic");
   m.querySelectorAll(".fx-show").forEach((r) => { const s = r.querySelector("select"); if (s && s.selectedIndex > 0) out.push(urlSlug(r.querySelector(".fx-lbl")?.textContent) + ":" + encodeURIComponent(s.value)); });
   const tab = m.querySelector(".fx-tabs [aria-selected=true][data-mtab], .fx-tabs [data-mtab].on");
@@ -76,7 +77,8 @@ async function urlRestore() {
       const s = r.querySelector("select"), v = f[urlSlug(r.querySelector(".fx-lbl")?.textContent)];
       if (s && v !== undefined) { s.value = decodeURIComponent(v); s.dispatchEvent(new Event("change", { bubbles: true })); await urlWait(700); }
     }
-    if (f.hidden) { const c = document.querySelector("#main .fx-hidden input"); if (c && !c.checked) { c.click(); await urlWait(700); } }
+    if (f.hidden) { const c = document.querySelector("#main .fx-hidden input:not(#im-faulty)"); if (c && !c.checked) { c.click(); await urlWait(700); } }
+    if (f.faulty) { const c = document.querySelector("#main #im-faulty"); if (c && !c.checked) { c.click(); await urlWait(700); } }
     if (f.semantic) { const b = document.querySelector("#main .f-meaning"); if (b && b.getAttribute("aria-pressed") !== "true" && (typeof meaningReady !== "function" || meaningReady())) { b.click(); await urlWait(700); } }
     if (w.q) { const q = document.querySelector("#main input.f-q[data-q]"); if (q) { q.value = decodeURIComponent(w.q.replace(/\+/g, " ")); SEARCH[q.dataset.q] = SEARCH_DONE[q.dataset.q] = q.value; q.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); await urlWait(700); } }
     if (w.per && Number(w.per) >= 1 && Number(w.per) <= 500 && Number(w.per) !== PER_PAGE) { PER_PAGE = Number(w.per); prefs.perPage = PER_PAGE; savePrefs(); PG = {}; render(); await urlWait(700); }

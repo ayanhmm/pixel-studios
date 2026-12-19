@@ -91,7 +91,7 @@ html.fe-open { overflow: hidden; }
 .fe-menu button:hover { background: var(--panel2); }
 .fe-menu kbd, .fe-keytable kbd { font-size: 11px; color: var(--muted); }
 .fe-keytable td { padding: 3px 10px 3px 0; }
-.fep-row { gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.fep-card .ws-name { font-size: 14px; }   /* (2026-12-19) projects are cards in the Overview (ui/workshop-cards.js) */
 @media (max-width: 900px) { .fe-mid { grid-template-columns: 1fr; } .fe-bin, .fe-insp { display: none; } }
 .fe .warn-note { font-size: 12px; color: var(--warn); }
 .fe button.tiny { padding: 1px 6px; font-size: 11px; border-radius: 4px; }

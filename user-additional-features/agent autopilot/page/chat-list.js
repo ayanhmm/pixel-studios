@@ -48,7 +48,7 @@
     try {
       await api("DELETE", `/chats/${encodeURIComponent(c.id)}`);
       const d = { ...drafts() }; delete d[c.id]; prefs.apDrafts = d;
-      if (c.id === AP.cid) { AP.cid = ""; AP.chat = null; AP.log = []; prefs.apChat = ""; if (view.page === "autopilot") { history.replaceState(null, "", "/autopilot"); view = parseHash(); } }
+      if (c.id === AP.cid) { AP.cid = ""; AP.chat = null; AP.log = []; prefs.apChat = ""; showChatAddr(""); }
       savePrefs();
       if (AP.found) AP.found = AP.found.filter((x) => x.id !== c.id);
       await loadState(false); apDraw(); toast("Deleted.");

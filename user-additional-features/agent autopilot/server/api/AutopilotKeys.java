@@ -56,6 +56,8 @@ public final class AutopilotKeys {
     public static final String VARIANTS_TODO = "variants_todo";
     public static final String WRITER_GUIDES = "writer_guides", TURN = "turn", TURN_SNAPS = "turn_snaps", LAST_STATUS = "last_status", UNDOABLE = "undoable";   // (2026-12-17) auto-pilot efficiency
     public static final String CHECK_TODO = "check_todo", CHECK_NUDGED = "check_nudged";
+    // (2026-12-19) the video a chat works on, whether it was read since it changed, its last compile's review (chat/AutopilotWorkingVideo)
+    public static final String WORKING_VIDEO = "working_video", REREAD = "reread", REVIEW_STATE = "review_state", CLOSE_NUDGED = "close_nudged";
     public static final String USAGE_METADATA = "usageMetadata", VISION = "vision", WEBSITES_THE_OWNER_RUNS = "websites_the_owner_runs";
     public static final String WRITING = "writing", YOUTUBE_DESCRIPTION = "youtube_description", YOUTUBE_TAGS = "youtube_tags";
     public static final String YOUTUBE_TITLE = "youtube_title", _UNREADABLE = "_unreadable";

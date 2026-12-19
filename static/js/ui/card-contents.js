@@ -3,21 +3,30 @@
 // show (Movements: description, tags, movable parts, number of steps, who made it, 2D or 3D); tick or untick them. The name is
 // always shown. A page marks its card list with data-ct-page="<page>" and each part with data-ct="<part>"; what is hidden is
 // one small style sheet (no redraw, nothing flickers), kept in prefs.cardFields. Add-ons can add a page with cardFields(page, fields).
+// A page's cards can carry ctWhen(item) (created time) and mark their picture data-ct="preview".
+// (2026-12-19, owner) a card with a picture or a thumbnail can hide it too ("preview"), and every page can show when each card
+// was made ("created", off at first: a third item true means a part starts hidden until it is ticked).
+const CT_PREVIEW = ["preview", "Preview"], CT_CREATED = ["created", "Created time", true];
 const CARD_FIELDS = {
-  movements: [["desc", "Description"], ["tags", "Tags"], ["parts", "Movable aspects"], ["steps", "Number of steps"], ["creator", "Made by (built in or yours)"], ["type", "2D or 3D"]],
-  poses: [["desc", "Description"], ["tags", "Tags"], ["parts", "Joints it sets"], ["creator", "Made by (built in or yours)"], ["type", "2D or 3D"]],
-  aspects: [["id", "Id in drawings (ps-…)"], ["desc", "Description"], ["tags", "Tags"], ["positions", "Positions"], ["creator", "Made by (built in or yours)"]],
-  templates: [["desc", "Description"], ["tags", "Tags"], ["needs", "What it needs"], ["creator", "Made by (built in or yours)"], ["used", "Projects using it"]],
-  blocks: [["desc", "Description"], ["tags", "Tags"], ["creator", "Made by (built in or yours)"]],
-  images: [["tags", "Tags"], ["source", "Kind and source"], ["accuracy", "Accuracy score"], ["variants", "Variants"], ["warnings", "Warnings"]],
-  videos: [["length", "Length"], ["tags", "Tags"], ["source", "Quality, size and source"], ["accuracy", "Accuracy score"]],
-  audio: [["kind", "Kind"], ["length", "Length"], ["tags", "Tags"], ["licence", "Licence and credit"], ["accuracy", "Accuracy score"]],
-  watermarks: [["details", "Font, style and places"], ["folder", "Folder menu"]],
-  captions: [["text", "The text"], ["tags", "Tags"], ["example", "Example badge"]],
-  hashtags: [["text", "The hashtags"], ["tags", "Tags"], ["example", "Example badge"]],
+  movements: [["desc", "Description"], ["tags", "Tags"], ["parts", "Movable aspects"], ["steps", "Number of steps"], ["creator", "Made by (built in or yours)"], ["type", "2D or 3D"], CT_CREATED],
+  poses: [["desc", "Description"], ["tags", "Tags"], ["parts", "Joints it sets"], ["creator", "Made by (built in or yours)"], ["type", "2D or 3D"], CT_CREATED],
+  aspects: [["id", "Id in drawings (ps-…)"], ["desc", "Description"], ["tags", "Tags"], ["positions", "Positions"], ["creator", "Made by (built in or yours)"], CT_CREATED],
+  templates: [["desc", "Description"], ["tags", "Tags"], ["needs", "What it needs"], ["creator", "Made by (built in or yours)"], ["used", "Projects using it"], CT_CREATED],
+  blocks: [["desc", "Description"], ["tags", "Tags"], ["creator", "Made by (built in or yours)"], CT_CREATED],
+  images: [CT_PREVIEW, ["tags", "Tags"], ["source", "Kind and source"], ["accuracy", "Accuracy score"], ["variants", "Variants"], ["warnings", "Warnings"], CT_CREATED],
+  videos: [CT_PREVIEW, ["length", "Length"], ["tags", "Tags"], ["source", "Quality, size and source"], ["accuracy", "Accuracy score"], CT_CREATED],
+  audio: [["kind", "Kind"], ["length", "Length"], ["tags", "Tags"], ["licence", "Licence and credit"], ["accuracy", "Accuracy score"], CT_CREATED],
+  watermarks: [CT_PREVIEW, ["details", "Font, style and places"], ["folder", "Folder menu"], CT_CREATED],
+  captions: [["text", "The text"], ["tags", "Tags"], ["example", "Example badge"], CT_CREATED],
+  hashtags: [["text", "The hashtags"], ["tags", "Tags"], ["example", "Example badge"], CT_CREATED],
+  // (2026-12-19, owner) a project's videos and All generations: the video cards
+  generations: [CT_PREVIEW, ["project", "Project (All generations)"], ["clips", "Clips, ready and length"], ["status", "Status and where it's posted"], ["actions", "Buttons (open project, export, edit)"], CT_CREATED],
 };
 function cardFields(page, fields) { CARD_FIELDS[page] = fields; ctStyle(); }
-const ctOff = (page) => (prefs.cardFields || {})[page] || {};
+// what is turned off on a page: what was saved (true off, false on), else each part's own start (off for a third item true)
+const ctOff = (page) => ({ ...Object.fromEntries((CARD_FIELDS[page] || []).filter((f) => f[2]).map(([f]) => [f, true])), ...((prefs.cardFields || {})[page] || {}) });
+// (2026-12-19, owner) "Created time" on a card: when it was made, as a short date (nothing when the item has no date: a built-in one)
+const ctWhen = (x) => { const w = lsWhen(x); return w && !isNaN(new Date(w)) ? `<span class="muted ct-when" data-ct="created" data-tip="Created ${esc(new Date(w).toLocaleString())}">Created ${esc(fmtDate(w))}</span>` : ""; };
 // the one style sheet that hides the parts turned off, for every page at once
 function ctStyle() {
   let st = document.getElementById("ct-style");
@@ -41,11 +50,15 @@ function contentsMenu() {
     <label class="ct-opt ct-fixed" data-tip="A card always shows its name"><input type="checkbox" checked disabled> Name <span class="muted">always</span></label>
     ${fields.map(([f, l]) => `<label class="ct-opt"><input type="checkbox" data-ctf="${esc(f)}" ${off[f] ? "" : "checked"}> ${esc(l)}</label>`).join("")}
     <button type="button" class="ct-all">Show everything</button></div>`;
-  const save = () => { prefs.cardFields = { ...(prefs.cardFields || {}), [page]: Object.fromEntries([...menu.querySelectorAll("[data-ctf]")].filter((c) => !c.checked).map((c) => [c.dataset.ctf, true])) }; savePrefs(); ctStyle(); };
+  // every part is saved, on (false) or off (true), so a part that starts hidden stays shown once ticked
+  const save = () => { prefs.cardFields = { ...(prefs.cardFields || {}), [page]: Object.fromEntries([...menu.querySelectorAll("[data-ctf]")].map((c) => [c.dataset.ctf, !c.checked])) }; savePrefs(); ctStyle(); };
   menu.addEventListener("change", (e) => { if (e.target.matches("[data-ctf]")) save(); });
   menu.querySelector(".ct-all").onclick = () => { menu.querySelectorAll("[data-ctf]").forEach((c) => { c.checked = true; }); save(); };
-  // beside Sort, else beside Filters, else after the search box
-  const q = [...main.querySelectorAll(".f-q")].find((e) => !e.closest("dialog, details, .fx-menu"));
+  // beside Sort, else beside Filters, else after the search box: the search box of the list's own part of the page (2026-12-19:
+  // a project's Videos tab sits beside its other tabs, each drawn at once and shown in turn)
+  let box = list.parentElement;
+  while (box && box !== main && !box.querySelector(".f-q")) box = box.parentElement;
+  const q = [...(box || main).querySelectorAll(".f-q")].find((e) => !e.closest("dialog, details, .fx-menu"));
   const row = q?.parentElement;
   const after = row && ([...row.querySelectorAll(":scope > .sx-menu")].pop() || row.querySelector(":scope > .fx-menu") || q);
   if (after) after.after(menu); else list.before(menu);

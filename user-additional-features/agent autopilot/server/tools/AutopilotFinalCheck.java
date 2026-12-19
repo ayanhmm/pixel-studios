@@ -25,7 +25,7 @@ public final class AutopilotFinalCheck {
     static final Set<String> DRAWS = Set.of("draw_picture", "compose_from_shapes", "change_drawing", "add_variant", "change_variant", "crop_picture");
 
     /** The video a tool's answer changed, or "" (a scene tool's answer is the scene: the video is the one it was given). */
-    static String videoOf(Map<String, Object> args, boolean ok, Map<String, Object> made) {
+    public static String videoOf(Map<String, Object> args, boolean ok, Map<String, Object> made) {
         if (!ok || made == null || !Util.str(made, Keys.KIND).equals("video") || Util.str(made, Keys.ACTION).equals("deleted")) return "";
         return Util.str(args, Keys.VIDEO_ID).isBlank() ? Util.str(made, Keys.ID) : Util.str(args, Keys.VIDEO_ID);
     }

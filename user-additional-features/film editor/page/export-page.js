@@ -60,21 +60,32 @@ async function filmEditorPage(main) {
   const alone = document.documentElement.classList.contains("alone");
   main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🎞 Film editor</h2><button type="button" class="fep-new">＋ New project</button></div><div class="muted" style="font-size:12px;margin-top:4px">Videos are cut and saved with FFmpeg.</div>
     <div class="muted" style="margin-top:6px">Edit videos on a timeline: bring in videos, sounds and pictures from your Mac, trim, split and move them, fade them, change their speed and volume, then export an mp4. Everything runs on this Mac (ffmpeg).${alone ? " What you make is kept in this folder's user-data/." : " A studio video's post production opens from its Final video → 🎞 Post production."}</div></div>
-    <div class="card"><h3 style="margin:0 0 8px">Projects</h3><div class="fep-list muted">Loading…</div></div>`;
+    <div class="card"><div class="fep-list muted">Loading…</div></div>`;
   $(".fep-new", main).onclick = () => modal(`<h2>＋ New film editor project</h2><label>Name<input name="name" maxlength="120" placeholder="My film"></label>
       <label>Shape<select name="ratio"><option value="vertical">Vertical 9:16 (Reels, Shorts)</option><option value="landscape">Landscape 16:9</option><option value="square">Square 1:1</option><option value="portrait">Portrait 4:5</option></select></label>
       <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button type="button" class="ghost" value="cancel" formnovalidate>Cancel</button><button>Make it</button></div>`,
     async (f) => { const d = await feSend("POST", "film-editor/projects", { name: String(f.get("name") || "").trim() || "My film", ratio: f.get("ratio") }); filmEditor({ project: d.id }); }, { nodirty: true });
   let d;
   try { d = await feGet("film-editor/projects"); } catch { return; }
-  const list = $(".fep-list", main);
-  if (!list) return;
-  list.classList.toggle("muted", !d.projects.length);
-  list.innerHTML = d.projects.length ? d.projects.map((p) => `<div class="row fep-row"><b style="flex:1">${esc(p.name)}</b><span class="muted">${p.w}×${p.h} · ${p.items} piece${p.items === 1 ? "" : "s"}${p.changed ? ` · ${esc(fmtDate(p.changed))}` : ""}</span>
-      <button type="button" class="ghost small fep-open" data-id="${esc(p.id)}">🎞 Open</button><button type="button" class="ghost small icon-only fep-del" data-id="${esc(p.id)}" data-tip="Move it to Recently deleted" aria-label="Delete">🗑</button></div>`).join("")
-    : "No projects yet: ＋ New project.";
-  $$(".fep-open", list).forEach((b) => b.onclick = () => filmEditor({ project: b.dataset.id }));
-  $$(".fep-del", list).forEach((b) => b.onclick = async () => { if (!confirm("Move this project (its edit and the files brought into it) to Recently deleted?")) return; await feSend("DELETE", `film-editor/projects/${b.dataset.id}`).catch(() => {}); filmEditorPage(main); });
+  // (2026-12-19, owner) the projects as cards like the Catalog's: search, Sort, Contents (the list is drawn again on its own, from
+  // what was fetched, so a search or a sort doesn't fetch again)
+  const shape = (p) => p.w > p.h ? "Landscape" : p.w < p.h ? "Vertical" : "Square";
+  const card = (p) => `<div class="ws-card fep-card" data-id="${esc(p.id)}"><b class="ws-name" data-tip="${esc(p.name)}">🎞 ${esc(p.name)}</b>
+      <div class="muted ws-sub" data-ct="details">${esc(shape(p))} ${p.w}×${p.h} · ${p.items} piece${p.items === 1 ? "" : "s"}</div>
+      <div class="muted ws-sub" data-ct="changed">${p.changed ? `Changed ${esc(fmtDate(p.changed))}` : ""}</div>
+      <div class="row ws-acts" style="gap:4px" data-ct="actions"><button type="button" class="ghost small fep-open" data-id="${esc(p.id)}">🎞 Open</button><button type="button" class="ghost small icon-only fep-del" data-id="${esc(p.id)}" data-tip="Move it to Recently deleted" aria-label="Delete">🗑</button></div>${ctWhen(p)}</div>`;
+  const draw = () => {
+    const box = $(".fep-list", main);
+    if (!box) return;
+    box.classList.remove("muted");
+    const list = workshopCards("film-editor", d.projects, { card, fields: [["details", "Shape and pieces"], ["changed", "Last changed"], ["actions", "Buttons (open, delete)"]],
+      textOf: (p) => p.name, empty: "No projects yet: ＋ New project.", placeholder: "Search your projects…" });
+    box.innerHTML = list.html;
+    list.wire(draw);
+    $$(".fep-open", box).forEach((b) => b.onclick = () => filmEditor({ project: b.dataset.id }));
+    $$(".fep-del", box).forEach((b) => b.onclick = async () => { if (!confirm("Move this project (its edit and the files brought into it) to Recently deleted?")) return; await feSend("DELETE", `film-editor/projects/${b.dataset.id}`).catch(() => {}); filmEditorPage(main); });
+  };
+  draw();
 }
 
 // What the studio's page calls (2026-12-08)
