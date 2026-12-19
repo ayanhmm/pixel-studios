@@ -29,11 +29,11 @@
   function wfChatsDraw() {
     const runs = WF.runs || [];
     if (!WF.run && runs.length) WF.run = runs[0].id;
-    $("#wf-body").innerHTML = `<div class="wf-runs-split"><nav class="wf-runs card" aria-label="Runs">
+    $("#wf-body").innerHTML = `<div class="wf-runs-split"><nav class="wf-runs card nofold" aria-label="Runs">
         <div class="side-title">Runs ${help("Every run of this workflow, newest first. A run keeps a copy of the workflow as it was when it started, so changing the diagram doesn't change a run that's going on.")}</div>
         ${runs.length ? runs.map((r) => `<button type="button" class="wf-runrow${r.id === WF.run ? " on" : ""}" data-run="${esc(r.id)}">${runBadge(r)}<span class="muted">${esc(wfWhen(r.started))}</span></button>`).join("") : `<div class="muted">No runs yet.</div>`}
         <button type="button" class="small" id="wf-run2" style="margin-top:8px" ${WF.on ? "" : "disabled"}>▶ Run</button></nav>
-      <section class="wf-run card" id="wf-run-box">${runs.length ? `<div class="empty">Loading…</div>` : emptyBox("No runs yet: press ▶ Run. Each step's chat, and one combined chat of them all, show here.")}</section></div>`;
+      <section class="wf-run card nofold" id="wf-run-box">${runs.length ? `<div class="empty">Loading…</div>` : emptyBox("No runs yet: press ▶ Run. Each step's chat, and one combined chat of them all, show here.")}</section></div>`;
     $$("[data-run]").forEach((b) => b.onclick = () => { WF.run = b.dataset.run; WF.runData = null; WF.combined = null; WF.chatTab = "combined"; wfChatsDraw(); });
     $("#wf-run2").onclick = () => wfRunDialog(WF.cur.id);
     if (!WF.run) return;

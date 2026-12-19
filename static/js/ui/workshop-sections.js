@@ -82,17 +82,35 @@ function wsKeep() {
   m.classList.add("ws-float");
   if (!modalDirty()) { MODAL.dirty = false; m.close(); } else closeModal();
 }
+// (2026-12-19, owner) a page that is a tab of another (WS_GROUPS, ui/rail-flyout.js): the row starts with the page it belongs to,
+// then this page (its Overview) and its own sections, then the other tabs; that page's own row ends with them. A tab whose add-on
+// isn't installed stays and says who to ask (no disappearing features).
+const wsLinkTab = (id, label) => `<a role="tab" aria-selected="false" class="re-tab ws-link" href="${addr("addon", id)}" data-wslink="${esc(id)}">${esc(label)}</a>`;
+function wsGroupTabs(id) {
+  const g = wsGroupOf(id);
+  if (!g || !wsHostHere(g[0])) return { before: "", after: "", me: "" };
+  const [host, ms] = g, me = ms.find(([m]) => m === id);
+  return { before: me ? wsLinkTab(host, ((ADDON_INFO[host] || {}).name || host).replace(/^Pixel Studios /, "")) : "",
+    after: ms.filter(([m]) => m !== id).map(([m, l]) => wsLinkTab(m, l)).join(""), me: me ? me[1] : "" };
+}
 function workshopSections() {
   const main = $("#main");
   if (!main || !onToolPage() || $(":scope > .ws-tabs", main)) { wsKeep(); return; }
-  const btns = wsHeadButtons(main);
-  if (!btns.length) { wsKeep(); return; }
+  const btns = wsHeadButtons(main), grp = wsGroupTabs(view.reelId);
+  if (!btns.length && !grp.before && !grp.after) { wsKeep(); return; }
   btns.forEach((b, n) => { b.dataset.wsBtn = String(n); b.classList.add("ws-moved"); });
   const name = ((ADDON_INFO[view.reelId] || {}).name || "this page").replace(/^Pixel Studios /, "");
-  main.insertAdjacentHTML("afterbegin", tabBar([["list", "Overview"], ...btns.map((b, n) => [String(n), esc(wsLabel(b))])], "list",
-    { attr: "wstab", cls: "ws-tabs sub-nav", label: `Sections of ${name}` }) + `<section id="ws-pane" class="ws-pane" hidden aria-label="Open window"></section>`);
+  main.insertAdjacentHTML("afterbegin", tabBar([["list", grp.me ? esc(grp.me) : "Overview"], ...btns.map((b, n) => [String(n), esc(wsLabel(b))])], "list",
+    { attr: "wstab", cls: "ws-tabs sub-nav", label: `Sections of ${name}`, after: grp.after }) + `<section id="ws-pane" class="ws-pane" hidden aria-label="Open window"></section>`);
+  if (grp.before) $(":scope > .ws-tabs", main).insertAdjacentHTML("afterbegin", grp.before);
   $$("#main > .tb-toolbar").forEach((r) => { if (![...r.children].some((c) => !c.classList.contains("ws-moved") && !c.matches(".grow, .tb-count, :empty"))) r.classList.add("ws-moved"); });
   $(":scope > .ws-tabs", main).onclick = async (e) => {
+    const ln = e.target.closest("[data-wslink]");
+    if (ln) {   // another page of this group: its add-on, or who to ask for it
+      const id = ln.dataset.wslink;
+      if (!installed(id) || !(ADDONS[id]?.page || ADDON_PAGE_ALIAS[id]?.())) { e.preventDefault(); e.stopPropagation(); needAddOn(id); }
+      return;
+    }
     const t = e.target.closest("[data-wstab]"); if (!t) return;
     const k = t.dataset.wstab, m = wsDialog();
     if (k === "win") return;

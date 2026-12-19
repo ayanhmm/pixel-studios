@@ -182,11 +182,11 @@ function renderTopbar() {
   const rp = reel && projectOf(reel.project);
   const named = rp?.name ? `<a href="/${esc(rp.id)}" class="tb-back" data-tip="Back to ${esc(rp.name)}">${esc(rp.name)}</a> · ${esc(reel.title || "Video")}` : "";
   // (2026-12-18, owner) the bar names the page you are on, the lowest level ("Captions", "Poses"), not its section; the Library and
-  // Connections pages say what they hold ("Audio library", "Audio connections"). Page addresses do not change.
+  // Connections pages say what they hold ("Audio library"; since 2026-12-19 the area and the task: "Image generation connections",
+  // "Video clipping connections", connTitle below). Page addresses do not change.
   const LIB_NAME = { audios: "Audio library", images: "Image library", videos: "Video library" };
-  const CONN_NAME = { video: "Video connections", audio: "Audio connections", image: "Image connections", agents: "AI agent connections" };
   const cp = typeof CONN_PAGE !== "undefined" ? CONN_PAGE[pg] : null;
-  const leaf = (pg === "templates" || pg === "template") && LIB_NAME[typeof catTab === "function" ? catTab() : ""] ? LIB_NAME[catTab()] : cp ? (CONN_NAME[cp.group] || cp.groupLabel) : ht;
+  const leaf = (pg === "templates" || pg === "template") && LIB_NAME[typeof catTab === "function" ? catTab() : ""] ? LIB_NAME[catTab()] : cp ? connTitle(cp) : ht;
   const label = t ? (leaf && !ADDON_PAGES[pg] && t[0] !== "home" ? leaf : t[1].split(" · ")[0]) : ht;
   if (!help && typeof pageHelpButton === "function" && (label || pageHelpText())) help = pageHelpButton();   // (2026-12-17) every page's "?" says something (ui/page-help.js)
   const onProjects = pg === "projects" || !!projectOf(pg), onDash = pg === "dashboards" || pg.startsWith("dash-");
@@ -196,4 +196,13 @@ function renderTopbar() {
   // (2026-12-18) draw it only when it changed: it was drawn again after every change anywhere in the page, so a click on the "?" could land
   // on a button that was just replaced (mouse down on the old one, up on the new one = no click), and the "?" seemed dead on busy pages
   if (bar.dataset.sig !== html) { bar.dataset.sig = html; bar.innerHTML = html; }
+}
+
+// (2026-12-19, owner) a Connections page's title is its area and its task: "Image generation connections", "Video clipping
+// connections", "AI agent providers connections". Areas an add-on adds use their group's name without " based".
+const CONN_AREA = { video: "Video", image: "Image", audio: "Audio", agents: "AI agent" };
+function connTitle(cp) {
+  const area = CONN_AREA[cp.group] || String(cp.groupLabel || "").replace(/ based$/i, "");
+  const task = String(cp.label || "").toLowerCase();
+  return [area, task, "connections"].filter(Boolean).join(" ");
 }

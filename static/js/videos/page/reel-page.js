@@ -119,12 +119,19 @@ function postSavesInfo(r) {
       : `<div class="muted">Nothing saved yet. Open 🎞 Post production (the Final video card) and press 💾 Save: each save is kept here as a version.</div>`}
     <div class="row" style="margin-top:10px"><button type="button" class="ghost small re-post-open" data-tip="Open the film editor on this video">🎞 Post production</button></div></div>`;
 }
-// (2026-12-18, owner) Import, Export and the scene's template: on the right (the clip's inspector), before ← Move earlier and
-// → Move later; on the Final video, in the inspector's own heading
+// (2026-12-18, owner) Import and Export: on the right (the clip's inspector), before ← Move earlier and → Move later; on the
+// Final video, in the inspector's own heading (the scene's template moved under the video on 2026-12-19: reelTplBox)
 function reelDocButtons(scriptOnly, clip) {
   return `<button type="button" class="ghost small icon-only" id="re-import" data-tip="Import: fill this video from JSON (made by an AI agent, or exported from another video), a JSON file, another video or a plain script" aria-label="Import">⤓</button>
     <button type="button" class="ghost small icon-only" id="re-export" data-tip="Export: this whole video as JSON (its setup, images, components and every scene), to keep, share or give an AI agent" aria-label="Export">⤒</button>
-    ${scriptOnly || !clip ? "" : `<button type="button" class="ghost small icon-only" id="re-tpl" data-tip="This scene's template (Templates desk): swap any part, change its settings, cast, layers, sounds and background elements, for this scene only" aria-label="This scene's template">🧩</button>`}`;
+`;
+}
+// (2026-12-19, owner) the scene's template editor has a box of its own under the video (it was the 🧩 among the clip panel's
+// buttons): always there on the Clips editor tab; on the Final video, or before clips are made, it says what it waits for.
+function reelTplBox(scriptOnly, c) {
+  const why = scriptOnly ? "Start making clips first: each scene then has a template to edit." : !c ? "Pick a scene in the timeline to edit its template." : "";
+  return `<section class="re-tpl-box"><div class="re-tpl-text"><b>🧩 Template editor</b><span class="muted">${esc(why || "This scene's template: swap any part, change its settings, cast, layers, explainer blocks, sounds and background, for this scene only.")}</span></div>
+    <button type="button" class="small" id="re-tpl" ${why ? "disabled" : ""} data-tip="${esc(why || "Open this scene's template in the template editor")}">Open template editor</button></section>`;
 }
 // The Timeline tab's own buttons (2026-12-18, owner): the folders, back to script, how far it is, its warnings and Compile
 function reelTimelineTools(v) {
@@ -165,8 +172,9 @@ function reelPageHtml(v) {
     </div>
     <div class="re-grid ${tl ? "" : "re-solo"}" ${stageOn ? "" : "hidden"}>
       <div class="re-clip ${lookOn ? "crop-ed" : ""}" ${c ? `data-clip="${esc(c.id)}"` : ""} ${lookOn ? `data-project="${esc(p.id)}" data-main data-shape="${esc(fmt)}" data-ratio="${SHAPES[fmt][1]}" data-src="${esc(shapeOfRatio(((c?.file && c) || r.clips.find((x) => x.file))?.width / ((c?.file && c) || r.clips.find((x) => x.file))?.height || SHAPES[fmt][1]))}"` : ""}>
-        <section class="re-stage ${prefs.reBare ? "bare" : ""}">${reelStage(v)}
+        <div class="re-stagecol"><section class="re-stage ${prefs.reBare ? "bare" : ""}">${reelStage(v)}
           <button type="button" class="tog re-eye" aria-pressed="${!prefs.reBare}" data-tip="${prefs.reBare ? "Show the crop box and watermarks on the video" : "Hide the crop box and watermarks, to see the video as it is"}" aria-label="Show or hide the crop and watermarks">👁</button></section>
+          ${tl ? reelTplBox(scriptOnly, c) : ""}</div>
         <section class="re-insp" ${tl ? "" : "hidden"}>
           <div class="re-insp-h">${c ? `${clippingView ? "Moment" : "Scene"} ${ci + 1} of ${r.clips.length}` : `${RE.sel === "postsaves" ? "Post production video" : "Final video"}<span class="row re-insp-btns">${docBtns}</span>`}</div>
           <div class="re-body">${c ? clipTabs(clipInspector(r, c, ci, site, scriptOnly).replace('<span class="row" style="gap:4px"><button class="ghost small icon-only c-up"', `<span class="row" style="gap:4px">${docBtns}<button class="ghost small icon-only c-up"`), r, c) : finalTabs(RE.sel === "postsaves" ? postSavesInfo(r) : finalInfo(r), r)}</div>

@@ -82,7 +82,7 @@ function renderDash(pl) {
   const list = S.reels.filter((r) => (r.publish[pl] || {})[acc]).map((r) => ({ ...r, _x: r.publish[pl][acc] }));
   const posted = list.filter((r) => r._x.state === "posted");
   const totals = P.stats.map(([k, l]) => [l, posted.reduce((n, r) => n + (Number(r._x.stats?.[k]) || 0), 0)]);
-  const key = "dash" + pl, c = cardControls(key, DASH_SORTS, DASH_FILTERS, list, titleAndProject, projectPick(key), { keep: inProject(key), placeholder: "Search titles…" });
+  const key = "dash" + pl, c = cardControls(key, DASH_SORTS, DASH_FILTERS, list, titleAndProject, projectPick(key), { keep: inProject(key), placeholder: "Search titles…", filterLabel: "Status" });
   const pg = pageOf(key, c.list, prefs[key + "focus"]), bar = pageBar(key, pg, c.list.length);
   const linkedProjects = S.projects.filter((p) => (p.accounts?.[pl] || []).includes(acc));
   $("#main").innerHTML = head + `

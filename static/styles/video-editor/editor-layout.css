@@ -61,3 +61,9 @@
 @media (max-width: 1100px) { .re-grid { grid-template-columns: 1fr 1fr; } .re-desk { grid-column: 1 / -1; position: static; } .re-paper { min-height: 160px; } }
 @media (max-width: 760px) { .re-grid { grid-template-columns: 1fr; } }
 
+/* (2026-12-19, owner) the video's column: the player, then the scene's Template editor box under it (reelTplBox) */
+.re-stagecol { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.re-tpl-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.re-tpl-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.re-tpl-text .muted { font-size: 12px; }
+.re-tpl-box #re-tpl { flex: 0 0 auto; }

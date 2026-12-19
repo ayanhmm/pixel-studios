@@ -45,10 +45,10 @@
   }
   const WF_SHOW = [["", "All workflows"], ["mine", "Yours"], ["starter", "Come with the studio"], ["alerts", "With alerts"]];
   function wfCardsDraw() {
-    const all = WF.list || [], tag = prefs.wfTag || "", show = prefs.wfShow || "";
+    const all = WF.list || [], tag = prefs.wfTag || "", show = prefs.wfShow || "", st = (RUN_STATES[prefs.wfStatus] || prefs.wfStatus === "never") ? prefs.wfStatus : "";
     const tags = [...new Set(all.flatMap((w) => w.tags || []))].sort();
     const list = sortList("wf", all.filter((w) => (!tag || (w.tags || []).includes(tag)) && (show !== "mine" || !w.built_in) && (show !== "starter" || w.built_in)
-      && (show !== "alerts" || w.alerts.must || w.alerts.should) && matches("wf", [w.name, w.description, ...(w.tags || []), ...(w.steps || [])].join(" "))));
+      && (show !== "alerts" || w.alerts.must || w.alerts.should) && (!st || (st === "never" ? !w.last_run : w.last_run?.state === st)) && matches("wf", [w.name, w.description, ...(w.tags || []), ...(w.steps || [])].join(" "))));
     const card = (w) => `<div class="wf-card" data-wf="${esc(w.id)}" tabindex="0" role="link" aria-label="Open ${esc(w.name)}">
         <div class="wf-card-top"><a class="wf-name" href="${esc(wfUrl(w.id))}">${esc(w.name)}</a>${w.built_in ? `<span class="badge" data-tip="Comes with the studio: Copy it to change it">starter</span>` : ""}
           <span class="ct-wrap" data-ct="alerts">${w.alerts.must ? `<span class="badge failed" data-tip="${w.alerts.must} must be fixed before it can run">⚠ ${w.alerts.must}</span>` : ""}${w.alerts.should ? `<span class="badge waiting" data-tip="${w.alerts.should} worth a look">${w.alerts.should}</span>` : ""}</span></div>
@@ -68,6 +68,7 @@
         <div style="margin-top:8px"><button type="button" class="small" id="wf-turn-on">Turn on Workflows</button> <button type="button" class="ghost small" id="wf-settings">Site Settings → Workflows</button></div></div>`}
       <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><span class="grow"></span>${searchBox("wf", "Search workflows, steps, tags…")}
         <select id="wf-show" aria-label="Show">${WF_SHOW.map(([k, l]) => `<option value="${k}" ${k === show ? "selected" : ""}>${l}</option>`).join("")}</select>
+        <select id="wf-status" aria-label="Status" data-tip="Status: how its last run ended"><option value="">Any status</option>${Object.entries(RUN_STATES).map(([k, l]) => `<option value="${k}" ${k === st ? "selected" : ""}>Last run: ${esc(l)}</option>`).join("")}<option value="never" ${st === "never" ? "selected" : ""}>Not run yet</option></select>
         <select id="wf-tag" aria-label="Tag"><option value="">All tags</option>${tags.map((t) => `<option ${t === tag ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>${sortSelect("wf", all)}</div>
       <div class="wf-grid" data-ct-page="workflows">${list.map(card).join("") || emptyBox(all.length ? NOTHING : "No workflows yet: press ＋ New workflow, or copy “Make a video”.")}</div></div>`;
     wireSections();
@@ -76,6 +77,7 @@
     $("#wf-settings") && ($("#wf-settings").onclick = () => siteSettings({ group: "autopilot", sub: "Workflows" }));
     $("#wf-show").onchange = (e) => { prefs.wfShow = e.target.value; savePrefs(); wfCardsDraw(); };
     $("#wf-tag").onchange = (e) => { prefs.wfTag = e.target.value; savePrefs(); wfCardsDraw(); };
+    $("#wf-status").onchange = (e) => { prefs.wfStatus = e.target.value; savePrefs(); wfCardsDraw(); };   // (2026-12-19, owner) a Status filter
     $$("[data-wf]").forEach((c) => {
       const w = all.find((x) => x.id === c.dataset.wf); if (!w) return;
       const open = (e) => { e.preventDefault(); e.stopPropagation(); wfGo(w.id); };

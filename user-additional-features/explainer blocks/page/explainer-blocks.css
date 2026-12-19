@@ -6,3 +6,8 @@
 .xb-side { position: sticky; top: 0; }
 .xb-stage { aspect-ratio: 9 / 16; width: 100%; }
 @media (max-width: 800px) { .xb-dialog { grid-template-columns: 1fr; } }
+/* (2026-12-19) a scene's blocks inside its template editor → Staging → 📊 Explainer blocks (xbScenePanel) */
+.xb-items.xb-inline { max-height: none; overflow: visible; }
+.xb-inline .ss-grid { grid-template-columns: 1fr; }
+.xb-inline-side .xb-stage { max-width: 220px; margin-top: 6px; }
+.xb-saved { color: var(--ok); }
