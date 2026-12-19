@@ -438,6 +438,7 @@
     "src/test/frontend/selftest/platform-fixes-2.js": {"how": "named", "groups": ["page_checks"], "why": "page files: the page checks run them"},
     "src/test/frontend/selftest/platform-fixes-3.js": {"how": "named", "groups": ["page_checks"], "why": "page files: the page checks run them"},
     "src/test/frontend/selftest/platform-fixes-4.js": {"how": "named", "groups": ["page_checks"], "why": "page files: the page checks run them"},
+    "src/test/frontend/selftest/platform-fixes-5.js": {"how": "named", "groups": ["page_checks"], "why": "page files: the page checks run them"},
     "src/test/frontend/selftest/platform-fixes.js": {"how": "named", "groups": ["page_checks"], "why": "page files: the page checks run them"},
     "src/test/frontend/selftest/review-fixes.js": {"how": "named", "groups": ["page_checks"], "why": "page files: the page checks run them"},
     "src/test/frontend/selftest/rig-names.js": {"how": "named", "groups": ["page_checks"], "why": "page files: the page checks run them"},
