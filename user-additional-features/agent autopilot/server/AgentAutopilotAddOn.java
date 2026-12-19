@@ -11,8 +11,10 @@ import pixelstudios.addons.autopilot.service.AutopilotServiceImpl;
 import pixelstudios.addons.autopilot.service.ChatServiceImpl;
 import pixelstudios.addons.autopilot.service.ProviderServiceImpl;
 import pixelstudios.addons.autopilot.service.ScriptInboxServiceImpl;
+import pixelstudios.addons.autopilot.service.WorkflowServiceImpl;
 import pixelstudios.addons.autopilot.web.AgentScriptRoutes;
 import pixelstudios.addons.autopilot.web.AutopilotRoutes;
+import pixelstudios.addons.autopilot.web.WorkflowRoutes;
 import pixelstudios.addons.AddOns;
 import pixelstudios.http.Request;
 import pixelstudios.http.Response;
@@ -25,6 +27,7 @@ public final class AgentAutopilotAddOn implements AddOns.Server {
     private final ScriptInboxService inbox = new ScriptInboxServiceImpl();
     private final AgentScriptRoutes scriptRoutes = new AgentScriptRoutes(inbox);
     private final AutopilotRoutes autopilotRoutes = new AutopilotRoutes(new AutopilotServiceImpl(), new ProviderServiceImpl(), new ChatServiceImpl());
+    private final WorkflowRoutes workflowRoutes = new WorkflowRoutes(new WorkflowServiceImpl());   // (2026-12-19) Auto-pilot's workflows
 
     @Override public Response route(Request q) throws Exception {
         if (q.is("GET", "docs", "agents")) return Response.ok(guide.text());
@@ -33,6 +36,8 @@ public final class AgentAutopilotAddOn implements AddOns.Server {
             Map<String, Object> s = guide.step(q.parts().get(3), q.query().getOrDefault("video", "").strip(), q.query().getOrDefault("project", "").strip());
             return s == null ? Response.err(404, "No step " + Util.cut(q.parts().get(3), 40) + ": setup, audio, scenes or check.") : Response.ok(s);
         }
+        Response wf = workflowRoutes.route(q);   // before Auto-pilot's own routes: the workflows take their lock themselves
+        if (wf != null) return wf;
         Response ap = autopilotRoutes.route(q);   // (2026-12-08) Auto-pilot: chats with an AI model the owner connects
         if (ap != null) return ap;
         return scriptRoutes.route(q);

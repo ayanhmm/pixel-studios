@@ -19,14 +19,18 @@ public final class AutopilotOwnerActions {
     private AutopilotOwnerActions() {}
 
     // ------------------------------------------------------------ owner's actions
-    public static Map<String, Object> create(String text) {
+    public static Map<String, Object> create(String text) { return create(text, Util.cut(text.strip().replaceAll("\\s+", " "), 60), Map.of()); }
+
+    /** (2026-12-19) A chat with its own title and more fields (a workflow's step: its run, node, tools and brief). */
+    static Map<String, Object> create(String text, String title, Map<String, Object> more) {
         synchronized (AutopilotData.LOCK) {
             String id;
             do id = "ch-" + Util.hex(3); while (Files.exists(ChatDao.file(id)));
-            Map<String, Object> c = Util.obj(Keys.ID, id, Keys.TITLE, Util.cut(text.strip().replaceAll("\\s+", " "), 60), Keys.CREATED, Util.stamp(), Keys.STATE, "idle", Keys.STATUS, "",
+            Map<String, Object> c = Util.obj(Keys.ID, id, Keys.TITLE, title, Keys.CREATED, Util.stamp(), Keys.STATE, "idle", Keys.STATUS, "",
                     AutopilotKeys.MESSAGES, new ArrayList<>(), Keys.LOG, new ArrayList<>(), AutopilotKeys.LOG_N, 0L, AutopilotKeys.APPROVALS, new ArrayList<>(), AutopilotKeys.PENDING, new ArrayList<>(), Keys.ALLOW, new ArrayList<>(),
                     AutopilotKeys.DRAFTS, new LinkedHashMap<>(), AutopilotKeys.SNAPSHOTS, new LinkedHashMap<>(), Keys.MADE, new ArrayList<>(), AutopilotKeys.USAGE, Util.obj(AutopilotKeys.TOKENS_IN, 0L, AutopilotKeys.TOKENS_OUT, 0L, AutopilotKeys.COST, 0.0),
                     AutopilotKeys.PAGE_JOBS, new ArrayList<>(), Keys.NOTES, new ArrayList<>());
+            c.putAll(more);
             CHATS.put(id, c);
             return send(c, text);
         }
@@ -36,7 +40,7 @@ public final class AutopilotOwnerActions {
     public static Map<String, Object> send(Map<String, Object> c, String text) {
         if (text.isBlank()) throw new IllegalArgumentException("Write a message first.");
         if (text.length() > 20_000) throw new IllegalArgumentException("That message is too long (over 20,000 characters).");
-        if (Util.str(c, Keys.STATE).equals("working") || QUEUE.contains(Util.str(c, Keys.ID))) throw new IllegalStateException("It's still working: wait, or press Stop first.");
+        if (Util.str(c, Keys.STATE).equals("working") || queued(Util.str(c, Keys.ID))) throw new IllegalStateException("It's still working: wait, or press Stop first.");
         if (!openApprovals(c).isEmpty()) throw new IllegalStateException("Answer the question in the chat first (or press Stop).");
         Util.list(c.get(AutopilotKeys.MESSAGES)).add(Util.obj(Keys.ROLE, "user", Keys.TEXT, text));
         log(c, "user", text, AutopilotKeys.TURN, AutopilotTurnUndo.next(c));   // (2026-12-17) each message is a turn that can be undone whole
@@ -50,6 +54,7 @@ public final class AutopilotOwnerActions {
         c.put(Keys.STATUS, "Thinking…");
         save(c);
         queue(Util.str(c, Keys.ID));
+        if (!Util.str(c, AutopilotKeys.WF_RUN).isBlank()) AutopilotWorkflowRunner.stepContinued(c);   // (2026-12-19) a step the owner talks to works again
         return c;
     }
 
@@ -58,9 +63,9 @@ public final class AutopilotOwnerActions {
         // message stop at once
         // (review 2026-12-15 #4) a turn that already finished (done or waiting) but whose worker hasn't let go yet is not
         // live: marking it "Stopping…" left that status on a finished chat, and nothing cleared it
-        boolean live = running.equals(Util.str(c, Keys.ID)) && Util.str(c, Keys.STATE).equals("working");
+        boolean live = isRunning(Util.str(c, Keys.ID)) && Util.str(c, Keys.STATE).equals("working");
         if (live) STOP.add(Util.str(c, Keys.ID));
-        QUEUE.remove(Util.str(c, Keys.ID));
+        unqueue(Util.str(c, Keys.ID));
         AGAIN.remove(Util.str(c, Keys.ID));
         for (Map<String, Object> a : openApprovals(c)) a.put(Keys.STATE, "deny");
         for (Map<String, Object> p : Util.maps(c.get(AutopilotKeys.PENDING))) toolResult(c, p, "Stopped by the owner before it ran.");
@@ -77,7 +82,7 @@ public final class AutopilotOwnerActions {
     }
 
     public static void cont(Map<String, Object> c) {
-        if (Util.str(c, Keys.STATE).equals("working") || QUEUE.contains(Util.str(c, Keys.ID))) return;
+        if (Util.str(c, Keys.STATE).equals("working") || queued(Util.str(c, Keys.ID))) return;
         if (!openApprovals(c).isEmpty()) throw new IllegalStateException("Answer the question in the chat first.");
         c.put(AutopilotKeys.TURN_STEPS, 0L);
         c.remove(AutopilotKeys.CHECK_NUDGED);   // (2026-12-12) the check before it says done: once per message
@@ -88,6 +93,7 @@ public final class AutopilotOwnerActions {
         log(c, "note", "Continued.");
         save(c);
         queue(Util.str(c, Keys.ID));
+        if (!Util.str(c, AutopilotKeys.WF_RUN).isBlank()) AutopilotWorkflowRunner.stepContinued(c);
     }
 
     /** The owner's answer to a card: once | chat | deny. args: the tool's input as the owner changed it (2026-12-09);
@@ -125,6 +131,7 @@ public final class AutopilotOwnerActions {
         c.put(Keys.STATUS, "Continuing…");
         save(c);
         queue(Util.str(c, Keys.ID));
+        if (!Util.str(c, AutopilotKeys.WF_RUN).isBlank()) AutopilotWorkflowRunner.stepContinued(c);
     }
 
     static void toolResult(Map<String, Object> c, Map<String, Object> call, String text) {

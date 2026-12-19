@@ -16,11 +16,37 @@ export default async function (check) {
     // (2026-12-18) the shared settings are sub-sections of Site Settings → Auto-pilot (no pop-up or button of the page's own)
     const noBtn = !document.querySelector("#ap-settings");
     siteSettings({ group: "autopilot" }); await wait(200);
-    const sets = $("#modal").open ? Math.max(0, document.querySelectorAll("#modal-body .ss-subcat").length - 1) : 0;   // its sub-sections (Chat box, then General, Jobs, Permissions, Rules & prompts, Caps)
+    const sets = $("#modal").open ? Math.max(0, document.querySelectorAll("#modal-body .ss-subcat").length - 1) : 0;   // its sub-sections (Chat box, then General, Jobs, Permissions, Rules & prompts, Caps, Workflows)
     if ($("#modal").open) $("#modal").close();
     const got = { nav: !!nav?.querySelector("svg.line-ic"), page: !!document.querySelector(".ap-page"), input: !!document.querySelector("#ap-input"), tabs, sets, noBtn, chatsTab, noLeft, newChat: !!document.querySelector("#ap-new-chat") };
     go("home"); await wait(200);
-    return got.nav && got.page && got.input && tabs === 3 && sets === 5 && noBtn && chatsTab && noLeft && got.newChat || JSON.stringify(got);
+    return got.nav && got.page && got.input && tabs === 3 && sets === 6 && noBtn && chatsTab && noLeft && got.newChat || JSON.stringify(got);
+  });
+  await check("Auto-pilot has Agent Chat and Workflows sections; the Workflows cards page, the starter's diagram, and copy and paste of nodes (2026-12-19)", async () => {
+    if (!apOn()) return true;
+    go("autopilot");
+    for (let i = 0; i < 40 && !document.querySelector('[data-apsec="workflows"]'); i++) await wait(100);
+    const sections = document.querySelectorAll(".ap-sections [data-apsec]").length;
+    document.querySelector('[data-apsec="workflows"]')?.click();
+    for (let i = 0; i < 50 && !document.querySelector('#wf-lib [data-wf="wf-make-a-video"]'); i++) await wait(100);
+    const card = document.querySelector('#wf-lib [data-wf="wf-make-a-video"]'), url1 = location.pathname;
+    const got = { sections, card: !!card, url1, search: !!document.querySelector("#wf-lib .f-q"), create: !!document.querySelector("#wf-new") };
+    card?.querySelector("[data-wf-edit]")?.click();
+    for (let i = 0; i < 50 && document.querySelectorAll("#wf-svg .wf-node").length < 7; i++) await wait(100);
+    Object.assign(got, { url2: location.pathname, nodes: document.querySelectorAll("#wf-svg .wf-node").length, links: document.querySelectorAll("#wf-svg .wf-link").length,
+      back: document.querySelectorAll("#wf-svg .wf-link.back").length, readOnly: !document.querySelector("#wf-add-step"), tabs: document.querySelectorAll("[data-wftab]").length, panel: !!document.querySelector("#wf-panel") });
+    // copy Write and Review into a stand-in copy (nothing is saved): new ids, the link between them and Write's notes input follow the copies, its input from Plan stays
+    const keep = { cur: WF.cur, on: WF.on, sel: WF.sel, ver: WF.ver, saved: WF.savedVer, clip: localStorage.getItem("ps.wfClip") };
+    try {
+      WF.cur = { ...JSON.parse(JSON.stringify(keep.cur)), built_in: false }; WF.on = true; WF.sel = new Set(["n4", "n5"]);
+      const c = wfCopySel(); wfPaste(c); clearTimeout(WF.saveTimer);
+      const ns = WF.cur.nodes.filter((n) => !keep.cur.nodes.some((k) => k.id === n.id)), w2 = ns.find((n) => n.name === "Write 2"), r2 = ns.find((n) => n.name === "Review 2");
+      Object.assign(got, { pasted: ns.length, linked: WF.cur.links.some((l) => l.from === w2?.id && l.to === r2?.id), notes: (w2?.inputs || []).some((i) => i.from === r2?.id), plan: (w2?.inputs || []).some((i) => i.from === "n2"),
+        reaches: wfReaches(WF.cur, "n1", "n7") && !wfReaches(WF.cur, "n7", "n1") });
+    } finally { clearTimeout(WF.saveTimer); WF.cur = keep.cur; WF.on = keep.on; WF.sel = keep.sel; WF.ver = keep.ver; WF.savedVer = keep.saved; if (keep.clip == null) localStorage.removeItem("ps.wfClip"); else localStorage.setItem("ps.wfClip", keep.clip); }
+    go("home"); await wait(200);
+    return got.sections === 2 && got.card && got.url1 === "/autopilot/workflows" && got.search && got.create && got.url2 === "/autopilot/workflows/wf-make-a-video" && got.nodes === 7 && got.links === 7 && got.back === 1
+      && got.readOnly && got.tabs === 2 && got.panel && got.pasted === 2 && got.linked && got.notes && got.plan && got.reaches || JSON.stringify(got);
   });
   await check("Auto-pilot's ↶ Undo shows under a message whose work can still be undone, and only while it isn't working (2026-12-17)", async () => {
     if (!apOn()) return true;

@@ -200,6 +200,9 @@ public final class AutopilotData {
         s.put(AutopilotKeys.CATALOG_ACCURACY, acc);
         if (!(s.get(Keys.PROMPTS) instanceof List<?>)) s.put(Keys.PROMPTS, new ArrayList<>());   // saved prompts [{name, text}]: /name in the chat
         if (!(s.get(AutopilotKeys.WRITER_GUIDES) instanceof List<?>)) s.put(AutopilotKeys.WRITER_GUIDES, new ArrayList<>());   // (2026-12-17) guides always given to the writing model
+        if (!(s.get(AutopilotKeys.WORKFLOWS) instanceof Boolean)) s.put(AutopilotKeys.WORKFLOWS, false);   // (2026-12-19) Workflows: opt-in
+        long at = (long) Util.num(s, AutopilotKeys.STEPS_AT_ONCE);
+        if (at < 1 || at > 4) s.put(AutopilotKeys.STEPS_AT_ONCE, 2L);
         return s;
     }
 

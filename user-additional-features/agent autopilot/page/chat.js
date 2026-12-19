@@ -13,7 +13,7 @@
   // (2026-12-19, owner: "each chat can have a unique url based on its uid") a chat's address: /autopilot/<chat id>; on its own
   // (/addon/agent-autopilot?alone=1, start.sh) it is ?chat=<chat id> on that address, so a chat opened there can be shared or kept too
   const apAddon = () => view.page === "addon" && view.reelId === "agent-autopilot";
-  const urlChat = () => view.page === "autopilot" ? view.reelId : apAddon() ? new URLSearchParams(location.search).get("chat") || "" : "";
+  const urlChat = () => view.page === "autopilot" ? (String(view.reelId || "").startsWith("workflows") ? "" : view.reelId) : apAddon() ? new URLSearchParams(location.search).get("chat") || "" : "";   // (2026-12-19) /autopilot/workflows… is the Workflows section
   function chatAddr(cid) {
     if (view.page === "autopilot") return addr("autopilot", cid) + location.search;
     const q = new URLSearchParams(location.search);

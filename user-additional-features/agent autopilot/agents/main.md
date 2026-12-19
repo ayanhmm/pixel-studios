@@ -34,7 +34,19 @@ Pixel Studios is a local HTTP app (Java 21 standard library only, in `src/main/j
 | Where everything lives in `user-data/` | [data-layout.md](data-layout.md) |
 | Suggesting instructions to the owner, or setting up a new owner | [sample-user-instructions.md](sample-user-instructions.md) |
 | A project's creation style (styles it picked per header); **saving a skill** (a reusable way of making things) as a Creation style card; suggesting styles | [user-instructions.md](user-instructions.md) → Creation style; samples in [sample-creation-styles.md](sample-creation-styles.md) |
+| **Workflows** (Auto-pilot): chains of steps, each a chat with its own tools and a checked output; making and changing them | This file → *Workflows*; [api.md](api.md) → *Auto-pilot* |
 | Arranging where characters and things end up (Layers), a template's cast, ways in and out, paths | [video-json.md](video-json.md) → *Cast* and *Layers*; [scripts.md](scripts.md) → templates |
+
+## Workflows (2026-12-19)
+
+A **workflow** is the owner's saved chain of Auto-pilot steps (Auto-pilot page → Workflows; off until the owner turns it on in Site Settings → Auto-pilot → Workflows). Each **step** runs as an Auto-pilot chat of its own with only its own tool groups, models and guides; it gets its instruction and its inputs (fields of earlier steps' outputs, or the run's inputs from **Start**) and must end with **`finish_step {output}`** holding every field its output lists (checked; a step that doesn't is reminded once, then the run stops at that gate). A **condition** reads one earlier field and goes its yes or no way; steps linked from one node run side by side; a **send-back** link goes from a condition back to an earlier step at most its `max` times (a send-back from a step is a must-fix alert); an optional input may name a later step that sends back (its notes on the second try). A step marked `pause_before` waits for the owner's OK.
+
+When the owner asks you (Auto-pilot) to make or change one, with the *Workflows* tools:
+1. **Read before you change:** `list_workflows`, then `read_workflow`. `update_workflow` replaces `nodes` and `links` whole, so send every node and link, changed or not. A starter (`built_in`) can't be changed: copy it with `create_workflow {from: <id>}`.
+2. **Ids and names:** node ids are `n` and up to 12 small letters or digits (`n1`, `n7b`); names are unique; field names are small letters, digits and `_`. Place nodes left to right in the order they run (`x` about 230 apart, `y` 110 apart).
+3. **Give each step** a clear instruction, the fewest tool groups it needs (`reading` at least), and the output fields the next steps read (ids as type `id`, a pass/fail as `boolean`, notes as optional `text`). Inputs name the node and field (`*` for the whole output); an input from a later step that sends work back is `optional`.
+4. **Read the alerts** in the answer: fix every `must` one; `should` ones are worth telling the owner.
+5. **Running:** `run_workflow` always asks the owner first. Never press the OK on a step that waits: that's the owner's. `workflow_run_status` and `list_workflow_runs` say how a run stands; `stop_workflow_run` stops one.
 
 ## Step by step (2026-12-17)
 

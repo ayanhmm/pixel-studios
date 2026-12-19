@@ -9,6 +9,7 @@ What is done for each route, behind the interfaces in `api`.
 - `ChatServiceImpl`: what the page asks of a chat.
 - `ScriptInboxServiceImpl`: reading, handing in, changing, discarding scripts, and making a video from one.
 - `AgentGuideServiceImpl`: the `agents/` files joined into one guide.
+- `WorkflowServiceImpl`: (2026-12-19) `WorkflowService`: cleans and saves workflows, works out their alerts, starts and reads runs.
 
 ## Depends on
 

@@ -117,7 +117,7 @@ public final class AutopilotRouteTools {
         if (r.made() != null) {
             Map<String, Object> b = Util.map(res.body());
             String id = Util.str(b, Keys.ID);
-            for (String k : List.of("image", "template", "block", "movement", "aspect", "watermark", "audio", "idea", "reel", "project", "save", "card"))
+            for (String k : List.of("image", "template", "block", "movement", "aspect", "watermark", "audio", "idea", "workflow", "reel", "project", "save", "card"))
                 if (id.isBlank() && b.get(k) instanceof Map<?, ?> m) id = Util.str(Util.map(m), Keys.ID);
             if (id.isBlank()) for (String k : List.of("image_id", "template_id", "id", "video_id", "project_id")) if (!Util.str(a, k).isBlank()) { id = Util.str(a, k); break; }
             String nm = Util.str(b, Keys.NAME).isBlank() ? (Util.str(b, Keys.TITLE).isBlank() ? Util.str(a, Keys.NAME) : Util.str(b, Keys.TITLE)) : Util.str(b, Keys.NAME);

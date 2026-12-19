@@ -15,6 +15,8 @@ The chats and their one worker: the owner's message, the model, the tools it cal
 - `AutopilotTurnUndo`: (2026-12-17) undoing one owner message's work: each message is a turn; a video is kept before its first change in a turn, what a turn made carries its number, and Undo puts the videos back and moves what it made to Recently deleted.
 - `AutopilotWorkingVideo`: (2026-12-19) the video a chat works on: "The video we are working on" in the instructions and in every summary, reading the video again before the closing message, and "I couldn't review it" (with why) when a compile wasn't reviewed.
 - `AutopilotPageRunner`: the hidden Chrome page the studio opens when a job waits and no tab takes it.
+- `AutopilotWorkflowRunner`: (2026-12-19) a workflow's run: which steps start next (side by side up to the setting), conditions, send-backs and their limits, gates, Stop and the owner's OK. A run file is described at its top.
+- `AutopilotWorkflowSteps`: (2026-12-19) a step's own chat: its instruction, inputs and output fields in its first message, only its tools, `finish_step` checked against its output, one nudge.
 
 ## Depends on
 

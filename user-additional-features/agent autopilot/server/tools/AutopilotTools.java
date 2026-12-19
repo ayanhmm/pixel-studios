@@ -137,6 +137,7 @@ public final class AutopilotTools {
         try {
             if (a.containsKey(AutopilotKeys._UNREADABLE)) return Out.err("Your arguments weren't readable JSON. Send them again as a JSON object.");
             if (name.equals(LOAD.name())) return loadTools(ctx, a);
+            if (name.equals(FINISH.name())) return ctx.finishStep(a);   // (2026-12-19) a workflow's step hands over its output
             Part p = partOf(name);
             return p == null ? Out.err("No tool " + name) : p.run(ctx, name, a);
         } catch (ChatPause pause) {

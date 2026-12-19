@@ -13,6 +13,7 @@ The interfaces the routes call, and the names and fixed lists every layer shares
 - `AutopilotKeys`: the names of the add-on's fields in saved JSON, requests and replies.
 - `StopSignal`: whether the owner pressed Stop on the chat the current thread works for, and a sleep that ends early on Stop.
 - `ChatPause`: thrown to pause a chat until the owner answers; a tool's own error handling lets it through.
+- `WorkflowService`: (2026-12-19) what the Workflows page and Auto-pilot's workflow tools call: workflows, their alerts, runs, a run's combined chat, Stop and the owner's OK (`NotFound` for a missing one).
 
 ## Depends on
 

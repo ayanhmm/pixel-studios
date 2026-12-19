@@ -1,0 +1,269 @@
+{
+  "id": "wf-make-a-video",
+  "name": "Make a video",
+  "description": "Plans a video on a topic, makes its cards, writes it and has it reviewed (sent back to Write up to two times), then builds and checks it after your OK. Comes with the studio: copy it to change it.",
+  "tags": [
+    "starter",
+    "video"
+  ],
+  "created": "2026-12-19T00:00:00+00:00",
+  "updated": "2026-12-19T00:00:00+00:00",
+  "inputs": [
+    {
+      "name": "topic",
+      "type": "text",
+      "required": true,
+      "description": "What the video is about, and anything it must have"
+    },
+    {
+      "name": "project_id",
+      "type": "id",
+      "required": false,
+      "description": "The project it goes in (leave empty to let Plan pick or make one)"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "kind": "start",
+      "name": "Start",
+      "x": 40,
+      "y": 200
+    },
+    {
+      "id": "n2",
+      "kind": "step",
+      "name": "Plan",
+      "x": 240,
+      "y": 200,
+      "instruction": "Read the guide's step 1 (Setup) and the studio. Pick the project (the one given, or the best fit, or make a note that a new one is needed), and write a short outline of the video: its scenes, who is in it and where it happens.",
+      "groups": [
+        "reading",
+        "guides",
+        "creating"
+      ],
+      "inputs": [
+        {
+          "from": "n1",
+          "field": "*"
+        }
+      ],
+      "output": [
+        {
+          "name": "project_id",
+          "type": "id",
+          "required": true,
+          "description": "The project the video goes in"
+        },
+        {
+          "name": "outline",
+          "type": "text",
+          "required": true,
+          "description": "The scenes, cast and places, in a few lines"
+        }
+      ],
+      "pause_before": false,
+      "max_steps": 30
+    },
+    {
+      "id": "n3",
+      "kind": "step",
+      "name": "Make cards",
+      "x": 440,
+      "y": 200,
+      "instruction": "Find or make the character, place and thing cards the outline needs, from the Catalog first. Draw only what isn't there.",
+      "groups": [
+        "reading",
+        "guides",
+        "images",
+        "drawing"
+      ],
+      "inputs": [
+        {
+          "from": "n2",
+          "field": "*"
+        }
+      ],
+      "output": [
+        {
+          "name": "cards",
+          "type": "list",
+          "required": true,
+          "description": "The Catalog ids of the cards to use"
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "required": false,
+          "description": "Anything the writer should know about the cards"
+        }
+      ],
+      "pause_before": false,
+      "max_steps": 40
+    },
+    {
+      "id": "n4",
+      "kind": "step",
+      "name": "Write",
+      "x": 640,
+      "y": 200,
+      "instruction": "Follow the guide's steps 2 and 3 (Audio, Scenes): write the video document from the outline with these cards, check it, and make the video in the project. If the review sent it back, fix what its notes say in the same video.",
+      "groups": [
+        "reading",
+        "guides",
+        "drafting",
+        "creating",
+        "scenes"
+      ],
+      "inputs": [
+        {
+          "from": "n2",
+          "field": "outline"
+        },
+        {
+          "from": "n2",
+          "field": "project_id"
+        },
+        {
+          "from": "n3",
+          "field": "*"
+        },
+        {
+          "from": "n5",
+          "field": "notes",
+          "optional": true
+        }
+      ],
+      "output": [
+        {
+          "name": "video_id",
+          "type": "id",
+          "required": true,
+          "description": "The video it made or changed"
+        }
+      ],
+      "pause_before": false,
+      "max_steps": 60
+    },
+    {
+      "id": "n5",
+      "kind": "step",
+      "name": "Review",
+      "x": 840,
+      "y": 200,
+      "instruction": "Review the video before it is built: its warnings, whether every scene's words, cards and lengths fit the outline, and the guides. Pass it only when nothing needs fixing; otherwise say exactly what to fix.",
+      "groups": [
+        "reading",
+        "guides",
+        "drafting"
+      ],
+      "inputs": [
+        {
+          "from": "n4",
+          "field": "video_id"
+        },
+        {
+          "from": "n2",
+          "field": "outline"
+        }
+      ],
+      "output": [
+        {
+          "name": "passed",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether it is ready to build"
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "required": false,
+          "description": "What to fix, when it didn't pass"
+        }
+      ],
+      "pause_before": false,
+      "max_steps": 30
+    },
+    {
+      "id": "n6",
+      "kind": "condition",
+      "name": "Passed?",
+      "x": 1040,
+      "y": 200,
+      "from": "n5",
+      "field": "passed",
+      "op": "is",
+      "value": "true"
+    },
+    {
+      "id": "n7",
+      "kind": "step",
+      "name": "Build and check",
+      "x": 1240,
+      "y": 120,
+      "instruction": "Follow the guide's step 4 (Check): build the video's scenes, compile it, then check the compiled video with check_built_video. Say what is good and what still needs the owner's eye.",
+      "groups": [
+        "reading",
+        "guides",
+        "building",
+        "pictures"
+      ],
+      "inputs": [
+        {
+          "from": "n4",
+          "field": "video_id"
+        }
+      ],
+      "output": [
+        {
+          "name": "built",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether it compiled"
+        },
+        {
+          "name": "summary",
+          "type": "text",
+          "required": true,
+          "description": "How the built video turned out"
+        }
+      ],
+      "pause_before": true,
+      "max_steps": 50
+    }
+  ],
+  "links": [
+    {
+      "from": "n1",
+      "to": "n2"
+    },
+    {
+      "from": "n2",
+      "to": "n3"
+    },
+    {
+      "from": "n3",
+      "to": "n4"
+    },
+    {
+      "from": "n4",
+      "to": "n5"
+    },
+    {
+      "from": "n5",
+      "to": "n6"
+    },
+    {
+      "from": "n6",
+      "to": "n7",
+      "when": "yes"
+    },
+    {
+      "from": "n6",
+      "to": "n4",
+      "when": "no",
+      "back": true,
+      "max": 2
+    }
+  ]
+}
