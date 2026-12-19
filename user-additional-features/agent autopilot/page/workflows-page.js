@@ -19,7 +19,7 @@
   const wfWhen = (iso) => iso ? new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "";
   const RUN_STATES = { running: "Running", waiting: "Waits for you", done: "Done", stopped: "Stopped", failed: "Stopped at a gate" };
   const runBadge = (r) => r ? `<span class="badge wf-st-${esc(r.state)}" data-tip="${esc(r.status || "")}">${esc(RUN_STATES[r.state] || r.state)}</span>` : "";
-  if (typeof cardFields === "function") cardFields("workflows", [["desc", "Description"], ["steps", "Steps"], ["tags", "Tags"], ["alerts", "Alerts"], ["run", "Last run"]]);
+  if (typeof cardFields === "function") cardFields("workflows", [["desc", "Description"], ["steps", "Steps"], ["tags", "Tags"], ["alerts", "Alerts"], ["run", "Last run"], ["created", "Created time", true]]);
 
   async function wfLoadList() {
     const r = await wfApi("GET", "");
@@ -55,7 +55,7 @@
         ${w.description ? `<div class="muted wf-desc" data-ct="desc">${esc(w.description)}</div>` : ""}
         <div class="wf-steps" data-ct="steps">${(w.steps || []).length ? (w.steps || []).map(esc).join(" → ") : `<span class="muted">No steps yet</span>`}</div>
         ${(w.tags || []).length ? `<div class="wf-tags" data-ct="tags">${w.tags.map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>` : ""}
-        <div class="muted wf-last" data-ct="run">${w.last_run ? `Last run ${runBadge(w.last_run)} ${esc(wfWhen(w.last_run.started))}` : "Not run yet"}</div>
+        <div class="muted wf-last" data-ct="run">${w.last_run ? `Last run ${runBadge(w.last_run)} ${esc(wfWhen(w.last_run.started))}` : "Not run yet"}</div>${ctWhen(w)}
         <div class="wf-acts"><button type="button" class="small" data-wf-run ${WF.on ? "" : "disabled"} data-tip="${WF.on ? "Start a run: each step is an Auto-pilot chat of its own" : "Turn Workflows on first (Site Settings → Auto-pilot → Workflows)"}">▶ Run</button>
           <button type="button" class="ghost small" data-wf-edit data-tip="${w.built_in ? "Open it (to change it, Copy it first)" : "Open the editor"}">✎ ${w.built_in ? "Open" : "Edit"}</button>
           <button type="button" class="ghost small icon-only" data-wf-copy ${WF.on ? "" : "disabled"} aria-label="Copy ${esc(w.name)}" data-tip="Copy: a new workflow of your own with the same steps">⧉</button>
