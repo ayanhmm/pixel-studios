@@ -23,9 +23,10 @@ const lsWhen = (x) => String(x?.created ?? x?.created_at ?? x?.made ?? x?.added 
 const lsKinds = (items, whenOf = lsWhen) => Object.keys(LIST_SORTS).filter((k) => !/newest|oldest/.test(k) || (items || []).some((x) => whenOf(x)));
 function sortSelect(key, items, whenOf = lsWhen) {
   const kinds = lsKinds(items, whenOf), cur = kinds.includes(prefs["ls-sort:" + key]) ? prefs["ls-sort:" + key] : "";
-  return `<select class="ls-sort" data-ls="${esc(key)}" aria-label="Sort" style="width:auto">${kinds.map((k) => `<option value="${k}" ${k === cur ? "selected" : ""}>${LIST_SORTS[k]}</option>`).join("")}</select>`;
+  return `<select class="ls-sort" data-ls="${esc(key)}" aria-label="Sort" style="width:auto">${kinds.map((k) => `<option value="${k}" ${k === cur ? "selected" : ""}>${LIST_SORTS[k]}</option>`).join("")}</select>${createdPick(key, items, whenOf)}`;
 }
 function sortList(key, items, nameOf = lsName, whenOf = lsWhen) {
+  if (createdPref(key).r) items = items.filter((x) => inCreated(key, x, whenOf));   // (2026-12-19) the Created filter drawn by sortSelect
   const k = prefs["ls-sort:" + key] || "";
   const by = { az: (a, b) => nameOf(a).localeCompare(nameOf(b)), za: (a, b) => nameOf(b).localeCompare(nameOf(a)),
     newest: (a, b) => whenOf(b).localeCompare(whenOf(a)), oldest: (a, b) => whenOf(a).localeCompare(whenOf(b)) }[k];
@@ -34,6 +35,49 @@ function sortList(key, items, nameOf = lsName, whenOf = lsWhen) {
 document.addEventListener("change", (e) => {
   const sel = e.target.closest?.(".ls-sort"); if (!sel) return;
   prefs["ls-sort:" + sel.dataset.ls] = sel.value; savePrefs(); render();
+});
+// ---- Created (2026-12-19, owner: "allow filtering based on created time ranges aswell"). Every list with a Sort button or card
+// controls whose things have a date gets a Created menu in Filters: Any time, Today, Last 7 days, Last 30 days, Last 12 months, or
+// Between dates (two date boxes under it). Kept per list in prefs["created:" + key] = {r, from, to}; an old list without it shows all.
+const CREATED_RANGES = { "": "Any time", today: "Today", week: "Last 7 days", month: "Last 30 days", year: "Last 12 months", custom: "Between dates…" };
+const createdPref = (key) => { const p = prefs["created:" + key]; return p && CREATED_RANGES[p.r] !== undefined ? p : {}; };
+// a date as milliseconds: ISO text, or seconds / milliseconds since 1970 (as text or a number); NaN when there is none
+function whenMs(v) {
+  if (v == null || v === "") return NaN;
+  const s = String(v).trim();
+  if (/^\d+(\.\d+)?$/.test(s)) { const n = Number(s); return n < 1e12 ? n * 1000 : n; }
+  return Date.parse(/^\d{4}-\d\d-\d\d$/.test(s) ? s + "T00:00:00" : s);
+}
+// the range picked, as [from, to] in milliseconds (either may be missing)
+function createdSpan(p, now = Date.now()) {
+  const day = 864e5, d0 = new Date(now); d0.setHours(0, 0, 0, 0);
+  if (p.r === "today") return [d0.getTime(), null];
+  if (p.r === "week") return [now - 7 * day, null];
+  if (p.r === "month") return [now - 30 * day, null];
+  if (p.r === "year") return [now - 365 * day, null];
+  if (p.r === "custom") { const f = whenMs(p.from), t = whenMs(p.to); return [isNaN(f) ? null : f, isNaN(t) ? null : t + day - 1]; }   // "to" counts its whole day
+  return [null, null];
+}
+function inCreated(key, x, whenOf = lsWhen, now = Date.now()) {
+  const p = createdPref(key); if (!p.r) return true;
+  const t = whenMs(whenOf(x)); if (isNaN(t)) return false;   // a range is on: things with no date are left out
+  const [f, to] = createdSpan(p, now);
+  return (f == null || t >= f) && (to == null || t <= to);
+}
+// the menu (and the two date boxes for "Between dates"); nothing when none of the things has a date and no range is on
+function createdPick(key, items, whenOf = lsWhen) {
+  const p = createdPref(key);
+  if (!p.r && !(items || []).some((x) => !isNaN(whenMs(whenOf(x))))) return "";
+  const k = esc(key);
+  return `<select class="f-created" data-created="${k}" aria-label="Created" style="width:auto">${Object.entries(CREATED_RANGES).map(([v, l]) => `<option value="${v}" ${v === (p.r || "") ? "selected" : ""}>${l}</option>`).join("")}</select>`
+    + (p.r === "custom" ? `<span class="f-created-range" data-created="${k}"><input type="date" class="f-created-d" data-end="from" value="${esc(p.from || "")}" aria-label="Created from"><span class="muted">to</span><input type="date" class="f-created-d" data-end="to" value="${esc(p.to || "")}" aria-label="Created up to"></span>` : "");
+}
+document.addEventListener("change", (e) => {
+  const sel = e.target.closest?.(".f-created, .f-created-d"); if (!sel) return;
+  const key = sel.closest("[data-created]").dataset.created, p = { ...createdPref(key) };
+  if (sel.matches(".f-created")) { p.r = sel.value; if (p.r !== "custom") { delete p.from; delete p.to; } } else p[sel.dataset.end] = sel.value;
+  if (p.r) prefs["created:" + key] = p; else delete prefs["created:" + key];
+  savePrefs(); if (typeof PG === "object" && PG) delete PG[key]; FX_OPEN = true; render();
 });
 function sortMenu() {
   const main = $("#main"); if (!main) return;
@@ -119,7 +163,40 @@ function flattenCards() {
     card.classList.add("tb-flat"); bar.classList.add("tb-toolbar");
   });
 }
-const fxSelectLabel = (s) => s.getAttribute("aria-label") || (s.previousElementSibling?.tagName === "LABEL" ? s.previousElementSibling.textContent.trim() : "") || "Show";
+// a menu's name: its own label, or the label just before it (or before the project picker it sits in)
+const fxSelectHost = (s) => s.closest(".pp-wrap") || s;
+const fxSelectLabel = (s) => { const h = fxSelectHost(s); return s.getAttribute("aria-label") || (h.previousElementSibling?.tagName === "LABEL" ? h.previousElementSibling.textContent.trim() : "") || "Show"; };
+const FX_SELECT_ICON = { project: "projects", status: "listshow", show: "listshow", created: "compiling" };
+// (2026-12-19, owner) a menu in Filters (Show, Status, Project…) looks like the other filters: its name and what it's set to, and a
+// list that opens under it (with a search box when it's long). The page's own <select> stays inside, hidden, and gets the change,
+// so the page's code is as it was. A project picker (projectSelect, pages/idea-board.js) brings its select along and its own
+// button and list go: All generations' Project menu was moved out of its picker before, which broke it.
+function fxSelectRow(row, sel, lbl) {
+  const host = fxSelectHost(sel), opts = [];
+  [...sel.children].forEach((c) => {
+    if (c.tagName === "OPTGROUP") { opts.push(`<div class="fx-og muted">${esc(c.label)}</div>`); [...c.children].forEach((o) => opts.push(o)); }
+    else opts.push(c);
+  });
+  const all = [...sel.options], cur = () => sel.options[sel.selectedIndex]?.textContent.trim() || "";
+  const btn = (o) => `<button type="button" role="option" class="re-tab fx-opt ${o.selected ? "on" : ""}" aria-selected="${o.selected}" data-i="${all.indexOf(o)}" ${o.disabled ? "disabled" : ""}>${esc(o.textContent.trim())}</button>`;
+  row.className = "fx-row fx-show fx-pick";
+  row.innerHTML = `<details class="fx-sub"><summary><span class="fx-ic">${lineIcon(FX_SELECT_ICON[lbl.toLowerCase()] || "listshow", 17)}</span><span class="fx-lbl">${esc(lbl)}</span><b class="fx-val">${esc(cur())}</b><span class="tf-caret">▾</span></summary>
+    <nav class="fx-opts" role="listbox" aria-label="${esc(lbl)}">${all.length > 10 ? `<input type="search" class="fx-opt-q" placeholder="Search ${all.length}…" aria-label="Search ${esc(lbl)}">` : ""}${opts.map((o) => (typeof o === "string" ? o : btn(o))).join("")}</nav></details>`;
+  const hold = document.createElement("span"); hold.hidden = true; hold.className = "fx-hold";
+  hold.append(host); row.append(hold);
+  const d = row.querySelector("details");
+  row.querySelector(".fx-opts").addEventListener("click", (e) => {
+    const b = e.target.closest(".fx-opt"); if (!b) return;
+    e.preventDefault(); d.open = false; FX_OPEN = true;
+    const i = Number(b.dataset.i); if (i === sel.selectedIndex) return;
+    sel.selectedIndex = i;
+    row.querySelector(".fx-val").textContent = cur();
+    row.querySelectorAll(".fx-opt").forEach((x) => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-selected", String(on)); });
+    sel.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  const q = row.querySelector(".fx-opt-q");
+  if (q) q.oninput = () => { const t = q.value.trim().toLowerCase(); row.querySelectorAll(".fx-opt").forEach((x) => { x.hidden = !!t && !x.textContent.toLowerCase().includes(t); }); };
+}
 function filtersMenu() {
   const main = $("#main"); if (!main) return;
   const q = [...main.querySelectorAll(".f-q")].find((e) => !e.closest("dialog, details, .fx-menu"));
@@ -178,10 +255,13 @@ function filtersMenu() {
     row.className = "fx-row fx-" + kind.toLowerCase();
     if (kind === "Tags") { const s = el.querySelector("summary"); if (s) s.dataset.fxl = "Tags"; }
     if (kind === "Select") {
-      const lbl = fxSelectLabel(el), prev = el.previousElementSibling;
+      const lbl = fxSelectLabel(el), prev = fxSelectHost(el).previousElementSibling;
       if (prev?.tagName === "LABEL" && !prev.querySelector("input, select")) prev.remove();
-      row.className = "fx-row fx-show";
-      row.insertAdjacentHTML("afterbegin", `<span class="fx-ic">${lineIcon("listshow", 17)}</span><span class="fx-lbl">${esc(lbl)}</span>`);
+      fxSelectRow(row, el, lbl);
+      pop.append(row);
+      const rg = el.matches(".f-created") && bar.querySelector(`.f-created-range[data-created="${CSS.escape(el.dataset.created)}"]`);
+      if (rg) { const r2 = document.createElement("div"); r2.className = "fx-row fx-created-range"; r2.append(rg); pop.append(r2); }   // Between dates: its two date boxes
+      return;
     }
     row.append(el);
     pop.append(row);
@@ -232,27 +312,38 @@ function fxActive(main) {
   if (!q) return out;
   const scope = q.closest(".card") || main;
   const all = (sel) => [...scope.querySelectorAll(sel)].filter((x) => !x.closest("dialog"));
-  all(".im-filter:not(.acc-filter)").forEach((d) => {
+  all(".im-filter:not(.acc-filter)").forEach((d, i) => {
     const k = d.querySelectorAll(":scope > summary .tf-n, :scope > summary .tf-not-sum").length && d.querySelector(".im-filter-clear");
-    if (k) out.push({ el: d, n: (Number(d.querySelector(".tf-n")?.textContent) || 0) + (d.querySelector(".tf-not-sum") ? 1 : 0) || 1, off: () => d.querySelector(".im-filter-clear").click() });
+    if (k) out.push({ key: "tags:" + i, el: d, n: (Number(d.querySelector(".tf-n")?.textContent) || 0) + (d.querySelector(".tf-not-sum") ? 1 : 0) || 1, off: () => d.querySelector(".im-filter-clear").click() });
   });
-  all(".acc-filter").forEach((d) => { const c = d.querySelector(".af-clear"); if (c && (d.querySelector("summary b")?.textContent.trim() || "Any") !== "Any") out.push({ el: d, n: 1, off: () => c.click() }); });
-  all("label.check").forEach((l) => { const i = l.querySelector("input"); if (i?.checked && /hidden|hide\b/i.test(l.textContent) && !l.closest(".acc-filter, .im-filter")) out.push({ el: l, n: 1, off: () => { i.checked = false; i.dispatchEvent(new Event("change", { bubbles: true })); } }); });
-  all(".f-meaning[aria-pressed='true']").forEach((b) => out.push({ el: b, n: 1, off: () => b.click() }));
+  all(".acc-filter").forEach((d, i) => { const c = d.querySelector(".af-clear"); if (c && (d.querySelector("summary b")?.textContent.trim() || "Any") !== "Any") out.push({ key: "acc:" + i, el: d, n: 1, off: () => c.click() }); });
+  all("label.check").forEach((l) => { const i = l.querySelector("input"); if (i?.checked && /hidden|hide\b/i.test(l.textContent) && !l.closest(".acc-filter, .im-filter")) out.push({ key: "check:" + l.textContent.trim(), el: l, n: 1, off: () => { i.checked = false; i.dispatchEvent(new Event("change", { bubbles: true })); } }); });
+  all(".f-meaning[aria-pressed='true']").forEach((b) => out.push({ key: "meaning", el: b, n: 1, off: () => b.click() }));
   const sels = new Set([...q.parentElement.querySelectorAll("select"), ...main.querySelectorAll(".fx-show select")]);
-  sels.forEach((s) => { if (!s.matches(SORT_SEL) && !s.closest(".sx-menu, dialog") && s.selectedIndex > 0) out.push({ el: s, n: 1, off: () => { s.selectedIndex = 0; s.dispatchEvent(new Event("change", { bubbles: true })); } }); });
+  sels.forEach((s) => { if (!s.matches(SORT_SEL) && !s.closest(".sx-menu, dialog") && s.selectedIndex > 0) out.push({ key: "select:" + (s.className || "") + ":" + fxSelectLabel(s), el: s, n: 1, off: () => { s.selectedIndex = 0; s.dispatchEvent(new Event("change", { bubbles: true })); } }); });
   // the page's collection tabs count only when their first tab is "All…" and another is picked
   const tabs = scope.querySelector("nav[data-mtabs]") || main.querySelector("nav[data-mtabs]");
   if (tabs) { const first = tabs.querySelector(".re-tab, [role=tab], button, a"), cur = tabs.querySelector("[aria-selected=true], .on, [aria-current], [aria-pressed=true]");
-    if (first && cur && cur !== first && /^\s*all\b/i.test(first.textContent)) out.push({ el: tabs, n: 1, off: () => first.click() }); }
+    if (first && cur && cur !== first && /^\s*all\b/i.test(first.textContent)) out.push({ key: "tabs", el: tabs, n: 1, off: () => first.click() }); }
   return out;
 }
-// Turn the filters off one at a time: each one redraws the page, so look again after each (at most a dozen steps).
-function fxClearAll() {
-  for (let i = 0; i < 12; i++) {
-    const main = $("#main"), next = main && fxActive(main)[0];
-    if (!next) break;
-    try { next.off(); } catch (e) { console.error("remove filters:", e); break; }
-  }
+// Turn the filters off one at a time: each one redraws the page, so look again after each. (2026-12-19, owner: it didn't work) A
+// filter is turned off once at most: some redraw the page a moment later (or not at all), and the old loop then pressed the same
+// one again and again (a switch like Semantic search went back on) and stopped before the rest. Now it waits for the page between
+// steps and moves on to the next filter.
+const FX_CLEAR = { busy: false };
+async function fxClearAll() {
+  if (FX_CLEAR.busy) return;
+  FX_CLEAR.busy = true;
+  const tried = new Set();
+  try {
+    for (let i = 0; i < 24; i++) {
+      const main = $("#main"), next = main && fxActive(main).find((x) => !tried.has(x.key));
+      if (!next) break;
+      tried.add(next.key);
+      try { next.off(); } catch (e) { console.error("remove filters:", e); }
+      await new Promise((r) => setTimeout(r, 40));   // the page draws itself again
+    }
+  } finally { FX_CLEAR.busy = false; FX_OPEN = true; }
 }
 document.addEventListener("mousedown", (e) => { document.querySelectorAll(".fx-menu[open]").forEach((m) => { if (!m.contains(e.target)) m.open = false; }); });

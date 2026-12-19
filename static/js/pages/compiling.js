@@ -31,7 +31,7 @@ document.addEventListener("click", async (e) => {   // Cancel (and Resume, for a
   buildsPoll();
 });
 function renderAll() {
-  const c = cardControls("all", SORTS, FILTERS, S.reels, titleAndProject, projectPick("all"), { keep: inProject("all"), placeholder: "Search titles…" }), pg = pageOf("all", c.list), bar = pageBar("all", pg, c.list.length);
+  const c = cardControls("all", SORTS, FILTERS, S.reels, titleAndProject, projectPick("all"), { keep: inProject("all"), placeholder: "Search titles…", filterLabel: "Status" }), pg = pageOf("all", c.list), bar = pageBar("all", pg, c.list.length);
   $("#main").innerHTML = `
     <div class="card"><div class="row" style="gap:6px"><h2>All generations</h2>${help("Every video from every project, as cards in pages of 20. Click a card to play it in the player on the right; ✎ edits the video and 📁 opens its project. Uploading, captions and stats live in Dashboards.")}</div></div>
     <div class="card">${c.html}

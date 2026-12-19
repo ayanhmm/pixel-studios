@@ -48,9 +48,9 @@ export default async function (check) {
   });
 
   // ---- the clips editor: no second header; Import / Export / Templates editor in the clip panel, Compile and ⚠ in the Timeline tab
-  await check("the clip panel's buttons: Import and Export always, the scene's template only on a scene", () => {
+  await check("the clip panel's buttons: Import and Export always (the scene's template moved under the video on 2026-12-19)", () => {
     const scene = reelDocButtons(false, true), final = reelDocButtons(false, false), script = reelDocButtons(true, true);
-    const ok = ["re-import", "re-export", "re-tpl"].every((id) => scene.includes(`id="${id}"`)) && final.includes('id="re-export"') && !final.includes('id="re-tpl"') && !script.includes('id="re-tpl"');
+    const ok = ["re-import", "re-export"].every((id) => scene.includes(`id="${id}"`)) && final.includes('id="re-export"') && ![scene, final, script].some((h) => h.includes('id="re-tpl"'));
     return ok || [scene, final].join(" | ");
   });
   await check("a video's page starts with its tabs, and Compile and its warnings are in the Timeline tab", async () => {

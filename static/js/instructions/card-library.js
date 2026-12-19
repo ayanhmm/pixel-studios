@@ -29,7 +29,7 @@ const LIBS = {
     api: "instructions", key: "group", folder: "topic", Folder: "Topic", noun: "instruction", Noun: "Instruction", title: "🧭 Global Instructions", tab: "",
     groups: uiTopics, builtin: UI_GROUPS, open: UI_OPEN, icon: (g) => UI_GROUP_ICON[g] || "📁",
     items: () => (S.instructions || []).filter((x) => !x.project), textMax: 0, rows: 6, searchKey: "instructions",
-    sorts: { group: ["By topic", () => 0], ...BY_DATE }, filters: { all: ["All", () => true], on: ["On", (x) => x.enabled], off: ["Off", (x) => !x.enabled] },
+    sorts: { group: ["By topic", () => 0], ...BY_DATE }, filters: { all: ["All", () => true], on: ["On", (x) => x.enabled], off: ["Off", (x) => !x.enabled] }, filterLabel: "Status",
     builtinAdd: false, showEmptyBuiltin: false,   // a built-in topic: no ＋ on it, and hidden while empty
     help: "Your own instructions for AI agents (Claude and others) connected to the studio: how you like scripts written, projects set up and videos made. Turn a card on to make agents follow it, off to set it aside. Agents read the ones that are on from user-data/work/user-instructions.md, before the agents guide's defaults (agents/main.md) (never above its safety rules).",
     intro: (all) => `User's custom agent instructions: extra rules of your own, so an agent makes scripts and projects the way you like them. ${all.length ? "" : "Press Create to write the first one, or pick from samples."}`,
@@ -73,7 +73,7 @@ const LIBS = {
     sorts: { header: ["By header", () => 0], ...BY_DATE, title: ["Title A–Z", (a, b) => (a.title || "").localeCompare(b.title || "")] },
     filters: { all: ["All", () => true], used: ["Picked by a project", (x) => stUsers(x).length > 0], unused: ["Not picked", (x) => !stUsers(x).length] },
     builtinAdd: true, showEmptyBuiltin: true,
-    help: "Your styles, kept like skills: under each header (visual style, character design, colour, camera, narration…) write the ways you like things made. Each project then picks one style per header (its page → User instructions → Creation style), and AI agents keep to those picks when they write its scripts and make its videos. Agents read the picks in user-data/work/project-instructions/<project id>.md, and the whole library in user-data/work/creation-styles.md.",
+    help: "Your styles, kept like skills: under each header (visual style, character design, colour, camera, narration…) write the ways you like things made. Each project then picks one style per header (its page → Prompts → Creation style), and AI agents keep to those picks when they write its scripts and make its videos. Agents read the picks in user-data/work/project-instructions/<project id>.md, and the whole library in user-data/work/creation-styles.md.",
     intro: (all) => `How you like videos made, written once and picked per project: for example a “Flat cel anime” visual style, “Grown-up proportions” for characters, a “Warm storyteller” narration.${all.length ? "" : " Press Create to write the first one, or pick from samples."}`,
     count: (all) => `${all.length} style${all.length === 1 ? "" : "s"} under ${stHeaders().length} headers`, guide: () => "",
     empty: "",
@@ -94,7 +94,7 @@ const LIBS = {
 const uiSubNav = () => "";   // (2026-12-17) Global Instructions / Creation style / Guides are chosen from the rail's Instructions menu (js/ui/rail-flyout.js), not a row on the page
 function renderInstructions() { if (!agentsOn()) return noAgentPage("User's instructions"); renderCardLibrary(LIBS[view.reelId === "styles" ? "styles" : view.reelId === "guides" ? "guides" : "instructions"]); }
 function renderCardLibrary(L) {
-  const all = L.items(), ctl = cardControls(L.searchKey, L.sorts, L.filters, all, (x) => `${x.title} ${x.text} ${x[L.key]} ${x.by || ""}`);
+  const all = L.items(), ctl = cardControls(L.searchKey, L.sorts, L.filters, all, (x) => `${x.title} ${x.text} ${x[L.key]} ${x.by || ""}`, "", { filterLabel: L.filterLabel });
   const card = (x) => libCardHtml(L, x);
   const searching = ctl.searching || (prefs[L.searchKey + "filter"] && prefs[L.searchKey + "filter"] !== "all");
   const byFolder = !prefs[L.searchKey + "sort"] || prefs[L.searchKey + "sort"] === Object.keys(L.sorts)[0];

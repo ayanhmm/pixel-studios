@@ -151,7 +151,9 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
     <div class="cast-pane">${ui.isScene && kindOf ? `<div class="cc-comp" data-comp="pic" ${ui.ccomp === "pic" ? "" : "hidden"}><div class="stp-host" data-nodirty data-host="pics" data-who="${esc(who)}"></div></div>` : ""}${body}</div></div>`;
 }
 const THING_OWN = ["enter", "amount", "backing", "backing_colour", "plays"];   // a Things block's settings each thing may set for itself
-const STAGE_TABS = [["cast", "👥 Cast"], ["layers", "📐 Layers"], ["element", "◎ Element-wise"]];   // (2026-12-08) the Staging part's tabs
+// (2026-12-08) the Staging part's tabs; (2026-12-19, owner) 📊 Explainer blocks joined them (a scene's own, from the explainer
+// blocks add-on: it was a button in the clips editor's Scene tab)
+const STAGE_TABS = [["cast", "👥 Cast"], ["layers", "📐 Layers"], ["element", "◎ Element-wise"], ["xb", "📊 Explainer blocks"]];
 // (2026-12-08, owner: "in the staging>layers, allow deleting a layer/object aswell, make sure that syncs up with rest of the
 // tabs") Deleting a character or thing: it goes with its place, moves, actions and Visibility; the ones after it move up
 // (Character 3 becomes Character 2), and every moment naming them follows. A moment that named the deleted one (another's

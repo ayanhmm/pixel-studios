@@ -34,7 +34,7 @@ export default async function (check) {
     card?.querySelector("[data-wf-edit]")?.click();
     for (let i = 0; i < 50 && document.querySelectorAll("#wf-svg .wf-node").length < 7; i++) await wait(100);
     Object.assign(got, { url2: location.pathname, nodes: document.querySelectorAll("#wf-svg .wf-node").length, links: document.querySelectorAll("#wf-svg .wf-link").length,
-      back: document.querySelectorAll("#wf-svg .wf-link.back").length, readOnly: !document.querySelector("#wf-add-step"), tabs: document.querySelectorAll("[data-wftab]").length, panel: !!document.querySelector("#wf-panel") });
+      back: document.querySelectorAll("#wf-svg .wf-link.back").length, readOnly: !document.querySelector("#wf-svg .wf-plus"), tabs: document.querySelectorAll("[data-wftab]").length, panel: !!document.querySelector("#wf-panel") });
     // copy Write and Review into a stand-in copy (nothing is saved): new ids, the link between them and Write's notes input follow the copies, its input from Plan stays
     const keep = { cur: WF.cur, on: WF.on, sel: WF.sel, ver: WF.ver, saved: WF.savedVer, clip: localStorage.getItem("ps.wfClip") };
     try {

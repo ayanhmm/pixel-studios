@@ -2,7 +2,7 @@
 
 Loaded in the order `../addon.json` lists them (one shared global scope, so a name used by the studio can't be reused here).
 
-- `ai-scripts.js`: the AI Scripts page and a project's User instructions
+- `ai-scripts.js`: the AI Scripts page and a project's Prompts tab (User instructions until 2026-12-19)
 - `chat.js`: the shared state, small helpers and the chat on screen
 - `page.js`: the Auto-pilot page's frame and header
 - `chat-list.js`: the chat list, and how a chat's messages are drawn
@@ -12,8 +12,8 @@ Loaded in the order `../addon.json` lists them (one shared global scope, so a na
 - `connections.js`: Connections → AI agents
 - `workflows-page.js`: (2026-12-19) the Workflows section: its shared state and addresses, the cards page, New, Copy, Delete, the Run pop-up, Site Settings → Workflows and ⌘⇧U
 - `workflow-editor.js`: one workflow's editor: its header, the Diagram and Chats tabs, saving
-- `workflow-diagram.js`: the diagram: nodes, links, dragging, picking, copy and paste, Tidy
-- `workflow-panel.js`: the diagram's right panel: a step's, a condition's, Start's or a link's settings; the alerts
+- `workflow-diagram.js`: the diagram: nodes, links, the ＋ after the last node (adds a step or a condition), dragging, picking, copy and paste, Tidy
+- `workflow-panel.js`: the diagram's right panel, in tabs: a step's (Setup, Data, Tools), a condition's (Check, Ways), Start's or a link's settings; the alerts and a summary (Alerts, About)
 - `workflow-chats.js`: the Chats tab: runs, the combined chat and each step's chat, OK and Stop
 - `workflows.css`: their look
 - `pinned-chat.js`: the pinned chat; loads last: it starts the timers and puts the page into the studio

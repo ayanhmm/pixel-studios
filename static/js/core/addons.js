@@ -11,10 +11,11 @@ const ADDON_INFO = {
   "sculta-prop-maker": { name: "Sculta prop maker", folder: "3d player/user-accessible-features/sculta prop maker", what: "make 3D props with Sculta, with real hollows and cut-outs" },
   "3d-characters": { name: "Pixel Studios 3D character maker", folder: "3d player/user-accessible-features/3d characters", what: "build 3D characters (body, face, outfit) from sliders, and keep each as a model the 3D player plays" },
   "cover-maker": { name: "Cover maker", folder: "cover maker", what: "make a video's YouTube thumbnail from its own frames, characters and title, laid out by cover templates (built in or your own), and save it as the video's thumbnail (undo brings the old one back)" },
-  "explainer-blocks": { name: "Explainer blocks", folder: "explainer blocks", what: "quizzes, timelines, charts, comic panels, maps and Manim maths clips drawn into a scene and timed to its moments (its words, its start), set per scene with 📊 Explainer blocks… and listed in Catalog → Templates → Explainer blocks" },
+  "explainer-blocks": { name: "Explainer blocks", folder: "explainer blocks", what: "quizzes, timelines, charts, comic panels, maps and Manim maths clips drawn into a scene and timed to its moments (its words, its start), set per scene in its template editor → Staging → 📊 Explainer blocks, and listed in Catalog → Templates → Explainer blocks" },
   "locally-hosted-models": { name: "Locally hosted models", folder: "locally hosted models", what: "add tools and models that run on this Mac (voices, word timing, a scene renderer, picture makers, scorers, background removers) to Connections, start, stop and test them, and use the hosts that come with the app" },
   "motion-effects": { name: "Motion effects", folder: "motion effects", what: "letters that come in one by one, lines drawn on like a pen, shapes that melt into other shapes, and curves that text and cast members travel along, picked in a block's Settings tab" },
   "film-editor": { name: "Film editor", folder: "film editor", what: "edit a finished video on a timeline (post production): trim, split, move, fade and speed up its scenes, voices, sound effects and music, then export it as the Final video" },
+  "watermarks": { name: "Watermarks", folder: "watermarks", what: "make watermarks (a picture or a line of text, in your font and colour) and put them on videos, with the crop box (the watermark maker; 2026-12-19: also a tab of the film editor)" },
   "semantic-search": { name: "Semantic search", folder: "semantic search", what: "search the Catalog by what things mean, not only by the words in their names (“rain on a roof” finds a sound named “storm patter”), through an embedder chosen in Connections → AI agents → Semantic index; Auto-pilot's Catalog search uses it too" },
 };
 const addOn = (id) => ADDONS[id] || null;
@@ -66,9 +67,14 @@ function needAddOn(id) {   // what it offers, or null after a pop-up saying who 
   return null;
 }
 // An add-on's own page (/addon/<id>; ?alone=1 shows it without the studio's menus: how an add-on opens on its own)
+// (2026-12-19, owner) an add-on whose page lives elsewhere, shown at /addon/<id> too (the watermark maker: a tab of the film editor,
+// the same page as Branding → Watermarks). Answers the function that draws it, or null without the add-on.
+const ADDON_PAGE_ALIAS = { watermarks: () => (addOn("watermarks")?.list ? () => { const was = view.reelId; view.reelId = ""; try { renderWatermarks(); } finally { view.reelId = was; } } : null) };
 function renderAddOnPage(id) {
   const a = addOn(id), i = ADDON_INFO[id] || { name: id, folder: id, what: "" };
   if (a?.page) return a.page($("#main"));
+  const alias = ADDON_PAGE_ALIAS[id]?.();
+  if (alias) return alias();
   $("#main").innerHTML = `<div class="card"><h2>${esc(i.name)}</h2><div class="muted">${(S.addons || []).some((x) => x.id === id) ? "It's loading…" : `${esc(i.name)} (an add-on) isn't installed. ${ADDON_ASK}`}</div></div>`;
 }
 if (new URLSearchParams(location.search).get("alone")) document.documentElement.classList.add("alone");   // (an add-on on its own)

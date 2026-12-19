@@ -144,11 +144,10 @@ const helpMore = (text) => `<button type="button" class="help-i help-plus" data-
 const HELP_POP = document.createElement("div");
 HELP_POP.id = "help-pop"; HELP_POP.hidden = true;
 document.body.append(HELP_POP);
-document.addEventListener("click", (e) => {
-  const b = e.target.closest(".help-i");
-  if (!b) { if (!e.target.closest("#help-pop")) HELP_POP.hidden = true; return; }
-  e.preventDefault(); e.stopPropagation();
-  if (!HELP_POP.hidden && HELP_POP.dataset.for === b.dataset.help) { HELP_POP.hidden = true; return; }
+// (2026-12-19, owner) hovering a "?" shows what it says too: after a moment the same pop-up opens, and it folds when the pointer
+// leaves the "?" (unless it moved onto the pop-up). A click keeps it open until you click elsewhere.
+function openHelp(b, hover) {
+  HELP_POP.dataset.hover = hover ? "1" : "";
   HELP_POP.textContent = b.dataset.help; HELP_POP.dataset.for = b.dataset.help;
   const g = b.closest(".tb-title") ? guideFor() : "";
   if (g) { const a = document.createElement("a"); a.className = "help-go"; a.href = "/" + g; a.textContent = "Go to instructions →"; a.onclick = () => { HELP_POP.hidden = true; }; HELP_POP.append(a); }
@@ -163,8 +162,31 @@ document.addEventListener("click", (e) => {
   HELP_POP.style.left = Math.max(10, Math.min(innerWidth - w - 10, rr.left - w / 2)) + "px";
   const below = rr.bottom + 8 + HELP_POP.offsetHeight < innerHeight;
   HELP_POP.style.top = (below ? rr.bottom + 8 : rr.top - HELP_POP.offsetHeight - 8) + "px";
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".help-i");
+  if (!b) { if (!e.target.closest("#help-pop")) HELP_POP.hidden = true; return; }
+  e.preventDefault(); e.stopPropagation(); clearTimeout(HELP_POP.t);
+  if (!HELP_POP.hidden && HELP_POP.dataset.for === b.dataset.help) {
+    if (HELP_POP.dataset.hover) { HELP_POP.dataset.hover = ""; return; }   // opened by hovering: the click keeps it open
+    HELP_POP.hidden = true; return;
+  }
+  openHelp(b, false);
 }, true);
-document.addEventListener("mouseover", (e) => { const b = e.target.closest?.(".help-i"); if (b && !b.dataset.tip) b.dataset.tip = b.dataset.help.length > 140 ? b.dataset.help.slice(0, 137) + "… (click for all)" : b.dataset.help; });
+document.addEventListener("mouseover", (e) => {
+  const b = e.target.closest?.(".help-i");
+  if (!b || DRAG || !b.dataset.help) return;
+  if (!HELP_POP.hidden && HELP_POP.dataset.for === b.dataset.help) { clearTimeout(HELP_POP.t); return; }
+  if (!HELP_POP.hidden && !HELP_POP.dataset.hover) return;   // another "?" was clicked open: leave it
+  clearTimeout(HELP_POP.t);
+  HELP_POP.t = setTimeout(() => { if (b.isConnected && b.matches(":hover")) openHelp(b, true); }, 300);
+});
+document.addEventListener("mouseout", (e) => {
+  const b = e.target.closest?.(".help-i, #help-pop");
+  if (!b || (e.relatedTarget && (b.contains(e.relatedTarget) || e.relatedTarget.closest?.("#help-pop, .help-i")))) return;
+  clearTimeout(HELP_POP.t);
+  if (HELP_POP.dataset.hover) HELP_POP.t = setTimeout(() => { if (HELP_POP.dataset.hover && !HELP_POP.matches(":hover")) HELP_POP.hidden = true; }, 250);
+});
 // (2026-12-18) only the page itself scrolling folds the pop-up: a scroll somewhere inside it (a list loading pictures, a box scrolling itself)
 // folded it the moment it opened, so the "?" seemed dead on busy pages
 addEventListener("scroll", (e) => { const t = e.target; if (Date.now() - (Number(HELP_POP.dataset.at) || 0) < 600) return; if (t === document || t === document.documentElement || t === document.body || (t.id === "main") || t.matches?.("main, .content, #content")) HELP_POP.hidden = true; }, true);
