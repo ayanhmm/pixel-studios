@@ -7,12 +7,13 @@ The chats and their one worker: the owner's message, the model, the tools it cal
 - `AutopilotChat`: the chats, the queue and the worker thread, and each chat's log.
 - `AutopilotChatContext`: the running chat as its tools see it (model calls counted against its caps).
 - `AutopilotOwnerActions`: start, send, stop, continue, answer an approval.
-- `AutopilotTurn`: one turn (model, tools, model) and keeping long chats small.
+- `AutopilotTurn`: one turn (model, tools, model) and keeping long chats small. A tool's answer is kept in the chat's log up to 20,000 characters (`LOG_DETAIL`; it was 1,500), so a review can be read back later.
 - `AutopilotPrompt`: the standing instructions sent to the model.
 - `AutopilotWriteDocument`: writing a video document and checking it.
 - `AutopilotSpending`: paid models, caps and costs.
 - `AutopilotPageJobs`: builds the open page does, Revert, deleting a chat.
 - `AutopilotTurnUndo`: (2026-12-17) undoing one owner message's work: each message is a turn; a video is kept before its first change in a turn, what a turn made carries its number, and Undo puts the videos back and moves what it made to Recently deleted.
+- `AutopilotWorkingVideo`: (2026-12-19) the video a chat works on: "The video we are working on" in the instructions and in every summary, reading the video again before the closing message, and "I couldn't review it" (with why) when a compile wasn't reviewed.
 - `AutopilotPageRunner`: the hidden Chrome page the studio opens when a job waits and no tab takes it.
 - `AutopilotWorkflowRunner`: (2026-12-19) a workflow's run: which steps start next (side by side up to the setting), conditions, send-backs and their limits, gates, Stop and the owner's OK. A run file is described at its top.
 - `AutopilotWorkflowSteps`: (2026-12-19) a step's own chat: its instruction, inputs and output fields in its first message, only its tools, `finish_step` checked against its output, one nudge.

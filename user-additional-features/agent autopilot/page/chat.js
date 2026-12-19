@@ -10,7 +10,24 @@
     .then(async (r) => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || d.message || `failed (${r.status})`); return d; });
   // the Auto-pilot page: /autopilot[/<chat>], or /addon/agent-autopilot (how it opens on its own: start.sh)
   const onPage = () => view.page === "autopilot" || (view.page === "addon" && view.reelId === "agent-autopilot");
-  const urlChat = () => view.page === "autopilot" && !String(view.reelId || "").startsWith("workflows") ? view.reelId : "";   // (2026-12-19) /autopilot/workflows… is the Workflows section
+  // (2026-12-19, owner: "each chat can have a unique url based on its uid") a chat's address: /autopilot/<chat id>; on its own
+  // (/addon/agent-autopilot?alone=1, start.sh) it is ?chat=<chat id> on that address, so a chat opened there can be shared or kept too
+  const apAddon = () => view.page === "addon" && view.reelId === "agent-autopilot";
+  const urlChat = () => view.page === "autopilot" ? (String(view.reelId || "").startsWith("workflows") ? "" : view.reelId) : apAddon() ? new URLSearchParams(location.search).get("chat") || "" : "";   // (2026-12-19) /autopilot/workflows… is the Workflows section
+  function chatAddr(cid) {
+    if (view.page === "autopilot") return addr("autopilot", cid) + location.search;
+    const q = new URLSearchParams(location.search);
+    if (cid) q.set("chat", cid); else q.delete("chat");
+    return location.pathname + (q.toString() ? "?" + q.toString() : "");
+  }
+  // the address follows the chat on screen (and the page's view with it, 2026-12-09: else the 15-second refresh went back to
+  // the chat the page was opened on)
+  function showChatAddr(cid) {
+    if (!onPage()) return;
+    const to = chatAddr(cid);
+    if (location.pathname + location.search !== to) { history.replaceState(null, "", to); view = parseHash(); }
+  }
+  const chatLink = (cid) => location.origin + (view.page === "autopilot" || !apAddon() ? addr("autopilot", cid) : chatAddr(cid));
   const money = (v) => `${AP.st?.settings?.currency || "$"}${(+v || 0).toFixed(v && v < 0.01 ? 4 : 2)}`;
   const apNum = (n) => (+n || 0).toLocaleString();
   const MODES = [["allowed", "Allowed"], ["ask", "Ask me"], ["never", "Never"]];
@@ -38,7 +55,7 @@
     AP.cid = cid; prefs.apChat = cid; savePrefs();
     AP.draft = drafts()[draftKey()] || ""; const inp = $("#ap-input"); if (inp) inp.value = AP.draft;
     const dinp = $("#apd-input"); if (dinp) dinp.value = AP.draft;
-    if (view.page === "autopilot" && location.pathname !== addr("autopilot", cid)) { history.replaceState(null, "", addr("autopilot", cid)); view = parseHash(); }   // each chat has its own address: /autopilot/<chat> (and the page's view follows it, 2026-12-09: else the 15-second refresh went back to the chat the page was opened on)
+    showChatAddr(cid);   // each chat has its own address (chatAddr)
     AP.chat = null; AP.log = []; AP.since = 0; AP.openSteps.clear();
     if (cid) await pollChat(); else { clearTimeout(AP.timer); AP.timer = 0; }
     apDraw(); drawDock();   // (2026-12-12) the pinned chat too: it wasn't redrawn, so a chat picked there (or a new one) didn't show

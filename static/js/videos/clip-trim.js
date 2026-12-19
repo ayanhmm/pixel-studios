@@ -103,7 +103,7 @@ function wireEditFields(box, r, c, i) {
 // to pick and reorder), Script, Setup (was Voice & style), Branding (crop & watermark, captions, thumbnail), Components
 // (sound, story) and Publish. Their sections fold, closed at first; the ones you open stay open (KEEP_OPEN).
 const RE = { reel: "", sel: "", btab: "scenes" };
-const RE_TABS = [["scenes", "Timeline"], ["script", "Script"], ["style", "Setup"], ["look", "Branding"], ["parts", "Components"], ["publish", "Publish"]];
+const RE_TABS = [["scenes", "Clips editor"], ["script", "Script"], ["style", "Setup"], ["look", "Branding"], ["parts", "Components"], ["publish", "Publish"]];
 const exactTime = (t) => Number(t || 0).toFixed(3);   // copied and shown to the millisecond
 const clipLabel = (c, i) => c.name || `Clip ${i + 1}`;
 function sceneCard(c, i, r) {

@@ -175,6 +175,11 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 |---|---|---|
 | **Platform wide bug fixes 3** (2026-12-18) | Pages: `instructions/card-library.js` (one Create, tabs), `pages/project.js` (tabs first, pinned), `videos/page/reel-page.js` (no second header, tabs pinned, Timeline tab), `ui/command-palette.js` (⌘K), `ui/workshop-sections.js` + `dialogs/modal.js` (`workshopInline`), styles `shell/palette-and-workshop.css`. Server: `Keys.AUTO_DUCKING`, `Records`, `Scenes`, `AudioMix.duckMusic` / `equaliserFilters` / `duckingFilter`, `BuildPlan`, `AddOns.Equaliser.ducking()`; voice studio `EqualiserFilters.DUCKING`; film editor `FilmExportJob` (equaliser), `ReelExportServiceImpl`, `FilmReelDocument` (Music ducked). | Prompts pages have one Create; ⌘K jumps anywhere; project and video pages have pinned tabs; Workshop windows open in the page; auto-ducking; post production keeps the equaliser |
 
+## Added 2026-12-19 (platform wide bug fixes 4)
+
+| Feature | Where | Why / how |
+|---|---|---|
+| **Platform wide bug fixes 4** (2026-12-19) | Pages: `catalog/images.js` + `movements/picture-movements.js` (Hide faulty), `ui/filters-menu.js`, `ui/url-state.js` (`faulty`), `ui/card-contents.js` (`CT_PREVIEW`, `CT_CREATED`, `ctWhen`, `generations`), `pages/all-generations.js`, `pages/project.js`, `pages/compiling.js`, `ui/workshop-cards.js`, `ui/page-help.js` (an add-on's own `help`), `videos/clip-trim.js` (Clips editor tab); add-ons: voice studio `sfxr.js`, drawing desk `edit-and-sheet.js`, film editor `export-page.js` + `FilmProjectServiceImpl` (`created`), 3D player `3d-player.js` (`p3ImportDialog`, `P3_HELP`), 3D characters `3d-characters.js`, Auto-pilot `page/chat.js` (`chatAddr`, `?chat=`), `side-panel.js` (Copy link), `server/chat/AutopilotWorkingVideo.java`, `AutopilotTurn` (`LOG_DETAIL`), `AutopilotPrompt`; server `catalog/ImageWarnings.isCharacter` | The owner's list: hide pictures with warnings, the same Contents everywhere (with preview and created time), Workshop lists like the Catalog's, a quieter 3D player page, face warnings only for characters, a link for each chat, and an Auto-pilot that sticks to one video, says when it couldn't review, and doesn't quote stale checks. |
 ## Added 2026-12-19 (Auto-pilot workflow orchestrator)
 
 | Feature | Where | Why / how |

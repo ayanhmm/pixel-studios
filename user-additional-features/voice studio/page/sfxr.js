@@ -64,20 +64,25 @@ function voiceStudioPage(main) {
   const fxs = (S.audio || []).filter((a) => a.recipe || a.sfxr).sort((a, b) => String(b.created || "").localeCompare(String(a.created || "")));
   const beds = (S.audio || []).filter((a) => a.music).sort((a, b) => String(b.created || "").localeCompare(String(a.created || "")));
   const alone = document.documentElement.classList.contains("alone");
+  // (2026-12-19, owner) the Overview is one set of cards, like the Catalog's: search, Show (voices, music beds, sound effects), Sort, Contents
+  const kindOf = (a) => (a.music ? "bed" : a.recipe || a.sfxr ? "fx" : "voice");
+  const items = [...new Map([...mine, ...beds, ...fxs].map((a) => [a.id, a])).values()];
+  const card = (a) => { const k = kindOf(a); return `<div class="ws-card vsp-card" data-aud="${esc(a.id)}">
+      <div class="ws-pic ws-audio" data-ct="preview"><audio controls preload="none" src="${esc(audUrl(a))}"></audio></div>
+      <b class="ws-name" data-tip="${esc(a.name)}">${esc(a.name)}</b>
+      <div class="muted ws-sub" data-ct="details">${k === "bed" ? `🎼 Music bed · ${esc(a.music.mood)} · ${esc(a.music.key)}` : k === "fx" ? `🔊 Sound effect · ${a.recipe ? `${a.recipe.layers.length} layer${a.recipe.layers.length === 1 ? "" : "s"}` : "sfxr text"}` : "🎙 Voice"} · ${secs(a.duration)} s</div>
+      ${a.lyrics ? `<div class="muted ws-sub vsp-lyr" data-ct="lyrics">📜 ${esc(short(a.lyrics.replace(/\s+/g, " "), 140))}${a.words?.length ? ` · ${a.words.length} words timed` : ""}</div>` : ""}
+      <div class="ws-acts">${k === "bed" ? `<button type="button" class="ghost small vsp-bed" data-aud="${esc(a.id)}" data-tip="Open its settings to change them: saved as a new bed, this one stays">🎼 Change</button>`
+        : k === "fx" ? `<button type="button" class="ghost small vsp-fx" data-aud="${esc(a.id)}" data-tip="Open its recipe to change it: saved as a new sound, this one stays">🔊 Change</button>`
+        : `<button type="button" class="ghost small vsp-edit" data-aud="${esc(a.id)}">🎙 Edit</button>`}</div>${ctWhen(a)}</div>`; };
+  const list = workshopCards("voice-studio", items, { card, fields: [["preview", "Player"], ["details", "Kind, details and length"], ["lyrics", "Words (voices with lyrics)"]],
+    filters: { all: ["All", () => true], voice: ["Voices", (a) => kindOf(a) === "voice"], bed: ["Music beds", (a) => kindOf(a) === "bed"], fx: ["Sound effects", (a) => kindOf(a) === "fx"] },
+    textOf: (a) => [a.name, a.lyrics, a.music?.mood, a.music?.key, ...(a.tags || [])].filter(Boolean).join(" "),
+    empty: "Nothing saved yet: 🎙 Record a new voice, 🎼 Make a music bed or 🔊 Make a sound effect.", placeholder: "Search your voices and sounds…", wide: true });
   main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🎙 Voice studio</h2><span class="row" style="gap:6px"><button type="button" class="vsp-new">🎙 Record a new voice</button><button type="button" class="ghost vsp-music" data-tip="Quiet music for under a voice, made on this Mac by code">🎼 Make a music bed</button><button type="button" class="ghost vsp-sfx" data-tip="A whoosh, a bell, a drum hit… built from layers of tone and noise on this Mac">🔊 Make a sound effect</button><button type="button" class="ghost vsp-sfxr" data-tip="A retro sound (coin, laser, explosion…) written as sfxr / jsfxr text: paste it, or draw a random one">📝 Sound from text</button><button type="button" class="ghost vsp-eq" data-tip="Shape any audio's sound (rumble, mud, presence, air): try the ready-made equalisers or make your own">🎚 Equaliser</button></span></div>
     <div class="muted" style="margin-top:6px">Record a voice live, take after take; join, split and trim the takes; clean them, change the voice, autotune it, add fades and sound effects. Everything runs on this Mac. ${alone ? "What you save is kept in this folder's user-data/ (its Catalog → Audios)." : "What you save goes to Catalog → Audios."}</div></div>
-    <div class="card"><div class="row" style="gap:8px"><h3 style="margin:0">Your voices</h3><span class="muted">${mine.length}</span></div>
-    ${mine.length ? mine.map((a) => `<div class="row vsp-row" style="gap:12px;padding:8px 0;border-top:1px solid var(--line)"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.name)}</b><span class="muted">${secs(a.duration)} s</span>
-      <audio controls preload="none" src="${esc(audUrl(a))}" style="height:32px"></audio><button type="button" class="ghost small vsp-edit" data-aud="${esc(a.id)}">🎙 Edit</button></div>${a.lyrics ? `<div class="muted vsp-lyr" style="font-size:12px;margin:-4px 0 6px">📜 ${esc(short(a.lyrics.replace(/\s+/g, " "), 140))}${a.words?.length ? ` · ${a.words.length} words timed` : ""}</div>` : ""}`).join("")
-      : `<div class="muted">Nothing saved yet: 🎙 Record a new voice, then 💾 Save.</div>`}</div>
-    <div class="card"><div class="row" style="gap:8px"><h3 style="margin:0">Your music beds</h3><span class="muted">${beds.length}</span></div>
-    ${beds.length ? beds.map((a) => `<div class="row vsp-row" style="gap:12px;padding:8px 0;border-top:1px solid var(--line)"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.name)}</b><span class="muted">${esc(a.music.mood)} · ${esc(a.music.key)} · ${secs(a.duration)} s</span>
-      <audio controls preload="none" src="${esc(audUrl(a))}" style="height:32px"></audio><button type="button" class="ghost small vsp-bed" data-aud="${esc(a.id)}" data-tip="Open its settings to change them: saved as a new bed, this one stays">🎼 Change</button></div>`).join("")
-      : `<div class="muted">None yet: 🎼 Make a music bed.</div>`}</div>
-    <div class="card"><div class="row" style="gap:8px"><h3 style="margin:0">Your sound effects</h3><span class="muted">${fxs.length}</span></div>
-    ${fxs.length ? fxs.map((a) => `<div class="row vsp-row" style="gap:12px;padding:8px 0;border-top:1px solid var(--line)"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.name)}</b><span class="muted">${a.recipe ? `${a.recipe.layers.length} layer${a.recipe.layers.length === 1 ? "" : "s"}` : "sfxr text"} · ${secs(a.duration)} s</span>
-      <audio controls preload="none" src="${esc(audUrl(a))}" style="height:32px"></audio><button type="button" class="ghost small vsp-fx" data-aud="${esc(a.id)}" data-tip="Open its recipe to change it: saved as a new sound, this one stays">🔊 Change</button></div>`).join("")
-      : `<div class="muted">None yet: 🔊 Make a sound effect.</div>`}</div>`;
+    <div class="card">${list.html}</div>`;
+  list.wire();
   const back = () => { refresh(true); };
   $(".vsp-music", main).onclick = () => musicBed({ saved: back });
   $(".vsp-sfx", main).onclick = () => soundMaker({ saved: back });

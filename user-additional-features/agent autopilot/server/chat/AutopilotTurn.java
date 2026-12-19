@@ -76,14 +76,21 @@ final class AutopilotTurn {
                 if (!todo.isEmpty()) warnings = AutopilotFinalCheck.lookAll(todo);
             }
             synchronized (AutopilotData.LOCK) {
-                Map<String, Object> m = Util.obj(Keys.ROLE, "assistant", Keys.TEXT, a.text(), AutopilotKeys.CALLS, a.calls());
+                // (2026-12-12) unchecked drawings and variants, warnings left; (2026-12-19) the video read again before the closing message:
+                // each once per owner message. A closing message that must say "I couldn't review it" gets the line when it leaves it out.
+                String left = null, text = a.text();
+                if (a.calls().isEmpty()) {
+                    left = AutopilotVariantFollowUp.nudge(c);
+                    if (left == null) left = AutopilotFinalCheck.nudge(c, warnings);
+                    if (left == null) left = AutopilotWorkflowSteps.nudge(c);   // (2026-12-19) a step that hasn't handed over its output: once
+                    if (left == null) left = AutopilotWorkingVideo.nudge(c);
+                    if (left == null) text = AutopilotWorkingVideo.closing(c, text);
+                }
+                Map<String, Object> m = Util.obj(Keys.ROLE, "assistant", Keys.TEXT, text, AutopilotKeys.CALLS, a.calls());
                 if (a.raw() != null && !a.raw().isEmpty()) { m.put(AutopilotKeys.RAW, a.raw()); m.put(AutopilotKeys.RAW_STYLE, Util.str(c, AutopilotKeys.MODEL_STYLE)); m.put(AutopilotKeys.RAW_MODEL, Util.str(c, AutopilotKeys.MODEL_ID)); }
                 Util.list(c.get(AutopilotKeys.MESSAGES)).add(m);
-                if (!a.text().isBlank()) log(c, "assistant", a.text(), "model", Util.str(c, Keys.MODEL));
+                if (!text.isBlank()) log(c, "assistant", text, "model", Util.str(c, Keys.MODEL));
                 if (a.calls().isEmpty()) {
-                    String left = AutopilotVariantFollowUp.nudge(c);   // (2026-12-12) once per message
-                    if (left == null) left = AutopilotFinalCheck.nudge(c, warnings);   // (2026-12-12) unchecked drawings, warnings left
-                    if (left == null) left = AutopilotWorkflowSteps.nudge(c);   // (2026-12-19) a step that hasn't handed over its output: once
                     if (left != null) { c.put(Keys.NOTES, new ArrayList<Object>(List.of(left))); log(c, "note", left); save(c); continue; }
                     finish(c, "done", "Done"); return;
                 }
@@ -164,8 +171,9 @@ final class AutopilotTurn {
                 String edit = Util.truthy(call, Keys.EDITED) ? "(The owner changed your input before it ran. It ran with: " + Util.cut(Json.write(args), 2000) + ")\n" : "";
                 String more = AutopilotVariantFollowUp.after(c, name, args, ok, variants);   // (2026-12-12) its side view and other variants follow
                 AutopilotFinalCheck.after(c, name, args, ok, out.made());   // (2026-12-12) what to check before it's done
+                AutopilotWorkingVideo.after(c, name, args, ok, Util.truthy(call, AutopilotKeys.DENIED), out.text(), out.made());   // (2026-12-19) the video it works on
                 toolResult(c, call, edit + (out.error() ? "Error: " + out.text() : out.text() + more));
-                log(c, "step", sum, "tool", name, "ok", !out.error(), "detail", Util.cut(out.text(), 1500));
+                log(c, "step", sum, "tool", name, "ok", !out.error(), "detail", Util.cut(out.text(), LOG_DETAIL));
                 if (out.made() != null) { Map<String, Object> m = new LinkedHashMap<>(out.made()); m.put(AutopilotKeys.TURN, AutopilotTurnUndo.turn(c)); Util.list(c.get(Keys.MADE)).add(m); }
                 if (out.pageJob() != null) {
                     Map<String, Object> j = new LinkedHashMap<>(out.pageJob());
@@ -181,6 +189,10 @@ final class AutopilotTurn {
             }
         }
     }
+
+    /** (2026-12-19, owner: "the chat log cuts tool results at 1,500 characters, so reviews are hard to audit later") how much of a
+     *  tool's answer the chat's log keeps: a whole review_video or check_built_video answer, as the model got it. */
+    static final int LOG_DETAIL = 20_000;
 
     /** When the chat grows past what its model holds, older messages are summarised by the Summarising job. */
     /**
@@ -246,11 +258,12 @@ final class AutopilotTurn {
         }
         String summary;
         try {
-            summary = ctx.llm("summarising", new AutopilotLlm.Ask("Summarise this part of a chat between the owner of a video studio and its Auto-pilot. Keep every decision, id (projects, videos, drafts), name, rule the owner gave, and what is still to do. Plain bullet points.",
+            summary = ctx.llm("summarising", new AutopilotLlm.Ask("Summarise this part of a chat between the owner of a video studio and its Auto-pilot. Keep every decision, id (projects, videos, drafts), name, rule the owner gave, and what is still to do. Plain bullet points. "
+                    + "Keep the line \"" + AutopilotWorkingVideo.LINE + "…\" as it is.",
                     List.of(Util.obj(Keys.ROLE, "user", Keys.TEXT, (Util.str(c, Keys.SUMMARY).isBlank() ? "" : "Summary so far:\n" + Util.str(c, Keys.SUMMARY) + "\n\nThen:\n") + Util.cut(old.toString(), 200_000))), List.of(), 2048)).text();
         } catch (IllegalStateException e) { summary = Util.str(c, Keys.SUMMARY) + "\n(Older messages were left out: they couldn't be summarised.)"; }
         synchronized (AutopilotData.LOCK) {
-            c.put(Keys.SUMMARY, summary);
+            c.put(Keys.SUMMARY, AutopilotWorkingVideo.keepIn(c, summary));   // (2026-12-19) "the video we are working on" survives each shortening
             c.put(AutopilotKeys.MESSAGES, new ArrayList<Object>(msgs.subList(cut, msgs.size())));
             log(c, "note", "Summarised the older part of this chat to keep it short.");
             save(c);

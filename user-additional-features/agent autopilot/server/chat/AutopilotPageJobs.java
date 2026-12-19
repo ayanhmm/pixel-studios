@@ -66,6 +66,7 @@ public final class AutopilotPageJobs {
                     : (state.equals("done") ? "Build of " : "Build failed for ") + title + ": made " + Util.list(rep.get(Keys.MADE)).size() + " scene(s)" + failed
                     + (Util.truthy(rep, Keys.BUILT) ? ", compiled." : ", not compiled.")
                     + (kind.isBlank() || kind.equals("build") ? review(rep) : "");
+            if ((kind.isBlank() || kind.equals("build")) && Util.truthy(rep, Keys.BUILT)) AutopilotWorkingVideo.compiled(c, Util.str(j, Keys.VIDEO));   // (2026-12-19) its review is due
             if (picture && state.equals("done") && !Util.str(rep, Keys.IMAGE).isBlank())
                 Util.list(c.get(Keys.MADE)).add(Util.obj(Keys.KIND, "image", Keys.ID, Util.str(rep, Keys.IMAGE), Keys.NAME, Util.str(j, Keys.TITLE), Keys.ACTION, Util.str(j, Keys.IMAGE).isBlank() ? "created" : "changed", AutopilotKeys.TURN, j.get(AutopilotKeys.TURN)));
             log(c, "page_job", text, "job", jobId, "ok", state.equals("done"));

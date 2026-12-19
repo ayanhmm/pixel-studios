@@ -103,13 +103,14 @@ function cardControls(key, sorts, filters, items, textOf, extra = "", { keep = (
   const list = items.filter(filters[filter][1]).filter(keep).filter((x) => matches(key, textOf(x))).sort(sorts[sort][1]);
   const html = `<div class="list-bar" data-key="${esc(key)}">
       ${searchBox(key, placeholder)}
-      <select class="f-cfilter" aria-label="Show" style="width:auto">${Object.entries(filters).map(([k, [label, f]]) => `<option value="${esc(k)}" ${k === filter ? "selected" : ""}>${esc(label)} (${items.filter(f).length})</option>`).join("")}</select>${extra}
+      ${Object.keys(filters).length < 2 ? "" : `<select class="f-cfilter" aria-label="Show" style="width:auto">${Object.entries(filters).map(([k, [label, f]]) => `<option value="${esc(k)}" ${k === filter ? "selected" : ""}>${esc(label)} (${items.filter(f).length})</option>`).join("")}</select>`}${extra}
       <span class="grow"></span>
       <select class="f-csort" aria-label="Sort" style="width:auto">${Object.entries(sorts).map(([k, [label]]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${label}</option>`).join("")}</select></div>`;
   const wire = (redraw = render) => {
     const bar = $(`.list-bar[data-key="${CSS.escape(key)}"]`);
     if (!bar) return;
-    $(".f-cfilter", bar).onchange = (e) => { prefs[key + "filter"] = e.target.value; savePrefs(); redraw(); };   // (2026-12-17) the status chips are one dropdown now
+    const fl = $(".f-cfilter", bar);   // (2026-12-19) a list with one kind of item has no Show menu
+    if (fl) fl.onchange = (e) => { prefs[key + "filter"] = e.target.value; savePrefs(); redraw(); };   // (2026-12-17) the status chips are one dropdown now
     $(".f-csort", bar).onchange = (e) => { prefs[key + "sort"] = e.target.value; savePrefs(); redraw(); };
     const pj = $(".f-project", bar);
     if (pj) pj.onchange = (e) => { prefs[key + "project"] = e.target.value; savePrefs(); redraw(); };
@@ -131,11 +132,11 @@ function videoCard(r, withProject = false) {
   const pic = r.thumb?.file ? `<img src="/user-data/${esc(r.thumb.file)}?m=${esc(r.thumb.made || "")}" alt="" loading="lazy">`
     : r.final_file ? `<video data-src="/${esc(r.final_file)}#t=0.5" muted preload="none" playsinline></video>` : `<span class="vcard-ph">${r.phase === "script" ? "📝 Script" : "Not built"}</span>`;
   return `<div class="vcard" data-vplay="${esc(r.id)}" tabindex="0" role="button" aria-label="Play ${esc(r.title)}">
-    <span class="vcard-pic ${r.final_format === "landscape" || (!r.final_file && r.format === "landscape") ? "wide" : ""}">${pic}<span class="vcard-play" aria-hidden="true">▶</span></span>
+    <span data-ct="preview" class="vcard-pic ${r.final_format === "landscape" || (!r.final_file && r.format === "landscape") ? "wide" : ""}">${pic}<span class="vcard-play" aria-hidden="true">▶</span></span>
     <span class="vcard-head"><span class="vcard-title" data-tip="${esc(r.title)}">${esc(r.title)}</span>
-      <span class="vcard-acts">${withProject && p ? `<button type="button" class="mini-btn vc-act" data-vact="project" data-tip="Open its project, ${esc(p.name)}" aria-label="Open its project">📁</button>` : ""}<button type="button" class="mini-btn vc-act" data-vact="export" data-tip="Export as one file: this video with its pictures, voices and settings (to back up or move to another Mac)" aria-label="Export this video as one file">⬇</button><button type="button" class="mini-btn vc-act" data-vact="edit" data-tip="Edit this video" aria-label="Edit this video">✎</button></span></span>
-    <span class="vcard-sub">${withProject && p ? `${avatar(p, 14)} ${esc(p.name)} · ` : ""}${r.clips.length} clip${r.clips.length === 1 ? "" : "s"}${r.clips.length ? ` · ${ready} ready` : ""}${r.final_duration ? ` · ${esc(r.final_duration)} s` : ""}</span>
-    <span class="vcard-tags">${phaseBadge(r)}${posted}</span></div>`;
+      <span class="vcard-acts" data-ct="actions">${withProject && p ? `<button type="button" class="mini-btn vc-act" data-vact="project" data-tip="Open its project, ${esc(p.name)}" aria-label="Open its project">📁</button>` : ""}<button type="button" class="mini-btn vc-act" data-vact="export" data-tip="Export as one file: this video with its pictures, voices and settings (to back up or move to another Mac)" aria-label="Export this video as one file">⬇</button><button type="button" class="mini-btn vc-act" data-vact="edit" data-tip="Edit this video" aria-label="Edit this video">✎</button></span></span>
+    <span class="vcard-sub">${withProject && p ? `<span data-ct="project">${avatar(p, 14)} ${esc(p.name)} · </span>` : ""}<span data-ct="clips">${r.clips.length} clip${r.clips.length === 1 ? "" : "s"}${r.clips.length ? ` · ${ready} ready` : ""}${r.final_duration ? ` · ${esc(r.final_duration)} s` : ""}</span></span>
+    <span class="vcard-tags" data-ct="status">${phaseBadge(r)}${posted}</span>${ctWhen(r)}</div>`;
 }
 // The player beside a list of video cards (a project's videos, All generations): clicking a card plays that video here,
 // or says it isn't made yet; again stops it. Only the one playing is loaded. It carries on when the page is drawn again.

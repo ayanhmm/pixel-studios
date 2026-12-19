@@ -46,6 +46,7 @@
         ${made.length ? `<button type="button" class="ghost small" id="ap-revert" data-tip="Made videos and projects go to Recently deleted; changed videos get their earlier version back">Revert</button>` : ""}
         <button type="button" class="ghost small" id="ap-rename">Rename</button>
         <button type="button" class="ghost small" id="ap-pin-side" aria-pressed="${c.pinned ? "true" : "false"}" data-tip="${c.pinned ? "Take it off the top of the list" : "Keep it at the top of the list; a pinned chat can't be deleted"}">📌 ${c.pinned ? "Unpin" : "Pin"}</button>
+        <button type="button" class="ghost small" id="ap-link" data-tip="Copy this chat's own address (it opens this chat)">🔗 Copy link</button>
         <button type="button" class="ghost small" id="ap-export" data-tip="Download this chat as a Markdown file: what was said, each step, the questions and answers, what it made">Export</button>
         <button type="button" class="ghost small danger" id="ap-del" ${c.pinned ? "disabled" : ""} data-tip="${c.pinned ? "Unpin it first (📌 Unpin, here)" : "The chat goes to the add-on's deleted chats folder; what it made stays"}">Delete chat</button></div>`;
   }
@@ -61,6 +62,7 @@
       try { await api("POST", `/chats/${encodeURIComponent(c.id)}/rename`, { title: fd.get("title") }); await loadState(false); AP.chat.title = fd.get("title"); apDraw(); } catch (e) { toast(e.message); return false; }
     });
     $("#ap-export", box).onclick = () => exportChat(c);
+    $("#ap-link", box).onclick = () => navigator.clipboard.writeText(chatLink(c.id)).then(() => toast("Link copied: it opens this chat."), () => prompt("This chat's address:", chatLink(c.id)));
     $("#ap-pin-side", box).onclick = async () => { try { await api("POST", `/chats/${encodeURIComponent(c.id)}/pin`, { pinned: !c.pinned }); c.pinned = !c.pinned; toast(c.pinned ? "Pinned." : "Unpinned."); await loadState(false); apDraw(); } catch (err) { toast(err.message); } };
     $("#ap-del", box).onclick = () => deleteChat(c);
   }

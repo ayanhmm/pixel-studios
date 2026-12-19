@@ -135,7 +135,7 @@ function filtersMenu() {
   FX_ROWS.forEach(([sel, kind]) => scope.querySelectorAll(sel).forEach((el) => {
     if (el.closest(".fx-menu, dialog, .im-filter") && !el.matches(".im-filter")) return;
     if (el.closest(".fx-menu, dialog")) return;
-    if (kind === "Hidden" && !/hidden/i.test(el.textContent)) return;
+    if (kind === "Hidden" && !/hidden|hide\b/i.test(el.textContent)) return;   // Show hidden; (2026-12-19) Hide faulty
     found.push([el, kind]);
   }));
   // menus in the search row that are not the sort (status, size, project…) are filters too
@@ -187,7 +187,7 @@ function filtersMenu() {
     pop.append(row);
   });
   // every row the same way: a plain outline picture, then its name (tags, accuracy, show hidden, by meaning, show)
-  pop.querySelectorAll(".fx-hidden label.check").forEach((l) => { if (!l.querySelector(".fx-ic")) l.insertAdjacentHTML("afterbegin", `<span class="fx-ic">${lineIcon("eye", 17)}</span>`); });
+  pop.querySelectorAll(".fx-hidden label.check").forEach((l) => { if (!l.querySelector(".fx-ic")) l.insertAdjacentHTML("afterbegin", `<span class="fx-ic">${lineIcon(l.dataset.fxIcon || "eye", 17)}</span>`); });
   pop.querySelectorAll(".f-meaning").forEach((b) => {
     if (!b.dataset.fxd) { b.dataset.fxd = "1"; b.className = "f-meaning"; b.innerHTML = `<span class="fx-ic">${lineIcon("compass", 17)}</span><span class="fx-lbl">Semantic search</span><span class="help-i fx-help" role="button" tabindex="0" aria-label="What is semantic search?" data-help="Finds things by what they mean, not only by the words in their names or tags: “rain on a roof” finds a sound named “storm patter”. Turn it on, then type in the search box. Needs an embedder chosen in Connections → AI agents → Semantic index.">?</span><input type="checkbox" tabindex="-1" aria-hidden="true" style="pointer-events:none;margin-left:auto">`; }
     const c = b.querySelector("input"); if (c) c.checked = b.getAttribute("aria-pressed") === "true";
@@ -237,7 +237,7 @@ function fxActive(main) {
     if (k) out.push({ el: d, n: (Number(d.querySelector(".tf-n")?.textContent) || 0) + (d.querySelector(".tf-not-sum") ? 1 : 0) || 1, off: () => d.querySelector(".im-filter-clear").click() });
   });
   all(".acc-filter").forEach((d) => { const c = d.querySelector(".af-clear"); if (c && (d.querySelector("summary b")?.textContent.trim() || "Any") !== "Any") out.push({ el: d, n: 1, off: () => c.click() }); });
-  all("label.check").forEach((l) => { const i = l.querySelector("input"); if (i?.checked && /hidden/i.test(l.textContent) && !l.closest(".acc-filter, .im-filter")) out.push({ el: l, n: 1, off: () => { i.checked = false; i.dispatchEvent(new Event("change", { bubbles: true })); } }); });
+  all("label.check").forEach((l) => { const i = l.querySelector("input"); if (i?.checked && /hidden|hide\b/i.test(l.textContent) && !l.closest(".acc-filter, .im-filter")) out.push({ el: l, n: 1, off: () => { i.checked = false; i.dispatchEvent(new Event("change", { bubbles: true })); } }); });
   all(".f-meaning[aria-pressed='true']").forEach((b) => out.push({ el: b, n: 1, off: () => b.click() }));
   const sels = new Set([...q.parentElement.querySelectorAll("select"), ...main.querySelectorAll(".fx-show select")]);
   sels.forEach((s) => { if (!s.matches(SORT_SEL) && !s.closest(".sx-menu, dialog") && s.selectedIndex > 0) out.push({ el: s, n: 1, off: () => { s.selectedIndex = 0; s.dispatchEvent(new Event("change", { bubbles: true })); } }); });

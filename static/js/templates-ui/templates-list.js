@@ -21,12 +21,12 @@ function renderTemplates() {
         ${kebab(t.builtin ? [["open", "👁 Open"], ["dup", "⧉ Duplicate"], ["tags", "🏷 Tags"]] : [["open", "✎ Edit"], ["dup", "⧉ Duplicate"], ["tags", "🏷 Tags"], ["del", "🗑 Delete", "danger"]])}</div>
         <div class="muted tp-note" data-ct="desc">${esc(t.note || "")}</div><div class="ct-wrap" data-ct="tags">${tagLine(t)}</div>
         <div class="tp-needs" data-ct="needs">Needs: ${esc(needsText(t.needs))}</div>
-        <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${t.builtin ? "" : "ready"}" data-ct="creator">${t.builtin ? "built in" : "yours"}</span>${tpUsedBy(t.id).length ? `<span class="badge" data-ct="used">${tpUsedBy(t.id).length} project${tpUsedBy(t.id).length === 1 ? "" : "s"}</span>` : ""}</div></div></div>`;
+        <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${t.builtin ? "" : "ready"}" data-ct="creator">${t.builtin ? "built in" : "yours"}</span>${tpUsedBy(t.id).length ? `<span class="badge" data-ct="used">${tpUsedBy(t.id).length} project${tpUsedBy(t.id).length === 1 ? "" : "s"}</span>` : ""}${ctWhen(t)}</div></div></div>`;
   const blkCard = (b) => `<div class="tp-card" data-blk="${esc(b.id)}" tabindex="0" role="button">
       <div class="tp-card-body"><div class="row between" style="gap:4px;align-items:flex-start">${playBtn}<b class="tp-name grow">${esc(b.name)}</b>
         ${kebab(b.builtin ? [["edit", "👁 Open"], ["dup", "⧉ Duplicate to change"], ["tags", "🏷 Tags"]] : [["edit", "✎ Edit"], ["dup", "⧉ Duplicate"], ["tags", "🏷 Tags"], ["del", "🗑 Delete", "danger"]])}</div>
         <div class="muted tp-note" data-ct="desc">${esc(b.note || "")}</div><div class="ct-wrap" data-ct="tags">${tagLine(b)}</div>
-        <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${b.builtin ? "" : "ready"}" data-ct="creator">${b.builtin ? "built in" : `yours · like ${esc(blockOf(b.base)?.name || b.base)}`}</span></div></div></div>`;
+        <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${b.builtin ? "" : "ready"}" data-ct="creator">${b.builtin ? "built in" : `yours · like ${esc(blockOf(b.base)?.name || b.base)}`}</span>${ctWhen(b)}</div></div></div>`;
   const card = tab === "templates" ? tplCard : blkCard;
   const pg = pageOf(sk, list), bar = pageBar(sk, pg, list.length);
   const grid = `<div data-pg-anchor="${esc(sk)}"></div>${bar}<div class="card-grid tp-grid" data-ct-page="${tab === "templates" ? "templates" : "blocks"}">${pg.items.map(card).join("") || emptyBox()}</div>${bar}`;

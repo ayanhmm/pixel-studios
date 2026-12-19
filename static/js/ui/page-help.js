@@ -16,7 +16,10 @@ function pageHelpText() {
   const pg = view.page, plain = (h) => { const t = String(h || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim(); return t.charAt(0).toUpperCase() + t.slice(1) + (/[.!?]$/.test(t) ? "" : "."); };
   const c = CONN_PAGE[pg], k = c && typeof KIND_INFO === "object" ? KIND_INFO[c.kind] : null;
   if (k) return plain(k[1]) + " “Go to instructions” below has the steps.";
-  if (pg === "addon") { const a = ADDON_INFO[view.reelId] || (S.addons || []).find((x) => x.id === view.reelId); if (a?.what) return plain(a.what); }
+  if (pg === "addon") {   // (2026-12-19) an add-on's page may add its own words (ADDONS[id].help: the 3D player's, which was a line on its page)
+    const a = ADDON_INFO[view.reelId] || (S.addons || []).find((x) => x.id === view.reelId), own = addOn(view.reelId)?.help;
+    if (a?.what || own) return [a?.what ? plain(a.what) : "", own ? plain(own) : ""].filter(Boolean).join(" ");
+  }
   if (pg === "template") return PAGE_HELP.template;
   if (PAGE_HELP[pg]) return PAGE_HELP[pg];
   if (reelOf(view.reelId)) return PAGE_HELP.video;

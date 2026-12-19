@@ -12,7 +12,7 @@ function renderLibrary(kind = "hashtags") {
   const item = (x) => `<div class="lib-card" data-lib-id="${esc(x.id)}">
     <div class="row between"><b class="lib-name">${esc(x.name)}</b><span class="row" style="gap:4px">${x.demo ? `<span class="badge" data-ct="example" data-tip="An example to show how it works: edit it or remove it">example</span>` : ""}
       ${kebab([["copy", "📋 Copy"], ["edit", "✎ Edit"], ["del", "🗑 Delete", "danger"]])}</span></div>
-    <div class="lib-text" data-ct="text">${esc(x.text)}</div><div class="ct-wrap" data-ct="tags">${tagLine(x)}</div>
+    <div class="lib-text" data-ct="text">${esc(x.text)}</div><div class="ct-wrap" data-ct="tags">${tagLine(x)}</div>${ctWhen(x)}
     </div>`;
   $("#main").innerHTML = `
     <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>${kind === "hashtags" ? "Hashtags" : "Captions"}</h2>${help(kind === "hashtags" ? "Hashtag sets you reuse. Every caption, description and tags box in the studio has ＃ Insert ▾ to add one where the cursor is (in a tags box, as plain comma-separated tags). Kept in user-data/branding/library/." : "Captions and lines you reuse: sign-offs, calls to follow, whole captions. Every caption and description box in the studio has ＃ Insert ▾ to add one where the cursor is. Kept in user-data/branding/library/.")}</div>

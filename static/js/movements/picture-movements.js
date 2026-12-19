@@ -176,6 +176,7 @@ function wireImageLibrary() {
     lazyMedia();
   });
   $("#im-hidden").onchange = (e) => { SHOW_HIDDEN = e.target.checked; again(); };
+  $("#im-faulty").onchange = (e) => { prefs.imgHideFaulty = e.target.checked; savePrefs(); again(); };   // (2026-12-19) Filters → Hide faulty
   $$(".img-item").forEach((fig) => { $(".im-edit", fig).onclick = () => mediaEdit("images", fig.dataset.img); });
 }
 // (2026-12-03) the drawing desk is an add-on (user-additional-features/drawing desk); which desk a picture opens on stays here (variants use it)
