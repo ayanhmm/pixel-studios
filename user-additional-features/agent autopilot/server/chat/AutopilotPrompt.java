@@ -62,8 +62,9 @@ final class AutopilotPrompt {
         String index = AutopilotResources.guideIndex();   // (2026-12-09, owner) the index only: read a guide when the task needs it
         if (!index.isBlank()) s.append("\n# The owner's guides (index)\n\nHow-tos and skills the owner wrote. Read one with read_guide <id> when the task matches its \"when\" (for example a Story writing guide before writing a short); "
                 + "the writing model can ask for them itself. Don't read guides the task doesn't need.\n\n").append(Util.cut(index, 20_000));
+        s.append(AutopilotWorkflowSteps.system(c));   // (2026-12-19) a workflow's step: its task, output and guides
         s.append("\nToday is ").append(java.time.LocalDate.now()).append(".\n");
-        String more = AutopilotToolOffering.moreTools(AutopilotData.settings());
+        String more = AutopilotWorkflowSteps.groups(c) != null ? "" : AutopilotToolOffering.moreTools(AutopilotData.settings());   // a step can't load more tools
         if (!more.isBlank()) s.append("\n# More tools\n\nYou start with tools for reading the studio and guides, looking at pictures, writing and checking video documents, and creating videos and projects. "
                 + "When the task needs more, call load_tools with the groups it needs (one call, all of them; they stay for this chat, and their tools are added to your list from your next step), then use them. The groups:\n").append(more);
         if (!Util.str(c, Keys.SUMMARY).isBlank()) s.append("\n# Earlier in this chat (summary)\n\n").append(Util.str(c, Keys.SUMMARY)).append("\n");

@@ -59,6 +59,12 @@ public final class SettingsValidator {
             if (v < 0 || v > 3) throw new IllegalArgumentException("review_rounds must be 0–3.");
             s.put(AutopilotKeys.REVIEW_ROUNDS, v);
         }
+        if (b.containsKey(AutopilotKeys.WORKFLOWS)) s.put(AutopilotKeys.WORKFLOWS, Util.truthy(b, AutopilotKeys.WORKFLOWS));   // (2026-12-19) Workflows: off until the owner turns them on
+        if (b.containsKey(AutopilotKeys.STEPS_AT_ONCE)) {   // (2026-12-19) how many workflow steps may work at the same time
+            long v = (long) Util.num(b, AutopilotKeys.STEPS_AT_ONCE);
+            if (v < 1 || v > 4) throw new IllegalArgumentException(AutopilotKeys.STEPS_AT_ONCE + " must be 1–4.");
+            s.put(AutopilotKeys.STEPS_AT_ONCE, v);
+        }
         if (b.containsKey(AutopilotKeys.CATALOG_ACCURACY)) s.put(AutopilotKeys.CATALOG_ACCURACY, catalogAccuracy(Util.map(s.get(AutopilotKeys.CATALOG_ACCURACY)), Util.map(b.get(AutopilotKeys.CATALOG_ACCURACY))));
         if (b.containsKey(AutopilotKeys.WRITER_GUIDES)) {   // (2026-12-17, owner) guides always given to the writing model: the owner's own, by id
             List<Object> l = new ArrayList<>();

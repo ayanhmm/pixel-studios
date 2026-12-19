@@ -56,6 +56,9 @@ public abstract class AutopilotContext {
 
     public abstract AutopilotTools.Out writeDocument(Map<String, Object> a) throws IOException;
 
+    /** (2026-12-19) A workflow's step hands over its output; any other chat has no step to finish. */
+    public AutopilotTools.Out finishStep(Map<String, Object> a) { return AutopilotTools.Out.err("finish_step is only for a workflow's step, and this chat isn't one."); }
+
     /** (2026-12-17) Undo what one owner message led to (this one, or the one before); where there is no chat, nothing to undo. */
     public AutopilotTools.Out undoTurn(boolean previous) throws IOException { return AutopilotTools.Out.err("There is nothing to undo here."); }
 }

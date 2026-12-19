@@ -10,7 +10,7 @@
     .then(async (r) => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || d.message || `failed (${r.status})`); return d; });
   // the Auto-pilot page: /autopilot[/<chat>], or /addon/agent-autopilot (how it opens on its own: start.sh)
   const onPage = () => view.page === "autopilot" || (view.page === "addon" && view.reelId === "agent-autopilot");
-  const urlChat = () => view.page === "autopilot" ? view.reelId : "";
+  const urlChat = () => view.page === "autopilot" && !String(view.reelId || "").startsWith("workflows") ? view.reelId : "";   // (2026-12-19) /autopilot/workflows… is the Workflows section
   const money = (v) => `${AP.st?.settings?.currency || "$"}${(+v || 0).toFixed(v && v < 0.01 ? 4 : 2)}`;
   const apNum = (n) => (+n || 0).toLocaleString();
   const MODES = [["allowed", "Allowed"], ["ask", "Ask me"], ["never", "Never"]];

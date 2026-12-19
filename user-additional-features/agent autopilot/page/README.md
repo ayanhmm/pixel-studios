@@ -10,4 +10,10 @@ Loaded in the order `../addon.json` lists them (one shared global scope, so a na
 - `side-panel.js`: the side panel and the Settings pop-up
 - `page-jobs.js`: builds and 3D saves the model asked for, done by an open page
 - `connections.js`: Connections → AI agents
+- `workflows-page.js`: (2026-12-19) the Workflows section: its shared state and addresses, the cards page, New, Copy, Delete, the Run pop-up, Site Settings → Workflows and ⌘⇧U
+- `workflow-editor.js`: one workflow's editor: its header, the Diagram and Chats tabs, saving
+- `workflow-diagram.js`: the diagram: nodes, links, dragging, picking, copy and paste, Tidy
+- `workflow-panel.js`: the diagram's right panel: a step's, a condition's, Start's or a link's settings; the alerts
+- `workflow-chats.js`: the Chats tab: runs, the combined chat and each step's chat, OK and Stop
+- `workflows.css`: their look
 - `pinned-chat.js`: the pinned chat; loads last: it starts the timers and puts the page into the studio

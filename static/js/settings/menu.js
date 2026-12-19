@@ -206,12 +206,17 @@ function setApDock(show) {
 }
 defineShortcut({ id: "apdock", area: "Everywhere", label: "Show or hide the Auto-pilot chat box", keys: ["mod+j"], addon: "Auto-pilot", available: () => agentsOn(), run: () => { if (!agentsOn()) { toast("The Auto-pilot add-on isn't installed. " + ADDON_ASK); return; } setApDock(!!prefs.apDockHidden); } });
 
+// (2026-12-19) Auto-pilot's Workflows on or off (Site Settings → Auto-pilot → Workflows); the add-on does it
+defineShortcut({ id: "apworkflows", area: "Everywhere", label: "Turn Auto-pilot's workflows on or off", keys: ["mod+shift+u"], addon: "Auto-pilot", available: () => agentsOn(),
+  run: () => { const a = agentsOn() && ADDONS["agent-autopilot"]; if (!a?.toggleWorkflows) { toast("The Auto-pilot add-on isn't installed. " + ADDON_ASK); return; } a.toggleWorkflows(); } });
+
 // ------------------------------------------------------------ Shortcuts that belong to one editor (fixed, read-only in Site Settings → Shortcuts)
 // (2026-12-18) The site-wide ones are defined with defineShortcut() (settings/keymap.js) and can be changed there; these cannot.
 const SHORTCUTS = [
   ["Voice studio", [["R", "Start or stop recording"], ["⌘Z / ⇧⌘Z", "Undo / redo in the recording"]]],
   ["Writing desk", [["⌘F", "Find in the text"], ["⌘S", "Save the text"]]],
   ["Film editor and drawing", [["⌘Z / ⇧⌘Z", "Undo / redo"], ["⌘Y", "Redo"]]],
+  ["Auto-pilot workflow diagram", [["⌘C / ⌘V", "Copy / paste the picked nodes (also into another workflow)"], ["⌘D", "Duplicate the picked nodes"], ["Delete", "Delete the picked nodes or link"], ["⌘A", "Pick every node"], ["Esc", "Pick nothing"]]],
 ];
 defineShortcut({ id: "shortcuts", area: "Everywhere", label: "Open the shortcuts list", keys: ["?"], run: () => siteSettings({ group: "shortcuts" }) });
 defineShortcut({ id: "sitesettings", area: "Everywhere", label: "Open or close Site Settings", keys: ["mod+shift+s"], inModal: true, typing: true, run: () => siteSettingsToggle() });

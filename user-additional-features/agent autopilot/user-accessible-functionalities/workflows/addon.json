@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-workflows",
+  "name": "Auto-pilot: workflows",
+  "what": "Lets Auto-pilot read, make and change your workflows (chains of Auto-pilot steps) and start a run. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never; starting a run asks you first).",
+  "server": "pixelstudios.addons.autopilot.workflows.AutopilotWorkflowTools"
+}

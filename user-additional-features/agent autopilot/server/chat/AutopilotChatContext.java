@@ -34,6 +34,8 @@ final class AutopilotChatContext extends AutopilotContext {
                 synchronized (AutopilotData.LOCK) { if (!(c.get(AutopilotKeys.MEMORY) instanceof Map<?, ?>)) c.put(AutopilotKeys.MEMORY, new java.util.LinkedHashMap<String, Object>()); return Util.map(c.get(AutopilotKeys.MEMORY)); }
             }
             @Override public void used(AutopilotRouter.Pick p, long tokensIn, long tokensOut, double cost) { synchronized (AutopilotData.LOCK) { addUsed(c, tokensIn, tokensOut, cost); } }
+            // (2026-12-19) a workflow's step asks its own models first
+            @Override public List<String> prefer() { synchronized (AutopilotData.LOCK) { return Util.list(c.get(AutopilotKeys.WF_MODELS)).stream().map(String::valueOf).toList(); } }
         };
         AutopilotRouter.Result r = AutopilotRouter.call(job, ask, tokens, notes, p -> usePaid(c), capped != null ? "never" : choices.paid(), choices.maxSwitches(), check);
         if ("paid".equals(r.need())) {
@@ -45,6 +47,8 @@ final class AutopilotChatContext extends AutopilotContext {
         synchronized (AutopilotData.LOCK) { count(c, r); }
         return r.answer();
     }
+
+    @Override public AutopilotTools.Out finishStep(Map<String, Object> a) { return AutopilotWorkflowSteps.finish(c, a); }
 
     @Override public void picture(String url, String caption) { synchronized (AutopilotData.LOCK) { log(c, "picture", caption, "url", url); save(c); } }
 

@@ -48,6 +48,17 @@ public final class AutopilotToolOffering {
     static final Tool LOAD = new Tool("load_tools", "tools", "Load more groups of tools for this chat when the task needs them (they stay loaded). The groups are listed in your instructions under “More tools”.",
             schema("groups", "array", "Group ids, e.g. [\"drawing\", \"templates\"]", true));
 
+    /**
+     * (2026-12-19) A workflow's step hands its output over with this tool (only a step's chat is offered it; the output is
+     * checked against the step's output schema before the next step starts).
+     */
+    public static final Tool FINISH = new Tool("finish_step", "steps", "Hand over this step's output when its task is done: an object with exactly the fields your instructions list (ids, yes/no, short text). "
+            + "It is checked; if it's refused, fix what the answer says and call it again. Once it's accepted, end with one short line.",
+            schema("output", "object", "The step's output: {field: value} as the instructions list", true, "summary", "string", "One line: what this step did", false));
+
+    /** (2026-12-19) Tools that ask the owner first even when their group is allowed, until the owner sets them themselves. */
+    static final Set<String> ASK_FIRST = Set.of("run_workflow");
+
     /** The groups a chat can load: installed, not core, not set to never. */
     static List<ToolGroup> loadable(Map<String, Object> settings) {
         Set<String> have = installed();
@@ -98,15 +109,16 @@ public final class AutopilotToolOffering {
     /** "the Film editor add-on" when a group can't work because the add-on it works through is missing, else "". */
     public static String needs(String group) { return AutopilotAddOnNeeds.missingFor(group); }
 
-    public static Tool tool(String name) { for (Tool t : tools()) if (t.name().equals(name)) return t; return null; }
+    public static Tool tool(String name) { if (FINISH.name().equals(name)) return FINISH; for (Tool t : tools()) if (t.name().equals(name)) return t; return null; }
 
     /** allowed | ask | never for a tool: its own setting, else its group's. The pause switch makes every tool wait. */
     public static String mode(Map<String, Object> settings, Tool t) {
-        if (t == LOAD) return "allowed";
+        if (t == LOAD || t == FINISH) return "allowed";
         Map<String, Object> perm = Util.map(settings.get(AutopilotKeys.PERMISSIONS));
         String own = Util.str(perm, "tool:" + t.name());
         String m = List.of("allowed", "ask", "never").contains(own) ? own : Util.str(perm, t.group());
-        return List.of("allowed", "ask", "never").contains(m) ? m : ToolGroup.DEFAULTS.getOrDefault(t.group(), "ask");
+        m = List.of("allowed", "ask", "never").contains(m) ? m : ToolGroup.DEFAULTS.getOrDefault(t.group(), "ask");
+        return m.equals("allowed") && own.isEmpty() && ASK_FIRST.contains(t.name()) ? "ask" : m;
     }
 
     /** The tools offered to the model: every installed one not set to never. */
@@ -134,6 +146,21 @@ public final class AutopilotToolOffering {
         }
         return out;
     }
+
+    /**
+     * (2026-12-19) What a workflow's step is offered: only the tools of the groups it was given (never load_tools), in the
+     * order of ToolGroup.ALL so the list stays the same at every call, then finish_step. The owner's Never still holds.
+     */
+    public static List<Map<String, Object>> offeredStep(Map<String, Object> settings, List<Object> groups) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (ToolGroup g : ToolGroup.ALL) if (groups.contains(g.id())) for (Tool t : tools())
+            if (t != LOAD && t.group().equals(g.id()) && !mode(settings, t).equals("never")) out.add(Util.obj(Keys.NAME, t.name(), Keys.DESCRIPTION, t.description(), AutopilotKeys.SCHEMA, t.schema()));
+        out.add(Util.obj(Keys.NAME, FINISH.name(), Keys.DESCRIPTION, FINISH.description(), AutopilotKeys.SCHEMA, FINISH.schema()));
+        return out;
+    }
+
+    /** Whether a step given these groups may use this tool (null: any chat that isn't a step). */
+    public static boolean stepMay(List<Object> groups, Tool t) { return groups == null || t == FINISH || (t != LOAD && groups.contains(t.group())); }
 
     /** A one-line description of a call for the chat ("Imported a draft into video r-1a2b3c"). */
     public static String summary(String name, Map<String, Object> a) {

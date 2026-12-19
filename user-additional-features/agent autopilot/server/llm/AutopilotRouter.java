@@ -37,6 +37,8 @@ public final class AutopilotRouter {
         default void used(Pick p, long tokensIn, long tokensOut, double cost) { /* only a chat counts it */ }
         /** (2026-12-16) the chat's memory map (records, last model, model to stay on: AutopilotMemory), or null when there is no chat. */
         default Map<String, Object> memory() { return null; }
+        /** (2026-12-19) models ("provider/model") to ask first, whatever the job's own order: a workflow step's choice. */
+        default List<String> prefer() { return List.of(); }
     }
 
     /** Whether a paid model may be used now (the chat's answer to "use a paid model?"). */
@@ -159,6 +161,12 @@ public final class AutopilotRouter {
         // (2026-12-16) after a fallback the chat stays on the model that answered until the cooldown is over (every flip is a cold start)
         String stay = mem == null ? "" : AutopilotMemory.sticky(mem, job);
         for (int i = 1; i < list.size() && !stay.isEmpty(); i++) if (list.get(i).pm().equals(stay)) { list = new ArrayList<>(list); list.add(0, list.remove(i)); break; }
+        List<String> first = notes.prefer();   // (2026-12-19) a workflow step's own models go first (one set up but not in the job's list too)
+        if (!first.isEmpty()) {
+            List<Pick> front = new ArrayList<>(), all = allPicks();
+            for (String pm : first) for (Pick p : all) if (p.pm().equals(pm)) front.add(p);
+            if (!front.isEmpty()) { for (Pick p : list) if (front.stream().noneMatch(f -> f.pm().equals(p.pm()))) front.add(p); list = front; preferred = list.get(0).pm(); }
+        }
         long shortest = Long.MAX_VALUE;
         if (list.isEmpty()) return new Result(null, null, "No AI model is set up yet. Add a provider and its key in Connections → AI agents.", null, null);
         boolean needTools = !ask.tools().isEmpty(), needPictures = ask.messages().stream().anyMatch(m -> !Util.maps(m.get(Keys.IMAGES)).isEmpty());

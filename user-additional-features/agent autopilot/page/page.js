@@ -1,7 +1,13 @@
 // Auto-pilot: the Auto-pilot page's frame and header.
   // ---------------------------------------------------------------- the page
+  // (2026-12-19, owner) the page's two sections: Agent Chat (the chats) and Workflows (workflows-page.js)
+  const apSections = (on) => tabBar([["chat", "Agent Chat"], ["workflows", "Workflows"]], on, { attr: "apsec", cls: "sub-nav ap-sections", label: "Auto-pilot sections" });
+  function wireSections() {
+    $$("[data-apsec]").forEach((b) => b.onclick = () => { if (b.dataset.apsec === "workflows") wfGo(""); else { if (wfOn()) { history.pushState(null, "", addr("autopilot", AP.cid)); view = parseHash(); } apPage(); } });
+  }
   function apPage() {
     AP.runner = true; startRunner();
+    if (wfOn()) { wfPage(); return; }
     if (!AP.st) { $("#main").innerHTML = `<div class="card"><h2>${appIcon(AP_ICON, 26)} Auto-pilot</h2><div class="empty">Loading…</div></div>`; loadState(); return; }
     if (urlChat() && urlChat() !== AP.cid) { openChat(urlChat()); return; }
     apDraw();
@@ -38,7 +44,7 @@
     // itself (its Stop button, the box being typed in) is kept as it is and put back, so a press on it is never lost
     const keepMain = $("#ap-main"), active = document.activeElement, hadFocus = !!(keepMain && active && keepMain.contains(active));
     const sel = hadFocus && "selectionStart" in active ? [active.selectionStart, active.selectionEnd] : null;
-    $("#main").innerHTML = `<div class="ap-page">
+    $("#main").innerHTML = `${apSections("chat")}<div class="ap-page">
       <div class="ap-head tb-moved" aria-hidden="false"><div class="row" style="gap:8px">${appIcon(AP_ICON, 26)}<h2>Auto-pilot</h2>
         ${help("Tell an AI model what you want and it makes it in the studio: it reads your projects and guides, writes video documents, makes videos and builds them, with the tools you allow (Site Settings → Auto-pilot → Permissions). Connect models under Connections → AI agents; Site Settings → Auto-pilot → Jobs says which model does what, and when one runs out it switches to the next and says so here. Your keys stay on this Mac; chats are kept in the add-on's user-data.")}</div>
         </div></div>
@@ -52,6 +58,7 @@
           <button type="button" class="small" id="ap-pin" data-tip="Pin this chat to the corner of every other page, so you can chat while you work there (▾ folds it, ✕ closes it)">📌 Pin to screen</button></div>
           <div class="ap-side card" id="ap-side"></div></div>
       </div></div>`;
+    wireSections();
     $("#ap-new-chat").onclick = () => newChat();
     $("#ap-pin").onclick = () => { DOCK.open = true; saveDock(); toast("Pinned: the chat is at the bottom right of every other page"); go("home"); };
     $(".ap-paused") && ($(".ap-paused").onclick = () => apOpenSettings("perm"));

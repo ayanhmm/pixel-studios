@@ -174,3 +174,10 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 | Feature | Where | Why / how |
 |---|---|---|
 | **Platform wide bug fixes 3** (2026-12-18) | Pages: `instructions/card-library.js` (one Create, tabs), `pages/project.js` (tabs first, pinned), `videos/page/reel-page.js` (no second header, tabs pinned, Timeline tab), `ui/command-palette.js` (⌘K), `ui/workshop-sections.js` + `dialogs/modal.js` (`workshopInline`), styles `shell/palette-and-workshop.css`. Server: `Keys.AUTO_DUCKING`, `Records`, `Scenes`, `AudioMix.duckMusic` / `equaliserFilters` / `duckingFilter`, `BuildPlan`, `AddOns.Equaliser.ducking()`; voice studio `EqualiserFilters.DUCKING`; film editor `FilmExportJob` (equaliser), `ReelExportServiceImpl`, `FilmReelDocument` (Music ducked). | Prompts pages have one Create; ⌘K jumps anywhere; project and video pages have pinned tabs; Workshop windows open in the page; auto-ducking; post production keeps the equaliser |
+
+## Added 2026-12-19 (Auto-pilot workflow orchestrator)
+
+| Feature | Where | Why / how |
+|---|---|---|
+| **Workflows** (2026-12-19, opt-in) | Agent autopilot add-on: `server/api/WorkflowService`, `server/dao/WorkflowDao`, `server/validation/Workflow{Validator,Graph,Alerts,Outputs}`, `server/chat/AutopilotWorkflow{Runner,Steps}`, `server/service/WorkflowServiceImpl`, `server/web/WorkflowRoutes`; tools `user-accessible-functionalities/workflows/`; starter `resources/workflows/make-a-video.json`; page `page/workflow*.js`, `workflows.css` | The owner's ask: chains of Auto-pilot steps, each a chat with its own tools, models, guides and checked output; conditions, side-by-side steps, send-backs with a limit, the owner's OK before risky steps; alerts (must/should) like a video's warnings; runs with a combined chat. Off until Site Settings → Auto-pilot → Workflows (⌘⇧U). |
+

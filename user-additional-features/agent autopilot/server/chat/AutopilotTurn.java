@@ -45,9 +45,11 @@ final class AutopilotTurn {
                 for (Object n : Util.list(c.get(Keys.NOTES))) Util.list(c.get(AutopilotKeys.MESSAGES)).add(Util.obj(Keys.ROLE, "user", Keys.TEXT, "(A note from the studio, not the owner) " + n));
                 c.put(Keys.NOTES, new ArrayList<>());
             }
-            if (Util.num(c, AutopilotKeys.TURN_STEPS) >= choices.maxSteps()) { synchronized (AutopilotData.LOCK) { log(c, "note", "Reached the limit of " + choices.maxSteps() + " steps for one message."); finish(c, "stopped", "Step limit reached: press Continue to go on"); } return; }
+            long most = AutopilotWorkflowSteps.maxSteps(c, choices.maxSteps());   // (2026-12-19) a workflow's step may have its own limit
+            if (Util.num(c, AutopilotKeys.TURN_STEPS) >= most) { synchronized (AutopilotData.LOCK) { log(c, "note", "Reached the limit of " + most + " steps for one message."); finish(c, "stopped", "Step limit reached: press Continue to go on"); } return; }
             c.put(AutopilotKeys.TURN_STEPS, (long) Util.num(c, AutopilotKeys.TURN_STEPS) + 1);
-            List<Map<String, Object>> tools = AutopilotToolOffering.offered(s, Util.list(c.get(AutopilotKeys.TOOL_GROUPS)));
+            List<Object> stepGroups = AutopilotWorkflowSteps.groups(c);   // (2026-12-19) a workflow's step: only its own tools
+            List<Map<String, Object>> tools = stepGroups != null ? AutopilotToolOffering.offeredStep(s, stepGroups) : AutopilotToolOffering.offered(s, Util.list(c.get(AutopilotKeys.TOOL_GROUPS)));
             AutopilotLlm.Answer a;
             try {
                 synchronized (AutopilotData.LOCK) { slim(c); }
@@ -81,6 +83,7 @@ final class AutopilotTurn {
                 if (a.calls().isEmpty()) {
                     String left = AutopilotVariantFollowUp.nudge(c);   // (2026-12-12) once per message
                     if (left == null) left = AutopilotFinalCheck.nudge(c, warnings);   // (2026-12-12) unchecked drawings, warnings left
+                    if (left == null) left = AutopilotWorkflowSteps.nudge(c);   // (2026-12-19) a step that hasn't handed over its output: once
                     if (left != null) { c.put(Keys.NOTES, new ArrayList<Object>(List.of(left))); log(c, "note", left); save(c); continue; }
                     finish(c, "done", "Done"); return;
                 }
@@ -120,7 +123,9 @@ final class AutopilotTurn {
             String name = Util.str(call, Keys.NAME);
             Map<String, Object> args = Util.map(call.get(AutopilotKeys.ARGS));
             AutopilotTools.Tool t = AutopilotToolOffering.tool(name);
-            String mode = t == null ? "never" : AutopilotToolOffering.mode(s, t);
+            List<Object> stepGroups = AutopilotWorkflowSteps.groups(c);
+            boolean outsideStep = t != null && !AutopilotToolOffering.stepMay(stepGroups, t);   // (2026-12-19) a step uses only the tools it was given
+            String mode = t == null || outsideStep ? "never" : AutopilotToolOffering.mode(s, t);
             // (2026-12-09, found testing: refused twice, a model passed as_is itself) as_is is the owner's to give: it asks
             if (t != null && Util.truthy(args, AutopilotKeys.AS_IS) && mode.equals("allowed")) mode = "ask";
             String sum = t == null ? name : AutopilotToolOffering.summary(name, args);
@@ -139,6 +144,7 @@ final class AutopilotTurn {
             }
             AutopilotTools.Out out;
             if (t == null) out = AutopilotTools.Out.err("There is no tool " + name + ".");
+            else if (outsideStep) out = AutopilotTools.Out.err("This workflow step can only use the tools it was given (" + stepGroups + ", and finish_step). Do the task with those, or hand over what you have.");
             else if (mode.equals("never")) out = AutopilotTools.Out.err("The owner doesn't allow " + name + ".");
             else if (Util.truthy(call, AutopilotKeys.DENIED)) out = AutopilotTools.Out.err("The owner said no to this." + (Util.str(call, AutopilotKeys.DENY_REASON).isBlank() ? "" : " Their reason: " + Util.str(call, AutopilotKeys.DENY_REASON))
                     + " Don't try another way around it; follow their reason, or ask them if needed.");

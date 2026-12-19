@@ -21,6 +21,7 @@ The tests of this add-on. Most run against a test studio, with `FakeLlm` standin
 - `AutopilotMemoryTests`: part of `autopilot`: model memory (2026-12-16): the steady start of every request, the provider's memory mode, a saved copy made, reused, expired, dead or refused, memory per model, staying on a fallback model, the shortened history and the switch note.
 - `AutopilotEfficiency`: part of `autopilot` (2026-12-17): guides reach the writing model (the always-give setting and guides the chat read), a found picture becomes a card in one call and an empty card is refused, build_status hints, check_built_video before a compile, the step-by-step guide and its route, start_video, undoing one message's work (↶ Undo and undo_turn).
 - `AutopilotMeaning`: part of `autopilot`: search_catalog by meaning when the semantic search add-on has an embedder (skipped without it).
+- `AutopilotWorkflowTests`: group `autopilot_workflows` (2026-12-19): Workflows off by default, the starter and its copy, alerts, a run with a send-back, a refused output and a tool outside the step's groups, the owner's OK, the combined chat and history, a gate, Stop, delete.
 
 ## Depends on
 

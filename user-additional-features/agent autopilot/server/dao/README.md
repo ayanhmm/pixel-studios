@@ -9,6 +9,7 @@ Where the add-on's own files are, and reading and writing them. Auto-pilot's are
 - `ChatDao`: `chats/` and `chats/deleted/`.
 - `ScriptInboxDao`: the script inbox, `user-data/work/agent-scripts/` with `done/` and `discarded/`.
 - `PresetDao`: the add-on's `resources/configs/providers.json`.
+- `WorkflowDao`: (2026-12-19) workflows (`workflows/wf-….json`, deleted ones in `workflows/deleted/`), runs (`workflows/runs/run-….json`) and the starters in the add-on's `resources/workflows/`.
 
 ## Depends on
 

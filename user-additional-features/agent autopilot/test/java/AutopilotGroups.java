@@ -12,5 +12,6 @@ public final class AutopilotGroups {
         groups.put("autopilot_missing_group", AutopilotMissingGroupTests::autopilotMissingGroup);
         groups.put("autopilot", AutopilotTests::autopilot);
         groups.put("autopilot_review", AutopilotReviewTests::autopilotReview);
+        groups.put("autopilot_workflows", AutopilotWorkflowTests::autopilotWorkflows);
     }
 }
