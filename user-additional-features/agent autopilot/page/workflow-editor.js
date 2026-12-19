@@ -40,13 +40,13 @@
       ${tabBar([["diagram", "Diagram"], ["chats", `Chats${WF.runs.length ? ` <span class="muted">${WF.runs.length}</span>` : ""}`]], tab, { attr: "wftab", cls: "re-btabs wf-tabs", label: "Workflow" })}
       <div id="wf-body"></div></div>`;
     wireSections();
-    $("#wf-back").onclick = async (e) => { e.preventDefault(); await wfFlush(); WF.cur = null; wfGo(""); };
+    $("#wf-back").onclick = async (e) => { e.preventDefault(); if (!(await wfFlush())) return; WF.cur = null; wfGo(""); };
     $$("[data-wftab]").forEach((b) => b.onclick = () => wfGo(`${w.id}/${b.dataset.wftab}`, true));
     $("#wf-alerts").onclick = () => { if (WF.tab !== "diagram") { wfGo(`${w.id}/diagram`, true); } WF.sel.clear(); WF.link = -1; WF.showAlerts = true; wfDiagramDraw(); wfPanelDraw(); };
     $("#wf-details") && ($("#wf-details").onclick = () => wfDetails());
-    $("#wf-copy").onclick = () => wfCopy(w);
+    $("#wf-copy").onclick = async () => { if (await wfFlush()) wfCopy(WF.cur || w); };
     $("#wf-del") && ($("#wf-del").onclick = () => wfDelete(w));
-    $("#wf-run").onclick = async () => { await wfFlush(); wfRunDialog(w.id); };
+    $("#wf-run").onclick = async () => { if (await wfFlush()) wfRunDialog(w.id); };
     wfSavedNote();
     if (tab === "chats") wfChatsDraw(); else wfDiagramFrame();
   }
@@ -82,7 +82,7 @@
     try {
       const r = await wfApi("POST", "/" + encodeURIComponent(w.id), { name: w.name, description: w.description, tags: w.tags, inputs: w.inputs, nodes: w.nodes, links: w.links });
       if (WF.dirty === w && WF.ver === ver) WF.dirty = null;
-      if (WF.cur !== w) { WF.savedVer = ver; return; }
+      if (WF.cur !== w) return;   // another workflow is open now: its own counts stay as they are
       WF.savedVer = ver; WF.alerts = r.alerts || []; WF.runs = r.runs || WF.runs; WF.list = null;
       // the server's cleaned copy takes over only when nothing changed meanwhile and nothing is being typed (the panel's
       // fields write into the nodes they were drawn for)
@@ -90,11 +90,15 @@
       else w.updated = r.workflow.updated;
       wfAlertsButton(); wfDiagramDraw(); if (!wfPanelTyping()) wfPanelDraw();
       wfSavedNote();
-    } catch (e) { wfSavedNote(`Not saved: ${e.message}`); WF.savedVer = ver; }   // (said beside the header: a half-typed field name shouldn't pop up a message per key)
+    } catch (e) { if (WF.cur === w) wfSavedNote(`Not saved: ${e.message}`); }   // (said beside the header: a half-typed field name shouldn't pop up a message per key; the next change, Run, Copy or ← tries again)
     finally { WF.saving = false; }
   }
-  // a change not saved yet is saved now (before a run starts, or the page moves on)
-  async function wfFlush() { if (WF.ver !== WF.savedVer || WF.saving) { clearTimeout(WF.saveTimer); while (WF.saving) await new Promise((r) => setTimeout(r, 50)); await wfSave(); } }
+  // a change not saved yet is saved now (before a run starts, a copy is made, or the page moves on); false: it couldn't be
+  async function wfFlush() {
+    if (WF.ver !== WF.savedVer || WF.saving) { clearTimeout(WF.saveTimer); while (WF.saving) await new Promise((r) => setTimeout(r, 50)); await wfSave(); }
+    if (WF.cur && !wfRO() && WF.ver !== WF.savedVer) { toast($("#wf-saved")?.textContent || "Your last change isn't saved yet."); return false; }
+    return true;
+  }
   function wfAlertsButton() {
     const b = $("#wf-alerts"); if (!b) return;
     const must = WF.alerts.filter((a) => a.level === "must").length, should = WF.alerts.length - must;

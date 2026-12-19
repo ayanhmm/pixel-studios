@@ -134,7 +134,15 @@ public final class AutopilotWorkflowRunner {
         s.put(AutopilotKeys.STARTED, Util.stamp());
         s.put(AutopilotKeys.ENDED, "");
         s.remove(AutopilotKeys.APPROVED);   // a second pass (after a send-back) asks again
-        String cid = AutopilotWorkflowSteps.start(run, g, id);
+        String cid;
+        try {
+            cid = AutopilotWorkflowSteps.start(run, g, id);
+        } catch (RuntimeException e) {   // the step's chat couldn't start: the run stops at a gate, not the step that came before
+            s.put(Keys.STATE, "failed");
+            s.put(AutopilotKeys.ENDED, Util.stamp());
+            gate(run, id, "“" + g.name(id) + "” couldn't start: " + String.valueOf(e.getMessage()));
+            return;
+        }
         s.put(AutopilotKeys.CHAT, cid);
         List<Object> chats = Util.list(s.get(AutopilotKeys.CHATS));
         chats.add(cid);
@@ -196,6 +204,7 @@ public final class AutopilotWorkflowRunner {
             advance(run);
             return;
         }
+        if (chatState.equals("done") && Util.str(run, Keys.STATE).equals("stopped")) { s.put(Keys.STATE, "stopped"); s.put(AutopilotKeys.ENDED, Util.stamp()); WorkflowDao.writeRun(run); return; }   // the owner stopped the run
         if (chatState.equals("done")) {
             s.put(Keys.STATE, "failed");
             s.put(AutopilotKeys.ENDED, Util.stamp());

@@ -24,7 +24,7 @@ public final class AutopilotPageJobs {
     /** Every build waiting for a page, or taken by one that went quiet for 20 minutes. */
     public static List<Object> waitingJobs() {
         List<Object> out = new ArrayList<>();
-        for (Map<String, Object> l : list()) {
+        for (Map<String, Object> l : list("", true)) {   // (2026-12-19) a workflow step's builds too
             Map<String, Object> c = chat(Util.str(l, Keys.ID));
             if (c == null) continue;
             for (Map<String, Object> j : Util.maps(c.get(AutopilotKeys.PAGE_JOBS))) {
@@ -113,5 +113,5 @@ public final class AutopilotPageJobs {
         CHATS.remove(Util.str(c, Keys.ID));
     }
 
-    static Set<String> ids() { Set<String> s = new LinkedHashSet<>(); for (Map<String, Object> l : list()) s.add(Util.str(l, Keys.ID)); return s; }
+    static Set<String> ids() { Set<String> s = new LinkedHashSet<>(); for (Map<String, Object> l : list("", true)) s.add(Util.str(l, Keys.ID)); return s; }
 }

@@ -129,6 +129,7 @@ public final class WorkflowServiceImpl implements WorkflowService {
 
     @Override public Response delete(String id) throws IOException {
         synchronized (AutopilotData.LOCK) {
+            needOn();
             Map<String, Object> w = need(id);
             if (Util.truthy(w, AutopilotKeys.BUILT_IN)) throw new IllegalStateException("“" + Util.str(w, Keys.NAME) + "” comes with the studio and can't be deleted.");
             for (Map<String, Object> r : WorkflowDao.runs()) if (Util.str(r, AutopilotKeys.WORKFLOW).equals(id) && List.of("running", "waiting").contains(Util.str(r, Keys.STATE)))

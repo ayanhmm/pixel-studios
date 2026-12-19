@@ -64,7 +64,8 @@ public final class AutopilotToolOffering {
         Set<String> have = installed();
         List<ToolGroup> out = new ArrayList<>();
         for (ToolGroup g : ToolGroup.ALL) if (!CORE.contains(g.id()) && have.contains(g.id()) && !Util.str(Util.map(settings.get(AutopilotKeys.PERMISSIONS)), g.id()).equals("never")
-                && !(Util.str(Util.map(settings.get(AutopilotKeys.PERMISSIONS)), g.id()).isEmpty() && g.mode().equals("never"))) out.add(g);
+                && !(Util.str(Util.map(settings.get(AutopilotKeys.PERMISSIONS)), g.id()).isEmpty() && g.mode().equals("never"))
+                && !(g.id().equals(AutopilotKeys.WORKFLOWS) && !Util.truthy(settings, AutopilotKeys.WORKFLOWS))) out.add(g);   // (2026-12-19) only while Workflows are on
         return out;
     }
 
@@ -95,6 +96,7 @@ public final class AutopilotToolOffering {
                     : CORE.contains(g) && have.contains(g) ? g + ": already yours"
                     : !AutopilotAddOnNeeds.missingFor(g).isEmpty() ? g + " (" + known.name() + "): needs " + AutopilotAddOnNeeds.missingFor(g) + ", which isn't installed in this studio, so its tools aren't available; tell the owner to contact the app administrator"
                     : !have.contains(g) ? g + " (" + known.name() + "): not installed in this studio, so its tools aren't available; tell the owner it would need adding"
+                    : g.equals(AutopilotKeys.WORKFLOWS) && !Util.truthy(s, AutopilotKeys.WORKFLOWS) ? g + " (" + known.name() + "): Workflows are off; the owner turns them on in Site Settings → Auto-pilot → Workflows"
                     : g + " (" + known.name() + "): switched off by the owner");
         }
         String whyText = String.join("; ", why);

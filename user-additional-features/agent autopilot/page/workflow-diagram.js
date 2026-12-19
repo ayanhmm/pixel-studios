@@ -146,7 +146,10 @@
       if (used.includes("yes") && used.includes("no")) { toast("This condition has its yes and no ways: change one of those links instead."); return; }
       l.when = used.includes("yes") ? "no" : "yes";
     }
-    if (wfReaches(w, to, from)) { l.back = true; l.max = 2; }
+    if (wfReaches(w, to, from)) {
+      if (wfNode(from).kind !== "condition") { toast("A link back to an earlier node has to start at a condition (such as “approved is no”), so the run knows when to send back. Add a condition first."); return; }
+      l.back = true; l.max = 2;
+    }
     wfChange((x) => { x.links = [...(x.links || []), l]; });
     WF.link = WF.cur.links.length - 1; WF.sel.clear(); wfDiagramDraw(); wfPanelDraw();
     if (l.back) toast("That link goes back to an earlier node, so it's a send-back link: taken at most 2 times (change it on the right).");
@@ -202,7 +205,8 @@
     const ns = (WF.cur.nodes || []).filter((n) => WF.sel.has(n.id) && n.kind !== "start");
     if (!ns.length) { toast(WF.sel.size ? "Start can't be copied." : "Pick nodes first (click, Shift-click or drag around them)."); return null; }
     const ids = new Set(ns.map((n) => n.id));
-    const c = { nodes: JSON.parse(JSON.stringify(ns)), links: (WF.cur.links || []).filter((l) => ids.has(l.from) && ids.has(l.to)).map((l) => ({ ...l })) };
+    const start = (WF.cur.nodes || []).find((n) => n.kind === "start")?.id || "";
+    const c = { wf: WF.cur.id, start, nodes: JSON.parse(JSON.stringify(ns)), links: (WF.cur.links || []).filter((l) => ids.has(l.from) && ids.has(l.to)).map((l) => ({ ...l })) };
     try { localStorage.setItem(CLIP, JSON.stringify(c)); } catch {}
     toast(`Copied ${ns.length} node${ns.length === 1 ? "" : "s"}: ⌘V pastes them here or in another workflow.`);
     return c;
@@ -213,7 +217,10 @@
     if ((WF.cur.nodes || []).length + c.nodes.length > 60) { toast("A workflow has at most 60 nodes."); return; }
     const map = {}, taken = new Set();
     c.nodes.forEach((n) => { map[n.id] = wfNewId(WF.cur, taken); taken.add(map[n.id]); });
-    const keep = (id) => map[id] || (wfNode(id) ? id : "");
+    // an input from a node that wasn't copied: kept in the same workflow; in another one only Start's (its run inputs) is
+    // kept, as this workflow's Start, since a node there with the same id is some other node
+    const here = !c.wf || c.wf === WF.cur.id, myStart = (WF.cur.nodes || []).find((n) => n.kind === "start")?.id || "";
+    const keep = (id) => map[id] || (here ? (wfNode(id) ? id : "") : id && id === c.start ? myStart : "");
     // steps read each other's output by name, so a copy whose name is taken gets the next free number ("Write 2")
     const names = new Set((WF.cur.nodes || []).map((n) => (n.name || "").toLowerCase()));
     const free = (name) => { if (!names.has(name.toLowerCase())) { names.add(name.toLowerCase()); return name; } const b = name.replace(/ \d+$/, ""); let i = 2; while (names.has(`${b} ${i}`.toLowerCase())) i++; names.add(`${b} ${i}`.toLowerCase()); return `${b} ${i}`; };
@@ -225,7 +232,7 @@
     });
     wfChange((w) => { w.nodes = [...(w.nodes || []), ...ns]; w.links = [...(w.links || []), ...c.links.map((l) => ({ ...l, from: map[l.from], to: map[l.to] }))]; });
     WF.sel = new Set(ns.map((n) => n.id)); WF.link = -1; wfDiagramDraw(); wfPanelDraw();
-    try { localStorage.setItem(CLIP, JSON.stringify({ nodes: ns, links: c.links.map((l) => ({ ...l, from: map[l.from], to: map[l.to] })) })); } catch {}   // the next ⌘V lands a step further on
+    try { localStorage.setItem(CLIP, JSON.stringify({ wf: WF.cur.id, start: myStart, nodes: ns, links: c.links.map((l) => ({ ...l, from: map[l.from], to: map[l.to] })) })); } catch {}   // the next ⌘V lands a step further on
   }
   // Tidy: each node's column is its longest forward path from Start, its row its place in that column
   function wfTidy(w) {

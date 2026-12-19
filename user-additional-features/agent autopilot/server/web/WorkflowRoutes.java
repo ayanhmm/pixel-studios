@@ -31,6 +31,7 @@ public final class WorkflowRoutes {
     private Response routeIn(Request q, List<String> p, String m, Map<String, Object> b) throws IOException {
         if (p.size() == 2 && m.equals("GET")) return workflows.list();
         if (p.size() == 2 && m.equals("POST")) return workflows.create(b);
+        if (p.size() == 2) return noRoute(m, p);
         if (p.get(2).equals("runs")) return runs(q, p, m, b);
         String id = p.get(2);
         if (p.size() == 3) switch (m) {

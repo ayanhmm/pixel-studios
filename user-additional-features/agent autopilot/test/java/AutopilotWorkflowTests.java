@@ -46,6 +46,8 @@ final class AutopilotWorkflowTests {
             check(saved.get("alerts").any(a -> a.str("level").equals("must") && a.str("text").contains("no yes link")), saved.get("alerts"));
             check(saved.get("alerts").any(a -> a.str("level").equals("should") && a.str("node").equals("n5")), "Build it can't be reached", saved.get("alerts"));
             check(Support.status("POST", W + "/" + id + "/run", obj("inputs", obj("topic", "cats"))) == 400, "a must-fix alert stops a run");
+            JsonValue fromStep = ok(W + "/" + id, obj("links", arr(link("n1", "n2"), link("n2", "n3"), link("n3", "n2").with("back", true, "max", 1)))).get("alerts");
+            check(fromStep.any(a -> a.str("level").equals("must") && a.str("text").contains("only a condition can send back")), fromStep);
             saved = ok(W + "/" + id, obj("links", arr(link("n1", "n2"), link("n2", "n3"), link("n3", "n4"), link("n4", "n2").with("when", "no", "back", true, "max", 1), link("n4", "n5").with("when", "yes"))));
             check(saved.get("alerts").all(a -> !a.str("level").equals("must")), saved.get("alerts"));
             check(saved.get("workflow").get("nodes").find(n -> n.str("id").equals("n5")).truthy("pause_before"), "a step that can build waits for an OK");

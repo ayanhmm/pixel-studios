@@ -82,10 +82,12 @@ public final class AutopilotChat {
             Thread t = new Thread(() -> {
                 for (;;) {
                     String id;
-                    try {
-                        id = STEP_QUEUE.take();
-                        synchronized (STEP_SLOTS) { while (stepsBusy >= stepsAtOnce()) STEP_SLOTS.wait(1000); stepsBusy++; }
-                    } catch (InterruptedException e) { return; }
+                    // (review 2026-12-19) the slot first, then the chat: a chat taken while waiting for a slot was neither
+                    // queued nor busy, so Continue could queue it again and two workers ran it
+                    try { synchronized (STEP_SLOTS) { while (stepsBusy >= stepsAtOnce()) STEP_SLOTS.wait(1000); stepsBusy++; } }
+                    catch (InterruptedException e) { return; }
+                    try { id = STEP_QUEUE.take(); }
+                    catch (InterruptedException e) { synchronized (STEP_SLOTS) { stepsBusy--; STEP_SLOTS.notifyAll(); } return; }
                     try { work(id); }
                     finally { synchronized (STEP_SLOTS) { stepsBusy--; STEP_SLOTS.notifyAll(); } }
                 }

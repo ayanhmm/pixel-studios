@@ -49,7 +49,8 @@
     p.innerHTML = `<div class="row between"><h3>Link</h3>${dis ? "" : `<button type="button" class="ghost small icon-only" id="wfp-del" aria-label="Delete this link" data-tip="Delete (Delete key)">🗑</button>`}</div>
       <div class="muted">${esc(wfName(l.from))} → ${esc(wfName(l.to))}</div>
       ${cond ? `<label>Taken when the condition is</label><select data-l="when" ${dis}>${wfOpts([["yes", "Yes"], ["no", "No"]], l.when || "yes")}</select>` : ""}
-      <label class="check" style="margin-top:10px"><input type="checkbox" data-l="back" ${l.back ? "checked" : ""} ${dis}> Send back ${help("A send-back link goes to an earlier step to do its work again (such as Review sending a draft back to Write). It's taken at most the times you set; after that the run stops and says so, so it can't loop for ever.")}</label>
+      <label class="check" style="margin-top:10px"><input type="checkbox" data-l="back" ${l.back ? "checked" : ""} ${dis || (cond || l.back ? "" : "disabled")}> Send back ${help("A send-back link goes to an earlier step to do its work again (such as Review sending a draft back to Write). It's taken at most the times you set; after that the run stops and says so, so it can't loop for ever. Only a condition can send back, so the run knows when to: put a condition (such as “approved is no”) before it.")}</label>
+      ${!cond && !l.back ? `<div class="muted small">Only a condition can send back: put one before this link.</div>` : ""}
       ${l.back ? `<label>At most this many times</label><input type="number" min="1" max="5" data-l="max" value="${esc(l.max || 2)}" style="width:80px" ${dis}>` : ""}`;
     $("#wfp-del") && ($("#wfp-del").onclick = () => wfDeleteSel());
     $$("[data-l]", p).forEach((el) => el.onchange = () => wfChange(() => {
@@ -89,12 +90,15 @@
   function wfStepBody(n, dis) {
     const st = AP.st || {}, groups = st.groups || [], models = st.models || [], guides = S.guides || [];
     const earlier = wfEarlier(n.id);
+    // an optional input may also come from a later step (notes sent back to this step, such as a Review's)
+    const later = (WF.cur.nodes || []).filter((x) => x.id !== n.id && x.kind === "step" && !earlier.some((e) => e.id === x.id));
+    const fromOpts = (inp) => [...earlier.map((x) => [x.id, x.name || x.id]), ...(inp.optional || later.some((x) => x.id === inp.from) ? later.map((x) => [x.id, `${x.name || x.id} (later: sent back)`]) : [])];
     const fieldSel = (inp) => { const src = wfNode(inp.from); return `<select data-c="field" aria-label="Field" ${dis}>${wfOpts([["*", "All of it"], ...wfFieldsOf(src).map((f) => [f.name, f.name])], inp.field || "*")}</select>`; };
     return `<label>Instruction ${help("What this step does, in your words. The step's chat gets it with its inputs and the output it must hand over.")}</label>
       <textarea data-f="instruction" rows="5" maxlength="8000" placeholder="Plan the video: a title, the outline and the project it goes in." ${dis}>${esc(n.instruction || "")}</textarea>
-      <div class="side-title" style="margin-top:12px">Inputs ${help("What this step reads: any field of any step that runs before it, its whole output (All of it), or a run input from Start. Optional: the step starts without it (for example notes sent back by a Review step).")}</div>
+      <div class="side-title" style="margin-top:12px">Inputs ${help("What this step reads: any field of any step that runs before it, its whole output (All of it), or a run input from Start. Optional: the step starts without it, and it may come from a later step that sends work back (for example a Review step's notes).")}</div>
       <div class="wf-fields">${(n.inputs || []).map((inp, i) => `<div class="wf-frow" data-fl="inputs" data-i="${i}">
-          <select data-c="from" aria-label="From" ${dis}>${wfOpts([...(wfNode(inp.from) ? [] : [[inp.from, `${inp.from} (gone)`]]), ...earlier.map((x) => [x.id, x.name || x.id])], inp.from)}</select>${fieldSel(inp)}
+          <select data-c="from" aria-label="From" ${dis}>${wfOpts([...(wfNode(inp.from) ? [] : [[inp.from, `${inp.from} (gone)`]]), ...fromOpts(inp)], inp.from)}</select>${fieldSel(inp)}
           <label class="check"><input type="checkbox" data-c="optional" ${inp.optional ? "checked" : ""} ${dis}> optional</label>
           ${dis ? "" : `<button type="button" class="ghost small icon-only" data-c="x" aria-label="Remove this input">✕</button>`}</div>`).join("")}
         ${dis ? "" : earlier.length ? `<button type="button" class="ghost small" data-add="step-inputs">＋ Input</button>` : `<div class="muted" style="font-size:12px">Link a step before this one to read its output.</div>`}</div>

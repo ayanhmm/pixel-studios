@@ -96,6 +96,9 @@ final class AutopilotWorkflowSteps {
     static String start(Map<String, Object> run, WorkflowGraph g, String node) {
         Map<String, Object> n = g.nodes.get(node), states = Util.map(run.get(AutopilotKeys.NODES));
         Map<String, Object> wf = Util.map(run.get(AutopilotKeys.SNAPSHOT));
+        String instruction = Util.cut(Util.str(n, AutopilotKeys.INSTRUCTION), 6000);
+        int count = Math.max(1, Util.maps(n.get(AutopilotKeys.INPUTS)).size());
+        int each = Math.max(300, Math.min(8000, (17_000 - instruction.length() - 1500) / count));   // the brief stays under a chat message's 20,000 characters
         StringBuilder in = new StringBuilder();
         for (Map<String, Object> i : Util.maps(n.get(AutopilotKeys.INPUTS))) {
             String from = Util.str(i, Keys.FROM), field = Util.str(i, AutopilotKeys.FIELD);
@@ -103,16 +106,17 @@ final class AutopilotWorkflowSteps {
             Map<String, Object> output = Util.map(src.get(Keys.OUTPUT));
             Object v = field.equals("*") ? (output.isEmpty() ? null : output) : output.get(field);
             String label = g.name(from) + "." + field;
-            if (v != null) in.append("- ").append(label).append(": ").append(Util.cut(Json.write(v), 8000)).append("\n");
+            if (v != null) in.append("- ").append(label).append(": ").append(Util.cut(Json.write(v), each)).append("\n");
             else if (!Util.truthy(i, AutopilotKeys.OPTIONAL)) in.append("- ").append(label).append(": (nothing: ").append(Util.str(src, Keys.STATE).equals("skipped") ? "that step was skipped" : "it gave no value").append(")\n");
         }
         Map<String, Object> st = Util.obj(Keys.NAME, g.name(node), AutopilotKeys.WORKFLOW, Util.str(wf, Keys.NAME), AutopilotKeys.INSTRUCTION, Util.str(n, AutopilotKeys.INSTRUCTION),
                 Keys.OUTPUT, Util.list(n.get(Keys.OUTPUT)), Keys.GUIDES, Util.list(n.get(Keys.GUIDES)), AutopilotKeys.MAX_STEPS, (long) Util.num(n, AutopilotKeys.MAX_STEPS));
         Map<String, Object> state = Util.map(states.get(node));
         long tries = (long) Util.num(state, AutopilotKeys.TRIES);
-        String text = "Workflow “" + Util.str(wf, Keys.NAME) + "”, step “" + g.name(node) + "”" + (tries > 1 ? " (try " + tries + ": it was sent back)" : "") + ".\n\nYour task:\n" + Util.str(n, AutopilotKeys.INSTRUCTION)
+        String text = "Workflow “" + Util.str(wf, Keys.NAME) + "”, step “" + g.name(node) + "”" + (tries > 1 ? " (try " + tries + ": it was sent back)" : "") + ".\n\nYour task:\n" + instruction
                 + (in.length() == 0 ? "" : "\n\nInputs from earlier steps:\n" + in)
                 + "\n\nWhen it's done, call finish_step with:\n" + schemaText(Util.maps(n.get(Keys.OUTPUT)));
+        text = Util.cut(text, 19_500);
         Map<String, Object> more = new LinkedHashMap<>();
         more.put(AutopilotKeys.WF_RUN, Util.str(run, Keys.ID));
         more.put(AutopilotKeys.WF_NODE, node);

@@ -207,7 +207,7 @@ function setApDock(show) {
 defineShortcut({ id: "apdock", area: "Everywhere", label: "Show or hide the Auto-pilot chat box", keys: ["mod+j"], addon: "Auto-pilot", available: () => agentsOn(), run: () => { if (!agentsOn()) { toast("The Auto-pilot add-on isn't installed. " + ADDON_ASK); return; } setApDock(!!prefs.apDockHidden); } });
 
 // (2026-12-19) Auto-pilot's Workflows on or off (Site Settings → Auto-pilot → Workflows); the add-on does it
-defineShortcut({ id: "apworkflows", area: "Everywhere", label: "Turn Auto-pilot's workflows on or off", keys: ["mod+shift+u"], addon: "Auto-pilot", available: () => agentsOn(),
+defineShortcut({ id: "apworkflows", area: "Everywhere", label: "Turn Auto-pilot's workflows on or off", keys: ["mod+shift+u"], notInBox: true, addon: "Auto-pilot", available: () => agentsOn(),
   run: () => { const a = agentsOn() && ADDONS["agent-autopilot"]; if (!a?.toggleWorkflows) { toast("The Auto-pilot add-on isn't installed. " + ADDON_ASK); return; } a.toggleWorkflows(); } });
 
 // ------------------------------------------------------------ Shortcuts that belong to one editor (fixed, read-only in Site Settings → Shortcuts)
