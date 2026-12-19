@@ -41,7 +41,7 @@
         const c = await api("POST", "/chats", { text });
         AP.draft = ""; setDraft(""); AP.cid = c.id; prefs.apChat = c.id; savePrefs();
         AP.log = []; AP.since = 0; AP.chat = null;
-        if (view.page === "autopilot") { history.replaceState(null, "", addr("autopilot", c.id)); view = parseHash(); }   // (2026-12-12) the new chat's own address
+        showChatAddr(c.id);   // (2026-12-12) the new chat's own address
         await loadState(false); apDraw(); pollChat();
       } else {
         await api("POST", `/chats/${encodeURIComponent(AP.cid)}/message`, { text, since: AP.since });

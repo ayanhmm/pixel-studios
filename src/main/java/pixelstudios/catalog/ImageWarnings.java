@@ -10,17 +10,20 @@ import java.util.Map;
 
 /**
  * (2026-12-18, the owner: "a warnings system for creating images too, e.g. a warning for rigged images if eyes are missing")
- * What may go wrong when a Catalog picture is used in a scene, found without drawing it: a rigged picture with no eyes
+ * What may go wrong when a Catalog picture is used in a scene, found without drawing it: a rigged character with no eyes
  * (it never blinks), one eye only, no mouth (it can't talk), no head (it can't nod), a variant missing parts its movements
  * use, and a picture whose file is gone. Each is {kind, text}; the page shows them on the picture's card and in its ✎ Edit,
  * and the video's warnings (VideoWarnings, and the clips editor's ⚠) list them for each scene that shows the picture.
- * Warnings only: nothing is stopped by them.
+ * Warnings only: nothing is stopped by them. The face and head warnings are for characters only (2026-12-19, isCharacter):
+ * a rigged thing or place has no eyes to miss.
  */
 public final class ImageWarnings {
     private ImageWarnings() {}
 
     public static final String KIND = "Picture";
     static final List<String> EYES = List.of("eyes", "eye-l", "eye-r");
+    /** The movable parts only a character has (Aspects: tagged character alone). */
+    static final List<String> CHARACTER_PARTS = List.of("head", "brows", "mouth", "arm-l", "arm-r", "leg-l", "leg-r", "ear-l", "ear-r");
     static final List<String> MOUTH = List.of("mouth", "mouth-open", "mouth-a", "mouth-b", "mouth-c", "mouth-d", "mouth-e", "mouth-f", "mouth-g", "mouth-h");
 
     private static Map<String, Object> warn(String kind, String text) { return Util.obj(Keys.KIND, kind, Keys.TEXT, text); }
@@ -36,6 +39,25 @@ public final class ImageWarnings {
         List<String> rig = new ArrayList<>();
         for (Object p : Util.list(img.get(Keys.RIG))) rig.add(String.valueOf(p));
         if (rig.isEmpty()) return out;
+        if (isCharacter(img, rig)) faceWarnings(rig, out);
+        for (Map<String, Object> v : Variants.list(img)) {
+            List<String> miss = Variants.missing(img, Util.list(v.get(Keys.RIG)));
+            if (!miss.isEmpty() && !Util.truthy(v, Keys.DEFAULT))
+                out.add(warn("Variant missing parts", "Its variant “" + Util.str(v, Keys.NAME) + "” has no " + String.join(", ", miss) + ", so those movements don't play on it."));
+        }
+        return out;
+    }
+
+    /** (2026-12-19, the owner: "absence of eyes … should only appear for 'characters' that are 'rigged' and not all 'rigged'")
+     *  Whether a rigged picture is a character: its tags say so (character, person, animal…), or, with no kind in its tags,
+     *  its rig has a part only a character has (head, brows, mouth, arms, legs, ears). A rigged tree, lamp or windmill
+     *  (leaves, flame, spin, glow…), or one tagged as a place or thing, is not. */
+    static boolean isCharacter(Map<String, Object> img, List<String> rig) {
+        if (CatalogFill.knowsKindFromTags(img)) return "character".equals(CatalogFill.kind(img));
+        return rig.stream().anyMatch(p -> CHARACTER_PARTS.contains(p) || MOUTH.contains(p) || p.startsWith("mouth-") || p.startsWith("brows-"));
+    }
+
+    private static void faceWarnings(List<String> rig, List<Map<String, Object>> out) {
         boolean eyes = rig.stream().anyMatch(p -> EYES.contains(p) || p.startsWith("eyes-"));
         if (!eyes) out.add(warn("Missing eyes", "It's rigged but has no eyes (a part named eyes, or eye-l and eye-r), so it never blinks. Name its eyes in the SVG and add it again."));
         else if (rig.contains("eye-l") != rig.contains("eye-r") && !rig.contains("eyes"))
@@ -44,12 +66,6 @@ public final class ImageWarnings {
             out.add(warn("Missing mouth", "It's rigged but has no mouth (mouth-open, or the mouth shapes mouth-a to mouth-h), so it can't talk or follow the voice."));
         if (!rig.contains("head"))
             out.add(warn("Missing head", "It's rigged but has no head part, so it can't nod or turn its head."));
-        for (Map<String, Object> v : Variants.list(img)) {
-            List<String> miss = Variants.missing(img, Util.list(v.get(Keys.RIG)));
-            if (!miss.isEmpty() && !Util.truthy(v, Keys.DEFAULT))
-                out.add(warn("Variant missing parts", "Its variant “" + Util.str(v, Keys.NAME) + "” has no " + String.join(", ", miss) + ", so those movements don't play on it."));
-        }
-        return out;
     }
 
     /** The warnings of the Catalog picture a scene shows by this id (a card of the video's that uses one, or older, the picture's own id). */

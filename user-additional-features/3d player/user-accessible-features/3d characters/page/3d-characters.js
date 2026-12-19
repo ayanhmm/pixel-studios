@@ -146,12 +146,17 @@ async function c3Builder(opts = {}) {
 
 function c3Page(main) {
   const mine = (S.images || []).filter((x) => x.character_spec);
+  // (2026-12-19, owner) your characters as cards like the Catalog's: search, Sort, Contents
+  const card = (m) => `<div class="ws-card vr-card" data-id="${esc(m.id)}"><div class="vr-pic ws-pic" data-ct="preview"><img src="/${esc(m.url)}" alt="" loading="lazy"></div>
+      <b class="ws-name" data-tip="${esc(m.name)}">${esc(m.name)}</b>
+      <div class="row ws-acts" style="gap:4px" data-ct="actions"><button type="button" class="ghost small c3-edit" data-id="${esc(m.id)}">✎ Edit</button></div>${ctWhen(m)}</div>`;
+  const list = workshopCards("3d-characters", mine, { card, fields: [["preview", "Picture"], ["actions", "Edit button"]],
+    empty: "Nothing yet: 🧍 Build a 3D character.", placeholder: "Search your 3D characters…" });
   main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🧍 Pixel Studios 3D character maker</h2><button type="button" class="c3-new">🧍 Build a 3D character</button></div>
     <div class="muted" style="font-size:12px;margin-top:6px">Based on MakeHuman's body data (CC0).</div>
     <div class="muted" style="margin-top:6px">Build a character from sliders (body, face, clothes and pieces), and put your saved 3D props on it as ornaments; it becomes a 3D model in Catalog → Images, played by the 3D player. Its skeleton and face shapes come with it, so a built character plays even without this add-on.</div></div>
-    <div class="card"><div class="row" style="gap:8px"><h3 style="margin:0">Your 3D characters</h3><span class="muted">${mine.length}</span></div>
-    ${mine.length ? mine.map((m) => `<div class="row" style="gap:12px;padding:8px 0;border-top:1px solid var(--line);align-items:center"><img src="/${esc(m.url)}" alt="" style="height:64px;background:var(--line);border-radius:6px"><b style="flex:1;min-width:0">${esc(m.name)}</b><button type="button" class="ghost small c3-edit" data-id="${esc(m.id)}">✎ Edit</button></div>`).join("")
-      : `<div class="muted">Nothing yet: 🧍 Build a 3D character.</div>`}</div>`;
+    <div class="card">${list.html}</div>`;
+  list.wire();
   $(".c3-new", main).onclick = () => c3Builder();
   $$(".c3-edit", main).forEach((b) => b.onclick = () => c3Builder({ image: (S.images || []).find((x) => x.id === b.dataset.id) }));
 }

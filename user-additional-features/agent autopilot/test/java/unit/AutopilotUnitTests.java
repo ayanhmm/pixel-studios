@@ -22,6 +22,7 @@ public final class AutopilotUnitTests {
             AutopilotServicesTest.run();
             AutopilotFixesUnitTest.run();
             AutopilotMemoryUnitTest.run();
+            AutopilotWorkingVideoUnitTest.run();
         } finally {
             Config.useApp(before);
         }

@@ -32,6 +32,11 @@ public final class CatalogFill {
         return !tagKind(image).isEmpty() || !Util.list(image.get(Keys.RIG)).isEmpty();
     }
 
+    /** (2026-12-19) Whether its tags alone say character, place or thing (a word for one counts), whatever its rig. */
+    public static boolean knowsKindFromTags(Map<String, Object> image) {
+        return !tagKind(image).isEmpty();
+    }
+
     /** character, place or thing, from a picture's tags (the three words first, then words that mean one of them); a rigged
      *  picture is a character; with nothing to go by, a thing. */
     public static String kind(Map<String, Object> image) {

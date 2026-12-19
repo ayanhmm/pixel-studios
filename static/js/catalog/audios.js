@@ -20,7 +20,7 @@ function audioLibrary() {
       <div class="au-top"><button type="button" class="au-play" data-tip="Play" aria-label="Play">▶</button>
         <div class="grow" style="min-width:0"><div class="au-title" data-tip="${esc(a.name)}">${esc(a.name)}${a.hidden ? ` <span class="badge im-hid">hidden</span>` : ""}${meaningBadge("aud", a.id)}</div><div class="muted au-sub"><span data-ct="kind">${ic} ${kn} · </span><span data-ct="length">${secs(a.duration)} s</span> <span class="ct-wrap" data-ct="accuracy">${accBadge(af.valOf(a))}</span></div></div></div>
       ${(a.tags || []).length ? `<div class="au-tags" data-ct="tags">${a.tags.map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>` : ""}
-      <div class="au-bar"><i></i></div>
+      <div class="au-bar"><i></i></div>${ctWhen(a)}
       ${a.license ? `<div class="au-lic" data-ct="licence"><a class="badge ${a.license_warning ? "waiting" : "ready"}" href="${safeHref(a.license_url || "#")}" target="_blank" rel="noopener" data-tip="${esc(a.license_warning || (a.license === "by" ? "Fine for monetised videos; credit the creator" : "Fine for monetised videos, no credit needed"))}">${esc(licenceCode(a))}</a>
         <span class="muted">${a.creator ? `by ${esc(a.creator)}` : ""} · Openverse</span></div>` : `<div class="au-lic muted" data-ct="licence">${esc(a.note || "your file")}</div>`}
       ${a.license_warning ? `<div class="au-warn">⚠ ${esc(a.license_warning)}</div>` : ""}

@@ -35,10 +35,17 @@ public final class FilmProjectServiceImpl implements FilmProjectService {
             Path f = d.resolve("project.json");
             if (!Files.isRegularFile(f)) continue;
             Map<String, Object> doc = FilmDao.read(f);
-            out.add(Util.obj(Keys.ID, d.getFileName().toString(), Keys.NAME, Util.str(doc, Keys.NAME), Keys.W, doc.get(Keys.W), Keys.H, doc.get(Keys.H), Keys.ITEMS, Util.list(doc.get(Keys.ITEMS)).size(), Keys.CHANGED, Util.str(doc, Keys.CHANGED)));
+            out.add(Util.obj(Keys.ID, d.getFileName().toString(), Keys.NAME, Util.str(doc, Keys.NAME), Keys.W, doc.get(Keys.W), Keys.H, doc.get(Keys.H), Keys.ITEMS, Util.list(doc.get(Keys.ITEMS)).size(), Keys.CHANGED, Util.str(doc, Keys.CHANGED), Keys.CREATED, created(d)));
         }
         out.sort((a, b) -> Util.str(Util.map(b), Keys.CHANGED).compareTo(Util.str(Util.map(a), Keys.CHANGED)));
         return out;
+    }
+
+    /** (2026-12-19) When a project was made, for its card's Created time and the Sort: its folder's own time (projects never
+     *  stored one; nothing in project.json changes). */
+    private static String created(Path dir) {
+        try { return Util.stamp(Files.readAttributes(dir, java.nio.file.attribute.BasicFileAttributes.class).creationTime().toMillis()); }
+        catch (IOException e) { return ""; }
     }
 
     private static final Map<String, int[]> RATIOS = Map.of("vertical", new int[]{1080, 1920}, "landscape", new int[]{1920, 1080}, "square", new int[]{1080, 1080}, "portrait", new int[]{1080, 1350});

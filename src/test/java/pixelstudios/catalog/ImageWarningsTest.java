@@ -40,6 +40,16 @@ public final class ImageWarningsTest {
         eq(kinds(pic("rig", List.of("head", "eye-l", "mouth-open"))), List.of("One eye only"));
         eq(kinds(pic("rig", List.of("arm-l"))), List.of("Missing eyes", "Missing mouth", "Missing head"));
 
+        // (2026-12-19, the owner) face and head warnings are for rigged characters only: a rigged tree, lamp or windmill, or a
+        // rigged picture tagged as a thing or place, has no eyes to miss; one tagged as a character (or a person, animal…) still does
+        eq(kinds(pic("rig", List.of("leaves", "flame"))), List.of());
+        eq(kinds(pic("rig", List.of("spin", "wing-l", "wing-r"))), List.of());
+        eq(kinds(pic("tags", List.of("thing"), "rig", List.of("head", "arm-l"))), List.of());
+        eq(kinds(pic("tags", List.of("background"), "rig", List.of("leaves"))), List.of());
+        eq(kinds(pic("tags", List.of("animal"), "rig", List.of("tail"))), List.of("Missing eyes", "Missing mouth", "Missing head"));
+        eq(kinds(pic("tags", List.of("character"), "rig", List.of("head", "eyes", "mouth-a"))), List.of());
+        check(ImageWarnings.isCharacter(pic(), List.of("mouth-open")) && !ImageWarnings.isCharacter(pic(), List.of("eyes", "tail")), "a character by its parts");
+
         // a 3D model's parts are bones: not checked; a file that is gone always is
         eq(kinds(pic("model", true, "rig", List.of("arm-l"))), List.of());
         eq(kinds(pic("file", "images/not-there-" + System.nanoTime() + ".svg")), List.of("Missing file"));
