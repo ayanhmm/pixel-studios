@@ -7,7 +7,7 @@ const LIBRARY_TABS = ["audios", "images", "videos"];   // the Library menu's pag
 const catTab = () => (TP_TABS.includes(view.reelId) || TPL_ADDON_TABS[view.reelId]) ? view.reelId : "templates";
 const onCatalogTab = (k) => (view.page === "templates" || view.page === "template") && catTab() === k;   // the Catalog page showing (catalogNav, js/videos/page/cards.js, says which)
 // (2026-12-18, owner) Workshop (was "Tools"): the add-ons that are tools to work in (drawing desk, voice studio…), one click from the left menu. An add-on that is not
-// there is not listed; with none of them, the menu says to contact the administrator. An add-on adds itself by having a page (ADDONS[id].page).
+// there is not listed; with none of them, the menu says to contact the administrator (above Template editor, which is always there). An add-on adds itself by having a page (ADDONS[id].page).
 const TOOL_ADDONS = [["voice-studio", "music"], ["drawing-desk", "effects"], ["film-editor", "clip"], ["cover-maker", "thumbnail"], ["3d-player", "aspects"], ["3d-characters", "pose"], ["movement-maker", "movement"], ["prop-maker", "blocks"], ["sculta-prop-maker", "blocks"]];
 // (2026-12-19, owner) some Workshop pages are tabs of another one: the 3D character maker is a tab of the 3D player, the cover maker
 // and the watermark maker are tabs of the film editor. Each stays its own add-on with its own address (/addon/3d-characters,
@@ -22,6 +22,7 @@ const RAIL_GROUPS = {
     const inTab = (id) => WS_GROUPS.some(([h, ms]) => wsHostHere(h) && ms.some(([m]) => m === id));
     const items = TOOL_ADDONS.filter(([id]) => installed(id) && ADDONS[id]?.page && !inTab(id))
       .map(([id, ic]) => ({ href: addr("addon", id), label: (ADDON_INFO[id] || {}).name || id, ic: "line:" + ic, n: "", on: view.page === "addon" && (view.reelId === id || wsGroupOf(view.reelId)?.[0] === id) }));
+    if (!items.length) items.push({ href: "#", label: "No workshop add-ons yet. " + ADDON_ASK, ic: "line:help", n: "", on: false, none: true });   // who to ask (no disappearing features)
     // (2026-12-19, owner) the template editor too: Catalog → Templates, where each template opens in it (it's part of the studio)
     items.push({ href: addr("templates"), label: "Template editor", ic: "line:templates", n: "", on: view.page === "template" || onCatalogTab("templates") });
     return items;

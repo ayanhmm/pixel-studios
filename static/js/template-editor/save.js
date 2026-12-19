@@ -155,8 +155,7 @@ function sceneTplDialog(r, c, i, base, keep = null) {   // keep: {st, ly, dirty}
       const { rr: xr, cc: xc } = live(), xb = ADDONS["explainer-blocks"];
       if (xb?.panel) xb.panel(hx, xr, xc, i);
       else if (!hx.querySelector(".xb-missing")) {
-        hx.innerHTML = `<div class="xb-missing card" style="margin:6px 0"><b>Explainer blocks is an add-on that isn't installed here.</b><div class="muted" style="margin-top:4px">${esc(typeof ADDON_ASK === "string" ? ADDON_ASK : "Contact the app administrator to get it.")}</div><button type="button" class="ghost small" style="margin-top:6px">More about it</button></div>`;
-        $("button", hx).onclick = () => needAddOn("explainer-blocks");
+        xbMissingCard(hx);
       }
       if (!hb && !hp) return;
     }

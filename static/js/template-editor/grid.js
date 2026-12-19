@@ -178,6 +178,11 @@ function wireTplEditor(root, ed) {
 // (2026-12-19, owner) Staging → 📊 Explainer blocks: a scene's own blocks (quizzes, timelines, charts, comic panels, maps,
 // Manim clips), drawn by the explainer blocks add-on into this box (sceneTplDialog's fill, template-editor/save.js). A
 // template's own page has none to set: they belong to each scene.
+// without the Explainer blocks add-on: who to ask, in the Staging tab (no disappearing features)
+function xbMissingCard(host) {
+  host.innerHTML = `<div class="xb-missing card nofold" style="margin:6px 0"><b>Explainer blocks is an add-on that isn't installed here.</b><div class="muted" style="margin-top:4px">${esc(typeof ADDON_ASK === "string" ? ADDON_ASK : "Contact the app administrator to get it.")}</div><button type="button" class="ghost small" style="margin-top:6px">More about it</button></div>`;
+  $("button", host).onclick = () => needAddOn("explainer-blocks");
+}
 function xbStagePane(scene) {
   if (!scene) return `<div class="muted" style="font-size:12px;margin:8px 0">Explainer blocks belong to each scene, not to a template: open a scene's template editor (the box under its video in the Clips editor) → Staging → 📊 Explainer blocks.</div>`;
   return `<div class="stp-host xb-host" data-nodirty data-host="xb"></div>`;

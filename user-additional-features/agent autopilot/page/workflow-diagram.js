@@ -59,6 +59,7 @@
       if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); m.remove(); c.focus({ preventScroll: true }); }
       else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const l = items(); l[(i + (e.key === "ArrowDown" ? 1 : l.length - 1)) % l.length]?.focus(); }
     };
+    m.addEventListener("focusout", (e) => { if (!m.contains(e.relatedTarget)) m.remove(); });   // Tab out of it: it closes
     items()[0].focus({ preventScroll: true });
   }
   document.addEventListener("pointerdown", (e) => { const m = $("#wf-plus-menu"); if (m && !m.contains(e.target)) m.remove(); }, true);
@@ -222,8 +223,10 @@
   // right of that node, lower down when the place is taken, and is linked from it when that node leads nowhere yet
   function wfAdd(kind, after) {
     const w = WF.cur, last = (after && wfNode(after)) || (w.nodes || []).filter((n) => WF.sel.has(n.id)).pop() || (w.nodes || []).slice(-1)[0];
-    const id = wfNewId(), x = last ? last.x + 230 : 60;
-    let y = last ? last.y : 160;
+    const ways0 = last ? (w.links || []).filter((l) => l.from === last.id && !l.back) : [];
+    const full = !!last && (last.kind === "condition" ? ways0.length >= 2 : ways0.length > 0);   // it already leads on: the new node goes under it, not linked
+    const id = wfNewId(), x = last ? (full ? last.x : last.x + 230) : 60;
+    let y = last ? (full ? last.y + 110 : last.y) : 160;
     while ((w.nodes || []).some((o) => Math.abs(o.x - x) < NW && Math.abs(o.y - y) < NH + 20)) y += 110;
     const n = kind === "step" ? { id, kind, name: "New step", x, y, instruction: "", groups: ["reading", "guides"], models: [], guides: [], inputs: [], output: [], pause_before: false }
       : { id, kind, name: "Check", x, y, from: "", field: "", op: "is", value: "" };
@@ -234,6 +237,7 @@
       else if (last?.kind === "condition" && ways.length < 2) { const used = ways.map((l) => l.when || "yes"); x.links = [...(x.links || []), { from: last.id, to: id, when: used.includes("yes") ? "no" : "yes" }]; }   // a condition's missing way
     });
     WF.sel = new Set([id]); WF.link = -1; wfDiagramDraw(); wfPanelDraw();
+    if (full) toast(`${last.name || last.id} already leads on, so the new ${kind} isn't linked yet: drag a node's ● handle onto it to link them.`);
   }
   function wfDeleteSel() {
     if (WF.link >= 0) { const i = WF.link; WF.link = -1; wfChange((w) => { w.links = w.links.filter((_, k) => k !== i); }); return; }
@@ -296,7 +300,7 @@
   // the diagram's keys, while the Diagram tab is open and nothing is being typed
   document.addEventListener("keydown", (e) => {
     if (!wfOn() || WF.tab !== "diagram" || !WF.cur || !$("#wf-svg") || e.defaultPrevented) return;
-    if (e.target.closest?.("input, textarea, select, [contenteditable], dialog") || document.querySelector("dialog[open]")) return;
+    if (e.target.closest?.("input, textarea, select, [contenteditable], dialog, .wf-plus-menu") || document.querySelector("dialog[open]")) return;   // (typing in the ＋ menu isn't a diagram key)
     const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
     if (k === "escape") { WF.sel.clear(); WF.link = -1; wfDiagramDraw(); wfPanelDraw(); return; }
     if (mod && k === "a") { e.preventDefault(); WF.sel = new Set(WF.cur.nodes.map((n) => n.id)); WF.link = -1; wfDiagramDraw(); wfPanelDraw(); return; }

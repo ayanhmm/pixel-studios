@@ -55,11 +55,16 @@ function createdSpan(p, now = Date.now()) {
   if (p.r === "week") return [now - 7 * day, null];
   if (p.r === "month") return [now - 30 * day, null];
   if (p.r === "year") return [now - 365 * day, null];
-  if (p.r === "custom") { const f = whenMs(p.from), t = whenMs(p.to); return [isNaN(f) ? null : f, isNaN(t) ? null : t + day - 1]; }   // "to" counts its whole day
+  if (p.r === "custom") {   // "to" counts its whole day (up to the next midnight, so a day the clocks change is right too)
+    let f = whenMs(p.from), t = whenMs(p.to);
+    if (!isNaN(f) && !isNaN(t) && f > t) [f, t] = [t, f];   // "from" after "to": the two are swapped
+    const endOf = (ms) => { const e = new Date(ms); return new Date(e.getFullYear(), e.getMonth(), e.getDate() + 1).getTime() - 1; };
+    return [isNaN(f) ? null : f, isNaN(t) ? null : endOf(t)];
+  }
   return [null, null];
 }
 function inCreated(key, x, whenOf = lsWhen, now = Date.now()) {
-  const p = createdPref(key); if (!p.r) return true;
+  const p = createdPref(key); if (!p.r || (p.r === "custom" && !p.from && !p.to)) return true;   // "Between dates" with no dates yet: off
   const t = whenMs(whenOf(x)); if (isNaN(t)) return false;   // a range is on: things with no date are left out
   const [f, to] = createdSpan(p, now);
   return (f == null || t >= f) && (to == null || t <= to);
@@ -75,7 +80,11 @@ function createdPick(key, items, whenOf = lsWhen) {
 document.addEventListener("change", (e) => {
   const sel = e.target.closest?.(".f-created, .f-created-d"); if (!sel) return;
   const key = sel.closest("[data-created]").dataset.created, p = { ...createdPref(key) };
-  if (sel.matches(".f-created")) { p.r = sel.value; if (p.r !== "custom") { delete p.from; delete p.to; } } else p[sel.dataset.end] = sel.value;
+  if (sel.matches(".f-created")) { p.r = sel.value; if (p.r !== "custom") { delete p.from; delete p.to; } }
+  else {   // a date box: typing the year sends a change for each digit ("0002-…"), so only a whole year is taken (the calendar picker always gives one)
+    if (sel.value && !(Number(sel.value.slice(0, 4)) >= 1000)) return;
+    if (sel.value) p[sel.dataset.end] = sel.value; else delete p[sel.dataset.end];
+  }
   if (p.r) prefs["created:" + key] = p; else delete prefs["created:" + key];
   savePrefs(); if (typeof PG === "object" && PG) delete PG[key]; FX_OPEN = true; render();
 });

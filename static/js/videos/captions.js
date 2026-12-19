@@ -175,7 +175,7 @@ document.addEventListener("click", (e) => {
 }, true);
 document.addEventListener("mouseover", (e) => {
   const b = e.target.closest?.(".help-i");
-  if (!b || DRAG || !b.dataset.help) return;
+  if (!b || DRAG || !b.dataset.help || prefs.hoverTipsOff) return;   // Hover labels off (Site Settings or ⌘⇧L): "?" opens on click only
   if (!HELP_POP.hidden && HELP_POP.dataset.for === b.dataset.help) { clearTimeout(HELP_POP.t); return; }
   if (!HELP_POP.hidden && !HELP_POP.dataset.hover) return;   // another "?" was clicked open: leave it
   clearTimeout(HELP_POP.t);

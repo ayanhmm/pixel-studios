@@ -26,7 +26,10 @@ export default async function (check) {
     const tab = STAGE_TABS.some(([k]) => k === "xb");
     const d = document.createElement("div"); d.innerHTML = xbStagePane(null);
     const panel = typeof ADDONS["explainer-blocks"]?.panel === "function" || !installed("explainer-blocks");
-    return tab && !!d.textContent.trim() && panel || JSON.stringify({ tab, text: d.textContent.slice(0, 60), panel });
+    const h = document.createElement("div"), was = window.needAddOn; let asked = "";
+    try { window.needAddOn = (id) => { asked = id; return null; }; xbMissingCard(h); h.querySelector("button")?.click(); } finally { window.needAddOn = was; }
+    const card = h.textContent.includes(ADDON_ASK) && asked === "explainer-blocks";
+    return tab && !!d.textContent.trim() && panel && card || JSON.stringify({ tab, text: d.textContent.slice(0, 60), panel, card, asked });
   });
 
   await check("Workshop: the 3D character maker is a tab of the 3D player and Cover maker and Watermark maker are tabs of the film editor; the menu has Template editor", () => {
@@ -57,7 +60,8 @@ export default async function (check) {
     main.innerHTML = `<div class="card"><div class="row"><input type="search" class="f-q"><select class="f-cfilter" aria-label="Status"><option>All</option><option selected>Built</option></select>
       <button type="button" class="f-meaning" aria-pressed="true">Semantic</button></div></div>`;
     const m = main.querySelector(".f-meaning"); let presses = 0;
-    m.onclick = () => { presses++; m.setAttribute("aria-pressed", String(m.getAttribute("aria-pressed") !== "true")); };
+    // it changes a moment later, like a filter that draws the page again: a loop that doesn't wait would press it twice
+    m.onclick = () => { presses++; setTimeout(() => m.setAttribute("aria-pressed", String(m.getAttribute("aria-pressed") !== "true")), 20); };
     await fxClearAll();
     const got = { presses, pressed: m.getAttribute("aria-pressed"), sel: main.querySelector(".f-cfilter").selectedIndex, left: fxActive(main).length };
     go("home"); await wait(200);
@@ -73,10 +77,14 @@ export default async function (check) {
       prefs["created:" + k] = { r: "custom", from: "2024-01-01", to: "2024-01-31" };
       const custom = [inCreated(k, { created: "2024-01-31T23:00:00" }), inCreated(k, { created: "2024-02-01T00:00:01" }), inCreated(k, { created: "2023-12-31T23:59:00" })];
       const sorted = sortList(k, [{ name: "a", created: "2024-01-10" }, { name: "b", created: "2024-03-01" }]).map((x) => x.name).join();
+      prefs["created:" + k] = { r: "custom", from: "2024-01-31", to: "2024-01-01" };   // the wrong way round: swapped
+      const swapped = inCreated(k, { created: "2024-01-15T12:00:00" });
+      prefs["created:" + k] = { r: "custom" };   // "Between dates" with no dates yet: nothing left out
+      const empty = inCreated(k, {});
       delete prefs["created:" + k];
       const pick = createdPick(k, [{ created: now }]), none = createdPick(k, [{ name: "x" }]);
-      const ok = month.join() === "true,false,false" && custom.join() === "true,false,false" && sorted === "a" && /class="f-created"/.test(pick) && /aria-label="Created"/.test(pick) && none === "" && inCreated(k, {});
-      return ok || JSON.stringify({ month, custom, sorted, pick: !!pick, none });
+      const ok = month.join() === "true,false,false" && custom.join() === "true,false,false" && sorted === "a" && /class="f-created"/.test(pick) && /aria-label="Created"/.test(pick) && none === "" && inCreated(k, {}) && swapped && empty;
+      return ok || JSON.stringify({ month, custom, sorted, pick: !!pick, none, swapped, empty });
     } finally { if (was === undefined) delete prefs["created:" + k]; else prefs["created:" + k] = was; }
   });
 
