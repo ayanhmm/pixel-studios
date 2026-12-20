@@ -149,8 +149,16 @@ function sceneTplDialog(r, c, i, base, keep = null) {   // keep: {st, ly, dirty}
   // scene at once, stored as before), and drawn again whenever the page is (after such a change).
   function fill() {
     if (!host.isConnected) { AFTER_RENDER.delete(fill); return; }
-    const hb = $('[data-host="bg"]', host), hp = $('[data-host="pics"]', host);
-    if (!hb && !hp) return;
+    const hb = $('[data-host="bg"]', host), hp = $('[data-host="pics"]', host), hx = $('[data-host="xb"]', host);
+    if (!hb && !hp && !hx) return;
+    if (hx) {   // (2026-12-19) Staging → 📊 Explainer blocks: the add-on draws them; without it, who to ask (no disappearing features)
+      const { rr: xr, cc: xc } = live(), xb = ADDONS["explainer-blocks"];
+      if (xb?.panel) xb.panel(hx, xr, xc, i);
+      else if (!hx.querySelector(".xb-missing")) {
+        xbMissingCard(hx);
+      }
+      if (!hb && !hp) return;
+    }
     const { rr, cc: cs } = live(), lv = afterDels(keysAfterDelete, cs.images?.layers || {});   // (renumbered past this draft's deletes)
     // (2026-12-08) with a delete not saved yet, the scene's pictures are drawn as they'll be after it and can't be
     // changed (they save at once, by position, so a change now would land on the wrong one) until it's saved

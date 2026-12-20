@@ -3,7 +3,7 @@
 Blocks drawn into a scene for explainer videos (2026-12-13, the owner): a quiz with a countdown and its answer, a timeline
 that slides along, bar and line charts and counted-up numbers, comic panels with speech bubbles and a moving camera, a
 map with pins and a route, and a Manim maths clip. Up to 3 per scene, each at a moment of the scene (its start, a word of
-its narration, another block's moment), set with a scene's **📊 Explainer blocks…** and shown playing in Catalog →
+its narration, another block's moment), set in a scene's template editor → 🎭 Staging → **📊 Explainer blocks** (since 2026-12-19) and shown playing in Catalog →
 Templates → Explainer blocks. The user guide is `docs/guide/14-add-ons.md`.
 
 - `core/`: timing (every movement an @keyframes from the scene's start, so any frame can be drawn on its own), SVG and

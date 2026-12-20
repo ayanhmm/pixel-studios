@@ -185,4 +185,9 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 | Feature | Where | Why / how |
 |---|---|---|
 | **Workflows** (2026-12-19, opt-in) | Agent autopilot add-on: `server/api/WorkflowService`, `server/dao/WorkflowDao`, `server/validation/Workflow{Validator,Graph,Alerts,Outputs}`, `server/chat/AutopilotWorkflow{Runner,Steps}`, `server/service/WorkflowServiceImpl`, `server/web/WorkflowRoutes`; tools `user-accessible-functionalities/workflows/`; starter `resources/workflows/make-a-video.json`; page `page/workflow*.js`, `workflows.css` | The owner's ask: chains of Auto-pilot steps, each a chat with its own tools, models, guides and checked output; conditions, side-by-side steps, send-backs with a limit, the owner's OK before risky steps; alerts (must/should) like a video's warnings; runs with a combined chat. Off until Site Settings → Auto-pilot → Workflows (⌘⇧U). |
+## Added 2026-12-19 (platform wide bug fixes 5)
+
+| Feature | Where | Why / how |
+|---|---|---|
+| **Platform wide bug fixes 5** (2026-12-19) | Pages: `ui/tooltips.js` (`connTitle`), `videos/voice-style.js` + `videos/page/reel-page.js` (`reelTplBox`), `template-editor/grid.js` + `save.js` + `templates-ui/template-page.js` (Staging → Explainer blocks), `ui/rail-flyout.js` + `ui/workshop-sections.js` + `core/addons.js` (`WS_GROUPS`, `ADDON_PAGE_ALIAS`), `ui/filters-menu.js` (`fxSelectRow`, `fxClearAll`, Created), `pages/all-generations.js` (`filterLabel`), `videos/captions.js` (hover), `pages/project.js` (Prompts), `settings/site-settings.js` (`ssOnOff`); add-ons: explainer blocks (`panel`), agent autopilot (workflow panel tabs, ＋, Status filter). Test: `selftest/platform-fixes-5.js` | The owner's 20 points; nothing stored changes shape; old addresses keep working |
 

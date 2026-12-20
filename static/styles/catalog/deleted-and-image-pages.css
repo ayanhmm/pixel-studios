@@ -240,3 +240,20 @@ body:has(#main > nav.sub-nav:first-child) #topbar { border-bottom-color: transpa
 .ws-card .ws-acts { margin-top: auto; flex-wrap: wrap; }
 .ws-card .ws-audio audio { width: 100%; height: 32px; }
 .ws-card > .ct-when { margin-top: 0; }
+/* (2026-12-19, owner) a menu in Filters (Show, Status, Project…) looks like the other rows: name, value, a list under it (fxSelectRow) */
+.fx-menu .fx-pick .fx-og { font-size: 11px; padding: 6px 8px 2px; }
+.fx-menu .fx-pick .fx-opt.on { color: var(--accent); font-weight: 600; }
+.fx-menu .fx-pick .fx-opt-q { margin: 2px 4px 4px; width: auto; }
+.fx-menu .fx-row.fx-pick { display: block; padding: 2px; min-height: 0; }
+/* (2026-12-19, owner) every Filters, Sort and Contents pop-up shows about 7 rows at a time; the rest scroll (and so does a list opened
+   inside Filters, and a project picker's list) */
+.fx-menu .fx-pop { max-height: min(70vh, 300px); }
+.sx-pop, .ct-pop { max-height: min(70vh, 260px); overflow-y: auto; overscroll-behavior: contain; }
+.fx-menu .fx-pop, .fx-menu .fx-sub nav { overscroll-behavior: contain; }
+.fx-menu .fx-sub nav { max-height: 220px; overflow-y: auto; }
+.fx-menu .im-filter .im-tagbar { max-height: 220px; overflow-y: auto; }
+.pp-menu { max-height: 260px; overflow-y: auto; }
+/* (2026-12-19, owner) Created → Between dates: two date boxes under the Created row */
+.fx-menu .fx-row.fx-created-range { padding: 2px 10px 6px 36px; }
+.f-created-range { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.f-created-range input[type=date] { width: auto; margin: 0; padding: 3px 6px; font-size: 12px; }

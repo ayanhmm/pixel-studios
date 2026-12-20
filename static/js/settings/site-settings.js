@@ -136,6 +136,38 @@ function siteSettings(opts = {}) {
     <div class="ss-wrap"><nav class="ss-nav" aria-label="Settings categories"></nav><div class="ss-pane"></div></div>
     <div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide", nodirty: true, onClose: () => { SS.isOpen = false; KEYCAPTURE = null; } });
   const r = root0(); r.dataset.nodirty = "";
+  // (2026-12-19, owner) every on/off checkbox here, an add-on's panel's too, shows as an On / Off choice (ssOnOff below); panels
+  // that draw themselves again get theirs back by this watcher
+  const mo = new MutationObserver(() => ssOnOff(r)); mo.observe(r, { childList: true, subtree: true });
+  $("#modal").addEventListener("close", () => mo.disconnect(), { once: true });
   $(".ss-q", r).oninput = (e) => { SS.q = e.target.value; draw(); $(".ss-q", r).focus(); };
   draw();
+}
+
+// (2026-12-19, owner) Site Settings shows each on/off checkbox as an On / Off choice, like Hover labels' Show / Hide. The checkbox
+// stays (hidden) so the code that reads it and listens to it works as before: a press of On or Off clicks it when it changes.
+// A plain switch is a checkbox in a label.ap-switch, or any checkbox marked data-onoff (an add-on marks its own).
+const SS_ONOFF = 'label.ap-switch > input[type=checkbox], input[type=checkbox][data-onoff]';
+function ssOnOff(root) {
+  $$(SS_ONOFF, root).forEach((cb) => {
+    if (cb.dataset.onoffDone) return;
+    cb.dataset.onoffDone = "1";
+    const lab = cb.closest("label") || cb.parentElement;
+    const name = (lab.textContent || "").replace(/\s+/g, " ").replace(/\?/g, "").trim().slice(0, 80);
+    const seg = document.createElement("span");
+    seg.className = "seg ss-onoff"; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", name || "On or off");
+    seg.innerHTML = `<button type="button" class="seg-b" data-on="1">On</button><button type="button" class="seg-b" data-on="0">Off</button>`;
+    const sync = () => $$(".seg-b", seg).forEach((b) => { const on = (b.dataset.on === "1") === cb.checked; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); b.disabled = cb.disabled; });
+    seg.addEventListener("click", (e) => {
+      const b = e.target.closest(".seg-b"); if (!b) return;
+      e.preventDefault(); e.stopPropagation();
+      if (cb.checked !== (b.dataset.on === "1") && !cb.disabled) cb.click();
+      sync();
+    });
+    cb.addEventListener("change", sync);
+    new MutationObserver(sync).observe(cb, { attributes: true, attributeFilter: ["disabled"] });
+    cb.classList.add("ss-onoff-cb"); cb.tabIndex = -1; cb.setAttribute("aria-hidden", "true");
+    lab.classList.add("ss-onoff-row");
+    lab.append(seg); sync();
+  });
 }

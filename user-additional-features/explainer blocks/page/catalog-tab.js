@@ -72,7 +72,7 @@ function xbCatalog(main) {
         ${kebab([...(xbSample(b) || b.form ? [["try", "✎ Change and try"]] : []), ["scene", "＋ Add to a scene…"]])}</div>
         <div class="muted tp-note">${xbE(what(b))}</div>
         ${b.sample ? "" : `<div class="tp-needs">Made on this Mac with Manim (see the guide's Manim clips steps): ✎ Change and try makes one${xbSample(b) ? ", and the newest plays here" : ""}.</div>`}
-        <div class="tp-needs">Set in: a scene's 📊 Explainer blocks…</div></div></div>`;
+        <div class="tp-needs">Set in: a scene's template editor → Staging → 📊 Explainer blocks</div></div></div>`;
   const tabs = `<nav class="re-tabs sub-nav mi-nav" aria-label="Groups of explainer blocks">${[["", "All", XB_BLOCKS], ...groups].map(([g, name, bs]) =>
     `<button type="button" class="re-tab ${g === XB_TAB ? "on" : ""}" ${g === XB_TAB ? 'aria-current="page"' : ""} data-xb-tab="${xbE(g)}">${xbE(name)} <span class="muted">${bs.length}</span></button>`).join("")}</nav>`;
   main.innerHTML = `${catalogNav("explainers")}${tplSubNav("explainers")}

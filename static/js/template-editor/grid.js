@@ -76,6 +76,7 @@ function tplEditorGrid(ed) {
         ${k0 === "staging" ? `${tabBar(STAGE_TABS, ui.stab, { attr: "stab", cls: "imp-tabs tpe-itabs stage-tabs", label: "Staging" })}
           ${ui.stab === "cast" ? castPanel(st, ro, needs, ui, scene ? (castOwn ? "↺ The cast as the template" : "") : st.cast ? "↺ The whole cast as its blocks say" : "", "cast")
           : ui.stab === "element" ? castPanel(st, ro, needs, ui, "", "element")
+          : ui.stab === "xb" ? xbStagePane(scene)
           : `<div class="muted" style="font-size:12px;margin:6px 0">Front to back. ${scene ? "" : "Shown with sample pictures. "}A thing its block finds no room for is faded at the bottom: drag it in. ${help(scene ? "Where this scene's characters and things end up, and which is in front: drag one on the screen, or pick it here (arrow keys nudge it; Shift: more). Turn it, size it, make it see-through, hide it in this scene, or hide some of its parts (Visibility). 🗑 deletes a character or thing from this scene (it asks first; the ones after it move up, and what started at its moments starts when the scene starts; ↶ Undo brings it back until you save)." : "Where each character and thing ends up in scenes made with this template, and which is in front. Drag one on the screen (or pick it here and nudge it with the arrow keys; Shift: more). Pick one to set which of its parts show (Visibility). A scene can still change its own (its template pop-up → Staging → Layers). 🗑 deletes a character or thing (it asks first; the ones after it move up, and what started at its moments starts when the scene starts; ↶ Undo brings it back until you save).")}</div><div class="ly-list"></div><div class="ly-fields"></div>
           ${lyOwn && !ro ? `<button type="button" class="ghost small tpl-ly-reset" style="margin-top:8px">↺ All where ${scene ? "the template puts" : "their blocks put"} them</button>` : ""}`}`
         : `<div class="tpe-pane" data-tpe="part">
@@ -172,4 +173,17 @@ function wireTplEditor(root, ed) {
     if (scene) { st.slots[k] = t.slots[k]; st.settings[k] = { ...(t.settings?.[k] || {}) }; if (!Object.keys(st.settings[k]).length) delete st.settings[k]; } else delete st.settings[k];
     ed.changed(); ed.redraw(); });
   return { play };
+}
+
+// (2026-12-19, owner) Staging → 📊 Explainer blocks: a scene's own blocks (quizzes, timelines, charts, comic panels, maps,
+// Manim clips), drawn by the explainer blocks add-on into this box (sceneTplDialog's fill, template-editor/save.js). A
+// template's own page has none to set: they belong to each scene.
+// without the Explainer blocks add-on: who to ask, in the Staging tab (no disappearing features)
+function xbMissingCard(host) {
+  host.innerHTML = `<div class="xb-missing card nofold" style="margin:6px 0"><b>Explainer blocks is an add-on that isn't installed here.</b><div class="muted" style="margin-top:4px">${esc(typeof ADDON_ASK === "string" ? ADDON_ASK : "Contact the app administrator to get it.")}</div><button type="button" class="ghost small" style="margin-top:6px">More about it</button></div>`;
+  $("button", host).onclick = () => needAddOn("explainer-blocks");
+}
+function xbStagePane(scene) {
+  if (!scene) return `<div class="muted" style="font-size:12px;margin:8px 0">Explainer blocks belong to each scene, not to a template: open a scene's template editor (the box under its video in the Clips editor) → Staging → 📊 Explainer blocks.</div>`;
+  return `<div class="stp-host xb-host" data-nodirty data-host="xb"></div>`;
 }

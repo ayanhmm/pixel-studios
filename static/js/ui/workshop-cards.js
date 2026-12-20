@@ -16,11 +16,11 @@ const WS_SORTS = {
 // data-ct="…" parts named in fields, and ctWhen(x) for its created time); fields: its Contents list ([part, label]); filters: the
 // Show menu ({id: [label, keep(x)]}, the first is "All"); textOf(x): what the search looks through; empty: the words when there is
 // nothing yet; wide: bigger cards (an audio player or a 3D view in each). Returns {html, list, wire}: put html where the list goes and call wire() once the page is drawn.
-function workshopCards(key, items, { card, fields = [], filters = null, textOf = null, empty = "Nothing yet.", placeholder = "Search names…", wide = false } = {}) {
+function workshopCards(key, items, { card, fields = [], filters = null, textOf = null, empty = "Nothing yet.", placeholder = "Search names…", wide = false, filterLabel } = {}) {
   const page = "ws-" + key;
   if (!CARD_FIELDS[page]) cardFields(page, [...fields, CT_CREATED]);
   const text = textOf || ((x) => [x.name, x.description, x.note, ...(x.tags || [])].filter(Boolean).join(" "));
-  const c = cardControls(page, WS_SORTS, filters || { all: ["All", () => true] }, items, text, "", { placeholder });
+  const c = cardControls(page, WS_SORTS, filters || { all: ["All", () => true] }, items, text, "", { placeholder, filterLabel });
   const grid = `<div class="card-grid ws-grid${wide ? " ws-wide" : ""}" data-ct-page="${esc(page)}">${c.list.map(card).join("") || emptyBox(items.length ? NOTHING : esc(empty))}</div>`;
   return { html: `<div class="ws-list">${c.html}${grid}</div>`, list: c.list, wire: (redraw = render) => c.wire(redraw) };
 }

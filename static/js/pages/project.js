@@ -8,7 +8,7 @@ function renderProject(p) {
   // Edit project are in the Description tab. ＋ New video stays (it becomes the page's Create button, beside the search).
   $("#main").innerHTML = `
     ${tabBar([["videos", `Videos <span class="muted">${reels.length}</span>`], ["about", "Description"], ["defaults", "Default settings"], ["crop", "Branding"], ...(isClipping(p) ? [] : [["images", "Components"]]),
-      ["instructions", `User instructions <span class="muted">${(S.instructions || []).filter((x) => x.project === p.id).length}</span>`]], PJ_TAB, { attr: "pj-tab", cls: "pj-tabs sub-nav", label: "The project" })}
+      ["instructions", `Prompts <span class="muted">${(S.instructions || []).filter((x) => x.project === p.id).length}</span>`]], PJ_TAB, { attr: "pj-tab", cls: "pj-tabs sub-nav", label: "The project" })}
     <div class="proj-head pj-title"><div class="row" style="gap:8px"><h2>${esc(p.name)}</h2>
       <button class="icon-only" id="new-video" data-tip="New video" aria-label="New video">＋</button></div></div>
     <div class="card nofold pj-pane" id="proj-about" data-pj="about" ${PJ_TAB === "about" ? "" : "hidden"}>
@@ -47,7 +47,7 @@ function renderProject(p) {
     <div class="card nofold pj-pane" data-pj="videos" ${PJ_TAB === "videos" ? "" : "hidden"}>
       <div class="row between"><h3>Videos in this project</h3><span class="muted" style="font-size:12px">${reels.length}</span></div>
       ${reels.length ? (() => {
-        const c = cardControls("proj" + p.id, PROJ_SORTS, FILTERS, reels, (r) => r.title + " " + (r.script || "").slice(0, 400));
+        const c = cardControls("proj" + p.id, PROJ_SORTS, FILTERS, reels, (r) => r.title + " " + (r.script || "").slice(0, 400), "", { filterLabel: "Status" });
         const key = "proj" + p.id, pg = pageOf(key, c.list), bar = pageBar(key, pg, c.list.length);
         projCtl = c;
         return c.html + `<div class="tp-layout"><div class="tp-list" data-pg-anchor="${esc(key)}">${pg.items.length ? `${bar}<div class="card-grid vcard-grid" data-ct-page="generations">${pg.items.map((r) => videoCard(r)).join("")}</div>${bar}` : emptyBox()}</div>${videoPlayer()}</div>`;

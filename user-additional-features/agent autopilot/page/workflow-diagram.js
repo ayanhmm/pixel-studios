@@ -1,5 +1,7 @@
 // Auto-pilot → Workflows → Diagram (2026-12-19): the workflow drawn as nodes and links on the left, the picked node's
-// settings on the right (workflow-panel.js). Drag a node to move it, drag its ● handle onto another node to link them,
+// settings on the right (workflow-panel.js). The ＋ after the last node (or after the node picked) adds a step or a
+// condition (2026-12-19, owner: in place of the ＋ Step and ＋ Condition buttons above the diagram). Drag a node to move it,
+// drag its ● handle onto another node to link them,
 // drag on the empty canvas to pick several. ⌘C / ⌘V copy and paste the picked nodes (also into another workflow: the
 // copy is kept in this browser), ⌘D duplicates, Delete removes, ⌘A picks all, Esc picks none.
   const NW = 176, NH = 58, CLIP = "ps.wfClip";
@@ -9,18 +11,14 @@
   function wfDiagramFrame() {
     const ro = wfRO();
     $("#wf-body").innerHTML = `<div class="wf-split"><div class="wf-left">
-        <div class="wf-tools row">${ro ? "" : `<button type="button" class="small" id="wf-add-step" data-tip="Add a step: an Auto-pilot chat with its own tools, models and guides">＋ Step</button>
-          <button type="button" class="ghost small" id="wf-add-cond" data-tip="Add a condition: reads one earlier output and goes the yes or the no way">＋ Condition</button>`}
-          <span class="grow"></span>
+        <div class="wf-tools row"><span class="grow"></span>
           ${ro ? "" : `<button type="button" class="ghost small" id="wf-tidy" data-tip="Tidy: line the nodes up in the order they run">Tidy</button>`}
           <button type="button" class="ghost small icon-only" id="wf-zout" aria-label="Zoom out" data-tip="Zoom out">−</button>
           <button type="button" class="ghost small" id="wf-fit" data-tip="Fit the whole diagram">Fit</button>
           <button type="button" class="ghost small icon-only" id="wf-zin" aria-label="Zoom in" data-tip="Zoom in">＋</button></div>
         <div class="wf-canvas" id="wf-canvas" tabindex="0" aria-label="Workflow diagram: ⌘C and ⌘V copy and paste the picked nodes, Delete removes them"><svg id="wf-svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
-        <div class="muted wf-hint">Drag a node's ● onto another to link them. ⌘C / ⌘V copy and paste nodes, ⌘D duplicates, Delete removes.</div></div>
-      <aside class="wf-panel card" id="wf-panel" aria-label="Settings"></aside></div>`;
-    $("#wf-add-step") && ($("#wf-add-step").onclick = () => wfAdd("step"));
-    $("#wf-add-cond") && ($("#wf-add-cond").onclick = () => wfAdd("condition"));
+        <div class="muted wf-hint">${ro ? "" : "＋ adds a step or a condition. "}Drag a node's ● onto another to link them. ⌘C / ⌘V copy and paste nodes, ⌘D duplicates, Delete removes.</div></div>
+      <aside class="wf-panel card nofold" id="wf-panel" aria-label="Settings"></aside></div>`;
     $("#wf-tidy") && ($("#wf-tidy").onclick = () => wfChange((w) => wfTidy(w)));
     $("#wf-zin").onclick = () => { WF.zoom = Math.min(2, WF.zoom + 0.15); wfDiagramDraw(); };
     $("#wf-zout").onclick = () => { WF.zoom = Math.max(0.35, WF.zoom - 0.15); wfDiagramDraw(); };
@@ -28,6 +26,43 @@
     wfWireCanvas();
     wfDiagramDraw(); wfPanelDraw();
   }
+
+  // the ＋: after the one node picked, else after the last node a run reaches (the right-most node with no link onward).
+  // Right of it when nothing follows it yet, under it when something does.
+  function wfPlusAt(w) {
+    const ns = w.nodes || []; if (!ns.length) return null;
+    const one = WF.sel.size === 1 ? wfNode([...WF.sel][0]) : null;
+    const onward = (n) => (w.links || []).some((l) => l.from === n.id && !l.back);
+    const ends = ns.filter((n) => !onward(n));
+    const a = one || (ends.length ? ends : ns).reduce((m, n) => (n.x > m.x || (n.x === m.x && n.y > m.y) ? n : m));
+    if (onward(a)) return { a, x: a.x + NW / 2, y: a.y + NH + 30, stub: "M0,-30 V-15" };
+    return { a, x: a.x + NW + 46, y: a.y + NH / 2, stub: "M-46,0 H-15" };
+  }
+  // the ＋'s little menu: a step, a condition, or the nodes copied last (when there are some)
+  function wfPlusMenu(after) {
+    $("#wf-plus-menu")?.remove();
+    const a = wfNode(after), c = $("#wf-canvas"), at = WF.cur && wfPlusAt(WF.cur); if (!a || !c || !at) return;
+    let clip = null; try { clip = JSON.parse(localStorage.getItem(CLIP) || "null"); } catch {}
+    const m = document.createElement("div");
+    m.id = "wf-plus-menu"; m.className = "wf-plus-menu"; m.setAttribute("role", "menu"); m.setAttribute("aria-label", "Add");
+    m.innerHTML = `<div class="wfp-k">Add after ${esc(a.name || a.id)}</div>
+      <button type="button" role="menuitem" data-add-kind="step"><span class="wfp-kind k-step" aria-hidden="true">●</span><span><b>Step</b><span class="muted">An Auto-pilot chat with its own tools, models and guides</span></span></button>
+      <button type="button" role="menuitem" data-add-kind="condition"><span class="wfp-kind k-condition" aria-hidden="true">◆</span><span><b>Condition</b><span class="muted">Reads one earlier output and goes the yes or the no way</span></span></button>
+      ${clip?.nodes?.length ? `<button type="button" role="menuitem" data-add-kind="paste"><span class="wfp-kind k-many" aria-hidden="true">⧉</span><span><b>Paste</b><span class="muted">The ${clip.nodes.length} node${clip.nodes.length === 1 ? "" : "s"} copied last (⌘V)</span></span></button>` : ""}`;
+    m.style.left = Math.round((at.x - 20) * WF.zoom) + "px"; m.style.top = Math.round((at.y + 20) * WF.zoom) + "px";
+    c.append(m);
+    const items = () => [...m.querySelectorAll("[data-add-kind]")];
+    m.addEventListener("pointerdown", (e) => e.stopPropagation());   // not a drag on the canvas
+    m.onclick = (e) => { const b = e.target.closest("[data-add-kind]"); if (!b) return; m.remove(); if (b.dataset.addKind === "paste") wfPaste(); else wfAdd(b.dataset.addKind, after); c.focus({ preventScroll: true }); };
+    m.onkeydown = (e) => {
+      const i = items().indexOf(document.activeElement);
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); m.remove(); c.focus({ preventScroll: true }); }
+      else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const l = items(); l[(i + (e.key === "ArrowDown" ? 1 : l.length - 1)) % l.length]?.focus(); }
+    };
+    m.addEventListener("focusout", (e) => { if (!m.contains(e.relatedTarget)) m.remove(); });   // Tab out of it: it closes
+    items()[0].focus({ preventScroll: true });
+  }
+  document.addEventListener("pointerdown", (e) => { const m = $("#wf-plus-menu"); if (m && !m.contains(e.target)) m.remove(); }, true);
 
   const wfBounds = (w) => {
     const ns = w.nodes || [];
@@ -79,8 +114,10 @@
         ${n.kind === "start" ? "" : `<circle class="wf-in" cx="0" cy="${NH / 2}" r="4"/>`}
         ${wfRO() ? "" : `<circle class="wf-handle" data-handle="${esc(n.id)}" cx="${NW}" cy="${NH / 2}" r="7"><title>Drag onto another node to link them</title></circle>`}</g>`;
     }).join("");
+    const plus = wfRO() ? null : wfPlusAt(w);
     svg.innerHTML = `<defs><marker id="wf-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
-      <g class="wf-links">${links}</g><g class="wf-nodes">${nodes}</g><path id="wf-temp" class="wf-temp" d=""/><rect id="wf-marq" class="wf-marq" width="0" height="0"/>`;
+      <g class="wf-links">${links}</g><g class="wf-nodes">${nodes}</g>${plus ? `<g class="wf-plus" data-plus="${esc(plus.a.id)}" transform="translate(${plus.x},${plus.y})" tabindex="0" role="button" aria-label="Add a step or a condition after ${esc(plus.a.name || plus.a.id)}">
+        <title>Add a step or a condition after ${esc(plus.a.name || plus.a.id)}</title><path class="wf-plus-stub" d="${plus.stub}"/><circle r="15"/><path class="wf-plus-x" d="M-6,0 H6 M0,-6 V6"/></g>` : ""}<path id="wf-temp" class="wf-temp" d=""/><rect id="wf-marq" class="wf-marq" width="0" height="0"/>`;
   }
 
   // ---------------------------------------------------------------- pointer: move, link, pick
@@ -95,6 +132,8 @@
       e.preventDefault();   // no text picked while dragging
       const p = wfPoint(e), handle = e.target.closest("[data-handle]"), g = e.target.closest("[data-node]"), lk = e.target.closest("[data-link]");
       c.focus({ preventScroll: true }); WF.showAlerts = false;
+      const plus = e.target.closest("[data-plus]");
+      if (plus) { if (!wfRO()) wfPlusMenu(plus.dataset.plus); return; }
       if (handle && !wfRO()) return wfDragLink(e, handle.dataset.handle);
       if (g) {
         const id = g.dataset.node;
@@ -106,7 +145,10 @@
       if (lk) { WF.link = Number(lk.dataset.link); WF.sel.clear(); wfDiagramDraw(); wfPanelDraw(); return; }
       wfMarquee(e, p);
     });
-    c.addEventListener("keydown", (e) => { const g = e.target.closest?.("[data-node]"); if (g && e.key === "Enter") { WF.sel = new Set([g.dataset.node]); WF.link = -1; wfDiagramDraw(); wfPanelDraw(); } });
+    c.addEventListener("keydown", (e) => {
+      const plus = e.target.closest?.("[data-plus]");
+      if (plus && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); if (!wfRO()) wfPlusMenu(plus.dataset.plus); return; }
+      const g = e.target.closest?.("[data-node]"); if (g && e.key === "Enter") { WF.sel = new Set([g.dataset.node]); WF.link = -1; wfDiagramDraw(); wfPanelDraw(); } });
   }
   function wfTrack(e, move, up) {
     const id = e.pointerId, el = $("#wf-canvas");
@@ -177,16 +219,25 @@
   }
 
   // ---------------------------------------------------------------- add, delete, copy, paste, tidy
-  function wfAdd(kind) {
-    const w = WF.cur, last = (w.nodes || []).filter((n) => WF.sel.has(n.id)).pop() || (w.nodes || []).slice(-1)[0];
-    const id = wfNewId();
-    const n = kind === "step" ? { id, kind, name: "New step", x: (last ? last.x + 230 : 60), y: last ? last.y : 160, instruction: "", groups: ["reading", "guides"], models: [], guides: [], inputs: [], output: [], pause_before: false }
-      : { id, kind, name: "Check", x: (last ? last.x + 230 : 60), y: last ? last.y : 160, from: "", field: "", op: "is", value: "" };
+  // a new step or condition after `after` (the ＋'s node), else after the last node picked, else after the last node; it goes
+  // right of that node, lower down when the place is taken, and is linked from it when that node leads nowhere yet
+  function wfAdd(kind, after) {
+    const w = WF.cur, last = (after && wfNode(after)) || (w.nodes || []).filter((n) => WF.sel.has(n.id)).pop() || (w.nodes || []).slice(-1)[0];
+    const ways0 = last ? (w.links || []).filter((l) => l.from === last.id && !l.back) : [];
+    const full = !!last && (last.kind === "condition" ? ways0.length >= 2 : ways0.length > 0);   // it already leads on: the new node goes under it, not linked
+    const id = wfNewId(), x = last ? (full ? last.x : last.x + 230) : 60;
+    let y = last ? (full ? last.y + 110 : last.y) : 160;
+    while ((w.nodes || []).some((o) => Math.abs(o.x - x) < NW && Math.abs(o.y - y) < NH + 20)) y += 110;
+    const n = kind === "step" ? { id, kind, name: "New step", x, y, instruction: "", groups: ["reading", "guides"], models: [], guides: [], inputs: [], output: [], pause_before: false }
+      : { id, kind, name: "Check", x, y, from: "", field: "", op: "is", value: "" };
     wfChange((x) => {
       x.nodes = [...(x.nodes || []), n];
-      if (last && !(x.links || []).some((l) => l.from === last.id) && last.kind !== "condition") x.links = [...(x.links || []), { from: last.id, to: id }];
+      const ways = last ? (x.links || []).filter((l) => l.from === last.id) : [];
+      if (last && last.kind !== "condition" && !ways.length) x.links = [...(x.links || []), { from: last.id, to: id }];
+      else if (last?.kind === "condition" && ways.length < 2) { const used = ways.map((l) => l.when || "yes"); x.links = [...(x.links || []), { from: last.id, to: id, when: used.includes("yes") ? "no" : "yes" }]; }   // a condition's missing way
     });
     WF.sel = new Set([id]); WF.link = -1; wfDiagramDraw(); wfPanelDraw();
+    if (full) toast(`${last.name || last.id} already leads on, so the new ${kind} isn't linked yet: drag a node's ● handle onto it to link them.`);
   }
   function wfDeleteSel() {
     if (WF.link >= 0) { const i = WF.link; WF.link = -1; wfChange((w) => { w.links = w.links.filter((_, k) => k !== i); }); return; }
@@ -249,7 +300,7 @@
   // the diagram's keys, while the Diagram tab is open and nothing is being typed
   document.addEventListener("keydown", (e) => {
     if (!wfOn() || WF.tab !== "diagram" || !WF.cur || !$("#wf-svg") || e.defaultPrevented) return;
-    if (e.target.closest?.("input, textarea, select, [contenteditable], dialog") || document.querySelector("dialog[open]")) return;
+    if (e.target.closest?.("input, textarea, select, [contenteditable], dialog, .wf-plus-menu") || document.querySelector("dialog[open]")) return;   // (typing in the ＋ menu isn't a diagram key)
     const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
     if (k === "escape") { WF.sel.clear(); WF.link = -1; wfDiagramDraw(); wfPanelDraw(); return; }
     if (mod && k === "a") { e.preventDefault(); WF.sel = new Set(WF.cur.nodes.map((n) => n.id)); WF.link = -1; wfDiagramDraw(); wfPanelDraw(); return; }

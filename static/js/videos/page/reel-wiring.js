@@ -27,7 +27,7 @@ function wireReelPage(v) {
   $("#re-import")?.addEventListener("click", () => importVideo(r));
   if (BUSY_BUILD(r.build?.state) && !(COMPILE.rid === r.id && COMPILE.timer)) { COMPILE.p = { ...r.build, steps: [] }; watchBuild(r.id); }
   $("#re-export")?.addEventListener("click", () => exportVideo(r));
-  $("#re-tpl")?.addEventListener("click", () => { const b = $(".sc-tpl-ed"); if (b) b.click(); else toast("Pick a scene made from a template first (its Scene tab: Template)."); });   // the picked scene's template pop-up
+  $("#re-tpl")?.addEventListener("click", () => { const b = $(".sc-tpl-ed"); if (b) b.click(); else toast("Pick a scene made from a template first (its Scene tab: Template)."); });   // the picked scene's template pop-up (the box under the video)
   refreshWarnBtn(r);
   $("#reveal")?.addEventListener("click", () => call("POST", `reels/${r.id}/reveal`, { what: "final" }));
   $(".re-post")?.addEventListener("click", async (e) => {   // (2026-12-08) post production; first the page tells the studio when each scene's voice pieces start (only it knows), so the editor has every voice

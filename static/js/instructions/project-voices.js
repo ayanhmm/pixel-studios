@@ -90,18 +90,18 @@ function wireProjectVoices(p, o = {}) {
   });
   dirty();   // (code review 2026-12-08 #39) edits kept from before this drawing can still be saved
 }
-// A project's own user instructions (its page → User instructions): like Concepts → User's instructions, for this
+// A project's own user instructions (its page → Prompts tab; called User instructions until 2026-12-19): like Concepts → User's instructions, for this
 // project only. Agents read them with yours (user-data/work/project-instructions/<id>.md beside user-instructions.md).
 let PUI_TAB = "own";   // a project's User instructions: its own instructions, or its creation style
 function projectInstructions(p) {
-  if (!agentsOn()) return `<h3>User instructions for this project</h3>${noAgentNote()}`;
-  const tabs = tabBar([["own", "🧭 Instructions"], ["style", "🎨 Creation style"]], PUI_TAB, { attr: "puitab", cls: "imp-tabs pui-tabs", label: "User instructions" });
+  if (!agentsOn()) return `<h3>Prompts for this project</h3>${noAgentNote()}`;
+  const tabs = tabBar([["own", "🧭 Instructions"], ["style", "🎨 Creation style"]], PUI_TAB, { attr: "puitab", cls: "imp-tabs pui-tabs", label: "Prompts" });
   return tabs + `<div class="pui-pane" data-pp="own" ${PUI_TAB === "own" ? "" : "hidden"}>${projectOwnInstructions(p)}</div><div class="pui-pane" data-pp="style" ${PUI_TAB === "style" ? "" : "hidden"}>${projectStyles(p)}</div>`;
 }
 function projectOwnInstructions(p) {
   const mine = (S.instructions || []).filter((x) => x.project === p.id), on = mine.filter((x) => x.enabled).length;
   const card = (x) => libCardHtml(LIBS.instructions, x, { project: true });
-  return `<div class="row between"><div class="row" style="gap:6px"><h3>User instructions for this project</h3>${help("Rules for AI agents that apply to this project only, on top of your own (Concepts → User's instructions). Where the two differ, this project's rule wins for this project. Agents read them from user-data/work/project-instructions/<project id>.md, next to user-instructions.md.")}</div>
+  return `<div class="row between"><div class="row" style="gap:6px"><h3>Prompts for this project</h3>${help("Rules for AI agents that apply to this project only, on top of your own (Concepts → User's instructions). Where the two differ, this project's rule wins for this project. Agents read them from user-data/work/project-instructions/<project id>.md, next to user-instructions.md.")}</div>
       <span class="row" style="gap:8px"><span class="muted" style="font-size:12px">${on} of ${mine.length} on</span><a href="${addr("instructions")}" class="small pui-all">Your own instructions ↗</a><button type="button" class="icon-only pui-new" data-tip="New instruction for this project" aria-label="New instruction">＋</button></span></div>
     <div class="muted" style="font-size:13px;margin-top:4px">For example “Narration in English only for this project”, “Always use the Presenter template”, or “Kids audience: no scary images”.</div>
     ${mine.length ? `<div class="card-grid script-grid" style="margin-top:10px">${mine.map(card).join("")}</div>` : `<div class="empty">None yet: press <b>＋</b> to write one.</div>`}`;

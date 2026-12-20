@@ -34,13 +34,8 @@ function wireClipEdits(k, order, reorder) {
     editStep(`Changed the ${k.replace(/_/g, " ")} of ${clipLabel(c, i)} in “${short(r.title)}”`, base, { [k]: v }, { [k]: c[k] ?? null }, pagePath(), false).catch(() => {});
   }));
   $(".sc-tpl-ed", el)?.addEventListener("click", () => sceneTplDialog(r, c, i, base));
-  $(".sc-xb", el)?.addEventListener("click", () => needAddOn("explainer-blocks")?.edit(r, c, i));   // (2026-12-13) shown without the add-on too: it then says who to ask
-  $$(".sc-open", el).forEach((b) => b.addEventListener("click", () => {   // the pop-up, at the scene's background or pictures
-    const ui = STP_UI[c.id] ||= { slot: "layout", itab: "block", solo: false, ctab: "", ccomp: "" };
-    if (b.dataset.open === "bg") { ui.slot = "background"; ui.itab = "scene"; }
-    else { ui.slot = "staging"; ui.stab = "element"; ui.ccomp = "pic"; }
-    sceneTplDialog(r, c, i, base);
-  }));
+  // (2026-12-19, owner) the Scene tab's ✎ This scene only / 🏞 Background / 🖼 Pictures / 📊 Explainer blocks buttons are gone: all of it is in
+  // the template editor (the box under the video), Explainer blocks under its Staging → 📊 Explainer blocks
   $(".sc-tpl-save", el)?.addEventListener("click", (e) => { e.preventDefault(); saveSceneTemplate(r, c, i, base); });
   $$("[data-ov]", el).forEach((f) => f.addEventListener("change", () => {   // a part of its template, for this scene only
     const ov = Object.fromEntries($$("[data-ov]", el).filter((x) => x.value).map((x) => [x.dataset.ov, x.value]));

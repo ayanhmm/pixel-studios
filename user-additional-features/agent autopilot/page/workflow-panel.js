@@ -1,7 +1,8 @@
 // Auto-pilot → Workflows → Diagram, the right panel (2026-12-19): the picked node's settings (a step's instruction,
 // tool groups, models, guides, inputs from any earlier step, output fields, pause; a condition's check; Start's run
 // inputs), the picked link's (yes or no, send-back and how many times), several picked nodes, or, with nothing
-// picked, the workflow's alerts. Typing saves half a second after the last key; the panel isn't drawn again meanwhile.
+// picked, the workflow's alerts and a summary, each in tabs (2026-12-19). Typing saves half a second after the last key; the
+// panel isn't drawn again meanwhile.
   const wfOpts = (pairs, on) => pairs.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(on ?? "") ? "selected" : ""}>${esc(l)}</option>`).join("");
   const wfName = (id) => { const n = wfNode(id); return n ? (n.name || n.id) : id ? `${id} (gone)` : "…"; };
   // the nodes a node can read from: Start and every node a run passes before it (along forward links)
@@ -12,46 +13,85 @@
   // a node's fields: Start's are the run's inputs, a step's its output
   const wfFieldsOf = (n) => !n ? [] : n.kind === "start" ? (WF.cur.inputs || []) : (n.output || []);
 
+  // (2026-12-19, owner: "improve the ui … to be more sophisticated", "change its layout to tab based") the panel has a header
+  // (what it is, its name, its buttons) and tabs: a step's Setup, Data and Tools, a condition's Check and Ways, and with
+  // nothing picked the workflow's Alerts and About. The tab picked stays while you click around (one per kind), and the panel
+  // keeps its scroll when it's drawn again for the same node and tab (after a save, or after a node is moved).
+  const WF_PTABS = { step: [["setup", "Setup"], ["data", "Data"], ["tools", "Tools"]], condition: [["check", "Check"], ["ways", "Ways"]], overview: [["alerts", "Alerts"], ["about", "About"]] };
+  const WF_KIND_IC = { start: "▶", step: "●", condition: "◆", link: "→", many: "⧉", overview: "≡" };
+  function wfPTab(kind) { const t = (WF.ptab = WF.ptab || {})[kind]; return WF_PTABS[kind]?.some(([k]) => k === t) ? t : WF_PTABS[kind]?.[0][0] || ""; }
+  const wfPTabs = (kind, counts = {}) => tabBar(WF_PTABS[kind].map(([k, l]) => [k, counts[k] ? `${l}<span class="wfp-n">${counts[k]}</span>` : l]), wfPTab(kind), { attr: "wfptab", cls: "wfp-tabs", label: "Settings" });
+  const wfHead = (kind, title, sub, acts = "") => `<div class="wfp-head"><span class="wfp-kind k-${kind}" aria-hidden="true">${WF_KIND_IC[kind] || "●"}</span>
+    <div class="wfp-ht"><div class="wfp-k">${esc(sub)}</div><h3>${esc(title)}</h3></div>${acts ? `<span class="wfp-acts">${acts}</span>` : ""}</div>`;
+  const wfSec = (title, body, helpText = "") => `<section class="wfp-sec">${title ? `<div class="wfp-st">${title}${helpText ? " " + help(helpText) : ""}</div>` : ""}${body}</section>`;
+  const wfAlertList = (al) => al.map((a) => `<div class="wf-alert ${esc(a.level)}">${a.level === "must" ? "⚠ " : ""}${esc(a.text)}</div>`).join("");
+
   function wfPanelDraw() {
     const p = $("#wf-panel"); if (!p || !WF.cur) return;
-    const w = WF.cur, ro = wfRO(), dis = ro ? "disabled" : "";
-    if (WF.link >= 0 && w.links?.[WF.link]) return wfLinkPanel(p, w.links[WF.link], dis);
-    const picked = [...WF.sel].map(wfNode).filter(Boolean);
-    if (picked.length > 1) {
-      p.innerHTML = `<h3>${picked.length} nodes picked</h3><div class="muted" style="font-size:12px">${picked.map((n) => esc(n.name || n.id)).join(", ")}</div>
+    const w = WF.cur, ro = wfRO(), dis = ro ? "disabled" : "", link = WF.link >= 0 && w.links?.[WF.link];
+    const picked = link ? [] : [...WF.sel].map(wfNode).filter(Boolean);
+    const kind = link ? "link" : picked.length > 1 ? "many" : picked.length ? picked[0].kind : "overview";
+    if (kind === "overview" && WF.showAlerts) (WF.ptab = WF.ptab || {}).overview = "alerts";   // the header's alerts button
+    const key = `${kind}:${WF.link}:${picked.map((n) => n.id).join(",")}:${wfPTab(kind)}`, top = p.dataset.key === key ? p.scrollTop : 0;
+    p.dataset.key = key;
+    if (link) wfLinkPanel(p, link, dis);
+    else if (kind === "many") wfManyPanel(p, picked, ro);
+    else if (kind === "overview") wfOverview(p);
+    else { wfNodePanel(p, picked[0], dis, ro); wfPanelWire(p, picked[0]); }
+    $$("[data-wfptab]", p).forEach((b) => b.onclick = () => { WF.ptab[kind] = b.dataset.wfptab; if (kind === "overview") WF.showAlerts = false; wfPanelDraw(); });
+    p.scrollTop = top;
+  }
+
+  function wfManyPanel(p, picked, ro) {
+    p.innerHTML = wfHead("many", `${picked.length} nodes picked`, "Several nodes")
+      + wfSec("", `<div class="wfp-chips">${picked.map((n) => `<span class="wfp-chip k-${esc(n.kind)}">${esc(n.name || n.id)}</span>`).join("")}</div>
         <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap"><button type="button" class="ghost small" id="wfp-copy">⧉ Copy (⌘C)</button>
-        ${ro ? "" : `<button type="button" class="ghost small" id="wfp-dup">Duplicate (⌘D)</button><button type="button" class="ghost small danger" id="wfp-del">Delete</button>`}</div>`;
-      $("#wfp-copy").onclick = () => wfCopySel();
-      $("#wfp-dup") && ($("#wfp-dup").onclick = () => { const c = wfCopySel(); if (c) wfPaste(c); });
-      $("#wfp-del") && ($("#wfp-del").onclick = () => wfDeleteSel());
+        ${ro ? "" : `<button type="button" class="ghost small" id="wfp-dup">Duplicate (⌘D)</button><button type="button" class="ghost small danger" id="wfp-del">Delete</button>`}</div>`);
+    $("#wfp-copy").onclick = () => wfCopySel();
+    $("#wfp-dup") && ($("#wfp-dup").onclick = () => { const c = wfCopySel(); if (c) wfPaste(c); });
+    $("#wfp-del") && ($("#wfp-del").onclick = () => wfDeleteSel());
+  }
+
+  function wfNodePanel(p, n, dis, ro) {
+    const al = wfAlertsOf(n.id), must = al.filter((a) => a.level === "must").length;
+    const acts = ro || n.kind === "start" ? "" : `<button type="button" class="ghost small icon-only" id="wfp-dup" aria-label="Duplicate" data-tip="Duplicate (⌘D)">⧉</button><button type="button" class="ghost small icon-only" id="wfp-del" aria-label="Delete this node" data-tip="Delete (Delete key)">🗑</button>`;
+    const head = wfHead(n.kind, n.name || (n.kind === "start" ? "Start" : "Untitled"), wfKind(n) + (must ? ` · ⚠ ${must} to fix` : al.length ? ` · ${al.length} alert${al.length === 1 ? "" : "s"}` : ""), acts);
+    const name = `<label>Name</label><input data-f="name" maxlength="60" value="${esc(n.name || "")}" ${dis}>`;
+    if (n.kind === "start") { p.innerHTML = head + wfSec("", wfAlertList(al) + name) + wfStartBody(dis); return; }
+    if (n.kind === "condition") {
+      const tab = wfPTab("condition"), linked = (WF.cur.links || []).filter((l) => l.from === n.id).length;
+      p.innerHTML = head + wfPTabs("condition", { check: al.length, ways: linked }) + `<div class="wfp-body">${tab === "ways" ? wfCondWays(n) : wfSec("", wfAlertList(al) + name) + wfCondBody(n, dis)}</div>`;
       return;
     }
-    if (!picked.length) return wfOverview(p);
-    const n = picked[0], al = wfAlertsOf(n.id);
-    const head = `<div class="row between"><h3>${esc(wfKind(n))}</h3>${ro || n.kind === "start" ? "" : `<span class="row" style="gap:4px"><button type="button" class="ghost small icon-only" id="wfp-dup" aria-label="Duplicate" data-tip="Duplicate (⌘D)">⧉</button><button type="button" class="ghost small icon-only" id="wfp-del" aria-label="Delete this node" data-tip="Delete (Delete key)">🗑</button></span>`}</div>
-      ${al.map((a) => `<div class="wf-alert ${esc(a.level)}">${a.level === "must" ? "⚠ " : ""}${esc(a.text)}</div>`).join("")}
-      <label>Name</label><input data-f="name" maxlength="60" value="${esc(n.name || "")}" ${dis}>`;
-    p.innerHTML = head + (n.kind === "start" ? wfStartBody(dis) : n.kind === "condition" ? wfCondBody(n, dis) : wfStepBody(n, dis));
-    wfPanelWire(p, n);
+    const tab = wfPTab("step"), io = (n.inputs || []).length + (n.output || []).length, tools = (n.groups || []).length + (n.models || []).length + (n.guides || []).length;
+    const body = tab === "data" ? wfStepData(n, dis) : tab === "tools" ? wfStepTools(n, dis) : wfSec("", wfAlertList(al) + name) + wfStepSetup(n, dis);
+    p.innerHTML = head + wfPTabs("step", { setup: al.length, data: io, tools }) + `<div class="wfp-body">${body}</div>`;
   }
 
   function wfOverview(p) {
-    const w = WF.cur, al = WF.alerts;
-    p.innerHTML = `<h3>${esc(w.name)}</h3>${w.description ? `<div class="muted" style="font-size:12px">${esc(w.description)}</div>` : ""}
-      <div class="side-title" style="margin-top:12px">Alerts ${help("What this workflow's checks found. Red (must fix): a run can't start until it's fixed, such as a step with no instruction, an input from a field no earlier step gives, or a condition without its yes way. Amber (worth a look): it runs, but maybe not as meant, such as a step nothing leads to.")}</div>
-      ${al.length ? al.map((a, i) => `<button type="button" class="wf-alert ${esc(a.level)}" data-al="${i}">${a.level === "must" ? "⚠ " : ""}${a.node ? `<b>${esc(wfName(a.node))}:</b> ` : ""}${esc(a.text)}</button>`).join("") : `<div class="muted">✓ No alerts: it's ready to run.</div>`}
-      <div class="muted wf-hint" style="margin-top:12px">Click a node or a link to set it up.</div>`;
+    const w = WF.cur, al = WF.alerts, tab = wfPTab("overview"), ns = w.nodes || [];
+    const must = al.filter((a) => a.level === "must").length;
+    const count = (k) => ns.filter((n) => n.kind === k).length;
+    const body = tab === "about"
+      ? `${w.description ? wfSec("", `<div class="muted wfp-desc">${esc(w.description)}</div>`) : ""}
+        ${wfSec("", `<div class="wfp-stats">${[["Steps", count("step")], ["Conditions", count("condition")], ["Links", (w.links || []).length], ["Run inputs", (w.inputs || []).length]].map(([l, v]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>`)}
+        ${wfSec("Keys", `<div class="wfp-keys"><span><kbd>⌘C</kbd> <kbd>⌘V</kbd> copy, paste</span><span><kbd>⌘D</kbd> duplicate</span><span><kbd>⌘A</kbd> pick all</span><span><kbd>Delete</kbd> remove</span><span><kbd>Esc</kbd> pick none</span></div>`)}
+        <div class="muted wf-hint">Click a node or a link to set it up. The ＋ after the last node (or after the node you picked) adds a step or a condition.</div>`
+      : wfSec("", al.length ? al.map((a, i) => `<button type="button" class="wf-alert ${esc(a.level)}" data-al="${i}">${a.level === "must" ? "⚠ " : ""}${a.node ? `<b>${esc(wfName(a.node))}:</b> ` : ""}${esc(a.text)}</button>`).join("") : `<div class="wfp-ok">✓ No alerts: it's ready to run.</div>`,
+        "What this workflow's checks found. Red (must fix): a run can't start until it's fixed, such as a step with no instruction, an input from a field no earlier step gives, or a condition without its yes way. Amber (worth a look): it runs, but maybe not as meant, such as a step nothing leads to.");
+    p.innerHTML = wfHead("overview", w.name, "Workflow") + wfPTabs("overview", { alerts: al.length }) + `<div class="wfp-body">${body}</div>`;
+    if (must) p.querySelector('[data-wfptab="alerts"]')?.classList.add("wfp-must");
     $$("[data-al]", p).forEach((b) => b.onclick = () => { const a = al[+b.dataset.al]; if (a?.node && wfNode(a.node)) { WF.sel = new Set([a.node]); WF.link = -1; wfDiagramDraw(); wfPanelDraw(); } });
   }
 
   function wfLinkPanel(p, l, dis) {
     const a = wfNode(l.from), cond = a?.kind === "condition";
-    p.innerHTML = `<div class="row between"><h3>Link</h3>${dis ? "" : `<button type="button" class="ghost small icon-only" id="wfp-del" aria-label="Delete this link" data-tip="Delete (Delete key)">🗑</button>`}</div>
-      <div class="muted">${esc(wfName(l.from))} → ${esc(wfName(l.to))}</div>
-      ${cond ? `<label>Taken when the condition is</label><select data-l="when" ${dis}>${wfOpts([["yes", "Yes"], ["no", "No"]], l.when || "yes")}</select>` : ""}
+    p.innerHTML = wfHead("link", `${wfName(l.from)} → ${wfName(l.to)}`, l.back ? "Send-back link" : cond ? `Link · the ${l.when || "yes"} way` : "Link",
+      dis ? "" : `<button type="button" class="ghost small icon-only" id="wfp-del" aria-label="Delete this link" data-tip="Delete (Delete key)">🗑</button>`)
+      + wfSec("", `${cond ? `<label>Taken when the condition is</label><select data-l="when" ${dis}>${wfOpts([["yes", "Yes"], ["no", "No"]], l.when || "yes")}</select>` : ""}
       <label class="check" style="margin-top:10px"><input type="checkbox" data-l="back" ${l.back ? "checked" : ""} ${dis || (cond || l.back ? "" : "disabled")}> Send back ${help("A send-back link goes to an earlier step to do its work again (such as Review sending a draft back to Write). It's taken at most the times you set; after that the run stops and says so, so it can't loop for ever. Only a condition can send back, so the run knows when to: put a condition (such as “approved is no”) before it.")}</label>
       ${!cond && !l.back ? `<div class="muted small">Only a condition can send back: put one before this link.</div>` : ""}
-      ${l.back ? `<label>At most this many times</label><input type="number" min="1" max="5" data-l="max" value="${esc(l.max || 2)}" style="width:80px" ${dis}>` : ""}`;
+      ${l.back ? `<label>At most this many times</label><input type="number" min="1" max="5" data-l="max" value="${esc(l.max || 2)}" style="width:80px" ${dis}>` : ""}`);
     $("#wfp-del") && ($("#wfp-del").onclick = () => wfDeleteSel());
     $$("[data-l]", p).forEach((el) => el.onchange = () => wfChange(() => {
       const k = el.dataset.l;
@@ -73,48 +113,53 @@
       ${dis ? "" : `<button type="button" class="ghost small" data-add="${key}">＋ ${what}</button>`}</div>`;
   }
   function wfStartBody(dis) {
-    return `<div class="side-title" style="margin-top:12px">Run inputs ${help("What you're asked for when you press Run (such as the video's topic). Any step can read them: pick Start in its inputs.")}</div>
-      ${wfFieldRows(WF.cur.inputs || [], "inputs", dis, "Input")}`;
+    return wfSec("Run inputs", wfFieldRows(WF.cur.inputs || [], "inputs", dis, "Input"), "What you're asked for when you press Run (such as the video's topic). Any step can read them: pick Start in its inputs.");
   }
   function wfCondBody(n, dis) {
     const from = wfEarlier(n.id), src = wfNode(n.from), fields = wfFieldsOf(src);
-    const ways = (WF.cur.links || []).filter((l) => l.from === n.id);
-    const way = (k) => { const l = ways.find((x) => (x.when || "yes") === k); return l ? esc(wfName(l.to)) : `<span class="wf-al-should">not linked yet</span>`; };
-    return `<div class="side-title" style="margin-top:12px">Check ${help("Reads one field of an earlier step's output (or a run input from Start) and goes the yes way or the no way. Link the yes way first: drag the ● to a node, then again for the no way.")}</div>
-      <label>Read from</label><select data-f="from" ${dis}><option value="">Pick a step…</option>${wfOpts(from.map((x) => [x.id, x.name || x.id]), n.from)}</select>
+    return wfSec("Check", `<label>Read from</label><select data-f="from" ${dis}><option value="">Pick a step…</option>${wfOpts(from.map((x) => [x.id, x.name || x.id]), n.from)}</select>
       <label>Field</label><select data-f="field" ${dis}><option value="">Pick a field…</option>${wfOpts(fields.map((f) => [f.name, f.name]), n.field)}</select>
-      <div class="row" style="gap:6px"><select data-f="op" aria-label="Comparison" ${dis}>${wfOpts(Object.entries(OP_TEXT), n.op || "is")}</select>
-        ${/empty/.test(n.op) ? "" : `<input data-f="value" value="${esc(n.value || "")}" placeholder="true, 3, done…" aria-label="Value" class="grow" ${dis}>`}</div>
-      <div class="ap-kv" style="margin-top:10px"><span>Yes →</span><span>${way("yes")}</span></div><div class="ap-kv"><span>No →</span><span>${way("no")}</span></div>`;
+      <div class="row" style="gap:6px;margin-top:8px"><select data-f="op" aria-label="Comparison" ${dis}>${wfOpts(Object.entries(OP_TEXT), n.op || "is")}</select>
+        ${/empty/.test(n.op) ? "" : `<input data-f="value" value="${esc(n.value || "")}" placeholder="true, 3, done…" aria-label="Value" class="grow" ${dis}>`}</div>`,
+      "Reads one field of an earlier step's output (or a run input from Start) and goes the yes way or the no way. Link the yes way first: drag the ● to a node, then again for the no way.");
   }
-  function wfStepBody(n, dis) {
-    const st = AP.st || {}, groups = st.groups || [], models = st.models || [], guides = S.guides || [];
+  function wfCondWays(n) {
+    const ways = (WF.cur.links || []).filter((l) => l.from === n.id);
+    const way = (k) => { const l = ways.find((x) => (x.when || "yes") === k); return l ? `<b>${esc(wfName(l.to))}</b>${l.back ? ` <span class="muted">(sends back, at most ${esc(l.max || 2)}×)</span>` : ""}` : `<span class="wf-al-should">not linked yet</span>`; };
+    return wfSec("Where it goes", `<div class="wfp-way yes"><span>Yes</span>${way("yes")}</div><div class="wfp-way no"><span>No</span>${way("no")}</div>
+      <div class="muted wf-hint" style="margin-top:8px">Drag this node's ● onto another node: the first link is the yes way, the second the no way. Click a link to change it.</div>`);
+  }
+  function wfStepSetup(n, dis) {
+    return wfSec("Instruction", `<textarea data-f="instruction" rows="7" maxlength="8000" placeholder="Plan the video: a title, the outline and the project it goes in." ${dis}>${esc(n.instruction || "")}</textarea>`,
+      "What this step does, in your words. The step's chat gets it with its inputs and the output it must hand over.")
+      + wfSec("How it runs", `<label class="check"><input type="checkbox" data-f="pause_before" ${n.pause_before ? "checked" : ""} ${dis}> ⏸ Wait for my OK before it starts ${help("The run waits at this step until you press OK under Chats. On by default for steps that may build or delete.")}</label>
+      <div class="ap-kv"><span>Most tool calls ${help("Empty: Auto-pilot's usual limit (Site Settings → Auto-pilot → Limits).")}</span><input type="number" min="1" max="200" data-f="max_steps" value="${esc(n.max_steps || "")}" style="width:80px" ${dis}></div>`);
+  }
+  function wfStepData(n, dis) {
     const earlier = wfEarlier(n.id);
     // an optional input may also come from a later step (notes sent back to this step, such as a Review's)
     const later = (WF.cur.nodes || []).filter((x) => x.id !== n.id && x.kind === "step" && !earlier.some((e) => e.id === x.id));
     const fromOpts = (inp) => [...earlier.map((x) => [x.id, x.name || x.id]), ...(inp.optional || later.some((x) => x.id === inp.from) ? later.map((x) => [x.id, `${x.name || x.id} (later: sent back)`]) : [])];
     const fieldSel = (inp) => { const src = wfNode(inp.from); return `<select data-c="field" aria-label="Field" ${dis}>${wfOpts([["*", "All of it"], ...wfFieldsOf(src).map((f) => [f.name, f.name])], inp.field || "*")}</select>`; };
-    return `<label>Instruction ${help("What this step does, in your words. The step's chat gets it with its inputs and the output it must hand over.")}</label>
-      <textarea data-f="instruction" rows="5" maxlength="8000" placeholder="Plan the video: a title, the outline and the project it goes in." ${dis}>${esc(n.instruction || "")}</textarea>
-      <div class="side-title" style="margin-top:12px">Inputs ${help("What this step reads: any field of any step that runs before it, its whole output (All of it), or a run input from Start. Optional: the step starts without it, and it may come from a later step that sends work back (for example a Review step's notes).")}</div>
-      <div class="wf-fields">${(n.inputs || []).map((inp, i) => `<div class="wf-frow" data-fl="inputs" data-i="${i}">
+    return wfSec("Inputs", `<div class="wf-fields">${(n.inputs || []).map((inp, i) => `<div class="wf-frow" data-fl="inputs" data-i="${i}">
           <select data-c="from" aria-label="From" ${dis}>${wfOpts([...(wfNode(inp.from) ? [] : [[inp.from, `${inp.from} (gone)`]]), ...fromOpts(inp)], inp.from)}</select>${fieldSel(inp)}
           <label class="check"><input type="checkbox" data-c="optional" ${inp.optional ? "checked" : ""} ${dis}> optional</label>
           ${dis ? "" : `<button type="button" class="ghost small icon-only" data-c="x" aria-label="Remove this input">✕</button>`}</div>`).join("")}
-        ${dis ? "" : earlier.length ? `<button type="button" class="ghost small" data-add="step-inputs">＋ Input</button>` : `<div class="muted" style="font-size:12px">Link a step before this one to read its output.</div>`}</div>
-      <div class="side-title" style="margin-top:12px">Output ${help("The fields this step must hand over. Its chat ends with them, they're checked (type, and needed ones there) and a step that can't give them is nudged once, then the run stops at that gate. Steps after it read them.")}</div>
-      ${wfFieldRows(n.output || [], "output", dis, "Field")}
-      <div class="side-title" style="margin-top:12px">Tool groups ${help("What this step's chat may do; it can't use any other tool. Groups you set to Never or Ask me under Permissions stay that way.")}</div>
-      <div class="wf-checks">${groups.map((g) => g.installed === false
+        ${dis ? "" : earlier.length ? `<button type="button" class="ghost small" data-add="step-inputs">＋ Input</button>` : `<div class="muted" style="font-size:12px">Link a step before this one to read its output.</div>`}</div>`,
+      "What this step reads: any field of any step that runs before it, its whole output (All of it), or a run input from Start. Optional: the step starts without it, and it may come from a later step that sends work back (for example a Review step's notes).")
+      + wfSec("Output", wfFieldRows(n.output || [], "output", dis, "Field"), "The fields this step must hand over. Its chat ends with them, they're checked (type, and needed ones there) and a step that can't give them is nudged once, then the run stops at that gate. Steps after it read them.");
+  }
+  function wfStepTools(n, dis) {
+    const st = AP.st || {}, groups = st.groups || [], models = st.models || [], guides = S.guides || [];
+    return wfSec("Tool groups", `<div class="wf-checks">${groups.map((g) => g.installed === false
         ? `<button type="button" class="ghost small wf-notyet" data-need="${esc(g.id)}" data-tip="${esc((g.needs ? "Needs " + g.needs + ". " : "") + ADDON_ASK)}">${esc(g.name)} · not installed</button>`
-        : `<label class="check"><input type="checkbox" data-arr="groups" value="${esc(g.id)}" ${(n.groups || []).includes(g.id) ? "checked" : ""} ${dis}> ${esc(g.name)}</label>`).join("")}</div>
-      <div class="side-title" style="margin-top:12px">Models ${help("Up to 5, tried in this order for this step. None picked: Auto-pilot's own lists (Site Settings → Auto-pilot → Models).")}</div>
-      <div class="wf-checks">${models.length ? models.map((m) => `<label class="check"><input type="checkbox" data-arr="models" data-most="5" value="${esc(m.pm)}" ${(n.models || []).includes(m.pm) ? "checked" : ""} ${dis}> ${esc(m.label)}${m.ready === false ? ` <span class="badge error">no key</span>` : ""}</label>`).join("") : `<span class="muted" style="font-size:12px">No models yet: add one under Connections → AI agents.</span>`}
-        ${(n.models || []).filter((pm) => !models.some((m) => m.pm === pm)).map((pm) => `<label class="check"><input type="checkbox" data-arr="models" value="${esc(pm)}" checked ${dis}> ${esc(pm)} <span class="badge error">gone</span></label>`).join("")}</div>
-      <div class="side-title" style="margin-top:12px">Guides ${help("Up to 5 of your guides, read by this step's chat before it starts.")}</div>
-      <div class="wf-checks wf-scroll">${guides.length ? guides.map((g) => `<label class="check"><input type="checkbox" data-arr="guides" data-most="5" value="${esc(g.id)}" ${(n.guides || []).includes(g.id) ? "checked" : ""} ${dis}> ${esc(g.title || g.id)}</label>`).join("") : `<span class="muted" style="font-size:12px">No guides yet (Instructions → Guides).</span>`}</div>
-      <label class="check" style="margin-top:12px"><input type="checkbox" data-f="pause_before" ${n.pause_before ? "checked" : ""} ${dis}> ⏸ Wait for my OK before it starts ${help("The run waits at this step until you press OK under Chats. On by default for steps that may build or delete.")}</label>
-      <div class="ap-kv"><span>Most tool calls ${help("Empty: Auto-pilot's usual limit (Site Settings → Auto-pilot → Limits).")}</span><input type="number" min="1" max="200" data-f="max_steps" value="${esc(n.max_steps || "")}" style="width:80px" ${dis}></div>`;
+        : `<label class="check"><input type="checkbox" data-arr="groups" value="${esc(g.id)}" ${(n.groups || []).includes(g.id) ? "checked" : ""} ${dis}> ${esc(g.name)}</label>`).join("")}</div>`,
+      "What this step's chat may do; it can't use any other tool. Groups you set to Never or Ask me under Permissions stay that way.")
+      + wfSec("Models", `<div class="wf-checks">${models.length ? models.map((m) => `<label class="check"><input type="checkbox" data-arr="models" data-most="5" value="${esc(m.pm)}" ${(n.models || []).includes(m.pm) ? "checked" : ""} ${dis}> ${esc(m.label)}${m.ready === false ? ` <span class="badge error">no key</span>` : ""}</label>`).join("") : `<span class="muted" style="font-size:12px">No models yet: add one under Connections → AI agents.</span>`}
+        ${(n.models || []).filter((pm) => !models.some((m) => m.pm === pm)).map((pm) => `<label class="check"><input type="checkbox" data-arr="models" value="${esc(pm)}" checked ${dis}> ${esc(pm)} <span class="badge error">gone</span></label>`).join("")}</div>`,
+      "Up to 5, tried in this order for this step. None picked: Auto-pilot's own lists (Site Settings → Auto-pilot → Models).")
+      + wfSec("Guides", `<div class="wf-checks wf-scroll">${guides.length ? guides.map((g) => `<label class="check"><input type="checkbox" data-arr="guides" data-most="5" value="${esc(g.id)}" ${(n.guides || []).includes(g.id) ? "checked" : ""} ${dis}> ${esc(g.title || g.id)}</label>`).join("") : `<span class="muted" style="font-size:12px">No guides yet (Instructions → Guides).</span>`}</div>`,
+      "Up to 5 of your guides, read by this step's chat before it starts.");
   }
 
   // ---------------------------------------------------------------- wiring

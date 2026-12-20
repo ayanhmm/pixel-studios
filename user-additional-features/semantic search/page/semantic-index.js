@@ -16,7 +16,7 @@
   function sourcesList(st) {
     if (!st.sources) return "";
     return `<div class="si-sources" style="margin-top:8px;display:grid;gap:6px">${st.sources.map((s) => `<div class="si-source" data-source="${esc(s.id)}" style="border:1px solid var(--line,#ddd);border-radius:6px;padding:6px 8px">
-        <label class="row" style="gap:6px;align-items:center"><input type="checkbox" class="si-on" ${s.on ? "checked" : ""}><b>${esc(s.label)}</b>${help(s.about)}
+        <label class="row" style="gap:6px;align-items:center"><input type="checkbox" class="si-on" data-onoff ${s.on ? "checked" : ""}><b>${esc(s.label)}</b>${help(s.about)}
           <span class="muted" style="font-size:12px;margin-left:auto">${s.on ? (st.provider ? `${s.indexed} of ${s.total} read` : `${s.total}`) : `${s.total} · not read`}</span></label>
         ${s.on ? `<div class="row" style="gap:10px;flex-wrap:wrap;margin:4px 0 0 22px;font-size:12px">${(s.all_fields || []).map((f) => `<label class="row" style="gap:4px"><input type="checkbox" class="si-field" value="${esc(f.id)}" ${(s.fields || []).includes(f.id) ? "checked" : ""}>${esc(f.label)}</label>`).join("")}</div>` : ""}</div>`).join("")}</div>`;
   }
