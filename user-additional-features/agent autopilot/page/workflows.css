@@ -120,6 +120,12 @@
 .wf-frow > select[data-c=from], .wf-frow > select[data-c=field] { flex: 1 1 100px; min-width: 0; }
 .wf-frow .wf-fdesc { flex: 1 1 100%; }
 .wf-frow label.check { margin: 0; }
+/* (2026-12-20) a step's step-wise prompts: number, text, then move up, down and take out */
+.wf-prompts { display: flex; flex-direction: column; gap: 6px; }
+.wf-prow { display: flex; gap: 6px; align-items: flex-start; border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
+.wf-prow textarea { flex: 1 1 auto; min-width: 0; resize: vertical; }
+.wf-pnum { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; background: var(--line); font-size: 11px; display: grid; place-items: center; margin-top: 4px; }
+.wf-pacts { display: flex; flex-direction: column; gap: 2px; }
 .wf-checks { display: flex; flex-direction: column; gap: 2px; }
 .wf-scroll { max-height: 160px; overflow: auto; }
 .wf-notyet { text-align: left; opacity: .75; }

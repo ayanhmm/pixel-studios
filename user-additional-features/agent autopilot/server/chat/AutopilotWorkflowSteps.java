@@ -92,11 +92,20 @@ final class AutopilotWorkflowSteps {
         return b.toString();
     }
 
+    /** A step's step-wise prompts as a numbered list after its instruction ("" when it has none). */
+    static String promptsText(List<Object> prompts) {
+        if (prompts.isEmpty()) return "";
+        StringBuilder b = new StringBuilder("\n\nDo it in these steps, one after another, in this order (finish each before the next):\n");
+        int i = 1;
+        for (Object p : prompts) b.append(i++).append(". ").append(String.valueOf(p).strip()).append("\n");
+        return b.toString();
+    }
+
     /** Starts a step: a new chat with its brief, queued for the steps' workers (under the lock). Returns the chat's id. */
     static String start(Map<String, Object> run, WorkflowGraph g, String node) {
         Map<String, Object> n = g.nodes.get(node), states = Util.map(run.get(AutopilotKeys.NODES));
         Map<String, Object> wf = Util.map(run.get(AutopilotKeys.SNAPSHOT));
-        String instruction = Util.cut(Util.str(n, AutopilotKeys.INSTRUCTION), 6000);
+        String instruction = Util.cut((Util.str(n, AutopilotKeys.INSTRUCTION) + promptsText(Util.list(n.get(AutopilotKeys.PROMPTS)))).strip(), 6000);
         int count = Math.max(1, Util.maps(n.get(AutopilotKeys.INPUTS)).size());
         int each = Math.max(300, Math.min(8000, (17_000 - instruction.length() - 1500) / count));   // the brief stays under a chat message's 20,000 characters
         StringBuilder in = new StringBuilder();

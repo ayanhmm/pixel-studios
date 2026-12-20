@@ -101,6 +101,16 @@ public final class WorkflowValidator {
     private static void step(Map<String, Object> n, Map<String, Object> c) {
         String id = Util.str(c, Keys.ID);
         c.put(AutopilotKeys.INSTRUCTION, text(n, AutopilotKeys.INSTRUCTION, 8000));
+        // (2026-12-20, owner: "add a prompts tab - to allow user to also add step wise prompts") optional, in order; a workflow
+        // saved before this has none, and an empty one is left out so older files stay as they were
+        List<Object> prompts = new ArrayList<>();
+        for (Object o : Util.list(n.get(AutopilotKeys.PROMPTS))) {
+            String s = String.valueOf(o == null ? "" : o).strip();
+            if (s.length() > 4000) throw new IllegalArgumentException("Node " + id + ": a prompt is too long (over 4000 characters).");
+            if (!s.isEmpty()) prompts.add(s);
+        }
+        if (prompts.size() > 20) throw new IllegalArgumentException("Node " + id + ": at most 20 prompts.");
+        if (!prompts.isEmpty()) c.put(AutopilotKeys.PROMPTS, prompts);
         c.put(AutopilotKeys.GROUPS, ids(n.get(AutopilotKeys.GROUPS), "[a-z0-9]{2,20}", 30, "Node " + id + ": tool groups"));
         List<Object> models = new ArrayList<>();
         for (Object m : Util.list(n.get(Keys.MODELS))) { String s = String.valueOf(m).strip(); if (s.matches("[^/\\s]{1,60}/\\S{1,120}") && !models.contains(s)) models.add(s); }
