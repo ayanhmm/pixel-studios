@@ -165,14 +165,16 @@ export default async function (check) {
   await check("Script tab: the writing desk is drawn on the page; a change shows Save, outlives a redraw, Save sends it, and after it nothing is left to save (2026-12-20)", async () => {
     if (typeof writingDesk !== "function" || typeof WD_LIVE === "undefined") return true;
     const r = { id: "selftest-desk-inline", title: "Desk check", script: "Scene 1: Hello\nVO: one two" }, sent = [];
-    const back = stand(["call", "refresh"], [async (m, u, b) => { if (b && "script" in b) sent.push(b.script); return {}; }, async () => {}]);
+    // the first save fails (leaving the desk saves, so the redraw below sends one): what was typed must stay, unsaved
+    let fail = true;
+    const back = stand(["call", "refresh"], [async (m, u, b) => { if (b && "script" in b) { if (fail) { fail = false; throw new Error("offline"); } sent.push(b.script); } return {}; }, async () => {}]);
     const host = document.createElement("div"); host.className = "wd-inline"; document.body.append(host);
     try {
       localStorage.removeItem("desk:" + r.id); writingDesk(r, host); await wait(30);
       const drawn = !!host.querySelector(".wd-doc .dl") && host.querySelector(".wd-save").disabled;
       host.querySelector(".wd-doc").focus(); host.querySelector('[data-ins="pause"]').click(); await wait(200);
       const dirty = host.classList.contains("dirty") && !host.querySelector(".wd-save").disabled;
-      host.innerHTML = ""; writingDesk(r, host); await wait(30);
+      host.innerHTML = ""; await wait(150); writingDesk(r, host); await wait(30);
       const kept = host.querySelector(".wd-doc").textContent.includes("[pause 0.6]") && host.classList.contains("dirty");
       host.querySelector(".wd-save").click(); await wait(100);
       const saved = sent.some((t) => t.includes("[pause 0.6]"));
