@@ -172,6 +172,7 @@ public final class AutopilotRouter {
         boolean needTools = !ask.tools().isEmpty(), needPictures = ask.messages().stream().anyMatch(m -> !Util.maps(m.get(Keys.IMAGES)).isEmpty());
         List<String> why = new ArrayList<>();
         Pick tried = null;
+        String triedWhy = "";   // (2026-12-20) why the model last asked didn't serve: a switch note names its reason, not a skipped model's
         int attempts = 0;
         Map<String, Long> limitBy = new java.util.HashMap<>();   // provider id → the last "free again in" it gave in this call
         for (Pick p : list) {
@@ -194,7 +195,7 @@ public final class AutopilotRouter {
             AutopilotLlm.Ask send = moved && !hasCopy ? ask.withMessages(AutopilotMemory.compact(ask.messages(), cfg.keepMessages())) : ask;
             String sent = !moved ? "" : hasCopy ? "; its saved copy of this chat is still live, only the new part is sent"
                     : "; full prompt resent (about " + String.format("%,d", Math.round(AutopilotMemory.estimate(send) / 100.0) * 100) + " tokens)";
-            if (tried != null) notes.note("switch", "Switched from " + label(tried) + " to " + label(p) + ": " + why.get(why.size() - 1).replaceFirst("^[^:]*: ", "") + sent);
+            if (tried != null) notes.note("switch", "Switched from " + label(tried) + " to " + label(p) + ": " + triedWhy + sent);
             else if (moved) notes.note("switch", "Switched from " + nameOf(lastPm, list) + " to " + label(p) + ": the model for this step changed" + sent);
             attempts++;
             tried = p;
@@ -208,7 +209,7 @@ public final class AutopilotRouter {
                 notes.used(p, in, a.tokensOut(), cost);
                 AutopilotRouterNotes.clearHits(p.pm());
                 String wrong = check == null ? null : check.apply(a);
-                if (wrong != null) { score(p.pm(), job, false); why.add(label(p) + ": " + wrong); continue; }
+                if (wrong != null) { score(p.pm(), job, false); why.add(label(p) + ": " + wrong); triedWhy = wrong; continue; }
                 score(p.pm(), job, true);
                 if (mem != null) {
                     AutopilotMemory.setLast(mem, job, p.pm());
@@ -228,7 +229,8 @@ public final class AutopilotRouter {
                     return new Result(null, null, "Stopped.", null, null);
                 }
                 AutopilotRouterNotes.learn(p.pm(), f.headers);
-                why.add(label(p) + ": " + AutopilotRouterNotes.reason(f));
+                triedWhy = AutopilotRouterNotes.reason(f);
+                why.add(label(p) + ": " + triedWhy);
                 if (!f.kind.equals("limit") && !f.kind.equals("auth")) score(p.pm(), job, false);
                 if (f.kind.equals("limit") && f.retryMs > 0 && f.retryMs <= SHORT_WAIT_MS) shortest = Math.min(shortest, f.retryMs);
                 switch (f.kind) {
@@ -252,6 +254,9 @@ public final class AutopilotRouter {
                         String msg = String.valueOf(f.getMessage()).toLowerCase(java.util.Locale.ROOT);
                         if (needTools && msg.contains("tool") && (msg.contains("support") || msg.contains("not available") || msg.contains("unsupported"))) { AutopilotRouterNotes.rest(p.pm(), 6 * 60 * 60_000L, "can't use tools"); learnCant(p.pm(), "tools"); }
                         if (needPictures && (msg.contains("image") || msg.contains("vision") || msg.contains("multimodal")) && (msg.contains("support") || msg.contains("not available") || msg.contains("unsupported") || msg.contains("does not"))) learnCant(p.pm(), "vision");
+                        // (2026-12-20, found in a workflow run: "Multiturn chat is not enabled for this model" was asked again every turn) a
+                        // model that says this kind of chat isn't enabled for it rests for a while instead of being asked each turn
+                        else if (msg.contains("not enabled") || msg.contains("is not supported for this model")) AutopilotRouterNotes.rest(p.pm(), 6 * 60 * 60_000L, "won't take this kind of chat");
                     }
                 }
             }

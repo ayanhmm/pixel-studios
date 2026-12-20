@@ -151,6 +151,7 @@ final class AutopilotWorkflowTests {
         String sent = JsonValue.of(AutopilotChats.localLog().subList(0, 1)).toString();
         check(sent.contains("finish_step") && sent.contains("one step of a workflow") && !sent.contains("\"save_guide\""), "a step is offered only its tools and finish_step");
         check(AutopilotChats.allSent().contains("try 2: it was sent back") && AutopilotChats.allSent().contains("Shorter"), "the second Draft gets the Judge's note");
+        check(AutopilotChats.allSent().contains("Your last try handed over this") && AutopilotChats.allSent().contains("A long first line"), "the second Draft sees its last output, to change that same work");
         // step chats aren't in the chats' list
         JsonValue list = Api.get(AutopilotChats.CHATS).get("chats");
         check(list.all(c -> !c.str("id").equals(nodes.get("n2").str("chat"))), "step chats stay off the chats' list");
