@@ -1,6 +1,6 @@
 // Platform wide bug fixes, sixth round (2026-12-20, the owner, with what testing PRs #8 to #29 found): the Workflows diagram's
 // ＋ (adds after the picked step, in between when it leads on, Paste from clipboard), its Prompts tab, Run buttons that follow
-// the alerts, and the Auto-pilot top bar naming the section picked.
+// the alerts, the Auto-pilot top bar naming the section picked, and Remove all filters (a hover "?" pop-up covered it).
 import { wait } from "./helpers.js";
 
 // a stand-in workflow on a stand-in diagram: nothing is saved (the save timer is cleared), and WF is put back after
@@ -85,5 +85,42 @@ export default async function (check) {
     const flows = $("#topbar .tb-title")?.textContent || "", label = document.querySelector("#wf-new")?.getAttribute("aria-label") || "";
     go("home"); await wait(200);
     return /Auto-pilot · Agent Chat/.test(chat) && /Auto-pilot · Agent Workflows/.test(flows) && (!label || label === "Create: New workflow") || JSON.stringify({ chat, flows, label });
+  });
+
+  await check("Filters: a \"?\" pop-up opened by hovering lets clicks through, and the Filters pop-up does not open by itself on the next page (2026-12-20)", async () => {
+    const pop = document.getElementById("help-pop");
+    if (!pop || typeof fxClearAll !== "function") return true;
+    const keep = { hidden: pop.hidden, hover: pop.dataset.hover };
+    pop.dataset.hover = "1"; pop.hidden = false;
+    const through = getComputedStyle(pop).pointerEvents === "none";
+    pop.dataset.hover = ""; const clickable = getComputedStyle(pop).pointerEvents !== "none";
+    pop.hidden = keep.hidden; pop.dataset.hover = keep.hover || "";
+    // open the pop-up on All generations, then go to another page that has one
+    go("all");
+    for (let i = 0; i < 40 && !document.querySelector("#main .fx-menu"); i++) await wait(100);
+    const m = document.querySelector("#main .fx-menu"); if (!m) return through && clickable || JSON.stringify({ through, clickable });
+    m.open = true; await wait(50);
+    go("catalog");
+    for (let i = 0; i < 40 && !(location.pathname === "/catalog" && document.querySelector("#main .fx-menu")); i++) await wait(100);
+    const leaked = !!document.querySelector("#main .fx-menu[open]");
+    go("home"); await wait(200);
+    return through && clickable && !leaked || JSON.stringify({ through, clickable, leaked });
+  });
+
+  await check("Filters: Remove all filters turns off Created, Project and Status on All generations (2026-12-20)", async () => {
+    if (typeof fxClearAll !== "function") return true;
+    go("all");
+    for (let i = 0; i < 40 && !document.querySelector("#main .fx-menu"); i++) await wait(100);
+    const picks = [...document.querySelectorAll("#main .fx-menu .fx-pick")];
+    if (!picks.length) { go("home"); return true; }
+    for (let i = 0; i < picks.length; i++) {
+      const row = document.querySelectorAll("#main .fx-menu .fx-pick")[i], opts = row?.querySelectorAll(".fx-opt");
+      if (opts && opts.length > 1) { opts[opts.length - 1].click(); await wait(300); }
+    }
+    const on = fxActive($("#main")).length;
+    await fxClearAll(); await wait(300);
+    const left = fxActive($("#main")).map((x) => x.key), q = location.search;
+    go("home"); await wait(200);
+    return on > 0 && !left.length && !/filters=/.test(q) || JSON.stringify({ on, left, q });
   });
 }

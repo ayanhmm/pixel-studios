@@ -18,4 +18,7 @@
 .e-cuts { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; flex-basis: 100%; }
 
 /* ⌘⇧K: every ? button hidden (settings/menu.js); they stay in the page, only unseen */
+/* (2026-12-20) a pop-up opened by hovering a "?" lets clicks through to what it covers (the Filters button, Remove all
+   filters): it only shows the words; click the "?" to keep it open and use its links */
+#help-pop[data-hover="1"] { pointer-events: none; }
 html.hide-help .help-i, html.hide-help #help-pop { display: none !important; }
