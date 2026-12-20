@@ -190,4 +190,9 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 | Feature | Where | Why / how |
 |---|---|---|
 | **Platform wide bug fixes 5** (2026-12-19) | Pages: `ui/tooltips.js` (`connTitle`), `videos/voice-style.js` + `videos/page/reel-page.js` (`reelTplBox`), `template-editor/grid.js` + `save.js` + `templates-ui/template-page.js` (Staging → Explainer blocks), `ui/rail-flyout.js` + `ui/workshop-sections.js` + `core/addons.js` (`WS_GROUPS`, `ADDON_PAGE_ALIAS`), `ui/filters-menu.js` (`fxSelectRow`, `fxClearAll`, Created), `pages/all-generations.js` (`filterLabel`), `videos/captions.js` (hover), `pages/project.js` (Prompts), `settings/site-settings.js` (`ssOnOff`); add-ons: explainer blocks (`panel`), agent autopilot (workflow panel tabs, ＋, Status filter). Test: `selftest/platform-fixes-5.js` | The owner's 20 points; nothing stored changes shape; old addresses keep working |
+## Added 2026-12-20 (platform wide bug fixes 6)
+
+| Feature | Where | Why / how |
+|---|---|---|
+| **Platform wide bug fixes 6** (2026-12-20) | Pages: `template-editor/save.js` (inline box), `editors/writing-desk.js` (inline desk), `ui/workshop-sections.js` (group row), `core/dom.js` (`typing`), `videos/captions.js` + `styles/projects/defaults-and-help.css` (help pop-up), `pages/all-generations.js` (counts), `styles/video-editor/monitor-and-tabs.css` (Settings height); Auto-pilot add-on: `page/workflow-diagram.js` (＋, paste, Tidy), `page/workflow-panel.js` (Prompts tab), `server/chat/AutopilotWorkflowSteps.java` (prompts in the brief) | The owner's 11 points and what a Mac test of PRs #8 to #29 found; page checks in `platform-fixes-6.js` |
 
