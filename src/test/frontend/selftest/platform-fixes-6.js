@@ -1,7 +1,7 @@
 // Platform wide bug fixes, sixth round (2026-12-20, the owner, with what testing PRs #8 to #29 found): the Workflows diagram's
 // ＋ (adds after the picked step, in between when it leads on, Paste from clipboard), its Prompts tab, Run buttons that follow
 // the alerts, the Auto-pilot top bar naming the section picked, and Remove all filters (a hover "?" pop-up covered it).
-import { wait } from "./helpers.js";
+import { wait, stand } from "./helpers.js";
 
 // a stand-in workflow on a stand-in diagram: nothing is saved (the save timer is cleared), and WF is put back after
 async function onStandIn(fn) {
@@ -160,5 +160,23 @@ export default async function (check) {
     if (grid) { STP_KEEP[c.id].dirty = true; render(); kept = document.querySelector("#main .stp-inline")?.classList.contains("dirty") && !document.querySelector("#main .stp-inline .stp-save").disabled; delete STP_KEEP[c.id]; render(); }
     RE.btab = was; go("home"); await wait(200);
     return grid && !modalOpen && kept || JSON.stringify({ box: !!box, grid, modalOpen, kept });
+  });
+
+  await check("Script tab: the writing desk is drawn on the page; a change shows Save, outlives a redraw, and Save sends it (2026-12-20)", async () => {
+    if (typeof writingDesk !== "function" || typeof WD_LIVE === "undefined") return true;
+    const r = { id: "selftest-desk-inline", title: "Desk check", script: "Scene 1: Hello\nVO: one two" }, sent = [];
+    const back = stand(["call", "refresh"], [async (m, u, b) => { if (b && "script" in b) sent.push(b.script); return {}; }, async () => {}]);
+    const host = document.createElement("div"); host.className = "wd-inline"; document.body.append(host);
+    try {
+      localStorage.removeItem("desk:" + r.id); writingDesk(r, host); await wait(30);
+      const drawn = !!host.querySelector(".wd-doc .dl") && host.querySelector(".wd-save").disabled;
+      host.querySelector(".wd-doc").focus(); host.querySelector('[data-ins="pause"]').click(); await wait(200);
+      const dirty = host.classList.contains("dirty") && !host.querySelector(".wd-save").disabled;
+      host.innerHTML = ""; writingDesk(r, host); await wait(30);
+      const kept = host.querySelector(".wd-doc").textContent.includes("[pause 0.6]") && host.classList.contains("dirty");
+      host.querySelector(".wd-save").click(); await wait(100);
+      const saved = sent.some((t) => t.includes("[pause 0.6]"));
+      return drawn && dirty && kept && saved || JSON.stringify({ drawn, dirty, kept, saved });
+    } finally { back(); host.remove(); delete WD_LIVE[r.id]; localStorage.removeItem("desk:" + r.id); }
   });
 }

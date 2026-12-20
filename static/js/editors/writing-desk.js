@@ -60,7 +60,7 @@ function writingDesk(r, inline = null) {
     <div class="row" style="margin-top:10px;justify-content:space-between"><span class="muted" style="font-size:12px">⌘S saves · ⌘Z undo, ⇧⌘Z redo · drafts are kept on this Mac until saved</span>
       <span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="save">Save</button></span></div>`,
   (fd) => saveText(String(fd.get("script") ?? "")), { cls: "wide script-pop" });
-  const root = inline || $("#modal-body"), doc = $(".wd-doc", root), field = inline ? $("#r-script") : $('textarea[name="script"]', root), ed = $(".wd-editor", root);
+  const root = inline || $("#modal-body"), doc = $(".wd-doc", root), field = inline ? $("#r-script") || inline.appendChild(Object.assign(document.createElement("textarea"), { hidden: true })) : $('textarea[name="script"]', root), ed = $(".wd-editor", root);
 
   // ---- the page: one line of the script per block, its parts shown in their own style (the text itself is unchanged)
   const lineHtml = (l) => {
