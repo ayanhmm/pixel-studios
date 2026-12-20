@@ -220,7 +220,7 @@ function sceneTplDialog(r, c, i, base, keep = null, inline = null) {   // keep: 
     wireClipPictures({ r: rr, c: cs, i, base, el: host });
   }
   AFTER_RENDER.add(fill);
-  if (keep?.dirty) dirty();
+  if (keep?.dirty) dirty(); else if (inline) dirty(false);   // (the box drawn again after Discard: clean)
   // a hosted control that opens a chooser of its own (a picture, a picture's variants) uses this same pop-up window: once
   // it closes, this pop-up comes back as it was, with what wasn't saved yet
   host.addEventListener("click", (e) => {

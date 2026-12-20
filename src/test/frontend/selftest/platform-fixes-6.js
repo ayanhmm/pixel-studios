@@ -148,4 +148,17 @@ export default async function (check) {
       return early === 0 && late === 1 && calls[0][2].explainers?.length === 1 || JSON.stringify({ early, late });
     } finally { window.tplPreview = keep; host.remove(); }
   });
+
+  await check("Clips editor: the scene's template editor is drawn in its box under the video (not a pop-up), and a draft stays when the page is drawn again (2026-12-20)", async () => {
+    const r = (S.reels || []).find((x) => x.project_id && x.stage !== "script" && (x.clips || []).some((c) => tplOf(c.template_effective)));
+    if (!r) return true;   // no such video in this install
+    const was = RE.btab, c = r.clips.find((x) => tplOf(x.template_effective));
+    RE.btab = "scenes"; RE.sel = c.id; go(r.project_id, r.id);
+    for (let i = 0; i < 60 && !document.querySelector("#main .stp-inline .tpe-grid"); i++) await wait(100);
+    const box = document.querySelector("#main .stp-inline"), grid = !!box?.querySelector(".tpe-grid"), modalOpen = $("#modal").open;
+    let kept = true;
+    if (grid) { STP_KEEP[c.id].dirty = true; render(); kept = document.querySelector("#main .stp-inline")?.classList.contains("dirty") && !document.querySelector("#main .stp-inline .stp-save").disabled; delete STP_KEEP[c.id]; render(); }
+    RE.btab = was; go("home"); await wait(200);
+    return grid && !modalOpen && kept || JSON.stringify({ box: !!box, grid, modalOpen, kept });
+  });
 }
