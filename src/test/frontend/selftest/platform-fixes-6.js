@@ -212,4 +212,9 @@ export default async function (check) {
     const at = Object.fromEntries(w.nodes.map((n) => [n.id, [n.x, n.y]]));
     return at.z[0] === 60 && at.z[1] > Math.max(at.a[1], at.b[1]) && at.a[0] === 290 || JSON.stringify(at);
   });
+
+  await check("Site Settings: one height for every category, so the dialog doesn't jump as you move between them (2026-12-20)", () => {
+    const has = [...document.styleSheets].some((sh) => { try { return [...sh.cssRules].some((r) => r.selectorText === ".ss-wrap" && /clamp\(/.test(r.style.height)); } catch { return false; } });
+    return has || "no fixed height on .ss-wrap";
+  });
 }
