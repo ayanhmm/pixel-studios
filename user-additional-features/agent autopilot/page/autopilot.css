@@ -117,6 +117,7 @@
 .ap-undo:hover, .ap-undo:focus-visible { opacity: 1; }
 .ap-main { position: relative; }
 .ap-down { position: absolute; left: 50%; transform: translateX(-50%); bottom: 86px; z-index: 2; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.ap-down:not(:disabled):active { transform: translate(-50%, 1px); }   /* (2026-12-20) pressed: stays centred (button:active sinks 1px) */
 .ap-pin { opacity: .45; filter: grayscale(1); }
 .ap-pin.on { opacity: 1; filter: none; }
 .ap-chat-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

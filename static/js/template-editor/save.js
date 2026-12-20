@@ -120,6 +120,7 @@ function sceneTplDialog(r, c, i, base, keep = null) {   // keep: {st, ly, dirty}
     compEls: () => [...(r.elements || []).map((x) => ({ ...x, group: "This video" })), ...(projectOf(r.project)?.elements || []).map((x) => ({ ...x, group: `The project (${projectOf(r.project)?.name || ""})` }))],
     placeVariants: () => { const bc = c.bg?.same ? bgClipOf(r, c) || c : c, p = bc.images?.place ? picOf(r, bc.images.place) : null; return variantsOf(p?.image); },   // (2026-12-03) its place's variants
     parts: () => sceneParts(r, sceneNow()),
+    addOns: () => { const { rr, cc } = live(); return sceneAddOnSettings(rr, cc); },   // what add-ons draw in it (its explainer blocks, saved at once)
     content: () => { const p = sceneParts(r, sceneNow()); return p && (p.content.place || p.content.text || p.content.narration) ? p.content : null; },
     duration: () => sceneParts(r, sceneNow())?.duration || PREVIEW_SECS,
     layers: { read: (key) => ly[key] || {}, put: (key, f, v) => { ly[key] = { ...(ly[key] || {}) }; if (v == null) delete ly[key][f]; else ly[key][f] = v; if (!Object.keys(ly[key]).length) delete ly[key]; },

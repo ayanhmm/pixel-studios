@@ -115,11 +115,14 @@ function camWhenFields(ed, needs) {
 // Wires the editor in root (the template's page, or a scene's pop-up). Returns {play}: draws the preview again.
 function wireTplEditor(root, ed) {
   const { st, ro, ui } = ed, scene = ed.mode === "scene", t = ed.base, needs = tplNeeds(st), lyOn = ui.slot === "staging" && ui.stab === "layers";
-  const settingsNow = () => ({ ...st.settings, ...(st.cast ? { cast: st.cast } : {}), ...((st.elements || []).length ? { elements: st.elements } : {}), bg_motion: st.bg_motion || [] });
+  // (2026-12-20, owner: play broke "especially after adding explainer blocks") a scene's preview carries what add-ons draw in it
+  // (its explainer blocks), and waits for what they read first (a map's outlines), as the scene's own video does
+  const settingsNow = () => ({ ...st.settings, ...(st.cast ? { cast: st.cast } : {}), ...((st.elements || []).length ? { elements: st.elements } : {}), bg_motion: st.bg_motion || [], ...(scene && ed.addOns ? ed.addOns() : {}) });
   const pv = lyOn ? { refresh() {}, stop() {} } : wirePreviewBox($(".tp-big", root), () => {
     const c0 = ed.content(), dur = ed.duration?.() || PREVIEW_SECS;
     if (ui.solo && TPL_SLOTS.includes(ui.slot) && blockOf(st.slots[ui.slot])) return [partOnly(st.slots, ui.slot), { [ui.slot]: st.settings[ui.slot] || {}, ...(ui.slot === "layout" ? {} : { layout: st.settings.layout || {} }) }, c0, dur];
-    return [st.slots, settingsNow(), c0, dur, st.sfx || []];
+    const set = settingsNow();
+    return [st.slots, set, c0, dur, st.sfx || [], set.explainers?.length ? sceneAddOnsReady({ settings: set }) : null];
   });
   ed.pv = pv;
   const play = () => { const b = TPL_SLOTS.includes(ui.slot) ? blockOf(st.slots[ui.slot]) : null; if (b && $(".tpe-instr-part", root)) $(".tpe-instr-part", root).textContent = fillInstr(b, { ...Object.fromEntries((b.settings || []).map((x) => [x.key, x.default])), ...(st.settings[ui.slot] || {}) }); pv.refresh(); };

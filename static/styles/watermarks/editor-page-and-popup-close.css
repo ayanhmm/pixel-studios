@@ -32,6 +32,9 @@
 
 /* ---- Pop-ups: × at the top right; "Save your changes?" (2026-11-27) */
 #modal { position: relative; }
+/* (2026-12-20) as a pop-up it stays in the window: "relative" in the top layer became "absolute", so on a scrolled page (the
+   clips editor) it opened that far up, its top out of sight. Open in a Workshop section, it stays relative. */
+#modal:modal { position: fixed; }
 .modal-x { position: absolute; top: 10px; right: 10px; z-index: 2; width: 30px; height: 30px; padding: 0; border-radius: 50%; font-size: 20px; line-height: 1;
   background: transparent; color: var(--muted); border: 1px solid transparent; display: grid; place-items: center; font-weight: 400; }
 .modal-x:hover { color: var(--text); border-color: var(--line); background: var(--panel2); filter: none; }

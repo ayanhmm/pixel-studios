@@ -123,4 +123,29 @@ export default async function (check) {
     go("home"); await wait(200);
     return on > 0 && !left.length && !/filters=/.test(q) || JSON.stringify({ on, left, q });
   });
+
+  // a CSS rule with this selector (any order of spaces) and this text in its body, in the page's own style sheets
+  const ruleHas = (sel, body) => [...document.styleSheets].some((sh) => { try { return [...sh.cssRules].some((r) => (r.selectorText || "").replace(/\s+/g, " ").includes(sel) && r.style.cssText.includes(body)); } catch (e) { return false; } });
+
+  await check("Template editor: a pressed ▶ keeps its place (so the click reaches it), pop-ups sit in the window, and the Staging tabs wrap (2026-12-20)", () => {
+    const play = ruleHas(".tp-pv:not(.on) .tp-pv-play:not(:disabled):active", "translate(-50%");
+    const modal = ruleHas("#modal:modal", "position: fixed");
+    const tabs = ruleHas(".stage-tabs", "flex-wrap: wrap");
+    return play && modal && tabs || JSON.stringify({ play, modal, tabs });
+  });
+
+  await check("Template editor: a preview waits for its add-on parts (explainer blocks) before it draws (2026-12-20)", async () => {
+    if (typeof wirePreviewBox !== "function" || typeof previewBox !== "function") return true;
+    const host = document.createElement("div"); host.innerHTML = previewBox("x"); document.body.append(host);
+    const box = host.firstElementChild, keep = window.tplPreview, calls = [];
+    let open; const ready = new Promise((r) => { open = r; });
+    window.tplPreview = (...a) => calls.push(a);
+    try {
+      wirePreviewBox(box, () => [{}, { explainers: [1] }, null, 3, [], ready]);
+      box.querySelector(".tp-pv-play").click();
+      await wait(30); const early = calls.length;
+      open(); await wait(30); const late = calls.length;
+      return early === 0 && late === 1 && calls[0][2].explainers?.length === 1 || JSON.stringify({ early, late });
+    } finally { window.tplPreview = keep; host.remove(); }
+  });
 }

@@ -29,7 +29,13 @@ const previewBox = (cls) => `<div class="tp-pv ${cls}"><div class="tp-stage"></d
 function wirePreviewBox(box, get) {
   const stage = $(".tp-stage", box), btn = $(".tp-pv-play", box);
   const stop = () => { stage._stop?.(); stage.innerHTML = ""; box.classList.remove("on"); btn.textContent = "▶"; btn.dataset.tip = "Play a preview with sample pictures"; };
-  const play = () => { const [slots, settings, content, duration, sfx] = get(); tplPreview(stage, slots, settings, true, content, duration, sfx); box.classList.add("on"); btn.textContent = "⏹"; btn.dataset.tip = "Stop the preview"; };
+  // get() gives [slots, settings, content, duration, sfx, ready]: ready (optional) is a promise to wait for before drawing
+  const play = () => {
+    const [slots, settings, content, duration, sfx, ready] = get(), n = (box._n = (box._n || 0) + 1);
+    const draw = () => { if (box._n === n && box.classList.contains("on")) tplPreview(stage, slots, settings, true, content, duration, sfx); };
+    box.classList.add("on"); btn.textContent = "⏹"; btn.dataset.tip = "Stop the preview";
+    if (ready) Promise.resolve(ready).catch(() => null).then(draw); else draw();
+  };
   btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); hideTip(); if (box.classList.contains("on")) stop(); else play(); };
   return { refresh: () => { if (box.classList.contains("on")) play(); }, stop };
 }
