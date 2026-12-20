@@ -147,7 +147,7 @@ document.body.append(HELP_POP);
 // (2026-12-19, owner) hovering a "?" shows what it says too: after a moment the same pop-up opens, and it folds when the pointer
 // leaves the "?" (unless it moved onto the pop-up). A click keeps it open until you click elsewhere.
 function openHelp(b, hover) {
-  HELP_POP.dataset.hover = hover ? "1" : "";
+  HELP_POP.dataset.hover = hover ? "1" : ""; HELP_POP.dataset.page = helpPage();
   HELP_POP.textContent = b.dataset.help; HELP_POP.dataset.for = b.dataset.help;
   const g = b.closest(".tb-title") ? guideFor() : "";
   if (g) { const a = document.createElement("a"); a.className = "help-go"; a.href = "/" + g; a.textContent = "Go to instructions →"; a.onclick = () => { HELP_POP.hidden = true; }; HELP_POP.append(a); }
@@ -186,6 +186,14 @@ document.addEventListener("mouseout", (e) => {
   if (!b || (e.relatedTarget && (b.contains(e.relatedTarget) || e.relatedTarget.closest?.("#help-pop, .help-i")))) return;
   clearTimeout(HELP_POP.t);
   if (HELP_POP.dataset.hover) HELP_POP.t = setTimeout(() => { if (HELP_POP.dataset.hover && !HELP_POP.matches(":hover")) HELP_POP.hidden = true; }, 250);
+});
+// (2026-12-20) the pop-up doesn't outlive its "?": a redraw that took the hovered "?" away sends no mouseout, so its text stayed
+// up (even on the next page); a new page folds any pop-up, and a hovered one folds once nothing holds the pointer
+const helpPage = () => view.page + "/" + (view.reelId || "");
+AFTER_RENDER.add(() => {
+  if (HELP_POP.hidden) return;
+  if (HELP_POP.dataset.page !== helpPage()) { HELP_POP.hidden = true; return; }
+  if (HELP_POP.dataset.hover && !document.querySelector(".help-i:hover") && !HELP_POP.matches(":hover")) HELP_POP.hidden = true;
 });
 // (2026-12-18) only the page itself scrolling folds the pop-up: a scroll somewhere inside it (a list loading pictures, a box scrolling itself)
 // folded it the moment it opened, so the "?" seemed dead on busy pages
