@@ -73,7 +73,7 @@
     $$("[data-tab]", box).forEach((b) => b.onclick = () => { WF.chatTab = b.dataset.tab; wfRunDraw(); });
     $$("[data-ok]", box).forEach((b) => b.onclick = () => wfRunAct("approve", { node: b.dataset.ok }));
     $("#wf-stop") && ($("#wf-stop").onclick = () => { if (confirm("Stop this run? Steps at work stop after their current call; what they made stays.")) wfRunAct("stop"); });
-    $("#wf-again").onclick = () => wfRunDialog(r.workflow);
+    $("#wf-again").onclick = async () => { if (await wfFlush()) wfRunDialog(r.workflow); };   // (2026-12-20) an unsaved edit is saved first, as ▶ Run does
     $("#wf-open") && ($("#wf-open").onclick = () => { history.pushState(null, "", addr("autopilot", cid)); view = parseHash(); apPage(); });
   }
   // one entry: in the combined chat each says which step it's from

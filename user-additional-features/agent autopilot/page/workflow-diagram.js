@@ -325,6 +325,8 @@
     if (!c) { try { c = JSON.parse(localStorage.getItem(CLIP) || "null"); } catch { c = null; } }
     if (!c?.nodes?.length) { toast("Nothing copied yet: pick nodes and press ⌘C."); return; }
     if ((WF.cur.nodes || []).length + c.nodes.length > 60) { toast("A workflow has at most 60 nodes."); return; }
+    // (2026-12-20) only links between copied nodes come along: one from a Start left out of the paste would point nowhere
+    const got = new Set(c.nodes.map((n) => n.id)); c = { ...c, links: (c.links || []).filter((l) => got.has(l.from) && got.has(l.to)) };
     const map = {}, taken = new Set();
     c.nodes.forEach((n) => { map[n.id] = wfNewId(WF.cur, taken); taken.add(map[n.id]); });
     // an input from a node that wasn't copied: kept in the same workflow; in another one only Start's (its run inputs) is

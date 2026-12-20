@@ -162,7 +162,7 @@ export default async function (check) {
     return grid && !modalOpen && kept || JSON.stringify({ box: !!box, grid, modalOpen, kept });
   });
 
-  await check("Script tab: the writing desk is drawn on the page; a change shows Save, outlives a redraw, and Save sends it (2026-12-20)", async () => {
+  await check("Script tab: the writing desk is drawn on the page; a change shows Save, outlives a redraw, Save sends it, and after it nothing is left to save (2026-12-20)", async () => {
     if (typeof writingDesk !== "function" || typeof WD_LIVE === "undefined") return true;
     const r = { id: "selftest-desk-inline", title: "Desk check", script: "Scene 1: Hello\nVO: one two" }, sent = [];
     const back = stand(["call", "refresh"], [async (m, u, b) => { if (b && "script" in b) sent.push(b.script); return {}; }, async () => {}]);
@@ -176,7 +176,9 @@ export default async function (check) {
       const kept = host.querySelector(".wd-doc").textContent.includes("[pause 0.6]") && host.classList.contains("dirty");
       host.querySelector(".wd-save").click(); await wait(100);
       const saved = sent.some((t) => t.includes("[pause 0.6]"));
-      return drawn && dirty && kept && saved || JSON.stringify({ drawn, dirty, kept, saved });
+      host.innerHTML = ""; writingDesk(r, host); await wait(30);   // the page drawn again after the save: nothing left to save
+      const clean = !host.classList.contains("dirty") && host.querySelector(".wd-save").disabled && r.script.includes("[pause 0.6]");
+      return drawn && dirty && kept && saved && clean || JSON.stringify({ drawn, dirty, kept, saved, clean });
     } finally { back(); host.remove(); delete WD_LIVE[r.id]; localStorage.removeItem("desk:" + r.id); }
   });
 

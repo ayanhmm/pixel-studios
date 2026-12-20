@@ -105,7 +105,8 @@ final class AutopilotWorkflowSteps {
     static String start(Map<String, Object> run, WorkflowGraph g, String node) {
         Map<String, Object> n = g.nodes.get(node), states = Util.map(run.get(AutopilotKeys.NODES));
         Map<String, Object> wf = Util.map(run.get(AutopilotKeys.SNAPSHOT));
-        String instruction = Util.cut((Util.str(n, AutopilotKeys.INSTRUCTION) + promptsText(Util.list(n.get(AutopilotKeys.PROMPTS)))).strip(), 6000);
+        // (2026-12-20) the step-wise prompts have room of their own: a long instruction no longer cuts every prompt off
+        String instruction = (Util.cut(Util.str(n, AutopilotKeys.INSTRUCTION).strip(), 6000) + Util.cut(promptsText(Util.list(n.get(AutopilotKeys.PROMPTS))), 4000)).strip();
         int count = Math.max(1, Util.maps(n.get(AutopilotKeys.INPUTS)).size());
         int each = Math.max(300, Math.min(8000, (17_000 - instruction.length() - 1500) / count));   // the brief stays under a chat message's 20,000 characters
         StringBuilder in = new StringBuilder();

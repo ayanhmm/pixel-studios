@@ -1,4 +1,4 @@
-// ------------------------------------------------------------ The writing desk (Script tab → ⛶): the script full screen
+// ------------------------------------------------------------ The writing desk (on the Script tab; a pop-up where no page box)
 // Tools for writing by hand: insert a scene heading, a VO or on-screen line, a pause or an emotion, a split marker; an
 // outline of the scenes (click one to jump to it) with each one's words and speaking time; words, characters and the
 // whole script's speaking time as you type; find and replace; text size and spellcheck. What you type is kept on this
@@ -10,6 +10,7 @@ const WD_EMOJIS = [["Faces", "😀 😂 😮 🤯 😱 🥹 😎 🤔 😍 😴"
 // Script tab's box it's drawn in (its text goes in the page's #r-script, Save or leaving the desk saves it); without it,
 // the pop-up as before. What's typed and not saved yet outlives the page being drawn again: video id → the text.
 const WD_LIVE = {};
+let WD_REFOCUS = null;   // {id, sel}: the cursor to put back once a save from the keyboard has redrawn the page
 function writingDesk(r, inline = null) {
   const key = "desk:" + r.id, saved = inline ? r.script ?? "" : $("#r-script")?.value ?? r.script ?? "";
   let draft = null; try { draft = localStorage.getItem(key); } catch { /* private mode */ }
@@ -51,7 +52,12 @@ function writingDesk(r, inline = null) {
       try { const now = field.value; if (now !== t) localStorage.setItem(key, now); else localStorage.removeItem(key); } catch { /* */ }
       const box = $("#r-script"); if (box) box.value = t; return true; };
     if (t === (r.script ?? "")) return done();
-    return editStep(`Changed the script of “${short(r.title)}”`, `reels/${r.id}`, { script: t }, { script: r.script ?? "" }).then(done).catch(() => false); };
+    // (2026-12-20) the video's copy takes the new text before the save redraws the page, so the desk drawn again counts it
+    // as saved (it came back as "changed", Save on, and the page stopped updating); put back if the save fails
+    const was = r.script ?? "", full = REELS_FULL.get(r.id), setTo = (x) => { r.script = x; if (full && full !== r) full.script = x; };
+    setTo(t); if (inline) delete WD_LIVE[r.id];
+    return editStep(`Changed the script of “${short(r.title)}”`, `reels/${r.id}`, { script: t }, { script: was }).then(done)
+      .catch(() => { setTo(was); if (inline) WD_LIVE[r.id] = t; return false; }); };
   if (inline) inline.innerHTML = `<div class="wd-head"><b>✍️ Writing desk</b><span class="grow"></span><span class="muted wd-stats"></span></div>${body}
     <div class="row" style="margin-top:8px;justify-content:space-between"><span class="muted" style="font-size:12px">⌘S or leaving the desk saves · ⌘Z undo, ⇧⌘Z redo · drafts are kept on this Mac until saved</span>
       <button type="button" class="small wd-save" disabled>Save</button></div>`;
@@ -192,8 +198,11 @@ function writingDesk(r, inline = null) {
   draw(start, null); buttons(); stats();
   if (!inline) { setTimeout(() => { doc.focus(); setSel(0); }, 0); return; }
   unsaved();
+  // (2026-12-20) ⌘S while writing: the page drawn again after the save puts the cursor back where it was
+  if (WD_REFOCUS?.id === r.id) { const at = WD_REFOCUS.sel; WD_REFOCUS = null; doc.focus(); try { setSel(...at); } catch { /* the text changed under it */ } }
   const save = async () => {   // Save, ⌘S, or leaving the desk with changes
     const t = getText(); if (t === saved || inline._saving) return;
+    if (doc.contains(document.activeElement) || doc === document.activeElement) WD_REFOCUS = { id: r.id, sel: getSel() };
     inline._saving = true; inline.classList.remove("dirty"); $(".wd-save", root).disabled = true;
     const ok = await saveText(t).catch(() => false); inline._saving = false;
     if (!ok && inline.isConnected) unsaved();

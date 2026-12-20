@@ -94,7 +94,8 @@ function wsGroupTabs(id, labels = []) {
   if (!g || !wsHostHere(g[0])) return { before: "", after: "", me: "" };
   const [host, ms] = g, pages = [[host, wsPageName(host)], ...ms];
   const known = prefs.wsSecs || (prefs.wsSecs = {});
-  if (JSON.stringify(known[id] || []) !== JSON.stringify(labels)) { known[id] = labels; savePrefs(); }
+  // (an early run, before the page's own async part has drawn its buttons, has none yet: that keeps the last ones)
+  if (labels.length && JSON.stringify(known[id] || []) !== JSON.stringify(labels)) { known[id] = labels; savePrefs(); }
   const tabsOf = ([p, l]) => wsLinkTab(p, l) + (known[p] || []).map((s) => wsLinkTab(p, s, s)).join("");
   const at = pages.findIndex(([p]) => p === id);
   return { before: pages.slice(0, at).map(tabsOf).join(""), after: pages.slice(at + 1).map(tabsOf).join(""), me: pages[at][1] };
@@ -129,7 +130,7 @@ function workshopSections() {
   };
   main.classList.remove("ws-busy");   // drawn again: the list shows, unless the window is still open (wsKeep puts it back)
   wsKeep();
-  if (WS.goto) { const n = btns.findIndex((b) => wsLabel(b) === WS.goto); WS.goto = ""; if (n >= 0) setTimeout(() => $(`#main > .ws-tabs [data-wstab="${n}"]`)?.click(), 0); }   // a section pressed on another page of the group
+  if (WS.goto && btns.length) { const n = btns.findIndex((b) => wsLabel(b) === WS.goto); WS.goto = ""; if (n >= 0) setTimeout(() => $(`#main > .ws-tabs [data-wstab="${n}"]`)?.click(), 0); }   // a section pressed on another page of the group
 }
 wsDialog()?.addEventListener("close", wsClosed);
 // and as soon as it closes (its "open" goes), not only when the "close" event comes, which can come later

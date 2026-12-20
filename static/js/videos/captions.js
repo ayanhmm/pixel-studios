@@ -145,7 +145,7 @@ const HELP_POP = document.createElement("div");
 HELP_POP.id = "help-pop"; HELP_POP.hidden = true;
 document.body.append(HELP_POP);
 // (2026-12-19, owner) hovering a "?" shows what it says too: after a moment the same pop-up opens, and it folds when the pointer
-// leaves the "?" (unless it moved onto the pop-up). A click keeps it open until you click elsewhere.
+// leaves the "?" (unless it moved onto one of the pop-up's links). A click keeps it open until you click elsewhere.
 function openHelp(b, hover) {
   HELP_POP.dataset.hover = hover ? "1" : ""; HELP_POP.dataset.page = helpPage();
   HELP_POP.textContent = b.dataset.help; HELP_POP.dataset.for = b.dataset.help;

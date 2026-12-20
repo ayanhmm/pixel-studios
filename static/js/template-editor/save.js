@@ -175,7 +175,7 @@ function sceneTplDialog(r, c, i, base, keep = null, inline = null) {   // keep: 
   // Element-wise → 🖼 Picture show the scene's own background and pictures, wired as they were (each change saved on the
   // scene at once, stored as before), and drawn again whenever the page is (after such a change).
   function fill() {
-    if (!host.isConnected) { AFTER_RENDER.delete(fill); if (inline) ed.pv?.stop(); return; }
+    if (!host.isConnected) { AFTER_RENDER.delete(fill); if (inline) { ed.pv?.stop(); listenStop("sfx"); } return; }
     const hb = $('[data-host="bg"]', host), hp = $('[data-host="pics"]', host), hx = $('[data-host="xb"]', host);
     if (!hb && !hp && !hx) return;
     if (hx) {   // (2026-12-19) Staging → 📊 Explainer blocks: the add-on draws them; without it, who to ask (no disappearing features)
@@ -229,10 +229,13 @@ function sceneTplDialog(r, c, i, base, keep = null, inline = null) {   // keep: 
     setTimeout(() => { MODAL.dirty = false; }, 0);   // the chooser itself has nothing to save (this pop-up's changes come back with it)
     m.addEventListener("close", () => setTimeout(() => { if (m.open) return; const { rr, cc } = live(); sceneTplDialog(rr, cc, i, base, back); }, 0), { once: true });
   }, true);
-  root.addEventListener("click", (e) => {
+  // (2026-12-20) the inline box outlives one editor: the box's last handler goes, so a click doesn't run every editor drawn here
+  if (root._stpAll) root.removeEventListener("click", root._stpAll);
+  root._stpAll = (e) => {
     if (!e.target.closest(".stp-all")) return;
     Object.assign(st, sceneDraft(t, { ...c, overrides: {}, template_settings: {}, cast: null, sfx: null, elements: null, bg: {} })); ed.layers.clear(); dirty(); draw();
-  });
+  };
+  root.addEventListener("click", root._stpAll);
   $(".stp-spec-box", root).addEventListener("toggle", async (e) => {
     if (!e.target.open) return;
     const d = await fetch(`/api/${base}/template-spec`).then((x) => x.ok ? x.json() : null).catch(() => null);
