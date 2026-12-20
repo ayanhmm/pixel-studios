@@ -191,4 +191,17 @@ export default async function (check) {
       return hostOk && memberOk || JSON.stringify({ host, member });
     } finally { if (was === undefined) delete prefs.wsSecs; else prefs.wsSecs = was; savePrefs(); }
   });
+
+  await check("Status counts follow Project and Created: each choice counts what picking it would show (2026-12-20)", () => {
+    const key = "selftest-counts", now = new Date().toISOString(), old = new Date(Date.now() - 400 * 864e5).toISOString();
+    // a: counted; b: older than the week; c: counted (not On); d: another project's (keep leaves it out)
+    const items = [{ id: "a", made: now, on: true }, { id: "b", made: old, on: true }, { id: "c", made: now, on: false }, { id: "d", made: now, on: true }];
+    const was = prefs["created:" + key];
+    try {
+      prefs["created:" + key] = { r: "week" };
+      const c = cardControls(key, { a: ["A", () => 0] }, { all: ["All", () => true], on: ["On", (x) => x.on] }, items, () => "", "", { keep: (x) => x.id !== "d" });
+      const ok = /All \(2\)/.test(c.html) && /On \(1\)/.test(c.html);
+      return ok || c.html.match(/<option[^>]*>[^<]*/g)?.join(" | ");
+    } finally { if (was === undefined) delete prefs["created:" + key]; else prefs["created:" + key] = was; }
+  });
 }
