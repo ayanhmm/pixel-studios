@@ -78,9 +78,14 @@ function renderTemplatePage(key) {
 // parts, cast, layers and SFX, with this scene's own pictures and words. Only what differs from the template is kept.
 const STP_OPEN = {};   // clip id → the part its template pop-up opens on (e.g. "layers")
 const STP_UI = {};     // clip id → the pop-up's view (which part, which tab), while the page is open
-function sceneTplDialog(r, c, i, base, keep = null) {   // keep: {st, ly, dirty} when it comes back after a chooser
+// (2026-12-20, owner: "i want the actual template editor to open in that section") the same editor drawn in the box under
+// the clips editor's video (inline: that box) instead of a pop-up. Its draft not saved yet is kept per clip while the
+// page is open (it outlives the page being drawn again, and going to another clip and back): clip id → {st, ly, dels, dirty, tid}
+const STP_KEEP = {};
+function sceneTplDialog(r, c, i, base, keep = null, inline = null) {   // keep: {st, ly, dirty} when it comes back after a chooser
   const t = tplOf(c.template_effective);
-  if (!t) return toast("Pick a template for this scene (or the video) first.");
+  if (!t) return inline ? null : toast("Pick a template for this scene (or the video) first.");
+  if (inline && !keep) { const k = STP_KEEP[c.id]; keep = k?.dirty && k.tid === t.id ? k : null; }
   // (2026-12-08) the scene as it is now: its BG and pictures are changed here too (saved at once), so Save and the
   // preview read them fresh instead of as they were when the pop-up opened
   const live = () => { const rr = reelFull(r.id, false) || r; return { rr, cc: (rr.clips || []).find((x) => x.id === c.id) || c }; };
@@ -89,6 +94,12 @@ function sceneTplDialog(r, c, i, base, keep = null) {   // keep: {st, ly, dirty}
   // (2026-12-08, owner) characters and things deleted in Staging → Layers, in order: on Save its own pictures (and their
   // sizes, looks and variants) and its voice pieces' moments follow, as the cast did
   const dels = keep?.dels || [];
+  const K = inline ? (STP_KEEP[c.id] = { st, ly, dels, dirty: !!keep?.dirty, tid: t.id }) : null;
+  const dirty = (on = true) => {   // unsaved changes: the pop-up's, or the box's (its Save and Discard come on; a redraw in the background waits)
+    if (!inline) { MODAL.dirty = on; return; }
+    K.dirty = on; inline.classList.toggle("dirty", on);
+    inline.querySelectorAll(".stp-save, .stp-discard").forEach((b) => { b.disabled = !on; });
+  };
   const afterDels = (fn, x) => dels.reduce((v, k) => { const [kd, n] = k.split("."); return fn(v, kd, Number(n)); }, x);
   const imagesAfterDels = (own) => { if (!dels.length) return own; const o = JSON.parse(JSON.stringify(own || {}));
     for (const k of dels) { const [kd, sn] = k.split("."), n = Number(sn);
@@ -131,25 +142,40 @@ function sceneTplDialog(r, c, i, base, keep = null) {   // keep: {st, ly, dirty}
         const nl = keysAfterDelete(ly, kd, Number(sn)); Object.keys(ly).forEach((k) => delete ly[k]); Object.assign(ly, nl);
         dels.push(key); showingAfterDelete(ui, key);
         ui.lyUndo = { snap, note: `Deleted ${snap.name || memberWord(key)} from this scene${moved ? `; ${moved} moment${moved === 1 ? "" : "s"} now start${moved === 1 ? "s" : ""} at the scene's start` : ""}.` };
-        MODAL.dirty = true; draw(); },
+        dirty(); draw(); },
       undoNote: () => ui.lyUndo?.note || "",
       undo: () => { const u = ui.lyUndo; if (!u) return; castRestore(st, u.snap); Object.keys(ly).forEach((k) => delete ly[k]); Object.assign(ly, u.snap.ly); dels.length = u.snap.n; ui.ctab = u.snap.ctab; delete ui.lyUndo; draw(); } },
-    changed: () => { MODAL.dirty = true; }, redraw: () => draw() };
-  modal(`<h2>${esc(clipLabel(c, i))}: its template, for this scene only</h2><div class="muted" style="font-size:13px">Starts as “${esc(t.name)}”, the same editor as the template's own page. What you change here is for this scene only.</div>
-    <div class="stp-ed tpe"></div>
-    <details class="clip-prompt stp-spec-box" style="margin-top:8px"><summary>Instructions for this scene (as saved)</summary><pre class="tp-instr stp-spec"></pre></details>
-    <div class="row between" style="margin-top:14px"><button type="button" class="ghost stp-all" data-tip="Back to the template as it is: every part, the cast, layers and sounds">↺ All as the template</button><span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" data-save>Save for this scene</button></span></div>`,
-  async () => { const cn = live().cc, own = cn.images || {}, dif = sceneDiff(t, st), imgs = { ...imagesAfterDels(own), layers: lyClean() }; if (!Object.keys(imgs.layers).length) delete imgs.layers;
+    changed: () => dirty(), redraw: () => draw() };
+  const edBody = `<div class="stp-ed tpe"></div>
+    <details class="clip-prompt stp-spec-box" style="margin-top:8px"><summary>Instructions for this scene (as saved)</summary><pre class="tp-instr stp-spec"></pre></details>`;
+  const allBtn = `<button type="button" class="ghost stp-all" data-tip="Back to the template as it is: every part, the cast, layers and sounds">↺ All as the template</button>`;
+  const save = async () => { const cn = live().cc, own = cn.images || {}, dif = sceneDiff(t, st), imgs = { ...imagesAfterDels(own), layers: lyClean() }; if (!Object.keys(imgs.layers).length) delete imgs.layers;
     const bgChanged = !sameJson(bgNow(), cn.bg || {}), picsChanged = lyChanged() || dels.length > 0, vmNow = voiceAfterDels(cn.voice_more), vmChanged = dels.length > 0 && !sameJson(vmNow, cn.voice_more || []);
     return editStep(`Changed the template in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { overrides: dif.overrides, template_settings: dif.template_settings, cast: dif.cast, sfx: dif.sfx, elements: dif.elements, ...(picsChanged ? { images: imgs } : {}), ...(vmChanged ? { voice_more: vmNow } : {}), ...(bgChanged ? { bg: bgNow() } : {}) },
-      { overrides: cn.overrides || {}, template_settings: cn.template_settings || {}, cast: cn.cast || null, sfx: cn.sfx ?? null, elements: cn.elements ?? null, ...(picsChanged ? { images: own } : {}), ...(vmChanged ? { voice_more: cn.voice_more || [] } : {}), ...(bgChanged ? { bg: cn.bg || {} } : {}) }, pagePath(), false).then(() => { toast("Saved for this scene"); delete ui.lyUndo; return true; }).catch(() => false); }, { cls: "wide xwide", onClose: () => { ed.pv?.stop(); listenStop("sfx"); AFTER_RENDER.delete(fill); } });
-  const m = $("#modal"), root = $("#modal-body"), host = $(".stp-ed", root);
+      { overrides: cn.overrides || {}, template_settings: cn.template_settings || {}, cast: cn.cast || null, sfx: cn.sfx ?? null, elements: cn.elements ?? null, ...(picsChanged ? { images: own } : {}), ...(vmChanged ? { voice_more: cn.voice_more || [] } : {}), ...(bgChanged ? { bg: cn.bg || {} } : {}) }, pagePath(), false).then(() => { toast("Saved for this scene"); delete ui.lyUndo; return true; }).catch(() => false); };
+  if (inline) {
+    inline.innerHTML = `<div class="re-tpl-h"><div class="re-tpl-text"><b>🧩 Template editor</b><span class="muted">${esc(clipLabel(c, i))}'s template, for this scene only: it starts as “${esc(t.name)}”.</span></div>
+      <span class="row" style="gap:8px"><button type="button" class="ghost small stp-discard" disabled data-tip="Back to this scene as it was saved">Discard changes</button><button type="button" class="small stp-save" disabled>Save for this scene</button></span></div>
+      ${edBody}<div class="row" style="margin-top:10px">${allBtn}</div>`;
+    $(".stp-save", inline).onclick = async (e) => {
+      e.currentTarget.disabled = true; dirty(false);   // (saved: the page drawn again shows the scene as saved)
+      if (await save()) delete STP_KEEP[c.id]; else dirty();
+    };
+    $(".stp-discard", inline).onclick = () => {
+      if (!confirm("Discard your changes to this scene's template?")) return;
+      delete STP_KEEP[c.id]; const { rr, cc } = live(); sceneTplDialog(rr, cc, i, base, null, inline);
+    };
+  } else modal(`<h2>${esc(clipLabel(c, i))}: its template, for this scene only</h2><div class="muted" style="font-size:13px">Starts as “${esc(t.name)}”, the same editor as the template's own page. What you change here is for this scene only.</div>
+    ${edBody}
+    <div class="row between" style="margin-top:14px">${allBtn}<span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" data-save>Save for this scene</button></span></div>`,
+  save, { cls: "wide xwide", onClose: () => { ed.pv?.stop(); listenStop("sfx"); AFTER_RENDER.delete(fill); } });
+  const m = inline ? null : $("#modal"), root = inline || $("#modal-body"), host = $(".stp-ed", root);
   const draw = () => { ed.pv?.stop(); host.innerHTML = tplEditorGrid(ed); wireTplEditor(host, ed); fill(); };
   // (2026-12-08, owner: the clip editor's BG and Images tabs merged in here) Backgrounds → 🖼 This scene's and Staging →
   // Element-wise → 🖼 Picture show the scene's own background and pictures, wired as they were (each change saved on the
   // scene at once, stored as before), and drawn again whenever the page is (after such a change).
   function fill() {
-    if (!host.isConnected) { AFTER_RENDER.delete(fill); return; }
+    if (!host.isConnected) { AFTER_RENDER.delete(fill); if (inline) ed.pv?.stop(); return; }
     const hb = $('[data-host="bg"]', host), hp = $('[data-host="pics"]', host), hx = $('[data-host="xb"]', host);
     if (!hb && !hp && !hx) return;
     if (hx) {   // (2026-12-19) Staging → 📊 Explainer blocks: the add-on draws them; without it, who to ask (no disappearing features)
@@ -194,18 +220,18 @@ function sceneTplDialog(r, c, i, base, keep = null) {   // keep: {st, ly, dirty}
     wireClipPictures({ r: rr, c: cs, i, base, el: host });
   }
   AFTER_RENDER.add(fill);
-  if (keep?.dirty) MODAL.dirty = true;
+  if (keep?.dirty) dirty();
   // a hosted control that opens a chooser of its own (a picture, a picture's variants) uses this same pop-up window: once
   // it closes, this pop-up comes back as it was, with what wasn't saved yet
   host.addEventListener("click", (e) => {
-    if (!e.target.closest(".stp-host [data-pic], .stp-host .sp-var-edit")) return;
+    if (inline || !e.target.closest(".stp-host [data-pic], .stp-host .sp-var-edit")) return;   // (the box stays on the page under a chooser)
     const back = { st, ly, dirty: MODAL.dirty, dels };
     setTimeout(() => { MODAL.dirty = false; }, 0);   // the chooser itself has nothing to save (this pop-up's changes come back with it)
     m.addEventListener("close", () => setTimeout(() => { if (m.open) return; const { rr, cc } = live(); sceneTplDialog(rr, cc, i, base, back); }, 0), { once: true });
   }, true);
   root.addEventListener("click", (e) => {
     if (!e.target.closest(".stp-all")) return;
-    Object.assign(st, sceneDraft(t, { ...c, overrides: {}, template_settings: {}, cast: null, sfx: null, elements: null, bg: {} })); ed.layers.clear(); MODAL.dirty = true; draw();
+    Object.assign(st, sceneDraft(t, { ...c, overrides: {}, template_settings: {}, cast: null, sfx: null, elements: null, bg: {} })); ed.layers.clear(); dirty(); draw();
   });
   $(".stp-spec-box", root).addEventListener("toggle", async (e) => {
     if (!e.target.open) return;

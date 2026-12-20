@@ -33,7 +33,12 @@ function wireClipEdits(k, order, reorder) {
     const k = f.dataset.sc, v = readScene(el)[k];
     editStep(`Changed the ${k.replace(/_/g, " ")} of ${clipLabel(c, i)} in “${short(r.title)}”`, base, { [k]: v }, { [k]: c[k] ?? null }, pagePath(), false).catch(() => {});
   }));
-  $(".sc-tpl-ed", el)?.addEventListener("click", () => sceneTplDialog(r, c, i, base));
+  $(".sc-tpl-ed", el)?.addEventListener("click", () => {   // (2026-12-20) its box under the video when it's there (on the part asked for), else the pop-up
+    const box = $("#main .stp-inline");
+    if (!box) return sceneTplDialog(r, c, i, base);
+    if (STP_OPEN[c.id]) sceneTplDialog(r, c, i, base, null, box);
+    box.scrollIntoView({ block: "start", behavior: "smooth" });
+  });
   // (2026-12-19, owner) the Scene tab's ✎ This scene only / 🏞 Background / 🖼 Pictures / 📊 Explainer blocks buttons are gone: all of it is in
   // the template editor (the box under the video), Explainer blocks under its Staging → 📊 Explainer blocks
   $(".sc-tpl-save", el)?.addEventListener("click", (e) => { e.preventDefault(); saveSceneTemplate(r, c, i, base); });

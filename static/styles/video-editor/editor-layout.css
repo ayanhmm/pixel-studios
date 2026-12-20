@@ -66,4 +66,8 @@
 .re-tpl-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
 .re-tpl-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .re-tpl-text .muted { font-size: 12px; }
-.re-tpl-box #re-tpl { flex: 0 0 auto; }
+/* (2026-12-20, owner) the editor itself in the box, under the video and the clip panel, across the page */
+.re-grid > .re-tpl-box { grid-column: 1 / -1; }
+.stp-inline { display: block; }
+.stp-inline .re-tpl-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.stp-inline.dirty { border-color: var(--accent); }
