@@ -72,7 +72,11 @@ function needAddOn(id) {   // what it offers, or null after a pop-up saying who 
 const ADDON_PAGE_ALIAS = { watermarks: () => (addOn("watermarks")?.list ? () => { const was = view.reelId; view.reelId = ""; try { renderWatermarks(); } finally { view.reelId = was; } } : null) };
 function renderAddOnPage(id) {
   const a = addOn(id), i = ADDON_INFO[id] || { name: id, folder: id, what: "" };
-  if (a?.page) return a.page($("#main"));
+  if (a?.page) {   // (2026-12-20) a page drawn after a wait (the cover maker loads its templates first) gets its section tabs then
+    const got = a.page($("#main"));
+    if (got?.then) got.then(() => { if (view.page === "addon" && view.reelId === id) workshopSections(); }).catch(() => {});
+    return got;
+  }
   const alias = ADDON_PAGE_ALIAS[id]?.();
   if (alias) return alias();
   $("#main").innerHTML = `<div class="card"><h2>${esc(i.name)}</h2><div class="muted">${(S.addons || []).some((x) => x.id === id) ? "It's loading…" : `${esc(i.name)} (an add-on) isn't installed. ${ADDON_ASK}`}</div></div>`;
