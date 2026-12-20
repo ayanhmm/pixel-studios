@@ -146,7 +146,7 @@ export default async function (check) {
       const data = /Inputs/.test(host.querySelector("#wf-panel").textContent) && !host.querySelector("#wf-panel textarea[data-f=instruction]");
       WF.cur.built_in = true; wfDiagramDraw();
       const ro = !host.querySelector(".wf-plus");
-      return at?.a.id === "n2" && plus && tabs === "setup,data,tools" && data && ro || JSON.stringify({ at: at?.a.id, plus, tabs, data, ro });
+      return at?.a.id === "n2" && plus && tabs === "setup,prompts,data,tools" && data && ro || JSON.stringify({ at: at?.a.id, plus, tabs, data, ro });
     } finally { Object.assign(WF, keep); host.remove(); }
   });
 }

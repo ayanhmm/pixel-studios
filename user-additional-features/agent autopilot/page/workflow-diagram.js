@@ -26,6 +26,8 @@
     $("#wf-zout").onclick = () => { WF.zoom = Math.max(0.35, WF.zoom - 0.15); wfDiagramDraw(); };
     $("#wf-fit").onclick = () => wfFit();
     wfWireCanvas();
+    // (2026-12-20) a workflow opens fitted (the zoom no longer carries over from the last one opened), at most at full size
+    if (WF.fitFor !== WF.cur?.id) { WF.fitFor = WF.cur?.id; WF.zoom = 1; wfDiagramDraw(); wfFit(1); }
     wfDiagramDraw(); wfPanelDraw();
   }
 
@@ -97,11 +99,14 @@
     const ns = w.nodes || [];
     return { w: Math.max(900, ...ns.map((n) => n.x + NW + 160)), h: Math.max(420, ...ns.map((n) => n.y + NH + 120)) };
   };
-  function wfFit() {
-    const c = $("#wf-canvas"); if (!c || !WF.cur) return;
-    const b = wfBounds(WF.cur);
-    WF.zoom = Math.max(0.35, Math.min(1.2, (c.clientWidth - 8) / b.w || 1));
+  // (2026-12-20) Fit fits the nodes themselves (not the empty room kept around them) in both directions, and stops at a size
+  // that can still be read (0.55): a larger workflow then scrolls
+  function wfFit(most = 1.2) {
+    const c = $("#wf-canvas"), ns = WF.cur?.nodes || []; if (!c || !ns.length || !c.clientWidth) return;
+    const w = Math.max(...ns.map((n) => n.x + NW)) + 60, h = Math.max(...ns.map((n) => n.y + NH)) + 110;
+    WF.zoom = Math.max(0.55, Math.min(most, (c.clientWidth - 8) / w, (c.clientHeight - 8) / h));
     wfDiagramDraw();
+    c.scrollLeft = 0; c.scrollTop = 0;
   }
 
   // a link's path: forward links go right, send-back links loop under the nodes

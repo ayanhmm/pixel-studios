@@ -26,7 +26,9 @@ if (typeof modal === "function") {
 // An address with ?popup=…: press the button of that name, once, when the page is drawn.
 function popupFromUrl(tries = 0) {
   if (!POPUP.want || document.getElementById("modal").open) return;
-  const same = popupTriggers().filter((b) => popupName(b) === POPUP.want);
+  // (2026-12-20) an address saved before a Create button's name was shortened carried its whole tip: it still opens
+  let same = popupTriggers().filter((b) => popupName(b) === POPUP.want);
+  if (!same.length) same = popupTriggers().filter((b) => b.dataset?.cr && popupSlug(b.dataset.tip) === POPUP.want);
   if (same.length === 1) { const b = same[0]; POPUP.want = ""; b.click(); return; }
   if (tries < 12 && same.length === 0) setTimeout(() => popupFromUrl(tries + 1), 400);   // the page may still be on its way
   else POPUP.want = "";

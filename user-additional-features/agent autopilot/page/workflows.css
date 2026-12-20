@@ -28,7 +28,7 @@
 .wf-split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 10px; align-items: start; width: 100%; }
 .wf-left { min-width: 0; }
 .wf-tools { gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
-.wf-canvas { position: relative; contain: inline-size; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); overflow: auto; height: min(68vh, 680px); outline: none; touch-action: none; user-select: none; }
+.wf-canvas { position: relative; contain: inline-size; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); overflow: auto; height: clamp(320px, calc(100vh - 290px), 680px); outline: none; touch-action: none; user-select: none; }
 .wf-canvas:focus-visible { border-color: var(--accent); }
 .wf-hint { font-size: 11px; margin-top: 4px; }
 #wf-svg { display: block; }

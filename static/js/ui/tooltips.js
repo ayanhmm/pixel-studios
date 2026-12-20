@@ -103,7 +103,8 @@ function topbarTitle() {
   const pg = view.page, tab = (typeof catTab === "function") ? catTab() : "";
   if (pg === "home") return ["home", "Home"];
   if (pg === "all" || pg === "compiling") return ["videos", "Videos"];
-  if (ADDON_PAGES[pg]) return ["autopilot", ADDON_PAGES[pg].label];
+  // (2026-12-20) an add-on page with sections (a tab row marked data-sections) names the one picked: "Auto-pilot · Agent Chat"
+  if (ADDON_PAGES[pg]) { const sec = document.querySelector("#main nav[data-sections] [aria-selected=true]")?.textContent.trim(); return ["autopilot", ADDON_PAGES[pg].label + (sec ? " · " + sec : "")]; }
   if (pg === "inbox" || pg === "ideas") return ["concepts", "Concepts"];
   if (pg === "instructions") return ["user-instructions", "Prompts"];
   if (CATALOG_TABS.some(([k]) => k === pg)) { const c = CONN_PAGE[pg]; return ["connections", "Connections" + (c ? " · " + c.groupLabel : "")]; }
@@ -187,7 +188,7 @@ function renderTopbar() {
   const LIB_NAME = { audios: "Audio library", images: "Image library", videos: "Video library" };
   const cp = typeof CONN_PAGE !== "undefined" ? CONN_PAGE[pg] : null;
   const leaf = (pg === "templates" || pg === "template") && LIB_NAME[typeof catTab === "function" ? catTab() : ""] ? LIB_NAME[catTab()] : cp ? connTitle(cp) : ht;
-  const label = t ? (leaf && !ADDON_PAGES[pg] && t[0] !== "home" ? leaf : t[1].split(" · ")[0]) : ht;
+  const label = t ? (leaf && !ADDON_PAGES[pg] && t[0] !== "home" ? leaf : ADDON_PAGES[pg] ? t[1] : t[1].split(" · ")[0]) : ht;
   if (!help && typeof pageHelpButton === "function" && (label || pageHelpText())) help = pageHelpButton();   // (2026-12-17) every page's "?" says something (ui/page-help.js)
   const onProjects = pg === "projects" || !!projectOf(pg), onDash = pg === "dashboards" || pg.startsWith("dash-");
   const tab = (id, label, on) => `<a href="${addr(id)}" data-nav="${id}" class="tb-tab ${on ? "on" : ""}" ${on ? 'aria-current="page"' : ""}>${label}</a>`;

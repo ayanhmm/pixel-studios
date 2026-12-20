@@ -1,0 +1,89 @@
+// Platform wide bug fixes, sixth round (2026-12-20, the owner, with what testing PRs #8 to #29 found): the Workflows diagram's
+// ＋ (adds after the picked step, in between when it leads on, Paste from clipboard), its Prompts tab, Run buttons that follow
+// the alerts, and the Auto-pilot top bar naming the section picked.
+import { wait } from "./helpers.js";
+
+// a stand-in workflow on a stand-in diagram: nothing is saved (the save timer is cleared), and WF is put back after
+async function onStandIn(fn) {
+  const keep = { cur: WF.cur, on: WF.on, sel: WF.sel, link: WF.link, alerts: WF.alerts, ptab: WF.ptab, ver: WF.ver, saved: WF.savedVer, dirty: WF.dirty };
+  const host = document.createElement("div");
+  host.innerHTML = `<div id="wf-canvas" class="wf-canvas" tabindex="0"><svg id="wf-svg"></svg></div><aside id="wf-panel" class="wf-panel"></aside>`;
+  document.body.append(host);
+  try {
+    WF.cur = { id: "selftest-wf6", name: "Check", inputs: [], nodes: [{ id: "n1", kind: "start", name: "Start", x: 60, y: 60 }, { id: "n2", kind: "step", name: "Plan", x: 290, y: 60, instruction: "Plan it.", groups: ["reading"], models: [], guides: [], inputs: [], output: [] }], links: [{ from: "n1", to: "n2" }] };
+    WF.on = true; WF.sel = new Set(); WF.link = -1; WF.alerts = []; WF.ptab = {};
+    return await fn(host);
+  } finally { clearTimeout(WF.saveTimer); Object.assign(WF, { cur: keep.cur, on: keep.on, sel: keep.sel, link: keep.link, alerts: keep.alerts, ptab: keep.ptab, ver: keep.ver, savedVer: keep.saved, dirty: keep.dirty }); host.remove(); }
+}
+
+export default async function (check) {
+  const wf = () => typeof WF !== "undefined" && typeof wfPlusAt === "function";
+
+  await check("Workflows: ＋ on a step that leads on goes in between (later nodes move right), names don't repeat, and the ＋ menu's choices add nodes (2026-12-20)", () => !wf() || onStandIn(async (host) => {
+    WF.sel = new Set(["n1"]);
+    const at = wfPlusAt(WF.cur);
+    wfAdd("step", "n1"); clearTimeout(WF.saveTimer);
+    const a = WF.cur.nodes.find((n) => n.name === "New step");
+    const links = WF.cur.links.map((l) => `${l.from}>${l.to}`).sort().join(" ");
+    const moved = WF.cur.nodes.find((n) => n.id === "n2").x === 520;
+    wfAdd("step", "n2"); clearTimeout(WF.saveTimer);
+    const second = WF.cur.nodes.some((n) => n.name === "New step 2");
+    // the ＋ menu: clicking Step adds a node (it threw and added nothing)
+    const count = WF.cur.nodes.length, errs = []; let paste = false;
+    const onErr = (e) => errs.push(String(e.message || e)); window.addEventListener("error", onErr);
+    try {
+      WF.sel = new Set(["n2"]); wfPlusMenu("n2");
+      paste = !!document.querySelector(".wf-plus-menu [data-add-kind='paste']");
+      document.querySelector(".wf-plus-menu [data-add-kind='step']")?.click(); clearTimeout(WF.saveTimer);
+      await wait(50);
+    } finally { window.removeEventListener("error", onErr); document.querySelector(".wf-plus-menu")?.remove(); }
+    const ok = at?.between && links === `n1>${a?.id} ${a?.id}>n2`.split(" ").sort().join(" ") && moved && second && WF.cur.nodes.length === count + 1 && !errs.length && paste;
+    return ok || JSON.stringify({ between: at?.between, links, moved, second, added: WF.cur.nodes.length - count, errs, paste });
+  }));
+
+  await check("Workflows: nodes pasted after a step go in between it and the next, not on top of the copied ones (2026-12-20)", () => !wf() || onStandIn(async () => {
+    WF.cur.nodes.push({ id: "n3", kind: "step", name: "Write", x: 520, y: 60, instruction: "Write it.", groups: ["reading"], models: [], guides: [], inputs: [], output: [] });
+    WF.cur.links.push({ from: "n2", to: "n3" });
+    WF.sel = new Set(["n3"]); const c = wfCopySel();
+    wfPaste(c, "n2"); clearTimeout(WF.saveTimer);
+    const copy = WF.cur.nodes.find((n) => n.name === "Write 2");
+    const links = WF.cur.links.map((l) => `${l.from}>${l.to}`);
+    const ok = copy && links.includes(`n2>${copy.id}`) && links.includes(`${copy.id}>n3`) && !links.includes("n2>n3") && WF.cur.nodes.find((n) => n.id === "n3").x > copy.x;
+    return !!ok || JSON.stringify({ copy: copy?.id, links });
+  }));
+
+  await check("Workflows: a step's Prompts tab adds, orders and takes out step-wise prompts (2026-12-20)", () => !wf() || onStandIn(async (host) => {
+    WF.sel = new Set(["n2"]); WF.ptab.step = "prompts"; wfPanelDraw();
+    const tabs = [...host.querySelectorAll("[data-wfptab]")].map((b) => b.dataset.wfptab).join();
+    host.querySelector("#wfp-padd")?.click(); host.querySelector("#wfp-padd")?.click(); clearTimeout(WF.saveTimer);
+    const tas = [...host.querySelectorAll(".wf-prow textarea")];
+    tas[0].value = "first"; tas[0].dispatchEvent(new Event("input")); tas[1].value = "second"; tas[1].dispatchEvent(new Event("input"));
+    host.querySelector('.wf-prow [data-pc="down"]')?.click(); clearTimeout(WF.saveTimer);
+    const order = (wfNode("n2").prompts || []).join();
+    host.querySelectorAll('.wf-prow [data-pc="x"]').forEach(() => host.querySelector('.wf-prow [data-pc="x"]')?.click()); clearTimeout(WF.saveTimer);
+    const gone = !("prompts" in wfNode("n2")) || wfNode("n2").prompts === undefined;
+    return tabs === "setup,prompts,data,tools" && order === "second,first" && gone || JSON.stringify({ tabs, order, gone });
+  }));
+
+  await check("Workflows: Run says to fix the red alerts first while one stands (2026-12-20)", () => !wf() || typeof wfRunTip !== "function" || onStandIn(async () => {
+    WF.alerts = [{ level: "must", node: "n2", text: "x" }];
+    const red = wfMust() === 1 && /red alerts/.test(wfRunTip());
+    WF.alerts = [{ level: "should", node: "n2", text: "x" }];
+    const amber = wfMust() === 0 && wfRunTip() === "Start a run";
+    return red && amber || JSON.stringify({ red, amber });
+  }));
+
+  await check("Auto-pilot: the top bar names the section picked (Agent Chat, Agent Workflows), and the Create button's name is short (2026-12-20)", async () => {
+    if (typeof ADDON_PAGES === "undefined" || !ADDON_PAGES.autopilot || typeof wfGo !== "function" || typeof wfOn !== "function") return true;
+    go("autopilot");
+    for (let i = 0; i < 40 && !document.querySelector("#main nav[data-sections]"); i++) await wait(100);
+    if (typeof renderTopbar === "function") renderTopbar();
+    const chat = $("#topbar .tb-title")?.textContent || "";
+    document.querySelector('[data-apsec="workflows"]')?.click();
+    for (let i = 0; i < 50 && !document.querySelector("#wf-new"); i++) await wait(100);
+    await wait(150); if (typeof renderTopbar === "function") renderTopbar();
+    const flows = $("#topbar .tb-title")?.textContent || "", label = document.querySelector("#wf-new")?.getAttribute("aria-label") || "";
+    go("home"); await wait(200);
+    return /Auto-pilot · Agent Chat/.test(chat) && /Auto-pilot · Agent Workflows/.test(flows) && (!label || label === "Create: New workflow") || JSON.stringify({ chat, flows, label });
+  });
+}

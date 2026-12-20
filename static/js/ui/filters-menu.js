@@ -133,7 +133,8 @@ function createButtons() {
     if (b.dataset.cr) return;
     const name = (b.getAttribute("data-tip") || b.getAttribute("aria-label") || b.textContent.replace(/^\s*[＋+]\s*/, "")).trim() || "Create";
     b.dataset.cr = "1"; b.classList.remove("icon-only", "ghost", "small"); b.classList.add("cr-btn");
-    b.dataset.tip = "Create: " + name.replace(/^Create:\s*/, ""); b.setAttribute("aria-label", "Create: " + name.replace(/^Create:\s*/, ""));
+    const full = name.replace(/^Create:\s*/, ""), short = full.split(/[:;(]|\. /)[0].trim() || full;   // (2026-12-20) the tip keeps it all
+    b.dataset.tip = "Create: " + full; b.setAttribute("aria-label", "Create: " + short);
     b.innerHTML = `${lineIcon("plus", 17)}<span>Create</span>`;
   });
   const create = creates.length === 1 ? creates[0] : null;
