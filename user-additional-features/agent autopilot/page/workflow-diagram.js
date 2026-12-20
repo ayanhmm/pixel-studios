@@ -21,7 +21,7 @@
         <div class="wf-canvas" id="wf-canvas" tabindex="0" aria-label="Workflow diagram: ⌘C and ⌘V copy and paste the picked nodes, Delete removes them"><svg id="wf-svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
         <div class="muted wf-hint">${ro ? "" : "＋ adds a step or a condition. "}Drag a node's ● onto another to link them. ⌘C / ⌘V copy and paste nodes, ⌘D duplicates, Delete removes.</div></div>
       <aside class="wf-panel card nofold" id="wf-panel" aria-label="Settings"></aside></div>`;
-    $("#wf-tidy") && ($("#wf-tidy").onclick = () => wfChange((w) => wfTidy(w)));
+    $("#wf-tidy") && ($("#wf-tidy").onclick = () => { wfChange((w) => wfTidy(w)); wfFit(1); });
     $("#wf-zin").onclick = () => { WF.zoom = Math.min(2, WF.zoom + 0.15); wfDiagramDraw(); };
     $("#wf-zout").onclick = () => { WF.zoom = Math.max(0.35, WF.zoom - 0.15); wfDiagramDraw(); };
     $("#wf-fit").onclick = () => wfFit();
@@ -365,9 +365,12 @@
     const start = (w.nodes || []).find((n) => n.kind === "start");
     const walk = (id, d, seen) => { if (seen.has(id) || (col[id] ?? -1) >= d) return; col[id] = d; seen.add(id); (next[id] || []).forEach((t) => walk(t, d + 1, seen)); seen.delete(id); };
     if (start) walk(start.id, 0, new Set());
-    let spare = Math.max(0, ...Object.values(col)) + 1;
-    const rows = {};
-    (w.nodes || []).forEach((n) => { const c = col[n.id] ?? spare; const r = rows[c] = (rows[c] || 0) + 1; n.x = 60 + c * 230; n.y = 60 + (r - 1) * 110; });
+    // (2026-12-20) a node that Start doesn't reach goes in a row under the diagram, from the left: one more column on the
+    // right put it past the edge of the window on a long workflow
+    const rows = {}, loose = [];
+    (w.nodes || []).forEach((n) => { const c = col[n.id]; if (c == null) { loose.push(n); return; } const r = rows[c] = (rows[c] || 0) + 1; n.x = 60 + c * 230; n.y = 60 + (r - 1) * 110; });
+    const under = 60 + Math.max(0, ...Object.values(rows)) * 110 + 30;
+    loose.forEach((n, i) => { n.x = 60 + i * 230; n.y = under; });
   }
 
   // the diagram's keys, while the Diagram tab is open and nothing is being typed

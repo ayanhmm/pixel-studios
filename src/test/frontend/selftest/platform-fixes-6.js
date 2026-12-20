@@ -204,4 +204,12 @@ export default async function (check) {
       return ok || c.html.match(/<option[^>]*>[^<]*/g)?.join(" | ");
     } finally { if (was === undefined) delete prefs["created:" + key]; else prefs["created:" + key] = was; }
   });
+
+  await check("Workflows: Tidy puts a node that Start doesn't reach in a row under the diagram, not past its right edge (2026-12-20)", () => {
+    if (typeof wfTidy !== "function") return true;
+    const w = { nodes: [{ id: "s", kind: "start", x: 0, y: 0 }, { id: "a", kind: "step", x: 0, y: 0 }, { id: "b", kind: "step", x: 0, y: 0 }, { id: "z", kind: "step", x: 900, y: 0 }], links: [{ from: "s", to: "a" }, { from: "s", to: "b" }] };
+    wfTidy(w);
+    const at = Object.fromEntries(w.nodes.map((n) => [n.id, [n.x, n.y]]));
+    return at.z[0] === 60 && at.z[1] > Math.max(at.a[1], at.b[1]) && at.a[0] === 290 || JSON.stringify(at);
+  });
 }
