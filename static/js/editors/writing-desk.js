@@ -6,14 +6,18 @@
 const DESK_WPS = 2.5;   // words a second, as scenes are timed
 const WD_EMOJIS = [["Faces", "😀 😂 😮 🤯 😱 🥹 😎 🤔 😍 😴"], ["Science", "🔬 🧪 🧬 ⚛️ 🔭 🧠 🦠 💊 🩺 🧲"], ["Nature", "🍌 🌍 🌱 🔥 💧 ⚡ 🌞 🌙 🌊 🐾"],
   ["Signs", "✅ ❌ ⚠️ ❓ ❗ 💯 🎯 ⭐ ✨ 🚀"], ["Pointing", "👉 👇 👆 ➡️ ⬇️ 👍 👏 🙏 💪 🙌"], ["Things", "📱 💡 📈 📉 ⏰ 💰 🎬 🎵 📚 🏆"]];
-function writingDesk(r) {
-  const key = "desk:" + r.id, saved = $("#r-script")?.value ?? r.script ?? "";
+// (2026-12-20, owner: "add the writing desk directly on the script page rather than as a pop up button") inline: the
+// Script tab's box it's drawn in (its text goes in the page's #r-script, Save or leaving the desk saves it); without it,
+// the pop-up as before. What's typed and not saved yet outlives the page being drawn again: video id → the text.
+const WD_LIVE = {};
+function writingDesk(r, inline = null) {
+  const key = "desk:" + r.id, saved = inline ? r.script ?? "" : $("#r-script")?.value ?? r.script ?? "";
   let draft = null; try { draft = localStorage.getItem(key); } catch { /* private mode */ }
-  const hasDraft = draft != null && draft !== saved;
+  const live = inline && WD_LIVE[r.id] != null && WD_LIVE[r.id] !== saved ? WD_LIVE[r.id] : null, start = live ?? saved;
+  const hasDraft = live == null && draft != null && draft !== saved;
   const size = Number(prefs.deskSize) || 17, spell = prefs.deskSpell !== false;
   const emos = Object.keys({ ...(S.voice_emotions || {}), ...(reelProject(r)?.emotions || {}) });
-  modal(`<div class="wd-head"><h2 style="margin:0">Writing desk</h2><span class="muted wd-title">${esc(short(r.title, 70))}</span><span class="grow"></span><span class="muted wd-stats"></span></div>
-    ${hasDraft ? `<div class="alert warn wd-draft" style="margin-top:8px;font-size:12px">You have unsaved writing from before. <button type="button" class="small wd-restore">Bring it back</button> <button type="button" class="ghost small wd-discard">Throw it away</button></div>` : ""}
+  const body = `${hasDraft ? `<div class="alert warn wd-draft" style="margin-top:8px;font-size:12px">You have unsaved writing from before. <button type="button" class="small wd-restore">Bring it back</button> <button type="button" class="ghost small wd-discard">Throw it away</button></div>` : ""}
     <div class="wd-bar">
       <button type="button" class="ghost small icon-only wd-undo" data-tip="Undo (⌘Z)" aria-label="Undo">↶</button>
       <button type="button" class="ghost small icon-only wd-redo" data-tip="Redo (⇧⌘Z)" aria-label="Redo">↷</button>
@@ -39,18 +43,24 @@ function writingDesk(r) {
     <div class="wd-main">
       <aside class="wd-outline" aria-label="Scenes"><div class="wd-ol-h">Scenes</div><div class="wd-ol"></div></aside>
       <div class="wd-editor" style="font-size:${size}px"><div class="wd-doc" contenteditable="true" spellcheck="${spell}" role="textbox" aria-multiline="true" aria-label="Script" data-ph="Scene 1 (Hook): …"></div>
-        <textarea name="script" hidden></textarea></div>
-    </div>
-    <div class="row" style="margin-top:10px;justify-content:space-between"><span class="muted" style="font-size:12px">⌘S saves · ⌘Z undo, ⇧⌘Z redo · drafts are kept on this Mac until saved</span>
-      <span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="save">Save</button></span></div>`,
-  (fd) => { const t = String(fd.get("script") ?? "");
+        ${inline ? "" : `<textarea name="script" hidden></textarea>`}</div>
+    </div>`;
+  const saveText = (t) => {
     const done = () => {   // (code review 2026-12-08 #46) a draft count still waiting is dropped; writing typed after Save stays a draft
       clearTimeout(doc._t);
       try { const now = field.value; if (now !== t) localStorage.setItem(key, now); else localStorage.removeItem(key); } catch { /* */ }
       const box = $("#r-script"); if (box) box.value = t; return true; };
     if (t === (r.script ?? "")) return done();
-    return editStep(`Changed the script of “${short(r.title)}”`, `reels/${r.id}`, { script: t }, { script: r.script ?? "" }).then(done).catch(() => false); }, { cls: "wide script-pop" });
-  const m = $("#modal"), root = $("#modal-body"), doc = $(".wd-doc", root), field = $('textarea[name="script"]', root), ed = $(".wd-editor", root);
+    return editStep(`Changed the script of “${short(r.title)}”`, `reels/${r.id}`, { script: t }, { script: r.script ?? "" }).then(done).catch(() => false); };
+  if (inline) inline.innerHTML = `<div class="wd-head"><b>✍️ Writing desk</b><span class="grow"></span><span class="muted wd-stats"></span></div>${body}
+    <div class="row" style="margin-top:8px;justify-content:space-between"><span class="muted" style="font-size:12px">⌘S or leaving the desk saves · ⌘Z undo, ⇧⌘Z redo · drafts are kept on this Mac until saved</span>
+      <button type="button" class="small wd-save" disabled>Save</button></div>`;
+  else modal(`<div class="wd-head"><h2 style="margin:0">Writing desk</h2><span class="muted wd-title">${esc(short(r.title, 70))}</span><span class="grow"></span><span class="muted wd-stats"></span></div>
+    ${body}
+    <div class="row" style="margin-top:10px;justify-content:space-between"><span class="muted" style="font-size:12px">⌘S saves · ⌘Z undo, ⇧⌘Z redo · drafts are kept on this Mac until saved</span>
+      <span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="save">Save</button></span></div>`,
+  (fd) => saveText(String(fd.get("script") ?? "")), { cls: "wide script-pop" });
+  const root = inline || $("#modal-body"), doc = $(".wd-doc", root), field = inline ? $("#r-script") : $('textarea[name="script"]', root), ed = $(".wd-editor", root);
 
   // ---- the page: one line of the script per block, its parts shown in their own style (the text itself is unchanged)
   const lineHtml = (l) => {
@@ -82,7 +92,7 @@ function writingDesk(r) {
   let lastSel = [0, 0];
   const draw = (text, a, b = a) => { doc.innerHTML = text.split("\n").map(lineHtml).join(""); doc.classList.toggle("empty", !text); field.value = text; if (a != null) setSel(a, b); };
   // ---- undo and redo: the page keeps its own history (typing close together is one step)
-  const hist = [{ text: saved, sel: [0, 0] }]; let hi = 0, lastPush = 0;
+  const hist = [{ text: start, sel: [0, 0] }]; let hi = 0, lastPush = 0;
   const push = (text, sel, merge) => {
     if (hist[hi].text === text) { hist[hi].sel = sel; return; }
     hist.splice(hi + 1);
@@ -94,7 +104,11 @@ function writingDesk(r) {
   const goTo = (k) => { if (k < 0 || k >= hist.length) return; hi = k; doc.focus(); draw(hist[k].text, ...hist[k].sel); lastPush = 0; buttons(); changed(); };
   const undo = () => goTo(hi - 1), redo = () => goTo(hi + 1);
   // ---- changes: typed (redrawn in place, the cursor kept), or made by a button
-  const changed = () => { root.dispatchEvent(new Event("input", { bubbles: true })); clearTimeout(doc._t); doc._t = setTimeout(stats, 150); };
+  const changed = () => { root.dispatchEvent(new Event("input", { bubbles: true })); clearTimeout(doc._t); doc._t = setTimeout(stats, 150); unsaved(); };
+  const unsaved = () => {   // inline: changes not saved yet (Save comes on; a redraw in the background waits)
+    if (!inline) return;
+    const d = getText() !== saved; inline.classList.toggle("dirty", d); $(".wd-save", root).disabled = !d;
+  };
   let composing = false;
   const typed = () => { if (composing) return; const text = getText(), sel = getSel(); draw(text, ...sel); push(text, sel, true); changed(); };
   doc.addEventListener("compositionstart", () => { composing = true; });   // Hindi and other input methods: wait until the letter is finished
@@ -128,6 +142,7 @@ function writingDesk(r) {
       : `<div class="muted" style="font-size:12px">Start a line with “Scene” (＋ Scene) and the scenes show here.</div>`;
     $$(".wd-ol-i", root).forEach((b) => b.onclick = () => { doc.focus(); setSel(Number(b.dataset.at)); lines()[Number(b.dataset.line)]?.scrollIntoView({ block: "start", behavior: "smooth" }); });
     try { if (t !== saved) localStorage.setItem(key, t); else localStorage.removeItem(key); } catch { /* */ }
+    if (inline) { if (t !== saved) WD_LIVE[r.id] = t; else delete WD_LIVE[r.id]; }
   };
   // ---- the toolbar
   const insert = (text, atLineStart = false) => {
@@ -170,11 +185,20 @@ function writingDesk(r) {
   $(".wd-all", root).onclick = () => { if (!q.value) return; const t = getText(), n = (t.match(reOf()) || []).length; edit(t.replace(reOf(), () => rp.value), 0); toast(`Replaced ${n}`); found(); };   // (code review 2026-12-08 #46) "$" in the replacement is plain text, as in Replace
   root.addEventListener("keydown", (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "f") { e.preventDefault(); $(".wd-find-btn", root).click(); }
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); e.stopPropagation(); root.querySelector('button[value="save"]').click(); }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); e.stopPropagation(); root.querySelector(inline ? ".wd-save" : 'button[value="save"]').click(); }
   });
   $(".wd-restore", root)?.addEventListener("click", () => { edit(draft, 0); $(".wd-draft", root).remove(); });
   $(".wd-discard", root)?.addEventListener("click", () => { try { localStorage.removeItem(key); } catch { /* */ } $(".wd-draft", root).remove(); });
-  draw(saved, null); buttons(); stats();
-  setTimeout(() => { doc.focus(); setSel(0); }, 0);
+  draw(start, null); buttons(); stats();
+  if (!inline) { setTimeout(() => { doc.focus(); setSel(0); }, 0); return; }
+  unsaved();
+  const save = async () => {   // Save, ⌘S, or leaving the desk with changes
+    const t = getText(); if (t === saved || inline._saving) return;
+    inline._saving = true; inline.classList.remove("dirty"); $(".wd-save", root).disabled = true;
+    const ok = await saveText(t).catch(() => false); inline._saving = false;
+    if (!ok && inline.isConnected) unsaved();
+  };
+  $(".wd-save", root).onclick = save;
+  inline.addEventListener("focusout", (e) => { if (!inline.contains(e.relatedTarget)) save(); });
 }
 

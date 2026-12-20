@@ -187,10 +187,10 @@ function reelPageHtml(v) {
       <div class="re-bpane re-script">
         <label class="re-title-l">Title <input id="r-title" class="re-title" value="${esc(r.title)}" aria-label="Title"></label>
         <div class="re-pane-h">Script ${help("Voiceover, on-screen text and notes, as plain text. Saved as script.md in the video's folder. ⑂ splits it into parts, one clip each.")}
-          <span class="grow"></span><button type="button" class="ghost small" id="split-script" data-tip="Split the script into parts, one clip for each">⑂ Split into clips</button><button type="button" class="ghost small icon-only" id="script-full" data-tip="Writing desk: the script full screen, with tools for writing it" aria-label="Writing desk">⛶</button></div>
+          <span class="grow"></span><button type="button" class="ghost small" id="split-script" data-tip="Split the script into parts, one clip for each">⑂ Split into clips</button></div>
         ${r.kind === "clipping" ? `<input id="r-source" type="url" value="${esc(r.source_url || "")}" placeholder="Long video to clip: https://…" aria-label="Long video to clip">
           <input id="r-credit" value="${esc(r.credit || "")}" placeholder="Credit line${reelProject(r)?.credit ? ": " + esc(reelProject(r).credit) : ""}" aria-label="Credit line">` : ""}
-        <textarea id="r-script" class="re-paper" aria-label="The script" placeholder="Hook, voiceover, on-screen text…">${esc(r.script)}</textarea>
+        <div class="wd-inline" role="group" aria-label="Writing desk"></div><textarea id="r-script" hidden aria-label="The script">${esc(r.script)}</textarea>
         <button class="danger small" id="del-reel" style="margin-top:8px">Delete video</button>
       </div>
     </div>

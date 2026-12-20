@@ -59,7 +59,7 @@ function wireReelPage(v) {
     e.currentTarget.dataset.tip = prefs.reBare ? "Show the crop box and watermarks on the video" : "Hide the crop box and watermarks, to see the video as it is";
   };
   $("#split-script")?.addEventListener("click", () => splitScript(r));
-  $("#script-full")?.addEventListener("click", () => writingDesk(r));
+  const desk = $("#main .wd-inline"); if (desk) writingDesk(r, desk);   // (2026-12-20) the writing desk, on the Script tab itself
   // tabs and the scene board
   wireTabBar(document, "btab", (k) => { RE.btab = k; render(); });   // the video's tabs below
   wireTabBar($(".fin-tabs"), "ftab", (k) => { RE.ftab = k; }, { panes: [".re-insp .fin-pane", "id"], panesIn: document });   // the Final video's tabs (2026-12-09)
