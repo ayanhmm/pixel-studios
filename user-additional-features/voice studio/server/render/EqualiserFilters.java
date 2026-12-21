@@ -26,9 +26,11 @@ import java.util.Map;
 public final class EqualiserFilters {
     private EqualiserFilters() {}
 
-    /** (2026-12-18) Auto-ducking: the music (first input) about 8 times quieter above the threshold while the voice (second
-     *  input) speaks, coming down in 20 ms and back up over 0.4 s, as the film editor's ducked tracks. */
-    public static final String DUCKING = "sidechaincompress=threshold=0.04:ratio=8:attack=20:release=400";
+    /** (2026-12-18) Auto-ducking: the music (first input) lowered while the voice (second input) speaks, coming down in
+     *  20 ms and back up over 0.4 s. (2026-12-21, a real run on the owner's Mac) the threshold is low (-40 dB) so the studio's
+     *  quiet voices (local voice models give about -27 dB, -22 dB at a raised voice volume) still lower the music by 10 dB or
+     *  more: at 0.04 (-28 dB) they lowered it by only 1-5 dB, short of the video checks' "8 dB or more under the voice". */
+    public static final String DUCKING = "sidechaincompress=threshold=0.01:ratio=4:attack=20:release=400";
 
     /** The equaliser a plan or a request names: a ready-made one's id, one of the owner's, or {bands, gain} itself. */
     public static Map<String, Object> find(Object v) {

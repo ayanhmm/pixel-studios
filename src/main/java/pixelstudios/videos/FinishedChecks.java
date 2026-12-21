@@ -155,8 +155,17 @@ public final class FinishedChecks {
         double in = s == null ? from : from - Util.num(s, Keys.START);
         String where = String.format(Locale.ROOT, "%s s at %s–%s s into the video", one(to - from), one(from), one(to))
                 + (s == null ? "" : String.format(Locale.ROOT, ", %s s into this scene", one(in)))
-                + (s != null && to > Util.num(s, Keys.END) + 0.05 ? ", running into the next scene" : "");
+                + (s != null && to > Util.num(s, Keys.END) + 0.05 && hasNext(plan, s, to) ? ", running into the next scene" : "");
         return finding(s, kind, what + " (" + where + "). " + fix, from, to);
+    }
+
+    /** Whether a scene after s starts before `to` (the last scene's stretch can run a few frames past its planned end,
+     *  to the end of the file: that isn't the next scene; 2026-12-21 Mac run). */
+    static boolean hasNext(Map<String, Object> plan, Map<String, Object> s, double to) {
+        double end = Util.num(s, Keys.END);
+        for (Map<String, Object> o : Util.maps(plan.get(Keys.SCENES)))
+            if (o != s && Util.num(o, Keys.START) >= end - 1e-6 && Util.num(o, Keys.START) < to) return true;
+        return false;
     }
 
     static Map<String, Object> finding(Map<String, Object> scene, String kind, String text, double from, double to) {

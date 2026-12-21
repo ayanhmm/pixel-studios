@@ -53,6 +53,8 @@ final class FinishedChecksTests {
             check(!f.any(x -> x.str("clip").equals(first) && !x.str("kind").equals("Loudness")), "nothing wrong in the first scene", f);
             JsonValue black = f.find(x -> x.str("kind").equals("Black picture"));
             check(Math.abs(black.dbl("from") - 3) < 0.3 && black.str("text").contains("into this scene"), black);
+            // the last scene's stretch can run a few frames past its planned end: there's no next scene to run into (2026-12-21)
+            check(f.all(x -> !x.str("text").contains("running into the next scene")), "no next scene after the last one", f);
             // pictures of the compiled video, side by side (what Auto-pilot shows a model that sees)
             JsonValue fr = get(video + "/final-frames?at=1,4,6.5&height=160");
             check(fr.str("mime").equals("image/jpeg") && fr.str("b64").length() > 1000 && fr.get("at").size() == 3, fr.get("at"));
