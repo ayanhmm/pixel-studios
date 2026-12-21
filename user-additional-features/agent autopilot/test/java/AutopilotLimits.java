@@ -123,11 +123,11 @@ final class AutopilotLimits {
         JsonValue c = AutopilotChats.chat("seven");
         String note = c.get("log").filter(x -> x.opt("kind").is("switch")).stream().map(AutopilotChats::text).filter(t -> t.startsWith("Switched from")).findFirst().orElse("");
         check(AutopilotChats.lastEntry(c).str("text").equals("Gem answered.") && note.contains("not enabled") && !note.contains("switched off"), note, Support.tail(c.get("log").list(), 4));
-        int asked = AutopilotChats.localLog().size();
-        AutopilotChats.local(AutopilotChats.say("Gem again."));
+        AutopilotChats.local(AutopilotChats.say("Gem again."));   // (a new script starts the log again)
         c = AutopilotChats.chat("eight");   // a new chat: nothing keeps it on Gem but the rest
-        check(AutopilotChats.lastEntry(c).str("text").equals("Gem again.") && AutopilotChats.localLog().size() == asked + 1
-                && Support.last(AutopilotChats.localLog()).str("path").contains(":generateContent"), "the model that isn't enabled for chats rests", Support.tail(c.get("log").list(), 4));
+        List<JsonValue> since = AutopilotChats.localLog();   // (Gem may also make its saved copy)
+        check(AutopilotChats.lastEntry(c).str("text").equals("Gem again.") && since.stream().noneMatch(x -> x.str("path").endsWith("/chat/completions")),
+                "the model that isn't enabled for chats rests", since.stream().map(x -> x.str("path")).toList(), Support.tail(c.get("log").list(), 4));
         ok(AutopilotChats.SETTINGS, JsonValue.obj("paid", "ask", "jobs", JsonValue.obj("talking", JsonValue.arr(big, far2.str("id") + "/fake-p"))));
     }
 
