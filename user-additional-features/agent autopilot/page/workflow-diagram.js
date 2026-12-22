@@ -86,7 +86,9 @@
   // copied here last; a browser that won't let the page read the clipboard falls back to those
   async function wfPasteFromClipboard(after) {
     let text = "";
-    try { text = await navigator.clipboard.readText(); } catch { text = ""; }
+    // (2026-12-22, a look on the owner's Mac) Chrome holds readText while it asks whether the page may read the clipboard, so
+    // the press did nothing until that was answered: after a moment it pastes the nodes copied here instead
+    try { text = await Promise.race([navigator.clipboard.readText(), new Promise((r) => setTimeout(() => r(""), 1200))]); } catch { text = ""; }
     let c = null;
     try { const j = JSON.parse(text); if (j && Array.isArray(j.nodes) && j.nodes.length && j.nodes.every((n) => n && n.id && n.kind)) c = { wf: j.wf || "", start: j.start || "", nodes: j.nodes.filter((n) => n.kind !== "start"), links: Array.isArray(j.links) ? j.links : [] }; } catch {}
     if (!c && text.trim() && !/^\s*[{[]/.test(text)) { wfAdd("step", after, { instruction: text.trim().slice(0, 4000) }); toast("Added a step with the copied text as its instruction."); return; }

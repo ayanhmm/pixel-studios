@@ -20,6 +20,12 @@ final class AutopilotBuild {
         c = AutopilotChats.message(cid, "make it");
         String rid = c.get("made").find(m -> m.str("kind").equals("video")).str("id");
         eq(Api.get("/api/reels/" + rid).str("title"), "Autopilot sunrise");
+        // (2026-12-22) the same draft a second time makes no copy: it points at the video it made
+        AutopilotChats.local(AutopilotChats.use("create_video", JsonValue.obj("draft_id", c.get("drafts").get(0), "project_id", "cinematic-nature")), AutopilotChats.say("Again."));
+        c = AutopilotChats.message(cid, "make it again");
+        JsonValue again = AutopilotChats.lastOf(c, "create_video");
+        check(!again.truthy("ok") && again.str("detail").contains("already made video " + rid), again);
+        check(c.get("made").filter(m -> m.str("kind").equals("video") && m.str("action").equals("created")).size() == 1, c.get("made"));
         AutopilotChats.local(AutopilotChats.use("build_video", JsonValue.obj("video_id", rid)), AutopilotChats.say("Queued."));
         c = AutopilotChats.message(cid, "build it");
         check(c.str("state").equals("waiting") && AutopilotChats.open(c).get(0).str("tool").equals("build_video"), c);

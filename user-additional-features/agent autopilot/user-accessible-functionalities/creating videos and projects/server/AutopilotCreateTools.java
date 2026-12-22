@@ -75,6 +75,9 @@ public final class AutopilotCreateTools implements AddOns.Server, AutopilotTools
     private static AutopilotTools.Out createVideo(AutopilotContext ctx, Map<String, Object> a) throws IOException {
         Map<String, Object> d = ctx.draft(Util.str(a, AutopilotKeys.DRAFT_ID));
         if (d == null) return AutopilotTools.Out.err("No draft " + Util.str(a, AutopilotKeys.DRAFT_ID) + " in this chat.");
+        String madeFrom = madeFrom(ctx, Util.str(a, AutopilotKeys.DRAFT_ID));
+        if (madeFrom != null) return AutopilotTools.Out.err("Draft " + Util.str(a, AutopilotKeys.DRAFT_ID) + " already made video " + madeFrom
+                + " in this chat. Change that one with update_video (draft_id + video_id " + madeFrom + "), or its scenes with change_scene; a second video from the same draft would be a copy.");
         Response dry = AutopilotTools.api("POST", Util.obj(Keys.PROJECT_ID, Util.str(a, Keys.PROJECT_ID), Keys.DOC, d), "reels", "import");
         String notYet = notYet(d, a, dry.status() == 200 ? Util.map(dry.body()) : Map.of(), true);
         if (notYet != null) return AutopilotTools.Out.err(notYet);
@@ -82,7 +85,19 @@ public final class AutopilotCreateTools implements AddOns.Server, AutopilotTools
         if (r.status() != 200) return AutopilotTools.Out.err(AutopilotTools.bad(r));
         Map<String, Object> reel = Util.map(Util.map(r.body()).get(Keys.REEL));
         return new AutopilotTools.Out("Made video " + Util.str(reel, Keys.ID) + " (“" + Util.str(reel, Keys.TITLE) + "”). " + AutopilotResources.issues(Util.map(r.body())) + AutopilotWarnings.note(Util.str(reel, Keys.ID), List.of(), null), false,
-                Util.obj(Keys.KIND, "video", Keys.ID, Util.str(reel, Keys.ID), Keys.NAME, Util.str(reel, Keys.TITLE), Keys.PROJECT, Util.str(reel, Keys.PROJECT_ID), Keys.ACTION, "created"), null);
+                Util.obj(Keys.KIND, "video", Keys.ID, Util.str(reel, Keys.ID), Keys.NAME, Util.str(reel, Keys.TITLE), Keys.PROJECT, Util.str(reel, Keys.PROJECT_ID), Keys.ACTION, "created", AutopilotKeys.DRAFT_ID, Util.str(a, AutopilotKeys.DRAFT_ID)), null);
+    }
+
+    /**
+     * (2026-12-22, a starter workflow run on the owner's Mac) a model that got stuck on a video's warnings called create_video
+     * again with the same draft, and the project got a second, identical video: the video this chat already made from that
+     * draft, while it is still there (not deleted since), or null.
+     */
+    static String madeFrom(AutopilotContext ctx, String draft) throws IOException {
+        for (Map<String, Object> m : Util.maps(ctx.c.get(Keys.MADE)))
+            if ("created".equals(Util.str(m, Keys.ACTION)) && "video".equals(Util.str(m, Keys.KIND)) && !draft.isBlank() && draft.equals(Util.str(m, AutopilotKeys.DRAFT_ID))
+                    && AutopilotTools.api("GET", null, "reels", Util.str(m, Keys.ID)).status() == 200) return Util.str(m, Keys.ID);
+        return null;
     }
 
     /** (2026-12-17) An empty video, for building step by step. */
