@@ -96,15 +96,18 @@ function wireSearch(key, redraw = render) {
 }
 // A list shown as cards: filter chips, a search box and a sort menu (the filter and sort are remembered).
 // textOf(x) = what the search looks in; extra = more controls before the search box (projectPick: the Project menu);
-// keep(x) = a further filter not counted on the chips (inProject); filterLabel = the filter menu's name ("Status" where its choices are states,
+// keep(x) = a further filter (inProject); filterLabel = the filter menu's name ("Status" where its choices are states,
 // 2026-12-19). Returns {html, list (filtered, searched, sorted), wire, searching}.
 function cardControls(key, sorts, filters, items, textOf, extra = "", { keep = () => true, placeholder, filterLabel = "Show" } = {}) {
   const sort = sorts[prefs[key + "sort"]] ? prefs[key + "sort"] : Object.keys(sorts)[0];
   const filter = filters[prefs[key + "filter"]] ? prefs[key + "filter"] : Object.keys(filters)[0];
-  const list = items.filter(filters[filter][1]).filter(keep).filter((x) => inCreated(key, x)).filter((x) => matches(key, textOf(x))).sort(sorts[sort][1]);   // (2026-12-19) + Created (ui/filters-menu.js)
+  // (2026-12-20) the counts beside each choice count what the other filters (Project, Created, the search) leave, so a count
+  // is what picking that choice shows (they counted every item: "All (81)" with 13 cards on screen)
+  const left = items.filter(keep).filter((x) => inCreated(key, x)).filter((x) => matches(key, textOf(x)));
+  const list = left.filter(filters[filter][1]).sort(sorts[sort][1]);   // (2026-12-19) + Created (ui/filters-menu.js)
   const html = `<div class="list-bar" data-key="${esc(key)}">
       ${searchBox(key, placeholder)}
-      ${Object.keys(filters).length < 2 ? "" : `<select class="f-cfilter" aria-label="${esc(filterLabel)}" style="width:auto">${Object.entries(filters).map(([k, [label, f]]) => `<option value="${esc(k)}" ${k === filter ? "selected" : ""}>${esc(label)} (${items.filter(f).length})</option>`).join("")}</select>`}${extra}${createdPick(key, items)}
+      ${Object.keys(filters).length < 2 ? "" : `<select class="f-cfilter" aria-label="${esc(filterLabel)}" style="width:auto">${Object.entries(filters).map(([k, [label, f]]) => `<option value="${esc(k)}" ${k === filter ? "selected" : ""}>${esc(label)} (${left.filter(f).length})</option>`).join("")}</select>`}${extra}${createdPick(key, items)}
       <span class="grow"></span>
       <select class="f-csort" aria-label="Sort" style="width:auto">${Object.entries(sorts).map(([k, [label]]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${label}</option>`).join("")}</select></div>`;
   const wire = (redraw = render) => {

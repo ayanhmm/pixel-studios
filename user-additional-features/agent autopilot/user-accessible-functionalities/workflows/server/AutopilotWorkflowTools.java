@@ -13,7 +13,7 @@ import java.util.List;
  */
 public final class AutopilotWorkflowTools extends AutopilotTools.RoutePart {
     private static final String WORKFLOW = "A workflow: {name, description?, tags?, inputs?: [{name, type, required?, description?}], "
-        + "nodes?: [{id, kind: start | step | condition, name, x, y; a step: instruction, groups (tool groups), models? (provider/model), "
+        + "nodes?: [{id, kind: start | step | condition, name, x, y; a step: instruction, prompts? (step-wise prompts, in order, at most 20), groups (tool groups), models? (provider/model), "
         + "guides? (gd-…), inputs?: [{from: node id, field: name or *, optional?}], output?: [{name, type, required?, description?}], "
         + "pause_before?, max_steps?; a condition: from, field, op (is, is_not, contains, more_than, less_than, is_empty, not_empty), value}], "
         + "links?: [{from, to, when?: yes | no (from a condition), back?: true (a send-back to an earlier step), max?: 1–5}]}. "

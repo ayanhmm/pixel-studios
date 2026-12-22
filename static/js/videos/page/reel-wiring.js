@@ -27,7 +27,6 @@ function wireReelPage(v) {
   $("#re-import")?.addEventListener("click", () => importVideo(r));
   if (BUSY_BUILD(r.build?.state) && !(COMPILE.rid === r.id && COMPILE.timer)) { COMPILE.p = { ...r.build, steps: [] }; watchBuild(r.id); }
   $("#re-export")?.addEventListener("click", () => exportVideo(r));
-  $("#re-tpl")?.addEventListener("click", () => { const b = $(".sc-tpl-ed"); if (b) b.click(); else toast("Pick a scene made from a template first (its Scene tab: Template)."); });   // the picked scene's template pop-up (the box under the video)
   refreshWarnBtn(r);
   $("#reveal")?.addEventListener("click", () => call("POST", `reels/${r.id}/reveal`, { what: "final" }));
   $(".re-post")?.addEventListener("click", async (e) => {   // (2026-12-08) post production; first the page tells the studio when each scene's voice pieces start (only it knows), so the editor has every voice
@@ -60,7 +59,7 @@ function wireReelPage(v) {
     e.currentTarget.dataset.tip = prefs.reBare ? "Show the crop box and watermarks on the video" : "Hide the crop box and watermarks, to see the video as it is";
   };
   $("#split-script")?.addEventListener("click", () => splitScript(r));
-  $("#script-full")?.addEventListener("click", () => writingDesk(r));
+  const desk = $("#main .wd-inline"); if (desk) writingDesk(r, desk);   // (2026-12-20) the writing desk, on the Script tab itself
   // tabs and the scene board
   wireTabBar(document, "btab", (k) => { RE.btab = k; render(); });   // the video's tabs below
   wireTabBar($(".fin-tabs"), "ftab", (k) => { RE.ftab = k; }, { panes: [".re-insp .fin-pane", "id"], panesIn: document });   // the Final video's tabs (2026-12-09)
@@ -175,6 +174,8 @@ function wireReelClip(v, { order, reorder }) {
     <p class="muted" style="margin:8px 0 0">${c.file ? "This clip and its video files" : "This clip"} move to <b>Recently deleted</b> (⚙ ▾), where you can restore ${c.file ? "them" : "it"}.</p>
     <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" class="danger">🗑 Delete</button></div>`,
     () => call("DELETE", base).then(() => { toast(`Deleted ${clipLabel(c, i)}: it's in Recently deleted`); return true; }).catch(() => false)));
+  const tpl = $("#main .stp-inline");   // (2026-12-20) the scene's template editor, in its box under the video
+  if (tpl) sceneTplDialog(r, c, i, base, null, tpl);
   onFiles($(".c-file", el), async ([f]) => {
     if (!f) return;
     toast("Adding " + f.name + "…");

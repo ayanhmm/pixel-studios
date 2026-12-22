@@ -68,4 +68,6 @@ public final class AutopilotKeys {
     public static final String WF_RUN = "wf_run", WF_NODE = "wf_node", WF_GROUPS = "wf_groups", WF_MODELS = "wf_models", WF_OUTPUT = "wf_output", WF_NUDGED = "wf_nudged";
     public static final String WF_BRIEF = "wf_brief", WF_STEP = "wf_step", STEPS_AT_ONCE = "workflow_steps_at_once", LAST_RUN = "last_run";
     public static final String WHEN_TAKEN = "taken", RESULT = "result", GATE_NODE = "gate_node";
+    // (2026-12-20) a step's step-wise prompts: done in order after its instruction (workflow panel → Prompts)
+    public static final String PROMPTS = "prompts";
 }

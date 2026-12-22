@@ -18,6 +18,11 @@
 .pj-tabs { border: 1px solid var(--line); border-radius: 12px 12px 0 0; margin-bottom: -1px; }
 
 /* ===== The writing desk: a page with its parts in colour (2026-11-28) ===== */
+/* (2026-12-20) the desk on the Script tab itself */
+.wd-inline { display: flex; flex-direction: column; }
+.wd-inline .wd-main { height: 62vh; flex: none; }
+.wd-inline .wd-doc { padding-bottom: 20vh; }
+.wd-inline.dirty .wd-editor { border-color: var(--accent); }
 .wd-editor { position: relative; height: 100%; min-height: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: auto; }
 :root[data-theme="light"] .wd-editor { background: #fffdf8; }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .wd-editor { background: #fffdf8; } }

@@ -129,9 +129,10 @@ function pointerDrag(el, e, onMove, onEnd) {
 // Stops a sound or a video and lets its file go (memory too); remove: takes it off the page as well.
 function dropMedia(el, remove = false) { if (!el) return; el.pause(); el.removeAttribute("src"); el.load(); if (remove) el.remove(); }
 
-// (an unsaved crop on a project page counts too, so a background redraw never undoes the box you just dragged)
+// (an unsaved crop on a project page counts too, so a background redraw never undoes the box you just dragged; 2026-12-20:
+// so do the cursor in the Script tab's writing desk and a playing preview in the template editor under the video)
 const typing = () => ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName) || $("#modal").open
-  || ($("#crop-save") && !$("#crop-save").disabled) || !!$(".clip-ed.editing") || !!$("#reel-look.dirty") || !!$("#snd-ed.dirty") || !!$("#proj-defaults.dirty") || !!$("#video-style.dirty") || !!$(".mark-ed.dirty") || !!$(".wm-page.dirty") || !!$(".tpl-page.dirty") || !!$("#modal[open] .bk-ed") || !!DRAG;
+  || ($("#crop-save") && !$("#crop-save").disabled) || !!$(".clip-ed.editing") || !!$("#reel-look.dirty") || !!$("#snd-ed.dirty") || !!$("#proj-defaults.dirty") || !!$("#video-style.dirty") || !!$(".mark-ed.dirty") || !!$(".wm-page.dirty") || !!$(".tpl-page.dirty") || !!$(".stp-inline.dirty") || !!$(".stp-inline .tp-pv.on") || !!$(".wd-inline.dirty") || !!document.activeElement?.closest?.(".wd-inline") || !!$("#modal[open] .bk-ed") || !!DRAG;
 // The page keeps a light outline of everything (GET /api/outline) and asks only "what changed since <rev>?".
 // Heavy parts (a video's clips, script and publish details; an idea's full notes) are fetched when shown: see reelFull / ideaFull.
 let REV = 0;

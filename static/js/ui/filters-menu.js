@@ -3,7 +3,9 @@
 // tabs) moves into one pop-up from this button: a row for each filter, in one look (outline picture, name, value). A filter with
 // choices (tags, accuracy, tabs) opens its own list inside its row. The filters keep their own code and wiring; this only gathers
 // them, after the page is drawn (tooltips.js renderTopbar calls flattenCards, then filtersMenu).
-let FX_OPEN = false;
+// FX_OPEN keeps the pop-up open while the same page redraws (a filter changed); FX_AT is the page it belongs to, so the
+// pop-up does not open by itself on the next page you go to (2026-12-20)
+let FX_OPEN = false, FX_AT = "";
 function setPerPage(n) { PER_PAGE = n; prefs.perPage = n; savePrefs(); PG = {}; FX_OPEN = true; render(); }
 const FX_ROWS = [
   [".im-filter:not(.acc-filter)", "Tags"],
@@ -133,7 +135,8 @@ function createButtons() {
     if (b.dataset.cr) return;
     const name = (b.getAttribute("data-tip") || b.getAttribute("aria-label") || b.textContent.replace(/^\s*[＋+]\s*/, "")).trim() || "Create";
     b.dataset.cr = "1"; b.classList.remove("icon-only", "ghost", "small"); b.classList.add("cr-btn");
-    b.dataset.tip = "Create: " + name.replace(/^Create:\s*/, ""); b.setAttribute("aria-label", "Create: " + name.replace(/^Create:\s*/, ""));
+    const full = name.replace(/^Create:\s*/, ""), short = full.split(/[:;(]|\. /)[0].trim() || full;   // (2026-12-20) the tip keeps it all
+    b.dataset.tip = "Create: " + full; b.setAttribute("aria-label", "Create: " + short);
     b.innerHTML = `${lineIcon("plus", 17)}<span>Create</span>`;
   });
   const create = creates.length === 1 ? creates[0] : null;
@@ -235,6 +238,7 @@ function filtersMenu() {
   if (!menu) {
     menu = document.createElement("details");
     menu.className = "fx-menu";
+    if (FX_AT !== location.pathname) { FX_OPEN = false; FX_AT = location.pathname; }
     menu.open = FX_OPEN;
     menu.innerHTML = `<summary data-tip="Filters" aria-label="Filters">${lineIcon("funnel", 17)}<span class="fx-n" hidden></span></summary><div class="fx-pop"></div>`;
     menu.addEventListener("toggle", () => { FX_OPEN = menu.open; });
@@ -345,13 +349,20 @@ async function fxClearAll() {
   if (FX_CLEAR.busy) return;
   FX_CLEAR.busy = true;
   const tried = new Set();
+  let again = false;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   try {
     for (let i = 0; i < 24; i++) {
       const main = $("#main"), next = main && fxActive(main).find((x) => !tried.has(x.key));
-      if (!next) break;
+      if (!next) {
+        // (2026-12-20) a filter that loads its list from the server redraws later: when nothing new is left, wait once more
+        // and give the ones that are still on a second press (the wait is long enough for a switch to show it is off)
+        if (again || !main || !fxActive(main).length) break;
+        again = true; await wait(250); tried.clear(); continue;
+      }
       tried.add(next.key);
       try { next.off(); } catch (e) { console.error("remove filters:", e); }
-      await new Promise((r) => setTimeout(r, 40));   // the page draws itself again
+      await wait(40);   // the page draws itself again
     }
   } finally { FX_CLEAR.busy = false; FX_OPEN = true; }
 }

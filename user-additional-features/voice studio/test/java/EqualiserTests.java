@@ -5,6 +5,7 @@ import pixelstudios.web.addons.Support;
 import testsupport.helpers.Api;
 import testsupport.helpers.Http;
 import testsupport.helpers.JsonValue;
+import testsupport.helpers.Programs;
 import testsupport.helpers.Steps;
 import testsupport.helpers.TempDirs;
 import testsupport.helpers.TestContext;
@@ -30,6 +31,26 @@ final class EqualiserTests {
     private static double peak(String piece, Object eq) {
         JsonValue d = ok(EQ + "/render", JsonValue.obj("piece", piece, "eq", eq, "from", 0.5, "length", 1));   // past the tone's start, whose click a cut lets through
         return AudioChecks.wav(AudioChecks.served(d.str("url"))).peak();
+    }
+
+    /** The mean volume (dB) of 800 Hz music, from 1 s for 1.5 s, under a 300 Hz voice at this level, through the ducking filter (null: the music alone). */
+    private static double ducked(String duck, double voice) {
+        Programs.Out o = Programs.run("ffmpeg", "-hide_banner", "-nostats",
+                "-f", "lavfi", "-i", "sine=f=300:d=3,volume=" + voice + ",aformat=sample_fmts=fltp:channel_layouts=stereo",
+                "-f", "lavfi", "-i", "sine=f=800:d=3,volume=1.6,aformat=sample_fmts=fltp:channel_layouts=stereo",
+                "-filter_complex", (duck == null ? "[0]anullsink;[1]anull" : "[0]apad[k];[1][k]" + duck) + ",atrim=start=1:duration=1.5,volumedetect", "-f", "null", "-");
+        for (String l : o.stderr().split("\n")) if (l.contains("mean_volume:")) return Double.parseDouble(l.replaceAll(".*mean_volume: (-?[0-9.]+) dB.*", "$1"));
+        throw new AssertionError("no mean_volume in " + o.stderr());
+    }
+
+    /** (2026-12-21, a real run on the owner's Mac: local voices at about -27 dB lowered the music by only 1-5 dB) the
+     *  auto-ducking filter lowers music (-20 dB) by 6 dB or more under a quiet voice (-27 dB). */
+    private static void duckingStrength() {
+        String src = Text.read(TestEnvironment.ROOT.resolve("user-additional-features/voice studio/server/render/EqualiserFilters.java"));
+        String duck = src.replaceAll("(?s).*DUCKING = \"([^\"]+)\".*", "$1");
+        check(duck.startsWith("sidechaincompress="), duck);
+        double music = ducked(null, 0.48), quiet = ducked(duck, 0.48);
+        check(music - quiet >= 6, "a quiet voice lowers the music by 6 dB or more (the old filter: 1 dB)", music, quiet);
     }
 
     /**
@@ -111,6 +132,7 @@ final class EqualiserTests {
             ok(video, JsonValue.obj("auto_ducking", "on"));
             eq(reel(r.str("id")).get("setup").str("auto_ducking"), "on");
             ok("/api/projects", JsonValue.obj("id", p.str("id"), "auto_ducking", "on"));
+            duckingStrength();
             // the page, the Auto-pilot tools and the docs
             String vs = Api.addonSource("voice studio");
             for (String part : List.of("function equaliserDialog(", "voice-studio/eq/presets", "voice-studio/eq/save", "eq: equaliserDialog", "vsp-eq", "getFrequencyResponse"))

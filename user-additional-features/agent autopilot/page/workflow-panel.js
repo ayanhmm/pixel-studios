@@ -17,7 +17,7 @@
   // (what it is, its name, its buttons) and tabs: a step's Setup, Data and Tools, a condition's Check and Ways, and with
   // nothing picked the workflow's Alerts and About. The tab picked stays while you click around (one per kind), and the panel
   // keeps its scroll when it's drawn again for the same node and tab (after a save, or after a node is moved).
-  const WF_PTABS = { step: [["setup", "Setup"], ["data", "Data"], ["tools", "Tools"]], condition: [["check", "Check"], ["ways", "Ways"]], overview: [["alerts", "Alerts"], ["about", "About"]] };
+  const WF_PTABS = { step: [["setup", "Setup"], ["prompts", "Prompts"], ["data", "Data"], ["tools", "Tools"]], condition: [["check", "Check"], ["ways", "Ways"]], overview: [["alerts", "Alerts"], ["about", "About"]] };
   const WF_KIND_IC = { start: "▶", step: "●", condition: "◆", link: "→", many: "⧉", overview: "≡" };
   function wfPTab(kind) { const t = (WF.ptab = WF.ptab || {})[kind]; return WF_PTABS[kind]?.some(([k]) => k === t) ? t : WF_PTABS[kind]?.[0][0] || ""; }
   const wfPTabs = (kind, counts = {}) => tabBar(WF_PTABS[kind].map(([k, l]) => [k, counts[k] ? `${l}<span class="wfp-n">${counts[k]}</span>` : l]), wfPTab(kind), { attr: "wfptab", cls: "wfp-tabs", label: "Settings" });
@@ -64,8 +64,8 @@
       return;
     }
     const tab = wfPTab("step"), io = (n.inputs || []).length + (n.output || []).length, tools = (n.groups || []).length + (n.models || []).length + (n.guides || []).length;
-    const body = tab === "data" ? wfStepData(n, dis) : tab === "tools" ? wfStepTools(n, dis) : wfSec("", wfAlertList(al) + name) + wfStepSetup(n, dis);
-    p.innerHTML = head + wfPTabs("step", { setup: al.length, data: io, tools }) + `<div class="wfp-body">${body}</div>`;
+    const body = tab === "data" ? wfStepData(n, dis) : tab === "tools" ? wfStepTools(n, dis) : tab === "prompts" ? wfStepPrompts(n, dis) : wfSec("", wfAlertList(al) + name) + wfStepSetup(n, dis);
+    p.innerHTML = head + wfPTabs("step", { setup: al.length, prompts: (n.prompts || []).length, data: io, tools }) + `<div class="wfp-body">${body}</div>`;
   }
 
   function wfOverview(p) {
@@ -135,6 +135,18 @@
       + wfSec("How it runs", `<label class="check"><input type="checkbox" data-f="pause_before" ${n.pause_before ? "checked" : ""} ${dis}> ⏸ Wait for my OK before it starts ${help("The run waits at this step until you press OK under Chats. On by default for steps that may build or delete.")}</label>
       <div class="ap-kv"><span>Most tool calls ${help("Empty: Auto-pilot's usual limit (Site Settings → Auto-pilot → Limits).")}</span><input type="number" min="1" max="200" data-f="max_steps" value="${esc(n.max_steps || "")}" style="width:80px" ${dis}></div>`);
   }
+  // (2026-12-20, owner: "in workflow builder right tab, also add a 'prompts tab' - to allow user to also add step wise prompts")
+  // prompts the step does one after another, after its instruction; the server puts them in the step's brief as a numbered list
+  function wfStepPrompts(n, dis) {
+    const list = n.prompts || [], last = list.length - 1;
+    return wfSec("Prompts, in order", `<div class="wf-prompts">${list.map((t, i) => `<div class="wf-prow" data-pr="${i}">
+        <span class="wf-pnum" aria-hidden="true">${i + 1}</span>
+        <textarea data-pc="text" rows="3" maxlength="4000" aria-label="Prompt ${i + 1}" placeholder="Then…" ${dis}>${esc(t)}</textarea>
+        ${dis ? "" : `<span class="wf-pacts"><button type="button" class="ghost small icon-only" data-pc="up" aria-label="Move prompt ${i + 1} up" ${i ? "" : "disabled"}>↑</button><button type="button" class="ghost small icon-only" data-pc="down" aria-label="Move prompt ${i + 1} down" ${i < last ? "" : "disabled"}>↓</button><button type="button" class="ghost small icon-only" data-pc="x" aria-label="Remove prompt ${i + 1}">✕</button></span>`}</div>`).join("")}
+      ${list.length ? "" : `<div class="muted" style="font-size:12px">No prompts: the step does its instruction in one go.</div>`}
+      ${dis ? "" : `<button type="button" class="ghost small" id="wfp-padd">＋ Prompt</button>`}</div>`,
+      "Optional. Break the step into prompts it does one after another, in this order, after the instruction under Setup (such as “Write the outline”, then “Write the script from it”). A step with prompts doesn't need an instruction.");
+  }
   function wfStepData(n, dis) {
     const earlier = wfEarlier(n.id);
     // an optional input may also come from a later step (notes sent back to this step, such as a Review's)
@@ -194,6 +206,25 @@
         if (c === "x") { el.onclick = () => wfChange(() => listOf(key).splice(i, 1)); return; }
         const set = () => { const f = listOf(key)[i]; if (!f) return; f[c] = el.type === "checkbox" ? el.checked : el.value; if (c === "from") f.field = "*"; };
         if (el.matches("input:not([type=checkbox])")) el.oninput = () => wfChange(set, { panel: false }); else el.onchange = () => wfChange(set);
+      });
+    });
+    // step-wise prompts: typing saves (the panel stays), moving or taking one out draws the panel again
+    $("#wfp-padd") && ($("#wfp-padd").onclick = () => {
+      if ((n.prompts || []).length >= 20) { toast("At most 20 prompts."); return; }
+      wfChange(() => (n.prompts = n.prompts || []).push(""));
+      setTimeout(() => $$(".wf-prow textarea", p).pop()?.focus(), 0);
+    });
+    $$("[data-pr]", p).forEach((row) => {
+      const i = +row.dataset.pr;
+      $$("[data-pc]", row).forEach((el) => {
+        const c = el.dataset.pc, list = () => (n.prompts = n.prompts || []);
+        if (c === "text") { el.oninput = () => wfChange(() => { list()[i] = el.value; }, { panel: false }); return; }
+        el.onclick = () => wfChange(() => {
+          const l = list();
+          if (c === "x") l.splice(i, 1);
+          else { const j = c === "up" ? i - 1 : i + 1; if (j >= 0 && j < l.length) [l[i], l[j]] = [l[j], l[i]]; }
+          if (!l.length) n.prompts = undefined;
+        });
       });
     });
     $$("[data-add]", p).forEach((b) => b.onclick = () => wfChange(() => {

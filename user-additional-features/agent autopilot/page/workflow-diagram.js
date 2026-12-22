@@ -1,6 +1,8 @@
 // Auto-pilot → Workflows → Diagram (2026-12-19): the workflow drawn as nodes and links on the left, the picked node's
-// settings on the right (workflow-panel.js). The ＋ after the last node (or after the node picked) adds a step or a
-// condition (2026-12-19, owner: in place of the ＋ Step and ＋ Condition buttons above the diagram). Drag a node to move it,
+// settings on the right (workflow-panel.js). The ＋ after the last node (or after the node picked) adds a step, a
+// condition or what's on the clipboard (2026-12-20, owner: "the plus node button always adds a node at the end of the
+// diagram rather than just after the step - also when pressing plus, also give option paste from clipboard"): when the
+// picked node already leads on, the ＋ sits on its link and the new node goes in between. Drag a node to move it,
 // drag its ● handle onto another node to link them,
 // drag on the empty canvas to pick several. ⌘C / ⌘V copy and paste the picked nodes (also into another workflow: the
 // copy is kept in this browser), ⌘D duplicates, Delete removes, ⌘A picks all, Esc picks none.
@@ -19,25 +21,32 @@
         <div class="wf-canvas" id="wf-canvas" tabindex="0" aria-label="Workflow diagram: ⌘C and ⌘V copy and paste the picked nodes, Delete removes them"><svg id="wf-svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
         <div class="muted wf-hint">${ro ? "" : "＋ adds a step or a condition. "}Drag a node's ● onto another to link them. ⌘C / ⌘V copy and paste nodes, ⌘D duplicates, Delete removes.</div></div>
       <aside class="wf-panel card nofold" id="wf-panel" aria-label="Settings"></aside></div>`;
-    $("#wf-tidy") && ($("#wf-tidy").onclick = () => wfChange((w) => wfTidy(w)));
+    $("#wf-tidy") && ($("#wf-tidy").onclick = () => { wfChange((w) => wfTidy(w)); wfFit(1); });
     $("#wf-zin").onclick = () => { WF.zoom = Math.min(2, WF.zoom + 0.15); wfDiagramDraw(); };
     $("#wf-zout").onclick = () => { WF.zoom = Math.max(0.35, WF.zoom - 0.15); wfDiagramDraw(); };
     $("#wf-fit").onclick = () => wfFit();
     wfWireCanvas();
+    // (2026-12-20) a workflow opens fitted (the zoom no longer carries over from the last one opened), at most at full size
+    if (WF.fitFor !== WF.cur?.id) { WF.fitFor = WF.cur?.id; WF.zoom = 1; wfDiagramDraw(); wfFit(1); }
     wfDiagramDraw(); wfPanelDraw();
   }
 
   // the ＋: after the one node picked, else after the last node a run reaches (the right-most node with no link onward).
-  // Right of it when nothing follows it yet, under it when something does.
+  // Right of it when nothing follows it yet; on its link onward when something does (2026-12-20, owner: "the plus node button
+  // always adds a node at the end of the diagram rather than just after the step"): a node added there goes in between.
   function wfPlusAt(w) {
     const ns = w.nodes || []; if (!ns.length) return null;
     const one = WF.sel.size === 1 ? wfNode([...WF.sel][0]) : null;
-    const onward = (n) => (w.links || []).some((l) => l.from === n.id && !l.back);
-    const ends = ns.filter((n) => !onward(n));
+    const ends = ns.filter((n) => !wfOnward(w, n).length);
     const a = one || (ends.length ? ends : ns).reduce((m, n) => (n.x > m.x || (n.x === m.x && n.y > m.y) ? n : m));
-    if (onward(a)) return { a, x: a.x + NW / 2, y: a.y + NH + 30, stub: "M0,-30 V-15" };
+    const on = wfOnward(w, a);
+    if (on.length && (a.kind !== "condition" || on.length >= 2)) {   // between it and what follows (a full condition: under it, as before)
+      if (a.kind === "condition") return { a, x: a.x + NW / 2, y: a.y + NH + 30, stub: "M0,-30 V-15" };
+      return { a, x: a.x + NW + 27, y: a.y + NH / 2, stub: "M-27,0 H-15", between: true };
+    }
     return { a, x: a.x + NW + 46, y: a.y + NH / 2, stub: "M-46,0 H-15" };
   }
+  const wfOnward = (w, n) => (w.links || []).filter((l) => l.from === n.id && !l.back);
   // the ＋'s little menu: a step, a condition, or the nodes copied last (when there are some)
   function wfPlusMenu(after) {
     $("#wf-plus-menu")?.remove();
@@ -45,22 +54,46 @@
     let clip = null; try { clip = JSON.parse(localStorage.getItem(CLIP) || "null"); } catch {}
     const m = document.createElement("div");
     m.id = "wf-plus-menu"; m.className = "wf-plus-menu"; m.setAttribute("role", "menu"); m.setAttribute("aria-label", "Add");
-    m.innerHTML = `<div class="wfp-k">Add after ${esc(a.name || a.id)}</div>
+    // (2026-12-20, owner: "when pressing plus, also give option 'paste from clipboard'") Paste from clipboard is always there:
+    // nodes copied here (⌘C), nodes copied as text from another studio, or plain text, which becomes a step with that instruction
+    const nx = at.between ? wfNode(wfOnward(WF.cur, a)[0]?.to) : null;
+    m.innerHTML = `<div class="wfp-k">${nx ? `Add between ${esc(a.name || a.id)} and ${esc(nx.name || nx.id)}` : `Add after ${esc(a.name || a.id)}`}</div>
       <button type="button" role="menuitem" data-add-kind="step"><span class="wfp-kind k-step" aria-hidden="true">●</span><span><b>Step</b><span class="muted">An Auto-pilot chat with its own tools, models and guides</span></span></button>
       <button type="button" role="menuitem" data-add-kind="condition"><span class="wfp-kind k-condition" aria-hidden="true">◆</span><span><b>Condition</b><span class="muted">Reads one earlier output and goes the yes or the no way</span></span></button>
-      ${clip?.nodes?.length ? `<button type="button" role="menuitem" data-add-kind="paste"><span class="wfp-kind k-many" aria-hidden="true">⧉</span><span><b>Paste</b><span class="muted">The ${clip.nodes.length} node${clip.nodes.length === 1 ? "" : "s"} copied last (⌘V)</span></span></button>` : ""}`;
+      <button type="button" role="menuitem" data-add-kind="paste"><span class="wfp-kind k-many" aria-hidden="true">⧉</span><span><b>Paste from clipboard</b><span class="muted">${clip?.nodes?.length ? `The ${clip.nodes.length} node${clip.nodes.length === 1 ? "" : "s"} copied last, or text you copied (a step with it as its instruction)` : "Nodes or text you copied (text becomes a step with it as its instruction)"}</span></span></button>`;
     m.style.left = Math.round((at.x - 20) * WF.zoom) + "px"; m.style.top = Math.round((at.y + 20) * WF.zoom) + "px";
     c.append(m);
     const items = () => [...m.querySelectorAll("[data-add-kind]")];
+    // (2026-12-20) closing it first threw: removing the focused button fired focusout, whose m.remove() ran inside the first
+    // remove ("node is no longer a child"), so nothing was added. Now the menu closes through one guarded function.
+    const close = () => { if (m.isConnected) m.remove(); };
     m.addEventListener("pointerdown", (e) => e.stopPropagation());   // not a drag on the canvas
-    m.onclick = (e) => { const b = e.target.closest("[data-add-kind]"); if (!b) return; m.remove(); if (b.dataset.addKind === "paste") wfPaste(); else wfAdd(b.dataset.addKind, after); c.focus({ preventScroll: true }); };
+    m.onclick = (e) => {
+      const b = e.target.closest("[data-add-kind]"); if (!b) return;
+      const kind = b.dataset.addKind;
+      m.dataset.done = "1"; close(); c.focus({ preventScroll: true });
+      if (kind === "paste") wfPasteFromClipboard(after); else wfAdd(kind, after);
+    };
     m.onkeydown = (e) => {
       const i = items().indexOf(document.activeElement);
-      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); m.remove(); c.focus({ preventScroll: true }); }
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); c.focus({ preventScroll: true }); }
       else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const l = items(); l[(i + (e.key === "ArrowDown" ? 1 : l.length - 1)) % l.length]?.focus(); }
     };
-    m.addEventListener("focusout", (e) => { if (!m.contains(e.relatedTarget)) m.remove(); });   // Tab out of it: it closes
+    m.addEventListener("focusout", (e) => { if (!m.dataset.done && !m.contains(e.relatedTarget)) setTimeout(close); });   // Tab out of it: it closes
     items()[0].focus({ preventScroll: true });
+  }
+  // Paste from clipboard: the computer's clipboard first (nodes copied as text, or plain text for a new step), else the nodes
+  // copied here last; a browser that won't let the page read the clipboard falls back to those
+  async function wfPasteFromClipboard(after) {
+    let text = "";
+    // (2026-12-22, a look on the owner's Mac) Chrome holds readText while it asks whether the page may read the clipboard, so
+    // the press did nothing until that was answered: after a moment it pastes the nodes copied here instead
+    try { text = await Promise.race([navigator.clipboard.readText(), new Promise((r) => setTimeout(() => r(""), 1200))]); } catch { text = ""; }
+    let c = null;
+    try { const j = JSON.parse(text); if (j && Array.isArray(j.nodes) && j.nodes.length && j.nodes.every((n) => n && n.id && n.kind)) c = { wf: j.wf || "", start: j.start || "", nodes: j.nodes.filter((n) => n.kind !== "start"), links: Array.isArray(j.links) ? j.links : [] }; } catch {}
+    if (!c && text.trim() && !/^\s*[{[]/.test(text)) { wfAdd("step", after, { instruction: text.trim().slice(0, 4000) }); toast("Added a step with the copied text as its instruction."); return; }
+    if (!c) { try { c = JSON.parse(localStorage.getItem(CLIP) || "null"); } catch { c = null; } }
+    wfPaste(c, after);
   }
   document.addEventListener("pointerdown", (e) => { const m = $("#wf-plus-menu"); if (m && !m.contains(e.target)) m.remove(); }, true);
 
@@ -68,11 +101,14 @@
     const ns = w.nodes || [];
     return { w: Math.max(900, ...ns.map((n) => n.x + NW + 160)), h: Math.max(420, ...ns.map((n) => n.y + NH + 120)) };
   };
-  function wfFit() {
-    const c = $("#wf-canvas"); if (!c || !WF.cur) return;
-    const b = wfBounds(WF.cur);
-    WF.zoom = Math.max(0.35, Math.min(1.2, (c.clientWidth - 8) / b.w || 1));
+  // (2026-12-20) Fit fits the nodes themselves (not the empty room kept around them) in both directions, and stops at a size
+  // that can still be read (0.55): a larger workflow then scrolls
+  function wfFit(most = 1.2) {
+    const c = $("#wf-canvas"), ns = WF.cur?.nodes || []; if (!c || !ns.length || !c.clientWidth) return;
+    const w = Math.max(...ns.map((n) => n.x + NW)) + 60, h = Math.max(...ns.map((n) => n.y + NH)) + 110;
+    WF.zoom = Math.max(0.55, Math.min(most, (c.clientWidth - 8) / w, (c.clientHeight - 8) / h));
     wfDiagramDraw();
+    c.scrollLeft = 0; c.scrollTop = 0;
   }
 
   // a link's path: forward links go right, send-back links loop under the nodes
@@ -220,24 +256,48 @@
 
   // ---------------------------------------------------------------- add, delete, copy, paste, tidy
   // a new step or condition after `after` (the ＋'s node), else after the last node picked, else after the last node; it goes
-  // right of that node, lower down when the place is taken, and is linked from it when that node leads nowhere yet
-  function wfAdd(kind, after) {
+  // right of that node. When that node already leads on (2026-12-20, owner) the new node goes in between: it takes over the
+  // node's links onward and everything after it moves one column right. A condition with both ways used still gets it under
+  // it, not linked. A new step's name is free ("New step 2"), since steps read each other's output by name.
+  function wfAdd(kind, after, extra = {}) {
     const w = WF.cur, last = (after && wfNode(after)) || (w.nodes || []).filter((n) => WF.sel.has(n.id)).pop() || (w.nodes || []).slice(-1)[0];
-    const ways0 = last ? (w.links || []).filter((l) => l.from === last.id && !l.back) : [];
-    const full = !!last && (last.kind === "condition" ? ways0.length >= 2 : ways0.length > 0);   // it already leads on: the new node goes under it, not linked
+    const ways0 = last ? wfOnward(w, last) : [];
+    const between = !!last && last.kind !== "condition" && ways0.length > 0;
+    const full = !!last && last.kind === "condition" && ways0.length >= 2;
     const id = wfNewId(), x = last ? (full ? last.x : last.x + 230) : 60;
     let y = last ? (full ? last.y + 110 : last.y) : 160;
-    while ((w.nodes || []).some((o) => Math.abs(o.x - x) < NW && Math.abs(o.y - y) < NH + 20)) y += 110;
-    const n = kind === "step" ? { id, kind, name: "New step", x, y, instruction: "", groups: ["reading", "guides"], models: [], guides: [], inputs: [], output: [], pause_before: false }
-      : { id, kind, name: "Check", x, y, from: "", field: "", op: "is", value: "" };
-    wfChange((x) => {
-      x.nodes = [...(x.nodes || []), n];
-      const ways = last ? (x.links || []).filter((l) => l.from === last.id) : [];
-      if (last && last.kind !== "condition" && !ways.length) x.links = [...(x.links || []), { from: last.id, to: id }];
-      else if (last?.kind === "condition" && ways.length < 2) { const used = ways.map((l) => l.when || "yes"); x.links = [...(x.links || []), { from: last.id, to: id, when: used.includes("yes") ? "no" : "yes" }]; }   // a condition's missing way
+    const shift = between ? wfDownstream(w, ways0.map((l) => l.to), last.id) : new Set();
+    if (!between) while ((w.nodes || []).some((o) => Math.abs(o.x - x) < NW && Math.abs(o.y - y) < NH + 20)) y += 110;
+    const name = wfFreeName(kind === "step" ? "New step" : "Check");
+    const n = kind === "step" ? { id, kind, name, x, y, instruction: "", groups: ["reading", "guides"], models: [], guides: [], inputs: [], output: [], pause_before: false, ...extra }
+      : { id, kind, name, x, y, from: "", field: "", op: "is", value: "" };
+    wfChange((wx) => {
+      if (between) {
+        (wx.nodes || []).forEach((o) => { if (shift.has(o.id)) o.x += 230; });
+        wx.links = (wx.links || []).map((l) => l.from === last.id && !l.back ? { ...l, from: id } : l);
+        wx.links.push({ from: last.id, to: id });
+      }
+      wx.nodes = [...(wx.nodes || []), n];
+      const ways = last ? (wx.links || []).filter((l) => l.from === last.id) : [];
+      if (between) { /* linked above */ }
+      else if (last && last.kind !== "condition" && !ways.length) wx.links = [...(wx.links || []), { from: last.id, to: id }];
+      else if (last?.kind === "condition" && ways.length < 2) { const used = ways.map((l) => l.when || "yes"); wx.links = [...(wx.links || []), { from: last.id, to: id, when: used.includes("yes") ? "no" : "yes" }]; }   // a condition's missing way
     });
     WF.sel = new Set([id]); WF.link = -1; wfDiagramDraw(); wfPanelDraw();
-    if (full) toast(`${last.name || last.id} already leads on, so the new ${kind} isn't linked yet: drag a node's ● handle onto it to link them.`);
+    if (full) toast(`${last.name || last.id} has its yes and no ways already, so the new ${kind} isn't linked yet: drag a node's ● handle onto it to link them.`);
+  }
+  // the nodes a run reaches from `from` (forward links), that sit right of `left`'s column: they move over for an inserted node
+  function wfDownstream(w, from, left) {
+    const lx = wfNode(left)?.x ?? -1, next = {}, seen = new Set(), todo = [...from];
+    (w.links || []).forEach((l) => { if (!l.back) (next[l.from] = next[l.from] || []).push(l.to); });
+    while (todo.length) { const t = todo.pop(); if (seen.has(t) || t === left) continue; seen.add(t); (next[t] || []).forEach((u) => todo.push(u)); }
+    return new Set([...seen].filter((id) => (wfNode(id)?.x ?? -1) > lx));
+  }
+  function wfFreeName(name, taken = new Set()) {
+    const names = new Set([...(WF.cur.nodes || []).map((n) => (n.name || "").toLowerCase()), ...taken]);
+    if (!names.has(name.toLowerCase())) return name;
+    const b = name.replace(/ \d+$/, ""); let i = 2; while (names.has(`${b} ${i}`.toLowerCase())) i++;
+    return `${b} ${i}`;
   }
   function wfDeleteSel() {
     if (WF.link >= 0) { const i = WF.link; WF.link = -1; wfChange((w) => { w.links = w.links.filter((_, k) => k !== i); }); return; }
@@ -259,13 +319,16 @@
     const start = (WF.cur.nodes || []).find((n) => n.kind === "start")?.id || "";
     const c = { wf: WF.cur.id, start, nodes: JSON.parse(JSON.stringify(ns)), links: (WF.cur.links || []).filter((l) => ids.has(l.from) && ids.has(l.to)).map((l) => ({ ...l })) };
     try { localStorage.setItem(CLIP, JSON.stringify(c)); } catch {}
+    try { navigator.clipboard?.writeText(JSON.stringify(c, null, 2)).catch(() => {}); } catch {}   // (2026-12-20) on the computer's clipboard too: Paste from clipboard reads it here or in another studio
     toast(`Copied ${ns.length} node${ns.length === 1 ? "" : "s"}: ⌘V pastes them here or in another workflow.`);
     return c;
   }
-  function wfPaste(c) {
+  function wfPaste(c, after) {
     if (!c) { try { c = JSON.parse(localStorage.getItem(CLIP) || "null"); } catch { c = null; } }
     if (!c?.nodes?.length) { toast("Nothing copied yet: pick nodes and press ⌘C."); return; }
     if ((WF.cur.nodes || []).length + c.nodes.length > 60) { toast("A workflow has at most 60 nodes."); return; }
+    // (2026-12-20) only links between copied nodes come along: one from a Start left out of the paste would point nowhere
+    const got = new Set(c.nodes.map((n) => n.id)); c = { ...c, links: (c.links || []).filter((l) => got.has(l.from) && got.has(l.to)) };
     const map = {}, taken = new Set();
     c.nodes.forEach((n) => { map[n.id] = wfNewId(WF.cur, taken); taken.add(map[n.id]); });
     // an input from a node that wasn't copied: kept in the same workflow; in another one only Start's (its run inputs) is
@@ -273,15 +336,29 @@
     const here = !c.wf || c.wf === WF.cur.id, myStart = (WF.cur.nodes || []).find((n) => n.kind === "start")?.id || "";
     const keep = (id) => map[id] || (here ? (wfNode(id) ? id : "") : id && id === c.start ? myStart : "");
     // steps read each other's output by name, so a copy whose name is taken gets the next free number ("Write 2")
-    const names = new Set((WF.cur.nodes || []).map((n) => (n.name || "").toLowerCase()));
-    const free = (name) => { if (!names.has(name.toLowerCase())) { names.add(name.toLowerCase()); return name; } const b = name.replace(/ \d+$/, ""); let i = 2; while (names.has(`${b} ${i}`.toLowerCase())) i++; names.add(`${b} ${i}`.toLowerCase()); return `${b} ${i}`; };
+    const named = new Set(), free = (name) => { const f = wfFreeName(name || "New step", named); named.add(f.toLowerCase()); return f; };
+    // (2026-12-20) where the copies go: after `after` (the ＋'s node), else right below everything, so they never land on a node
+    const a0 = after && wfNode(after), minX = Math.min(...c.nodes.map((n) => n.x || 0)), minY = Math.min(...c.nodes.map((n) => n.y || 0));
+    const bottom = Math.max(0, ...(WF.cur.nodes || []).map((n) => n.y + NH));
+    const ox = a0 ? a0.x + 230 - minX : Math.min(60, ...(WF.cur.nodes || []).map((n) => n.x)) - minX, oy = a0 ? a0.y - minY : bottom + 60 - minY;
+    const ins = c.nodes.filter((n) => !c.links.some((l) => l.to === n.id && !l.back)), outs = c.nodes.filter((n) => !c.links.some((l) => l.from === n.id && !l.back));
+    const chain = a0 && a0.kind !== "condition" && ins.length === 1 && outs.length === 1;   // one way in, one way out: it goes in between
+    const onward = chain ? wfOnward(WF.cur, a0) : [], width = Math.max(...c.nodes.map((n) => n.x || 0)) - minX + 230;
+    const shift = chain && onward.length ? wfDownstream(WF.cur, onward.map((l) => l.to), a0.id) : new Set();
     const ns = c.nodes.map((n) => {
-      const m = { ...JSON.parse(JSON.stringify(n)), id: map[n.id], name: free(n.name || ""), x: n.x + 40, y: n.y + 40 };
+      const m = { ...JSON.parse(JSON.stringify(n)), id: map[n.id], name: free(n.name || ""), x: Math.max(0, (n.x || 0) + ox), y: Math.max(0, (n.y || 0) + oy) };
       if (m.inputs) m.inputs = m.inputs.map((i) => ({ ...i, from: keep(i.from) })).filter((i) => i.from);
       if (m.kind === "condition") m.from = keep(m.from);
       return m;
     });
-    wfChange((w) => { w.nodes = [...(w.nodes || []), ...ns]; w.links = [...(w.links || []), ...c.links.map((l) => ({ ...l, from: map[l.from], to: map[l.to] }))]; });
+    wfChange((w) => {
+      if (chain) {
+        (w.nodes || []).forEach((o) => { if (shift.has(o.id)) o.x += width; });
+        w.links = (w.links || []).map((l) => l.from === a0.id && !l.back ? { ...l, from: map[outs[0].id] } : l);
+        w.links.push({ from: a0.id, to: map[ins[0].id] });
+      } else if (a0 && a0.kind !== "condition" && !wfOnward(w, a0).length && ins.length) w.links = [...(w.links || []), { from: a0.id, to: map[ins[0].id] }];
+      w.nodes = [...(w.nodes || []), ...ns]; w.links = [...(w.links || []), ...c.links.map((l) => ({ ...l, from: map[l.from], to: map[l.to] }))];
+    });
     WF.sel = new Set(ns.map((n) => n.id)); WF.link = -1; wfDiagramDraw(); wfPanelDraw();
     try { localStorage.setItem(CLIP, JSON.stringify({ wf: WF.cur.id, start: myStart, nodes: ns, links: c.links.map((l) => ({ ...l, from: map[l.from], to: map[l.to] })) })); } catch {}   // the next ⌘V lands a step further on
   }
@@ -292,9 +369,12 @@
     const start = (w.nodes || []).find((n) => n.kind === "start");
     const walk = (id, d, seen) => { if (seen.has(id) || (col[id] ?? -1) >= d) return; col[id] = d; seen.add(id); (next[id] || []).forEach((t) => walk(t, d + 1, seen)); seen.delete(id); };
     if (start) walk(start.id, 0, new Set());
-    let spare = Math.max(0, ...Object.values(col)) + 1;
-    const rows = {};
-    (w.nodes || []).forEach((n) => { const c = col[n.id] ?? spare; const r = rows[c] = (rows[c] || 0) + 1; n.x = 60 + c * 230; n.y = 60 + (r - 1) * 110; });
+    // (2026-12-20) a node that Start doesn't reach goes in a row under the diagram, from the left: one more column on the
+    // right put it past the edge of the window on a long workflow
+    const rows = {}, loose = [];
+    (w.nodes || []).forEach((n) => { const c = col[n.id]; if (c == null) { loose.push(n); return; } const r = rows[c] = (rows[c] || 0) + 1; n.x = 60 + c * 230; n.y = 60 + (r - 1) * 110; });
+    const under = 60 + Math.max(0, ...Object.values(rows)) * 110 + 30;
+    loose.forEach((n, i) => { n.x = 60 + i * 230; n.y = under; });
   }
 
   // the diagram's keys, while the Diagram tab is open and nothing is being typed

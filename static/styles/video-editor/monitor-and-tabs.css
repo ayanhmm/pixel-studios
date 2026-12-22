@@ -46,8 +46,12 @@
 .ss-cat:hover { background: var(--panel2); }
 .ss-cat.on { background: var(--panel2); color: var(--accent); }
 .ss-pane { min-width: 0; }
+/* (2026-12-20) one height for every category: the dialog grew and shrank (531 to 719 px) and jumped up and down the
+   screen as you moved between them; a long category scrolls inside its pane */
+.ss-wrap { height: clamp(340px, 62vh, 600px); }
+.ss-pane, .ss-nav { overflow-y: auto; min-height: 0; }
 .ss-key { font-size: 11px; margin-left: 4px; }
-@media (max-width: 640px) { .ss-wrap { grid-template-columns: 1fr; } .ss-nav { flex-direction: row; flex-wrap: wrap; border-right: 0; padding: 0 0 8px; } }
+@media (max-width: 640px) { .ss-wrap { grid-template-columns: 1fr; height: auto; } .ss-nav { flex-direction: row; flex-wrap: wrap; border-right: 0; padding: 0 0 8px; } }
 .ss-sub { border: 1px solid var(--line); border-radius: 8px; margin: 8px 0; }
 .ss-sub > summary { padding: 9px 12px; cursor: pointer; font-weight: 600; }
 .ss-sub-body { padding: 4px 12px 10px; }

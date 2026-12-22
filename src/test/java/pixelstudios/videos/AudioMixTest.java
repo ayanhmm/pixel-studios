@@ -24,7 +24,7 @@ import static testsupport.helpers.Check.eq;
 public final class AudioMixTest {
     private AudioMixTest() {}
 
-    static final String DUCK = "sidechaincompress=threshold=0.04:ratio=8:attack=20:release=400";
+    static final String DUCK = "sidechaincompress=threshold=0.01:ratio=4:attack=20:release=400";
 
     private static Map<String, Object> track(String id, Object... more) {
         Map<String, Object> t = Util.obj(Keys.ID, id, Keys.START, 0, Keys.VOLUME, 100);

@@ -41,6 +41,7 @@ final class AutopilotWorkflowTests {
         ok(AutopilotChats.SETTINGS, obj("workflows", true, "workflow_steps_at_once", 1, "jobs", obj("talking", arr(m), "writing", arr(m))));
         try {
             starter();
+            prompts();
             String id = ok(W, obj("name", "Check flow", "tags", arr("test"), "inputs", arr(obj("name", "topic", "type", "text", "required", true)))).get("workflow").str("id");
             JsonValue saved = ok(W + "/" + id, obj("nodes", nodes(), "links", arr(link("n1", "n2"), link("n2", "n3"), link("n3", "n4"), link("n4", "n2").with("when", "no", "back", true, "max", 1))));
             check(saved.get("alerts").any(a -> a.str("level").equals("must") && a.str("text").contains("no yes link")), saved.get("alerts"));
@@ -75,6 +76,31 @@ final class AutopilotWorkflowTests {
             obj("id", "n4", "kind", "condition", "name", "Good?", "x", 300, "y", 0, "from", "n3", "field", "good", "op", "is", "value", "true"),
             obj("id", "n5", "kind", "step", "name", "Build it", "x", 400, "y", 0, "instruction", "Say it's done.", "groups", arr("reading", "building"),
                 "inputs", arr(obj("from", "n2", "field", "line")), "output", arr(obj("name", "done", "type", "boolean", "required", true))));
+    }
+
+    /**
+     * (2026-12-20) a step's step-wise prompts are kept in order (blank ones dropped, at most 20, each at most 4000
+     * characters), stand in for an empty instruction, and a workflow with no step at all must be fixed before a run.
+     */
+    private static void prompts() {
+        String id = ok(W, obj("name", "Prompts flow")).get("workflow").str("id");
+        try {
+            JsonValue fresh = Api.get(W + "/" + id).get("alerts");
+            check(fresh.any(a -> a.str("level").equals("must") && a.str("text").contains("no steps yet")), "Start alone can't run", fresh);
+            JsonValue step = obj("id", "n2", "kind", "step", "name", "Write", "x", 230, "y", 0, "instruction", "", "groups", arr("reading"),
+                "prompts", arr(" Write the outline ", "", "Write the script from it"), "output", arr(obj("name", "script", "type", "text", "required", true)));
+            JsonValue saved = ok(W + "/" + id, obj("nodes", arr(obj("id", "n1", "kind", "start", "name", "Start", "x", 0, "y", 0), step), "links", arr(link("n1", "n2"))));
+            JsonValue kept = saved.get("workflow").get("nodes").find(n -> n.str("id").equals("n2")).get("prompts");
+            eq(kept.size(), 2, "blank prompts are dropped");
+            eq(kept.get(0).str(), "Write the outline", "prompts are trimmed and kept in order");
+            check(saved.get("alerts").all(a -> !a.str("level").equals("must")), "prompts stand in for the instruction", saved.get("alerts"));
+            JsonValue many = arr(); for (int i = 0; i < 21; i++) many = many.add("p" + i);
+            check(Support.status("POST", W + "/" + id, obj("nodes", arr(obj("id", "n1", "kind", "start", "name", "Start"), step.with("prompts", many)))) == 400, "at most 20 prompts");
+            JsonValue none = ok(W + "/" + id, obj("nodes", arr(obj("id", "n1", "kind", "start", "name", "Start"), step.with("prompts", arr(), "instruction", "Write it."))));
+            check(!none.get("workflow").get("nodes").find(n -> n.str("id").equals("n2")).has("prompts"), "no prompts: nothing saved for them");
+        } finally {
+            Support.status("DELETE", W + "/" + id, null);
+        }
     }
 
     /** The starter comes with the studio, has no alerts, can't be changed or deleted, and copies whole. */
@@ -125,6 +151,7 @@ final class AutopilotWorkflowTests {
         String sent = JsonValue.of(AutopilotChats.localLog().subList(0, 1)).toString();
         check(sent.contains("finish_step") && sent.contains("one step of a workflow") && !sent.contains("\"save_guide\""), "a step is offered only its tools and finish_step");
         check(AutopilotChats.allSent().contains("try 2: it was sent back") && AutopilotChats.allSent().contains("Shorter"), "the second Draft gets the Judge's note");
+        check(AutopilotChats.allSent().contains("Your last try handed over this") && AutopilotChats.allSent().contains("A long first line"), "the second Draft sees its last output, to change that same work");
         // step chats aren't in the chats' list
         JsonValue list = Api.get(AutopilotChats.CHATS).get("chats");
         check(list.all(c -> !c.str("id").equals(nodes.get("n2").str("chat"))), "step chats stay off the chats' list");

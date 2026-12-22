@@ -22,6 +22,10 @@
 .tp-pv:not(.on) .tp-stage { visibility: hidden; }
 .tp-pv-play { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%; padding: 0; font-size: 16px; display: grid; place-items: center; z-index: 2; box-shadow: 0 4px 16px rgba(0,0,0,.4); }
 .tp-pv.on .tp-pv-play { inset: auto 8px 8px auto; transform: none; width: 32px; height: 32px; font-size: 12px; opacity: .85; }
+/* (2026-12-20, owner: "the templates editor play button is breaking") every button sinks 1px while pressed (button:active,
+   small-screens-and-access.css), which replaced this one's centring: it jumped half its size down and right under the
+   pointer, the press ended on the preview instead and nothing played. Keep the centring and sink 1px. */
+.tp-pv:not(.on) .tp-pv-play:not(:disabled):active { transform: translate(-50%, calc(-50% + 1px)); }
 .tp-pv-note { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 11px; color: #888; pointer-events: none; }
 .tp-pv.on .tp-pv-note { display: none; }
 .tp-pv.tp-mid { width: 200px; aspect-ratio: 9/16; }

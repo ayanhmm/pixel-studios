@@ -82,21 +82,28 @@ function wsKeep() {
   m.classList.add("ws-float");
   if (!modalDirty()) { MODAL.dirty = false; m.close(); } else closeModal();
 }
-// (2026-12-19, owner) a page that is a tab of another (WS_GROUPS, ui/rail-flyout.js): the row starts with the page it belongs to,
-// then this page (its Overview) and its own sections, then the other tabs; that page's own row ends with them. A tab whose add-on
-// isn't installed stays and says who to ask (no disappearing features).
-const wsLinkTab = (id, label) => `<a role="tab" aria-selected="false" class="re-tab ws-link" href="${addr("addon", id)}" data-wslink="${esc(id)}">${esc(label)}</a>`;
-function wsGroupTabs(id) {
+// (2026-12-19, owner) a page that is a tab of another (WS_GROUPS, ui/rail-flyout.js). A tab whose add-on isn't installed stays
+// and says who to ask (no disappearing features).
+// (2026-12-20, owner: "make sure all top tabs appear at the same time and always in any workshop") the whole group has one row,
+// the same on each of its pages: the main page (by its name) and its sections, then each other page and its sections. Another
+// page's sections are the ones seen when it was last drawn (kept on this Mac, prefs.wsSecs); pressing one opens that page on it.
+const wsLinkTab = (id, label, sec = "") => `<a role="tab" aria-selected="false" class="re-tab ws-link" href="${addr("addon", id)}" data-wslink="${esc(id)}"${sec ? ` data-wssec="${esc(sec)}"` : ""}>${esc(label)}</a>`;
+const wsPageName = (id) => ((ADDON_INFO[id] || {}).name || id).replace(/^Pixel Studios /, "");
+function wsGroupTabs(id, labels = []) {
   const g = wsGroupOf(id);
   if (!g || !wsHostHere(g[0])) return { before: "", after: "", me: "" };
-  const [host, ms] = g, me = ms.find(([m]) => m === id);
-  return { before: me ? wsLinkTab(host, ((ADDON_INFO[host] || {}).name || host).replace(/^Pixel Studios /, "")) : "",
-    after: ms.filter(([m]) => m !== id).map(([m, l]) => wsLinkTab(m, l)).join(""), me: me ? me[1] : "" };
+  const [host, ms] = g, pages = [[host, wsPageName(host)], ...ms];
+  const known = prefs.wsSecs || (prefs.wsSecs = {});
+  // (an early run, before the page's own async part has drawn its buttons, has none yet: that keeps the last ones)
+  if (labels.length && JSON.stringify(known[id] || []) !== JSON.stringify(labels)) { known[id] = labels; savePrefs(); }
+  const tabsOf = ([p, l]) => wsLinkTab(p, l) + (known[p] || []).map((s) => wsLinkTab(p, s, s)).join("");
+  const at = pages.findIndex(([p]) => p === id);
+  return { before: pages.slice(0, at).map(tabsOf).join(""), after: pages.slice(at + 1).map(tabsOf).join(""), me: pages[at][1] };
 }
 function workshopSections() {
   const main = $("#main");
   if (!main || !onToolPage() || $(":scope > .ws-tabs", main)) { wsKeep(); return; }
-  const btns = wsHeadButtons(main), grp = wsGroupTabs(view.reelId);
+  const btns = wsHeadButtons(main), grp = wsGroupTabs(view.reelId, btns.map(wsLabel));
   if (!btns.length && !grp.before && !grp.after) { wsKeep(); return; }
   btns.forEach((b, n) => { b.dataset.wsBtn = String(n); b.classList.add("ws-moved"); });
   const name = ((ADDON_INFO[view.reelId] || {}).name || "this page").replace(/^Pixel Studios /, "");
@@ -106,9 +113,10 @@ function workshopSections() {
   $$("#main > .tb-toolbar").forEach((r) => { if (![...r.children].some((c) => !c.classList.contains("ws-moved") && !c.matches(".grow, .tb-count, :empty"))) r.classList.add("ws-moved"); });
   $(":scope > .ws-tabs", main).onclick = async (e) => {
     const ln = e.target.closest("[data-wslink]");
-    if (ln) {   // another page of this group: its add-on, or who to ask for it
+    if (ln) {   // another page of this group: its add-on, or who to ask for it; on one of its sections, it opens there
       const id = ln.dataset.wslink;
       if (!installed(id) || !(ADDONS[id]?.page || ADDON_PAGE_ALIAS[id]?.())) { e.preventDefault(); e.stopPropagation(); needAddOn(id); }
+      else WS.goto = ln.dataset.wssec || "";
       return;
     }
     const t = e.target.closest("[data-wstab]"); if (!t) return;
@@ -122,6 +130,7 @@ function workshopSections() {
   };
   main.classList.remove("ws-busy");   // drawn again: the list shows, unless the window is still open (wsKeep puts it back)
   wsKeep();
+  if (WS.goto && btns.length) { const n = btns.findIndex((b) => wsLabel(b) === WS.goto); WS.goto = ""; if (n >= 0) setTimeout(() => $(`#main > .ws-tabs [data-wstab="${n}"]`)?.click(), 0); }   // a section pressed on another page of the group
 }
 wsDialog()?.addEventListener("close", wsClosed);
 // and as soon as it closes (its "open" goes), not only when the "close" event comes, which can come later

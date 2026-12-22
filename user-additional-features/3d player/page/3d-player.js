@@ -252,8 +252,9 @@ function p3Page(main) {
   // (2026-12-19, owner) the models as cards like the Catalog's (search, Show, Sort, Contents); ⬆ Import a 3D model is a section of
   // its own (a window with the file chooser), and what the page used to say under its buttons is in the top bar's "?" (help below)
   const joints = (m) => (m.model_meta?.joints || []).length > 0;
+  // (2026-12-22, a look on the owner's Mac) a tall model (a bow) is no more than 260 px high, so one card doesn't make its row 900 px tall
   const card = (m) => `<div class="ws-card card p3-card" data-id="${esc(m.id)}">
-      <div class="p3-view" data-ct="preview" style="position:relative;width:100%;max-width:220px;margin:0 auto;aspect-ratio:${esc(String(m.model_meta?.aspect || 0.6))};background:repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/16px 16px;border-radius:8px"><img src="/${esc(m.url)}" alt="" style="position:absolute;inset:0;width:100%;height:100%" class="p3-poster"></div>
+      <div class="p3-view" data-ct="preview" style="position:relative;width:min(100%, 220px, calc(260px * ${esc(String(m.model_meta?.aspect || 0.6))}));margin:0 auto;aspect-ratio:${esc(String(m.model_meta?.aspect || 0.6))};background:repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/16px 16px;border-radius:8px"><img src="/${esc(m.url)}" alt="" style="position:absolute;inset:0;width:100%;height:100%" class="p3-poster"></div>
       <b class="ws-name" data-tip="${esc(m.name)}">${esc(m.name)}</b>
       <div class="muted p3-info" data-ct="details" style="font-size:13px">Loading…</div>
       <div class="row ws-acts" data-ct="actions" style="gap:6px;flex-wrap:wrap"><select class="p3-clip" style="width:auto" aria-label="Its own animation"></select>

@@ -25,6 +25,9 @@ public final class WorkflowAlerts {
         List<String> starts = g.starts();
         if (starts.isEmpty()) add(out, "must", "", "There is no Start node: add one, and link it to the first step.");
         if (starts.size() > 1) add(out, "must", starts.get(1), "There are " + starts.size() + " Start nodes: keep one.");
+        // (2026-12-20) a workflow with no step did nothing when run, yet said it was ready
+        if (g.nodes.values().stream().noneMatch(n -> Util.str(n, Keys.KIND).equals("step")))
+            add(out, "must", starts.isEmpty() ? "" : starts.get(0), "There are no steps yet: press ＋ after Start to add the first one.");
         for (Map<String, Object> l : Util.maps(w.get(AutopilotKeys.LINKS)))
             if (!g.nodes.containsKey(Util.str(l, Keys.FROM)) || !g.nodes.containsKey(Util.str(l, Keys.TO)))
                 add(out, "must", g.nodes.containsKey(Util.str(l, Keys.FROM)) ? Util.str(l, Keys.FROM) : "", "A link goes to or from a node that isn't there: delete it.");
@@ -53,7 +56,8 @@ public final class WorkflowAlerts {
 
     private static void step(List<Map<String, Object>> out, Map<String, Object> w, WorkflowGraph g, Map<String, Object> n, Env env, Map<String, Integer> used) {
         String id = Util.str(n, Keys.ID), nm = g.name(id);
-        if (Util.str(n, AutopilotKeys.INSTRUCTION).isBlank()) add(out, "must", id, "“" + nm + "” has no instruction: say what this step must do.");
+        if (Util.str(n, AutopilotKeys.INSTRUCTION).isBlank() && Util.list(n.get(AutopilotKeys.PROMPTS)).isEmpty())
+            add(out, "must", id, "“" + nm + "” has no instruction: say what this step must do (or add its prompts).");
         List<Object> groups = Util.list(n.get(AutopilotKeys.GROUPS));
         if (groups.isEmpty()) add(out, "must", id, "“" + nm + "” has no tools: pick the tool groups it may use (Reading the studio at least).");
         for (Object o : groups) {

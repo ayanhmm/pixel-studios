@@ -16,10 +16,13 @@ export default async function (check) {
     const d = document.createElement("div"); d.innerHTML = sceneFields({});
     const tpl = d.querySelector(".sc-tpl-ed"), gone = [".sc-open", ".sc-xb", "[data-sc-tpl]"].filter((s) => d.querySelector(s)).length;
     const words = /Change the template|Background…|Pictures…|Explainer blocks…/.test(d.textContent.replace(/Template editor/g, ""));
-    const box = document.createElement("div"); box.innerHTML = reelTplBox(false, { scene: 1 });
+    // (2026-12-20) the box holds the editor itself (.stp-inline) for a scene with a template; otherwise it says what it waits for
+    const t0 = TPL().templates[0];
+    const box = document.createElement("div"); box.innerHTML = reelTplBox(false, { id: "c-x", template_effective: t0?.id });
     const off = document.createElement("div"); off.innerHTML = reelTplBox(true, null);
-    const ok = tpl && tpl.hidden && !gone && !words && box.querySelector("#re-tpl:not([disabled])") && off.querySelector("#re-tpl[disabled]");
-    return !!ok || JSON.stringify({ tpl: !!tpl, hidden: tpl?.hidden, gone, words, box: !!box.querySelector("#re-tpl"), off: !!off.querySelector("#re-tpl[disabled]") });
+    const inBox = t0 ? !!box.querySelector(".stp-inline[data-clip='c-x']") : !!box.querySelector(".re-tpl-box:not(.stp-inline)");
+    const ok = tpl && tpl.hidden && !gone && !words && inBox && off.querySelector(".re-tpl-box:not(.stp-inline)");
+    return !!ok || JSON.stringify({ tpl: !!tpl, hidden: tpl?.hidden, gone, words, inBox, off: !!off.querySelector(".re-tpl-box") });
   });
 
   await check("the template editor's Staging has an Explainer blocks tab, and a missing add-on shows the contact-admin card there", () => {
@@ -146,7 +149,7 @@ export default async function (check) {
       const data = /Inputs/.test(host.querySelector("#wf-panel").textContent) && !host.querySelector("#wf-panel textarea[data-f=instruction]");
       WF.cur.built_in = true; wfDiagramDraw();
       const ro = !host.querySelector(".wf-plus");
-      return at?.a.id === "n2" && plus && tabs === "setup,data,tools" && data && ro || JSON.stringify({ at: at?.a.id, plus, tabs, data, ro });
+      return at?.a.id === "n2" && plus && tabs === "setup,prompts,data,tools" && data && ro || JSON.stringify({ at: at?.a.id, plus, tabs, data, ro });
     } finally { Object.assign(WF, keep); host.remove(); }
   });
 }

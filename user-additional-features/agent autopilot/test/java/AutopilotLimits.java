@@ -28,6 +28,7 @@ final class AutopilotLimits {
         approvalCards(cid);
         JsonValue far2 = moneyCap(loc2, p.gem());
         shortWait(loc2, far2);
+        notEnabled(loc2, far2, p.gem());
         pinned(cid, loc2, far2);
         payOnce();
         // 6. rename, delete; a provider removed takes its key with it
@@ -109,6 +110,25 @@ final class AutopilotLimits {
         ok(AutopilotChats.SETTINGS, JsonValue.obj("jobs", JsonValue.obj("talking", JsonValue.arr(big, far2.str("id") + "/fake-p"))));
         ok(AutopilotChats.SETTINGS, JsonValue.obj("rules", "", "prompts", JsonValue.arr()));
         check(Api.get("/api/autopilot").str("rules").equals(""));
+    }
+
+    /**
+     * (2026-12-20, found in a real workflow run) a model that says this kind of chat "is not enabled" rests instead of being
+     * asked every turn, and the switch note names its reason, not the one of a model skipped on the way (here: paid, switched off).
+     */
+    private static void notEnabled(JsonValue loc2, JsonValue far2, JsonValue gem) {
+        String big = loc2.str("id") + "/fake-big";
+        ok(AutopilotChats.SETTINGS, JsonValue.obj("paid", "never", "jobs", JsonValue.obj("talking", JsonValue.arr(big, far2.str("id") + "/fake-p", gem.str("id") + "/fake-gem"))));
+        AutopilotChats.local(JsonValue.obj("status", 400, "body", JsonValue.obj("error", JsonValue.obj("message", "Multiturn chat is not enabled for this model"))), AutopilotChats.say("Gem answered."));
+        JsonValue c = AutopilotChats.chat("seven");
+        String note = c.get("log").filter(x -> x.opt("kind").is("switch")).stream().map(AutopilotChats::text).filter(t -> t.startsWith("Switched from")).findFirst().orElse("");
+        check(AutopilotChats.lastEntry(c).str("text").equals("Gem answered.") && note.contains("not enabled") && !note.contains("switched off"), note, Support.tail(c.get("log").list(), 4));
+        AutopilotChats.local(AutopilotChats.say("Gem again."));   // (a new script starts the log again)
+        c = AutopilotChats.chat("eight");   // a new chat: nothing keeps it on Gem but the rest
+        List<JsonValue> since = AutopilotChats.localLog();   // (Gem may also make its saved copy)
+        check(AutopilotChats.lastEntry(c).str("text").equals("Gem again.") && since.stream().noneMatch(x -> x.str("path").endsWith("/chat/completions")),
+                "the model that isn't enabled for chats rests", since.stream().map(x -> x.str("path")).toList(), Support.tail(c.get("log").list(), 4));
+        ok(AutopilotChats.SETTINGS, JsonValue.obj("paid", "ask", "jobs", JsonValue.obj("talking", JsonValue.arr(big, far2.str("id") + "/fake-p"))));
     }
 
     /**

@@ -20,7 +20,7 @@ public final class AutopilotRouterNotes {
             case "auth" -> "the key was refused";
             case "refused" -> "it declined";
             case "missing" -> "the model wasn't found";
-            case "network" -> "couldn't reach it";
+            case "network" -> String.valueOf(f.getMessage()).contains("timed out after ") ? "it gave no answer in " + String.valueOf(f.getMessage()).replaceFirst("(?s).*timed out after ", "") : "couldn't reach it";   // (2026-12-20) a wait that ran out says so
             case "provider" -> "its side failed (" + f.status + ")";
             default -> "the request was refused (" + f.status + "): " + Util.cut(f.getMessage(), 160);
         };

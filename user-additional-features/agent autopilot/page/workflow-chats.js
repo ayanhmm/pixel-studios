@@ -32,10 +32,10 @@
     $("#wf-body").innerHTML = `<div class="wf-runs-split"><nav class="wf-runs card nofold" aria-label="Runs">
         <div class="side-title">Runs ${help("Every run of this workflow, newest first. A run keeps a copy of the workflow as it was when it started, so changing the diagram doesn't change a run that's going on.")}</div>
         ${runs.length ? runs.map((r) => `<button type="button" class="wf-runrow${r.id === WF.run ? " on" : ""}" data-run="${esc(r.id)}">${runBadge(r)}<span class="muted">${esc(wfWhen(r.started))}</span></button>`).join("") : `<div class="muted">No runs yet.</div>`}
-        <button type="button" class="small" id="wf-run2" style="margin-top:8px" ${WF.on ? "" : "disabled"}>▶ Run</button></nav>
+        <button type="button" class="small" id="wf-run2" style="margin-top:8px" ${WF.on && !wfMust() ? "" : "disabled"} data-tip="${wfRunTip()}">▶ Run</button></nav>
       <section class="wf-run card nofold" id="wf-run-box">${runs.length ? `<div class="empty">Loading…</div>` : emptyBox("No runs yet: press ▶ Run. Each step's chat, and one combined chat of them all, show here.")}</section></div>`;
     $$("[data-run]").forEach((b) => b.onclick = () => { WF.run = b.dataset.run; WF.runData = null; WF.combined = null; WF.chatTab = "combined"; wfChatsDraw(); });
-    $("#wf-run2").onclick = () => wfRunDialog(WF.cur.id);
+    $("#wf-run2").onclick = async () => { if (await wfFlush()) wfRunDialog(WF.cur.id); };
     if (!WF.run) return;
     const id = WF.run;
     if (WF.runData?.run?.id === id) { wfRunDraw(); wfPoll(); return; }
@@ -61,7 +61,7 @@
     box.innerHTML = `<div class="row between" style="flex-wrap:wrap;gap:6px"><div><b>${esc(r.name)}</b> ${runBadge(r)} <span class="muted" style="font-size:12px">started ${esc(wfWhen(r.started))}${r.ended ? ` · ended ${esc(wfWhen(r.ended))}` : ""}</span></div>
         <span class="row" style="gap:6px">${RUN_LIVE(r.state) ? `<button type="button" class="ghost small danger" id="wf-stop" data-tip="Stop the run: steps at work stop after their current call">■ Stop</button>` : ""}
           <button type="button" class="ghost small" id="wf-again" ${WF.on ? "" : "disabled"}>▶ Run again</button></span></div>
-      ${r.status ? `<div class="muted wf-status">${esc(r.status)}</div>` : ""}${r.gate ? `<div class="wf-alert must">⚠ ${esc(r.gate)}</div>` : ""}
+      ${r.status && r.status !== r.gate ? `<div class="muted wf-status">${esc(r.status)}</div>` : ""}${r.gate ? `<div class="wf-alert must">⚠ ${esc(r.gate)}</div>` : ""}
       ${Object.keys(r.inputs || {}).length ? `<details class="wf-inputs"><summary class="muted">Run inputs</summary><pre class="ap-detail">${esc(JSON.stringify(r.inputs, null, 2))}</pre></details>` : ""}
       <div class="wf-chips">${steps.map(chip).join("")}</div>
       ${tabBar(tabs, WF.chatTab, { attr: "wfct", cls: "sub-nav wf-chat-tabs", label: "Chats of this run" })}
@@ -73,7 +73,7 @@
     $$("[data-tab]", box).forEach((b) => b.onclick = () => { WF.chatTab = b.dataset.tab; wfRunDraw(); });
     $$("[data-ok]", box).forEach((b) => b.onclick = () => wfRunAct("approve", { node: b.dataset.ok }));
     $("#wf-stop") && ($("#wf-stop").onclick = () => { if (confirm("Stop this run? Steps at work stop after their current call; what they made stays.")) wfRunAct("stop"); });
-    $("#wf-again").onclick = () => wfRunDialog(r.workflow);
+    $("#wf-again").onclick = async () => { if (await wfFlush()) wfRunDialog(r.workflow); };   // (2026-12-20) an unsaved edit is saved first, as ▶ Run does
     $("#wf-open") && ($("#wf-open").onclick = () => { history.pushState(null, "", addr("autopilot", cid)); view = parseHash(); apPage(); });
   }
   // one entry: in the combined chat each says which step it's from

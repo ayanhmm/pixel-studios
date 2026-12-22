@@ -56,7 +56,7 @@
         <div class="wf-steps" data-ct="steps">${(w.steps || []).length ? (w.steps || []).map(esc).join(" → ") : `<span class="muted">No steps yet</span>`}</div>
         ${(w.tags || []).length ? `<div class="wf-tags" data-ct="tags">${w.tags.map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>` : ""}
         <div class="muted wf-last" data-ct="run">${w.last_run ? `Last run ${runBadge(w.last_run)} ${esc(wfWhen(w.last_run.started))}` : "Not run yet"}</div>${ctWhen(w)}
-        <div class="wf-acts"><button type="button" class="small" data-wf-run ${WF.on ? "" : "disabled"} data-tip="${WF.on ? "Start a run: each step is an Auto-pilot chat of its own" : "Turn Workflows on first (Site Settings → Auto-pilot → Workflows)"}">▶ Run</button>
+        <div class="wf-acts"><button type="button" class="small" data-wf-run ${WF.on && !w.alerts.must ? "" : "disabled"} data-tip="${!WF.on ? "Turn Workflows on first (Site Settings → Auto-pilot → Workflows)" : w.alerts.must ? "Fix the red alerts first: open it to see them" : "Start a run: each step is an Auto-pilot chat of its own"}">▶ Run</button>
           <button type="button" class="ghost small" data-wf-edit data-tip="${w.built_in ? "Open it (to change it, Copy it first)" : "Open the editor"}">✎ ${w.built_in ? "Open" : "Edit"}</button>
           <button type="button" class="ghost small icon-only" data-wf-copy ${WF.on ? "" : "disabled"} aria-label="Copy ${esc(w.name)}" data-tip="Copy: a new workflow of your own with the same steps">⧉</button>
           ${w.built_in ? "" : `<button type="button" class="ghost small icon-only" data-wf-del aria-label="Delete ${esc(w.name)}" data-tip="Delete (its runs stay in the history)">🗑</button>`}</div></div>`;

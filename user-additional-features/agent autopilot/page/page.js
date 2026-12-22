@@ -1,7 +1,9 @@
 // Auto-pilot: the Auto-pilot page's frame and header.
   // ---------------------------------------------------------------- the page
-  // (2026-12-19, owner) the page's two sections: Agent Chat (the chats) and Workflows (workflows-page.js)
-  const apSections = (on) => tabBar([["chat", "Agent Chat"], ["workflows", "Workflows"]], on, { attr: "apsec", cls: "sub-nav ap-sections", label: "Auto-pilot sections" });
+  // (2026-12-19, owner) the page's two sections: Agent Chat (the chats) and Workflows (workflows-page.js). (2026-12-20, owner: "in
+  // auto pilot page, the headings should also change based on the tab/section selected - agent chat/ agent workflows") the
+  // second is called Agent Workflows, and data-sections lets the top bar name the section picked
+  const apSections = (on) => tabBar([["chat", "Agent Chat"], ["workflows", "Agent Workflows"]], on, { attr: "apsec", cls: "sub-nav ap-sections", label: "Auto-pilot sections", navAttrs: "data-sections" });
   function wireSections() {
     $$("[data-apsec]").forEach((b) => b.onclick = () => { if (b.dataset.apsec === "workflows") wfGo(""); else { if (wfOn()) { history.pushState(null, "", addr("autopilot", AP.cid)); view = parseHash(); } apPage(); } });
   }

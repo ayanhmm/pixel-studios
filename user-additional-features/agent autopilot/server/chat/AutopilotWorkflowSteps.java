@@ -92,13 +92,29 @@ final class AutopilotWorkflowSteps {
         return b.toString();
     }
 
+    /** A step's step-wise prompts as a numbered list after its instruction ("" when it has none). */
+    static String promptsText(List<Object> prompts) {
+        if (prompts.isEmpty()) return "";
+        StringBuilder b = new StringBuilder("\n\nDo it in these steps, one after another, in this order (finish each before the next):\n");
+        int i = 1;
+        for (Object p : prompts) b.append(i++).append(". ").append(String.valueOf(p).strip()).append("\n");
+        return b.toString();
+    }
+
     /** Starts a step: a new chat with its brief, queued for the steps' workers (under the lock). Returns the chat's id. */
     static String start(Map<String, Object> run, WorkflowGraph g, String node) {
         Map<String, Object> n = g.nodes.get(node), states = Util.map(run.get(AutopilotKeys.NODES));
         Map<String, Object> wf = Util.map(run.get(AutopilotKeys.SNAPSHOT));
-        String instruction = Util.cut(Util.str(n, AutopilotKeys.INSTRUCTION), 6000);
+        // (2026-12-20) the step-wise prompts have room of their own: a long instruction no longer cuts every prompt off
+        String instruction = (Util.cut(Util.str(n, AutopilotKeys.INSTRUCTION).strip(), 6000) + Util.cut(promptsText(Util.list(n.get(AutopilotKeys.PROMPTS))), 4000)).strip();
+        Map<String, Object> state = Util.map(states.get(node));
+        long tries = (long) Util.num(state, AutopilotKeys.TRIES);
+        // (2026-12-20, found in a real run: each sent-back Write made a new video, and the review kept reading the first) a step
+        // that was sent back sees what its last try handed over, so it changes that same work instead of making another copy
+        Map<String, Object> before = Util.map(state.get(Keys.OUTPUT));
+        String last = tries > 1 && !before.isEmpty() ? "\n\nYour last try handed over this. Change that same work (the same video, draft or items); don't make a new copy:\n" + Util.cut(Json.write(before), 2000) : "";
         int count = Math.max(1, Util.maps(n.get(AutopilotKeys.INPUTS)).size());
-        int each = Math.max(300, Math.min(8000, (17_000 - instruction.length() - 1500) / count));   // the brief stays under a chat message's 20,000 characters
+        int each = Math.max(300, Math.min(8000, (17_000 - instruction.length() - last.length() - 1500) / count));   // the brief stays under a chat message's 20,000 characters
         StringBuilder in = new StringBuilder();
         for (Map<String, Object> i : Util.maps(n.get(AutopilotKeys.INPUTS))) {
             String from = Util.str(i, Keys.FROM), field = Util.str(i, AutopilotKeys.FIELD);
@@ -111,10 +127,9 @@ final class AutopilotWorkflowSteps {
         }
         Map<String, Object> st = Util.obj(Keys.NAME, g.name(node), AutopilotKeys.WORKFLOW, Util.str(wf, Keys.NAME), AutopilotKeys.INSTRUCTION, Util.str(n, AutopilotKeys.INSTRUCTION),
                 Keys.OUTPUT, Util.list(n.get(Keys.OUTPUT)), Keys.GUIDES, Util.list(n.get(Keys.GUIDES)), AutopilotKeys.MAX_STEPS, (long) Util.num(n, AutopilotKeys.MAX_STEPS));
-        Map<String, Object> state = Util.map(states.get(node));
-        long tries = (long) Util.num(state, AutopilotKeys.TRIES);
         String text = "Workflow “" + Util.str(wf, Keys.NAME) + "”, step “" + g.name(node) + "”" + (tries > 1 ? " (try " + tries + ": it was sent back)" : "") + ".\n\nYour task:\n" + instruction
                 + (in.length() == 0 ? "" : "\n\nInputs from earlier steps:\n" + in)
+                + last
                 + "\n\nWhen it's done, call finish_step with:\n" + schemaText(Util.maps(n.get(Keys.OUTPUT)));
         text = Util.cut(text, 19_500);
         Map<String, Object> more = new LinkedHashMap<>();

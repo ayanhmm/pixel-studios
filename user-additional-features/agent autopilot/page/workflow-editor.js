@@ -34,7 +34,7 @@
         ${wfRO() ? "" : `<button type="button" class="ghost small" id="wf-details" data-tip="Name, description and tags">Details</button>`}
         <button type="button" class="ghost small" id="wf-copy" ${WF.on ? "" : "disabled"} data-tip="Copy: a new workflow of your own with the same steps">⧉ Copy</button>
         ${w.built_in || !WF.on ? "" : `<button type="button" class="ghost small icon-only" id="wf-del" aria-label="Delete this workflow" data-tip="Delete (its runs stay in the history)">🗑</button>`}
-        <button type="button" class="small" id="wf-run" ${WF.on && !must ? "" : "disabled"} data-tip="${!WF.on ? "Turn Workflows on first (Site Settings → Auto-pilot → Workflows)" : must ? "Fix the red alerts first" : "Start a run"}">▶ Run</button></div>
+        <button type="button" class="small" id="wf-run" ${WF.on && !must ? "" : "disabled"} data-tip="${wfRunTip()}">▶ Run</button></div>
       ${w.built_in ? `<div class="wf-note muted">This workflow comes with the studio, so it can't be changed: press ⧉ Copy to make one of your own from it.</div>` : !WF.on ? `<div class="wf-note muted">Workflows are off (Site Settings → Auto-pilot → Workflows): you can look, not change or run.</div>` : ""}
       ${w.description ? `<div class="muted wf-head-desc">${esc(w.description)}</div>` : ""}
       ${tabBar([["diagram", "Diagram"], ["chats", `Chats${WF.runs.length ? ` <span class="muted">${WF.runs.length}</span>` : ""}`]], tab, { attr: "wftab", cls: "re-btabs wf-tabs", label: "Workflow" })}
@@ -104,8 +104,11 @@
     const must = WF.alerts.filter((a) => a.level === "must").length, should = WF.alerts.length - must;
     b.className = `ghost small ${must ? "wf-al-must" : should ? "wf-al-should" : ""}`;
     b.textContent = must ? `⚠ ${must} to fix` : should ? `${should} alert${should === 1 ? "" : "s"}` : "✓ No alerts";
-    const run = $("#wf-run"); if (run) { run.disabled = !WF.on || !!must; run.dataset.tip = !WF.on ? "Turn Workflows on first (Site Settings → Auto-pilot → Workflows)" : must ? "Fix the red alerts first" : "Start a run"; }
+    $$("#wf-run, #wf-run2").forEach((run) => { run.disabled = !WF.on || !!must; run.dataset.tip = wfRunTip(); });
   }
+  // (2026-12-20) the editor's two Run buttons (header, Chats tab) and a card's: off while a red alert stands
+  const wfMust = () => (WF.alerts || []).filter((a) => a.level === "must").length;
+  const wfRunTip = (must = wfMust()) => !WF.on ? "Turn Workflows on first (Site Settings → Auto-pilot → Workflows)" : must ? "Fix the red alerts first" : "Start a run";
   const wfPanelTyping = () => { const p = $("#wf-panel"), a = document.activeElement; return !!(p && a && p.contains(a) && a.matches("input, textarea, select")); };
 
   // a new node's id: n and a number not used yet
