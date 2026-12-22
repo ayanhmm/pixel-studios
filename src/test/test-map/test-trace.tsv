@@ -256,7 +256,7 @@ _startup	Player3dRoutes.java	19
 _startup	PoseRoutes.java	16
 _startup	Poses.java	33,42,45,47,54,60,92
 _startup	PostRecordServiceImpl.java	18
-_startup	Posts.java	30,57,77,79,86
+_startup	Posts.java	30,57,77,79
 _startup	Progress.java	22,153
 _startup	ProjectDao.java	11,16
 _startup	ProjectFiles.java	9
@@ -1486,7 +1486,7 @@ autopilot	AutopilotChat.java	41,55,58,60,64,69,73,105,107,121,129,139,147,150,15
 autopilot	AutopilotChatContext.java	22,25,30,31,34,36,38,40,55,58
 autopilot	AutopilotChoices.java	13,14,17,20,22,25,28,31,34,36,39,42
 autopilot	AutopilotContext.java	17,20,25,53
-autopilot	AutopilotCreateTools.java	32,35,47,63,76,90
+autopilot	AutopilotCreateTools.java	32,35,47,63,76,97,105
 autopilot	AutopilotData.java	40,48,55,59,74,78,89,90,91,98,104,105,107,113,115,120,124,127,134,139,151,157,179,210,213,237,239,240
 autopilot	AutopilotDeleteTools.java	41,42,44,47
 autopilot	AutopilotDocumentFixes.java	27,36,56,65,88,103,116,124,126,127,135,150
@@ -2212,7 +2212,6 @@ autopilot_review	Media.java	36,42,51,60,111,134,160,165,184,193
 autopilot_review	MediaDetails.java	18,19
 autopilot_review	MediaRoutes.java	33
 autopilot_review	Model.java	54,65,79,99,109,124,145,166,172,182,187,193,201,213,214,219
-autopilot_review	ModelRunner.java	144
 autopilot_review	Models.java	38,58,141,144
 autopilot_review	Movement3d.java	13
 autopilot_review	MovementMakerAddOn.java	27
@@ -3210,7 +3209,6 @@ bin_sites_and_voices	VoicePresetValidator.java	16,21,25,31
 bin_sites_and_voices	VoiceRetime.java	145
 bin_sites_and_voices	VoiceStudioAddOn.java	29,34
 bin_sites_and_voices	VoiceStudioRoutes.java	55,83
-bin_sites_and_voices	Watcher.java	153,154,162,192
 bin_sites_and_voices	WatermarkFolderServiceImpl.java	18
 bin_sites_and_voices	WatermarksAddOn.java	36
 bin_sites_and_voices	WebServer.java	24,25
@@ -3278,7 +3276,7 @@ bin_thumbnail	ImageTool.java	33,49,69,87,102,121,139
 bin_thumbnail	ImageWarnings.java	33
 bin_thumbnail	Images.java	38,43,179,198,200,205,211
 bin_thumbnail	ImportRoutes.java	21,30,36
-bin_thumbnail	Indexer.java	68,88
+bin_thumbnail	Indexer.java	88
 bin_thumbnail	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 bin_thumbnail	InstructionRoutes.java	27,35,42
 bin_thumbnail	Instructions.java	48,49
@@ -3408,6 +3406,8 @@ bin_video_card	BinServiceImpl.java	29,35,64,79
 bin_video_card	Brand.java	38,67,107,117
 bin_video_card	BuildPlan.java	105
 bin_video_card	BuildRoutes.java	19
+bin_video_card	Builder.java	116
+bin_video_card	Builds.java	42,43
 bin_video_card	CaptionLibraryRoutes.java	19
 bin_video_card	CaptionRoutes.java	21
 bin_video_card	Captions.java	47,53
@@ -3443,7 +3443,7 @@ bin_video_card	Ideas.java	70
 bin_video_card	ImageWarnings.java	33
 bin_video_card	Images.java	198,211
 bin_video_card	ImportRoutes.java	21,30,36
-bin_video_card	Indexer.java	88
+bin_video_card	Indexer.java	68,88
 bin_video_card	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 bin_video_card	InstructionRoutes.java	27,35,42
 bin_video_card	Instructions.java	48,49
@@ -3471,7 +3471,7 @@ bin_video_card	Player3dMovements.java	25,30,32,35,41,48,55,69,79,81,86,96,104,11
 bin_video_card	Player3dPoses.java	15,22,46,53,58,62
 bin_video_card	PoseRoutes.java	20
 bin_video_card	Poses.java	45,47,54,60,86,103
-bin_video_card	Posts.java	79
+bin_video_card	Posts.java	79,86
 bin_video_card	Progress.java	130,234
 bin_video_card	ProjectBodyValidator.java	31,43,87
 bin_video_card	ProjectDao.java	13
@@ -3511,7 +3511,7 @@ bin_video_card	Sites.java	42,50,61,122
 bin_video_card	SoundTriggers.java	40,42,66,77,114,118,123,124
 bin_video_card	Sources.java	37,45
 bin_video_card	Store.java	105,106,107,118,120,123,124,130,136,140,144,146,147,149
-bin_video_card	StoreChanges.java	26,32,45,57,64,65,69
+bin_video_card	StoreChanges.java	26,32,45,57,64,65,69,93
 bin_video_card	StoreFiles.java	25,35,42,43,57,68,86,100,104,121,137,162,164,170,173
 bin_video_card	StoreLoader.java	21
 bin_video_card	StoreSaves.java	18,20,23,25,34
@@ -3535,7 +3535,7 @@ bin_video_card	Variants.java	47,85,92
 bin_video_card	VideoBodyValidator.java	21
 bin_video_card	VideoBuild.java	51
 bin_video_card	VideoCardServiceImpl.java	21,58,61,94
-bin_video_card	VideoDao.java	22,31,36
+bin_video_card	VideoDao.java	22,31,36,39
 bin_video_card	VideoFiles.java	8
 bin_video_card	VideoFilesImpl.java	21
 bin_video_card	VideoServiceImpl.java	29,32,96,98
@@ -4109,7 +4109,7 @@ camera_when	Ideas.java	70
 camera_when	ImageWarnings.java	33
 camera_when	Images.java	198,211
 camera_when	ImportRoutes.java	21,30,36
-camera_when	Indexer.java	88
+camera_when	Indexer.java	68,88
 camera_when	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 camera_when	Instructions.java	48,49
 camera_when	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
@@ -4313,6 +4313,7 @@ cancel_requeued_build	MediaRoutes.java	33,54
 cancel_requeued_build	MediaStore.java	30,34,61,71,75,83,98,109
 cancel_requeued_build	Model.java	54,65,79,99,109,124,145,166,172,182,187,193,201,213,214,219
 cancel_requeued_build	ModelFiles.java	14,18
+cancel_requeued_build	ModelRunner.java	144
 cancel_requeued_build	ModelServiceImpl.java	49,69,151,157
 cancel_requeued_build	ModelValidator.java	19,35,44
 cancel_requeued_build	Models.java	38,58,141,144
@@ -4332,7 +4333,7 @@ cancel_requeued_build	PoseRoutes.java	20
 cancel_requeued_build	Poses.java	45,47,54,60,86,103
 cancel_requeued_build	Posts.java	79,86
 cancel_requeued_build	Probe.java	12,18
-cancel_requeued_build	Progress.java	26,37,46,130,153,160,192,202,211,234
+cancel_requeued_build	Progress.java	26,37,46,130,150,153,160,192,202,211,234
 cancel_requeued_build	ProjectBodyValidator.java	31,43,87
 cancel_requeued_build	ProjectDao.java	13
 cancel_requeued_build	ProjectFolders.java	16
@@ -4375,7 +4376,7 @@ cancel_requeued_build	SoundTriggers.java	40,42,66,77,114,118,123,124
 cancel_requeued_build	Sources.java	37,45
 cancel_requeued_build	Store.java	105,106,107,113,118,120,123,124,130,136,140,144,146,147,149,167,171
 cancel_requeued_build	StoreChanges.java	26,32,45,54,57,64,65,69,93
-cancel_requeued_build	StoreFiles.java	25,35,42,57,68,86,100,104,121,134,137,162,164
+cancel_requeued_build	StoreFiles.java	25,35,42,43,57,68,86,100,104,121,134,137,162,164
 cancel_requeued_build	StoreLoader.java	21
 cancel_requeued_build	StoreSaves.java	18,20,23,25,34
 cancel_requeued_build	Story.java	45,51,57,70,100,137
@@ -4427,6 +4428,8 @@ card_lengths	AutopilotData.java	40,48,179
 card_lengths	Bin.java	29,34
 card_lengths	BuildPlan.java	105
 card_lengths	BuildRoutes.java	19
+card_lengths	Builder.java	116
+card_lengths	Builds.java	42,43
 card_lengths	CaptionLibraryRoutes.java	19
 card_lengths	CardLibrary.java	49,58,63,70,73,76,100,103,111,124,151
 card_lengths	CardLibraryRoutes.java	18
@@ -4446,6 +4449,7 @@ card_lengths	Guides.java	40
 card_lengths	HttpDoor.java	34,51,114,135,139,149,162,175
 card_lengths	IdeaRoutes.java	19
 card_lengths	ImportRoutes.java	30,36
+card_lengths	Indexer.java	68,88
 card_lengths	InstructionRoutes.java	27,35
 card_lengths	Instructions.java	35,42,44,49,53,61,87
 card_lengths	Json.java	21,30,39,41,50,71,109,163,175,184,217,223,258,263
@@ -4456,7 +4460,7 @@ card_lengths	MediaRoutes.java	33
 card_lengths	OpenversePicturesAddOn.java	21
 card_lengths	OpenverseSoundsAddOn.java	20
 card_lengths	Player3dAddOn.java	40
-card_lengths	Posts.java	79
+card_lengths	Posts.java	79,86
 card_lengths	Progress.java	130
 card_lengths	ProjectRoutes.java	18
 card_lengths	RateLimit.java	38,46,50
@@ -4481,8 +4485,9 @@ card_lengths	Styles.java	36,46,54,57,74
 card_lengths	TemplateRoutes.java	23
 card_lengths	Util.java	29,36,41,45,49,58,61,68,69,74,82,87,108,221
 card_lengths	VariantRoutes.java	27
+card_lengths	VideoDao.java	39
 card_lengths	VoiceStudioAddOn.java	34
-card_lengths	Watcher.java	153,154
+card_lengths	Watcher.java	153,154,162,192
 card_lengths	WebServer.java	24,25
 carry	Accounts.java	33,35,37,49,53,59,66,79,90
 carry	Accuracy.java	35,55,84,91,101,104,110,119,128,133,189,208
@@ -4536,7 +4541,7 @@ carry	Ideas.java	70
 carry	ImageWarnings.java	33
 carry	Images.java	198,211
 carry	ImportRoutes.java	21,30,36
-carry	Indexer.java	68,88
+carry	Indexer.java	88
 carry	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 carry	Instructions.java	48,49
 carry	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
@@ -4697,7 +4702,7 @@ cast_and_aspects	ImageServiceImpl.java	40,52
 cast_and_aspects	ImageWarnings.java	29,33,56,57,61
 cast_and_aspects	Images.java	130,140,165,171,198,200,205,211
 cast_and_aspects	ImportRoutes.java	30,36
-cast_and_aspects	Indexer.java	68,88
+cast_and_aspects	Indexer.java	88
 cast_and_aspects	InstagramAddOn.java	39,46,53,68,71,84
 cast_and_aspects	InstructionRoutes.java	27,35,42
 cast_and_aspects	Instructions.java	48,49
@@ -4714,6 +4719,7 @@ cast_and_aspects	MediaDetails.java	18,19,38,46,83,94,103,115
 cast_and_aspects	MediaRoutes.java	33,54
 cast_and_aspects	MediaStore.java	30,34,61,71,75,83,98,109
 cast_and_aspects	Model.java	54,99,109,124,145,166,172,182,187,193,201,213,214,219
+cast_and_aspects	ModelRunner.java	144
 cast_and_aspects	Models.java	38,58,141,144
 cast_and_aspects	Movement3d.java	13
 cast_and_aspects	MovementMakerAddOn.java	27
@@ -4868,7 +4874,7 @@ cast_hide	ImportSceneSteps.java	25,82,87,95,100,108,126,163,185
 cast_hide	ImportServiceImpl.java	29
 cast_hide	ImportSoundSteps.java	23,91,116
 cast_hide	ImportVideoSteps.java	28,46,60,88,96,109,123,179,196,214
-cast_hide	Indexer.java	68,88
+cast_hide	Indexer.java	88
 cast_hide	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 cast_hide	Instructions.java	48,49
 cast_hide	Internal.java	22
@@ -4982,7 +4988,7 @@ cast_hide	YouTubeAddOn.java	33,40,65,75,76,79,87,90,96
 cast_hide	YouTubeSettingsValidator.java	22
 cast_hide	YouTubeSignIn.java	29,32
 cast_layers	AddOnData.java	95,107,110,118,132,136
-cast_layers	AddOns.java	44,158,189,278,338
+cast_layers	AddOns.java	44,189,278
 cast_layers	Api.java	38,46
 cast_layers	AutopilotChat.java	64
 cast_layers	AutopilotData.java	40,48,179
@@ -5006,6 +5012,7 @@ cast_layers	GenerateRoutes.java	18
 cast_layers	HttpDoor.java	34,51,114,135,139,149,162,175
 cast_layers	IdeaRoutes.java	19
 cast_layers	ImportRoutes.java	30,36
+cast_layers	Indexer.java	68,88
 cast_layers	Json.java	21,30,39,41,50,66,71,93,109,138,163,175,184,217,223,258,263
 cast_layers	Layout.java	61,64,89,211
 cast_layers	Lazy.java	27,44
@@ -5053,7 +5060,6 @@ cast_layers	Util.java	29,32,36,41,45,49,58,61,68,69,74,82,87,108,221
 cast_layers	VariantRoutes.java	27
 cast_layers	VideoDao.java	39
 cast_layers	VoiceStudioAddOn.java	34
-cast_layers	Watcher.java	153,154,162,192
 cast_layers	WebServer.java	24,25
 cast_settings	Accounts.java	33,35,37,49,53,59,66,79,90
 cast_settings	Accuracy.java	35,55,84,91,101,104,110,119,128,133,189,208
@@ -5123,7 +5129,7 @@ cast_settings	ImportIssues.java	29,33,43
 cast_settings	ImportRoutes.java	30,36
 cast_settings	ImportRun.java	60
 cast_settings	ImportServiceImpl.java	72
-cast_settings	Indexer.java	88
+cast_settings	Indexer.java	68,88
 cast_settings	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 cast_settings	InstructionRoutes.java	27,35,42
 cast_settings	InstructionServiceImpl.java	19
@@ -5411,7 +5417,7 @@ catalog_cards	Voice.java	53
 catalog_cards	VoiceRetime.java	145
 catalog_cards	VoiceStudioAddOn.java	34
 catalog_cards	WarningRoutes.java	20
-catalog_cards	Watcher.java	153,154
+catalog_cards	Watcher.java	153,154,162,192
 catalog_cards	WatermarkFolderServiceImpl.java	18
 catalog_cards	WatermarksAddOn.java	36
 catalog_cards	WebServer.java	24,25
@@ -5480,7 +5486,7 @@ cleanup	ImageTool.java	33,49,69,87,102,121,139
 cleanup	ImageWarnings.java	33
 cleanup	Images.java	43,179,186,198,200,205,211
 cleanup	ImportRoutes.java	21,30,36
-cleanup	Indexer.java	88
+cleanup	Indexer.java	68,88
 cleanup	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 cleanup	InstructionRoutes.java	27,35,42
 cleanup	Instructions.java	48,49
@@ -5856,7 +5862,7 @@ clipping	HttpDoor.java	34,51,114,135,139,149,162,175
 clipping	Ideas.java	70
 clipping	Images.java	198,211
 clipping	ImportRoutes.java	21,30,36
-clipping	Indexer.java	68,88
+clipping	Indexer.java	88
 clipping	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 clipping	Instructions.java	48,49
 clipping	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
@@ -5997,7 +6003,6 @@ commons	ImageTool.java	33,49,69,87,102,121,139
 commons	ImageWarnings.java	33
 commons	Images.java	38,43,130,140,165,171,179,198,200,205,211
 commons	ImportRoutes.java	30,36
-commons	Indexer.java	68,88
 commons	Json.java	21,30,39,41,50,66,71,93,109,138,163,175,184,217,223,258,263
 commons	Layout.java	61,64,89,211
 commons	Lazy.java	27,44
@@ -6574,7 +6579,7 @@ cover_maker	ImageTool.java	33,49,69,87,102,121,139
 cover_maker	ImageWarnings.java	33
 cover_maker	Images.java	38,43,179,198,200,205,211
 cover_maker	ImportRoutes.java	21,30,36
-cover_maker	Indexer.java	68,88
+cover_maker	Indexer.java	88
 cover_maker	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 cover_maker	InstructionRoutes.java	27,35,42
 cover_maker	Instructions.java	48,49
@@ -6605,7 +6610,7 @@ cover_maker	Player3dPoses.java	15,22,46,53,58,62
 cover_maker	Player3dRoutes.java	22
 cover_maker	PoseRoutes.java	20
 cover_maker	Poses.java	45,47,54,60,86,103
-cover_maker	Posts.java	79,86
+cover_maker	Posts.java	79
 cover_maker	Progress.java	130,234
 cover_maker	ProjectBodyValidator.java	31,43,87
 cover_maker	ProjectDao.java	13
@@ -6647,7 +6652,7 @@ cover_maker	Sites.java	42,50,61,122
 cover_maker	SoundTriggers.java	40,42,66,77,114,118,123,124
 cover_maker	Sources.java	37,45
 cover_maker	Store.java	105,106,107,118,120,123,124,130,136,140,144,146,147,149
-cover_maker	StoreChanges.java	26,32,45,57,64,65,69,93
+cover_maker	StoreChanges.java	26,32,45,57,64,65,69
 cover_maker	StoreFiles.java	25,35,42,43,57,68,86,100,104,121,137,162,164,170,173
 cover_maker	StoreLoader.java	21,78,82,98
 cover_maker	StoreSaves.java	18,20,23,25,34
@@ -7149,7 +7154,7 @@ damaged_scene	YouTubeAddOn.java	30,33,65,96
 damaged_scene	YouTubeRoutes.java	16
 damaged_scene	YouTubeSignIn.java	28,29,32
 deep_json	AddOnData.java	95
-deep_json	AddOns.java	44,189,278
+deep_json	AddOns.java	44,158,189,278,338
 deep_json	Api.java	38,46,114
 deep_json	AspectRoutes.java	20
 deep_json	AutopilotChat.java	64
@@ -7174,18 +7179,18 @@ deep_json	GenerateRoutes.java	18
 deep_json	HttpDoor.java	34,51,114,135,139,149,162,175
 deep_json	IdeaRoutes.java	19
 deep_json	ImportRoutes.java	30,36
+deep_json	Indexer.java	68,88
 deep_json	InstructionRoutes.java	27,35,42
 deep_json	Json.java	21,30,39,41,43,50,93,175,184,223,263
 deep_json	Layout.java	61,64,211
 deep_json	LottieAddOn.java	16
 deep_json	MediaRoutes.java	33
-deep_json	ModelRunner.java	144
 deep_json	MovementRoutes.java	20
 deep_json	OpenversePicturesAddOn.java	21
 deep_json	OpenverseSoundsAddOn.java	20
 deep_json	Player3dAddOn.java	40
 deep_json	PoseRoutes.java	20
-deep_json	Posts.java	79,86
+deep_json	Posts.java	79
 deep_json	Progress.java	130
 deep_json	ProjectRoutes.java	18
 deep_json	RateLimit.java	38,46,50
@@ -7201,14 +7206,15 @@ deep_json	ScoreRoutes.java	19
 deep_json	SearchRoutes.java	22
 deep_json	SiteExtraRoutes.java	22,30
 deep_json	SiteRoutes.java	20
-deep_json	StoreChanges.java	57,93
+deep_json	StoreChanges.java	57
 deep_json	StoryRoutes.java	27
 deep_json	StudioRoutes.java	49
 deep_json	TemplateRoutes.java	23
-deep_json	Util.java	29,41,45,61,108,221
+deep_json	Util.java	29,36,41,45,61,221
 deep_json	VariantRoutes.java	27
 deep_json	VideoDao.java	39
 deep_json	VoiceStudioAddOn.java	34
+deep_json	Watcher.java	153,154,162,192
 deep_json	WebServer.java	24,25
 defaults	Accounts.java	33,35,37,49,53,59,66,79,90
 defaults	Accuracy.java	55,84,91,101,104,110,119,128,133,189,208
@@ -7408,8 +7414,8 @@ delete_in_use	CatalogSearchRoutes.java	27
 delete_in_use	ClipNames.java	25
 delete_in_use	CommonsPicturesAddOn.java	20
 delete_in_use	CommonsVideosAddOn.java	23
-delete_in_use	Config.java	31,36,40,64,146,147,158,185
-delete_in_use	ConfigRegistry.java	64
+delete_in_use	Config.java	31,36,40,61,64,146,147,158,185
+delete_in_use	ConfigRegistry.java	63,64
 delete_in_use	CoverMakerAddOn.java	42
 delete_in_use	CutoutRoutes.java	21
 delete_in_use	EntryFolder.java	20
@@ -7427,7 +7433,6 @@ delete_in_use	ImageServiceImpl.java	40,52
 delete_in_use	ImageWarnings.java	33
 delete_in_use	Images.java	43,130,140,165,171,186,198,200,205,211
 delete_in_use	ImportRoutes.java	21,30,36
-delete_in_use	Indexer.java	68,88
 delete_in_use	InstagramAddOn.java	39,63,64,65
 delete_in_use	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
 delete_in_use	Layout.java	61,64,89,202,211
@@ -7441,6 +7446,7 @@ delete_in_use	MediaDetails.java	103,115
 delete_in_use	MediaRoutes.java	33,43,54
 delete_in_use	MediaStore.java	30,34,61,71,75,83,98,105,109,115,131
 delete_in_use	Model.java	54,65,79,99,109,124,166,193,213,214,219
+delete_in_use	ModelRunner.java	144
 delete_in_use	Models.java	38,141
 delete_in_use	MouthCache.java	31
 delete_in_use	OpenversePicturesAddOn.java	21
@@ -7476,6 +7482,8 @@ delete_in_use	SearchRoutes.java	22
 delete_in_use	SiteData.java	23,26,30,35,48,57,62
 delete_in_use	SiteExtraRoutes.java	22,30
 delete_in_use	SiteRoutes.java	20
+delete_in_use	SiteSettings.java	14,17
+delete_in_use	Sites.java	42,50,61
 delete_in_use	SoundTriggers.java	40,42,66,77,114,118,123
 delete_in_use	Sources.java	37,45
 delete_in_use	Store.java	105,107,118,120,123,124,130,136,140,144,146,147,149,162,166,167,171
@@ -7609,7 +7617,7 @@ delete_while_processing	MediaStore.java	30,34,61,71,75,83,98,109
 delete_while_processing	Model.java	54,99,109,124,145,166,172,182,187,193,201,213,214,219
 delete_while_processing	ModelDao.java	10
 delete_while_processing	ModelRole.java	13,49,60
-delete_while_processing	ModelRunner.java	27,31,39,44,48,60,81,128,144
+delete_while_processing	ModelRunner.java	27,31,39,44,48,60,81,128
 delete_while_processing	ModelTests.java	62
 delete_while_processing	Models.java	33,38,41,46,52,58,85,90,93,96,100,115,141,144
 delete_while_processing	Movement3d.java	13
@@ -8204,7 +8212,7 @@ disk_reads	Aspects.java	31,42,45,49,84,90,94,95,99,107
 disk_reads	AudioMix.java	63,81,94
 disk_reads	AutopilotBuildTools.java	21,22
 disk_reads	AutopilotCharacter3dTools.java	21,22
-disk_reads	AutopilotChat.java	34,64,69,73,87,129,154,180,186,225
+disk_reads	AutopilotChat.java	34,64,69,73,87,154
 disk_reads	AutopilotCreateTools.java	24,25
 disk_reads	AutopilotData.java	37,40,48,179
 disk_reads	AutopilotDeleteTools.java	18,19,37
@@ -8219,7 +8227,6 @@ disk_reads	AutopilotLocalModelTools.java	12,13
 disk_reads	AutopilotLook3dTools.java	24,25
 disk_reads	AutopilotMovementTools.java	12,13
 disk_reads	AutopilotPageJobs.java	26
-disk_reads	AutopilotPageRunner.java	49
 disk_reads	AutopilotPictureTools.java	26,27
 disk_reads	AutopilotProp3dTools.java	26,27
 disk_reads	AutopilotPublishTools.java	12,13
@@ -8449,7 +8456,7 @@ disk_reads	Transparency.java	191,192
 disk_reads	UploadServiceImpl.java	28
 disk_reads	Uploads.java	15,19
 disk_reads	UserData.java	16
-disk_reads	Util.java	24,29,32,36,41,45,49,58,61,68,69,74,82,87,108,115,119,126,136,148,156,157,158,170,175,203,215,221
+disk_reads	Util.java	24,29,32,36,41,45,49,58,61,68,69,74,82,87,108,119,126,136,148,156,157,158,170,175,203,215,221
 disk_reads	VariantRoutes.java	21,27
 disk_reads	VariantsFromCutouts.java	22
 disk_reads	VideoBodyValidator.java	21
@@ -8547,7 +8554,6 @@ editing	LottieSettings.java	13
 editing	Media.java	36,42,51,60,111,134,160,165,193
 editing	MediaDetails.java	18,19
 editing	Model.java	54,65,79,99,109,115,124,166,172,182,187,193,201,213,214,219
-editing	ModelRunner.java	144
 editing	Models.java	38,58,141,144
 editing	Movement3d.java	13
 editing	MovementMakerAddOn.java	27
@@ -8694,7 +8700,7 @@ element_carry	Ideas.java	70
 element_carry	ImageWarnings.java	33
 element_carry	Images.java	198,211
 element_carry	ImportRoutes.java	21,30,36
-element_carry	Indexer.java	88
+element_carry	Indexer.java	68,88
 element_carry	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 element_carry	Instructions.java	48,49
 element_carry	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
@@ -8790,6 +8796,7 @@ element_carry	Voice.java	53,89,97
 element_carry	VoiceRetime.java	145
 element_carry	VoiceStudioAddOn.java	34
 element_carry	WarningRoutes.java	20
+element_carry	Watcher.java	153,154,162,192
 element_carry	WatermarkFolderServiceImpl.java	18
 element_carry	WatermarksAddOn.java	36
 element_carry	WebServer.java	24,25
@@ -8871,7 +8878,7 @@ elements_components	ImportSceneSteps.java	25,82,95,100,108,126,163,185
 elements_components	ImportServiceImpl.java	25,29,72
 elements_components	ImportSoundSteps.java	23,91,116
 elements_components	ImportVideoSteps.java	28,46,60,88,96,109,123,179,196,214
-elements_components	Indexer.java	68,88
+elements_components	Indexer.java	88
 elements_components	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 elements_components	Instructions.java	48,49
 elements_components	Internal.java	22
@@ -9095,6 +9102,7 @@ equaliser	MediaStore.java	83,98,109,115,120,131
 equaliser	Model.java	54,65,79,99,109,124,145,166,172,182,187,193,201,213,214,219
 equaliser	ModelDao.java	10
 equaliser	ModelFiles.java	14
+equaliser	ModelRunner.java	144
 equaliser	Models.java	33,36,38,58,141,144
 equaliser	MouthCache.java	31
 equaliser	Movement3d.java	13
@@ -9999,7 +10007,7 @@ faces	ImportSceneSteps.java	25,82,87,95,100,108,126,163,185
 faces	ImportServiceImpl.java	29
 faces	ImportSoundSteps.java	23,91,116
 faces	ImportVideoSteps.java	28,46,60,88,96,109,123,179,196,214
-faces	Indexer.java	68,88
+faces	Indexer.java	88
 faces	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 faces	Instructions.java	48,49
 faces	Internal.java	22
@@ -10457,7 +10465,6 @@ failed_builds	Generate.java	167
 failed_builds	GenerateRoutes.java	18
 failed_builds	HttpDoor.java	34,51,114,135,139,149,162,175
 failed_builds	ImportRoutes.java	30,36
-failed_builds	Indexer.java	68,88
 failed_builds	InstagramAddOn.java	39,63,64,65
 failed_builds	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
 failed_builds	Layout.java	61,64,89,202,211
@@ -10470,7 +10477,7 @@ failed_builds	Models.java	38,141
 failed_builds	OpenversePicturesAddOn.java	21
 failed_builds	OpenverseSoundsAddOn.java	20
 failed_builds	Player3dAddOn.java	40
-failed_builds	Posts.java	79,86
+failed_builds	Posts.java	79
 failed_builds	Progress.java	130,153,174,192,202,207,234
 failed_builds	ProgressReport.java	10,12
 failed_builds	ProgressReportValidator.java	14
@@ -10612,7 +10619,6 @@ failed_youtube_schedule	Media.java	36,42,51,60,111,134,160,165,193
 failed_youtube_schedule	MediaDetails.java	18,19
 failed_youtube_schedule	MediaRoutes.java	33
 failed_youtube_schedule	Model.java	54,65,79,99,109,124,145,166,172,182,187,193,201,213,214,219
-failed_youtube_schedule	ModelRunner.java	144
 failed_youtube_schedule	Models.java	38,58,141,144
 failed_youtube_schedule	Movement3d.java	13
 failed_youtube_schedule	MovementMakerAddOn.java	27
@@ -11284,7 +11290,6 @@ film_editor_tracks	MediaDetails.java	18,19,115
 film_editor_tracks	MediaRoutes.java	33,43,54
 film_editor_tracks	MediaStore.java	30,34,61,71,75,115,131
 film_editor_tracks	Model.java	54,65,79,99,109,124,145,166,172,182,187,193,201,213,214,219
-film_editor_tracks	ModelRunner.java	144
 film_editor_tracks	Models.java	38,58,141,144
 film_editor_tracks	Movement3d.java	13
 film_editor_tracks	MovementMakerAddOn.java	27
@@ -11488,7 +11493,6 @@ film_freeze_frame	Media.java	36,42,51,60,111,134,160,165,193
 film_freeze_frame	MediaDetails.java	18,19
 film_freeze_frame	MediaRoutes.java	33
 film_freeze_frame	Model.java	54,65,79,99,109,124,145,166,172,182,187,193,201,213,214,219
-film_freeze_frame	ModelRunner.java	144
 film_freeze_frame	Models.java	38,58,141,144
 film_freeze_frame	Movement3d.java	13
 film_freeze_frame	MovementMakerAddOn.java	27
@@ -12100,7 +12104,6 @@ film_stills	Media.java	36,42,51,60,111,134,160,165,193
 film_stills	MediaDetails.java	18,19
 film_stills	MediaRoutes.java	33
 film_stills	Model.java	54,65,79,99,109,124,145,166,172,182,187,193,201,213,214,219
-film_stills	ModelRunner.java	144
 film_stills	Models.java	38,58,141,144
 film_stills	Movement3d.java	13
 film_stills	MovementMakerAddOn.java	27
@@ -12403,21 +12406,16 @@ fit_fields	Accuracy.java	35,55,84,91,101,104,110,119,128,133,189,208
 fit_fields	AddOnData.java	95
 fit_fields	AddOns.java	44,189,278
 fit_fields	Api.java	38,46
-fit_fields	AutopilotChat.java	64
-fit_fields	AutopilotData.java	40,48,179
 fit_fields	Bin.java	29,34,72
 fit_fields	Brand.java	30,32
-fit_fields	BuildPlan.java	105
 fit_fields	BuildRoutes.java	19
-fit_fields	Builder.java	116
-fit_fields	Builds.java	42,43
 fit_fields	CaptionLibraryRoutes.java	19
 fit_fields	CardRoutes.java	21
 fit_fields	CatalogDao.java	18,22,34,39,42,44,53,55
 fit_fields	CatalogSearchRoutes.java	27
 fit_fields	CommonsPicturesAddOn.java	20
 fit_fields	CommonsVideosAddOn.java	23
-fit_fields	Config.java	36,40
+fit_fields	Config.java	40
 fit_fields	CutoutRoutes.java	21
 fit_fields	EntryFolder.java	20
 fit_fields	FileTypes.java	17
@@ -12432,6 +12430,7 @@ fit_fields	ImageServiceImpl.java	40,52
 fit_fields	ImageWarnings.java	33
 fit_fields	Images.java	130,140,165,171,198,200,205,211
 fit_fields	ImportRoutes.java	30,36
+fit_fields	Indexer.java	88
 fit_fields	Json.java	21,30,39,41,50,71,93,109,138,163,175,184,217,223,258,263
 fit_fields	Layout.java	61,64,89,211
 fit_fields	Lazy.java	27,44
@@ -12445,7 +12444,6 @@ fit_fields	OpenversePicturesAddOn.java	21
 fit_fields	OpenverseSoundsAddOn.java	20
 fit_fields	PastedPictureValidator.java	9
 fit_fields	Player3dAddOn.java	40
-fit_fields	Posts.java	79,86
 fit_fields	ProjectRoutes.java	18
 fit_fields	RateLimit.java	38,46,50
 fit_fields	ReadCounter.java	16
@@ -12464,16 +12462,16 @@ fit_fields	SiteExtraRoutes.java	22,30
 fit_fields	SiteRoutes.java	20
 fit_fields	Sources.java	37,45,77
 fit_fields	Store.java	105,140,167,171
-fit_fields	StoreChanges.java	26,32,57,69,93
+fit_fields	StoreChanges.java	26,32,57,69
 fit_fields	StoreFiles.java	42,43,57,68,86,100,134,137,162,164
 fit_fields	StoryRoutes.java	27
 fit_fields	StudioRoutes.java	49
 fit_fields	Transparency.java	47,91
 fit_fields	UserData.java	16
-fit_fields	Util.java	29,32,36,41,45,49,58,61,68,69,74,82,87,108,119,221
+fit_fields	Util.java	29,32,36,41,45,49,58,61,68,69,74,82,87,119,221
 fit_fields	VariantRoutes.java	27
 fit_fields	Variants.java	47
-fit_fields	VideoDao.java	17,39
+fit_fields	VideoDao.java	17
 fit_fields	VideoFilesImpl.java	11
 fit_fields	VideoFolders.java	11
 fit_fields	Videos.java	49
@@ -12978,7 +12976,7 @@ guides	IdeaRoutes.java	19
 guides	Ideas.java	70
 guides	ImageWarnings.java	33
 guides	ImportRoutes.java	30,36
-guides	Indexer.java	88
+guides	Indexer.java	68,88
 guides	InstagramAddOn.java	39,46,53,68,71,84
 guides	InstructionRoutes.java	27,35,42
 guides	Instructions.java	42,44,48,49,53,61,87
@@ -13363,7 +13361,7 @@ import	ImportSceneSteps.java	25,82,87,95,100,108,126,163,185
 import	ImportServiceImpl.java	25,29
 import	ImportSoundSteps.java	23,91,102,107,116
 import	ImportVideoSteps.java	28,46,60,88,96,109,123,179,196,214
-import	Indexer.java	68,88
+import	Indexer.java	88
 import	InstagramAddOn.java	39,46,53,68,71,84
 import	Instructions.java	48,49
 import	Internal.java	22
@@ -13380,6 +13378,7 @@ import	MediaDetails.java	18,19,103,115
 import	MediaRoutes.java	33,54
 import	MediaStore.java	30,34,61,71,75,83,109
 import	Model.java	54,99,109,124,145,166,172,182,187,193,201,213,214,219
+import	ModelRunner.java	144
 import	Models.java	38,58,141,144
 import	Movement3d.java	13
 import	MovementMakerAddOn.java	27
@@ -13464,7 +13463,7 @@ import	Voice.java	89,97
 import	VoiceRetime.java	145
 import	VoiceStudioAddOn.java	34
 import	WarningRoutes.java	20
-import	Watcher.java	153,154
+import	Watcher.java	153,154,162,192
 import	WatermarkFolderServiceImpl.java	18
 import	WatermarksAddOn.java	36
 import	WebServer.java	24,25
@@ -13546,7 +13545,7 @@ import_cast_and_style	ImportSceneSteps.java	25,82,87,95,100,108,126,163,185
 import_cast_and_style	ImportServiceImpl.java	29,72
 import_cast_and_style	ImportSoundSteps.java	23,91,96,102,107,116
 import_cast_and_style	ImportVideoSteps.java	28,46,60,88,96,109,117,123,179,196,214
-import_cast_and_style	Indexer.java	68,88
+import_cast_and_style	Indexer.java	88
 import_cast_and_style	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 import_cast_and_style	InstructionRoutes.java	27,35
 import_cast_and_style	InstructionServiceImpl.java	19
@@ -13709,6 +13708,7 @@ import_fixes	ImportSceneSteps.java	25,82,95,108,126,163,185
 import_fixes	ImportServiceImpl.java	41
 import_fixes	ImportSoundSteps.java	23,91,116
 import_fixes	ImportVideoSteps.java	28,46,60,88,96,109,123,149,179,196,214
+import_fixes	Indexer.java	68
 import_fixes	InstagramAddOn.java	39
 import_fixes	Internal.java	22
 import_fixes	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
@@ -13723,7 +13723,7 @@ import_fixes	Models.java	38,141
 import_fixes	OpenversePicturesAddOn.java	21
 import_fixes	OpenverseSoundsAddOn.java	20
 import_fixes	Player3dAddOn.java	40
-import_fixes	Posts.java	79,86
+import_fixes	Posts.java	79
 import_fixes	Progress.java	130,234
 import_fixes	ProjectRoutes.java	18
 import_fixes	ProjectVoices.java	23,75,85
@@ -13759,7 +13759,7 @@ import_fixes	TemplateScene.java	14,29,50
 import_fixes	ThumbnailRoutes.java	21
 import_fixes	ToProjectRoutes.java	20
 import_fixes	UserData.java	16
-import_fixes	Util.java	29,32,36,41,45,49,58,61,68,69,74,82,87,108,119,221
+import_fixes	Util.java	29,32,36,41,45,49,58,61,68,69,74,82,87,119,221
 import_fixes	VideoBodyValidator.java	21,34
 import_fixes	VideoBuild.java	51
 import_fixes	VideoDao.java	22,31,36,39
@@ -13770,7 +13770,7 @@ import_fixes	Voice.java	89,97
 import_fixes	VoiceRetime.java	145
 import_fixes	VoiceStudioAddOn.java	34
 import_fixes	WarningRoutes.java	20
-import_fixes	Watcher.java	153,154
+import_fixes	Watcher.java	153,154,162,192
 import_fixes	WebServer.java	24,25
 import_fixes	YouTube.java	162,185
 import_fixes	YouTubeAddOn.java	33,40,65
@@ -13995,6 +13995,7 @@ import_hindi_names	ImportRun.java	60,68,108,114,123,124,140,151
 import_hindi_names	ImportSceneSteps.java	25
 import_hindi_names	ImportServiceImpl.java	29
 import_hindi_names	ImportVideoSteps.java	28,46,60,88,96,109,123,179,196,214
+import_hindi_names	Indexer.java	68,88
 import_hindi_names	InstagramAddOn.java	39,63,64,65
 import_hindi_names	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
 import_hindi_names	Layout.java	61,64,89,202,211
@@ -14129,7 +14130,7 @@ import_many_video_cards	ImportRun.java	60,68,94,108,114,123,124,140,151
 import_many_video_cards	ImportSceneSteps.java	25
 import_many_video_cards	ImportServiceImpl.java	29
 import_many_video_cards	ImportVideoSteps.java	28,46,60,88,96,109,123,149,179,196,214
-import_many_video_cards	Indexer.java	68,88
+import_many_video_cards	Indexer.java	88
 import_many_video_cards	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 import_many_video_cards	Instructions.java	48,49
 import_many_video_cards	Internal.java	22
@@ -14299,7 +14300,7 @@ import_own_settings	ImportSceneSteps.java	25,82,87,95,100,108,126,163,185
 import_own_settings	ImportServiceImpl.java	29
 import_own_settings	ImportSoundSteps.java	23,91,116
 import_own_settings	ImportVideoSteps.java	28,46,60,88,96,109,123,179,196,214
-import_own_settings	Indexer.java	68,88
+import_own_settings	Indexer.java	88
 import_own_settings	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 import_own_settings	Instructions.java	48,49
 import_own_settings	Internal.java	22
@@ -14369,7 +14370,7 @@ import_own_settings	SoundTriggers.java	40,42,66,77,114,118,123,124
 import_own_settings	Sources.java	37,45
 import_own_settings	Store.java	105,106,107,118,120,123,124,130,136,140,144,146,147,149,167,171
 import_own_settings	StoreChanges.java	26,32,45,57,64,65,69,93
-import_own_settings	StoreFiles.java	25,35,42,43,57,68,86,100,104,121,134,137,162,164
+import_own_settings	StoreFiles.java	25,35,42,57,68,86,100,104,121,134,137,162,164
 import_own_settings	StoreLoader.java	21
 import_own_settings	StoreSaves.java	18,20,23,25,34
 import_own_settings	Story.java	45,51,57,70,100,137
@@ -14505,6 +14506,7 @@ import_rules	MediaDetails.java	18,19,115
 import_rules	MediaRoutes.java	33,54
 import_rules	MediaStore.java	30,34,61,71,75
 import_rules	Model.java	54,65,79,99,109,124,145,166,172,182,187,193,201,213,214,219
+import_rules	ModelRunner.java	144
 import_rules	Models.java	38,58,141,144
 import_rules	Movement3d.java	13
 import_rules	MovementMakerAddOn.java	27
@@ -14684,6 +14686,7 @@ inbox	Media.java	184
 inbox	MediaDetails.java	18,19
 inbox	MediaRoutes.java	33
 inbox	Model.java	54,99,109,124,166,172,182,187,193,201,213,214,219,273
+inbox	ModelRunner.java	144
 inbox	Models.java	38,58,141,144
 inbox	Movement3d.java	13
 inbox	MovementMakerAddOn.java	27
@@ -15018,7 +15021,6 @@ instructions	LottieSettings.java	13
 instructions	MediaDetails.java	18,19
 instructions	MediaRoutes.java	33
 instructions	Model.java	54,65,79,99,109,124,145,166,172,182,187,193,201,213,214,219
-instructions	ModelRunner.java	144
 instructions	Models.java	38,58,141,144
 instructions	Movement3d.java	13
 instructions	MovementMakerAddOn.java	27
@@ -15109,15 +15111,24 @@ intro_reduced_motion	AutopilotData.java	40,48,179
 intro_reduced_motion	BuildPlan.java	105
 intro_reduced_motion	Builder.java	116
 intro_reduced_motion	Builds.java	42,43
-intro_reduced_motion	Config.java	36,38,40
+intro_reduced_motion	Config.java	36,38,40,61
+intro_reduced_motion	ConfigRegistry.java	63
 intro_reduced_motion	FileServing.java	35,101
 intro_reduced_motion	FileTypes.java	17
 intro_reduced_motion	HttpDoor.java	34,114,135,139,145,175
+intro_reduced_motion	Indexer.java	68,88
 intro_reduced_motion	Layout.java	61,64
+intro_reduced_motion	LocalModels.java	212
+intro_reduced_motion	LocalModelsAddOn.java	66
+intro_reduced_motion	ModelRunner.java	144
+intro_reduced_motion	Models.java	38,141
 intro_reduced_motion	Posts.java	79,86
 intro_reduced_motion	Progress.java	130
+intro_reduced_motion	SiteData.java	57
+intro_reduced_motion	SiteSettings.java	14,17
+intro_reduced_motion	Sites.java	42,50,61
 intro_reduced_motion	StoreChanges.java	93
-intro_reduced_motion	Util.java	29,36,41,45,108,221
+intro_reduced_motion	Util.java	29,32,36,41,45,61,108,221
 intro_reduced_motion	VideoDao.java	39
 intro_reduced_motion	Watcher.java	153,154,162,192
 intro_reduced_motion	WebServer.java	24
@@ -15280,7 +15291,7 @@ layout	HttpDoor.java	34,51,114,135,139,149,162,175
 layout	Ideas.java	70
 layout	Images.java	198,211
 layout	ImportRoutes.java	30,36
-layout	Indexer.java	88
+layout	Indexer.java	68,88
 layout	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 layout	Instructions.java	48,49
 layout	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
@@ -15362,7 +15373,6 @@ layout	VideoFilesImpl.java	21
 layout	Videos.java	61,140,158
 layout	Voice.java	53
 layout	VoiceStudioAddOn.java	34
-layout	Watcher.java	153,154,162,192
 layout	WatermarkFolderServiceImpl.java	18
 layout	WatermarksAddOn.java	36
 layout	WebServer.java	24,25
@@ -15371,11 +15381,14 @@ layout	YouTubeAddOn.java	33,40,65,75,76,79,87,90,96
 layout	YouTubeSettingsValidator.java	22
 layout	YouTubeSignIn.java	29,32
 layout_guard	AddOns.java	158,278,338
-layout_guard	AutopilotChat.java	64
+layout_guard	AutopilotChat.java	64,129,154,180,186,225
 layout_guard	AutopilotData.java	40,48,179
+layout_guard	AutopilotPageJobs.java	26
+layout_guard	AutopilotPageRunner.java	49
 layout_guard	BuildPlan.java	105
 layout_guard	Builder.java	116
 layout_guard	Builds.java	42,43
+layout_guard	ChatDao.java	15,27
 layout_guard	Config.java	36,40
 layout_guard	Indexer.java	68,88
 layout_guard	Json.java	21,39,41,50,66,71,93,109,138
@@ -15383,7 +15396,7 @@ layout_guard	Layout.java	61,64
 layout_guard	Posts.java	79,86
 layout_guard	Progress.java	130
 layout_guard	StoreChanges.java	93
-layout_guard	Util.java	29,36,41,45,108,221
+layout_guard	Util.java	29,36,41,45,49,58,61,108,115,221
 layout_guard	VideoDao.java	39
 layout_guard	Watcher.java	153,154,162,192
 library_tags	AddOnData.java	95
@@ -16414,7 +16427,7 @@ media	Voice.java	53,89,97
 media	VoiceRetime.java	145
 media	VoiceStudioAddOn.java	34
 media	WarningRoutes.java	20
-media	Watcher.java	153,154,162,192
+media	Watcher.java	47,153,154,162,192
 media	WatermarkFolderServiceImpl.java	18
 media	WatermarksAddOn.java	36
 media	WebServer.java	24,25
@@ -16606,7 +16619,7 @@ media_details	VideoFilesImpl.java	21
 media_details	Videos.java	48,49,52,61,68,76,88,115,123
 media_details	VoiceRetime.java	145
 media_details	VoiceStudioAddOn.java	34
-media_details	Watcher.java	47,153,154,162,192,280,282,283
+media_details	Watcher.java	153,154,162,192
 media_details	WatermarkFolderServiceImpl.java	18
 media_details	WatermarksAddOn.java	36
 media_details	WebServer.java	24,25
@@ -16670,7 +16683,7 @@ member_delete	IdeaRoutes.java	19
 member_delete	Ideas.java	70
 member_delete	Images.java	198,211
 member_delete	ImportRoutes.java	21,30,36
-member_delete	Indexer.java	88
+member_delete	Indexer.java	68,88
 member_delete	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 member_delete	Instructions.java	48,49
 member_delete	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
@@ -16779,7 +16792,6 @@ member_delete	VoiceMore.java	45,67,156
 member_delete	VoiceRetime.java	145
 member_delete	VoiceStudioAddOn.java	34
 member_delete	WarningRoutes.java	20
-member_delete	Watcher.java	153,154,162,192
 member_delete	WatermarkFolderServiceImpl.java	18
 member_delete	WatermarksAddOn.java	36
 member_delete	WebServer.java	24,25
@@ -16798,8 +16810,6 @@ migration	Api.java	38,46
 migration	ApiState.java	52,61,62,68,72,80,105,106
 migration	Aspects.java	90,94,95,99,107
 migration	AudioMix.java	81
-migration	AutopilotChat.java	64
-migration	AutopilotData.java	40,48,179
 migration	Brand.java	38,107,117
 migration	BuildPlan.java	105
 migration	BuildRoutes.java	19
@@ -16922,7 +16932,8 @@ model_queue_threads	CatalogVideoRoutes.java	27
 model_queue_threads	Characters3dAddOn.java	92
 model_queue_threads	CommonsPicturesAddOn.java	20
 model_queue_threads	CommonsVideosAddOn.java	23
-model_queue_threads	Config.java	31,36,40,43,125,146,147
+model_queue_threads	Config.java	31,36,40,43,61,125,146,147
+model_queue_threads	ConfigRegistry.java	63
 model_queue_threads	CoverMakerAddOn.java	39
 model_queue_threads	CoverTemplateRoutes.java	16
 model_queue_threads	CutoutRoutes.java	21
@@ -16963,7 +16974,7 @@ model_queue_threads	MediaRoutes.java	33,54
 model_queue_threads	MediaStore.java	30,34,61,71,75,83,98,109
 model_queue_threads	ModelDao.java	10
 model_queue_threads	ModelRole.java	13,49,60
-model_queue_threads	ModelRunner.java	27,31,39,44,48,60,81,128
+model_queue_threads	ModelRunner.java	27,31,39,44,48,60,81,128,144
 model_queue_threads	ModelTests.java	62
 model_queue_threads	Models.java	33,38,41,46,52,85,90,93,96,100,115,141
 model_queue_threads	MovementRoutes.java	20
@@ -16996,6 +17007,8 @@ model_queue_threads	SearchRoutes.java	22
 model_queue_threads	SiteData.java	57,62
 model_queue_threads	SiteExtraRoutes.java	22,30
 model_queue_threads	SiteRoutes.java	20
+model_queue_threads	SiteSettings.java	14,17
+model_queue_threads	Sites.java	42,50,61
 model_queue_threads	Sources.java	37,45
 model_queue_threads	Store.java	105,140,159,161,167,171
 model_queue_threads	StoreChanges.java	26,32,57,69,93
@@ -17088,7 +17101,7 @@ morphs	ImportSceneSteps.java	25,82,108,126,163,185
 morphs	ImportServiceImpl.java	25,29
 morphs	ImportSoundSteps.java	23,91,102,107,116
 morphs	ImportVideoSteps.java	28,46,60,88,96,109,123,179,196,214
-morphs	Indexer.java	68,88
+morphs	Indexer.java	88
 morphs	InstagramAddOn.java	39,46,53,68,71,84
 morphs	Instructions.java	48,49
 morphs	Json.java	21,30,39,41,50,66,71,93,109,138,163,175,184,217,223,258,263
@@ -17154,7 +17167,7 @@ morphs	SoundTriggers.java	40,42,66,77,114,118,123
 morphs	Sources.java	37,45
 morphs	Store.java	105,106,123,124,130,136,140,147,149,167,171
 morphs	StoreChanges.java	26,32,45,57,64,65,69,93
-morphs	StoreFiles.java	25,35,42,57,68,86,100,104,121,134,137,162,164
+morphs	StoreFiles.java	25,35,42,43,57,68,86,100,104,121,134,137,162,164
 morphs	StoreLoader.java	21
 morphs	StoreSaves.java	20,23,25,34
 morphs	Story.java	36,37,38,39,45,51,57,70,100,129,137
@@ -17462,7 +17475,7 @@ move_sfx_elements	ImageServiceImpl.java	40,52
 move_sfx_elements	ImageWarnings.java	29,33,56,61
 move_sfx_elements	Images.java	130,140,165,171,198,200,205,211
 move_sfx_elements	ImportRoutes.java	21,30,36
-move_sfx_elements	Indexer.java	68,88
+move_sfx_elements	Indexer.java	88
 move_sfx_elements	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 move_sfx_elements	Instructions.java	48,49
 move_sfx_elements	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
@@ -17677,7 +17690,6 @@ movement_maker	MediaRoutes.java	24,33
 movement_maker	MediaStore.java	30,34,144
 movement_maker	Model.java	54,99,109,124,145,166,172,182,187,193,201,213,214,219
 movement_maker	ModelRole.java	13,15,41
-movement_maker	ModelRunner.java	144
 movement_maker	ModelServiceImpl.java	31,34
 movement_maker	Models.java	38,58,141,144
 movement_maker	Movement3d.java	13
@@ -18336,7 +18348,7 @@ moving_faces	SearchRoutes.java	22
 moving_faces	SiteExtraRoutes.java	22,30
 moving_faces	SiteRoutes.java	20
 moving_faces	Store.java	105,140
-moving_faces	StoreChanges.java	26,32,57,69,93
+moving_faces	StoreChanges.java	26,32,57,69
 moving_faces	StoreFiles.java	57,68,86,100,137,162,164
 moving_faces	StoryRoutes.java	27
 moving_faces	StudioRoutes.java	49
@@ -18455,6 +18467,7 @@ music_beds	MediaStore.java	83,98,109,115,120,131
 music_beds	Model.java	54,99,109,124,145,166,172,182,187,193,201,213,214,219
 music_beds	ModelDao.java	10
 music_beds	ModelFiles.java	14
+music_beds	ModelRunner.java	144
 music_beds	Models.java	33,36,38,58,141,144
 music_beds	Mood.java	7
 music_beds	Moods.java	13,31
@@ -18620,7 +18633,7 @@ named_voices	LottieSettings.java	13
 named_voices	MediaDetails.java	18,19
 named_voices	MediaRoutes.java	33
 named_voices	Model.java	54,65,79,99,109,124,145,166,172,182,187,193,201,213,214,219
-named_voices	ModelRunner.java	27,144
+named_voices	ModelRunner.java	27
 named_voices	Models.java	38,41,46,52,58,141,144
 named_voices	Movement3d.java	13
 named_voices	MovementMakerAddOn.java	27
@@ -18766,6 +18779,7 @@ no_outside_markup	ImageServiceImpl.java	52
 no_outside_markup	ImageWarnings.java	33
 no_outside_markup	Images.java	140,198,200,205,211
 no_outside_markup	ImportRoutes.java	30,36
+no_outside_markup	Indexer.java	68,88
 no_outside_markup	InstructionRoutes.java	27,35,42
 no_outside_markup	Json.java	21,30,39,41,50,66,71,93,109,138,163,175,184,217,223,258,263
 no_outside_markup	Layout.java	61,64,89,211
@@ -18819,7 +18833,7 @@ no_outside_markup	SiteExtraRoutes.java	22,30
 no_outside_markup	SiteRoutes.java	20
 no_outside_markup	Sources.java	37,45
 no_outside_markup	Store.java	105,140,167,171
-no_outside_markup	StoreChanges.java	26,32,57,69,93
+no_outside_markup	StoreChanges.java	26,32,57,69
 no_outside_markup	StoreFiles.java	42,43,57,68,86,100,134,137,162,164
 no_outside_markup	StoryRoutes.java	27
 no_outside_markup	StudioRoutes.java	49
@@ -18890,7 +18904,7 @@ off_screen	Ideas.java	70
 off_screen	ImageWarnings.java	33
 off_screen	Images.java	198,211
 off_screen	ImportRoutes.java	21,30,36
-off_screen	Indexer.java	88
+off_screen	Indexer.java	68,88
 off_screen	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 off_screen	Instructions.java	48,49
 off_screen	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
@@ -18954,7 +18968,7 @@ off_screen	SoundTriggers.java	40,42,66,77,114,118,123
 off_screen	Sources.java	37,45
 off_screen	Store.java	105,106,107,118,120,123,124,130,136,140,144,146,147,149
 off_screen	StoreChanges.java	26,32,45,57,64,65,69,93
-off_screen	StoreFiles.java	25,35,42,43,57,68,86,100,104,121,137,162,164
+off_screen	StoreFiles.java	25,35,42,57,68,86,100,104,121,137,162,164
 off_screen	StoreLoader.java	21
 off_screen	StoreSaves.java	18,20,23,25,34
 off_screen	Story.java	45,51,57,70,100,137
@@ -19059,7 +19073,7 @@ one_file	Ideas.java	70
 one_file	ImageWarnings.java	33
 one_file	Images.java	198,211
 one_file	ImportRoutes.java	21,30,36
-one_file	Indexer.java	88
+one_file	Indexer.java	68,88
 one_file	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 one_file	InstructionRoutes.java	27,35,42
 one_file	Instructions.java	48,49
@@ -19160,7 +19174,6 @@ one_file	Voice.java	53
 one_file	VoiceRetime.java	145
 one_file	VoiceStudioAddOn.java	34
 one_file	WarningRoutes.java	20
-one_file	Watcher.java	153,154,162,192
 one_file	WatermarkFolderServiceImpl.java	18
 one_file	WatermarksAddOn.java	36
 one_file	WebServer.java	24,25
@@ -19224,7 +19237,7 @@ openverse	ImageTool.java	33,49,69,87,102,121,139
 openverse	ImageWarnings.java	33
 openverse	Images.java	38,43,179,198,200,205,208,211
 openverse	ImportRoutes.java	30,36
-openverse	Indexer.java	88
+openverse	Indexer.java	68,88
 openverse	InstagramAddOn.java	39,46,53,68,71,84
 openverse	Instructions.java	48,49
 openverse	Json.java	21,30,39,41,50,66,71,93,109,138,163,175,184,217,223,258,263
@@ -19244,6 +19257,7 @@ openverse	MediaStore.java	30,34,61,71,75,83,109,115,131
 openverse	Model.java	54,99,109,124,145,166,172,182,187,193,201,213,214,219
 openverse	ModelDao.java	10
 openverse	ModelFiles.java	14
+openverse	ModelRunner.java	144
 openverse	Models.java	33,36,38,58,141,144
 openverse	MouthCache.java	31
 openverse	Movement3d.java	13
@@ -19356,7 +19370,8 @@ ornaments	CatalogVideoRoutes.java	27
 ornaments	Characters3dAddOn.java	92,167,179
 ornaments	CommonsPicturesAddOn.java	20
 ornaments	CommonsVideosAddOn.java	23
-ornaments	Config.java	31,36,40
+ornaments	Config.java	31,36,40,61
+ornaments	ConfigRegistry.java	63
 ornaments	CutoutRoutes.java	21
 ornaments	EntryFolder.java	20
 ornaments	FileTypes.java	17
@@ -19369,20 +19384,23 @@ ornaments	ImageServiceImpl.java	52
 ornaments	ImageWarnings.java	33
 ornaments	Images.java	198,200,205,211
 ornaments	ImportRoutes.java	30,36
-ornaments	Indexer.java	68,88
 ornaments	InstructionRoutes.java	27,35,42
 ornaments	Json.java	21,30,39,41,50,71,93,109,138,163,175,184,217,223,258,263
 ornaments	Layout.java	61,64,89,211
 ornaments	Lazy.java	27,44
 ornaments	Library.java	35,38,39,53,67
 ornaments	LibraryRigs.java	22
+ornaments	LocalModels.java	212
+ornaments	LocalModelsAddOn.java	66
 ornaments	LottieAddOn.java	16
 ornaments	MediaDetails.java	103
 ornaments	MediaRoutes.java	33,54
 ornaments	MediaStore.java	30,34,61,71,75,83,98,109
 ornaments	ModelFiles.java	14,18
+ornaments	ModelRunner.java	144
 ornaments	ModelServiceImpl.java	49,69
 ornaments	ModelValidator.java	19,35,44
+ornaments	Models.java	38,141
 ornaments	MovementRoutes.java	20
 ornaments	NetworkRoutes.java	12
 ornaments	OpenversePicturesAddOn.java	21
@@ -19407,9 +19425,11 @@ ornaments	SavedAnimations.java	25
 ornaments	SceneRoutes.java	18
 ornaments	ScoreRoutes.java	19
 ornaments	SearchRoutes.java	22
-ornaments	SiteData.java	62
+ornaments	SiteData.java	57,62
 ornaments	SiteExtraRoutes.java	22,30
 ornaments	SiteRoutes.java	20
+ornaments	SiteSettings.java	14,17
+ornaments	Sites.java	42,50,61
 ornaments	Sources.java	37,45
 ornaments	Store.java	105,140,167,171
 ornaments	StoreChanges.java	26,32,57,69,93
@@ -19494,7 +19514,6 @@ outline	LottieSettings.java	13
 outline	Media.java	184
 outline	MediaDetails.java	18,19
 outline	Model.java	54,65,79,99,109,124,166,172,182,187,193,201,213,214,219,273
-outline	ModelRunner.java	144
 outline	Models.java	38,58,141,144
 outline	Movement3d.java	13
 outline	MovementMakerAddOn.java	27
@@ -19851,7 +19870,7 @@ own_only	ImportSceneSteps.java	25,82,87,95,100,108,126,163,185
 own_only	ImportServiceImpl.java	29
 own_only	ImportSoundSteps.java	23,91,102,107,116
 own_only	ImportVideoSteps.java	28,46,60,88,96,109,123,179,196,214
-own_only	Indexer.java	68,88
+own_only	Indexer.java	88
 own_only	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 own_only	Instructions.java	48,49
 own_only	Internal.java	22
@@ -20105,7 +20124,6 @@ page_checks	MediaStore.java	30,34,71,75
 page_checks	Model.java	54,99,109,124,145,166,172,182,187,193,201,213,214,219,273
 page_checks	ModelDao.java	10
 page_checks	ModelFiles.java	14,18
-page_checks	ModelRunner.java	144
 page_checks	ModelServiceImpl.java	49
 page_checks	ModelValidator.java	19
 page_checks	Models.java	33,36,38,58,141,144
@@ -20259,7 +20277,7 @@ pictures	Ideas.java	70
 pictures	ImageTool.java	29,33,49,69,87,102,121,139,143
 pictures	Images.java	38,43,179,191,198,200,205,208,211
 pictures	ImportRoutes.java	30,36
-pictures	Indexer.java	68,88
+pictures	Indexer.java	88
 pictures	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 pictures	Instructions.java	48,49
 pictures	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
@@ -20413,7 +20431,7 @@ poses	ImageServiceImpl.java	40,52
 poses	ImageWarnings.java	33,56
 poses	Images.java	130,140,165,171,198,200,205,211
 poses	ImportRoutes.java	30,36
-poses	Indexer.java	68,88
+poses	Indexer.java	88
 poses	InstagramAddOn.java	39,46,53,68,71,84
 poses	InstructionRoutes.java	27,35,42
 poses	Instructions.java	48,49
@@ -20430,7 +20448,6 @@ poses	MediaDetails.java	18,19,38,46,83,94,103,115
 poses	MediaRoutes.java	33,54
 poses	MediaStore.java	30,34,61,71,75,83,98,109
 poses	Model.java	54,99,109,124,145,166,172,182,187,193,201,213,214,219
-poses	ModelRunner.java	144
 poses	Models.java	38,58,141,144
 poses	Movement3d.java	13
 poses	MovementMakerAddOn.java	27
@@ -20587,7 +20604,7 @@ project_import	ImportSceneSteps.java	25,82,95,108,126,163,185
 project_import	ImportServiceImpl.java	72
 project_import	ImportSoundSteps.java	23,91,102,107,116
 project_import	ImportVideoSteps.java	28,46,60,88,96,109,123,179,196,214
-project_import	Indexer.java	88
+project_import	Indexer.java	68,88
 project_import	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 project_import	Instructions.java	48,49
 project_import	Internal.java	22
@@ -20604,7 +20621,6 @@ project_import	MediaDetails.java	18,19,103,115
 project_import	MediaRoutes.java	33,54
 project_import	MediaStore.java	30,34,61,71,75,83,109
 project_import	Model.java	54,65,79,99,109,124,145,166,172,182,187,193,201,213,214,219
-project_import	ModelRunner.java	144
 project_import	Models.java	38,58,141,144
 project_import	Movement3d.java	13
 project_import	MovementMakerAddOn.java	27
@@ -20695,7 +20711,6 @@ project_import	Voice.java	53,89,97
 project_import	VoiceRetime.java	145
 project_import	VoiceStudioAddOn.java	34
 project_import	WarningRoutes.java	20
-project_import	Watcher.java	153,154,162,192
 project_import	WatermarkFolderServiceImpl.java	18
 project_import	WatermarksAddOn.java	36
 project_import	WebServer.java	24,25
@@ -20728,7 +20743,7 @@ projects	CardLibrary.java	63,100
 projects	Cards.java	80,81,96,106
 projects	CatalogDao.java	39,53
 projects	CatalogSearchRoutes.java	27
-projects	Channel.java	42
+projects	Channel.java	15,42
 projects	ClipNames.java	25
 projects	CommonsPicturesAddOn.java	20,43,46
 projects	CommonsSettings.java	13,16
@@ -20749,7 +20764,9 @@ projects	Ideas.java	70
 projects	Images.java	198,211
 projects	ImportRoutes.java	21,30,36
 projects	Indexer.java	88
-projects	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
+projects	Instagram.java	27,30,40,54,63,78,84
+projects	InstagramAddOn.java	39,46,53,63,64,65,68,71,84,107
+projects	InstagramSettings.java	10,13,18
 projects	Instructions.java	48,49
 projects	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
 projects	Layout.java	61,64,89,202,211
@@ -20765,6 +20782,7 @@ projects	Models.java	38,58,141,144
 projects	Movement3d.java	13
 projects	MovementMakerAddOn.java	27
 projects	Movements.java	38,48,97,119,138,150,194,203,231
+projects	Net.java	80,223,241,242,246
 projects	OpenversePicturesAddOn.java	21,37,40
 projects	OpenverseSettings.java	13
 projects	OpenverseSoundsAddOn.java	15,20
@@ -20773,7 +20791,7 @@ projects	Player3dMovements.java	25,30,32,35,41,48,55,69,79,81,86,96,104,116,117,
 projects	Player3dPoses.java	15,22,46,53,58,62
 projects	Poses.java	45,47,54,60,86,103
 projects	Posts.java	79,86
-projects	Progress.java	130,234
+projects	Progress.java	234
 projects	ProjectBodyValidator.java	31,43,87
 projects	ProjectDao.java	13
 projects	ProjectFolders.java	16
@@ -20784,7 +20802,7 @@ projects	ProjectValidator.java	18,24,33,41
 projects	ProjectVoices.java	23
 projects	Ranges.java	8
 projects	RateLimit.java	38,46,50
-projects	ReadCounter.java	13,16
+projects	ReadCounter.java	11,13,16
 projects	ReadCounts.java	19,22
 projects	Records.java	20,31,34,51
 projects	ReelRoutes.java	23
@@ -20801,6 +20819,7 @@ projects	ScriptInboxDao.java	33,37
 projects	ScriptInboxServiceImpl.java	36
 projects	SearchRoutes.java	22
 projects	SemanticSearchAddOn.java	32
+projects	SignInHealthServiceImpl.java	45
 projects	SiteData.java	23,26,30,35,48,57
 projects	SiteExtraRoutes.java	22,30
 projects	SiteRoutes.java	20
@@ -20836,7 +20855,6 @@ projects	Videos.java	61,140,158
 projects	Voice.java	53
 projects	VoiceStudioAddOn.java	34
 projects	WarningRoutes.java	20
-projects	Watcher.java	153,154,162,192
 projects	WatermarkFolderServiceImpl.java	18
 projects	WatermarksAddOn.java	36
 projects	WebServer.java	24,25
@@ -22211,7 +22229,7 @@ refused_video_edit	Ideas.java	70
 refused_video_edit	ImageWarnings.java	33
 refused_video_edit	Images.java	198,211
 refused_video_edit	ImportRoutes.java	21,30,36
-refused_video_edit	Indexer.java	68,88
+refused_video_edit	Indexer.java	88
 refused_video_edit	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 refused_video_edit	Instructions.java	48,49
 refused_video_edit	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
@@ -22224,6 +22242,7 @@ refused_video_edit	LottieAddOn.java	16,29,32
 refused_video_edit	LottieSettings.java	13
 refused_video_edit	MediaDetails.java	18,19
 refused_video_edit	Model.java	54,65,79,99,109,124,145,166,172,182,187,193,201,213,214,219
+refused_video_edit	ModelRunner.java	144
 refused_video_edit	Models.java	38,58,141,144
 refused_video_edit	Movement3d.java	13
 refused_video_edit	MovementMakerAddOn.java	27
@@ -22235,7 +22254,7 @@ refused_video_edit	Player3dAddOn.java	40,45,46,48
 refused_video_edit	Player3dMovements.java	25,30,32,35,41,48,55,69,79,81,86,96,104,116,117,118,122,124,125,126,127,130,131,133,136,137,138,139,140,141,147,200
 refused_video_edit	Player3dPoses.java	15,22,46,53,58,62
 refused_video_edit	Poses.java	45,47,54,60,86,103
-refused_video_edit	Posts.java	79,86
+refused_video_edit	Posts.java	79
 refused_video_edit	Progress.java	130,234
 refused_video_edit	ProjectBodyValidator.java	31,43,87
 refused_video_edit	ProjectDao.java	13
@@ -22274,7 +22293,7 @@ refused_video_edit	Sites.java	42,50,61,122
 refused_video_edit	SoundTriggers.java	40,42,66,77,114,118,123,124
 refused_video_edit	Sources.java	37,45
 refused_video_edit	Store.java	105,106,107,118,120,123,124,130,136,140,144,146,147,149
-refused_video_edit	StoreChanges.java	26,32,45,57,64,65,69,93
+refused_video_edit	StoreChanges.java	26,32,45,57,64,65,69
 refused_video_edit	StoreFiles.java	25,35,57,68,86,100,104,121,137,162,164
 refused_video_edit	StoreLoader.java	21
 refused_video_edit	StoreSaves.java	18,20,23,25,34
@@ -22303,7 +22322,7 @@ refused_video_edit	Voice.java	53
 refused_video_edit	VoiceRetime.java	145
 refused_video_edit	VoiceStudioAddOn.java	34
 refused_video_edit	WarningRoutes.java	20
-refused_video_edit	Watcher.java	153,154,162,192
+refused_video_edit	Watcher.java	153,154,192
 refused_video_edit	WatermarkFolderServiceImpl.java	18
 refused_video_edit	WatermarksAddOn.java	36
 refused_video_edit	WebServer.java	24,25
@@ -23270,7 +23289,7 @@ saving	YouTubeAddOn.java	33,40,60,65,87,90,96
 saving	YouTubeSignIn.java	29,32
 scene_elements	Accuracy.java	35,55,84,91,101,104,110,119,128,133,189,208
 scene_elements	AddOnData.java	65,95
-scene_elements	AddOns.java	44,48,158,189,278,334,338
+scene_elements	AddOns.java	44,48,189,278,334
 scene_elements	Api.java	38,46
 scene_elements	Bin.java	29,34,72
 scene_elements	Brand.java	30,32
@@ -23297,7 +23316,6 @@ scene_elements	ImageServiceImpl.java	40,52
 scene_elements	ImageWarnings.java	33,56
 scene_elements	Images.java	130,140,165,171,198,200,205,211
 scene_elements	ImportRoutes.java	30,36
-scene_elements	Indexer.java	68,88
 scene_elements	InstructionRoutes.java	27,35,42
 scene_elements	Json.java	21,30,39,41,50,66,71,93,109,138,163,175,184,217,223,258,263
 scene_elements	Layout.java	61,64,89,211
@@ -23345,7 +23363,7 @@ scene_elements	StudioRoutes.java	49
 scene_elements	TemplateRoutes.java	23
 scene_elements	Transparency.java	47,91
 scene_elements	UserData.java	16
-scene_elements	Util.java	29,32,36,41,45,49,58,61,68,69,74,82,87,119,221
+scene_elements	Util.java	29,32,36,41,45,49,58,61,68,69,74,82,87,119
 scene_elements	VariantRoutes.java	27
 scene_elements	Variants.java	47
 scene_elements	VideoDao.java	17
@@ -23353,7 +23371,6 @@ scene_elements	VideoFilesImpl.java	11
 scene_elements	VideoFolders.java	11
 scene_elements	Videos.java	49
 scene_elements	VoiceStudioAddOn.java	34
-scene_elements	Watcher.java	153,154,162,192
 scene_elements	WebServer.java	24,25
 scene_sfx	Accounts.java	33,35,37,49,53,59,66,79,90
 scene_sfx	Accuracy.java	35,55,84,91,101,104,110,119,128,133,189,208
@@ -24024,7 +24041,6 @@ sculta_prop_maker	MediaRoutes.java	24,33
 sculta_prop_maker	MediaStore.java	30,34,144
 sculta_prop_maker	Model.java	54,99,109,124,145,166,172,182,187,193,201,213,214,219
 sculta_prop_maker	ModelRole.java	13,15,41
-sculta_prop_maker	ModelRunner.java	144
 sculta_prop_maker	ModelServiceImpl.java	31,34
 sculta_prop_maker	Models.java	38,58,141,144
 sculta_prop_maker	Movement3d.java	13
@@ -24134,11 +24150,13 @@ sculta_prop_maker	YouTube.java	162,185
 sculta_prop_maker	YouTubeAddOn.java	33,40,65,87,90,96
 sculta_prop_maker	YouTubeSignIn.java	29,32
 search_sources	AddOnData.java	59,65,90,95,107,110,118,132,136
-search_sources	AddOns.java	44,48,50,61,158,189,216,227,278,334,338
+search_sources	AddOns.java	44,48,50,61,189,216,227,278,334,338
 search_sources	Api.java	38,46
 search_sources	Aspects.java	90,94,95,99,107
-search_sources	AutopilotChat.java	64
+search_sources	AutopilotChat.java	64,129,154,180,186,225
 search_sources	AutopilotData.java	40,48,179
+search_sources	AutopilotPageJobs.java	26
+search_sources	AutopilotPageRunner.java	49
 search_sources	BuildPlan.java	105
 search_sources	BuildRoutes.java	19
 search_sources	Builder.java	116
@@ -24152,6 +24170,7 @@ search_sources	CatalogDao.java	25
 search_sources	CatalogSearch.java	65,90,101
 search_sources	CatalogSearchRoutes.java	27
 search_sources	CatalogVideoRoutes.java	27
+search_sources	ChatDao.java	15,27
 search_sources	CommonsPicturesAddOn.java	20
 search_sources	CommonsVideosAddOn.java	23
 search_sources	Config.java	36,40
@@ -24184,7 +24203,7 @@ search_sources	Player3dAddOn.java	40,45,46,48
 search_sources	Player3dMovements.java	25,30,32,35,41,48,55,69,79,81,86,96,104,116,117,118,122,124,125,126,127,130,131,133,136,137,138,139,140,141,147,200
 search_sources	Player3dPoses.java	15,22,46,53,58,62
 search_sources	Poses.java	45,47,54,60,86,103
-search_sources	Posts.java	79,86
+search_sources	Posts.java	79
 search_sources	Progress.java	130
 search_sources	ProjectRoutes.java	18
 search_sources	Ranges.java	8
@@ -24216,15 +24235,14 @@ search_sources	TemplateNeeds.java	44,254
 search_sources	TemplateRoutes.java	23
 search_sources	TemplateSpec.java	21,38,52
 search_sources	Templates.java	71,99,102,103,105,106,109,115,168,176,181,185,198,207
-search_sources	Util.java	29,32,36,41,45,49,58,61,68,69,74,82,87,98,102,108,221
+search_sources	Util.java	29,32,36,41,45,49,58,61,68,69,74,82,87,98,102,108,115,221
 search_sources	VariantRoutes.java	27
 search_sources	Variants.java	47
 search_sources	VideoDao.java	39
 search_sources	VoiceStudioAddOn.java	34
-search_sources	Watcher.java	153,154,162,192
 search_sources	WebServer.java	24,25
 security	AddOnData.java	20,95
-security	AddOns.java	40,44,46,189,278,343
+security	AddOns.java	40,44,46,158,189,278,338,343
 security	AgentAutopilotAddOn.java	33
 security	AgentScriptRoutes.java	19
 security	Api.java	38,46,114,120
@@ -24234,10 +24252,7 @@ security	AutopilotData.java	40,48,179
 security	AutopilotRoutes.java	33
 security	BackupRoutes.java	21
 security	BinRoutes.java	22
-security	BuildPlan.java	105
 security	BuildRoutes.java	19
-security	Builder.java	116
-security	Builds.java	42,43
 security	CaptionLibraryRoutes.java	19
 security	CardRoutes.java	21
 security	CatalogDao.java	39,42,50
@@ -24267,7 +24282,6 @@ security	IdeaRoutes.java	19
 security	Images.java	208
 security	ImportRoutes.java	30,36
 security	IndexRoutes.java	24
-security	Indexer.java	68,88
 security	InstagramAddOn.java	110
 security	InstagramRoutes.java	24
 security	InstructionRoutes.java	27,35,42
@@ -24317,11 +24331,11 @@ security	StoreChanges.java	57,93
 security	StoryRoutes.java	27
 security	StudioRoutes.java	49
 security	TemplateRoutes.java	23
-security	Util.java	29,41,45,61,108,221
+security	Util.java	29,36,41,45,61,108,221
 security	VariantRoutes.java	27
-security	VideoDao.java	39
 security	VoiceStudioAddOn.java	29,34
 security	VoiceStudioRoutes.java	55
+security	Watcher.java	153,154,162,192
 security	WatermarkRoutes.java	23
 security	WatermarksAddOn.java	29
 security	WebServer.java	24,25
@@ -24553,7 +24567,7 @@ settings	IdeaRoutes.java	19
 settings	Ideas.java	70
 settings	ImportRoutes.java	30,36
 settings	IndexRoutes.java	24
-settings	Indexer.java	88
+settings	Indexer.java	68,88
 settings	InstagramAddOn.java	39,46,53,68,71,84,110
 settings	InstagramRoutes.java	24,34
 settings	InstructionRoutes.java	27,35,42
@@ -24588,8 +24602,8 @@ settings	Player3dPoses.java	15,22,46,53,58,62
 settings	Player3dRoutes.java	22
 settings	PoseRoutes.java	20
 settings	Poses.java	45,47,54,60,86,103
-settings	Posts.java	79
-settings	Progress.java	130,234
+settings	Posts.java	79,86
+settings	Progress.java	234
 settings	ProjectFolders.java	16
 settings	ProjectRoutes.java	18
 settings	PropMakerAddOn.java	33
@@ -24949,10 +24963,9 @@ sites	HttpDoor.java	34,51,114,135,139,149,162,175
 sites	Ideas.java	70
 sites	Images.java	198,211
 sites	ImportRoutes.java	30,36
-sites	Indexer.java	88
-sites	Instagram.java	27,30,40,50,54,63,78,84
-sites	InstagramAddOn.java	39,46,53,63,64,65,68,71,84,107
-sites	InstagramSettings.java	10,13,18
+sites	Indexer.java	68,88
+sites	Instagram.java	50
+sites	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 sites	Instructions.java	48,49
 sites	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
 sites	Layout.java	61,64,89,202,211
@@ -24968,7 +24981,7 @@ sites	Models.java	38,58,141,144
 sites	Movement3d.java	13
 sites	MovementMakerAddOn.java	27
 sites	Movements.java	38,48,97,119,138,150,194,203,231
-sites	Net.java	25,28,80,205,210,223,228,241,242,246
+sites	Net.java	25,28,205,210,223,228
 sites	OpenversePicturesAddOn.java	21,37,40
 sites	OpenverseSettings.java	13
 sites	OpenverseSoundsAddOn.java	15,20
@@ -24990,7 +25003,7 @@ sites	ProjectVoices.java	23
 sites	PublishingHost.java	19
 sites	Ranges.java	8
 sites	RateLimit.java	38,46,50
-sites	ReadCounter.java	11,13,16
+sites	ReadCounter.java	13,16
 sites	ReadCounts.java	19,22
 sites	Records.java	20,31,34,51
 sites	Request.java	11,16
@@ -25005,7 +25018,7 @@ sites	ScriptInboxDao.java	33,37
 sites	ScriptInboxServiceImpl.java	36
 sites	SearchRoutes.java	22
 sites	SemanticSearchAddOn.java	32
-sites	SignInHealthServiceImpl.java	30,45
+sites	SignInHealthServiceImpl.java	30
 sites	Site.java	11,24,31
 sites	SiteDao.java	18,28
 sites	SiteData.java	23,26,30,35,48,57
@@ -25276,7 +25289,6 @@ sound_suggestions	LottieAddOn.java	16
 sound_suggestions	MediaDetails.java	38,46,83,94,115
 sound_suggestions	MediaRoutes.java	33,43
 sound_suggestions	MediaStore.java	115,131
-sound_suggestions	ModelRunner.java	144
 sound_suggestions	OpenversePicturesAddOn.java	21
 sound_suggestions	OpenverseSoundsAddOn.java	20
 sound_suggestions	Player3dAddOn.java	40
@@ -25314,10 +25326,8 @@ sound_suggestions	VoiceStudioAddOn.java	34
 sound_suggestions	Watcher.java	153,154
 sound_suggestions	WebServer.java	24,25
 step_names	AddOnData.java	65,95
-step_names	AddOns.java	44,48,189,278,334
+step_names	AddOns.java	44,48,158,189,278,334,338
 step_names	Api.java	38,46
-step_names	AutopilotChat.java	64
-step_names	AutopilotData.java	40,48,179
 step_names	Bin.java	29,34
 step_names	BuildPlan.java	105
 step_names	BuildRoutes.java	19
@@ -25329,7 +25339,7 @@ step_names	CatalogSearchRoutes.java	27
 step_names	CatalogVideoRoutes.java	27
 step_names	CommonsPicturesAddOn.java	20
 step_names	CommonsVideosAddOn.java	23
-step_names	Config.java	36,40
+step_names	Config.java	40
 step_names	CutoutRoutes.java	21
 step_names	FilmEditorAddOn.java	28
 step_names	FinishedCheckRoutes.java	21
@@ -25376,10 +25386,11 @@ step_names	StoreFiles.java	57,68,86,100,137,162,164
 step_names	StoryRoutes.java	27
 step_names	StudioRoutes.java	49
 step_names	TemplateRoutes.java	23
-step_names	Util.java	29,32,36,41,45,49,58,61,68,69,74,82,87,108,221
+step_names	Util.java	29,32,36,41,49,58,61,68,69,74,82,87,108,221
 step_names	VariantRoutes.java	27
 step_names	VideoDao.java	39
 step_names	VoiceStudioAddOn.java	34
+step_names	Watcher.java	153,154,162,192
 step_names	WebServer.java	24,25
 story	Accounts.java	33,35,37,49,53,59,66,79,90
 story	Accuracy.java	55,84,91,101,104,110,119,128,133,189,208
@@ -25645,7 +25656,7 @@ styles_and_layers	Ideas.java	70
 styles_and_layers	ImageWarnings.java	33
 styles_and_layers	Images.java	198,211
 styles_and_layers	ImportRoutes.java	21,30,36
-styles_and_layers	Indexer.java	68,88
+styles_and_layers	Indexer.java	88
 styles_and_layers	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 styles_and_layers	InstructionRoutes.java	27,35
 styles_and_layers	InstructionServiceImpl.java	19
@@ -25841,7 +25852,6 @@ svg_images	MediaRoutes.java	33,54
 svg_images	MediaStore.java	30,34,61,71,75,83,109
 svg_images	Model.java	54,65,79,99,109,124,145,166,172,182,187,193,201,213,214,219
 svg_images	ModelFiles.java	14
-svg_images	ModelRunner.java	144
 svg_images	Models.java	38,58,141,144
 svg_images	Movement3d.java	13
 svg_images	MovementMakerAddOn.java	27
@@ -26057,7 +26067,7 @@ template_spec	HttpDoor.java	34,51,114,135,139,149,162,175
 template_spec	Ideas.java	70
 template_spec	Images.java	198,211
 template_spec	ImportRoutes.java	21,30,36
-template_spec	Indexer.java	88
+template_spec	Indexer.java	68,88
 template_spec	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 template_spec	Instructions.java	48,49
 template_spec	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
@@ -26121,7 +26131,7 @@ template_spec	SoundTriggers.java	40,42,66,77,114,118,123
 template_spec	Sources.java	37,45
 template_spec	Store.java	105,106,107,118,120,123,124,130,136,140,144,146,147,149
 template_spec	StoreChanges.java	26,32,45,57,64,65,69,93
-template_spec	StoreFiles.java	25,35,42,43,57,68,86,100,104,121,137,162,164
+template_spec	StoreFiles.java	25,35,42,57,68,86,100,104,121,137,162,164
 template_spec	StoreLoader.java	21
 template_spec	StoreSaves.java	18,20,23,25,34
 template_spec	Story.java	45,51,57,70,100,137
@@ -26358,6 +26368,7 @@ templates	YouTube.java	162,185
 templates	YouTubeAddOn.java	33,40,65,75,76,79,87,90,96
 templates	YouTubeSettingsValidator.java	22
 templates	YouTubeSignIn.java	29,32
+test_map	Progress.java	130
 to_project	Accounts.java	33,35,37,49,53,59,79,90
 to_project	AddOnDao.java	10
 to_project	AddOnData.java	25,53,59,65,71,90,95,107,110,118,132,136,166
@@ -26851,7 +26862,7 @@ transparency	ImageTool.java	33,49,69,87,102,121,139
 transparency	ImageWarnings.java	33
 transparency	Images.java	38,43,179,198,200,205,211
 transparency	ImportRoutes.java	30,36
-transparency	Indexer.java	68,88
+transparency	Indexer.java	88
 transparency	InstagramAddOn.java	39,46,53,68,71,84
 transparency	Instructions.java	48,49
 transparency	Json.java	21,39,41,50,66,71,93,109,138,163,175,184,217,223,258,263
@@ -26945,7 +26956,7 @@ transparency	YouTubeAddOn.java	33,40,65,87,90,96
 transparency	YouTubeSignIn.java	29,32
 turn_axis	Accuracy.java	35,55,84,91,101,104,110,119,128,133,189,208
 turn_axis	AddOnData.java	65,95
-turn_axis	AddOns.java	44,48,158,189,278,334,338
+turn_axis	AddOns.java	44,48,189,278,334
 turn_axis	Api.java	38,46
 turn_axis	AutopilotChat.java	64
 turn_axis	AutopilotData.java	40,48,179
@@ -26977,7 +26988,6 @@ turn_axis	ImageServiceImpl.java	40,52
 turn_axis	ImageWarnings.java	33,56
 turn_axis	Images.java	130,140,165,171,198,200,205,211
 turn_axis	ImportRoutes.java	30,36
-turn_axis	Indexer.java	68,88
 turn_axis	InstructionRoutes.java	27,35,42
 turn_axis	Json.java	21,30,39,41,50,66,71,93,109,138,163,175,184,217,223,258,263
 turn_axis	Layout.java	61,64,89,211
@@ -27000,7 +27010,6 @@ turn_axis	PastedPictureValidator.java	9
 turn_axis	Player3dAddOn.java	40,45
 turn_axis	Player3dMovements.java	25,30,32,35,41,48,55,69,79,81,86,96,104,116,117,118,122,124,125,126,127,130,131,133,136,137,138,139,140,141,147,200
 turn_axis	Posts.java	79,86
-turn_axis	Progress.java	130
 turn_axis	ProjectRoutes.java	18
 turn_axis	Ranges.java	8
 turn_axis	RateLimit.java	38,46,50
@@ -27035,33 +27044,24 @@ turn_axis	VideoFilesImpl.java	11
 turn_axis	VideoFolders.java	11
 turn_axis	Videos.java	49
 turn_axis	VoiceStudioAddOn.java	34
-turn_axis	Watcher.java	153,154,162,192
 turn_axis	WebServer.java	24,25
 unit	AddOns.java	158,278,338
 unit	AutopilotChat.java	64,129,154,180,186,225
 unit	AutopilotData.java	40,48,179
 unit	AutopilotPageJobs.java	26
-unit	AutopilotPageRunner.java	49,88
+unit	AutopilotPageRunner.java	49
 unit	BuildPlan.java	105
 unit	Builder.java	116
 unit	Builds.java	42,43
 unit	ChatDao.java	15,27
-unit	Config.java	36,40,61
-unit	ConfigRegistry.java	63
+unit	Config.java	36,40
 unit	Indexer.java	68,88
 unit	Json.java	21,39,41,50,66,71,93,109,138
 unit	Layout.java	61,64
-unit	LocalModels.java	212
-unit	LocalModelsAddOn.java	66
-unit	ModelRunner.java	144
-unit	Models.java	38,141
 unit	Posts.java	79,86
 unit	Progress.java	130
-unit	SiteData.java	57
-unit	SiteSettings.java	14,17
-unit	Sites.java	42,50,61
 unit	StoreChanges.java	93
-unit	Util.java	29,32,36,41,45,49,58,61,108,115,221
+unit	Util.java	29,36,41,45,49,58,61,108,115,221
 unit	VideoDao.java	39
 unit	Watcher.java	153,154,162,192
 upload_while_scheduled	Accounts.java	33,35,37,39,43,49,53,59,66,79,90
@@ -28128,6 +28128,8 @@ video_import	Bin.java	29,34
 video_import	Brand.java	38,67,107,117
 video_import	BuildPlan.java	105
 video_import	BuildRoutes.java	19
+video_import	Builder.java	116
+video_import	Builds.java	42,43
 video_import	CaptionRoutes.java	21
 video_import	Captions.java	47,53
 video_import	CardLibrary.java	63,100
@@ -28171,7 +28173,7 @@ video_import	ImportSceneSteps.java	25,82,95,108,126,163,185
 video_import	ImportServiceImpl.java	41
 video_import	ImportSoundSteps.java	23,91,116
 video_import	ImportVideoSteps.java	28,46,60,88,96,109,123,179,196,214
-video_import	Indexer.java	88
+video_import	Indexer.java	68,88
 video_import	InstagramAddOn.java	39,46,53,68,71,84
 video_import	Instructions.java	48,49
 video_import	Internal.java	22
@@ -28253,7 +28255,7 @@ video_import	Util.java	29,32,36,41,45,49,58,61,68,69,74,82,87,108,119,126,221
 video_import	Variants.java	47
 video_import	VideoBodyValidator.java	21,34
 video_import	VideoBuild.java	51
-video_import	VideoDao.java	22,31,36
+video_import	VideoDao.java	22,31,36,39
 video_import	VideoFiles.java	8
 video_import	VideoFilesImpl.java	21
 video_import	VideoServiceImpl.java	29,32,61,96,98
@@ -28598,8 +28600,6 @@ video_voice_and_layout	Bin.java	29,34
 video_voice_and_layout	Brand.java	38,67,107,117
 video_voice_and_layout	BuildPlan.java	105
 video_voice_and_layout	BuildRoutes.java	19
-video_voice_and_layout	Builder.java	116
-video_voice_and_layout	Builds.java	42,43
 video_voice_and_layout	CaptionLibraryRoutes.java	19
 video_voice_and_layout	CaptionRoutes.java	21
 video_voice_and_layout	Captions.java	47,53
@@ -28639,7 +28639,7 @@ video_voice_and_layout	Ideas.java	70
 video_voice_and_layout	ImageWarnings.java	33
 video_voice_and_layout	Images.java	198,211
 video_voice_and_layout	ImportRoutes.java	21,30,36
-video_voice_and_layout	Indexer.java	68,88
+video_voice_and_layout	Indexer.java	88
 video_voice_and_layout	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 video_voice_and_layout	Instructions.java	48,49
 video_voice_and_layout	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
@@ -28653,7 +28653,7 @@ video_voice_and_layout	LottieSettings.java	13
 video_voice_and_layout	MediaDetails.java	18,19
 video_voice_and_layout	MediaRoutes.java	33
 video_voice_and_layout	Model.java	54,65,79,99,109,124,145,166,172,182,187,193,201,213,214,219
-video_voice_and_layout	ModelRunner.java	27
+video_voice_and_layout	ModelRunner.java	27,144
 video_voice_and_layout	Models.java	38,41,46,52,58,141,144
 video_voice_and_layout	Movement3d.java	13
 video_voice_and_layout	MovementMakerAddOn.java	27
@@ -28665,7 +28665,7 @@ video_voice_and_layout	Player3dAddOn.java	40,45,46,48
 video_voice_and_layout	Player3dMovements.java	25,30,32,35,41,48,55,69,79,81,86,96,104,116,117,118,122,124,125,126,127,130,131,133,136,137,138,139,140,141,147,200
 video_voice_and_layout	Player3dPoses.java	15,22,46,53,58,62
 video_voice_and_layout	Poses.java	45,47,54,60,86,103
-video_voice_and_layout	Posts.java	79,86
+video_voice_and_layout	Posts.java	79
 video_voice_and_layout	Progress.java	130,234
 video_voice_and_layout	ProjectBodyValidator.java	31,43,87
 video_voice_and_layout	ProjectDao.java	13
@@ -28734,7 +28734,7 @@ video_voice_and_layout	VariantRoutes.java	27
 video_voice_and_layout	Variants.java	47,85,92,194
 video_voice_and_layout	VideoBodyValidator.java	21,34
 video_voice_and_layout	VideoBuild.java	51
-video_voice_and_layout	VideoDao.java	22,31,36,39
+video_voice_and_layout	VideoDao.java	22,31,36
 video_voice_and_layout	VideoFiles.java	8
 video_voice_and_layout	VideoFilesImpl.java	21
 video_voice_and_layout	VideoServiceImpl.java	29,32,61,96,98
@@ -28792,7 +28792,6 @@ video_warnings	HttpDoor.java	34,51,114,135,139,149,162,175
 video_warnings	ImageWarnings.java	73
 video_warnings	Images.java	198,211
 video_warnings	ImportRoutes.java	21,30,36
-video_warnings	Indexer.java	68,88
 video_warnings	InstagramAddOn.java	39,63,64,65
 video_warnings	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
 video_warnings	Layout.java	61,64,89,202,211
@@ -28868,7 +28867,7 @@ video_warnings	Voice.java	53,89,97
 video_warnings	VoiceRetime.java	145
 video_warnings	VoiceStudioAddOn.java	34
 video_warnings	WarningRoutes.java	20
-video_warnings	Watcher.java	153,154
+video_warnings	Watcher.java	153,154,162,192
 video_warnings	WebServer.java	24,25
 video_warnings	YouTube.java	185
 video_warnings	YouTubeAddOn.java	33,65,75,76,79
@@ -28973,6 +28972,7 @@ videos	MediaStore.java	131
 videos	Model.java	54,65,79,99,109,124,145,166,172,182,187,193,201,213,214,219
 videos	ModelDao.java	10
 videos	ModelFiles.java	14
+videos	ModelRunner.java	144
 videos	Models.java	33,36,38,58,141,144
 videos	Movement3d.java	13
 videos	MovementMakerAddOn.java	27
@@ -29139,7 +29139,7 @@ voice_followers	Ideas.java	70
 voice_followers	ImageWarnings.java	33
 voice_followers	Images.java	198,211
 voice_followers	ImportRoutes.java	21,30,36
-voice_followers	Indexer.java	88
+voice_followers	Indexer.java	68,88
 voice_followers	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 voice_followers	InstructionRoutes.java	27,35,42
 voice_followers	Instructions.java	48,49
@@ -29163,7 +29163,7 @@ voice_followers	MediaStore.java	115,131
 voice_followers	Model.java	54,65,79,99,109,124,145,166,172,182,187,193,201,213,214,219
 voice_followers	ModelDao.java	10
 voice_followers	ModelRole.java	13,49,60
-voice_followers	ModelRunner.java	27,31,39,44,48,60,81,128,144
+voice_followers	ModelRunner.java	27,31,39,44,48,60,81,128
 voice_followers	ModelTests.java	62
 voice_followers	Models.java	33,38,46,52,58,66,72,85,90,100,141,144
 voice_followers	Movement3d.java	13
@@ -29225,7 +29225,7 @@ voice_followers	SoundTriggers.java	40,42,66,77,114,118,123,124
 voice_followers	Sources.java	37,45
 voice_followers	Store.java	105,106,107,113,118,120,123,124,130,136,140,144,146,147,149,162
 voice_followers	StoreChanges.java	26,32,45,57,64,65,69,93
-voice_followers	StoreFiles.java	25,35,42,57,68,86,100,104,121,137,162,164
+voice_followers	StoreFiles.java	25,35,42,43,57,68,86,100,104,121,137,162,164
 voice_followers	StoreLoader.java	21
 voice_followers	StoreSaves.java	18,20,23,25,34
 voice_followers	Story.java	45,51,57,70,100,137
@@ -29549,6 +29549,7 @@ voice_piece_removed	MediaDetails.java	18,19,103,115
 voice_piece_removed	MediaRoutes.java	33,43
 voice_piece_removed	MediaStore.java	83,98,109,115,120,131
 voice_piece_removed	Model.java	54,65,79,99,109,124,145,166,172,182,187,193,201,213,214,219
+voice_piece_removed	ModelRunner.java	144
 voice_piece_removed	Models.java	38,46,52,58,66,72,141,144
 voice_piece_removed	MouthCache.java	31
 voice_piece_removed	Movement3d.java	13
@@ -29649,7 +29650,7 @@ voice_piece_removed	VoiceStudioAddOn.java	34
 voice_piece_removed	VoiceTiming.java	60
 voice_piece_removed	VoicesNeeds.java	13
 voice_piece_removed	WarningRoutes.java	20
-voice_piece_removed	Watcher.java	153,154,162,192
+voice_piece_removed	Watcher.java	153,154
 voice_piece_removed	WatermarkFolderServiceImpl.java	18
 voice_piece_removed	WatermarksAddOn.java	36
 voice_piece_removed	WebServer.java	24,25
@@ -29966,7 +29967,6 @@ voice_studio_own_voices	MediaDetails.java	18,19,103,115
 voice_studio_own_voices	MediaRoutes.java	33,43
 voice_studio_own_voices	MediaStore.java	83,98,109,115,120,131
 voice_studio_own_voices	Model.java	54,99,109,124,145,166,172,182,187,193,201,213,214,219
-voice_studio_own_voices	ModelRunner.java	144
 voice_studio_own_voices	Models.java	38,46,52,58,66,72,141,144
 voice_studio_own_voices	MouthCache.java	31
 voice_studio_own_voices	Movement3d.java	13
