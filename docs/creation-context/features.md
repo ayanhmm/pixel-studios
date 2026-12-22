@@ -196,3 +196,9 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 |---|---|---|
 | **Platform wide bug fixes 6** (2026-12-20) | Pages: `template-editor/save.js` (inline box), `editors/writing-desk.js` (inline desk), `ui/workshop-sections.js` (group row), `core/dom.js` (`typing`), `videos/captions.js` + `styles/projects/defaults-and-help.css` (help pop-up), `pages/all-generations.js` (counts), `styles/video-editor/monitor-and-tabs.css` (Settings height); Auto-pilot add-on: `page/workflow-diagram.js` (＋, paste, Tidy), `page/workflow-panel.js` (Prompts tab), `server/chat/AutopilotWorkflowSteps.java` (prompts in the brief) | The owner's 11 points and what a Mac test of PRs #8 to #29 found; page checks in `platform-fixes-6.js` |
 
+## Added 2026-12-21 (platform wide bug fixes 7)
+
+| Feature | Where | Why / how |
+|---|---|---|
+| **Platform wide bug fixes 7** (2026-12-21) | Pages: `ui/long-lists.js`, `ui/menu-options.js` + `settings/menu-settings.js` (Page menus), `settings/feature-flags.js`, `ui/popup-urls.js` + `ui/url-state.js` (ids in addresses), `template-editor/editor-page.js` + `import-export.js`, `pages/project-thumbs.js`, `nav/left-menu.js` (folders); core: `config/FeatureFlags.java`, `catalog/TagIds.java`, `util/Util.newId`; Auto-pilot add-on: `server/chat/AutopilotDebug.java`, `server/service/AutopilotIssues.java`, `server/web/DebugRoutes.java`, `page/workflow-chats.js` (answers and messages), `server/tools/AutopilotStudioSearch.best`, `sounds and music/server/AutopilotSoundCheck.java`, folders `debugging/` and `raising issues/`, `resources/workflows/` (4 starters) | The owner's 28 points (2026-12-21): see status.md. |
+

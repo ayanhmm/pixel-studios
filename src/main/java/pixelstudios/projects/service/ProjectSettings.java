@@ -22,7 +22,8 @@ final class ProjectSettings {
      *  its watermark areas away and its start/end trims. A crop sent that cuts nothing is dropped from the body (the
      *  site's is kept). */
     static Map<String, Object> newProject(Map<String, Object> body, String pid) {
-        if (pid.isEmpty()) pid = Util.slug(body.containsKey(Keys.NAME) ? Util.str(body, Keys.NAME) : "project", "item") + "-" + Util.hex(2);
+        // (2026-12-21, owner) a new project's id no longer carries its name (a long name made a long address); older ones keep theirs
+        if (pid.isEmpty()) pid = Util.newId("proj");
         String site0 = Util.str(body, Keys.SITE);
         double[] tr0 = SiteData.siteTrim(site0);
         Map<String, Object> p = Util.obj(Keys.ID, pid, Keys.CREATED, Util.stamp(), Keys.FORMAT, "vertical", Keys.VOICE_STYLE, "expressive",   // new projects speak expressively (2026-11-28); older ones keep theirs

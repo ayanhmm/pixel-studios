@@ -97,5 +97,12 @@ final class BinTests {
         check(!x.has("tags"), x);
         check(Calls.post("/api/library", JsonValue.obj("kind", "caption", "name", "TEST t2", "text", "hi", "tags", JsonValue.arr("x".repeat(31)))) == 400);
         Api.delete("/api/library/" + x.str("id"));
+        // (2026-12-21) each tag gets a 16-hex id the first time the page asks, and keeps it; the studio's state carries them
+        JsonValue ids = ok("/api/tag-ids", JsonValue.obj("names", JsonValue.arr("nature", "reels")));
+        String nature = ids.get("ids").str("nature");
+        check(nature.matches("tag-[0-9a-f]{16}") && !ids.get("ids").str("reels").equals(nature), ids);
+        check(ok("/api/tag-ids", JsonValue.obj("names", JsonValue.arr("nature"))).get("ids").str("nature").equals(nature));
+        check(get("/api/tag-ids").get("ids").str("nature").equals(nature) && state().get("tag_ids").str("nature").equals(nature));
+        check(Calls.post("/api/tag-ids", JsonValue.obj("names", "nature")) == 400);
     }
 }

@@ -78,11 +78,11 @@ function renderSidebar() {
     ${group("concepts", "Concepts", "concepts", pg === "inbox" || pg === "ideas", "Concepts: AI scripts waiting for you, and your idea board")}
     ${group("instructions", "Prompts", "user-instructions", pg === "instructions", "Prompts: your global instructions, creation styles and guides for the AI helper")}
     ${group("branding", "Branding", "branding", pg === "library" || BRANDING_TABS.some(([k]) => k === pg), "Branding: hashtags, captions, watermarks, thumbnails")}
-    ${group("catalog", "Catalog", "catalog", (pg === "templates" || pg === "template") && !LIBRARY_TABS.includes(catTab()), "Catalog: templates, blocks, movements and poses")}
-    ${group("library", "Library", "library", (pg === "templates" || pg === "template") && LIBRARY_TABS.includes(catTab()), "Library: your audios, pictures and videos")}`;
+    ${group("catalog", "Catalog", "catalog", pg === "templates" && !LIBRARY_TABS.includes(catTab()), "Catalog: templates, blocks, movements and poses")}
+    ${group("library", "Library", "library", pg === "templates" && LIBRARY_TABS.includes(catTab()), "Library: your audios, pictures and videos")}`;
   // (2026-12-17) Connections live at the bottom of the rail, above Saved and Settings: a line and one plain text button that opens a menu of the four
   const conn = $("#rail-conn");
-  if (conn) { const on = CATALOG_TABS.some(([k]) => k === pg); conn.innerHTML = `<div class="rail-sep" role="separator"></div><button type="button" class="rail-cap ${on ? "active" : ""}" data-rail-group="connections" aria-haspopup="menu" aria-expanded="false" ${on ? 'aria-current="page"' : ""} data-tip="Connections: the sites, models and services the studio uses (video, image, audio, AI agents)">Connections</button><button type="button" class="rail-cap ${onToolPage() ? "active" : ""}" data-rail-group="tools" aria-haspopup="menu" aria-expanded="false" ${onToolPage() ? 'aria-current="page"' : ""} data-tip="Workshop: the add-ons you work in, like the drawing desk and voice studio">Workshop</button>`; }
+  if (conn) { const on = CATALOG_TABS.some(([k]) => k === pg); conn.innerHTML = `<div class="rail-sep" role="separator"></div><button type="button" class="rail-cap ${on ? "active" : ""}" data-rail-group="connections" aria-haspopup="menu" aria-expanded="false" ${on ? 'aria-current="page"' : ""} data-tip="Connections: the sites, models and services the studio uses (video, image, audio, AI agents)">Connections</button><button type="button" class="rail-cap ${onToolPage() || onTemplateEditor() ? "active" : ""}" data-rail-group="tools" aria-haspopup="menu" aria-expanded="false" ${onToolPage() || onTemplateEditor() ? 'aria-current="page"' : ""} data-tip="Workshop: the add-ons you work in, like the drawing desk and voice studio">Workshop</button>`; }
   renderTopbar();
 }
 const PLATFORMS = () => Object.keys(PLAT);
@@ -109,7 +109,8 @@ function topbarTitle() {
   if (pg === "instructions") return ["user-instructions", "Prompts"];
   if (CATALOG_TABS.some(([k]) => k === pg)) { const c = CONN_PAGE[pg]; return ["connections", "Connections" + (c ? " · " + c.groupLabel : "")]; }
   if (pg === "library" || BRANDING_TABS.some(([k]) => k === pg)) return ["branding", "Branding"];
-  if (pg === "templates" || pg === "template") return LIBRARY_TABS.includes(tab) ? ["images", "Library"] : ["templates", "Catalog"];
+  if (pg === "template" || pg === "template-editor") return ["templates", "Template editor"];   // (2026-12-21) a Workshop page of its own
+  if (pg === "templates") return LIBRARY_TABS.includes(tab) ? ["images", "Library"] : ["templates", "Catalog"];
   return null;
 }
 // The page's own heading (the first h2 near the top of the page) moves up into the bar: it is hidden in the page and named here.
@@ -187,7 +188,7 @@ function renderTopbar() {
   // "Video clipping connections", connTitle below). Page addresses do not change.
   const LIB_NAME = { audios: "Audio library", images: "Image library", videos: "Video library" };
   const cp = typeof CONN_PAGE !== "undefined" ? CONN_PAGE[pg] : null;
-  const leaf = (pg === "templates" || pg === "template") && LIB_NAME[typeof catTab === "function" ? catTab() : ""] ? LIB_NAME[catTab()] : cp ? connTitle(cp) : ht;
+  const leaf = pg === "templates" && LIB_NAME[typeof catTab === "function" ? catTab() : ""] ? LIB_NAME[catTab()] : cp ? connTitle(cp) : ht;
   const label = t ? (leaf && !ADDON_PAGES[pg] && t[0] !== "home" ? leaf : ADDON_PAGES[pg] ? t[1] : t[1].split(" · ")[0]) : ht;
   if (!help && typeof pageHelpButton === "function" && (label || pageHelpText())) help = pageHelpButton();   // (2026-12-17) every page's "?" says something (ui/page-help.js)
   const onProjects = pg === "projects" || !!projectOf(pg), onDash = pg === "dashboards" || pg.startsWith("dash-");

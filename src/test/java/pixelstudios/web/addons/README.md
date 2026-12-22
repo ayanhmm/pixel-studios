@@ -24,3 +24,4 @@ Tests of what all add-ons share, and helpers the add-ons' own tests use.
 ## Tests
 
 These are API tests. Run one group with `src/test/run.sh <group>`.
+- `FeatureFlagChecks`: part of `addons`: Site Settings → Feature flags (configs/features/feature-flags.json and the person's switches) at every level, and a studio with flags set (2026-12-21).

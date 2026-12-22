@@ -44,18 +44,48 @@ const cmdkScore = (x, words) => {
   if (!words.every((w) => hay.includes(w))) return -1;
   return (name.startsWith(words[0] || "") ? 0 : 2) + (name.includes(words.join(" ")) ? 0 : 1);
 };
+// (2026-12-21, owner) "allow user to pin some pages, so that those pages appear on top when the pop up is opened - also change its
+// sections to collapsables": ☆ on a row (or Alt+P on the lit row) pins it into "Pinned" at the top; a section's name folds it.
+// Both are kept in this browser (prefs.cmdkPins, prefs.cmdkFold). Typing searches every section, folded or not.
+const cmdkKey = (x) => x.href || `run:${x.group}:${x.label}`;
 function cmdkList() {
   const box = $("#cmdk"), q = $(".cmdk-q", box).value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
-  CMDK.shown = (words.length ? CMDK.all.map((x, n) => [x, cmdkScore(x, words), n]).filter(([, s]) => s >= 0).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x) : CMDK.all).slice(0, 60);
+  const pins = prefs.cmdkPins || [], fold = new Set(prefs.cmdkFold || []);
+  const pinned = pins.map((k) => CMDK.all.find((x) => cmdkKey(x) === k)).filter(Boolean).map((x) => ({ ...x, group: "Pinned", note: x.note || x.group }));
+  const pool = pinned.concat(CMDK.all);
+  CMDK.shown = words.length ? pool.map((x, n) => [x, cmdkScore(x, words), n]).filter(([, s]) => s >= 0).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x).slice(0, 60)
+    : pool.filter((x) => !fold.has(x.group)).slice(0, 400);
   CMDK.at = Math.min(CMDK.at, Math.max(0, CMDK.shown.length - 1));
-  let last = "";
-  $(".cmdk-list", box).innerHTML = CMDK.shown.length ? CMDK.shown.map((x, n) => {
-    const head = x.group !== last ? `<li class="cmdk-g muted" role="presentation">${esc(x.group)}</li>` : ""; last = x.group;
+  const count = {}; pool.forEach((x) => { count[x.group] = (count[x.group] || 0) + 1; });
+  const row = (x, n) => {
     const ic = x.ic?.startsWith("line:") ? lineIcon(x.ic.slice(5), 18) : x.ic ? appIcon(x.ic, 18) : "";
-    return `${head}<li role="option" id="cmdk-${n}" class="cmdk-i ${n === CMDK.at ? "on" : ""}" aria-selected="${n === CMDK.at}" data-n="${n}">${ic}<span class="cmdk-l">${esc(x.label)}</span><span class="cmdk-n muted">${esc(x.note || "")}</span></li>`;
-  }).join("") : `<li class="cmdk-none muted" role="presentation">Nothing called that. Try fewer letters.</li>`;
+    const on = pins.includes(cmdkKey(x));
+    return `<li role="option" id="cmdk-${n}" class="cmdk-i ${n === CMDK.at ? "on" : ""}" aria-selected="${n === CMDK.at}" data-n="${n}">${ic}<span class="cmdk-l">${esc(x.label)}</span><span class="cmdk-n muted">${esc(x.note || "")}</span><button type="button" class="cmdk-pin ${on ? "pinned" : ""}" data-k="${esc(cmdkKey(x))}" aria-pressed="${on}" aria-label="${on ? "Unpin" : "Pin"} ${esc(x.label)}" data-tip="${on ? "Unpin" : "Pin to the top"}" tabindex="-1">${on ? "★" : "☆"}</button></li>`;
+  };
+  const head = (g, open) => words.length ? `<li class="cmdk-g muted" role="presentation">${esc(g)}</li>`
+    : `<li class="cmdk-g muted" role="presentation"><button type="button" class="cmdk-fold" data-g="${esc(g)}" aria-expanded="${open}" tabindex="-1"><span class="cmdk-caret">${open ? "▾" : "▸"}</span>${esc(g)} <span class="cmdk-c">${count[g]}</span></button></li>`;
+  let html = "", last = "";
+  if (words.length) CMDK.shown.forEach((x, n) => { if (x.group !== last) html += head(x.group, true); last = x.group; html += row(x, n); });
+  else {
+    let n = 0;
+    [...new Set(pool.map((x) => x.group))].forEach((g) => {
+      const open = !fold.has(g); html += head(g, open);
+      if (open) while (n < CMDK.shown.length && CMDK.shown[n].group === g) { html += row(CMDK.shown[n], n); n++; }
+    });
+  }
+  $(".cmdk-list", box).innerHTML = html || `<li class="cmdk-none muted" role="presentation">Nothing called that. Try fewer letters.</li>`;
   $(".cmdk-q", box).setAttribute("aria-activedescendant", CMDK.shown.length ? `cmdk-${CMDK.at}` : "");
-  $(`#cmdk-${CMDK.at}`)?.scrollIntoView({ block: "nearest" });
+  $(`#cmdk-${CMDK.at}`)?.scrollIntoView?.({ block: "nearest" });
+}
+function cmdkPinToggle(k) {
+  const pins = prefs.cmdkPins || [];
+  prefs.cmdkPins = pins.includes(k) ? pins.filter((x) => x !== k) : [...pins, k];
+  savePrefs(); cmdkList(); $("#cmdk .cmdk-q")?.focus();
+}
+function cmdkFoldToggle(g) {
+  const fold = new Set(prefs.cmdkFold || []);
+  fold.has(g) ? fold.delete(g) : fold.add(g);
+  prefs.cmdkFold = [...fold]; savePrefs(); CMDK.at = 0; cmdkList(); $("#cmdk .cmdk-q")?.focus();
 }
 function cmdkPick(n) {
   const x = CMDK.shown[n]; if (!x) return;
@@ -69,15 +99,20 @@ function openCommandPalette() {
     document.body.insertAdjacentHTML("beforeend", `<dialog id="cmdk" class="cmdk" aria-label="Go to a page or do an action">
       <input class="cmdk-q" type="search" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list" placeholder="Go to a page, project, video or action…" autocomplete="off" spellcheck="false">
       <ul class="cmdk-list" id="cmdk-list" role="listbox" aria-label="Matches"></ul>
-      <p class="cmdk-foot muted">↑ ↓ to move · Enter to open · Esc to close</p></dialog>`);
+      <p class="cmdk-foot muted">↑ ↓ to move · Enter to open · ☆ or Alt+P pins to the top · a section's name folds it · Esc to close</p></dialog>`);
     box = $("#cmdk");
     const q = $(".cmdk-q", box);
     q.oninput = () => { CMDK.at = 0; cmdkList(); };
     q.onkeydown = (e) => {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); CMDK.at = (CMDK.at + (e.key === "ArrowDown" ? 1 : -1) + CMDK.shown.length) % Math.max(1, CMDK.shown.length); cmdkList(); }
       if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); cmdkPick(CMDK.at); }
+      if (e.altKey && e.code === "KeyP" && CMDK.shown[CMDK.at]) { e.preventDefault(); cmdkPinToggle(cmdkKey(CMDK.shown[CMDK.at])); }
     };
-    $(".cmdk-list", box).onclick = (e) => { const li = e.target.closest(".cmdk-i"); if (li) cmdkPick(+li.dataset.n); };
+    $(".cmdk-list", box).onclick = (e) => {
+      const pin = e.target.closest(".cmdk-pin"); if (pin) { e.stopPropagation(); cmdkPinToggle(pin.dataset.k); return; }
+      const f = e.target.closest(".cmdk-fold"); if (f) { cmdkFoldToggle(f.dataset.g); return; }
+      const li = e.target.closest(".cmdk-i"); if (li) cmdkPick(+li.dataset.n);
+    };
     box.onclick = (e) => { if (e.target === box) box.close(); };   // a click outside the box closes it
   }
   if (box.open) { box.close(); return; }

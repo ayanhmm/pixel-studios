@@ -24,9 +24,12 @@ const CARD_FIELDS = {
 };
 function cardFields(page, fields) { CARD_FIELDS[page] = fields; ctStyle(); }
 // what is turned off on a page: what was saved (true off, false on), else each part's own start (off for a third item true)
-const ctOff = (page) => ({ ...Object.fromEntries((CARD_FIELDS[page] || []).filter((f) => f[2]).map(([f]) => [f, true])), ...((prefs.cardFields || {})[page] || {}) });
+// (2026-12-21) with the parts every card can show (CT_EXTRA, ui/menu-options.js, loaded after this file)
+const ctAllFields = (page) => (typeof ctFieldsOf === "function" ? ctFieldsOf(page) : CARD_FIELDS[page] || []);
+const ctOff = (page) => ({ ...Object.fromEntries(ctAllFields(page).filter((f) => f[2]).map(([f]) => [f, true])), ...((prefs.cardFields || {})[page] || {}) });
 // (2026-12-19, owner) "Created time" on a card: when it was made, as a short date (nothing when the item has no date: a built-in one)
-const ctWhen = (x) => { const w = lsWhen(x); return w && !isNaN(new Date(w)) ? `<span class="muted ct-when" data-ct="created" data-tip="Created ${esc(new Date(w).toLocaleString())}">Created ${esc(fmtDate(w))}</span>` : ""; };
+// (2026-12-21) …followed by the parts every card can show (id, last change, file size…: hidden until ticked; ui/menu-options.js)
+const ctWhen = (x) => { const w = lsWhen(x); return (w && !isNaN(new Date(w)) ? `<span class="muted ct-when" data-ct="created" data-tip="Created ${esc(new Date(w).toLocaleString())}">Created ${esc(fmtDate(w))}</span>` : "") + (typeof ctExtraHtml === "function" ? ctExtraHtml(x) : ""); };
 // the one style sheet that hides the parts turned off, for every page at once
 function ctStyle() {
   let st = document.getElementById("ct-style");
@@ -39,19 +42,20 @@ function contentsMenu() {
   const main = $("#main"); if (!main) return;
   const list = [...main.querySelectorAll("[data-ct-page]")].find((e) => !e.closest("dialog") && CARD_FIELDS[e.dataset.ctPage]);
   if (!list) return;
-  const page = list.dataset.ctPage, fields = CARD_FIELDS[page];
+  const page = list.dataset.ctPage, fields = ctAllFields(page).filter(([f]) => typeof ctShownInMenu !== "function" || ctShownInMenu(page, f));   // (2026-12-21) the parts shown in Site Settings → Page menus
   let menu = main.querySelector(".ct-menu");
-  if (menu && menu.dataset.page === page) return;
+  const sig = page + ":" + fields.map(([f]) => f).join(",");
+  if (menu && menu.dataset.sig === sig) return;
   menu?.remove();
   menu = document.createElement("details");
-  menu.className = "ct-menu"; menu.dataset.page = page;
+  menu.className = "ct-menu"; menu.dataset.page = page; menu.dataset.sig = sig;
   const off = ctOff(page);
   menu.innerHTML = `<summary aria-label="Contents" data-tip="Contents: what each card shows">${lineIcon("contents", 17)}</summary><div class="ct-pop" role="group" aria-label="What each card shows">
     <label class="ct-opt ct-fixed" data-tip="A card always shows its name"><input type="checkbox" checked disabled> Name <span class="muted">always</span></label>
     ${fields.map(([f, l]) => `<label class="ct-opt"><input type="checkbox" data-ctf="${esc(f)}" ${off[f] ? "" : "checked"}> ${esc(l)}</label>`).join("")}
     <button type="button" class="ct-all">Show everything</button></div>`;
   // every part is saved, on (false) or off (true), so a part that starts hidden stays shown once ticked
-  const save = () => { prefs.cardFields = { ...(prefs.cardFields || {}), [page]: Object.fromEntries([...menu.querySelectorAll("[data-ctf]")].map((c) => [c.dataset.ctf, !c.checked])) }; savePrefs(); ctStyle(); };
+  const save = () => { prefs.cardFields = { ...(prefs.cardFields || {}), [page]: { ...ctOff(page), ...Object.fromEntries([...menu.querySelectorAll("[data-ctf]")].map((c) => [c.dataset.ctf, !c.checked])) } }; savePrefs(); ctStyle(); };   // (2026-12-21) parts not in the menu keep what they were
   menu.addEventListener("change", (e) => { if (e.target.matches("[data-ctf]")) save(); });
   menu.querySelector(".ct-all").onclick = () => { menu.querySelectorAll("[data-ctf]").forEach((c) => { c.checked = true; }); save(); };
   // beside Sort, else beside Filters, else after the search box: the search box of the list's own part of the page (2026-12-19:

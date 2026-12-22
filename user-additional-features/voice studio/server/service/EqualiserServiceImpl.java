@@ -58,7 +58,7 @@ public final class EqualiserServiceImpl implements EqualiserService {
             Map<String, Object> eq = EqualiserValidator.eq(Util.obj(VoiceStudioKeys.BANDS, b.containsKey(VoiceStudioKeys.BANDS) ? b.get(VoiceStudioKeys.BANDS) : was == null ? List.of() : was.get(VoiceStudioKeys.BANDS),
                     VoiceStudioKeys.GAIN, b.containsKey(VoiceStudioKeys.GAIN) ? b.get(VoiceStudioKeys.GAIN) : was == null ? 0 : was.get(VoiceStudioKeys.GAIN)));
             Map<String, Object> e = new LinkedHashMap<>();
-            e.put(Keys.ID, was == null ? "eq-" + Util.hex(3) : id);
+            e.put(Keys.ID, was == null ? Util.newId("eq") : id);
             e.put(Keys.NAME, name);
             e.putAll(eq);
             if (was == null) all.add(e); else all.set(all.indexOf(was), e);

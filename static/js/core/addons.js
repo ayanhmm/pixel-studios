@@ -60,10 +60,14 @@ const ADDON_ASK = "Contact the app administrator to get it.";   // (2026-12-03, 
 function needAddOn(id) {   // what it offers, or null after a pop-up saying who to ask for it
   if (ADDONS[id]) return ADDONS[id];
   const i = ADDON_INFO[id] || { name: id, folder: id, what: "" }, there = (S.addons || []).find((x) => x.id === id);
+  const byYou = !there && (S.addons_off_by_you || []).includes(id);
   modal(`<h2>${esc(i.name)} isn't ${there ? "ready" : "installed"}</h2>
     <div class="muted" style="font-size:13px;margin:8px 0">${esc(i.name)} is an add-on: ${esc(i.what)}.</div>
     <div style="font-size:13px">${there ? "It's there but can't start yet. " : ""}${ADDON_ASK}</div>
-    <div class="row" style="margin-top:14px;justify-content:flex-end"><button value="cancel" formnovalidate>OK</button></div>`, () => {}, { nodirty: true, popup: true });
+    ${byYou ? `<div class="ff-byyou" style="font-size:13px;margin-top:6px">You turned it off in Site Settings → Feature flags.</div>` : ""}
+    <div class="row" style="margin-top:14px;justify-content:flex-end">${byYou ? `<button type="button" class="ghost" data-open-flags>🚩 Feature flags…</button>` : ""}<button value="cancel" formnovalidate>OK</button></div>`, () => {}, { nodirty: true, popup: true });
+  // (2026-12-21, owner) an add-on the person switched off still opens this box (no disappearing features), saying it was them
+  const b = byYou && $("[data-open-flags]"); if (b) b.onclick = () => { $("#modal").close(); siteSettings({ group: "flags" }); };
   return null;
 }
 // An add-on's own page (/addon/<id>; ?alone=1 shows it without the studio's menus: how an add-on opens on its own)
@@ -79,7 +83,7 @@ function renderAddOnPage(id) {
   }
   const alias = ADDON_PAGE_ALIAS[id]?.();
   if (alias) return alias();
-  $("#main").innerHTML = `<div class="card"><h2>${esc(i.name)}</h2><div class="muted">${(S.addons || []).some((x) => x.id === id) ? "It's loading…" : `${esc(i.name)} (an add-on) isn't installed. ${ADDON_ASK}`}</div></div>`;
+  $("#main").innerHTML = `<div class="card"><h2>${esc(i.name)}</h2><div class="muted">${(S.addons || []).some((x) => x.id === id) ? "It's loading…" : `${esc(i.name)} (an add-on) isn't installed. ${ADDON_ASK}${(S.addons_off_by_you || []).includes(id) ? " You turned it off in Site Settings → Feature flags." : ""}`}</div></div>`;
 }
 if (new URLSearchParams(location.search).get("alone")) document.documentElement.classList.add("alone");   // (an add-on on its own)
 const ADDON_LOAD = { done: false };

@@ -17,7 +17,7 @@ final class AutopilotMaking {
         JsonValue cv = JsonValue.obj("way", "layout", "size", JsonValue.obj("w", 1080, "h", 1920, "preset", "yt-shorts"), "title", "Sunrise", "layout", JsonValue.obj("bg", "frame", "dim", 30,
                 "title", JsonValue.obj("x", 50, "y", 20, "w", 80, "size", 10, "color", "#ffffff", "outline", "#000000", "caps", true), "chars", JsonValue.arr()));
         JsonValue doc = JsonValue.obj("title", "Autopilot sunrise", "cover", cv, "covers", JsonValue.arr(cv.with("name", "Instagram post", "size", JsonValue.obj("w", 1080, "h", 1080, "preset", "ig-post"))),
-                "scenes", JsonValue.arr(JsonValue.obj("prompt", "a sunrise over hills"), JsonValue.obj("prompt", "birds fly")));
+                "scenes", JsonValue.arr(JsonValue.obj("prompt", "a sunrise over hills"), JsonValue.obj("prompt", "birds fly", "narration", "Birds fly over the hills.")));
         AutopilotChats.local(write("sunrise"), AutopilotChats.say("```json\n" + doc + "\n```"), AutopilotChats.say("Drafted."));
         JsonValue c = AutopilotChats.chat("Make a sunrise video");
         String cid = c.str("id");
@@ -55,25 +55,35 @@ final class AutopilotMaking {
     /**
      * (2026-12-16, owner: "ask him to search the index rather than sending the entire index in the prompts") search_studio
      * finds anything in the studio by source, lists the sources and refuses one that isn't there; the writing model's
-     * need_search gets the matches before it writes.
+     * need_search gets the matches before it writes. (2026-12-21) pick_best_match and need_search's qs search one thing several
+     * ways and put the items together.
      */
     private static void studioSearch(JsonValue doc) {
         JsonValue rule = ok("/api/instructions", JsonValue.obj("title", "AP quokka rule", "text", "ZZ-QUOKKA-RULE: a smiling quokka waves in the last scene."));
         AutopilotChats.local(AutopilotChats.use("search_studio", JsonValue.obj("query", "quokka", "sources", JsonValue.arr("instructions"))), AutopilotChats.use("search_studio", JsonValue.obj("sources_list", true)),
-                AutopilotChats.use("search_studio", JsonValue.obj("query", "x", "sources", JsonValue.arr("nope"))), AutopilotChats.say("Found."));
+                AutopilotChats.use("search_studio", JsonValue.obj("query", "x", "sources", JsonValue.arr("nope"))),
+                AutopilotChats.use("pick_best_match", JsonValue.obj("descriptions", JsonValue.arr("quokka", "smiling quokka waves"), "source", "instructions")),
+                AutopilotChats.use("pick_best_match", JsonValue.obj("descriptions", JsonValue.arr(), "source", "instructions")), AutopilotChats.say("Found."));
         JsonValue c = AutopilotChats.chat("Is there a rule about quokkas?");
         java.util.List<JsonValue> s = AutopilotChats.ofTool(c, "search_studio");
         String found = s.get(0).str("detail"), list = s.get(1).str("detail"), bad = s.get(2).str("detail");
         check(found.contains("[instructions] " + rule.str("id") + ": AP quokka rule") && found.contains("ZZ-QUOKKA-RULE"), found);
         check(list.contains("- guides") && list.contains("- readymades") && list.contains("by words"), list);
         check(bad.contains("No source nope") && bad.contains("sources_list"), bad);
+        // (2026-12-21) pick_best_match: several descriptions of one thing, put together, the one found by both first
+        java.util.List<JsonValue> pb = AutopilotChats.ofTool(c, "pick_best_match");
+        String best = pb.get(0).str("detail");
+        check(best.contains("1. " + rule.str("id") + ": AP quokka rule") && best.contains("found by 2 of 2") && best.contains("Pick one"), best);
+        check(pb.get(1).opt("ok").is(false) && pb.get(1).str("detail").contains("Give descriptions"), pb.get(1));
         Api.delete(AutopilotChats.CHATS + "/" + c.str("id"));
         // the writing model asks for a search first, and is given the matches
-        AutopilotChats.local(write("quokka"), AutopilotChats.say(JsonValue.obj("need_search", JsonValue.arr(JsonValue.obj("source", "instructions", "q", "quokka"))).toString()), AutopilotChats.say(doc.toString()), AutopilotChats.say("Drafted."));
+        AutopilotChats.local(write("quokka"), AutopilotChats.say(JsonValue.obj("need_search", JsonValue.arr(JsonValue.obj("source", "instructions", "q", "quokka"),
+                JsonValue.obj("source", "instructions", "for", "the quokka", "qs", JsonValue.arr("quokka", "smiling quokka waves")))).toString()), AutopilotChats.say(doc.toString()), AutopilotChats.say("Drafted."));
         JsonValue c2 = AutopilotChats.chat("Write a quokka short");
         java.util.List<String> g = AutopilotChats.localLog().stream().map(x -> x.get("body").toString()).toList();
         check(g.get(1).contains("need_search") && g.get(1).contains("readymades"), "the writing model is told how to search, and the sources");
         check(g.get(2).contains("ZZ-QUOKKA-RULE") && g.get(2).contains("search instructions: quokka"), "the writing model is given the matches");
+        check(g.get(1).contains("\\\"qs\\\"") && g.get(2).contains("best instructions for the quokka") && g.get(2).contains("found by 2 of 2"), "several descriptions of one card, put together");
         check(c2.get("drafts").size() == 1, c2.get("log"));
         Api.delete(AutopilotChats.CHATS + "/" + c2.str("id"));
         Api.delete("/api/instructions/" + rule.str("id"));

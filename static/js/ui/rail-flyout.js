@@ -23,8 +23,8 @@ const RAIL_GROUPS = {
     const items = TOOL_ADDONS.filter(([id]) => installed(id) && ADDONS[id]?.page && !inTab(id))
       .map(([id, ic]) => ({ href: addr("addon", id), label: (ADDON_INFO[id] || {}).name || id, ic: "line:" + ic, n: "", on: view.page === "addon" && (view.reelId === id || wsGroupOf(view.reelId)?.[0] === id) }));
     if (!items.length) items.push({ href: "#", label: "No workshop add-ons yet. " + ADDON_ASK, ic: "line:help", n: "", on: false, none: true });   // who to ask (no disappearing features)
-    // (2026-12-19, owner) the template editor too: Catalog → Templates, where each template opens in it (it's part of the studio)
-    items.push({ href: addr("templates"), label: "Template editor", ic: "line:templates", n: "", on: view.page === "template" || onCatalogTab("templates") });
+    // (2026-12-19, owner) the template editor too (it's part of the studio); (2026-12-21, owner) on its own page: Overview and Templates desk
+    items.push({ href: addr("template-editor"), label: "Template editor", ic: "line:templates", n: "", on: onTemplateEditor() });
     return items;
   },
   concepts: () => [["inbox", "AI scripts", "script", () => agentsOn() ? addOn("agent-autopilot")?.waiting() || S.config?.agent_scripts || 0 : 0], ["ideas", "Idea board", "bulb", () => (S.ideas || []).length]]

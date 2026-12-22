@@ -10,6 +10,7 @@ and the field.
 |---|---|
 | `server/server.json` | `host` and `port`: the studio opens at `http://<host>:<port>/`. `requestsPerMinute` and `heavyRequestsPerMinute` (builds, generations, background removal): the most one caller may ask in a minute; 0 = no limit. |
 | `sites/<category>/<id>.json` | One built-in site of Connections each: its address, what it gives, its default limit and watermark areas. The fields: `sites/README.md`. |
+| `features/feature-flags.json` | Which add-ons, and features inside add-ons, the person may have on (`"addons": {"<id>": true or false}`). False: off for good, as if its folder were missing; its switch in Site Settings → Feature flags can't be turned on. Not named: allowed. (2026-12-21) |
 | `addresses.json` (optional, none shipped) | `{"name": "value"}`: an address set here wins over an add-on's of the same name. |
 
 `host`: any name ending in `.localhost` is this Mac (no setup). The studio still listens only on 127.0.0.1 and refuses

@@ -313,10 +313,10 @@ public final class AddOns {
             loaded.put(id, new AddOn(id, Util.truthy(m, Keys.NAME) ? Util.str(m, Keys.NAME) : id, f, m, server, problem));
         }
         if (!ON.isEmpty()) Log.info("Add-ons: " + String.join(", ", ON.values().stream().map(AddOn::name).toList()));
-        if (!AddOnFolders.switches().all()) {   // (2026-12-16) server.json "addons": the ones this install turns off, as if missing
+        if (!AddOnFolders.switches().all() || !AddOnFolders.flags().userOff().isEmpty() || AddOnFolders.flags().listedAll().containsValue(false)) {   // (2026-12-16) server.json "addons" (2026-12-21: and the feature flags): the ones turned off, as if missing
             List<Path> every = AddOnFolders.folders(AddOnFolders.dir(), pixelstudios.config.AddOnSwitches.ALL);
             every.removeAll(AddOnFolders.folders());
-            if (!every.isEmpty()) Log.info("Add-ons turned off here (server.json \"addons\"): " + String.join(", ", every.stream().map(p -> AddOnFolders.dir().relativize(p).toString()).toList()));
+            if (!every.isEmpty()) Log.info("Add-ons turned off here (server.json \"addons\" or Feature flags): " + String.join(", ", every.stream().map(p -> AddOnFolders.dir().relativize(p).toString()).toList()));
         }
     }
 

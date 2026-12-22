@@ -33,7 +33,7 @@ function unsentAlerts() {
 }
 
 // ------------------------------------------------------------ rendering
-const PAGES = ["addon", "home", "projects", "dashboards", "all", "compiling", "render-sites", "bg-sites", "bg-video", "score-video", "score-audio", "semantic-index", "ideas", "instructions", "library", "hashtags", "captions", "inbox", "watermarks", "thumbnails", "templates", "template", "cap-sites", "score-sites", "audio", "images", "clip-sites", "help-clipping", "help-instagram", "help-ideas", "help-inbox", "help-templates", "help-catalog", "help-local", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
+const PAGES = ["addon", "home", "projects", "dashboards", "all", "compiling", "render-sites", "bg-sites", "bg-video", "score-video", "score-audio", "semantic-index", "ideas", "instructions", "library", "hashtags", "captions", "inbox", "watermarks", "thumbnails", "templates", "template", "template-editor", "cap-sites", "score-sites", "audio", "images", "clip-sites", "help-clipping", "help-instagram", "help-ideas", "help-inbox", "help-templates", "help-catalog", "help-local", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
 // The guides (⚙ ▾ → How to use) are a page of their own, without the left menu. The ← in the top bar goes to the
 // intro page everywhere else; on the guides it goes back to the page you were on before opening them.
 const isGuide = (pg) => pg === "help" || pg.startsWith("help-");
@@ -69,6 +69,7 @@ function render() {
   if (!PAGES.includes(view.page) && !projectOf(view.page)) view.page = "home";
   if (location.pathname !== shownPath) { shownPath = location.pathname; resetFolds(); }
   topBack();
+  if (typeof XF === "object") XF.round++;   // (2026-12-21) a new drawing of the page: the lists it puts in pages are noted again (ui/menu-options.js)
   if (tipFor && !tipFor.isConnected) hideTip();
   renderPage();
   foldCards();
@@ -160,6 +161,7 @@ function renderPage() {
   if (view.page === "thumbnails") return renderThumbnails();
   if (view.page === "templates") return renderTemplates();
   if (view.page === "template") return renderTemplatePage(view.reelId || "new");
+  if (view.page === "template-editor") return renderTemplateEditorHome();   // (2026-12-21) Workshop → Template editor's Overview
   if (CONN_PAGE[view.page]?.render) return CONN_PAGE[view.page].render();   // a Connections section an add-on added (addOnConnGroup)
   if (CONN_PAGE[view.page]) return renderSites(CONN_PAGE[view.page].kind, CONN_PAGE[view.page].medium);   // Connections
   if (view.page === "dash-instagram") return renderDashPage("instagram");

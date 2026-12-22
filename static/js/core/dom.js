@@ -59,7 +59,7 @@ function parseHash() {
   if (a === "library" && LIB_ADDR.includes(b)) return { page: "templates", reelId: b };
   if (a === "catalog" && LIB_ADDR.includes(b)) { history.replaceState(null, "", addr("templates", b) + location.search); return parseHash(); }   // deprecated address → the new one
   if (a === "catalog") return { page: "templates", reelId: b === "motion-instructions" ? "motion" : b };
-  if ((CONN_ADDR[a] && !b) || a === "templates") { history.replaceState(null, "", addr(a, b)); return parseHash(); }   // an older address
+  if ((CONN_ADDR[a] && !b) || a === "templates") { history.replaceState(null, "", addr(a, b) + location.search); return parseHash(); }   // an older address (2026-12-21: keeps its ?filters=… and ?popup=…)
   return { page: a, reelId: b };
 }
 function go(a, b = "") {
@@ -132,7 +132,7 @@ function dropMedia(el, remove = false) { if (!el) return; el.pause(); el.removeA
 // (an unsaved crop on a project page counts too, so a background redraw never undoes the box you just dragged; 2026-12-20:
 // so do the cursor in the Script tab's writing desk and a playing preview in the template editor under the video)
 const typing = () => ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName) || $("#modal").open
-  || ($("#crop-save") && !$("#crop-save").disabled) || !!$(".clip-ed.editing") || !!$("#reel-look.dirty") || !!$("#snd-ed.dirty") || !!$("#proj-defaults.dirty") || !!$("#video-style.dirty") || !!$(".mark-ed.dirty") || !!$(".wm-page.dirty") || !!$(".tpl-page.dirty") || !!$(".stp-inline.dirty") || !!$(".stp-inline .tp-pv.on") || !!$(".wd-inline.dirty") || !!document.activeElement?.closest?.(".wd-inline") || !!$("#modal[open] .bk-ed") || !!DRAG;
+  || ($("#crop-save") && !$("#crop-save").disabled) || !!$(".clip-ed.editing") || !!$("#reel-look.dirty") || !!$("#snd-ed.dirty") || !!$("#proj-defaults.dirty") || !!$("#pj-thumbs.dirty") || !!$("#video-style.dirty") || !!$(".mark-ed.dirty") || !!$(".wm-page.dirty") || !!$(".tpl-page.dirty") || !!$(".stp-inline.dirty") || !!$(".stp-inline .tp-pv.on") || !!$(".wd-inline.dirty") || !!document.activeElement?.closest?.(".wd-inline") || !!$("#modal[open] .bk-ed") || !!DRAG;
 // The page keeps a light outline of everything (GET /api/outline) and asks only "what changed since <rev>?".
 // Heavy parts (a video's clips, script and publish details; an idea's full notes) are fetched when shown: see reelFull / ideaFull.
 let REV = 0;

@@ -206,7 +206,7 @@ final class AutopilotTurn {
      * A shortened answer keeps the ids it named (img-…, r-…), so the model doesn't guess them or search again.
      */
     static final int SLIM_AT = 24_000;
-    static final java.util.regex.Pattern ID = java.util.regex.Pattern.compile("\\b[a-z][a-z0-9]{0,11}-[0-9a-f]{6}\\b");
+    static final java.util.regex.Pattern ID = java.util.regex.Pattern.compile("\\b[a-z][a-z0-9]{0,11}-[0-9a-f]{6,16}\\b");
 
     static void slim(Map<String, Object> c) {
         List<Map<String, Object>> msgs = Util.maps(c.get(AutopilotKeys.MESSAGES));

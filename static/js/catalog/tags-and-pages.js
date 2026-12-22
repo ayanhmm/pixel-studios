@@ -27,7 +27,10 @@ function wireTagFilter(key, redraw) {
   $$("[data-tfnot]", d).forEach((b) => b.onclick = () => { const not = (TAGF_NOT[key] ||= new Set()), t = b.dataset.tfnot; if (not.has(t)) not.delete(t); else { not.add(t); TAGF[key] = tfPicked(key).filter((x) => x !== t); } TAGF_OPEN[key] = true; redraw(); });
   $(".im-filter-clear", d)?.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); TAGF_NOT[key]?.clear(); all(); });
   d.addEventListener("toggle", () => { TAGF_OPEN[key] = d.open; });
-  if (!window.__tfOut) { window.__tfOut = 1; document.addEventListener("mousedown", (e) => { $$(".im-filter[open]").forEach((x) => { if (!x.contains(e.target)) { x.open = false; } }); }); }
+  // a click outside folds the list. (2026-12-21, owner: "Remove all filters still does not work") Not a click elsewhere in the
+  // Filters pop-up: folding the tag list there on mouse down moved the rows under it up (Remove all filters is the last row), so the
+  // mouse came up over another row and the click never happened. The pop-up folds its own sections (one open at a time).
+  // (the listener that does it is set once, at the end of this file)
 }
 // Your own tags on something (an image, audio, a template or block): a pop-up; save(text) saves "a, b, c".
 function editTags(name, tags, save) {
@@ -48,11 +51,13 @@ const userTag = (t, auto) => (Array.isArray(t) ? t : t ? [t] : []).filter((x) =>
 let PER_PAGE = (Number(prefs.perPage) >= 1 && Number(prefs.perPage) <= 500) ? Number(prefs.perPage) : 20;   // (2026-12-18) chosen in the Filters pop-up ("Per page"), kept in the address as ?per_page=
 let PG = {};
 function pageOf(key, xs, focusId = "") {   // focusId: show the page that has it (a video you jumped to)
+  // (2026-12-21) the extra filters and orders picked in Filters / Sort (ui/menu-options.js); not in Recently deleted, a pop-up over the page
+  if (typeof xfList === "function" && key !== "bin") xs = xfList(xs);
   const fi = focusId ? xs.findIndex((x) => x.id === focusId) : -1;
   if (fi >= 0) PG[key] = Math.floor(fi / PER_PAGE) + 1;
   const n = Math.max(1, Math.ceil(xs.length / PER_PAGE)), p = Math.min(Math.max(1, PG[key] || 1), n);
   PG[key] = p;
-  return { items: xs.slice((p - 1) * PER_PAGE, p * PER_PAGE), p, n, from: xs.length ? (p - 1) * PER_PAGE + 1 : 0, to: Math.min(xs.length, p * PER_PAGE) };
+  return { items: xs.slice((p - 1) * PER_PAGE, p * PER_PAGE), p, n, from: xs.length ? (p - 1) * PER_PAGE + 1 : 0, to: Math.min(xs.length, p * PER_PAGE), total: xs.length };
 }
 // A list's page bar: ← Previous, "Page [n] of N" (type a page and press Enter or Go), Next →, and which ones are shown.
 // Shown above and below the list when it has more than one page. The list's heading carries data-pg-anchor="<key>".
@@ -63,7 +68,7 @@ function pageBar(key, pg, total) {
     <span class="pg-mid">Page <input type="number" class="pg-in" min="1" max="${pg.n}" value="${pg.p}" aria-label="Page number" data-nodirty> of ${pg.n}
       <button type="button" class="ghost small pg-go" data-tip="Go to the page you typed">Go</button></span>
     <button type="button" class="ghost small pg-next" data-pg="${pg.p + 1}" ${pg.p >= pg.n ? "disabled" : ""}>Next →</button>
-    <span class="muted pg-info">${pg.from}–${pg.to} of ${total}</span></div>`;
+    <span class="muted pg-info">${pg.from}–${pg.to} of ${pg.total ?? total}</span></div>`;   // the total after the extra filters
 }
 // Wires every page bar inside root: a new page is drawn by redraw(), then its heading is scrolled to.
 function wirePageBars(root, redraw) {
@@ -76,3 +81,5 @@ function wirePageBars(root, redraw) {
     inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); typed(); } };
   });
 }
+// a click outside an open tag list folds it, but not a click elsewhere in the same Filters pop-up (2026-12-21, see above)
+document.addEventListener("mousedown", (e) => { $$(".im-filter[open]").forEach((x) => { const pop = x.closest(".fx-pop"); if (!x.contains(e.target) && !(pop && pop.contains(e.target))) { x.open = false; } }); });

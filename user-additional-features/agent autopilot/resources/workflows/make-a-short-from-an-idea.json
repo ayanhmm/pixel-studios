@@ -1,0 +1,201 @@
+{
+  "id": "wf-make-a-short-from-an-idea",
+  "name": "Make a short from an idea",
+  "description": "Takes an idea from the Idea Board (or a few words), writes a short video from it, gives it music and sound effects, then builds it after your OK. Comes with the studio: copy it to change it.",
+  "tags": [
+    "starter",
+    "video",
+    "ideas"
+  ],
+  "created": "2026-12-21T00:00:00+00:00",
+  "updated": "2026-12-21T00:00:00+00:00",
+  "inputs": [
+    {
+      "name": "idea",
+      "type": "text",
+      "required": true,
+      "description": "An idea's id (i-…) or a few words about it"
+    },
+    {
+      "name": "project_id",
+      "type": "id",
+      "required": false,
+      "description": "The project it goes in (leave empty to let it pick)"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "kind": "start",
+      "name": "Start",
+      "x": 40,
+      "y": 200
+    },
+    {
+      "id": "n2",
+      "kind": "step",
+      "name": "Pick the idea",
+      "x": 240,
+      "y": 200,
+      "instruction": "Find the idea on the Idea Board (by its id, or search for the words; add it there when it isn't one yet). Pick the project (the one given, or the best fit) and write a short outline: at most six scenes, who is in it and where.",
+      "groups": [
+        "reading",
+        "guides",
+        "ideas"
+      ],
+      "inputs": [
+        {
+          "from": "n1",
+          "field": "*"
+        }
+      ],
+      "output": [
+        {
+          "name": "idea_id",
+          "type": "id",
+          "required": true,
+          "description": "The idea on the Idea Board"
+        },
+        {
+          "name": "project_id",
+          "type": "id",
+          "required": true,
+          "description": "The project the short goes in"
+        },
+        {
+          "name": "outline",
+          "type": "text",
+          "required": true,
+          "description": "The scenes, cast and places, in a few lines"
+        }
+      ],
+      "pause_before": false,
+      "max_steps": 25
+    },
+    {
+      "id": "n3",
+      "kind": "step",
+      "name": "Write the short",
+      "x": 440,
+      "y": 200,
+      "instruction": "Follow the guide's steps 1 to 3: write a short video document from the outline (find its cards in the Catalog with search first), check it, and make the video in the project.",
+      "groups": [
+        "reading",
+        "guides",
+        "drafting",
+        "creating",
+        "scenes"
+      ],
+      "inputs": [
+        {
+          "from": "n2",
+          "field": "*"
+        }
+      ],
+      "output": [
+        {
+          "name": "video_id",
+          "type": "id",
+          "required": true,
+          "description": "The video it made"
+        }
+      ],
+      "pause_before": false,
+      "max_steps": 60
+    },
+    {
+      "id": "n4",
+      "kind": "step",
+      "name": "Music and sounds",
+      "x": 640,
+      "y": 200,
+      "instruction": "Give the video music and sound effects that fit each scene: search the Catalog's sounds by meaning first, look online for open-licence ones only when nothing fits, then set the video's music, the scenes' sound effects and the whole-video equaliser if the voice needs it.",
+      "groups": [
+        "reading",
+        "guides",
+        "sounds",
+        "scenes"
+      ],
+      "inputs": [
+        {
+          "from": "n3",
+          "field": "video_id"
+        },
+        {
+          "from": "n2",
+          "field": "outline"
+        }
+      ],
+      "output": [
+        {
+          "name": "video_id",
+          "type": "id",
+          "required": true,
+          "description": "The same video"
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "required": false,
+          "description": "The music and sounds it chose"
+        }
+      ],
+      "pause_before": false,
+      "max_steps": 40
+    },
+    {
+      "id": "n5",
+      "kind": "step",
+      "name": "Build it",
+      "x": 840,
+      "y": 200,
+      "instruction": "Build the video's scenes and compile it, then check the compiled video with check_built_video. Say what is good and what still needs the owner's eye.",
+      "groups": [
+        "reading",
+        "guides",
+        "building",
+        "pictures"
+      ],
+      "inputs": [
+        {
+          "from": "n4",
+          "field": "*"
+        }
+      ],
+      "output": [
+        {
+          "name": "built",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether it compiled"
+        },
+        {
+          "name": "summary",
+          "type": "text",
+          "required": true,
+          "description": "How the built video turned out"
+        }
+      ],
+      "pause_before": true,
+      "max_steps": 50
+    }
+  ],
+  "links": [
+    {
+      "from": "n1",
+      "to": "n2"
+    },
+    {
+      "from": "n2",
+      "to": "n3"
+    },
+    {
+      "from": "n3",
+      "to": "n4"
+    },
+    {
+      "from": "n4",
+      "to": "n5"
+    }
+  ]
+}

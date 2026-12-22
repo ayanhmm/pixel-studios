@@ -42,7 +42,8 @@ final class PicturesTests {
         JsonValue p = ok("/api/projects", JsonValue.obj("name", "Pic Test", "site", "kling"));
         String pid = p.str("id"), picture = "/api/projects/" + pid + "/picture";
         Http.Res r = Calls.upload(picture, Text.bytes(big), "photo.jpg");
-        check(r.status() == 200 && r.json().str("picture").startsWith("media/images/projects/pic-test-") && r.json().str("picture").endsWith(".jpg"), r);
+        // (2026-12-21) a new project's id is proj- and 16 hex digits, and its picture file starts with that id (it took the name before)
+        check(r.status() == 200 && r.json().str("picture").startsWith("media/images/projects/" + pid + "-") && r.json().str("picture").endsWith(".jpg"), r);
         JsonValue d = r.json();
         Path first = ctx.data.resolve(d.str("picture"));
         check(Files.exists(first) && Media.imageSize(first).stream().mapToInt(x -> x).max().getAsInt() == 320, Media.imageSize(first));

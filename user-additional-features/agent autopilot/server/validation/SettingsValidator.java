@@ -70,7 +70,7 @@ public final class SettingsValidator {
             List<Object> l = new ArrayList<>();
             for (Object o : Util.list(b.get(AutopilotKeys.WRITER_GUIDES))) {
                 String g = String.valueOf(o).strip();
-                if (!g.matches("gd-[a-z0-9]{4,12}")) throw new IllegalArgumentException("writer_guides: give guide ids (gd-…), not “" + Util.cut(g, 40) + "”.");
+                if (!g.matches("gd-[a-z0-9]{4,16}")) throw new IllegalArgumentException("writer_guides: give guide ids (gd-…), not “" + Util.cut(g, 40) + "”.");
                 if (!l.contains(g)) l.add(g);
             }
             if (l.size() > 5) throw new IllegalArgumentException("writer_guides: at most 5 guides.");

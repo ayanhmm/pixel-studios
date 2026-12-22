@@ -1,0 +1,178 @@
+{
+  "id": "wf-debug-a-chat-or-run",
+  "name": "Debug a chat or workflow run",
+  "description": "Looks into one Auto-pilot chat or workflow run (by its id or name), says what happened and where it got stuck, lagged or failed, then offers to raise an issue about it (raising one asks you first). Comes with the studio: copy it to change it.",
+  "tags": [
+    "starter",
+    "debugging"
+  ],
+  "created": "2026-12-21T00:00:00+00:00",
+  "updated": "2026-12-21T00:00:00+00:00",
+  "inputs": [
+    {
+      "name": "target",
+      "type": "text",
+      "required": true,
+      "description": "The chat or run to look into: its id (ch-… or run-…), or its name"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "kind": "start",
+      "name": "Start",
+      "x": 40,
+      "y": 200
+    },
+    {
+      "id": "n2",
+      "kind": "step",
+      "name": "Investigate",
+      "x": 240,
+      "y": 200,
+      "instruction": "Look into the chat or run named in the inputs: use investigate_run for a run id (run-…) or a workflow's name, investigate_chat for a chat id (ch-…) or a chat's name (list_chats finds one by words). For a run, also look into the chat of each step that failed, was sent back or waited. Say plainly what happened, in order, and where it got stuck, lagged or failed, with the tool, the time and the error. Then judge whether it is a real problem worth raising (a bug, a tool that keeps failing, a step that waits for ever), not just the owner stopping it or a missing OK.",
+      "groups": [
+        "reading",
+        "debugging"
+      ],
+      "inputs": [
+        {
+          "from": "n1",
+          "field": "*"
+        }
+      ],
+      "output": [
+        {
+          "name": "found_problem",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether there is a real problem worth raising"
+        },
+        {
+          "name": "report",
+          "type": "text",
+          "required": true,
+          "description": "What happened and where it got stuck, lagged or failed, in a few short lines"
+        },
+        {
+          "name": "issue_title",
+          "type": "text",
+          "required": false,
+          "description": "One line for the issue, when there is a problem"
+        },
+        {
+          "name": "issue_details",
+          "type": "text",
+          "required": false,
+          "description": "The issue's details: what happened, where, what was expected, and the chat or run id"
+        }
+      ],
+      "pause_before": false,
+      "max_steps": 30
+    },
+    {
+      "id": "n3",
+      "kind": "condition",
+      "name": "Found a problem?",
+      "x": 440,
+      "y": 200,
+      "from": "n2",
+      "field": "found_problem",
+      "op": "is",
+      "value": "true"
+    },
+    {
+      "id": "n4",
+      "kind": "step",
+      "name": "Raise the issue",
+      "x": 640,
+      "y": 120,
+      "instruction": "Offer to raise the issue the investigation found: call raise_issue with its title and details (it asks the owner first; their OK is their answer). Never put keys, passwords or personal details in it. If the owner says no, don't raise it and hand over raised: false.",
+      "groups": [
+        "reading",
+        "issues"
+      ],
+      "inputs": [
+        {
+          "from": "n2",
+          "field": "report"
+        },
+        {
+          "from": "n2",
+          "field": "issue_title"
+        },
+        {
+          "from": "n2",
+          "field": "issue_details"
+        },
+        {
+          "from": "n1",
+          "field": "target"
+        }
+      ],
+      "output": [
+        {
+          "name": "raised",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether the issue was raised"
+        },
+        {
+          "name": "issue_id",
+          "type": "id",
+          "required": false,
+          "description": "The issue's id (iss-…), when raised"
+        }
+      ],
+      "pause_before": false,
+      "max_steps": 10
+    },
+    {
+      "id": "n5",
+      "kind": "step",
+      "name": "All clear",
+      "x": 640,
+      "y": 280,
+      "instruction": "Nothing worth raising was found. Tell the owner in two or three lines what happened in the chat or run, from the report.",
+      "groups": [
+        "reading"
+      ],
+      "inputs": [
+        {
+          "from": "n2",
+          "field": "report"
+        }
+      ],
+      "output": [
+        {
+          "name": "summary",
+          "type": "text",
+          "required": true,
+          "description": "What happened, in two or three lines"
+        }
+      ],
+      "pause_before": false,
+      "max_steps": 5
+    }
+  ],
+  "links": [
+    {
+      "from": "n1",
+      "to": "n2"
+    },
+    {
+      "from": "n2",
+      "to": "n3"
+    },
+    {
+      "from": "n3",
+      "to": "n4",
+      "when": "yes"
+    },
+    {
+      "from": "n3",
+      "to": "n5",
+      "when": "no"
+    }
+  ]
+}

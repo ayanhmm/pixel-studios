@@ -172,8 +172,16 @@ public final class WorkflowServiceImpl implements WorkflowService {
         Map<String, Object> chats = new LinkedHashMap<>();
         for (Object v : Util.map(r.get(AutopilotKeys.NODES)).values()) for (Object cid : Util.list(Util.map(v).get(AutopilotKeys.CHATS))) {
             Map<String, Object> c = AutopilotChat.chat(String.valueOf(cid));
-            if (c != null) chats.put(String.valueOf(cid), Util.obj(Keys.ID, cid, Keys.TITLE, Util.str(c, Keys.TITLE), Keys.STATE, Util.str(c, Keys.STATE), Keys.STATUS, Util.str(c, Keys.STATUS),
-                    Keys.WAITING, Util.maps(c.get(AutopilotKeys.APPROVALS)).stream().anyMatch(a -> Util.str(a, Keys.STATE).equals("open")), AutopilotKeys.RUNNING, AutopilotChat.isRunning(String.valueOf(cid))));
+            if (c == null) continue;
+            // (2026-12-21, owner: "workflows when it is asking permissions … I can't do it directly via the workflow chat") the
+            // questions a step's chat waits on, so the workflow's Chats tab can answer them where the run is shown
+            List<Object> asks = new ArrayList<>();
+            for (Map<String, Object> a : Util.maps(c.get(AutopilotKeys.APPROVALS))) if (Util.str(a, Keys.STATE).equals("open"))
+                asks.add(Util.obj(Keys.ID, Util.str(a, Keys.ID), Keys.KIND, Util.str(a, Keys.KIND), AutopilotKeys.TOOL, Util.str(a, AutopilotKeys.TOOL), Keys.TEXT, Util.cut(Util.str(a, Keys.TEXT), 600),
+                        // what it will run with, so it can be read before it's allowed here as it can in Agent Chat
+                        AutopilotKeys.ARGS, Util.map(a.get(AutopilotKeys.ARGS)), "cost", Util.str(a, "cost")));
+            chats.put(String.valueOf(cid), Util.obj(Keys.ID, cid, Keys.TITLE, Util.str(c, Keys.TITLE), Keys.STATE, Util.str(c, Keys.STATE), Keys.STATUS, Util.str(c, Keys.STATUS),
+                    Keys.WAITING, !asks.isEmpty(), AutopilotKeys.RUNNING, AutopilotChat.isRunning(String.valueOf(cid)), "asks", asks));
         }
         return Util.obj(AutopilotKeys.RUN, r, AutopilotKeys.CHATS, chats);
     }
@@ -193,7 +201,7 @@ public final class WorkflowServiceImpl implements WorkflowService {
                 for (Map<String, Object> l : Util.maps(c.get(Keys.LOG))) {
                     Map<String, Object> x = Util.obj(Keys.AT, Util.str(l, Keys.AT), Keys.KIND, Util.str(l, Keys.KIND), Keys.TEXT, Util.cut(Util.str(l, Keys.TEXT), 4000), AutopilotKeys.NODE, e.getKey(),
                             AutopilotKeys.WF_STEP, names.getOrDefault(e.getKey(), e.getKey()), AutopilotKeys.CHAT, cid);
-                    for (String k : List.of("tool", "ok", "url")) if (l.containsKey(k)) x.put(k, l.get(k));
+                    for (String k : List.of("tool", "ok", "url", "approval")) if (l.containsKey(k)) x.put(k, l.get(k));   // (approval: its id, answered from the Chats tab, 2026-12-21)
                     if (l.containsKey(Keys.DETAIL)) x.put(Keys.DETAIL, Util.cut(Util.str(l, Keys.DETAIL), 600));
                     all.add(x);
                 }

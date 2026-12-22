@@ -109,7 +109,7 @@ public final class Extras {
     }
 
     /**
-     * Which thumbnail a video without its own gets: "template", "pool" or "none". thumb_mode (Default settings → Thumbnails)
+     * Which thumbnail a video without its own gets: "template", "pool" or "none". thumb_mode (the project's Branding → Thumbnails)
      * alone decides; yt_thumb.auto, the old "use it for every video" box, only follows it. Older projects that turned the
      * box off while on the template (or with no thumb_mode) read as "none", as they worked before.
      */

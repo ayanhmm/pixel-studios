@@ -84,7 +84,12 @@ public final class Util {
         return HexFormat.of().formatHex(b);
     }
 
-    public static String newId(String prefix) { return prefix + "-" + hex(3); }
+    /** (2026-12-21, owner) A new item's id: its kind, "-", then 16 random hex digits (img-3f9a0c1b7e2d4a56), so an address that
+     *  names an item stays short whatever its name. Items made before then keep their 6-digit ids, which still work
+     *  everywhere: a check of an id's shape takes both ({@link #ID_TAIL}). */
+    public static String newId(String prefix) { return prefix + "-" + hex(8); }
+    /** The random part of an id, as a pattern: 16 hex digits since 2026-12-21, 6 before (both stay valid). */
+    public static final String ID_TAIL = "(?:[0-9a-f]{16}|[0-9a-f]{6})";
 
     /** An address from another site, kept only when it's a web address (http or https); else "". (code review
      *  2026-12-02 #9: a javascript: address from a search result would have become a clickable link in the studio.) */

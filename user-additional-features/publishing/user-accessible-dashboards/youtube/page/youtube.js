@@ -72,8 +72,8 @@
     <div class="row" style="gap:12px;margin-top:6px">
       <label class="b-range">Title colour <input type="color" name="tt_color" value="${esc(st.yt_thumb?.color || "#ffffff")}" style="width:44px;height:28px;padding:2px"></label>
       <label class="b-range">Title at <select name="tt_place">${["top", "middle", "bottom"].map((x) => `<option ${x === (st.yt_thumb?.place || "bottom") ? "selected" : ""}>${x}</option>`).join("")}</select></label>
-      <span class="muted" style="font-size:12px">Videos without a thumbnail of their own get: <b>${esc(TMODE_NAMES[thumbModeOf(st)])}</b> (Default settings → Thumbnails)</span>
-      ${p ? `<button type="button" class="ghost small" id="tt-mode" data-tip="Open this project's Default settings → Thumbnails">Change it</button>` : ""}</div>
+      <span class="muted" style="font-size:12px">Videos without a thumbnail of their own get: <b>${esc(TMODE_NAMES[thumbModeOf(st)])}</b> (the project's Branding → Thumbnails)</span>
+      ${p ? `<button type="button" class="ghost small" id="tt-mode" data-tip="Open this project's Branding → Thumbnails">Change it</button>` : ""}</div>
     <div class="row">
       <div><label>Visibility</label><select name="yt_privacy">${["public", "unlisted", "private"].map((v) => `<option ${v === (st.yt_privacy || "public") ? "selected" : ""}>${v}</option>`).join("")}</select></div>
       <div><label>Category</label><select name="yt_category">${Object.entries(cats).map(([k, v]) => `<option value="${k}" ${String(k) === String(st.yt_category || "22") ? "selected" : ""}>${v}</option>`).join("")}</select></div>
@@ -83,7 +83,7 @@
     return {
       hint: "title, description, tags, visibility", html,
       collect(body, fd) {
-        body.yt_thumb_style = { color: body.tt_color, place: body.tt_place };   // whether it's used: Default settings → Thumbnails (thumb_mode)
+        body.yt_thumb_style = { color: body.tt_color, place: body.tt_place };   // whether it's used: Branding → Thumbnails (thumb_mode)
         tt.from = body.tt_from;
         ["tt_color", "tt_place", "tt_from"].forEach((k) => delete body[k]);
         body.yt_synthetic = fd.get("yt_synthetic") === "on";
@@ -92,11 +92,11 @@
       wire() {
         onFiles($("#tt-file"), ([f]) => { tt.file = f || null; tt.remove = false; $("#tt-note").textContent = tt.file ? tt.file.name + " (saved when you press Save)" : ""; });
         $("#tt-del")?.addEventListener("click", () => { tt.remove = true; tt.file = null; $("#tt-note").textContent = "Removed when you press Save"; });
-        $("#tt-mode")?.addEventListener("click", async () => {   // to the project's Default settings → Thumbnails (asks first if this has changes)
+        $("#tt-mode")?.addEventListener("click", async () => {   // to the project's Branding → Thumbnails (asks first if this has changes; 2026-12-21: it moved there from Default settings)
           await closeModal();
           if ($("#modal").open) return;
-          PJ_TAB = "defaults"; go(p.id);
-          setTimeout(() => { const d = $("#pd-thumb"); if (d) { d.open = true; d.scrollIntoView({ block: "center" }); } }, 50);
+          PJ_TAB = "crop"; go(p.id);
+          setTimeout(() => $("#pj-thumbs")?.scrollIntoView({ block: "center" }), 50);
         });
       },
       async saved(project) {   // the template picture, once the project is saved

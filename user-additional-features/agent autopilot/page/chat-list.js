@@ -113,6 +113,25 @@
     }
     return changed ? out : null;
   }
+  // (2026-12-21, owner: "whenever a new step or tool used text is appearing on the chat box, the scroll bar automatically is
+  // moving towards the top. It should not. It should stay where it was.") A chat's log is no longer rewritten whole on every
+  // poll: when the new log only adds lines (the usual case), they are appended, so what you are reading, its open steps and
+  // its pictures stay put. Only a changed line (an answered OK, a step's result) rewrites it, and then the place is kept,
+  // also while its pictures load (they had no height yet, so the place was cut short and the log jumped up).
+  function apLogPut(lg, html, atEnd) {
+    const was = lg._apHtml;
+    if (typeof was === "string" && was && html.startsWith(was)) { if (html.length > was.length) lg.insertAdjacentHTML("beforeend", html.slice(was.length)); }
+    else {
+      const top = lg.scrollTop;
+      lg.innerHTML = html;
+      if (!atEnd) {
+        lg.scrollTop = top;
+        const keep = () => { if (lg._apHtml === html && lg.scrollHeight - lg.clientHeight >= top) lg.scrollTop = top; };
+        $$("img", lg).forEach((i) => { if (!i.complete) i.addEventListener("load", keep, { once: true }); });
+      }
+    }
+    lg._apHtml = html;
+  }
   function drawChat() {
     const box = $("#ap-main");
     if (!box || AP.renaming) return;
@@ -141,7 +160,7 @@
       slashHints();
     }
     $(".ap-top", box).innerHTML = top;
-    $("#ap-log", box).innerHTML = logHtml;
+    apLogPut($("#ap-log", box), logHtml, atEnd);
     if (box.dataset.sig !== sig) {
       box.dataset.sig = sig;
       const btns = $(".ap-btns", box);

@@ -1,0 +1,101 @@
+{
+  "id": "wf-tidy-new-pictures",
+  "name": "Tidy new pictures",
+  "description": "Finds Catalog pictures that have no proper name, tags or description yet (or the ones you name), then names, tags and describes each one after looking at it. Changes only those pictures' details. Comes with the studio: copy it to change it.",
+  "tags": [
+    "starter",
+    "catalog"
+  ],
+  "created": "2026-12-21T00:00:00+00:00",
+  "updated": "2026-12-21T00:00:00+00:00",
+  "inputs": [
+    {
+      "name": "which",
+      "type": "text",
+      "required": false,
+      "description": "Which pictures: e.g. the ones added this week, a tag, or ids (leave empty for untidy ones)"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "kind": "start",
+      "name": "Start",
+      "x": 40,
+      "y": 200
+    },
+    {
+      "id": "n2",
+      "kind": "step",
+      "name": "Find them",
+      "x": 240,
+      "y": 200,
+      "instruction": "Find the Catalog pictures to tidy: the ones the inputs name, else the newest ones with no tags, no description or a file-like name. Take at most 30.",
+      "groups": [
+        "reading",
+        "images"
+      ],
+      "inputs": [
+        {
+          "from": "n1",
+          "field": "*"
+        }
+      ],
+      "output": [
+        {
+          "name": "picture_ids",
+          "type": "list",
+          "required": true,
+          "description": "The Catalog ids of the pictures to tidy"
+        }
+      ],
+      "pause_before": false,
+      "max_steps": 20
+    },
+    {
+      "id": "n3",
+      "kind": "step",
+      "name": "Name, tag and describe",
+      "x": 440,
+      "y": 200,
+      "instruction": "For each picture: look at it, then give it a short plain name, a one-line description and a few useful tags (reuse tags the Catalog already has). Change nothing else.",
+      "groups": [
+        "reading",
+        "images",
+        "pictures"
+      ],
+      "inputs": [
+        {
+          "from": "n2",
+          "field": "picture_ids"
+        }
+      ],
+      "output": [
+        {
+          "name": "tidied",
+          "type": "number",
+          "required": true,
+          "description": "How many pictures it tidied"
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "required": false,
+          "description": "Pictures it couldn't tell, or left alone"
+        }
+      ],
+      "pause_before": false,
+      "max_steps": 80
+    }
+  ],
+  "links": [
+    {
+      "from": "n1",
+      "to": "n2"
+    },
+    {
+      "from": "n2",
+      "to": "n3"
+    }
+  ]
+}

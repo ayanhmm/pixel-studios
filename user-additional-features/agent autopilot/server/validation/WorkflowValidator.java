@@ -116,7 +116,7 @@ public final class WorkflowValidator {
         for (Object m : Util.list(n.get(Keys.MODELS))) { String s = String.valueOf(m).strip(); if (s.matches("[^/\\s]{1,60}/\\S{1,120}") && !models.contains(s)) models.add(s); }
         if (models.size() > 5) throw new IllegalArgumentException("Node " + id + ": at most 5 models.");
         c.put(Keys.MODELS, models);
-        c.put(Keys.GUIDES, ids(n.get(Keys.GUIDES), "gd-[a-z0-9]{4,12}", 5, "Node " + id + ": guides"));
+        c.put(Keys.GUIDES, ids(n.get(Keys.GUIDES), "gd-[a-z0-9]{4,16}", 5, "Node " + id + ": guides"));
         List<Object> inputs = new ArrayList<>();
         for (Object o : Util.list(n.get(AutopilotKeys.INPUTS))) {
             Map<String, Object> i = Util.map(o);

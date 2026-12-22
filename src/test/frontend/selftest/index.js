@@ -22,6 +22,7 @@ import platformFixes3 from "./platform-fixes-3.js";
 import platformFixes4 from "./platform-fixes-4.js";
 import platformFixes5 from "./platform-fixes-5.js";
 import platformFixes6 from "./platform-fixes-6.js";
+import platformFixes7 from "./platform-fixes-7.js";
 import { wait } from "./helpers.js";
 
 export async function run() {
@@ -31,7 +32,7 @@ export async function run() {
     catch (e) { results.push({ name, ok: false, got: String(e && e.stack || e) }); }
   };
   for (let i = 0; i < 100 && !(S.templates && document.querySelector("[data-nav]")); i++) await wait(100);   // the studio's state is in
-  for (const area of [page_basics, scene_drawing, film_editor, page_fixes, review_fixes, autopilot, threeD, rigNames, svgMovements, smooth, catalogCards, warnings, lipSync, drawingMouths, batchFixes, platformFixes, platformFixes2, platformFixes3, platformFixes4, platformFixes5, platformFixes6]) await area(check);
+  for (const area of [page_basics, scene_drawing, film_editor, page_fixes, review_fixes, autopilot, threeD, rigNames, svgMovements, smooth, catalogCards, warnings, lipSync, drawingMouths, batchFixes, platformFixes, platformFixes2, platformFixes3, platformFixes4, platformFixes5, platformFixes6, platformFixes7]) await area(check);
 
   const out = document.createElement("pre");
   out.id = "selftest-out";

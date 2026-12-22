@@ -1,5 +1,5 @@
 // ---- What the page shows is in its address (2026-12-18, owner): like ?popup= (popup-urls.js), the page keeps in its address
-//   ?filters=tags:a|b,not:c,acc:80,unscored:drop,hidden,faulty,semantic,show:built,collection:ID   the Filters pop-up's choices
+//   ?filters=tags:<tag id>|<tag id>,not:<tag id>,acc:80,unscored:drop,hidden,faulty,semantic,show:built,collection:ID   the Filters pop-up's choices
 //   ?q=words  what is typed in the search box
 //   ?page=3                                                                                 the page of a long list
 //   ?select=<clip id> | full_video | post_production                                        what a video's timeline has selected
@@ -16,14 +16,27 @@ function urlPut(k, v) {   // v is already written for an address ("" takes it of
 }
 const urlEnc = (xs) => xs.map(encodeURIComponent).join("|"), urlDec = (s) => s.split("|").filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
 const urlSlug = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+// (2026-12-21, owner) picked tags go in the address by id (tags:tag-3f9a…|tag-81c0…), not by their words. The ids come with the
+// studio's state (S.tag_ids, words → id); a tag without one yet is asked for (POST /api/tag-ids) and the address written again.
+// An address written before, with the words, still opens: a part that is no tag's id is taken as the tag's words.
+const TAGIDS = { asking: new Set() };
+const tagIdOf = (t) => (S.tag_ids || {})[t] || "";
+const tagFromId = (x) => { const m = S.tag_ids || {}; return Object.keys(m).find((k) => m[k] === x) ?? x; };
+function tagIdsAsk(names) {
+  const need = names.filter((t) => !tagIdOf(t) && !TAGIDS.asking.has(t)); if (!need.length) return;
+  need.forEach((t) => TAGIDS.asking.add(t));
+  call("POST", "tag-ids", { names: need }).then((r) => { S.tag_ids = { ...(S.tag_ids || {}), ...(r.ids || {}) }; urlStateSync(); })
+    .catch(() => {}).finally(() => need.forEach((t) => TAGIDS.asking.delete(t)));
+}
+const urlTags = (ts) => { tagIdsAsk(ts); return ts.map((t) => tagIdOf(t) || t); };
 // ---- the page's state, read from what is drawn
 function urlFilters() {
   const m = document.querySelector("#main .fx-menu"); if (!m) return "";
   const out = [];
   const tags = [...m.querySelectorAll("[data-tftag][aria-pressed=true]")].map((b) => b.dataset.tftag).filter(Boolean);
-  if (tags.length) out.push("tags:" + urlEnc(tags));
+  if (tags.length) out.push("tags:" + urlEnc(urlTags(tags)));
   const not = [...m.querySelectorAll(".tf-pair.is-not [data-tfnot]")].map((b) => b.dataset.tfnot);
-  if (not.length) out.push("not:" + urlEnc(not));
+  if (not.length) out.push("not:" + urlEnc(urlTags(not)));
   const min = m.querySelector(".af-min")?.value;
   if (min !== undefined && min !== "") out.push("acc:" + encodeURIComponent(min));
   if (m.querySelector(".af-unscored") && !m.querySelector(".af-unscored").checked) out.push("unscored:drop");
@@ -70,7 +83,7 @@ async function urlRestore() {
     if (f.category && menu()) { const t = [...document.querySelectorAll("#main .fx-tabs .re-tab, #main .fx-tabs [role=tab]")].find((x) => urlSlug(x.textContent.replace(/\d+/g, "")) === f.category); if (t) { t.click(); await urlWait(700); } }
     const tf = document.querySelector("#main .im-filter[data-tf]"), af = document.querySelector("#main .acc-filter[data-af]");
     let redraw = false;
-    if (tf && (f.tags || f.not)) { const k = tf.dataset.tf; TAGF[k] = urlDec(f.tags || ""); (TAGF_NOT[k] ||= new Set()).clear(); urlDec(f.not || "").forEach((t) => TAGF_NOT[k].add(t)); TAGF_OPEN[k] = true; redraw = true; }
+    if (tf && (f.tags || f.not)) { const k = tf.dataset.tf; TAGF[k] = urlDec(f.tags || "").map(tagFromId); (TAGF_NOT[k] ||= new Set()).clear(); urlDec(f.not || "").map(tagFromId).forEach((t) => TAGF_NOT[k].add(t)); TAGF_OPEN[k] = true; redraw = true; }
     if (af && (f.acc !== undefined || f.unscored)) { const a = (ACCF[af.dataset.af] ||= { min: "", formula: "", unscored: "keep", open: false }); if (f.acc !== undefined) a.min = decodeURIComponent(f.acc); if (f.unscored) a.unscored = "drop"; redraw = true; }
     if (redraw) { render(); await urlWait(700); }
     for (const r of document.querySelectorAll("#main .fx-show")) {

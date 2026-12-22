@@ -1,7 +1,7 @@
 // Auto-pilot: the pinned chat; loads last: it starts the timers and puts the page into the studio.
   // ---------------------------------------------------------------- the pinned chat (2026-12-09, owner: "allow pinning the agent chat to the
   // screen so we can chat and do other things together ... collapsible as well"). A small chat panel at the bottom right of every page of
-  // the studio except Auto-pilot's own, with the chat you were in; ▾ folds it to its title bar, ✕ to a button. Open or folded is kept.
+  // the studio except Auto-pilot's own, with the chat you were in; ▾ folds it to its title bar, the eye hides it (2026-12-21; ⌘J or Site Settings shows it again). Open or folded is kept.
   const ALONE = !!new URLSearchParams(location.search).get("alone") && location.pathname.startsWith("/autopilot");   // (on its own the page is Auto-pilot: no pinned chat; AP.runner is set by any visit to the page, so it can't tell)
   const DOCK = { open: !!prefs.apDock?.open, ctx: prefs.apDock?.ctx !== false, sig: "" };
   const saveDock = () => { prefs.apDock = { open: DOCK.open, ctx: DOCK.ctx }; savePrefs(); };
@@ -35,7 +35,8 @@
       d.innerHTML = `<div class="apd-bar"><span class="apd-ic">🤖</span><b class="apd-title">Auto-pilot</b><span class="apd-status"></span><span class="grow"></span>
           <button type="button" class="apd-btn" id="apd-new" data-tip="New chat" aria-label="New chat">＋</button>
           <button type="button" class="apd-btn" id="apd-full" data-tip="Open the full Auto-pilot page" aria-label="Open the Auto-pilot page">⤢</button>
-          <button type="button" class="apd-btn" id="apd-min" data-tip="Collapse to the bottom of the screen" aria-label="Collapse the chat">▾</button></div>
+          <button type="button" class="apd-btn" id="apd-min" data-tip="Collapse to the bottom of the screen" aria-label="Collapse the chat">▾</button>
+          <button type="button" class="apd-btn apd-eye" id="apd-hide" data-tip="Hide the chat box (⌘J or Site Settings → Auto-pilot shows it again)" aria-label="Hide the chat box"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <div class="apd-body">
           <select id="apd-chat" aria-label="Chat">${chats.slice(0, 40).map((x) => `<option value="${esc(x.id)}" ${x.id === AP.cid ? "selected" : ""}>${esc(x.title || "New chat")}</option>`).join("")}<option value="" ${AP.cid ? "" : "selected"}>＋ New chat</option></select>
           <div class="ap-log apd-log" id="apd-log"></div>
@@ -43,6 +44,8 @@
           <div class="apd-input-row"><textarea id="apd-input" rows="2" placeholder="Message Auto-pilot…" aria-label="Message"></textarea>
             <div class="apd-btns"><button type="button" class="apd-btn stop" id="apd-stop" data-tip="Stop now" aria-label="Stop" hidden>■</button><button type="button" class="apd-btn" id="apd-cont" data-tip="Go on from where it stopped" aria-label="Continue" hidden>↻</button><button type="button" class="apd-btn send" id="apd-send" data-tip="Send (Enter)" aria-label="Send">➤</button></div></div></div>`;
       $("#apd-min").onclick = () => { DOCK.open = false; saveDock(); drawDock(); };
+      // (2026-12-21, owner: "add another symbol button which looks like an eye, which is for hiding the chat box") the same as ⌘J
+      $("#apd-hide").onclick = () => { if (typeof setApDock === "function") setApDock(false); else { prefs.apDockHidden = true; savePrefs(); } drawDock(); };
       $("#apd-full").onclick = () => { go("autopilot", AP.cid || ""); };
       $("#apd-new").onclick = () => newChat();
       $("#apd-chat").onchange = (e) => { if (e.target.value) openChat(e.target.value); else newChat(); };
@@ -67,8 +70,9 @@
     const lg = $("#apd-log"); if (!lg) return;
     const atEnd = lg.dataset.fresh === "1" || lg.scrollHeight - lg.scrollTop - lg.clientHeight < 40;
     lg.dataset.fresh = "";
-    lg.innerHTML = c ? AP.log.map(entry).join("") : `<div class="ap-hello muted">Say what you'd like made or fixed. Try “fix the open reviews on this video”.</div>`;
-    if (atEnd) lg.scrollTop = lg.scrollHeight;
+    const prevTop = lg.scrollTop;   // (2026-12-21) stays where you were reading when new lines come (apLogPut, chat-list.js)
+    apLogPut(lg, c ? AP.log.map(entry).join("") : `<div class="ap-hello muted">Say what you'd like made or fixed. Try “fix the open reviews on this video”.</div>`, atEnd);
+    if (atEnd) lg.scrollTop = lg.scrollHeight; else lg.scrollTop = prevTop;
     $$("[data-copy]", lg).forEach((b) => b.onclick = () => { const l = AP.log.find((x) => x.n === +b.dataset.copy); if (l) copyToast(l.text, "Copied."); });
     wireUndo(lg);
     $$("details.ap-step", lg).forEach((x) => x.addEventListener("toggle", () => { const n = +x.dataset.n; x.open ? AP.openSteps.add(n) : AP.openSteps.delete(n); }));
@@ -102,7 +106,7 @@
 
   // On its own (/addon/agent-autopilot?alone=1) the add-on's page is Auto-pilot; inside the studio its page stays AI Scripts.
   const scriptsPage = ADDONS["agent-autopilot"]?.page;
-  Object.assign(ADDONS["agent-autopilot"] ||= {}, { page: (main) => view.page === "addon" ? apPage() : scriptsPage?.(main), autopilot: () => apPage(), agentsPage: () => agentsPage(), providers: () => providers(), autopilotState: () => AP, apParts: { entry, holdButton } });   // (apParts: for the page checks, src/test/frontend/selftest.js)
+  Object.assign(ADDONS["agent-autopilot"] ||= {}, { page: (main) => view.page === "addon" ? apPage() : scriptsPage?.(main), autopilot: () => apPage(), agentsPage: () => agentsPage(), providers: () => providers(), autopilotState: () => AP, apParts: { entry, holdButton, apLogPut }, wfParts: { wfAsks, wfSayTargets, wfLogEntry, wf: () => WF } });   // (apParts: for the page checks, src/test/frontend/selftest.js)
   // Its place in the studio: the Auto-pilot page with its left-menu entry, and Connections → AI agents → Providers
   const offOr = (fn) => () => agentsOn() ? fn() : null;
   // (2026-12-18, owner) the Auto-pilot page's "?" pop-up links to its AI agents and to its settings (they are no longer buttons on the page)

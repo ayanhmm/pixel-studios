@@ -35,6 +35,7 @@ function renderProject(p) {
       ${brandPanel(p.brand)}
       <div class="row" style="margin-top:12px"><button type="button" id="crop-save" data-save disabled>Save crop</button>
         <span class="muted" style="font-size:12px">Clips are kept as downloaded and cropped when a video is built, so a saved change applies at the next <b>Build</b>.</span></div>
+      ${thumbsBox(p)}
     </div>
     ${defaultsCard(p).replace('<div class="card" id="proj-defaults">', `<div class="card nofold pj-pane" id="proj-defaults" data-pj="defaults" ${PJ_TAB === "defaults" ? "" : "hidden"}>`)}
     ${isClipping(p) ? "" : `<div class="card nofold pj-pane" id="proj-media" data-pj="images" ${PJ_TAB === "images" ? "" : "hidden"}><details class="pd-sec" id="pj-imgs"><summary>Images</summary><div id="proj-story"><div class="row between"><h3>Images: characters, places &amp; things for every video</h3><span class="muted" style="font-size:12px">${(p.images || []).length || "none yet"}</span></div>
@@ -64,6 +65,7 @@ function renderProject(p) {
   wirePageBars($("#main"), () => render());
   wireVideoPlayer($("#main"));
   wireDefaults(p);
+  wireThumbsBox(p);   // (2026-12-21) Branding → Thumbnails
   wireCards("images", $("#proj-story"), `projects/${p.id}/images`, p.images || [], `the project “${p.name}”`);
   wireCards("videos", $("#proj-vcards"), `projects/${p.id}/videos`, Cards_videos(p), `the project “${p.name}”`);
   $(".pj-from-img")?.addEventListener("click", () => addFromImages(`projects/${p.id}/images`, `the project “${p.name}”`));

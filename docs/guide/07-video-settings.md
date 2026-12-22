@@ -102,7 +102,7 @@ In the dashboards, **⏰ Schedule…** next to Upload picks a day and time.
 
 ## YouTube thumbnails
 
-**One setting decides (2026-12-01):** what a video without a thumbnail of its own gets is set in one place, the project's **Default settings → Thumbnails** (the project's template with the title, pictures given in turn, or none). Edit project's YouTube section keeps the template picture and says which mode is on, with **Change it**. (The old "Use it for every video…" box is gone; projects that had it off on the template read as "none".)
+**One setting decides (2026-12-01):** what a video without a thumbnail of its own gets is set in one place, the project's **Branding → Thumbnails** (a box under the branding box since 2026-12-21; it was in Default settings before) (the project's template with the title, pictures given in turn, or none). Edit project's YouTube section keeps the template picture and says which mode is on, with **Change it**. (The old "Use it for every video…" box is gone; projects that had it off on the template read as "none".)
 
 
 Under the finished video, **YouTube thumbnail** sets the picture YouTube shows (preparing it needs no add-on; sending it is the YouTube publishing folder's):

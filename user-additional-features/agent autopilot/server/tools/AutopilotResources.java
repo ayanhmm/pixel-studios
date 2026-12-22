@@ -25,7 +25,7 @@ public final class AutopilotResources {
 
     /** A guide file for agents (main.md…) or one of the owner's guides (gd-…): used by the guides' tools and by the writing model. */
     public static String guideText(String name) throws IOException {
-        if (name.matches("gd-[a-z0-9]{4,12}")) {
+        if (name.matches("gd-[a-z0-9]{4,16}")) {
             Map<String, Object> g = Util.map(api("GET", null, "guides").body());
             for (Map<String, Object> x : Util.maps(g.get(Keys.GUIDES))) if (Util.str(x, Keys.ID).equals(name)) return "# " + Util.str(x, Keys.TITLE) + "\n\n" + Util.str(x, Keys.TEXT);
             return null;

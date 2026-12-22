@@ -40,7 +40,9 @@ public final class Api {
             CatalogSearchRoutes::route,   // the Catalog's one search: by meaning waits on the embedder
             SearchRoutes::route,   // (2026-12-16) the one search across every source: by meaning waits on the embedder
             ScoreRoutes::route,   // Accuracy score
-            GenerateRoutes::route);   // a card's file got from a prompt (searching, downloading, scoring)
+            GenerateRoutes::route,   // a card's file got from a prompt (searching, downloading, scoring)
+            FeatureFlagRoutes::route,   // (2026-12-21) Site Settings → Feature flags: reads add-on folders and one small file
+            TagIdRoutes::route);   // (2026-12-21) each tag's id, for addresses that filter by tags (one small file)
 
     public static Response handle(Request q) throws IOException {
         boolean change = !q.method().equals("GET");

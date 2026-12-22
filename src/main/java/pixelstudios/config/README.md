@@ -17,7 +17,8 @@ be used stops the start, naming the file and the field. Every outside web addres
 - `SiteValidator`: whether a built-in site's file describes a usable site.
 - `AddressConfigReader`: `server/server.json` and `addresses.json`.
 - `ProviderConfigReader`, `Provider`: the AI providers in `providers.json`.
-- `AddOnFolders`: where the installed add-ons are.
+- `AddOnFolders`: where the installed add-ons are, and which of them this run leaves out (server.json switches, Feature flags).
+- `FeatureFlags`: `configs/features/feature-flags.json` (an add-on marked false is off for good) and the person's own switches in `user-data/settings/feature-flags.json` (2026-12-21).
 
 ## Depends on
 

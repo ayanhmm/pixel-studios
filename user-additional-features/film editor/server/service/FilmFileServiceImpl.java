@@ -30,7 +30,7 @@ public final class FilmFileServiceImpl implements FilmFileService {
     /** Which folder a request's things go in: a project's, or a studio video's ("video-<rid>"). */
     private static String spaceOf(Map<String, String> query, Map<String, Object> body) {
         String rid = query.containsKey(Keys.REEL) ? query.get(Keys.REEL) : Util.str(body, Keys.REEL), pid = query.containsKey(Keys.PROJECT) ? query.get(Keys.PROJECT) : Util.str(body, Keys.PROJECT);
-        if (!pid.isEmpty()) return pid.matches("fp-[0-9a-f]{6}") && Files.isRegularFile(FilmDao.projectFile(pid)) ? pid : null;
+        if (!pid.isEmpty()) return pid.matches("fp-" + Util.ID_TAIL) && Files.isRegularFile(FilmDao.projectFile(pid)) ? pid : null;
         synchronized (Store.LOCK) { return Store.REELS.containsKey(rid) ? "video-" + rid : null; }
     }
 
@@ -44,7 +44,7 @@ public final class FilmFileServiceImpl implements FilmFileService {
             if (kind == null) return Response.err(400, "Bring in a video (mp4, mov, webm, m4v), a sound (mp3, m4a, wav, aac, ogg, flac) or a picture (png, jpg, webp).");
             Path dir = FilmDao.media(sp);
             Files.createDirectories(dir);
-            String id = "m-" + Util.hex(3);
+            String id = Util.newId("m");
             Path dst = dir.resolve(id + ext);
             Files.move(q.upload(), dst, StandardCopyOption.REPLACE_EXISTING);
             double d = kind.equals("image") ? 0 : Probe.duration(dst);

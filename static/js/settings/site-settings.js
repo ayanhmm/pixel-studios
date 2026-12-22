@@ -10,6 +10,8 @@ const SS_GROUPS = [
   ["appearance", "🎨", "Appearance"],
   ["saving", "💾", "Saving and time"],
   ["help", "❔", "Help and labels"],
+  ["menus", "☰", "Page menus"],
+  ["flags", "🚩", "Feature flags"],   // (2026-12-21) add-ons and the features inside them, on or off (settings/feature-flags.js)   // (2026-12-21) which options Filters, Sort and Contents show (settings/menu-settings.js)
   ["autopilot", "🤖", "Auto-pilot", () => agentsOn(), "Auto-pilot"],   // [id, icon, name, installed?, add-on name]: without the add-on the category says to contact the administrator
   ["semantic", "🧭", "Semantic index", () => installed("semantic-search"), "Semantic search"],
   ["storage", "🗂", "Storage"],

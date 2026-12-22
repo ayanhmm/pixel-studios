@@ -55,7 +55,7 @@ public final class FilmProjectServiceImpl implements FilmProjectService {
         if (name.isEmpty() || name.length() > 120) return Response.err(400, "Give it a name (at most 120 characters).");
         int[] wh = RATIOS.get(Util.str(body, FilmEditorKeys.RATIO).isEmpty() ? "vertical" : Util.str(body, FilmEditorKeys.RATIO));
         if (wh == null) return Response.err(400, "ratio is vertical, landscape, square or portrait.");
-        String id = "fp-" + Util.hex(3);
+        String id = Util.newId("fp");
         Map<String, Object> doc = Util.obj(Keys.NAME, name, Keys.W, wh[0], Keys.H, wh[1], FilmEditorKeys.END_FADE, 0.0,
                 Keys.TRACKS, List.of(FilmTracks.track("v2", "video", "Overlay"), FilmTracks.track("v1", "video", "Video"), FilmTracks.track("a1", "audio", "Sound 1"), FilmTracks.track("a2", "audio", "Sound 2"), FilmTracks.track("a3", "audio", "Music")),
                 Keys.ITEMS, List.of(), Keys.MEDIA, List.of(), Keys.CHANGED, Util.stamp());

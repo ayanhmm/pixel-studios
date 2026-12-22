@@ -25,13 +25,13 @@ public final class WorkflowDao {
 
     private static Path dir() { return AutopilotData.dir().resolve("workflows"); }
 
-    public static boolean valid(String id) { return id != null && id.matches("wf-[a-z0-9]{6}"); }
-    public static boolean validRun(String id) { return id != null && id.matches("run-[a-z0-9]{6}"); }
+    public static boolean valid(String id) { return id != null && id.matches("wf-" + Util.ID_TAIL); }
+    public static boolean validRun(String id) { return id != null && id.matches("run-" + Util.ID_TAIL); }
 
     /** A new id no file has. */
     public static String newId(String prefix) {
         String id;
-        do id = prefix + "-" + Util.hex(3); while (Files.exists(prefix.equals("run") ? dir().resolve("runs").resolve(id + ".json") : dir().resolve(id + ".json")));
+        do id = Util.newId(prefix); while (Files.exists(prefix.equals("run") ? dir().resolve("runs").resolve(id + ".json") : dir().resolve(id + ".json")));
         return id;
     }
 

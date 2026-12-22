@@ -27,7 +27,7 @@ final class IdeasTests {
         Path sketch = PicturesTests.makeImage(tmp.resolve("sketch.png"), 500, 500);
         check(Calls.post("/api/ideas", JsonValue.obj("title", "", "text", "  ")) == 400);
         JsonValue a = ok("/api/ideas", JsonValue.obj("title", "Octopus facts", "text", "They have three hearts.\nhttps://example.com/octopus", "color", "#d6609a"));
-        check(a.str("id").startsWith("i-") && a.get("pinned").isFalse() && a.get("images").is(JsonValue.arr())
+        check(a.str("id").matches("i-[0-9a-f]{16}") && a.get("pinned").isFalse() && a.get("images").is(JsonValue.arr())
                 && Files.exists(ctx.data.resolve("work/ideas/" + a.str("id") + ".json")));
         formattedNotes();
         // an idea that starts as pictures only

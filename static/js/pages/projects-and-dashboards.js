@@ -10,18 +10,18 @@ function renderProjectsPage() {
   $("#main").innerHTML = `<h2 class="row" style="gap:8px">${appIcon("projects", 28)} Projects</h2>
     <div class="row tb-toolbar proj-bar">${searchBox("projects", "Search projects…")}<span class="muted tb-count" ${searching ? "" : `data-tip="${S.projects.length} project${S.projects.length === 1 ? "" : "s"}"`}>${resultsCount(searching ? found.length : S.projects.length)}</span><span class="grow"></span>
       <button type="button" id="new-project" data-tip="New project">+ New project</button>
-      <button type="button" class="ghost icon-btn" id="new-folder" data-tip="New folder" aria-label="New folder">${ICON.folderPlus}</button></div>
+      <button type="button" class="ghost icon-btn" id="new-folder" data-tip="New folder (at the top level or inside another)" aria-label="New folder">${ICON.folderPlus}</button>
+      <button type="button" class="ghost icon-btn" id="rename-folder" data-tip="Rename a folder" aria-label="Rename a folder">${ICON.folderPen}</button>
+      <button type="button" class="ghost icon-btn" id="delete-folder" data-tip="Delete a folder (what's in it moves up a level)" aria-label="Delete a folder">${ICON.folderX}</button></div>
     <div class="card proj-list">${searching ? (found.length ? `<div class="proj-tree">${found.map((p) => projectItem(p, "")).join("")}</div>` : `<div class="empty">No project matches.</div>`)
       : S.projects.length || (S.folders || []).length ? `<div class="proj-tree">${projectTree("")}</div>`
       : `<div class="empty">No projects yet. Press <b>Create</b> to make the first.</div>`}</div>`;
   wireSearch("projects", renderProjectsPage);
   $("#new-project").onclick = () => editProject(null);
   $("#new-folder").onclick = () => folderDialog();
-  $$("[data-folder-rename], [data-folder-remove], [data-folder-sub]").forEach((b) => b.onclick = (e) => {
-    e.preventDefault(); e.stopPropagation();   // don't open or close the folder
-    const name = b.closest(".side-folder").dataset.folder;
-    if (b.hasAttribute("data-folder-rename")) folderDialog(name); else if (b.hasAttribute("data-folder-sub")) folderDialog("", name); else removeFolder(name);
-  });
+  // (2026-12-21, owner) Rename and Delete sit beside New folder; the folders' own rows have no buttons any more
+  $("#rename-folder").onclick = () => folderPickDialog("rename");
+  $("#delete-folder").onclick = () => folderPickDialog("delete");
   $$(".side-folder").forEach((d) => d.addEventListener("toggle", () => {
     const key = "folder:" + d.dataset.folder;
     if (!!SIDE_OPEN[key] === d.open) return;   // the first draw, not a click

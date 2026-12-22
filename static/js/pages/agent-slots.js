@@ -76,6 +76,9 @@ const inFolderTree = (p, f) => folderOf(p) === f || folderOf(p).startsWith(f + "
 const ICON = {
   plus: `<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>`,
   folderPlus: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2h8.8A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M12 11v5M9.5 13.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  // (2026-12-21) rename and delete a folder: the folder with a pen, and with a cross
+  folderPen: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2h8.8A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M10 16.5h1.6l3.9-3.9-1.6-1.6-3.9 3.9z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>`,
+  folderX: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2h8.8A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M10 11l4 4M14 11l-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
   pen: `<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>`,
   cross: `<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`,
 };
@@ -88,9 +91,9 @@ function projectTree(pg) {
     return `<details class="side-folder ${depth ? "sub" : ""}" data-folder="${esc(f)}" ${open ? "open" : ""}>
       <summary draggable="true"><span class="chev" aria-hidden="true">▸</span><span class="folder-icon">📁</span><span class="folder-name">${esc(folderName(f))}</span>
         ${!open && here ? `<span class="side-here" title="The page you're on is in here"></span>` : ""}
-        <span class="folder-acts"><button type="button" class="mini-btn" data-folder-sub data-tip="New folder inside this one" aria-label="New sub-folder">${ICON.folderPlus.replace('width="18" height="18"', 'width="13" height="13"')}</button><button type="button" class="mini-btn" data-folder-rename data-tip="Rename folder" aria-label="Rename folder">${ICON.pen}</button><button type="button" class="mini-btn" data-folder-remove data-tip="Remove folder (what's in it moves up a level)" aria-label="Remove folder">${ICON.cross}</button></span></summary>
+</summary>
       <div class="side-folder-body">${subs.map((x) => folder(x, depth + 1)).join("")}${inside.map((p) => projectItem(p, pg)).join("") || (subs.length ? "" : `<div class="folder-empty">Empty: drag projects here</div>`)}</div></details>`;
   };
-  return top + all.filter((f) => !folderParent(f)).map((f) => folder(f, 0)).join("") + `<div class="drop-top">Drop here to take it out of its folder</div>`;   // at the bottom, so showing it moves nothing
+  return top + all.filter((f) => !folderParent(f)).map((f) => folder(f, 0)).join("") + `<div class="drop-top">Drop here to take it out of its folder (to the top level)</div>`;   // at the bottom, so showing it moves nothing
 }
 

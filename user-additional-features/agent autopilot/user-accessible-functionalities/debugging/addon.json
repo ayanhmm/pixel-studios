@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-debugging",
+  "name": "Auto-pilot: debugging chats and workflow runs",
+  "what": "Lets Auto-pilot look into one of its own chats or workflow runs and say where it got stuck, lagged or failed (it only reads). Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
+  "server": "pixelstudios.addons.autopilot.debugging.AutopilotDebugTools"
+}

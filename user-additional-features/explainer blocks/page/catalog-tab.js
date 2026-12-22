@@ -9,9 +9,14 @@ const xbGroupOf = (id) => XB_GROUPS.find(([, , ids]) => ids.includes(id))?.[0] |
 const xbGroups = () => [...XB_GROUPS.map(([g, name]) => [g, name, XB_BLOCKS.filter((b) => xbGroupOf(b.id) === g)]), ["other", "Other", XB_BLOCKS.filter((b) => xbGroupOf(b.id) === "other")]].filter(([, , bs]) => bs.length);
 const XB_SAMPLE_PLACE = { x: 50, y: 50, w: 88 };
 // The sample scene a block plays in: the Story card template with the block over it (a map's outlines read first).
+// (2026-12-21, owner: "manim clips still dont seem to work, cannot see its preview") The data goes through the block's own
+// resolve first, as a real scene's does (xbResolved): a Manim clip's sample is only its clip id, and its address and length come
+// from resolve. Without it the clip had no address and the block drew nothing, so the card and ✎ Change and try played an empty scene.
 function xbSampleScene(b, data, look = { theme: "dark" }) {
   const story = tplOf("story-card");
-  return story ? [story.slots, { ...(story.settings || {}), explainers: [{ block: b.id, place: { ...XB_SAMPLE_PLACE }, look, data }] }, { place: SAMPLE.place, chars: [], things: [], text: "", narration: "" }, 7] : null;
+  let ready = data || {};
+  try { ready = b.resolve?.(data || {}, null) || ready; } catch (e) { console.error("explainer sample:", e); }   // (a block that needs a video to resolve: drawn as it is)
+  return story ? [story.slots, { ...(story.settings || {}), explainers: [{ block: b.id, place: { ...XB_SAMPLE_PLACE }, look, data: ready }] }, { place: SAMPLE.place, chars: [], things: [], text: "", narration: "" }, 7] : null;
 }
 function xbPlayOn(stage, b, data, look) {
   const sc = xbSampleScene(b, data, look);

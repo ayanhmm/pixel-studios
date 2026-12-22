@@ -26,6 +26,14 @@ final class AutopilotBuild {
         JsonValue again = AutopilotChats.lastOf(c, "create_video");
         check(!again.truthy("ok") && again.str("detail").contains("already made video " + rid), again);
         check(c.get("made").filter(m -> m.str("kind").equals("video") && m.str("action").equals("created")).size() == 1, c.get("made"));
+        // (2026-12-21) sound_check: the video's whole sound and what's missing, changing nothing
+        AutopilotChats.local(AutopilotChats.use("load_tools", JsonValue.obj("groups", JsonValue.arr("sounds"))), AutopilotChats.use("sound_check", JsonValue.obj("video_id", rid)),
+                AutopilotChats.use("sound_check", JsonValue.obj("video_id", "r-nope")), AutopilotChats.say("Checked."));
+        c = AutopilotChats.message(cid, "check the sound");
+        java.util.List<JsonValue> sc = AutopilotChats.ofTool(c, "sound_check");
+        String snd = sc.get(sc.size() - 2).str("detail");
+        check(snd.contains("Sound of video " + rid) && snd.contains("Background music: none") && snd.contains("Scenes: 2, 1 with a voice") && snd.contains("Scene(s) 2 have words but no sound effect") && snd.contains("Scene(s) 1 have no voice yet") && snd.contains("Levelling is off") && snd.contains("pick_best_match") && snd.contains("check_built_video"), snd);
+        check(sc.get(sc.size() - 1).opt("ok").is(false) && sc.get(sc.size() - 1).str("detail").contains("No video r-nope"), sc.get(sc.size() - 1));
         AutopilotChats.local(AutopilotChats.use("build_video", JsonValue.obj("video_id", rid)), AutopilotChats.say("Queued."));
         c = AutopilotChats.message(cid, "build it");
         check(c.str("state").equals("waiting") && AutopilotChats.open(c).get(0).str("tool").equals("build_video"), c);

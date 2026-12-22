@@ -25,7 +25,7 @@ function savedCheck(read, btn, mark) {
   check.start = () => { base = JSON.stringify(read()); check(); };
   return check;
 }
-// A project's thumbnails for videos without their own (Default settings → Thumbnails decides; as the server's thumbMode):
+// A project's thumbnails for videos without their own (Branding → Thumbnails decides, pages/project-thumbs.js; as the server's thumbMode):
 // an older project that turned off "use the template for every video" while on the template reads as none.
 const thumbModeOf = (p) => ["pool", "none"].includes(p?.thumb_mode) ? p.thumb_mode : String(p?.yt_thumb?.auto) === "false" ? "none" : "template";
 const TMODE_NAMES = { template: "the template with each video's title", pool: "pictures from Catalog → Images, in turn", none: "none: YouTube picks one" };
@@ -48,7 +48,6 @@ function timingPick(p) {
 function defaultsCard(p) {
   const site = siteOf(p.site), times = projectTimes(p);
   const a = p.audio || {}, mode = a.mode || "clips", mine = p.audios || [], aud = [...(S.audio || [])].sort((x, y) => (mine.includes(y.id) ? 1 : 0) - (mine.includes(x.id) ? 1 : 0)), imgs = S.images || [];   // Components → Audio first
-  const tmode = thumbModeOf(p);
   const pdf = styleFields(p, SS_DEFAULTS, null, p.templates || [], true);   // its settings' rows, for the Voice and Style sections
   return `<div class="card" id="proj-defaults">
     <div class="row between"><h3>Default settings</h3>${help("Every new video in this project starts with these. Each video (and each clip) can still change its own on its page.")}</div>
@@ -81,11 +80,7 @@ function defaultsCard(p) {
       <div class="ss-grid">${pdf.subtitles}${pdf.template}${pdf.camera}${pdf.maker}${pdf.music_mood}${pdf.video_checks}</div>
       <div class="row" style="gap:6px;margin-top:10px"><b style="font-size:13px">Templates this project uses</b>${help("They're offered first in its videos and scenes, so the project keeps one look; the default (above) is always one of them. All templates are in Resources → Templates.")}</div>
       ${tplChosen("data-ptpl", p.templates || [])}</details>
-    <details class="pd-sec" id="pd-thumb"><summary>Thumbnails<span class="ep-hint">${tmode === "pool" ? `${(p.thumb_pool || []).length} pictures in turn` : tmode === "none" ? "YouTube picks" : "the project's template"}</span></summary>
-      <div class="pd-modes">${[["template", "The template with each video's title (Edit project → YouTube)"], ["pool", "Pictures from Catalog → Images, in turn"], ["none", "None: YouTube picks one"]].map(([k, l]) =>
-        `<label class="check" style="margin:0"><input type="radio" name="pd-tmode" value="${k}" ${tmode === k ? "checked" : ""}> ${l}</label>`).join("")}</div>
-      <div class="img-pick pd-tpool" ${tmode === "pool" ? "" : "hidden"}>${imgs.length ? imgs.map((x) => `<button type="button" class="img-pick-b pd-img ${(p.thumb_pool || []).includes(x.id) ? "on" : ""}" data-img="${esc(x.id)}" data-tip="${esc(x.name)}"><img data-src="/${esc(x.url)}" alt=""></button>`).join("")
-        : `<span class="muted" style="font-size:12px">No pictures yet: add or make some in <a href="/library/images">Catalog → Images</a>.</span>`}</div></details>
+    <!-- (2026-12-21, owner) Thumbnails moved to the Branding tab: pages/project-thumbs.js -->
     <div class="row" style="margin-top:10px"><button type="button" id="pd-save" data-save disabled>Save defaults</button><span class="muted" style="font-size:12px">New videos use them; videos already made keep what they have unless they follow the project (sound does).</span></div>
   </div>`;
 }
@@ -103,19 +98,15 @@ function wireDefaults(p) {
       if (e.target.value === "mix" && !p.audio?.volume) { $(".pd-vol", card).value = 35; $(".pd-vol-v", card).textContent = "35%"; }
       if (e.target.value === "music" && !p.audio?.volume) { $(".pd-vol", card).value = 100; $(".pd-vol-v", card).textContent = "100%"; }
     }
-    if (e.target.name === "pd-tmode") $(".pd-tpool", card).hidden = e.target.value !== "pool";
     dirty();
   });
   wireTimes($(".pd-times", card), dirty);
   $(".pd-trim-site", card).onclick = () => { $$(".pd-times .t-row", card).forEach((x) => x.remove()); (site?.times || []).forEach((t) => $(".pd-times .t-add", card).insertAdjacentHTML("beforebegin", timeRow(t))); dirty(); };
-  $$(".pd-img", card).forEach((b) => b.onclick = () => { b.classList.toggle("on"); dirty(); });
   const read = () => ({
     times: readTimes($(".pd-times", card)),
     audio: { mode: $("input[name=pd-mode]:checked", card).value, pool: $$(".pd-aud:checked", card).map((x) => x.value), ...readMusic(card, "pd"), site: $(".pd-asite", card)?.value || "" },
     caption_site: $(".pd-capsite", card).value,
     ...($(".pd-timing", card) && !$(".pd-timing", card).disabled ? { timing_model: $(".pd-timing", card).value } : {}),
-    thumb_mode: $("input[name=pd-tmode]:checked", card).value,
-    thumb_pool: $$(".pd-img.on", card).map((x) => x.dataset.img),
     ...readStyle(card),
     ...(EMO_EDITED.has(p.id) ? { emotions: readEmotions($("#pd-voice", card)) } : {}),
     templates: $$("[data-ptpl]:checked", card).map((x) => x.value),
@@ -124,7 +115,7 @@ function wireDefaults(p) {
   wireTplChosen(card);
   $("#pd-save").onclick = () => {
     card.classList.remove("dirty");
-    const was = { times: projectTimes(p), audio: p.audio ?? null, caption_site: p.caption_site ?? "", ...(timingModels().length ? { timing_model: p.timing_model ?? "" } : {}), thumb_mode: thumbModeOf(p), thumb_pool: p.thumb_pool ?? [],
+    const was = { times: projectTimes(p), audio: p.audio ?? null, caption_site: p.caption_site ?? "", ...(timingModels().length ? { timing_model: p.timing_model ?? "" } : {}),
       ...Object.fromEntries(SS_KEYS.map((k) => [k, p[k] ?? null])), ...(EMO_EDITED.has(p.id) ? { emotions: p.emotions || null } : {}), templates: p.templates || [] };
     const body = { id: p.id, ...read() };
     editStep(`Changed the defaults of “${p.name}”`, "projects", body, { id: p.id, ...was }, pagePath(), false).then(() => { EMO_EDITED.delete(p.id); dirty.start(); toast("Defaults saved"); }).catch(() => dirty());   // (code review 2026-12-08 #46) a failed save keeps the emotion table's changes

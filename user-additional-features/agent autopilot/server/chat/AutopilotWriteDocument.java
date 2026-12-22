@@ -27,12 +27,13 @@ final class AutopilotWriteDocument {
     private AutopilotWriteDocument() {}
 
     /** (2026-12-17, owner) At most this many guides reach the writing model, each cut to this many characters. */
+    static final int MAX_SEARCHES = 8;   // (2026-12-21: 5 before; one per card with several descriptions)
     static final int MAX_GUIDES = 5, GUIDE_CHARS = 30_000;
 
     /** The owner's always-given guides (Settings → Rules & prompts), gd- ids. */
     static List<String> writerGuides() {
         List<String> out = new ArrayList<>();
-        for (Object o : Util.list(AutopilotData.settings().get(AutopilotKeys.WRITER_GUIDES))) { String g = String.valueOf(o).strip(); if (g.matches("gd-[a-z0-9]{4,12}") && !out.contains(g)) out.add(g); }
+        for (Object o : Util.list(AutopilotData.settings().get(AutopilotKeys.WRITER_GUIDES))) { String g = String.valueOf(o).strip(); if (g.matches("gd-[a-z0-9]{4,16}") && !out.contains(g)) out.add(g); }
         return out;
     }
 
@@ -48,7 +49,7 @@ final class AutopilotWriteDocument {
                 if (!Util.str(k, Keys.NAME).equals("read_guide")) continue;
                 Map<String, Object> args = Util.map(k.get(AutopilotKeys.ARGS));
                 String g = (Util.str(args, Keys.NAME).isBlank() ? Util.str(args, Keys.ID) : Util.str(args, Keys.NAME)).strip();
-                if (g.matches("gd-[a-z0-9]{4,12}") || AutopilotResources.FORMAT_GUIDES.contains(g)) ids.add(g);
+                if (g.matches("gd-[a-z0-9]{4,16}") || AutopilotResources.FORMAT_GUIDES.contains(g)) ids.add(g);
             }
         List<String> out = new ArrayList<>(ids);
         return out.size() > MAX_GUIDES ? out.subList(0, MAX_GUIDES) : out;
@@ -111,7 +112,7 @@ final class AutopilotWriteDocument {
         String sys = "You write Pixel Studios video documents exactly in the format below, following the owner's instructions (after the format), then the project's own instructions and the studio's resources (in the message).\n\n# The format\n" + Util.cut(guide.toString(), 120_000)
                 + "\n\n# Use the whole studio (2026-12-09, the owner)\n\nWrite a complete video, not a bare outline: for every scene pick the template that fits it best (and change its settings where the scene needs it), "
                 + "give it its pictures (cards or Catalog images, with variants, layers and morphs), its cast and movements, its voice (emotion, intensity, speed, pause_after, voice_pick from this project's voice cards), "
-                + "sound effects and music from the Catalog, background elements or a background video, on-screen text and captions, camera and transitions, and the brand (watermarks) when the project has one. "
+                + "sound effects and music from the Catalog (background_music {track, volume 8–15, a percent: low under the voice}; a sound effect at the word that names it, low under the voice; find both by meaning with need_search source audio), background elements or a background video, on-screen text and captions, camera and transitions, and the brand (watermarks) when the project has one. "
                 + "Name only ids from the lists given with the brief; a picture that's missing becomes a card with Generate settings (gen.via from the generators). Follow the project's creation style.\n\n"
                 + "Characters act (2026-12-09, found testing: six scenes of three characters with no movement at all): every scene that shows a character gives each one a cast.characters entry, "
                 + "the one speaking (and only that one) talking and the others reacting (a pose, a nod, breathe, a gesture), of the picture's type (rigged-2d for drawings, 3d for 3D characters). "
@@ -129,7 +130,9 @@ final class AutopilotWriteDocument {
                 + "\n\n# More format guides\n\nThe format guides " + AutopilotResources.FORMAT_GUIDES + " explain templates and their settings, cast, slots, sfx and elements (templates.md), pictures, rigged parts, movements, variants and 3D (media.md), voices and the voice studio (local-models.md). "
                 + "Reply first with only {\"need_guides\": [names or gd- ids]} (at most 5 in all, counting the guides already given) when you need one to use a resource well; you'll be given them, then write the document. Never ask for a guide you were already given."
                 + "\n\n# Searching the studio (2026-12-16, the owner)\n\nThe lists with the brief are short. To find more (a Catalog picture, sound or video, a movement, pose, template, block, ready-made shape, guide, instruction or creation style), "
-                + "ask in that same first reply with {\"need_search\": [{\"source\": a source id, \"q\": what you need in plain words}]} (at most 5; source left out searches everything); you'll be given the matches (id, name, what it says), then write the document. "
+                + "ask in that same first reply with {\"need_search\": [{\"source\": a source id, \"q\": what you need in plain words}]} (at most 8; source left out searches everything); you'll be given the matches (id, name, what it says), then write the document. "
+                + "Sources the owner put in the semantic index are searched by meaning, so describe what you need in plain words, not only its tags. For each character, place, thing, background video and sound the video needs (2026-12-21, the owner), "
+                + "search it several ways at once: {\"source\": \"images\", \"for\": the card's name, \"qs\": [2 to 4 descriptions: its name, how it looks or sounds, what it does, the mood]}; you'll be given the candidates put together, those found by more descriptions and closer first: pick the one that fits best (a close one rather than a near copy), or give the card Generate settings when none does. "
                 + "Sources: " + AutopilotResources.searchSources() + ".";
         sys += "\n\n# The owner's instructions\n\n" + owner;
         if (always.length() > 0) sys += "\n\n# Guides the owner always gives you (follow them)\n" + always;
@@ -143,8 +146,17 @@ final class AutopilotWriteDocument {
             int searched = 0;
             for (Map<String, Object> want : Util.maps(doc.get(AutopilotKeys.NEED_SEARCH))) {   // (2026-12-16) searches instead of whole lists
                 String q = Util.str(want, Keys.Q).isBlank() ? Util.str(want, Keys.QUERY) : Util.str(want, Keys.Q);
-                if (q.isBlank() || searched >= 5) continue;
+                List<String> qs = new ArrayList<>();
+                for (Object o : Util.list(want.get("qs"))) if (o != null && !String.valueOf(o).isBlank()) qs.add(String.valueOf(o));
+                if ((q.isBlank() && qs.isEmpty()) || searched >= MAX_SEARCHES) continue;
                 searched++;
+                if (!qs.isEmpty()) {   // (2026-12-21) several descriptions of one card, put together
+                    if (!q.isBlank()) qs.add(0, q);
+                    String src = Util.str(want, Keys.SOURCE).isBlank() ? "images" : Util.str(want, Keys.SOURCE);
+                    given.append("\n=== best ").append(src).append(" for ").append(Util.cut(Util.str(want, "for").isBlank() ? qs.get(0) : Util.str(want, "for"), 80)).append(" ===\n")
+                            .append(AutopilotStudioSearch.best(qs, src, List.of(), "", 6)).append("\n");
+                    continue;
+                }
                 given.append("\n=== search ").append(Util.str(want, Keys.SOURCE).isBlank() ? "everything" : Util.str(want, Keys.SOURCE)).append(": ").append(Util.cut(q, 120)).append(" ===\n")
                         .append(AutopilotStudioSearch.find(q, Util.str(want, Keys.SOURCE), 10)).append("\n");
             }
@@ -153,7 +165,7 @@ final class AutopilotWriteDocument {
             for (Object g : Util.list(doc.get(AutopilotKeys.NEED_GUIDES))) {
                 String gid = String.valueOf(g).strip();
                 if (read.contains(gid)) { already = true; given.append("\n(").append(gid).append(" was given to you already, above.)\n"); continue; }
-                if (read.size() >= MAX_GUIDES || !(gid.matches("gd-[a-z0-9]{4,12}") || AutopilotResources.FORMAT_GUIDES.contains(gid))) continue;
+                if (read.size() >= MAX_GUIDES || !(gid.matches("gd-[a-z0-9]{4,16}") || AutopilotResources.FORMAT_GUIDES.contains(gid))) continue;
                 String t = AutopilotResources.guideText(gid);
                 if (t != null) { read.add(gid); given.append("\n=== ").append(gid).append(" ===\n\n").append(Util.cut(t, GUIDE_CHARS)).append("\n"); }
             }
