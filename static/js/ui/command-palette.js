@@ -21,7 +21,7 @@ function cmdkItems() {
   TOOL_ADDONS.forEach(([id, ic]) => {
     const name = (ADDON_INFO[id] || {}).name || id;
     if (installed(id) && ADDONS[id]?.page) page("Workshop", name, addr("addon", id), "line:" + ic);
-    else if (ADDON_INFO[id]) out.push({ group: "Workshop", label: name, note: "not installed", run: () => needAddOn(id), ic: "line:" + ic });
+    else if (installed(id)) { /* (2026-12-23) a feature inside an add-on, with no page of its own (movement maker, prop makers), opens the page it sits in */ const h = Object.keys(ADDON_INFO).find((k) => k !== id && installed(k) && ADDONS[k]?.page && ((ADDON_INFO[id] || {}).folder || ``).startsWith((ADDON_INFO[k] || {}).folder + `/`)); if (h) page(`Workshop`, name, addr(`addon`, h), `line:` + ic); } else if (ADDON_INFO[id]) out.push({ group: "Workshop", label: name, note: "not installed", run: () => needAddOn(id), ic: "line:" + ic });
   });
   (S.projects || []).forEach((p) => page("Projects", p.name || "Untitled project", `/${encodeURIComponent(p.id)}`, "line:projects"));
   (S.reels || []).forEach((r) => {
