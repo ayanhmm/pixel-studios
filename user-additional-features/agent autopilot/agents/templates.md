@@ -37,7 +37,7 @@ A template in `/state` looks like this: `{id, name, note, slots: {slot: block id
 
 ## 3. Choosing a template for a scene
 
-1. **Where to choose from:** a scene can use the project's templates and the video's own (`reel.templates`: Components → Templates). In a video document the top-level `templates: [names or ids]` sets the video's list.
+1. **Where to choose from:** a scene can use the project's templates and the video's own (`reel.templates`: Setup → Templates). In a video document the top-level `templates: [names or ids]` sets the video's list.
 2. **What to check:** read the template's `note`, `needs`, `cast` and `template_notes`, plus the project's **creation style** (Camera & framing, Animation & motion, Pacing & editing…). Match `needs` with the right number of characters, a place when required, and on-screen text when required.
 3. **Keep one family:** stay in one template family per video (e.g. Cork wall · Punch / Picture / Presenter), so it looks like one design.
 4. **Usual roles in a short:**

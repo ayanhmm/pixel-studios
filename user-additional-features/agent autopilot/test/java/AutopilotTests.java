@@ -68,7 +68,7 @@ final class AutopilotTests {
         check(st0.truthy("presets") && st0.get("presets").all(p -> p.str("url").startsWith("https://") || p.str("url").startsWith("http://127.0.0.1")), st0.get("presets"));
         Map<String, String> expected = new LinkedHashMap<>();
         for (String k : List.of("reading", "guides", "pictures", "drafting", "creating", "scenes", "images", "drawing", "templates", "movements", "voices", "sounds", "film", "watermarks",
-                "characters3d", "ideas", "reviews", "props3d", "look3d", "workflows")) expected.put(k, "allowed");
+                "characters3d", "ideas", "reviews", "props3d", "look3d", "workflows", "debugging", "issues")) expected.put(k, "allowed");
         for (String k : List.of("building", "localmodels", "instructions", "deleting")) expected.put(k, "ask");
         for (String k : List.of("publishing", "settings")) expected.put(k, "never");
         Map<String, String> defaults = new LinkedHashMap<>();

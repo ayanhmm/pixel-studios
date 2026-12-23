@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-issues",
+  "name": "Auto-pilot: raising issues",
+  "what": "Lets Auto-pilot raise an issue about something that went wrong: it is kept in the studio and, once an issue form is set up in issues.json, sent to it. Raising one asks you first. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
+  "server": "pixelstudios.addons.autopilot.issues.AutopilotIssueTools"
+}

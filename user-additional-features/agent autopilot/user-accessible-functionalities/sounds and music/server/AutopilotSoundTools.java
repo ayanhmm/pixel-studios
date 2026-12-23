@@ -1,7 +1,11 @@
 package pixelstudios.addons.autopilot.sounds;
 
+import pixelstudios.addons.autopilot.tools.AutopilotContext;
 import pixelstudios.addons.autopilot.tools.AutopilotTools;
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Auto-pilot: sounds and music (2026-12-09, owner: "all functionalities that the website provides, the agent should have option to access them").
@@ -15,7 +19,7 @@ public final class AutopilotSoundTools extends AutopilotTools.RoutePart {
         AutopilotTools.rt("save_open_sound", "sounds", "Saved an Openverse sound", "Save an Openverse file into Catalog → Audios: {id, kind?: music|effect|voice, allow?}.", "POST", "openverse/save", "audio", "id", "string", "The Openverse id", true, "fields", "object", "{kind?, allow?}", false),
         AutopilotTools.rt("music_moods", "sounds", "Read the music moods", "The music-bed moods (calm, tense, epic, playful, devotional) with their key, tempo and instruments, and the limits: tempo 40–160, length 5–120 s, instruments tanpura, pad, flute, tabla, bass, piano. Needs the voice studio add-on.", "GET", "voice-studio/music/moods", null),
         AutopilotTools.rt("render_music_bed", "sounds", "Tried a music bed", "Make a music bed as a preview, on this Mac: {settings: {mood?, key?, tempo?, length?, instruments?, seed?, abc? (a tune as ABC notation, ≤ 8000 characters; check it with check_abc_tune first), melody? (flute|piano, only with abc)}} → {url, duration, settings}. What's left out comes from the mood; the same settings (with the seed given back) make the same track. Best as slow drone and pad beds (calm, devotional). Nothing is saved: use save_music_bed.", "POST", "voice-studio/music/render", null, "settings", "object", "The settings", true),
-        AutopilotTools.rt("save_music_bed", "sounds", "Saved a music bed", "Save a music bed into Catalog → Audios (kind music): {settings (as render_music_bed, abc and melody too), name (≤ 80), tags?}. Use its id as a video's music: background_music {track: <audio id>, volume 0.03–0.09} in the script JSON. Keep it under the voice.", "POST", "voice-studio/music/save", "audio", "settings", "object", "The settings (as render_music_bed)", true, "name", "string", "The bed's name", true, "tags", "array", "Tags", false),
+        AutopilotTools.rt("save_music_bed", "sounds", "Saved a music bed", "Save a music bed into Catalog → Audios (kind music): {settings (as render_music_bed, abc and melody too), name (≤ 80), tags?}. Use its id as a video's music: background_music {track: <audio id>, volume: 8–15 (a percent, 0–100; 12 when left out)} in the script JSON. Keep it under the voice.", "POST", "voice-studio/music/save", "audio", "settings", "object", "The settings (as render_music_bed)", true, "name", "string", "The bed's name", true, "tags", "array", "Tags", false),
         AutopilotTools.rt("sfx_starters", "sounds", "Read the sound-effect starters", "The sound-effect recipes to start from (whoosh, thud, chime…), each a full recipe to change. Needs the voice studio add-on.", "GET", "voice-studio/sfx/starters", null),
         AutopilotTools.rt("render_sound_effect", "sounds", "Tried a sound effect", "Make a sound effect from a recipe as a preview, on this Mac: {recipe: {length, reverb?, seed?, layers: 1–8 of {source: sine|triangle|square|saw|noise-white|noise-pink|noise-brown, freq, freq_end?, harmonics?, wobble?, start, dur, attack, hold, decay, release, gain, filter?, echo?, repeat?}}} → {url, duration}. The full format and its error messages: agents/api.md, \"sound effects from recipes\". Nothing is saved: use save_sound_effect.", "POST", "voice-studio/sfx/render", null, "recipe", "object", "The recipe", true),
         AutopilotTools.rt("save_sound_effect", "sounds", "Saved a sound effect", "Save a sound effect into Catalog → Audios (kind effect; its recipe is kept): {recipe, name, tags?}. Effects sit about 18 dB under the voice: set a scene's effect volume low.", "POST", "voice-studio/sfx/save", "audio", "recipe", "object", "The recipe (as render_sound_effect)", true, "name", "string", "The effect's name", true, "tags", "array", "Tags", false),
@@ -33,4 +37,13 @@ public final class AutopilotSoundTools extends AutopilotTools.RoutePart {
         AutopilotTools.rt("save_equaliser", "sounds", "Kept an equaliser", "Keep an equaliser of the owner's (new, or one of theirs changed with its id; ready-made ones can't be changed): {id?, name (≤ 40, not a ready-made one's), bands: 0–8 of {type: low_cut|low_shelf|bell|notch|high_shelf|high_cut, freq: 20–20000 Hz, gain: -18–18 dB (shelves and bell), q: 0.1–10 (bell and notch), slope: 12|24 (cuts), on?}, gain?: output -12–12 dB} → {equaliser, equalisers}. For a voice: low_cut 80, a small cut near 250–400 Hz, a small rise near 3 kHz.", "POST", "voice-studio/eq/presets", null, "id", "string", "One of the owner's equalisers to change (eq-…)", false, "name", "string", "Its name", true, "bands", "array", "The bands", true, "gain", "number", "Output gain in dB", false),
         AutopilotTools.rt("set_project_sounds", "sounds", "Set the sounds of project", "Components → Audio: the sounds a project uses (audio ids).", "POST", "projects", "project", "id", "string", "The project's id", true, "audios", "array", "Audio ids", true));
     @Override public List<AutopilotTools.RouteTool> routes() { return ROUTES; }
+
+    // (2026-12-21) sound_check: a video's whole sound and what's missing (AutopilotSoundCheck); not a route
+    @Override public List<AutopilotTools.Tool> tools() { List<AutopilotTools.Tool> t = new ArrayList<>(super.tools()); t.add(AutopilotSoundCheck.TOOL); return t; }
+    @Override public AutopilotTools.Out run(AutopilotContext ctx, String name, Map<String, Object> a) throws IOException {
+        return name.equals("sound_check") ? AutopilotSoundCheck.run(a) : super.run(ctx, name, a);
+    }
+    @Override public String summary(String name, Map<String, Object> a) {
+        return name.equals("sound_check") ? "Checked the sound of " + pixelstudios.util.Util.str(a, "video_id") : super.summary(name, a);
+    }
 }

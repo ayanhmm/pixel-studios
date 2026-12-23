@@ -69,6 +69,7 @@ final class AddonsTests {
         pageNames();
         NoAddonsChecks.withoutAddons(ctx);
         AddonSwitchChecks.switches(ctx);   // (2026-12-16) per-install add-on on/off, at every level
+        FeatureFlagChecks.flags(ctx);   // (2026-12-21) Site Settings → Feature flags: the file and the person's switches
     }
 
     /** The names a script declares at its top level. */

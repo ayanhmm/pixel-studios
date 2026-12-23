@@ -53,7 +53,7 @@ public final class VoicePresetServiceImpl implements VoicePresetService {
             String full = was == null ? VoicePresetValidator.roomError(all.size()) : null;
             if (full != null) return Response.err(400, full);
             Map<String, Object> v = new java.util.LinkedHashMap<>();
-            v.put(Keys.ID, was == null ? "vv-" + Util.hex(3) : id);
+            v.put(Keys.ID, was == null ? Util.newId("vv") : id);
             v.put(Keys.NAME, name);
             v.put(Keys.CLEAN, new java.util.LinkedHashMap<>(clean));
             v.put(Keys.VOICE, new java.util.LinkedHashMap<>(voice));

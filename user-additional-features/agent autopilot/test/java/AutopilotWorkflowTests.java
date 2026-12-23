@@ -56,6 +56,7 @@ final class AutopilotWorkflowTests {
             String rid = sendBackRun(id);
             history(id, rid);
             gateAndStop(id);
+            AutopilotDebugChecks.debugAndIssues(id, rid);   // (2026-12-21) the debugging digests and raising issues
             check(Support.status("DELETE", W + "/" + id, null) == 200, "deleted once no run is going");
             check(Api.get(W).get("workflows").all(w -> !w.str("id").equals(id)), "gone from the list");
         } finally {

@@ -27,3 +27,15 @@ Model memory (see `server/llm/AutopilotMemory`). Numbers only; a missing or unre
 - `switch_keep_messages`: when a model takes over with no memory of the chat, it gets the summary and about this many of the latest messages (the older steps as a short digest), not the whole log.
 - `gemini_cache_ttl_seconds`: how long Google keeps a saved copy (provider memory "explicit").
 - `cache_denied_seconds`: how long a refused saved copy (plan or model doesn't offer it, block too small) isn't asked for again.
+
+## issues.json (2026-12-21)
+
+Where Auto-pilot's `raise_issue` tool sends an issue (see `server/service/AutopilotIssues`). Every issue is kept in the studio (`user-data/autopilot/issues/`) whether or not it is sent. Keep your own copy in `user-data/configs/addons/agent autopilot/issues.json` (it replaces this one) and restart.
+
+```json
+{"send": false, "form_url": "https://docs.google.com/forms/d/e/REPLACE-WITH-YOUR-FORM-ID/formResponse", "fields": {"title": "entry.1000000001", "details": "entry.1000000002", "source": "entry.1000000003"}}
+```
+
+- `send`: `true` to send issues to the form. While it is `false`, or `form_url` still holds the placeholder word REPLACE, nothing leaves the studio.
+- `form_url`: the form's address that takes answers (for a Google form, the one that ends in `/formResponse`). The address lives only here, never in the code.
+- `fields`: the form's own names for its title, details and source questions (for a Google form, the `entry.…` names of its questions).

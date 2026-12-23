@@ -260,7 +260,7 @@ function p3Page(main) {
       <div class="row ws-acts" data-ct="actions" style="gap:6px;flex-wrap:wrap"><select class="p3-clip" style="width:auto" aria-label="Its own animation"></select>
         ${P3_TEST_MOVES.map((t, k) => `<button type="button" class="ghost small p3-try" data-k="${k}">${esc(t.name)}</button>`).join("")}
         <button type="button" class="ghost small p3-view-btn">🧊 View angle</button><button type="button" class="ghost small p3-talk">Talk</button><button type="button" class="ghost small p3-stop">Still</button></div>${ctWhen(m)}</div>`;
-  const list = workshopCards("3d-player", ms, { card, wide: true, fields: [["preview", "Its 3D view"], ["details", "Skeleton and face shapes"], ["actions", "Buttons (animation, tries, view angle)"]],
+  const list = workshopCards("3d-player", ms, { card, wide: true, fields: [["preview", "Its 3D view"], ["angles", "Horizontal and vertical angle sliders"], ["details", "Skeleton and face shapes"], ["actions", "Buttons (animation, tries, view angle)"]],
     filters: { all: ["All", () => true], people: ["With a skeleton (characters)", joints], things: ["Things (no skeleton the player knows)", (m) => !joints(m)] },
     empty: "No 3D models yet: ⬆ Import a 3D model.", placeholder: "Search your 3D models…" });
   main.innerHTML = `<div class="row tb-toolbar p3-bar">
@@ -295,4 +295,5 @@ function p3Page(main) {
 /** What the add-ons inside this one bring to the player's page (2026-12-09): tools = buttons {id, label, tip, open()}; propEngines =
  *  the ways to make a prop {id, label, recipes: [{id, name, params}], build(recipe, values) → a .glb as an ArrayBuffer}. */
 const P3_TOOLS = [], P3_PROP_ENGINES = [];
-ADDONS["3d-player"] = { tools: P3_TOOLS, propEngines: P3_PROP_ENGINES, makeProp: (o) => p3PropMaker(o), drawProp: (o) => p3PropDraw(o), import: p3Import, attrs: p3Attrs, scene: p3Scene, play: p3Play, parts: p3Parts, stage: (host, opts) => PS3D.stage(host, opts), models: p3Models, viewAngle: p3ViewDialog, mount: (root) => PS3D.mountAll(root), page: p3Page, help: P3_HELP };
+ADDONS["3d-player"] = { tools: P3_TOOLS, propEngines: P3_PROP_ENGINES, makeProp: (o) => p3PropMaker(o), drawProp: (o) => p3PropDraw(o), import: p3Import, attrs: p3Attrs, scene: p3Scene, play: p3Play, parts: p3Parts, stage: (host, opts) => PS3D.stage(host, opts), models: p3Models, viewAngle: p3ViewDialog, mount: (root) => PS3D.mountAll(root), page: p3Page, help: P3_HELP,
+  sections: () => ["Import a 3D model", ...P3_TOOLS.map((t) => t.label), "Make a prop"] };   // the tabs its page shows, tools of the add-ons inside it too (named on the 3D character maker's page before this one is opened)

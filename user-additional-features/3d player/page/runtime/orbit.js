@@ -32,6 +32,7 @@
     if (opts.bar !== false) {
       bar = anchor._psBar = document.createElement("div");
       bar.className = "ps3d-angles";
+      bar.dataset.ct = "angles";   // (2026-12-21, owner) a page's Contents menu can hide the two angle sliders ("angles")
       bar.innerHTML = [["yaw", "Horizontal", 180], ["lift", "Vertical", 90]].map(([k, l, m]) => `<label>${l}<input type="range" data-k="${k}" min="${-m}" max="${m}" step="1" aria-label="View angle, ${l.toLowerCase()}"><output></output></label>`).join("");
       bar.oninput = (e) => { e.stopPropagation(); view[e.target.dataset.k] = Number(e.target.value); draw(); };   // looking round isn't an edit
       bar.onchange = (e) => e.stopPropagation();

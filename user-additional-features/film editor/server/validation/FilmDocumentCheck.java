@@ -42,7 +42,7 @@ public final class FilmDocumentCheck {
         }
         Set<String> mediaIds = new HashSet<>();
         for (Map<String, Object> x : media) {
-            if (!Util.str(x, Keys.ID).matches("m-[0-9a-f]{6}") || Util.str(x, Keys.FILE).contains("/") || Util.str(x, Keys.FILE).startsWith(".") || !Files.isRegularFile(FilmDao.media(space).resolve(Util.str(x, Keys.FILE))))
+            if (!Util.str(x, Keys.ID).matches("m-" + Util.ID_TAIL) || Util.str(x, Keys.FILE).contains("/") || Util.str(x, Keys.FILE).startsWith(".") || !Files.isRegularFile(FilmDao.media(space).resolve(Util.str(x, Keys.FILE))))
                 return "A file brought in (" + Util.str(x, Keys.NAME) + ") isn't there any more.";
             mediaIds.add(Util.str(x, Keys.ID));
         }

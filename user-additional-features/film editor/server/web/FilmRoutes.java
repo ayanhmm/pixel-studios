@@ -79,7 +79,7 @@ public final class FilmRoutes {
         }
         if (p.size() >= 3 && p.get(1).equals("projects")) {
             String id = p.get(2);
-            if (!id.matches("fp-[0-9a-f]{6}")) return Response.err(404, "No such project.");
+            if (!id.matches("fp-" + Util.ID_TAIL)) return Response.err(404, "No such project.");
             if (p.size() == 3 && m.equals("GET")) return projects.open(id);
             if (p.size() == 3 && m.equals("POST")) return projects.save(id, q.body());
             if (p.size() == 3 && m.equals("DELETE")) return projects.delete(id);

@@ -25,7 +25,7 @@ public final class AutopilotOwnerActions {
     static Map<String, Object> create(String text, String title, Map<String, Object> more) {
         synchronized (AutopilotData.LOCK) {
             String id;
-            do id = "ch-" + Util.hex(3); while (Files.exists(ChatDao.file(id)));
+            do id = Util.newId("ch"); while (Files.exists(ChatDao.file(id)));
             Map<String, Object> c = Util.obj(Keys.ID, id, Keys.TITLE, title, Keys.CREATED, Util.stamp(), Keys.STATE, "idle", Keys.STATUS, "",
                     AutopilotKeys.MESSAGES, new ArrayList<>(), Keys.LOG, new ArrayList<>(), AutopilotKeys.LOG_N, 0L, AutopilotKeys.APPROVALS, new ArrayList<>(), AutopilotKeys.PENDING, new ArrayList<>(), Keys.ALLOW, new ArrayList<>(),
                     AutopilotKeys.DRAFTS, new LinkedHashMap<>(), AutopilotKeys.SNAPSHOTS, new LinkedHashMap<>(), Keys.MADE, new ArrayList<>(), AutopilotKeys.USAGE, Util.obj(AutopilotKeys.TOKENS_IN, 0L, AutopilotKeys.TOKENS_OUT, 0L, AutopilotKeys.COST, 0.0),

@@ -99,8 +99,10 @@ function wireReelBoardTabs(v) {
       tp.value = id; tp.dataset.prev = id;
       $("#vs-save").disabled = false; vs.classList.add("dirty");
     });
-    vs.addEventListener("input", () => { $("#vs-save").disabled = false; vs.classList.add("dirty"); });
-    vs.addEventListener("change", () => { $("#vs-save").disabled = false; vs.classList.add("dirty"); });
+    // (2026-12-21) Templates sits in Setup now with its own Save: its changes don't mark the rest of Setup as changed
+    const mine = (e) => !e.target.closest?.(".cmp-tpl");
+    vs.addEventListener("input", (e) => { if (!mine(e)) return; $("#vs-save").disabled = false; vs.classList.add("dirty"); });
+    vs.addEventListener("change", (e) => { if (!mine(e)) return; $("#vs-save").disabled = false; vs.classList.add("dirty"); });
     wireProjectVoices(r, { kind: "reels", project: v.p || reelProject(r) });   // its own voice cards (2026-12-02): saved by themselves
     $("#vs-save").onclick = () => { vs.classList.remove("dirty");
       editStep(`Changed the setup of “${short(r.title)}”`, `reels/${r.id}`, { ...readStyle(vs), sound: $("[data-vsound]", vs).value || null },

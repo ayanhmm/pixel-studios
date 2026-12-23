@@ -51,11 +51,7 @@ function reelLookTab(v) {
 }
 function reelPartsTab(v) {
   const { r, p, scriptOnly } = v;
-  return reelNamesOnly(`<div class="re-sec"><div class="row" style="gap:6px"><h3 class="re-h">Components</h3>${help("What goes into the video besides its clips: the templates its scenes can use, the videos they can play behind them (their background), the audio (background music, music and voiceovers mixed in when you compile it), and its images (characters, places and things, from your images or made for it).")}</div>
-    <details class="pd-sec" id="cmp-tpl"><summary>Templates</summary><div class="cmp-tpl" data-nodirty>
-      <div class="muted" style="font-size:12px;margin-top:8px">The templates this video's scenes can use, next to the project's (${esc((p.templates || []).map(tplOf).filter(Boolean).map((t) => t.name).join(", ") || "none")}). A scene's template list shows only these and the project's.</div>
-      ${tplChosen("data-vtpl", r.templates || [], "Templates this video uses")}
-      <div class="row" style="margin-top:10px"><button type="button" class="cmp-tpl-save" disabled>Save</button></div></div></details>
+  return reelNamesOnly(`<div class="re-sec"><div class="row" style="gap:6px"><h3 class="re-h">Components</h3>${help("What goes into the video besides its clips: the videos they can play behind them (their background), the audio (background music, music and voiceovers mixed in when you compile it), and its images (characters, places and things, from your images or made for it).")}</div>
     <details class="pd-sec" id="cmp-vid"><summary>Videos</summary>${cardsPanel("videos", r.videos || [], { id: "vcards-ed", common: p.videos || [], projectId: p.id, reelId: r.id })}</details>
     ${compElements(r, "reels")}
     ${scriptOnly ? "" : bgmSection(r)}
@@ -65,14 +61,19 @@ function reelPartsTab(v) {
         <span class="muted" style="font-size:12px">A scene's pictures (its template pop-up → Staging → Element-wise → Picture) offer only these and the project's.</span></div>
       ${cardsPanel("images", r.images || [], { id: "story-ed", common: p.images || [], projectId: p.id, reelId: r.id })}</details></div>`);
 }
+// (2026-12-21, owner) Setup also holds Templates (the templates its scenes can use; it was Components → Templates), saved by its own Save
 function reelStyleTab(v) {
   const { r, p } = v;
   const f = styleFields(r, projectSS(p), "the project", [...(p.templates || []), ...(r.templates || [])], true);
   const own = (ks) => ks.filter((k) => r[k] != null && r[k] !== "").length, hint = (ks) => own(ks) ? `${own(ks)} of its own` : "the project's";
-  return `<div class="re-sec" id="video-style"><div class="row" style="gap:6px"><h3 class="re-h">Setup</h3>${help("How the studio makes this video: the narration's language and voice, words on the video, the template, how its scenes are made and their camera move, and the music. Empty = the project's (its page → Default settings → Voice & style). A scene can still choose its own maker and camera (Clip tab → Scene).")}</div>
+  return `<div class="re-sec" id="video-style"><div class="row" style="gap:6px"><h3 class="re-h">Setup</h3>${help("How the studio makes this video: the narration's language and voice, words on the video, the template (and the templates its scenes can use), how its scenes are made and their camera move, and the music. Empty = the project's (its page → Default settings → Voice & style). A scene can still choose its own maker and camera (Clip tab → Scene).")}</div>
   <details class="pd-sec" id="su-voice"><summary>Voice<span class="ep-hint">${hint(["language", "voice", "voice_style", "voice_model", "voice_volume", "loudness", "equaliser", "auto_ducking"])}</span></summary><div class="ss-grid">${f.language}${f.voice}${f.voice_style}${f.voice_model}${f.voice_volume}${f.loudness}${f.equaliser}${f.auto_ducking}</div>${projectVoices(r, { kind: "reels", project: p })}</details>
   <details class="pd-sec" id="su-words"><summary>Subtitles<span class="ep-hint">${hint(["subtitles"])}</span></summary><div class="ss-grid">${f.subtitles}</div></details>
   <details class="pd-sec" id="su-scenes"><summary>Visuals<span class="ep-hint">${hint(["template", "camera", "maker", "music_mood", "sound"])}</span></summary><div class="ss-grid">${setupTemplate(r, p)}${f.camera}${f.maker}${f.music_mood}<label>Music (sound)</label><select data-vsound><option value="">${esc(`The template's`)}</option>${TPL().blocks.filter((b) => b.kind === "sound").map((b) => `<option value="${esc(b.id)}" ${r.sound === b.id ? "selected" : ""}>${esc(b.name)}${b.builtin ? "" : " (yours)"}</option>`).join("")}</select></div></details>
+  <details class="pd-sec" id="cmp-tpl"><summary>Templates<span class="ep-hint">${(r.templates || []).length ? `${(r.templates || []).length} of its own` : "the project's"}</span></summary><div class="cmp-tpl" data-nodirty>
+      <div class="muted" style="font-size:12px;margin-top:8px">The templates this video's scenes can use, next to the project's (${esc((p.templates || []).map(tplOf).filter(Boolean).map((t) => t.name).join(", ") || "none")}). A scene's template list shows only these and the project's.</div>
+      ${tplChosen("data-vtpl", r.templates || [], "Templates this video uses")}
+      <div class="row" style="margin-top:10px"><button type="button" class="cmp-tpl-save" disabled>Save</button></div></div></details>
   <details class="pd-sec" id="su-checks"><summary>Checks<span class="ep-hint">${hint(["video_checks"])}</span></summary><div class="ss-grid">${f.video_checks}</div></details>
   <div class="row" style="margin-top:10px"><button type="button" id="vs-save" data-save disabled>Save</button></div></div>`;
 }

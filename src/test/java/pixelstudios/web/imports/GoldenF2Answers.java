@@ -18,7 +18,7 @@ final class GoldenF2Answers {
     /** Ids of the things the test made, and the name each is written as. */
     final Map<String, String> named = new LinkedHashMap<>();
 
-    private static final Pattern HEX = Pattern.compile("-([0-9a-f]{4}|[0-9a-f]{6})(?![0-9a-z])");
+    private static final Pattern HEX = Pattern.compile("-([0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{16})(?![0-9a-z])");
     private static final Pattern TIME = Pattern.compile("\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d+)?(?:[+-]\\d\\d:\\d\\d|Z)?");
 
     void name(JsonValue made, String as) { named.put(made.str("id"), as); }

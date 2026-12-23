@@ -31,6 +31,7 @@ final class ConfigRegistry {
         r.values.putAll(AddressConfigReader.addresses(core));
         r.addSites(core);
         AddOnFolders.use(AddressConfigReader.addOns(core, System.getenv()));   // before any add-on folder is read: one turned off here is as if missing
+        AddOnFolders.useFlags(FeatureFlags.read(core, Config.ud()));   // (2026-12-21) and the feature flags: features/feature-flags.json, the person's switches
         Path addOns = AddOnFolders.dir();
         for (Path folder : AddOnFolders.folders()) {
             ConfigFolder f = new ConfigFolder(layers(folder.resolve("resources").resolve("configs"), overrides, addOns.relativize(folder)));

@@ -19,4 +19,15 @@
 .ws-pane { margin-top: 12px; }
 #modal.ws-inline { position: relative; inset: auto; margin: 0; width: 100%; max-width: none; max-height: none; height: auto; box-shadow: none; z-index: auto; }
 #modal.ws-inline.script-pop { height: auto; }
+/* (2026-12-21, owner) a window shown in a Workshop page is a section of it, not a pop-up: no × at its top right (Overview, Cancel,
+   Save or Esc close it) */
+#modal.ws-inline > .modal-x, #modal.ws-inline .modal-x { display: none !important; }
 #modal.ws-float { position: fixed; inset: 0; margin: auto; z-index: 60; max-height: 92vh; overflow: auto; box-shadow: 0 18px 50px rgba(0, 0, 0, .45); }
+/* (2026-12-21) the ⌘K box: pinned rows and sections that fold */
+.cmdk-fold { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; text-transform: inherit; letter-spacing: inherit; font: inherit; color: inherit; }
+.cmdk-fold:hover { color: var(--text); }
+.cmdk-caret { width: 1em; display: inline-block; }
+.cmdk-c { opacity: .7; text-transform: none; }
+.cmdk-pin { all: unset; cursor: pointer; margin-left: 6px; padding: 0 4px; opacity: 0; font-size: 14px; color: var(--muted, inherit); }
+.cmdk-i:hover .cmdk-pin, .cmdk-i.on .cmdk-pin, .cmdk-pin.pinned { opacity: 1; }
+.cmdk-pin.pinned { color: var(--accent); }

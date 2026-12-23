@@ -107,13 +107,14 @@
       "name": "Write",
       "x": 640,
       "y": 200,
-      "instruction": "Follow the guide's steps 2 and 3 (Audio, Scenes): write the video document from the outline with these cards, check it, and make the video in the project. If the review sent it back, fix what its notes say in the same video.",
+      "instruction": "Follow the guide's steps 2 and 3 (Audio, Scenes): write the video document from the outline with these cards, check it, and make the video in the project. Then run sound_check on it and do what it lists (music, auto-ducking, equaliser, levelling, sound effects). If the review sent it back, fix what its notes say in the same video.",
       "groups": [
         "reading",
         "guides",
         "drafting",
         "creating",
-        "scenes"
+        "scenes",
+        "sounds"
       ],
       "inputs": [
         {

@@ -11,7 +11,8 @@
 // the page (top bar menus, the command palette, needAddOn's box: modal(..., { popup: true })) stay pop-ups.
 const WS = { want: "", dlg: null, page: "", fromPage: false };
 const wsDialog = () => WS.dlg || (WS.dlg = document.getElementById("modal"));
-const wsLabel = (b) => (b.getAttribute("aria-label") || b.textContent || "").replace(/\s+/g, " ").trim().replace(/^[^\p{L}\p{N}]+/u, "").replace(/^Create:\s*/, "").replace(/[…:]+$/, "").trim() || "Open";
+const wsText = (t) => String(t || "").replace(/\s+/g, " ").trim().replace(/^[^\p{L}\p{N}]+/u, "").replace(/^Create:\s*/, "").replace(/[…:]+$/, "").trim() || "Open";
+const wsLabel = (b) => wsText(b.getAttribute("aria-label") || b.textContent);
 // The page's own buttons at its top (its heading row or toolbar): not the Filters / Sort / Contents menus, not "?" or file pickers
 function wsHeadButtons(main) {
   const kids = [...main.children].filter((c) => !c.matches("nav, .sub-nav, #ws-pane, template"));
@@ -96,7 +97,11 @@ function wsGroupTabs(id, labels = []) {
   const known = prefs.wsSecs || (prefs.wsSecs = {});
   // (an early run, before the page's own async part has drawn its buttons, has none yet: that keeps the last ones)
   if (labels.length && JSON.stringify(known[id] || []) !== JSON.stringify(labels)) { known[id] = labels; savePrefs(); }
-  const tabsOf = ([p, l]) => wsLinkTab(p, l) + (known[p] || []).map((s) => wsLinkTab(p, s, s)).join("");
+  // (2026-12-21, owner: "the top level tabs for 3d character maker and watermark maker still only appear after we open their pages for
+  // the first time") a page not seen yet on this Mac shows the sections its add-on names (ADDONS[id].sections: a list, or a function
+  // that gives one), so the whole row is there from the start; once the page is drawn, what it really shows is kept instead.
+  const named = (p) => { const s = ADDONS[p]?.sections; try { return (typeof s === "function" ? s() : s) || []; } catch { return []; } };
+  const tabsOf = ([p, l]) => wsLinkTab(p, l) + (known[p] || named(p).map(wsText)).map((s) => wsLinkTab(p, s, s)).join("");
   const at = pages.findIndex(([p]) => p === id);
   return { before: pages.slice(0, at).map(tabsOf).join(""), after: pages.slice(at + 1).map(tabsOf).join(""), me: pages[at][1] };
 }

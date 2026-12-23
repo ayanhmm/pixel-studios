@@ -56,8 +56,8 @@ public final class AutopilotToolOffering {
             + "It is checked; if it's refused, fix what the answer says and call it again. Once it's accepted, end with one short line.",
             schema("output", "object", "The step's output: {field: value} as the instructions list", true, "summary", "string", "One line: what this step did", false));
 
-    /** (2026-12-19) Tools that ask the owner first even when their group is allowed, until the owner sets them themselves. */
-    static final Set<String> ASK_FIRST = Set.of("run_workflow");
+    /** (2026-12-19, 2026-12-21) Tools that ask the owner first even when their group is allowed, until the owner sets them themselves. */
+    static final Set<String> ASK_FIRST = Set.of("run_workflow", "raise_issue");   // (2026-12-21) raising an issue sends words out of the studio
 
     /** The groups a chat can load: installed, not core, not set to never. */
     static List<ToolGroup> loadable(Map<String, Object> settings) {

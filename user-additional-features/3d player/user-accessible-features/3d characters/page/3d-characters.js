@@ -161,4 +161,4 @@ function c3Page(main) {
   $$(".c3-edit", main).forEach((b) => b.onclick = () => c3Builder({ image: (S.images || []).find((x) => x.id === b.dataset.id) }));
 }
 
-ADDONS["3d-characters"] = { build: c3Builder, page: c3Page };
+ADDONS["3d-characters"] = { build: c3Builder, page: c3Page, sections: ["Build a 3D character"] };   // sections: the tabs its page shows (the 3D player's tab row names them before the page is opened)

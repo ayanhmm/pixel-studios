@@ -119,7 +119,7 @@ final class RiggedPicturesTests {
         JsonValue m = ok("/api/movements", JsonValue.obj("name", "TEST hop", "description", "Head bobs and pulses, arms swing", "tags", "happy, test", "when", "talking",
                 "steps", JsonValue.arr(step("head", "bob"), step("head", "pulse").with("amount", 0.5), step("arm-l", "swing"), step("arm-r", "swing").with("mirror", true))));
         String mid = m.str("id");
-        check(mid.startsWith("mv-") && m.get("steps").size() == 4 && m.get("tags").is(List.of("happy", "test")) && m.get("builtin").isFalse(), m);
+        check(mid.matches("mv-[0-9a-f]{16}") && m.get("steps").size() == 4 && m.get("tags").is(List.of("happy", "test")) && m.get("builtin").isFalse(), m);
         eq(post("/api/movements", JsonValue.obj("name", "TEST hop", "steps", head)), 400);   // names are unique
         JsonValue cp = ok("/api/movements", JsonValue.obj("from", "m-tail-wag"));
         check(cp.str("name").equals("Tail wag (mine)") && cp.get("steps").get(0).str("part").equals("tail"), cp);

@@ -32,7 +32,9 @@ function sortList(key, items, nameOf = lsName, whenOf = lsWhen) {
   const k = prefs["ls-sort:" + key] || "";
   const by = { az: (a, b) => nameOf(a).localeCompare(nameOf(b)), za: (a, b) => nameOf(b).localeCompare(nameOf(a)),
     newest: (a, b) => whenOf(b).localeCompare(whenOf(a)), oldest: (a, b) => whenOf(a).localeCompare(whenOf(b)) }[k];
-  return by ? [...items].sort(by) : items;
+  if (by) items = [...items].sort(by);
+  // (2026-12-21) extra filters and orders (ui/menu-options.js), last so an extra order picked in Sort wins over the saved one
+  return typeof xfList === "function" && key !== "bin" ? xfList(items) : items;
 }
 document.addEventListener("change", (e) => {
   const sel = e.target.closest?.(".ls-sort"); if (!sel) return;
@@ -97,7 +99,13 @@ function sortMenu() {
     const menu = document.createElement("details");
     menu.className = "sx-menu";
     const cur = () => sel.options[sel.selectedIndex]?.textContent.trim() || "";
-    menu.innerHTML = `<summary aria-label="Sort" data-tip="Sort: ${esc(cur())}">${lineIcon("sort", 17)}</summary><div class="sx-pop" role="menu">${[...sel.options].map((o) => `<button type="button" role="menuitemradio" class="sx-opt ${o.selected ? "on" : ""}" aria-checked="${o.selected}" data-v="${esc(o.value)}"><span class="sx-tick">${o.selected ? "✓" : ""}</span>${esc(o.textContent.trim())}</button>`).join("")}</div>`;
+    // (2026-12-21, owner) each order can be hidden in Site Settings → Page menus (the one picked stays), and the extra orders shown
+    // there come after the page's own (ui/menu-options.js); while an extra order is on, the page's own menu shows none ticked
+    const xo = typeof sxExtras === "function" ? sxExtras() : { cur: "", html: "" }, lab = (o) => o.textContent.trim().replace(/\s*\(\d+\)$/, "");
+    if (typeof sxSeen === "function") sxSeen([...sel.options].map(lab));
+    const own = [...sel.options].filter((o) => o.selected || typeof menuShown !== "function" || menuShown("sort", "own:" + lab(o)));
+    const tick = (o) => o.selected && !xo.cur;
+    menu.innerHTML = `<summary aria-label="Sort" data-tip="Sort: ${esc(xo.cur ? SX_EXTRA_BY[xo.cur].label : cur())}">${lineIcon("sort", 17)}</summary><div class="sx-pop" role="menu">${own.map((o) => `<button type="button" role="menuitemradio" class="sx-opt ${tick(o) ? "on" : ""}" aria-checked="${tick(o)}" data-v="${esc(o.value)}"><span class="sx-tick">${tick(o) ? "✓" : ""}</span>${esc(o.textContent.trim())}</button>`).join("")}${xo.html}</div>`;
     const hold = document.createElement("span"); hold.hidden = true;
     const filters = sel.closest(".card, #main, .list-bar, .tp-search")?.querySelector(".fx-menu");
     if (filters && filters.parentElement === sel.parentElement) { filters.after(menu); } else { sel.replaceWith(menu); }
@@ -105,6 +113,8 @@ function sortMenu() {
     menu.addEventListener("click", (e) => {
       const b = e.target.closest(".sx-opt"); if (!b) return;
       menu.open = false;
+      if (b.dataset.xs) { if (b.dataset.xs !== xo.cur) xsSet(b.dataset.xs); return; }
+      if (xo.cur) { xsSet(""); if (sel.value === b.dataset.v) return; }
       if (sel.value === b.dataset.v) return;
       sel.value = b.dataset.v; sel.dispatchEvent(new Event("change", { bubbles: true }));
     });
@@ -253,7 +263,7 @@ function filtersMenu() {
   }
   if (tabs && !tabs.closest(".fx-menu")) {
     const row = document.createElement("div"), cur = tabs.querySelector("[aria-selected=true], .on, .active, [aria-current], [aria-pressed=true]");
-    row.className = "fx-row fx-tabs";
+    row.className = "fx-row fx-tabs"; row.dataset.fxid = "collection";
     row.innerHTML = `<details class="fx-sub"><summary><span class="fx-ic">${lineIcon("all", 17)}</span><span class="fx-lbl">${tabs.matches("[data-mtabs]") ? "Collection" : "Category"}</span><b class="fx-val">${esc((cur?.textContent || "All").replace(/\s*\d+\s*$/, "").trim())}</b><span class="tf-caret">▾</span></summary></details>`;
     row.querySelector("details").append(tabs);
     const qm = (t) => `<span class="help-i fx-help fx-cat-help" role="button" tabindex="0" aria-label="What is this?" data-help="${esc(t)}">?</span>`;
@@ -266,16 +276,19 @@ function filtersMenu() {
   found.forEach(([el, kind]) => {
     const row = document.createElement("div");
     row.className = "fx-row fx-" + kind.toLowerCase();
+    const fxid = typeof fxRowId === "function" ? fxRowId(kind, el) : "";
     if (kind === "Tags") { const s = el.querySelector("summary"); if (s) s.dataset.fxl = "Tags"; }
     if (kind === "Select") {
       const lbl = fxSelectLabel(el), prev = fxSelectHost(el).previousElementSibling;
       if (prev?.tagName === "LABEL" && !prev.querySelector("input, select")) prev.remove();
       fxSelectRow(row, el, lbl);
+      if (fxid) row.dataset.fxid = fxid;
       pop.append(row);
       const rg = el.matches(".f-created") && bar.querySelector(`.f-created-range[data-created="${CSS.escape(el.dataset.created)}"]`);
-      if (rg) { const r2 = document.createElement("div"); r2.className = "fx-row fx-created-range"; r2.append(rg); pop.append(r2); }   // Between dates: its two date boxes
+      if (rg) { const r2 = document.createElement("div"); r2.className = "fx-row fx-created-range"; r2.dataset.fxid = "created"; r2.append(rg); pop.append(r2); }   // Between dates: its two date boxes
       return;
     }
+    if (fxid) row.dataset.fxid = fxid;
     row.append(el);
     pop.append(row);
   });
@@ -297,21 +310,27 @@ function filtersMenu() {
   // how many to a page (2026-12-18, owner): on any page that comes in pages
   if (!pop.querySelector(".fx-perpage") && main.querySelector(".im-pager, [data-pg-anchor]")) {
     const row = document.createElement("div");
-    row.className = "fx-row fx-perpage";
+    row.className = "fx-row fx-perpage"; row.dataset.fxid = "perpage";
     row.innerHTML = `<span class="fx-ic">${lineIcon("listshow", 17)}</span><span class="fx-lbl">Per page</span><input type="number" class="fx-per-in" min="1" max="500" step="1" list="fx-per-list" value="${PER_PAGE}" aria-label="Items per page" data-tip="Pick 10, 20, 50 or 100, or type any number (1–500) and press Enter"><datalist id="fx-per-list">${[10, 20, 50, 100].map((n) => `<option value="${n}">`).join("")}</datalist>`;
     const inp = row.querySelector("input");
     inp.onchange = () => { const n = Math.round(Number(inp.value)); if (!n || n < 1 || n > 500) { toast("Items per page: 1 to 500."); inp.value = PER_PAGE; return; } if (n !== PER_PAGE) setPerPage(n); };
     inp.onkeydown = (e) => { if (e.key === "Enter") inp.onchange(); };
     pop.append(row);
   }
+  if (typeof xfRows === "function") xfRows(pop);   // (2026-12-21) the extra filters shown in Site Settings → Page menus, and the rows turned off there hidden
   // (2026-12-18, owner) every filter that is on glows like Semantic search does, and "Remove all filters" at the bottom turns them all off
   const on = fxActive(main);
   pop.querySelectorAll(".fx-row").forEach((r) => r.classList.toggle("fx-on", on.some((x) => r.contains(x.el))));
+  pop.querySelectorAll(".fx-row.fx-on[hidden]").forEach((r) => { r.hidden = false; });   // a filter turned off in Site Settings stays reachable while it's on
   let clr = pop.querySelector(".fx-clear-row");
   if (!clr) {
     clr = document.createElement("div"); clr.className = "fx-row fx-clear-row";
     clr.innerHTML = `<button type="button" class="fx-clear-all" data-tip="Turn off every filter in this list (the search words stay)">${lineIcon("cross", 15)}<span>Remove all filters</span></button>`;
-    clr.querySelector("button").onclick = (e) => { e.preventDefault(); FX_OPEN = true; fxClearAll(); };
+    // (2026-12-21) it acts on the press itself (mouse down), not only on a whole click: anything that moved under the mouse
+    // between down and up (a section folding) used to swallow the click. Enter and Space still use the click.
+    const b = clr.querySelector("button");
+    b.onclick = (e) => { e.preventDefault(); FX_OPEN = true; fxClearAll(); };
+    b.addEventListener("pointerdown", (e) => { if (e.button !== 0 || b.disabled) return; e.preventDefault(); FX_OPEN = true; fxClearAll(); });
   }
   pop.append(clr);   // always the last row
   clr.querySelector("button").disabled = !on.length;
@@ -338,6 +357,7 @@ function fxActive(main) {
   const tabs = scope.querySelector("nav[data-mtabs]") || main.querySelector("nav[data-mtabs]");
   if (tabs) { const first = tabs.querySelector(".re-tab, [role=tab], button, a"), cur = tabs.querySelector("[aria-selected=true], .on, [aria-current], [aria-pressed=true]");
     if (first && cur && cur !== first && /^\s*all\b/i.test(first.textContent)) out.push({ key: "tabs", el: tabs, n: 1, off: () => first.click() }); }
+  if (typeof xfActive === "function") out.push(...xfActive(main));   // (2026-12-21) the extra filters (ui/menu-options.js)
   return out;
 }
 // Turn the filters off one at a time: each one redraws the page, so look again after each. (2026-12-19, owner: it didn't work) A

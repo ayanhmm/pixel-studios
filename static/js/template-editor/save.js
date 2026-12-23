@@ -12,11 +12,12 @@ function renderTemplatePage(key) {
     redraw: () => renderTemplatePage(key), changed: () => dirty() };
   $("#main").innerHTML = `<div class="wm-page tpl-page tpe ${TPED.dirty ? "dirty" : ""}">
     <div class="re-top">
-      <a href="/catalog" class="re-back" data-tip="Back to the templates">←</a>
+      <a href="${addr("template-editor")}" class="re-back" data-tip="Back to the template editor's overview">←</a>
       <span class="desk-name" data-tip="Where a template is made: one block for each part of a scene">🧩 Templates desk</span>
       <input class="re-title tp-title" maxlength="60" value="${esc(st.name)}" ${ro ? "disabled" : ""} aria-label="Name">
       <span class="badge ${ro ? "" : "ready"}">${ro ? "built in" : t ? "yours" : "new"}</span><span class="grow"></span>
       <span class="muted tp-state" style="font-size:12px">${TPED.dirty && !ro ? "not saved yet" : ""}</span>
+      ${tplFileButtons()}
       ${ro ? `<button type="button" class="tp-dup">⧉ Duplicate to change</button>` : `
         ${t ? `<button type="button" class="danger small icon-only tp-del" data-tip="Delete it" aria-label="Delete">🗑</button>` : ""}
         <button type="button" class="ghost tp-cancel">${TPED.dirty ? "Discard changes" : "Close"}</button><button type="button" class="tp-save" data-save>Save template</button>`}
@@ -37,11 +38,14 @@ function renderTemplatePage(key) {
           <details class="clip-prompt" style="margin-top:8px"><summary>Each part's own instruction (worked out, always given)</summary><pre class="tp-instr tp-instr-all"></pre></details></div>
         <div class="re-bpane tpe-pane" data-tpe="used" ${TPED.btab === "used" ? "" : "hidden"}>${t && tpUsedBy(t.id).length ? `<div class="pa-list">${tpUsedBy(t.id).map((p) => `<a class="pa-row" href="/${esc(p.id)}">${avatar(p, 18)} <b>${esc(p.name)}</b><span class="muted" style="font-size:12px">${p.template === t.id ? "its default template" : "one of its templates"}</span></a>`).join("")}</div>` : `<div class="muted">${t ? "Not used by a project yet: a project picks the templates it uses on its page → Default settings." : "Save it first."}</div>`}</div>
     </div></div>`;
+  $("#main").insertAdjacentHTML("afterbegin", tplEditorTabs("desk"));   // (2026-12-21) the template editor's two tabs (editor-page.js)
+  TPLED.last = key;
   const root = $("#main .tpl-page");
   const dirty = () => { if (!TPED.dirty) { TPED.dirty = true; root.classList.add("dirty"); $(".tp-state", root) && ($(".tp-state", root).textContent = "not saved yet"); $(".tp-cancel", root) && ($(".tp-cancel", root).textContent = "Discard changes"); } $(".tp-instr-all", root).textContent = tplInstr(st.slots, st.settings); };
   $(".tp-instr-all", root).textContent = tplInstr(st.slots, st.settings);
   wireTabBar(root, "tpe-tab", (k) => { TPED.btab = k; }, { panes: [".tpe-board .tpe-pane", "data-tpe"] });
   wireTplEditor(root, ed);
+  wireTplFileButtons(root, st);   // (2026-12-21) ⬆ Import and ⬇ Export (import-export.js)
   if (ro) { $(".tp-dup", root).onclick = () => { TPED.id = ""; go("template", "new~" + t.id); }; return; }
   $(".tp-title", root).oninput = (e) => { st.name = e.target.value; dirty(); };
   $(".tp-note-in", root).oninput = (e) => { st.note = e.target.value; dirty(); };
@@ -57,7 +61,7 @@ function renderTemplatePage(key) {
     if (v === "") delete st.needs_own[k]; else st.needs_own[k] = k === "characters" ? Number(v) : v;
     dirty();
   });
-  const close = () => { ed.pv?.stop(); Object.assign(TPED, { id: "", st: null, dirty: false }); delete TPED.lyUndo; go("templates"); };
+  const close = () => { ed.pv?.stop(); Object.assign(TPED, { id: "", st: null, dirty: false }); delete TPED.lyUndo; TPLED.last = ""; go("template-editor"); };
   $(".tp-cancel", root).onclick = () => { if (!TPED.dirty || confirm("Discard your changes to this template?")) close(); };
   $(".tp-del", root)?.addEventListener("click", async () => {
     if (!confirm(`Delete the template “${t.name}”? It moves to Recently deleted (⚙ ▾), where you can restore it.`)) return;
@@ -277,7 +281,7 @@ function saveSceneTemplate(r, c, i, base) {
     <label>Name</label><input name="name" required maxlength="60" value="${esc(name0)}">
     <label>Description <span class="muted" style="font-weight:400">what it's for (optional)</span></label><textarea name="note" rows="3" maxlength="300" placeholder="e.g. Two warriors facing, dust drifting, a horn on the first word">${esc(t.note || "")}</textarea>
     <label>Tags</label>${tagEditor("tags", (t.tags || []).join(", "))}
-    <label class="check" style="margin-top:10px"><input type="checkbox" name="use" checked> Use it for this scene from now on ${help("The scene's template becomes the new one, and its own changes are cleared (they're in the template now). The new template is added to this video's templates (Components → Templates).")}</label>
+    <label class="check" style="margin-top:10px"><input type="checkbox" name="use" checked> Use it for this scene from now on ${help("The scene's template becomes the new one, and its own changes are cleared (they're in the template now). The new template is added to this video's templates (Setup → Templates).")}</label>
     <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save the template</button></div>`,
   async (fd) => {
     const name = String(fd.get("name") || "").trim(), note = String(fd.get("note") || "").trim(), tags = String(fd.get("tags") || "").split(",").map((x) => x.trim()).filter(Boolean), use = !!fd.get("use");

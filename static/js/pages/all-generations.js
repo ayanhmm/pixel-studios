@@ -104,7 +104,8 @@ function cardControls(key, sorts, filters, items, textOf, extra = "", { keep = (
   // (2026-12-20) the counts beside each choice count what the other filters (Project, Created, the search) leave, so a count
   // is what picking that choice shows (they counted every item: "All (81)" with 13 cards on screen)
   const left = items.filter(keep).filter((x) => inCreated(key, x)).filter((x) => matches(key, textOf(x)));
-  const list = left.filter(filters[filter][1]).sort(sorts[sort][1]);   // (2026-12-19) + Created (ui/filters-menu.js)
+  let list = left.filter(filters[filter][1]).sort(sorts[sort][1]);   // (2026-12-19) + Created (ui/filters-menu.js)
+  if (typeof xfList === "function") list = xfList(list);   // (2026-12-21) + the extra filters and orders picked (ui/menu-options.js)
   const html = `<div class="list-bar" data-key="${esc(key)}">
       ${searchBox(key, placeholder)}
       ${Object.keys(filters).length < 2 ? "" : `<select class="f-cfilter" aria-label="${esc(filterLabel)}" style="width:auto">${Object.entries(filters).map(([k, [label, f]]) => `<option value="${esc(k)}" ${k === filter ? "selected" : ""}>${esc(label)} (${left.filter(f).length})</option>`).join("")}</select>`}${extra}${createdPick(key, items)}

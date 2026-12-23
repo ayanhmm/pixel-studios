@@ -89,4 +89,4 @@ async function filmEditorPage(main) {
 }
 
 // What the studio's page calls (2026-12-08)
-ADDONS["film-editor"] = { open: filmEditor, page: filmEditorPage };
+ADDONS["film-editor"] = { open: filmEditor, page: filmEditorPage, sections: ["New project"] };   // the tabs its page shows (named on its group's other pages before it is opened)

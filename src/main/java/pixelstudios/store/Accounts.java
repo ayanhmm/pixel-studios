@@ -46,7 +46,7 @@ public final class Accounts {
 
     public static String newId(String platform) { return Util.newId(platform.equals("instagram") ? "ig" : "yt"); }
 
-    public static boolean validId(String id) { return id != null && id.matches("(ig|yt)-[0-9a-f]{6}"); }
+    public static boolean validId(String id) { return id != null && id.matches("(ig|yt)-" + Util.ID_TAIL); }
 
     /** Read fresh from the file (null if there's no such account). */
     public static Map<String, Object> get(String platform, String id) {

@@ -4,3 +4,5 @@
 - `elements.js`: background motion, elements
 - `sound-effects.js`: moments and sound effects
 - `save.js`: template page, save a scene as one
+- `editor-page.js`: the Template editor's own page in the Workshop, with its Overview and Templates desk tabs (2026-12-21)
+- `import-export.js`: ⬆ Import and ⬇ Export of a template as a .template.json file, in the Templates desk's top bar (2026-12-21)

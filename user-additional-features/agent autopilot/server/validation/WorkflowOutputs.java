@@ -36,7 +36,7 @@ public final class WorkflowOutputs {
                 case "number" -> v instanceof Number ? null : "a number";
                 case "boolean" -> v instanceof Boolean ? null : "true or false";
                 case "list" -> v instanceof List<?> ? null : "a list";
-                case "id" -> v instanceof String s && s.strip().matches("[a-z][a-z0-9]{0,11}-[a-z0-9]{2,12}") ? null : "a studio id such as img-1a2b3c or r-1a2b3c";
+                case "id" -> v instanceof String s && s.strip().matches("[a-z][a-z0-9]{0,11}-[a-z0-9]{2,32}") ? null : "a studio id such as img-1a2b3c or r-1a2b3c";
                 default -> v instanceof String ? null : "text";
             };
             if (why != null) bad.add(name + ": should be " + why + ", not " + Util.cut(Json.write(v), 60));

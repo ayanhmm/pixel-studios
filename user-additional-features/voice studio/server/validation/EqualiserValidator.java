@@ -52,5 +52,5 @@ public final class EqualiserValidator {
     }
 
     /** What an equaliser of the owner's may be called by: eq- and six hex digits. */
-    public static boolean isOwnId(String id) { return id.matches("eq-[0-9a-f]{6}"); }
+    public static boolean isOwnId(String id) { return id.matches("eq-" + Util.ID_TAIL); }
 }

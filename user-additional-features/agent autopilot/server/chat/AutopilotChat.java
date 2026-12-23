@@ -126,7 +126,7 @@ public final class AutopilotChat {
 
     // ------------------------------------------------------------ files
     public static Map<String, Object> chat(String id) {
-        if (!id.matches("ch-[a-z0-9]{6}")) return null;
+        if (!id.matches("ch-" + Util.ID_TAIL)) return null;
         Map<String, Object> c = CHATS.get(id);
         if (c != null) return c;
         Map<String, Object> d = ChatDao.read(id + ".json");

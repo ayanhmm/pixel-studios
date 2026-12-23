@@ -30,8 +30,8 @@ final class ProjectsTests {
         JsonValue p = ok("/api/projects", JsonValue.obj("name", "Space Facts", "site", "vidu", "topic", "space", "prompt_prefix", "epic space scene,",
                 "prompt_suffix", "vertical 9:16", "yt_tags", "space, ai video"));
         String pid = p.str("id");
-        // a new project's crop starts by cutting away its site's watermark areas (Vidu: bottom-right), its trims from the site's marks
-        check(pid.startsWith("space-facts-") && p.str("format").equals("vertical")
+        // (2026-12-21) a new project gets a 16-hex id, not one made from its name; its crop starts by cutting away its site's watermark areas (Vidu: bottom-right), its trims from the site's marks
+        check(pid.matches("proj-[0-9a-f]{16}") && p.str("format").equals("vertical")
                 && p.get("crop").is(JsonValue.obj("top", 0, "bottom", 7, "left", 0, "right", 0, "lock", false)), p.get("crop"));
         check(p.get("trim").is(JsonValue.obj("start", 0, "end", 0)), p.get("trim"));
         check(p.str("voice_style").equals("expressive"), p.opt("voice_style"));   // new projects speak expressively; the 3 older ones keep plain

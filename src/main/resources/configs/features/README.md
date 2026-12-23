@@ -1,0 +1,3 @@
+# configs/features
+
+- `feature-flags.json`: which add-ons (and features inside add-ons) the person using this studio may have on. `"addons": {"<id>": true or false}`. One marked false is off for good: its switch in **Site Settings → Feature flags** can't be turned on, and it behaves as if its folder were missing (its buttons show the contact-admin box). An add-on not named here is allowed, so a new add-on works without editing this file. Replace the whole file with `user-data/configs/features/feature-flags.json` to change it, then restart. The person's own switches are kept in `user-data/settings/feature-flags.json` and apply at the next start (2026-12-21).

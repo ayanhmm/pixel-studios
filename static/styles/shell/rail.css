@@ -32,7 +32,7 @@ body.guide-mode aside#sidebar { display: flex; }
   .menu { left: 80px; }
 }
 /* the Projects page: the tree that was in the menu, and the dashboards */
-#main.dragging-project .drop-top { display: block; }
+#main.dragging-project .drop-top, #main.dragging-folder .drop-top { display: block; }   /* (2026-12-21) a folder can go to the top level too */
 .proj-tree .style-item { padding: 10px 12px; }
 .proj-tree .style-item > div { font-size: 14px; }
 .dash-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }

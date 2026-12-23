@@ -209,8 +209,11 @@
     const picked = AP.st.settings.writer_guides || [];
     if (!AP_GUIDES) { loadApGuides(); return `<div class="muted" style="font-size:12px">Loading your guides…</div>`; }
     if (!AP_GUIDES.length) return `<div class="muted" style="font-size:12px">You have no guides yet. Write one in Instructions → Guides, then pick it here.</div>`;
-    return AP_GUIDES.map((g) => `<label class="ap-tool" style="gap:6px"><input type="checkbox" data-wguide="${esc(g.id)}" ${picked.includes(g.id) ? "checked" : ""}><span class="grow">${esc(g.title || g.id)}${g.group ? ` <span class="muted">${esc(g.group)}</span>` : ""}</span></label>`).join("")
-      + picked.filter((id) => !AP_GUIDES.some((g) => g.id === id)).map((id) => `<label class="ap-tool" style="gap:6px"><input type="checkbox" data-wguide="${esc(id)}" checked><span class="grow muted">${esc(id)} (deleted)</span></label>`).join("");
+    // (2026-12-21, owner) a search box over the list, and the list shows 10 at a time with a thin scroll bar (core ui/long-lists.js)
+    const n = AP_GUIDES.length;
+    return `<input type="search" class="list-q" placeholder="Search ${n} guide${n === 1 ? "" : "s"}…" aria-label="Search your guides">`
+      + `<div class="cap-list ap-wg-list">` + AP_GUIDES.map((g) => `<label class="ap-tool" style="gap:6px"><input type="checkbox" data-wguide="${esc(g.id)}" ${picked.includes(g.id) ? "checked" : ""}><span class="grow">${esc(g.title || g.id)}${g.group ? ` <span class="muted">${esc(g.group)}</span>` : ""}</span></label>`).join("")
+      + picked.filter((id) => !AP_GUIDES.some((g) => g.id === id)).map((id) => `<label class="ap-tool" style="gap:6px"><input type="checkbox" data-wguide="${esc(id)}" checked><span class="grow muted">${esc(id)} (deleted)</span></label>`).join("") + `</div>`;
   }
   function sideRules() {
     const st = AP.st, prompts = st.settings.prompts || [], wg = st.settings.writer_guides || [];

@@ -655,3 +655,8 @@ From a supervised Auto-pilot run (item 2 of the request): `GET /api/reels/<id>/w
 - Choices: the inline template editor and desk keep unsaved work across redraws (`STP_KEEP`, `WD_LIVE`) and the page holds its redraws while one has focus or a preview plays (`typing()`); a workshop group's row shows another page's sections as last seen on this Mac (prefs.wsSecs), since that page's code isn't loaded; step prompts get their own 4,000 characters in a step's brief.
 - During the test a desk check saved a pause marker into one of the owner's videos; it was put back at once.
 
+## 2026-12-21: platform wide bug fixes 7 (cloud session; branch fix/platform-wide-bug-fixes-7)
+- The owner's 28 points in one PR, built on #30's branch and moved onto master once #30 merged. Points 1 and 2 had been reported fixed before: their real causes were a list closer that folded on any press outside it (moving the Remove all button away) and a Manim sample scene passed without being resolved.
+- Choices: new ids are 16 hex digits for new items only; checks of an id's shape take the old lengths too. Feature flags read a shipped JSON with a user override and turn an add-on off as if its folder were gone, but its entry points stay and show the contact-admin box with a line saying the owner turned it off. Raising an issue never sends anywhere until `issues.json` holds a real form address.
+- Found while testing: the new 16-hex guide ids were refused by the writer's guide list, workflow node guides and Auto-pilot's settings, and a workflow output of type id refused 16-hex ids; all now take both lengths.
+

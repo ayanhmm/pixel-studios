@@ -92,7 +92,7 @@ final class EqualiserTests {
             // the owner's own: kept, renamed, its name taken refused, deleted; a ready-made one can't be changed or deleted
             JsonValue kept = ok(EQ + "/presets", JsonValue.obj("name", "TEST my eq", "bands", JsonValue.arr(JsonValue.obj("type", "bell", "freq", 2000, "gain", 3)), "gain", -1)).get("equaliser");
             own = kept.str("id");
-            check(own.matches("eq-[0-9a-f]{6}") && kept.get("bands").get(0).num("q") == 1, kept);
+            check(own.matches("eq-[0-9a-f]{16}") && kept.get("bands").get(0).num("q") == 1, kept);
             check(Api.get(EQ).get("equalisers").strs("id").contains(own));
             eq(Support.status("POST", EQ + "/presets", JsonValue.obj("name", "test MY EQ", "bands", JsonValue.arr())), 409);
             eq(Support.status("POST", EQ + "/presets", JsonValue.obj("name", "Podcast", "bands", JsonValue.arr())), 409);
