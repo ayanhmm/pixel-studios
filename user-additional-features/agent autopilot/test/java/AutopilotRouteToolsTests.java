@@ -116,7 +116,9 @@ final class AutopilotRouteToolsTests {
         // PR #12, took a full run to about 60 100); what this guards is the older answers piling up.
         // (2026-12-17) 68 000: the efficiency PR's four tools (step_guide, start_video, check_built_video, undo_turn) took a
         // full run on GitHub to about 65 100, with their descriptions already cut short
-        check(lastBody.toString().contains("an older answer, shortened") || Support.asciiLength(lastBody) < 68000, Support.asciiLength(lastBody));
+        // (2026-12-23) 74 000: PRs #28 to #31 added the workflow, debugging, issue, pick_best_match and sound_check tools and their
+        // standing lines; a full run on GitHub came to about 70 700 (their descriptions already cut short)
+        check(lastBody.toString().contains("an older answer, shortened") || Support.asciiLength(lastBody) < 74000, Support.asciiLength(lastBody));
         check(st4.get(0).truthy("ok") && st4.get(0).str("detail").contains("drawing") && st4.get(0).str("detail").contains("nope"), st4.get(0));
         check(!st4.get(1).truthy("ok") && st4.get(1).str("detail").contains(guide) && st4.get(1).str("detail").contains("Nothing saved"), st4.get(1));
         check(st4.get(3).truthy("ok") && st4.get(3).str("detail").contains("look_at_picture"), st4.get(3));

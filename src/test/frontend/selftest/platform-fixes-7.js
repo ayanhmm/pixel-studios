@@ -49,8 +49,9 @@ export default async function (check) {
     async (host) => {
       const box = host.querySelector(".cap-list"), q = host.querySelector(".list-q");
       capLists(); const capped = box.classList.contains("cap10");
-      const h = box.getBoundingClientRect().height, rowH = box.children[0].getBoundingClientRect().height;
-      const tenRows = !rowH || h < rowH * 11.5;
+      // a row's step (its height and the gap to the next: the page's styles may put margins between rows), not its height alone
+      const h = box.getBoundingClientRect().height, rowH = box.children[1].getBoundingClientRect().top - box.children[0].getBoundingClientRect().top;
+      const tenRows = !rowH || (h > rowH * 9.5 && h < rowH * 11);
       q.value = "odd"; q.dispatchEvent(new Event("input", { bubbles: true }));
       const shown = [...box.children].filter((r) => !r.hidden).length;
       return (capped && tenRows && shown === 7) || JSON.stringify({ capped, h, rowH, shown });
