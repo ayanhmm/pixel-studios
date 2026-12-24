@@ -26,7 +26,7 @@ public final class AutopilotMemory {
     private AutopilotMemory() {}
 
     /** The settings of memory.json (the add-on's shipped file, whole-file override in user-data/configs/addons/agent autopilot/). */
-    public record Values(long cooldownSeconds, int keepMessages, long ttlSeconds, long deniedSeconds) {}
+    public record Values(long cooldownSeconds, int keepMessages, long ttlSeconds, long deniedSeconds, long failedRestSeconds) {}
 
     public static Values config() {
         Map<String, Object> m = new LinkedHashMap<>();
@@ -36,7 +36,7 @@ public final class AutopilotMemory {
             Path use = mine != null && Files.isRegularFile(mine) ? mine : shipped;
             if (Files.isRegularFile(use)) m = Util.map(Json.parse(Files.readString(use)));
         } catch (java.io.IOException | RuntimeException e) { /* the defaults below */ }
-        return new Values(num(m, "sticky_cooldown_seconds", 300), (int) num(m, "switch_keep_messages", 6), num(m, "gemini_cache_ttl_seconds", 3600), num(m, "cache_denied_seconds", 3600));
+        return new Values(num(m, "sticky_cooldown_seconds", 300), (int) num(m, "switch_keep_messages", 6), num(m, "gemini_cache_ttl_seconds", 3600), num(m, "cache_denied_seconds", 3600), num(m, "failed_provider_rest_seconds", 90));
     }
 
     private static long num(Map<String, Object> m, String k, long dflt) { return m.containsKey(k) && Util.num(m, k) >= 0 ? (long) Util.num(m, k) : dflt; }

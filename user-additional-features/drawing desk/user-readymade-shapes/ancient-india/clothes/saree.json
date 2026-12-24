@@ -1,0 +1,6 @@
+{
+  "name": "Saree",
+  "description": "A draped saree with its end over the shoulder, down to the ankles: a mother, a queen (recolour it in silk), a village woman.",
+  "order": 50,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 136 128 250\"><g data-desk-layer=\"body\"><path d=\"M62 156 Q64 146 84 145 L116 145 Q136 146 138 156 L132 246 Q100 254 68 246 Z\" fill=\"#a8324a\"/><path d=\"M78 206 Q100 214 122 206 L124 228 Q100 236 76 228Z\" fill=\"#e3ad78\"/><path d=\"M66 224 Q100 238 134 224 L150 368 Q100 380 50 368 Z\" fill=\"#d8553c\"/><path d=\"M116 145 Q132 146 138 156 L136 186 Q110 214 72 242 L64 226 Q96 192 104 150 Z\" fill=\"#d8553c\"/><path d=\"M104 150 Q96 192 64 226\" stroke=\"#f0c04c\" stroke-width=\"3.4\" fill=\"none\"/><path d=\"M50 358 Q100 370 150 358 L150 368 Q100 380 50 368Z\" fill=\"#f0c04c\"/><path d=\"M88 240 L78 362 M98 242 L94 366 M108 242 L110 366\" stroke=\"#a83a26\" stroke-width=\"2\" fill=\"none\"/></g></svg>"
+}

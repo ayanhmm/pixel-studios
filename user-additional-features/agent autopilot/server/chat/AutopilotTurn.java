@@ -40,7 +40,11 @@ final class AutopilotTurn {
             AutopilotChoices choices = AutopilotChoices.load();
             Map<String, Object> s = choices.all();
             if (choices.paused()) { paused(c); return; }
-            if (!Util.maps(c.get(AutopilotKeys.PENDING)).isEmpty()) { if (!runPending(c, ctx, s)) return; continue; }
+            if (!Util.maps(c.get(AutopilotKeys.PENDING)).isEmpty()) {
+                if (!runPending(c, ctx, s)) return;
+                if (AutopilotWorkflowSteps.handedOver(c) && over(c, lookAll(c))) return;
+                continue;
+            }
             synchronized (AutopilotData.LOCK) {
                 for (Object n : Util.list(c.get(Keys.NOTES))) Util.list(c.get(AutopilotKeys.MESSAGES)).add(Util.obj(Keys.ROLE, "user", Keys.TEXT, "(A note from the studio, not the owner) " + n));
                 c.put(Keys.NOTES, new ArrayList<>());
@@ -48,6 +52,7 @@ final class AutopilotTurn {
             long most = AutopilotWorkflowSteps.maxSteps(c, choices.maxSteps());   // (2026-12-19) a workflow's step may have its own limit
             if (Util.num(c, AutopilotKeys.TURN_STEPS) >= most) { synchronized (AutopilotData.LOCK) { log(c, "note", "Reached the limit of " + most + " steps for one message."); finish(c, "stopped", "Step limit reached: press Continue to go on"); } return; }
             c.put(AutopilotKeys.TURN_STEPS, (long) Util.num(c, AutopilotKeys.TURN_STEPS) + 1);
+            synchronized (AutopilotData.LOCK) { AutopilotWorkflowSteps.fewLeft(c, most); }
             List<Object> stepGroups = AutopilotWorkflowSteps.groups(c);   // (2026-12-19) a workflow's step: only its own tools
             List<Map<String, Object>> tools = stepGroups != null ? AutopilotToolOffering.offeredStep(s, stepGroups) : AutopilotToolOffering.offered(s, Util.list(c.get(AutopilotKeys.TOOL_GROUPS)));
             AutopilotLlm.Answer a;
@@ -69,21 +74,13 @@ final class AutopilotTurn {
             }
             if (stopping(c)) return;
             // the check before done reads the videos' warnings (a whole studio state each) before the lock, not under it
-            Map<String, String> warnings = Map.of();
-            if (a.calls().isEmpty()) {
-                Map<String, Object> todo;
-                synchronized (AutopilotData.LOCK) { todo = Util.map(c.get(AutopilotKeys.VARIANTS_TODO)).isEmpty() && !Util.truthy(c, AutopilotKeys.CHECK_NUDGED) ? new LinkedHashMap<>(Util.map(c.get(AutopilotKeys.CHECK_TODO))) : Map.of(); }
-                if (!todo.isEmpty()) warnings = AutopilotFinalCheck.lookAll(todo);
-            }
+            Map<String, String> warnings = a.calls().isEmpty() ? lookAll(c) : Map.of();
             synchronized (AutopilotData.LOCK) {
                 // (2026-12-12) unchecked drawings and variants, warnings left; (2026-12-19) the video read again before the closing message:
                 // each once per owner message. A closing message that must say "I couldn't review it" gets the line when it leaves it out.
                 String left = null, text = a.text();
                 if (a.calls().isEmpty()) {
-                    left = AutopilotVariantFollowUp.nudge(c);
-                    if (left == null) left = AutopilotFinalCheck.nudge(c, warnings);
-                    if (left == null) left = AutopilotWorkflowSteps.nudge(c);   // (2026-12-19) a step that hasn't handed over its output: once
-                    if (left == null) left = AutopilotWorkingVideo.nudge(c);
+                    left = leftToDo(c, warnings);
                     if (left == null) text = AutopilotWorkingVideo.closing(c, text);
                 }
                 Map<String, Object> m = Util.obj(Keys.ROLE, "assistant", Keys.TEXT, text, AutopilotKeys.CALLS, a.calls());
@@ -97,6 +94,36 @@ final class AutopilotTurn {
                 c.put(AutopilotKeys.PENDING, new ArrayList<Object>(a.calls()));
                 save(c);
             }
+        }
+    }
+
+    /** The warnings of the videos still to be checked before the chat is done (read before the lock). */
+    private static Map<String, String> lookAll(Map<String, Object> c) {
+        Map<String, Object> todo;
+        synchronized (AutopilotData.LOCK) { todo = Util.map(c.get(AutopilotKeys.VARIANTS_TODO)).isEmpty() && !Util.truthy(c, AutopilotKeys.CHECK_NUDGED) ? new LinkedHashMap<>(Util.map(c.get(AutopilotKeys.CHECK_TODO))) : Map.of(); }
+        return todo.isEmpty() ? Map.of() : AutopilotFinalCheck.lookAll(todo);
+    }
+
+    /** What the chat still has to do before it is done, or null (each said once per owner message). */
+    private static String leftToDo(Map<String, Object> c, Map<String, String> warnings) {
+        String left = AutopilotVariantFollowUp.nudge(c);
+        if (left == null) left = AutopilotFinalCheck.nudge(c, warnings);
+        if (left == null) left = AutopilotWorkflowSteps.nudge(c);   // (2026-12-19) a step that hasn't handed over its output: once
+        return left == null ? AutopilotWorkingVideo.nudge(c) : left;
+    }
+
+    /**
+     * (2026-12-24, found in real runs: each step cost one more model call, 24,000 tokens and up to 100 s, only to say goodbye) a
+     * workflow's step that has handed over its output is done, unless the checks before done still find something.
+     */
+    private static boolean over(Map<String, Object> c, Map<String, String> warnings) {
+        synchronized (AutopilotData.LOCK) {
+            String left = leftToDo(c, warnings);
+            if (left == null) { finish(c, "done", "Done"); return true; }
+            c.put(Keys.NOTES, new ArrayList<Object>(List.of(left)));
+            log(c, "note", left);
+            save(c);
+            return false;
         }
     }
 

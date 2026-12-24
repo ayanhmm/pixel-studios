@@ -1,0 +1,6 @@
+{
+  "name": "Dhoti",
+  "description": "Both legs in a plain white dhoti to below the knee, barefoot, jointed at hip and knee. Recolour it for others.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"56 240 88 150\"><g data-desk-layer=\"leg-l\"><rect x=\"79\" y=\"250\" width=\"16\" height=\"124\" rx=\"7\" fill=\"#e3ad78\"/><path d=\"M77 382 Q74 370 81 366 L93 366 Q100 370 97 382 Z\" fill=\"#e3ad78\"/><path d=\"M82 382 v-4 M87 382 v-5 M92 382 v-4\" stroke=\"#c99567\" stroke-width=\"1.4\"/><path d=\"M74 252 H100 L102 350 Q87 360 72 350 Z\" fill=\"#efe3c8\"/><path d=\"M82 256 L80 352 M91 256 L93 353\" stroke=\"#cdbb94\" stroke-width=\"1.8\"/><path d=\"M72 343 Q87 353 102 343 L102 350 Q87 360 72 350Z\" fill=\"#c98b3a\"/></g><g data-desk-layer=\"leg-r\"><rect x=\"105\" y=\"250\" width=\"16\" height=\"124\" rx=\"7\" fill=\"#e3ad78\"/><path d=\"M103 382 Q100 370 107 366 L119 366 Q126 370 123 382 Z\" fill=\"#e3ad78\"/><path d=\"M108 382 v-4 M113 382 v-5 M118 382 v-4\" stroke=\"#c99567\" stroke-width=\"1.4\"/><path d=\"M100 252 H126 L128 350 Q113 360 98 350 Z\" fill=\"#efe3c8\"/><path d=\"M108 256 L106 352 M117 256 L119 353\" stroke=\"#cdbb94\" stroke-width=\"1.8\"/><path d=\"M98 343 Q113 353 128 343 L128 350 Q113 360 98 350Z\" fill=\"#c98b3a\"/></g></svg>"
+}

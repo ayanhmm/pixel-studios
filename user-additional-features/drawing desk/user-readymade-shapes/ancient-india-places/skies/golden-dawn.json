@@ -1,0 +1,6 @@
+{
+  "name": "Golden dawn",
+  "description": "A soft golden and peach morning sky with a low sun and light rays, for a hopeful or holy moment.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\"><g data-desk-layer=\"sky\"><defs><linearGradient id=\"dawn-{ID}\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f6b26b\"/><stop offset=\".5\" stop-color=\"#fbd08a\"/><stop offset=\"1\" stop-color=\"#ffe9b8\"/></linearGradient></defs><rect width=\"540\" height=\"960\" fill=\"url(#dawn-{ID})\"/><circle cx=\"270\" cy=\"470\" r=\"150\" fill=\"#fff3cf\" opacity=\".45\"/><circle cx=\"270\" cy=\"470\" r=\"70\" fill=\"#fff8e2\"/><g fill=\"#fff3cf\" opacity=\".28\"><path d=\"M270 470 L40 0 H150Z\"/><path d=\"M270 470 L230 0 H320Z\"/><path d=\"M270 470 L400 0 H510Z\"/></g></g></svg>"
+}

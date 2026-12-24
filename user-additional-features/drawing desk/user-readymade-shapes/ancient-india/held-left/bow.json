@@ -1,0 +1,6 @@
+{
+  "name": "Bow",
+  "description": "A tall wooden bow with its string, held in the left hand: a king out hunting, an archer.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-25 140 170 220\"><g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) scale(-1 1)\"><g transform=\"translate(-24 0)\"><path d=\"M-6 -96 Q40 -60 26 0 Q40 60 -6 96\" stroke=\"#7a4b2a\" stroke-width=\"7\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M-6 -96 Q40 -60 26 0\" stroke=\"#a86c3c\" stroke-width=\"2.4\" fill=\"none\"/><path d=\"M-6 -96 L-6 96\" stroke=\"#f3efe6\" stroke-width=\"1.6\"/><rect x=\"20\" y=\"-12\" width=\"12\" height=\"24\" rx=\"5\" fill=\"#b3262b\"/></g></g></g></svg>"
+}

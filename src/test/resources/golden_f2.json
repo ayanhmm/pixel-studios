@@ -1513,6 +1513,7 @@
 "template",
 "templates",
 "videos",
+"background music",
 "audio"
 ],
 "images_added": 10,
@@ -1653,7 +1654,7 @@
 {
 "id": "background_music",
 "where": "background music",
-"problem": "There's no sound “Gf2 Tun” in your audio (Catalog → Audios).",
+"problem": "There's no sound “Gf2 Tun” in your audio (Catalog → Audios). The one with nearly that name is used unless you pick otherwise.",
 "choices": [
 {
 "value": "<tune>",
@@ -1664,7 +1665,7 @@
 "label": "Leave it out"
 }
 ],
-"chosen": "skip"
+"chosen": "<tune>"
 },
 {
 "id": "audio.tracks[1]",
@@ -2219,7 +2220,7 @@
 {
 "id": "background_music",
 "where": "background music",
-"problem": "There's no sound “Gf2 Tun” in your audio (Catalog → Audios).",
+"problem": "There's no sound “Gf2 Tun” in your audio (Catalog → Audios). The one with nearly that name is used unless you pick otherwise.",
 "choices": [
 {
 "value": "<tune>",
@@ -2661,6 +2662,7 @@
 "template",
 "templates",
 "videos",
+"background music",
 "audio"
 ],
 "images_added": 10,
@@ -2801,7 +2803,7 @@
 {
 "id": "background_music",
 "where": "background music",
-"problem": "There's no sound “Gf2 Tun” in your audio (Catalog → Audios).",
+"problem": "There's no sound “Gf2 Tun” in your audio (Catalog → Audios). The one with nearly that name is used unless you pick otherwise.",
 "choices": [
 {
 "value": "<tune>",
@@ -2812,7 +2814,7 @@
 "label": "Leave it out"
 }
 ],
-"chosen": "skip"
+"chosen": "<tune>"
 },
 {
 "id": "audio.tracks[1]",
@@ -3367,6 +3369,7 @@
 "template",
 "templates",
 "videos",
+"background music",
 "audio"
 ],
 "images_added": 11,
@@ -3507,7 +3510,7 @@
 {
 "id": "background_music",
 "where": "background music",
-"problem": "There's no sound “Gf2 Tun” in your audio (Catalog → Audios).",
+"problem": "There's no sound “Gf2 Tun” in your audio (Catalog → Audios). The one with nearly that name is used unless you pick otherwise.",
 "choices": [
 {
 "value": "<tune>",
@@ -3518,7 +3521,7 @@
 "label": "Leave it out"
 }
 ],
-"chosen": "skip"
+"chosen": "<tune>"
 },
 {
 "id": "audio.tracks[1]",
@@ -4026,6 +4029,10 @@
 "id": "<tune>"
 }
 ]
+},
+"background_music": {
+"volume": 10,
+"id": "<tune>"
 },
 "images": [
 {
@@ -4544,6 +4551,10 @@
 }
 ]
 },
+"background_music": {
+"volume": 10,
+"id": "<tune>"
+},
 "images": [
 {
 "id": "<img:Mira>",
@@ -5011,6 +5022,10 @@
 "video": "Gf2 Sky"
 }
 ],
+"background_music": {
+"volume": 10,
+"track": "Gf2 Tune"
+},
 "audio": {
 "clip_volume": 50,
 "tracks": [
@@ -5360,6 +5375,10 @@
 "id": "<tune>"
 }
 ]
+},
+"background_music": {
+"volume": 10,
+"id": "<tune>"
 },
 "images": [
 {
@@ -5759,6 +5778,10 @@
 }
 ]
 },
+"background_music": {
+"volume": 10,
+"id": "<tune>"
+},
 "images": [
 {
 "id": "<img:Mira>",
@@ -6083,6 +6106,7 @@
 "template",
 "templates",
 "videos",
+"background music",
 "audio"
 ],
 "images_added": 10,
@@ -6224,7 +6248,7 @@
 {
 "id": "background_music",
 "where": "background music",
-"problem": "There's no sound “Gf2 Tun” in your audio (Catalog → Audios).",
+"problem": "There's no sound “Gf2 Tun” in your audio (Catalog → Audios). The one with nearly that name is used unless you pick otherwise.",
 "choices": [
 {
 "value": "<tune>",
@@ -6235,7 +6259,7 @@
 "label": "Leave it out"
 }
 ],
-"chosen": "skip"
+"chosen": "<tune>"
 },
 {
 "id": "audio.tracks[1]",
@@ -6548,6 +6572,7 @@
 "template",
 "templates",
 "videos",
+"background music",
 "audio"
 ],
 "images_added": 10,
@@ -6648,6 +6673,10 @@
 "id": "<tune>"
 }
 ]
+},
+"background_music": {
+"volume": 10,
+"id": "<tune>"
 },
 "images": [
 {

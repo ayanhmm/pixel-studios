@@ -24,17 +24,20 @@ import java.util.stream.Stream;
  * {@code characters/}), and when both are there the folder is used.
  */
 public final class PackDao {
-    private static final String SHAPES = "user-readymade-shapes", PACK = "pack.json";
+    private static final String SHAPES = "user-readymade-shapes", IMPORTED = "imported-shapes", PACK = "pack.json";
     private static final long MAX_PACK = 20_000_000, MAX_SHAPE = 2_000_000;
     private static final int MOST_SHAPES = 2000;
 
-    private final Supplier<Path> root;
+    private final Supplier<Path> root, imported;   // imported (2026-12-24): packs brought in from Studio packs, in this add-on's user-data/
 
     /** The installed drawing desk's own shapes. */
-    public PackDao() { this(() -> AddOns.folder("drawing-desk").resolve(SHAPES)); }
+    public PackDao() { this(() -> AddOns.folder("drawing-desk").resolve(SHAPES), () -> AddOns.folder("drawing-desk").resolve("user-data").resolve(IMPORTED)); }
 
     /** The shapes in a given folder. */
-    public PackDao(Supplier<Path> root) { this.root = root; }
+    public PackDao(Supplier<Path> root) { this(root, null); }
+
+    /** Shapes in two folders: its own, and the ones imported (a pack of the same name in its own folder wins). */
+    public PackDao(Supplier<Path> root, Supplier<Path> imported) { this.root = root; this.imported = imported; }
 
     /** A pack's name as the desk and its routes give it: the file's own name, or {@code <folder>.json} for a folder. */
     public static String fileName(Path pack) {
@@ -47,17 +50,15 @@ public final class PackDao {
 
     /** The packs (files and folders) in order of their names; what's wrong with the folder is added to problems. */
     public List<Path> listing(List<Object> problems) {
-        Path dir = root.get();
         List<Path> packs = new ArrayList<>();
-        if (!Files.isDirectory(dir)) return packs;
-        try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir)) {
-            for (Path f : ds) {
-                String n = f.getFileName().toString();
-                if (n.startsWith(".")) continue;
-                if (Files.isDirectory(f)) { if (isFolder(f)) packs.add(f); else problems.add("“" + n + "” is a folder without " + PACK + ": a pack is one .json file, or a folder with " + PACK); }
-                else if (n.toLowerCase().endsWith(".json") && !n.toLowerCase().endsWith(".index.json")) packs.add(f);
-            }
-        } catch (IOException e) { problems.add("The shapes folder can't be read: " + e.getMessage()); }
+        scan(root.get(), packs, problems);
+        Path more = imported == null ? null : imported.get();
+        if (more != null) {
+            List<Path> extra = new ArrayList<>();
+            scan(more, extra, problems);
+            List<String> have = packs.stream().map(p -> PackDao.fileName(p).toLowerCase()).toList();
+            for (Path p : extra) if (!have.contains(PackDao.fileName(p).toLowerCase())) packs.add(p);
+        }
         List<String> folders = packs.stream().filter(Files::isDirectory).map(PackDao::fileName).toList();
         packs.removeIf(p -> {
             boolean shadowed = !Files.isDirectory(p) && folders.stream().anyMatch(f -> f.equalsIgnoreCase(p.getFileName().toString()));
@@ -66,6 +67,38 @@ public final class PackDao {
         });
         packs.sort(Comparator.comparing(PackDao::fileName));
         return packs;
+    }
+
+    private static void scan(Path dir, List<Path> packs, List<Object> problems) {
+        if (dir == null || !Files.isDirectory(dir)) return;
+        try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir)) {
+            for (Path f : ds) {
+                String n = f.getFileName().toString();
+                if (n.startsWith(".")) continue;
+                if (Files.isDirectory(f)) { if (isFolder(f)) packs.add(f); else problems.add("“" + n + "” is a folder without " + PACK + ": a pack is one .json file, or a folder with " + PACK); }
+                else if (n.toLowerCase().endsWith(".json") && !n.toLowerCase().endsWith(".index.json")) packs.add(f);
+            }
+        } catch (IOException e) { problems.add("The shapes folder can't be read: " + e.getMessage()); }
+    }
+
+    /** Whether a pack of this name is there already (in either folder). */
+    public boolean has(String name) {
+        String want = name.toLowerCase().replaceFirst("\\.json$", "");
+        return listing(new ArrayList<>()).stream().anyMatch(p -> PackDao.fileName(p).toLowerCase().replaceFirst("\\.json$", "").equals(want));
+    }
+
+    /** Keeps a pack brought in from Studio packs as one file in user-data/imported-shapes/ (never over a pack that is there). */
+    public String saveImported(Map<String, Object> pack) throws IOException {
+        if (imported == null) throw new IOException("there is nowhere to keep imported shapes");
+        String name = Util.str(pack, "name").trim();
+        String file = Util.slug(name, "shapes").toLowerCase().replaceAll("[^a-z0-9-]", "-");
+        if (name.isEmpty() || file.isEmpty() || file.length() > 60) throw new IOException("the pack needs a plain name");
+        if (has(file)) throw new IOException("There is already a shapes pack called “" + file + "”.");
+        String text = Json.write(pack);
+        if (text.length() > MAX_PACK) throw new IOException("the pack is too big");
+        Files.createDirectories(imported.get());
+        Files.writeString(imported.get().resolve(file + ".json"), text);
+        return file + ".json";
     }
 
     /** The packs, in order (what can't be read is left for listing() to say). */
@@ -128,7 +161,7 @@ public final class PackDao {
     }
 
     private Path indexFile(Path pack) {
-        return root.get().resolve(fileName(pack).replaceFirst("(?i)\\.json$", "") + ".index.json");
+        return pack.toAbsolutePath().getParent().resolve(fileName(pack).replaceFirst("(?i)\\.json$", "") + ".index.json");
     }
 
     /** When a pack last changed: its file's time, or the newest of a folder's files and folders. */

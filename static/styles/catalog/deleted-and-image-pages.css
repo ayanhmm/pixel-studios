@@ -141,8 +141,8 @@
 .tb-desc { margin: 2px 0 6px; font-size: 12.5px; line-height: 1.4; max-width: 80ch; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .tp-search.tb-toolbar { flex-wrap: nowrap; justify-content: flex-start; }
 .tp-search.tb-toolbar .f-q { flex: 1 1 220px; min-width: 140px; max-width: 420px; }
-.tp-search.tb-toolbar .fx-menu > summary, .tp-search.tb-toolbar button { flex-direction: row; white-space: nowrap; width: auto; flex: none; }
-.tp-search.tb-toolbar .fx-menu { flex: none; width: auto; }
+.tp-search.tb-toolbar .fx-menu > summary, .tp-search.tb-toolbar .sx-menu > summary, .tp-search.tb-toolbar button { flex-direction: row; white-space: nowrap; width: auto; flex: none; }
+.tp-search.tb-toolbar .fx-menu, .tp-search.tb-toolbar .sx-menu { flex: none; width: auto; }
 .tp-search.tb-toolbar > button:last-child, .tp-search.tb-toolbar > .btn-add { margin-left: auto; }
 .fx-sub nav .fx-cat-help { margin: 0 0 0 4px; }
 

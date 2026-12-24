@@ -70,13 +70,34 @@ public final class ShapeLibraryTest {
             check(String.valueOf(shapes.index("props").body()).contains("A wooden crate."), "with each shape's description");
             check(shapes.shapeList().stream().anyMatch(x -> Util.str(x, "pack").equals("props") && Util.str(x, "name").equals("Crate") && Util.str(x, "description").equals("A wooden crate.")), "listed for search");
 
+            // (2026-12-24) a right name asked of the wrong pack: the answer says where it is
+            check(String.valueOf(shapes.shapes(Map.of("pack", "things", "category", "Boxes", "names", "Crate")).body()).contains("It is here: props → Boxes → Crate."), "where the shape is");
+            check(String.valueOf(shapes.compose(Util.obj("kind", "object", "save", false, "pieces", List.of(Util.obj("pack", "things", "category", "Boxes", "shape", "crate")))).body()).contains("props → Boxes → Crate"), "in compose too");
+
             Object piece = Util.obj("pack", "things", "category", "Boxes", "shape", "Box", "colors", Util.obj("#112233", "#445566"));
             Response made = shapes.compose(Util.obj("kind", "object", "save", false, "pieces", List.of(piece)));
             eq((long) made.status(), 200L);
             check(Util.str(Util.map(made.body()), "svg").contains("#445566"), made.body());
             eq((long) shapes.compose(Util.obj("kind", "song")).status(), 400L);
+            colours(shapes, folder);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /** (2026-12-24, found in Auto-pilot's real runs) colours as a list of texts, one skin for every piece, and nothing ignored quietly. */
+    private static void colours(ShapeLibraryServiceImpl shapes, Path folder) throws IOException {
+        Files.writeString(folder.resolve("d-doll.json"), Json.write(Util.obj("name", "Doll", "order", 30L,
+                "svg", "<svg xmlns=\"http://www.w3.org/2000/svg\"><g data-desk-layer=\"main\"><rect fill=\"#E3AD78\"/><rect fill=\"#c99567\"/><rect fill=\"#111111\"/><rect fill=\"#222222\"/></g></svg>")));
+        String svg = Util.str(Util.map(shapes.compose(doll(List.of("#111111>#222222", "#222222 -> #333333"), "#8a5a3a")).body()), "svg");
+        check(svg.contains("#8a5a3a") && !svg.toLowerCase().contains("#e3ad78") && !svg.contains("#c99567"), svg);
+        check(svg.contains("\"#222222\"") && svg.contains("\"#333333\"") && !svg.contains("#111111"), "each colour is changed once: " + svg);
+        Response bad = shapes.compose(doll(7L, ""));
+        check(bad.status() == 400 && String.valueOf(bad.body()).contains("#old>#new"), bad.body());
+        eq((long) shapes.compose(doll(null, "brown")).status(), 400L);
+    }
+
+    private static Map<String, Object> doll(Object colors, String skin) {
+        return Util.obj("kind", "object", "save", false, "skin", skin, "pieces", List.of(Util.obj("pack", "props", "category", "Boxes", "shape", "Doll", "colors", colors)));
     }
 }

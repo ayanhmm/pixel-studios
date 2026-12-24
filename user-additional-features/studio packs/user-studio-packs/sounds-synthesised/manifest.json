@@ -1,0 +1,2333 @@
+{
+  "name": "Synthesised sound effects",
+  "description": "59 sound effects made from scratch with code (no samples): hits, whooshes, drums, ambience and more, each with a note on how loud to play it under a voice.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "sounds",
+    "effects",
+    "starter"
+  ],
+  "made": "2026-12-24T12:59:00+05:30",
+  "items": [
+    {
+      "kind": "sounds",
+      "ref": "aud-0539b9",
+      "title": "Chariot wheels rolling (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "chariot",
+        "wheels",
+        "movement",
+        "rumble",
+        "loop"
+      ],
+      "data": {
+        "name": "Chariot wheels rolling (synth)",
+        "kind": "effect",
+        "file": "Chariot wheels rolling (synth).mp3",
+        "description": "Wooden chariot wheels rumbling over hard ground, with rattle and a steady rolling beat. Best for: a chariot or cart driving, a royal procession, a rushing arrival. Feel: rolling, rattling. Length 8.0 s; its ends are cross-faded so it can repeat end to end without a click (the studio plays a sound effect once from its moment, so a scene only plays as much of it as the scene lasts). Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it (it is a bed: keep it at 3, up to about 25 in a silent moment). Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "cart",
+          "wooden wheels",
+          "rolling cart"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "chariot",
+          "wheels",
+          "movement",
+          "rumble",
+          "loop"
+        ],
+        "duration": 8.046
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-05e31f",
+      "title": "Drone, epic pad (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "drone",
+        "epic",
+        "pad",
+        "ambience",
+        "loop"
+      ],
+      "data": {
+        "name": "Drone, epic pad (synth)",
+        "kind": "effect",
+        "file": "Drone epic pad (synth).mp3",
+        "description": "A broad, rising-and-falling pad with an octave and a fifth, slow and solemn. Best for: an underlay for myth and epic narration, a grand or sacred scene, a big reveal. Feel: grand, solemn. Length 22.0 s; its ends are cross-faded so it can repeat end to end without a click (the studio plays a sound effect once from its moment, so a scene only plays as much of it as the scene lasts). Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it (it is a bed: keep it at 3, up to about 26 in a silent moment). Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "epic pad",
+          "mythology bed",
+          "cinematic pad"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "drone",
+          "epic",
+          "pad",
+          "ambience",
+          "loop"
+        ],
+        "duration": 22.047
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-12718d",
+      "title": "Boom, deep cinematic (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "boom",
+        "impact",
+        "cinematic",
+        "deep",
+        "hit"
+      ],
+      "data": {
+        "name": "Boom, deep cinematic (synth)",
+        "kind": "effect",
+        "file": "Boom deep cinematic (synth).mp3",
+        "description": "A deep sub-bass boom with a rounded thump and a long rumble tail. Best for: a big reveal, a title drop, the moment of impact, a shock, a hook's key word. Feel: huge, dark, weighty. Length 4.66 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it, about 25 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "cinematic boom",
+          "bass drop",
+          "sub boom"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "boom",
+          "impact",
+          "cinematic",
+          "deep",
+          "hit"
+        ],
+        "duration": 4.702
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-12df01",
+      "title": "Heartbeat, fast (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "heartbeat",
+        "panic",
+        "tension",
+        "emotion",
+        "loop"
+      ],
+      "data": {
+        "name": "Heartbeat, fast (synth)",
+        "kind": "effect",
+        "file": "Heartbeat fast (synth).mp3",
+        "description": "A fast, pounding heartbeat for panic or a rush. Best for: panic, a chase, shock, a character about to act. Feel: frantic, urgent. Length 6.7 s; its ends are cross-faded so it can repeat end to end without a click (the studio plays a sound effect once from its moment, so a scene only plays as much of it as the scene lasts). Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it (it is a bed: keep it at 3, up to about 21 in a silent moment). Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "racing heart",
+          "pulse fast"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "heartbeat",
+          "panic",
+          "tension",
+          "emotion",
+          "loop"
+        ],
+        "duration": 6.74
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-13436a",
+      "title": "Hit, dramatic and tight (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "hit",
+        "impact",
+        "dramatic",
+        "short",
+        "cinematic"
+      ],
+      "data": {
+        "name": "Hit, dramatic and tight (synth)",
+        "kind": "effect",
+        "file": "Hit dramatic and tight (synth).mp3",
+        "description": "A tight dramatic hit: a punchy low thud with a metallic high crack, gone in about a second. Best for: a sudden turn, a title word, a strike, a cut to something shocking. Feel: sharp, punchy. Length 2.01 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it, about 26 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "stinger hit",
+          "trailer hit"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "hit",
+          "impact",
+          "dramatic",
+          "short",
+          "cinematic"
+        ],
+        "duration": 2.064
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-188252",
+      "title": "Swell, reverse reverb (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "swell",
+        "reverse",
+        "transition",
+        "reveal"
+      ],
+      "data": {
+        "name": "Swell, reverse reverb (synth)",
+        "kind": "effect",
+        "file": "Swell reverse reverb (synth).mp3",
+        "description": "A reversed echoing tone that swells up into a point, like breathing in before a reveal. Best for: just before a key word, a dramatic cut, magic or time slowing. Feel: anticipating. Length 2.4 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it, about 25 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "reverse cymbal",
+          "reverse hit"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "swell",
+          "reverse",
+          "transition",
+          "reveal"
+        ],
+        "duration": 2.429
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-1ef0a4",
+      "title": "Dhol beat, steady (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "dhol",
+        "drum",
+        "festive",
+        "indian",
+        "loop"
+      ],
+      "data": {
+        "name": "Dhol beat, steady (synth)",
+        "kind": "effect",
+        "file": "Dhol beat steady (synth).mp3",
+        "description": "A steady dhol-style pattern: deep bass hits with sharp high stick hits, looping every two seconds. Best for: a festival, a baraat or celebration, an energetic or victorious moment. Feel: energetic, festive. Length 10.1 s; its ends are cross-faded so it can repeat end to end without a click (the studio plays a sound effect once from its moment, so a scene only plays as much of it as the scene lasts). Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it (it is a bed: keep it at 3, up to about 26 in a silent moment). Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "dhol",
+          "festival drums"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "dhol",
+          "drum",
+          "festive",
+          "indian",
+          "loop"
+        ],
+        "duration": 10.136
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-271c44",
+      "title": "Temple bell, single strike (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "bell",
+        "temple",
+        "ghanta",
+        "sacred",
+        "ring"
+      ],
+      "data": {
+        "name": "Temple bell, single strike (synth)",
+        "kind": "effect",
+        "file": "Temple bell single strike (synth).mp3",
+        "description": "One strike of a bronze temple bell (ghanta) with a long ringing tail. Best for: entering a temple, a prayer, a sacred or quiet moment, a scene change to devotion. Feel: sacred, calm, resonant. Length 6.54 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it, about 27 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "ghanta",
+          "mandir bell",
+          "church bell"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "bell",
+          "temple",
+          "ghanta",
+          "sacred",
+          "ring"
+        ],
+        "duration": 6.583
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-2a5b99",
+      "title": "Arrow hit, thud and quiver (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "arrow",
+        "hit",
+        "thud",
+        "impact",
+        "short"
+      ],
+      "data": {
+        "name": "Arrow hit, thud and quiver (synth)",
+        "kind": "effect",
+        "file": "Arrow hit thud and quiver (synth).mp3",
+        "description": "An arrow striking wood or a target with a thud and a shuddering twang. Best for: an arrow landing, a target hit, a spear sticking in the ground. Feel: sharp, final. Length 1.15 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 7 while someone is speaking over it, about 54 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "arrow impact",
+          "arrow stick",
+          "thwack"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "arrow",
+          "hit",
+          "thud",
+          "impact",
+          "short"
+        ],
+        "duration": 1.202
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-2b1157",
+      "title": "Sub drop, falling bass (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "sub",
+        "drop",
+        "bass",
+        "transition",
+        "dark"
+      ],
+      "data": {
+        "name": "Sub drop, falling bass (synth)",
+        "kind": "effect",
+        "file": "Sub drop falling bass (synth).mp3",
+        "description": "A deep bass tone that falls in pitch and fades, like the floor dropping away. Best for: a bad turn, a sinking feeling, a revelation of danger, the end of a scene. Feel: ominous, sinking. Length 3.03 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 2 while someone is speaking over it, about 15 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "bass fall",
+          "low drop"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "sub",
+          "drop",
+          "bass",
+          "transition",
+          "dark"
+        ],
+        "duration": 3.082
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-2bf917",
+      "title": "War horn, low and long (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "horn",
+        "war",
+        "brass",
+        "epic",
+        "low"
+      ],
+      "data": {
+        "name": "War horn, low and long (synth)",
+        "kind": "effect",
+        "file": "War horn low and long (synth).mp3",
+        "description": "A low brass-like war horn with a slowly opening tone, held and released. Best for: an army gathering, a call to battle, a dark entrance, a king's arrival. Feel: heavy, ominous, vast. Length 5.97 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it, about 22 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "war horn",
+          "battle horn",
+          "karnal"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "horn",
+          "war",
+          "brass",
+          "epic",
+          "low"
+        ],
+        "duration": 6.008
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-2d6d86",
+      "title": "Tanpura drone, loopable (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "tanpura",
+        "drone",
+        "devotional",
+        "indian",
+        "loop"
+      ],
+      "data": {
+        "name": "Tanpura drone, loopable (synth)",
+        "kind": "effect",
+        "file": "Tanpura drone loopable (synth).mp3",
+        "description": "Four plucked tanpura strings (Pa, Sa, Sa, low Sa) repeating with a buzzing 'jivari' sheen. Best for: a bed under a sage, a temple, a story of faith, meditation, calm narration. Feel: devotional, warm, timeless. Length 18.0 s; its ends are cross-faded so it can repeat end to end without a click (the studio plays a sound effect once from its moment, so a scene only plays as much of it as the scene lasts). Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 6 while someone is speaking over it (it is a bed: keep it at 6, up to about 48 in a silent moment). Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "tanpura",
+          "indian drone",
+          "sitar drone"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "tanpura",
+          "drone",
+          "devotional",
+          "indian",
+          "loop"
+        ],
+        "duration": 18.051
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-2e88ef",
+      "title": "Stinger, dark swell and hit (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "stinger",
+        "dark",
+        "tension",
+        "horror",
+        "reveal"
+      ],
+      "data": {
+        "name": "Stinger, dark swell and hit (synth)",
+        "kind": "effect",
+        "file": "Stinger dark swell and hit (synth).mp3",
+        "description": "A dark cluster of low notes swelling for a second and a half, ending in a hit. Best for: a villain's reveal, horror, a twist, a cliffhanger end. Feel: menacing, tense. Length 4.29 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 4 while someone is speaking over it, about 29 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "horror sting",
+          "dark sting"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "stinger",
+          "dark",
+          "tension",
+          "horror",
+          "reveal"
+        ],
+        "duration": 4.336
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-2f2333",
+      "title": "Silence hush, sudden quiet (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "hush",
+        "quiet",
+        "tension",
+        "air",
+        "short"
+      ],
+      "data": {
+        "name": "Silence hush, sudden quiet (synth)",
+        "kind": "effect",
+        "file": "Silence hush sudden quiet (synth).mp3",
+        "description": "A short breath of air that cuts off sharply, like the world holding still. Best for: just before a dramatic reveal, a shocked silence, a moment frozen. Feel: held breath. Length 1.2 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it, about 24 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "breath",
+          "suspense pause",
+          "air burst"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "hush",
+          "quiet",
+          "tension",
+          "air",
+          "short"
+        ],
+        "duration": 1.228
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-3fc9ef",
+      "title": "Gong, deep (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "gong",
+        "deep",
+        "dramatic",
+        "ring"
+      ],
+      "data": {
+        "name": "Gong, deep (synth)",
+        "kind": "effect",
+        "file": "Gong deep (synth).mp3",
+        "description": "A deep gong with a slowly blooming, beating tail. Best for: a royal court, a decisive moment, a ritual start, a dramatic reveal. Feel: weighty, ceremonial. Length 11.05 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it, about 26 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "large gong",
+          "temple gong"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "gong",
+          "deep",
+          "dramatic",
+          "ring"
+        ],
+        "duration": 11.076
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-42451b",
+      "title": "Conch blow, long sustained (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "conch",
+        "shankh",
+        "sustained",
+        "epic"
+      ],
+      "data": {
+        "name": "Conch blow, long sustained (synth)",
+        "kind": "effect",
+        "file": "Conch blow long sustained (synth).mp3",
+        "description": "A long held conch note with a slow swell and slow release. Best for: a ceremony start, a sunrise or dawn call, a long solemn moment. Feel: solemn, expansive. Length 7.43 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 2 while someone is speaking over it, about 19 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "long shankh"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "conch",
+          "shankh",
+          "sustained",
+          "epic"
+        ],
+        "duration": 7.471
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-4c6df5",
+      "title": "Conch blow, deep (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "conch",
+        "shankh",
+        "horn",
+        "epic",
+        "deep"
+      ],
+      "data": {
+        "name": "Conch blow, deep (synth)",
+        "kind": "effect",
+        "file": "Conch blow deep (synth).mp3",
+        "description": "A deep, rough conch-shell (shankh) blow that swells in, holds and fades out. Best for: a warrior or elder's conch before a battle (Bhishma's roar-like blast), a grave call, an ancient horn. Feel: grave, powerful, rough-edged. Length 3.92 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it, about 20 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "shankh",
+          "shell horn",
+          "conch shell"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "conch",
+          "shankh",
+          "horn",
+          "epic",
+          "deep"
+        ],
+        "duration": 3.971
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-613d5e",
+      "title": "Conch blow, deep, medium (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "conch",
+        "shankh",
+        "horn",
+        "epic",
+        "medium"
+      ],
+      "data": {
+        "name": "Conch blow, deep, medium (synth)",
+        "kind": "effect",
+        "file": "Conch blow deep medium (synth).mp3",
+        "description": "The same deep, rough conch as the full blow but shorter: it swells quickly, holds a moment and fades in about three seconds. Best for: a warrior's conch landing on a word without covering the next line (Bhishma's blast), a short grave call. Feel: grave, powerful, rough-edged. Length 2.85 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it, about 21 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "shankh medium",
+          "short deep conch"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "conch",
+          "shankh",
+          "horn",
+          "epic",
+          "medium"
+        ],
+        "duration": 2.9
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-68a555",
+      "title": "War horn, distant (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "horn",
+        "war",
+        "distant",
+        "ambient"
+      ],
+      "data": {
+        "name": "War horn, distant (synth)",
+        "kind": "effect",
+        "file": "War horn distant (synth).mp3",
+        "description": "A soft, far-away war horn, muffled with a big echo. Best for: an enemy army far off, a sound across a valley, setting dread behind the action. Feel: distant, uneasy. Length 6.23 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it, about 26 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "far horn"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "horn",
+          "war",
+          "distant",
+          "ambient"
+        ],
+        "duration": 6.269
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-6f1292",
+      "title": "Wind, steady (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "wind",
+        "ambience",
+        "outdoor",
+        "calm",
+        "loop"
+      ],
+      "data": {
+        "name": "Wind, steady (synth)",
+        "kind": "effect",
+        "file": "Wind steady (synth).mp3",
+        "description": "A steady open-air wind that slowly breathes in strength. Best for: a field, a hilltop, a quiet lonely scene, dawn on a battlefield. Feel: empty, open. Length 16.0 s; its ends are cross-faded so it can repeat end to end without a click (the studio plays a sound effect once from its moment, so a scene only plays as much of it as the scene lasts). Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 7 while someone is speaking over it (it is a bed: keep it at 7, up to about 52 in a silent moment). Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "breeze",
+          "air"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "wind",
+          "ambience",
+          "outdoor",
+          "calm",
+          "loop"
+        ],
+        "duration": 16.039
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-6f57b0",
+      "title": "Boing, comic spring (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "boing",
+        "comic",
+        "funny",
+        "cartoon",
+        "short"
+      ],
+      "data": {
+        "name": "Boing, comic spring (synth)",
+        "kind": "effect",
+        "file": "Boing comic spring (synth).mp3",
+        "description": "A bouncy, wobbling spring sound. Best for: a comic bounce, a funny surprise, a cartoon fall, a silly reaction. Feel: silly, bouncy. Length 1.0 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 2 while someone is speaking over it, about 20 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "spring",
+          "cartoon bounce",
+          "funny sound"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "boing",
+          "comic",
+          "funny",
+          "cartoon",
+          "short"
+        ],
+        "duration": 1.045
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-76abfe",
+      "title": "Slam, big hall (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "slam",
+        "impact",
+        "door",
+        "hall",
+        "big"
+      ],
+      "data": {
+        "name": "Slam, big hall (synth)",
+        "kind": "effect",
+        "file": "Slam big hall (synth).mp3",
+        "description": "A big slam with a bright crack and a long echo, like a huge door closing in a hall. Best for: a palace door, a trap closing, a decision made, a dramatic cut. Feel: final, echoing. Length 3.76 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 4 while someone is speaking over it, about 29 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "door slam",
+          "gate close"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "slam",
+          "impact",
+          "door",
+          "hall",
+          "big"
+        ],
+        "duration": 3.788
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-79f611",
+      "title": "Riser, tension build (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "riser",
+        "tension",
+        "build",
+        "transition",
+        "suspense"
+      ],
+      "data": {
+        "name": "Riser, tension build (synth)",
+        "kind": "effect",
+        "file": "Riser tension build (synth).mp3",
+        "description": "A three-second rising sweep of noise and a climbing tone, building to a peak. Best for: building up to a reveal, a countdown, suspense before the key line. Feel: building, anxious. Length 3.2 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 6 while someone is speaking over it, about 44 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "build up",
+          "suspense riser"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "riser",
+          "tension",
+          "build",
+          "transition",
+          "suspense"
+        ],
+        "duration": 3.239
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-7d6279",
+      "title": "Wind, gusty howl (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "wind",
+        "howl",
+        "storm",
+        "dark",
+        "loop"
+      ],
+      "data": {
+        "name": "Wind, gusty howl (synth)",
+        "kind": "effect",
+        "file": "Wind gusty howl (synth).mp3",
+        "description": "A gusting wind with a thin howling whistle that comes and goes. Best for: a storm, a haunted place, a desert or mountain, dread or loneliness. Feel: bleak, eerie. Length 18.0 s; its ends are cross-faded so it can repeat end to end without a click (the studio plays a sound effect once from its moment, so a scene only plays as much of it as the scene lasts). Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 6 while someone is speaking over it (it is a bed: keep it at 6, up to about 52 in a silent moment). Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "storm wind",
+          "howling wind"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "wind",
+          "howl",
+          "storm",
+          "dark",
+          "loop"
+        ],
+        "duration": 18.051
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-860402",
+      "title": "Crowd murmur, distant (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "crowd",
+        "murmur",
+        "ambience",
+        "market",
+        "loop"
+      ],
+      "data": {
+        "name": "Crowd murmur, distant (synth)",
+        "kind": "effect",
+        "file": "Crowd murmur distant (synth).mp3",
+        "description": "A distant murmur of many people, voice-like but not words. Best for: a court, a gathering, a market, an army camp, the hum of onlookers. Feel: busy, human. Length 16.0 s; its ends are cross-faded so it can repeat end to end without a click (the studio plays a sound effect once from its moment, so a scene only plays as much of it as the scene lasts). Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 8 while someone is speaking over it (it is a bed: keep it at 8, up to about 60 in a silent moment). Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "crowd",
+          "audience murmur",
+          "people talking"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "crowd",
+          "murmur",
+          "ambience",
+          "market",
+          "loop"
+        ],
+        "duration": 16.039
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-884393",
+      "title": "Chime, bright success (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "chime",
+        "success",
+        "positive",
+        "bell",
+        "short"
+      ],
+      "data": {
+        "name": "Chime, bright success (synth)",
+        "kind": "effect",
+        "file": "Chime bright success (synth).mp3",
+        "description": "Two bright bell notes rising, soft and friendly. Best for: a correct answer, a win, a good surprise, a lesson's happy end. Feel: bright, happy. Length 2.0 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 2 while someone is speaking over it, about 16 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "win",
+          "correct",
+          "ding up"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "chime",
+          "success",
+          "positive",
+          "bell",
+          "short"
+        ],
+        "duration": 2.038
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-88484c",
+      "title": "Arrow flying past (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "arrow",
+        "whoosh",
+        "bow",
+        "fast",
+        "movement"
+      ],
+      "data": {
+        "name": "Arrow flying past (synth)",
+        "kind": "effect",
+        "file": "Arrow flying past (synth).mp3",
+        "description": "A thin quick whoosh of an arrow flying past. Best for: an arrow shot, a thrown spear, something fast passing the camera. Feel: fast, thin. Length 0.7 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 4 while someone is speaking over it, about 28 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "arrow flying",
+          "spear throw",
+          "projectile"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "arrow",
+          "whoosh",
+          "bow",
+          "fast",
+          "movement"
+        ],
+        "duration": 0.731
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-89dbc5",
+      "title": "Sparkle, magical shimmer (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "magic",
+        "sparkle",
+        "shimmer",
+        "divine",
+        "short"
+      ],
+      "data": {
+        "name": "Sparkle, magical shimmer (synth)",
+        "kind": "effect",
+        "file": "Sparkle magical shimmer (synth).mp3",
+        "description": "Many tiny bell pings in a rising or falling scale with a soft echo. Best for: magic, a god appearing, a blessing, a wish, a glowing item. Feel: magical, glittering. Length 3.12 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it, about 26 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "magic chimes",
+          "fairy",
+          "glitter",
+          "blessing"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "magic",
+          "sparkle",
+          "shimmer",
+          "divine",
+          "short"
+        ],
+        "duration": 3.161
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-8b3496",
+      "title": "Sword clash (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "sword",
+        "clash",
+        "metal",
+        "fight",
+        "impact"
+      ],
+      "data": {
+        "name": "Sword clash (synth)",
+        "kind": "effect",
+        "file": "Sword clash (synth).mp3",
+        "description": "Two blades meeting: a bright metallic strike with ringing overtones. Best for: a duel, a fight scene, a block, weapons meeting. Feel: sharp, ringing. Length 1.75 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 11 while someone is speaking over it, about 60 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "metal hit",
+          "blade clash",
+          "steel"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "sword",
+          "clash",
+          "metal",
+          "fight",
+          "impact"
+        ],
+        "duration": 1.776
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-90945c",
+      "title": "Rain, steady (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "rain",
+        "weather",
+        "ambience",
+        "calm",
+        "loop"
+      ],
+      "data": {
+        "name": "Rain, steady (synth)",
+        "kind": "effect",
+        "file": "Rain steady (synth).mp3",
+        "description": "A steady rainfall with fine drops and a soft low wash. Best for: monsoon scenes, a sad or calm mood, a cozy indoor scene, a storm's start. Feel: soothing, wet. Length 16.0 s; its ends are cross-faded so it can repeat end to end without a click (the studio plays a sound effect once from its moment, so a scene only plays as much of it as the scene lasts). Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 5 while someone is speaking over it (it is a bed: keep it at 5, up to about 40 in a silent moment). Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "monsoon",
+          "rainfall"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "rain",
+          "weather",
+          "ambience",
+          "calm",
+          "loop"
+        ],
+        "duration": 16.039
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-919b12",
+      "title": "Army marching (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "march",
+        "army",
+        "footsteps",
+        "movement",
+        "loop"
+      ],
+      "data": {
+        "name": "Army marching (synth)",
+        "kind": "effect",
+        "file": "Army marching (synth).mp3",
+        "description": "Many soldiers stepping in time: a heavy blended stomp with metal and cloth rattle. Best for: an army advancing, a procession, a parade, soldiers in formation. Feel: heavy, rhythmic. Length 7.8 s; its ends are cross-faded so it can repeat end to end without a click (the studio plays a sound effect once from its moment, so a scene only plays as much of it as the scene lasts). Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 6 while someone is speaking over it (it is a bed: keep it at 6, up to about 50 in a silent moment). Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "marching",
+          "soldiers walking",
+          "troops"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "march",
+          "army",
+          "footsteps",
+          "movement",
+          "loop"
+        ],
+        "duration": 7.837
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-9315b1",
+      "title": "Conch blow, bright and divine, medium (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "conch",
+        "shankh",
+        "divine",
+        "epic",
+        "medium"
+      ],
+      "data": {
+        "name": "Conch blow, bright and divine, medium (synth)",
+        "kind": "effect",
+        "file": "Conch blow bright and divine medium (synth).mp3",
+        "description": "The bright, shimmering divine conch, shorter: a quick swell and a soft fade in about three and a half seconds. Best for: a god's conch on a name (Panchajanya) where the sound must not run far into the next scene. Feel: radiant, clean, sacred. Length 4.17 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it, about 24 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "panchajanya medium",
+          "short divine conch"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "conch",
+          "shankh",
+          "divine",
+          "epic",
+          "medium"
+        ],
+        "duration": 4.206
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-9511bc",
+      "title": "Whoosh, slow and wide (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "whoosh",
+        "transition",
+        "wide",
+        "pass-by"
+      ],
+      "data": {
+        "name": "Whoosh, slow and wide (synth)",
+        "kind": "effect",
+        "file": "Whoosh slow and wide (synth).mp3",
+        "description": "A long, wide whoosh that sweeps up and away over a second and a half. Best for: a scene change, a camera pass, a chariot or bird flying past, a magical sweep. Feel: smooth, sweeping. Length 2.1 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 5 while someone is speaking over it, about 37 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "sweep",
+          "pass by"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "whoosh",
+          "transition",
+          "wide",
+          "pass-by"
+        ],
+        "duration": 2.142
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-9d29f0",
+      "title": "Air, quiet dawn (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "dawn",
+        "calm",
+        "ambience",
+        "peaceful",
+        "loop"
+      ],
+      "data": {
+        "name": "Air, quiet dawn (synth)",
+        "kind": "effect",
+        "file": "Air quiet dawn (synth).mp3",
+        "description": "A soft hush of air with faint, high shimmering tones, like a still morning. Best for: sunrise, a calm opening, before a battle, a peaceful village, devotional quiet. Feel: still, hopeful. Length 16.0 s; its ends are cross-faded so it can repeat end to end without a click (the studio plays a sound effect once from its moment, so a scene only plays as much of it as the scene lasts). Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 4 while someone is speaking over it (it is a bed: keep it at 4, up to about 36 in a silent moment). Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "morning air",
+          "quiet room tone",
+          "dawn ambience"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "dawn",
+          "calm",
+          "ambience",
+          "peaceful",
+          "loop"
+        ],
+        "duration": 16.039
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-a24216",
+      "title": "Singing bowl, long ring (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "bowl",
+        "meditation",
+        "calm",
+        "ring",
+        "peaceful"
+      ],
+      "data": {
+        "name": "Singing bowl, long ring (synth)",
+        "kind": "effect",
+        "file": "Singing bowl long ring (synth).mp3",
+        "description": "A singing bowl struck once and left to ring with a slow beating shimmer. Best for: meditation, calm or peaceful endings, a sage or yogi, a spiritual moment. Feel: serene, glassy, still. Length 10.75 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 2 while someone is speaking over it, about 18 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "tibetan bowl",
+          "meditation bowl"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "bowl",
+          "meditation",
+          "calm",
+          "ring",
+          "peaceful"
+        ],
+        "duration": 10.789
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-aa0c53",
+      "title": "Conch blow, short call (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "conch",
+        "shankh",
+        "call",
+        "short"
+      ],
+      "data": {
+        "name": "Conch blow, short call (synth)",
+        "kind": "effect",
+        "file": "Conch blow short call (synth).mp3",
+        "description": "A short single conch call, quick swell and fade. Best for: a quick signal, an arrival, a short blessing or alert. Feel: clear, brief. Length 2.31 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it, about 22 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "short shankh"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "conch",
+          "shankh",
+          "call",
+          "short"
+        ],
+        "duration": 2.351
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-aa6a02",
+      "title": "Footsteps, one walker on stone (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "footsteps",
+        "walk",
+        "stone",
+        "movement",
+        "single"
+      ],
+      "data": {
+        "name": "Footsteps, one walker on stone (synth)",
+        "kind": "effect",
+        "file": "Footsteps one walker on stone (synth).mp3",
+        "description": "One person walking at an even pace on a hard stone floor. Best for: a character walking in a hall or temple, someone approaching, a lonely walk. Feel: steady, echoing. Length 6.19 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 8 while someone is speaking over it, about 60 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "walking",
+          "steps",
+          "palace footsteps"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "footsteps",
+          "walk",
+          "stone",
+          "movement",
+          "single"
+        ],
+        "duration": 6.243
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-aede4f",
+      "title": "Ocean waves (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "ocean",
+        "waves",
+        "sea",
+        "nature",
+        "loop"
+      ],
+      "data": {
+        "name": "Ocean waves (synth)",
+        "kind": "effect",
+        "file": "Ocean waves (synth).mp3",
+        "description": "Slow ocean waves washing in and out. Best for: a shore, a harbour, a sea journey, a calm or sad coastal scene. Feel: calm, rolling. Length 17.0 s; its ends are cross-faded so it can repeat end to end without a click (the studio plays a sound effect once from its moment, so a scene only plays as much of it as the scene lasts). Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 7 while someone is speaking over it (it is a bed: keep it at 7, up to about 57 in a silent moment). Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "sea",
+          "beach",
+          "waves"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "ocean",
+          "waves",
+          "sea",
+          "nature",
+          "loop"
+        ],
+        "duration": 17.032
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-b316ad",
+      "title": "Fire, crackling (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "fire",
+        "crackle",
+        "ambience",
+        "warm",
+        "loop"
+      ],
+      "data": {
+        "name": "Fire, crackling (synth)",
+        "kind": "effect",
+        "file": "Fire crackling (synth).mp3",
+        "description": "A warm campfire or torch with random pops and a low soft roar. Best for: a campfire, torches, a yagna or havan, a burning scene, a night camp. Feel: warm, flickering. Length 15.0 s; its ends are cross-faded so it can repeat end to end without a click (the studio plays a sound effect once from its moment, so a scene only plays as much of it as the scene lasts). Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 4 while someone is speaking over it (it is a bed: keep it at 4, up to about 35 in a silent moment). Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "campfire",
+          "bonfire",
+          "torch",
+          "havan"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "fire",
+          "crackle",
+          "ambience",
+          "warm",
+          "loop"
+        ],
+        "duration": 15.047
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-b49c70",
+      "title": "Thunder, rolling (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "thunder",
+        "storm",
+        "weather",
+        "dark",
+        "rumble"
+      ],
+      "data": {
+        "name": "Thunder, rolling (synth)",
+        "kind": "effect",
+        "file": "Thunder rolling (synth).mp3",
+        "description": "A crack followed by long rolling thunder. Best for: a storm, an angry god, a dramatic omen, a war about to begin. Feel: ominous, vast. Length 9.34 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 4 while someone is speaking over it, about 35 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "thunderstorm",
+          "lightning",
+          "storm rumble"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "thunder",
+          "storm",
+          "weather",
+          "dark",
+          "rumble"
+        ],
+        "duration": 9.378
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-b67fd7",
+      "title": "Temple bells, ringing pattern (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "bell",
+        "temple",
+        "ghanta",
+        "devotional",
+        "pattern"
+      ],
+      "data": {
+        "name": "Temple bells, ringing pattern (synth)",
+        "kind": "effect",
+        "file": "Temple bells ringing pattern (synth).mp3",
+        "description": "Several temple bells struck in an uneven rhythm over six seconds. Best for: an aarti, a busy temple, festival morning, devotional background. Feel: joyful, devotional, busy. Length 7.0 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it, about 23 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "aarti bells",
+          "ghanta ringing"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "bell",
+          "temple",
+          "ghanta",
+          "devotional",
+          "pattern"
+        ],
+        "duration": 7.027
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-be43c3",
+      "title": "Battlefield, distant rumble (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "battle",
+        "war",
+        "ambience",
+        "distant",
+        "loop"
+      ],
+      "data": {
+        "name": "Battlefield, distant rumble (synth)",
+        "kind": "effect",
+        "file": "Battlefield distant rumble (synth).mp3",
+        "description": "A far-off battle bed: low rumble, faint metallic clatter and distant dull thumps. Best for: behind a war scene, before or after a battle, the tension of an army camp. Feel: grim, distant. Length 18.0 s; its ends are cross-faded so it can repeat end to end without a click (the studio plays a sound effect once from its moment, so a scene only plays as much of it as the scene lasts). Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 2 while someone is speaking over it (it is a bed: keep it at 2, up to about 19 in a silent moment). Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "war ambience",
+          "distant battle",
+          "army noise"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "battle",
+          "war",
+          "ambience",
+          "distant",
+          "loop"
+        ],
+        "duration": 18.051
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-be531d",
+      "title": "Crows flock, distant (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "crows",
+        "flock",
+        "birds",
+        "distant",
+        "ambience"
+      ],
+      "data": {
+        "name": "Crows flock, distant (synth)",
+        "kind": "effect",
+        "file": "Crows flock distant (synth).mp3",
+        "description": "Many crows calling from far away, scattered and echoing, for six seconds. Best for: crows scattering from a battlefield, a graveyard, a desolate evening, an omen. Feel: eerie, scattered. Length 8.61 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 5 while someone is speaking over it (it is a bed: keep it at 5, up to about 41 in a silent moment). Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "crows flying",
+          "murder of crows",
+          "flock"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "crows",
+          "flock",
+          "birds",
+          "distant",
+          "ambience"
+        ],
+        "duration": 8.647
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-cac0c5",
+      "title": "Sweep down, falling (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "sweep",
+        "fall",
+        "transition",
+        "down"
+      ],
+      "data": {
+        "name": "Sweep down, falling (synth)",
+        "kind": "effect",
+        "file": "Sweep down falling (synth).mp3",
+        "description": "A one-second falling sweep, bright to dull. Best for: something dropping, a sad or ending turn, a scene sinking out. Feel: falling, deflating. Length 1.2 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it, about 25 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "fall sweep",
+          "swish down"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "sweep",
+          "fall",
+          "transition",
+          "down"
+        ],
+        "duration": 1.228
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-cc90f1",
+      "title": "Horse gallop on hard ground (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "horse",
+        "gallop",
+        "movement",
+        "hooves",
+        "loop"
+      ],
+      "data": {
+        "name": "Horse gallop on hard ground (synth)",
+        "kind": "effect",
+        "file": "Horse gallop on hard ground (synth).mp3",
+        "description": "A galloping horse: a three-beat hoof pattern with a pause, on firm ground. Best for: horses pulling a chariot, a cavalry rush, a messenger riding. Feel: driving, urgent. Length 7.0 s; its ends are cross-faded so it can repeat end to end without a click (the studio plays a sound effect once from its moment, so a scene only plays as much of it as the scene lasts). Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 4 while someone is speaking over it (it is a bed: keep it at 4, up to about 33 in a silent moment). Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "hooves",
+          "galloping horse",
+          "horses running"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "horse",
+          "gallop",
+          "movement",
+          "hooves",
+          "loop"
+        ],
+        "duration": 7.027
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-ccf51b",
+      "title": "Night insects, crickets (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "crickets",
+        "night",
+        "insects",
+        "ambience",
+        "loop"
+      ],
+      "data": {
+        "name": "Night insects, crickets (synth)",
+        "kind": "effect",
+        "file": "Night insects crickets (synth).mp3",
+        "description": "A night field with several crickets chirping at different rates. Best for: night scenes, a forest camp, a village at dusk, quiet before something happens. Feel: still, nocturnal. Length 14.0 s; its ends are cross-faded so it can repeat end to end without a click (the studio plays a sound effect once from its moment, so a scene only plays as much of it as the scene lasts). Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 5 while someone is speaking over it (it is a bed: keep it at 5, up to about 42 in a silent moment). Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "crickets",
+          "night ambience",
+          "jungle night"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "crickets",
+          "night",
+          "insects",
+          "ambience",
+          "loop"
+        ],
+        "duration": 14.028
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-cd35fb",
+      "title": "Thud, heavy (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "thud",
+        "impact",
+        "heavy",
+        "short"
+      ],
+      "data": {
+        "name": "Thud, heavy (synth)",
+        "kind": "effect",
+        "file": "Thud heavy (synth).mp3",
+        "description": "One heavy, dull thud, like a body or a stone block landing. Best for: something heavy landing, a fall, a door of stone shutting, a blow. Feel: dull, heavy. Length 1.1 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it, about 23 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "heavy hit",
+          "body fall"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "thud",
+          "impact",
+          "heavy",
+          "short"
+        ],
+        "duration": 1.149
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-d0da1e",
+      "title": "Conch blow, bright and divine (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "conch",
+        "shankh",
+        "divine",
+        "epic",
+        "bright"
+      ],
+      "data": {
+        "name": "Conch blow, bright and divine (synth)",
+        "kind": "effect",
+        "file": "Conch blow bright and divine (synth).mp3",
+        "description": "A bright, resonant conch with a shimmering doubled tone and a long hall-like tail. Best for: a god's conch (Panchajanya, Krishna), a divine or sacred announcement, a blessing. Feel: radiant, clean, sacred. Length 6.0 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 4 while someone is speaking over it, about 31 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "panchajanya",
+          "shankh divine",
+          "temple conch"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "conch",
+          "shankh",
+          "divine",
+          "epic",
+          "bright"
+        ],
+        "duration": 6.034
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-d5801e",
+      "title": "Tone, sad falling pair (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "sad",
+        "tone",
+        "emotion",
+        "soft",
+        "short"
+      ],
+      "data": {
+        "name": "Tone, sad falling pair (synth)",
+        "kind": "effect",
+        "file": "Tone sad falling pair (synth).mp3",
+        "description": "Two soft, falling tones with a slow fade, like a sigh. Best for: a loss, a regret, a quiet end to a scene, a sad turn. Feel: sad, gentle. Length 4.59 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it, about 22 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "sigh",
+          "sad note",
+          "disappointed"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "sad",
+          "tone",
+          "emotion",
+          "soft",
+          "short"
+        ],
+        "duration": 4.624
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-d59f0b",
+      "title": "Clock ticking (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "clock",
+        "tick",
+        "time",
+        "tension",
+        "loop"
+      ],
+      "data": {
+        "name": "Clock ticking (synth)",
+        "kind": "effect",
+        "file": "Clock ticking (synth).mp3",
+        "description": "A steady tick-tock, one tick per second. Best for: time running out, a deadline, waiting, a dull scene of time passing. Feel: tense, mechanical. Length 8.0 s; its ends are cross-faded so it can repeat end to end without a click (the studio plays a sound effect once from its moment, so a scene only plays as much of it as the scene lasts). Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 24 while someone is speaking over it (it is a bed: keep it at 24, up to about 60 in a silent moment). Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "tick tock",
+          "watch",
+          "timer"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "clock",
+          "tick",
+          "time",
+          "tension",
+          "loop"
+        ],
+        "duration": 8.046
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-e2008e",
+      "title": "Crow caw, three calls (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "crow",
+        "bird",
+        "caw",
+        "dark",
+        "nature"
+      ],
+      "data": {
+        "name": "Crow caw, three calls (synth)",
+        "kind": "effect",
+        "file": "Crow caw three calls (synth).mp3",
+        "description": "Three hoarse crow calls with falling pitch. Best for: a bleak or ominous scene, a battlefield after the fight, a bad omen, dusk. Feel: harsh, ominous. Length 2.41 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 4 while someone is speaking over it, about 31 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "crow",
+          "raven",
+          "caws"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "crow",
+          "bird",
+          "caw",
+          "dark",
+          "nature"
+        ],
+        "duration": 2.456
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-e23427",
+      "title": "Sword draw, unsheathing (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "sword",
+        "draw",
+        "metal",
+        "fight",
+        "short"
+      ],
+      "data": {
+        "name": "Sword draw, unsheathing (synth)",
+        "kind": "effect",
+        "file": "Sword draw unsheathing (synth).mp3",
+        "description": "A blade drawn from its sheath with a rising metallic scrape and a final ring. Best for: a warrior readying, a threat, a challenge, a duel's start. Feel: tense, steely. Length 1.35 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 4 while someone is speaking over it, about 31 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "unsheathe",
+          "shing",
+          "blade out"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "sword",
+          "draw",
+          "metal",
+          "fight",
+          "short"
+        ],
+        "duration": 1.384
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-e39590",
+      "title": "War drum, single hit (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "drum",
+        "war",
+        "dhol",
+        "hit",
+        "impact"
+      ],
+      "data": {
+        "name": "War drum, single hit (synth)",
+        "kind": "effect",
+        "file": "War drum single hit (synth).mp3",
+        "description": "One deep war-drum hit with a skin slap and a rounded boom. Best for: a march step, a heartbeat of war, a dramatic beat, a king's entry. Feel: deep, tight, martial. Length 1.7 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it, about 26 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "dhol",
+          "nagada",
+          "big drum"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "drum",
+          "war",
+          "dhol",
+          "hit",
+          "impact"
+        ],
+        "duration": 1.724
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-e4992d",
+      "title": "Whoosh, fast (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "whoosh",
+        "transition",
+        "fast",
+        "swish"
+      ],
+      "data": {
+        "name": "Whoosh, fast (synth)",
+        "kind": "effect",
+        "file": "Whoosh fast (synth).mp3",
+        "description": "A quick airy whoosh that rises and falls in half a second. Best for: a fast cut, a punch or sword swing, a character dashing, a quick wipe. Feel: quick, airy. Length 0.6 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 4 while someone is speaking over it, about 30 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "swoosh",
+          "swish",
+          "wipe"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "whoosh",
+          "transition",
+          "fast",
+          "swish"
+        ],
+        "duration": 0.627
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-e67023",
+      "title": "War drum, slow beat (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "drum",
+        "war",
+        "dhol",
+        "rhythm",
+        "tense"
+      ],
+      "data": {
+        "name": "War drum, slow beat (synth)",
+        "kind": "effect",
+        "file": "War drum slow beat (synth).mp3",
+        "description": "A slow, heavy war-drum pattern of four hits (dum dum-dum dum) over six seconds. Best for: marching armies, building dread, a procession, countdown tension. Feel: slow, heavy, ominous. Length 6.46 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it, about 25 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "war drums",
+          "nagada rhythm"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "drum",
+          "war",
+          "dhol",
+          "rhythm",
+          "tense"
+        ],
+        "duration": 6.504
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-e83ad3",
+      "title": "Footsteps, running on dirt (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "footsteps",
+        "running",
+        "dirt",
+        "movement",
+        "chase"
+      ],
+      "data": {
+        "name": "Footsteps, running on dirt (synth)",
+        "kind": "effect",
+        "file": "Footsteps running on dirt (synth).mp3",
+        "description": "Quick running steps on soft dry earth. Best for: a chase, a dash across a field, a messenger, an escape. Feel: quick, urgent. Length 4.38 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 5 while someone is speaking over it, about 42 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "running",
+          "sprint",
+          "dirt steps"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "footsteps",
+          "running",
+          "dirt",
+          "movement",
+          "chase"
+        ],
+        "duration": 4.415
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-eadd57",
+      "title": "Heartbeat, slow (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "heartbeat",
+        "tension",
+        "emotion",
+        "calm",
+        "loop"
+      ],
+      "data": {
+        "name": "Heartbeat, slow (synth)",
+        "kind": "effect",
+        "file": "Heartbeat slow (synth).mp3",
+        "description": "A slow, soft heartbeat (lub-dub) about once a second. Best for: fear, anticipation, a character waiting, a quiet moment of dread or love. Feel: intimate, tense. Length 10.7 s; its ends are cross-faded so it can repeat end to end without a click (the studio plays a sound effect once from its moment, so a scene only plays as much of it as the scene lasts). Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it (it is a bed: keep it at 3, up to about 27 in a silent moment). Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "heart",
+          "pulse",
+          "lub dub"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "heartbeat",
+          "tension",
+          "emotion",
+          "calm",
+          "loop"
+        ],
+        "duration": 10.736
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-f7ea0e",
+      "title": "Drone, dark low (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "drone",
+        "dark",
+        "ambience",
+        "tension",
+        "loop"
+      ],
+      "data": {
+        "name": "Drone, dark low (synth)",
+        "kind": "effect",
+        "file": "Drone dark low (synth).mp3",
+        "description": "A slow, dark low drone made of layered low notes, a fifth and sub-bass. Best for: an underlay for dread, mystery, a villain or horror, quiet suspense. Feel: dark, uneasy. Length 20.0 s; its ends are cross-faded so it can repeat end to end without a click (the studio plays a sound effect once from its moment, so a scene only plays as much of it as the scene lasts). Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it (it is a bed: keep it at 3, up to about 28 in a silent moment). Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "dark ambience",
+          "horror drone",
+          "low rumble"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "drone",
+          "dark",
+          "ambience",
+          "tension",
+          "loop"
+        ],
+        "duration": 20.036
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-ff2829",
+      "title": "Bow string twang (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "bow",
+        "twang",
+        "string",
+        "arrow",
+        "short"
+      ],
+      "data": {
+        "name": "Bow string twang (synth)",
+        "kind": "effect",
+        "file": "Bow string twang (synth).mp3",
+        "description": "A bow string released with a short, tight twang. Best for: an archer loosing an arrow, Arjun or any archer shooting. Feel: twangy, quick. Length 0.9 s. Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it, about 25 when nothing is being said. Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "bowstring",
+          "archery"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "bow",
+          "twang",
+          "string",
+          "arrow",
+          "short"
+        ],
+        "duration": 0.94
+      }
+    }
+  ]
+}

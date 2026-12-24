@@ -11,6 +11,8 @@ import pixelstudios.addons.autopilot.tools.AutopilotTools;
 import static pixelstudios.addons.autopilot.chat.AutopilotChat.*;
 import pixelstudios.util.Keys;
 import pixelstudios.http.Response;
+import pixelstudios.store.Records;
+import pixelstudios.store.Store;
 import pixelstudios.instructions.Instructions;
 import pixelstudios.util.Json;
 import pixelstudios.util.Util;
@@ -178,7 +180,8 @@ final class AutopilotWriteDocument {
             if (doc != null && asks(doc)) doc = null;
         }
         if (doc == null) return AutopilotTools.Out.err("The writing model didn't give a JSON document. Its answer began: " + Util.cut(ans.text(), 400));
-        String voiceFix = AutopilotDocumentFixes.cleanCasts(doc) + AutopilotDocumentFixes.fixVoiceModels(doc) + AutopilotDocumentFixes.stillCharacters(doc) + AutopilotDocumentFixes.coverNote(doc);
+        boolean tall = tall(forPid);
+        String voiceFix = AutopilotDocumentFixes.cleanCasts(doc) + AutopilotDocumentFixes.keepOnScreen(doc, tall) + AutopilotDocumentFixes.fixVoiceModels(doc) + AutopilotDocumentFixes.stillCharacters(doc) + AutopilotDocumentFixes.coverNote(doc);
         List<String> icons = AutopilotDocumentFixes.iconsIn(doc);
         if (!icons.isEmpty()) {   // (2026-12-09) the owner dislikes emoji-like icon props: one rewrite without them
             msgs.add(Util.obj(Keys.ROLE, "assistant", Keys.TEXT, ans.text()));
@@ -186,7 +189,7 @@ final class AutopilotWriteDocument {
                     + ". Write the whole document again without them: show those ideas with the characters acting, the place, or a prop drawn in the video's style (a card with Generate settings). Reply with only the JSON document."));
             AutopilotLlm.Answer again = ctx.llm("writing", a2 -> jsonIn(a2.text()) == null ? "it didn't give a JSON document" : null, new AutopilotLlm.Ask(sys, msgs, List.of(), 16_000));
             Map<String, Object> d2 = jsonIn(again.text());
-            if (d2 != null && !asks(d2)) { doc = d2; voiceFix = AutopilotDocumentFixes.cleanCasts(doc) + AutopilotDocumentFixes.fixVoiceModels(doc) + AutopilotDocumentFixes.stillCharacters(doc) + AutopilotDocumentFixes.coverNote(doc); icons = AutopilotDocumentFixes.iconsIn(doc); }
+            if (d2 != null && !asks(d2)) { doc = d2; voiceFix = AutopilotDocumentFixes.cleanCasts(doc) + AutopilotDocumentFixes.keepOnScreen(doc, tall) + AutopilotDocumentFixes.fixVoiceModels(doc) + AutopilotDocumentFixes.stillCharacters(doc) + AutopilotDocumentFixes.coverNote(doc); icons = AutopilotDocumentFixes.iconsIn(doc); }
         }
         String id = did.isBlank() ? "dr-" + Util.hex(3) : did;
         // (2026-12-09, found testing: a cast written with "name" keys was left out of every scene, and the video was made
@@ -201,7 +204,7 @@ final class AutopilotWriteDocument {
             AutopilotLlm.Answer fixAns = ctx.llm("writing", a2 -> jsonIn(a2.text()) == null ? "it didn't give a JSON document" : null, new AutopilotLlm.Ask(sys, msgs, List.of(), 16_000));
             Map<String, Object> d3 = jsonIn(fixAns.text());
             if (d3 != null && !asks(d3)) {
-                String vf3 = AutopilotDocumentFixes.cleanCasts(d3) + AutopilotDocumentFixes.fixVoiceModels(d3) + AutopilotDocumentFixes.stillCharacters(d3) + AutopilotDocumentFixes.coverNote(d3);
+                String vf3 = AutopilotDocumentFixes.cleanCasts(d3) + AutopilotDocumentFixes.keepOnScreen(d3, tall) + AutopilotDocumentFixes.fixVoiceModels(d3) + AutopilotDocumentFixes.stillCharacters(d3) + AutopilotDocumentFixes.coverNote(d3);
                 Response r3 = checkDoc(pid, rid, did, d3);
                 List<String> lossy3 = r3.status() == 200 ? AutopilotDocumentFixes.lossy(Util.map(r3.body())) : lossy;
                 if (lossy3.size() < lossy.size()) {
@@ -225,6 +228,11 @@ final class AutopilotWriteDocument {
         if (!coverBad.isEmpty() && !voiceFix.contains("Exact shape")) head += coverBad;
         if (r == null) return AutopilotTools.Out.ok(head + " Not checked (no project or video given): use check_video_document.");
         return AutopilotTools.Out.ok(head + " Check: " + (r.status() == 200 ? AutopilotResources.issues(Util.map(r.body())) : AutopilotTools.bad(r)));
+    }
+
+    /** Whether a project's videos are vertical (they are unless it says landscape). */
+    private static boolean tall(String pid) {
+        synchronized (Store.LOCK) { Map<String, Object> p = Store.PROJECTS.get(pid); return p == null || !Records.projectFormat(p).equals("landscape"); }
     }
 
     static Response checkDoc(String pid, String rid, String did, Map<String, Object> doc) throws IOException {

@@ -19,7 +19,7 @@
           <button type="button" class="ghost small" id="wf-paste" data-tip="Paste the nodes copied last (⌘V)">Paste</button>
           <button type="button" class="ghost small" id="wf-tidy" data-tip="Tidy: line the nodes up in the order they run">Tidy</button>`}
           <button type="button" class="ghost small icon-only" id="wf-zout" aria-label="Zoom out" data-tip="Zoom out">−</button>
-          <button type="button" class="ghost small" id="wf-fit" data-tip="Fit the whole diagram">Fit</button>
+          <button type="button" class="ghost small" id="wf-fit" data-tip="Fit the diagram. A long one stops shrinking while you can still read it: scroll or drag for the rest.">Fit</button>
           <button type="button" class="ghost small icon-only" id="wf-zin" aria-label="Zoom in" data-tip="Zoom in">＋</button></div>
         <div class="wf-canvas" id="wf-canvas" tabindex="0" aria-label="Workflow diagram: ⌘C and ⌘V copy and paste the picked nodes, Delete removes them"><svg id="wf-svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
         <div class="muted wf-hint">${ro ? "" : "＋ adds a step or a condition. "}Drag a node's ● onto another to link them. ⌘C / ⌘V copy and paste nodes, ⌘D duplicates, Delete removes.</div></div>

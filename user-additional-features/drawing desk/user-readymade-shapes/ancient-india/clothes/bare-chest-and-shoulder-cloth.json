@@ -1,0 +1,6 @@
+{
+  "name": "Bare chest and shoulder cloth",
+  "description": "A bare chest with a plain cloth over one shoulder and the top of a dhoti: a villager, a devoted son, a forest dweller, a young student.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 136 128 250\"><g data-desk-layer=\"body\"><path d=\"M62 156 Q64 146 84 145 L116 145 Q136 146 138 156 L132 246 Q100 254 68 246 Z\" fill=\"#e3ad78\"/><path d=\"M78 178 Q88 186 98 178 M102 178 Q112 186 122 178 M100 188 V222\" stroke=\"#c99567\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M84 145 Q100 158 116 145\" stroke=\"#c99567\" stroke-width=\"2\" fill=\"none\"/><path d=\"M66 232 Q100 244 134 232 L140 274 Q100 288 60 274 Z\" fill=\"#efe3c8\"/><path d=\"M66 232 Q100 244 134 232 L134 242 Q100 254 66 242 Z\" fill=\"#c98b3a\"/><path d=\"M92 246 L88 280 M100 247 V282 M108 246 L112 280\" stroke=\"#cdbb94\" stroke-width=\"2\" fill=\"none\"/><path d=\"M112 145 Q128 146 137 154 L134 178 Q104 206 70 236 L64 222 Q92 190 104 160 Z\" fill=\"#d98a3a\"/><path d=\"M118 148 Q108 184 68 228 M128 150 Q118 186 74 230\" stroke=\"#b56a24\" stroke-width=\"1.8\" fill=\"none\"/></g></svg>"
+}

@@ -1,0 +1,35 @@
+{
+  "name": "Ancient India places",
+  "for": [
+    "scene"
+  ],
+  "order": 3,
+  "note": "Places for stories from the epics, legends and old India (540 x 960). Put four or more together: a sky, something far away, a place in the middle, a ground and something in front.",
+  "categories": [
+    {
+      "name": "Old Indian skies",
+      "viewBox": "0 0 540 960",
+      "folder": "skies"
+    },
+    {
+      "name": "Old Indian: far away",
+      "viewBox": "0 260 540 520",
+      "folder": "far-away"
+    },
+    {
+      "name": "Old Indian: middle",
+      "viewBox": "0 300 540 460",
+      "folder": "middle"
+    },
+    {
+      "name": "Old Indian: ground and water",
+      "viewBox": "0 600 540 360",
+      "folder": "ground-and-water"
+    },
+    {
+      "name": "Old Indian: in front",
+      "viewBox": "0 760 540 200",
+      "folder": "in-front"
+    }
+  ]
+}

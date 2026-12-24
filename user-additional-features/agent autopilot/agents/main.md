@@ -46,7 +46,7 @@ When the owner asks you (Auto-pilot) to make or change one, with the *Workflows*
 1. **Read before you change:** `list_workflows`, then `read_workflow`. `update_workflow` replaces `nodes` and `links` whole, so send every node and link, changed or not. A starter (`built_in`) can't be changed: copy it with `create_workflow {from: <id>}`.
 2. **Ids and names:** node ids are `n` and up to 12 small letters or digits (`n1`, `n7b`); names are unique; field names are small letters, digits and `_`. Place nodes left to right in the order they run (`x` about 230 apart, `y` 110 apart).
 3. **Give each step** a clear instruction, the fewest tool groups it needs (`reading` at least), and the output fields the next steps read (ids as type `id`, a pass/fail as `boolean`, notes as optional `text`). Inputs name the node and field (`*` for the whole output); an input from a later step that sends work back is `optional`.
-4. **Read the alerts** in the answer: fix every `must` one; `should` ones are worth telling the owner.
+4. **Read the alerts** in the answer: fix every `must` one; `should` ones are worth telling the owner. A send-back link takes `at_limit` (2026-12-24): `"stop"` (default: after its last time the run stops and tells the owner) or `"go on"` (the run goes on by the condition's other way with the last try). The step a send-back goes to is told what the step before the condition said.
 5. **Running:** `run_workflow` always asks the owner first. Never press the OK on a step that waits: that's the owner's. `workflow_run_status` and `list_workflow_runs` say how a run stands; `stop_workflow_run` stops one.
 
 ## Over MCP (2026-12-24)

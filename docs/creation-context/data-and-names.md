@@ -102,4 +102,4 @@ creation-context/   this handover
 ## Model memory (2026-12-16)
 - `providers.json` (Auto-pilot's user-data): each provider has `memory`: `none` (default), `prefix`, `explicit` (gemini style only). Not set = none. A model entry in `models` may also have `memory` (same values; empty/absent = the provider's); the model's wins.
 - A chat's file has `memory`: `records["<provider/model>|<job>"] = {handle, expires (epoch s), fp, at}` or `{denied_until}` (a refused saved copy); `last[job]` (the model that answered last); `sticky[job] = {pm, retry_at}`. No keys in it; the chat's own `messages` stay the source of truth.
-- `resources/configs/memory.json` (override: `user-data/configs/addons/agent autopilot/memory.json`): `sticky_cooldown_seconds`, `switch_keep_messages`, `gemini_cache_ttl_seconds`, `cache_denied_seconds`.
+- `resources/configs/memory.json` (override: `user-data/configs/addons/agent autopilot/memory.json`): `sticky_cooldown_seconds`, `failed_provider_rest_seconds` (2026-12-24: how long a provider whose side failed (5xx) rests before it is asked again), `switch_keep_messages`, `gemini_cache_ttl_seconds`, `cache_denied_seconds`.

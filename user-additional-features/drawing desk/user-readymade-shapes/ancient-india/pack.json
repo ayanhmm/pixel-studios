@@ -1,0 +1,45 @@
+{
+  "name": "Ancient India pack",
+  "for": [
+    "character"
+  ],
+  "order": 2,
+  "note": "Clothes, hair, beards and ornaments for stories from the epics, legends and old India, on the house rig (200 x 400 character): nobody wears modern clothes; everyday people, sages and fighters are barefoot.",
+  "categories": [
+    {
+      "name": "Old Indian clothes",
+      "viewBox": "36 136 128 250",
+      "folder": "clothes"
+    },
+    {
+      "name": "Old Indian legs (barefoot)",
+      "viewBox": "56 240 88 150",
+      "folder": "legs-barefoot"
+    },
+    {
+      "name": "Old Indian arms",
+      "viewBox": "36 146 128 126",
+      "folder": "arms-with-ornaments"
+    },
+    {
+      "name": "Old Indian hair and crowns",
+      "viewBox": "30 -10 140 170",
+      "folder": "hair-and-crowns"
+    },
+    {
+      "name": "Old Indian faces: beards, marks",
+      "viewBox": "44 56 112 130",
+      "folder": "beards-and-marks"
+    },
+    {
+      "name": "Old Indian held items (right hand)",
+      "viewBox": "55 140 170 220",
+      "folder": "held-right"
+    },
+    {
+      "name": "Old Indian held items (left hand)",
+      "viewBox": "-25 140 170 220",
+      "folder": "held-left"
+    }
+  ]
+}

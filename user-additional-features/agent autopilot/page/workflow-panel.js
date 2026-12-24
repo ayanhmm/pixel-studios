@@ -89,14 +89,16 @@
     p.innerHTML = wfHead("link", `${wfName(l.from)} → ${wfName(l.to)}`, l.back ? "Send-back link" : cond ? `Link · the ${l.when || "yes"} way` : "Link",
       dis ? "" : `<button type="button" class="ghost small icon-only" id="wfp-del" aria-label="Delete this link" data-tip="Delete (Delete key)">🗑</button>`)
       + wfSec("", `${cond ? `<label>Taken when the condition is</label><select data-l="when" ${dis}>${wfOpts([["yes", "Yes"], ["no", "No"]], l.when || "yes")}</select>` : ""}
-      <label class="check" style="margin-top:10px"><input type="checkbox" data-l="back" ${l.back ? "checked" : ""} ${dis || (cond || l.back ? "" : "disabled")}> Send back ${help("A send-back link goes to an earlier step to do its work again (such as Review sending a draft back to Write). It's taken at most the times you set; after that the run stops and says so, so it can't loop for ever. Only a condition can send back, so the run knows when to: put a condition (such as “approved is no”) before it.")}</label>
+      <label class="check" style="margin-top:10px"><input type="checkbox" data-l="back" ${l.back ? "checked" : ""} ${dis || (cond || l.back ? "" : "disabled")}> Send back ${help("A send-back link goes to an earlier step to do its work again (such as Review sending a draft back to Write). It's taken at most the times you set; after that the run stops and says so, or goes on with the last try if you choose that, so it can't loop for ever. Only a condition can send back, so the run knows when to: put a condition (such as “approved is no”) before it.")}</label>
       ${!cond && !l.back ? `<div class="muted small">Only a condition can send back: put one before this link.</div>` : ""}
-      ${l.back ? `<label>At most this many times</label><input type="number" min="1" max="5" data-l="max" value="${esc(l.max || 2)}" style="width:80px" ${dis}>` : ""}`);
+      ${l.back ? `<label>At most this many times</label><input type="number" min="1" max="5" data-l="max" value="${esc(l.max || 2)}" style="width:80px" ${dis}>
+        <label>After the last time</label><select data-l="at_limit" ${dis}>${wfOpts([["", "Stop and tell me"], ["go on", "Go on with the last try"]], l.at_limit || "")}</select>` : ""}`);
     $("#wfp-del") && ($("#wfp-del").onclick = () => wfDeleteSel());
     $$("[data-l]", p).forEach((el) => el.onchange = () => wfChange(() => {
       const k = el.dataset.l;
-      if (k === "back") { if (el.checked) { l.back = true; l.max = l.max || 2; } else { delete l.back; delete l.max; } }
+      if (k === "back") { if (el.checked) { l.back = true; l.max = l.max || 2; } else { delete l.back; delete l.max; delete l.at_limit; } }
       else if (k === "max") l.max = Math.max(1, Math.min(5, Math.round(+el.value || 2)));
+      else if (k === "at_limit") { if (el.value) l.at_limit = el.value; else delete l.at_limit; }
       else l[k] = el.value;
     }));
   }
@@ -125,7 +127,7 @@
   }
   function wfCondWays(n) {
     const ways = (WF.cur.links || []).filter((l) => l.from === n.id);
-    const way = (k) => { const l = ways.find((x) => (x.when || "yes") === k); return l ? `<b>${esc(wfName(l.to))}</b>${l.back ? ` <span class="muted">(sends back, at most ${esc(l.max || 2)}×)</span>` : ""}` : `<span class="wf-al-should">not linked yet</span>`; };
+    const way = (k) => { const l = ways.find((x) => (x.when || "yes") === k); return l ? `<b>${esc(wfName(l.to))}</b>${l.back ? ` <span class="muted">(sends back, at most ${esc(l.max || 2)}×${l.at_limit ? ", then goes on" : ""})</span>` : ""}` : `<span class="wf-al-should">not linked yet</span>`; };
     return wfSec("Where it goes", `<div class="wfp-way yes"><span>Yes</span>${way("yes")}</div><div class="wfp-way no"><span>No</span>${way("no")}</div>
       <div class="muted wf-hint" style="margin-top:8px">Drag this node's ● onto another node: the first link is the yes way, the second the no way. Click a link to change it.</div>`);
   }

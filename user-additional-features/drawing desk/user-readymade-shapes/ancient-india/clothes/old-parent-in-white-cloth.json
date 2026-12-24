@@ -1,0 +1,6 @@
+{
+  "name": "Old parent in white cloth",
+  "description": "A simple white cloth wrapped round the chest and one shoulder over a white lower cloth, down to the shins: an old father, a widow, a hermit.",
+  "order": 60,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 136 128 250\"><g data-desk-layer=\"body\"><path d=\"M62 156 Q64 146 84 145 L116 145 Q136 146 138 156 L132 246 Q100 254 68 246 Z\" fill=\"#e3ad78\"/><path d=\"M66 158 Q64 148 84 145 L98 145 Q96 180 134 216 L142 342 Q100 354 58 342 L62 180 Z\" fill=\"#f1ece0\"/><path d=\"M88 147 Q90 184 130 220 M76 150 Q78 200 134 246 M74 250 L70 344 M96 240 L94 350 M118 250 L122 346\" stroke=\"#cfc4ac\" stroke-width=\"2.2\" fill=\"none\"/></g></svg>"
+}

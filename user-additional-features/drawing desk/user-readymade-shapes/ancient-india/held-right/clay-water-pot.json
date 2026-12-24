@@ -1,0 +1,6 @@
+{
+  "name": "Clay water pot",
+  "description": "A round clay water pot held in the right hand: fetching water from the river.",
+  "order": 20,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"55 140 170 220\"><g data-desk-layer=\"held\"><g transform=\"translate(145.5 256) scale(1 1)\"><path d=\"M-6 -4 Q-24 6 -24 24 Q-22 46 0 47 Q22 46 24 24 Q24 6 6 -4 Z\" fill=\"#b9682f\" stroke=\"#7a3f18\" stroke-width=\"2\"/><path d=\"M-10 -10 H10 L8 0 H-8Z\" fill=\"#c97a3c\" stroke=\"#7a3f18\" stroke-width=\"2\"/><path d=\"M-21 16 Q0 26 21 16\" stroke=\"#f0d9a8\" stroke-width=\"2.4\" fill=\"none\"/></g></g></svg>"
+}

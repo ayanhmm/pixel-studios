@@ -42,6 +42,8 @@ The **?** beside *Ready-made shapes* on the desk says the same in short.
 | `backgrounds/` | scenes | skies, sun/moon/clouds, far away, middle, ground and water, in front (Build a scene uses **Skies** and **Ground and water**) |
 | `objects/` | objects | shapes, things |
 | `animals/` | characters and objects | animal wings, torsos, heads, tails, legs |
+| `ancient-india/` (2026-12-24) | characters | stories from the epics, legends and old India: clothes (dhoti and shoulder cloth, sage's robe, royal silk, king's robe, saree, breastplate), bare feet, armlets and beads, topknots and crowns, beards, closed eyes and forehead marks, a bow, a water pot |
+| `ancient-india-places/` (2026-12-24) | scenes | dawn, moonlit and stormy skies; Himalaya, forest line, palace city; ashram huts, big old trees, stone temple, palace hall; riverbank, forest path, village earth, palace floor; leaves, reeds, diyas in front; the forest and river pieces also in night colours |
 | `hero-looks/` | characters | the 2D Hero's pieces: five bodies (police uniform, leather jacket, field jacket and checked scarf, bare chest and wrestling shorts, open check shirt over vest), three hair and headwear pieces plus a red bandana, aviator shades, a thick moustache, sideburns |
 
 A pack is **one folder** (2026-12-16, the owner: "separate the readymades from a single json format to a
@@ -73,7 +75,7 @@ need to edit or send one. A file ending `.index.json` is never read as a pack.
 **For Auto-pilot and other tools** (same day, so models can build good-looking characters from these pieces):
 - `GET /api/drawing-desk/packs/index`: every pack's categories and shape names (short); `?pack=characters`: that pack's index.
 - `GET /api/drawing-desk/shapes?pack=…&category=…&names=a|b`: chosen shapes' SVG (a wrong name answers with the real ones).
-- `POST /api/drawing-desk/compose` `{kind: character|scene|object, name, pieces: [{pack, category, shape, colors?: {"#old": "#new"}, move?: {x, y, scale}}], jointed?, tags?, save? (default true), image_id?}`:
+- `POST /api/drawing-desk/compose` `{kind: character|scene|object, name, pieces: [{pack, category, shape, colors?: ["#old>#new"] or {"#old": "#new"}, move?: {x, y, scale}}], skin?: "#rrggbb" (every piece's skin alike), jointed?, tags?, save? (default true), image_id?}`:
   puts the pieces together in the desk's layer order and saves the picture to Catalog → Images (or over `image_id`). A character
   is built on the house rig (200 x 400) as the desk saves one: ps-head with the face, eyes, both mouths and expression layers in
   it, ps-arm-l/r carrying what each hand holds, ps-leg-l/r; `jointed` also cuts each arm at the elbow (ps-forearm-*) and each leg at

@@ -1,0 +1,6 @@
+{
+  "name": "King's long robe",
+  "description": "A long embroidered royal robe with a gold border and a sash, for an old king, a minister or a queen mother.",
+  "order": 40,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 136 128 250\"><g data-desk-layer=\"body\"><path d=\"M62 158 Q64 146 84 145 L116 145 Q136 146 138 158 L150 340 Q100 356 50 340 Z\" fill=\"#8f1f3a\"/><path d=\"M92 145 L94 350 M108 145 L106 350\" stroke=\"#f0c04c\" stroke-width=\"4\" fill=\"none\"/><path d=\"M50 328 Q100 344 150 328 L150 340 Q100 356 50 340Z\" fill=\"#f0c04c\"/><path d=\"M61 224 Q100 238 139 224 L140 240 Q100 254 60 240 Z\" fill=\"#f0c04c\"/><path d=\"M118 238 L126 306 L112 304 L108 242Z\" fill=\"#e0ac3c\"/><circle cx=\"76\" cy=\"176\" r=\"3.2\" fill=\"#f0c04c\"/><circle cx=\"124\" cy=\"176\" r=\"3.2\" fill=\"#f0c04c\"/><circle cx=\"74\" cy=\"204\" r=\"3.2\" fill=\"#f0c04c\"/><circle cx=\"126\" cy=\"204\" r=\"3.2\" fill=\"#f0c04c\"/><circle cx=\"72\" cy=\"270\" r=\"3.2\" fill=\"#f0c04c\"/><circle cx=\"128\" cy=\"270\" r=\"3.2\" fill=\"#f0c04c\"/><circle cx=\"68\" cy=\"300\" r=\"3.2\" fill=\"#f0c04c\"/><circle cx=\"132\" cy=\"300\" r=\"3.2\" fill=\"#f0c04c\"/><path d=\"M82 146 Q100 172 118 146 L123 150 Q100 188 77 150 Z\" fill=\"#f0c04c\" stroke=\"#a8741a\"/></g></svg>"
+}

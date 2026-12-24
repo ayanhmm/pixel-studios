@@ -1,0 +1,6 @@
+{
+  "name": "Snowy Himalaya",
+  "description": "Tall snowy mountains with blue ridges in front, for a journey, a hermit or the gods.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 260 540 520\"><g data-desk-layer=\"far\"><path d=\"M-10 720 L90 440 L150 540 L250 330 L340 520 L410 420 L560 720Z\" fill=\"#8fa3c4\"/><path d=\"M90 440 L116 484 L100 496 L84 482 L66 508Z M250 330 L292 418 L264 402 L246 430 L226 404 L208 418Z M410 420 L438 476 L414 464 L394 484 L384 462Z\" fill=\"#ffffff\"/><path d=\"M-10 740 L110 590 L220 680 L330 570 L450 680 L560 600 V760 H-10Z\" fill=\"#6480a6\"/></g></svg>"
+}

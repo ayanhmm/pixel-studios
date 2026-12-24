@@ -7,7 +7,7 @@ package pixelstudios.addons.drawingdesk.api;
 public final class DrawingDeskKeys {
     private DrawingDeskKeys() {}
 
-    public static final String COLORS = "colors", FOR = "for", JOINTED = "jointed", OWN_VIEW = "own_view", PACK = "pack", PACKS = "packs";
+    public static final String COLORS = "colors", FOR = "for", JOINTED = "jointed", SKIN = "skin", OWN_VIEW = "own_view", PACK = "pack", PACKS = "packs";
     public static final String PACK_NAME = "pack_name";
     public static final String PROBLEMS = "problems", SKIP_MISSING = "skip_missing", VIEW_BOX = "viewBox";
 }

@@ -107,6 +107,16 @@ final class AutopilotLimits {
         AutopilotChats.local(AutopilotChats.limited("1"), AutopilotChats.say("After a short wait."));
         JsonValue c = AutopilotChats.chat("four");
         check(AutopilotChats.lastEntry(c).str("text").equals("After a short wait.") && c.get("log").any(x -> AutopilotChats.text(x).contains("busy for a moment")), Support.tail(c.get("log").list(), 4));
+        // (2026-12-24, found in the owner's workflow run) the only model's provider fails once on its own side: it is asked again after its rest
+        AutopilotChats.local(JsonValue.obj("status", 502), AutopilotChats.say("Back after the 502."));
+        c = AutopilotChats.chat("four again");
+        check(AutopilotChats.lastEntry(c).str("text").equals("Back after the 502."), Support.tail(c.get("log").list(), 4));
+        // but not for ever
+        AutopilotChats.local(JsonValue.obj("status", 502), JsonValue.obj("status", 502), JsonValue.obj("status", 502), AutopilotChats.say("too late"));
+        c = AutopilotChats.chat("four more");
+        check(c.str("state").equals("failed") && c.str("status").contains("No model could answer"), c.str("state"), c.str("status"));
+        AutopilotChats.local(AutopilotChats.say("Rested."));   // its rest is over before the next check
+        check(AutopilotChats.lastEntry(AutopilotChats.chat("four last")).str("text").equals("Rested."), "asked again after its rest");
         ok(AutopilotChats.SETTINGS, JsonValue.obj("jobs", JsonValue.obj("talking", JsonValue.arr(big, far2.str("id") + "/fake-p"))));
         ok(AutopilotChats.SETTINGS, JsonValue.obj("rules", "", "prompts", JsonValue.arr()));
         check(Api.get("/api/autopilot").str("rules").equals(""));

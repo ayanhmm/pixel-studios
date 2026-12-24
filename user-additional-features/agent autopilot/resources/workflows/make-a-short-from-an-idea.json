@@ -1,14 +1,14 @@
 {
   "id": "wf-make-a-short-from-an-idea",
   "name": "Make a short from an idea",
-  "description": "Takes an idea from the Idea Board (or a few words), makes its cards, writes a short video from it, gives it music and sound effects, then builds it after your OK. Comes with the studio: copy it to change it.",
+  "description": "Takes an idea from the Idea Board (or a few words), makes its cards, writes a short video from it, gives it music and sound effects, then builds and checks it after your OK; a bad build goes back to Write up to two times. Comes with the studio: copy it to change it.",
   "tags": [
     "starter",
     "video",
     "ideas"
   ],
   "created": "2026-12-21T00:00:00+00:00",
-  "updated": "2026-12-21T00:00:00+00:00",
+  "updated": "2026-12-24T00:00:00+00:00",
   "inputs": [
     {
       "name": "idea",
@@ -37,7 +37,7 @@
       "name": "Pick the idea",
       "x": 240,
       "y": 200,
-      "instruction": "Find the idea on the Idea Board (by its id, or search for the words; add it there when it isn't one yet). Pick the project (the one given, or the best fit) and write a short outline: at most six scenes, who is in it and where.",
+      "instruction": "Find the idea on the Idea Board (by its id, or search for the words; add it there when it isn't one yet). Pick the project (the one given, or the best fit) and write the outline. First read the owner's story-writing guides (list_guides, then read_guide: the core one and the one for this kind of video). Then write the outline as a story, not a list of facts: (a) one line: who wants what, what stands in the way, the turn, and what it costs or gives; (b) 6 or 7 scenes, about 30 seconds and 60 to 75 spoken words in all; for each: the place, who is on screen, what they do or feel, and the exact narration line (one or two short spoken sentences, in the language asked for, simple everyday words). Scene 1 opens in the middle of the action or with a question nobody can scroll past; every scene follows from the one before (so, but, then); the last line answers the first and leaves a feeling, with no 'follow for more' and no moral lecture; (c) cast: each person who appears, with age, clothes, hair and what they hold, right for the time and place, no two alike; nobody who isn't in the story; (d) places: the real places of the story, at least three different ones or times of day unless it all happens in one; (e) the mood of the music.",
       "groups": [
         "reading",
         "guides",
@@ -66,11 +66,11 @@
           "name": "outline",
           "type": "text",
           "required": true,
-          "description": "The scenes, cast and places, in a few lines"
+          "description": "The story line, every scene with its narration line, the cast with their looks, the places, the music's mood"
         }
       ],
       "pause_before": false,
-      "max_steps": 25
+      "max_steps": 40
     },
     {
       "id": "n3",
@@ -78,13 +78,14 @@
       "name": "Write the short",
       "x": 640,
       "y": 200,
-      "instruction": "Follow the guide's steps 1 to 3: write a short video document from the outline and the cards from Make cards (use those; do not search the Catalog for other characters), check it, and make the video in the project. Rules: (1) every character is a rigged SVG cut-out in the studio's flat style with ps-head, ps-eyes, ps-mouth-closed, ps-mouth-open, arms and legs (read_drawing to check); a Catalog name match with a photo or other art is not a character. (2) In a scene where a voice narrates, the main character on screen has talks: true; others react with moves or a pose. (3) The last scene shows a character or a picture, never a blank card, and on-screen text uses the narration's language and script. (4) One video per story: fix it with update_video, never make a second one from the same draft.",
+      "instruction": "Follow the guide's steps 1 to 3: write a short video document from the outline and the cards from Make cards (use those; do not search the Catalog for other characters), check it, and make the video in the project. Rules: (1) every character is a rigged SVG cut-out in the studio's flat style with ps-head, ps-eyes, ps-mouth-closed, ps-mouth-open, arms and legs (read_drawing to check); a Catalog name match with a photo or other art is not a character. (2) In a scene where a voice narrates, the main character on screen has talks: true; others react with moves or a pose. (3) The last scene shows a character or a picture, never a blank card, and on-screen text uses the narration's language and script. (4) One video per story: fix it with update_video, never make a second one from the same draft. (5) Music plays under the whole video: background_music {track: a sound's id or name, volume 8 to 15}, chosen for the story's mood. (6) The picture changes with the story: not the same background in every scene when the outline names more than one place, and the camera or the characters move in each. (7) About 30 seconds: 6 or 7 scenes, each with the outline's narration line (make it better if you can, never longer or flatter). If it was sent back, fix every point it was sent back for in the same video (change_scene for one scene, else a draft and update_video).",
       "groups": [
         "reading",
         "guides",
         "drafting",
         "creating",
-        "scenes"
+        "scenes",
+        "pictures"
       ],
       "inputs": [
         {
@@ -93,7 +94,7 @@
         },
         {
           "from": "n6",
-          "field": "cards"
+          "field": "*"
         }
       ],
       "output": [
@@ -105,7 +106,7 @@
         }
       ],
       "pause_before": false,
-      "max_steps": 60
+      "max_steps": 90
     },
     {
       "id": "n4",
@@ -153,12 +154,14 @@
       "name": "Build it",
       "x": 1040,
       "y": 200,
-      "instruction": "Build the video's scenes and compile it, then check the compiled video with check_built_video and review_video. Say what is good and what is wrong: a black or empty shape, a photo as a character, a blank last scene, text in the wrong language, or a mouth that never moves where a character should talk. Say what still needs the owner's eye.",
+      "instruction": "Build the video's scenes and compile it, then check the compiled video with check_built_video and review_video (it looks at frames against the script). Judge the result honestly: good is true only when no scene shows a black or empty shape, a photo as a character, a blank last scene, text in the wrong language, or a mouth that never moves where a character should talk. Say what is good and what is wrong, scene by scene. If build_video says something must be put right first (music, a missing picture), do that and build again. Put small things right yourself (a sound's volume, a scene's setting) and compile once more; report the rest.",
       "groups": [
         "reading",
         "guides",
         "building",
-        "pictures"
+        "pictures",
+        "scenes",
+        "sounds"
       ],
       "inputs": [
         {
@@ -174,14 +177,20 @@
           "description": "Whether it compiled"
         },
         {
+          "name": "good",
+          "type": "boolean",
+          "required": true,
+          "description": "The checks found nothing that needs fixing"
+        },
+        {
           "name": "summary",
           "type": "text",
           "required": true,
-          "description": "How the built video turned out"
+          "description": "What is good and what is wrong, scene by scene"
         }
       ],
       "pause_before": true,
-      "max_steps": 50
+      "max_steps": 90
     },
     {
       "id": "n6",
@@ -189,7 +198,7 @@
       "name": "Make cards",
       "x": 440,
       "y": 200,
-      "instruction": "Find or make the character, place and thing cards the outline needs. Search the Catalog by meaning, but a hit is only a candidate: open it with look_at_picture; use it only if it is the right subject and a rigged cut-out in the flat style (a place may be a darkened, softened photo; never a character). If none fits, draw it (start from a body that exists, then compose_from_shapes) and look at it after. Two failed looks at one drawing: stop, use a simpler design or a rigged Catalog character recoloured. Never keep a drawing the picture check rejected. Every character needs ps-head, ps-eyes, ps-mouth-closed, ps-mouth-open, arms and legs. One place per place in the story. If the owner has the guide “Casting a story: characters and places that match”, read it first.",
+      "instruction": "Find or make the character, place and thing cards the outline needs. First list the cards needed; then one search of the Catalog for each, and no second search for the same card in other words. A hit is only a candidate: open it with look_at_picture; use it only if it is the right subject and a rigged cut-out in the flat style (a place may be a darkened, softened photo; never a character). If none fits, make it right away: put it together from ready-made shapes (drawing_shapes, then compose_from_shapes, never a person drawn by hand; for the epics, legends and old India take clothes, hair and places from the Ancient India packs: no modern clothes or shoes) and look at it after. Everyone who appears in the outline gets a card of their own, and nobody looks like somebody else. A place shows what its name says, with at least four pieces. Redo a card only for what a viewer would notice (the wrong person, clothes of the wrong time, something floating or missing), not for which hand holds a thing or a shade. Two failed looks at one drawing: stop, use a simpler design or a rigged Catalog character recoloured. Never keep a drawing the picture check rejected. Every character needs ps-head, ps-eyes, ps-mouth-closed, ps-mouth-open, arms and legs. Make a card for each different place of the story too (compose_from_shapes with kind scene, with the Ancient India places or the backgrounds): the writer can only use saved cards, never loose pieces from a pack. Do the people first, then the places, then things someone holds or uses. If the owner has the guide “Casting a story: characters and places that match”, read it first.",
       "groups": [
         "reading",
         "guides",
@@ -212,11 +221,69 @@
           "name": "cards",
           "type": "list",
           "required": true,
-          "description": "The cards the outline needs (s-… or img-…)"
+          "description": "The Catalog ids (img-…) of the people and things"
+        },
+        {
+          "name": "places",
+          "type": "list",
+          "required": true,
+          "description": "The Catalog ids (img-…) of the place cards, one for each different place in the outline; never empty"
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "required": false,
+          "description": "Which id is who or which place, and anything the writer should know"
         }
       ],
       "pause_before": false,
-      "max_steps": 40
+      "max_steps": 120
+    },
+    {
+      "id": "n7",
+      "kind": "condition",
+      "name": "Good?",
+      "x": 1240,
+      "y": 200,
+      "from": "n5",
+      "field": "good",
+      "op": "is",
+      "value": "true"
+    },
+    {
+      "id": "n8",
+      "kind": "step",
+      "name": "Hand over",
+      "x": 1440,
+      "y": 200,
+      "instruction": "Tell the owner in a few lines how it went: the video's id, what the checks found, and anything still wrong or that needs their eye. Do not build again.",
+      "groups": [
+        "reading"
+      ],
+      "inputs": [
+        {
+          "from": "n4",
+          "field": "video_id"
+        },
+        {
+          "from": "n5",
+          "field": "built"
+        },
+        {
+          "from": "n5",
+          "field": "summary"
+        }
+      ],
+      "output": [
+        {
+          "name": "report",
+          "type": "text",
+          "required": true,
+          "description": "What was made and what still needs the owner's eye"
+        }
+      ],
+      "pause_before": false,
+      "max_steps": 10
     }
   ],
   "links": [
@@ -239,6 +306,23 @@
     {
       "from": "n6",
       "to": "n3"
+    },
+    {
+      "from": "n5",
+      "to": "n7"
+    },
+    {
+      "from": "n7",
+      "to": "n3",
+      "when": "no",
+      "back": true,
+      "max": 2,
+      "at_limit": "go on"
+    },
+    {
+      "from": "n7",
+      "to": "n8",
+      "when": "yes"
     }
   ]
 }

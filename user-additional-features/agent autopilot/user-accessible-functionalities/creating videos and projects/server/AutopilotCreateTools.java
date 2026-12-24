@@ -67,6 +67,10 @@ public final class AutopilotCreateTools implements AddOns.Server, AutopilotTools
         // (2026-12-09, found testing: casts with "talk"/"idle" in moves were left out of every scene and the video made anyway)
         List<String> casts = new ArrayList<>();
         for (String l : AutopilotDocumentFixes.lossy(check)) if (l.contains("cast")) casts.add(l);
+        // (2026-12-24, found in the owner's videos: a character that is one black shape stood in every scene)
+        List<String> broken = AutopilotDocumentFixes.brokenIn(d);
+        if (!broken.isEmpty()) return "Not made yet: these pictures' drawings are broken and come out as a black shape: " + String.join(", ", broken)
+                + ". Draw each again (change_drawing on it, or compose_from_shapes for a new one), or use another Catalog picture, then change the draft with write_video_document (draft_id + fix) if its cards change.";
         if (still.isEmpty() && icons.isEmpty() && casts.isEmpty() && noCover.isEmpty()) return null;
         return "Not made yet:" + still + noCover + (casts.isEmpty() ? "" : " The check would leave out these casts (the characters wouldn't move): " + String.join(" | ", casts) + ".") + (icons.isEmpty() ? "" : " It uses emoji-like icon pictures the owner doesn't want: " + String.join(", ", icons) + ".")
                 + " Fix the draft with write_video_document (draft_id + fix), then try again. Only if the owner asked for this, pass as_is: true.";

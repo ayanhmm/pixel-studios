@@ -199,9 +199,9 @@ final class ImportVideoSteps {
         else if (!(o instanceof Map)) imp.note("background_music", "background_music", "background_music must be {track, volume, fade_in, fade_out}: left out.");
         else {
             Map<String, Object> m = new LinkedHashMap<>(Util.map(o));
-            String id = ImportFileSteps.audio(imp, String.valueOf(m.containsKey(Keys.TRACK) ? m.get(Keys.TRACK) : m.get(Keys.ID)), "background_music", "background music", "music");
+            String id = ImportFileSteps.audio(imp, ImportFileSteps.soundNamed(m), "background_music", "background music", "music");
             if (id != null) {
-                m.remove(Keys.TRACK); m.put(Keys.ID, id);
+                ImportFileSteps.dropSoundNames(m); m.put(Keys.ID, id);
                 String bad = AudioMix.backgroundError(m);
                 if (bad != null) imp.note("background_music.check", "background_music", "Background music: " + bad + ": left out.");
                 else { b.put(Keys.BACKGROUND_MUSIC, m); changed.add("background music"); }
@@ -222,10 +222,10 @@ final class ImportVideoSteps {
             for (Map<String, Object> t : Util.maps(m.get(Keys.TRACKS))) {
                 if (ts.size() >= 8) { imp.note("audio.tracks.max", "audio → tracks", "A video has at most 8 sounds: the ones after the 8th are left out."); break; }
                 Map<String, Object> x = new LinkedHashMap<>(t);
-                String id = ImportFileSteps.audio(imp, String.valueOf(x.containsKey(Keys.TRACK) ? x.get(Keys.TRACK) : x.get(Keys.ID)), "audio.tracks[" + i + "]", "audio → sound " + (i + 1), "");
+                String id = ImportFileSteps.audio(imp, ImportFileSteps.soundNamed(x), "audio.tracks[" + i + "]", "audio → sound " + (i + 1), "");
                 i++;
                 if (id == null) continue;
-                x.remove(Keys.TRACK); x.put(Keys.ID, id);
+                ImportFileSteps.dropSoundNames(x); x.put(Keys.ID, id);
                 ts.add(x);
             }
             m.put(Keys.TRACKS, ts);

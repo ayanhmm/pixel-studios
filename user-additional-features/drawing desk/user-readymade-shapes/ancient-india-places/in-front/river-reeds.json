@@ -1,0 +1,6 @@
+{
+  "name": "River reeds",
+  "description": "Tall reeds and lotus leaves in front: a riverbank or a lake.",
+  "order": 20,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 760 540 200\"><g data-desk-layer=\"front\"><g stroke=\"#4c7a2f\" stroke-width=\"7\" fill=\"none\" stroke-linecap=\"round\"><path d=\"M20 970 Q24 880 8 810 M46 970 Q50 870 60 790 M74 970 Q78 890 100 826 M520 970 Q516 880 530 806 M494 970 Q490 870 478 796 M466 970 Q462 890 440 836\"/></g><g fill=\"#7a4b2a\"><ellipse cx=\"60\" cy=\"790\" rx=\"7\" ry=\"20\"/><ellipse cx=\"478\" cy=\"796\" rx=\"7\" ry=\"20\"/></g><g fill=\"#5f9a4a\"><ellipse cx=\"150\" cy=\"940\" rx=\"46\" ry=\"13\"/><ellipse cx=\"390\" cy=\"946\" rx=\"50\" ry=\"13\"/></g><path d=\"M150 934 q-22 -8 -20 -26 q14 4 20 16 q6 -12 20 -16 q2 18 -20 26Z\" fill=\"#e88aa8\"/></g></svg>"
+}

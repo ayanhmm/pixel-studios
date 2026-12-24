@@ -1,0 +1,6 @@
+{
+  "name": "Palace floor",
+  "description": "A polished floor of cream and red stone squares with a long carpet: a royal hall.",
+  "order": 40,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 600 540 360\"><g data-desk-layer=\"ground\"><rect y=\"720\" width=\"540\" height=\"240\" fill=\"#e8cfa0\"/><g fill=\"#c98b5c\"><path d=\"M0 720 H60 L20 780 H0Z M130 720 H200 L176 780 H92Z M270 720 H340 L364 780 H270Z M410 720 H480 L532 780 H448Z M20 780 H92 L40 860 H0V800Z M176 780 H270 V860 H144Z M364 780 H448 L500 860 H396Z\"/></g><path d=\"M200 720 H340 L430 960 H110Z\" fill=\"#a82a32\"/><path d=\"M212 720 L128 960 M328 720 L412 960\" stroke=\"#f0c04c\" stroke-width=\"5\"/></g></svg>"
+}

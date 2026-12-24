@@ -1,0 +1,6 @@
+{
+  "name": "Bare legs and feet",
+  "description": "Both legs bare, barefoot: goes under a long robe or a saree.",
+  "order": 40,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"56 240 88 150\"><g data-desk-layer=\"leg-l\"><rect x=\"79\" y=\"250\" width=\"16\" height=\"124\" rx=\"7\" fill=\"#e3ad78\"/><path d=\"M77 382 Q74 370 81 366 L93 366 Q100 370 97 382 Z\" fill=\"#e3ad78\"/><path d=\"M82 382 v-4 M87 382 v-5 M92 382 v-4\" stroke=\"#c99567\" stroke-width=\"1.4\"/></g><g data-desk-layer=\"leg-r\"><rect x=\"105\" y=\"250\" width=\"16\" height=\"124\" rx=\"7\" fill=\"#e3ad78\"/><path d=\"M103 382 Q100 370 107 366 L119 366 Q126 370 123 382 Z\" fill=\"#e3ad78\"/><path d=\"M108 382 v-4 M113 382 v-5 M118 382 v-4\" stroke=\"#c99567\" stroke-width=\"1.4\"/></g></svg>"
+}

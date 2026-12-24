@@ -1,0 +1,118 @@
+{
+  "name": "Captions and hashtags",
+  "description": "Ready-to-edit captions and hashtag sets for Instagram posts: calls to action, a question for comments, an AI note, and hashtags for nature, funny animals and AI video.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "captions",
+    "hashtags",
+    "starter"
+  ],
+  "made": "2026-12-24T12:59:00+05:30",
+  "items": [
+    {
+      "kind": "captions",
+      "ref": "lib-demo-nature",
+      "title": "Nature",
+      "group": "hashtags",
+      "tags": [
+        "example"
+      ],
+      "data": {
+        "kind": "hashtags",
+        "name": "Nature",
+        "text": "#wildlife #nature #animals #naturelovers #shorts",
+        "tags": [
+          "example"
+        ]
+      }
+    },
+    {
+      "kind": "captions",
+      "ref": "lib-demo-ai",
+      "title": "AI video",
+      "group": "hashtags",
+      "tags": [
+        "example"
+      ],
+      "data": {
+        "kind": "hashtags",
+        "name": "AI video",
+        "text": "#aivideo #aiart #aianimation #generativeai #reels",
+        "tags": [
+          "example"
+        ]
+      }
+    },
+    {
+      "kind": "captions",
+      "ref": "lib-demo-funny",
+      "title": "Funny animals",
+      "group": "hashtags",
+      "tags": [
+        "example"
+      ],
+      "data": {
+        "kind": "hashtags",
+        "name": "Funny animals",
+        "text": "#funnyanimals #cuteanimals #petsofinstagram #funny #shorts",
+        "tags": [
+          "example"
+        ]
+      }
+    },
+    {
+      "kind": "captions",
+      "ref": "lib-demo-follow",
+      "title": "Follow for more",
+      "group": "caption",
+      "tags": [
+        "example"
+      ],
+      "data": {
+        "kind": "caption",
+        "name": "Follow for more",
+        "text": "Follow for a new one every week 🔔",
+        "tags": [
+          "example"
+        ]
+      }
+    },
+    {
+      "kind": "captions",
+      "ref": "lib-demo-ai-note",
+      "title": "Made with AI",
+      "group": "caption",
+      "tags": [
+        "example"
+      ],
+      "data": {
+        "kind": "caption",
+        "name": "Made with AI",
+        "text": "Made with AI video tools. Footage is generated, not filmed.",
+        "tags": [
+          "example"
+        ]
+      }
+    },
+    {
+      "kind": "captions",
+      "ref": "lib-demo-question",
+      "title": "Ask a question",
+      "group": "caption",
+      "tags": [
+        "example"
+      ],
+      "data": {
+        "kind": "caption",
+        "name": "Ask a question",
+        "text": "Which one surprised you most? Tell me in the comments 👇",
+        "tags": [
+          "example"
+        ]
+      }
+    }
+  ]
+}

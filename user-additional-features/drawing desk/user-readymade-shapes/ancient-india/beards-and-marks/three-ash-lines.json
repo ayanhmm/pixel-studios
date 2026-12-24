@@ -1,0 +1,6 @@
+{
+  "name": "Three ash lines",
+  "description": "Three lines of white ash on the forehead: a sage or a devotee of Shiva.",
+  "order": 60,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"44 56 112 130\"><g data-desk-layer=\"face\"><path d=\"M80 72 Q100 66 120 72 M80 77.5 Q100 71.5 120 77.5 M81 83 Q100 77 119 83\" stroke=\"#f3efe6\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\"/></g></svg>"
+}

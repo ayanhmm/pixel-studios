@@ -38,7 +38,7 @@ public final class ShapeLibraryServiceImpl implements ShapeLibraryService {
         return Response.ok(Util.obj(DrawingDeskKeys.PACKS, out, Keys.MORE, "Ask with ?pack=<pack> for each shape's layers and colours."));
     }
 
-    @Override public Response shapes(Map<String, String> q) {
+    @Override public Response shapes(Map<String, String> q) throws IOException {
         String pack = q.getOrDefault(DrawingDeskKeys.PACK, ""), cat = q.getOrDefault(Keys.CATEGORY, "");
         Map<String, Object> all = library.readOne(pack, cat);   // (2026-12-16) a pack kept as a folder: only that category's files
         List<Object> out = new ArrayList<>(), missing = new ArrayList<>();
@@ -47,7 +47,7 @@ public final class ShapeLibraryServiceImpl implements ShapeLibraryService {
             Map<String, Object> sh = PackLibrary.find(all, pack, cat, n.strip());
             if (sh == null) missing.add(n.strip()); else out.add(sh);
         }
-        if (out.isEmpty()) return Response.err(404, "No such shapes in " + pack + " → " + cat + (missing.isEmpty() ? "" : ": " + missing) + "." + PackLibrary.choices(all, pack, cat));
+        if (out.isEmpty()) return Response.err(404, "No such shapes in " + pack + " → " + cat + (missing.isEmpty() ? "" : ": " + missing) + "." + library.elsewhere(missing) + PackLibrary.choices(all, pack, cat));
         return Response.ok(Util.obj(Keys.SHAPES, out, Keys.MISSING, missing));
     }
 

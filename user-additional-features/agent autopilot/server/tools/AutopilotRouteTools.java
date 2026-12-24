@@ -5,6 +5,8 @@ import pixelstudios.addons.autopilot.tools.AutopilotTools.Out;
 import pixelstudios.addons.autopilot.tools.AutopilotTools.RouteTool;
 import static pixelstudios.addons.autopilot.tools.AutopilotTools.*;
 import pixelstudios.util.Keys;
+import pixelstudios.catalog.DrawingCheck;
+import pixelstudios.catalog.Images;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.http.Request;
 import pixelstudios.http.Response;
@@ -48,6 +50,28 @@ public final class AutopilotRouteTools {
             return "Nothing saved: where it came from is its source, not a tag; leave it out of the tags (the studio sets the source).";
         if ((tool.equals("save_3d_character") || tool.equals("make_3d_prop")) && !tags.contains("3d")) return "Nothing saved: a 3D object's tags must include 3d.";
         return null;
+    }
+
+    /** The tools whose svg becomes a picture's drawing, and what a drawn character needs to act. */
+    static final List<String> DRAWS = List.of("draw_picture", "change_drawing", "add_variant", "change_variant"), CHARACTER_PARTS = List.of("head", "mouth-closed", "mouth-open");
+
+    /**
+     * (2026-12-24, found in the owner's Eklavya videos: the guru was drawn with cls-4="#1a1a1a" for fill, saved as a jointed
+     * character, and stood in every scene as a solid black blob) a drawing is read before it is saved: one that isn't valid
+     * SVG or comes out black, and a character with no head or mouths to move, is refused with what to change. Null when fine.
+     */
+    public static String drawingProblem(String tool, Map<String, Object> a) {
+        String svg = Util.str(a, Keys.SVG).isBlank() ? Util.str(Util.map(a.get(AutopilotKeys.FIELDS)), Keys.SVG) : Util.str(a, Keys.SVG);
+        if (!DRAWS.contains(tool) || svg.isBlank()) return null;
+        String bad = DrawingCheck.problem(DrawingCheck.of(svg));
+        if (!bad.isEmpty()) return "Nothing saved: " + bad + ". Send the whole drawing again with that put right.";
+        List<String> tags = new ArrayList<>();
+        for (Object o : Util.list(a.get(Keys.TAGS))) tags.add(String.valueOf(o).strip().toLowerCase(java.util.Locale.ROOT));
+        if (!tool.equals("draw_picture") || !(tags.contains("jointed") || tags.contains("rigged"))) return null;
+        List<String> parts = Images.rigParts(svg), miss = new ArrayList<>();
+        if (parts.isEmpty()) return "Nothing saved: it's tagged " + (tags.contains("jointed") ? "jointed" : "rigged") + " but has no movable parts (groups with ids such as ps-head, ps-arm-l, ps-mouth-open), so it would stand still in every scene. Draw its parts, or build it with compose_from_shapes; a picture that isn't meant to move goes without that tag.";
+        if (tags.contains("character")) for (String p : CHARACTER_PARTS) if (!parts.contains(p)) miss.add("ps-" + p);
+        return miss.isEmpty() || tags.contains("animal") || tags.contains("bird") ? null : "Nothing saved: this character has no " + String.join(", ", miss) + ", so it can't talk or nod. Add those groups (compose_from_shapes builds them for you), then save it.";
     }
 
     /** After a new picture is saved: its description, source (Auto-pilot) and aliases are set, and checked. */

@@ -1,0 +1,6 @@
+{
+  "name": "Village earth",
+  "description": "Warm swept mud ground with a low wall behind: an ashram yard or an old village.",
+  "order": 30,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 600 540 360\"><g data-desk-layer=\"ground\"><path d=\"M0 700 H540 V960 H0Z\" fill=\"#c99a62\"/><rect y=\"690\" width=\"540\" height=\"24\" fill=\"#a8733f\"/><path d=\"M0 770 Q200 756 540 776 M0 850 Q260 832 540 858\" stroke=\"#b5854c\" stroke-width=\"5\" fill=\"none\"/></g></svg>"
+}

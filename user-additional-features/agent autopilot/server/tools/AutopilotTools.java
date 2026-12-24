@@ -58,7 +58,7 @@ public final class AutopilotTools {
         @Override public String summary(String name, Map<String, Object> a) {
             RouteTool r = find(name);
             if (r == null) return null;
-            for (String k : List.of("name", "title", "video_id", "image_id", "template_id", "project_id", "id", "query", "q")) if (!Util.str(a, k).isBlank()) return r.label() + " " + Util.cut(Util.str(a, k), 60);
+            for (String k : List.of("name", "title", "video_id", "image_id", "template_id", "project_id", "id", "query", "q", "names", "pack")) if (!Util.str(a, k).isBlank()) return r.label() + " " + Util.cut(Util.str(a, k), 60);
             return r.label();
         }
         @Override public Out run(AutopilotContext ctx, String name, Map<String, Object> a) throws IOException {
@@ -71,6 +71,7 @@ public final class AutopilotTools {
                 if (cards != null) return Out.err(cards);
             }
             String lacking = detailsProblem(name, a);
+            if (lacking == null) lacking = AutopilotRouteTools.drawingProblem(name, a);   // (2026-12-24) black shapes, no movable parts
             if (lacking != null) return Out.err(lacking);
             Out out = AutopilotRouteTools.route(r, a);
             return out.made() == null || !NEW_ITEM.contains(name) || !Util.str(a, Keys.IMAGE_ID).isBlank() ? out : saveDetails(out, a);
@@ -85,12 +86,18 @@ public final class AutopilotTools {
     /** An argument that is a JSON object (or list) the model fills in from the guide. */
     static final String OBJ = "object";
 
+    /** The type of a list whose items are objects with these fields (each as schema(…) takes it). */
+    public static Map<String, Object> listOf(Object... fields) { return Util.obj(Keys.TYPE, "array", Keys.ITEMS, schema(fields)); }
+
     public static Map<String, Object> schema(Object... props) {   // name, type, description, required(bool) …
         Map<String, Object> p = new LinkedHashMap<>();
         List<Object> req = new ArrayList<>();
         for (int i = 0; i + 3 < props.length + 1; i += 4) {
-            String type = (String) props[i + 1];
+            // (2026-12-24, found in a real run: told only "a list", a free model glued a piece's fields into one text) an
+            // argument's type can be its whole schema (listOf), so a model sees each field of what it fills in
+            String type = props[i + 1] instanceof Map<?, ?> m ? Util.str(Util.map(m), Keys.TYPE) : (String) props[i + 1];
             Map<String, Object> d = Util.obj(Keys.TYPE, type, Keys.DESCRIPTION, props[i + 2]);
+            if (props[i + 1] instanceof Map<?, ?> m) { d.putAll(Util.map(m)); p.put((String) props[i], d); if (Boolean.TRUE.equals(props[i + 3])) req.add(props[i]); continue; }
             // (2026-12-09) a list described as "[{…}]" holds objects (compose_from_shapes' pieces), else strings
             if (type.equals("array")) d.put(Keys.ITEMS, Util.obj(Keys.TYPE, String.valueOf(props[i + 2]).startsWith("[{") ? "object" : "string"));
             p.put((String) props[i], d);

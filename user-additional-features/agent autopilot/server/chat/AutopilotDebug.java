@@ -165,6 +165,7 @@ public final class AutopilotDebug {
         String verdict;
         if (!waitsAt.isEmpty()) verdict = "Waits for the owner's OK before “" + waitsAt + "”.";
         else if (!failedAt.isEmpty()) verdict = "Failed at “" + failedAt + "”" + stepWhy(nodes, failedAt) + ".";
+        else if (Util.str(run, Keys.STATE).equals("failed")) verdict = "Stopped at a gate: " + Util.str(run, Keys.STATUS);   // (2026-12-24) no step failed: a send-back at its limit
         else if (Util.str(run, Keys.STATE).equals("stopped")) verdict = "Was stopped" + (Util.str(run, Keys.STATUS).isEmpty() ? "." : ": " + Util.str(run, Keys.STATUS) + ".");
         else {
             String asking = "";

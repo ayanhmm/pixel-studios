@@ -1,0 +1,6 @@
+{
+  "name": "King's gold crown and long hair",
+  "description": "A tall gold crown (mukut) with red jewels over shoulder-length black hair, and earrings: a king, a prince, a god.",
+  "order": 30,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 -10 140 170\"><g data-desk-layer=\"hair-back\"><path d=\"M52 80 Q42 130 50 158 Q100 166 150 158 Q158 130 148 80Z\" fill=\"#1d1410\"/></g><g data-desk-layer=\"head\"><path d=\"M54 92 Q52 66 62 60 L138 60 Q148 66 146 92 Q138 76 100 74 Q62 76 54 92Z\" fill=\"#1d1410\"/><path d=\"M55 66 L60 26 L78 46 L100 4 L122 46 L140 26 L145 66 Q100 50 55 66Z\" fill=\"#f0c04c\" stroke=\"#a8741a\" stroke-width=\"2\"/><path d=\"M54 74 Q100 56 146 74 L145 62 Q100 46 55 62Z\" fill=\"#d99a2b\" stroke=\"#a8741a\" stroke-width=\"1.6\"/><circle cx=\"100\" cy=\"36\" r=\"7\" fill=\"#d8443c\" stroke=\"#a8741a\" stroke-width=\"1.6\"/><circle cx=\"76\" cy=\"58\" r=\"4\" fill=\"#d8443c\"/><circle cx=\"124\" cy=\"58\" r=\"4\" fill=\"#d8443c\"/><circle cx=\"100\" cy=\"4\" r=\"4\" fill=\"#d8443c\"/><circle cx=\"60\" cy=\"26\" r=\"3\" fill=\"#d8443c\"/><circle cx=\"140\" cy=\"26\" r=\"3\" fill=\"#d8443c\"/><circle cx=\"58\" cy=\"112\" r=\"5\" fill=\"#f0c04c\" stroke=\"#a8741a\"/><circle cx=\"142\" cy=\"112\" r=\"5\" fill=\"#f0c04c\" stroke=\"#a8741a\"/></g></svg>"
+}

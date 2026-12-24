@@ -51,8 +51,9 @@ import java.util.Map;
  * each read as its name, description, category and pack. A result is fetched with GET shapes.
  */
 public final class DrawingDeskAddOn implements AddOns.Server, AddOns.Indexable {
-    private final ShapeLibraryService shapes = new ShapeLibraryServiceImpl(new PackDao());
-    private final DrawingDeskRoutes routes = new DrawingDeskRoutes(shapes);
+    private final PackDao packDao = new PackDao();
+    private final ShapeLibraryService shapes = new ShapeLibraryServiceImpl(packDao);
+    private final DrawingDeskRoutes routes = new DrawingDeskRoutes(shapes, packDao);
 
     public DrawingDeskAddOn() {}
 

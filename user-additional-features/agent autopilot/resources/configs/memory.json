@@ -2,5 +2,6 @@
   "sticky_cooldown_seconds": 300,
   "switch_keep_messages": 6,
   "gemini_cache_ttl_seconds": 3600,
-  "cache_denied_seconds": 3600
+  "cache_denied_seconds": 3600,
+  "failed_provider_rest_seconds": 90
 }

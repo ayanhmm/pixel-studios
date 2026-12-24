@@ -92,10 +92,9 @@ button:not(:disabled):active { transform: translateY(1px); }
 
 /* 5 ─ narrow windows (review 2026-12-23). At 375 px several pages ran past the right edge and scrolled sideways.
    Most of it was a grid column that had lost its minmax(0, …) — fixed in catalog/deleted-and-image-pages.css, which
-   took the Catalog from 680 px to 586. What is left is the list toolbars (.list-bar.tb-toolbar), which stay on one
-   line: setting flex-wrap: wrap on that row takes every page to exactly 375 px, but a rule here saying so does not
-   reach it, even with the class twice, so something further down the sheets is holding it. Left for whoever picks it
-   up rather than shipping a rule that does nothing: the answer is flex-wrap on that row. The pop-up cap below does work. */
+   took the Catalog from 680 px to 586. The rest was the list toolbars, kept on one line by "#main .tb-toolbar"
+   (shell/rail.css) and "#main .cr-row" (catalog/): only a rule that also starts with #main reaches them (2026-12-24). */
 @media (max-width: 700px) {
+  #main .list-bar.tb-toolbar, #main .tp-search.tb-toolbar { flex-wrap: wrap; }
   .fx-menu .fx-pop { width: min(320px, calc(100vw - 24px)); max-width: calc(100vw - 24px); }
 }

@@ -5,6 +5,7 @@ import pixelstudios.addons.autopilot.api.StopSignal;
 import pixelstudios.addons.autopilot.chat.AutopilotChat;
 import pixelstudios.addons.autopilot.dao.ChatDao;
 import pixelstudios.addons.autopilot.tools.AutopilotCatalogMatch;
+import pixelstudios.addons.autopilot.tools.AutopilotDocumentFixes;
 import pixelstudios.addons.autopilot.tools.AutopilotFinalCheck;
 import pixelstudios.addons.autopilot.tools.AutopilotRouteTools;
 import pixelstudios.addons.autopilot.tools.AutopilotVariantFollowUp;
@@ -39,6 +40,35 @@ final class AutopilotFixesUnitTest {
         stopSignal();
         slim();
         listCache();
+        casts();
+        drawings();
+    }
+
+    /** (2026-12-24, the owner's Eklavya videos) a movement by its name, a thing's word on a character, and things off the picture. */
+    private static void casts() {
+        Map<String, Object> ch = Util.obj("x", 30, "move", "Head bob"), wrong = Util.obj("move", "breathing"), thing = Util.obj("x", 70, "y", 5, "size", 40), side = Util.obj("x", 99, "size", 40), fine = Util.obj("x", 50, "y", 40, "size", 40);
+        Map<String, Object> doc = Util.obj("scenes", List.of(Util.obj("cast", Util.obj("characters", new java.util.ArrayList<>(List.of(ch, wrong)), "things", Util.obj("items", List.of(thing, side, fine))))));
+        String note = AutopilotDocumentFixes.cleanCasts(doc);
+        eq(ch.get("moves"), List.of("m-head-bob"));
+        check(!ch.containsKey("move") && !wrong.containsKey("move") && note.contains("1:move") && note.contains("\"moves\": [\"m-head-bob\"]"), "a wrong word is dropped, with the shape to write: " + note);
+        for (String id : List.of("m-head-bob", "m-arm-swing", "m-face-smile", "m-face-worried", "m-face-surprised", "m-face-angry")) check(pixelstudios.catalog.Movements.get(id) != null, "the note names real movements: " + id);
+        String moved = AutopilotDocumentFixes.keepOnScreen(doc, true);
+        check(!thing.containsKey("y") && moved.contains("1:y 5"), "a statue cut off at the top goes back to its template's place: " + moved);
+        eq(side.get("x"), 80L);
+        eq(fine.get("y"), 40);
+        eq(AutopilotDocumentFixes.keepOnScreen(doc, true), "");
+    }
+
+    /** (2026-12-24) a drawing that comes out black, or a rigged character with nothing to move, isn't saved. */
+    private static void drawings() {
+        String black = "<svg xmlns='http://www.w3.org/2000/svg'>" + "<path d='M0 0h9v9z' cls-2='#e6e6e6'/>".repeat(4) + "</svg>", plain = "<svg xmlns='http://www.w3.org/2000/svg'><rect width='9' height='9' fill='#a63'/></svg>";
+        String parts = "<svg xmlns='http://www.w3.org/2000/svg'><g id='ps-head'><rect width='9' height='9' fill='#a63'/>%s</g></svg>", mouths = "<g id='ps-mouth-closed'/><g id='ps-mouth-open'/>";
+        check(AutopilotRouteTools.drawingProblem("draw_picture", Util.obj("svg", black, "tags", List.of("character"))).contains("black shape"), "black");
+        check(AutopilotRouteTools.drawingProblem("change_variant", Util.obj("fields", Util.obj("svg", black))).contains("black shape"), "a variant's too");
+        check(AutopilotRouteTools.drawingProblem("draw_picture", Util.obj("svg", plain, "tags", List.of("character", "jointed"))).contains("no movable parts"), "jointed without parts");
+        check(AutopilotRouteTools.drawingProblem("draw_picture", Util.obj("svg", parts.formatted(""), "tags", List.of("character", "rigged"))).contains("ps-mouth-closed, ps-mouth-open"), "no mouths");
+        check(AutopilotRouteTools.drawingProblem("draw_picture", Util.obj("svg", parts.formatted(mouths), "tags", List.of("character", "rigged"))) == null, "a whole one is fine");
+        check(AutopilotRouteTools.drawingProblem("draw_picture", Util.obj("svg", plain, "tags", List.of("thing", "lamp"))) == null && AutopilotRouteTools.drawingProblem("rename", Util.obj("svg", black)) == null, "a thing, another tool");
     }
 
     /** A word and its plural give the same stem (they didn't: "movies" was "movy", "buses" was "buse"). */

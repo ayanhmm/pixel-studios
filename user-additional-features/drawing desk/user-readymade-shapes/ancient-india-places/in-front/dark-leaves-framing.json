@@ -1,0 +1,6 @@
+{
+  "name": "Dark leaves (framing)",
+  "description": "Big dark leaves in the two lower corners, close to the camera: gives a forest scene depth.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 760 540 200\"><g data-desk-layer=\"front\"><g fill=\"#1f4a2c\"><path d=\"M-10 970 Q-10 840 90 790 Q70 880 30 970Z M0 970 Q60 850 170 850 Q130 920 60 970Z M550 970 Q550 830 446 786 Q468 880 512 970Z M540 970 Q480 856 376 860 Q410 924 486 970Z\"/></g><g stroke=\"#3c7a4a\" stroke-width=\"3\" fill=\"none\"><path d=\"M10 960 Q30 870 84 800 M30 962 Q90 880 160 856 M530 960 Q510 870 452 796 M512 962 Q460 890 386 866\"/></g></g></svg>"
+}

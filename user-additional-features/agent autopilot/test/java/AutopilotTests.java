@@ -45,14 +45,14 @@ final class AutopilotTests {
         FakeLlm.start();
         // (2026-12-16) the older parts ask the first model of a job at every step (no staying on a fallback); AutopilotMemoryTests sets its own cooldown
         Path cfg = ctx.data.resolve("configs/addons/agent autopilot/memory.json");
-        try { Files.createDirectories(cfg.getParent()); Files.writeString(cfg, "{\"sticky_cooldown_seconds\": 0}"); } catch (IOException e) { throw new AssertionError(e); }
+        try { Files.createDirectories(cfg.getParent()); Files.writeString(cfg, "{\"sticky_cooldown_seconds\": 0, \"failed_provider_rest_seconds\": 1}"); } catch (IOException e) { throw new AssertionError(e); }
         overview(ctx);
         Providers p = providers();
         String first = openaiShape();
         paidModel(p, first);
         severalKeys(p);
         geminiShape(p, first);
-        AutopilotMaking.makingAVideo();
+        AutopilotMaking.makingAVideo(ctx.tmp().resolve("ov.mp3"));
         AutopilotEfficiency.efficiency();   // (2026-12-17) guides for the writer, cards in one call, build hints, steps, undo
         AutopilotWarningsTests.warnings();
         AutopilotRules.Made made = AutopilotRules.rulesAndReviews(p.gem());

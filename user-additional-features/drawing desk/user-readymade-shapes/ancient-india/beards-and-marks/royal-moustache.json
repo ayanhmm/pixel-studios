@@ -1,0 +1,6 @@
+{
+  "name": "Royal moustache",
+  "description": "A thick curled moustache: a king, a soldier, a grown man.",
+  "order": 30,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"44 56 112 130\"><g data-desk-layer=\"face\"><path d=\"M100 107 Q88 100 72 108 Q66 111 64 104 Q66 120 82 117 Q94 116 100 111 Q106 116 118 117 Q134 120 136 104 Q134 111 128 108 Q112 100 100 107Z\" fill=\"#1d1410\"/></g></svg>"
+}

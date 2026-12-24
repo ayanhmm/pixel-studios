@@ -1,0 +1,6 @@
+{
+  "name": "Stormy evening",
+  "description": "A dark red and purple sky with heavy clouds, for war, anger or a curse.",
+  "order": 30,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\"><g data-desk-layer=\"sky\"><defs><linearGradient id=\"storm-{ID}\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2a1430\"/><stop offset=\".55\" stop-color=\"#7a2c44\"/><stop offset=\"1\" stop-color=\"#c4553c\"/></linearGradient></defs><rect width=\"540\" height=\"960\" fill=\"url(#storm-{ID})\"/><g fill=\"#23122b\" opacity=\".75\"><path d=\"M-20 140 Q60 70 150 120 Q230 50 330 110 Q430 60 560 130 V210 Q430 180 320 214 Q200 176 100 216 Q40 190 -20 214Z\"/></g><g fill=\"#5a2340\" opacity=\".7\"><path d=\"M-20 300 Q90 250 190 290 Q300 240 400 286 Q480 262 560 292 V340 Q400 318 270 346 Q120 320 -20 346Z\"/></g></g></svg>"
+}

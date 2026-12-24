@@ -1,0 +1,6 @@
+{
+  "name": "Bare arms with leather guards",
+  "description": "Both arms bare with leather forearm guards: an archer, a hunter, a soldier.",
+  "order": 30,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 146 128 126\"><g data-desk-layer=\"arm-l\"><rect x=\"46.0\" y=\"152\" width=\"17\" height=\"102\" rx=\"8.5\" fill=\"#e3ad78\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/><path d=\"M45.0 206 H64.0 L63.5 246 H45.5 Z\" fill=\"#7a4b2a\"/><path d=\"M45.5 216 H63.5 M45.5 226 H63.5 M45.5 236 H63.5\" stroke=\"#4a2c18\" stroke-width=\"1.6\"/></g><g data-desk-layer=\"arm-r\"><rect x=\"137.0\" y=\"152\" width=\"17\" height=\"102\" rx=\"8.5\" fill=\"#e3ad78\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/><path d=\"M136.0 206 H155.0 L154.5 246 H136.5 Z\" fill=\"#7a4b2a\"/><path d=\"M136.5 216 H154.5 M136.5 226 H154.5 M136.5 236 H154.5\" stroke=\"#4a2c18\" stroke-width=\"1.6\"/></g></svg>"
+}

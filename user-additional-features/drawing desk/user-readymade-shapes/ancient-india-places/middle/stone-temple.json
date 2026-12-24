@@ -1,0 +1,6 @@
+{
+  "name": "Stone temple",
+  "description": "A tall carved stone temple with a spire, a flag and steps: worship, a vow, a holy place.",
+  "order": 30,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 300 540 460\"><g data-desk-layer=\"middle\"><path d=\"M150 726 H390 V700 H150Z M168 700 H372 V676 H168Z\" fill=\"#b98a52\"/><rect x=\"188\" y=\"560\" width=\"164\" height=\"118\" fill=\"#d9ab6c\"/><path d=\"M188 562 Q200 420 262 352 H278 Q340 420 352 562Z\" fill=\"#cf9c5a\"/><path d=\"M214 560 Q222 450 262 372 M326 560 Q318 450 278 372 M270 354 V560 M196 520 H344 M206 478 H334 M222 436 H318\" stroke=\"#a06e34\" stroke-width=\"3\" fill=\"none\"/><ellipse cx=\"270\" cy=\"348\" rx=\"20\" ry=\"10\" fill=\"#a06e34\"/><path d=\"M270 340 V280\" stroke=\"#7a4b2a\" stroke-width=\"4\"/><path d=\"M270 282 L318 298 L270 316Z\" fill=\"#e8742c\"/><path d=\"M242 678 V610 Q270 570 298 610 V678Z\" fill=\"#4a2c18\"/><path d=\"M270 640 q10 12 0 24 q-10 -12 0 -24\" fill=\"#ffb627\"/><g fill=\"#b98a52\"><rect x=\"196\" y=\"566\" width=\"14\" height=\"112\"/><rect x=\"330\" y=\"566\" width=\"14\" height=\"112\"/></g></g></svg>"
+}

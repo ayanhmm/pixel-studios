@@ -92,6 +92,28 @@ final class AutopilotWorkflowSteps {
         return b.toString();
     }
 
+    /** How many model calls before its limit a step is told to finish; a step with a limit under twice this isn't told. */
+    static final int FEW_LEFT = 8;
+
+    /**
+     * (2026-12-24, found in a real run: Make cards used its 50 calls and the whole run stopped with the cards half made) near its
+     * limit a step is told once to finish what matters most and hand over, so an unwatched run goes on. Under the lock.
+     */
+    static void fewLeft(Map<String, Object> c, long most) {
+        if (groups(c) == null || c.containsKey(AutopilotKeys.WF_OUTPUT) || most < 2 * FEW_LEFT || (long) Util.num(c, AutopilotKeys.TURN_STEPS) != most - FEW_LEFT) return;
+        String t = "Only " + FEW_LEFT + " more answers from you fit in this step. Stop searching and polishing: do what the next step can't go on without, then call finish_step with what you have, saying what is missing.";
+        Util.list(c.get(AutopilotKeys.MESSAGES)).add(Util.obj(Keys.ROLE, "user", Keys.TEXT, "(A note from the studio, not the owner) " + t));
+        AutopilotChat.log(c, "note", t);
+    }
+
+    /** Whether the last thing that happened in this chat is that its step handed over a valid output. */
+    static boolean handedOver(Map<String, Object> c) {
+        List<Map<String, Object>> msgs = Util.maps(c.get(AutopilotKeys.MESSAGES));
+        if (!c.containsKey(AutopilotKeys.WF_OUTPUT) || msgs.isEmpty()) return false;
+        Map<String, Object> last = msgs.get(msgs.size() - 1);
+        return Util.str(last, Keys.ROLE).equals("tool") && Util.str(last, Keys.NAME).equals("finish_step") && !Util.str(last, Keys.TEXT).startsWith("Error");
+    }
+
     /** A step's step-wise prompts as a numbered list after its instruction ("" when it has none). */
     static String promptsText(List<Object> prompts) {
         if (prompts.isEmpty()) return "";
@@ -113,8 +135,11 @@ final class AutopilotWorkflowSteps {
         // that was sent back sees what its last try handed over, so it changes that same work instead of making another copy
         Map<String, Object> before = Util.map(state.get(Keys.OUTPUT));
         String last = tries > 1 && !before.isEmpty() ? "\n\nYour last try handed over this. Change that same work (the same video, draft or items); don't make a new copy:\n" + Util.cut(Json.write(before), 2000) : "";
+        String by = Util.str(state, AutopilotKeys.SENT_BY);   // (2026-12-24) why it was sent back, in the words of the step that judged it
+        Map<String, Object> judged = by.isBlank() || by.equals(node) ? Map.of() : Util.map(Util.map(states.get(by)).get(Keys.OUTPUT));
+        String why = tries > 1 && !judged.isEmpty() ? "\n\nIt was sent back after “" + g.name(by) + "”, which said (fix every point of it):\n" + Util.cut(Json.write(judged), 3000) : "";
         int count = Math.max(1, Util.maps(n.get(AutopilotKeys.INPUTS)).size());
-        int each = Math.max(300, Math.min(8000, (17_000 - instruction.length() - last.length() - 1500) / count));   // the brief stays under a chat message's 20,000 characters
+        int each = Math.max(300, Math.min(8000, (17_000 - instruction.length() - last.length() - why.length() - 1500) / count));   // the brief stays under a chat message's 20,000 characters
         StringBuilder in = new StringBuilder();
         for (Map<String, Object> i : Util.maps(n.get(AutopilotKeys.INPUTS))) {
             String from = Util.str(i, Keys.FROM), field = Util.str(i, AutopilotKeys.FIELD);
@@ -129,7 +154,7 @@ final class AutopilotWorkflowSteps {
                 Keys.OUTPUT, Util.list(n.get(Keys.OUTPUT)), Keys.GUIDES, Util.list(n.get(Keys.GUIDES)), AutopilotKeys.MAX_STEPS, (long) Util.num(n, AutopilotKeys.MAX_STEPS));
         String text = "Workflow “" + Util.str(wf, Keys.NAME) + "”, step “" + g.name(node) + "”" + (tries > 1 ? " (try " + tries + ": it was sent back)" : "") + ".\n\nYour task:\n" + instruction
                 + (in.length() == 0 ? "" : "\n\nInputs from earlier steps:\n" + in)
-                + last
+                + why + last
                 + "\n\nWhen it's done, call finish_step with:\n" + schemaText(Util.maps(n.get(Keys.OUTPUT)));
         text = Util.cut(text, 19_500);
         Map<String, Object> more = new LinkedHashMap<>();

@@ -71,6 +71,9 @@ public final class AudioMixTest {
             check(on.contains("[t0]anull,asplit=2[vx][vsc];[vsc]apad[vkey];[t1]anull[mu];[mu][vkey]" + DUCK + "[mud];"), "on: the voice drives the music's compressor", on);
             check(on.contains("[a0][t2][vx][mud]amix=inputs=4:"), "the sound effect, the voice and the lowered music are mixed", on);
             eq(plainIn, duckIn);
+            // (2026-12-24) every track is padded past the end, so the music can't drop out once the voice ends (it did in 1 mix of 15)
+            eq((long) on.split("apad=whole_dur=6\\.000\\[t", -1).length - 1, 3L);
+            check(!plain.contains("apad"), "off: the mix as before", plain);
             // a filter that isn't plain text is ignored (as the equaliser's)
             eq(AudioMix.mix(Util.obj(Keys.TRACKS, tracks, Keys.DUCKING_FILTERS, "volume=0;[x]"), 4, new ArrayList<>(), 1), plain);
             // no voice, or no music: nothing to duck, the mix as before

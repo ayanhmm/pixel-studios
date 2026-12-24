@@ -1,0 +1,6 @@
+{
+  "name": "White hair, parted (old woman)",
+  "description": "White hair parted in the middle under the end of a saree: an old mother.",
+  "order": 80,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 -10 140 170\"><g data-desk-layer=\"hair-back\"><path d=\"M46 86 Q38 134 46 164 Q100 172 154 164 Q162 134 154 86 Q150 30 100 30 Q50 30 46 86Z\" fill=\"#f1ece0\"/></g><g data-desk-layer=\"head\"><path d=\"M54 94 Q52 44 100 42 Q148 44 146 94 Q138 66 100 54 Q62 66 54 94Z\" fill=\"#e2ded4\"/><path d=\"M48 96 Q44 34 100 32 Q156 34 152 96 Q148 48 100 44 Q52 48 48 96Z\" fill=\"#f1ece0\" stroke=\"#cfc4ac\" stroke-width=\"1.6\"/></g></svg>"
+}

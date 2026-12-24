@@ -1,0 +1,6 @@
+{
+  "name": "Turban",
+  "description": "A wrapped cloth turban: a villager, a merchant, a boatman.",
+  "order": 70,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 -10 140 170\"><g data-desk-layer=\"head\"><path d=\"M50 82 Q44 34 100 28 Q156 34 150 82 Q100 58 50 82Z\" fill=\"#d98a3a\"/><path d=\"M52 74 Q92 34 146 50 M54 82 Q104 46 150 66 M62 48 Q100 30 138 40\" stroke=\"#a85f1e\" stroke-width=\"2.6\" fill=\"none\"/><circle cx=\"100\" cy=\"48\" r=\"4.5\" fill=\"#f0c04c\"/></g></svg>"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Sage's topknot (grey)",
+  "description": "Grey hair tied in a high topknot with beads, long at the back: a rishi, a guru, an old hermit.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 -10 140 170\"><g data-desk-layer=\"hair-back\"><path d=\"M52 88 Q44 130 56 156 L144 156 Q156 130 148 88Z\" fill=\"#b9b4aa\"/></g><g data-desk-layer=\"head\"><path d=\"M53 92 Q50 42 100 42 Q150 42 147 92 Q140 68 100 66 Q60 68 53 92Z\" fill=\"#d9d4c9\"/><path d=\"M84 44 Q78 14 100 10 Q122 14 116 44Z\" fill=\"#d9d4c9\"/><path d=\"M90 40 Q88 22 98 14 M108 40 Q110 24 104 14 M70 60 Q84 48 98 46\" stroke=\"#a7a196\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"86\" cy=\"42\" r=\"3.6\" fill=\"#6b3a1e\"/><circle cx=\"93\" cy=\"42\" r=\"3.6\" fill=\"#6b3a1e\"/><circle cx=\"100\" cy=\"42\" r=\"3.6\" fill=\"#6b3a1e\"/><circle cx=\"107\" cy=\"42\" r=\"3.6\" fill=\"#6b3a1e\"/><circle cx=\"114\" cy=\"42\" r=\"3.6\" fill=\"#6b3a1e\"/></g></svg>"
+}

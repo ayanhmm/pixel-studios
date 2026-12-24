@@ -1,0 +1,6 @@
+{
+  "name": "Full black beard",
+  "description": "A full trimmed black beard and moustache: a grown king, a warrior, a grown man of the epics.",
+  "order": 20,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"44 56 112 130\"><g data-desk-layer=\"face\"><path d=\"M57 98 Q58 134 74 130 Q88 150 100 154 Q112 150 126 130 Q142 134 143 98 Q136 116 122 113 Q111 107 100 111 Q89 107 78 113 Q64 116 57 98Z\" fill=\"#1d1410\"/><path d=\"M80 134 Q84 128 94 144 M100 134 V148 M120 134 Q116 128 106 144\" stroke=\"#3c2c24\" stroke-width=\"2\" fill=\"none\"/><path d=\"M100 108 Q88 102 76 114 Q90 116 100 112 Q110 116 124 114 Q112 102 100 108Z\" fill=\"#2b1d16\"/></g></svg>"
+}

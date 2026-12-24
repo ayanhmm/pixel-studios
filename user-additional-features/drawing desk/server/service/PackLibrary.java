@@ -130,6 +130,16 @@ final class PackLibrary {
         return " The packs: " + String.join(", ", Util.maps(packs.get(DrawingDeskKeys.PACKS)).stream().map(p -> Util.str(p, Keys.FILE).replaceFirst("\\.json$", "")).toList()) + ".";
     }
 
+    /** (2026-12-24, found in a real run: right names asked of the wrong pack, four times) where else shapes of these names are, or "". */
+    String elsewhere(List<?> names) throws IOException {
+        List<String> found = new ArrayList<>();
+        for (Map<String, Object> p : Util.maps(indexes())) for (Map<String, Object> c : Util.maps(p.get(Keys.CATEGORIES))) {
+            List<String> here = Util.maps(c.get(Keys.SHAPES)).stream().map(x -> Util.str(x, Keys.NAME)).filter(x -> names.stream().anyMatch(n -> x.equalsIgnoreCase(String.valueOf(n)))).toList();
+            if (!here.isEmpty()) found.add(Util.str(p, Keys.FILE).replaceFirst("\\.json$", "") + " → " + Util.str(c, Keys.NAME) + " → " + String.join(", ", here));
+        }
+        return found.isEmpty() ? "" : " It is here: " + String.join("; ", found) + ".";
+    }
+
     static Map<String, Object> find(Map<String, Object> packs, String pack, String category, String shape) {
         for (Map<String, Object> p : Util.maps(packs.get(DrawingDeskKeys.PACKS))) {
             if (!named(p, pack)) continue;

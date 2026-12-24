@@ -32,11 +32,32 @@ final class ImportRulesTests {
     }
     private static boolean problem(JsonValue check, String part) { return check.get("issues").any(i -> i.str("problem").contains(part)); }
     /**
+     * (2026-12-24, found in Auto-pilot's videos: all of them lost their music) a track may name its sound with audio or id too,
+     * the one sound of nearly that name is used, and a track that names nothing says what to write.
+     */
+    private static void soundNames(TestContext ctx) {
+        java.nio.file.Path snd = ctx.tmp().resolve("ov.mp3");
+        JsonValue bed = Api.okRaw("/api/audio/upload?kind=music&name=Rv5%20Calm%20Bed", snd), pop = Api.okRaw("/api/audio/upload?kind=effect&name=Rv5%20Plop%20(Pack)", snd);
+        JsonValue pr = Steps.project("TEST rv5 p", "template", "story-card");
+        JsonValue doc = JsonValue.obj("title", "TEST rv5 v", "scenes", JsonValue.arr(JsonValue.obj("name", "one", "narration", "Hello there", "sfx", JsonValue.arr(JsonValue.obj("audio", "Rv5 Plop", "when", "start")))),
+            "audio", JsonValue.obj("tracks", JsonValue.arr(JsonValue.obj("audio", bed.str("id"), "volume", 16, "loop", true), JsonValue.obj("volume", 5))), "background_music", JsonValue.obj("audio", "Rv5 Calm Bed", "volume", 12));
+        JsonValue made = ok("/api/reels/import", JsonValue.obj("project_id", pr.str("id"), "doc", doc, "apply", true));
+        JsonValue v = reel(made.get("reel").str("id"));
+        check(v.get("audio").get("tracks").size() == 1 && v.get("audio").get("tracks").get(0).str("id").equals(bed.str("id")) && !v.get("audio").get("tracks").get(0).has("audio"), v.get("audio"));
+        eq(v.get("background_music").str("id"), bed.str("id"), v.get("background_music"));
+        check(v.get("clips").get(0).get("sfx").any(x -> x.str("audio").equals(pop.str("id"))), "the one near name is used", v.get("clips").get(0).get("sfx"), made.get("issues"));
+        JsonValue dry = ok("/api/reels/import", JsonValue.obj("project_id", pr.str("id"), "doc", doc));   // (applied, the answer keeps no issues that were settled)
+        check(problem(dry, "names no sound") && !problem(dry, "null") && problem(dry, "nearly that name"), dry.get("issues"));
+        for (JsonValue a : List.of(bed, pop)) Http.call("DELETE", "/api/audio/" + a.str("id"));
+    }
+
+    /**
      * Code review 2026-12-02, fixes 17, 19, 20 (a, b, d, e, h), 21, 22, 23: one getting-ready run per video; the format's
      * layer rules match the server's; imports check what they apply; own pictures in block settings; movements in use stay;
      * card titles are one line.
      */
     static void importRules(TestContext ctx) {
+        soundNames(ctx);
         String sq = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><rect width=\"10\" height=\"10\" fill=\"#39c\"/></svg>";
         JsonValue pr = Steps.project("TEST rv3 p", "template", "story-card");
         JsonValue r = Api.newReel(pr.str("id"), "TEST rv3 v", List.of("a", "b"));

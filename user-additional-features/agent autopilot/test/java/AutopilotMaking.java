@@ -12,7 +12,7 @@ final class AutopilotMaking {
 
     static JsonValue write(String brief) { return AutopilotChats.use("write_video_document", JsonValue.obj("project_id", "cinematic-nature", "brief", brief)); }
 
-    static void makingAVideo() {
+    static void makingAVideo(java.nio.file.Path music) {
         // 4. write → create → build (Ask me → a page job, claimed once) → delete denied → revert
         JsonValue cv = JsonValue.obj("way", "layout", "size", JsonValue.obj("w", 1080, "h", 1920, "preset", "yt-shorts"), "title", "Sunrise", "layout", JsonValue.obj("bg", "frame", "dim", 30,
                 "title", JsonValue.obj("x", 50, "y", 20, "w", 80, "size", 10, "color", "#ffffff", "outline", "#000000", "caps", true), "chars", JsonValue.arr()));
@@ -25,7 +25,7 @@ final class AutopilotMaking {
         projectInstructions(doc);
         studioSearch(doc);
         AutopilotRouteToolsTests.routeTools();
-        AutopilotBuild.createAndBuild(c, cid);
+        AutopilotBuild.createAndBuild(c, cid, music);
     }
 
     /**

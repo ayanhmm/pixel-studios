@@ -1,0 +1,6 @@
+{
+  "name": "Forest path (night)",
+  "description": "An earthen path through dark forest grass, in moonlight colours.",
+  "order": 25,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 600 540 360\"><g data-desk-layer=\"ground\"><path d=\"M0 700 Q270 672 540 700 V960 H0Z\" fill=\"#1c3536\"/><path d=\"M236 690 Q300 760 190 830 Q120 880 100 960 H440 Q420 860 360 810 Q300 750 300 690Z\" fill=\"#4d4a5e\"/><path d=\"M250 720 Q280 770 214 830 M330 830 Q380 880 396 960\" stroke=\"#37344a\" stroke-width=\"4\" fill=\"none\"/><g fill=\"#2f5a52\"><path d=\"M20 780 q8 -40 14 0 q8 -34 14 0Z M460 760 q8 -40 14 0 q8 -34 14 0Z M56 880 q10 -46 18 0 q10 -40 18 0Z M476 890 q10 -46 18 0 q10 -40 18 0Z\"/></g></g></svg>"
+}

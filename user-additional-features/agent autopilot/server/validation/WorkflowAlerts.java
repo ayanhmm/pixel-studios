@@ -47,6 +47,9 @@ public final class WorkflowAlerts {
             if (kind.equals("condition")) condition(out, w, g, n);
         }
         for (Map<String, Object> l : g.backs) {
+            String other = Util.str(l, Keys.WHEN).equals("yes") ? "no" : "yes";
+            if (Util.str(l, AutopilotKeys.AT_LIMIT).equals("go on") && g.out(Util.str(l, Keys.FROM)).stream().noneMatch(o -> Util.str(o, Keys.WHEN).equals(other)))
+                add(out, "must", Util.str(l, Keys.FROM), "The send-back from “" + g.name(Util.str(l, Keys.FROM)) + "” goes on after its last time, but the condition's " + other + " way leads nowhere: link it.");
             if (!g.kind(Util.str(l, Keys.FROM)).equals("condition")) add(out, "must", Util.str(l, Keys.FROM), "The send-back from “" + g.name(Util.str(l, Keys.FROM)) + "” starts at a step: only a condition can send back (put one, such as “approved is no”, before it).");
             if (Util.num(l, Keys.MAX) < 1) add(out, "must", Util.str(l, Keys.FROM), "The send-back from “" + g.name(Util.str(l, Keys.FROM)) + "” to “" + g.name(Util.str(l, Keys.TO)) + "” has no limit: say how many times (1–5).");
             if (!g.before(Util.str(l, Keys.FROM)).contains(Util.str(l, Keys.TO))) add(out, "must", Util.str(l, Keys.FROM), "A send-back goes from “" + g.name(Util.str(l, Keys.FROM)) + "” to “" + g.name(Util.str(l, Keys.TO)) + "”, which doesn't come before it.");

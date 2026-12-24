@@ -1,0 +1,323 @@
+{
+  "name": "Creation styles",
+  "description": "Ready-made looks and ways of making videos (visual styles, proportions, tone) to pick per project.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "styles",
+    "starter"
+  ],
+  "made": "2026-12-24T12:59:00+05:30",
+  "items": [
+    {
+      "kind": "styles",
+      "ref": "cs-01a273",
+      "title": "Quiet for grave moments",
+      "group": "Animation & motion",
+      "data": {
+        "header": "Animation & motion",
+        "title": "Quiet for grave moments",
+        "text": "On deaths, casualties, grief or sacred moments: slow, small movement only, no pop-ins, shakes or flashes, and a dip to black out of the scene. Let the picture breathe instead of bouncing."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-06962b",
+      "title": "Nothing stands still",
+      "group": "Animation & motion",
+      "data": {
+        "header": "Animation & motion",
+        "title": "Nothing stands still",
+        "text": "Every scene moves: one or two background motions that fit the place (dust on roads, rain at sea, rays at dawn, leaves on coasts), characters that blink and breathe, props with moving parts or a gentle move (float, sway, breathe). Vary the narrator's entrance between scenes. Check that every animation stays visible for the whole scene."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-1594e6",
+      "title": "Drawn 9:16 places",
+      "group": "Places & backgrounds",
+      "data": {
+        "header": "Places & backgrounds",
+        "title": "Drawn 9:16 places",
+        "text": "Every place is an SVG with a 540x960 viewBox: horizon in the lower third so characters stand on the ground, the top third calm and uncluttered for the big text. Keep one place for a run of scenes with bg: same so only the foreground changes. Check a place's shape before using it: a wide map or photo is a prop, not a place. Build places from saved components (trees, domes, houses, boats) where they fit."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-26ebac",
+      "title": "30-second short",
+      "group": "Pacing & editing",
+      "data": {
+        "header": "Pacing & editing",
+        "title": "30-second short",
+        "text": "Total 28-32 s: 6-7 scenes of 3-5 s, one idea and one or two short lines each, no pause in the hook, voice speed about 1.2 (the project voice's speed), no silent tail. After making the voices, check the total and cut words, not scenes, if it runs long."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-28fce9",
+      "title": "Energy arc for a 30-second short",
+      "group": "Pacing & editing",
+      "data": {
+        "header": "Pacing & editing",
+        "title": "Energy arc for a 30-second short",
+        "text": "Shape the video's energy before choosing shots.\n- Open (first ~3 s): the hook image and question, with one clear hold of at least 1 s on the thing to remember.\n- Hero (next ~4 s): the slowest, best-made scene: one main character doing one complete action.\n- Build (~16-19 s): alternate busier and calmer scenes; after one or two busy scenes, one quieter beat.\n- Payoff (last ~4-5 s): the peak, then a held final image of at least 1-2 s. Put the most information-heavy scene just before the payoff, not at the start.\n- First drafts are usually too fast: when unsure, hold longer. Key information holds at least 1 s before the next cut.\n- Each trick (a shake, a zoom on face, a flash) stars once per video; a scene that adds nothing new is cut.\n- End on a held frame, never a black tail (the apps loop the video; a black end flashes at the loop).\n\nSources (ideas, in our words): video-shotcraft (Apache-2.0), ghost-editor (MIT), iart-ai/motion-skills (MIT)."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-35dbbd",
+      "title": "Myth, then the truth",
+      "group": "Story & script",
+      "data": {
+        "header": "Story & script",
+        "title": "Myth, then the truth",
+        "text": "Open with the belief most people hold, ask 'पर सच क्या है?', give the evidence with its source, and end on the surprising truth. Never mock the people who believed it; mark anything still uncertain in the notes."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-41c8e7",
+      "title": "Transitions with meaning",
+      "group": "Pacing & editing",
+      "data": {
+        "header": "Pacing & editing",
+        "title": "Transitions with meaning",
+        "text": "Choose each scene's transition for a reason: crossfade between scenes in the same place (with bg: same), flash on a shock or a cannon, dip to black after a loss, a plain cut for a jump in time or place. Never the same transition everywhere."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-48c697",
+      "title": "Chibi SVG house style",
+      "group": "Visual style",
+      "data": {
+        "header": "Visual style",
+        "title": "Chibi SVG house style",
+        "text": "Everything is flat SVG in one family: chibi characters on the 200x400 rig (head about a third of the height), soft plum outlines (#3a2530), flat fills with at most one shade tone, no photos. Places are drawn 540x960 SVGs; props are the bold glossy kind (dark outline, soft drop shadow, gentle glow, moving ps- parts). Never mix in emojis, photos, icons or another art style inside one video."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-490686",
+      "title": "Warm dawn",
+      "group": "Colour & light",
+      "data": {
+        "header": "Colour & light",
+        "title": "Warm dawn",
+        "text": "Peach-to-lilac skies, warm highlights, shadows tinted lilac or blue rather than grey or black, whites slightly warm. Good for beginnings, discoveries and happy endings. Darken a background only gently (brightness about -12) so big text stays readable without the drawing turning muddy."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-4fcacc",
+      "title": "One figure, one number",
+      "group": "Thumbnails & covers",
+      "data": {
+        "header": "Thumbnails & covers",
+        "title": "One figure, one number",
+        "text": "The cover shows the story's main figure or object in the video's own style and one big word or number (3 words at most) in high contrast, taken from the hook. No clickbait the video doesn't pay off."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-6239be",
+      "title": "The hook question",
+      "group": "Thumbnails & covers",
+      "data": {
+        "header": "Thumbnails & covers",
+        "title": "The hook question",
+        "text": "Put the hook question itself on the cover over the main place, with the key prop beside it, so the cover and the first two seconds ask the same thing."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-654b70",
+      "title": "One narrator, silent figures",
+      "group": "Character design",
+      "data": {
+        "header": "Character design",
+        "title": "One narrator, silent figures",
+        "text": "Each project has one narrator (e.g. Dadaji) who is the only character with a talking block (talking, wave-hello, walk-in). Everyone the story is about uses Breathing, Slide in, Pop in or Still, or stands second, so no historical figure seems to say words they never said. Keep the same narrator, outfit and voice across the whole project."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-671acb",
+      "title": "Date and number labels",
+      "group": "Text & captions",
+      "data": {
+        "header": "Text & captions",
+        "title": "Date and number labels",
+        "text": "Dates, distances and counts follow one format in every video: '12 March 1930', '≈34 km', '~1 घंटा 15 मिनट', '60,000+'. Use ≈ or ~ whenever the source gives an approximate figure, never a false exact number."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-6857e6",
+      "title": "Respectful historical figures",
+      "group": "Character design",
+      "data": {
+        "header": "Character design",
+        "title": "Respectful historical figures",
+        "text": "Draw real people from history on the standard rig (ps-head, ps-eyes, both mouths, arms, legs) in period-correct dress, dignified and calm: no caricature, no exaggerated noses or skin tones, age shown by beard, hair and costume. Save each new hat, clothes, beard and hand-held item as its own component image and reuse components before drawing anything new."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-707098",
+      "title": "Dadaji, the detective grandfather (Hinglish)",
+      "group": "Narration & tone",
+      "data": {
+        "header": "Narration & tone",
+        "title": "Dadaji, the detective grandfather (Hinglish)",
+        "text": "Warm, curious grandfather voice that treats history like a mystery. Hinglish: Hindi in Devanagari, English words in English letters, numbers spelled out as spoken. Short lines of 6-12 words, asks the viewer a question at the turn ('पर रुको...'), respectful honorifics (बादशाह, Sultan, Gandhi ji) and the respectful plural (उन्होंने, वे). Says 'कहा जाता है' when something is told rather than proven."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-714b1d",
+      "title": "BORED loop in 30 seconds",
+      "group": "Story & script",
+      "data": {
+        "header": "Story & script",
+        "title": "BORED loop in 30 seconds",
+        "text": "From the mythology video studio skill, sized for 30 s: B, one question or surprising claim heard in the first two seconds; O, one concrete line of date, place and person; R, two or three beats that each answer a little and open a new 'लेकिन...'; E, the real answer, restating the question in other words; D, one short follow line by the narrator. About 6-7 scenes and 55-65 words at speed 1.2. Every 'but' is a real turn, never a fake cliffhanger."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-798293",
+      "title": "Arrive slow, leave clean",
+      "group": "Animation & motion",
+      "data": {
+        "header": "Animation & motion",
+        "title": "Arrive slow, leave clean",
+        "text": "How things move in and out, so videos don't feel machine-made.\n- Arrivals land softly: enter with ease `gentle` (or `springy` for a playful thing), about 0.4-0.8 s; a big move across the frame takes longer than a small one.\n- An exit is one smooth move, 40-50% shorter than its entrance (0.6 s in, about 0.3 s out).\n- Overlap, don't queue: the next thing starts when the previous is a third to half done (a character enters, its prop follows about 0.2 s later). All at once looks cheap; strictly one after another looks robotic.\n- Several things arriving: 0.05-0.1 s apart, in the direction the eye reads (top to bottom, or outward from the main figure), the whole group in under 0.8 s.\n- Vary entrances across a video (pop, from a side, grow, walk-in); never every character and prop fading or sliding in.\n- Bounce (`springy`, `bounce`) only on characters and props, never on text or numbers.\n- Once something has landed, it stays put: no slow drifting or pulsing on titles. Life comes from characters acting, background elements and the camera.\n- `linear` only for steady travel (a walk across, a march, a turning wheel).\n\nSources (ideas, in our words): HyperFrames' motion and caption guides (Apache-2.0); iart-ai/motion-skills and charlie947/motion-graphics-skills (MIT)."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-79e4df",
+      "title": "Silence for weight",
+      "group": "Music & sound",
+      "data": {
+        "header": "Music & sound",
+        "title": "Silence for weight",
+        "text": "On a grave number or a loss, no effect at all and the music lower or paused for that scene: the quiet carries it. Bring the music back for the payoff or the follow line."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-7eb82c",
+      "title": "Few words on screen",
+      "group": "Text & captions",
+      "data": {
+        "header": "Text & captions",
+        "title": "Few words on screen",
+        "text": "On-screen text is the scene's key word or number in 2-5 words, said in the narration at the same moment; digits are fine there even when the voice says them as words. Subtitles show the narration in two short lines. No emojis, no full sentences as big text."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-80375c",
+      "title": "Slow push and hold",
+      "group": "Camera & framing",
+      "data": {
+        "header": "Camera & framing",
+        "title": "Slow push and hold",
+        "text": "Each scene drifts gently: background zoom 100 to 106-110% over the scene, ease-in-out, no fast moves. A single character stands centred, feet near the bottom, about 52-56% of the frame tall; faces are never cut by the edge or covered by text; big text sits in the top third."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-94db7d",
+      "title": "Board and map for explaining",
+      "group": "Places & backgrounds",
+      "data": {
+        "header": "Places & backgrounds",
+        "title": "Board and map for explaining",
+        "text": "Use the Cork wall, Paper map or Typewriter backdrop when the narrator explains, asks the 'but wait' question or gives numbers; switch to a real drawn place as soon as the story moves somewhere. The board is the narrator's home, the place is the story's."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-afa892",
+      "title": "Two-shot for meetings",
+      "group": "Camera & framing",
+      "data": {
+        "header": "Camera & framing",
+        "title": "Two-shot for meetings",
+        "text": "When two people meet or face off, use the Two characters facing layout, the one the scene is about first. Hold the two-shot for the whole line; no cutting between them inside one scene."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-b0de7f",
+      "title": "Calm devotional",
+      "group": "Narration & tone",
+      "data": {
+        "header": "Narration & tone",
+        "title": "Calm devotional",
+        "text": "For gods, saints and scripture: slow, calm, full of shraddha. Always 'भगवान श्री ...' / 'जी', never a joke or slang. Attribute every story to its text ('भागवत पुराण के अनुसार...') and never invent verses, dialogue or chapter numbers."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-b3465f",
+      "title": "Painted devotional world",
+      "group": "Visual style",
+      "data": {
+        "header": "Visual style",
+        "title": "Painted devotional world",
+        "text": "For gods and sacred stories: flat cartoon characters in warm painted worlds, golden key light with violet-blue (never black) shadows, thin ink lines. Deities keep correct iconography (Shri Krishna's peacock feather and bansuri, Shiva ji's trishul and Ganga in the jata) and graceful, calm faces, with a soft aura only around divine figures. Nothing comic or distorted on a sacred face."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-b62e34",
+      "title": "Sound that serves the picture",
+      "group": "Music & sound",
+      "data": {
+        "header": "Music & sound",
+        "title": "Sound that serves the picture",
+        "text": "- Lock the picture first, then place sounds; if a scene's timing changes, re-check every sound in it.\n- Few sounds, each with a reason: about one audible effect every 10-20 s, on something that happens on screen (an arrival, a hit, a reveal), never on every cut.\n- A small set: whoosh for a camera move or whip, impact for a landing or a strike, riser before a reveal, soft sparkle for light or magic. Match the action (footsteps, a door, a conch) where you can.\n- A sound never sits on top of a spoken word; put it in the gap just before or after.\n- Repeated hits: alternate two sounds and step each one quieter.\n- Music ducks under every line and fades in and out at both ends.\n- The finished video: about -14 LUFS, peaks under -1 dB (see the guide 'Final check before handing over').\n\nSources (ideas, in our words): video-shotcraft (Apache-2.0), ghost-editor (MIT); levels as in the guide 'Sound effects library'."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-c9910b",
+      "title": "Shot recipes for 30-second stories",
+      "group": "Pacing & editing",
+      "data": {
+        "header": "Pacing & editing",
+        "title": "Shot recipes for 30-second stories",
+        "text": "Ready shot patterns, built only from blocks the studio has (see the guide 'Picture words').\n- Hook close-up: the most striking face or object big in frame 1 (layout one-centre, size 56+), no text yet; the question in the first line.\n- Reveal by pull-out: start close on a detail, `pull-out` on the reveal word to show the place or the scale.\n- Face-off: `two-facing`, both medium, slow `push-in` as tension rises; then a close-up of the one who speaks the turn.\n- Before/after: the same framing twice, one thing changed (a day/night variant, a crown gone); `crossfade` between them.\n- Number punch: big text `punch-centre` with the number on its word, a `shake` at most, then back to the picture.\n- Journey: a `walk-in` or a path across with a `pan`, 5-6 s, `linear`.\n- Echo ending: the last scene repeats the first framing with one change, held 2 s.\nUse 3-4 different recipes in a video; never the same one twice in a row.\n\nSource: the idea of a shot-recipe catalogue from video-shotcraft (Apache-2.0), rewritten for the studio's blocks."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-e8ecee",
+      "title": "Storm and lamplight",
+      "group": "Colour & light",
+      "data": {
+        "header": "Colour & light",
+        "title": "Storm and lamplight",
+        "text": "For war, loss and danger: deep blue-violet and slate, one warm light source (a lamp, a diya, the moon, lightning), strong contrast but never pitch black. Use it for the serious beat only, then return to the video's normal light."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-fb3528",
+      "title": "Captions that read and never cover a face",
+      "group": "Text & captions",
+      "data": {
+        "header": "Text & captions",
+        "title": "Captions that read and never cover a face",
+        "text": "- Captions: `word-highlight` or `two-line`. Group 3-5 words for normal narration, 2-3 for a fast hook, 4-6 for calm or devotional lines; at most 2 lines.\n- Start the first caption 0.1-0.3 s in, not at 0 s. One group on screen at a time.\n- Safe area on 1080x1920 for all three apps: keep text and faces out of the top ~11% (210 px), the bottom ~23% (450 px) and the right ~14% (150 px), where the apps' buttons and names sit. Captions sit just above that bottom band.\n- Never over a face: place captions below the chin first, else above the head; keep them in the same place while they fit instead of jumping up and down. Check where faces land before building (templates.md).\n- At most one highlighted word per group, in the accent colour, and only a word that carries the meaning (a name, a number, the turn). Light accents (yellow, lime) need dark text on a backing.\n- Big text: 1-2 lines, at most 5 words, the scene's key word or number. A line to read stays at least 0.5 s + 0.3 s per word; the last line at least 2 s.\n- Big text lands and stays still until it leaves; it leaves with a quick `blur` or `fade` (0.15-0.25 s), not a slide.\n- No em dashes on screen; no full sentences as big text.\n\nSources (ideas, in our words): ghost-editor (MIT), claude-shorts (MIT), charlie947/motion-graphics-skills (MIT), HyperFrames' caption guide (Apache-2.0)."
+      }
+    }
+  ]
+}

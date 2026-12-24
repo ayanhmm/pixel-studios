@@ -1,0 +1,6 @@
+{
+  "name": "Closed eyes (blind or praying)",
+  "description": "Closed eyelids with lashes, for a blind person, prayer, sleep or death. Use it in place of eyes.",
+  "order": 40,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"44 56 112 130\"><g data-desk-layer=\"eyes\"><path d=\"M74 94 Q83 102 92 94 M108 94 Q117 102 126 94\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M74 85 Q83 80 92 85 M108 85 Q117 80 126 85\" stroke=\"#9a6a44\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/></g></svg>"
+}

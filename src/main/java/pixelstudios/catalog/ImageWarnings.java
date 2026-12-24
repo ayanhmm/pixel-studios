@@ -20,7 +20,7 @@ import java.util.Map;
 public final class ImageWarnings {
     private ImageWarnings() {}
 
-    public static final String KIND = "Picture";
+    public static final String KIND = "Picture", DRAWN_BLACK = "Drawn black";
     static final List<String> EYES = List.of("eyes", "eye-l", "eye-r");
     /** The movable parts only a character has (Aspects: tagged character alone). */
     static final List<String> CHARACTER_PARTS = List.of("head", "brows", "mouth", "arm-l", "arm-r", "leg-l", "leg-r", "ear-l", "ear-r");
@@ -38,6 +38,8 @@ public final class ImageWarnings {
         if (Util.truthy(img, Keys.MODEL)) return out;   // a 3D model's parts are its bones: not checked here
         List<String> rig = new ArrayList<>();
         for (Object p : Util.list(img.get(Keys.RIG))) rig.add(String.valueOf(p));
+        String black = drawnBlack(img, rig);
+        if (!black.isEmpty()) out.add(warn(DRAWN_BLACK, "Its drawing is broken: " + black + ". Draw it again (✎ Edit) or pick another picture."));
         if (rig.isEmpty()) return out;
         if (isCharacter(img, rig)) faceWarnings(rig, out);
         for (Map<String, Object> v : Variants.list(img)) {
@@ -46,6 +48,15 @@ public final class ImageWarnings {
                 out.add(warn("Variant missing parts", "Its variant “" + Util.str(v, Keys.NAME) + "” has no " + String.join(", ", miss) + ", so those movements don't play on it."));
         }
         return out;
+    }
+
+    /** (2026-12-24) A drawing that comes out black, or "": colours lost by a mistake in its code, or a character with hardly any (a plain black icon is meant that way). */
+    private static String drawnBlack(Map<String, Object> img, List<String> rig) {
+        String file = Util.str(img, Keys.FILE);
+        if (!file.toLowerCase(java.util.Locale.ROOT).endsWith(".svg")) return "";
+        DrawingCheck.Found f = DrawingCheck.of(Config.ud().resolve(file));
+        if (f == null) return "";
+        return f.lostColours() || f.mostlyBlack() && (!rig.isEmpty() || Util.list(img.get(Keys.TAGS)).contains("character")) ? DrawingCheck.problem(f) : "";
     }
 
     /** (2026-12-19, the owner: "absence of eyes … should only appear for 'characters' that are 'rigged' and not all 'rigged'")

@@ -21,6 +21,8 @@ import java.util.Map;
 public final class AutopilotWorkflowRunner {
     private AutopilotWorkflowRunner() {}
 
+    /** A send-back link's at_limit: after its last time the run goes on along the condition's other way instead of stopping at a gate. */
+    public static final String GO_ON = "go on";
     static final List<String> OVER = List.of("done", "skipped");
 
     /** A new run of a workflow (checked by the caller: no must-fix alerts, inputs as the workflow asks). */
@@ -104,6 +106,12 @@ public final class AutopilotWorkflowRunner {
         String to = Util.str(link, Keys.TO), key = Util.str(link, Keys.FROM) + ">" + to;
         Map<String, Object> counts = Util.map(run.get(AutopilotKeys.BACK));
         long n = (long) Util.num(counts, key) + 1;
+        if (n > Util.num(link, Keys.MAX) && Util.str(link, AutopilotKeys.AT_LIMIT).equals(GO_ON)) {   // (2026-12-24) the owner's choice on the link: go on with the last try
+            Map<String, Object> s = state(run, Util.str(link, Keys.FROM));
+            s.put(AutopilotKeys.WHEN_TAKEN, Util.str(link, Keys.WHEN).equals("yes") ? "no" : "yes");
+            note(run, Util.str(link, Keys.FROM), "Sent back " + (long) Util.num(link, Keys.MAX) + " times already: goes on with the last try, as this link says");
+            return;
+        }
         if (n > Util.num(link, Keys.MAX)) {
             gate(run, Util.str(link, Keys.FROM), "“" + g.name(Util.str(link, Keys.FROM)) + "” sent the work back to “" + g.name(to) + "” " + (long) Util.num(link, Keys.MAX) + " times already: the limit. Look at the last try, then change the workflow or run it again.");
             return;
@@ -119,6 +127,9 @@ public final class AutopilotWorkflowRunner {
             s.remove(AutopilotKeys.WHEN_TAKEN);
             s.remove(AutopilotKeys.APPROVED);
         }
+        // (2026-12-24, found in the starter: Write was sent back by the check after the build, but only got the review's notes) the
+        // step it goes back to is told what the step before the condition said
+        state(run, to).put(AutopilotKeys.SENT_BY, Util.str(g.nodes.get(Util.str(link, Keys.FROM)), Keys.FROM));
         note(run, to, "Sent back to “" + g.name(to) + "” (" + n + " of " + (long) Util.num(link, Keys.MAX) + ")");
     }
 

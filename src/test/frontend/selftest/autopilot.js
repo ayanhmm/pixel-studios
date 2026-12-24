@@ -32,7 +32,7 @@ export default async function (check) {
     const card = document.querySelector('#wf-lib [data-wf="wf-make-a-video"]'), url1 = location.pathname;
     const got = { sections, card: !!card, url1, search: !!document.querySelector("#wf-lib .f-q"), create: !!document.querySelector("#wf-new") };
     card?.querySelector("[data-wf-edit]")?.click();
-    for (let i = 0; i < 50 && document.querySelectorAll("#wf-svg .wf-node").length < 7; i++) await wait(100);
+    for (let i = 0; i < 50 && document.querySelectorAll("#wf-svg .wf-node").length < 9; i++) await wait(100);
     Object.assign(got, { url2: location.pathname, nodes: document.querySelectorAll("#wf-svg .wf-node").length, links: document.querySelectorAll("#wf-svg .wf-link").length,
       back: document.querySelectorAll("#wf-svg .wf-link.back").length, readOnly: !document.querySelector("#wf-svg .wf-plus"), tabs: document.querySelectorAll("[data-wftab]").length, panel: !!document.querySelector("#wf-panel") });
     // copy Write and Review into a stand-in copy (nothing is saved): new ids, the link between them and Write's notes input follow the copies, its input from Plan stays
@@ -45,7 +45,7 @@ export default async function (check) {
         reaches: wfReaches(WF.cur, "n1", "n7") && !wfReaches(WF.cur, "n7", "n1") });
     } finally { clearTimeout(WF.saveTimer); WF.cur = keep.cur; WF.on = keep.on; WF.sel = keep.sel; WF.ver = keep.ver; WF.savedVer = keep.saved; if (keep.clip == null) localStorage.removeItem("ps.wfClip"); else localStorage.setItem("ps.wfClip", keep.clip); }
     go("home"); await wait(200);
-    return got.sections === 2 && got.card && got.url1 === "/autopilot/workflows" && got.search && got.create && got.url2 === "/autopilot/workflows/wf-make-a-video" && got.nodes === 9 && got.links === 10 && got.back === 2
+    return got.sections === 3 && got.card && got.url1 === "/autopilot/workflows" && got.search && got.create && got.url2 === "/autopilot/workflows/wf-make-a-video" && got.nodes === 9 && got.links === 10 && got.back === 2
       && got.readOnly && got.tabs === 2 && got.panel && got.pasted === 2 && got.linked && got.notes && got.plan && got.reaches || JSON.stringify(got);
   });
   await check("Auto-pilot's ↶ Undo shows under a message whose work can still be undone, and only while it isn't working (2026-12-17)", async () => {

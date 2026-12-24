@@ -63,7 +63,7 @@ public final class AutopilotKeys {
     public static final String YOUTUBE_TITLE = "youtube_title", _UNREADABLE = "_unreadable";
     // (2026-12-19) workflows: their files, runs, and the fields a step's chat carries
     public static final String WORKFLOWS = "workflows", WORKFLOW = "workflow", NODES = "nodes", LINKS = "links", INPUTS = "inputs", FIELD = "field", OP = "op";
-    public static final String BACK = "back", NODE = "node", RUN = "run", RUNS = "runs", INSTRUCTION = "instruction", OPTIONAL = "optional", PAUSE_BEFORE = "pause_before";
+    public static final String BACK = "back", AT_LIMIT = "at_limit", SENT_BY = "sent_by", NODE = "node", RUN = "run", RUNS = "runs", INSTRUCTION = "instruction", OPTIONAL = "optional", PAUSE_BEFORE = "pause_before";
     public static final String STARTED = "started", ENDED = "ended", GATE = "gate", TRIES = "tries", ALERTS = "alerts", LEVEL = "level", BUILT_IN = "built_in";
     public static final String WF_RUN = "wf_run", WF_NODE = "wf_node", WF_GROUPS = "wf_groups", WF_MODELS = "wf_models", WF_OUTPUT = "wf_output", WF_NUDGED = "wf_nudged";
     public static final String WF_BRIEF = "wf_brief", WF_STEP = "wf_step", STEPS_AT_ONCE = "workflow_steps_at_once", LAST_RUN = "last_run";

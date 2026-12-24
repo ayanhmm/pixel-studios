@@ -28,4 +28,5 @@ What videos are made from: pictures, sounds, videos, cards, movements, poses and
 Unit tests: `src/test/java/pixelstudios/catalog/` and its `validation/`. API tests: `src/test/java/pixelstudios/web/catalog/`. Movements and poses are also tested in `src/test/java/pixelstudios/web/templates/`, watermarks in `src/test/java/pixelstudios/web/publishing/` (`BrandTests`).
 
 Sub-packages: `api` (interfaces), `service` (the work behind the routes), `validation` (checks of what is sent).
-- `ImageWarnings`: what is wrong with a picture (missing file; a rigged picture missing eyes, a mouth, a head, or a variant missing parts), shown on its card and with a video's warnings; `CatalogSearch.sortResults` sorts search results like the pages' Sort (2026-12-18)
+- `DrawingCheck` (2026-12-24): reads an SVG and says when it would show as black shapes (its colours are in attributes no browser knows, or it has none); kept per file until the file changes
+- `ImageWarnings`: what is wrong with a picture (missing file; drawn black; a rigged picture missing eyes, a mouth, a head, or a variant missing parts), shown on its card and with a video's warnings; `CatalogSearch.sortResults` sorts search results like the pages' Sort (2026-12-18)

@@ -219,6 +219,9 @@ public final class AudioMix {
         if (!duck.matches(EQ_TEXT)) duck = "";
         boolean keyOnly = Util.truthy(audio, Keys.DUCK_KEY_ONLY);   // (2026-12-18) the video checks' music alone: the voices only lower it
         List<String> voices = new ArrayList<>(), music = new ArrayList<>();
+        // (2026-12-24, found by a test that failed now and then: about 1 mix in 15 lost its music once the voice had ended) with
+        // ducking on, every track is padded with silence past the video's end, so none ends while another still plays
+        String pad = String.format(Locale.ROOT, ",apad=whole_dur=%.3f", total + 2);
         int k = 0;
         for (Map<String, Object> t : ts) {
             Path file = Config.ud().resolve(Util.str(Store.AUDIO.get(Util.str(t, Keys.ID)), Keys.FILE));
@@ -231,8 +234,8 @@ public final class AudioMix {
             double fi = Math.min(Util.num(t, Keys.FADE_IN), len / 2), fo = Math.min(Util.num(t, Keys.FADE_OUT), len / 2);
             String fades = (fi > 0 ? String.format(Locale.ROOT, ",afade=t=in:st=0:d=%.2f", fi) : "")
                     + (fo > 0 ? String.format(Locale.ROOT, ",afade=t=out:st=%.3f:d=%.2f", len - fo, fo) : "");
-            f.append(String.format(Locale.ROOT, "[%d:a:0]atrim=start=%.3f,asetpts=PTS-STARTPTS,atrim=duration=%.3f,aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,volume=%.2f%s,adelay=%d|%d[t%d];",
-                    next + k, Util.num(t, Keys.OFFSET), len, vol / 100, fades, delay, delay, k));
+            f.append(String.format(Locale.ROOT, "[%d:a:0]atrim=start=%.3f,asetpts=PTS-STARTPTS,atrim=duration=%.3f,aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,volume=%.2f%s,adelay=%d|%d%s[t%d];",
+                    next + k, Util.num(t, Keys.OFFSET), len, vol / 100, fades, delay, delay, duck.isEmpty() ? "" : pad, k));
             String label = "[t" + k + "]";
             if (keyOnly && duck.isEmpty() && Util.truthy(t, Keys.VOICE)) f.append(label).append("anullsink;");
             else if (!duck.isEmpty() && Util.truthy(t, Keys.VOICE)) voices.add(label);

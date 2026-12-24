@@ -1,0 +1,6 @@
+{
+  "name": "Warrior's breastplate",
+  "description": "A bronze breastplate with a leather belt and a short war skirt: a soldier or a warrior of the epics.",
+  "order": 70,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 136 128 250\"><g data-desk-layer=\"body\"><path d=\"M62 156 Q64 146 84 145 L116 145 Q136 146 138 156 L132 234 Q100 246 68 234 Z\" fill=\"#b9822e\"/><path d=\"M84 145 Q100 164 116 145\" stroke=\"#7a5218\" stroke-width=\"3\" fill=\"none\"/><path d=\"M74 176 Q100 196 126 176 M72 204 Q100 222 128 204\" stroke=\"#7a5218\" stroke-width=\"2.4\" fill=\"none\"/><circle cx=\"100\" cy=\"188\" r=\"9\" fill=\"#e6b95a\" stroke=\"#7a5218\" stroke-width=\"2\"/><path d=\"M66 230 Q100 242 134 230 L134 242 Q100 254 66 242Z\" fill=\"#5a3218\"/><path d=\"M64 244 h13 v32 q-6 6 -13 0z\" fill=\"#8f2a22\" stroke=\"#5a1712\" stroke-width=\"1.4\"/><path d=\"M79 244 h13 v32 q-6 6 -13 0z\" fill=\"#8f2a22\" stroke=\"#5a1712\" stroke-width=\"1.4\"/><path d=\"M94 244 h13 v32 q-6 6 -13 0z\" fill=\"#8f2a22\" stroke=\"#5a1712\" stroke-width=\"1.4\"/><path d=\"M109 244 h13 v32 q-6 6 -13 0z\" fill=\"#8f2a22\" stroke=\"#5a1712\" stroke-width=\"1.4\"/><path d=\"M123 244 h13 v32 q-6 6 -13 0z\" fill=\"#8f2a22\" stroke=\"#5a1712\" stroke-width=\"1.4\"/></g></svg>"
+}

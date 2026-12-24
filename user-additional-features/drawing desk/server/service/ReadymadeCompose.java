@@ -26,16 +26,16 @@ final class ReadymadeCompose {
         Map<String, StringBuilder> by = new java.util.LinkedHashMap<>();
         List<String> order = new ArrayList<>(kind.equals("character") ? CHAR_ORDER : kind.equals("scene") ? SCENE_ORDER : OBJECT_ORDER);
         List<Object> missing = new ArrayList<>();
+        String skin = Util.str(b, DrawingDeskKeys.SKIN).strip();
+        if (!skin.isEmpty() && !ShapeColors.isColour(skin)) return Response.err(400, "Nothing saved: skin is one colour like #a1b2c3.");
         int n = 0;
         for (Map<String, Object> pc : Util.maps(b.get(Keys.PIECES))) {
             Map<String, Object> sh = PackLibrary.find(all, Util.str(pc, DrawingDeskKeys.PACK), Util.str(pc, Keys.CATEGORY), Util.str(pc, Keys.SHAPE));
-            if (sh == null) { missing.add(Util.str(pc, DrawingDeskKeys.PACK) + " → " + Util.str(pc, Keys.CATEGORY) + " → " + Util.str(pc, Keys.SHAPE) + " (" + PackLibrary.choices(all, Util.str(pc, DrawingDeskKeys.PACK), Util.str(pc, Keys.CATEGORY)).strip() + ")"); continue; }
+            if (sh == null) { missing.add(Util.str(pc, DrawingDeskKeys.PACK) + " → " + Util.str(pc, Keys.CATEGORY) + " → " + Util.str(pc, Keys.SHAPE) + " (" + library.elsewhere(List.of(Util.str(pc, Keys.SHAPE))).strip() + PackLibrary.choices(all, Util.str(pc, DrawingDeskKeys.PACK), Util.str(pc, Keys.CATEGORY)) + ")"); continue; }
             String svg = Util.str(sh, Keys.SVG).replace("{ID}", uid + "-" + (n++));
-            for (var e : Util.map(pc.get(DrawingDeskKeys.COLORS)).entrySet()) {
-                String from = e.getKey(), to = String.valueOf(e.getValue());
-                if (!from.matches("#[0-9a-fA-F]{3,6}") || !to.matches("#[0-9a-fA-F]{3,6}")) return Response.err(400, "colors maps a colour like #a1b2c3 to another.");
-                svg = svg.replaceAll("(?i)" + java.util.regex.Pattern.quote(from) + "(?![0-9a-fA-F])", to);
-            }
+            Map<String, Object> colors = ShapeColors.read(pc.get(DrawingDeskKeys.COLORS));
+            if (colors == null) return Response.err(400, "Nothing saved: “" + Util.str(sh, Keys.NAME) + "”: " + ShapeColors.SAY);
+            svg = ShapeColors.recolour(ShapeColors.skin(svg, skin), colors);
             // (found testing: a model moved the diya out of the hand onto the chest) a character's pieces are drawn in place on
             // the rig, so they aren't moved; places and things can be
             Map<String, Object> mv = kind.equals("character") ? Map.of() : Util.map(pc.get(Keys.MOVE));

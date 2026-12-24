@@ -1,0 +1,6 @@
+{
+  "name": "Bare arms with gold armlets",
+  "description": "Both arms bare with gold armlets and wrist bands: a king, a prince, a god, a queen.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 146 128 126\"><g data-desk-layer=\"arm-l\"><rect x=\"46.0\" y=\"152\" width=\"17\" height=\"102\" rx=\"8.5\" fill=\"#e3ad78\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/><rect x=\"44.5\" y=\"180\" width=\"20\" height=\"8\" rx=\"3\" fill=\"#f0c04c\" stroke=\"#a8741a\"/><path d=\"M49.5 180 L54.5 172 L59.5 180Z\" fill=\"#f0c04c\" stroke=\"#a8741a\"/><rect x=\"45.0\" y=\"236\" width=\"19\" height=\"9\" rx=\"3\" fill=\"#f0c04c\" stroke=\"#a8741a\"/></g><g data-desk-layer=\"arm-r\"><rect x=\"137.0\" y=\"152\" width=\"17\" height=\"102\" rx=\"8.5\" fill=\"#e3ad78\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/><rect x=\"135.5\" y=\"180\" width=\"20\" height=\"8\" rx=\"3\" fill=\"#f0c04c\" stroke=\"#a8741a\"/><path d=\"M140.5 180 L145.5 172 L150.5 180Z\" fill=\"#f0c04c\" stroke=\"#a8741a\"/><rect x=\"136.0\" y=\"236\" width=\"19\" height=\"9\" rx=\"3\" fill=\"#f0c04c\" stroke=\"#a8741a\"/></g></svg>"
+}

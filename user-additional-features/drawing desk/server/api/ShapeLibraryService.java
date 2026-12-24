@@ -13,7 +13,7 @@ public interface ShapeLibraryService {
     Response index(String pack) throws IOException;
 
     /** ?pack=…&category=…&names=a|b → {shapes, missing}. */
-    Response shapes(Map<String, String> query);
+    Response shapes(Map<String, String> query) throws IOException;
 
     /** (2026-12-16) Every shape without its SVG, for search: [{pack, pack_name, for, category, name, description?}], from the
      *  packs' indexes. */

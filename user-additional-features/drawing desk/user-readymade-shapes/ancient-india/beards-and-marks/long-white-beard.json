@@ -1,0 +1,6 @@
+{
+  "name": "Long white beard",
+  "description": "A long flowing white beard and moustache: a rishi, a guru, an old king, a blind old father.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"44 56 112 130\"><g data-desk-layer=\"face\"><path d=\"M57 98 Q58 134 74 158 Q88 178 100 182 Q112 178 126 158 Q142 134 143 98 Q136 116 122 113 Q111 107 100 111 Q89 107 78 113 Q64 116 57 98Z\" fill=\"#efece4\"/><path d=\"M80 134 Q84 156 94 172 M100 134 V176 M120 134 Q116 156 106 172\" stroke=\"#c9c4b8\" stroke-width=\"2\" fill=\"none\"/><path d=\"M100 108 Q88 102 76 114 Q90 116 100 112 Q110 116 124 114 Q112 102 100 108Z\" fill=\"#ffffff\"/></g></svg>"
+}

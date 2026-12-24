@@ -1,0 +1,6 @@
+{
+  "name": "Tilak",
+  "description": "A red and gold forehead mark: a king, a priest, a devotee.",
+  "order": 50,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"44 56 112 130\"><g data-desk-layer=\"face\"><path d=\"M97 82 Q95 68 100 62 Q105 68 103 82Z\" fill=\"#c8322a\"/><circle cx=\"100\" cy=\"84\" r=\"2.6\" fill=\"#f0c04c\"/></g></svg>"
+}

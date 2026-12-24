@@ -153,6 +153,14 @@ public final class AutopilotRouter {
      *  up to 3 more rounds, eleven minutes at most each. */
     static final long SHORT_WAIT_MS = 660_000L;   // FreeLLMAPI's own shared limit says "free again in 120 … 600 s" for every model at once
 
+    /**
+     * (2026-12-24, found in the owner's workflow run: one "502" from a provider while the other models rested ended a two-hour
+     * run) a model whose provider failed on its own side rests
+     * failed_provider_rest_seconds (memory.json); when no other model answers, the call waits for it
+     * and asks again, at most this many times. A provider that can't be reached at all isn't waited for: it isn't running.
+     */
+    static final int SIDE_FAILED_ROUNDS = 2;
+
     private static Result call(String job, AutopilotLlm.Ask ask, long tokens, Notes notes, PaidGate gate, String paidMode, int maxSwitches, java.util.function.Function<AutopilotLlm.Answer, String> check, int round) {
         List<Pick> list = candidates(job);
         Map<String, Object> mem = notes.memory();
@@ -233,6 +241,7 @@ public final class AutopilotRouter {
                 why.add(label(p) + ": " + triedWhy);
                 if (!f.kind.equals("limit") && !f.kind.equals("auth")) score(p.pm(), job, false);
                 if (f.kind.equals("limit") && f.retryMs > 0 && f.retryMs <= SHORT_WAIT_MS) shortest = Math.min(shortest, f.retryMs);
+                if (f.kind.equals("provider") && round <= SIDE_FAILED_ROUNDS) shortest = Math.min(shortest, Math.max(f.retryMs, cfg.failedRestSeconds() * 1000));
                 switch (f.kind) {
                     case "limit" -> {
                         AutopilotRouterNotes.rest(p.pm(), f.retryMs, "limit reached");
@@ -246,7 +255,7 @@ public final class AutopilotRouter {
                             for (Pick o : list) if (Util.str(o.provider(), Keys.ID).equals(prov) && Util.num(AutopilotRouterNotes.limit(o.pm()), AutopilotKeys.UNTIL) < Util.now()) AutopilotRouterNotes.restShared(o.pm(), f.retryMs);
                     }
                     case "auth" -> AutopilotRouterNotes.rest(p.pm(), 5 * 60_000L, "key refused");
-                    case "provider", "network" -> AutopilotRouterNotes.rest(p.pm(), Math.max(f.retryMs, 90_000L), f.kind.equals("network") ? "couldn't reach it" : "its side failed");
+                    case "provider", "network" -> AutopilotRouterNotes.rest(p.pm(), Math.max(f.retryMs, cfg.failedRestSeconds() * 1000), f.kind.equals("network") ? "couldn't reach it" : "its side failed");
                     case "context" -> AutopilotRouterNotes.learnContext(p.pm(), tokens);
                     case "missing" -> AutopilotRouterNotes.rest(p.pm(), 60 * 60_000L, "model not found");
                     default -> {   // refused, bad: try the next one

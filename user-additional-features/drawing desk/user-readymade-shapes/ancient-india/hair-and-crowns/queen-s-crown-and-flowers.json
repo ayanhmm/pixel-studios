@@ -1,0 +1,6 @@
+{
+  "name": "Queen's crown and flowers",
+  "description": "A low gold crown with a forehead jewel, long black hair and flowers: a queen, a princess, a goddess.",
+  "order": 50,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 -10 140 170\"><g data-desk-layer=\"hair-back\"><path d=\"M50 84 Q34 160 52 214 Q100 224 148 214 Q166 160 150 84Z\" fill=\"#1d1410\"/></g><g data-desk-layer=\"head\"><path d=\"M54 98 Q50 42 100 42 Q150 42 146 98 Q138 70 100 58 Q62 70 54 98Z\" fill=\"#1d1410\"/><path d=\"M58 60 Q100 34 142 60 L138 46 L122 34 L112 40 L100 18 L88 40 L78 34 L62 46Z\" fill=\"#f0c04c\" stroke=\"#a8741a\" stroke-width=\"1.6\"/><path d=\"M100 50 V66\" stroke=\"#f0c04c\" stroke-width=\"2\"/><circle cx=\"100\" cy=\"69\" r=\"4\" fill=\"#d8443c\" stroke=\"#a8741a\"/><circle cx=\"58\" cy=\"114\" r=\"5\" fill=\"#f0c04c\"/><circle cx=\"142\" cy=\"114\" r=\"5\" fill=\"#f0c04c\"/></g></svg>"
+}

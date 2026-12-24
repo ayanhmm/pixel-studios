@@ -3,9 +3,12 @@ package pixelstudios.addons.autopilot.building;
 import pixelstudios.addons.autopilot.tools.AutopilotContext;
 import pixelstudios.addons.autopilot.tools.AutopilotTools;
 import pixelstudios.addons.autopilot.tools.AutopilotWarnings;
+import pixelstudios.store.Records;
+import pixelstudios.store.Store;
 import pixelstudios.util.Keys;
 import pixelstudios.http.Response;
 import pixelstudios.util.Util;
+import pixelstudios.videos.AudioMix;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,7 +22,7 @@ import java.util.Map;
  * open, AutopilotPageRunner); the rest are routes.
  */
 public final class AutopilotBuildTools extends AutopilotTools.RoutePart {
-    static final AutopilotTools.Tool BUILD = new AutopilotTools.Tool("build_video", "building", "Make the video's scenes on this Mac (voices, generated cards) and compile it. An Auto-pilot page does it (the studio opens a hidden one itself when none is open); the build then waits its turn in the build queue. Check build_status after. It first reads the video's warnings (as video_warnings lists them) and isn't started while one is MUST FIX (a scene left out, a missing picture): fix those first, or pass anyway: true when the owner wants it built as it is.", AutopilotTools.schema("video_id", "string", "The video", true, "anyway", "boolean", "true only when the owner wants it built despite its warnings", false));
+    static final AutopilotTools.Tool BUILD = new AutopilotTools.Tool("build_video", "building", "Make the video's scenes on this Mac (voices, generated cards) and compile it. An Auto-pilot page does it (the studio opens a hidden one itself when none is open); the build then waits its turn in the build queue. Check build_status after. It first reads the video's warnings (as video_warnings lists them) and isn't started while one is MUST FIX (a scene left out, a missing picture) or it has a voice but no music under it: put those right first, or pass anyway: true when the owner wants it built as it is.", AutopilotTools.schema("video_id", "string", "The video", true, "anyway", "boolean", "true only when the owner wants it built despite its warnings", false));
     static final List<AutopilotTools.RouteTool> ROUTES = List.of(
         AutopilotTools.rt("save_video_copy", "building", "Saved a copy of", "Save a copy of a built video ({what: final | a format id | clip:<scene id>, speed?: 1–3, quiet?}).", "POST", "reels/{video_id}/export", null,
             "video_id", "string", "The video's id", true, "fields", "object", "{what, speed?, quiet?}", true),
@@ -27,6 +30,20 @@ public final class AutopilotBuildTools extends AutopilotTools.RoutePart {
             "video_id", "string", "The video's id", true, "scene_id", "string", "The scene's id", true, "fields", "object", "Options (optional)", false),
         AutopilotTools.rt("cancel_build", "building", "Cancelled the build of", "Cancel a video's build at any stage.", "DELETE", "builds/{video_id}", null, "video_id", "string", "The video's id", true));
     static final String ANYWAY = "anyway";
+    static final String NO_MUSIC = "Not started: people speak in this video but nothing plays under them, so every pause between scenes is dead air. Give it background music that fits the story: "
+            + "search_catalog {kind: \"audio\", tags: [\"music\"]} or pick_best_match {source: \"audio\"}, then set_video_settings {fields: {background_music: {id, volume: 8 to 15}, auto_ducking: \"on\"}} "
+            + "(or music_moods, render_music_bed and save_music_bed to make some). Then build again. Only if the owner wants no music, or none can be had, pass anyway: true.";
+
+    /** (2026-12-24, found in the owner's videos: every one Auto-pilot made was built without music, its pauses silent) a video with words and no music: not its own, not a sound track, not its project's. */
+    static boolean silentUnderVoice(String rid) {
+        synchronized (Store.LOCK) {
+            Map<String, Object> reel = Store.REELS.get(rid);
+            if (reel == null || Util.maps(reel.get(Keys.CLIPS)).stream().noneMatch(c -> !Util.str(c, Keys.NARRATION).isBlank() || !Util.list(c.get(Keys.LINES)).isEmpty())) return false;
+            if (Store.AUDIO.containsKey(Util.str(Util.map(reel.get(Keys.BACKGROUND_MUSIC)), Keys.ID))) return false;
+            Map<String, Object> mix = AudioMix.audioFor(Records.project(reel), reel);
+            return mix == null || Util.maps(mix.get(Keys.TRACKS)).isEmpty();
+        }
+    }
     @Override public List<AutopilotTools.RouteTool> routes() { return ROUTES; }
     @Override public List<AutopilotTools.Tool> tools() { List<AutopilotTools.Tool> l = new ArrayList<>(List.of(BUILD, AutopilotBuiltVideoCheck.TOOL)); l.addAll(super.tools()); return l; }
 
@@ -46,6 +63,7 @@ public final class AutopilotBuildTools extends AutopilotTools.RoutePart {
         List<Map<String, Object>> ws = AutopilotWarnings.fetch(rid);
         if (AutopilotWarnings.holdsBuild(ws) > 0 && !Util.truthy(a, ANYWAY))
             return AutopilotTools.Out.err("Not started:" + AutopilotWarnings.all(ws) + "\n\nFix the MUST FIX ones (the video would be made without them), then build again. Only if the owner wants it built as it is, pass anyway: true.");
+        if (!Util.truthy(a, ANYWAY) && silentUnderVoice(rid)) return AutopilotTools.Out.err(NO_MUSIC);
         String warn = AutopilotWarnings.all(ws);
         return new AutopilotTools.Out("Asked for. An Auto-pilot page makes the scenes (voices, generated cards) and compiles the video; "
                 + "when none is open the studio opens a hidden one by itself. Check build_status in a while." + warn, false, null,

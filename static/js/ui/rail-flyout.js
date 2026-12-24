@@ -8,7 +8,7 @@ const catTab = () => (TP_TABS.includes(view.reelId) || TPL_ADDON_TABS[view.reelI
 const onCatalogTab = (k) => (view.page === "templates" || view.page === "template") && catTab() === k;   // the Catalog page showing (catalogNav, js/videos/page/cards.js, says which)
 // (2026-12-18, owner) Workshop (was "Tools"): the add-ons that are tools to work in (drawing desk, voice studio…), one click from the left menu. An add-on that is not
 // there is not listed; with none of them, the menu says to contact the administrator (above Template editor, which is always there). An add-on adds itself by having a page (ADDONS[id].page).
-const TOOL_ADDONS = [["voice-studio", "music"], ["drawing-desk", "effects"], ["film-editor", "clip"], ["cover-maker", "thumbnail"], ["3d-player", "aspects"], ["3d-characters", "pose"], ["movement-maker", "movement"], ["prop-maker", "blocks"], ["sculta-prop-maker", "blocks"]];
+const TOOL_ADDONS = [["voice-studio", "music"], ["drawing-desk", "effects"], ["film-editor", "clip"], ["cover-maker", "thumbnail"], ["3d-player", "aspects"], ["3d-characters", "pose"], ["movement-maker", "movement"], ["prop-maker", "blocks"], ["sculta-prop-maker", "blocks"], ["studio-packs", "templates"]];
 // (2026-12-19, owner) some Workshop pages are tabs of another one: the 3D character maker is a tab of the 3D player, the cover maker
 // and the watermark maker are tabs of the film editor. Each stays its own add-on with its own address (/addon/3d-characters,
 // /addon/cover-maker, and /addon/watermarks for the watermark maker); the tab row of the page they belong to links them

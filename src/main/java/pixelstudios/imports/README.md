@@ -6,7 +6,7 @@ Turns one JSON document into a video or a whole project, and writes a video out 
 
 - `Import`: the way in for importing a video.
 - `ImportRun`: one import's state and steps.
-- `ImportVideoSteps`, `ImportSceneSteps`, `ImportSceneRefSteps`, `ImportSoundSteps`, `ImportPictureSteps`, `ImportFileSteps`: the steps (video settings, scenes, what scenes refer to, sounds, pictures, files).
+- `ImportVideoSteps`, `ImportSceneSteps`, `ImportSceneRefSteps`, `ImportSoundSteps`, `ImportPictureSteps`, `ImportFileSteps`: the steps (video settings, scenes, what scenes refer to, sounds, pictures, files). A sound may be named by `track`, `id` or `audio`; a nearly right name takes the closest sound and says so.
 - `ImportIssues`: the problems found, the fixes offered and the one chosen.
 - `ImportRefs`: turns names in a document into ids, and back.
 - `ImportExport`: writes a video out as one document.

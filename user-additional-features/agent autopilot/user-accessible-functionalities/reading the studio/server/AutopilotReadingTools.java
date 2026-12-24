@@ -235,15 +235,20 @@ public final class AutopilotReadingTools implements AddOns.Server, AutopilotTool
         List<String> words = AutopilotCatalogMatch.words(query);
         if (words.isEmpty() && tags.isEmpty()) return AutopilotTools.Out.err("Give words (query), tags, or both. catalog_tags lists the tags.");
         boolean all = "all".equals(match);
+        // (2026-12-24, found testing: "img-bc885e img-b9e6a7" was searched by meaning and answered with a lab bench) ids find exactly those items
+        List<String> ids = List.of(query.strip().split("[\\s,]+"));
+        boolean byId = !query.isBlank() && ids.stream().allMatch(w -> w.matches("(img|aud|vid)-[a-z0-9]{4,20}"));
         // (2026-12-13) by meaning when the studio can (not with match all, which asks for every word); else by words
-        Map<String, List<Map<String, Object>>> meaning = all ? null : AutopilotMeaningSearch.ranked(query, kind);
+        Map<String, List<Map<String, Object>>> meaning = all || byId ? null : AutopilotMeaningSearch.ranked(query, kind);
         Map<String, Object> st = Util.map(AutopilotTools.api("GET", null, "state").body());
         if (meaning != null && AutopilotMeaningSearch.none(meaning, st, kinds(kind), tags)) meaning = null;   // nothing close has the tags: by words
         Map<String, Object> out = new LinkedHashMap<>();
         for (String k : kinds(kind)) {
             List<Object> hits = new ArrayList<>();
             List<Map<String, Object>> ranked = new ArrayList<>();
-            if (meaning != null) {
+            if (byId) {
+                for (String id : ids) for (Map<String, Object> x : Util.maps(st.get(k))) if (Util.str(x, Keys.ID).equals(id)) ranked.add(x);
+            } else if (meaning != null) {
                 for (Map<String, Object> x : AutopilotMeaningSearch.items(meaning.getOrDefault(k, List.of()), Util.maps(st.get(k)))) if (AutopilotCatalogMatch.hasTags(x, tags)) ranked.add(x);
             } else {
                 for (Map<String, Object> x : Util.maps(st.get(k))) {
@@ -266,6 +271,7 @@ public final class AutopilotReadingTools implements AddOns.Server, AutopilotTool
                 if (!Util.list(x.get(Keys.RIG)).isEmpty()) h.put(AutopilotKeys.MOVABLE_PARTS, x.get(Keys.RIG));
                 if (Util.truthy(x, Keys.MODEL)) h.put("3d", true);
                 if (k.equals("images") && AutopilotDocumentFixes.icon(x)) h.put(Keys.ICON, "emoji-like: the owner doesn't want these in videos");
+                if (k.equals("images") && AutopilotDocumentFixes.broken(x)) h.put("broken", "its drawing comes out as a black shape: don't use it as it is");
                 if (x.get(Keys.DURATION) != null) h.put(Keys.DURATION, x.get(Keys.DURATION));
                 if (!Util.maps(x.get(Keys.ACCURACY)).isEmpty()) h.put(Keys.ACCURACY, brief(Util.maps(x.get(Keys.ACCURACY)).get(0)));   // (2026-12-10, owner) its latest score
                 if (acc != null) h.put("accuracy_score", acc);

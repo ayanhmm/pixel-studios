@@ -5,6 +5,7 @@ import addontests.autopilot.unit.AutopilotUnitTests;
 import addontests.covermaker.unit.CoverTemplatesTest;
 import addontests.covermaker.unit.CoverValidatorsTest;
 import addontests.drawingdesk.unit.ShapeLibraryTest;
+import addontests.studiopacks.unit.StudioPacksTest;
 import addontests.filmeditor.unit.FilmDaoTest;
 import addontests.filmeditor.unit.FilmServicesTest;
 import addontests.filmeditor.unit.FilmValidationTest;
@@ -93,6 +94,7 @@ public final class UnitGroups {
             CoverTemplatesTest.run();
             CoverValidatorsTest.run();
             ShapeLibraryTest.run();
+            StudioPacksTest.run();
             FilmDaoTest.run();
             FilmServicesTest.run();
             FilmValidationTest.run();

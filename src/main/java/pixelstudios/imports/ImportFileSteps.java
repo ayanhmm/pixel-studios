@@ -65,9 +65,21 @@ final class ImportFileSteps {
         return c.equals("skip") ? null : c;
     }
 
+    /** The keys a sound track or the background music may name its sound with: track is the format's own, the others are what writers use. */
+    static final List<String> SOUND_NAMES = List.of(Keys.TRACK, Keys.ID, Keys.AUDIO);
+
+    /** (2026-12-24, found in Auto-pilot's videos: {"audio": "aud-…"} was read as “null”, so the video lost its music) the sound a track names, or "". */
+    static String soundNamed(Map<String, Object> m) {
+        for (String k : SOUND_NAMES) if (m.get(k) != null && !String.valueOf(m.get(k)).isBlank()) return String.valueOf(m.get(k));
+        return "";
+    }
+
+    static void dropSoundNames(Map<String, Object> m) { for (String k : SOUND_NAMES) m.remove(k); }
+
     /** Your audio by id or name; null (with an issue) when there's none. */
     static String audio(ImportRun.Run imp, String ref, String id, String where, String kind) {
         String r = ref.strip();
+        if (r.isEmpty()) { imp.note(id, where, "It names no sound: give track, a sound's name or id (Catalog → Audios): left out."); return null; }
         if (Store.AUDIO.containsKey(r)) return r;
         List<String> hits = new ArrayList<>();
         for (var e : Store.AUDIO.entrySet()) if (Util.str(e.getValue(), Keys.NAME).equalsIgnoreCase(r) || ImportRun.Run.sameSlug(Util.str(e.getValue(), Keys.NAME), r)) hits.add(e.getKey());
@@ -81,8 +93,11 @@ final class ImportFileSteps {
         }
         for (String h : hits.subList(0, Math.min(4, hits.size()))) { opts.add(h); opts.add("Use “" + Util.str(Store.AUDIO.get(h), Keys.NAME) + "”"); }
         opts.add("skip"); opts.add("Leave it out");
+        // (2026-12-24) one near name only ("Question 1" for "Question 1 (Kenney)"): that one is used unless you pick otherwise (never a voice: another scene's words)
+        boolean near = hits.size() == 1 && !kind.equals("voice");
+        String dflt = near ? hits.get(0) : "skip";
         String c = imp.issue(id, where, hits.size() > 1 && Store.AUDIO.values().stream().filter(x -> Util.str(x, Keys.NAME).equalsIgnoreCase(r)).count() > 1
-                ? "Several of your sounds are called “" + r + "”: pick one." : "There's no sound “" + r + "” in your audio (Catalog → Audios).", "skip", opts.toArray(new String[0]));
+                ? "Several of your sounds are called “" + r + "”: pick one." : "There's no sound “" + r + "” in your audio (Catalog → Audios)." + (near ? " The one with nearly that name is used unless you pick otherwise." : ""), dflt, opts.toArray(new String[0]));
         return c.equals("skip") ? null : c;
     }
 }

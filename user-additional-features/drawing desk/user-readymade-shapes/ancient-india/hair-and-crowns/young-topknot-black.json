@@ -1,0 +1,6 @@
+{
+  "name": "Young topknot (black)",
+  "description": "Black hair tied in a topknot with a band: a young student of a gurukul, a forest boy, Shravan or Eklavya.",
+  "order": 20,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 -10 140 170\"><g data-desk-layer=\"head\"><path d=\"M53 92 Q50 42 100 42 Q150 42 147 92 Q140 68 100 66 Q60 68 53 92Z\" fill=\"#1d1410\"/><path d=\"M86 44 Q80 18 100 16 Q120 18 114 44Z\" fill=\"#1d1410\"/><path d=\"M85 42 Q100 48 115 42\" stroke=\"#d98a3a\" stroke-width=\"5\" fill=\"none\"/><path d=\"M72 58 Q86 50 98 50\" stroke=\"#4a382e\" stroke-width=\"2\" fill=\"none\"/></g></svg>"
+}

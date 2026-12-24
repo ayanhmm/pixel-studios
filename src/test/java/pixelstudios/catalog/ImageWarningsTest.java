@@ -28,6 +28,27 @@ public final class ImageWarningsTest {
         return out;
     }
 
+    private static String svg(String inside) { return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\">" + inside + "</svg>"; }
+
+    private static String problem(String inside) { return DrawingCheck.problem(DrawingCheck.of(svg(inside))); }
+
+    /** (2026-12-24, the owner's Eklavya videos) a drawing whose colours are written where SVG doesn't read them comes out black: found; good drawings and plain icons aren't. */
+    private static void drawnBlack() {
+        String five = "<path d=\"M0 0h9v9z\" %s/>".repeat(5);
+        String lost = problem(five.replace("%s", "cls-4=\"#1a1a1a\""));
+        check(lost.contains("black shape") && lost.contains("5 of its 5") && lost.contains("cls-4=\"#1a1a1a\""), lost);
+        check(problem(five.replace("%s", "")).contains("have no colour"), "no colour at all");
+        eq(problem(five.replace("%s", "fill=\"#a63\"")), "");
+        eq(problem("<g fill=\"#a63\">" + five.replace("%s", "") + "</g>"), "");   // from the group round them
+        eq(problem("<style>.a{fill:#a63}</style>" + five.replace("%s", "class=\"a\"")), "");
+        eq(problem("<style>path{fill:#a63}</style>" + five.replace("%s", "")), "");
+        eq(problem(five.replace("%s", "style=\"fill:#a63\"")), "");
+        eq(problem(five.replace("%s", "stroke=\"#a63\"")), "");
+        eq(problem("<defs><clipPath id=\"c\">" + five.replace("%s", "") + "</clipPath></defs><rect width=\"9\" height=\"9\" fill=\"#a63\"/>"), "");   // a clip isn't drawn
+        eq(problem("<path d=\"M0 0h9v9z\"/>"), "");   // a plain one-shape icon is black on purpose
+        check(problem("<path d=\"M0 0\">").contains("isn't valid SVG"), "not closed");
+    }
+
     public static void run() {
         // a plain picture, and a whole rig, have nothing to say
         eq(kinds(pic("name", "Sky")), List.of());
@@ -53,6 +74,8 @@ public final class ImageWarningsTest {
         // a 3D model's parts are bones: not checked; a file that is gone always is
         eq(kinds(pic("model", true, "rig", List.of("arm-l"))), List.of());
         eq(kinds(pic("file", "images/not-there-" + System.nanoTime() + ".svg")), List.of("Missing file"));
+
+        drawnBlack();
 
         // a variant missing parts its movements use (the default variant is the picture itself)
         Map<String, Object> v = pic("rig", List.of("head", "eyes", "mouth-open"), "variants", List.of(

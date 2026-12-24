@@ -1,0 +1,6 @@
+{
+  "name": "Riverbank",
+  "description": "A wide river with ripples behind a sandy bank with stones: the Ganga, the Yamuna, the Sarayu.",
+  "order": 10,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 600 540 360\"><g data-desk-layer=\"ground\"><defs><linearGradient id=\"river-{ID}\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#5fa6c4\"/><stop offset=\"1\" stop-color=\"#2f6d94\"/></linearGradient></defs><path d=\"M0 690 H540 V840 H0Z\" fill=\"url(#river-{ID})\"/><g stroke=\"#cfeaf4\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".7\"><path d=\"M40 716 H130 M210 728 H330 M400 712 H500 M90 756 H200 M280 766 H420 M20 790 H100 M440 780 H530\"/></g><path d=\"M0 812 Q120 784 260 808 T540 800 V960 H0Z\" fill=\"#d9bd86\"/><path d=\"M0 872 Q160 846 320 874 T540 866 V960 H0Z\" fill=\"#c4a469\"/><g fill=\"#8f8674\"><ellipse cx=\"80\" cy=\"834\" rx=\"26\" ry=\"13\"/><ellipse cx=\"116\" cy=\"844\" rx=\"15\" ry=\"8\"/><ellipse cx=\"470\" cy=\"828\" rx=\"30\" ry=\"14\"/></g></g></svg>"
+}

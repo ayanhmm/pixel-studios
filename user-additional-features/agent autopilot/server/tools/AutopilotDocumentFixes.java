@@ -4,6 +4,7 @@ import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import static pixelstudios.addons.autopilot.tools.AutopilotTools.*;
 import pixelstudios.util.Keys;
 import pixelstudios.addons.AddOns;
+import pixelstudios.catalog.ImageWarnings;
 import pixelstudios.catalog.Movements;
 import pixelstudios.util.Json;
 import pixelstudios.util.Util;
@@ -63,24 +64,89 @@ public final class AutopilotDocumentFixes {
      */
     public static String cleanCasts(Map<String, Object> doc) {
         List<String> dropped = new ArrayList<>();
+        boolean wrongMove = false;
         int i = 0;
         for (Map<String, Object> sc : Util.maps(doc.get(Keys.SCENES))) {
             i++;
             for (Map<String, Object> m : Util.maps(Util.map(sc.get(Keys.CAST)).get(Keys.CHARACTERS))) {
+                String asked = Util.str(m, "move").strip();   // (2026-12-24) a thing's word (move) on a character: the movement it names goes in moves
+                if (!asked.isEmpty()) {
+                    String id = movementNamed(asked);
+                    if (id.isEmpty()) wrongMove = true;
+                    else { List<Object> ms = new ArrayList<>(Util.list(m.get(Keys.MOVES))); if (!ms.contains(id)) ms.add(id); m.put(Keys.MOVES, ms); m.remove("move"); }
+                }
                 for (String k : new ArrayList<>(m.keySet())) if (!CAST_KEYS.contains(k)) { m.remove(k); dropped.add(i + ":" + k); }
                 if (m.containsKey(Keys.MOVES)) {
                     List<Object> keep = new ArrayList<>();
-                    for (Object mv : Util.list(m.get(Keys.MOVES))) {
+                    for (Object given : Util.list(m.get(Keys.MOVES))) {
+                        String byName = Movements.get(String.valueOf(given)) == null ? movementNamed(String.valueOf(given)) : "";   // (2026-12-24) "Nod while talking", "head bob"
+                        Object mv = byName.isEmpty() ? given : byName;
                         Map<String, Object> found = Movements.get(String.valueOf(mv));
                         if (found != null && !Util.truthy(found, Keys.ACTION)) keep.add(mv);
-                        else { dropped.add(i + ":move " + mv); if (found != null && Util.str(found, Keys.ID).equals("talk")) m.put(Keys.TALKS, true); }
+                        else { dropped.add(i + ":move " + mv); wrongMove = true; if (found != null && Util.str(found, Keys.ID).equals("talk")) m.put(Keys.TALKS, true); }
                     }
                     if (keep.isEmpty()) m.remove(Keys.MOVES); else m.put(Keys.MOVES, keep);
                 }
                 if (m.containsKey(Keys.HIDE) && !(m.get(Keys.HIDE) instanceof List<?> h && h.size() <= 40 && h.stream().allMatch(o -> o instanceof String))) { m.remove(Keys.HIDE); dropped.add(i + ":hide"); }
             }
         }
-        return dropped.isEmpty() ? "" : " Cast fields the studio doesn't take were dropped so the casts stay (scene:field): " + String.join(", ", dropped.subList(0, Math.min(20, dropped.size()))) + ".";
+        return dropped.isEmpty() ? "" : " Cast fields the studio doesn't take were dropped so the casts stay (scene:field): " + String.join(", ", dropped.subList(0, Math.min(20, dropped.size()))) + "."
+                + (wrongMove ? MOVES_SHAPE : "");
+    }
+
+    /** (2026-12-24, found testing: a writer tried "breathe", then "breathing", in six rewrites, never told what is right) how a character is given a movement. */
+    public static final String MOVES_SHAPE = " A character moves with a list of movement ids, never a word: \"moves\": [\"m-head-bob\"] or [\"m-arm-swing\"] (its face: m-face-smile, m-face-worried, m-face-surprised, m-face-angry), or holds a \"pose\": \"pose-point\" (pose-pray, pose-hands-on-hips, pose-fight, pose-sit); search_studio source movements finds more. The one speaking has \"talks\": true.";
+
+    /** The id of the one movement made of steps called this (its id or name, whatever its capitals), or "". */
+    static String movementNamed(String word) {
+        String w = word.strip().toLowerCase(java.util.Locale.ROOT).replaceAll("[\\s_-]+", " "), hit = "";
+        for (Map<String, Object> m : Util.maps(Movements.list())) {
+            if (Util.truthy(m, Keys.ACTION)) continue;
+            String id = Util.str(m, Keys.ID), name = Util.str(m, Keys.NAME).toLowerCase(java.util.Locale.ROOT).replaceAll("[\\s_-]+", " ");
+            if (!name.equals(w) && !id.replace('-', ' ').equalsIgnoreCase(w)) continue;
+            if (!hit.isEmpty()) return "";   // two of that name: not a guess
+            hit = id;
+        }
+        return hit;
+    }
+
+    /**
+     * (2026-12-24, found in the owner's videos: a statue with y: 5 was cut off at the top of the picture) a thing's x and y are
+     * its middle, in percent of the frame; one placed so that a good part of it is outside goes back to where the scene's
+     * template puts it (its y), or in from the side (its x). Returns a note ("" when nothing changed). tall: a vertical video.
+     */
+    public static String keepOnScreen(Map<String, Object> doc, boolean tall) {
+        List<String> moved = new ArrayList<>();
+        int i = 0;
+        for (Map<String, Object> sc : Util.maps(doc.get(Keys.SCENES))) {
+            i++;
+            for (Map<String, Object> t : Util.maps(Util.map(Util.map(sc.get(Keys.CAST)).get(Keys.THINGS)).get(Keys.ITEMS))) {
+                if (!Util.map(t.get(Keys.PATH)).isEmpty()) continue;   // it travels: starting outside is meant
+                double w = t.get(Keys.SIZE) instanceof Number n ? n.doubleValue() : 30, h = tall ? w * 9 / 16 : w * 16 / 9;
+                if (t.get(Keys.Y) instanceof Number y && (y.doubleValue() - h / 2 < -h * 0.2 || y.doubleValue() + h / 2 > 100 + h * 0.2)) { t.remove(Keys.Y); moved.add(i + ":y " + y); }
+                if (t.get(Keys.X) instanceof Number x && (x.doubleValue() - w / 2 < -w * 0.25 || x.doubleValue() + w / 2 > 100 + w * 0.25)) {
+                    double in = Math.max(w / 2, Math.min(100 - w / 2, x.doubleValue()));
+                    t.put(Keys.X, w >= 100 ? 50 : Math.round(in)); moved.add(i + ":x " + x);
+                }
+            }
+        }
+        return moved.isEmpty() ? "" : " Things placed partly outside the picture were brought back in (scene:what; x and y are the thing's middle, in percent): " + String.join(", ", moved.subList(0, Math.min(12, moved.size()))) + ".";
+    }
+
+    /** (2026-12-24) The Catalog pictures a document uses whose drawing comes out black (the studio's own warning), at most 8. */
+    public static List<String> brokenIn(Map<String, Object> doc) {
+        String text = Json.write(doc);
+        List<String> out = new ArrayList<>();
+        try {
+            for (Map<String, Object> x : Util.maps(Util.map(api("GET", null, "state").body()).get(Keys.IMAGES)))
+                if (broken(x) && out.size() < 8 && (text.contains("\"" + Util.str(x, Keys.ID) + "\"") || text.contains("\"" + Util.str(x, Keys.NAME).replace("\"", "\\\"") + "\""))) out.add("“" + Util.str(x, Keys.NAME) + "” (" + Util.str(x, Keys.ID) + ")");
+        } catch (IOException e) { return out; }
+        return out;
+    }
+
+    /** Whether a Catalog picture, as /state gives it, carries the warning that it is drawn black. */
+    public static boolean broken(Map<String, Object> x) {
+        return Util.maps(x.get("warnings")).stream().anyMatch(w -> Util.str(w, Keys.KIND).equals(ImageWarnings.DRAWN_BLACK));
     }
 
     /** The issues whose fix loses something (no choices, "left out"), as "where: problem" lines, at most 15. */

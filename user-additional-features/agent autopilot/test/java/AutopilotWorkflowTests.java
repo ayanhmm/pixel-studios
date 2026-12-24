@@ -56,6 +56,8 @@ final class AutopilotWorkflowTests {
             String rid = sendBackRun(id);
             history(id, rid);
             gateAndStop(id);
+            goOn(id);
+            fewLeft(id);
             AutopilotDebugChecks.debugAndIssues(id, rid);   // (2026-12-21) the debugging digests and raising issues
             check(Support.status("DELETE", W + "/" + id, null) == 200, "deleted once no run is going");
             check(Api.get(W).get("workflows").all(w -> !w.str("id").equals(id)), "gone from the list");
@@ -131,10 +133,10 @@ final class AutopilotWorkflowTests {
         AutopilotChats.local(
             use("finish_step", obj("output", obj("line", 5))),
             use("save_guide", obj("fields", obj("title", "x", "text", "y"))),
-            use("finish_step", obj("output", obj("line", "A long first line"), "summary", "wrote it")), say("Wrote it."),
-            use("finish_step", obj("output", obj("good", false, "note", "Shorter"))), say("Not good."),
-            use("finish_step", obj("output", obj("line", "Short line"))), say("Wrote it again."),
-            use("finish_step", obj("output", obj("good", true))), say("Good."));
+            use("finish_step", obj("output", obj("line", "A long first line"), "summary", "wrote it")),
+            use("finish_step", obj("output", obj("good", false, "note", "Shorter"))),
+            use("finish_step", obj("output", obj("line", "Short line"))),
+            use("finish_step", obj("output", obj("good", true))));
         String rid = ok(W + "/" + id + "/run", obj("inputs", obj("topic", "cats"))).get("run").str("id");
         JsonValue r = rest(rid);
         JsonValue run = r.get("run"), nodes = run.get("nodes");
@@ -149,15 +151,19 @@ final class AutopilotWorkflowTests {
         JsonValue first = Api.get(AutopilotChats.CHATS + "/" + nodes.get("n2").get("chats").get(0).str());
         check(first.get("log").any(x -> x.opt("tool").is("finish_step") && x.opt("kind").is("step") && !x.truthy("ok")), first.get("log"));
         check(first.get("log").any(x -> x.opt("tool").is("save_guide") && !x.truthy("ok") && x.toString().contains("only use the tools")), first.get("log"));
+        // (2026-12-24) a step that handed over is done: no more model calls only to say goodbye (3 for the first Draft, 1 for each other step)
+        eq((long) AutopilotChats.localLog().size(), 6L);
+        eq(first.str("state"), "done", first.str("status"));
         String sent = JsonValue.of(AutopilotChats.localLog().subList(0, 1)).toString();
         check(sent.contains("finish_step") && sent.contains("one step of a workflow") && !sent.contains("\"save_guide\""), "a step is offered only its tools and finish_step");
         check(AutopilotChats.allSent().contains("try 2: it was sent back") && AutopilotChats.allSent().contains("Shorter"), "the second Draft gets the Judge's note");
         check(AutopilotChats.allSent().contains("Your last try handed over this") && AutopilotChats.allSent().contains("A long first line"), "the second Draft sees its last output, to change that same work");
+        check(AutopilotChats.allSent().contains("It was sent back after “Judge”, which said"), "and why it was sent back, whatever its inputs are");
         // step chats aren't in the chats' list
         JsonValue list = Api.get(AutopilotChats.CHATS).get("chats");
         check(list.all(c -> !c.str("id").equals(nodes.get("n2").str("chat"))), "step chats stay off the chats' list");
         // the owner's OK: Build it runs, and the run is done
-        AutopilotChats.local(use("finish_step", obj("output", obj("done", true))), say("Done."));
+        AutopilotChats.local(use("finish_step", obj("output", obj("done", true))));
         ok(W + "/runs/" + rid + "/approve", obj("node", "n5"));
         r = rest(rid);
         eq(r.get("run").str("state"), "done", r.get("run"));
@@ -175,6 +181,42 @@ final class AutopilotWorkflowTests {
         eq(card.get("last_run").str("state"), "done", card);
     }
 
+    /** (2026-12-24) A send-back at its limit: the run stops at a gate, or, when the link says go on, carries on with the last try. */
+    private static void goOn(String id) {
+        JsonValue back = link("n4", "n2").with("when", "no", "back", true, "max", 1), others = arr(link("n1", "n2"), link("n2", "n3"), link("n3", "n4"), link("n4", "n5").with("when", "yes"));
+        check(Support.status("POST", W + "/" + id, obj("links", others.copy().add(back.with("at_limit", "carry on")))) == 400, "only stop or go on");
+        for (String limit : new String[] {"stop", "go on"}) {
+            ok(W + "/" + id, obj("links", others.copy().add(back.with("at_limit", limit))));
+            AutopilotChats.local(use("finish_step", obj("output", obj("line", "One"))), use("finish_step", obj("output", obj("good", false, "note", "No"))),
+                use("finish_step", obj("output", obj("line", "Two"))), use("finish_step", obj("output", obj("good", false, "note", "Still no"))));
+            String rid = ok(W + "/" + id + "/run", obj("inputs", obj("topic", "fish"))).get("run").str("id");
+            JsonValue run = rest(rid).get("run");
+            if (limit.equals("stop")) { eq(run.str("state"), "failed", run); check(run.str("gate").contains("the limit"), run);
+                check(Api.get("/api/autopilot/debug/run?run=" + rid).str("verdict").contains("the limit"), "its digest says why"); continue; }
+            eq(run.get("nodes").get("n5").str("state"), "approval", run);
+            check(run.get("log").any(x -> x.str("text").contains("goes on with the last try")), run.get("log"));
+            ok(W + "/runs/" + rid + "/stop", obj());
+        }
+        JsonValue alerts = ok(W + "/" + id, obj("links", arr(link("n1", "n2"), link("n2", "n3"), link("n3", "n4"), back.with("at_limit", "go on")))).get("alerts");
+        check(alerts.any(a -> a.str("level").equals("must") && a.str("text").contains("goes on after its last time")), alerts);
+    }
+
+    /** (2026-12-24) A step near its limit of model calls is told once to hand over what it has. */
+    private static void fewLeft(String id) {
+        JsonValue few = nodes();
+        ok(W + "/" + id, obj("nodes", few.map(n -> n.str("id").equals("n2") ? n.with("max_steps", 16) : n), "links", arr(link("n1", "n2"), link("n2", "n3"), link("n3", "n4"), link("n4", "n5").with("when", "yes"))));
+        JsonValue[] answers = new JsonValue[9];
+        for (int i = 0; i < 7; i++) answers[i] = use("save_guide", obj("fields", obj("title", "x")));
+        answers[7] = use("finish_step", obj("output", obj("line", "Fish swim")));
+        answers[8] = use("finish_step", obj("output", obj("good", false)));
+        AutopilotChats.local(answers);
+        rest(ok(W + "/" + id + "/run", obj("inputs", obj("topic", "fish"))).get("run").str("id"));
+        java.util.List<JsonValue> sent = AutopilotChats.localLog();
+        check(!sent.get(6).toString().contains("more answers from you fit"), "not told before");
+        check(sent.get(7).toString().contains("Only 8 more answers from you fit"), "told at eight");
+        ok(W + "/" + id, obj("nodes", nodes()));
+    }
+
     /** A step that ends without handing over (after one reminder) stops the run at a gate; Stop stops a run at work. */
     private static void gateAndStop(String id) {
         AutopilotChats.local(say("I wrote nothing."), say("Still nothing."));
@@ -184,7 +226,7 @@ final class AutopilotWorkflowTests {
         check(r.str("gate").contains("without handing over"), r);
         check(AutopilotChats.allSent().contains("isn't finished until you hand over"), "it was reminded once");
         // Stop while Build it waits for its OK: nothing more starts
-        AutopilotChats.local(use("finish_step", obj("output", obj("line", "Birds fly"))), say("Wrote it."), use("finish_step", obj("output", obj("good", true))), say("Good."));
+        AutopilotChats.local(use("finish_step", obj("output", obj("line", "Birds fly"))), use("finish_step", obj("output", obj("good", true))));
         String rid2 = ok(W + "/" + id + "/run", obj("inputs", obj("topic", "birds"))).get("run").str("id");
         eq(rest(rid2).get("run").get("nodes").get("n5").str("state"), "approval");
         JsonValue s = ok(W + "/runs/" + rid2 + "/stop", obj()).get("run");

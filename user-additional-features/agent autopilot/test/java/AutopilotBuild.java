@@ -14,7 +14,7 @@ import static testsupport.helpers.Check.eq;
 final class AutopilotBuild {
     private AutopilotBuild() {}
 
-    static void createAndBuild(JsonValue c, String cid) {
+    static void createAndBuild(JsonValue c, String cid, java.nio.file.Path music) {
         String chat = AutopilotChats.CHATS + "/" + cid;
         AutopilotChats.local(AutopilotChats.use("create_video", JsonValue.obj("draft_id", c.get("drafts").get(0), "project_id", "cinematic-nature")), AutopilotChats.say("Made."));
         c = AutopilotChats.message(cid, "make it");
@@ -34,6 +34,18 @@ final class AutopilotBuild {
         String snd = sc.get(sc.size() - 2).str("detail");
         check(snd.contains("Sound of video " + rid) && snd.contains("Background music: none") && snd.contains("Scenes: 2, 1 with a voice") && snd.contains("Scene(s) 2 have words but no sound effect") && snd.contains("Scene(s) 1 have no voice yet") && snd.contains("Levelling is off") && snd.contains("pick_best_match") && snd.contains("check_built_video"), snd);
         check(sc.get(sc.size() - 1).opt("ok").is(false) && sc.get(sc.size() - 1).str("detail").contains("No video r-nope"), sc.get(sc.size() - 1));
+        // (2026-12-24) people speak and nothing plays under them: not built until it has music (or anyway); a review without a draft reads the video's warnings
+        AutopilotChats.local(AutopilotChats.use("build_video", JsonValue.obj("video_id", rid)), AutopilotChats.use("check_video_document", JsonValue.obj("draft_id", rid)), AutopilotChats.say("No music."));
+        c = AutopilotChats.message(cid, "build it");
+        ok(chat + "/answer", JsonValue.obj("approval", AutopilotChats.open(c).get(0).str("id"), "how", "once"));
+        c = AutopilotChats.await(cid);
+        check(AutopilotChats.lastOf(c, "build_video").toString().contains("nothing plays under them") && Api.get("/api/autopilot/jobs").get("jobs").is(JsonValue.arr()), AutopilotChats.lastOf(c, "build_video"));
+        check(AutopilotChats.lastOf(c, "check_video_document").str("detail").contains("is a video, not a draft"), AutopilotChats.lastOf(c, "check_video_document"));
+        JsonValue bed = Api.okRaw("/api/audio/upload?kind=music&name=AP%20Bed", music);
+        ok("/api/reels/" + rid, JsonValue.obj("background_music", JsonValue.obj("id", bed.str("id"), "volume", 12)));
+        AutopilotChats.local(AutopilotChats.use("search_catalog", JsonValue.obj("query", bed.str("id") + " img-nothere")), AutopilotChats.say("Found."));
+        String byId = AutopilotChats.lastOf(AutopilotChats.message(cid, "which sound is that"), "search_catalog").str("detail");
+        check(byId.contains("AP Bed") && !byId.contains("Found by meaning"), "ids find exactly those items", byId);
         AutopilotChats.local(AutopilotChats.use("build_video", JsonValue.obj("video_id", rid)), AutopilotChats.say("Queued."));
         c = AutopilotChats.message(cid, "build it");
         check(c.str("state").equals("waiting") && AutopilotChats.open(c).get(0).str("tool").equals("build_video"), c);

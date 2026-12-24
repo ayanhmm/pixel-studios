@@ -166,6 +166,9 @@ public final class WorkflowValidator {
                 if (max < 0 || max > 5) throw new IllegalArgumentException("A send-back link is taken at most 1–5 times.");
                 c.put(AutopilotKeys.BACK, true);
                 c.put(Keys.MAX, max);
+                String limit = Util.str(l, AutopilotKeys.AT_LIMIT).strip();
+                if (!List.of("", "stop", "go on").contains(limit)) throw new IllegalArgumentException("A send-back's at_limit is stop (the run stops at a gate) or go on (it carries on with the last try).");
+                if (limit.equals("go on")) c.put(AutopilotKeys.AT_LIMIT, limit);
             }
             out.add(c);
         }
