@@ -1,4 +1,4 @@
-// ---- Developer tools → Shift+click names what you click (2026-12-24, owner). Core, not an add-on: it only reads the page.
+// ---- Developer tools → Alt+Shift+click names what you click (2026-12-24, owner). Core, not an add-on: it only reads the page.
 // devNameOf(el) gives a name a person can read and an agent can act on, built from the outside in:
 //   page > section > … > element         e.g.  Auto-pilot > Pop-up "Site Settings" > Feature flags tab > "On" button
 // The page is the top bar's title. Sections are, from the outside in: the left menu or the top level menu, an open pop-up (its
@@ -161,7 +161,7 @@ function devNameShow(node, x, y) {
     <div class="row dev-pop-btns"><button type="button" class="small" data-dev-copy="name" data-tip="Copy the name">⧉ Copy name</button>
       <button type="button" class="small" data-dev-copy="prompt" data-tip="Copy a ready sentence with the name, the selector and the address, for a prompt to an agent">⧉ Copy as a prompt</button>
       ${devToolOn("pageState") ? `<button type="button" class="small ghost" data-dev-copy="state" data-tip="Copy the page's state: address, tabs, pop-up, recent requests and errors">⧉ Copy page state</button>` : ""}</div>
-    <div class="muted dev-note" style="font-size:11px">The name is copied. Shift+click something else to name it.</div>`;
+    <div class="muted dev-note" style="font-size:11px">The name is copied. Alt+Shift+click something else to name it.</div>`;
   document.body.append(pop);
   onTop(pop);
   const r = pop.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
@@ -177,16 +177,16 @@ function devNameShow(node, x, y) {
   });
   DEVN.closer = (e) => {
     if (e.type === "keydown") { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); devNameClose(); } return; }
-    if (!pop.contains(e.target) && !e.shiftKey) devNameClose();
+    if (!pop.contains(e.target) && !(e.shiftKey && e.altKey)) devNameClose();
   };
   document.addEventListener("pointerdown", DEVN.closer, true);
   document.addEventListener("keydown", DEVN.closer, true);
 }
-// while naming is on, Shift+click anywhere (pop-ups too) names the thing and does nothing else: the press, the click and the
-// selection a Shift+click would make are all stopped here, before the page sees them (so the workflow diagram's Shift+click
-// multi-select doesn't run while naming is on)
+// while naming is on, Alt+Shift+click anywhere (pop-ups too; ⌥⇧+click on a Mac) names the thing and does nothing else: the
+// press, the click and what Alt+click alone could do (a link's download) are all stopped here, before the page sees them.
+// Plain Shift+click is left alone, so the workflow diagram's Shift+click multi-select works as before (the owner, 2026-12-24)
 function devShiftClick(e) {
-  if (!e.shiftKey || e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!e.shiftKey || !e.altKey || e.button !== 0 || e.metaKey || e.ctrlKey) return;
   if (DEVN.pop && DEVN.pop.contains(e.target)) return;
   if (e.target.closest?.("#dev-err-list, #dev-err-bubble")) return;
   e.preventDefault(); e.stopImmediatePropagation();

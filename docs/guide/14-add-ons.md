@@ -204,11 +204,11 @@ How to name something on screen for a prompt to an agent:
 1. The administrator sets `"features": {"developer-tools": true}` in `user-data/configs/features/feature-flags.json` (a copy
    of the whole shipped file) and restarts the studio. Until then **Site Settings → 🛠 Developer tools** says to contact the
    administrator.
-2. In **Site Settings → 🛠 Developer tools** turn on **Shift+click names what you click** (or press ⌘⌥1). An **Inspecting**
+2. In **Site Settings → 🛠 Developer tools** turn on **Alt+Shift+click names what you click** (or press ⌘⌥1). An **Inspecting**
    badge shows in the left menu while it's on.
-3. Shift+click anything, pop-ups too. A label shows its name (page > section > element, like *Home > Card "Mythology" >
+3. Alt+Shift+click (⌥⇧+click on a Mac) anything, pop-ups too. A label shows its name (page > section > element, like *Home > Card "Mythology" >
    "Open" button (2 of 3)*), its CSS selector and the address, and the name is already copied. **Copy as a prompt** copies one
-   sentence with all three and room for what to change. While this is on, Shift+click does nothing else.
+   sentence with all three and room for what to change. While this is on, Alt+Shift+click does nothing else; plain Shift+click works as usual.
 
 The other two switches: **Copy page state** (⌘⌥2) adds a button that copies the page's state for a bug report (address,
 tabs, pop-up, selection, Filters, Sort, Contents, the last 10 requests with their status but no contents, the last errors).

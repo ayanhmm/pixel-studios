@@ -2,7 +2,7 @@
 
 ## 2026-12-24: Developer tools (branch feat/developer-tools)
 - The owner's ask: Copy as a prompt, Copy page state and Show errors on screen, in core, behind a feature flag. Site Settings → Developer tools has three On / Off switches, all off; the category shows the contact-admin box unless `configs/features/feature-flags.json` has `"features": {"developer-tools": true}` (shipped false).
-- Choices: Shift+click (not Alt+Shift) names things while naming is on, and does nothing else then; the name label also copies the name at once; shortcuts ⌘⌥1, ⌘⌥2, ⌘⌥3 (no browser uses them); Copy page state keeps no request bodies or answers and drops the ?… part of each address.
+- Choices: Alt+Shift+click (⌥⇧+click; the owner's pick, so plain Shift+click multi-select keeps working) names things while naming is on, and does nothing else then; the name label also copies the name at once; shortcuts ⌘⌥1, ⌘⌥2, ⌘⌥3 (no browser uses them); Copy page state keeps no request bodies or answers and drops the ?… part of each address.
 - Backward compatible: an old override of feature-flags.json without `"features"` still reads (Developer tools stays off); the person's own switch for it uses the same `user-data/settings/feature-flags.json` list; prefs gain `devTools` only once a switch is moved; nothing else in old data changes.
 - Tested on Linux: `addons` (FeatureFlagChecks), `layout_guard`, page syntax; jsdom page checks of `developer-tools.js` 8/8 against a studio with the flag on, and page-basics, platform-fixes-5 and 7 (one jsdom-only failure there that master has too). Not checked here: how the label, badge and bubble look in a real browser on the owner's Mac.
 

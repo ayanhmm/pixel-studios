@@ -1,5 +1,5 @@
 // Developer tools (2026-12-24, owner; static/js/dev/): the administrator's feature flag, the three switches (all off at first),
-// Shift+click naming with Copy as a prompt, Copy page state, and Show errors on screen. Each check puts the flag, the switches
+// Alt+Shift+click naming with Copy as a prompt, Copy page state, and Show errors on screen. Each check puts the flag, the switches
 // and anything it drew back the way they were.
 import { wait, stand } from "./helpers.js";
 
@@ -23,6 +23,7 @@ async function onHost(html, fn) {
   document.body.append(host);
   try { return await fn(host); } finally { host.remove(); }
 }
+const altShiftClick = (el) => el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, shiftKey: true, altKey: true, button: 0, clientX: 20, clientY: 20 }));
 const shiftClick = (el) => el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, shiftKey: true, button: 0, clientX: 20, clientY: 20 }));
 
 export default async function (check) {
@@ -47,7 +48,7 @@ export default async function (check) {
     return (offAtFirst && on && off) || JSON.stringify({ offAtFirst, on, off });
   }));
 
-  await check("Shift+click naming: page > section > element, data-name wins over the guess, repeats get (2 of 3), and the selector finds that one element (2026-12-24)", () => onHost(
+  await check("Alt+Shift+click naming: page > section > element, data-name wins over the guess, repeats get (2 of 3), and the selector finds that one element (2026-12-24)", () => onHost(
     `<section aria-label="Selftest shelf"><div class="card"><h3>First box</h3><button type="button" class="st-go">Open</button></div>
      <div class="card"><h3>Second box</h3><button type="button" class="st-go">Open</button></div>
      <div class="st-row"><button type="button" class="st-same">Save</button><button type="button" class="st-same">Save</button><button type="button" class="st-same">Save</button></div>
@@ -71,17 +72,19 @@ export default async function (check) {
       return (p.startsWith(`On ${devPageName()} > Selftest prompt, the "Publish" button (selector #st-prompt-btn, address ${location.pathname}`) && p.endsWith("<write what to change here>")) || p;
     }));
 
-  await check("Shift+click naming: while on, Shift+click shows the name label and the page's own click doesn't run; off, Shift+click works as before (2026-12-24)", () => withDev(true, { naming: true }, () => onHost(
+  await check("Alt+Shift+click naming: while on, Alt+Shift+click shows the name label and the page's own click doesn't run; plain Shift+click and plain clicks still reach the page; off, Alt+Shift+click works as before (2026-12-24)", () => withDev(true, { naming: true }, () => onHost(
     `<button type="button" class="st-shift">Shift me</button>`, async (host) => {
       let ran = 0; const btn = host.querySelector(".st-shift"); btn.addEventListener("click", () => { ran++; });
-      shiftClick(btn); await wait(10);
+      altShiftClick(btn); await wait(10);
       const pop = $("#dev-name-pop"), shown = !!pop && /"Shift me" button/.test(pop.querySelector("[data-dev-name]").textContent)
         && !!pop.querySelector('[data-dev-copy="prompt"]') && !pop.querySelector('[data-dev-copy="state"]');
       const blocked = ran === 0;
-      btn.click(); const plain = ran === 1;   // a plain click still works while naming is on
+      devNameClose();
+      shiftClick(btn); const shiftOk = ran === 1 && !$("#dev-name-pop");   // plain Shift+click (multi-select) is left alone
+      btn.click(); const plain = ran === 2;
       prefs.devTools = { naming: false }; devToolsApply();
-      shiftClick(btn); const back = ran === 2 && !$("#dev-name-pop");
-      return (shown && blocked && plain && back) || JSON.stringify({ shown, blocked, plain, back });
+      altShiftClick(btn); const back = ran === 3 && !$("#dev-name-pop");
+      return (shown && blocked && shiftOk && plain && back) || JSON.stringify({ shown, blocked, shiftOk, plain, back });
     })));
 
   await check("Copy page state: the address, page and last requests (method, address without its ?… values, status) and no request bodies (2026-12-24)", () => withDev(true, { pageState: true }, () => {
