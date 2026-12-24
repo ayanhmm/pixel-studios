@@ -1,0 +1,241 @@
+package addontests.autopilot;
+
+import testsupport.helpers.Api;
+import testsupport.helpers.JsonValue;
+import testsupport.helpers.Programs;
+import testsupport.helpers.TestContext;
+import testsupport.helpers.TestEnvironment;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.net.ProxySelector;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+
+import static testsupport.helpers.Check.check;
+
+/**
+ * Test group: autopilot_mcp (2026-12-24, the owner: an MCP server inside Auto-pilot's folder, off by default, on this
+ * computer only, offering Auto-pilot's read and edit tools as Settings → Permissions allows them). Real MCP calls, made
+ * the way a client makes them, against the test studio's server.
+ */
+final class AutopilotMcpTests {
+    private AutopilotMcpTests() {}
+
+    private static final String ID = "autopilot-mcp-server", ROUTE = "/api/autopilot-mcp";
+    private static final HttpClient HTTP = HttpClient.newBuilder().proxy(ProxySelector.of(null)).connectTimeout(Duration.ofSeconds(5)).build();
+
+    static void autopilotMcp(TestContext ctx) {
+        if (!Api.addonThere("agent-autopilot") || !Api.addonThere(ID)) return;
+        JsonValue st = Api.get(ROUTE);
+        check(st.get("settings").get("on").isFalse() && st.get("status").get("running").isFalse(), "off until the owner turns it on", st.get("settings"), st.get("status"));
+        check(st.get("groups").filter(g -> g.get("over_mcp").isTrue()).size() == 12 && st.get("settings").get("groups").size() == 12, "the read and edit groups", st.get("settings").get("groups"));
+        check(st.str("bridge").endsWith("stdio-bridge.sh"), st.str("bridge"));
+        badPorts();
+        int port = Programs.freePort();
+        JsonValue on = Api.ok(ROUTE, Map.of("on", true, "port", port));
+        check(on.get("status").get("running").isTrue() && on.get("status").num("port") == port, on.get("status"));
+        JsonValue ap = Api.get("/api/autopilot").get("settings");
+        try {
+            Mcp m = new Mcp(port);
+            talk(m, port);
+            refusals(m, port);
+            permissions(m);
+            bridge(port);
+            calls();
+            Api.ok(ROUTE, Map.of("on", false));
+            check(Api.get(ROUTE).get("status").get("running").isFalse(), "turned off");
+            check(m.post(init(), "127.0.0.1:" + port, null, null).status() == 0, "nothing listens once it's off");
+        } finally {
+            Api.ok(ROUTE, Map.of("on", false, "port", 8766));
+            Api.ok("/api/autopilot/settings", Map.of("paused", ap.truthy("paused")));
+        }
+    }
+
+    /** The studio's own port, and ports below 1024 or above 65535, are refused. */
+    private static void badPorts() {
+        for (int p : List.of(TestEnvironment.PORT, 80, 70000)) {
+            Api.Other a = Api.callOn(TestEnvironment.PORT, "POST", ROUTE, Map.of("port", p));
+            check(a.status() == 400, p, a.status(), a.text());
+        }
+    }
+
+    /** initialize, the session, tools/list, a read call, save_draft, a tool from a group not offered, a batch, ending the session. */
+    private static void talk(Mcp m, int port) {
+        Res r = m.post(init(), host(port), null, null);
+        check(r.status() == 200 && r.session() != null && r.session().startsWith("mcp-"), r);
+        JsonValue res = r.json().get("result");
+        check(res.str("protocolVersion").equals("2025-06-18") && res.get("serverInfo").str("name").equals("pixel-studios") && res.get("capabilities").has("tools"), res);
+        m.session = r.session();
+        check(m.call(JsonValue.obj("jsonrpc", "2.0", "method", "notifications/initialized")).status() == 202, "a notification gets 202");
+        List<String> names = m.tools();
+        List<String> offered = Api.get(ROUTE).get("tools").list().stream().map(t -> t.str("name")).toList();
+        check(names.equals(offered), "tools/list is what the panel lists", names, offered);
+        check(names.contains("studio_overview") && names.contains("save_draft") && !names.contains("delete_video") && !names.contains("build_video")
+                && !names.contains("write_video_document") && !names.contains("load_tools"), names);
+        JsonValue def = m.rpc("tools/list", JsonValue.obj()).get("result").get("tools").find(t -> t.str("name").equals("studio_overview"));
+        check(def.get("inputSchema").str("type").equals("object") && def.get("annotations").get("readOnlyHint").isTrue(), def);
+        JsonValue over = m.tool("studio_overview", JsonValue.obj());
+        check(!over.truthy("isError") && over.get("content").get(0).str("text").length() > 20, over);
+        JsonValue doc = JsonValue.obj("title", "Made over MCP", "scenes", JsonValue.arr(JsonValue.obj("say", "A line for the first scene.")));
+        JsonValue saved = m.tool("save_draft", JsonValue.obj("document", doc));
+        check(!saved.truthy("isError") && saved.get("content").get(0).str("text").contains("dr-"), saved);
+        JsonValue del = m.rpc("tools/call", JsonValue.obj("name", "delete_video", "arguments", JsonValue.obj()));
+        check(del.get("error").num("code") == -32602 && del.get("error").str("message").contains("doesn't offer yet"), del);
+        JsonValue unknown = m.rpc("resources/list", JsonValue.obj());
+        check(unknown.get("error").num("code") == -32601, unknown);
+        Res batch = m.call(JsonValue.arr(JsonValue.obj("jsonrpc", "2.0", "id", 7, "method", "ping"), JsonValue.obj("jsonrpc", "2.0", "method", "notifications/cancelled")));
+        check(batch.status() == 200 && batch.json().size() == 1 && batch.json().get(0).num("id") == 7, batch);
+        Res ended = m.send("DELETE", null, host(port), null, m.session, null);
+        check(ended.status() == 204, ended);
+        check(m.call(JsonValue.obj("jsonrpc", "2.0", "id", 8, "method", "tools/list")).status() == 404, "an ended session is unknown");
+        m.session = m.post(init(), host(port), null, null).session();
+    }
+
+    /** On this computer only: another Host or Origin, the studio's own page, a GET, plain text, no session, bad JSON, an unknown version. */
+    private static void refusals(Mcp m, int port) {
+        check(m.post(init(), "evil.example:" + port, null, null).status() == 403, "another Host");
+        check(m.post(init(), host(port), "http://evil.example", null).status() == 403, "another Origin");
+        check(m.post(init(), host(port), TestEnvironment.B, null).status() == 403, "the studio's own page");
+        check(m.post(init(), host(port), "http://localhost:" + port, null).status() == 200, "its own origin");
+        check(m.send("GET", null, host(port), null, null, null).status() == 405, "GET");
+        check(m.send("POST", "{}", host(port), null, null, "text/plain").status() == 415, "plain text");
+        check(m.send("POST", JsonValue.obj("jsonrpc", "2.0", "id", 1, "method", "tools/list").toString(), host(port), null, null, null).status() == 400, "no session");
+        check(m.send("POST", JsonValue.obj("jsonrpc", "2.0", "id", 1, "method", "tools/list").toString(), host(port), null, "mcp-nope", null).status() == 404, "unknown session");
+        Res bad = m.send("POST", "{not json", host(port), null, m.session, null);
+        check(bad.status() == 400 && bad.json().get("error").num("code") == -32700, bad);
+        check(m.send("POST", init().toString(), host(port), null, null, null, "1999-01-01").status() == 400, "an unknown protocol version");
+    }
+
+    /** Ask me and Never tools aren't offered; a paused Auto-pilot pauses MCP calls; fewer groups, fewer tools. */
+    private static void permissions(Mcp m) {
+        try {
+            Api.ok("/api/autopilot/settings", Map.of("permissions", Map.of("tool:studio_overview", "never", "sounds", "ask")));
+            List<String> names = m.tools();
+            check(!names.contains("studio_overview") && names.stream().noneMatch(n -> n.startsWith("sound_")) && names.contains("search_studio"), names);
+            JsonValue no = m.rpc("tools/call", JsonValue.obj("name", "studio_overview", "arguments", JsonValue.obj()));
+            check(no.get("error").num("code") == -32602 && no.get("error").str("message").contains("Never"), no);
+        } finally {
+            Api.ok("/api/autopilot/settings", Map.of("permissions", Map.of("tool:studio_overview", "", "sounds", "allowed")));
+        }
+        check(m.tools().contains("studio_overview"), "back once allowed");
+        try {
+            Api.ok("/api/autopilot/settings", Map.of("paused", true));
+            JsonValue p = m.tool("studio_overview", JsonValue.obj());
+            check(p.truthy("isError") && p.get("content").get(0).str("text").contains("paused"), p);
+        } finally {
+            Api.ok("/api/autopilot/settings", Map.of("paused", false));
+        }
+        try {
+            Api.ok(ROUTE, Map.of("groups", List.of("reading")));
+            List<String> names = m.tools();
+            check(names.contains("studio_overview") && !names.contains("save_draft") && !names.contains("start_video"), names);
+        } finally {
+            Api.ok(ROUTE, Map.of("groups", Api.get(ROUTE).get("groups").filter(g -> g.get("over_mcp").isTrue()).stream().map(g -> g.str("id")).toList()));
+        }
+    }
+
+    /** The stdio bridge, as Claude Desktop runs it: initialize and tools/list on its stdin, answers on its stdout. */
+    private static void bridge(int port) {
+        String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
+        ProcessBuilder pb = new ProcessBuilder(java, "-cp", System.getProperty("java.class.path"), "pixelstudios.addons.autopilot.mcp.bridge.McpStdioBridge", "--port", String.valueOf(port));
+        pb.redirectError(ProcessBuilder.Redirect.DISCARD);
+        Process p = null;
+        try {
+            p = pb.start();
+            Writer in = new OutputStreamWriter(p.getOutputStream(), StandardCharsets.UTF_8);
+            BufferedReader out = new BufferedReader(new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8));
+            in.write(init() + "\n" + JsonValue.obj("jsonrpc", "2.0", "method", "notifications/initialized") + "\n"
+                    + JsonValue.obj("jsonrpc", "2.0", "id", 2, "method", "tools/list") + "\n");
+            in.flush();
+            JsonValue a = JsonValue.parse(out.readLine()), b = JsonValue.parse(out.readLine());
+            check(a.get("result").get("serverInfo").str("name").equals("pixel-studios"), a);
+            check(b.num("id") == 2 && b.get("result").get("tools").size() > 20, b.toString().length());
+            in.close();
+            check(p.waitFor(10, TimeUnit.SECONDS), "the bridge ends with its stdin");
+        } catch (Exception e) {
+            throw new AssertionError("the stdio bridge: " + e, e);
+        } finally {
+            if (p != null) p.destroyForcibly();
+        }
+    }
+
+    /** The panel's short log: each call, its tool and whether it worked, never its arguments. */
+    private static void calls() {
+        JsonValue calls = Api.get(ROUTE).get("calls");
+        check(calls.any(c -> c.str("tool").equals("studio_overview") && c.truthy("ok")) && calls.any(c -> c.str("tool").equals("save_draft")), calls);
+        check(calls.list().stream().noneMatch(c -> c.has("arguments") || c.toString().contains("A line for the first scene")), "no arguments kept");
+        Api.ok(ROUTE + "/log/clear");
+        check(Api.get(ROUTE).get("calls").isEmpty(), "cleared");
+    }
+
+    private static String host(int port) { return "127.0.0.1:" + port; }
+
+    private static JsonValue init() {
+        return JsonValue.obj("jsonrpc", "2.0", "id", 1, "method", "initialize", "params",
+                JsonValue.obj("protocolVersion", "2025-06-18", "capabilities", JsonValue.obj(), "clientInfo", JsonValue.obj("name", "test client", "version", "1")));
+    }
+
+    private record Res(int status, String text, String session) {
+        JsonValue json() { return JsonValue.parse(text); }
+    }
+
+    /** A tiny MCP client over Streamable HTTP (JSON answers only, as this server gives). */
+    private static final class Mcp {
+        final int port;
+        String session;
+        int next = 100;
+
+        Mcp(int port) { this.port = port; }
+
+        Res post(JsonValue body, String host, String origin, String session) { return send("POST", body.toString(), host, origin, session, null); }
+
+        Res call(JsonValue body) { return post(body, host(port), null, session); }
+
+        JsonValue rpc(String method, JsonValue params) {
+            Res r = call(JsonValue.obj("jsonrpc", "2.0", "id", next++, "method", method, "params", params));
+            check(r.status() == 200, method, r);
+            return r.json();
+        }
+
+        List<String> tools() { return rpc("tools/list", JsonValue.obj()).get("result").get("tools").list().stream().map(t -> t.str("name")).toList(); }
+
+        JsonValue tool(String name, JsonValue args) {
+            JsonValue r = rpc("tools/call", JsonValue.obj("name", name, "arguments", args));
+            check(r.has("result"), name, r);
+            return r.get("result");
+        }
+
+        Res send(String method, String body, String host, String origin, String session, String type) { return send(method, body, host, origin, session, type, null); }
+
+        /** One request; status 0 when nothing answers. */
+        Res send(String method, String body, String host, String origin, String session, String type, String version) {
+            HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/mcp")).timeout(Duration.ofSeconds(60))
+                    .header("Host", host).header("Accept", "application/json, text/event-stream")
+                    .method(method, body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body));
+            if (body != null) b.header("Content-Type", type != null ? type : "application/json");
+            if (origin != null) b.header("Origin", origin);
+            if (session != null) b.header("Mcp-Session-Id", session);
+            if (version != null) b.header("MCP-Protocol-Version", version);
+            try {
+                HttpResponse<String> r = HTTP.send(b.build(), HttpResponse.BodyHandlers.ofString());
+                return new Res(r.statusCode(), r.body(), r.headers().firstValue("Mcp-Session-Id").orElse(null));
+            } catch (java.net.ConnectException e) {
+                return new Res(0, "", null);
+            } catch (Exception e) {
+                if (e instanceof InterruptedException) Thread.currentThread().interrupt();
+                return new Res(0, String.valueOf(e), null);
+            }
+        }
+    }
+}

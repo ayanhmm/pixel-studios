@@ -20,7 +20,8 @@ final class AutopilotMissingGroupTests {
     private AutopilotMissingGroupTests() {}
 
     /**
-     * (2026-12-09) Auto-pilot's tool groups are folders (user-accessible-functionalities/…). With one removed (deleting),
+     * (2026-12-09) Auto-pilot's tool groups are folders (user-accessible-functionalities/…). With one removed (deleting; and, since
+     * 2026-12-24, the MCP server folder too),
      * the studio still starts with no add-on problem, that group shows not installed, none of its tools are offered, and a
      * chat that asks for it is told plainly it isn't installed (and a call to one of its tools that there's no such tool).
      */
@@ -31,7 +32,7 @@ final class AutopilotMissingGroupTests {
         Path addons = base.resolve("addons"), app = base.resolve("app"), data = base.resolve("data");
         Support.copyTree(TestEnvironment.ROOT.resolve("user-additional-features").resolve("agent autopilot"), addons.resolve("agent autopilot"), p -> {
             String n = p.getFileName().toString();
-            return n.equals("user-data") || (n.equals("deleting") && p.getParent().toString().endsWith("user-accessible-functionalities"));
+            return n.equals("user-data") || ((n.equals("deleting") || n.equals("mcp server")) && p.getParent().toString().endsWith("user-accessible-functionalities"));
         });
         check(!Files.exists(addons.resolve("agent autopilot/user-accessible-functionalities/deleting")));
         Support.mkdirs(data);
@@ -75,6 +76,8 @@ final class AutopilotMissingGroupTests {
         List<JsonValue> mine = s.has("addons") ? s.get("addons").filter(a -> a.has("folder") && a.str("folder").startsWith("agent autopilot")) : List.of();
         check(!mine.isEmpty() && mine.stream().noneMatch(a -> a.truthy("problem")), mine);
         check(mine.stream().noneMatch(a -> a.str("folder").contains("deleting")), mine);
+        // (2026-12-24) the MCP server folder is gone too: Auto-pilot starts without it, and its routes aren't there (the panel says it isn't installed)
+        check(mine.stream().noneMatch(a -> a.str("folder").contains("mcp server")) && studio.call("GET", "/api/autopilot-mcp", null).status() == 404, "no MCP server");
         JsonValue ap = get(studio, "/api/autopilot", null);
         Map<String, JsonValue> groups = Support.by(ap.get("groups"), "id");
         check(groups.get("deleting").get("installed").isFalse() && groups.get("reading").get("installed").isTrue(), groups.get("deleting"));

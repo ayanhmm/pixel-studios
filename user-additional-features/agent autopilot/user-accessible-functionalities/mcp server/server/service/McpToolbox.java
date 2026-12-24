@@ -1,0 +1,129 @@
+package pixelstudios.addons.autopilot.mcp.service;
+
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.addons.autopilot.api.ToolGroup;
+import pixelstudios.addons.autopilot.dao.AutopilotData;
+import pixelstudios.addons.autopilot.mcp.dao.McpData;
+import pixelstudios.addons.autopilot.tools.AutopilotToolOffering;
+import pixelstudios.addons.autopilot.tools.AutopilotTools;
+import pixelstudios.addons.autopilot.tools.AutopilotTools.Tool;
+import pixelstudios.util.Json;
+import pixelstudios.util.Keys;
+import pixelstudios.util.Util;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Which of Auto-pilot's tools an AI assistant is offered over MCP, and running one (2026-12-24, the owner: "a thin
+ * adapter offering Auto-pilot's existing studio tools over MCP"). A tool is offered when its group is one the owner
+ * picked for the MCP server, its folder is installed, and Settings → Permissions has it at Allowed: MCP has no card to
+ * ask on, so Ask me and Never both keep it back. The first version covers reading and editing; building, deleting,
+ * drawing and the rest stay with Auto-pilot's own chats for now, and publishing never comes.
+ */
+public final class McpToolbox {
+    private McpToolbox() {}
+
+    /** The groups the MCP server can offer in this first version (2026-12-24, the owner: read and edit first). */
+    public static final List<String> GROUPS = List.copyOf(both());
+    private static List<String> both() { List<String> g = new ArrayList<>(McpData.READ_GROUPS); g.addAll(McpData.EDIT_GROUPS); return g; }
+
+    /** Tools of those groups that need an Auto-pilot chat (its models, its open page, its turns), with why. */
+    static final Map<String, String> HELD_BACK = Map.of(
+            "load_tools", "every tool the owner allows is offered from the start",
+            "finish_step", "only a workflow's step hands over output",
+            "wait_for_page_jobs", "it waits on work for an open Auto-pilot page",
+            "ask_guides", "it asks one of Auto-pilot's models; read the guide with read_guide instead",
+            "write_video_document", "it has Auto-pilot's writing model write the document; write it yourself and keep it with save_draft",
+            "undo_turn", "it undoes one of an Auto-pilot chat's turns");
+
+    private static final String DOCUMENT = "document";
+
+    /** Groups whose tools change nothing. */
+    static final Set<String> READ_ONLY = Set.of("reading", "guides");
+
+    /** MCP's own tool: a document the assistant wrote, kept as a draft of its session (the writing model does this in a chat). */
+    static final Tool SAVE_DRAFT = new Tool("save_draft", "drafting",
+            "Keep a video document you wrote (the JSON format read_guide video-json.md describes) as a draft of this session, and get its draft id for "
+            + "check_video_document, create_video and update_video. Nothing is made yet. Give draft_id to replace a draft of this session.",
+            AutopilotTools.schema("document", "object", "The whole video document (title, script, setup, scenes…)", true, "draft_id", "string", "A draft of this session to replace", false));
+
+    /** The tools offered now, in Auto-pilot's own order (save_draft after the drafting group's). */
+    public static List<Tool> offered() {
+        Map<String, Object> ap = AutopilotData.settings();
+        Set<String> chosen = new LinkedHashSet<>(McpData.groups(McpData.settings()));
+        List<Tool> out = new ArrayList<>();
+        for (Tool t : AutopilotToolOffering.tools()) {
+            if (HELD_BACK.containsKey(t.name()) || !GROUPS.contains(t.group()) || !chosen.contains(t.group())) continue;
+            if (AutopilotToolOffering.mode(ap, t).equals("allowed")) out.add(t);
+        }
+        if (chosen.contains("drafting") && AutopilotToolOffering.installed().contains("drafting") && AutopilotToolOffering.mode(ap, SAVE_DRAFT).equals("allowed")) {
+            int at = 0;
+            for (int i = 0; i < out.size(); i++) if (out.get(i).group().equals("drafting")) at = i + 1;
+            out.add(at, SAVE_DRAFT);
+        }
+        return out;
+    }
+
+    /** Why a tool isn't offered (the assistant asked for one it wasn't given), for its error. */
+    static String whyNot(String name) {
+        if (HELD_BACK.containsKey(name)) return name + " isn't offered over MCP: " + HELD_BACK.get(name) + ".";
+        Tool t = name.equals(SAVE_DRAFT.name()) ? SAVE_DRAFT : AutopilotToolOffering.tool(name);
+        if (t == null) return "There is no tool " + name + " in this studio.";
+        if (!GROUPS.contains(t.group())) return name + " is in a group the MCP server doesn't offer yet (" + t.group() + "): ask the owner to use Auto-pilot for it.";
+        if (!McpData.groups(McpData.settings()).contains(t.group())) return name + "'s group (" + t.group() + ") is switched off for MCP in Site Settings → Auto-pilot → MCP server.";
+        String m = AutopilotToolOffering.mode(AutopilotData.settings(), t);
+        return name + " is set to " + (m.equals("ask") ? "Ask me" : "Never") + " in Site Settings → Auto-pilot → Permissions; over MCP only Allowed tools are offered.";
+    }
+
+    /** A tool as MCP's tools/list gives it. */
+    static Map<String, Object> definition(Tool t) {
+        boolean ro = READ_ONLY.contains(t.group());
+        return Util.obj(Keys.NAME, t.name(), "description", t.description(), "inputSchema", t.schema(),
+                "annotations", Util.obj("readOnlyHint", ro, "destructiveHint", false, "openWorldHint", false));
+    }
+
+    public static List<Map<String, Object>> definitions() { return offered().stream().map(McpToolbox::definition).toList(); }
+
+    /** One call, as tools/call asks it. One call at a time per session. */
+    static AutopilotTools.Out call(McpSessionContext s, String name, Map<String, Object> args) {
+        if (Util.truthy(AutopilotData.settings(), AutopilotKeys.PAUSED))
+            return AutopilotTools.Out.err("Auto-pilot is paused in this studio (Site Settings → Auto-pilot → General), so its tools wait too. Ask the owner to turn it back on.");
+        synchronized (s) {
+            if (name.equals(SAVE_DRAFT.name())) return saveDraft(s, args);
+            AutopilotTools.Out o = AutopilotTools.run(s, name, args);
+            if (o.pageJob() != null) return AutopilotTools.Out.err(Util.cut(o.text(), 2000) + "\n\nThat part is done by an open Auto-pilot page, which MCP can't reach: ask the owner to do it in the studio.");
+            s.record(o.made(), Util.str(args, AutopilotKeys.DRAFT_ID));
+            return o;
+        }
+    }
+
+    private static AutopilotTools.Out saveDraft(McpSessionContext s, Map<String, Object> a) {
+        Object d = a.get(DOCUMENT);
+        if (d instanceof String text) try { d = Json.parse(text); } catch (RuntimeException e) { return AutopilotTools.Out.err("document isn't readable JSON: " + e.getMessage()); }
+        if (!(d instanceof Map<?, ?>) || Util.map(d).isEmpty()) return AutopilotTools.Out.err("Give document: the whole video document as a JSON object (read_guide video-json.md).");
+        Map<String, Object> doc = new LinkedHashMap<>(Util.map(d));
+        String id = s.keepDraft(doc, Util.str(a, AutopilotKeys.DRAFT_ID).strip());
+        int scenes = Math.max(Util.list(doc.get(Keys.SCENES)).size(), Util.list(doc.get(Keys.CLIPS)).size());
+        return AutopilotTools.Out.ok("Draft " + id + ": “" + Util.str(doc, Keys.TITLE) + "”, " + scenes + " scenes. Nothing is made yet: check it with check_video_document (draft_id " + id
+                + " and the project_id or video_id), then create_video or update_video.");
+    }
+
+    /** For the settings panel: every Auto-pilot group, whether MCP can offer it, is offering it, and how many of its tools. */
+    public static List<Map<String, Object>> groupStates() {
+        Map<String, Object> ap = AutopilotData.settings();
+        Set<String> have = AutopilotToolOffering.installed(), chosen = new LinkedHashSet<>(McpData.groups(McpData.settings()));
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        for (Tool t : offered()) counts.merge(t.group(), 1, Integer::sum);
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (ToolGroup g : ToolGroup.ALL) {
+            String perm = Util.str(Util.map(ap.get(AutopilotKeys.PERMISSIONS)), g.id());
+            out.add(Util.obj(Keys.ID, g.id(), Keys.NAME, g.name(), "what", g.what(), "over_mcp", GROUPS.contains(g.id()), "installed", have.contains(g.id()),
+                    "chosen", chosen.contains(g.id()), "permission", perm.isBlank() ? g.mode() : perm, "tools", (long) counts.getOrDefault(g.id(), 0)));
+        }
+        return out;
+    }
+}

@@ -16,11 +16,11 @@ export default async function (check) {
     // (2026-12-18) the shared settings are sub-sections of Site Settings → Auto-pilot (no pop-up or button of the page's own)
     const noBtn = !document.querySelector("#ap-settings");
     siteSettings({ group: "autopilot" }); await wait(200);
-    const sets = $("#modal").open ? Math.max(0, document.querySelectorAll("#modal-body .ss-subcat").length - 1) : 0;   // its sub-sections (Chat box, then General, Jobs, Permissions, Rules & prompts, Caps, Workflows)
+    const sets = $("#modal").open ? Math.max(0, document.querySelectorAll("#modal-body .ss-subcat").length - 1) : 0;   // its sub-sections (Chat box, then General, Jobs, Permissions, MCP server (2026-12-24), Rules & prompts, Caps, Workflows)
     if ($("#modal").open) $("#modal").close();
     const got = { nav: !!nav?.querySelector("svg.line-ic"), page: !!document.querySelector(".ap-page"), input: !!document.querySelector("#ap-input"), tabs, sets, noBtn, chatsTab, noLeft, newChat: !!document.querySelector("#ap-new-chat") };
     go("home"); await wait(200);
-    return got.nav && got.page && got.input && tabs === 3 && sets === 6 && noBtn && chatsTab && noLeft && got.newChat || JSON.stringify(got);
+    return got.nav && got.page && got.input && tabs === 3 && sets === 7 && noBtn && chatsTab && noLeft && got.newChat || JSON.stringify(got);
   });
   await check("Auto-pilot has Agent Chat and Workflows sections; the Workflows cards page, the starter's diagram, and copy and paste of nodes (2026-12-19)", async () => {
     if (!apOn()) return true;

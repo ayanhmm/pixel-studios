@@ -13,5 +13,6 @@ public final class AutopilotGroups {
         groups.put("autopilot", AutopilotTests::autopilot);
         groups.put("autopilot_review", AutopilotReviewTests::autopilotReview);
         groups.put("autopilot_workflows", AutopilotWorkflowTests::autopilotWorkflows);
+        groups.put("autopilot_mcp", AutopilotMcpTests::autopilotMcp);
     }
 }

@@ -680,3 +680,8 @@ From a supervised Auto-pilot run (item 2 of the request): `GET /api/reels/<id>/w
 - Choices: new ids are 16 hex digits for new items only; checks of an id's shape take the old lengths too. Feature flags read a shipped JSON with a user override and turn an add-on off as if its folder were gone, but its entry points stay and show the contact-admin box with a line saying the owner turned it off. Raising an issue never sends anywhere until `issues.json` holds a real form address.
 - Found while testing: the new 16-hex guide ids were refused by the writer's guide list, workflow node guides and Auto-pilot's settings, and a workflow output of type id refused 16-hex ids; all now take both lengths.
 
+
+## 2026-12-24: Auto-pilot MCP server (cloud session; branch feat/autopilot-mcp-server)
+- The owner asked for an MCP server inside Auto-pilot's folder: a thin adapter over Auto-pilot's tools, read and edit groups first, Java, off by default, on his own computer only, respecting Permissions, its own data in a user-data folder.
+- Choices: sessions map to an in-memory working space like a chat (not an Auto-pilot chat); the client is the model, so `write_video_document` and `ask_guides` are held back and `save_draft` stands in; only Allowed tools (no ask card over MCP); its own port so the studio's page can't reach it. Claude Desktop speaks only stdio, so a small bridge program comes with it.
+- Found testing: none of the existing tools needed changes; jsdom ran add-on scripts before the page's own when the state came back early, so the page check waits for the page to load first.

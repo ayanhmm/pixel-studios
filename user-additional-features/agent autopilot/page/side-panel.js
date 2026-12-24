@@ -11,10 +11,16 @@
   // (2026-12-18, owner) The settings every chat shares are no longer a pop-up of their own: they are the sub-sections of Site Settings → Auto-pilot
   // (Jobs, Permissions, Rules & prompts, Caps; the chat box switch is core's). Each change is saved as it's made.
   const SET_PANEL = { general: [sideGeneral, wireGeneral], jobs: [sideJobs, wireJobs], perm: [sidePerm, wirePerm], rules: [sideRules, wireRules], limits: [sideLimits, wireLimits] };
+  // (2026-12-24, owner) MCP server, beside Permissions: drawn by its own folder inside this add-on (user-accessible-functionalities/
+  // mcp server, ADDONS["autopilot-mcp-server"].settingsPanel). Without that folder the section stays and says it isn't installed.
+  const MCP_MISSING = { load: () => Promise.resolve(), wire: () => {},
+    render: () => missingAddOnHtml("Auto-pilot: MCP server") + `<div class="muted" style="font-size:12px">It would let AI assistants on this computer (Claude Code, Claude Desktop) use the studio with Auto-pilot's tools.</div>` };
+  const mcpPanel = () => ADDONS["autopilot-mcp-server"]?.settingsPanel || MCP_MISSING;
   if (typeof SITE_SETTINGS !== "undefined") SETS.forEach(([k, label]) => {
     if (SITE_SETTINGS.some((x) => x.id === "ap-" + k)) return;
     SITE_SETTINGS.push({ id: "ap-" + k, group: "autopilot", sub: label, when: () => agentsOn(),
-      panel: { load: () => (AP.st?.settings ? Promise.resolve() : loadState(false)), render: () => (AP.st?.settings ? SET_PANEL[k][0]() : `<div class="muted">Not loaded yet.</div>`), wire: (box) => { if (AP.st?.settings) { SET_PANEL[k][1](box); a11y(box); } } } });
+      panel: k === "mcp" ? { load: () => mcpPanel().load(), render: () => mcpPanel().render(), wire: (box) => { mcpPanel().wire(box); a11y(box); } }
+        : { load: () => (AP.st?.settings ? Promise.resolve() : loadState(false)), render: () => (AP.st?.settings ? SET_PANEL[k][0]() : `<div class="muted">Not loaded yet.</div>`), wire: (box) => { if (AP.st?.settings) { SET_PANEL[k][1](box); a11y(box); } } } });
   });
   function apOpenSettings(tab = "jobs") { siteSettings({ group: "autopilot", sub: (SETS.find(([k]) => k === tab) || SETS[0])[1] }); }
   const redrawPanels = () => { drawSide(); if (typeof ssPanelsRedraw === "function") ssPanelsRedraw(); };

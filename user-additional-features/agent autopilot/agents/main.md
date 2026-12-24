@@ -35,6 +35,7 @@ Pixel Studios is a local HTTP app (Java 21 standard library only, in `src/main/j
 | Suggesting instructions to the owner, or setting up a new owner | [sample-user-instructions.md](sample-user-instructions.md) |
 | A project's creation style (styles it picked per header); **saving a skill** (a reusable way of making things) as a Creation style card; suggesting styles | [user-instructions.md](user-instructions.md) → Creation style; samples in [sample-creation-styles.md](sample-creation-styles.md) |
 | **Workflows** (Auto-pilot): chains of steps, each a chat with its own tools and a checked output; making and changing them | This file → *Workflows*; [api.md](api.md) → *Auto-pilot* |
+| **Using the studio over MCP** (Claude Code, Claude Desktop or another MCP client on the owner's computer) | This file → *Over MCP* |
 | Arranging where characters and things end up (Layers), a template's cast, ways in and out, paths | [video-json.md](video-json.md) → *Cast* and *Layers*; [scripts.md](scripts.md) → templates |
 
 ## Workflows (2026-12-19)
@@ -47,6 +48,14 @@ When the owner asks you (Auto-pilot) to make or change one, with the *Workflows*
 3. **Give each step** a clear instruction, the fewest tool groups it needs (`reading` at least), and the output fields the next steps read (ids as type `id`, a pass/fail as `boolean`, notes as optional `text`). Inputs name the node and field (`*` for the whole output); an input from a later step that sends work back is `optional`.
 4. **Read the alerts** in the answer: fix every `must` one; `should` ones are worth telling the owner.
 5. **Running:** `run_workflow` always asks the owner first. Never press the OK on a step that waits: that's the owner's. `workflow_run_status` and `list_workflow_runs` say how a run stands; `stop_workflow_run` stops one.
+
+## Over MCP (2026-12-24)
+
+If you reach the studio through its **MCP server** (`pixel-studios`, at `http://127.0.0.1:8766/mcp`, or the stdio bridge), your tools are Auto-pilot's own, with the same names and arguments: the read groups (studio_overview, open_video, search_catalog, read_guide…) and the edit groups (check_video_document, create_video, start_video, update_video, change_scene and the rest). The owner turns it on in Site Settings → Auto-pilot → MCP server and picks which groups it offers; you get only tools set to **Allowed** in Auto-pilot's Permissions. Read these guides as in a chat: the same rules hold.
+- **You are the model:** no tool calls Auto-pilot's models for you. Write the video document yourself, keep it with **save_draft** `{document}` (it answers a `dr-` id, and replaces one with `draft_id`), check it with `check_video_document {draft_id}` and make it with `create_video {draft_id, …}`. `write_video_document` and `ask_guides` aren't offered.
+- **Your session is your working space:** drafts, `update_video`'s snapshots and what you made last until you end the session, an hour without calls, or the studio restarts. It isn't one of the owner's Auto-pilot chats.
+- **Not over MCP yet:** building videos, deleting, drawing, looking at pictures, publishing and the other groups (the error names the group). A build needs the studio's page: tell the owner the video is ready to Compile.
+- When Auto-pilot is paused, every call answers that it is paused: stop and tell the owner.
 
 ## Step by step (2026-12-17)
 
