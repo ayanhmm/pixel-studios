@@ -1,5 +1,8 @@
 {
-  "about": "Feature flags (Site Settings → Feature flags). An add-on marked false is off for good for the person using this studio: its switch there can't be turned on, and it behaves as if its folder were missing. An add-on not named here is allowed. Replace this whole file with user-data/configs/features/feature-flags.json to change it, then restart.",
+  "about": "Feature flags (Site Settings → Feature flags). An add-on marked false is off for good for the person using this studio: its switch there can't be turned on, and it behaves as if its folder were missing. An add-on not named here is allowed. Replace this whole file with user-data/configs/features/feature-flags.json to change it, then restart. \"features\" are parts of the studio itself (not add-ons): each is off unless it is marked true here; with it true, the person can still turn it off in Site Settings → Feature flags. developer-tools: Site Settings → Developer tools (Shift+click names what you click, Copy page state, Show errors on screen).",
+  "features": {
+    "developer-tools": false
+  },
   "addons": {
     "3d-characters": true,
     "3d-player": true,

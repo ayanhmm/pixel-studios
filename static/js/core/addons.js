@@ -163,6 +163,7 @@ async function doRefresh(force = false) {
     liveSitePop();
     renderAlerts();
     renderSaveState();
+    if (typeof devToolsApply === "function") devToolsApply();   // (2026-12-24) Developer tools follow the flag the studio sent (dev/dev-tools.js)
     if (!typing() || force) render(); else refresh.pending = true;   // don't wipe what the user is typing
   } catch (e) {   // a fault in the page or an add-on: say so plainly instead of blaming the studio
     console.error("Pixel Studios: drawing the page failed", e);

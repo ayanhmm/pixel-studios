@@ -97,6 +97,9 @@ document.addEventListener("click", (e) => {
   go(decodeURIComponent(x), rest.map(decodeURIComponent).join("/"));
 });
 
+// (2026-12-24) Developer tools → Copy page state sets this while it is on, to keep the last few requests (method, address, status);
+// null otherwise, so call() does nothing more than before
+let callWatch = null;
 async function call(method, path, body, extraHeaders = {}) {
   const opts = { method, headers: { ...extraHeaders } };
   if (body instanceof Blob) opts.body = body;
@@ -104,7 +107,7 @@ async function call(method, path, body, extraHeaders = {}) {
   let res, raw, data, declined = false;
   for (let asked = false; ; asked = true) {
     try { res = await fetch("/api/" + path, opts); }
-    catch (e) { S.offline = true; renderAlerts(); showError("Pixel Studios didn't answer, so that wasn't done. Is it still running?", { method, path, status: "no answer", answer: String(e?.message || e) }); throw new Error("offline"); }
+    catch (e) { callWatch?.(method, path, "no answer"); S.offline = true; renderAlerts(); showError("Pixel Studios didn't answer, so that wasn't done. Is it still running?", { method, path, status: "no answer", answer: String(e?.message || e) }); throw new Error("offline"); }
     raw = await res.text().catch(() => ""); data = (() => { try { return JSON.parse(raw); } catch { return {}; } })();
     // (2026-12-24, owner) a request over the studio's usual size is asked about, not refused: a pop-up, and on a yes it is sent again
     if (res.status === 413 && data.ask === "big" && !asked) {
@@ -113,6 +116,7 @@ async function call(method, path, body, extraHeaders = {}) {
     }
     break;
   }
+  callWatch?.(method, path, res.status);
   if (declined) throw new Error(data.error);   // they said no: no error pop-up on top of that
   if (!res.ok) { showError(data.error || `Something went wrong (error ${res.status}).`, { method, path, status: res.status, answer: raw }); throw new Error(data.error); }
   await refresh(true);

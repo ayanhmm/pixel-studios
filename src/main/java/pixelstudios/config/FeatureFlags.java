@@ -29,19 +29,30 @@ import java.util.Set;
  * "addons" lists ({@link AddOnSwitches}), this is applied where the add-on folders are collected at start ({@link AddOnFolders}),
  * so an add-on that is off behaves exactly as if its folder were missing (its entry points show the contact-admin box). A switch
  * changed while the studio runs is saved at once and applies when the studio next starts.
+ * <p>
+ * Built-in features (2026-12-24, owner): parts of the studio's own code that the administrator decides on the same way, in the
+ * same file's {@code "features": {"<id>": true or false}} ({@link #BUILT_IN} lists them; today only Developer tools). Unlike an
+ * add-on, a built-in feature the file doesn't name is off (big features are opt-in), so a user-data copy of the file from
+ * before this section existed keeps it off. When the file says true, the person can still switch it off for themselves (the
+ * same "off" list, applied at the next start).
  */
 public final class FeatureFlags {
     /** Nothing marked and nothing switched off: every add-on on. */
     public static final FeatureFlags NONE = new FeatureFlags(Map.of(), Set.of());
     /** The shipped file's place under a configs folder. */
     public static final String FILE = "features/feature-flags.json";
+    /** (2026-12-24) The built-in features the file can turn on, id → name, each off unless the file says true. */
+    public static final Map<String, String> BUILT_IN = Map.of("developer-tools", "Developer tools");
 
     private final Map<String, Boolean> listed;
     private final Set<String> userOff;
+    private final Map<String, Boolean> features;
 
-    public FeatureFlags(Map<String, Boolean> listed, Set<String> userOff) {
+    public FeatureFlags(Map<String, Boolean> listed, Set<String> userOff) { this(listed, userOff, Map.of()); }
+    public FeatureFlags(Map<String, Boolean> listed, Set<String> userOff, Map<String, Boolean> features) {
         this.listed = Collections.unmodifiableMap(new LinkedHashMap<>(listed));
         this.userOff = Collections.unmodifiableSet(new LinkedHashSet<>(userOff));
+        this.features = Collections.unmodifiableMap(new LinkedHashMap<>(features));
     }
 
     /** What feature-flags.json says of this add-on: true, false, or null when it doesn't name it. */
@@ -50,6 +61,13 @@ public final class FeatureFlags {
     public Map<String, Boolean> listedAll() { return listed; }
     /** The add-ons the person switched off. */
     public Set<String> userOff() { return userOff; }
+    /** What the file's "features" section says, as it says it. */
+    public Map<String, Boolean> featuresAll() { return features; }
+
+    /** Whether the file keeps a built-in feature off for good: marked false, or not named (built-in features are opt-in). */
+    public boolean featureLocked(String id) { return !Boolean.TRUE.equals(features.get(id)); }
+    /** Whether a built-in feature is on: the file says true and the person didn't switch it off. */
+    public boolean featureOn(String id) { return !featureLocked(id) && !userOff.contains(id); }
 
     /** Whether the add-on with this chain of ids (outermost first, its own last) is on. */
     public boolean on(List<String> chain) {
@@ -66,17 +84,17 @@ public final class FeatureFlags {
     public FeatureFlags withUser(String id, boolean on) {
         Set<String> off = new LinkedHashSet<>(userOff);
         if (on) off.remove(id); else off.add(id);
-        return new FeatureFlags(listed, off);
+        return new FeatureFlags(listed, off, features);
     }
 
     /** The file's flags (the user-data copy over the shipped one) and the person's switches in this data folder. A file that
      *  isn't right stops the start with its name and field, like every config file. */
     static FeatureFlags read(ConfigFolder core, Path data) {
-        Map<String, Boolean> listed = new LinkedHashMap<>();
+        Map<String, Boolean> listed = new LinkedHashMap<>(), features = new LinkedHashMap<>();
         Path file = core.file(FILE);
         if (file != null) {
             ConfigObject o = ConfigObject.of(ConfigFolder.read(file), ConfigFolder.name(file));
-            o.only(List.of("addons", "about"));
+            o.only(List.of("addons", "features", "about"));
             ConfigObject a = o.object("addons");
             if (a != null) for (Map.Entry<String, Object> e : a.map().entrySet()) {
                 String bad = AddOnSwitches.error(e.getKey());
@@ -84,8 +102,14 @@ public final class FeatureFlags {
                 if (!(e.getValue() instanceof Boolean b)) throw a.bad(e.getKey(), "must be true or false");
                 listed.put(e.getKey(), b);
             }
+            ConfigObject f = o.object("features");   // (2026-12-24) optional: a file from before has none, so every built-in feature is off
+            if (f != null) for (Map.Entry<String, Object> e : f.map().entrySet()) {
+                if (!BUILT_IN.containsKey(e.getKey())) throw f.bad(e.getKey(), "isn't a built-in feature (known: " + String.join(", ", BUILT_IN.keySet()) + ")");
+                if (!(e.getValue() instanceof Boolean b)) throw f.bad(e.getKey(), "must be true or false");
+                features.put(e.getKey(), b);
+            }
         }
-        return new FeatureFlags(listed, data == null ? Set.of() : readUser(data));
+        return new FeatureFlags(listed, data == null ? Set.of() : readUser(data), features);
     }
 
     /** Where the person's switches are kept. */

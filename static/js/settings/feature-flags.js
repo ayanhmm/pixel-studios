@@ -4,15 +4,17 @@
 // the folders once, at start, so a switch takes effect the next time the studio starts. Switches that can't be turned on:
 // an add-on that isn't installed, one marked false in configs/features/feature-flags.json, and one turned off in
 // server.json's "addons". The person's own switches are kept in user-data/settings/feature-flags.json (web/FeatureFlagRoutes).
-const FF = { rows: null, restart: false, failed: "", open: new Set() };   // open: the add-ons whose features are showing (2026-12-24: each add-on folds)
+const FF = { rows: null, features: [], restart: false, failed: "", open: new Set() };   // open: the add-ons whose features are showing (2026-12-24: each add-on folds)
 const FF_HELP = "Feature flags turn add-ons, and the features inside them, on or off. Off works as if the add-on's folder weren't there: "
   + "its pages and buttons say to contact the administrator, and mention that you turned it off here. Turning off an add-on turns off "
   + "the features inside it too. The studio reads add-ons when it starts, so a change takes effect the next time it starts. "
   + "A switch that can't be moved is off for good here: the add-on isn't installed, or the administrator marked it false in the "
-  + "file configs/features/feature-flags.json (or turned it off in server.json). That file lists every add-on with true or false.";
+  + "file configs/features/feature-flags.json (or turned it off in server.json). That file lists every add-on with true or false. "
+  + "Under \"Built into the studio\" are parts of the studio itself that the administrator can allow, like Developer tools: "
+  + "they stay off unless that file's \"features\" list marks them true.";
 async function ffLoad() {
-  try { const got = await call("GET", "feature-flags"); FF.rows = got.addons || []; FF.restart = !!got.restart; FF.failed = ""; }
-  catch (e) { FF.rows = []; FF.failed = e.message || "Couldn't read the feature flags."; }
+  try { const got = await call("GET", "feature-flags"); FF.rows = got.addons || []; FF.features = got.features || []; FF.restart = !!got.restart; FF.failed = ""; }
+  catch (e) { FF.rows = []; FF.features = []; FF.failed = e.message || "Couldn't read the feature flags."; }
 }
 // why a switch can't move, in a few words (null when it can)
 const ffWhyLocked = (r) => (!r.present ? "Not installed here" : r.locked ? "Off for good: marked false by the administrator"
@@ -48,7 +50,10 @@ function ffPanelHtml() {
   const note = FF.restart ? `<div class="card ff-restart" style="margin:0 0 8px;font-size:13px">Your changes take effect the next time the studio starts.</div>` : "";
   const groups = [];   // each add-on with the features after it (rows come parent first)
   FF.rows.forEach((r) => { if (!r.depth || !groups.length) groups.push({ top: r, kids: [] }); else groups.at(-1).kids.push(r); });
-  return head + note + (groups.length ? groups.map(ffGroupHtml).join("") : `<div class="muted">No add-ons are installed.</div>`);
+  // (2026-12-24) built-in features (FeatureFlags.BUILT_IN) after the add-ons; a row has no "present", so it counts as installed
+  const built = FF.features.length ? `<div class="muted ff-built" style="font-size:12px;margin:12px 0 4px">Built into the studio</div>`
+    + FF.features.map((r) => ffRowHtml({ ...r, present: true })).join("") : "";
+  return head + note + (groups.length ? groups.map(ffGroupHtml).join("") : `<div class="muted">No add-ons are installed.</div>`) + built;
 }
 function ffWire(box) {
   box.addEventListener("toggle", (e) => { const d = e.target.closest?.("[data-ff-fold]"); if (d) d.open ? FF.open.add(d.dataset.ffFold) : FF.open.delete(d.dataset.ffFold); }, true);
