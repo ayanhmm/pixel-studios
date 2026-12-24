@@ -25,12 +25,15 @@ Linux runner rebuilds a PR's map when it is out of date and pushes it to the PR'
 whole suite and a full map rebuild; other PRs run only the groups their changed files need. `PS_TEST_CHROME` points the
 Chrome checks at another Chrome.
 
+On a real Windows machine (`.github/workflows/windows.yml`, 2026-12-24) GitHub starts the studio with `run.bat` and runs every group, in six parts side by side; `windows-models.yml` sets the local models up there when their files change.
+
 What is where:
 
 - `java/`: the API and unit tests, and what runs them (`java/testsupport/`).
 - `resources/`: expected results and files the tests feed in.
 - `frontend/selftest/`: the page's own checks. The studio serves them at `/selftest/` and the page runs them when opened with `?selftest=1` (group `page_checks`).
 - `test-map/`: which groups a change needs (generated).
+- `windows/`: the checks for a real Windows machine.
 - `run.sh`: builds the test code into a temporary folder and runs it.
 - `check-pages.sh`: `node --check` on every page file, the studio's and each add-on's.
 

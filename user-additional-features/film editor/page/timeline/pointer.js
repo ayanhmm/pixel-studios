@@ -21,7 +21,7 @@ function feLanePointer(e) {
   const x = feItem(itEl.dataset.id), track = feTrack(x.track);
   if (track.lock) { toast("That track is locked (🔒 on its left)"); return; }
   const h = e.target.dataset.h;
-  if (e.shiftKey || e.metaKey) { if (FE.sel.has(x.id)) FE.sel.delete(x.id); else FE.sel.add(x.id); feDraw(); return; }
+  if (e.shiftKey || e.metaKey || e.ctrlKey) { if (FE.sel.has(x.id)) FE.sel.delete(x.id); else FE.sel.add(x.id); feDraw(); return; }
   if (!FE.sel.has(x.id)) FE.sel = new Set([x.id]);
   e.preventDefault();
   const sc = $(".fe-scroll", FE.root), x0 = feX(e), y0 = e.clientY, before = JSON.stringify(FE.doc);
@@ -45,7 +45,7 @@ function feLanePointer(e) {
       FE.sel = new Set(ids);
     }
     moved = true;
-    const free = ev.metaKey;
+    const free = ev.metaKey || ev.ctrlKey;
     if (h === "l") {   // trim its start: it starts later (or earlier, as far as its source goes)
       const minD = Math.max(-s0.at, room.lo - s0.at, Number.isFinite(info.len) && !x.loop ? -s0.in / sp : -s0.at), maxD = s0.len - 0.05;
       let t = s0.at + Math.max(minD, Math.min(maxD, dx));
@@ -114,7 +114,7 @@ function feLanePointer(e) {
 function feMaxLenFrom(x, inAt) { const info = feSrcInfo(x.src); return x.loop || !Number.isFinite(info.len) || !info.len ? 1800 : Math.max(0.05, (info.len - inAt) / feSpeed(x)); }
 function feRulerPointer(e) {
   const sc = $(".fe-scroll", FE.root);
-  const go = (ev) => { let t = Math.max(0, feX(ev) / FE.zoom); if (FE.snap && !ev.metaKey) t = feSnapTo(t, new Set(), 6).t; feSeek(t); };
+  const go = (ev) => { let t = Math.max(0, feX(ev) / FE.zoom); if (FE.snap && !(ev.metaKey || ev.ctrlKey)) t = feSnapTo(t, new Set(), 6).t; feSeek(t); };
   fePause(); go(e);
   pointerDrag(sc, e, go, () => {});
 }

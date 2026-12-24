@@ -6,15 +6,18 @@ Exposes the Pixel Studios word-timing contract on 127.0.0.1 only:
   POST /timings  raw audio (any format ffmpeg reads); header X-Language: en | hi | hinglish | auto
                  -> {words: [{word, start, end}] (seconds), text, language}
 
-Uses only Python's standard library, ffmpeg (to make 16 kHz mono WAV) and the whisper-cli built in ./build/bin.
+Uses only Python's standard library, ffmpeg (to make 16 kHz mono WAV) and whisper-cli (./build/bin on a Mac, ./bin on Windows).
 Run:  python3 serve.py --port 9102
 """
-import argparse, json, shutil, subprocess, tempfile, threading
+import argparse, json, os, shutil, subprocess, tempfile, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-CLI = HERE / "build" / "bin" / "whisper-cli"
+# built here on a Mac (build/bin/whisper-cli); on Windows the ready-made one, unpacked into bin/ (or built, in build/bin/Release/)
+EXE = "whisper-cli.exe" if os.name == "nt" else "whisper-cli"
+PLACES = [HERE / "build" / "bin" / EXE, HERE / "bin" / EXE, HERE / "bin" / "Release" / EXE, HERE / "build" / "bin" / "Release" / EXE]
+CLI = next((p for p in PLACES if p.exists()), PLACES[0])
 MODEL = HERE / "models" / "ggml-base.bin"
 FFMPEG = shutil.which("ffmpeg") or "/opt/homebrew/bin/ffmpeg"
 LOCK = threading.Lock()
@@ -28,10 +31,10 @@ def timings(audio: bytes, language: str):
         subprocess.run([FFMPEG, "-y", "-v", "error", "-i", str(src), "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", str(wav)], check=True, capture_output=True)
         # one word per segment (-ml 1, split on words), JSON out
         r = subprocess.run([str(CLI), "-m", str(MODEL), "-l", lang, "-ml", "1", "-sow", "-oj", "-of", str(out), "-np", "-f", str(wav)],
-                           capture_output=True, text=True, timeout=600)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
         if r.returncode != 0:
             raise RuntimeError(f"whisper-cli failed: {r.stderr[-500:]}")
-        data = json.loads((Path(str(out) + ".json")).read_text())
+        data = json.loads((Path(str(out) + ".json")).read_text(encoding="utf-8", errors="replace"))
     words = []
     for seg in data.get("transcription", []):
         w = seg.get("text", "").strip()

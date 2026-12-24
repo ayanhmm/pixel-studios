@@ -1,5 +1,6 @@
 package pixelstudios.videos.service;
 
+import pixelstudios.util.Desktop;
 import pixelstudios.util.Keys;
 import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.store.dao.VideoDao;
@@ -92,8 +93,8 @@ public final class ClipServiceImpl implements ClipService {
         };
         if (which.equals("downloads")) Files.createDirectories(target);
         if (Files.exists(target)) {
-            if (Files.isRegularFile(target)) Util.run("open", "-R", target.toString());
-            else Util.run("open", target.toString());
+            if (Files.isRegularFile(target)) Desktop.show(target);
+            else Desktop.folder(target);
         }
         return Response.ok(Util.obj(Keys.OK, true));
     }

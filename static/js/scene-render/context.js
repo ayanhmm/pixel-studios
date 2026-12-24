@@ -5,6 +5,11 @@
 // narration, words?: [{word, start, end}]} (pictures as addresses; the studio puts them inside when it renders).
 // opts: {duration (s), preview (show the sound label)}. Returns {html, duration}.
 function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
+  if (!opts._ev && castHasMoments(settings)) {   // (2026-12-24) a member timed on a moment (timing.js): drawn until every moment stands still (one may follow another)
+    let ev = {};
+    for (let k = 0; k < 5; k++) { const now = sceneDoc(slots, settings, content, { ...opts, _ev: ev }).events; if (JSON.stringify(now) === JSON.stringify(ev)) break; ev = now; }
+    return sceneDoc(slots, settings, content, { ...opts, _ev: ev });
+  }
   // cast actions pinned to moments of members drawn later (or to other actions): drawn once to learn every moment, then again
   if (!opts._ev && ([...(settings.cast?.characters || []), ...(settings.cast?.things?.items || [])].some((o) => (o?.actions || []).length) || JSON.stringify(settings).includes('"variant:') || (content.voiceMore || []).some((x) => x.start && x.start !== "after"))) {   // (or something follows a variant change, 2026-12-03)
     const first = sceneDoc(slots, settings, content, { ...opts, _ev: {} });

@@ -116,6 +116,7 @@ final class Variants {
     private static void copyApp(Path app) {
         copyTree(TestEnvironment.ROOT.resolve("src"), app.resolve("src"));
         copy(TestEnvironment.ROOT.resolve("run.sh"), app.resolve("run.sh"));
+        copy(TestEnvironment.ROOT.resolve("run.bat"), app.resolve("run.bat"));
     }
 
     /** Build the studio in base/app, start it with base/addons on this data, look, stop it, drop the built app. */

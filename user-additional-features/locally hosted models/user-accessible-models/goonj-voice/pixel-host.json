@@ -3,6 +3,7 @@
   "role": "voice",
   "type": "service",
   "start": "./.venv/bin/python serve.py --port {port}",
+  "start_windows": ".venv\\Scripts\\python.exe serve.py --port {port}",
   "port": 9103,
   "health": "/health",
   "idle_minutes": 10,

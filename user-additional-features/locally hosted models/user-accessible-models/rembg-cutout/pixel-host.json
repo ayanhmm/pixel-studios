@@ -1,0 +1,14 @@
+{
+  "name": "rembg background removal",
+  "role": "cutout",
+  "type": "service",
+  "start": "./.venv/bin/python serve.py --port {port}",
+  "start_windows": ".venv\\Scripts\\python.exe serve.py --port {port}",
+  "port": 9107,
+  "health": "/health",
+  "idle_minutes": 10,
+  "start_timeout": 600,
+  "languages": [],
+  "voices": [],
+  "note": "Cuts the subject out of a picture (transparent PNG) on Windows, a Mac or Linux. rembg (MIT) with the IS-Net model (Apache 2.0, about 180 MB, downloaded once into this folder), on the processor. On a Mac the Apple Vision one is lighter."
+}

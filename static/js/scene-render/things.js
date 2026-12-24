@@ -69,7 +69,7 @@ function thingDrawn(u) { const f = fitOf(u); if (!f) return [1, 1]; const m = Ma
 // One thing drawn at (x, y) w wide, with its own place, size, layers, entrance, move, parts, backing and path.
 function sceneThingBox(ctx, u, i, w, x, y, behind) {
   const { settings, content, LY, A, anims, val, num, id, D } = ctx;
-  const it = settings.cast?.things?.items?.[i] || {};   // this thing's own place, size, move and entrance (the template's cast)
+  const timed = castTimed(ctx, settings.cast?.things?.items?.[i] || {}), it = timed.o;   // this thing's own place, size, move and entrance (the template's cast)
   if (Number.isFinite(it.x)) x = it.x;
   if (Number.isFinite(it.y)) y = it.y;
   if (Number.isFinite(it.size)) w = it.size;
@@ -80,7 +80,7 @@ function sceneThingBox(ctx, u, i, w, x, y, behind) {
   if (Number.isFinite(ly.y)) y = ly.y;
   if (Number.isFinite(ly.size)) w = ly.size;
   const [r0, r1] = ctx.turn(`things.${i}`, "50% 50%");
-  const tv = it.settings || {}, enter = tv.enter || val("things", "enter") || "pop", d = Number.isFinite(it.delay) ? it.delay : num("things", "delay", 0.9) + i * 0.3;
+  const tv = it.settings || {}, enter = tv.enter || val("things", "enter") || "pop", d = timed.enterAt != null ? timed.enterAt : Number.isFinite(it.delay) ? it.delay : num("things", "delay", 0.9) + i * 0.3;
   ctx.phaseEvents(`things.${i}`, it, d, 0.6);   // its moments (for SFX)
   const a = enter === "fade" ? A(`th${i}`, "from{opacity:0}to{opacity:1}", 0.7, d)
     : enter === "slide" ? A(`th${i}`, "from{opacity:0;transform:translateY(35%)}to{opacity:1;transform:none}", 0.7, d, { easing: "cubic-bezier(.2,.8,.3,1)" })
@@ -88,7 +88,7 @@ function sceneThingBox(ctx, u, i, w, x, y, behind) {
   const ft = fitOf(u), at = thingFitPlace(ft);
   const f = sceneThingMove(ctx, i, d, it.move, tv), mv = at + thingMoveOrigin(it.move || (val("things", "move") === "auto" ? ["sway", "float", "breathe"][i % 3] : val("things", "move")), ft);
   const rig = typeof u === "object" && u?.svg ? rigSvg(u.svg, `${id}t${i}`, "xMidYMid meet") : null, url = typeof u === "object" ? u?.url : u;
-  if (rig) { const mv0 = movesOf(u), ph = phaseMoves(it, d, 0.7, D, ctx, `things.${i}`); sceneThingParts(ctx, rig, i, d, { ...mv0, _pic: u, custom: [...(mv0.custom || []), ...ph] }); hideParts(ctx, `.t${i}`, it.hide); }
+  if (rig) { const mv0 = movesOf(u), ph = phaseMoves(it, d, 0.7, D, ctx, `things.${i}`); sceneThingParts(ctx, rig, i, d, { ...mv0, _pic: u, custom: [...(mv0.custom || []), ...ph], _times: partTimes(ctx, it, `t${i}`) }); hideParts(ctx, `.t${i}`, it.hide); }
   const lt = rig ? "" : lottieOf(url);   // a saved LottieFiles animation: played by lottie-web (its still shows until it starts)
   const plays = tv.plays || val("things", "plays") || "loop";
   const tm = content.morphs?.things?.[i], tf = morphFilter(tm), fl = tf ? `filter:${tf} drop-shadow(0 .4cqh .8cqh rgba(0,0,0,.35));` : "";   // its own morph
@@ -150,5 +150,6 @@ function sceneThingParts(ctx, rig, i, d, mv = {}) {   // the named parts of a dr
   const idle = mv.moves?.idle?.on !== false && Object.entries(THING_PARTS).find(([part]) => rig.parts.includes(part));   // its first idle loop times its idle sounds
   if (idle) hear(mv.moves?.idle?.sfx, { start: t, cycle: idle[1][1] * k });
   ownMoves(mv, rig.parts, `t${i}`, t, said, P, A, tagsOfPic(mv._pic), hear);
+  (mv._times || []).forEach(([part, a]) => P(part, [a]));
   Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .t${i} ${partSel(part)}{${anims(list)}}`));
 }

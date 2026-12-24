@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot.mcp.web;
 
+import pixelstudios.util.Computer;
 import pixelstudios.addons.AddOns;
 import pixelstudios.addons.autopilot.dao.AutopilotData;
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
@@ -44,6 +45,6 @@ public final class McpSettingsRoutes {
         for (Tool t : McpToolbox.offered()) tools.add(Util.obj(Keys.NAME, t.name(), "group", t.group()));
         return Util.obj("settings", s, "status", McpHttp.status(), "groups", McpToolbox.groupStates(), "tools", tools,
                 "paused", Util.truthy(AutopilotData.settings(), AutopilotKeys.PAUSED), "sessions", (long) McpSessions.count(),
-                "calls", new ArrayList<>(McpData.calls(30)), "bridge", AddOns.folder(McpData.ID).resolve("stdio-bridge.sh").toAbsolutePath().toString());
+                "calls", new ArrayList<>(McpData.calls(30)), "bridge", AddOns.folder(McpData.ID).resolve(Computer.WINDOWS ? "stdio-bridge.bat" : "stdio-bridge.sh").toAbsolutePath().toString());
     }
 }

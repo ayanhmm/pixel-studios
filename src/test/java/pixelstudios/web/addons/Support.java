@@ -82,7 +82,7 @@ public final class Support {
     /** Where a program is on the PATH, or null. */
     public static String which(String name) {
         for (String dir : System.getenv().getOrDefault("PATH", "").split(File.pathSeparator)) {
-            Path p = Path.of(dir, name);
+            Path p = Path.of(dir.replace("\"", ""), TestEnvironment.WINDOWS ? name + ".exe" : name);
             if (Files.isRegularFile(p) && Files.isExecutable(p)) return p.toString();
         }
         return null;

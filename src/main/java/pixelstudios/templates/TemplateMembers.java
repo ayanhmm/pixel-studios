@@ -44,8 +44,8 @@ public final class TemplateMembers {
     public static int unpointAll(Map<String, Object> cast, Map<String, Object> ownCast, Object sfx, Map<String, Object> camera) {
         int n = 0;
         if (ownCast != null) {
-            if (ownCast.get(Keys.CHARACTERS) instanceof List) for (Map<String, Object> c : Util.maps(ownCast.get(Keys.CHARACTERS))) n += unpoint(cast, c.get(Keys.ACTIONS), "when");
-            for (Map<String, Object> t : Util.maps(Util.map(ownCast.get(Keys.THINGS)).get(Keys.ITEMS))) n += unpoint(cast, t.get(Keys.ACTIONS), "when");
+            if (ownCast.get(Keys.CHARACTERS) instanceof List) for (Map<String, Object> c : Util.maps(ownCast.get(Keys.CHARACTERS))) n += unpoint(cast, MemberMoments.timed(c), "when");
+            for (Map<String, Object> t : Util.maps(Util.map(ownCast.get(Keys.THINGS)).get(Keys.ITEMS))) n += unpoint(cast, MemberMoments.timed(t), "when");
         }
         n += unpoint(cast, sfx, "when");
         if (camera != null && pointsPast(cast, camera.get(Keys.WHEN))) { camera.put(Keys.WHEN, "start"); n++; }

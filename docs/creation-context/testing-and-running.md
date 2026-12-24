@@ -34,6 +34,13 @@ Notes further down that say `tests/…` are from before the move: it is `src/tes
 - **Cost:** free while the repository is public. A private repository on the free plan gets about 2,000 runner minutes a month (about 200 runs of ~10 minutes); with no card on the account the checks just stop until the next month. If that is tight, run on `opened` and before merge only. The map job's minutes count the same way.
 - Making the check required before a merge is a setting in `master`'s branch protection (the owner's).
 
+## On Windows (2026-12-24)
+
+- `windows.yml` (every push to master and every PR): starts the studio with `run.bat` from a folder with spaces and brackets in its name (`src/test/windows/start-check.ps1`), then runs all groups in six parts. A failed group shows as an annotation on the run's page.
+- `windows-models.yml` (when a model's files change, or by hand): sets up rembg, whisper, HyperFrames and Kokoro and asks each for one real result; for Anything V3 it checks only that `sd-cli` runs and has the options (the model needs its licence accepted by a person). goonj isn't checked there (1.2 GB).
+- To see the Windows words on a Mac: `PIXEL_STUDIOS_COMPUTER=windows` with a data folder and port of its own.
+- `src/main/windows/StudioBuilder.java` does what `run.sh` does: a change to one goes in both.
+
 ## Checking on a copy of his data (never his real studio)
 1. Copy: `rsync -a --exclude accounts --exclude models --exclude youtube-client.json [--exclude downloads --exclude versions] user-data/ <scratchpad>/ud-copy/` (include `downloads` when a build must really run).
 2. Build: `javac --release 21 -Xlint:all -Werror -encoding UTF-8 -d <scratchpad>/cls $(find src/main/java -name '*.java')` (never into `build/` while his studio runs from it).

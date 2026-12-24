@@ -10,6 +10,7 @@ What many test groups share.
 - `Check`: what must be true.
 - `TestContext`: what the groups share. `Group`: one test group.
 - `TestEnvironment`: ports and paths. `Fixtures`: files fed to the studio.
+- `FileModes`: whether only the owner may open a file, on a Mac, Linux or Windows.
 - `Media`: test videos and pictures. `Programs`: running other programs. `Text`: files and patterns.
 - `Steps`: steps several of the review-fix groups use.
 - `TempDirs`: temporary folders.

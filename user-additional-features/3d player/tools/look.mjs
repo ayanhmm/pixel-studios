@@ -4,13 +4,16 @@
 //   node look.mjs img-1234 "three-quarter,top,45:-30" a.png     your own angles: a name, or H:V in degrees
 // Views: front right left back top bottom three-quarter, or H:V (H -180 to 180 turns it; V 90 from above, -90 from below).
 // It prints the picture's path. Nothing in the studio is changed. Needs Google Chrome and Node 22 or newer.
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const CHROME = process.env.PIXEL_STUDIOS_CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";   // another Chrome (the tests on Linux, 2026-12-15)
+const WINDOWS = process.platform === "win32";
+const CHROME = process.env.PIXEL_STUDIOS_CHROME || (WINDOWS && [process.env.ProgramFiles, process.env["ProgramFiles(x86)"], process.env.LOCALAPPDATA].filter(Boolean)
+  .flatMap((root) => [join(root, "Google/Chrome/Application/chrome.exe"), join(root, "Microsoft/Edge/Application/msedge.exe")]).find((p) => existsSync(p)))
+  || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";   // another Chrome (the tests on Linux, 2026-12-15)
 const [model, views = "front,right,back,top", out] = process.argv.slice(2);
 const stop = (why) => { console.error(why); process.exit(1); };
 if (!model) stop('Use: node look.mjs <picture id or name> [views] [out.png]\nViews: front,right,left,back,top,bottom,three-quarter or H:V like 45:-30');
@@ -20,10 +23,11 @@ if (!(await fetch(base).then((r) => r.ok).catch(() => false))) stop("The studio 
 const file = resolve(out || join(dirname(fileURLToPath(import.meta.url)), "..", "user-data", "looks", model.replace(/[^A-Za-z0-9._-]/g, "-") + ".png"));
 
 const profile = mkdtempSync(join(tmpdir(), "ps-look-"));
-const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--enable-unsafe-swiftshader", "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"], detached: true });
+const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--enable-unsafe-swiftshader", "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"], detached: !WINDOWS });
 const done = async (code, say) => {
   // Chrome runs in its own process group so its helpers stop with it; otherwise they keep writing to the profile.
-  try { process.kill(-chrome.pid, "SIGTERM"); } catch { chrome.kill(); }
+  if (WINDOWS) spawnSync("taskkill", ["/pid", String(chrome.pid), "/T", "/F"]);
+  else try { process.kill(-chrome.pid, "SIGTERM"); } catch { chrome.kill(); }
   await new Promise((ok) => (chrome.exitCode !== null || chrome.signalCode ? ok() : chrome.once("exit", ok)));
   await new Promise((ok) => setTimeout(ok, 300));
   // Chrome's helper processes can still be writing into the profile for a moment after it exits (ENOTEMPTY,

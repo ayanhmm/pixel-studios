@@ -1,5 +1,6 @@
 package pixelstudios.app;
 
+import pixelstudios.util.Desktop;
 import java.util.List;
 import pixelstudios.addons.AddOns;
 import pixelstudios.config.Config;
@@ -47,6 +48,6 @@ public final class Main {
         WebServer.start();
         String url = Config.siteUrl();
         Log.info("Pixel Studios running at " + url + "   user data: " + Config.ud() + "   (Ctrl+C to stop)");
-        if (List.of(args).contains("--open")) Util.daemon(() -> { Util.sleep(0.8); Util.run("open", url); });
+        if (List.of(args).contains("--open")) Util.daemon(() -> { Util.sleep(0.8); Desktop.page(url); });
     }
 }

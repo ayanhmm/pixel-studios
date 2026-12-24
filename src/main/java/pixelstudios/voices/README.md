@@ -24,4 +24,4 @@ Makes the spoken voice of a scene on this Mac, or takes the owner's own recordin
 
 ## Tests
 
-No unit tests of its own. API tests: `src/test/java/pixelstudios/web/voices/`, and `src/test/java/pixelstudios/web/connections/` (`LocalVoiceTests`, `LocalHeardTests`, `LocalMixTests`).
+Unit tests: `src/test/java/pixelstudios/voices/`. API tests: `src/test/java/pixelstudios/web/voices/`, and `src/test/java/pixelstudios/web/connections/` (`LocalVoiceTests`, `LocalHeardTests`, `LocalMixTests`).

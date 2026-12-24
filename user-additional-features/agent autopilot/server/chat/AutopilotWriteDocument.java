@@ -6,6 +6,7 @@ import pixelstudios.addons.autopilot.llm.AutopilotLlm;
 import pixelstudios.addons.autopilot.tools.AutopilotContext;
 import pixelstudios.addons.autopilot.tools.AutopilotDocumentFixes;
 import pixelstudios.addons.autopilot.tools.AutopilotResources;
+import pixelstudios.addons.autopilot.tools.AutopilotStoryFaults;
 import pixelstudios.addons.autopilot.tools.AutopilotStudioSearch;
 import pixelstudios.addons.autopilot.tools.AutopilotTools;
 import static pixelstudios.addons.autopilot.chat.AutopilotChat.*;
@@ -197,19 +198,28 @@ final class AutopilotWriteDocument {
         Response r = pid.isBlank() && rid.isBlank() ? null : checkDoc(pid, rid, did, doc);
         String again = "";
         List<String> lossy = r != null && r.status() == 200 ? AutopilotDocumentFixes.lossy(Util.map(r.body())) : List.of();
-        if (!lossy.isEmpty()) {
+        // (2026-12-24, found in a real run: told "86 words, about 43 seconds", the chat model made the video anyway) a new draft
+        // that would make a weak video goes back too, in the same one rewrite; a change to an existing one is the owner's words
+        boolean fresh = start == null;
+        String asked = Util.str(a, AutopilotKeys.BRIEF);
+        List<String> weak = fresh ? AutopilotStoryFaults.in(doc, asked, tall) : List.of();
+        if (!lossy.isEmpty() || !weak.isEmpty()) {
             msgs.add(Util.obj(Keys.ROLE, "assistant", Keys.TEXT, Json.write(doc)));
-            msgs.add(Util.obj(Keys.ROLE, "user", Keys.TEXT, "The studio's check would leave these out of the video: " + String.join(" | ", lossy)
-                    + ". Write the whole document again with them fixed, keeping everything else. Reply with only the JSON document."));
-            AutopilotLlm.Answer fixAns = ctx.llm("writing", a2 -> jsonIn(a2.text()) == null ? "it didn't give a JSON document" : null, new AutopilotLlm.Ask(sys, msgs, List.of(), 16_000));
-            Map<String, Object> d3 = jsonIn(fixAns.text());
+            msgs.add(Util.obj(Keys.ROLE, "user", Keys.TEXT, (lossy.isEmpty() ? "" : "The studio's check would leave these out of the video: " + String.join(" | ", lossy) + ". ")
+                    + (weak.isEmpty() ? "" : "These make it a weaker video: " + String.join(" | ", weak) + ". ") + "Write the whole document again with them fixed, keeping everything else. Reply with only the JSON document."));
+            Map<String, Object> d3 = null;
+            try { d3 = jsonIn(ctx.llm("writing", a2 -> jsonIn(a2.text()) == null ? "it didn't give a JSON document" : null, new AutopilotLlm.Ask(sys, msgs, List.of(), 16_000)).text()); }
+            catch (IllegalStateException e) { if (!lossy.isEmpty()) throw e; }   // no model could rewrite it now: a draft that is only weak is kept, its faults told below
             if (d3 != null && !asks(d3)) {
                 String vf3 = AutopilotDocumentFixes.cleanCasts(d3) + AutopilotDocumentFixes.keepOnScreen(d3, tall) + AutopilotDocumentFixes.fixVoiceModels(d3) + AutopilotDocumentFixes.stillCharacters(d3) + AutopilotDocumentFixes.coverNote(d3);
                 Response r3 = checkDoc(pid, rid, did, d3);
                 List<String> lossy3 = r3.status() == 200 ? AutopilotDocumentFixes.lossy(Util.map(r3.body())) : lossy;
-                if (lossy3.size() < lossy.size()) {
+                List<String> weak3 = fresh ? AutopilotStoryFaults.in(d3, asked, tall) : List.of();
+                int better = lossy.size() + weak.size() - lossy3.size() - weak3.size();
+                if (better > 0 && lossy3.size() <= lossy.size()) {
                     doc = d3; r = r3; voiceFix = vf3; icons = AutopilotDocumentFixes.iconsIn(doc);
-                    again = " It was written again once to fix " + (lossy.size() - lossy3.size()) + " thing(s) the check would have left out.";
+                    weak = weak3;
+                    again = " It was written again once to fix " + better + " thing(s) the check would have left out or that make a weaker video.";
                 }
             }
         }
@@ -223,6 +233,7 @@ final class AutopilotWriteDocument {
                 + (read.isEmpty() ? "" : " The writing model had the guides " + String.join(", ", read) + ".")
                 + (projectOwn.isBlank() ? "" : " It followed the project's own instructions.")
                 + voiceFix + again + AutopilotDocumentFixes.spokenLength(doc)
+                + (weak.isEmpty() ? "" : " STILL WEAK, fix before you create the video: " + String.join(" | ", weak) + ".")
                 + (icons.isEmpty() ? "" : " It still uses emoji-like icon pictures the owner dislikes (" + String.join(", ", icons) + "): give a fix to replace them.");
         String coverBad = r != null && r.status() == 200 ? AutopilotDocumentFixes.coverNote(doc, Util.map(r.body())) : "";   // (2026-12-15) a cover the check would leave out
         if (!coverBad.isEmpty() && !voiceFix.contains("Exact shape")) head += coverBad;

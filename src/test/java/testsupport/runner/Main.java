@@ -59,6 +59,9 @@ public final class Main {
         }
         files = Choose.fromAppFolder(files);
         Map<String, Group> all = Registry.all();
+        // (2026-12-24) two groups were registered but never listed, so a full run left them out without a word
+        List<String> forgotten = all.keySet().stream().filter(g -> !Order.GROUPS.contains(g)).sorted().toList();
+        if (!forgotten.isEmpty()) exit("Test groups missing from Order.GROUPS (a full run would leave them out): " + String.join(" ", forgotten));
         boolean full = wholeSuite || !(changed || !files.isEmpty() || !named.isEmpty());
         // what this run tests, if it passes
         JsonValue before = full || changed ? Stamp.make(AppFiles.tracked(), null) : null;

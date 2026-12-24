@@ -184,7 +184,7 @@ A picture's **variants** are named versions of it (Catalog → Images → ✎ �
 
 **What the studio still decides by itself** (each with the field that overrides it; say them when they matter):
 - **Where each character stands** from the layout block (one in the middle; two facing each other at the gap; more spread evenly; 3+ drawn a little smaller): set `x` / `lift` / `size` in the cast or the scene's `layers`, or use the **Custom** layout (`custom-cast`) to place everyone yourself.
-- **When each comes in:** character `n` 0.25 s after the one before, thing `n` 0.3 s after (`delay` overrides).
+- **When each comes in:** character `n` 0.25 s after the one before, thing `n` 0.3 s after (`delay` overrides; `enter.when` puts it on a word or action instead, [templates.md](templates.md)).
 - **Things' movement** with the Things block's move `auto`: thing 1 sways, 2 floats, 3 breathes, then again (set each thing's `move`).
 - **Blinks** are spread a little per character so they don't blink together (a character's Movements → blink).
 - **Across cuts:** a character's loops go on from the scene before when the place stays (`layers.characters.<n>.carry`: place, any, never); background elements too (`elements[n].carry`); a picture's **variant** carries from the scene before when it's the same card (set `images.variants.<key>.use` to start differently); the same element card tied to two variants of the place goes on as one.

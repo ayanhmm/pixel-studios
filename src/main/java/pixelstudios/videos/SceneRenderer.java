@@ -1,5 +1,6 @@
 package pixelstudios.videos;
 
+import pixelstudios.util.Computer;
 import pixelstudios.util.Keys;
 import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.scenes.Scenes;
@@ -139,11 +140,13 @@ public final class SceneRenderer {
                     clip = now;
                     reel = Store.REELS.get(rid);
                     clip.remove(VideoKeys.RENDERING);
-                    clip.put(Keys.SOURCE_NAME, "Made on this Mac by " + Util.str(e, Keys.NAME) + ".mp4");
+                    clip.put(Keys.SOURCE_NAME, "Made on " + Computer.THIS + " by " + Util.str(e, Keys.NAME) + ".mp4");
                     clip.put(Keys.SOURCE_SITE, id);
                     clip.put(Keys.RENDERED, Util.obj(Keys.BY, Util.str(e, Keys.NAME), VideoKeys.RENDERER, id, Keys.AT, Util.stamp(), Keys.MS, ms, Keys.DURATION, duration, Keys.WIDTH, w, Keys.HEIGHT, h, Keys.FPS, fps));
                     String sig = Util.str(body, Keys.SIG);   // what the scene was drawn from (template, pictures, morphs, words, subtitles, length): Compile makes it again when that changes
                     if (sig.matches("[a-z0-9]{1,40}")) Util.map(clip.get(Keys.RENDERED)).put(Keys.SIG, sig);
+                    String moves = Util.str(body, VideoKeys.MOVES_SIG);   // (2026-12-24) the steps of the movements it was drawn with: sig names them only by id
+                    if (moves.matches("[a-z0-9]{1,40}")) Util.map(clip.get(Keys.RENDERED)).put(VideoKeys.MOVES_SIG, moves);
                     Media.attachFile(reel, clip, tmp, true);
                     tmp = null;
                     // (2026-12-04) its watermarks were drawn into this very file (a template's watermark layer): not stamped again

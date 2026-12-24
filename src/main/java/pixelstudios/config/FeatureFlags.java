@@ -1,12 +1,12 @@
 package pixelstudios.config;
 
+import pixelstudios.util.PrivateFile;
 import pixelstudios.util.Json;
 import pixelstudios.util.Log;
 import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -136,6 +136,6 @@ public final class FeatureFlags {
         Files.createDirectories(f.getParent());
         Path tmp = f.resolveSibling(".feature-flags.json.tmp");
         Files.writeString(tmp, Json.pretty(Util.obj("off", new ArrayList<>(off))));
-        Files.move(tmp, f, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        PrivateFile.replace(tmp, f);
     }
 }

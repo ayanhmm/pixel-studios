@@ -31,9 +31,19 @@ public final class Programs {
             if (o instanceof List<?> l) l.forEach(x -> c.add(String.valueOf(x)));
             else c.add(String.valueOf(o));
         }
+        if (TestEnvironment.WINDOWS) forWindows(c);
         ProcessBuilder b = new ProcessBuilder(c).directory(TestEnvironment.ROOT.toFile());
         b.environment().putAll(TestEnvironment.EXTRA);
         return b;
+    }
+
+    /** The same program on Windows: run.bat for run.sh, through its command prompt, and Python by the name it has there. */
+    private static void forWindows(List<String> c) {
+        String first = c.get(0);
+        if (first.endsWith("run.sh")) {
+            c.set(0, first.substring(0, first.length() - 6).replace('/', '\\') + "run.bat");
+            c.addAll(0, List.of("cmd.exe", "/d", "/c", "call"));   // "call": else quotes round a path with spaces are taken off
+        } else if (first.equals("python3")) c.set(0, "python");
     }
 
     /** Run to the end and keep what it printed. */

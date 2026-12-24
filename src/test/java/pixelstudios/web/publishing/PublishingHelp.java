@@ -7,16 +7,12 @@ import testsupport.helpers.JsonValue;
 import testsupport.helpers.Text;
 import testsupport.helpers.standins.Mock;
 
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.attribute.PosixFilePermission;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /** Small things the publishing groups share. */
 final class PublishingHelp {
@@ -47,11 +43,7 @@ final class PublishingHelp {
 
     /** Only the owner may read and write the file (0600). */
     static boolean ownerOnly(Path f) {
-        try {
-            return Files.getPosixFilePermissions(f).equals(Set.of(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE));
-        } catch (IOException e) {
-            throw new AssertionError("cannot look at " + f + ": " + e);
-        }
+        return testsupport.helpers.FileModes.ownerOnly(f);
     }
 
     /** A time as Python's isoformat(timespec="seconds") writes it. */

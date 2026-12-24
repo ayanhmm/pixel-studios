@@ -13,12 +13,16 @@ JAVA="${JAVA_HOME:+$JAVA_HOME/bin/}java"
 
 OUT="$(mktemp -d "${TMPDIR:-/tmp}/pixelstudios-testcode-XXXXXX")"
 trap 'rm -rf "$OUT"' EXIT
+ROOT="$PWD"
+if command -v cygpath >/dev/null; then OUT="$(cygpath -m "$OUT")"; ROOT="$(cygpath -m "$PWD")"; fi   # Windows' own names for them
 # The test code: src/test/java, and each add-on's test/ folder; with the studio's and add-ons' own sources, for the
 # unit tests.
-{ find src/main/java src/test/java -name '*.java' -print0
-  find user-additional-features -name '*.java' \( -path '*/test/*' -o -path '*/server/*' \) -not -path '*/user-data/*' -print0; } | xargs -0 "$JAVAC" --release 21 -encoding UTF-8 -d "$OUT"
+# (2026-12-24) The list goes to javac in a file: Windows (Git Bash) can't take a command line that long.
+{ find src/main/java src/test/java -name '*.java'
+  find user-additional-features -name '*.java' \( -path '*/test/*' -o -path '*/server/*' \) -not -path '*/user-data/*'; } | sed 's/.*/"&"/' > "$OUT/sources.txt"
+"$JAVAC" --release 21 -encoding UTF-8 -d "$OUT" "@$OUT/sources.txt"
 mkdir -p "$OUT/META-INF/services"   # the studio's own name lookups for the unit tests too, as run.sh sets them up
 printf 'pixelstudios.util.PinnedResolverProvider\n' > "$OUT/META-INF/services/java.net.spi.InetAddressResolverProvider"
 [ "$1" = "--build-only" ] && exit 0
 
-"$JAVA" -Djdk.httpclient.allowRestrictedHeaders=host -Dps.root="$PWD" -Xmx384m -cp "$OUT" testsupport.runner.Main "$@"
+"$JAVA" -Djdk.httpclient.allowRestrictedHeaders=host -Dps.root="$ROOT" -Xmx384m -cp "$OUT" testsupport.runner.Main "$@"

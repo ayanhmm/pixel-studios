@@ -66,7 +66,8 @@ A template in `/state` looks like this: `{id, name, note, slots: {slot: block id
 | `enter` | `{style, duration 0.1–10, ease?, moves?}` | Its way in |
 | `exit` | `{style, at: s before the end 0–60, duration, ease?, moves?}` | Its way out |
 | `hide` | `[part names]` (characters and things, at most 40) | Parts of its picture hidden in this place, whatever its movements do (a rider in a chariot: `["leg-l","leg-r","shin-l","shin-r"]`); a part inside one goes with it. |
-| `path` | `{points: [{x, y}] 2–8 (each -150–250: off screen is fine, so a wide picture can start and end fully outside), duration 0.5–60, mode: once / loop / pingpong, start 0–60, ease?, face?, moves?, curve?: straight / smooth, turn?: true / false}` | Moves across the frame; `loop` glides from the last point back to the first and goes again. For characters, `y` is how far it's raised. |
+| `path` | `{points: [{x, y}] 2–8 (each -150–250: off screen is fine, so a wide picture can start and end fully outside), duration 0.1–60, mode: once / loop / pingpong, start 0–60, ease?, face?, moves?, curve?: straight / smooth, turn?: true / false}` | Moves across the frame; `loop` glides from the last point back to the first and goes again. For characters, `y` is how far it's raised. |
+| `part_times` | up to 8 `{part, show: true / false, when, offset?}` (characters and things) | A named part of its picture goes (`show: false`) or appears (`show: true`: hidden before) at a moment: a bow dropped, armour taken off. Drawn pictures only, not 3D. |
 | `rotate`, `opacity`, `z` | -180–180, 5–100, 0–99 | Turn, see-through, order (higher is in front) |
 
 **`cast.things`** = `{count 0–30, size 25–300, max 0–30, items: [...]}`. Each item goes with the scene's `images.things[n]`:
@@ -80,6 +81,12 @@ A template in `/state` looks like this: `{id, name, note, slots: {slot: block id
 | `enter`, `exit`, `path` | as for characters | (`path` `y` is down for things) |
 | `faces`, `rotate`, `opacity`, `z` | as above | (`faces` replaces `flip`, which did nothing on a thing) |
 | `settings` | `{enter, amount, backing, backing_colour, plays}` | Its Things-block settings for it alone; each value is checked like the block's own (2026-12-02): `backing_colour` is `#rrggbb`, `amount` 1–10, choices from the block's list. A character's `settings` are checked the same way against its Characters block's settings. |
+
+**Timed on a moment, not on seconds (2026-12-24).** `enter`, `exit` and `path` each take `when` (a moment like a sound's, section 4b: `word:4`, `action:characters.0.0`, `pathend:things.1`…) and `offset` (-5–30 s). `when` wins over `delay`, `exit.at` and `path.start`, and it follows the voice when that is made again, so use it for everything the story times.
+- **A thing that appears on a word:** `"enter": {"style": "pop", "when": "word:4"}`. With `style: "none"` it is simply there from that moment. (`enter.at` doesn't exist and does nothing.)
+- **An arrow:** `"enter": {"style": "none", "when": "word:6"}, "path": {"points": […], "duration": 0.3, "when": "word:6"}`.
+- **Handing a thing over:** the giver's `part_times: [{"part": "held", "show": false, "when": "word:5"}]`; the thing itself with `enter` `none` and a `path` from hand to hand, both on `word:5`, and `exit` `{"style": "fade", "duration": 0.1, "when": "pathend:things.0"}`; the receiver's `part_times: [{"part": "held", "show": true, "when": "pathend:things.0"}]` (their picture is drawn holding it).
+- **Someone lying down:** `rotate: 90` (or -90) with a `lift`: the whole picture turns near its feet. For a fall, move `x` away from the side they fall to, or the head leaves the frame (the warning `Cut off by the frame` says so).
 
 **Styles and phase options**
 - **`enter.style`:** `block` (the block's own way in), `none`, `fade`, `pop`, `zoom`, `from-left`, `from-right`, `from-top`, `from-bottom`, `spin`, `bounce`, `flip`, `blur`, `swing`, `grow`, `wipe`.

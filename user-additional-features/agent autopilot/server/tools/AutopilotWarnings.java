@@ -18,13 +18,16 @@ import java.util.Set;
 public final class AutopilotWarnings {
     private AutopilotWarnings() {}
 
-    static final int LINES = 12, WIDTH = 220;
+    static final int LINES = 12, WIDTH = 320;
 
-    /** The video's warnings now (empty when the studio can't say). */
+    /** The video's warnings now, the studio's and Auto-pilot's own (empty when the studio can't say). */
     public static List<Map<String, Object>> fetch(String rid) {
         try {
             var r = AutopilotTools.api("GET", null, "reels", rid, "warnings");
-            return r.status() == 200 ? Util.maps(Util.map(r.body()).get("warnings")) : List.of();
+            if (r.status() != 200) return List.of();
+            List<Map<String, Object>> all = new ArrayList<>(Util.maps(Util.map(r.body()).get("warnings")));
+            all.addAll(AutopilotStillScenes.warnings(rid));   // (2026-12-24) Auto-pilot's own: scenes where nothing happens
+            return all;
         } catch (IOException | RuntimeException e) { return List.of(); }
     }
 

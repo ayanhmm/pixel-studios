@@ -1,5 +1,6 @@
 package pixelstudios.store.backup;
 
+import pixelstudios.util.Desktop;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.util.Keys;
 import pixelstudios.addons.AddOnData;
@@ -208,7 +209,7 @@ public final class BackupExport {
             throw e;
         }
         Files.move(part, dst);
-        if (Boolean.TRUE.equals(body.get(Keys.REVEAL))) Util.run("open", "-R", dst.toString());
+        if (Boolean.TRUE.equals(body.get(Keys.REVEAL))) Desktop.show(dst);
         Map<String, Object> count = Util.map(manifest.get(Keys.CONNECTIONS_COUNT));
         long nConn = (long) (Util.num(count, Keys.INSTAGRAM) + Util.num(count, Keys.YOUTUBE));
         return Response.ok(Util.obj(Keys.FILE, Store.udRel(dst), Keys.NAME, dst.getFileName().toString(), Keys.SIZE, Files.size(dst),

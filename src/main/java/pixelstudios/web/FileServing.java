@@ -1,5 +1,6 @@
 package pixelstudios.web;
 
+import pixelstudios.util.Computer;
 import pixelstudios.videos.api.VideoFiles;
 import pixelstudios.catalog.api.CatalogFiles;
 import pixelstudios.util.Keys;
@@ -14,7 +15,6 @@ import pixelstudios.util.Util;
 import com.sun.net.httpserver.HttpExchange;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.io.RandomAccessFile;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -109,6 +109,19 @@ final class FileServing {
         return false;
     }
 
+    /** A page file of the studio's own, saying "this PC" and Ctrl instead of "this Mac" and ⌘ (Windows only, see Computer.words). */
+    private static void words(HttpExchange ex, Path t) throws IOException {
+        byte[] said = Computer.words(Files.readString(t)).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        String tag = "\"" + Long.toHexString(Files.getLastModifiedTime(t).toMillis()) + "-" + Long.toHexString(said.length) + "-w\"";
+        ex.getResponseHeaders().set("ETag", tag);
+        ex.getResponseHeaders().set("Cache-Control", "no-cache");
+        if (tag.equals(ex.getRequestHeaders().getFirst("If-None-Match"))) { ex.sendResponseHeaders(304, -1); return; }
+        ex.getResponseHeaders().set("Content-Type", TYPES.get(FileTypes.ext(t)));
+        boolean head = ex.getRequestMethod().equals("HEAD");
+        ex.sendResponseHeaders(200, head || said.length == 0 ? -1 : said.length);
+        if (!head && said.length > 0) try (OutputStream os = ex.getResponseBody()) { os.write(said); }
+    }
+
     private static void file(HttpExchange ex, Path target, List<Path> bases) throws IOException {
         Path t = target.toAbsolutePath().normalize();
         if (!Files.isRegularFile(t)) { HttpDoor.sendJson(ex, 404, Util.obj(Keys.ERROR, "Not found")); return; }
@@ -119,6 +132,7 @@ final class FileServing {
         // read from disk and parsed again on every page the owner opened. The tag is the file's own time and size, so
         // a file the studio rebuilds is fetched again at once. Anything in user-data/ keeps no-store, as before.
         boolean app = appFile(t);
+        if (app && Computer.WINDOWS && List.of(".js", ".html").contains(FileTypes.ext(t))) { words(ex, t); return; }
         String tag = app ? "\"" + Long.toHexString(Files.getLastModifiedTime(t).toMillis()) + "-" + Long.toHexString(size) + "\"" : null;
         if (tag != null && tag.equals(ex.getRequestHeaders().getFirst("If-None-Match"))) {
             ex.getResponseHeaders().set("ETag", tag);
@@ -151,12 +165,13 @@ final class FileServing {
         long len = size == 0 ? 0 : end - start + 1;
         ex.sendResponseHeaders(status, len == 0 ? -1 : len);
         if (len == 0) return;
-        try (RandomAccessFile f = new RandomAccessFile(t.toFile(), "r"); OutputStream os = ex.getResponseBody()) {
-            f.seek(start);
+        // (2026-12-24) a channel, not RandomAccessFile: on Windows that one keeps the file from being deleted or replaced while it plays
+        try (java.nio.channels.SeekableByteChannel f = Files.newByteChannel(t); OutputStream os = ex.getResponseBody()) {
+            f.position(start);
             byte[] buf = new byte[1 << 16];
             long left = len;
             while (left > 0) {
-                int n = f.read(buf, 0, (int) Math.min(buf.length, left));
+                int n = f.read(java.nio.ByteBuffer.wrap(buf, 0, (int) Math.min(buf.length, left)));
                 if (n < 0) break;
                 os.write(buf, 0, n);
                 left -= n;

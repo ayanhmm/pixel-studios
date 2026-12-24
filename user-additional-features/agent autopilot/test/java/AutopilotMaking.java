@@ -22,10 +22,26 @@ final class AutopilotMaking {
         JsonValue c = AutopilotChats.chat("Make a sunrise video");
         String cid = c.str("id");
         check(c.get("drafts").size() == 1 && c.get("log").find(x -> x.opt("tool").is("write_video_document")).str("detail").contains("2 scenes"), c.get("log"));
+        weakDraft();
         projectInstructions(doc);
         studioSearch(doc);
         AutopilotRouteToolsTests.routeTools();
         AutopilotBuild.createAndBuild(c, cid, music);
+    }
+
+    /** (2026-12-24, found in a real run) A new draft far over a short's length goes back to the writing model once; one that comes back no better is kept, and the chat is told. */
+    private static void weakDraft() {
+        String line = "word ".repeat(45).strip();
+        JsonValue wordy = JsonValue.obj("title", "Autopilot wordy", "scenes", JsonValue.arr(JsonValue.obj("prompt", "a sea", "narration", line), JsonValue.obj("prompt", "a sky", "narration", line)));
+        JsonValue shorter = JsonValue.obj("title", "Autopilot shorter", "scenes", JsonValue.arr(JsonValue.obj("prompt", "a sea", "narration", "The sea wakes."), JsonValue.obj("prompt", "a sky", "narration", "The sky answers.")));
+        for (JsonValue second : java.util.List.of(shorter, wordy)) {
+            AutopilotChats.local(write("sea and sky"), AutopilotChats.say(wordy.toString()), AutopilotChats.say(second.toString()), AutopilotChats.say("Drafted."));
+            JsonValue c = AutopilotChats.chat("Write a sea short");
+            String told = AutopilotChats.lastOf(c, "write_video_document").str("detail");
+            check(AutopilotChats.localLog().get(2).get("body").toString().contains("speak 90 words"), "the writing model is told what to shorten");
+            check(second == shorter ? told.contains("Autopilot shorter") && told.contains("written again once") && !told.contains("STILL WEAK") : told.contains("STILL WEAK") && told.contains("90 words"), told);
+            Api.delete(AutopilotChats.CHATS + "/" + c.str("id"));
+        }
     }
 
     /**

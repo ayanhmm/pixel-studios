@@ -1,5 +1,6 @@
 package pixelstudios.app;
 
+import pixelstudios.util.Computer;
 import pixelstudios.util.Log;
 import pixelstudios.store.StudioSettings;
 import pixelstudios.util.Keys;
@@ -61,8 +62,10 @@ final class Watcher {
 
     /** The addresses the browser recorded for a download (file address, then the page it came from). Empty if missing.
      *  macOS keeps them in its "where from" tag; elsewhere (Linux, where the tests also run) browsers write them as
-     *  user.xdg.origin.url and user.xdg.referrer.url, read when macOS's xattr tool isn't there. */
+     *  user.xdg.origin.url and user.xdg.referrer.url, read when macOS's xattr tool isn't there. Windows keeps them beside
+     *  the file, in its Zone.Identifier (2026-12-24). */
     static List<String> whereFrom(Path p) {
+        if (Computer.WINDOWS) return zoneWhereFrom(p);
         if (!MAC_TAGS) return xdgWhereFrom(p);
         Util.Run hex = Util.run("xattr", "-px", "com.apple.metadata:kMDItemWhereFroms", p.toString());
         if (hex.code() != 0) return List.of();
@@ -79,6 +82,26 @@ final class Watcher {
     }
 
     private static final boolean MAC_TAGS = Files.isExecutable(Path.of("/usr/bin/xattr")) && Files.isExecutable(Path.of("/usr/bin/plutil"));
+
+    /** Windows' "Zone.Identifier" of a download: HostUrl= is the file's address, ReferrerUrl= the page it came from. */
+    private static List<String> zoneWhereFrom(Path p) {
+        try (java.io.InputStream in = new java.io.FileInputStream(p + ":Zone.Identifier")) {
+            return zoneAddresses(new String(in.readNBytes(1 << 16), java.nio.charset.StandardCharsets.UTF_8));
+        } catch (IOException none) {   // not a download, or a disk that keeps no such notes
+            return List.of();
+        }
+    }
+
+    static List<String> zoneAddresses(String zone) {
+        String host = "", page = "";
+        for (String line : zone.lines().map(String::strip).toList()) {
+            if (line.startsWith("HostUrl=")) host = line.substring(8).strip();
+            else if (line.startsWith("ReferrerUrl=")) page = line.substring(12).strip();
+        }
+        List<String> out = new ArrayList<>();
+        for (String u : List.of(host, page)) if (u.startsWith("http://") || u.startsWith("https://")) out.add(u);   // Edge writes about:internet for some
+        return out;
+    }
 
     private static List<String> xdgWhereFrom(Path p) {
         List<String> out = new ArrayList<>();

@@ -23,3 +23,13 @@ real workflow runs were made in the studio with free models only.
 | 10 | Every step asked the model once more only to say goodbye (24,000 tokens, up to 100 s) | A step that handed over its result is done, unless the checks still find something |
 | 11 | Characters' moves given by name, and things placed off the top of the screen | Turned into the real move ids; kept on the screen |
 | 12 | A run that failed at a gate was described as "nothing shows it failing" | Its digest gives the reason |
+
+## Second round, the same day
+
+The first video a workflow wrote to the end (47 s instead of 30, people drawn half size, smiles in a sad scene) showed the next faults. Each is fixed; the details are in [history.md](history.md) ("Review, second round"):
+
+- only the thing shrinks when a person and a thing overlap; a draft's answer counts its spoken words and seconds;
+- both starters ask for 55 to 65 words, the turn of the story shown, mood faces and one size for grown people, and Review refuses the rest;
+- a step waits for a free model instead of failing; Review can look at a video's own cards.
+
+**Two things to know.** The test counts reported on 2026-12-24 as "all 166 groups" left out 11 of the 177 groups by mistake; those 11 were run afterwards, found three faults (fixed in 9e13da79) and pass. And a whole run with these rules, review and build included, is not proven yet.

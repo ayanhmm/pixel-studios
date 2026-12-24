@@ -77,7 +77,7 @@ function feHandleDown(e) {
     } else {
       const b = { ...b0 };
       if (!k) { b.x = b0.x + dx; b.y = b0.y + dy;   // moved: its edges and middle stick to the frame's
-        if (!ev.metaKey) { b.x = snap(b.x, [0, 0.5 - b.w / 2, 1 - b.w], 8, W); b.y = snap(b.y, [0, 0.5 - b.h / 2, 1 - b.h], 8, H); } }
+        if (!(ev.metaKey || ev.ctrlKey)) { b.x = snap(b.x, [0, 0.5 - b.w / 2, 1 - b.w], 8, W); b.y = snap(b.y, [0, 0.5 - b.h / 2, 1 - b.h], 8, H); } }
       else {
         if (k.includes("w")) { b.x = Math.min(b0.x + b0.w - 0.05, b0.x + dx); b.w = b0.x + b0.w - b.x; }
         if (k.includes("e")) b.w = Math.max(0.05, b0.w + dx);

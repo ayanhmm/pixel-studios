@@ -1,15 +1,14 @@
 package pixelstudios.store;
 
+import pixelstudios.util.PrivateFile;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Json;
 import pixelstudios.util.Util;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.nio.file.attribute.PosixFilePermissions;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -136,25 +135,16 @@ public final class StoreFiles {
     private static void atomicWrite(Path p, String text, boolean priv) throws IOException {
         Files.createDirectories(p.getParent());
         Path tmp = p.resolveSibling(p.getFileName() + ".tmp");
-        java.util.Set<java.nio.file.OpenOption> how = java.util.Set.of(java.nio.file.StandardOpenOption.CREATE,
-                java.nio.file.StandardOpenOption.TRUNCATE_EXISTING, java.nio.file.StandardOpenOption.WRITE);
-        java.nio.file.attribute.FileAttribute<?>[] made = {};
         if (priv) {   // (review 2026-12-11) owner-only from the moment it exists, not only once it's written
             Files.deleteIfExists(tmp);   // a leftover from a crash would keep its own permissions
-            how = java.util.Set.of(java.nio.file.StandardOpenOption.CREATE_NEW, java.nio.file.StandardOpenOption.WRITE);
-            if (tmp.getFileSystem().supportedFileAttributeViews().contains("posix"))
-                made = new java.nio.file.attribute.FileAttribute<?>[] { PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")) };
+            PrivateFile.create(tmp);
         }
-        try (java.nio.channels.FileChannel ch = java.nio.channels.FileChannel.open(tmp, how, made)) {
+        try (java.nio.channels.FileChannel ch = java.nio.channels.FileChannel.open(tmp, java.nio.file.StandardOpenOption.CREATE,
+                java.nio.file.StandardOpenOption.TRUNCATE_EXISTING, java.nio.file.StandardOpenOption.WRITE)) {
             ch.write(java.nio.ByteBuffer.wrap(text.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
             ch.force(true);   // (code review 2026-12-02 #15) on the disk before it replaces the file
         }
-        if (priv) Files.setPosixFilePermissions(tmp, PosixFilePermissions.fromString("rw-------"));
-        try {
-            Files.move(tmp, p, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-        } catch (AtomicMoveNotSupportedException e) {
-            Files.move(tmp, p, StandardCopyOption.REPLACE_EXISTING);
-        }
+        PrivateFile.replace(tmp, p);
     }
 
     /** Forget what's waiting to be saved under this path (it's being deleted or moved away). */

@@ -64,12 +64,12 @@ function sceneCharacter(ctx, x, pic, i) {
   const rig = typeof pic === "object" && pic?.svg ? rigSvg(pic.svg, `${id}c${i}`) : null, url = typeof pic === "object" ? pic?.url : pic;
   const mv = movesOf(pic), on = (a) => mv.moves?.[a]?.on !== false, sp = (a) => Number(mv.moves?.[a]?.speed) || 1, am = (a) => mv.moves?.[a]?.amount ?? 1;   // ✎ Edit → Movements
   const ptags = tagsOfPic(pic), ovr = (a) => mv.moves?.[a]?.steps || wayFor((S.movements || []).find((m) => m.action === a), ptags)?.steps || null;   // its own way of an action, or its kind's
-  const cc = castC[i] || {}, ch = blockOf(cc.block) || chBase;   // this character's place in the cast: its own move block
+  const cr = content.carry?.[i] || null;   // going on from the scene before: already there, its loops mid-cycle
+  const cc0 = castC[i] || {}, timed = castTimed(ctx, cr && cc0.enter?.when ? { ...cc0, enter: undefined } : cc0), cc = timed.o, ch = blockOf(cc.block) || chBase;   // this character's place in the cast: its own move block
   const val = (k, key) => { if (k !== "character") return valOuter(k, key); if (cc.settings?.[key] != null) return cc.settings[key]; const cb = blockOf(cc.block); return cb ? (cb.settings || []).find((x) => x.key === key)?.default : valOuter(k, key); };   // its own settings
   const num = (k, key, d) => { if (k !== "character") return numOuter(k, key, d); const v = Number(val(k, key)); return Number.isFinite(v) && val(k, key) !== "" && val(k, key) != null ? v : d; };
-  const cr = content.carry?.[i] || null;   // going on from the scene before: already there, its loops mid-cycle
   const walk = !cr && ch.motion === "walk-in", side = walk ? (val("character", "from") === "right" ? 1 : -1) : 0;
-  const delay = num("character", "delay", 0) + (Number(cc.delay) || i * 0.25), enter = walk ? num("character", "walk", 1.8) : num("character", "enter", 0.7);
+  const delay = timed.enterAt ?? num("character", "delay", 0) + (Number(cc.delay) || i * 0.25), enter = walk ? num("character", "walk", 1.8) : num("character", "enter", 0.7);
   const from = ch.motion === "slide-left" || (walk && side < 0) ? "translateX(-180%)" : ch.motion === "slide-right" || (walk && side > 0) ? "translateX(180%)" : "";
   // when its loops start (2026-12-01): carried on, already under way; no way in (already standing there), at once;
   // else once it's in
@@ -185,6 +185,7 @@ function sceneCharRig(ctx, c) {
   if (cr) (cc.moves || []).forEach((m, k) => ownMoves({ custom: [{ movement: m, fresh: cr.mt?.[m] == null }] }, rig.parts, `c${i}k${k}`, cr.mt?.[m] != null ? -cr.mt[m] : 0, said, P, A, ptags));
   const ph = phaseMoves(cc, delay, enter, D, ctx, `characters.${i}`);   // … and while it comes in, goes out or moves across, and its actions
   if (ph.length) ownMoves({ custom: ph }, rig.parts, `c${i}p`, Math.max(0, T), said, P, A, ptags);   // moves of its own
+  partTimes(ctx, cc, `c${i}`).forEach(([part, a]) => P(part, [a]));   // parts that go or come at a moment (a thing dropped, armour taken off)
   Object.entries(PA).forEach(([part, list]) => partCss.push(`${S_} .c${i} ${partSel(part)}{${anims(list)}}`));
   hideParts(ctx, `.c${i}`, cc.hide);
   if (P.coin?.length) (ctx.coins ||= {})[i] = P.coin;

@@ -1,5 +1,7 @@
 package pixelstudios.addons.player3d.characters;
 
+import pixelstudios.util.Computer;
+import pixelstudios.util.ProgramFinder;
 import pixelstudios.catalog.api.CatalogFiles;
 import pixelstudios.addons.player3d.api.Player3dKeys;
 import pixelstudios.util.Keys;
@@ -55,7 +57,7 @@ public final class Characters3dAddOn implements AddOns.Server {
         List<String> tries = new ArrayList<>();
         String env = System.getenv("PIXEL_STUDIOS_PYTHON");
         if (env != null && !env.isBlank()) tries.add(env);
-        tries.add("python3");
+        tries.addAll(ProgramFinder.pythons());
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(Path.of("/Library/Frameworks/Python.framework/Versions"))) { for (Path p : ds) tries.add(p.resolve("bin/python3").toString()); }
         catch (IOException ignored) { /* not there */ }
         tries.addAll(List.of("/opt/homebrew/bin/python3", "/usr/local/bin/python3", "/usr/bin/python3"));
@@ -63,7 +65,7 @@ public final class Characters3dAddOn implements AddOns.Server {
         return null;
     }
 
-    private static final String NEEDS = "The Pixel Studios 3D character maker needs Python 3 with numpy and Pillow (in Terminal: pip3 install numpy pillow), and MakeHuman's data in its user-data/makehuman-source/ folder.";
+    private static final String NEEDS = "The Pixel Studios 3D character maker needs Python 3 with numpy and Pillow (" + (Computer.WINDOWS ? "in a Command Prompt: python -m pip install numpy pillow" : "in Terminal: pip3 install numpy pillow") + "), and MakeHuman's data in its user-data/makehuman-source/ folder.";
 
     @Override public void start() {   // yesterday's previews go
         synchronized (Store.LOCK) {   // (2026-12-03) characters saved before they said where they came from
@@ -96,7 +98,7 @@ public final class Characters3dAddOn implements AddOns.Server {
                 if (catalog == null) {
                     String py = python();
                     if (py == null) return Response.err(503, NEEDS);
-                    Util.Run r = Util.run(List.of(py, "-I", tools().resolve("make-body.py").toString(), "--catalog"), null);
+                    Util.Run r = Util.run(List.of(py, "-I", "-X", "utf8", tools().resolve("make-body.py").toString(), "--catalog"), null);
                     if (r.code() != 0) return Response.err(500, NEEDS + " (" + r.lastErr() + ")");
                     catalog = r.outText();
                 }
@@ -127,7 +129,7 @@ public final class Characters3dAddOn implements AddOns.Server {
                 try {
                     Files.writeString(spec, text);
                     Files.writeString(worn, Json.write(props));
-                    Util.Run r = Util.run(List.of(py, "-I", tools().resolve("make-body.py").toString(), spec.toString(), tmp.toString(), "--props=" + worn), null);
+                    Util.Run r = Util.run(List.of(py, "-I", "-X", "utf8", tools().resolve("make-body.py").toString(), spec.toString(), tmp.toString(), "--props=" + worn), null);
                     if (r.code() != 0 || !Files.isRegularFile(tmp)) return Response.err(500, "The body couldn't be made: " + r.lastErr() + " " + (r.code() == 1 ? "" : NEEDS));
                     Files.move(tmp, out, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
                 } finally { Files.deleteIfExists(spec); Files.deleteIfExists(tmp); Files.deleteIfExists(worn); }

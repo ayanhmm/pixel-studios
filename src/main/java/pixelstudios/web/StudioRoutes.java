@@ -1,5 +1,6 @@
 package pixelstudios.web;
 
+import pixelstudios.util.Desktop;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.SettingsDao;
 import pixelstudios.http.Request;
@@ -103,7 +104,7 @@ public final class StudioRoutes {
             return Response.ok(Util.map(ApiState.publicState().get(Keys.CONFIG)));
         }
         if (q.is("POST", "reveal-data")) {
-            Util.run("open", Config.ud().toString());
+            Desktop.folder(Config.ud());
             return Response.ok(Util.obj(Keys.OK, true));
         }
 

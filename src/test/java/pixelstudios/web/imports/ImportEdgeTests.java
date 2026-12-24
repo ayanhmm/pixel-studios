@@ -41,6 +41,29 @@ final class ImportEdgeTests {
             Api.delete("/api/images/" + b.str("id"));
         }
     }
+    /**
+     * 2026-12-24: a document's own picture with the name of one of its project's is the one its scenes mean, in the check
+     * as in the import (the check looked at the project's, and said a scene's variants would be left out). And an element
+     * without its action says what is missing.
+     */
+    static void importSameName(TestContext ctx) {
+        JsonValue b = ok("/api/images/code", JsonValue.obj("name", "TEST same name", "svg", "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><rect width=\"10\" height=\"10\" fill=\"#39c\"/></svg>", "tags", "character"));
+        JsonValue pr = Steps.project("TEST same name");
+        ok("/api/projects/" + pr.str("id") + "/images", JsonValue.obj("kind", "character", "name", "Karna"));
+        JsonValue r = Api.newReel(pr.str("id"), "TEST same name v", List.of("a"));
+        try {
+            JsonValue doc = JsonValue.obj("images", JsonValue.arr(JsonValue.obj("name", "Karna", "kind", "character", "picture", b.str("id"))),
+                    "scenes", JsonValue.arr(JsonValue.obj("id", r.get("clips").get(0).str("id"),
+                            "images", JsonValue.obj("characters", JsonValue.arr("Karna"), "variants", JsonValue.obj("characters.0", JsonValue.obj("use", "Not there"))),
+                            "elements", JsonValue.arr(JsonValue.obj("name", "Leaves")))));
+            String said = ok("/api/reels/" + r.str("id") + "/import", JsonValue.obj("doc", doc)).get("issues").toString();
+            check(said.contains("has no variant") && !said.contains("has no picture from your images"), said);
+            check(said.contains("doesn't say its") && !said.contains("“null”"), said);
+        } finally {
+            Steps.drop(r, pr);
+            Api.delete("/api/images/" + b.str("id"));
+        }
+    }
     private static JsonValue track(String name) { return JsonValue.obj("doc", JsonValue.obj("audio", JsonValue.obj("tracks", JsonValue.arr(JsonValue.obj("track", name))))); }
     /**
      * Code review 2026-12-08 #25: a sound named in Hindi isn't taken for another with no Latin letters (every such name

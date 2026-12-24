@@ -1,6 +1,7 @@
 # js/scene-render
 
 - `context.js`: a scene's data and motion
+- `timing.js`: a member that comes in, goes out or moves off at a moment (a word, an action), and parts of its picture that go or come at one
 - `background.js`: background, place, elements
 - `characters.js`: switching pictures, characters
 - `lip-sync.js`: a talking mouth shaped to each sound (lip sync): `lipSyncAnims` for a drawing's own lip-sync mouths, `lipFallbackAnims` for default shapes made from its open or rest mouth

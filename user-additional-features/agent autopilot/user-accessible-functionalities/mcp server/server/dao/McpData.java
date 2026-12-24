@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot.mcp.dao;
 
+import pixelstudios.util.PrivateFile;
 import pixelstudios.addons.AddOns;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
@@ -8,7 +9,6 @@ import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -112,7 +112,7 @@ public final class McpData {
             Files.createDirectories(p.getParent());
             Path tmp = p.resolveSibling(name + ".tmp-" + Util.hex(3));
             Files.writeString(tmp, Json.pretty(obj));
-            Files.move(tmp, p, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            PrivateFile.replace(tmp, p);
         } catch (IOException e) { throw new java.io.UncheckedIOException(e); }
     }
 }

@@ -308,7 +308,7 @@ kill $!
 
 4. Add it: **Connections → Background removal → Locally hosted → ＋**, type `apple-vision-cutout` (or **📂 Choose…** it in Finder), press **Autofill**, then **Add**, **Test**.
 
-Works best on one clear subject (a person, an animal, an object, food). A picture with no clear subject gets *no subject found*. If it cuts too much or too little, try a website from Background removal, or rembg (`pip install "rembg[cli]"`; about 170 MB for its isnet model) as a host of your own.
+Works best on one clear subject (a person, an animal, an object, food). A picture with no clear subject gets *no subject found*. If it cuts too much or too little, try a website from Background removal, or the `rembg-cutout` host that comes with the app (see **On Windows**; it runs on a Mac too).
 
 #### Image maker: Anything V3 with draw-things-cli (port 9106)
 
@@ -356,6 +356,55 @@ kill $!
 
 Prompts work best as short comma-separated tags (`1girl, smiling, school uniform, simple background`); `simple background` gives a plain background, and `(tag:1.2)` makes a tag stronger. It draws anime-style pictures, not photos: use it for characters and illustrations, and photos from Commons or Openverse for real places.
 
+#### On Windows
+
+The studio starts and stops models on Windows the same way; only the setting up differs (2026-12-24). Two models are Apple's and have a stand-in there:
+
+| On a Mac | On Windows |
+|---|---|
+| Kokoro, goonj, whisper.cpp, HyperFrames | the same models |
+| Apple Vision background remover | **rembg** (`rembg-cutout`), below. It works on a Mac too |
+| Anything V3 with draw-things-cli | Anything V3 with **stable-diffusion.cpp**, with a different model file |
+
+**Before you start (once)**, in PowerShell:
+
+```powershell
+winget install Python.Python.3.12
+```
+
+```powershell
+winget install OpenJS.NodeJS.LTS
+```
+
+Then open a new PowerShell window **in the Pixel Studios folder** (Shift+right-click in the folder → **Open PowerShell window here**). For every model, first copy its host; this is Kokoro's, change the name (twice) for another:
+
+```powershell
+$m = "user-data/models/kokoro-voice"; New-Item -ItemType Directory -Force $m | Out-Null; Copy-Item "user-additional-features/locally hosted models/user-accessible-models/kokoro-voice/*" $m; Set-Location $m
+```
+
+**The voices and the background remover** (`kokoro-voice`, `goonj-voice`, `rembg-cutout`): install the packages inside the folder. goonj needs Python 3.11 (`winget install Python.Python.3.11`, then `py -3.11` in place of `py -3.12`):
+
+```powershell
+py -3.12 -m venv .venv; .venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+- **Kokoro**: then `New-Item -ItemType Directory model`, and download its two files into `model` as in step 3 of its own part above, writing `curl.exe` for `curl`.
+- **goonj**: then its step 3, writing `.venv\Scripts\python.exe` for `.venv/bin/python`.
+- **rembg**: nothing more. It downloads its own model (about 180 MB, into `model`) the first time it starts.
+
+**whisper.cpp** (`whisper-timing`): from [whisper.cpp's releases](https://github.com/ggml-org/whisper.cpp/releases) take `whisper-bin-x64.zip` (the newest release that has it), and unpack it so that `whisper-cli.exe` is in `bin\` or `bin\Release\` inside the model's folder. Then make a `models` folder and download the *base* model into it (step 3 of its own part, with `curl.exe`).
+
+**HyperFrames** (`hyperframes-render`): `npm install` in its folder. It draws with Google Chrome, or Microsoft Edge.
+
+**Anything V3** (`anything-v3`):
+
+1. From [stable-diffusion.cpp's releases](https://github.com/leejet/stable-diffusion.cpp/releases) take the zip ending `bin-win-cpu-x64.zip` (any PC) or `bin-win-vulkan-x64.zip` (faster, with a graphics card), and unpack it into `bin\`, so there is a `bin\sd-cli.exe`.
+2. Put the model beside `serve.py`: a file whose name starts with `anything` and ends `.safetensors` or `.ckpt`, for example `anything-v3-fp16-pruned.safetensors`. Its page on Hugging Face asks you to accept its licence first. **The Mac's `anything_v3_f16.ckpt` doesn't work here**: only Draw Things can read it.
+
+The same prompt and seed give a different picture than on a Mac, because another program draws it. On the processor alone a picture can take several minutes.
+
+Then add each one as on a Mac: **Connections → its role → Locally hosted → ＋**, choose the folder, **Autofill**, **Add**, **Test**. Autofill takes the Windows start command (`start_windows` in `pixel-host.json`) by itself.
+
 #### If a step goes wrong
 
 | What you see | What to do |
@@ -380,6 +429,8 @@ Or ask an AI agent. Paste this into Claude Code, with your folder and role:
 Then add it in Connections and press **Test**.
 
 ### Moving models to another Mac
+
+(To a Windows PC: move the cards, but set each model up there as in **On Windows** above. A `.venv` and built programs only work on the kind of computer they were made on.)
 
 Copy `user-data/models/` (and `user-data/connections/local-models/`, which holds Connections cards) into the other Mac's `user-data/`. Cards keep their folder as a name inside `user-data/models/`, so they find them wherever Pixel Studios is. Tested by copying all four to another folder and starting each with no shell PATH, an empty home folder and no internet: all four worked.
 

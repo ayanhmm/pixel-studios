@@ -1,5 +1,6 @@
 package pixelstudios.lipsync;
 
+import pixelstudios.util.PrivateFile;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.Keys;
@@ -9,7 +10,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
@@ -106,7 +106,7 @@ public final class MouthCache {
         try {
             Path tmp = f.resolveSibling(f.getFileName() + ".tmp");
             Files.writeString(tmp, Json.write(Util.obj(Keys.SIG, sig, Keys.WORDS, shapes)));
-            Files.move(tmp, f, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            PrivateFile.replace(tmp, f);
         } catch (IOException | RuntimeException e) {
             // not kept: the next asking works them out again
         }

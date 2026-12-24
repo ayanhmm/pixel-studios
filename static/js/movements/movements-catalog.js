@@ -27,14 +27,17 @@ const MOVE_ACTS = { talk: [["mouth-open"], "Talk"], blink: [["eyes", "eye-l", "e
   walk: [["leg-l", "leg-r"], "Walk in"], idle: [["tail", "wing-l", "wing-r", "ear-l", "ear-r", "fin", "petals", "leaves", "spin", "glow", "flame"], "Idle loops"] };
 const moveParts = (m) => m.action ? MOVE_ACTS[m.action][0] : [...new Set((m.steps || []).map((x) => x.part))];
 // (a movement of the chest, seat or hips fits only a character that has those parts: one built grown up; see the 3D player)
-const moveFits = (m, parts) => m.action ? MOVE_ACTS[m.action][0].some((p) => parts.includes(p)) : (m.steps || []).some((x) => parts.includes(x.part)) && (m.steps || []).every((x) => !/^(breast-[lr]|seat-[lr]|pelvis|cigarette)$/.test(x.part) || parts.includes(x.part));
+// (2026-12-24) a drawing has a step's part under its name, or, for a face (show), as the layer of that position: mouth-smile
+const stepIn = (x, parts) => x.part === "whole" || parts.includes(x.part) || (x.kind === "show" && !!posLayers(parts, x.part).of(x.position));
+const partIn = (m, parts, p) => p === "whole" || parts.includes(p) || (!m.action && (m.steps || []).some((x) => x.part === p) && (m.steps || []).filter((x) => x.part === p).every((x) => stepIn(x, parts)));
+const moveFits = (m, parts) => m.action ? MOVE_ACTS[m.action][0].some((p) => parts.includes(p)) : (m.steps || []).some((x) => x.part !== "whole" && stepIn(x, parts)) && (m.steps || []).every((x) => !/^(breast-[lr]|seat-[lr]|pelvis|cigarette)$/.test(x.part) || parts.includes(x.part));
 // (2026-12-01) every part it moves is in the picture (the steps it would use for a picture with these tags; "whole" is
 // always there): what Assign movement offers
 // (A 3D movement's small face shapes, f-…, are extras on top of what it moves otherwise: a face without them still takes it.
 // So are a face movement's fists.)
 const moveFitsAll = (m, parts, tags = []) => { const steps = wayFor(m, tags)?.steps || m.steps || [], all = [...new Set(steps.map((x) => x.part))];
-  const face = steps.some((x) => x.kind === "show"), main = all.filter((p) => !p.startsWith("f-") && !(face && p.startsWith("fingers-"))), ps = main.some((p) => p !== "whole" && parts.includes(p)) ? main : all;
-  return ps.length > 0 && ps.every((p) => p === "whole" || parts.includes(p)); };
+  const face = steps.some((x) => x.kind === "show"), main = all.filter((p) => !p.startsWith("f-") && !(face && p.startsWith("fingers-"))), has = (p) => partIn({ steps }, parts, p), ps = main.some((p) => p !== "whole" && has(p)) ? main : all;
+  return ps.length > 0 && ps.every(has); };
 function movementForm(m = {}, ro = false) {
   const steps = m.steps?.length ? m.steps : [{ part: "head", kind: "nod" }], d = ro ? "disabled" : "";
   const step = (x) => stepRow(x, ro);   // the same row everywhere (keys, phase and delay too, 2026-12-01)
@@ -177,8 +180,10 @@ function wireMovementForm(root, changed = () => {}) {
 }
 // Plays moves on a picture (its SVG code, or a sample character) in a sample scene: talking, waving, walking in or still.
 async function playMoves(stage, pic, moves, motion = "talk", text = "") {
+  const turn = stage._turn = (stage._turn || 0) + 1;   // (2026-12-24) a picture still loading when another is picked isn't played over it
   if (pic?.model) return addOn("3d-player")?.play(stage, pic, moves, motion);   // (2026-12-03) a 3D picture: played on the model itself
   const svg = pic?.svg ?? (pic?.url ? (SVG_TEXT[pic.url] && typeof SVG_TEXT[pic.url] === "string" ? SVG_TEXT[pic.url] : await fetch(pic.url).then((r) => r.text()).catch(() => "")) : "");
+  if (stage._turn !== turn) return;
   const cb = TPL().blocks.find((b) => b.kind === "character" && b.motion === motion) || blockOf("wave-hello");
   tplPreview(stage, { ...soloSlots(cb), layout: "one-centre" }, {}, true, { place: SAMPLE.place, chars: [{ svg, url: "", moves, tags: pic?.tags || [] }], text: text || "Moves", narration: "Hello! This is how I move in a scene, talking for a few seconds." });
 }

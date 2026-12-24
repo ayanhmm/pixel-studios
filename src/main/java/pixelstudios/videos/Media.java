@@ -1,5 +1,6 @@
 package pixelstudios.videos;
 
+import pixelstudios.util.Computer;
 import pixelstudios.store.StudioSettings;
 import pixelstudios.util.Keys;
 import pixelstudios.videos.api.VideoKeys;
@@ -46,6 +47,18 @@ public final class Media {
 
     /** Quoted for an ffmpeg filter option: '…' keeps spaces and colons; a ' inside is closed, escaped and reopened. */
     public static String q(String s) { return "'" + s.replace("'", "'\\''") + "'"; }
+
+    /**
+     * A file's path in an ffmpeg filter (drawtext's fontfile and textfile). ffmpeg reads it twice: the filter's options
+     * split at every ':' that has no backslash before it, even inside quotes, so C:/Windows/… needs one (2026-12-24), and a
+     * folder with a ' in its name needs one too. Windows' own backslashes are written /, which ffmpeg takes there too.
+     */
+    public static String filterPath(String path) { return filterPath(path, Computer.WINDOWS); }
+
+    static String filterPath(String path, boolean windows) {
+        String p = windows ? path.replace('\\', '/') : path.replace("\\", "\\\\");
+        return q(p.replace(":", "\\:").replace("'", "\\'"));
+    }
 
     static String cropFilter(Map<String, Object> crop, int[] wh) {
         double t = Util.num(crop, Keys.TOP), b = Util.num(crop, Keys.BOTTOM), l = Util.num(crop, Keys.LEFT), r = Util.num(crop, Keys.RIGHT);

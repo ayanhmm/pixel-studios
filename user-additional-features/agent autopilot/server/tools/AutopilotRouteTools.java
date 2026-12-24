@@ -149,7 +149,8 @@ public final class AutopilotRouteTools {
             String nm = Util.str(b, Keys.NAME).isBlank() ? (Util.str(b, Keys.TITLE).isBlank() ? Util.str(a, Keys.NAME) : Util.str(b, Keys.TITLE)) : Util.str(b, Keys.NAME);
             made = Util.clean(Util.obj(Keys.KIND, r.made(), Keys.ID, id, Keys.NAME, nm, Keys.ACTION, r.method().equals("DELETE") ? "deleted" : "changed"));
         }
-        return new Out(part(json(res.body()), a) + after(r, Util.map(res.body())) + (wRid == null ? "" : AutopilotWarnings.note(wRid, wBefore, wNamed)), false, made, null);
+        return new Out(part(json(res.body()), a) + after(r, Util.map(res.body())) + (wRid == null ? "" : AutopilotWarnings.note(wRid, wBefore, wNamed))
+                + (r.tool().name().equals("video_warnings") ? AutopilotWarnings.all(AutopilotStillScenes.warnings(Util.str(a, Keys.VIDEO_ID))) : ""), false, made, null);
     }
 
     /**

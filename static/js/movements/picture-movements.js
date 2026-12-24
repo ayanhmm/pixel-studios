@@ -5,7 +5,7 @@ function movesPanel(x, embedded = false) {
   if (MV.id !== x.id) Object.assign(MV, { id: x.id, st: JSON.parse(JSON.stringify(x.moves || {})), sel: "talk", mode: "" });
   return `<div class="mv-box"><div class="mv-grid"><div class="mv-left"></div>
       <div class="mv-right"><div class="row" style="gap:8px"><b class="mv-playing">Playing</b><span class="grow"></span><button type="button" class="ghost small icon-only mv-go" data-tip="Play it again" aria-label="Play it again">↻</button></div>
-        <div class="mv-stage tp-stage"></div><div class="mv-sel"></div></div></div>
+        <div class="mv-misfit"></div><div class="mv-stage tp-stage"></div><div class="mv-sel"></div></div></div>
     ${embedded ? `<div class="muted" style="font-size:12px;margin-top:10px">They're kept with the drawing when you add it.</div>` : `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button type="button" class="ghost mv-reset">Back to as built</button><button type="button" class="mv-save">Save movements</button></div>`}</div>`;
 }
 function wireMovesPanel(root, x, opts = {}) {
@@ -30,7 +30,7 @@ function wireMovesPanel(root, x, opts = {}) {
       const have = new Set(st.custom.map((c) => c.movement)), list = (S.movements || []).filter((m) => !m.action && moveType(m) === type && !have.has(m.id) && moveFitsAll(m, parts, x.tags || []));   // only ones whose every part it has (2026-12-01; it used to be at least one)
       sel.innerHTML = `<div class="row between"><b>Assign movement</b><button type="button" class="ghost small mv-back">Cancel</button></div><input type="search" class="mv-q" placeholder="Search movements…" style="margin-top:6px">
         <div class="mv-pick">${list.map((m) => `<button type="button" class="mv-card" data-add="${esc(m.id)}" data-text="${esc([m.name, m.description, ...(m.tags || [])].join(" ").toLowerCase())}"><b>${esc(m.name)}</b><span class="muted">${esc(short(m.description || "", 90))}</span>
-          <span class="muted" style="font-size:11px">${moveParts(m).map((p) => `${parts.includes(p) ? "✓" : "✕"} ${esc(p)}`).join(" · ")}</span></button>`).join("") || `<div class="muted">No other movement in the catalog moves only parts it has (${esc(parts.join(", "))}). Make one with ＋ New movement: the others are there to start from.</div>`}</div>`;
+          <span class="muted" style="font-size:11px">${moveParts(m).map((p) => `${partIn(m, parts, p) ? "✓" : "✕"} ${esc(p)}`).join(" · ")}</span></button>`).join("") || `<div class="muted">No other movement in the catalog moves only parts it has (${esc(parts.join(", "))}). Make one with ＋ New movement: the others are there to start from.</div>`}</div>`;
       return;
     }
     if (MV.mode === "new") {
@@ -39,7 +39,7 @@ function wireMovesPanel(root, x, opts = {}) {
       const others = (S.movements || []).filter((m) => !m.action && moveType(m) === type && !moveFitsAll(m, parts, x.tags || [])), from = MV.newFrom ? movementOf(MV.newFrom) : null;
       sel.innerHTML = `<div class="mv-new-box"><div class="row between"><b>A new movement</b><button type="button" class="ghost small mv-back">Cancel</button></div><div class="muted" style="font-size:12px">It goes into Catalog → Templates → Movements first (so any picture can use it), then onto this one. It plays above as you change it.</div>
         ${others.length ? `<details class="mv-others" ${MV.newFrom ? "open" : ""}><summary>Start from a movement made for other parts (${others.length})</summary><div class="muted" style="font-size:12px;margin:4px 0">Each moves a part this picture doesn't have (✕; it has ${esc(parts.join(", "))}). Pick one to copy its steps, then point those at its own parts.</div>
-          <div class="mv-pick">${others.map((m) => `<button type="button" class="mv-card ${MV.newFrom === m.id ? "on" : ""}" data-from="${esc(m.id)}"><b>${esc(m.name)}</b><span class="muted">${esc(short(m.description || "", 80))}</span><span class="muted" style="font-size:11px">${moveParts(m).map((p) => `${p === "whole" || parts.includes(p) ? "✓" : "✕"} ${esc(p)}`).join(" · ")}</span></button>`).join("")}</div></details>` : ""}
+          <div class="mv-pick">${others.map((m) => `<button type="button" class="mv-card ${MV.newFrom === m.id ? "on" : ""}" data-from="${esc(m.id)}"><b>${esc(m.name)}</b><span class="muted">${esc(short(m.description || "", 80))}</span><span class="muted" style="font-size:11px">${moveParts(m).map((p) => `${partIn(m, parts, p) ? "✓" : "✕"} ${esc(p)}`).join(" · ")}</span></button>`).join("")}</div></details>` : ""}
         ${movementForm(from ? { name: `${from.name} (for this)`.slice(0, 40), description: from.description || "", steps: structuredClone(from.steps || []), when: from.when, ...(from.once ? { once: true } : {}) } : { steps: [{ part: parts.find((p) => !p.startsWith("mouth")) || parts[0] || "head", kind: "swing" }] })}<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="small mv-new-save">Save to the catalog and add</button></div></div>`;
       // (code review 2026-12-08 #41) wired on the box just drawn: wiring the lasting panel again on every drawing made ＋ A step add two or three
       wireMovementForm($(".mv-new-box", sel), () => { clearTimeout(drawSel.t); drawSel.t = setTimeout(play, 400); });
@@ -75,6 +75,8 @@ function wireMovesPanel(root, x, opts = {}) {
     else if (MV.sel.startsWith("c")) { const c = all.custom[Number(MV.sel.slice(1))]; moves = { moves: { ...quiet, talk: all.moves.talk || {} }, custom: c ? [{ ...c, on: true }] : [] }; label = movementOf(c?.movement)?.name || c?.name || "Move"; }
     else { const a = MV.sel; moves = { moves: { ...quiet, [a]: { ...(all.moves[a] || {}), on: true }, ...(a === "nod" ? { talk: all.moves.talk || {} } : {}) } }; motion = a === "wave" ? "wave" : a === "walk" ? "walk-in" : "talk"; label = MOVE_ACTS[a]?.[1] || a; }
     posed();
+    const own = MV.mode !== "new" && MV.sel.startsWith("c") ? all.custom[Number(MV.sel.slice(1))] : null;   // (2026-12-24) one made for another kind of character plays, with a warning; its own way (own steps) is made for it
+    showMisfit($(".mv-misfit", box), own && !own.steps ? moveMisfit(movementOf(own.movement), x, parts) : "");
     $(".mv-playing", box).textContent = `Playing: ${label}${all.pose ? ` · pose ${poseOf(all.pose)?.name || ""}` : ""}`;
     playMoves($(".mv-stage", box), opts.pic ? { ...opts.pic(), tags: x.tags || [] } : { url: "/" + x.url.replace(/^\//, ""), tags: x.tags || [], model: x.model, aspect: x.model_meta?.aspect }, moves, motion, x.name);
   };

@@ -34,7 +34,7 @@ final class ConfigFolder {
             if (!Files.isDirectory(dir)) continue;
             try (Stream<Path> all = Files.walk(dir)) {
                 all.filter(f -> Files.isRegularFile(f) && f.getFileName().toString().endsWith(".json") && !f.getFileName().toString().startsWith("."))
-                        .forEach(f -> out.put(layer.relativize(f).toString(), f));
+                        .forEach(f -> out.put(layer.relativize(f).toString().replace('\\', '/'), f));
             } catch (IOException e) {
                 throw new ConfigException("Can't read the folder " + name(dir) + ": " + e.getMessage());
             }
@@ -56,6 +56,6 @@ final class ConfigFolder {
     /** A file as messages name it: from the app folder when it's inside it. */
     static String name(Path file) {
         Path f = file.toAbsolutePath().normalize();
-        return Config.app() != null && f.startsWith(Config.app()) ? Config.app().relativize(f).toString() : f.toString();
+        return Config.app() != null && f.startsWith(Config.app()) ? Config.app().relativize(f).toString().replace('\\', '/') : f.toString();
     }
 }

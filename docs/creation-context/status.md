@@ -1,5 +1,11 @@
 # Status
 
+## 2026-12-24: Windows
+- The owner's ask: every feature works on Windows too. How it's done: `util/Computer`, `ProgramFinder`, `Desktop` and `PrivateFile` hold what differs; other code asks them and never checks the system itself. Page and guide words are changed as they are sent (`Computer.words`), so pages are written once, for a Mac.
+- Checked on a Mac: the full suite; `StudioBuilder` builds the studio; every page file parses in its Windows words (`PIXEL_STUDIOS_COMPUTER=windows`); ffmpeg reads the new filter paths.
+- **Not yet seen on a real Windows PC.** The two Windows workflows run at the next push; read them before saying it works.
+- Backward compatible: `start_windows` is optional; saved cards and data don't change; a card saved on a Mac uses its folder's Windows command on a PC.
+
 ## 2026-12-24: Developer tools (branch feat/developer-tools)
 - The owner's ask: Copy as a prompt, Copy page state and Show errors on screen, in core, behind a feature flag. Site Settings → Developer tools has three On / Off switches, all off; the category shows the contact-admin box unless `configs/features/feature-flags.json` has `"features": {"developer-tools": true}` (shipped false).
 - Choices: Alt+Shift+click (⌥⇧+click; the owner's pick, so plain Shift+click multi-select keeps working) names things while naming is on, and does nothing else then; the name label also copies the name at once; shortcuts ⌘⌥1, ⌘⌥2, ⌘⌥3 (no browser uses them); Copy page state keeps no request bodies or answers and drops the ?… part of each address.

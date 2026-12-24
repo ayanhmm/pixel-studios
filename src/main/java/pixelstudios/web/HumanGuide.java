@@ -1,5 +1,6 @@
 package pixelstudios.web;
 
+import pixelstudios.util.Computer;
 import pixelstudios.addons.AddOns;
 import pixelstudios.config.Config;
 import java.io.IOException;
@@ -47,7 +48,7 @@ final class HumanGuide {
     static String text() throws IOException {
         StringBuilder b = new StringBuilder();
         for (Path p : files()) {
-            String t = Files.readString(p);
+            String t = Computer.words(Files.readString(p));
             if (p.getFileName().toString().equals(FRONT) && p.getParent().equals(Config.app())) {
                 int first = t.startsWith("## ") ? 0 : t.indexOf("\n## ");
                 b.append(first < 0 ? t : t.substring(0, first));   // only its opening lines: the rest is for GitHub

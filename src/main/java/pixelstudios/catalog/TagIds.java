@@ -1,5 +1,6 @@
 package pixelstudios.catalog;
 
+import pixelstudios.util.PrivateFile;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.Log;
@@ -7,7 +8,6 @@ import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -65,6 +65,6 @@ public final class TagIds {
         Files.createDirectories(f.getParent());
         Path tmp = f.resolveSibling(".tag-ids.json.tmp");
         Files.writeString(tmp, Json.pretty(Util.obj("ids", ids)));
-        Files.move(tmp, f, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        PrivateFile.replace(tmp, f);
     }
 }

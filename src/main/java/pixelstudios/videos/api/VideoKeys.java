@@ -20,7 +20,7 @@ public final class VideoKeys {
     public static final String PIXEL_STUDIOS_STALL_MS = "PIXEL_STUDIOS_STALL_MS", POOL = "pool", POSTED = "posted";
     public static final String PROMPT_PREFIX = "prompt_prefix", P_AUDIO = "p_audio", P_BRAND = "p_brand", P_CROP = "p_crop";
     public static final String P_CROPS = "p_crops", P_FORMAT = "p_format", QUIET = "quiet", RENDERER = "renderer", RENDERING = "rendering";
-    public static final String REQUESTED = "requested", REQUESTED_MS = "requested_ms", RR = "rr", RUN = "run", SIG_PLAIN = "sig_plain";
+    public static final String REQUESTED = "requested", REQUESTED_MS = "requested_ms", RR = "rr", RUN = "run", SIG_PLAIN = "sig_plain", MOVES_SIG = "moves_sig";
     public static final String STARTED = "started", STARTED_MS = "started_ms", STEP = "step", STUCK = "stuck", THUMB_PICK = "thumb_pick";
     public static final String THUMB_WAS = "thumb_was", VERSIONS = "versions", VERSIONS_MISSING = "versions_missing", VERTICAL = "vertical";
     public static final String VOICE_MISSING = "voice_missing", VOICE_STALE = "voice_stale", WATERMARKS_DRAWN = "watermarks_drawn";

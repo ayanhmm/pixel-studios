@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/ayanhmm/pixel-studios/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/ayanhmm/pixel-studios/actions/workflows/tests.yml)
 
-A small website that runs only on your Mac. It brings your AI video sites (Kling, Seedance, PixVerse and 14 more, free or paid) into one place, and publishes the results to **Instagram Reels** and **YouTube** (Shorts and normal videos):
+A small website that runs only on your own computer (a Mac or a Windows PC). It brings your AI video sites (Kling, Seedance, PixVerse and 14 more, free or paid) into one place, and publishes the results to **Instagram Reels** and **YouTube** (Shorts and normal videos):
 
 1. Write your idea once. Pixel Studios adds the project's fixed words around it, so every video in a project looks the same.
 2. One click copies the full prompt and opens the video site. Paste it in, press Generate, then press Download.
@@ -29,7 +29,25 @@ Double-click **`start.command`** in Finder, or from Terminal in this folder:
 ./run.sh --open
 ```
 
-The studio opens in your browser at <http://pixelstudios.localhost:8765/>. The first start builds the app into `build/`, which takes a few seconds. To stop it, close that Terminal window or press `Ctrl+C`. More in [Basics](docs/guide/01-basics.md#start-it).
+### On Windows
+
+**Needs:** a JDK 21 or newer and ffmpeg. In PowerShell:
+
+```powershell
+winget install EclipseAdoptium.Temurin.21.JDK
+```
+
+```powershell
+winget install ffmpeg
+```
+
+Close that window (a new one finds what was installed), then double-click **`start.bat`** in the Pixel Studios folder, or run `run.bat --open`. That ffmpeg has all three parts. To stop the studio, close its window.
+
+If you get the studio with Git, let Windows take long file names first: `git config --global core.longpaths true`.
+
+### Either way
+
+The studio opens in your browser at <http://pixelstudios.localhost:8765/>. The first start builds the app into `build/`, which takes a few seconds. To stop it, close its window or press `Ctrl+C`. More in [Basics](docs/guide/01-basics.md#start-it).
 
 ## Guides
 

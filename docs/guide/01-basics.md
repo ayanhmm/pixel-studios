@@ -21,6 +21,16 @@ To stop it, close that Terminal window or press `Ctrl+C`.
 
 **Needs:** Java 21 or newer and ffmpeg. Both are already on this Mac. Elsewhere, install a JDK 21 (for example `brew install openjdk@21`) and `brew install ffmpeg`. Your ffmpeg should be built with **drawtext**, **rubberband** and **libwebp**; the studio names any that are missing when it starts, and the rest of it works without them.
 
+**On Windows (2026-12-24)** everything is the same, with these differences:
+
+- **Start it** with a double-click on **`start.bat`**, or `run.bat --open` in a command window. An add-on on its own starts with the `start.bat` in its folder.
+- **Install** Java and ffmpeg with `winget install EclipseAdoptium.Temurin.21.JDK` and `winget install ffmpeg`, then open a new window.
+- **Shortcuts** use Ctrl for ⌘, Shift for ⇧ and Alt for ⌥; the pages show them that way.
+- **Google Chrome** is used where the studio draws pages by itself, or Microsoft Edge when Chrome isn't there.
+- **Text watermarks** offer Windows' own fonts. DIN Condensed and Chalkduster are Apple's and aren't offered.
+- **Local models**: two of them use other programs on Windows. See **Local models → On Windows**.
+- **SVG pictures shown to a model** need `rsvg-convert` (librsvg) on the PATH.
+
 The first start (and the first start after the Java code changes) builds the app into `build/`, which takes a few seconds. There's nothing else to install: no libraries, no Maven.
 
 Open the studio in **the browser where you're signed in to the video sites**, so they open with your account.

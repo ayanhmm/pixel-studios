@@ -1,5 +1,6 @@
 package pixelstudios.store.backup;
 
+import pixelstudios.util.PrivateFile;
 import pixelstudios.store.dao.VideoDao;
 import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.util.Keys;
@@ -19,7 +20,6 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.attribute.PosixFilePermissions;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -227,8 +227,8 @@ public final class BackupRestore {
                     if (Files.exists(dst)) { skipped.add(Util.obj(Keys.KIND, account ? "account" : "google_app", Keys.ID, account ? BackupZip.stem(dst) : "")); continue; }
                     Files.createDirectories(dst.getParent());
                     // (review 2026-12-15) owner-only from the moment it exists: made with rw------- (as StoreFiles' private writes), not chmod-ed once written
-                    try (java.nio.channels.FileChannel ch = java.nio.channels.FileChannel.open(dst, java.util.Set.of(java.nio.file.StandardOpenOption.CREATE_NEW, java.nio.file.StandardOpenOption.WRITE),
-                            PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")))) { ch.write(java.nio.ByteBuffer.wrap(e.getValue())); }
+                    PrivateFile.create(dst);
+                    Files.write(dst, e.getValue());
                     StoreChanges.touch(dst);
                     conns++;
                 }

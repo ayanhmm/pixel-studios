@@ -1,0 +1,43 @@
+# The local models' Windows side (2026-12-24): their programs and packages are fetched on a real Windows machine and each host
+# answers a real request. Only when a model's files change (it downloads a lot), or by hand.
+name: Windows models
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "user-additional-features/locally hosted models/user-accessible-models/**"
+      - "src/test/windows/**"
+      - ".github/workflows/windows-models.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  model:
+    name: ${{ matrix.model }}
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [rembg-cutout, whisper-timing, hyperframes-render, anything-v3, kokoro-voice]
+    steps:
+      - name: Long file names
+        run: git config --global core.longpaths true
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: ffmpeg
+        run: choco install ffmpeg -y --no-progress
+      - name: ${{ matrix.model }} answers
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONUTF8: "1"
+        run: src/test/windows/model-check.ps1 ${{ matrix.model }}

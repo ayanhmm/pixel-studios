@@ -11,12 +11,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.attribute.PosixFilePermission;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static testsupport.helpers.Api.importAndWait;
 import static testsupport.helpers.Api.newReel;
@@ -164,12 +162,7 @@ final class BackupTests {
         check(back.str("title").equals("Kept safe") && back.get("clips").get(0).str("status").equals("ready") && Files.exists(data.resolve(back.get("clips").get(0).str("original"))), back);
         fakes.forEach((f, b) -> {
             check(Arrays.equals(Text.bytes(f), b.getBytes(StandardCharsets.UTF_8)), f);
-            try {
-                eq(Files.getPosixFilePermissions(f).stream().map(Enum::name).sorted().toList(),
-                        Set.of(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE).stream().map(Enum::name).sorted().toList(), f);
-            } catch (IOException x) {
-                throw new AssertionError("no permissions of " + f + ": " + x);
-            }
+            check(testsupport.helpers.FileModes.ownerOnly(f), "only the owner may open it", f);
         });
         check(s.get("accounts").get("instagram").any(a -> a.str("id").equals("ig-abc123")));
         eq(got.get("added").num("catalog"), 2, got);

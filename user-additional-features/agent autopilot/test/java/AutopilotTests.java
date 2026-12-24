@@ -9,7 +9,6 @@ import testsupport.helpers.JsonValue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.attribute.PosixFilePermissions;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -116,12 +115,7 @@ final class AutopilotTests {
         String full = Api.get("/api/autopilot").toString();
         check(!full.contains("SECRET") && full.contains("\"has_key\": true"), "the key is never sent back");
         Path keys = Path.of(Api.get("/api/autopilot").str("data")).resolve("keys.json");
-        try {
-            String mode = PosixFilePermissions.toString(Files.getPosixFilePermissions(keys));
-            eq(mode, "rw-------", mode);
-        } catch (IOException e) {
-            throw new AssertionError("no keys.json: " + e);
-        }
+        check(testsupport.helpers.FileModes.ownerOnly(keys), "only the owner may open the keys");
         JsonValue gem = ok(PROVIDERS, provider("Gem", "gemini", local + "/v1beta").with("models", JsonValue.arr(JsonValue.obj("id", "fake-gem")))).get("provider");
         String small = loc.str("id") + "/fake-small";
         ok(AutopilotChats.SETTINGS, jobs(small, paid.str("id") + "/fake-c", small));

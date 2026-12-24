@@ -163,6 +163,12 @@ final class AutopilotRouteToolsTests {
         AutopilotChats.local(AutopilotChats.use("look_at_picture", JsonValue.obj("image_id", thing, "question", "ok?")), AutopilotChats.say("Seen: a sun."), AutopilotChats.say("Done."));
         JsonValue look = Support.tail(AutopilotChats.message(c.str("id"), "look at the sun").get("log").filter(x -> x.opt("kind").is("step")), 1).get(0);
         check(look.str("tool").equals("look_at_picture") && !look.str("detail").contains("No picture") && !look.str("detail").contains("file is missing"), look);
+        // ...and a project's card; one with no picture yet says so, instead of "No picture" (found in a real run)
+        String pid = Api.get("/api/reels/" + rid).str("project_id"), empty = Api.ok("/api/projects/" + pid + "/images", JsonValue.obj("kind", "character", "name", "AP Karna", "notes", "a warrior")).str("id");
+        AutopilotChats.local(AutopilotChats.use("look_at_picture", JsonValue.obj("image_id", empty, "question", "ok?")), AutopilotChats.say("Done."));
+        look = Support.tail(AutopilotChats.message(c.str("id"), "look at Karna").get("log").filter(x -> x.opt("kind").is("step")), 1).get(0);
+        check(!look.truthy("ok") && look.str("detail").contains("“AP Karna” (" + empty + ") has no picture yet"), look);
+        Api.delete("/api/projects/" + pid + "/images/" + empty);
         Api.delete(AutopilotChats.CHATS + "/" + c.str("id"));
     }
 

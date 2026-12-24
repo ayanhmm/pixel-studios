@@ -141,7 +141,8 @@ final class ImportPictureSteps {
 
     /** While checking: the image as it will be (scenes may name it), and its Generate settings checked. */
     static void checkImage(ImportRun.Run imp, Map<String, Object> x, String where, String name, String kind, String pic, Map<String, Object> existing) {
-        imp.itemIds.putIfAbsent(name.toLowerCase(Locale.ROOT), existing != null ? Util.str(existing, Keys.ID) : "new:" + name);
+        // (2026-12-24) put, as when it is imported: the document's own picture wins over the project's of the same name
+        imp.itemIds.put(name.toLowerCase(Locale.ROOT), existing != null ? Util.str(existing, Keys.ID) : "new:" + name);
         if (pic != null && !pic.equals("none")) { imp.linked.add(pic); imp.newPics.put(existing != null ? Util.str(existing, Keys.ID) : "new:" + name, pic); }
         String bad = x.get(Keys.GEN) == null ? null : Generate.specError(x.get(Keys.GEN), "image", kind);
         if (bad != null) imp.note(where + ".gen", name, bad + ": kept without it.");

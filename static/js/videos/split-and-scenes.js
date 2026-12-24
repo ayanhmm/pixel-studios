@@ -114,13 +114,25 @@ function splitClip(r, c, i) {
 function sceneSig(parts) {
   const pm = svgPlace(parts.content.place).length ? movesOf(parts.content.place) : null;
   const text = JSON.stringify({ blocks: Object.fromEntries(Object.entries(parts.slots).map(([k, v]) => [k, blockOf(v) || v])), settings: { ...parts.settings, sfx: undefined }, content: parts.content, duration: parts.duration, ...((pm?.custom || []).length ? { placeMoves: pm } : {}) });   // (its sounds are mixed in at the build: they don't change the picture)
+  return sigOf(text);
+}
+function sigOf(text) {
   let h1 = 0x811c9dc5, h2 = 0;
   for (let k = 0; k < text.length; k++) { const ch = text.charCodeAt(k); h1 = Math.imul(h1 ^ ch, 16777619) >>> 0; h2 = (h2 * 31 + ch) >>> 0; }
   return h1.toString(36) + h2.toString(36);
 }
+// (2026-12-24) The scene names its movements and poses by id, so changing one's steps left its scenes counted as made, and
+// Compile kept the old drawing. Their steps have a signature of their own, kept beside it; a scene made before this has
+// none and still counts as made (no old video is made again because of it).
+function movesSig(parts) {
+  const text = JSON.stringify([parts.settings, parts.content, [...(parts.content.chars || []), ...(parts.content.things || [])].map(movesOf)]);
+  const used = [...(S.movements || []), ...(S.poses || [])].filter((m) => !m.builtin && text.includes(`"${m.id}"`)).map((m) => [m.id, m.steps, m.variants, m.joints, m.when, m.once]);
+  return used.length ? sigOf(JSON.stringify(used.sort((a, b) => a[0] < b[0] ? -1 : 1))) : "";
+}
+const movesCurrent = (c, parts) => c.rendered.moves_sig == null || c.rendered.moves_sig === (movesSig(parts) || "none");
 // Made, and made from what the scene is now (else Compile makes it again).
 // (without the watermarks add-on a scene made with them drawn in still counts as made: it would only lose them)
-const sceneCurrent = (r, c) => { const parts = sceneParts(r, c); if (!parts || !c.file || c.file_missing || !c.rendered?.sig) return false; const now = sceneSig(parts); return c.rendered.sig === now || !installed("watermarks") && c.rendered.sig_plain === now; };   // (its video gone: made again, 2026-12-01)
+const sceneCurrent = (r, c) => { const parts = sceneParts(r, c); if (!parts || !c.file || c.file_missing || !c.rendered?.sig) return false; if (!movesCurrent(c, parts)) return false; const now = sceneSig(parts); return c.rendered.sig === now || !installed("watermarks") && c.rendered.sig_plain === now; };   // (its video gone: made again, 2026-12-01)
 async function renderScene(r, c, i) {
   const parts = sceneParts(r, c);
   if (!parts) return null;
@@ -133,7 +145,7 @@ async function renderScene(r, c, i) {
   toast(ahead ? `${clipLabel(c, i)} waits its turn in the build queue (${ahead} ahead, see Compiling), then takes about ${Math.ceil(duration * 4 + 10)} s…` : `Making ${clipLabel(c, i)} on this Mac: about ${Math.ceil(duration * 4 + 10)} s…`);
   setTimeout(buildsPoll, 400);   // it shows in ⏳ and Compiling while it waits and is made
   const drawn = parts.content.marks ? { watermarks_drawn: true, sig_plain: sceneSig({ ...parts, content: { ...parts.content, marks: undefined } }) } : {};
-  const out = await call("POST", `reels/${r.id}/clips/${c.id}/render`, { html, duration, sig: sceneSig(parts), ...drawn }).catch(() => null);
+  const out = await call("POST", `reels/${r.id}/clips/${c.id}/render`, { html, duration, sig: sceneSig(parts), moves_sig: movesSig(parts) || "none", ...drawn }).catch(() => null);
   buildsPoll();
   return out;
 }
@@ -160,7 +172,9 @@ async function makeAllScenes(rid, opts = {}) {
     }
     const site = siteOf(reelProject(r)?.site), canSpeak = (S.local_models || []).some((x) => x.role === "voice");
     for (let i = 0; i < r.clips.length; i++) {
+      if (i) r = await fresh();   // (2026-12-24) a scene changed while the ones before it were being made is made as it is now
       let c = r.clips[i];
+      if (!c) break;
       const label = clipLabel(c, i);
       if (c.edit?.skip) { report.skipped.push(`${label}: left out`); continue; }
       if (!clipMaker(c, site).here) { report.skipped.push(`${label}: made on a site`); continue; }

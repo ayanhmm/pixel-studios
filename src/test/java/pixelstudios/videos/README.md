@@ -4,6 +4,7 @@ Tests of the video build's own classes, called directly.
 
 ## Classes
 
+- `FilterPathTest`: a file's path inside an ffmpeg filter (a drive's colon, spaces, a '), read back by ffmpeg.
 - `AudioMixTest`: auto-ducking in a video's sound mix (2026-12-18): off is the mix as before, on lowers the music under the voices.
 
 ## Depends on

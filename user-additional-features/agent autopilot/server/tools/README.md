@@ -16,6 +16,8 @@ What a tool is, which tools a chat is offered, and what the tool groups share. E
 - `AutopilotWarnings`: the video's warnings (from the studio's `GET /api/reels/<id>/warnings`) as short lines after a tool saves or edits a video: only the scenes that changed and the whole video's, MUST FIX for what is left out.
   Also how many are MUST FIX and all of them as lines, for `build_video` (only a MUST FIX one that the build doesn't make itself holds it) and `AutopilotFinalCheck`.
 - `AutopilotDocumentFixes`: checks and repairs of a video document a model wrote.
+- `AutopilotStoryFaults`: what makes a new draft a weak video (too long, one background throughout, an empty last scene, scenes where nothing happens), for the one rewrite.
+- `AutopilotStillScenes`: (2026-12-24) scenes where people only stand and talk, and one gesture used in three scenes or more. A warning only: it goes with a draft's faults and a video's warnings, and holds nothing back.
 - `AutopilotCatalogMatch`: whole-word and tag matching for Catalog searches (plurals, stop words, scores).
 - `AutopilotVariantFollowUp`: after a picture's drawing changes, the variants still to change, and one reminder.
 - `AutopilotFinalCheck`: what a chat drew and changed for this message, checked before it says done (one reminder): drawings it never looked at, videos left with a MUST FIX warning.

@@ -1,5 +1,6 @@
 package pixelstudios.videos;
 
+import pixelstudios.util.Computer;
 import pixelstudios.util.Keys;
 import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.store.dao.VideoDao;
@@ -153,7 +154,7 @@ public final class Builds {
                 if (j.get(Keys.STATE).equals("building")) {
                     long took = System.currentTimeMillis() - (long) Util.num(j, VideoKeys.STARTED_MS), expect = Math.max(5_000, (long) Util.num(j, VideoKeys.EXPECT_MS));
                     j.put(Keys.PERCENT, Math.min(95L, 100 * took / expect));
-                    j.put(Keys.NOW, "Making " + Util.str(j, Keys.SCENE) + " on this Mac (" + Progress.mins(took) + " so far, about " + Progress.mins(expect) + " in all)");
+                    j.put(Keys.NOW, "Making " + Util.str(j, Keys.SCENE) + " on " + Computer.THIS + " (" + Progress.mins(took) + " so far, about " + Progress.mins(expect) + " in all)");
                 }
                 continue;
             }

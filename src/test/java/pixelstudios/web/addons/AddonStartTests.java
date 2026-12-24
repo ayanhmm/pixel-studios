@@ -60,9 +60,10 @@ final class AddonStartTests {
             throw new AssertionError("cannot list " + dir + ": " + e);
         }
     }
-    /** bash <folder>/start.sh <port>, run from base with the copy's environment. */
+    /** bash <folder>/start.sh <port> (start.bat on Windows), run from base with the copy's environment. */
     private static ProcessBuilder startSh(Path folder, int port, Path base, Map<String, String> env) {
-        ProcessBuilder b = Programs.builder("bash", folder.resolve("start.sh"), port).directory(base.toFile());
+        ProcessBuilder b = (TestEnvironment.WINDOWS ? Programs.builder("cmd.exe", "/d", "/c", "call", folder.resolve("start.bat"), port)
+                : Programs.builder("bash", folder.resolve("start.sh"), port)).directory(base.toFile());
         b.environment().putAll(env);
         b.environment().remove("PIXEL_STUDIOS_CLASSES");   // (the copy's own build/classes; the data folder is the add-on's, as start.sh sets it)
         b.environment().remove("PIXEL_STUDIOS_DATA");
@@ -79,11 +80,13 @@ final class AddonStartTests {
         Files.createDirectories(app);
         copyTree(TestEnvironment.ROOT.resolve("src"), app.resolve("src"), Set.of());
         Files.copy(TestEnvironment.ROOT.resolve("run.sh"), app.resolve("run.sh"), StandardCopyOption.COPY_ATTRIBUTES);
+        Files.copy(TestEnvironment.ROOT.resolve("run.bat"), app.resolve("run.bat"), StandardCopyOption.COPY_ATTRIBUTES);
         copyTree(TestEnvironment.ROOT.resolve("user-additional-features"), addons, Set.of("user-data", "node_modules", "__pycache__"));
         List<Path> starts = new ArrayList<>(folders(addons).stream().filter(p -> Files.exists(p.resolve("start.sh"))).toList());
         for (Path addon : folders(addons))   // (2026-12-10) the 3D character maker sits inside the 3D player
             starts.addAll(folders(addon.resolve("user-accessible-features")).stream().filter(p -> Files.exists(p.resolve("start.sh"))).toList());
         check(starts.size() >= 5, starts);
+        for (Path folder : starts) check(Files.exists(folder.resolve("start.bat")), "no start.bat for Windows beside " + folder + "/start.sh");
         Map<String, String> env = Map.of("NO_OPEN", "1", "PIXEL_STUDIOS_APP", TestEnvironment.ROOT.toString(), "PIXEL_STUDIOS_ADDONS", addons.toString(),
                 "PIXEL_STUDIOS_CONFIGS", ctx.tmp().resolve("configs").toString());
         int port = Programs.freePort();   // (2026-12-09) not a fixed 8782: two test runs at once (two sessions) each get their own

@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot.chat;
 
+import pixelstudios.util.ProgramFinder;
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.addons.autopilot.dao.AutopilotChoices;
 import pixelstudios.addons.autopilot.dao.AutopilotData;
@@ -22,7 +23,7 @@ import java.util.Map;
  */
 public final class AutopilotPageRunner {
     private AutopilotPageRunner() {}
-    public static final Path CHROME = Path.of("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome");
+    public static final Path CHROME = ProgramFinder.chrome();
     private static volatile long lastPoll, idleSince;
     private static Process chrome;
     private static Thread loop;
@@ -85,6 +86,6 @@ public final class AutopilotPageRunner {
     }
 
     static synchronized void stop() {
-        if (chrome != null) { chrome.destroy(); chrome = null; }
+        if (chrome != null) { chrome.descendants().forEach(ProcessHandle::destroy); chrome.destroy(); chrome = null; }
     }
 }

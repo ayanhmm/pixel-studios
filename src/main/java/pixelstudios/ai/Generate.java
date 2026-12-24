@@ -1,5 +1,6 @@
 package pixelstudios.ai;
 
+import pixelstudios.util.Computer;
 import pixelstudios.ai.api.AiKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.store.SiteData;
@@ -119,13 +120,13 @@ public final class Generate {
             Map<String, Object> m = Models.entry(Util.str(sc, Keys.VIA), ModelRole.SCORE);
             if (m == null && !Models.installed()) return "Generate: " + Models.NO_MODELS;
             if (m == null || !Config.siteMedia(Util.obj(Keys.KIND, "scoring", Keys.MEDIA, m.get(Keys.MEDIA))).contains(medium))
-                return "Generate: scoring needs a scorer on this Mac for " + (medium.equals("video") ? "videos" : "pictures");
+                return "Generate: scoring needs a scorer on " + Computer.THIS + " for " + (medium.equals("video") ? "videos" : "pictures");
             if (!(sc.get(AiKeys.THRESHOLD) instanceof Number)) return "Generate: give the score it must reach";
         }
         if (s.get(AiKeys.CUTOUT) != null) {
             if (medium.equals("video") || key.equals("place")) return "Generate: only characters and things have their background removed";
             if (!Models.installed()) return "Generate: " + Models.NO_MODELS;
-            if (Models.entry(Util.str(Util.map(s.get(AiKeys.CUTOUT)), Keys.VIA), ModelRole.CUTOUT) == null) return "Generate: removing the background needs a remover on this Mac";
+            if (Models.entry(Util.str(Util.map(s.get(AiKeys.CUTOUT)), Keys.VIA), ModelRole.CUTOUT) == null) return "Generate: removing the background needs a remover on " + Computer.THIS;
         }
         return null;
     }

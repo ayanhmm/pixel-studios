@@ -10,6 +10,7 @@ Ready-made looks for scenes the studio makes itself, shared by every project. A 
 - `TemplateNeeds`: names, and what a template needs.
 - `TemplateElements`: checking and describing elements and sound effects.
 - `TemplateLayerChecks`, `TemplateSettingsChecks`: checks of pictures, layers and settings.
+- `MemberMoments`: a character or thing timed on a moment: its way in, way out and path, and parts of its picture that go or appear.
 - `TemplateMembers`: removing a character or thing wherever it is used.
 - `Facing`: which way a picture faces in a scene.
 
@@ -23,6 +24,6 @@ Ready-made looks for scenes the studio makes itself, shared by every project. A 
 
 ## Tests
 
-No unit tests of its own. API tests: `src/test/java/pixelstudios/web/templates/`.
+Unit tests: `src/test/java/pixelstudios/templates/`. API tests: `src/test/java/pixelstudios/web/templates/`.
 
 Sub-packages: `api` (what can be done with templates), `validation` (checks of requests), `service` (saving, tagging and removing).

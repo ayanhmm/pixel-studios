@@ -5,8 +5,8 @@ function unpointPast(st, needs) {
   const gone = (w) => { const m = MEMBER_REF.exec(String(w ?? "")); if (!m) return false; const n = Number(m[3]); if (n >= (m[2] === "characters" ? nC : nT)) return true;
     if (!/^action/.test(m[1])) return false; const o = m[2] === "characters" ? st.cast?.characters?.[n] : th.items?.[n]; return Number(String(m[4] || "").slice(1)) >= (o?.actions || []).length; };
   const fix = (o) => o && gone(o.when) ? { ...o, when: "start" } : o;
-  if (st.cast?.characters) st.cast.characters = st.cast.characters.map((o) => o?.actions ? { ...o, actions: o.actions.map(fix) } : o);
-  if (th.items) st.cast.things = { ...th, items: th.items.map((o) => o?.actions ? { ...o, actions: o.actions.map(fix) } : o) };
+  if (st.cast?.characters) st.cast.characters = st.cast.characters.map((o) => memberMoments(o, fix));
+  if (th.items) st.cast.things = { ...th, items: th.items.map((o) => memberMoments(o, fix)) };
   if (st.sfx) st.sfx = st.sfx.map(fix);
   if (st.settings?.camera?.when && gone(st.settings.camera.when)) st.settings = { ...st.settings, camera: { ...st.settings.camera, when: "start" } };
 }
@@ -85,13 +85,13 @@ function readCastMotion(box, o) {
   // (2026-12-12) Smooth curve and Turns along the way (shown with the motion effects add-on; kept as they were without it)
   // (turning along needs the smooth curve: unticking Smooth curve turns it off too)
   const pathFx = () => $(".mo-pa-c", box) ? ($(".mo-pa-c", box).checked ? { curve: "smooth", ...($(".mo-pa-t", box).checked ? { turn: true } : {}) } : {}) : { ...(o.path?.curve ? { curve: o.path.curve } : {}), ...(o.path?.turn && o.path?.curve === "smooth" ? { turn: true } : {}) };
-  if ($(".mo-en", box)) { const en = $(".mo-en", box).value || "block", end = $(".mo-en-d", box)?.value; if (en === "block" && !o.enter?.moves) delete o.enter; else o.enter = { style: en, ...(end && !["block", "none"].includes(en) ? { duration: boxNum($(".mo-en-d", box)) } : {}), ...(["block", "none"].includes(en) ? {} : ease(".mo-en-e")), ...keep("enter") }; }
-  if ($(".mo-ex", box)) { const ex = $(".mo-ex", box).value || "", exat = $(".mo-ex-at", box)?.value, exd = $(".mo-ex-d", box)?.value; if (!ex) delete o.exit; else o.exit = { style: ex, ...(exat ? { at: boxNum($(".mo-ex-at", box)) } : {}), ...(exd ? { duration: boxNum($(".mo-ex-d", box)) } : {}), ...ease(".mo-ex-e"), ...keep("exit") }; }
+  if ($(".mo-en", box)) { const en = $(".mo-en", box).value || "block", end = $(".mo-en-d", box)?.value; const on = phaseMomentRead(box, "mo-en", o.enter); if (en === "block" && !o.enter?.moves && !on.when) delete o.enter; else o.enter = { style: en, ...on, ...(end && !["block", "none"].includes(en) ? { duration: boxNum($(".mo-en-d", box)) } : {}), ...(["block", "none"].includes(en) ? {} : ease(".mo-en-e")), ...keep("enter") }; }
+  if ($(".mo-ex", box)) { const ex = $(".mo-ex", box).value || "", exat = $(".mo-ex-at", box)?.value, exd = $(".mo-ex-d", box)?.value; if (!ex) delete o.exit; else o.exit = { style: ex, ...phaseMomentRead(box, "mo-ex", o.exit), ...(exat ? { at: boxNum($(".mo-ex-at", box)) } : {}), ...(exd ? { duration: boxNum($(".mo-ex-d", box)) } : {}), ...ease(".mo-ex-e"), ...keep("exit") }; }
   if ($(".mo-pa", box)) {
     const pa = $(".mo-pa", box).value || "";
     if (!pa) delete o.path;
     else { const pts = $$(".mo-pt", box).map((r) => ({ x: boxNum($(".mo-px", r)) || 0, y: boxNum($(".mo-py", r)) || 0 }));
-      o.path = { points: pts.length >= 2 ? pts : JSON.parse(JSON.stringify(PATH_PRESETS.across[1])), duration: boxNum($(".mo-pa-d", box)) || 4, mode: pa, ...($(".mo-pa-s", box)?.value ? { start: boxNum($(".mo-pa-s", box)) } : {}), ...ease(".mo-pa-e"), ...($(".mo-pa-f", box)?.checked ? { face: true } : {}), ...pathFx(), ...keep("path") }; }
+      o.path = { points: pts.length >= 2 ? pts : JSON.parse(JSON.stringify(PATH_PRESETS.across[1])), duration: boxNum($(".mo-pa-d", box)) || 4, mode: pa, ...phaseMomentRead(box, "mo-pa", o.path), ...($(".mo-pa-s", box)?.value ? { start: boxNum($(".mo-pa-s", box)) } : {}), ...ease(".mo-pa-e"), ...($(".mo-pa-f", box)?.checked ? { face: true } : {}), ...pathFx(), ...keep("path") }; }
   }
   return o;
 }
@@ -135,6 +135,7 @@ function wireCastPanel(root, st, ro, needs, changed, redraw, ui = TPED, reset = 
     const ad = e.target.closest(".act-del");
     if (ad) { m.o.actions = m.o.actions.filter((_, k) => k !== Number(ad.dataset.k)); if (!m.o.actions.length) delete m.o.actions; putBack(m); tidy(); changed(); redraw(); return; }
     if (phd) { const ph = phd.closest(".ph-moves").dataset.phase; m.o[ph] = { ...m.o[ph], moves: m.o[ph].moves.filter((_, k) => k !== Number(phd.dataset.k)) }; if (!m.o[ph].moves.length) delete m.o[ph].moves; if (ph === "enter" && (!m.o.enter.style || m.o.enter.style === "block") && !m.o.enter.moves) delete m.o.enter; putBack(m); tidy(); changed(); redraw(); return; }
+    if (partTimesClick(e.target, m.o)) { putBack(m); tidy(); changed(); redraw(); return; }
     const pre = e.target.closest(".mo-pre"), add = e.target.closest(".mo-pt-add"), pdel = e.target.closest(".mo-pt-del");
     if (!pre && !add && !pdel) return;
     readCastMotion(m.w, m.o);
@@ -148,6 +149,7 @@ function wireCastPanel(root, st, ro, needs, changed, redraw, ui = TPED, reset = 
     if (t.matches(".cast-n, .cast-nt, .cast-who, .cast-thblk")) return;
     const m = memberOf(t);
     if (!m) return;
+    if (partTimesInput(t, m.o)) { putBack(m); changed(); return; }
     const ar = t.closest(".act-row");
     if (ar) {   // an action's movement, moment or offset
       const k = Number(ar.dataset.k), a = { ...(m.o.actions || [])[k] };
@@ -157,7 +159,7 @@ function wireCastPanel(root, st, ro, needs, changed, redraw, ui = TPED, reset = 
       m.o.actions = (m.o.actions || []).map((x, j) => j === k ? a : x); putBack(m); changed(); return;
     }
     if (t.matches(".ph-add")) { if (t.value) { const ph = t.closest(".ph-moves").dataset.phase; m.o[ph] = { ...(m.o[ph] || (ph === "enter" ? { style: "block" } : {})), moves: [...(m.o[ph]?.moves || []), t.value] }; putBack(m); tidy(); changed(); redraw(); } return; }
-    const structural = t.matches(".mo-en, .mo-ex, .mo-pa, .mo-pa-c");   // fields that show or hide others (Smooth curve: whether Turns along the way can be ticked)
+    const structural = t.matches(".mo-en, .mo-ex, .mo-pa, .mo-pa-c, .mo-en-w, .mo-ex-w, .mo-pa-w");   // fields that show or hide others (Smooth curve: whether Turns along the way can be ticked)
     const o = m.o, num = (cls, key) => { if (t.classList.contains(cls)) { if (t.value === "" || !Number.isFinite(boxNum(t))) delete o[key]; else o[key] = boxNum(t); } };
     if (m.ti == null) {
       num("cc-x", "x"); num("cc-lift", "lift"); num("cc-size", "size"); num("cc-delay", "delay");

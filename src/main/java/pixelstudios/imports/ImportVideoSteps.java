@@ -114,7 +114,7 @@ final class ImportVideoSteps {
         changed.add("voices");
     }
     static List<Object> docVoices(ImportRun.Run imp) {
-        if (imp.docVoicesKept == null) imp.docVoicesKept = imp.doc.get(Keys.VOICES) instanceof List && ProjectVoices.voicesError(imp.doc.get(Keys.VOICES)) == null ? ProjectVoices.cleanVoices(imp.doc.get(Keys.VOICES)) : null;
+        if (imp.docVoicesKept == null) imp.docVoicesKept = imp.doc.get(Keys.VOICES) instanceof List && ProjectVoices.voicesError(imp.doc.get(Keys.VOICES)) == null ? ProjectVoices.cleanVoices(imp.doc.get(Keys.VOICES), imp.reel.get(Keys.VOICES)) : null;
         return imp.docVoicesKept;
     }
 

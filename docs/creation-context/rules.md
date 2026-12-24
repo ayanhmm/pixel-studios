@@ -14,6 +14,8 @@ The owner's general rules for every app are in `../app creation via claude/rules
 - If the disk is full, tell the owner before deleting anything.
 
 ## Always
+
+- **Everything works on Windows too** (owner, 2026-12-24): a new feature that opens files, runs programs or needs a shell goes through `util/Computer`, `ProgramFinder`, `Desktop` and `PrivateFile`; a new script gets a `.bat` beside its `.sh`; a model gets `start_windows`. Something only a Mac has needs another way on Windows.
 - **Tests and the test map run on GitHub** (PR #17 (2026-12-16, the owner: "since github will now build maps and test runs, make sure you donot do that anymore"), sessions don't run `src/test/run.sh --make-map` or the whole suite themselves: GitHub's map job and tests do both on every PR. A quick run of the few groups a change touches (`src/test/run.sh <group> …`) is still fine. The map job and the tests are in `.github/workflows/tests.yml`; see [testing-and-running.md](testing-and-running.md), "On GitHub".
 - **All user data in folders named `user-data`**, an add-on's too (`<add-on>/user-data/`, e.g. `user-data/recordings/`), never `work/` or `recordings/` (owner, 2026-12-03). Git ignores every `user-data/` (and `user-additional-features/*/user-data/` explicitly).
 - **Add-on folders sit directly in `user-additional-features/`** ("one level is enough"); start.sh and the studio look only there. The owner sometimes moves them (into `hmm/`) to test: then the add-on tests fail; that's expected.

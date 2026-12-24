@@ -16,9 +16,20 @@ const http = require("http"), fs = require("fs"), path = require("path"), { spaw
 
 const HERE = __dirname;
 const port = Number(process.argv[process.argv.indexOf("--port") + 1]) || 9104;
-const SYSTEM_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const BROWSER = process.env.HYPERFRAMES_BROWSER_PATH || (fs.existsSync(SYSTEM_CHROME) ? SYSTEM_CHROME : "");
-const CLI = path.join(HERE, "node_modules", ".bin", "hyperframes");
+const WINDOWS = process.platform === "win32";
+const CHROMES = WINDOWS   // Chrome, else Edge (always on Windows, the same engine)
+  ? ["Google/Chrome/Application/chrome.exe", "Microsoft/Edge/Application/msedge.exe"].flatMap((p) =>
+    [process.env.ProgramFiles, process.env["ProgramFiles(x86)"], process.env.LOCALAPPDATA].filter(Boolean).map((root) => path.join(root, p)))
+  : ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"];
+const BROWSER = process.env.HYPERFRAMES_BROWSER_PATH || CHROMES.find((p) => fs.existsSync(p)) || "";
+const PACKAGE = path.join(HERE, "node_modules", "hyperframes");
+// the program itself, run with this Node: npm's node_modules/.bin/hyperframes is a .cmd file on Windows, which can't be started directly
+const CLI = (() => {
+  try { const bin = JSON.parse(fs.readFileSync(path.join(PACKAGE, "package.json"), "utf8")).bin; return path.join(PACKAGE, typeof bin === "string" ? bin : bin.hyperframes); }
+  catch { return path.join(PACKAGE, "package.json"); }   // not installed yet: /health says so
+})();
+/** Stops the render and what it started (its browser): Windows leaves those running unless the whole tree is ended. */
+const stop = (p) => (WINDOWS ? spawn("taskkill", ["/pid", String(p.pid), "/T", "/F"], { stdio: "ignore" }) : p.kill("SIGTERM"));
 let busy = false;
 
 function send(res, code, body, type = "application/json") {
@@ -40,13 +51,13 @@ function render(job, quality, res) {
   return new Promise((resolve, reject) => {
     const env = { ...process.env, HYPERFRAMES_CACHE_DIR: path.join(HERE, "cache") };
     if (BROWSER) env.HYPERFRAMES_BROWSER_PATH = BROWSER;
-    const p = spawn(CLI, ["render", "-o", "out.mp4", "--quality", quality], { cwd: job, env });
+    const p = spawn(process.execPath, [CLI, "render", "-o", "out.mp4", "--quality", quality], { cwd: job, env });
     let log = "";
     p.stdout.on("data", (d) => { log = (log + d).slice(-4000); });
     p.stderr.on("data", (d) => { log = (log + d).slice(-4000); });
-    const timer = setTimeout(() => { p.kill("SIGTERM"); reject(new Error("The render took over 10 minutes and was stopped.")); }, 600000);
+    const timer = setTimeout(() => { stop(p); reject(new Error("The render took over 10 minutes and was stopped.")); }, 600000);
     // (2026-12-08) Pixel Studios hung up (its Cancel build): stop rendering at once
-    res?.on("close", () => { if (!res.writableEnded) p.kill("SIGTERM"); });
+    res?.on("close", () => { if (!res.writableEnded) stop(p); });
     p.on("close", (code) => { clearTimeout(timer); code === 0 ? resolve() : reject(new Error(`hyperframes render failed (exit ${code}): ${log.slice(-800)}`)); });
   });
 }
@@ -81,7 +92,7 @@ http.createServer((req, res) => {
       fs.writeFileSync(path.join(job, "index.html"), wrap(b.html, w, h, fps, duration));
       for (const [name, from] of Object.entries(b.files || {})) {
         if (!/^[a-z0-9-]{1,40}\.mp4$/.test(name) || typeof from !== "string" || !path.isAbsolute(from) || !from.endsWith(".mp4") || !fs.existsSync(from))
-          throw new Error(`files: ${name} must be a name like bg-0.mp4 and an MP4 file on this Mac`);
+          throw new Error(`files: ${name} must be a name like bg-0.mp4 and an MP4 file on this computer`);
         fs.copyFileSync(from, path.join(job, name));
       }
       await render(job, quality, res);

@@ -83,7 +83,7 @@ public final class Stamp {
                 };
                 f.append(String.format(Locale.ROOT, "%sdrawtext=fontfile=%s:textfile=%s:expansion=none:fontsize=%d:fontcolor=%s@%.2f%s"
                         + ":x='max(0,min(w-text_w,w*%.4f-text_w/2))':y='max(0,min(h-text_h,h*%.4f-text_h/2))'%s",
-                        cur, Media.q(Fonts.file(Util.str(mark, WatermarkKeys.FONT))), Media.q(t.toString()), fs, color, op, style, x / 100, y / 100, to));
+                        cur, Media.filterPath(Fonts.file(Util.str(mark, WatermarkKeys.FONT))), Media.filterPath(t.toString()), fs, color, op, style, x / 100, y / 100, to));
             } else {
                 Path img = Config.ud().resolve(Util.str(mark, Keys.IMAGE));
                 if (!Files.isRegularFile(img)) { f.append(cur).append("null").append(to); cur = to; continue; }

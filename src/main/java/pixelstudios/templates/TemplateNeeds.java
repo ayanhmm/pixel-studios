@@ -77,7 +77,7 @@ public final class TemplateNeeds {
             for (Object o : Util.list(c.get(Keys.CHARACTERS))) {
                 Map<String, Object> x = Util.map(o);
                 if (x.containsKey(Keys.FLIP)) return "a character's flip is replaced by faces (2026-12-03): \"left\", \"right\" or \"as drawn\", which way it looks on screen, whatever its place in the cast (nothing is turned by itself any more)";
-                for (String k : x.keySet()) if (!List.of("x", "lift", "size", "faces", "talks", "lipsync", "delay", "block", "settings", "moves", "enter", "exit", "path", "rotate", "opacity", "z", "actions", "overlap_ok", "hide", "pose").contains(k)) return "a character has x, lift, size, faces, talks, lipsync, delay, block, settings, moves, hide, actions, overlap_ok, enter, exit, path, rotate, opacity and z";
+                for (String k : x.keySet()) if (!List.of("x", "lift", "size", "faces", "talks", "lipsync", "delay", "block", "settings", "moves", "enter", "exit", "path", "rotate", "opacity", "z", "actions", "overlap_ok", "hide", "pose", MemberMoments.PART_TIMES).contains(k)) return "a character has x, lift, size, faces, talks, lipsync, delay, block, settings, moves, hide, part_times, pose, actions, overlap_ok, enter, exit, path, rotate, opacity and z";
                 String badLook = placeError(x, true, "lift");
                 if (badLook != null) return "a character's " + badLook;
                 String badMotion = motionError(x);
@@ -109,7 +109,7 @@ public final class TemplateNeeds {
                     if (x.containsKey(Keys.FLIP)) return "a thing's flip is replaced by faces (2026-12-03): \"left\", \"right\" or \"as drawn\"";
                     String badTf = Facing.error(x.get(TemplateKeys.FACES));
                     if (badTf != null) return "a thing's " + badTf;
-                    for (String k : x.keySet()) if (!List.of("x", "y", "size", "move", "delay", "enter", "exit", "path", "faces", "rotate", "opacity", "z", "settings", "actions", "overlap_ok", "hide").contains(k)) return "a thing has x, y, size, move, delay, actions, overlap_ok, hide, enter, exit, path, faces, rotate, opacity, z and settings";
+                    for (String k : x.keySet()) if (!List.of("x", "y", "size", "move", "delay", "enter", "exit", "path", "faces", "rotate", "opacity", "z", "settings", "actions", "overlap_ok", "hide", MemberMoments.PART_TIMES).contains(k)) return "a thing has x, y, size, move, delay, actions, overlap_ok, hide, part_times, enter, exit, path, faces, rotate, opacity, z and settings";
                     String badLook = placeError(x, false, "y");
                     if (badLook != null) return "a thing's " + badLook;
                     if (x.get(Keys.SETTINGS) != null) {   // its own Things-block settings: how it comes in, how much it moves, its backing, how it plays
@@ -154,6 +154,8 @@ public final class TemplateNeeds {
             if (!(x.get(Keys.HIDE) instanceof List) || Util.list(x.get(Keys.HIDE)).size() > 40) return "hide is a list of at most 40 of its picture's parts (leg-l, shin-r, held…)";
             for (Object o : Util.list(x.get(Keys.HIDE))) if (!String.valueOf(o).matches(Movements.PART_RE)) return "hide names its picture's parts (leg-l, shin-r, held…), not '" + o + "'";
         }
+        String badMoment = MemberMoments.error(x);
+        if (badMoment != null) return badMoment;
         if (x.get(TemplateKeys.ENTER) != null) {
             Map<String, Object> e = Util.map(x.get(TemplateKeys.ENTER));
             if (!(x.get(TemplateKeys.ENTER) instanceof Map) || !ENTERS.contains(Util.str(e, Keys.STYLE)) || !Ranges.inRange(e.get(Keys.DURATION), 0.1, 10)) return "enter is {style: " + String.join(" | ", ENTERS) + ", duration?: 0.1–10 s}";
@@ -168,7 +170,7 @@ public final class TemplateNeeds {
             List<Object> pts = Util.list(p.get(TemplateKeys.POINTS));
             if (pts.size() < 2 || pts.size() > 8) return "a path has 2 to 8 points";
             for (Object o : pts) { Map<String, Object> q = Util.map(o); if (!(q.get(Keys.X) instanceof Number) || !(q.get(Keys.Y) instanceof Number) || !Ranges.inRange(q.get(Keys.X), PATH_XY[0], PATH_XY[1]) || !Ranges.inRange(q.get(Keys.Y), PATH_XY[0], PATH_XY[1])) return "a path's points are {x, y} in % of the frame, each " + (long) PATH_XY[0] + "–" + (long) PATH_XY[1] + " (off screen is fine)"; }
-            if (!(p.get(Keys.DURATION) instanceof Number) || !Ranges.inRange(p.get(Keys.DURATION), 0.5, 60)) return "a path's duration is 0.5–60 s";
+            if (!(p.get(Keys.DURATION) instanceof Number) || !Ranges.inRange(p.get(Keys.DURATION), 0.1, 60)) return "a path's duration is 0.1–60 s";
             if (p.get(Keys.MODE) != null && !List.of("once", "loop", "pingpong").contains(Util.str(p, Keys.MODE))) return "a path's mode is once, loop or pingpong";
             if (!Ranges.inRange(p.get(Keys.START), 0, 60)) return "a path's start is 0–60 s";
         }

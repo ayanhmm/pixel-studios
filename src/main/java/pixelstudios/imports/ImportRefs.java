@@ -25,6 +25,7 @@ final class ImportRefs {
             if (!(o instanceof Map)) { bad.add("element " + i + " isn't {" + (named ? "name, " : "") + "element, image…}: left out"); continue; }
             Map<String, Object> x = new LinkedHashMap<>(Util.map(o));
             if (x.containsKey(Keys.PICTURE) && !x.containsKey(Keys.IMAGE)) x.put(Keys.IMAGE, x.remove(Keys.PICTURE));
+            if (!Util.truthy(x, Keys.ELEMENT)) { bad.add("element " + i + " doesn't say its \"element\": the name of a BG elements action (Catalog → Template blocks → BG elements). It has: " + (x.isEmpty() ? "nothing" : String.join(", ", x.keySet())) + ". Left out"); continue; }
             String eid = TemplateNeeds.resolveBlock(Templates.ELEMENT, x.get(Keys.ELEMENT));
             if (eid == null) { bad.add("element " + i + ": no BG elements action “" + x.get(Keys.ELEMENT) + "” (Catalog → Template blocks → BG elements): left out"); continue; }
             x.put(Keys.ELEMENT, eid);

@@ -6,6 +6,7 @@ import pixelstudios.addons.autopilot.chat.AutopilotChat;
 import pixelstudios.addons.autopilot.dao.ChatDao;
 import pixelstudios.addons.autopilot.tools.AutopilotCatalogMatch;
 import pixelstudios.addons.autopilot.tools.AutopilotDocumentFixes;
+import pixelstudios.addons.autopilot.tools.AutopilotStoryFaults;
 import pixelstudios.addons.autopilot.tools.AutopilotFinalCheck;
 import pixelstudios.addons.autopilot.tools.AutopilotRouteTools;
 import pixelstudios.addons.autopilot.tools.AutopilotVariantFollowUp;
@@ -43,6 +44,37 @@ final class AutopilotFixesUnitTest {
         casts();
         drawings();
         spoken();
+        sameVideoRules();
+        storyFaults();
+        AutopilotStillScenesTest.run();
+    }
+
+    /** (2026-12-24, found in a real run: 86 words for a 30-second short, one background for six scenes, an empty last scene) What sends a new draft back once. */
+    private static void storyFaults() {
+        String nine = "one two three four five six seven eight nine";
+        List<Object> weak = new java.util.ArrayList<>(), good = new java.util.ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            weak.add(Util.obj("narration", nine, "images", i == 7 ? Util.obj("place", "Shrine") : Util.obj("place", "Shrine", "characters", List.of("Karna"))));
+            good.add(Util.obj("narration", "one two three four five six seven eight", "images", Util.obj("place", i < 4 ? "Shrine" : "Palace", "characters", List.of("Karna")),
+                    "cast", Util.obj("characters", List.of(Util.obj("block", "walk-in")))));
+        }
+        String said = String.join(" | ", AutopilotStoryFaults.in(Util.obj("scenes", weak), "Karna gives his armour", true));
+        check(said.contains("speak 72 words") && said.contains("at most 70 words") && said.contains("shows nobody") && said.contains("same background") && said.contains("background_music"), said);
+        eq(AutopilotStoryFaults.in(Util.obj("scenes", good), "Karna gives his armour", true), List.of());   // no music alone: not worth a rewrite
+        for (String longer : List.of("a 45-60 second short", "about 60 seconds", "a 1 minute video")) check(!String.join(" ", AutopilotStoryFaults.in(Util.obj("scenes", weak), longer, true)).contains("words"), "the brief's own length counts: " + longer);
+        check(!String.join(" ", AutopilotStoryFaults.in(Util.obj("scenes", weak), "a lecture", false)).contains("words"), "a wide video has no length of its own");
+        eq(AutopilotStoryFaults.in(Util.obj("scenes", List.of()), "x", true), List.of());
+    }
+
+    /** (2026-12-24, owner) The chat and the two video workflows hold the same rules for a video, so neither falls behind the other. */
+    private static void sameVideoRules() throws IOException {
+        java.nio.file.Path addOn = java.nio.file.Path.of(System.getProperty("ps.root", "."), "user-additional-features", "agent autopilot");
+        for (String f : List.of("server/chat/AutopilotPrompt.java", "resources/workflows/make-a-video.json", "resources/workflows/make-a-short-from-an-idea.json")) {
+            String text = java.nio.file.Files.readString(addOn.resolve(f));
+            for (String rule : List.of("55 to 65 spoken words", "the turn of the story", "never only told", "over 70", "obody smiles in a sad, frightening or angry scene",
+                    "m-face-worried", "about the same size", "feet on ground, not on water", "Expressions", "visibly moves in every scene", "Nothing happens"))
+                check(text.contains(rule), f + " doesn't say: " + rule);
+        }
     }
 
     /** (2026-12-24) The words a document speaks, counted: a scene's lines, else its narration; pauses and stops aren't words. */

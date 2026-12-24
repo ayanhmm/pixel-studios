@@ -1,5 +1,6 @@
 package pixelstudios.addons.localmodels.service;
 
+import pixelstudios.util.Computer;
 import java.util.Collections;
 import pixelstudios.addons.AddOns;
 import pixelstudios.ai.ModelRole;
@@ -20,7 +21,6 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -82,7 +82,7 @@ public final class LocalModels {
     static Path folderOf(String f) {
         if (f == null || f.isBlank()) return null;
         String s = f.strip();
-        if (s.startsWith("~/")) s = System.getProperty("user.home") + s.substring(1);
+        if (s.startsWith("~/") || s.startsWith("~\\")) s = System.getProperty("user.home") + s.substring(1);
         Path p = Path.of(s);
         p = (p.isAbsolute() ? p : modelsDir().resolve(p)).normalize();
         for (String was : OLD_HOSTS) {   // an entry saved while the app's hosts were somewhere else still finds them
@@ -169,6 +169,18 @@ public final class LocalModels {
     }
 
     // ------------------------------------------------------------ pixel-host.json
+    /** pixel-host.json's start command for Windows, where "start" is a Mac's (./.venv/bin/python …). Optional. */
+    static final String START_WINDOWS = "start_windows";
+
+    /** The start command to run here: an entry that still has its folder's own Mac command (saved on a Mac, then moved
+     *  over in a backup) runs the folder's Windows one instead. A command the owner wrote is run as written. */
+    static String startHere(Map<String, Object> e, Path folder, boolean windows) {
+        String start = Util.str(e, Keys.START);
+        if (!windows || folder == null) return start;
+        Map<String, Object> m = StoreFiles.readJson(folder.resolve("pixel-host.json"));
+        return m != null && !Util.str(m, START_WINDOWS).isBlank() && start.equals(Util.str(m, Keys.START).strip()) ? Util.str(m, START_WINDOWS) : start;
+    }
+
     /** A model folder's pixel-host.json, as the fields of an entry (to fill the Add form). */
     public static Response readFolder(Map<String, Object> body) {
         Path f = folderOf(Util.str(body, Keys.FOLDER));
@@ -179,6 +191,7 @@ public final class LocalModels {
         Map<String, Object> o = Util.obj(Keys.FOLDER, Util.str(body, Keys.FOLDER).strip(), AiKeys.FOLDER_PATH, f.toString());
         for (String k : List.of("name", "role", "type", "start", "port", "health", "page_path", "idle_minutes", "start_timeout", "languages", "voices", "note", "media"))
             if (m.containsKey(k)) o.put(k, m.get(k));
+        if (Computer.WINDOWS && !Util.str(m, START_WINDOWS).isBlank()) o.put(Keys.START, Util.str(m, START_WINDOWS));
         return Response.ok(o);
     }
 
@@ -216,7 +229,7 @@ public final class LocalModels {
                 String id = Util.str(e, Keys.ID);
                 String page = Util.str(e, Keys.TYPE).equals("page") ? Util.str(e, AiKeys.PAGE_PATH) : "/";
                 out.put(id, Util.obj(Keys.ID, id, Keys.NAME, Util.str(e, Keys.NAME), Keys.URL, "http://127.0.0.1:" + (long) Util.num(e, Keys.PORT) + (page.isEmpty() ? "/" : page),
-                        Keys.NOTE, Util.str(e, Keys.NOTE), Keys.DOMAINS, List.of(), Keys.PLAN, "on this Mac", Keys.CUSTOM, false, Keys.LOCAL, true,
+                        Keys.NOTE, Util.str(e, Keys.NOTE), Keys.DOMAINS, List.of(), Keys.PLAN, "on " + Computer.THIS, Keys.CUSTOM, false, Keys.LOCAL, true,
                         Keys.ROLE, Util.str(e, Keys.ROLE), Keys.KIND, defaultSection(Util.str(e, Keys.ROLE))));
                 if (e.get(Keys.MEDIA) != null) out.get(id).put(Keys.MEDIA, e.get(Keys.MEDIA));
             }
@@ -232,24 +245,22 @@ public final class LocalModels {
 
     private static final java.util.concurrent.atomic.AtomicBoolean PICKING = new java.util.concurrent.atomic.AtomicBoolean();
 
-    /** POST /local-models/pick-folder {folder?}: the Mac's own "choose a folder" window (Finder's), opening at the
+    /** POST /local-models/pick-folder {folder?}: the computer's own "choose a folder" window (FolderWindow), opening at the
      *  typed folder or user-data/models/. Answers {folder} (a name inside user-data/models/ when it's there, else the
      *  full path), {cancelled: true}, or an error. Waits while the window is open; one at a time. */
     public static Response pickFolder(Map<String, Object> body) {
-        if (!System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("mac")) return Response.err(400, "Choosing a folder in Finder works only on a Mac: type its path instead.");
+        if (!FolderWindow.here()) return Response.err(400, "Choosing a folder in a window works on a Mac and on Windows: type its path instead.");
         if (!PICKING.compareAndSet(false, true)) return Response.err(409, "A folder window is already open: look for it behind this one.");
         try {
             Path start = folderOf(Util.str(body, Keys.FOLDER));
             if (start == null || !Files.isDirectory(start)) start = modelsDir();
             try { Files.createDirectories(start); } catch (IOException ignored) { /* the window opens elsewhere */ }
-            String esc = start.toString().replace("\\", "\\\\").replace("\"", "\\\"");
-            Util.Run r = Util.run("osascript", "-e", "activate",
-                    "-e", "POSIX path of (choose folder with prompt \"Choose the model's folder\" default location (POSIX file \"" + esc + "\"))");
-            if (r.code() != 0) return r.err().contains("-128") || r.err().toLowerCase(Locale.ROOT).contains("cancel")
-                    ? Response.ok(Util.obj(AiKeys.CANCELLED, true)) : Response.err(500, "The folder window didn't open: " + r.err());
-            Path chosen = Path.of(new String(r.out(), java.nio.charset.StandardCharsets.UTF_8).strip()).normalize();
+            FolderWindow.Picked got = FolderWindow.open(start);
+            if (got.cancelled()) return Response.ok(Util.obj(AiKeys.CANCELLED, true));
+            if (got.folder() == null) return Response.err(500, "The folder window didn't open: " + got.problem());
+            Path chosen = got.folder();
             Path models = modelsDir().normalize();
-            String folder = chosen.startsWith(models) && !chosen.equals(models) ? models.relativize(chosen).toString() : chosen.toString();
+            String folder = chosen.startsWith(models) && !chosen.equals(models) ? models.relativize(chosen).toString().replace('\\', '/') : chosen.toString();
             return Response.ok(Util.obj(Keys.FOLDER, folder, AiKeys.FOLDER_PATH, chosen.toString(), AiKeys.HAS_MANIFEST, Files.isRegularFile(chosen.resolve("pixel-host.json"))));
         } finally {
             PICKING.set(false);

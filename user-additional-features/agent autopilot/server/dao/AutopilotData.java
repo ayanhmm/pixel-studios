@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot.dao;
 
+import pixelstudios.util.PrivateFile;
 import pixelstudios.util.Log;
 import java.util.Collections;
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
@@ -13,8 +14,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.nio.file.attribute.PosixFilePermissions;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -61,11 +60,9 @@ public final class AutopilotData {
             Files.createDirectories(p.getParent());
             Path tmp = p.resolveSibling(p.getFileName() + ".tmp-" + Util.hex(3));
             // (review 2026-12-11) the keys' file is owner-only from the moment it exists, before any key is written into it
-            if (priv && tmp.getFileSystem().supportedFileAttributeViews().contains("posix"))
-                Files.createFile(tmp, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
+            if (priv) PrivateFile.create(tmp);
             Files.writeString(tmp, compact ? Json.write(obj) : Json.pretty(obj));
-            if (priv) try { Files.setPosixFilePermissions(tmp, PosixFilePermissions.fromString("rw-------")); } catch (UnsupportedOperationException ignored) { /* not a POSIX disk */ }
-            Files.move(tmp, p, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            PrivateFile.replace(tmp, p);
         } catch (IOException e) { throw new UncheckedIOException(e); }
     }
 
@@ -81,7 +78,7 @@ public final class AutopilotData {
             if (text.isBlank()) { Files.deleteIfExists(p); return; }
             Path tmp = p.resolveSibling("rules.md.tmp-" + Util.hex(3));
             Files.writeString(tmp, text.strip() + "\n");
-            Files.move(tmp, p, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            PrivateFile.replace(tmp, p);
         } catch (IOException e) { throw new UncheckedIOException(e); }
     }
 

@@ -83,8 +83,8 @@ public final class Extras {
             String color = Util.str(tpl, Keys.COLOR).matches("#[0-9a-fA-F]{6}") ? "0x" + Util.str(tpl, Keys.COLOR).substring(1) : "white";
             String place = Util.str(tpl, Keys.PLACE);
             String y = place.equals("top") ? "60" : place.equals("middle") ? "(h-text_h)/2" : "h-text_h-60";
-            String vf = "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,drawtext=fontfile=" + Media.q(Fonts.fallback())
-                    + ":textfile=" + Media.q(text.toString()) + ":expansion=none:fontsize=84:line_spacing=12:fontcolor=" + color
+            String vf = "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,drawtext=fontfile=" + Media.filterPath(Fonts.fallback())
+                    + ":textfile=" + Media.filterPath(text.toString()) + ":expansion=none:fontsize=84:line_spacing=12:fontcolor=" + color
                     + ":box=1:boxcolor=black@0.45:boxborderw=24:x=(w-text_w)/2:y=" + y;
             Util.Run r = Util.run(List.of("ffmpeg", "-y", "-v", "error", "-i", img.toString(), "-frames:v", "1", "-vf", vf, "-q:v", "3", out.toString()), null);
             if (r.code() != 0 || !Files.exists(out)) throw new IOException(Util.withToolAdvice(r.err().isEmpty() ? "couldn't make the thumbnail" : Util.tail(r.err(), 300)));

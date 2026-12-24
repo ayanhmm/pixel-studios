@@ -240,7 +240,7 @@ public final class Util {
         if (!m.find()) return err;
         String part = m.group(1) != null ? m.group(1) : m.group(2);
         return err + "\n\nThis ffmpeg was built without " + part + ". Everything else in the studio works. A build with it:"
-                + " brew tap homebrew-ffmpeg/ffmpeg && brew install homebrew-ffmpeg/ffmpeg/ffmpeg --with-librubberband --with-libwebp";
+                + " " + Computer.installFullFfmpeg();
     }
 
     private static final java.util.regex.Pattern TOOL_PART =
@@ -269,7 +269,13 @@ public final class Util {
 
     /** Deletes a file if it's there; true when it was. */
     public static boolean deleteQuietly(java.nio.file.Path p) {
-        try { return p != null && java.nio.file.Files.deleteIfExists(p); } catch (IOException e) { return false; }
+        for (int tries = 1; ; tries++) {
+            try { return p != null && java.nio.file.Files.deleteIfExists(p); }
+            catch (IOException e) {   // (2026-12-24) Windows keeps a file a stopped program had open for a moment longer
+                if (!Computer.WINDOWS || tries >= 5 || e instanceof java.nio.file.DirectoryNotEmptyException) return false;
+                sleep(0.05);
+            }
+        }
     }
 
     /** Runs a command, handing each line it prints to onLine as it comes (ffmpeg's -progress); its errors are kept. */

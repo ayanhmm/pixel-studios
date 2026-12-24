@@ -1,5 +1,6 @@
 package pixelstudios.addons.filmeditor.service;
 
+import pixelstudios.util.Desktop;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
 import pixelstudios.util.Probe;
@@ -124,7 +125,7 @@ public final class FilmProjectServiceImpl implements FilmProjectService {
         finally { FilmProgress.remove(key); }
         try { Files.move(tmp, out); } // never replace an earlier export
         catch (IOException e) { Util.deleteQuietly(tmp); throw e; }
-        if (Util.truthy(body, Keys.REVEAL)) Util.run("open", "-R", out.toString());
+        if (Util.truthy(body, Keys.REVEAL)) Desktop.show(out);
         return Response.ok(warned(Util.obj(Keys.FILE, UserData.relative(out), Keys.URL, FilmDao.url(out), Keys.DURATION, Probe.duration(out)), FilmExportJob.leftOut(doc, srcs)));
     }
 

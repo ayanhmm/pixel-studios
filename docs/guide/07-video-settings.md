@@ -150,6 +150,7 @@ On a video's page, **Final video → Sound** mixes them in when it's built:
 - **Voice and music:** in a scene, the music is nearly as loud as the voice (less than 8 dB under it), so the words are hard to follow.
 - **Dead air:** a second or more where nothing at all is heard (the last second, which fades out, doesn't count).
 - **Black picture** and **Picture not moving:** black for over half a second, or nothing moving for 4 seconds.
+- **Cut off by the frame** (2026-12-24): a character's head, hand or the thing they hold is outside the picture at some moment, with the camera's zoom counted. Someone walking in or out isn't listed.
 - **Words cut off**, **Words too small** and **Caption over a face:** the big text or the captions go past the edge of the frame, are smaller than about 2.5 % of its height, or cover a character's face. These come from the scene as drawn, so they show before Compile too.
 
 Each warning says what to change. The list is only in the Warnings box: nothing is changed for you, and the video is compiled as before. **Check the compiled video** at the bottom of the Warnings box runs the checks now, whatever the setting (for a video compiled before you turned them on). After a new Compile the old findings go; a video changed since it was compiled says its findings may be out of date.

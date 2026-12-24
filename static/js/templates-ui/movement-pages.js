@@ -63,12 +63,14 @@ const waysBox = (m) => `<div class="ways"><div class="row between" style="margin
   <button type="button" class="ghost small way-add" style="margin-top:6px">＋ A way for a kind of picture</button></div>`;
 const readWays = (root) => $$(".way", root).map((w) => ({ tags: $(".way-tags", w).value.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean), ...($(".way-when", w).value ? { when: $(".way-when", w).value } : {}), steps: readSteps($(".way-steps", w)) })).filter((w) => w.tags.length && w.steps.length);
 // Catalog → Templates → Movements: every movement as a card (yours first), the player and the chosen one on the right.
-const MVC = { sel: "", draft: null, on: "", variant: "" };   // on: the picture it plays on; variant: one of its variants ("" = its default)
+const MVC = { sel: "", draft: null, on: "", variant: "" };   // on: the picture picked to play on ("" = the first it's made for); variant: one of its variants ("" = its default)
 function renderMovements() {
   const all = S.movements || [], sk = "mvc", tagsOf = (m) => [m.builtin ? "built in" : "yours", moveType(m) === "3d" ? "3d movement" : "2d movement", ...(m.action ? ["drawn by the studio"] : (m.steps || []).length > 1 ? ["complex"] : []), ...(m.tags || [])];
   const tf = tagFilter(sk, all, tagsOf), list = sortList(sk, tf.list.filter((m) => matches(sk, [m.name, m.description, ...tagsOf(m)].join(" "))));
   const cur = MVC.draft || all.find((m) => m.id === MVC.sel) || null, curType = moveType(cur);
-  const rigged = (S.images || []).filter((x) => pictureType(x) === curType && !x.hidden);
+  const on = movePictures(cur || { steps: [] }), pictures = [...on.fits, ...on.others];   // (2026-12-24) the ones it's made for first; the others play too, with a warning
+  const plays = (x) => !x.model || !!addOn("3d-player"), suited = on.fits.find(plays), near = [cur && moveKind(cur), "jointed"];   // none suits (or the 3D player is off): the nearest kind that plays
+  const picked = pictures.find((x) => x.id === MVC.on) || suited || near.map((k) => pictures.find((x) => plays(x) && pictureKind(x) === k && (x.tags || []).includes("character"))).find(Boolean) || pictures[0];
   $("#main").innerHTML = `
     ${catalogNav("movements")}
     ${tplSubNav("movements")}
@@ -80,14 +82,14 @@ function renderMovements() {
         <div class="muted" style="font-size:11px" data-ct="parts">${m.action ? "drawn by the studio" : esc(moveParts(m).join(", "))}</div>
         <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${m.builtin ? "" : "ready"}" data-ct="creator">${m.builtin ? "built in" : "yours"}</span><span class="badge" data-ct="type">${moveType(m) === "3d" ? "3D" : "2D"}</span>${(m.steps || []).length ? `<span class="badge" data-ct="steps">${m.steps.length} step${m.steps.length === 1 ? "" : "s"}</span>` : ""}${ctWhen(m)}</div></div></div>`).join("") || emptyBox()}</div></div>
     <div class="tp-play card mvc-side" role="region" aria-label="Play area"><div class="row between" style="gap:6px;flex-wrap:wrap"><b>${cur ? esc(cur.name || "A new movement") : "Play area"}</b>
-        <span class="row" style="gap:6px"><select class="mvc-on" style="width:auto" aria-label="Played on">${curType === "3d" ? (rigged.length ? "" : `<option value="">No 3D character yet</option>`) : `<option value="">Sample character</option>`}${rigged.map((x) => `<option value="${esc(x.id)}" ${MVC.on === x.id ? "selected" : ""}>${esc(short(x.name, 30))}</option>`).join("")}</select><select class="mvc-var" style="width:auto" aria-label="Variant" hidden></select>${tryWith(cur?.action === "wave" ? "wave" : cur?.action === "walk" ? "walk-in" : "talk")}</span></div>
-      <div class="mvc-stage tp-stage"></div>
+        <span class="row" style="gap:6px"><select class="mvc-on" style="width:auto" aria-label="Played on">${cur ? movePictureOptions(on, picked.id) : pictures.map((x) => `<option value="${esc(x.id)}" ${x.id === picked.id ? "selected" : ""}>${esc(short(x.name, 30))}</option>`).join("")}</select><select class="mvc-var" style="width:auto" aria-label="Variant" hidden></select>${tryWith(cur?.action === "wave" ? "wave" : cur?.action === "walk" ? "walk-in" : "talk")}</span></div>
+      <div class="mvc-misfit"></div><div class="mvc-stage tp-stage"></div>
       <div class="mvc-form ${curType === "3d" ? "for-3d" : ""}">${cur ? (cur.action ? `<div class="muted" style="font-size:13px;margin-top:8px">${esc(cur.description)}</div><div class="muted" style="font-size:12px;margin-top:6px">Drawn by the studio itself: a picture's ✎ Edit → Movements sets how fast and how big, or its own way.</div>${waysBox(cur)}<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="small mvc-ways">Save the ways</button></div>`
         : `${MVC.draft && !MVC.draft.from ? `<label>For</label><select class="mvc-type" style="width:auto">${Object.entries(MOVE_TYPES).map(([k, l]) => `<option value="${k}" ${curType === k ? "selected" : ""}>${l}</option>`).join("")}</select>` : `<div class="muted" style="font-size:12px;margin-top:6px">For ${MOVE_TYPES[curType].replace(/^Drawn/, "drawn")}.</div>`}${movementForm(cur, cur.builtin)}${waysBox(cur)}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px">${cur.builtin ? `<button type="button" class="small mvc-ways">Save the ways</button><button type="button" class="ghost small mvc-dup">⧉ Duplicate to change</button>`
           : `${MVC.draft ? "" : `<button type="button" class="ghost danger small mvc-del">Delete</button>`}<button type="button" class="ghost small mvc-cancel">${MVC.draft ? "Cancel" : "Close"}</button><button type="button" class="small mvc-save">${MVC.draft ? "Add to the catalog" : "Save"}</button>`}</div>`)
         : `<div class="muted" style="font-size:13px;margin-top:8px">Click a movement to play it here and see its steps, or ＋ to make one.</div>`}</div></div></div>`;
   const side = $(".mvc-side"), stage = $(".mvc-stage", side);
-  const chosen = () => rigged.find((x) => x.id === $(".mvc-on", side).value) || (curType === "3d" ? rigged[0] : null);
+  const chosen = () => pictures.find((x) => x.id === $(".mvc-on", side).value) || picked;
   const fillVariants = () => {   // a second list beside the character's, only when it has variants
     const box = $(".mvc-var", side), vs = chosen()?.variants || [];
     if (!vs.some((v) => v.id === MVC.variant)) MVC.variant = "";
@@ -96,14 +98,21 @@ function renderMovements() {
   };
   const pic = () => {
     const im = chosen();
-    if (!im) return { url: SAMPLE.chars[0] };
+    if (im === SAMPLE_CHARACTER) return { url: SAMPLE.chars[0] };
     const x = movesTarget(im, MVC.variant);   // the variant's own drawing or model
     return { url: "/" + x.url.replace(/^\//, ""), tags: im.tags || [], model: x.model, aspect: x.model_meta?.aspect };
   };
   fillVariants();
+  const warn = (m) => {   // plays on any picture; one it isn't made for gets a word about it, and a way to one that suits
+    const x = movesTarget(chosen(), MVC.variant), off = !plays(x), why = moveMisfit(m, x);
+    showMisfit($(".mvc-misfit", side), off ? "3D characters can't move here while the 3D player is off (Site Settings → Add-ons)." : why && curType === "3d" && !addOn("3d-player") ? `${why} 3D characters can't play it while the 3D player is off (Site Settings → Add-ons).` : why, suited && suited.id !== x.id ? ` <button type="button" class="ghost small mvc-suited">Play it on “${esc(short(suited.name, 24))}”</button>` : "");
+    if (off) { stage._stop?.(); stage.innerHTML = ""; }
+    $(".mvc-suited", side)?.addEventListener("click", () => { $(".mvc-on", side).value = suited.id; $(".mvc-on", side).onchange(); });
+  };
   const play = () => {
-    if (!cur || (curType === "3d" && !rigged.length)) return;
+    if (!cur) return;
     const f = !cur.action && $(".mf", side) ? readMovementForm(side) : cur;
+    warn({ ...cur, steps: f.steps });
     playMoves(stage, pic(), cur.action ? {} : { custom: [{ steps: f.steps, when: f.when }] }, $(".mv-with", side).value, f.name);
   };
   if (cur && !cur.action && !cur.builtin) wireMovementForm(side, () => { clearTimeout(play.t); play.t = setTimeout(play, 400); });
@@ -112,7 +121,7 @@ function renderMovements() {
     $(".way-add", side).onclick = () => { const t = document.createElement("div"); t.innerHTML = waysBox({ variants: [{ tags: [], steps: [{ part: "leg-l", kind: "swing" }] }] }); const w = $(".way", t); w.dataset.way = $$(".way", side).length; $(".ways-list", side).append(w); wireStepsBox($(".way-steps", w)); };
     side.addEventListener("click", (e) => {
       if (e.target.closest(".way-del")) e.target.closest(".way").remove();
-      const wp = e.target.closest(".way-play"); if (wp) { const w = wp.closest(".way"); playMoves(stage, pic(), { custom: [{ steps: readSteps($(".way-steps", w)), when: $(".way-when", w).value || cur.when }] }, $(".mv-with", side).value, cur.name); }
+      const wp = e.target.closest(".way-play"); if (wp) { const w = wp.closest(".way"); warn({ ...cur, steps: readSteps($(".way-steps", w)), variants: [] }); playMoves(stage, pic(), { custom: [{ steps: readSteps($(".way-steps", w)), when: $(".way-when", w).value || cur.when }] }, $(".mv-with", side).value, cur.name); }
     });
     $(".mvc-ways", side)?.addEventListener("click", async () => {
       const d = await call("POST", "movements", { id: cur.id, variants: readWays(side) }).catch(() => null);
@@ -120,7 +129,7 @@ function renderMovements() {
       S.movements = (S.movements || []).map((m) => m.id === d.id ? d : m); toast(`Saved the ways of “${d.name}”`); renderMovements();
     });
   }
-  $(".mvc-on", side).onchange = (e) => { MVC.on = e.target.value; MVC.variant = ""; fillVariants(); play(); };
+  $(".mvc-on", side).onchange = () => { MVC.on = $(".mvc-on", side).value; MVC.variant = ""; fillVariants(); play(); };
   $(".mvc-var", side).onchange = (e) => { MVC.variant = e.target.value; play(); };
   $(".mvc-type", side)?.addEventListener("change", (e) => { MVC.draft = { ...MVC.draft, ...readMovementForm(side), type: e.target.value }; MVC.on = ""; renderMovements(); });
   $(".mv-with", side).onchange = play;

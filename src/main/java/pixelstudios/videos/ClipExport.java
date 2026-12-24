@@ -1,5 +1,6 @@
 package pixelstudios.videos;
 
+import pixelstudios.util.Desktop;
 import pixelstudios.util.Keys;
 import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.store.dao.UserData;
@@ -89,7 +90,7 @@ public final class ClipExport {
         } finally {
             if (made != null) Util.deleteQuietly(made);
         }
-        if (!Util.truthy(body, VideoKeys.QUIET)) Util.run("open", "-R", dst.toString());
+        if (!Util.truthy(body, VideoKeys.QUIET)) Desktop.show(dst);
         Map<String, Object> out = Util.obj(Keys.FILE, UserData.relative(dst), Keys.NAME, dst.getFileName().toString());
         if (warning != null) out.put(Keys.WARNING, warning);
         return Response.ok(out);

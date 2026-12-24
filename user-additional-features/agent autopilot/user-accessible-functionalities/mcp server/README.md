@@ -28,4 +28,5 @@ Held back over MCP for now, with the reason the client is given: `load_tools` (e
 - `addon.json`: what the studio shows for it.
 - `server/`: the MCP server, its settings routes and the stdio bridge.
 - `page/`: its settings panel (Site Settings → Auto-pilot → MCP server).
+- `stdio-bridge.bat`: the same for Windows. There the panel gives `{"command": "cmd", "args": ["/c", "<this folder>\\stdio-bridge.bat", …]}`.
 - `stdio-bridge.sh`: starts the stdio bridge for clients that only speak stdio.

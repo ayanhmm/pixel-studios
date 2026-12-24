@@ -1,5 +1,7 @@
 package pixelstudios.addons.explainerblocks.manim.service;
 
+import pixelstudios.util.Computer;
+import pixelstudios.util.ProgramFinder;
 import pixelstudios.addons.AddOns;
 import pixelstudios.catalog.Videos;
 import pixelstudios.config.Config;
@@ -37,9 +39,7 @@ public final class ManimClips {
     /** user-data/explainer-blocks/manim/ (its .venv, made by the guide's steps). */
     public static Path home() { return Config.ud().resolve("explainer-blocks").resolve("manim"); }
     public static Path python() {
-        Path v = home().resolve(".venv");
-        Path win = v.resolve("Scripts").resolve("python.exe");
-        return Files.isRegularFile(win) ? win : v.resolve("bin").resolve("python");
+        return ProgramFinder.venvPython(home().resolve(".venv"));
     }
     public static Path host() { return AddOns.folder(ID).resolve("host").resolve("pixel_manim.py"); }
 
@@ -48,11 +48,11 @@ public final class ManimClips {
         if (!again && status != null && System.currentTimeMillis() - statusAt < 60_000) return status;
         Map<String, Object> s;
         if (!Files.isRegularFile(python()))
-            s = Util.obj("ready", false, "latex", false, "why", "Manim isn't set up on this Mac yet: the guide's Manim clips steps make user-data/explainer-blocks/manim/.venv.");
+            s = Util.obj("ready", false, "latex", false, "why", "Manim isn't set up on " + Computer.THIS + " yet: the guide's Manim clips steps make user-data/explainer-blocks/manim/.venv.");
         else {
             // (2026-12-18) Manim's first start on a Mac builds its caches and can take minutes: wait up to 3 (it was 1, and then
             // every clip was refused as "didn't answer"); a slow start is said as one
-            Out o = run(List.of(python().toString(), "-I", host().toString(), "--status"), STATUS_SECONDS);
+            Out o = run(List.of(python().toString(), "-X", "utf8", "-I", host().toString(), "--status"), STATUS_SECONDS);
             Map<String, Object> a = o.json();
             if (a == null && o.timedOut) s = Util.obj("ready", false, "latex", false, "why", "Manim took more than " + STATUS_SECONDS / 60 + " minutes to start (its first start builds its caches): try again in a minute.");
             else if (a == null) s = Util.obj("ready", false, "latex", false, "why", "Manim's Python didn't answer" + (o.err.isBlank() ? "." : ": " + Util.head(lastLines(o.err, 3), 300)));
@@ -75,7 +75,7 @@ public final class ManimClips {
             work = Files.createTempDirectory("pixel-manim-");
             Path specFile = work.resolve("spec.json");
             Files.writeString(specFile, Json.write(spec), StandardCharsets.UTF_8);
-            Out o = run(List.of(python().toString(), "-I", host().toString(), specFile.toString(), work.resolve("out").toString()), MOST_SECONDS);
+            Out o = run(List.of(python().toString(), "-X", "utf8", "-I", host().toString(), specFile.toString(), work.resolve("out").toString()), MOST_SECONDS);
             Map<String, Object> a = o.json();
             if (o.timedOut) return Response.err(504, "Manim took more than " + MOST_SECONDS / 60 + " minutes, so it was stopped: try fewer lines or shapes.");
             if (a != null && a.get("error") != null) return Response.err(400, Util.str(a, "error"));
@@ -121,7 +121,7 @@ public final class ManimClips {
             outFile = Files.createTempFile("pixel-manim-", ".out");
             ProcessBuilder pb = new ProcessBuilder(cmd).redirectError(errFile.toFile()).redirectOutput(outFile.toFile()).directory(home().toFile());
             String path = System.getenv().getOrDefault("PATH", "");
-            for (String extra : List.of("/Library/TeX/texbin", "/opt/homebrew/bin", "/usr/local/bin")) if (Files.isDirectory(Path.of(extra)) && !(":" + path + ":").contains(":" + extra + ":")) path = path + ":" + extra;
+            if (!Computer.WINDOWS) for (String extra : List.of("/Library/TeX/texbin", "/opt/homebrew/bin", "/usr/local/bin")) if (Files.isDirectory(Path.of(extra)) && !(":" + path + ":").contains(":" + extra + ":")) path = path + ":" + extra;
             pb.environment().put("PATH", path);
             pb.environment().put("PYTHONNOUSERSITE", "1");
             Process p = pb.start();

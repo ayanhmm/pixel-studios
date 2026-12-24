@@ -39,6 +39,7 @@ final class AutopilotReviewTests {
         String rid = r.str("id");
         try {
             check(Support.status("/api/reels/" + rid + "/final-frames?at=1") == 409, "no pictures before Compile");
+            ok("/api/reels/" + rid + "/clips/" + r.get("clips").get(0).str("id"), JsonValue.obj("template", "two-characters", "on_screen_text", "zz-hidden-text"));
             Api.importAndWait(r, 0, Media.makeVideo(ctx.tmp().resolve("ap-review.mp4"), 540, 960, 3, true, 30));
             ok("/api/reels/" + rid + "/build?wait=1");
             // asked directly with reviews off: one review for this message, then it's told to stop
@@ -50,6 +51,9 @@ final class AutopilotReviewTests {
             check(steps.get(0).truthy("ok") && d.contains("Review 1 of 1") && d.contains("Scene 1: OK") && d.contains("Not known"), d);
             check(!steps.get(1).truthy("ok") && steps.get(1).str("detail").contains("already reviewed it 1 time"), steps.get(1));
             check(AutopilotChats.allSent().contains("image/jpeg"), "the scene's pictures went to the model that sees");
+            check(AutopilotChats.allSent().contains("a badly drawn character"), "it is asked about badly drawn characters");
+            check(!AutopilotChats.allSent().contains("zz-hidden-text") && AutopilotChats.allSent().contains("shows no title text"), "a text the scene's layout never shows isn't looked for");
+            drawingVerdict(c.str("id"));
             // reviews on: a compiled build's note asks for a review, which reads the page's warnings
             ok(AutopilotChats.SETTINGS, JsonValue.obj("review_rounds", 1));
             // the build is handed to a page; while Auto-pilot waits for it, the page reports it compiled
@@ -74,5 +78,18 @@ final class AutopilotReviewTests {
             ok(AutopilotChats.SETTINGS, JsonValue.obj("review_rounds", 0, "permissions", JsonValue.obj("building", "ask")));
             Steps.drop(r, p);
         }
+    }
+
+    /** (2026-12-24, found in a real run: a hero with no mouth or neck was "looks great") A drawing's look ends in a verdict; a bad one is said first, with what to do. */
+    private static void drawingVerdict(String cid) {
+        JsonValue dot = ok("/api/images/code", JsonValue.obj("name", "AP verdict figure", "tags", "thing", "svg", "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"4\"/></svg>"));
+        String id = (dot.has("id") ? dot : dot.get("image")).str("id");
+        for (String verdict : List.of("VERDICT: FIX no mouth", "**VERDICT: GOOD**")) {
+            AutopilotChats.local(AutopilotChats.use("look_at_picture", JsonValue.obj("image_id", id, "question", "ok?")), AutopilotChats.say("A friendly figure.\n\n" + verdict), AutopilotChats.say("Done."));
+            String said = Support.last(AutopilotChats.ofTool(AutopilotChats.message(cid, "look at the drawing"), "look_at_picture")).str("detail");
+            check(AutopilotChats.allSent().contains("strict art director"), "the model that sees is asked for a verdict", said);
+            check(said.startsWith("NOT GOOD ENOUGH TO USE YET: no mouth") == verdict.contains("FIX") && said.contains("A friendly figure."), said);
+        }
+        Api.delete("/api/images/" + id);
     }
 }

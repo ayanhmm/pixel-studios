@@ -124,8 +124,12 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 
 | Feature | Where | Why / how |
 |---|---|---|
+| **What a movement is made for** (2026-12-24) | `movements/suits.js`: 3D, jointed or simple rigged characters; the Movements page starts on one that suits and warns on another (nothing is refused). |
+| **Timed on a moment** (2026-12-24) | A character's or thing's `enter`, `exit` and `path` take `{when, offset?}`, and `part_times` makes a part of its picture go or appear (dropped, taken off, handed over). Page: `scene-render/timing.js` (drawing), `templates-ui/member-moments.js` (controls); server check: `templates/MemberMoments`. |
+| **Cut off by the frame** (2026-12-24) | `builds/framing.js`: a head, hand or held thing outside the picture, looked for nine times over each scene; with the checks below. |
 | **Checks of the finished video** (opt-in: `video_checks`, off by default) | `videos/FinishedChecks.java`, `FinishedMeasure.java`; routes `web/FinishedCheckRoutes` (`/reels/<id>/final-checks`, `/final-frames`); page `static/js/builds/video-checks.js` + `overlaps.js` (`reelWarnings`); test group `finished_checks` | the owner: "for 2, we can have the issues raised in the 'warnings about this video' tab only on the clips editor". After a Compile, one ffmpeg pass (blackdetect, freezedetect, silencedetect, ebur128) over final.mp4, plus the voices and the music mixed apart as the build mixed them (kept in final-plan.json with each scene's time) for voice over music per scene. Text checks (cut off, too small, caption over a face) measure the drawn scene in the page. Findings live beside final.mp4 (final-checks.json) and show only in ⚠ Warnings about this video. |
 | **Auto-pilot watches what it made** (`review_video`, `review_rounds` 0–3, 0 by default) | agent autopilot: `user-accessible-functionalities/watching compiled videos/server/AutopilotVideoReview.java`; `chat/AutopilotPageJobs.review` (the note after a compiled build); `page/page-jobs.js` (the page's warnings sent with the build report); `page/side-panel.js` (Reviews after a Compile); test group `autopilot_review` | the owner's item 1: after Compile, frames and word timings checked against the script, weak scenes fixed, compiled again, capped. The tool reads the exact checks, the page's warnings (the server's own kinds left out) and three frames per scene (hstacked JPEG per scene, up to 12 scenes, six per model call) judged by the "pictures" job. It changes nothing. Its count per owner message is keyed on the owner message's log number, because the messages sent to the model are trimmed as a chat grows. |
+| **Warning when nobody does anything** (2026-12-24) | agent autopilot: `server/tools/AutopilotStillScenes` (rule), used by `AutopilotStoryFaults` (a new draft) and `AutopilotWarnings.fetch` + `video_warnings` (a made video; kind `Nothing happens`, never `must_fix`); test `unit/AutopilotStillScenesTest` |
 
 ## Added 2026-12-13
 
@@ -214,3 +218,8 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 | Feature | Where | Why / how |
 |---|---|---|
 | **Developer tools** (2026-12-24, opt-in twice) | Core: `config/FeatureFlags.java` (`BUILT_IN`, `"features"`), `web/FeatureFlagRoutes.java`, `web/ApiState.java` (`config.features`); pages: `js/dev/` (`element-names.js`, `page-state.js`, `errors-on-screen.js`, `dev-tools.js`), hooks `callWatch` in `core/dom.js` and `showErrorWatch` in `ui/alerts.js`, `styles/shell/dev-tools.css`, a row in `settings/feature-flags.js` | The owner's ask: Alt+Shift+click names what you click (Copy name, Copy as a prompt), Copy page state, Show errors on screen. Allowed by the administrator's flag (shipped false), then three switches of the person's own, all off. See history.md 2026-12-24. |
+
+## Added 2026-12-24 (Windows)
+
+- **Runs on Windows:** `src/main/windows/` (finding Java, building), `run.bat`, `start.bat`, each add-on's `start.bat`; `util/Computer`, `ProgramFinder`, `Desktop`, `PrivateFile`. Page words are changed while serving (`FileServing`, `HumanGuide`), so there is one copy of every page.
+- **rembg background remover** (`user-accessible-models/rembg-cutout/`, port 9107): the way to cut out pictures where Apple Vision isn't; IS-Net model, Apache 2.0, chosen because rembg's default model can't be used commercially.

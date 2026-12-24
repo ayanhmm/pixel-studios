@@ -1,0 +1,3 @@
+# Python 3.12 or newer (rembg asks for it)
+rembg[cpu]
+pillow

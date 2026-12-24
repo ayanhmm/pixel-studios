@@ -1,5 +1,6 @@
 package pixelstudios.addons.filmeditor.service;
 
+import pixelstudios.util.Desktop;
 import pixelstudios.videos.api.VideoFiles;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
@@ -70,7 +71,7 @@ public final class ReelExportServiceImpl implements ReelExportService {
         synchronized (Store.LOCK) {
             Map<String, Object> reel = Store.REELS.get(rid);
             for (Object o : Util.list(reel == null ? null : reel.get(Keys.POST_SAVES)))
-                if (Util.str(Util.map(o), Keys.ID).equals(id)) { Util.run("open", "-R", Config.ud().resolve(Util.str(Util.map(o), Keys.FILE)).toString()); return Response.ok(Util.obj(Keys.OK, true)); }
+                if (Util.str(Util.map(o), Keys.ID).equals(id)) { Desktop.show(Config.ud().resolve(Util.str(Util.map(o), Keys.FILE))); return Response.ok(Util.obj(Keys.OK, true)); }
         }
         return Response.err(404, "That saved version isn't there any more.");
     }

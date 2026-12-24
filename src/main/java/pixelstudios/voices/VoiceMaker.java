@@ -130,7 +130,7 @@ public final class VoiceMaker {
             if (tm != null && Models.ensure(Util.str(tm, Keys.ID)) == null) {
                 HttpResponse<byte[]> r = VoiceTiming.post(tm, ModelRole.TIMING, Files.readAllBytes(joined), "audio/wav", Map.of("X-Language", lang));
                 Models.used(Util.str(tm, Keys.ID));
-                if (r.statusCode() == 200) words = VoiceTiming.align(pcs, spans, Util.list(Util.map(Json.parse(new String(r.body(), StandardCharsets.UTF_8))).get(Keys.WORDS)));
+                if (r.statusCode() == 200) words = VoiceTiming.align(pcs, spans, Util.list(Util.map(Json.parse(new String(r.body(), StandardCharsets.UTF_8))).get(Keys.WORDS)), SpeechAlign.speech(joined, dur));
             }
             synchronized (Store.LOCK) {
                 clip = Store.sceneNow(rid, cid);   // (2026-12-02) as it is now; gone: nothing is saved

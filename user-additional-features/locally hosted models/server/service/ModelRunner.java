@@ -1,5 +1,6 @@
 package pixelstudios.addons.localmodels.service;
 
+import pixelstudios.util.Computer;
 import pixelstudios.util.Log;
 import pixelstudios.ai.api.AiKeys;
 import pixelstudios.util.Keys;
@@ -56,7 +57,26 @@ public final class ModelRunner {
      * The reference fits where the placeholder stands: "${PS_FOLDER}" in a bare word, ${PS_FOLDER} inside double
      * quotes (so "{folder}/venv/bin/python" stays one path) and '"${PS_FOLDER}"' inside single quotes.
      */
-    public static String withFolder(String cmd) {
+    public static String withFolder(String cmd) { return Computer.WINDOWS ? withFolderWindows(cmd) : withFolderShell(cmd); }
+
+    /** The same for Windows' command prompt: %PS_FOLDER%, in double quotes unless it already stands inside them. */
+    public static String withFolderWindows(String cmd) {
+        String ph = "{folder}", ref = "%" + FOLDER_ENV + "%";
+        StringBuilder out = new StringBuilder(cmd.length() + 16);
+        boolean quoted = false;
+        for (int i = 0; i < cmd.length(); ) {
+            if (cmd.startsWith(ph, i)) { out.append(quoted ? ref : "\"" + ref + "\""); i += ph.length(); continue; }
+            if (cmd.charAt(i) == '"') quoted = !quoted;
+            out.append(cmd.charAt(i++));
+        }
+        return out.toString();
+    }
+
+    /** What runs a start command: the shell, or on Windows the command prompt. (/s: it takes off just the outer quotes Java
+     *  puts round the command; the space at the end makes sure Java puts them.) */
+    public static List<String> shell(String cmd, boolean windows) { return windows ? List.of("cmd.exe", "/d", "/s", "/c", cmd + " ") : List.of("/bin/sh", "-c", cmd); }
+
+    public static String withFolderShell(String cmd) {
         String ph = "{folder}", ref = "${" + FOLDER_ENV + "}";
         StringBuilder out = new StringBuilder(cmd.length() + 16);
         char quote = 0;
@@ -91,13 +111,14 @@ public final class ModelRunner {
         if (portTaken((long) Util.num(e, Keys.PORT))) { setStatus(id, "error", "Port " + (long) Util.num(e, Keys.PORT) + " is in use by something else that doesn't answer " + Util.str(e, AiKeys.HEALTH) + "."); return LocalModels.ERROR.get(id); }
         Path folder = LocalModels.folderOf(Util.str(e, Keys.FOLDER));
         if (folder == null || !Files.isDirectory(folder)) { setStatus(id, "error", "Its folder isn't there: " + folder); return LocalModels.ERROR.get(id); }
-        String cmd = withFolder(LocalModels.movedHosts(start).replace("{port}", String.valueOf((long) Util.num(e, Keys.PORT))));
+        String cmd = withFolder(LocalModels.movedHosts(LocalModels.startHere(e, folder, Computer.WINDOWS)).replace("{port}", String.valueOf((long) Util.num(e, Keys.PORT))));
         try {
             Files.createDirectories(LocalModels.logPath(id).getParent());
-            ProcessBuilder pb = new ProcessBuilder("/bin/sh", "-c", cmd).directory(folder.toFile()).redirectErrorStream(true)
+            ProcessBuilder pb = new ProcessBuilder(shell(cmd, Computer.WINDOWS)).directory(folder.toFile()).redirectErrorStream(true)
                     .redirectOutput(ProcessBuilder.Redirect.appendTo(LocalModels.logPath(id).toFile()));
             pb.environment().put(AiKeys.PORT, String.valueOf((long) Util.num(e, Keys.PORT)));
             pb.environment().put(AiKeys.PIXEL_STUDIOS_MODEL, "1");
+            if (Computer.WINDOWS) pb.environment().put("PYTHONUTF8", "1");   // Python there reads and prints Hindi only when told to use UTF-8
             pb.environment().put(FOLDER_ENV, folder.toString());
             Files.writeString(LocalModels.logPath(id), "\n--- " + Util.stamp() + " starting: " + cmd + " (" + FOLDER_ENV + "=" + folder + ")\n", StandardCharsets.UTF_8, java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
             Process proc = pb.start();

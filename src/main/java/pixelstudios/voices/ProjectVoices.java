@@ -48,6 +48,30 @@ public final class ProjectVoices {
         }
         return out;
     }
+    /** (2026-12-24) cleanVoices for a video that already has voices: one given without an id that is one of them, unchanged,
+     *  keeps its id. A new id each time a document was imported again made every scene say its words had changed. */
+    public static List<Object> cleanVoices(Object v, Object had) {
+        List<Object> given = new ArrayList<>();
+        java.util.Set<Object> kept = new java.util.HashSet<>();
+        for (Object o : Util.list(v)) {
+            Map<String, Object> x = Util.clean(Util.map(o));
+            for (Map<String, Object> old : Util.maps(had)) {
+                Map<String, Object> same = new LinkedHashMap<>(old);
+                Object id = same.remove(Keys.ID);
+                if (!Util.truthy(x, Keys.ID) && comparable(x).equals(comparable(same)) && kept.add(id)) x.put(Keys.ID, id);
+            }
+            given.add(x);
+        }
+        return cleanVoices(given);
+    }
+    private static String comparable(Map<String, Object> voice) {
+        Map<String, Object> m = new java.util.TreeMap<>(voice);
+        m.put(Keys.NAME, Util.str(voice, Keys.NAME).strip());
+        m.remove(Keys.NOTE);   // a note isn't heard
+        if (!Util.truthy(voice, Keys.DEFAULT)) m.remove(Keys.DEFAULT);
+        m.replaceAll((k, x) -> x instanceof Number n ? (Object) n.doubleValue() : x);
+        return pixelstudios.util.Json.write(m);
+    }
     /** (2026-12-02) The voices a video's scenes can speak with: the video's own (Setup → Voice), then its project's. */
     public static List<Map<String, Object>> voicesFor(Map<String, Object> reel) {
         List<Map<String, Object>> vs = new ArrayList<>(Util.maps(reel.get(Keys.VOICES)));

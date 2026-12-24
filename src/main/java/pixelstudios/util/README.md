@@ -13,7 +13,11 @@ Small tools used everywhere. This package uses nothing else in the studio.
 - `PinnedResolverProvider`: Java's name lookups, with a name `Net` checked for a download pinned to the addresses it checked (so a name server can't answer something else to the download). `run.sh` writes `META-INF/services/java.net.spi.InetAddressResolverProvider` into the build so Java uses it.
 - `Keys`: field names in saved JSON, requests and replies that several parts use. Changing a value changes the saved format.
 - `FileTypes`: what kind of file a path is.
-- `Fonts`: the Mac fonts the studio draws text in.
+- `Fonts`: the fonts the studio draws text in, by where macOS or Windows keeps them.
+- `Computer`: which kind of computer this is, and its words (this Mac / this PC, Finder / File Explorer, ⌘ / Ctrl). `PIXEL_STUDIOS_COMPUTER=windows` shows a Mac the Windows words, for checking.
+- `ProgramFinder`: where programs are: Chrome (or Edge on Windows), one by its name on the PATH, Python and a `.venv`'s Python.
+- `Desktop`: opens a page or a folder, or shows a file in Finder or File Explorer.
+- `PrivateFile`: a file only the owner may open (0600; an access list on Windows), and one file taking another's place.
 - `Probe`: asks `ffprobe` about a media file.
 - `ImageTool`: a picture's size, and saving it again as JPEG or PNG, shrunk. macOS's `sips` on the Mac; Java's ImageIO (with `ffmpeg` for WebP and HEIC) where `sips` is missing.
 - `Ranges`: whether a number is in its range.
@@ -28,4 +32,4 @@ No other package of the studio.
 
 ## Tests
 
-`ImageToolTest` (in `src/test/java/pixelstudios/util/`, run with `src/test/run.sh unit`) checks `ImageTool`'s ImageIO way; `LogTest` the logger and its file; `LazyTest` lazy values and services; `NetTest` the refused addresses, the pinned names and a download's time limit. The rest is exercised by all the other tests.
+`ImageToolTest` (in `src/test/java/pixelstudios/util/`, run with `src/test/run.sh unit`) checks `ImageTool`'s ImageIO way; `ComputerTest` what differs on Windows; `LogTest` the logger and its file; `LazyTest` lazy values and services; `NetTest` the refused addresses, the pinned names and a download's time limit. The rest is exercised by all the other tests.

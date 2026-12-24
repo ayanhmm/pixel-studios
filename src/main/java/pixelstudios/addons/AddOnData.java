@@ -168,7 +168,7 @@ public final class AddOnData {
             List<Object> scripts = new ArrayList<>(), styles = new ArrayList<>();
             for (Object s : Util.list(a.manifest().get(Keys.SCRIPTS))) scripts.add("/addons/" + a.id() + "/" + s);
             for (Object s : Util.list(a.manifest().get(Keys.STYLES))) styles.add("/addons/" + a.id() + "/" + s);
-            Map<String, Object> o = Util.obj(Keys.ID, a.id(), Keys.NAME, a.name(), Keys.FOLDER, AddOnFolders.dir().relativize(a.folder()).toString(), Keys.WHAT, Util.str(a.manifest(), Keys.WHAT), Keys.SCRIPTS, scripts, Keys.STYLES, styles);
+            Map<String, Object> o = Util.obj(Keys.ID, a.id(), Keys.NAME, a.name(), Keys.FOLDER, AddOnFolders.dir().relativize(a.folder()).toString().replace('\\', '/'), Keys.WHAT, Util.str(a.manifest(), Keys.WHAT), Keys.SCRIPTS, scripts, Keys.STYLES, styles);
             if (a.manifest().get(Keys.BLOCK_SETTINGS) instanceof Map<?, ?> bs && !bs.isEmpty()) o.put(Keys.BLOCK_SETTINGS, bs);   // (what it adds to blocks: agents read it here)
             if (a.problem() != null) o.put(Keys.PROBLEM, a.problem());
             out.add(o);

@@ -1,0 +1,80 @@
+# The studio on a real Windows machine (2026-12-24): every push to master and every pull request starts it with run.bat and
+# runs the whole suite there, in six parts side by side. A failed group is shown on the run's page (as an annotation), so it
+# can be read without signing in. See docs/creation-context/testing-and-running.md, "On Windows".
+name: Windows
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows ${{ matrix.part }}
+    runs-on: windows-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5]
+    steps:
+      - name: Long file names
+        run: git config --global core.longpaths true
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: ffmpeg and Python's packages
+        shell: pwsh
+        run: |
+          choco install ffmpeg-full -y --no-progress
+          if ($LASTEXITCODE -ne 0) { choco install ffmpeg -y --no-progress }
+          python -m pip install -q numpy pillow
+          ffmpeg -version | Select-Object -First 1
+
+      - name: Start it the way an owner does
+        if: matrix.part == 0
+        shell: pwsh
+        run: src/test/windows/start-check.ps1
+
+      - name: Tests
+        shell: bash
+        env:
+          PART: ${{ matrix.part }}
+          PYTHONUTF8: "1"
+        run: |
+          set -o pipefail
+          export TMPDIR="$(cygpath -u "$RUNNER_TEMP")"
+          groups=$(sed -n '/GROUPS = List.of(/,/);/p' src/test/java/testsupport/runner/Order.java | grep -o '"[^"]*"' | tr -d '"' | awk -v p="$PART" 'NR % 6 == p')
+          set +e
+          src/test/run.sh $groups 2>&1 | tee "$RUNNER_TEMP/out.txt"
+          code=$?
+          set -e
+          # each failed group with its first lines, as an annotation
+          awk '/^  FAIL  /{ if (n++ < 9) { t=$2; m=""; for (i = 0; i < 7 && (getline l) > 0 && l !~ /^  (PASS|FAIL)/; i++) { gsub(/%/, "%25", l); m = m l "%0A" } print "::error title=" t "::" substr(m, 1, 1500) } }' "$RUNNER_TEMP/out.txt"
+          grep '^  FAIL' "$RUNNER_TEMP/out.txt" | awk '{print $2}' | tr '\n' ' ' | sed 's/^/::notice title=Failed groups::/' ; echo
+          grep '^java: ' "$RUNNER_TEMP/out.txt" | sed 's/^/::notice title=Result::/' || echo "::error title=No result::$(tail -15 "$RUNNER_TEMP/out.txt" | tr '\n' '|' | cut -c1-1500)"
+          exit $code
+
+      - name: Keep the log of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-log-${{ matrix.part }}
+          path: |
+            ${{ runner.temp }}/out.txt
+            ${{ runner.temp }}/pixelstudios-test-*/*.log
+          retention-days: 14
+          if-no-files-found: ignore

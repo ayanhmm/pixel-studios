@@ -59,6 +59,8 @@ Only when the owner asks you to make the video. One run at a time per page. `win
 4. Test it yourself with `curl` (health, then one request for its role). Then stop it.
 5. **Don't add it to Connections, start it from the studio, or leave it running.** Tell the owner the folder is ready; they add it (Connections → Locally hosted → ＋ → Read pixel-host.json) and press Test.
 
+**Windows (2026-12-24):** `pixel-host.json` takes an optional `start_windows` (for example `.venv\\Scripts\\python.exe serve.py --port {port}`), used in place of `start` on a Windows PC. Write both. In a host: `encoding="utf-8"` whenever a file or a program's output is read, no shell scripts, and no `.cmd` file started directly from Node.
+
 **Portable hosts:** a model folder must still work when copied to another Mac's `user-data/models/`: no absolute paths in the host, keep a `requirements.txt` (Python) or `package.json` (Node), and don't rely on the shell's PATH (find tools as `hyperframes-render/start.sh` does). `docs/guide/08-local-models.md` → **Moving models to another Mac** lists what the other Mac needs.
 
 Worked examples are in the folders on this Mac: `user-data/models/goonj-voice/`, `kokoro-voice/` (voice), `whisper-timing/` (word timing), `hyperframes-render/` (renderer), `apple-vision-cutout/` (cutout) and `anything-v3/` (image). `docs/guide/08-local-models.md` (the guide's **Local models** part) has their setup steps.

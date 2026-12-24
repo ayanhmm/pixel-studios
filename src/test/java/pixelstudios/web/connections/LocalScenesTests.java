@@ -81,9 +81,9 @@ final class LocalScenesTests {
         ok(run.clip(run.c1), JsonValue.obj("brand", JsonValue.obj("marks", JsonValue.arr(JsonValue.obj("mark", wm)))));
         Built stamped = made(run);
         check(!stamped.clip().get("rendered").has("marked_file"), stamped.clip().get("rendered"));
-        Built drawn = made(run, "watermarks_drawn", true, "sig_plain", "plain1");
+        Built drawn = made(run, "watermarks_drawn", true, "sig_plain", "plain1", "moves_sig", "steps1");
         JsonValue rd = drawn.clip().get("rendered");
-        check(rd.str("sig_plain").equals("plain1") && drawn.clip().str("original_file").endsWith(rd.str("marked_file")), rd);
+        check(rd.str("sig_plain").equals("plain1") && rd.str("moves_sig").equals("steps1") && drawn.clip().str("original_file").endsWith(rd.str("marked_file")), rd);
         check(!Arrays.equals(stamped.area(), drawn.area()), "the watermark is stamped on a plain scene, and not a second time on one drawn with it");
         ok(run.clip(run.c1), JsonValue.obj("brand", null));
         ok(run.clip(run.c2), JsonValue.obj("edit", null));

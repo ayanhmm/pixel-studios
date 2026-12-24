@@ -107,6 +107,7 @@ async function reelWarnings(r, { force = false } = {}) {
     if (elsOff) list.push(W("Not this video's or project's", `${elsOff} of its background elements ${elsOff === 1 ? "isn't" : "aren't"} the video's or project's ready ones, so ${elsOff === 1 ? "it isn't" : "they aren't"} shown. Add ${elsOff === 1 ? "it" : "them"} in Components → BG Elements.`));
     const os = await sceneOverlaps(r, c, checks ? (stage, S0) => sceneTextChecks(r, c, parts, stage, S0).forEach(([k, t]) => list.push(W(k, t))) : null).catch(() => []);   // characters and things covering each other by mistake (drawn and measured)
     os.forEach((o) => list.push(W("Overlapping", `${o.a} (${o.a_name}) overlaps ${o.b} (${o.b_name}) by ${o.across}% of the frame's width. Move them apart or make them smaller (✎ its template → 🎭 Staging → Layers), or mark it overlap_ok if it's meant.`)));
+    if (checks) (await sceneFraming(r, c, parts).catch(() => [])).forEach((x) => list.push(W("Cut off by the frame", framingText(x))));   // (2026-12-24) framing.js
     WARN_CACHE[c.id] = { sig, list };
     out.push(...list);
   }

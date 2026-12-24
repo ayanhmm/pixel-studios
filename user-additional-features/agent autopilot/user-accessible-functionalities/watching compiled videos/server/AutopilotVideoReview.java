@@ -25,10 +25,10 @@ import java.util.Set;
  * Reviews after a Compile), so the loop ends.
  */
 public final class AutopilotVideoReview implements AddOns.Server, AutopilotTools.Part {
-    static final String FOCUS = "focus", KEY = "key", N = AutopilotKeys.N;
+    static final String BIG_TEXT = "big_text", NO_TEXT = "no-text", FOCUS = "focus", KEY = "key", N = AutopilotKeys.N;
     /** The kinds the server's own checks give: the page's copy of them is left out, so they're said once. */
     static final Set<String> SERVER_KINDS = Set.of("Loudness", "Voice and music", "Dead air", "Black picture", "Picture not moving");
-    static final int MAX_SCENES = 12, PER_LOOK = 6, HEIGHT = 240;
+    static final int MAX_SCENES = 12, PER_LOOK = 6, HEIGHT = 400;   // (2026-12-24: 240 before, too small to see a badly drawn face)
 
     static final List<AutopilotTools.Tool> TOOLS = List.of(
         new AutopilotTools.Tool("review_video", "pictures", "After a video is compiled (build_status says compiled), watch it before telling the owner it's done: "
@@ -132,6 +132,7 @@ public final class AutopilotVideoReview implements AddOns.Server, AutopilotTools
         if (scenes.isEmpty()) return "- No pictures: this video was compiled before the studio kept each scene's time. Compile it again to have its scenes looked at.";
         List<Map<String, Object>> shown = scenes.subList(0, Math.min(scenes.size(), MAX_SCENES));
         StringBuilder all = new StringBuilder();
+        Set<String> textless = textless();
         for (int from = 0; from < shown.size(); from += PER_LOOK) {
             List<Object> images = new ArrayList<>();
             StringBuilder text = new StringBuilder("Each picture is one scene of the compiled video: three moments side by side (left to right, early to late). The scenes, in the same order as the pictures:\n");
@@ -142,12 +143,13 @@ public final class AutopilotVideoReview implements AddOns.Server, AutopilotTools
                 String label = labels.getOrDefault(Util.str(s, Keys.ID), "A scene");
                 if (f.status() != 200) { all.append("- ").append(label).append(": its pictures couldn't be taken (").append(AutopilotTools.bad(f)).append(")\n"); continue; }
                 images.add(Util.obj(Keys.MIME, Util.str(Util.map(f.body()), Keys.MIME), AutopilotKeys.B64, Util.str(Util.map(f.body()), AutopilotKeys.B64)));
-                text.append("\n").append(label).append(String.format(Locale.ROOT, ", %.1f–%.1f s of the video. ", a, b)).append(words(clips.get(Util.str(s, Keys.ID))));
+                text.append("\n").append(label).append(String.format(Locale.ROOT, ", %.1f–%.1f s of the video. ", a, b)).append(words(clips.get(Util.str(s, Keys.ID)), textless));
             }
             if (images.isEmpty()) continue;
             text.append("\n\nFor each scene write one line: “Scene N: OK” or “Scene N: ” and what's wrong: the picture doesn't show what the words say, "
                     + "text that is cut off, too small, misspelt or covered, a face or the main thing covered or out of frame, an empty, broken or ugly frame, "
-                    + "the wrong character or place, or nothing moving when it should. Be exact and short; don't praise.");
+                    + "a badly drawn character (no mouth, eyes or neck to be seen, the body or clothes over the face, a limb loose or in the wrong place, clothes that look like a plain block), "
+                    + "the wrong character or place, or nothing moving when it should. A character drawn badly is the worst fault: say it first, in every scene it is in. Be exact and short; don't praise.");
             if (!focus.isBlank()) text.append(" Look closely at: ").append(focus);
             AutopilotLlm.Answer ans = ctx.llm("pictures", new AutopilotLlm.Ask("You review the pictures of a finished video against its script, for the person who made it.",
                     List.of(Util.obj(Keys.ROLE, "user", Keys.TEXT, text.toString(), Keys.IMAGES, images)), List.of(), 2048));
@@ -157,13 +159,28 @@ public final class AutopilotVideoReview implements AddOns.Server, AutopilotTools
         return all.toString().strip();
     }
 
-    /** What the scene should show and say: its narration, on-screen text and the voice's words with their times. */
-    static String words(Map<String, Object> clip) {
+    /** (2026-12-24, found in a real run: four scenes were "missing" a text their layout never shows, and both reviews went on it) The templates that show no on-screen text. */
+    private static Set<String> textless() throws IOException {
+        Set<String> out = new java.util.HashSet<>();
+        Map<String, Object> all = Util.map(Util.map(AutopilotTools.api("GET", null, "state").body()).get(Keys.TEMPLATES));
+        for (Map<String, Object> t : Util.maps(all.get(Keys.TEMPLATES))) if (NO_TEXT.equals(Util.str(Util.map(t.get(Keys.SLOTS)), BIG_TEXT))) out.add(Util.str(t, Keys.ID));
+        return out;
+    }
+
+    /** Whether the scene shows its on-screen text: its own choice of text style, else its template's. */
+    static boolean showsText(Map<String, Object> clip, Set<String> textless) {
+        String own = Util.str(Util.map(clip.get(Keys.OVERRIDES)), BIG_TEXT);
+        return own.isEmpty() ? !textless.contains(Util.str(clip, Keys.TEMPLATE)) : !own.equals(NO_TEXT);
+    }
+
+    /** What the scene should show and say: its narration, on-screen text (when its layout shows one) and the voice's words with their times. */
+    static String words(Map<String, Object> clip, Set<String> textless) {
         if (clip == null) return "";
         StringBuilder s = new StringBuilder();
         String nar = Util.str(clip, Keys.NARRATION).strip(), screen = Util.str(clip, Keys.ON_SCREEN_TEXT).strip();
         if (!nar.isEmpty()) s.append("Narration: “").append(Util.cut(nar, 500)).append("” ");
-        if (!screen.isEmpty()) s.append("On screen: “").append(Util.cut(screen, 200)).append("” ");
+        if (!screen.isEmpty() && showsText(clip, textless)) s.append("On screen: “").append(Util.cut(screen, 200)).append("” ");
+        else s.append("This scene's layout shows no title text, only captions: none is missing. ");
         List<Map<String, Object>> w = Util.maps(Util.map(clip.get(Keys.VOICE)).get(Keys.WORDS));
         if (!w.isEmpty()) {
             s.append("Voice words (seconds from the scene's voice start): ");

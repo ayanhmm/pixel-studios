@@ -24,6 +24,8 @@ public final class TestEnvironment {
     public static final String CHROME = chrome();
     /** On a Mac (the studio's home). Elsewhere (Linux CI) the Mac-only groups and parts are skipped and listed. */
     public static final boolean MAC = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("mac");
+    /** On Windows (2026-12-24): GitHub's Windows check runs a set of the groups there. */
+    public static final boolean WINDOWS = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).startsWith("win");
     /** Running on GitHub Actions (it sets GITHUB_ACTIONS=true): warnings become annotations on the run. */
     public static final boolean GITHUB = "true".equals(System.getenv("GITHUB_ACTIONS"));
     /** Stand-in models: one "on this Mac", one acting as a paid online provider (PIXEL_STUDIOS_AUTOPILOT_REMOTE_PORTS). */
@@ -37,7 +39,8 @@ public final class TestEnvironment {
         String own = System.getenv("PS_TEST_CHROME");
         if (own != null && !own.isBlank()) return own;
         for (String c : List.of("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome",
-                "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser"))
+                "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser",
+                "C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"))
             if (Files.isExecutable(Path.of(c))) return c;
         return "";
     }

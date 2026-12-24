@@ -31,7 +31,8 @@
     const st = MCP.st;
     if (!st) return `<div class="muted">${MCP.err ? esc(MCP.err) : "Not loaded yet."}</div>`;
     const s = st.settings, over = st.groups.filter((g) => g.over_mcp), later = st.groups.filter((g) => !g.over_mcp);
-    const desktop = JSON.stringify({ mcpServers: { "pixel-studios": { command: st.bridge, args: ["--port", String(s.port)] } } }, null, 2);
+    const desktop = JSON.stringify({ mcpServers: { "pixel-studios": st.bridge.endsWith(".bat")   // Windows runs a .bat through its command prompt
+      ? { command: "cmd", args: ["/c", st.bridge, "--port", String(s.port)] } : { command: st.bridge, args: ["--port", String(s.port)] } } }, null, 2);
     const code = `claude mcp add --transport http pixel-studios ${mcpAddress(s)}`;
     return `<div class="muted" style="font-size:12px;margin-bottom:8px">Lets AI assistants on this computer (Claude Code, Claude Desktop and other MCP clients) use the studio with Auto-pilot's own tools. They get only the groups ticked here, and of those only the tools Permissions has at Allowed: an assistant can't show you an Ask me card. It never uses Auto-pilot's models.</div>
       <label class="ap-switch"><input type="checkbox" id="mcp-on" ${s.on ? "checked" : ""}> Let AI assistants on this computer use the studio ${help("Turns the MCP server on. It listens on this computer only (127.0.0.1), so other computers and web pages can't reach it. It stays on when the studio starts again, until you turn it off.")}</label>

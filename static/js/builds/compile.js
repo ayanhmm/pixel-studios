@@ -129,6 +129,7 @@ async function compileSteps(r0, resume) {
     }
     if (await prepCheck(rid)) { await stopPreparing("cancelled"); return; }
     if (x.scene) {
+      r = await fresh();   // (2026-12-24) as it is now: a change saved while earlier scenes were being made isn't left out
       const c = r.clips.find((y) => y.id === x.id);
       if (c && sceneCurrent(r, c)) { k++; continue; }   // its new voice didn't change it after all
       say(k, `Rendering ${x.label} (${plan.indexOf(x) + 1} of ${plan.length})…`);

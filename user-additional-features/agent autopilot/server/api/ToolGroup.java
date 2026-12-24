@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot.api;
 
+import pixelstudios.util.Computer;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -11,6 +12,11 @@ import java.util.Map;
  * The owner: create and edit freely, ask before building and deleting; publishing, drawing and settings never.
  */
 public record ToolGroup(String id, String name, String mode, String what) {
+    public ToolGroup {   // "on this Mac" is "on this PC" on Windows
+        name = Computer.words(name);
+        what = Computer.words(what);
+    }
+
     public static final List<ToolGroup> ALL = List.of(
         new ToolGroup("reading", "Reading the studio", "allowed", "Look at your projects, videos and the Catalog, and how a build is going. Changes nothing."),
         new ToolGroup("guides", "Reading the guides", "allowed", "Read the guides for AI agents and your own how-to guides, or ask a reading model a question about them. Changes nothing."),

@@ -1,5 +1,6 @@
 package pixelstudios.app;
 
+import pixelstudios.util.Computer;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -17,7 +18,7 @@ final class RequiredTools {
     static void checkOrExit() {
         for (String tool : NEEDED) {
             if (Util.run(tool, "-version").code() != 0) {
-                Log.warn(tool + " not found. Install it with:  brew install ffmpeg");
+                Log.warn(tool + " not found. Install it with:  " + Computer.installFfmpeg());
                 System.exit(1);
             }
         }
@@ -63,6 +64,6 @@ final class RequiredTools {
         if (missing.isEmpty()) return;
         Log.warn("This ffmpeg was built without: " + String.join(", ", missing)
                 + ". Everything else works; those parts fail when you use them."
-                + " A build with them:  brew tap homebrew-ffmpeg/ffmpeg && brew install homebrew-ffmpeg/ffmpeg/ffmpeg --with-librubberband --with-libwebp");
+                + " A build with them:  " + Computer.installFullFfmpeg());
     }
 }

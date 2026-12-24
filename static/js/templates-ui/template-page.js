@@ -39,7 +39,7 @@ const actionSecs = (id) => Math.max(0.2, ...(movementOf(id)?.steps || []).map((s
 // The cast's ways in and out (keyframes on their own properties, so they add to the rest).
 const CAST_ENTER = { fade: "from{opacity:0}to{opacity:1}", pop: "0%{scale:0}70%{scale:1.12}100%{scale:1}", zoom: "from{scale:1.8;opacity:0}to{scale:1;opacity:1}",
   "from-left": "from{translate:-260% 0}to{translate:0 0}", "from-right": "from{translate:260% 0}to{translate:0 0}", "from-top": "from{translate:0 -180%}to{translate:0 0}",
-  "from-bottom": "from{translate:0 180%}to{translate:0 0}", spin: "from{rotate:-360deg;scale:0}to{rotate:0deg;scale:1}", none: "",
+  "from-bottom": "from{translate:0 180%}to{translate:0 0}", spin: "from{rotate:-360deg;scale:0}to{rotate:0deg;scale:1}", none: "", appear: "from{opacity:0}to{opacity:1}",
   bounce: "0%{translate:0 -170%}55%{translate:0 0}70%{translate:0 -14%}85%{translate:0 0}93%{translate:0 -4%}100%{translate:0 0}", flip: "from{rotate:y 90deg;opacity:0}to{rotate:y 0deg;opacity:1}",
   blur: "from{filter:blur(14px);opacity:0}to{filter:blur(0);opacity:1}", swing: "0%{rotate:-28deg;opacity:0}55%{rotate:9deg;opacity:1}80%{rotate:-3deg}100%{rotate:0deg}", grow: "from{scale:.55;opacity:0}to{scale:1;opacity:1}",
   "wipe": "from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}" };
@@ -77,11 +77,12 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
   // (2026-12-08, owner) Motion = where it goes over time; Moves = what its body does. Each setting in one place only.
   // Its place, size, turn and see-through are in Layers (the old Where tab is gone), its parts' Visibility too.
   const COMPS = { char: [["motion", "⇄ Motion"], ["moves", "↻ Moves"]], thing: [["motion", "⇄ Motion"], ["moves", "✦ Looks & moves"]] };
-  const GROUPS = { char: { motion: ["when", "inout", "path"], moves: ["move", "mvs", "during", "acts"] }, thing: { motion: ["when", "inout", "path"], moves: ["look", "mvs", "during", "acts"] } };
+  const GROUPS = { char: { motion: ["when", "inout", "path"], moves: ["move", "mvs", "during", "acts", "parts"] }, thing: { motion: ["when", "inout", "path"], moves: ["look", "mvs", "during", "acts", "parts"] } };
   const SEC = { when: "◷ When it comes in, which way it looks", inout: "⇄ How it comes in and goes out", path: "↝ Moving across the frame", move: "▶ Its usual way of moving (block)",
-    mvs: "↻ Movements all through the scene", during: "⏯ Movements only while it comes in, goes out or moves across", acts: "⚡ Actions: a movement once, at a moment", look: "✦ How it keeps moving" };
+    mvs: "↻ Movements all through the scene", during: "⏯ Movements only while it comes in, goes out or moves across", acts: "⚡ Actions: a movement once, at a moment", parts: "✋ Parts that go or appear at a moment", look: "✦ How it keeps moving" };
   const open = (ui.cOpen ||= {});
   const key = kindOf === "char" ? `characters.${who.slice(1)}` : `things.${who.slice(1)}`;
+  const moments = kindOf ? phaseMoments(st, needs, ui, key) : [], partMoments = kindOf ? actionMoments(st, needs, ui, key, 0) : [];
   // its actions (2026-12-01; grouped moments 2026-12-08): a movement played once, starting at a moment, plus seconds
   const actions = (o) => { const acts = o.actions || [], mvs = (S.movements || []).filter((m) => !m.action && (!slotType || moveType(m) === slotType));
     return `<div class="muted" style="font-size:12px;margin-bottom:6px">Movements it does once, each starting at a moment: a sword chop on a word, a recoil just after the other's strike, a bow when its previous action ends. ${help("Each plays its movement once (a keys movement like a strike suits it best). Starts: a moment of this one (its previous action ends, it's fully in…), of the scene (its start, a word), or of another character or thing (it comes in, its action starts or ends: a reaction). Plus seconds moves it later (minus: earlier). A sound can follow an action too (Sound → SFX).")}</div>
@@ -104,15 +105,15 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
   const easeSel = (cls, v) => `<select class="${cls}" ${d} style="width:auto" title="How it speeds up and slows down">${EASE_NAMES.map(([k, l]) => `<option value="${k}" ${(v || "") === k ? "selected" : ""}>${l}</option>`).join("")}</select>`;
   const num = (cls, min, max, step, v, ph, label, unit) => `<label>${label} <input type="number" class="${cls}" min="${min}" max="${max}" step="${step}" value="${v ?? ""}" placeholder="${ph}" ${d}> ${unit}</label>`;
   const inout = (o, blockWay = "") => `<div class="mo-field"><label class="mo-l">Comes in</label><select class="mo-en" ${d}>${ENTER_NAMES.map(([k, l]) => `<option value="${k}" ${(o.enter?.style || "block") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-        ${o.enter?.style && !["block", "none"].includes(o.enter.style) ? `<div class="mo-sub">${num("mo-en-d", 0.1, 10, 0.1, o.enter?.duration, "0.7", "Takes", "s")}<label>Speed ${easeSel("mo-en-e", o.enter?.ease)}</label></div>` : blockWay}</div>
+        ${o.enter?.style && !["block", "none"].includes(o.enter.style) ? `<div class="mo-sub">${num("mo-en-d", 0.1, 10, 0.1, o.enter?.duration, "0.7", "Takes", "s")}<label>Speed ${easeSel("mo-en-e", o.enter?.ease)}</label></div>` : blockWay}${phaseMomentField("mo-en", o.enter, moments, d, "Comes in on")}</div>
       <div class="mo-field" style="margin-top:10px"><label class="mo-l">Goes out</label><select class="mo-ex" ${d}>${EXIT_NAMES.map(([k, l]) => `<option value="${k}" ${(o.exit?.style || "") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-        ${o.exit?.style ? `<div class="mo-sub">${num("mo-ex-at", 0, 60, 0.1, o.exit?.at, "0", "Starts", "s before the end")}${num("mo-ex-d", 0.1, 10, 0.1, o.exit?.duration, "0.6", "Takes", "s")}<label>Speed ${easeSel("mo-ex-e", o.exit?.ease)}</label></div>` : ""}</div>`;
+        ${o.exit?.style ? `<div class="mo-sub">${num("mo-ex-at", 0, 60, 0.1, o.exit?.at, "0", "Starts", "s before the end")}${num("mo-ex-d", 0.1, 10, 0.1, o.exit?.duration, "0.6", "Takes", "s")}<label>Speed ${easeSel("mo-ex-e", o.exit?.ease)}</label></div>${phaseMomentField("mo-ex", o.exit, moments, d)}` : ""}</div>`;
   const pathPart = (o, yWord) => { const p = o.path || {}, pts = p.points || [];
     return `<div class="mo-field"><label class="mo-l">Path ${help(`A path it moves along while the scene plays: points across (x) and ${yWord} (y), in % of the frame. Once (it stays at the end), over and over (from the last point it glides back to the first), or there and back.`)}</label><select class="mo-pa" ${d}><option value="">None: it stays where it stands</option>${[["once", "Once"], ["loop", "Over and over"], ["pingpong", "There and back"]].map(([k, l]) => `<option value="${k}" ${pts.length >= 2 && (p.mode || "once") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-        ${pts.length >= 2 ? `<div class="mo-sub">${num("mo-pa-d", 0.5, 60, 0.5, p.duration ?? 4, "4", "Takes", "s")}${num("mo-pa-s", 0, 60, 0.1, p.start, "when in", "From", "s")}<label>Speed ${easeSel("mo-pa-e", p.ease)}</label>
+        ${pts.length >= 2 ? `<div class="mo-sub">${num("mo-pa-d", 0.1, 60, 0.1, p.duration ?? 4, "4", "Takes", "s")}${num("mo-pa-s", 0, 60, 0.1, p.start, "when in", "From", "s")}<label>Speed ${easeSel("mo-pa-e", p.ease)}</label>
           <label class="check" style="margin:0" title="It turns to face the way it's going (it's mirrored while it moves left)"><input type="checkbox" class="mo-pa-f" ${p.face ? "checked" : ""} ${d}> Faces the way it goes</label>${Object.values(ADDONS).some((a) => a.castPathFields?.()) ? `
           <label class="check" style="margin:0" title="One smooth curve through its points, at an even pace (the motion effects add-on)"><input type="checkbox" class="mo-pa-c" ${p.curve === "smooth" ? "checked" : ""} ${d}> Smooth curve</label>
-          <label class="check" style="margin:0" title="It turns with the curve, like a paper plane (with Smooth curve)"><input type="checkbox" class="mo-pa-t" ${p.turn && p.curve === "smooth" ? "checked" : ""} ${d || (p.curve === "smooth" ? "" : "disabled")}> Turns along the way</label>` : ""}</div>` : ""}</div>
+          <label class="check" style="margin:0" title="It turns with the curve, like a paper plane (with Smooth curve)"><input type="checkbox" class="mo-pa-t" ${p.turn && p.curve === "smooth" ? "checked" : ""} ${d || (p.curve === "smooth" ? "" : "disabled")}> Turns along the way</label>` : ""}</div>${phaseMomentField("mo-pa", p, moments, d)}` : ""}</div>
       ${pts.length >= 2 ? `<div class="row" style="gap:4px;flex-wrap:wrap;margin:6px 0">${ro ? "" : Object.entries(PATH_PRESETS).map(([k, [l]]) => `<button type="button" class="ghost small mo-pre" data-pre="${k}">${l}</button>`).join("")}</div>
         <div class="mo-pts">${pts.map((q, k) => `<div class="mo-pt" data-k="${k}"><span class="muted">${k + 1}</span><label>across <input type="number" class="mo-px" min="-150" max="250" step="1" value="${q.x}" ${d}></label><label>${yWord} <input type="number" class="mo-py" min="-150" max="250" step="1" value="${q.y}" ${d}></label>${ro || pts.length <= 2 ? "" : `<button type="button" class="mini-btn mo-pt-del" aria-label="Remove this point">✕</button>`}</div>`).join("")}</div>
         ${ro || pts.length >= 8 ? "" : `<button type="button" class="ghost small mo-pt-add">＋ A point</button>`}` : ""}`; };
@@ -135,7 +136,7 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
       + comp("move", `<div class="muted" style="font-size:12px;margin-bottom:6px">How this character moves once it's in: ${esc(kindNote("character"))} ${help("A way in set in Motion (Comes in) wins over a block that walks it in.")}</div>
         <div class="tpe-blocks">${charBlocks.map((x) => `<button type="button" class="tpe-blk cc-blk ${x.id === cur ? "on" : ""}" data-blk="${esc(x.id)}" ${ro ? "disabled" : ""} data-tip="${esc(x.note || "")}"><b>${esc(x.name)}</b><span class="muted">${x.builtin ? "built in" : "yours"}</span></button>`).join("")}</div>
         ${b && (b.settings || []).length ? `<div class="re-pane-h" style="margin-top:10px">${esc(b.name)}: its settings for this character</div>${blockSettingsFields(b, { ...(c.block ? {} : st.settings.character || {}), ...(c.settings || {}) }, "data-ccs", ro)}` : ""}`)
-      + comp("mvs", mvsPart(c, "cc") + posePart(c)) + comp("during", during(c)) + comp("acts", actions(c)) + groups() + `</div>`; }
+      + comp("mvs", mvsPart(c, "cc") + posePart(c)) + comp("during", during(c)) + comp("acts", actions(c)) + comp("parts", partTimesPart(c, ui.picRig?.("char", i) || [], partMoments, d, ro)) + groups() + `</div>`; }
   if (kindOf === "thing") { const i = Number(who.slice(1)), t = items[i] || {}, tb = blockOf(st.slots.things), own = (tb?.settings || []).filter((x) => THING_OWN.includes(x.key));
     const vals = { ...(st.settings.things || {}), ...(t.settings || {}) }, enterOwn = own.filter((x) => x.key === "enter"), lookOwn = own.filter((x) => x.key !== "enter");
     const blockWay = enterOwn.length ? `<div class="mo-sub" style="display:block">${blockSettingsFields({ ...tb, settings: enterOwn }, vals, "data-tis", ro)}<div class="muted" style="font-size:12px">The way in its block (“${esc(tb?.name || "?")}”) gives it, for this thing.</div></div>` : "";
@@ -143,7 +144,7 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
       + comp("inout", inout(t, blockWay)) + comp("path", pathPart(t, "down"))
       + comp("look", `<div class="ss-grid"><label>Keeps moving</label><select class="ti-move" ${d}><option value="">As its block (${esc(blockOf(st.slots.things) ? fillMove(st) : "?")})</option>${["still", "float", "sway", "wiggle", "breathe", "spin", "tilt", "pulse"].map((m) => `<option ${t.move === m ? "selected" : ""}>${m}</option>`).join("")}</select></div>
         ${lookOwn.length ? blockSettingsFields({ ...tb, settings: lookOwn }, vals, "data-tis", ro) : ""}`)
-      + comp("mvs", mvsPart(t, "ti")) + comp("during", during(t)) + comp("acts", actions(t)) + groups()
+      + comp("mvs", mvsPart(t, "ti")) + comp("during", during(t)) + comp("acts", actions(t)) + comp("parts", partTimesPart(t, ui.picRig?.("thing", i) || [], partMoments, d, ro)) + groups()
       + `${Object.keys(t).length && !ro ? `<button type="button" class="ghost small ti-reset" style="margin-top:8px" data-tip="Everything set for this thing here and in Layers back to its block's">↺ All of this thing as its block</button>` : ""}</div>`; }
   if (!kindOf) body = `<div class="muted">No characters or things: set how many in the Cast tab.</div>`;
   return `<div class="cast-box"><div class="ss-grid" style="margin-top:6px"><label>Showing</label><select class="cast-who" aria-label="Which character or thing">${members.map(([k, l]) => `<option value="${k}" ${who === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
@@ -168,7 +169,7 @@ const keysAfterDelete = (map, kind, i) => Object.fromEntries(Object.entries(map 
 function refsToMember(st, kind, i) {
   const at = (w) => { const m = MEMBER_REF.exec(String(w ?? "")); return !!m && m[2] === kind && Number(m[3]) === i; };
   const others = [...(st.cast?.characters || []).filter((_, k) => !(kind === "characters" && k === i)), ...(st.cast?.things?.items || []).filter((_, k) => !(kind === "things" && k === i))];
-  return others.flatMap((o) => o?.actions || []).filter((a) => at(a.when)).length + (st.sfx || []).filter((x) => at(x.when)).length + (at(st.settings?.camera?.when) ? 1 : 0);
+  return others.flatMap(momentsOf).filter(at).length + (st.sfx || []).filter((x) => at(x.when)).length + (at(st.settings?.camera?.when) ? 1 : 0);
 }
 /** Take kind.i out of a template's (or a scene's draft) cast; renumbers what names the rest. Returns how many moments now start at the scene's start. */
 function castDelete(st, needs, key) {
@@ -185,8 +186,8 @@ function castDelete(st, needs, key) {
   }
   let moved = 0;
   const fix = (o, f) => { if (!o || o[f] == null) return o; const w = refAfterDelete(o[f], kind, i); if (w === o[f]) return o; if (w === "start") moved++; return { ...o, [f]: w }; };
-  st.cast.characters = Array.isArray(st.cast.characters) ? st.cast.characters.map((o) => o?.actions ? { ...o, actions: o.actions.map((a) => fix(a, "when")) } : o) : st.cast.characters;
-  if (st.cast.things?.items) st.cast.things.items = st.cast.things.items.map((o) => o?.actions ? { ...o, actions: o.actions.map((a) => fix(a, "when")) } : o);
+  st.cast.characters = Array.isArray(st.cast.characters) ? st.cast.characters.map((o) => memberMoments(o, (a) => fix(a, "when"))) : st.cast.characters;
+  if (st.cast.things?.items) st.cast.things.items = st.cast.things.items.map((o) => memberMoments(o, (a) => fix(a, "when")));
   if (st.sfx) st.sfx = st.sfx.map((x) => fix(x, "when"));
   if (st.settings?.camera?.when) st.settings = { ...st.settings, camera: fix(st.settings.camera, "when") };
   return moved;

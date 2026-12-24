@@ -42,7 +42,7 @@ public final class AutopilotLook3dTools implements AddOns.Server, AutopilotTools
         String views = Util.str(Util.map(r.body()), Keys.VIEWS);
         Path png = Config.ud().resolve(Util.str(Util.map(r.body()), Keys.FILE)).normalize();
         if (!png.startsWith(Config.ud().normalize()) || !Files.isRegularFile(png)) return AutopilotTools.Out.err("The picture is missing.");
-        ctx.picture("/user-data/" + Config.ud().normalize().relativize(png), what + " (" + views + ")");
+        ctx.picture("/user-data/" + Config.ud().normalize().relativize(png).toString().replace('\\', '/'), what + " (" + views + ")");
         if (Files.size(png) > 4_500_000) return AutopilotTools.Out.err("The picture is too big to send to a model; ask for fewer views.");
         return ctx.look(Util.obj(Keys.MIME, "image/png", AutopilotKeys.B64, Base64.getEncoder().encodeToString(Files.readAllBytes(png))),
                 "A 3D object (" + what + ") seen from these sides, one labelled panel each: " + views + ". " + Util.str(a, AutopilotKeys.QUESTION));
