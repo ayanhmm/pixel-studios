@@ -5,13 +5,12 @@ function finalInfo(r) {
 }
 // (2026-12-08, owner) 🎞 Post production: the film editor (an add-on) on this video; what the Final video is (the edit or the compiled one)
 function postInfo(r) {
-  const p = r.post, any = (r.clips || []).some((c) => c.status === "ready" && c.file);
-  const btn = `<button type="button" class="ghost small re-post" ${any ? "" : "disabled"} data-tip="${any ? "Post production: edit this video on a timeline (its scenes, voices, sound effects and music: trim, split, move, fade, speed). Exporting makes the edit the Final video; the compiled one is kept" : "Make a scene first: post production edits the scenes"}">🎞 Post production</button>`;
-  if (!p?.file) return `<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">${btn}</div>`;
-  return `<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">${btn}<span class="badge">${p.use ? "✂ The edited one (post production)" : "The compiled one"}</span>
+  const p = r.post;
+  if (!p?.file) return "";   // (2026-12-24, owner) the 🎞 Post production button is gone: the film editor is the box under the Final video
+  return `<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><span class="badge">${p.use ? "✂ The edited one (post production)" : "The compiled one"}</span>
       ${p.use && r.final_compiled?.file ? `<button type="button" class="ghost small re-post-use" data-edited="0" data-tip="Make the compiled video (without the post-production edits) the Final video again; the edit is kept">↩ Use the compiled one</button>`
         : !p.use ? `<button type="button" class="ghost small re-post-use" data-edited="1" data-tip="Make the last post-production export the Final video">Use the edited one</button>` : ""}</div>
-    ${p.stale ? `<div class="muted" style="font-size:12px">${p.use ? "The edit changed since its export: open 🎞 Post production and export again." : "Compiled again since the edit was exported: open 🎞 Post production and export again to use it."}</div>` : ""}`;
+    ${p.stale ? `<div class="muted" style="font-size:12px">${p.use ? "The edit changed since its export: export again from the film editor under the video." : "Compiled again since the edit was exported: export again from the film editor under the video to use it."}</div>` : ""}`;
 }
 function finalInfoBody(r) {
   if (!r.final) return `<div class="re-sec muted">Not built yet. Press <b>Build</b> once your clips are ready: they join in the order on the board.${postInfo(r)}</div>`;

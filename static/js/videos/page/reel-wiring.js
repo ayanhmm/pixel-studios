@@ -1,3 +1,4 @@
+const FILM_SENT = new Set();   // videos whose scenes' sound times were sent to the studio for the film editor (2026-12-24)
 // The video editor's own buttons and fields, its tabs, the sections, the voice, Setup, Components and Publish.
 // Returns the scene strip's {order, reorder}.
 function wireReelPage(v) {
@@ -29,13 +30,16 @@ function wireReelPage(v) {
   $("#re-export")?.addEventListener("click", () => exportVideo(r));
   refreshWarnBtn(r);
   $("#reveal")?.addEventListener("click", () => call("POST", `reels/${r.id}/reveal`, { what: "final" }));
-  $(".re-post")?.addEventListener("click", async (e) => {   // (2026-12-08) post production; first the page tells the studio when each scene's voice pieces start (only it knows), so the editor has every voice
-    const fe = needAddOn("film-editor"); if (!fe) return;
-    e.currentTarget.disabled = true;
-    await sendSfxTimes(r).catch(() => {});
-    fe.open({ reel: r.id });
-  });
-  $(".re-post-open")?.addEventListener("click", () => needAddOn("film-editor")?.open({ reel: r.id }));
+  // (2026-12-24, owner) the film editor (post production) is a section under the Final video, not a button: opened in its box, kept there
+  // across the page's redraws (filmEditorInline); first the page tells the studio when each scene's voice pieces start (only it knows)
+  const filmHost = $("#main [data-film-host]");
+  if (filmHost) {
+    if (!(r.clips || []).some((c) => c.status === "ready" && c.file)) filmHost.innerHTML = `<div class="muted" style="padding:10px 0">Make a scene first: post production edits the scenes.</div>`;
+    else (async () => {
+      if (!FILM_SENT.has(r.id)) { FILM_SENT.add(r.id); await sendSfxTimes(r).catch(() => {}); }
+      if (filmHost.isConnected) ADDONS["film-editor"]?.inline(filmHost, { reel: r.id });
+    })();
+  } else FILM_SENT.delete(r.id);
   $$(".ps-pick").forEach((b) => b.onclick = () => { PS_PICK[r.id] = b.dataset.ps; render(); });
   $$(".ps-reveal").forEach((b) => b.onclick = () => { if (needAddOn("film-editor")) call("POST", `film-editor/reel/${r.id}/saves/${b.dataset.ps}/reveal`, {}).catch(() => {}); });
   $$(".ps-del").forEach((b) => b.onclick = () => {   // into Recently deleted

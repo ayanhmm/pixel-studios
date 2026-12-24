@@ -26,7 +26,7 @@ function wireTplLayers(root, st, ro, needs, changed, redraw, ui = TPED) {
   const castNow = () => (st.cast = { ...(st.cast || {}) });
   const tidy = () => { const t = st.cast?.things; if (t?.items) { while (t.items.length && !Object.keys(t.items.at(-1) || {}).length) t.items.pop(); if (!t.items.length) delete t.items; } if (t && !Object.keys(t).length) delete st.cast.things; if (st.cast && !Object.keys(st.cast).length) st.cast = null; };
   let t0 = 0;
-  const lyEd = layerEditor($(".tpe-grid", root), {
+  const lyEd = layerEditor($(".tpe-wrap", root), {
     id: "tpl",
     del: ro ? null : (key) => {   // (2026-12-08, owner) delete a character or thing
       if (!confirm(memberDeleteAsk(st, key))) return;

@@ -1,13 +1,14 @@
 /* The template editor (2026-11-30): parts | stage | inspector, like the clips editor */
-.tpe-grid { display: grid; grid-template-columns: 240px minmax(240px, 1fr) minmax(300px, 380px); gap: 14px; align-items: start; margin-top: 12px; }
-.tpe-parts { padding: 10px; display: grid; gap: 4px; position: sticky; top: 8px; }
-.tpe-part { display: flex; align-items: center; gap: 8px; text-align: left; padding: 7px 9px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--text); font-weight: 400; }
+.tpe-grid { display: grid; grid-template-columns: 84px minmax(240px, 1fr) minmax(300px, 380px); gap: 14px; align-items: start; margin-top: 12px; }
+.tpe-parts { padding: 8px 6px; display: grid; gap: 4px; position: sticky; top: 8px; align-content: start; }
+.tpe-parts .re-pane-h { font-size: 11px; text-align: center; margin: 0 0 2px; }
+.tpe-part { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; padding: 6px 2px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--text); font-weight: 400; }
 .tpe-part:hover { background: var(--panel2); }
 .tpe-part.on { background: var(--panel2); border-color: var(--accent); }
 .tpe-ic { width: 22px; text-align: center; flex: none; }
 .tpe-txt { display: grid; min-width: 0; flex: 1; }
 .tpe-txt .tpe-k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-.tpe-txt b { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tpe-txt b { font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tpe-badges { display: flex; gap: 3px; flex: none; }
 .tpe-badges .badge { font-size: 11px; padding: 1px 5px; }
 .tpe-needs { font-size: 12px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
@@ -19,7 +20,7 @@
 .tpe-blk b { font-size: 13px; }
 .tpe-blk .muted { font-size: 11px; }
 .tpe-blk.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-@media (max-width: 1100px) { .tpe-grid { grid-template-columns: 200px 1fr; } .tpe-insp { grid-column: 1 / -1; } }
+@media (max-width: 1100px) { .tpe-grid { grid-template-columns: 84px 1fr; } .tpe-insp { grid-column: 1 / -1; } }
 /* long dropdowns: a list with a search box on top (2026-11-30) */
 .sel-pop { position: fixed; z-index: 10000; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.35); overflow: hidden; }
 .sel-pop .sel-q { margin: 6px; width: auto; padding: 6px 9px; font-size: 13px; }
@@ -55,3 +56,9 @@ a.pa-row { text-decoration: none; color: var(--text); }
 .mo-pt { display: flex; align-items: center; gap: 8px; font-size: 12px; }
 .mo-pt label { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-weight: 500; }
 .mo-pt input { width: 60px; }
+/* (2026-12-24, owner) the parts are a narrow rail (icon and small text, like the site's left menu); a dot marks a part changed here;
+   Staging is a section of its own under the three panes, always shown */
+.tpe-part .tpe-txt { flex: none; width: 100%; }
+.tpe-part.own::after { content: ""; position: absolute; top: 5px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.tpe-staging { margin-top: 14px; padding: 10px 12px; }
+.tpe-needs-line { font-size: 12px; font-weight: 400; margin-left: 8px; }

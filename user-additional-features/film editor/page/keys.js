@@ -1,6 +1,7 @@
 // ---- keys (only while the editor is open, and not while typing in a box)
 function feKey(e) {
   if (!FE.root) return;
+  if (FE.inline && !FE.root.contains(document.activeElement)) return;   // (inside a page: only while its own part has the focus)
   const tag = document.activeElement?.tagName, typingIn = ["INPUT", "TEXTAREA", "SELECT"].includes(tag) && document.activeElement.type !== "range" && document.activeElement.type !== "checkbox";
   if (document.querySelector("#modal[open]")) return;
   const k = e.key, cmd = e.metaKey || e.ctrlKey;

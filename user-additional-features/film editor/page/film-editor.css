@@ -135,3 +135,7 @@ html.fe-open { overflow: hidden; }
 .fe-trow1 .fe-tname { flex: 1; min-width: 0; }
 .fe-tgrip { cursor: grab; opacity: .55; font-size: 12px; padding: 0 1px; user-select: none; }
 .fe-tgrip:hover { opacity: 1; }
+
+/* (2026-12-24) the editor as a section of the video's page (the Final video's box), not over the whole window */
+.fe.fe-inline { position: relative; inset: auto; z-index: auto; height: min(88vh, 800px); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; outline: none; }
+.fe.fe-inline .fe-close { display: none; }

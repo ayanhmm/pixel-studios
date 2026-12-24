@@ -19,17 +19,19 @@ async function feSend(method, path, body) {   // like call(), without redrawing 
 const fePath = () => FE.ctx.reel ? `film-editor/reel/${FE.ctx.reel}` : `film-editor/projects/${FE.ctx.project}`;
 const feProgKey = () => FE.ctx.reel ? `reel:${FE.ctx.reel}` : `project:${FE.ctx.project}`;
 
-// opts: {reel} (a studio video) or {project} (one of its own)
-async function filmEditor(opts) {
+// opts: {reel} (a studio video) or {project} (one of its own). host (2026-12-24, owner): an element to sit in, as a section of the
+// video's page (the Final video's box) instead of over the whole window; filmEditorInline keeps it there across the page's redraws.
+async function filmEditor(opts, host = null) {
   if (FE.root) { await feClose(); if (FE.root) return; }   // (still open: its unsaved changes were kept)
-  FE.ctx = opts;
+  FE.ctx = opts; FE.inline = !!host;
   if (FE.clipFrom !== feProgKey()) FE.clip = null;   // (code review 2026-12-08 #16) a copy from another editor's files can't be pasted here
   FE.root = Object.assign(document.createElement("div"), { className: "fe", id: "fe" });
   FE.root.setAttribute("role", "dialog");
   FE.root.setAttribute("aria-label", "Film editor");
+  if (host) { FE.root.classList.add("fe-inline"); FE.root.tabIndex = -1; }   // (a click inside it takes the keys: feKey)
   FE.root.innerHTML = `<div class="fe-loading"><div>🎞 Opening the film editor…</div><div class="muted fe-load-now"></div><div class="fe-bar"><i style="width:0"></i></div></div>`;
-  document.body.append(FE.root);
-  document.documentElement.classList.add("fe-open");
+  (host || document.body).append(FE.root);
+  if (!host) document.documentElement.classList.add("fe-open");
   const poll = opts.reel ? setInterval(async () => { const p = await fetch(`/api/film-editor/progress/reel:${opts.reel}`).then((r) => r.json()).catch(() => null);
     if (p?.now && FE.root) { $(".fe-load-now", FE.root).textContent = p.now; $(".fe-bar i", FE.root).style.width = `${p.percent || 0}%`; } }, 500) : 0;
   let d;
@@ -66,7 +68,7 @@ async function feClose() {
   fePause();
   for (const el of FE.els.values()) feDropEl(el);
   FE.els.clear();
-  FE.root.remove(); FE.root = null;
+  FE.root.remove(); FE.root = null; FE.inline = false;
   document.documentElement.classList.remove("fe-open");
   removeEventListener("keydown", feKey, true);
   removeEventListener("beforeunload", feUnload);
@@ -111,3 +113,13 @@ function feSaveState() {
   if (r) { r.disabled = !FE.fut.length; r.dataset.tip = FE.fut.length ? `Redo: ${FE.fut.at(-1).label} (⇧⌘Z)` : "Nothing to redo (⇧⌘Z)"; }
 }
 
+
+// (2026-12-24, owner) The editor as a section of the video's page (the Final video's box): opened in host, or, when it is already
+// open on this video, moved into the new host (the page draws itself again every few seconds and throws its old boxes away).
+function filmEditorInline(host, opts) {
+  if (FE.root && FE.inline && FE.ctx?.reel === opts.reel) { if (FE.root.parentElement !== host) host.append(FE.root); return; }
+  return filmEditor(opts, host);
+}
+// …and closed (saved) once the page no longer shows it: another scene picked, or another page.
+let feOrphan = 0;
+setInterval(() => { if (FE.root && FE.inline && !FE.root.isConnected) { if (++feOrphan >= 2) { feOrphan = 0; feClose(); } } else feOrphan = 0; }, 1500);

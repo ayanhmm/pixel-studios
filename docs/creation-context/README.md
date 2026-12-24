@@ -17,6 +17,7 @@
 |---|---|
 | [status.md](status.md) | **Always, first.** Where it stands now: last commit, what's uncommitted, what's live, open threads. |
 | [rules.md](rules.md) | **Always, before changing anything.** the owner's rules, how to work with him and with the other session, actions that are blocked. |
+| [owner-vocabulary.md](owner-vocabulary.md) | The names the owner uses when prompting (pages, buttons, menus, features) and what each means; old names marked "was". Use his words. |
 | [history.md](history.md) | You need to know *why* something is the way it is: every round in date order, with the reasons. |
 | [architecture.md](architecture.md) | Changing code: the Java files, routing and the lock, the build queue, the page's structure. |
 | [class-names.md](class-names.md) | You meet an old class name in a note (`Ap…`, `U`, `Req`, `Resp`): the 2026-12-17 renames, and the acronyms kept. |

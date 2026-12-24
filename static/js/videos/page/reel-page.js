@@ -117,8 +117,8 @@ function postSavesInfo(r) {
         <a class="ghost-btn small icon-only" href="/user-data/${esc(x.file)}" target="_blank" rel="noopener" data-tip="Open it in a new tab" aria-label="Open">↗</a>
         <button type="button" class="ghost small icon-only ps-reveal" data-ps="${esc(x.id)}" data-tip="Show in Finder" aria-label="Show in Finder">📂</button>
         <button type="button" class="ghost small icon-only ps-del" data-ps="${esc(x.id)}" data-tip="Delete this version (it goes to Recently deleted)" aria-label="Delete">🗑</button></div>`).join("")
-      : `<div class="muted">Nothing saved yet. Open 🎞 Post production (the Final video card) and press 💾 Save: each save is kept here as a version.</div>`}
-    <div class="row" style="margin-top:10px"><button type="button" class="ghost small re-post-open" data-tip="Open the film editor on this video">🎞 Post production</button></div></div>`;
+      : `<div class="muted">Nothing saved yet. Open the Final video (its film editor is under it) and press 💾 Save: each save is kept here as a version.</div>`}
+    </div>`;
 }
 // (2026-12-18, owner) Import and Export: on the right (the clip's inspector), before ← Move earlier and → Move later; on the
 // Final video, in the inspector's own heading (the scene's template moved under the video on 2026-12-19: reelTplBox)
@@ -131,6 +131,12 @@ function reelDocButtons(scriptOnly, clip) {
 // buttons): always there on the Clips editor tab; on the Final video, or before clips are made, it says what it waits for.
 // (2026-12-20, owner) the editor itself is in the box (sceneTplDialog drawn inline, wireReelClip), across the page's width
 function reelTplBox(scriptOnly, c) {
+  // (2026-12-24, owner) on the Final video the box holds the film editor (post production), not a scene's template
+  if (RE.sel === "final" && !scriptOnly) {
+    const fe = ADDONS["film-editor"];
+    return `<section class="re-tpl-box re-film-box"><div class="re-tpl-text"><b>🎞 Film editor</b><span class="muted">Post production: edit this video on a timeline (its scenes, voices, sound effects and music: trim, split, move, fade, speed). Exporting makes the edit the Final video; the compiled one is kept.</span></div>
+      ${fe ? `<div class="re-film-host" data-film-host></div>` : missingAddOnHtml("Film editor")}</section>`;
+  }
   const why = scriptOnly ? "Start making clips first: each scene then has a template to edit." : !c ? "Pick a scene in the timeline to edit its template."
     : !tplOf(c.template_effective) ? "Pick a template for this scene (its Scene tab: Template) to edit it here." : "";
   return why ? `<section class="re-tpl-box"><div class="re-tpl-text"><b>🧩 Template editor</b><span class="muted">${esc(why)}</span></div></section>`

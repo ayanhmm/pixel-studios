@@ -685,3 +685,8 @@ From a supervised Auto-pilot run (item 2 of the request): `GET /api/reels/<id>/w
 - The owner asked for an MCP server inside Auto-pilot's folder: a thin adapter over Auto-pilot's tools, read and edit groups first, Java, off by default, on his own computer only, respecting Permissions, its own data in a user-data folder.
 - Choices: sessions map to an in-memory working space like a chat (not an Auto-pilot chat); the client is the model, so `write_video_document` and `ask_guides` are held back and `save_draft` stands in; only Allowed tools (no ask card over MCP); its own port so the studio's page can't reach it. Claude Desktop speaks only stdio, so a small bridge program comes with it.
 - Found testing: none of the existing tools needed changes; jsdom ran add-on scripts before the page's own when the state came back early, so the page check waits for the page to load first.
+
+## 2026-12-24 Template editor: icon rail, Staging section, film editor under the Final video
+- Template editor (video editor scene box and Catalog template page): the "Template blocks" list is a narrow rail (icon + small text, a dot marks a changed part). Staging is no longer a part in it: its section (Cast, Layers, Element-wise, Explainer blocks) is always shown under the three panes; Layers still turns the middle preview into the drag stage (`ui.stab==="layers"`).
+- Final video: the box under it holds the film editor inline (`filmEditorInline`, class `fe-inline`) instead of the template editor; the "Post production" button is gone (the "edited one" badge and Use-compiled/edited buttons stay).
+- Sound block "cannot select another" could not be reproduced (clicked Sound then every other part, with and without the SFX tab): please report the steps if it still happens.

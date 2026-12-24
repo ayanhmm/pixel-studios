@@ -76,3 +76,6 @@
 .stp-inline { display: block; }
 .stp-inline .re-tpl-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .stp-inline.dirty { border-color: var(--accent); }
+/* (2026-12-24) the Final video's box holds the film editor under its heading */
+.re-film-box { display: block; }
+.re-film-box .re-tpl-text { margin-bottom: 10px; }
