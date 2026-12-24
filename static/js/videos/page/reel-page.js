@@ -96,7 +96,7 @@ function reelStage(v) {
   const { r, p, c, fmt, scriptOnly, lookOn } = v, monIcons = reelMonIcons(v);
   const trimPanel = !scriptOnly && c?.file && RE.trim && !lookOn ? `<div class="clip-edit re-trim"><div class="row between"><b style="font-size:13px">Trim, speed &amp; sound</b><span class="muted" style="font-size:12px">${esc(editSummary(c))}</span></div>${editFields(c, true)}</div>` : "";
   if (lookOn) return lookStage(r, p, fmt, c);
-  if (c) return c.file && c.status !== "processing" ? clipView(c, p, fmt).replace('<span class="row" style="gap:4px"><button type="button" class="ghost small icon-only c-cropedit"', `<span class="row" style="gap:4px">${monIcons}<button type="button" class="ghost small icon-only c-cropedit"`) + trimPanel
+  if (c) return c.file && c.status !== "processing" ? clipView(c, p, fmt, monIcons) + trimPanel
     : `<div class="placeholder re-ph" style="aspect-ratio:${fmt === "landscape" ? "16/9" : "9/16"}">${c.status === "waiting" ? `Waiting for a new video in your downloads…${waitedMinutes(c) >= 1 ? ` (${waitedMinutes(c)} min)` : ""}` : c.status === "processing" ? "Reading the video…" : scriptOnly ? "Script only: no video yet" : "No video yet: press “Copy prompt & open”"}</div>` + (monIcons.trim() ? `<div class="clip-crop-bar re-mon-bar"><span></span><span class="row" style="gap:4px">${monIcons}</span></div>` : "");
   if (RE.sel === "postsaves") { const ps = postSavePick(r);   // (2026-12-08) a saved post-production version
     return ps ? `<div class="final">${videoBox(`/user-data/${ps.file}?b=${encodeURIComponent(ps.built)}`, fmt === "landscape" ? "aspect-ratio:16/9" : "aspect-ratio:9/16")}</div>`
@@ -179,7 +179,7 @@ function reelPageHtml(v) {
           <button type="button" class="tog re-eye" aria-pressed="${!prefs.reBare}" data-tip="${prefs.reBare ? "Show the crop box and watermarks on the video" : "Hide the crop box and watermarks, to see the video as it is"}" aria-label="Show or hide the crop and watermarks">👁</button></section></div>
         <section class="re-insp" ${tl ? "" : "hidden"}>
           <div class="re-insp-h">${c ? `${clippingView ? "Moment" : "Scene"} ${ci + 1} of ${r.clips.length}` : `${RE.sel === "postsaves" ? "Post production video" : "Final video"}<span class="row re-insp-btns">${docBtns}</span>`}</div>
-          <div class="re-body">${c ? clipTabs(clipInspector(r, c, ci, site, scriptOnly).replace('<span class="row" style="gap:4px"><button class="ghost small icon-only c-up"', `<span class="row" style="gap:4px">${docBtns}<button class="ghost small icon-only c-up"`), r, c) : finalTabs(RE.sel === "postsaves" ? postSavesInfo(r) : finalInfo(r), r)}</div>
+          <div class="re-body">${c ? clipTabs(clipInspector(r, c, ci, site, scriptOnly, docBtns), r, c) : finalTabs(RE.sel === "postsaves" ? postSavesInfo(r) : finalInfo(r), r)}</div>
         </section>
       </div>
       ${tl ? reelTplBox(scriptOnly, c) : ""}

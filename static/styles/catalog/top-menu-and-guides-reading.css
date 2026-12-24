@@ -4,7 +4,9 @@
 .pt-tab { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 8px; color: var(--text); text-decoration: none; font-size: 14px; }
 .pt-tab:hover { background: var(--panel2); }
 .pt-tab.on { background: var(--panel2); box-shadow: inset 0 -2px 0 var(--accent); font-weight: 600; }
-.pt-n { font-size: 11px; color: var(--muted); }
+/* (review 2026-12-23) follows the tab it sits in: on a picked tab the background turns accent, and a fixed
+   --muted came out at 1.07:1 there — the count was invisible on the tab you were looking at. */
+.pt-n { font-size: 11px; color: inherit; opacity: .78; }
 
 /* ---- ⋮ menus on cards */
 .kebab { position: relative; display: inline-flex; }

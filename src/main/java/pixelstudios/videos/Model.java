@@ -35,7 +35,7 @@ public final class Model {
             "square", new int[]{1080, 1080}, "portrait", new int[]{1080, 1350}, "pin", new int[]{1080, 1620}, "classic", new int[]{1440, 1080});
     public static final Map<String, String> SHAPE_NAMES = Map.of("vertical", "Vertical 9:16", "landscape", "Landscape 16:9",
             "square", "Square 1:1", "portrait", "Portrait 4:5", "pin", "Tall 2:3", "classic", "Classic 4:3");
-    /** The project's extra crop versions: [{id, name, shape, lock, top, bottom, left, right}]. */
+    /* The project's extra crop versions: [{id, name, shape, lock, top, bottom, left, right}]. */
     /** The pixel size a version is made at: its own width x height for a custom size, else its shape's. */
     public static int[] sizeOf(Map<String, Object> v) {
         if (Util.str(v, Keys.SHAPE).equals("custom")) return new int[]{(int) Util.num(v, Keys.WIDTH), (int) Util.num(v, Keys.HEIGHT)};

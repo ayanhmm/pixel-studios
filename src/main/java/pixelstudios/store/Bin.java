@@ -28,7 +28,7 @@ public final class Bin {
 
     public static Path dir() { return Layout.dir("bin"); }
 
-    /** Moves these files and folders (the ones that exist, inside user-data/) into the bin as one item. */
+    /* Moves these files and folders (the ones that exist, inside user-data/) into the bin as one item. */
     /** … and returns the new item's id (null when nothing was moved, so nothing was kept). */
     public static String put(String kind, String name, List<Path> paths, Map<String, Object> meta) {
         String id = "d-" + Util.hex(4);

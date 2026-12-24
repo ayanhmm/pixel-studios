@@ -5,6 +5,7 @@ import pixelstudios.catalog.api.CatalogKeys;
 import pixelstudios.store.Store;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
+import pixelstudios.util.WordSearch;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -200,25 +201,15 @@ public final class CatalogSearch {
 
     /** Every word in what the item reads as; a word in its name counts double. An empty search lists them by name. */
     private static List<Map<String, Object>> byWords(String q, List<Item> items, List<String> tags, int most) {
-        List<String> want = new ArrayList<>(), not = new ArrayList<>();
-        String[] ws = q.toLowerCase(Locale.ROOT).trim().split("\\s+");
-        for (int k = 0; k < ws.length; k++) {
-            String w = ws[k];
-            if (w.isEmpty()) continue;
-            if (List.of("not", "no", "without").contains(w) && k + 1 < ws.length) { not.add(ws[++k]); continue; }
-            if ((w.startsWith("-") || w.startsWith("!")) && w.length() > 1) { not.add(w.substring(1)); continue; }
-            want.add(w);
-        }
+        WordSearch w = WordSearch.of(q);   // (review 2026-12-23) the same reading, scoring and order as the studio's search
         List<Map<String, Object>> out = new ArrayList<>();
         for (Item it : items) {
             if (!hasTags(it, tags)) continue;
-            String t = it.text().toLowerCase(Locale.ROOT), n = it.name().toLowerCase(Locale.ROOT);
-            if (!want.stream().allMatch(t::contains) || not.stream().anyMatch(t::contains)) continue;
-            double s = want.isEmpty() ? 1 : want.stream().mapToDouble(w -> n.contains(w) ? 1 : 0.5).sum() / want.size();
-            out.add(result(it, s));
+            String t = it.text().toLowerCase(Locale.ROOT);
+            if (!w.matches(t)) continue;
+            out.add(result(it, w.score(it.name().toLowerCase(Locale.ROOT))));
         }
-        out.sort(Comparator.comparingDouble((Map<String, Object> r) -> -Util.num(r, Keys.SCORE)).thenComparing(r -> Util.str(r, Keys.NAME).toLowerCase(Locale.ROOT)));
-        return out.size() > most ? new ArrayList<>(out.subList(0, most)) : out;
+        return WordSearch.bestFirst(out, most);
     }
 
     private static boolean hasTags(Item it, List<String> tags) {

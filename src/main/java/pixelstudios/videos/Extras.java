@@ -67,7 +67,7 @@ public final class Extras {
         Path out = newThumbPath(reel);
         Util.Run r = Util.run(List.of("ffmpeg", "-y", "-v", "error", "-ss", String.format(Locale.ROOT, "%.2f", Math.max(0, t)), "-i",
                 Config.ud().resolve(Util.str(reel, Keys.FINAL)).toString(), "-frames:v", "1", "-vf", "scale='if(gt(iw,ih),1280,-2)':'if(gt(iw,ih),-2,1280)'", "-q:v", "3", out.toString()), null);   // longest side 1280 px (YouTube's limit is 2 MB)
-        if (r.code() != 0 || !Files.exists(out)) throw new IOException(r.err().isEmpty() ? "couldn't take that frame" : Util.tail(r.err(), 300));
+        if (r.code() != 0 || !Files.exists(out)) throw new IOException(Util.withToolAdvice(r.err().isEmpty() ? "couldn't take that frame" : Util.tail(r.err(), 300)));
         return UserData.relative(out);
     }
 
@@ -87,7 +87,7 @@ public final class Extras {
                     + ":textfile=" + Media.q(text.toString()) + ":expansion=none:fontsize=84:line_spacing=12:fontcolor=" + color
                     + ":box=1:boxcolor=black@0.45:boxborderw=24:x=(w-text_w)/2:y=" + y;
             Util.Run r = Util.run(List.of("ffmpeg", "-y", "-v", "error", "-i", img.toString(), "-frames:v", "1", "-vf", vf, "-q:v", "3", out.toString()), null);
-            if (r.code() != 0 || !Files.exists(out)) throw new IOException(r.err().isEmpty() ? "couldn't make the thumbnail" : Util.tail(r.err(), 300));
+            if (r.code() != 0 || !Files.exists(out)) throw new IOException(Util.withToolAdvice(r.err().isEmpty() ? "couldn't make the thumbnail" : Util.tail(r.err(), 300)));
         } finally {
             Files.deleteIfExists(text);
         }

@@ -68,7 +68,7 @@ public final class YouTubeSignIn {
         return Net.request("POST", YouTubeSettings.tokenUrl(), Map.of("Content-Type", "application/x-www-form-urlencoded"),
                 Net.bytes(Net.form(form).getBytes(StandardCharsets.UTF_8)), 60);
     }
-    /** Google sent the browser back with ?state=…&code=…: swap the code for a lasting sign-in. Returns the channel's account.
+    /* Google sent the browser back with ?state=…&code=…: swap the code for a lasting sign-in. Returns the channel's account.
      *  Signing in to a channel that's already here updates that account instead of adding a copy. */
     /**
      * Back from Google. Nothing is saved until Google has given a lasting sign-in AND said which channel it is:

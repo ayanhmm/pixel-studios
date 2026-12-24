@@ -40,7 +40,7 @@ public final class VoiceEffects {
         List<String> cmd = new ArrayList<>(List.of("ffmpeg", "-y", "-v", "error", "-nostdin", "-i", in.toString(), "-vn", "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", out.toString()));
         Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();
         String log = new String(p.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        if (p.waitFor() != 0) throw new IOException("ffmpeg: " + Util.head(log.strip(), 400));
+        if (p.waitFor() != 0) throw new IOException(Util.withToolAdvice("ffmpeg: " + Util.head(log.strip(), 400)));
     }
 
     /** Why these effects can't be kept, or null. */

@@ -15,7 +15,7 @@ be used stops the start, naming the file and the field. Every outside web addres
 - `SiteConfigReader`: a built-in site's file, with its default limit and watermarks.
 - `Site`: a site's fields, as a map for a built-in one or one of the user's own.
 - `SiteValidator`: whether a built-in site's file describes a usable site.
-- `AddressConfigReader`: `server/server.json` and `addresses.json`.
+- `AddressConfigReader`: `server/server.json` (host, port, the per-minute limits and `maxBodyBytes` / `maxUploadBytes`) and `addresses.json`.
 - `ProviderConfigReader`, `Provider`: the AI providers in `providers.json`.
 - `AddOnFolders`: where the installed add-ons are, and which of them this run leaves out (server.json switches, Feature flags).
 - `FeatureFlags`: `configs/features/feature-flags.json` (an add-on marked false is off for good) and the person's own switches in `user-data/settings/feature-flags.json` (2026-12-21).

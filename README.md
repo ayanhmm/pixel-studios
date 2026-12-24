@@ -17,6 +17,12 @@ It's light: one small Java program (it keeps itself under 256 MB of memory and u
 
 **Needs:** Java 21 or newer and ffmpeg. On a Mac: `brew install openjdk@21 ffmpeg`. Nothing else: no libraries, no Maven.
 
+Your ffmpeg needs three parts the studio uses: **drawtext** (thumbnails and watermark text), **rubberband** (changing a voice's pitch or speed) and **libwebp** (see-through pictures saved as WebP). Homebrew's own build often has none of them; the studio says which are missing when it starts, and everything else works without them. A build with all three:
+
+```bash
+brew tap homebrew-ffmpeg/ffmpeg && brew install homebrew-ffmpeg/ffmpeg/ffmpeg --with-librubberband --with-libwebp
+```
+
 Double-click **`start.command`** in Finder, or from Terminal in this folder:
 
 ```bash
@@ -50,7 +56,7 @@ The full guide is in [docs/guide/](docs/guide/). The studio shows all of it in t
 ## Contributing
 
 - **Build:** `./run.sh --build-only` builds with every warning treated as an error.
-- **Tests:** `src/test/run.sh` runs them all; `src/test/run.sh unit` runs one group. See [src/test/README.md](src/test/README.md). GitHub runs them on Linux for every pull request and every push to `master` (the badge above); parts that need a Mac are listed as skipped there.
+- **Tests:** `src/test/run.sh` runs them all; `src/test/run.sh unit` runs one group. The 3D model checks need `python3 -m pip install numpy`; without it they are listed as skipped. See [src/test/README.md](src/test/README.md). GitHub runs them on Linux for every pull request and every push to `master` (the badge above); parts that need a Mac are listed as skipped there.
 - **How the code is laid out:** [src/main/java/pixelstudios/README.md](src/main/java/pixelstudios/README.md). Every source folder has a `README.md` saying what is in it, and the `layout_guard` test checks the rules (one-way dependencies, each feature owns its data, files under 500 lines).
 - **How it got here and why:** [docs/](docs/README.md), starting with [docs/creation-context/](docs/creation-context/README.md).
 - **Guides:** when a change alters what someone sees or does in the studio, update the matching file in [docs/guide/](docs/guide/).

@@ -40,10 +40,12 @@ const appIcon = (name, size = 26) =>
 
 // A project's picture, or a coloured circle with its first letter when it has none.
 function avatar(p, size = 26) {
-  if (!p) return `<span class="avatar letter" style="width:${size}px;height:${size}px;background:#888;font-size:${Math.max(9, Math.round(size * 0.48))}px">?</span>`;
+  // (review 2026-12-23) the initial is decorative: the project's name is right beside it, so a reader that
+  // announced both said "A Anime Shorts". aria-hidden, as the platform marks in state/undo.js already are.
+  if (!p) return `<span class="avatar letter" style="width:${size}px;height:${size}px;background:#888;font-size:${Math.max(9, Math.round(size * 0.48))}px" aria-hidden="true">?</span>`;
   if (p.picture) return `<img class="avatar" src="/user-data/${esc(p.picture)}" alt="" style="width:${size}px;height:${size}px">`;
   const letter = ([...(p.name || "?").trim()][0] || "?").toUpperCase();
-  return `<span class="avatar letter" style="width:${size}px;height:${size}px;background:${esc(p.color || "#888")};font-size:${Math.max(9, Math.round(size * 0.48))}px">${esc(letter)}</span>`;
+  return `<span class="avatar letter" style="width:${size}px;height:${size}px;background:${esc(p.color || "#888")};font-size:${Math.max(9, Math.round(size * 0.48))}px" aria-hidden="true">${esc(letter)}</span>`;
 }
 
 // A collapsible group in the left column. It starts closed; what you open stays open while you move between pages

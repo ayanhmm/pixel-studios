@@ -9,7 +9,9 @@ function sourceLine(c) {
 let clippingView = false;   // the video on screen belongs to a clipping project
 // A clip's video as it was downloaded, with what the crop cuts off greyed out. "✎ Crop this clip" lets you drag the box
 // for this clip alone (it then wins over the project's crop); the site's watermark areas are marked on it.
-function clipView(c, project, fmt) {
+// before: buttons to show at the start of the row (the video page's monitor icons). (review 2026-12-23) It used to
+// reach in and replace this exact markup from outside, so a change here made those buttons vanish with no error.
+function clipView(c, project, fmt, before = "") {
   const crop = cropOf(project, clipReel, c), w = c.width || (fmt === "landscape" ? 16 : 9), h = c.height || (fmt === "landscape" ? 9 : 16);
   const width = w > h ? 240 : w === h ? 190 : 150;
   const src = shapeOfRatio(w / h);
@@ -23,7 +25,7 @@ function clipView(c, project, fmt) {
       <button type="button" class="crop-reset"></button><button type="button" class="crop-corner"></button></div>
     <div class="clip-crop-bar">
       <span class="muted" style="font-size:11px">${c.crop ? "Its own crop" : clipReel?.crop ? "The video's crop" : "Project's crop"}${c.brand !== undefined ? ` · ${brandActive(c.brand) ? "its own watermarks" : "no watermark"}` : ""}</span>
-      <span class="row" style="gap:4px"><button type="button" class="ghost small icon-only c-cropedit" data-tip="Crop and watermark for this clip (it then uses its own)" aria-label="Crop and watermark">✂</button>
+      <span class="row" style="gap:4px">${before}<button type="button" class="ghost small icon-only c-cropedit" data-tip="Crop and watermark for this clip (it then uses its own)" aria-label="Crop and watermark">✂</button>
         ${c.crop || (c.brand !== undefined && installed("watermarks")) ? `<button type="button" class="ghost small icon-only c-cropreset" data-tip="Reset: use the video's (or project's) crop and watermark again" aria-label="Reset">↺</button>` : ""}
         <button type="button" class="small c-cropsave" hidden>Save</button><button type="button" class="ghost small c-cropcancel" hidden>Cancel</button>
 </span>

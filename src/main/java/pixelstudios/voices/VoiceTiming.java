@@ -71,6 +71,6 @@ final class VoiceTiming {
         cmd.addAll(args);
         Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();
         String log = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        if (p.waitFor() != 0) throw new IOException("ffmpeg: " + log.strip());
+        if (p.waitFor() != 0) throw new IOException(Util.withToolAdvice("ffmpeg: " + log.strip()));
     }
 }

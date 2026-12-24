@@ -53,6 +53,35 @@ export default async function (check) {
     const ok = ["re-import", "re-export"].every((id) => scene.includes(`id="${id}"`)) && final.includes('id="re-export"') && ![scene, final, script].some((h) => h.includes('id="re-tpl"'));
     return ok || [scene, final].join(" | ");
   });
+  // ---- (review 2026-12-23) a heading card that is all words and no buttons must not be hidden with them
+  await check("toolbarMode hides a heading card only once its buttons have moved out of it", () => {
+    const main = $("#main"), keep = main.innerHTML;
+    try {
+      // all words, nothing to move: it has to stay on screen (/addon/movement-maker showed nothing at all)
+      main.innerHTML = `<div class="card tb-head"><h2>A tool</h2><div class="muted">It's used from inside another page.</div></div>`;
+      toolbarMode(main.firstElementChild);
+      const words = main.querySelector(".tb-head");
+      const wordsKept = !!words && !words.classList.contains("tb-moved");
+      // with a button, the old behaviour stands: the button moves to its own row and the card goes
+      main.innerHTML = `<div class="card tb-head"><h2>A tool</h2><button type="button" class="t-probe">Do it</button></div>`;
+      toolbarMode(main.firstElementChild);
+      const moved = !!main.querySelector(".tb-toolbar .t-probe") && !!main.querySelector(".tb-head.tb-moved");
+      return (wordsKept && moved) || JSON.stringify({ wordsKept, moved });
+    } finally { main.innerHTML = keep; }
+  });
+
+  // ---- (review 2026-12-23) the video page's extra buttons are passed in, not replaced into the markup from outside
+  await check("the monitor and document buttons are handed to clipView and clipInspector, and come before the row's own", () => {
+    // called straight, so this needs no video in the install and cannot pass by finding nothing to look at
+    const c = { id: "c-selftest", file: "downloads/x/y.mp4", status: "ready", duration: 4, edit: {}, crop: {}, brand: {}, voice: {}, prompt: "x", name: "Clip 1" };
+    const p = (S.projects || [])[0] || { id: "p-selftest", format: "vertical", crop: {}, brand: {} };
+    const view = clipView(c, p, "vertical", `<button class="mon-probe"></button>`);
+    const insp = clipInspector({ id: "r-selftest", clips: [c], project_id: p.id }, c, 0, "kling", false, `<button class="doc-probe"></button>`);
+    const ok = view.includes("mon-probe") && view.includes("c-cropedit") && view.indexOf("mon-probe") < view.indexOf("c-cropedit")
+      && insp.includes("doc-probe") && insp.includes("c-up") && insp.indexOf("doc-probe") < insp.indexOf("c-up");
+    return ok || JSON.stringify({ viewHasProbe: view.includes("mon-probe"), inspHasProbe: insp.includes("doc-probe") });
+  });
+
   await check("a video's page starts with its tabs, and Compile and its warnings are in the Timeline tab", async () => {
     const r = (S.reels || []).find((x) => x.project_id);
     if (!r) return true;   // no video in this install

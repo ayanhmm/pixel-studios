@@ -32,6 +32,7 @@ async function closeModal() {
     if (a === "save") return btn.type === "submit" ? $("#modal-body").requestSubmit(btn) : btn.click();
   }
   MODAL.dirty = false;
+  stopModalMedia();   // (review 2026-12-23) here as well as on the event: see modal(), the event is not always delivered
   m.close();
 }
 $("#modal").addEventListener("cancel", (e) => { e.preventDefault(); closeModal(); });   // Esc
@@ -68,6 +69,12 @@ $("#modal").addEventListener("close", () => { if (!$("#modal").open) stopModalMe
 function modal(html, onSubmit, { cls = "", nodirty = false, onClose = null, popup = false } = {}) {
   const m = $("#modal");
   if (!m.open) { MODAL.dirty = false; MODAL.tidy.splice(0).forEach((f) => f(true)); }   // a new pop-up: the one before is tidied first (its classes off); drawn again while open: keep what's changed
+  // (review 2026-12-23) Stop the pop-up before this one here, not only on its "close" event. That event is delivered a
+  // moment later, and the handler below leaves the media alone when the dialog is open again by then — so a pop-up
+  // closed just before this one was drawn went on playing. Checked: close one with sound on its own and it stops; close
+  // it and open another straight away and it did not. The body is about to be thrown away, so whatever is in it is the
+  // old pop-up's.
+  stopModalMedia();
   { const old = $("#modal-body"), body = old.cloneNode(false); old.replaceWith(body); wireModalFrame(body); }   // a fresh frame: no listeners from earlier pop-ups
   $("#modal-body").removeAttribute("data-nodirty");   // a pop-up whose choices aren't changes to save sets it
   $("#modal-body").innerHTML = html;

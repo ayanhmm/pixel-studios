@@ -35,7 +35,7 @@ public final class AutopilotRouterNotes {
             AutopilotData.write("limits.json", all, false);
         }
     }
-    /** Rests a model: escalating with each hit the same day, never less than the provider asked. */
+    /* Rests a model: escalating with each hit the same day, never less than the provider asked. */
     /** Rests a model for a limit its provider put on all its models (doesn't count as this model's own hit). */
     static void restShared(String pm, long ms) {
         update(pm, m -> { m.put(AutopilotKeys.UNTIL, Util.now() + ms / 1000.0); m.put(AutopilotKeys.REASON, "the provider's shared limit"); m.put(Keys.AT, Util.stamp()); });

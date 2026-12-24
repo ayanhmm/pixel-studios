@@ -36,7 +36,7 @@ public final class LibraryRigs {
     }
 
 
-    /** What a rigged picture does in scenes, as the owner set it (✎ Edit → Movements): {moves: {<action>: {on?, speed?,
+    /* What a rigged picture does in scenes, as the owner set it (✎ Edit → Movements): {moves: {<action>: {on?, speed?,
      *  amount?, part?, note?}}, custom: [{name, part, kind, amount?, speed?, note?}]}. Built-in actions: talk, blink,
      *  nod, wave, walk, idle (a part's own loop: tail, wings…). A custom move loops a part all through the scene. */
 

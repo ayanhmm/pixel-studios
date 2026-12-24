@@ -45,6 +45,10 @@ public final class Api {
             TagIdRoutes::route);   // (2026-12-21) each tag's id, for addresses that filter by tags (one small file)
 
     public static Response handle(Request q) throws IOException {
+        // (2026-12-24) a tool past its time waiting for the person's word: answered first of all, before anything takes the lock
+        // (saving waiting changes does), since the stuck tool may be the one holding it
+        Response waiting = SlowToolRoutes.route(q);
+        if (waiting != null) return waiting;
         boolean change = !q.method().equals("GET");
         if (q.is("POST", "save")) return Response.ok(Util.obj(Keys.SAVED, (long) StoreChanges.flush(), Keys.SAVED_AT, StoreChanges.savedAt()));
         if (change && !q.defer()) StoreChanges.flush();   // a real action (create, build, upload, delete…) saves everything waiting first

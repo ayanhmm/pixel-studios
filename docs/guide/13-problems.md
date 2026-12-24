@@ -47,5 +47,9 @@ The studio checks both sign-ins about 20 seconds after it starts and every 6 hou
 | Page won't load | Is the Terminal window still open? Start it again with `start.command`. |
 | Nothing starts, or "Operation not permitted" | macOS may ask whether Terminal (or java) may use files in your Desktop folder. Click **Allow**, or turn it on in System Settings → Privacy & Security → Files and Folders. |
 | "javac: command not found" or Java errors on start | Install a JDK 21 or newer (`brew install openjdk@21`), then start again. |
+| "This ffmpeg was built without…" on start, or "No such filter" when you build a video | Your ffmpeg is missing a part the studio uses. Install one with them: `brew tap homebrew-ffmpeg/ffmpeg && brew install homebrew-ffmpeg/ffmpeg/ffmpeg --with-librubberband --with-libwebp`. Everything that doesn't need that part keeps working. |
+| "That request is over 32 MB" | The page sent more than the studio takes in one go. Send it in smaller pieces; `maxBodyBytes` in `server.json` changes the limit. |
+| A pop-up "That request is bigger than usual" | A request or file is over the usual size (32 MB for data, 8 GB for a file). **Send it anyway** sends it again if there is room (memory for data, disk for a file); **Cancel** drops it. |
+| A pop-up "ffmpeg is taking a long time" | A tool has run longer than its usual 30 minutes (6 hours for a video build). **Keep waiting** asks again after another while; **Stop it** ends it and that step fails. With no one to answer, it just keeps running. |
 
 Only this Mac can reach the studio: it listens on `127.0.0.1` and answers only to its own names (`pixelstudios.localhost`, `localhost`, `127.0.0.1`). Requests from other websites are refused. The page can play your videos, but never reads your settings or connection files.

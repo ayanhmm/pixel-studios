@@ -16,7 +16,7 @@ import java.util.Map;
 public final class AutopilotDocumentFixes {
     private AutopilotDocumentFixes() {}
 
-    /**
+    /*
      * (2026-12-09, owner: "make sure the agent has all the resources and proper instructions to write a complete script
      * utilizing all of the resources") Everything a video document can name, in short lines: templates and blocks, the
      * project's voice cards and the voice emotions, movements and movable aspects, the Catalog's pictures (3D, rigged,
@@ -91,7 +91,7 @@ public final class AutopilotDocumentFixes {
         return out;
     }
 
-    /** (2026-12-09, found testing) scenes that show characters but give none of them a movement or pose: a note for the draft's line. */
+    /* (2026-12-09, found testing) scenes that show characters but give none of them a movement or pose: a note for the draft's line. */
     /** The exact shape of a cover and covers in a video document (checked by a test against the studio's own check). */
     public static final String COVER_EXAMPLE = "\"cover\": {\"way\": \"layout\", \"size\": {\"w\": 1080, \"h\": 1920}, \"title\": \"The words on it\", \"layout\": {\"bg\": \"frame\", \"dim\": 30, "
             + "\"title\": {\"x\": 50, \"y\": 20, \"w\": 80, \"size\": 10, \"color\": \"#ffffff\", \"outline\": \"#000000\", \"caps\": true}, \"chars\": []}}, "

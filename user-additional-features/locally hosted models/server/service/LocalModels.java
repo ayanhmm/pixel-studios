@@ -247,7 +247,7 @@ public final class LocalModels {
                     "-e", "POSIX path of (choose folder with prompt \"Choose the model's folder\" default location (POSIX file \"" + esc + "\"))");
             if (r.code() != 0) return r.err().contains("-128") || r.err().toLowerCase(Locale.ROOT).contains("cancel")
                     ? Response.ok(Util.obj(AiKeys.CANCELLED, true)) : Response.err(500, "The folder window didn't open: " + r.err());
-            Path chosen = Path.of(new String(r.out()).strip()).normalize();
+            Path chosen = Path.of(new String(r.out(), java.nio.charset.StandardCharsets.UTF_8).strip()).normalize();
             Path models = modelsDir().normalize();
             String folder = chosen.startsWith(models) && !chosen.equals(models) ? models.relativize(chosen).toString() : chosen.toString();
             return Response.ok(Util.obj(Keys.FOLDER, folder, AiKeys.FOLDER_PATH, chosen.toString(), AiKeys.HAS_MANIFEST, Files.isRegularFile(chosen.resolve("pixel-host.json"))));

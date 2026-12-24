@@ -83,7 +83,13 @@ function renderAddOnPage(id) {
   }
   const alias = ADDON_PAGE_ALIAS[id]?.();
   if (alias) return alias();
-  $("#main").innerHTML = `<div class="card"><h2>${esc(i.name)}</h2><div class="muted">${(S.addons || []).some((x) => x.id === id) ? "It's loading…" : `${esc(i.name)} (an add-on) isn't installed. ${ADDON_ASK}${(S.addons_off_by_you || []).includes(id) ? " You turned it off in Site Settings → Feature flags." : ""}`}</div></div>`;
+  // (review 2026-12-23) three different things, not two: not installed; still loading; or installed and used from
+  // inside another page (the 3D player's movements and props makers), which said "It's loading…" for ever.
+  const here = (S.addons || []).some((x) => x.id === id);
+  const say = !here ? `${esc(i.name)} (an add-on) isn't installed. ${ADDON_ASK}${(S.addons_off_by_you || []).includes(id) ? " You turned it off in Site Settings → Feature flags." : ""}`
+    : !ADDON_LOAD.ready ? "It's loading…"
+    : `${esc(i.name)} doesn't have a page of its own: it's used from inside the page it belongs to, which you open from the Workshop menu.`;
+  $("#main").innerHTML = `<div class="card"><h2>${esc(i.name)}</h2><div class="muted">${say}</div></div>`;
 }
 if (new URLSearchParams(location.search).get("alone")) document.documentElement.classList.add("alone");   // (an add-on on its own)
 const ADDON_LOAD = { done: false };
@@ -94,18 +100,44 @@ function loadAddOns() {   // once: each installed add-on's styles and scripts (a
   // last one has loaded (or failed), not after each (code review 2026-12-15 #15)
   const ons = S.addons.filter((a) => !a.problem);
   let left = ons.reduce((n, a) => n + (a.scripts || []).length, 0);
-  const one = () => { if (--left === 0) render(); };
+  // (review 2026-12-23) ready = every add-on script has loaded (or failed). done only says loading began, so a page
+  // that found no add-on to draw could not tell "not here yet" from "this one has no page of its own".
+  if (!left) ADDON_LOAD.ready = true;
+  const one = () => { if (--left === 0) { ADDON_LOAD.ready = true; render(); } };
   for (const a of ons) {
     (a.styles || []).forEach((href) => document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href })));
     (a.scripts || []).forEach((src) => document.body.append(Object.assign(document.createElement("script"), { src, async: false, onload: one, onerror: one })));
   }
 }
-async function refresh(force = false) {
+// (review 2026-12-23) One at a time: refresh had no record of a call already running, so the 2 s poll (state/undo.js)
+// and the refresh after each call() both fetched the outline at once — on the first load, twice in full. A caller that
+// asks while one is running waits for it, except force, which must see its own change and so starts a fresh one after.
+function refresh(force = false) {
+  if (!refresh.running) {
+    refresh.running = doRefresh(force).finally(() => { refresh.running = null; });
+    return refresh.running;
+  }
+  if (!force) return refresh.running;   // the poll is happy with the answer already on its way
+  // forced: the caller has just changed something and must see it, so one more pass once this one is done (only ever one waiting)
+  refresh.queued ||= refresh.running.then(() => { refresh.queued = null; return refresh(true); },
+    () => { refresh.queued = null; return refresh(true); });
+  return refresh.queued;
+}
+async function doRefresh(force = false) {
   if (!refresh.measuring) { refresh.measuring = true; setTimeout(() => measureLibrary(), 6000); }   // pictures not measured (or cropped) yet, in the background
+  let d;
   try {
     const r = await fetch("/api/outline?since=" + REV);   // force = redraw even while typing (after your own action)
     if (!r.ok) throw new Error("outline " + r.status);
-    const d = await r.json();
+    d = await r.json();
+  } catch (e) {
+    // (review 2026-12-23) Only the fetch counts as "the studio isn't answering". This used to wrap the drawing below
+    // too, so any error in a page or an add-on told the owner the studio had stopped and to start it again, which never
+    // helped: the studio was running all along.
+    if (!S.offline) { S.offline = true; renderAlerts(); }
+    return;
+  }
+  try {
     if (S.offline) { S.offline = false; renderAlerts(); }
     if (d.same) { if (force) render(); return; }
     REV = d.rev;
@@ -116,7 +148,12 @@ async function refresh(force = false) {
     }
     if (d.full) for (const id of [...REELS_FULL.keys()]) staleReel(id);
     const { reels, reel_ids, rev, full, ...rest } = d;
-    S = { ...rest, reels: reel_ids.map((id) => byId.get(id)).filter(Boolean) };
+    // (review 2026-12-23) full says the studio sent the base again; without it only the live parts came (the sites with
+    // how much of each is used, and the config block), so the rest of what the page holds is kept as it is.
+    const { site_used, ...keep } = rest;
+    S = { ...(full ? {} : S), ...keep, reels: reel_ids.map((id) => byId.get(id)).filter(Boolean) };
+    // how much of each site is used is counted per request, so it comes on its own and goes onto the sites we hold
+    if (site_used) S.sites = (S.sites || []).map((x) => (x.id in site_used ? { ...x, used: site_used[x.id] } : x));
     loadAddOns();
     for (const id of [...IDEAS_FULL.keys()]) {   // an idea that changed or went away drops its full copy
       const i = S.ideas.find((x) => x.id === id);
@@ -127,8 +164,10 @@ async function refresh(force = false) {
     renderAlerts();
     renderSaveState();
     if (!typing() || force) render(); else refresh.pending = true;   // don't wipe what the user is typing
-  } catch {   // the studio isn't answering (stopped, or the Mac went to sleep)
-    if (!S.offline) { S.offline = true; renderAlerts(); }
+  } catch (e) {   // a fault in the page or an add-on: say so plainly instead of blaming the studio
+    console.error("Pixel Studios: drawing the page failed", e);
+    showError("Something in the page went wrong, so it may not be up to date. Reload the page (⌘R); if it keeps happening, say what you were doing.",
+      { method: "render", path: location.pathname, status: "page error", answer: String(e && e.stack || e) });
   }
 }
 

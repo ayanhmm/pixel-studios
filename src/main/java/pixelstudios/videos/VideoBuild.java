@@ -18,7 +18,7 @@ import java.io.IOException;
 public final class VideoBuild {
     private VideoBuild() {}
 
-    /** Join clips, re-encoded (not stream-copied) so the video has an even 30 fps and audio exactly in step. */
+    /* Join clips, re-encoded (not stream-copied) so the video has an even 30 fps and audio exactly in step. */
     /** One clip for {@link #build}: its original file, the crop to cut, and its length. */
     public record Part(Path src, Map<String, Object> crop, double duration, List<Map<String, Object>> brand, Map<String, Object> edit) {
         /** Where the clip starts and ends (seconds into the original), and how fast it plays. */
@@ -132,6 +132,6 @@ public final class VideoBuild {
             if (line.startsWith("out_time_us=")) { long us = Long.parseLong(line.substring(12).strip()); if (us >= 0) onTime.accept(us / 1e6); }
         });
         for (Path t : temp) Util.deleteQuietly(t);   // temp files
-        if (run.code() != 0) throw new IllegalStateException(run.err().isEmpty() ? "ffmpeg failed" : Util.tail(run.err(), 500));
+        if (run.code() != 0) throw new IllegalStateException(Util.withToolAdvice(run.err().isEmpty() ? "ffmpeg failed" : Util.tail(run.err(), 500)));
     }
 }

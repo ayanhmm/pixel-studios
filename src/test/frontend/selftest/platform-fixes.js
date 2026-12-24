@@ -42,10 +42,29 @@ export default async function (check) {
     let paused = false;
     modal(`<h2>Sound</h2><audio src="data:audio/wav;base64,"></audio><button value="cancel">Close</button>`, () => true, { nodirty: true });
     const a = $("#modal-body audio"); a.pause = () => { paused = true; };
-    // the dialog's close event comes a moment later, and later still on a busy machine: wait for it, not a fixed time
-    const closed = new Promise((ok) => { $("#modal").addEventListener("close", () => setTimeout(ok, 0), { once: true }); setTimeout(ok, 2000); });
-    $("#modal").close(); await closed;
+    // (review 2026-12-23) Closed the way the × button and Esc close it, through the studio's own closeModal, rather than
+    // calling the dialog's close() straight. Measured: Chrome does not always deliver the dialog's "close" event here
+    // (instrumented over six runs: eventFired false on every failing one, with the dialog shut and still in the page), so
+    // a check that waits for that event failed about half the time, on master as well. The studio no longer waits for it
+    // either: closeModal and modal() stop the media themselves, and the event stays as a backstop.
+    await closeModal();
+    for (let i = 0; i < 60 && !paused; i++) await wait(25);
     return paused || JSON.stringify({ open: $("#modal").open, audio: !!a.isConnected });
+  });
+
+  // ---- (review 2026-12-23) a pop-up closed just before the next one opens still stops its sound
+  await check("a pop-up that closes as another opens still pauses its audio", async () => {
+    let paused = false;
+    modal(`<h2>Sound</h2><audio src="data:audio/wav;base64,"></audio><button value="cancel">Close</button>`, () => true, { nodirty: true });
+    const a = $("#modal-body audio"); a.pause = () => { paused = true; };
+    // close it and draw the next one straight away: the first one's "close" event arrives with the second already open,
+    // and the handler leaves the media alone then, so the sound used to carry on under the new pop-up
+    $("#modal").close();
+    modal(`<h2>Another</h2><button value="cancel">Close</button>`, () => true, { nodirty: true });
+    for (let i = 0; i < 60 && !paused; i++) await wait(25);
+    const was = paused;
+    await closeModal();
+    return was || "the first pop-up's audio kept playing under the second";
   });
 
   // ---- Home's + New video asks which project when there are several (it opened the first one, which looked random)

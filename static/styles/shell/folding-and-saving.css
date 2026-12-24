@@ -15,7 +15,7 @@ main, #sidebar, .modal, dialog { overflow-wrap: break-word; }
 
 /* Save button (top right): highlighted while changes wait to be saved */
 .save-btn { flex: none; min-width: 74px; }
-.save-btn:not(:disabled) { background: var(--accent); color: #fff; border-color: var(--accent); }
+.save-btn:not(:disabled) { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 
 /* Script inbox */
 

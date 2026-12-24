@@ -34,4 +34,4 @@ What is where:
 - `run.sh`: builds the test code into a temporary folder and runs it.
 - `check-pages.sh`: `node --check` on every page file, the studio's and each add-on's.
 
-An add-on's tests are in its own folder: `test/java/`, `test/resources/` and `test/frontend/`. The earlier Python tests are in `archive/deprecated-python-based-tests/` at the top, kept as they were and not run any more.
+An add-on's tests are in its own folder: `test/java/`, `test/resources/` and `test/frontend/`. The earlier Python tests are kept in `archive/deprecated-python-based-tests/`: they are not run any more, but the owner wants them there. Never delete `archive/` (owner, 2026-12-24). The map rules ignore `archive/**`.

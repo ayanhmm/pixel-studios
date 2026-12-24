@@ -16,3 +16,18 @@ so a new rule goes in the file that already styles that thing; a new file gets i
 - `guides/`: The guide pages.
 - `popups/`: Pop-ups shared by several pages.
 - `reviews/`: Review notes on a video.
+
+## Colours
+
+Every colour comes from a token on `:root` in `shell/themes-and-basics.css`, so the light theme can redefine it. Two rules
+keep both themes readable (review 2026-12-23, after measuring every page in both):
+
+- **Ink on a coloured background takes the matching token, not a hard-coded one.** `--accent` is light in the dark theme
+  and dark in the light one, so `color: #fff` on `background: var(--accent)` came out at 2.4:1 in the dark theme. Use
+  `var(--on-accent)`, which is set per theme for exactly this.
+- **A surface that stays the same in both themes needs ink that stays the same too.** `--stage` (the video stage) and
+  `--pv-art` (the preview boxes) are dark in both, so the light theme's `--text` and `--muted` painted dark on near-black
+  there. Use `--on-stage` / `--on-stage-muted`, which are set once alongside `--stage`.
+
+A colour written as a hex literal is only right where it sits on something that never changes: white on a saturated
+badge, or ink on `--stage`. Everything else goes through a token.

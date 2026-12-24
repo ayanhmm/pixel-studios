@@ -19,7 +19,7 @@ cd ~/Desktop/"Dream of Power/Pixel Studios" && ./run.sh --open
 
 To stop it, close that Terminal window or press `Ctrl+C`.
 
-**Needs:** Java 21 or newer and ffmpeg. Both are already on this Mac. Elsewhere, install a JDK 21 (for example `brew install openjdk@21`) and `brew install ffmpeg`.
+**Needs:** Java 21 or newer and ffmpeg. Both are already on this Mac. Elsewhere, install a JDK 21 (for example `brew install openjdk@21`) and `brew install ffmpeg`. Your ffmpeg should be built with **drawtext**, **rubberband** and **libwebp**; the studio names any that are missing when it starts, and the rest of it works without them.
 
 The first start (and the first start after the Java code changes) builds the app into `build/`, which takes a few seconds. There's nothing else to install: no libraries, no Maven.
 

@@ -75,7 +75,7 @@ public final class Media {
         cmd.add(dst.toString());
         try { Files.createDirectories(dst.getParent()); } catch (IOException e) { throw new UncheckedIOException(e); }
         Util.Run r = Util.run(cmd, null);
-        if (r.code() != 0) throw new IllegalStateException(r.err().isEmpty() ? "ffmpeg failed" : Util.tail(r.err(), 500));
+        if (r.code() != 0) throw new IllegalStateException(Util.withToolAdvice(r.err().isEmpty() ? "ffmpeg failed" : Util.tail(r.err(), 500)));
     }
 
     /** The export speeds (2026-12-01): a copy can be saved faster or slower, any speed 0.25–3 (the page's slider, in
@@ -97,7 +97,7 @@ public final class Media {
         cmd.addAll(encode());
         cmd.add(dst.toString());
         Util.Run r = Util.run(cmd, null);
-        if (r.code() != 0) { Util.deleteQuietly(dst); throw new IllegalStateException(r.err().isEmpty() ? "ffmpeg failed" : Util.tail(r.err(), 500)); }
+        if (r.code() != 0) { Util.deleteQuietly(dst); throw new IllegalStateException(Util.withToolAdvice(r.err().isEmpty() ? "ffmpeg failed" : Util.tail(r.err(), 500))); }
     }
 
 

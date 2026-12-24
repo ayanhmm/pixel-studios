@@ -113,9 +113,12 @@ function mdToHtml(md) {
   return out.join("\n");
 }
 
+// A guide's mark. (review 2026-12-23) It may be a function, so a mark whose drawing carries its own ids (the Instagram
+// one has a gradient) is drawn afresh wherever it shows: one kept answer drawn twice put the same id on the page twice.
+const guideIcon = (ic) => (typeof ic === "function" ? ic() : ic) || "";
 // The row of guides at the top of a guide's page.
 const guideTabs = (kind) => `<nav class="guide-tabs" aria-label="Guides"><a href="/home" class="guide-tab guide-home" data-tip="Back to the studio's home page"><img src="/logo.svg" alt="" width="20" height="20"><span>Home</span></a>${GUIDES.map(([pg, k, label, ic]) =>
-  `<a href="/${pg}" class="guide-tab ${k === kind ? "on" : ""}" ${k === kind ? 'aria-current="page"' : ""}>${ic}<span>${esc(label)}</span></a>`).join("")}</nav>`;
+  `<a href="/${pg}" class="guide-tab ${k === kind ? "on" : ""}" ${k === kind ? 'aria-current="page"' : ""}>${guideIcon(ic)}<span>${esc(label)}</span></a>`).join("")}</nav>`;
 async function renderDocs(kind) {
   const page = DOC_PAGES[kind];
   const off = kind === "agents" && !agentsOn();
@@ -129,7 +132,7 @@ async function renderDocs(kind) {
   const doc = { ...whole, text: page.section ? docSection(whole.text, page.section) : whole.text };
   const agentPath = `${S.config.app_dir || ""}/${AGENT_DOCS}/main.md`;
   const handoff = `Read ${agentPath} and follow it, and my own instructions in ${S.config.app_dir || ""}/user-data/work/user-instructions.md (follow every one there). Pixel Studios runs at http://127.0.0.1:${location.port || 80}. Never post anything unless I ask for that specific video and platform.`;
-  const icon = (GUIDES.find(([, k]) => k === kind) || [])[3] || "";
+  const icon = guideIcon((GUIDES.find(([, k]) => k === kind) || [])[3]);
   $("#main").innerHTML = `
     ${guideTabs(kind)}
     <div class="doc-hero">

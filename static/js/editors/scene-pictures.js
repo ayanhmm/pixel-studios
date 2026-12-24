@@ -251,7 +251,9 @@ function clipMaker(c, site) {
 }
 // (2026-12-08, owner) this scene waiting in the build queue or being made on this Mac (its Clip details offer Cancel build)
 const sceneJob = (r, c) => c.rendering || BUILDS.jobs.some((j) => j.kind === "scene" && j.video === r.id && j.clip === c.id);
-function clipInspector(r, c, i, projSite, scriptOnly) {
+// before: buttons to show at the start of the row (the video page's document buttons), passed in rather than
+// replaced into the markup from outside (review 2026-12-23).
+function clipInspector(r, c, i, projSite, scriptOnly, before = "") {
   const mk = clipMaker(c, projSite), site = mk.here ? null : mk.site;
   // (2026-12-08, owner: "merge the clips editor's BG and Images tabs into the template editor's") a scene made here from a
   // template has them in its template pop-up (Backgrounds → This scene's; Staging → Element-wise → Picture); a scene
@@ -259,7 +261,7 @@ function clipInspector(r, c, i, projSite, scriptOnly) {
   const hosted = mk.here && !!tplOf(c.template_effective);
   return `<div class="re-sec">
     <div class="row between"><h3 class="re-h"><span class="c-name" data-tip="Double-click to rename">${esc(clipLabel(c, i))}</span></h3>
-      <span class="row" style="gap:4px"><button class="ghost small icon-only c-up" ${i ? "" : "disabled"} data-tip="Move earlier" aria-label="Move earlier">←</button><button class="ghost small icon-only c-down" ${i < r.clips.length - 1 ? "" : "disabled"} data-tip="Move later" aria-label="Move later">→</button>
+      <span class="row" style="gap:4px">${before}<button class="ghost small icon-only c-up" ${i ? "" : "disabled"} data-tip="Move earlier" aria-label="Move earlier">←</button><button class="ghost small icon-only c-down" ${i < r.clips.length - 1 ? "" : "disabled"} data-tip="Move later" aria-label="Move later">→</button>
         <span class="badge ${esc(c.status)}">${esc(c.status)}</span></span></div>
     <details class="pd-sec" id="cs-idea"><summary>${clippingView ? "Moment to cut" : "Idea"}<span class="ep-hint">${esc(c.prompt ? short(c.prompt, 40) : "empty")}</span></summary>
     <textarea class="c-prompt" rows="3" aria-label="${clippingView ? "Moment to cut" : "Idea"}">${esc(c.prompt)}</textarea>

@@ -32,8 +32,21 @@ const ADDR_CONN = { ...Object.fromEntries(Object.entries(CONN_ADDR).map(([k, v])
   video: "sites", clipping: "clip-sites", captions: "cap-sites", audio: "audio", images: "images", image: "images", scoring: "score-sites", "background-removal": "bg-sites", render: "render-sites" };   // older addresses
 let view = parseHash();
 // Page choices only (sorting, filters, folded groups, theme). Carried over from the app's old name once.
-const prefs = JSON.parse(localStorage.getItem("pixelstudios-prefs") || localStorage.getItem("reelstudio-prefs") || "{}");
-const savePrefs = () => localStorage.setItem("pixelstudios-prefs", JSON.stringify(prefs));
+// (review 2026-12-23) Reading them can fail: Safari's private browsing and blocked site data throw, and a write cut
+// short by a full store leaves text that isn't JSON. This is the first line of the first script, so an error here used
+// to stop the whole studio loading — with the page then saying the studio wasn't answering. Losing page choices is a
+// small thing; losing the studio is not. Every other place that touches localStorage already guards it this way.
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } },
+  drop(k) { try { localStorage.removeItem(k); } catch { /* nothing to do */ } },
+};
+const prefs = (() => {
+  const raw = store.get("pixelstudios-prefs") || store.get("reelstudio-prefs") || "{}";
+  try { const p = JSON.parse(raw); return p && typeof p === "object" && !Array.isArray(p) ? p : {}; }
+  catch { store.drop("pixelstudios-prefs"); return {}; }   // damaged: start again rather than stop the studio
+})();
+const savePrefs = () => store.set("pixelstudios-prefs", JSON.stringify(prefs));
 // Every collapsible section starts closed. What you open stays open only while you're on that page: changing page,
 // closing or reloading closes them all again. So open/closed is kept in memory, never saved.
 if ("folded" in prefs || "sideOpen" in prefs || "sideClosed" in prefs || "foldsVersion" in prefs) {
@@ -88,10 +101,19 @@ async function call(method, path, body, extraHeaders = {}) {
   const opts = { method, headers: { ...extraHeaders } };
   if (body instanceof Blob) opts.body = body;
   else if (body !== undefined) { opts.body = JSON.stringify(body); opts.headers["Content-Type"] = "application/json"; }
-  let res;
-  try { res = await fetch("/api/" + path, opts); }
-  catch (e) { S.offline = true; renderAlerts(); showError("Pixel Studios didn't answer, so that wasn't done. Is it still running?", { method, path, status: "no answer", answer: String(e?.message || e) }); throw new Error("offline"); }
-  const raw = await res.text().catch(() => ""), data = (() => { try { return JSON.parse(raw); } catch { return {}; } })();
+  let res, raw, data, declined = false;
+  for (let asked = false; ; asked = true) {
+    try { res = await fetch("/api/" + path, opts); }
+    catch (e) { S.offline = true; renderAlerts(); showError("Pixel Studios didn't answer, so that wasn't done. Is it still running?", { method, path, status: "no answer", answer: String(e?.message || e) }); throw new Error("offline"); }
+    raw = await res.text().catch(() => ""); data = (() => { try { return JSON.parse(raw); } catch { return {}; } })();
+    // (2026-12-24, owner) a request over the studio's usual size is asked about, not refused: a pop-up, and on a yes it is sent again
+    if (res.status === 413 && data.ask === "big" && !asked) {
+      if (await askBigRequest(data) === "send") { opts.headers["X-Allow-Big"] = "1"; continue; }
+      declined = true;
+    }
+    break;
+  }
+  if (declined) throw new Error(data.error);   // they said no: no error pop-up on top of that
   if (!res.ok) { showError(data.error || `Something went wrong (error ${res.status}).`, { method, path, status: res.status, answer: raw }); throw new Error(data.error); }
   await refresh(true);
   return data;

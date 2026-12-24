@@ -25,7 +25,7 @@ import java.util.Map;
 
 /** The owner's own recording. */
 public final class OwnVoice {
-    /** A short signature of a scene's words (narration, lines, emotion and pace): kept with its voice as "said", and
+    /* A short signature of a scene's words (narration, lines, emotion and pace): kept with its voice as "said", and
      *  compared by Compile; when they differ the voice is out of date and is made again. */
     /** (2026-12-02) A scene's voice that wasn't made by a model: a file from the Mac (source "upload") or the voice studio
      *  ("recording"). Its words are timed by the project's word-timing model when there is one (the scene's words, spread

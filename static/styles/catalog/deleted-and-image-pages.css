@@ -19,9 +19,12 @@
 .tp-play .tp-play-pv { width: 100%; aspect-ratio: 9/16; }
 .tp-play .tp-play-pv:not(.on) .tp-pv-note { top: 50%; bottom: auto; transform: translateY(-50%); padding: 0 16px; }
 .tp-play-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tp-card-play { flex: none; width: 26px; height: 26px; border-radius: 50%; font-size: 11px; display: grid; place-items: center; background: var(--accent); color: #fff; }
+.tp-card-play { flex: none; width: 26px; height: 26px; border-radius: 50%; font-size: 11px; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); }
 .tp-card.playing { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-@media (max-width: 900px) { .tp-layout { grid-template-columns: 1fr; } .tp-play { order: -1; position: sticky; top: 53px; z-index: 3; } .tp-play .tp-play-pv { aspect-ratio: 9/16; height: 32vh; width: auto; align-self: center; } .tp-play .tp-play-note { display: none; } }
+/* (review 2026-12-23) minmax(0, 1fr), not 1fr: a grid item keeps min-width:auto, so the column could not go
+   narrower than its widest content and the page scrolled sideways (680 px of page in a 375 px window). The
+   wide rule above already had minmax(0, …); this one had lost it. */
+@media (max-width: 900px) { .tp-layout { grid-template-columns: minmax(0, 1fr); } .tp-play { order: -1; position: sticky; top: 53px; z-index: 3; } .tp-play .tp-play-pv { aspect-ratio: 9/16; height: 32vh; width: auto; align-self: center; } .tp-play .tp-play-note { display: none; } }
 
 /* Your images: the tag filter folds into a dropdown */
 .im-filter { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); }
@@ -50,7 +53,7 @@
 .im-filter > summary { list-style: none; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); padding: 5px 11px; font-size: 12px; }
 .im-filter > summary::-webkit-details-marker { display: none; }
 .im-filter[open] > summary { border-color: var(--accent); }
-.im-filter .tf-n { background: var(--accent); color: #fff; border-radius: 999px; padding: 0 7px; font-size: 11px; }
+.im-filter .tf-n { background: var(--accent); color: var(--on-accent); border-radius: 999px; padding: 0 7px; font-size: 11px; }
 .im-filter .tf-caret { opacity: .6; font-size: 10px; }
 .im-filter .im-tagbar { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; width: 300px; max-height: 320px; display: flex; flex-direction: column; gap: 1px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .45); }
 .im-filter .im-tagbar .tog { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; background: none; border-radius: 6px; padding: 5px 6px; font-size: 12px; color: var(--text); }
@@ -76,7 +79,7 @@
 .fx-menu > summary::-webkit-details-marker { display: none; }
 .fx-menu[open] > summary { border-color: var(--accent); }
 .fx-menu > summary::after { content: "Filters" !important; }
-.fx-menu .fx-n { background: var(--accent); color: #fff; border-radius: 999px; padding: 0 7px; font-size: 11px; order: 3; }
+.fx-menu .fx-n { background: var(--accent); color: var(--on-accent); border-radius: 999px; padding: 0 7px; font-size: 11px; order: 3; }
 .fx-menu .fx-pop { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; width: 320px; max-height: 70vh; overflow-y: auto; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .45); }
 .fx-menu .fx-row { padding: 2px 0; }
 .fx-menu .fx-row + .fx-row { border-top: 1px solid var(--line); }
@@ -112,7 +115,7 @@
 .fx-menu .fx-hidden label.check input { margin-left: auto; order: 3; }
 .fx-menu button.f-meaning::after { content: none !important; }   /* the checkbox shows the state */
 .fx-menu button.f-meaning[aria-pressed="true"] .fx-ic { color: var(--accent); }
-.fx-menu .fx-val.tf-n { background: var(--accent); color: #fff; border-radius: 999px; padding: 0 7px; }
+.fx-menu .fx-val.tf-n { background: var(--accent); color: var(--on-accent); border-radius: 999px; padding: 0 7px; }
 .fx-menu .im-filter .im-filter-clear, .fx-menu .af-clear { margin-left: 8px; }
 
 /* (2026-12-18) a list card whose heading went into the row of controls: no box, the row is the toolbar */

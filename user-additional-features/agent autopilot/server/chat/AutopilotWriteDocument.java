@@ -231,7 +231,7 @@ final class AutopilotWriteDocument {
         return !rid.isBlank() && did.isBlank() ? AutopilotTools.api("POST", Util.obj(Keys.DOC, doc), "reels", rid, "import") : AutopilotTools.api("POST", Util.obj(Keys.PROJECT_ID, pid, Keys.DOC, doc), "reels", "import");
     }
 
-    /** The first JSON object in a model's answer (```json fences and words around it allowed), or null. */
+    /* The first JSON object in a model's answer (```json fences and words around it allowed), or null. */
     /** Whether the writing model's answer asks for guides or searches (need_guides, need_search) rather than being a document. */
     static boolean asks(Map<String, Object> d) { return d.containsKey(AutopilotKeys.NEED_GUIDES) || d.containsKey(AutopilotKeys.NEED_SEARCH); }
 

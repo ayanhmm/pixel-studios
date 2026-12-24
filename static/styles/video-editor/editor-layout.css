@@ -22,7 +22,12 @@
 .reel-ed.wide .re-stage .crop-stage { height: auto; width: 100% !important; }
 .re-stage .final { width: 100%; display: grid; place-items: center; }
 .re-stage .final video { max-height: 62vh; max-width: 100%; }
-.re-stage .clip-crop-bar { width: 100%; max-width: 520px; color: #ccc; }
+/* (review 2026-12-23) Ink for the stage: it stays dark in both themes, so what sits on it keeps light ink in both.
+   Without this the light theme painted its own --text and --muted on it, which is dark on near-black. */
+.re-stage { color: var(--on-stage); }
+.re-stage .muted, .re-stage .clip-crop-bar { color: var(--on-stage-muted); }
+.re-stage button.ghost, .re-stage .tog, .re-stage .mini-btn { color: var(--on-stage); }
+.re-stage .clip-crop-bar { width: 100%; max-width: 520px; }
 .re-ph { width: min(100%, 300px); display: grid; place-items: center; text-align: center; padding: 16px; color: #9aa1ab; background: #16181c; border-radius: 8px; }
 .reel-ed.wide .re-ph { width: 100%; }
 .re-insp { overflow: hidden; }

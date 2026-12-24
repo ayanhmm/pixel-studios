@@ -64,6 +64,18 @@ final class StartTests {
             String out = Programs.run("curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "--path-as-is", TestEnvironment.B + path).stdout();
             check(out.equals("403") || out.equals("404"), path, out);
         }
+        // a body over maxBodyBytes is refused before it is read (curl: the Java client sets Content-Length itself)
+        String tooBig = Programs.run("sh", "-c", "head -c 34000000 /dev/zero | tr '\\0' 'a' | curl -s -w '\\n%{http_code}' -X POST "
+                + "-H 'Content-Type: application/json' --data-binary @- " + TestEnvironment.B + "/api/settings").stdout().strip();
+        check(tooBig.endsWith("413"), "a body over the limit should be refused with 413", tooBig);
+        // (2026-12-24) ...and asked about, not just refused: the answer says what the page needs for its pop-up
+        check(tooBig.contains("\"ask\":\"big\"") && tooBig.contains("\"room\""), "the refusal should carry what the pop-up needs", tooBig);
+        // with the person's yes (X-Allow-Big) the same body is read: here it isn't JSON, so it ends as a bad request, not a 413
+        String allowed = Programs.run("sh", "-c", "head -c 34000000 /dev/zero | tr '\\0' 'a' | curl -s -o /dev/null -w '%{http_code}' -X POST "
+                + "-H 'Content-Type: application/json' -H 'X-Allow-Big: 1' --data-binary @- " + TestEnvironment.B + "/api/settings").stdout().strip();
+        check(allowed.equals("400"), "with the yes the body is read (and here found not to be JSON)", allowed);
+        eq(Http.call("GET", "/api/state").status(), 200, "the studio stopped answering after an oversized body");
+
         Http.Res nope = Http.call("GET", "/api/nope");
         check(nope.status() == 404 && nope.json().has("error"), nope);
         // the studio's own names work (pixelstudios.localhost too), and pages have clean addresses

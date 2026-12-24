@@ -151,26 +151,100 @@ public final class Util {
 
     // ------------------------------------------------------------ running programs
     public record Run(int code, byte[] out, String err) {
-        public String outText() { return new String(out).trim(); }
+        public String outText() { return new String(out, java.nio.charset.StandardCharsets.UTF_8).trim(); }
         /** The last line of what it printed as errors ("" when nothing). */
         public String lastErr() { return err.lines().reduce((a, b) -> b).orElse(""); }
     }
 
+    /**
+     * (review 2026-12-23) How long a tool (ffmpeg, ffprobe, sips…) runs before the person is asked whether to keep waiting or stop it
+     * (2026-12-24: it is never cut off on its own). PIXEL_STUDIOS_TOOL_SECONDS changes it; 0 means never ask, as it was.
+     */
+    static final long TOOL_SECONDS = seconds("PIXEL_STUDIOS_TOOL_SECONDS", 1800);
+    /** Renders (Compile, the film editor's export) are long by nature and the owner can stop them, so they get far longer. */
+    static final long RENDER_SECONDS = seconds("PIXEL_STUDIOS_RENDER_SECONDS", 6 * 3600);
+
+    private static long seconds(String name, long missing) {
+        String v = System.getenv(name);
+        try { return v == null || v.isBlank() ? missing : Long.parseLong(v.strip()); } catch (NumberFormatException e) { return missing; }
+    }
+
+    /** The stream readers run here, not on the common ForkJoinPool: they block for as long as the tool runs, and the
+     *  common pool is sized to the cores and shared with everything else in the studio. */
+    private static final java.util.concurrent.ExecutorService PIPES = java.util.concurrent.Executors.newCachedThreadPool(r -> {
+        Thread t = new Thread(r, "tool-pipe");
+        t.setDaemon(true);
+        return t;
+    });
+
+    /**
+     * Waits for the process. Past its limit (0 = none) it is not cut off: SlowTools asks the person (a pop-up on the page)
+     * whether to keep waiting or stop it, and with no answer it goes on running. -2 says it was stopped at their word.
+     */
+    static int finish(Process p, long limit, String tool) throws InterruptedException {
+        if (limit <= 0) return p.waitFor();
+        long started = System.currentTimeMillis();
+        while (!p.waitFor(limit, java.util.concurrent.TimeUnit.SECONDS)) {
+            String id = SlowTools.open(tool, limit, started);
+            try {
+                String said = null;
+                while (said == null) {
+                    if (p.waitFor(500, java.util.concurrent.TimeUnit.MILLISECONDS)) return p.exitValue();
+                    said = SlowTools.answered(id);
+                }
+                if (said.equals("stop")) {
+                    p.destroyForcibly();
+                    p.waitFor(5, java.util.concurrent.TimeUnit.SECONDS);
+                    return -2;
+                }
+            } finally { SlowTools.close(id); }   // "keep": wait another limit, then ask again
+        }
+        return p.exitValue();
+    }
+
+    /** The name a person knows a tool by: ffmpeg, not its whole path. */
+    private static String toolName(List<String> cmd) {
+        String first = cmd.isEmpty() ? "a tool" : cmd.get(0);
+        return first.substring(first.lastIndexOf('/') + 1);
+    }
+
+    private static String tooLong(long limit) { return "the tool was stopped at your word, after running past its usual " + limit + " seconds"; }
+
     public static Run run(List<String> cmd, byte[] stdin) {
+        Process p = null;
         try {
-            Process p = new ProcessBuilder(cmd).start();
-            CompletableFuture<byte[]> out = CompletableFuture.supplyAsync(() -> readAll(p.getInputStream()));
-            CompletableFuture<byte[]> err = CompletableFuture.supplyAsync(() -> readAll(p.getErrorStream()));
+            p = new ProcessBuilder(cmd).start();
+            Process proc = p;
+            CompletableFuture<byte[]> out = CompletableFuture.supplyAsync(() -> readAll(proc.getInputStream()), PIPES);
+            CompletableFuture<byte[]> err = CompletableFuture.supplyAsync(() -> readAll(proc.getErrorStream()), PIPES);
             try (OutputStream os = p.getOutputStream()) { if (stdin != null) os.write(stdin); }
-            int code = p.waitFor();
-            return new Run(code, out.join(), new String(err.join()).trim());
+            int code = finish(p, TOOL_SECONDS, toolName(cmd));
+            if (code == -2) return new Run(-2, new byte[0], tooLong(TOOL_SECONDS));
+            return new Run(code, out.join(), new String(err.join(), java.nio.charset.StandardCharsets.UTF_8).trim());
         } catch (IOException e) {
             return new Run(-1, new byte[0], e.getMessage());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return new Run(-1, new byte[0], "interrupted");
+        } finally {
+            if (p != null && p.isAlive()) p.destroyForcibly();   // interrupted, or the write to it failed: never leave it running
         }
     }
+
+    /**
+     * (review 2026-12-23) ffmpeg says "No such filter: 'drawtext'" or "Unknown encoder 'libwebp'" when it was built
+     * without a part the studio uses. On its own that tells the owner nothing, so this adds what to do about it.
+     */
+    public static String withToolAdvice(String err) {
+        java.util.regex.Matcher m = TOOL_PART.matcher(String.valueOf(err));
+        if (!m.find()) return err;
+        String part = m.group(1) != null ? m.group(1) : m.group(2);
+        return err + "\n\nThis ffmpeg was built without " + part + ". Everything else in the studio works. A build with it:"
+                + " brew tap homebrew-ffmpeg/ffmpeg && brew install homebrew-ffmpeg/ffmpeg/ffmpeg --with-librubberband --with-libwebp";
+    }
+
+    private static final java.util.regex.Pattern TOOL_PART =
+            java.util.regex.Pattern.compile("No such filter: '([^']+)'|Unknown encoder '([^']+)'");
 
     public static Run run(String... cmd) { return run(List.of(cmd), null); }
 
@@ -179,6 +253,20 @@ public final class Util {
 
     public static void onStart(java.util.function.Consumer<Process> told) { ON_START.set(told); }
 
+    /**
+     * (review 2026-12-23) Is this path really inside that folder? Both sides are resolved to their real places first, so
+     * a link inside the folder that points somewhere else is not inside it (the text of a path said it was, which is how
+     * a sign-in file could have been served as a picture or written into a video frame), and the folder itself reached
+     * through a link still counts. A path that isn't there, or can't be read, is not inside — every caller here wants an
+     * existing file. Four places were each doing this their own way: web/FileServing, the renderer's picture inlining,
+     * and Auto-pilot's two file tools.
+     */
+    public static boolean inside(java.nio.file.Path p, java.nio.file.Path root) {
+        if (p == null || root == null) return false;
+        try { return p.toRealPath().startsWith(root.toRealPath()); }
+        catch (IOException e) { return false; }   // not there, or can't be read: not inside
+    }
+
     /** Deletes a file if it's there; true when it was. */
     public static boolean deleteQuietly(java.nio.file.Path p) {
         try { return p != null && java.nio.file.Files.deleteIfExists(p); } catch (IOException e) { return false; }
@@ -186,21 +274,26 @@ public final class Util {
 
     /** Runs a command, handing each line it prints to onLine as it comes (ffmpeg's -progress); its errors are kept. */
     public static Run runLines(List<String> cmd, java.util.function.Consumer<String> onLine) {
+        Process p = null;
         try {
-            Process p = new ProcessBuilder(cmd).start();
+            p = new ProcessBuilder(cmd).start();
+            Process proc = p;
             if (ON_START.get() != null) ON_START.get().accept(p);
             p.getOutputStream().close();
-            CompletableFuture<byte[]> err = CompletableFuture.supplyAsync(() -> readAll(p.getErrorStream()));
+            CompletableFuture<byte[]> err = CompletableFuture.supplyAsync(() -> readAll(proc.getErrorStream()), PIPES);
             try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream(), java.nio.charset.StandardCharsets.UTF_8))) {
                 for (String line; (line = r.readLine()) != null; ) { try { onLine.accept(line); } catch (RuntimeException ignored) { /* only progress */ } }
             }
-            int code = p.waitFor();
-            return new Run(code, new byte[0], new String(err.join()).trim());
+            int code = finish(p, RENDER_SECONDS, toolName(cmd));
+            if (code == -2) return new Run(-2, new byte[0], tooLong(RENDER_SECONDS));
+            return new Run(code, new byte[0], new String(err.join(), java.nio.charset.StandardCharsets.UTF_8).trim());
         } catch (IOException e) {
             return new Run(-1, new byte[0], e.getMessage());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return new Run(-1, new byte[0], "interrupted");
+        } finally {
+            if (p != null && p.isAlive()) p.destroyForcibly();
         }
     }
 

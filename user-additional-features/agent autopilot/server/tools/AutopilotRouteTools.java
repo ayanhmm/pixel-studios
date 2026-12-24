@@ -105,7 +105,9 @@ public final class AutopilotRouteTools {
                 if (im == null) return Out.err("No Catalog picture " + Util.cut(fileOf, 40) + ".");
                 src = UserData.root().resolve(Util.str(im, Keys.FILE)).normalize();
             }
-            if (!src.startsWith(UserData.root()) || !Files.isRegularFile(src)) return Out.err("That picture's file is missing.");
+            // (review 2026-12-23) the real path too: normalize() only tidies the text, so a link inside user-data/
+            // pointing anywhere on the Mac used to read as being inside it (the same check as web/FileServing).
+            if (!Util.inside(src, UserData.root()) || !Files.isRegularFile(src)) return Out.err("That picture's file is missing.");
             Path tmp = Files.createTempFile("ap-upload-", ".part");
             try {
                 Files.copy(src, tmp, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
@@ -225,7 +227,7 @@ public final class AutopilotRouteTools {
         }
         if (!file.toLowerCase(java.util.Locale.ROOT).endsWith(".svg")) return Out.err("“" + name + "” isn't an SVG drawing.");
         Path f = UserData.root().resolve(file).normalize();
-        if (!f.startsWith(UserData.root()) || !Files.isRegularFile(f)) return Out.err("Its file is missing.");
+        if (!Util.inside(f, UserData.root()) || !Files.isRegularFile(f)) return Out.err("Its file is missing.");
         return Out.ok(part(Files.readString(f), a));
     }
 
@@ -253,4 +255,5 @@ public final class AutopilotRouteTools {
          .append(n.contains("variant") ? "change_variant" : "change_drawing").append(", changing only the pieces that are wrong (don't redraw it all), and look again until it matches.");
         return t.toString();
     }
+
 }

@@ -149,7 +149,7 @@ public final class VoiceMore {
         }
     }
 
-    /** Where its voice ends, the pieces counted one after another (a piece at a moment counted as following the one
+    /* Where its voice ends, the pieces counted one after another (a piece at a moment counted as following the one
      *  before): what an automatic length grows to. The page counts the same way (sceneSecs). */
     /** (code review 2026-12-08 #22) the page's times of pieces the scene no longer has are dropped: they'd still be mixed in. */
     public static void pruneTimes(Map<String, Object> clip) {

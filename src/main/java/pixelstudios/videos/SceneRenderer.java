@@ -178,7 +178,7 @@ public final class SceneRenderer {
         while (m.find()) {
             Path f = Config.ud().resolve(java.net.URLDecoder.decode(m.group(1).replace("+", "%2B"), StandardCharsets.UTF_8)).normalize();
             String rep = m.group();
-            if (f.startsWith(Videos.filesDir().normalize()) && Files.isRegularFile(f)) {
+            if (Util.inside(f, Videos.filesDir()) && Files.isRegularFile(f)) {
                 double start = m.group(2) == null ? 0 : Double.parseDouble(m.group(2));
                 String key = f + "#" + start, name = done.get(key);
                 if (name == null) {
@@ -207,7 +207,10 @@ public final class SceneRenderer {
             Path f = root.resolve(rel).normalize();
             String type = switch (FileTypes.ext(f)) { case ".png" -> "image/png"; case ".jpg", ".jpeg" -> "image/jpeg"; case ".webp" -> "image/webp"; case ".gif" -> "image/gif"; case ".svg" -> "image/svg+xml"; default -> ""; };
             String rep = m.group();
-            if (f.startsWith(root) && !type.isEmpty() && Files.isRegularFile(f) && !f.startsWith(Config.ud().resolve("accounts")))
+            // (review 2026-12-23) Util.inside, not startsWith: these files are read whole and written into the video as
+            // data, so a link inside user-data/ named .png and pointing at accounts/ would have carried a sign-in
+            // straight into a frame. The real path is checked, which is what makes the accounts line below hold.
+            if (Util.inside(f, root) && !type.isEmpty() && Files.isRegularFile(f) && !Util.inside(f, Config.ud().resolve("accounts")))
                 rep = done.computeIfAbsent(f.toString(), k -> { try { return "data:" + type + ";base64," + java.util.Base64.getEncoder().encodeToString(Files.readAllBytes(f)); } catch (IOException x) { return m.group(); } });
             m.appendReplacement(out, java.util.regex.Matcher.quoteReplacement(rep));
         }

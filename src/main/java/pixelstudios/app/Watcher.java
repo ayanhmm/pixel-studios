@@ -67,7 +67,7 @@ final class Watcher {
         Util.Run hex = Util.run("xattr", "-px", "com.apple.metadata:kMDItemWhereFroms", p.toString());
         if (hex.code() != 0) return List.of();
         try {
-            byte[] plist = HexFormat.of().parseHex(new String(hex.out()).replaceAll("\\s+", ""));
+            byte[] plist = HexFormat.of().parseHex(new String(hex.out(), java.nio.charset.StandardCharsets.UTF_8).replaceAll("\\s+", ""));
             Util.Run json = Util.run(List.of("plutil", "-convert", "json", "-o", "-", "-"), plist);
             if (json.code() != 0) return List.of();
             List<String> out = new ArrayList<>();
@@ -137,10 +137,11 @@ final class Watcher {
     private static void loop() {
         Map<Path, Long> sizes = new HashMap<>();
         Set<String> skipped = new HashSet<>();
+        Map<Path, Integer> stable = new HashMap<>();   // how many looks in a row a file has kept the same size
         while (true) {
             Util.sleep(2);
             try {
-                tick(sizes, skipped);   // takes the lock itself, only for what it reads and changes
+                tick(sizes, skipped, stable);   // takes the lock itself, only for what it reads and changes
             } catch (Exception e) {
                 Log.warn("watcher: " + e);
             } finally {
@@ -154,13 +155,17 @@ final class Watcher {
         boolean none() { return waiting.isEmpty() && capWait.isEmpty() && picWait.isEmpty(); }
     }
 
-    /** (code review 2026-12-02 #7) Three steps, so the studio isn't held while the disk is scanned and each download's
+    /* (code review 2026-12-02 #7) Three steps, so the studio isn't held while the disk is scanned and each download's
      *  "where from" is read (xattr and plutil): what's waited for (under the lock), the download folders (outside it),
      *  then each finished download matched and attached (under the lock again, with what's waited for read afresh). */
-    private static void tick(Map<Path, Long> sizes, Set<String> skipped) throws IOException {
+    /** (review 2026-12-23) How many looks in a row a file must keep the same size before it counts as finished. One look
+     *  meant a download that paused for a moment was taken as done, and a half-written file was cropped and filed. */
+    private static final int STILL = 2;
+
+    private static void tick(Map<Path, Long> sizes, Set<String> skipped, Map<Path, Integer> stable) throws IOException {
         Waits w0;
         synchronized (Store.LOCK) { w0 = waits(); }
-        if (w0.none()) { sizes.clear(); return; }
+        if (w0.none()) { sizes.clear(); stable.clear(); return; }
         double oldest = w0.oldest();
         boolean anyPic = !w0.picWait().isEmpty();
         List<Path> ready = new ArrayList<>();
@@ -173,7 +178,13 @@ final class Watcher {
                     if (!Files.isRegularFile(f) || n.startsWith(".") || (!FileTypes.VIDEO_EXT.contains(FileTypes.ext(f)) && !pic)) continue;
                     long mtime = Files.getLastModifiedTime(f).toMillis(), size = Files.size(f);
                     if (mtime / 1000.0 < oldest - 1 || skipped.contains(f + "@" + mtime)) continue;
-                    if (sizes.containsKey(f) && sizes.get(f) == size && size > 0) {   // size stopped changing = download finished
+                    // (review 2026-12-23) two ticks of the same size, not one: a download that paused for a moment was
+                    // taken as finished, and a half-written file was cropped and filed. Chrome's .crdownload and Safari's
+                    // .download already hide most partials; this covers a slow copy from a disk or a share.
+                    Long was = sizes.get(f);
+                    int held = was != null && was == size && size > 0 ? stable.merge(f, 1, Integer::sum) : 0;
+                    if (held == 0) stable.remove(f);
+                    if (held >= STILL) {   // held its size for two looks in a row: the download has finished
                         ready.add(f);
                         mtimes.put(f, mtime);
                     }
@@ -185,7 +196,7 @@ final class Watcher {
         ready.sort(Comparator.comparingLong(mtimes::get));
         Map<Path, List<String>> from = new HashMap<>();
         for (Path f : ready) from.put(f, whereFrom(f));
-        synchronized (Store.LOCK) { attach(ready, mtimes, from, waits(), sizes, skipped); }
+        synchronized (Store.LOCK) { attach(ready, mtimes, from, waits(), sizes, skipped, stable); }
     }
 
     private static Waits waits() {
@@ -216,7 +227,7 @@ final class Watcher {
     }
 
     private static void attach(List<Path> ready, Map<Path, Long> mtimes, Map<Path, List<String>> from, Waits now,
-                               Map<Path, Long> sizes, Set<String> skipped) throws IOException {
+                               Map<Path, Long> sizes, Set<String> skipped, Map<Path, Integer> stable) throws IOException {
         List<Waiting> waiting = now.waiting();
         List<Map<String, Object>> capWait = now.capWait();
         List<PicWait> picWait = now.picWait();
@@ -226,6 +237,7 @@ final class Watcher {
             if (FileTypes.IMAGE_EXT.contains(FileTypes.ext(f))) {   // a picture: for the oldest picture wait whose site it came from
                 PicWait pw = matchPicture(urls, picWait);
                 sizes.remove(f);
+                stable.remove(f);
                 if (pw == null) { skipped.add(f + "@" + mtimes.get(f)); continue; }
                 picWait.remove(pw);
                 try {
@@ -253,6 +265,7 @@ final class Watcher {
             if (capReel != null) {
                 capWait.remove(capReel);
                 sizes.remove(f);
+                stable.remove(f);
                 Sites.record(Util.str(Util.map(capReel.get(Keys.CAPTIONED)), Keys.SITE), 1);
                 Captions.attachCaptioned(capReel, f, Util.str(Util.map(capReel.get(Keys.CAPTIONED)), Keys.SITE), FileTypes.ext(f));
                 continue;
@@ -265,6 +278,7 @@ final class Watcher {
             }
             waiting.removeIf(w -> w.clip() == hit.clip());
             sizes.remove(f);
+                stable.remove(f);
             Map<String, Object> clip = hit.clip();
             clip.put(Keys.SOURCE_NAME, f.getFileName().toString());
             clip.put(Keys.SOURCE_SITE, hit.siteId());

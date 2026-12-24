@@ -5,6 +5,7 @@ import pixelstudios.addons.IndexSource;
 import pixelstudios.search.api.SearchKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
+import pixelstudios.util.WordSearch;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -86,27 +87,16 @@ public final class Search {
 
     /** Every word in what the item reads as (all its fields); a word in its name counts double. An empty search lists them by name. */
     static List<Map<String, Object>> words(String q, List<IndexSource> sources, List<String> tags, int most) {
-        List<String> want = new ArrayList<>(), not = new ArrayList<>();
-        String[] ws = q.toLowerCase(Locale.ROOT).trim().split("\\s+");
-        for (int k = 0; k < ws.length; k++) {
-            String w = ws[k];
-            if (w.isEmpty()) continue;
-            if (List.of("not", "no", "without").contains(w) && k + 1 < ws.length) { not.add(ws[++k]); continue; }
-            if ((w.startsWith("-") || w.startsWith("!")) && w.length() > 1) { not.add(w.substring(1)); continue; }
-            want.add(w);
-        }
+        WordSearch w = WordSearch.of(q);   // (review 2026-12-23) the same reading, scoring and order as the Catalog's search
         List<Map<String, Object>> out = new ArrayList<>();
         for (IndexSource s : sources) {
             for (IndexSource.Item it : s.items().get()) {
                 if (!hasTags(it, tags)) continue;
-                String t = s.text(it, s.fieldIds()).toLowerCase(Locale.ROOT), n = it.name().toLowerCase(Locale.ROOT);
-                if (!want.stream().allMatch(t::contains) || not.stream().anyMatch(t::contains)) continue;
-                double sc = want.isEmpty() ? 1 : want.stream().mapToDouble(w -> n.contains(w) ? 1 : 0.5).sum() / want.size();
-                out.add(result(new Hit(s, it), sc, SearchKeys.WORDS));
+                if (!w.matches(s.text(it, s.fieldIds()).toLowerCase(Locale.ROOT))) continue;
+                out.add(result(new Hit(s, it), w.score(it.name().toLowerCase(Locale.ROOT)), SearchKeys.WORDS));
             }
         }
-        out.sort(Comparator.comparingDouble((Map<String, Object> r) -> -Util.num(r, Keys.SCORE)).thenComparing(r -> Util.str(r, Keys.NAME).toLowerCase(Locale.ROOT)));
-        return out.size() > most ? new ArrayList<>(out.subList(0, most)) : out;
+        return WordSearch.bestFirst(out, most);
     }
 
     private static boolean hasTags(IndexSource.Item it, List<String> tags) {

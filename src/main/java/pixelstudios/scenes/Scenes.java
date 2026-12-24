@@ -93,7 +93,7 @@ public final class Scenes {
         return null;
     }
 
-    /** Checks a scene's fields; the problem, or null. */
+    /* Checks a scene's fields; the problem, or null. */
     /** A scene's name, prompt (its idea, also sent as visual) and description: at most this many characters. */
     public static final int MAX_NAME = 60, MAX_PROMPT = 2000, MAX_DESCRIPTION = 500;
 

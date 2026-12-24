@@ -3,6 +3,7 @@
 The owner's general rules for every app are in `../app creation via claude/rules/` (next to this project, outside the repo) (read `non-negotiables.md` and `the working-with file`). These are the ones that matter most here, plus what this project taught.
 
 ## Never
+- **Never delete `archive/`** (the old Python tests in `archive/deprecated-python-based-tests/`): the owner wants them kept, though they aren't run (2026-12-24; an outside review suggested removing them, turned down). Leave it out of any patch that proposes it.
 - **No git commands unless the owner asks in that message** (not even `git status`, `git log` or `git diff`). "Commit locally" means commit; **never push**. Commit only when he says so, and run `tests/run.sh --changed` first: mostly the mapped tests, the full suite once in a while (7 days or 10 runs; `--changed` does it by itself; `--full` when he asks). 2026-12-08/09, his ask, to save time.
 - Never read, print or copy `user-data/accounts/` or `user-data/youtube-client.json`; never handle passwords, tokens or client secrets.
 - No browser-robot automation of the video sites, no paid APIs, no sites' private APIs or pasted cookies (turned down 2026-11-26).

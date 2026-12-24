@@ -35,7 +35,7 @@ public final class Ideas {
 
     public static void save(Map<String, Object> idea) { StoreFiles.writeJson(path(Util.str(idea, Keys.ID)), idea); }
 
-    /** Pinned first, then the most recently changed. */
+    /* Pinned first, then the most recently changed. */
     /** Ideas for the board's list: notes cut to a short plain preview (GET /api/ideas/<id> has them in full). */
     public static List<Object> light() {
         List<Object> out = new ArrayList<>();

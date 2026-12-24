@@ -97,13 +97,35 @@ final class FileServing {
         }
     }
 
+    /** The studio's own page files, which the browser may keep: never anything in user-data/. */
+    private static boolean appFile(Path t) {
+        Path app = Config.app().toAbsolutePath().normalize(), ud = Config.ud().toAbsolutePath().normalize();
+        return t.startsWith(app) && !t.startsWith(ud);
+    }
+
+    /** Whether a path sits inside one of the folders files may be served from (links followed: see Util.inside). */
+    private static boolean inside(Path t, List<Path> bases) {
+        for (Path b : bases) if (Util.inside(t, b)) return true;
+        return false;
+    }
+
     private static void file(HttpExchange ex, Path target, List<Path> bases) throws IOException {
         Path t = target.toAbsolutePath().normalize();
-        boolean inside = false;
-        for (Path b : bases) if (t.startsWith(b.toAbsolutePath().normalize())) inside = true;
-        if (!inside) { HttpDoor.sendJson(ex, 403, Util.obj(Keys.ERROR, "Forbidden")); return; }
         if (!Files.isRegularFile(t)) { HttpDoor.sendJson(ex, 404, Util.obj(Keys.ERROR, "Not found")); return; }
+        if (!inside(t, bases)) { HttpDoor.sendJson(ex, 403, Util.obj(Keys.ERROR, "Forbidden")); return; }
         long size = Files.size(t), start = 0, end = size - 1;
+        // (review 2026-12-23) The studio's own page files (js, styles, icons, an add-on's page folder) may be kept by
+        // the browser between page loads: they were sent "no-store", so all of them — about 250 files and 3 MB — were
+        // read from disk and parsed again on every page the owner opened. The tag is the file's own time and size, so
+        // a file the studio rebuilds is fetched again at once. Anything in user-data/ keeps no-store, as before.
+        boolean app = appFile(t);
+        String tag = app ? "\"" + Long.toHexString(Files.getLastModifiedTime(t).toMillis()) + "-" + Long.toHexString(size) + "\"" : null;
+        if (tag != null && tag.equals(ex.getRequestHeaders().getFirst("If-None-Match"))) {
+            ex.getResponseHeaders().set("ETag", tag);
+            ex.getResponseHeaders().set("Cache-Control", "no-cache");
+            ex.sendResponseHeaders(304, -1);
+            return;
+        }
         String range = ex.getRequestHeaders().getFirst("Range");
         int status = 200;
         // Not bytes, or several ranges: the header is ignored and the whole file sent (RFC 9110 14.2: a unit the server
@@ -123,7 +145,9 @@ final class FileServing {
         ex.getResponseHeaders().set("Content-Type", TYPES.getOrDefault(FileTypes.ext(t), "application/octet-stream"));
         if (FileTypes.ext(t).equals(".svg")) ex.getResponseHeaders().set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src data:");   // drawn pictures never run anything
         ex.getResponseHeaders().set("Accept-Ranges", "bytes");
-        ex.getResponseHeaders().set("Cache-Control", "no-store");
+        // "no-cache" means: keep it, but ask first — the browser sends the tag back and gets a 304 when nothing changed.
+        ex.getResponseHeaders().set("Cache-Control", tag != null ? "no-cache" : "no-store");
+        if (tag != null) ex.getResponseHeaders().set("ETag", tag);
         long len = size == 0 ? 0 : end - start + 1;
         ex.sendResponseHeaders(status, len == 0 ? -1 : len);
         if (len == 0) return;

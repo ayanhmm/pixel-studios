@@ -6,17 +6,18 @@ Takes each request, finds the route for it, and replies. A request goes `HttpDoo
 
 | Class | What it does |
 |---|---|
-| `HttpDoor` | Takes each web request. |
-| `FileServing` | The page's files and the few kinds of user file the browser may read. |
+| `HttpDoor` | Takes each web request: who may ask, and the body, read with a size limit (`maxBodyBytes` / `maxUploadBytes` in `server.json`; over it is a 413 that carries what the page's pop-up needs (`ask: "big"`); on the person's yes the page sends it again with `X-Allow-Big: 1` and the limit is what memory or disk can really hold. A body the studio would refuse anyway is never read). |
+| `FileServing` | The page's files and the few kinds of user file the browser may read. The studio's own files carry an `ETag` and may be kept by the browser (a matching `If-None-Match` is a 304); anything in `user-data/` stays `no-store`. A link is followed before a path is allowed, so it can't lead out of the folder. |
 | `Uploads` | Where an upload is written while it arrives. |
 | `RequestExecutor` | The one way into the API, for the browser and for add-ons. |
 | `Api` | Sends a request on, in the order that keeps slow work outside the lock. |
 | `StudioRoutes` | Routes that run under the lock; hands each area to its routes below. |
 | `HumanGuide` | The guide shown under How to use: `README.md`'s opening, then `docs/guide/*.md` in order. |
 | `NetworkRoutes` | The last routes asked, outside the lock: scenes, add-ons, local models. |
-| `ApiState` | What the page reads about the whole studio. |
+| `ApiState` | What the page reads about the whole studio. The page's version is worked out from `static/js/` at most every 5 seconds, not on every answer. |
 | `ProjectRoutes`, `ToProjectRoutes`, `StoryRoutes` | Projects; a video's card moved to its project; a story's characters, places and things. |
 | `ReelRoutes`, `ClipRoutes`, `ThumbnailRoutes`, `CaptionRoutes`, `CaptionLibraryRoutes` | Videos, their clips, thumbnail, captioned version, and the caption library. |
+| `SlowToolRoutes` | `GET /slow-tools` and `POST /slow-tools/<id>/keep` or `/stop`: the tools past their usual time, waiting for the person's word. Answered first of all, before anything takes the lock. |
 | `WarningRoutes` | `GET /reels/<id>/warnings`: a video's warnings that need no drawing. |
 | `BuildRoutes` | The build queue (outside the lock). |
 | `FinishedCheckRoutes` | Checks of the compiled video, and pictures of it (outside the lock). |

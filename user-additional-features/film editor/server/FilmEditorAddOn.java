@@ -28,7 +28,7 @@ public final class FilmEditorAddOn implements AddOns.Server {
         return method.equals("POST") && parts.size() == 2 && parts.get(0).equals("film-editor") && parts.get(1).equals("media");   // a file brought in
     }
 
-    /** Files brought in, stills and exports of its own projects (user-data/film-editor/). */
+    /* Files brought in, stills and exports of its own projects (user-data/film-editor/). */
     /** A video's uploads and frames (film-editor/video-<rid>) go into Recently deleted with the video. */
     @Override public List<Path> reelFiles(Map<String, Object> reel) { return List.of(FilmDao.space("video-" + Util.str(reel, Keys.ID))); }
 

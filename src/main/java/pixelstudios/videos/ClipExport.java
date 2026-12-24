@@ -21,7 +21,7 @@ import java.io.IOException;
 public final class ClipExport {
     private ClipExport() {}
 
-    /** "<name>.mp4" in dir, or "<name> (2).mp4" … if that's taken: an export never replaces an earlier one. */
+    /* "<name>.mp4" in dir, or "<name> (2).mp4" … if that's taken: an export never replaces an earlier one. */
     /** A copy to keep or share without posting: the finished video, one of its formats, or one clip cropped, saved in
      *  user-data/work/exports/ under a readable name and shown in Finder. (code review 2026-12-02 #7) What it needs is
      *  read under the lock (and its file name taken), then ffmpeg runs outside it, so the studio isn't frozen meanwhile. */

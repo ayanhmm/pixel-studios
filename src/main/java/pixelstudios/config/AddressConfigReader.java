@@ -11,7 +11,7 @@ final class AddressConfigReader {
 
     static final String SERVER = "server/server.json", ADDRESSES = "addresses.json";
 
-    /** The host, the port and the request limits; the file must be there. */
+    /* The host, the port and the request limits; the file must be there. */
     /** server.json's log level, as {@link Config#logLevel()} gives it. */
     static final String LOG_LEVEL = "log_level";
 
@@ -19,9 +19,10 @@ final class AddressConfigReader {
         Path file = folder.file(SERVER);
         if (file == null) return Map.of();
         ConfigObject o = ConfigObject.of(ConfigFolder.read(file), ConfigFolder.name(file));
-        o.only(java.util.List.of("host", "port", "requestsPerMinute", "heavyRequestsPerMinute", "addons", "log_level"));
+        o.only(java.util.List.of("host", "port", "requestsPerMinute", "heavyRequestsPerMinute", "maxBodyBytes", "maxUploadBytes", "addons", "log_level"));
         Map<String, String> limits = new LinkedHashMap<>();
-        for (String name : java.util.List.of("requestsPerMinute", "heavyRequestsPerMinute"))
+        // (review 2026-12-23) maxBodyBytes / maxUploadBytes: how much a request may send (0 = no limit), checked the same way
+        for (String name : java.util.List.of("requestsPerMinute", "heavyRequestsPerMinute", "maxBodyBytes", "maxUploadBytes"))
             if (o.has(name)) {
                 long most = o.number(name, 0);
                 if (most < 0) throw o.bad(name, "must be 0 (no limit) or more");

@@ -107,7 +107,7 @@ final class AutopilotTurn {
         return null;
     }
 
-    /** Runs the waiting tool calls in order; false when one waits for the owner (or the chat stopped). */
+    /* Runs the waiting tool calls in order; false when one waits for the owner (or the chat stopped). */
     /**
      * (2026-12-12) Pause stops a chat before its next step or tool, as Stopped, so
      * its Continue button shows (it used to wait as "waiting", which has no Continue, so a paused chat could never go on).
@@ -194,7 +194,7 @@ final class AutopilotTurn {
      *  tool's answer the chat's log keeps: a whole review_video or check_built_video answer, as the model got it. */
     static final int LOG_DETAIL = 20_000;
 
-    /** When the chat grows past what its model holds, older messages are summarised by the Summarising job. */
+    /* When the chat grows past what its model holds, older messages are summarised by the Summarising job. */
     /**
      * (2026-12-09, found testing on FreeLLMAPI: drawing one character took 974,000 tokens, every step resending each earlier
      * SVG and guide part in full) tool answers older than the last three are cut to 1,200 characters, and long values in

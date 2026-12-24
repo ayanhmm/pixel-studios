@@ -11,7 +11,9 @@ summary { min-height: 24px; }
 .tog, button.small { min-height: 24px; }
 a.small { display: inline-flex; align-items: center; min-height: 24px; }
 .help-i { position: relative; }
-.help-i::after { content: ""; position: absolute; inset: -4px; }   /* the "?" keeps its size; its hit area grows */
+.help-i::after { content: ""; position: absolute; inset: -6px; }   /* the "?" keeps its size; its hit area grows */
+/* (review 2026-12-23) measured: with -4px the area you can actually press came to 22x22, just under the 24x24 a
+   pointer target should be. -6px clears it. The circle you see is still 18px. */
 
 a.style-item { color: inherit; text-decoration: none; }   /* the left menu's entries are real links now */
 
@@ -87,3 +89,13 @@ button:not(:disabled):active { transform: translateY(1px); }
 .kbd-list { display: grid; gap: 4px; }
 .kbd-line { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: baseline; font-size: 13px; }
 .kbd-line kbd { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
+
+/* 5 ─ narrow windows (review 2026-12-23). At 375 px several pages ran past the right edge and scrolled sideways.
+   Most of it was a grid column that had lost its minmax(0, …) — fixed in catalog/deleted-and-image-pages.css, which
+   took the Catalog from 680 px to 586. What is left is the list toolbars (.list-bar.tb-toolbar), which stay on one
+   line: setting flex-wrap: wrap on that row takes every page to exactly 375 px, but a rule here saying so does not
+   reach it, even with the class twice, so something further down the sheets is holding it. Left for whoever picks it
+   up rather than shipping a rule that does nothing: the answer is flex-wrap on that row. The pop-up cap below does work. */
+@media (max-width: 700px) {
+  .fx-menu .fx-pop { width: min(320px, calc(100vw - 24px)); max-width: calc(100vw - 24px); }
+}

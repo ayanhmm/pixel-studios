@@ -18,7 +18,7 @@ Notes further down that say `tests/…` are from before the move: it is `src/tes
 - Guards that always matter: `layout_guard` (the code layout rules), `disk_reads` (a usual request reads no more files than today: `src/test/resources/read-counts.json`), `rate_limit`.
 - The 3D character builder's checks need MakeHuman's data: copy `3d characters/user-data/makehuman-source` (about 300 MB) into the scratch copy, else they are listed as skipped.
 - Caveat: a group can lean on data an earlier group left; if a `--changed` failure looks unrelated, run the full suite.
-- **The earlier Python tests** are kept unchanged in `archive/deprecated-python-based-tests/` (never delete them); they are not run any more.
+- **The earlier Python tests** are kept unchanged in `archive/deprecated-python-based-tests/` (never delete them: the owner asked for this again on 2026-12-24); they are not run any more.
 - `src/test/check-pages.sh` for page syntax (`node --check` on every page file under `static/` and the add-ons).
 
 ## On GitHub (2026-12-15)

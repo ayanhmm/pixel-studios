@@ -83,7 +83,7 @@ public final class TemplateLayerChecks {
         return null;
     }
 
-    /** A scene's layers (its Layers tab): {"characters.<n>" | "things.<n>": {x?: -150–250 %, y?: % (a character's is how far
+    /* A scene's layers (its Layers tab): {"characters.<n>" | "things.<n>": {x?: -150–250 %, y?: % (a character's is how far
      *  it's raised, -30–60; a thing's how far down, -150–250), size?: % (a character's height 5–150, a thing's width 2–150),
      *  rotate?: -180–180°, opacity?: 5–100 %, z?: 0–99 (higher is in front), hide?, overlap_ok?, carry? (characters)}};
      *  null when fine. static/video-format.json says the same (a test compares them). */

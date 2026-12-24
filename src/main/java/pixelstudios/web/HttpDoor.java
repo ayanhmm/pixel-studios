@@ -74,19 +74,33 @@ public final class HttpDoor {
                 || AddOnData.isUpload(method, parts)                                                                               // an add-on's (the voice studio's takes)
                 || (parts.size() == 6 && parts.get(0).equals("reels") && parts.get(4).equals("voice") && last.equals("upload"))  // a scene's voice from the Mac (2026-12-02)
                 || (parts.size() == 5 && List.of("reels", "projects").contains(parts.get(0)) && List.of("images", "story").contains(parts.get(2)) && last.equals("image")));   // a character, place or thing's picture
+        // (review 2026-12-23) a body is read with a limit, and a body we are going to refuse anyway is never read at all:
+        // readAllBytes with no limit meant one big POST filled the 256 MB heap (OutOfMemoryError in HttpDoor.api) before
+        // the content-type check, the rate limit or the route had even run.
+        long declared = length(ex.getRequestHeaders().getFirst("Content-Length"));
+        // (code review 2026-12-02 #10) a body is JSON sent as JSON: "text/plain; x=json", which any web page may send
+        // without asking, used to be read as JSON too
+        boolean json = ctype.split(";")[0].strip().equalsIgnoreCase("application/json");
+        long cap = isUpload ? Limits.UPLOAD : Limits.BODY;
+        // (2026-12-24, owner) over the limit is asked about, not just refused: the page shows a pop-up and, on a yes, sends the
+        // same request again with X-Allow-Big: 1. Then the limit is what the studio can really hold right now (memory, or disk).
+        boolean allowed = "1".equals(ex.getRequestHeaders().getFirst("X-Allow-Big"));
+        if (cap > 0 && allowed) cap = Math.max(cap, Room.of(isUpload));
+        if (cap > 0 && declared > cap) { tooBig(ex, cap, isUpload, declared, allowed); return; }   // 0 means no limit, as the per-minute ones do
+        if (!isUpload && declared > 0 && !json) { sendJson(ex, 415, Util.obj(Keys.ERROR, "Send JSON as Content-Type: application/json.")); return; }
         if (isUpload) {   // stream files straight to disk instead of into memory
             Path dir = Uploads.dir();
             Files.createDirectories(dir);
             upload = dir.resolve(".incoming-" + Util.hex(6) + ".part");
-            try (InputStream in = ex.getRequestBody()) { Files.copy(in, upload, StandardCopyOption.REPLACE_EXISTING); }
-            catch (IOException e) { Files.deleteIfExists(upload); throw e; }   // (code review 2026-12-02 #33) a broken-off upload leaves no part behind
+            try (InputStream in = new Capped(ex.getRequestBody(), cap)) { Files.copy(in, upload, StandardCopyOption.REPLACE_EXISTING); }
+            catch (IOException e) { Files.deleteIfExists(upload); upload = null;   // (code review 2026-12-02 #33) a broken-off upload leaves no part behind
+                if (e instanceof TooBig) { tooBig(ex, cap, true, declared, allowed); return; }
+                throw e; }
         } else {
-            try (InputStream in = ex.getRequestBody()) { raw = in.readAllBytes(); }
+            try (InputStream in = new Capped(ex.getRequestBody(), cap)) { raw = in.readAllBytes(); }
+            catch (TooBig e) { tooBig(ex, cap, false, declared, allowed); return; }
         }
         Map<String, Object> body = new LinkedHashMap<>();
-        // (code review 2026-12-02 #10) a body is JSON sent as JSON: "text/plain; x=json", which any web page may send
-        // without asking, used to be read as JSON too
-        boolean json = ctype.split(";")[0].strip().equalsIgnoreCase("application/json");
         if (raw.length > 0 && !json) { sendJson(ex, 415, Util.obj(Keys.ERROR, "Send JSON as Content-Type: application/json.")); return; }
         if (raw.length > 0 && json) {
             try {
@@ -110,6 +124,86 @@ public final class HttpDoor {
         }
     }
     private static final java.util.concurrent.Semaphore STATE_GATE = new java.util.concurrent.Semaphore(3);
+
+    /** (review 2026-12-23) How big a request body may be: JSON into memory, and an upload streamed to disk.
+     *  Both are in server.json (maxBodyBytes, maxUploadBytes; 0 = no limit), made at the first request like the rate limit. */
+    private static final class Limits {
+        static final long BODY = number("maxBodyBytes", 32L * 1024 * 1024);
+        static final long UPLOAD = number("maxUploadBytes", 8L * 1024 * 1024 * 1024);
+
+        private static long number(String name, long missing) {
+            String v = Config.get(name);
+            try { return v.isEmpty() ? missing : Long.parseLong(v.strip()); } catch (NumberFormatException e) { return missing; }
+        }
+    }
+
+    /** Content-Length as a number: -1 when it isn't there or isn't one (a chunked body says nothing, and is capped as it is read). */
+    private static long length(String header) {
+        try { return header == null ? -1 : Long.parseLong(header.strip()); } catch (NumberFormatException e) { return -1; }
+    }
+
+    /** (2026-12-24) What a request this big could really be given right now: free disk for a file, free memory for JSON. */
+    private static final class Room {
+        /** A JSON body is held as bytes, as text and as the parsed maps: about five times its size. */
+        private static final int JSON_TIMES = 5;
+
+        static long of(boolean upload) {
+            try {
+                if (upload) return Math.max(0, java.nio.file.Files.getFileStore(Config.ud()).getUsableSpace() - (1L << 30));   // keep a gigabyte free
+                System.gc();   // only when a request is over its limit: the free memory is then the real figure, not what's yet to be collected
+                Runtime r = Runtime.getRuntime();
+                return Math.max(0, r.maxMemory() - (r.totalMemory() - r.freeMemory())) / JSON_TIMES;
+            } catch (IOException e) { return 0; }
+        }
+    }
+
+    private static String mb(long bytes) { double m = bytes / 1048576.0; return m >= 100 ? String.valueOf(Math.round(m)) : String.format(Locale.ROOT, "%.1f", m); }
+
+    /** 413. Over the usual limit and not yet asked, with room to give: it carries what the page needs for its pop-up (ask: "big"). */
+    private static void tooBig(HttpExchange ex, long cap, boolean upload, long declared, boolean asked) throws IOException {
+        long room = asked ? cap : Room.of(upload);
+        String what = upload ? "file" : "request", size = declared > 0 ? " (" + mb(declared) + " MB)" : "";
+        if (asked || room <= cap) {
+            sendJson(ex, 413, Util.obj(Keys.ERROR, "That " + what + size + (upload ? " doesn't fit: there is room for about " : " is more than the studio can hold in memory: it has room for about ")
+                    + mb(cap) + " MB." + (upload ? " Free some disk space and try again." : " Send it in smaller pieces.")));
+            return;
+        }
+        Map<String, Object> o = Util.obj(Keys.ERROR, "That " + what + size + " is over the usual " + mb(cap) + " MB.");
+        o.put("ask", "big");
+        o.put("upload", upload);
+        o.put("size", declared);
+        o.put("cap", cap);
+        o.put("room", room);
+        sendJson(ex, 413, o);
+    }
+
+    /** A body stopped once it passes limit bytes, so a huge one can't fill the heap or the disk (0 = no limit). */
+    private static final class TooBig extends IOException {
+        private static final long serialVersionUID = 1L;
+
+        TooBig() { super("Request body too big"); }
+    }
+
+    private static final class Capped extends java.io.FilterInputStream {
+        private final long limit;
+        private long seen;
+
+        Capped(InputStream in, long limit) { super(in); this.limit = limit; }
+
+        private void add(int n) throws IOException { if (n > 0 && limit > 0 && (seen += n) > limit) throw new TooBig(); }
+
+        @Override public int read() throws IOException {
+            int b = super.read();
+            add(b < 0 ? 0 : 1);
+            return b;
+        }
+
+        @Override public int read(byte[] b, int off, int len) throws IOException {
+            int n = super.read(b, off, len);
+            add(n);
+            return n;
+        }
+    }
     static Map<String, String> query(String raw) {
         Map<String, String> q = new LinkedHashMap<>();
         if (raw == null || raw.isEmpty()) return q;

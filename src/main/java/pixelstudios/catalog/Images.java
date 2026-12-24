@@ -27,9 +27,6 @@ import java.util.Set;
 public final class Images {
     private Images() {}
 
-    /** @deprecated (2026-12-16) kept (a read-only copy) so older code still compiles: use {@link FileTypes#IMAGE_EXT}. */
-    @Deprecated public static final Set<String> EXT = Set.copyOf(FileTypes.IMAGE_EXT);
-
     static final Set<String> SERVED = Set.of(".jpg", ".jpeg", ".png", ".svg");
     public static final int SVG_MAX = 2_000_000;
 
@@ -59,8 +56,8 @@ public final class Images {
         return UserData.relative(out);
     }
 
-    /** SVG code (uploaded or pasted) saved as &lt;name&gt;-&lt;random&gt;.svg after {@link #cleanSvg}; its path inside user-data/. */
-    /** Crops a picture to the box {x, y, w, h} (parts of it), in place: the original is kept once in
+    /* SVG code (uploaded or pasted) saved as &lt;name&gt;-&lt;random&gt;.svg after {@link #cleanSvg}; its path inside user-data/. */
+    /* Crops a picture to the box {x, y, w, h} (parts of it), in place: the original is kept once in
      *  media/images/originals/ (the first crop's), and the picture remembers it ({cropped: {original, box}}). An SVG gets
      *  a new viewBox (its drawing isn't touched); a PNG is cut. Its measured fit is dropped (the page measures it again). */
     /** Its drawing replaced (2026-12-01, the drawing desk): the new one saved as a file of its own (so pages load it
@@ -180,7 +177,7 @@ public final class Images {
         return best == 0 ? Integer.MAX_VALUE : best;
     }
 
-    /** Delete a picture this app saved (only ever inside the folders it saves pictures in). */
+    /* Delete a picture this app saved (only ever inside the folders it saves pictures in). */
     /** A picture this app saved, moved into Recently deleted (code review 2026-12-02 #8). */
     public static void toBin(String udPath, String label) {
         Path p = owned(udPath);

@@ -2,5 +2,7 @@
   "host": "pixelstudios.localhost",
   "port": 8765,
   "requestsPerMinute": 100000,
-  "heavyRequestsPerMinute": 10000
+  "heavyRequestsPerMinute": 10000,
+  "maxBodyBytes": 33554432,
+  "maxUploadBytes": 8589934592
 }

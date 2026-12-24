@@ -71,7 +71,9 @@
   DOC_PAGES.instagram = { title: "Connect Instagram", file: "instagram",
     blurb: "Every step, from switching to a Creator account to pasting the token, plus what to do when something goes wrong. The same as <code>user-additional-features/publishing/user-accessible-dashboards/instagram/docs/CONNECT-INSTAGRAM.md</code>." };
   docQuery.instagram = "";
-  GUIDES.splice(1, 0, ["help-instagram", "instagram", "Connect Instagram", icon(20)]);
+  // (review 2026-12-23) the factory, not one of its answers: icon() gives each mark its own gradient id, but a single
+  // answer kept here was drawn in two places (the guide tab and the page's heading), so both held id "igg1".
+  GUIDES.splice(1, 0, ["help-instagram", "instagram", "Connect Instagram", () => icon(20)]);
   docsShown = "";   // a guide on screen is drawn again, with this one in its row
   renderAlerts();
 })();

@@ -15,7 +15,7 @@ import java.util.function.Predicate;
 public final class SettingsValidator {
     private SettingsValidator() {}
 
-    /**
+    /*
      * Puts what the request changes into {@code s} (settings.json as saved), throwing IllegalArgumentException at the
      * first thing that is wrong. Nothing is written here.
      *

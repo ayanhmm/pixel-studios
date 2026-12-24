@@ -144,7 +144,11 @@ function toolbarMode(top) {
     const whole = top.offsetHeight > 130 || !!top.querySelector(".card, details, img, canvas, table, select, input, [class*=grid], [class*=list]");
     if (whole) return true;   // a card that holds the whole page (Projects): left as it is
     const btns = [...top.querySelectorAll("button, a")].filter((b) => !b.closest(".tb-moved") && !b.classList.contains("help-i"));
-    if (btns.length) { const row = document.createElement("div"); row.className = "row tb-toolbar"; btns.forEach((b) => row.append(b)); top.before(row); }
+    // (review 2026-12-23) only hide the card once its buttons have been moved out of it. It used to be hidden either
+    // way, so a heading card that is all words and no buttons disappeared with them — /addon/movement-maker and
+    // /addon/prop-maker showed nothing at all, their "It's loading…" line hidden along with the card holding it.
+    if (!btns.length) return true;
+    const row = document.createElement("div"); row.className = "row tb-toolbar"; btns.forEach((b) => row.append(b)); top.before(row);
     top.classList.add("tb-moved");
     return true;
   }

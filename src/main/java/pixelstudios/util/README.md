@@ -4,7 +4,8 @@ Small tools used everywhere. This package uses nothing else in the studio.
 
 ## Classes
 
-- `Util`: maps, text, ids, times, files, running programs.
+- `SlowTools`: the tools waiting for the person's word (listed for the page, answered keep or stop)
+- `Util`: maps, text, ids, times, files, running programs. A program it runs is never cut off on its own: past its usual time (30 minutes, or 6 hours for a render) `SlowTools` asks the person on the page whether to keep waiting or stop it, and with no answer it goes on. It is never left running when the call ends; `withToolAdvice` turns ffmpeg's "No such filter" into a line that says what to install.
 - `Log`: the studio's one logger (Java's `java.util.logging`): the terminal as before, and `user-data/logs/studio.0.log` with time and level once the data folder is known. Level from `log_level` in server.json or `PIXEL_STUDIOS_LOG_LEVEL`.
 - `Lazy`: a value made at its first use, once; `Lazy.proxy` hands over a service (an interface) that is made at its first call.
 - `Json`: reads and writes JSON (Java has none built in).

@@ -6,6 +6,11 @@
 :root {
   --bg: #111316; --panel: #1a1d22; --panel2: #22262c; --line: #2f343b;
   --text: #e8eaed; --muted: #9aa1ab; --accent: #6aa8ff; --ok: #4fbf7a; --warn: #e0a33a; --bad: #e5604f; --stage: #0b0c0e;
+  /* (review 2026-12-23) The video stage is dark in both themes (it is a video surface, like a player's letterbox),
+     so --stage is set once and never redefined below. Anything drawn on it needs ink that is set once as well:
+     in the light theme the ordinary --text and --muted turn dark, and the crop bar, the eye, ▶ and ⑂ came out
+     near-black on near-black (measured 1.2:1). These two keep the dark theme's values in both. */
+  --on-stage: #e8eaed; --on-stage-muted: #9aa1ab;
   --on-accent: #0b1220; --ok-bg: #1d3b29; --warn-bg: #3a2f17; --bad-bg: #3d1e1a; --bad-line: #5a2b26;
   --ok-ink: var(--ok); --warn-ink: var(--warn); --bad-ink: var(--bad);
   --crop-bg: #2a3a4f; --mark: #6b5a1c;

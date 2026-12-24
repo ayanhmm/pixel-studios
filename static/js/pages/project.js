@@ -133,7 +133,7 @@ function newVideoDialog(p) {
 // "export": how fast an exported copy plays (every export picker on the page follows the last one picked); "preview":
 // how fast the clip editor's player plays (its voice follows), kept on this Mac.
 const SPEED_PRESETS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
-let exportSpeed = 1, previewSpeed = Number(localStorage.getItem("ps-preview-speed")) || 1;
+let exportSpeed = 1, previewSpeed = Number(store.get("ps-preview-speed")) || 1;
 const fmtSpeed = (v) => `${+Number(v).toFixed(2)}×`;
 const SPEED_TIP = { export: "How fast the exported copy plays (its sound too, at the same pitch): click for presets and a slider. The video itself stays as built.", preview: "How fast the player plays here (its voice too): click for presets and a slider. Only the preview: the video isn't changed." };
 function speedPick(kind, cls = "") {
@@ -147,7 +147,7 @@ const exportSpeedSel = (cls = "") => speedPick("export", cls);
 // every picker of a kind shows the speed picked; the preview's goes onto the editor's videos (their voices follow)
 function setSpeed(kind, v) {
   v = Math.max(0.25, Math.min(3, Math.round(Number(v) * 100) / 100));
-  if (kind === "export") exportSpeed = v; else { previewSpeed = v; localStorage.setItem("ps-preview-speed", String(v)); $$(".reel-ed video").forEach((x) => { x.playbackRate = v; }); }
+  if (kind === "export") exportSpeed = v; else { previewSpeed = v; store.set("ps-preview-speed", String(v)); $$(".reel-ed video").forEach((x) => { x.playbackRate = v; }); }
   $$(`.spd[data-spd="${kind}"]`).forEach((p) => {
     $(".spd-btn", p).textContent = `${kind === "preview" ? "▶ " : ""}${fmtSpeed(v)} ▾`; $("input[type=hidden]", p).value = v;
     const r = $(".spd-r", p); if (r && document.activeElement !== r) r.value = v; $(".spd-v", p).textContent = fmtSpeed(v);
