@@ -57,7 +57,8 @@ final class FeatureFlagChecks {
             check(dev != null && !dev.truthy("locked") && dev.truthy("user_off") && !dev.truthy("on_now"), "the row: allowed, switched off by you", dev);
             JsonValue after = s.call("POST", "/api/feature-flags", Map.of("id", "developer-tools", "on", true)).json();
             JsonValue dev2 = after.get("features").findOrNull(a -> a.str("id").equals("developer-tools"));
-            check(dev2.truthy("on_next") && !dev2.truthy("on_now") && after.truthy("restart"), "switched on: on at the next start", after);
+            check(dev2.truthy("on_next") && dev2.truthy("on_now") && !after.truthy("restart"), "switched on: on at once", after);
+            check(s.state().get("config").get("features").get("developer-tools").isTrue(), "and the page is told it is on", s.state().get("config").get("features"));
             check(!Text.read(data.resolve("settings").resolve("feature-flags.json")).contains("developer-tools"), "the switch is saved");
         }
     }
@@ -103,7 +104,13 @@ final class FeatureFlagChecks {
             check(s.call("POST", "/api/feature-flags", Map.of("id", "no-such-addon", "on", false)).status() == 404, "an unknown add-on");
             JsonValue after = s.call("POST", "/api/feature-flags", Map.of("id", "drawing-desk", "on", true)).json();
             JsonValue desk2 = after.get("addons").findOrNull(a -> a.str("id").equals("drawing-desk"));
-            check(desk2.truthy("on_next") && !desk2.truthy("on_now") && after.truthy("restart"), "switched on: on at the next start", after);
+            check(desk2.truthy("on_next") && desk2.truthy("on_now") && !after.truthy("restart"), "switched on: on at once", after);
+            check(Support.set(s.state().get("addons"), "id").contains("drawing-desk"), "and listed for the page again");
+            s.call("POST", "/api/feature-flags", Map.of("id", "drawing-desk", "on", false));
+            check(!Support.set(s.state().get("addons"), "id").contains("drawing-desk"), "switched off again: gone at once");
+            check(s.call("GET", "/api/drawing-desk/packs", null).status() != 200, "and its routes stop answering");
+            s.call("POST", "/api/feature-flags", Map.of("id", "drawing-desk", "on", true));
+            check(s.call("GET", "/api/drawing-desk/packs", null).status() == 200, "back on: its routes answer again");
             check(!Text.read(data.resolve("settings").resolve("feature-flags.json")).contains("drawing-desk"), "the switch is saved");
             // (2026-12-24) this file is from before "features" existed: Developer tools stays off for good, and the page is told
             JsonValue dev = after.get("features").findOrNull(a -> a.str("id").equals("developer-tools"));

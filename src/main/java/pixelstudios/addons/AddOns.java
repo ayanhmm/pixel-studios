@@ -277,9 +277,37 @@ public final class AddOns {
 
     public record AddOn(String id, String name, Path folder, Map<String, Object> manifest, Server server, String problem) {}
 
-    private static final Map<String, AddOn> loaded = new LinkedHashMap<>();
-    /** The add-ons found, by id, in order. Read-only: load() fills it. */
-    public static final Map<String, AddOn> ON = Collections.unmodifiableMap(loaded);
+    /** Every add-on built this run (the file allows it), by its folder, switched on or not. */
+    private static final Map<Path, AddOn> built = new LinkedHashMap<>();
+    /** The ones on now, by id, in order: replaced as a whole when a switch moves, so readers never see it half-changed. */
+    private static volatile Map<String, AddOn> on = Map.of();
+    private static final java.util.Set<String> started = new java.util.HashSet<>();
+    /** The add-ons that are on, by id, in order (read-only; it follows the person's switches while the studio runs). */
+    public static final Map<String, AddOn> ON = Collections.unmodifiableMap(new java.util.AbstractMap<String, AddOn>() {
+        // (Collections.unmodifiableMap keeps the first views it is given, so these views look at the current map each time)
+        @Override public java.util.Set<Map.Entry<String, AddOn>> entrySet() {
+            return new java.util.AbstractSet<>() {
+                @Override public java.util.Iterator<Map.Entry<String, AddOn>> iterator() { return on.entrySet().iterator(); }
+                @Override public int size() { return on.size(); }
+            };
+        }
+        @Override public java.util.Collection<AddOn> values() {
+            return new java.util.AbstractCollection<>() {
+                @Override public java.util.Iterator<AddOn> iterator() { return on.values().iterator(); }
+                @Override public int size() { return on.size(); }
+            };
+        }
+        @Override public java.util.Set<String> keySet() {
+            return new java.util.AbstractSet<>() {
+                @Override public java.util.Iterator<String> iterator() { return on.keySet().iterator(); }
+                @Override public int size() { return on.size(); }
+            };
+        }
+        @Override public AddOn get(Object k) { return on.get(k); }
+        @Override public boolean containsKey(Object k) { return on.containsKey(k); }
+        @Override public int size() { return on.size(); }
+    });
+
 
 
 
@@ -294,7 +322,7 @@ public final class AddOns {
     /** Each folder with an addon.json, its server part made. A folder this install turns off (server.json "addons",
      *  {@link pixelstudios.config.AddOnSwitches}) never gets here: AddOnFolders leaves it out before Class.forName. */
     public static synchronized void load() {
-        loaded.clear();
+        built.clear(); started.clear(); on = Map.of();
         for (Path f : AddOnFolders.folders()) {
             Map<String, Object> m;
             try { m = Util.map(Json.parse(Files.readString(f.resolve("addon.json")))); }
@@ -310,8 +338,9 @@ public final class AddOns {
                 } catch (ReflectiveOperationException | LinkageError e) { problem = "its server part isn't built (the studio's run.sh builds it)"; }
             }
             if (problem != null) Log.warn("Add-on " + id + ": " + problem);
-            loaded.put(id, new AddOn(id, Util.truthy(m, Keys.NAME) ? Util.str(m, Keys.NAME) : id, f, m, server, problem));
+            built.put(f, new AddOn(id, Util.truthy(m, Keys.NAME) ? Util.str(m, Keys.NAME) : id, f, m, server, problem));
         }
+        applySwitches(false);
         if (!ON.isEmpty()) Log.info("Add-ons: " + String.join(", ", ON.values().stream().map(AddOn::name).toList()));
         if (!AddOnFolders.switches().all() || !AddOnFolders.flags().userOff().isEmpty() || AddOnFolders.flags().listedAll().containsValue(false)) {   // (2026-12-16) server.json "addons" (2026-12-21: and the feature flags): the ones turned off, as if missing
             List<Path> every = AddOnFolders.folders(AddOnFolders.dir(), pixelstudios.config.AddOnSwitches.ALL);
@@ -320,7 +349,31 @@ public final class AddOns {
         }
     }
 
-    public static void start() { for (AddOn a : ON.values()) if (a.server() != null) try { a.server().start(); } catch (RuntimeException e) { Log.warn("Add-on " + a.id() + ": " + e.getMessage()); } }
+    public static synchronized void start() { startNew(); }
+
+    /** Starts the server part of each add-on that is on and was not started yet. */
+    private static void startNew() {
+        for (AddOn a : ON.values()) if (a.server() != null && started.add(a.id())) try { a.server().start(); } catch (RuntimeException e) { Log.warn("Add-on " + a.id() + ": " + e.getMessage()); }
+    }
+
+    /** Which built add-ons are on: the file allowed them all (they are built), the person's switches decide, an add-on
+     *  switched off takes the features inside it with it. */
+    private static void applySwitches(boolean live) {
+        pixelstudios.config.FeatureFlags now = AddOnFolders.flagsNow();
+        Map<Path, List<String>> chains = new LinkedHashMap<>();
+        for (AddOnFolders.Entry e : AddOnFolders.every(AddOnFolders.dir())) chains.put(e.folder(), e.chain());
+        Map<String, AddOn> next = new LinkedHashMap<>();
+        for (AddOn a : built.values()) { List<String> chain = chains.get(a.folder()); if (chain == null || now.on(chain)) next.put(a.id(), a); }
+        on = Collections.unmodifiableMap(next);
+        if (live) startNew();
+    }
+
+    /** (2026-12-24, owner) A switch in Site Settings → Feature flags moved: it takes effect now. An add-on switched off stops
+     *  answering and drops out of every list; one switched on again (or on for the first time since the studio started) is back,
+     *  its server part started if it was not yet. The pages on screen change when they are reloaded. What a switched-off add-on's
+     *  server part already began (a thread, a schedule, a working Auto-pilot chat or run) is not stopped: it finishes, or goes on,
+     *  until the studio next restarts; it takes no new requests. */
+    public static synchronized void refresh() { applySwitches(true); }
 
     /** What a missing agent-autopilot add-on says (2026-12-03, owner). */
     public static final String NO_AGENT = "Agent autopilot cannot connect. With it, an AI agent can write your scripts, build your videos and manage your library for you. Ask the administrator.";

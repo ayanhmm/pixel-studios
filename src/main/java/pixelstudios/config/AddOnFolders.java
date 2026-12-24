@@ -39,7 +39,15 @@ public final class AddOnFolders {
      *  addon.json; or, where such an add-on names a folder of its own in "holds" (user-accessible-…), directly in that
      *  one (and so on down). A folder put anywhere else is ignored (run.sh builds by the same rule). An add-on this install
      *  turns off ({@link AddOnSwitches}), and everything inside it, is left out here, as if its folder were missing. */
-    public static List<Path> folders() { return folders(dir(), switches, flags); }
+    public static List<Path> folders() { return folders(dir(), switches, flagsAll()); }
+
+    /** (2026-12-24, owner: "turning them on and off should make a feature appear or disappear") What the file allows, with none of
+     *  the person's own switches: every add-on it allows is built when the studio starts, and the person's switches
+     *  ({@link #flagsNow}) only decide which of them are on, so a switch can be moved while the studio runs. */
+    public static FeatureFlags flagsAll() { return new FeatureFlags(flags.listedAll(), java.util.Set.of(), flags.featuresAll()); }
+
+    /** The file's flags with the person's switches as they are now (read from user-data each time). */
+    public static FeatureFlags flagsNow() { return new FeatureFlags(flags.listedAll(), FeatureFlags.readUser(Config.ud()), flags.featuresAll()); }
 
     /** The same for this add-ons folder and these switches (the tests use their own). */
     public static List<Path> folders(Path dir, AddOnSwitches sw) { return folders(dir, sw, FeatureFlags.NONE); }
