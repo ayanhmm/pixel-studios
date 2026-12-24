@@ -2,7 +2,7 @@
 // this folder is in Pixel Studios/user-additional-features/ (it uses the page's helpers: call, $, esc, toast, showError…).
 // On its own (start.sh) it's the same page, showing only /addon/film-editor: projects of any files from the Mac.
 // Post production for a studio video: its Final video → 🎞 Post production. A timeline like most video editors: the
-// preview at the top, the files (bin) on the left, the selected piece's settings on the right, and the tracks below
+// preview at the top, the video's settings on the left, the selected piece's settings on the right, and the tracks below
 // (video tracks above, sound tracks under them). Every piece can be trimmed (drag its edges), split (S), moved (drag; a
 // voice can run on past its scene's cut into the next), faded (drag the dots at its top corners), sped up or slowed down,
 // and turned up or down; a scene's own sound can be detached to move or trim it on its own (J and L cuts). The owner's
@@ -10,7 +10,7 @@
 // (the compiled one is kept), and on its own it edits any files. The server exports with ffmpeg (server/).
 const FE = { ctx: null, doc: null, scenes: {}, urls: {}, catalog: {}, space: "", notes: [], post: null, compiled: null, saved: false,
   hist: [], fut: [], sel: new Set(), t: 0, playing: false, zoom: 60, snap: true, saveT: 0, saving: false, dirty: false, root: null,
-  els: new Map(), raf: 0, clip: null, binTab: "scenes", busy: "", menu: null };
+  els: new Map(), raf: 0, clip: null, binTab: "scenes", busy: "", busyNow: "", menu: null, addBox: null };
 const FE_FPS = 30, FE_FRAME = 1 / 30;
 const FE_TRACK_H = { video: 58, audio: 46 };
 // (2026-12-08, the owner's track functions) a track's height (size small | big) and colour label

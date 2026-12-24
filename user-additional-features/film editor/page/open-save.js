@@ -72,7 +72,7 @@ async function feClose() {
   document.documentElement.classList.remove("fe-open");
   removeEventListener("keydown", feKey, true);
   removeEventListener("beforeunload", feUnload);
-  feMenuClose();
+  feMenuClose(); feAddClose();
   refresh(true);
 }
 
@@ -107,7 +107,7 @@ async function feSave() {
 }
 function feSaveState() {
   const el = FE.root && $(".fe-saved", FE.root);
-  if (el) el.textContent = FE.saving ? "Saving…" : FE.dirty ? "Not saved yet" : "✓ Saved";
+  if (el) el.textContent = FE.busyNow ? FE.busyNow : FE.saving ? "Saving…" : FE.dirty ? "Not saved yet" : "✓ Saved";
   const u = FE.root && $(".fe-undo", FE.root), r = FE.root && $(".fe-redo", FE.root);
   if (u) { u.disabled = !FE.hist.length; u.dataset.tip = FE.hist.length ? `Undo: ${FE.hist.at(-1).label} (⌘Z)` : "Nothing to undo (⌘Z)"; }
   if (r) { r.disabled = !FE.fut.length; r.dataset.tip = FE.fut.length ? `Redo: ${FE.fut.at(-1).label} (⇧⌘Z)` : "Nothing to redo (⇧⌘Z)"; }

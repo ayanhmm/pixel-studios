@@ -1,6 +1,28 @@
-// ---- the inspector: the selected piece, or the video's own settings
+// ---- (2026-12-24, owner) two sides: the left has the whole video's settings and how the selected piece sits on the screen, the
+// right has the selected piece itself
+function feLeft(x) {   // x: the one selected piece on a video track, or null
+  const el = $(".fe-left", FE.root), d = FE.doc, p = FE.post;
+  el.innerHTML = `<h3 class="fe-ih">${FE.ctx.reel ? "This video" : "This project"} <small class="muted">${d.w} × ${d.h} · ${feTime(feTotal())}</small></h3>
+    ${FE.ctx.project ? `<label>Name<input class="fe-dn" maxlength="120" value="${esc(d.name || "")}"></label>` : ""}
+    <label>Fade out at the end (s)<input class="fe-def" type="number" min="0" max="5" step="0.5" value="${d.end_fade ?? 1}"></label>
+    <label class="chk"><input type="checkbox" class="fe-loud" ${d.loudness === "normal" ? "checked" : ""}> Level the loudness (about −16 LUFS, as for posting)</label>
+    ${FE.ctx.reel ? `<h3 class="fe-ih">Final video</h3><div class="fe-post">${p?.file ? `<b>${p.use ? "It's this edit" : "It's the compiled one"}</b>
+        <div class="muted">Exported ${esc(fmtDate(p.built))}${p.stale ? ". Changed since: export again for the changes" : ""}.</div>
+        ${p.use && FE.compiled?.file ? `<button type="button" class="ghost small fe-usec" data-tip="Make the compiled video (without these edits) the Final video again; this edit is kept">↩ Use the compiled one</button>` : !p.use ? `<button type="button" class="ghost small fe-usee" data-tip="Make the last export of this edit the Final video">Use the edited one</button>` : ""}`
+      : `<div class="muted">Nothing exported yet: Export (top right) makes this edit the Final video. The compiled one is kept.</div>`}</div>` : ""}
+    ${x ? `<h3 class="fe-ih">On the screen</h3>
+      <label>Fit<select class="fe-f" data-k="fit"><option value="fit" ${x.fit !== "fill" ? "selected" : ""}>Fit: all of it shows (bars around it)</option><option value="fill" ${x.fit === "fill" ? "selected" : ""}>Fill: it covers its box (edges cut)</option></select></label>${fePlaceHtml(x)}` : ""}
+    ${FE.notes.map((n) => `<div class="warn-note">${esc(n)}</div>`).join("")}`;
+  $(".fe-dn", el)?.addEventListener("change", (e) => feChange("Renamed the project", () => { d.name = e.target.value.trim().slice(0, 120); const n = $(".fe-page-name"); if (n) n.textContent = d.name; }, { draw: false }));
+  $(".fe-def", el).onchange = (e) => feChange("Changed the fade at the end", () => { d.end_fade = Math.max(0, Math.min(5, Number(e.target.value) || 0)); }, { draw: false });
+  $(".fe-loud", el).onchange = (e) => feChange(e.target.checked ? "Levelled the loudness" : "Stopped levelling the loudness", () => { if (e.target.checked) d.loudness = "normal"; else delete d.loudness; }, { draw: false });
+  $(".fe-usec", el)?.addEventListener("click", () => feUse(false));
+  $(".fe-usee", el)?.addEventListener("click", () => feUse(true));
+  if (x) { $$(".fe-f", el).forEach((f) => f.addEventListener("change", () => feField(x, f))); fePlaceWire(el, x); }
+}
 function feInsp() {
   const el = $(".fe-insp", FE.root), sel = [...FE.sel].map(feItem).filter(Boolean);
+  feLeft(sel.length === 1 && feTrack(sel[0].track).kind === "video" ? sel[0] : null);
   if (sel.length === 1) {
     const x = sel[0], info = feSrcInfo(x.src), what = feWhat(x.src), t = feTrack(x.track), sp = feSpeed(x);
     const tracks = FE.doc.tracks.filter((y) => feFits(x.src, y));
@@ -17,14 +39,12 @@ function feInsp() {
         <label>Fade out (s)<input class="fe-f" data-k="fade_out" type="number" step="0.1" min="0" value="${+(x.fade_out || 0).toFixed(2)}"></label></div>
       ${t.kind === "video" && what !== "picture" && info.sound ? `<label class="chk"><input type="checkbox" class="fe-f" data-k="mute" ${x.mute ? "checked" : ""}> Its own sound off</label>` : ""}
       ${t.kind === "audio" ? `<label class="chk"><input type="checkbox" class="fe-f" data-k="loop" ${x.loop ? "checked" : ""}> Loop it (plays again from its start until the piece ends)</label>` : ""}
-      ${t.kind === "video" ? `<label>Fit<select class="fe-f" data-k="fit"><option value="fit" ${x.fit !== "fill" ? "selected" : ""}>Fit: all of it shows (bars around it)</option><option value="fill" ${x.fit === "fill" ? "selected" : ""}>Fill: it covers its box (edges cut)</option></select></label>${fePlaceHtml(x)}` : ""}
       <div class="row fe-ibtns">
         ${t.kind === "video" && what !== "picture" && info.sound && !x.mute ? `<button type="button" class="ghost small fe-detach" data-tip="Put its sound on a sound track of its own, linked to it: trim or move it on its own (to let a sound run past the cut)">🔊 Detach sound</button>` : ""}
         ${x.group ? `<button type="button" class="ghost small fe-unlink" data-tip="Its linked pieces move with it now. Unlink to move each on its own">⛓ Unlink</button>` : ""}
         ${t.kind === "video" && what !== "picture" ? `<button type="button" class="ghost small fe-freeze" data-tip="A still of the frame under the playhead, 2 s long, on the track above it (a freeze frame)">❄ Freeze frame</button>` : ""}
       </div>`;
     $$(".fe-f", el).forEach((f) => f.addEventListener(f.type === "range" ? "input" : "change", () => feField(x, f)));
-    fePlaceWire(el, x);
     $(".fe-detach", el)?.addEventListener("click", () => feDetach(x));
     $(".fe-unlink", el)?.addEventListener("click", () => feChange("Unlinked pieces", () => { const g = x.group; FE.doc.items.forEach((y) => { if (y.group === g) delete y.group; }); }));
     $(".fe-freeze", el)?.addEventListener("click", () => feFreeze(x));
@@ -40,33 +60,18 @@ function feInsp() {
     $(".fe-mvol", el).onchange = (e) => feChange("Changed the volume of pieces", () => sel.forEach((y) => { y.volume = Number(e.target.value); }));
     return;
   }
-  const d = FE.doc, p = FE.post;
-  el.innerHTML = `<h3 class="fe-ih">${FE.ctx.reel ? "This video" : "This project"}</h3>
-    ${FE.ctx.project ? `<label>Name<input class="fe-dn" maxlength="120" value="${esc(d.name || "")}"></label>` : ""}
-    <div class="muted" style="font-size:12px">${d.w} × ${d.h} · ${feTime(feTotal())}</div>
-    <label>Fade out at the end (s)<input class="fe-def" type="number" min="0" max="5" step="0.5" value="${d.end_fade ?? 1}"></label>
-    <label class="chk"><input type="checkbox" class="fe-loud" ${d.loudness === "normal" ? "checked" : ""}> Level the loudness (about −16 LUFS, as for posting)</label>
-    ${FE.ctx.reel ? `<div class="fe-post">${p?.file ? `${p.use ? `<b>The Final video is this edit</b>` : `<b>The Final video is the compiled one</b>`}
-        <div class="muted" style="font-size:12px">Exported ${esc(fmtDate(p.built))}${p.stale ? ". Changed since: export again for the changes" : ""}.</div>
-        ${p.use && FE.compiled?.file ? `<button type="button" class="ghost small fe-usec" data-tip="Make the compiled video (without these edits) the Final video again; this edit is kept">↩ Use the compiled one</button>` : !p.use ? `<button type="button" class="ghost small fe-usee" data-tip="Make the last export of this edit the Final video">Use the edited one</button>` : ""}`
-      : `<div class="muted" style="font-size:12px">Nothing exported yet: ⬇ Export makes this edit the Final video (the compiled one is kept).</div>`}</div>` : ""}
-    <div class="muted fe-tips">Click a piece to select it (⇧ to add more). Drag it to move it; drag its edges to trim it, the dots at its top corners to fade it. Right-click for more.</div>
-    ${FE.notes.map((n) => `<div class="warn-note">${esc(n)}</div>`).join("")}`;
-  $(".fe-dn", el)?.addEventListener("change", (e) => feChange("Renamed the project", () => { d.name = e.target.value.trim().slice(0, 120); $(".fe-name", FE.root).textContent = d.name; }, { draw: false }));
-  $(".fe-def", el).onchange = (e) => feChange("Changed the fade at the end", () => { d.end_fade = Math.max(0, Math.min(5, Number(e.target.value) || 0)); }, { draw: false });
-  $(".fe-loud", el).onchange = (e) => feChange(e.target.checked ? "Levelled the loudness" : "Stopped levelling the loudness", () => { if (e.target.checked) d.loudness = "normal"; else delete d.loudness; }, { draw: false });
-  $(".fe-usec", el)?.addEventListener("click", () => feUse(false));
-  $(".fe-usee", el)?.addEventListener("click", () => feUse(true));
+  el.innerHTML = `<h3 class="fe-ih">Nothing selected</h3>
+    <div class="muted fe-tips">Click a piece to see its settings here (⇧ to add more). Drag it to move it; drag its edges to trim it, the dots at its top corners to fade it. Right-click a piece or a track for more.</div>`;
 }
 // its place, crop and shape in the settings (the handles on the screen do the same)
 function fePlaceHtml(x) {
   const b = feBox(x), c = x.crop || {}, pc = (v) => Math.round((v || 0) * 1000) / 10, m = FE.hm === "crop" ? "crop" : "move";
   const num = (p, v, lo, hi) => `<input class="fe-pf" data-p="${p}" type="number" step="1" min="${lo}" max="${hi}" value="${pc(v)}">`;
-  return `<div class="fe-place"><div class="row" style="gap:4px;align-items:center"><b class="grow" style="font-size:12px">On the screen</b>
-      <button type="button" class="tog tiny fe-hm" data-m="move" aria-pressed="${m === "move"}" data-tip="The handles on the screen move and size it">✥ Move and size</button>
+  return `<div class="fe-place"><div class="row" style="gap:4px;align-items:center"><button type="button" class="tog tiny fe-hm" data-m="move" aria-pressed="${m === "move"}" data-tip="The handles on the screen move and size it">✥ Move and size</button>
       <button type="button" class="tog tiny fe-hm" data-m="crop" aria-pressed="${m === "crop"}" data-tip="The handles on the screen cut its edges off">✂ Crop</button></div>
     <div class="fe-row4"><label>Left %${num("box.x", b.x, -100, 198)}</label><label>Top %${num("box.y", b.y, -100, 198)}</label><label>Width %${num("box.w", b.w, 2, 300)}</label><label>Height %${num("box.h", b.h, 2, 300)}</label></div>
-    <div class="fe-row4"><label>Crop left %${num("crop.l", c.l, 0, 90)}</label><label>top %${num("crop.t", c.t, 0, 90)}</label><label>right %${num("crop.r", c.r, 0, 90)}</label><label>bottom %${num("crop.b", c.b, 0, 90)}</label></div>
+    <span class="muted fe-cutoff">Cut off each side</span>
+    <div class="fe-row4"><label>Left %${num("crop.l", c.l, 0, 90)}</label><label>Top %${num("crop.t", c.t, 0, 90)}</label><label>Right %${num("crop.r", c.r, 0, 90)}</label><label>Bottom %${num("crop.b", c.b, 0, 90)}</label></div>
     <label>Shape<select class="fe-pf" data-p="shape">${FE_SHAPES.map(([k, l]) => `<option value="${k}" ${(x.shape || "rect") === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
     ${x.shape === "rounded" ? `<label>Corners <span class="muted fe-rv">${pc(x.round ?? 0.12)} %</span><input class="fe-pf" data-p="round" type="range" min="0" max="50" step="1" value="${pc(x.round ?? 0.12)}"></label>` : ""}
     <div class="row" style="gap:4px;flex-wrap:wrap"><button type="button" class="ghost tiny fe-pp" data-pp="full" data-tip="Its box is the whole frame again">⤢ Whole frame</button>
@@ -104,6 +109,8 @@ function fePlaceWire(el, x) {
     tidy();
   }); feSync(false); });
 }
+// a piece's speed: it still ends at the same moment of its source, and never runs into the next piece on its track
+function feSetSpeed(x, v) { const from = x.in || 0, end = from + x.len * feSpeed(x), hi = feRoom(x).hi; x.speed = v; x.len = feRound(Math.max(0.04, Math.min((end - from) / v, hi - x.at))); }
 function feField(x, f) {
   const k = f.dataset.k, info = feSrcInfo(x.src);
   let v = f.type === "checkbox" ? f.checked : f.type === "number" || f.type === "range" || k === "speed" ? Number(f.value) : f.value;
@@ -111,7 +118,7 @@ function feField(x, f) {
   if ((f.type === "number" || k === "speed") && !Number.isFinite(v)) return feInsp();
   feChange(`Changed the ${k.replace("_", " ")} of “${x.name || info.name}”`, () => {
     const room = feRoom(x);   // (2026-12-08) a piece never runs into the next one on its track
-    if (k === "speed") { const end = x.in + x.len * feSpeed(x); x.speed = v; x.len = feRound(Math.max(0.04, Math.min((end - x.in) / v, room.hi - x.at))); }
+    if (k === "speed") feSetSpeed(x, v);
     else if (k === "len") x.len = feRound(Math.max(0.04, Math.min(v, feMaxLen(x), room.hi - x.at)));
     else if (k === "in") { x.in = feRound(Math.max(0, Math.min(v, Number.isFinite(info.len) ? info.len - 0.05 : v))); x.len = feRound(Math.max(0.04, Math.min(x.len, feMaxLen(x)))); }
     else if (k === "at") { const d = feFreeShift([{ track: x.track, at: x.at, len: x.len }], Math.max(0, v) - x.at, new Set([x.id])); if (d != null) x.at = feRound(x.at + d); }

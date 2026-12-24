@@ -6,23 +6,28 @@ html.fe-open { overflow: hidden; }
 .fe-bar { height: 6px; background: var(--panel2); border-radius: 4px; overflow: hidden; }
 .fe-bar i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
 .fe-top { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
-.fe-top .fe-name { max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fe-sym { width: 34px; height: 32px; padding: 0; display: inline-grid; place-items: center; }
+.fe-sym.tog[aria-pressed="true"] { color: var(--accent); }
+.fe-sym.fe-working { opacity: .55; }
 .fe-saved { font-size: 12px; margin-right: 6px; }
 .fe-sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
-.fe-mid { display: grid; grid-template-columns: minmax(180px, 240px) 1fr minmax(220px, 280px); min-height: 0; }
-.fe-bin, .fe-insp { background: var(--panel); overflow: auto; padding: 8px; min-height: 0; }
-.fe-bin { border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.fe-mid { display: grid; grid-template-columns: minmax(220px, 280px) 1fr minmax(220px, 280px); min-height: 0; }
+.fe-left, .fe-insp { background: var(--panel); overflow: auto; padding: 8px; min-height: 0; }
+.fe-left { border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.fe-left > *, .fe-insp > * { flex: none; }
+.fe-left .fe-ih:not(:first-child) { border-top: 1px solid var(--line); padding-top: 9px; margin-top: 3px; }
+.fe-ih small { font-weight: 400; font-size: 11px; }
 .fe-insp { border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
-.fe-insp label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); }
-.fe-insp label.chk { display: flex; gap: 6px; align-items: center; color: var(--text); }
-.fe-insp label.chk input { width: auto; }
+.fe-left label, .fe-insp label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); }
+.fe-left label.chk, .fe-insp label.chk { display: flex; gap: 6px; align-items: center; color: var(--text); }
+.fe-left label.chk input, .fe-insp label.chk input { width: auto; }
 .fe-ih { margin: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
 .fe-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .fe-ibtns { gap: 6px; flex-wrap: wrap; }
-.fe-post { border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: grid; gap: 6px; }
+.fe-post { border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: grid; gap: 6px; font-size: 12px; }
 .fe-tips { font-size: 12px; }
 .fe-btabs { display: flex; flex-wrap: wrap; gap: 4px; }
-.fe-blist { overflow: auto; flex: 1; display: grid; align-content: start; gap: 2px; }
+.fe-blist { overflow: auto; overscroll-behavior: contain; flex: 1; display: grid; align-content: start; gap: 2px; }
 .fe-bitem { display: flex; align-items: center; gap: 6px; padding: 5px 6px; border-radius: 6px; cursor: grab; }
 .fe-bitem:hover { background: var(--panel2); }
 .fe-bname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -86,13 +91,29 @@ html.fe-open { overflow: hidden; }
 .fe-playhead i { position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: #ff4d4d; }
 .fe-playhead::before { content: ""; position: absolute; top: 0; left: -6px; border: 6px solid transparent; border-top: 8px solid #ff4d4d; }
 .fe-snapline { position: absolute; top: 0; bottom: 0; width: 1px; background: #ffd54a; z-index: 7; pointer-events: none; }
-.fe-menu { position: fixed; z-index: 1000; min-width: 220px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px; box-shadow: 0 8px 24px rgba(0,0,0,.35); display: grid; margin: 0; inset: auto; }
-.fe-menu button { display: flex; justify-content: space-between; gap: 16px; background: transparent; color: var(--text); font-weight: 400; text-align: left; padding: 6px 8px; }
-.fe-menu button:hover { background: var(--panel2); }
-.fe-menu kbd, .fe-keytable kbd { font-size: 11px; color: var(--muted); }
-.fe-keytable td { padding: 3px 10px 3px 0; }
+/* (2026-12-24, owner) the right-click menus: short, with a row of symbols, and lines that open a menu beside them */
+.fe-menu { position: fixed; z-index: 1000; width: 232px; box-sizing: border-box; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 5px; box-shadow: 0 8px 24px rgba(0,0,0,.35); display: grid; gap: 1px; margin: 0; inset: auto; overflow: visible; outline: none; font-size: 13px; }
+.fe-menu.fe-sub { width: auto; min-width: 160px; }
+.fe-m-h { font-weight: 600; padding: 4px 8px 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fe-menu .fe-m-line { display: flex; align-items: center; gap: 8px; width: 100%; background: transparent; border-color: transparent; color: var(--text); font-weight: 400; text-align: left; padding: 6px 8px; border-radius: 6px; white-space: nowrap; }
+.fe-menu .fe-m-line:hover, .fe-menu .fe-m-line[aria-expanded=true] { background: var(--panel2); }
+.fe-m-i { width: 16px; display: inline-grid; place-items: center; color: var(--muted); flex: none; }
+.fe-m-line.on .fe-m-i { color: var(--accent); }
+.fe-m-l { flex: 1; }
+.fe-m-v, .fe-m-go, .fe-menu kbd { color: var(--muted); font-size: 12px; }
+.fe-m-icons { display: flex; gap: 2px; padding: 3px; }
+.fe-menu .fe-m-ic { flex: 1; max-width: 44px; height: 30px; padding: 0; display: grid; place-items: center; border-radius: 6px; }
+.fe-m-ic[aria-pressed=true] { color: var(--accent); }
+.fe-m-row { padding: 4px 8px; }
+.fe-m-row label { display: grid; grid-template-columns: 16px 50px minmax(0, 1fr) 38px; align-items: center; gap: 8px; font-size: 12px; margin: 0; color: var(--text); }
+.fe-m-row label b { text-align: right; font-variant-numeric: tabular-nums; }
+.fe-m-cols { display: grid; grid-template-columns: repeat(5, 22px); gap: 6px; padding: 3px 0; }
+/* ＋ Add: the scenes, voices, files and Catalog in a pop-up under its button */
+.fe-addbox { position: fixed; z-index: 1000; margin: 0; inset: auto; width: min(500px, calc(100vw - 16px)); height: min(460px, 70vh); box-sizing: border-box; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.4); display: flex; flex-direction: column; gap: 8px; font-size: 13px; outline: none; overflow: hidden; }
+.fe-addbox.fe-aside { opacity: 0; pointer-events: none; }
+.fe-bhead { display: grid; gap: 1px; } .fe-bhead .muted { font-size: 12px; }
 .fep-card .ws-name { font-size: 14px; }   /* (2026-12-19) projects are cards in the Overview (ui/workshop-cards.js) */
-@media (max-width: 900px) { .fe-mid { grid-template-columns: 1fr; } .fe-bin, .fe-insp { display: none; } }
+@media (max-width: 900px) { .fe-mid { grid-template-columns: 1fr; } .fe-left, .fe-insp { display: none; } }
 .fe .warn-note { font-size: 12px; color: var(--warn); }
 .fe button.tiny { padding: 1px 6px; font-size: 11px; border-radius: 4px; }
 /* (2026-12-08) a piece placed on the frame: its box, the region that shows (its shape), and the handles of the selected one */
@@ -110,6 +131,8 @@ html.fe-open { overflow: hidden; }
 .fe-place { border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: grid; gap: 6px; }
 .fe-row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
 .fe-row4 input { padding: 3px 4px; }
+.fe-left .fe-row4 label { font-size: 11px; white-space: nowrap; }
+.fe-cutoff { font-size: 12px; margin-top: 2px; }
 
 /* (2026-12-08, the owner's track functions) colour labels, heights, the track menu, dragging a track */
 .fe-head[data-color] { box-shadow: inset 4px 0 0 var(--tc); }
@@ -125,10 +148,6 @@ html.fe-open { overflow: hidden; }
 .fe-head.fe-tdrag { opacity: .6; }
 .fe-head.fe-drop-above { box-shadow: inset 0 3px 0 #ffd54a; }
 .fe-head.fe-drop-below { box-shadow: inset 0 -3px 0 #ffd54a; }
-.fe-tm { width: 300px; }
-.fe-tm-h { font-weight: 600; padding: 6px 10px 2px; }
-.fe-tm-row { display: flex; align-items: center; gap: 6px; padding: 4px 10px; font-size: 12px; }
-.fe-tm-row input[type=range] { flex: 1; }
 .fe-tm-c { width: 18px; height: 18px; min-width: 0; padding: 0; border-radius: 50%; border: 2px solid transparent; font-size: 11px; line-height: 1; }
 .fe-tm-c[aria-pressed=true] { border-color: var(--text, #fff); }
 .fe-trow1 { display: flex; align-items: center; gap: 2px; min-width: 0; }
@@ -136,8 +155,11 @@ html.fe-open { overflow: hidden; }
 .fe-tgrip { cursor: grab; opacity: .55; font-size: 12px; padding: 0 1px; user-select: none; }
 .fe-tgrip:hover { opacity: 1; }
 
+/* (2026-12-24, owner) the preview's layers are stacked among themselves only: they were drawn over the page's top bar once the editor
+   became a section of the page */
+.fe-screen { isolation: isolate; }
 /* (2026-12-24) the editor as a section of the video's page (the Final video's box), not over the whole window */
-.fe.fe-inline { position: relative; inset: auto; z-index: auto; height: max(96vh, 940px); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; outline: none; }
+.fe.fe-inline { position: relative; inset: auto; z-index: auto; isolation: isolate; height: max(96vh, 940px); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; outline: none; }
 .fe.fe-inline .fe-close { display: none; }
 /* a project as a page of its own: the editor fills the window under a slim header */
 .fe-page-host .fe.fe-inline { height: max(96vh, 940px); }

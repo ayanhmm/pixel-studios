@@ -1,6 +1,32 @@
-// ---- the bin: scenes, your Catalog's sounds, pictures and videos, files brought in
+// ---- ＋ Add: scenes, voices, your Catalog's sounds, pictures and videos, files brought in. (2026-12-24, owner) a pop-up under the
+// ＋ button instead of a column of its own; it stays open while you add, and steps aside while something is dragged out of it
+function feAddOpen() {
+  feMenuClose(); feAddClose();
+  const b = $(".fe-add", FE.root), at = b.getBoundingClientRect();
+  const box = FE.addBox = Object.assign(document.createElement("div"), { className: "fe-bin fe-addbox", tabIndex: -1 });
+  box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Add to the timeline");
+  document.body.append(box);
+  feBin(); onTop(box);
+  // under the button, or above it when there's more room there; shorter when neither has room for all of it
+  const bar = $("#topbar")?.getBoundingClientRect().bottom || 0, below = innerHeight - at.bottom - 14, above = at.top - bar - 14, up = below < Math.min(360, above);
+  box.style.maxHeight = `${Math.max(220, up ? above : below)}px`;
+  feAt(box, Math.max(8, Math.min(at.left, innerWidth - box.offsetWidth - 8)), up ? at.top - 6 - box.offsetHeight : at.bottom + 6);
+  b.setAttribute("aria-expanded", "true");
+  FE.addRide = feLeaves(b, at.top, feAddClose);
+  box.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); feAddClose(); } });
+  $(".fe-bq", box).focus({ preventScroll: true });
+  setTimeout(() => addEventListener("pointerdown", feAddAway, true));
+}
+function feAddAway(e) { if (!FE.addBox?.contains(e.target) && !e.target.closest?.(".fe-add, #tip, #toast")) feAddClose(); }
+function feAddClose() {
+  if (!FE.addBox) return;
+  FE.addRide?.(); FE.addBox.remove(); FE.addBox = null;
+  removeEventListener("pointerdown", feAddAway, true);
+  if (FE.root) { $(".fe-add", FE.root)?.setAttribute("aria-expanded", "false"); feFocusBack(); }
+}
 function feBin() {
-  const b = $(".fe-bin", FE.root);
+  const b = FE.addBox;
+  if (!b) return;
   const tabs = [...(FE.ctx.reel ? [["scenes", "🎬 Scenes"], ["voices", "🎙 Voices"]] : []), ["files", "📁 Files"], ["audio", "🔊 Sounds"], ["images", "🖼 Pictures"], ["videos", "🎞 Videos"]];
   const rows = (list) => list.length ? list.map((x) => `<div class="fe-bitem" draggable="true" data-src="${esc(JSON.stringify(x.src))}" data-tip="${esc(x.tip || "Drag it onto a track, or press ＋ to add it at the playhead")}">
       <span class="fe-bname">${esc(x.icon)} ${esc(x.name)}</span><span class="muted">${x.len ? `${+Number(x.len).toFixed(1)} s` : ""}</span>
@@ -16,14 +42,15 @@ function feBin() {
   else if (FE.binTab === "audio") body = rows((S.audio || []).filter((a) => hit(a.name)).slice(0, 300).map((a) => ({ src: { audio: a.id }, name: a.name, len: a.duration, icon: (a.tags || []).includes("music") ? "🎵" : "🔊" })));
   else if (FE.binTab === "images") body = rows((S.images || []).filter((a) => hit(a.name)).slice(0, 300).map((a) => ({ src: { image: a.id }, name: a.name, icon: "🖼" })));
   else body = rows((S.videos || []).filter((a) => hit(a.name)).slice(0, 300).map((a) => ({ src: { video: a.id }, name: a.name, len: a.duration, icon: "🎞" })));
-  b.innerHTML = `<div class="fe-btabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" class="tog small" data-bt="${k}" aria-pressed="${FE.binTab === k}" aria-selected="${FE.binTab === k}">${l}</button>`).join("")}</div>
+  b.innerHTML = `<div class="fe-bhead"><b>Add to the timeline</b><span class="muted">＋ puts it at the playhead, or drag it onto a track</span></div><div class="fe-btabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" class="tog small" data-bt="${k}" aria-pressed="${FE.binTab === k}" aria-selected="${FE.binTab === k}">${l}</button>`).join("")}</div>
     <input class="fe-bq" placeholder="Search" value="${esc(FE.binQ || "")}" aria-label="Search the files">
     <div class="fe-blist">${body}</div>`;
   $$("[data-bt]", b).forEach((x) => x.onclick = () => { FE.binTab = x.dataset.bt; feBin(); });
   $(".fe-bq", b).oninput = (e) => { FE.binQ = e.target.value; if (e.isComposing) return; const [p0, p1] = [e.target.selectionStart, e.target.selectionEnd]; feBin(); const i = $(".fe-bq", b); i.focus(); i.setSelectionRange(p0, p1); };
   $$(".fe-bitem", b).forEach((el) => {
-    el.ondragstart = (e) => { e.dataTransfer.setData("text/fe-src", el.dataset.src); e.dataTransfer.effectAllowed = "copy"; };
-    $(".fe-badd", el).onclick = () => feAddSrc(JSON.parse(el.dataset.src), FE.t, null);
+    el.ondragstart = (e) => { e.dataTransfer.setData("text/fe-src", el.dataset.src); e.dataTransfer.effectAllowed = "copy"; setTimeout(() => b.classList.add("fe-aside")); };
+    el.ondragend = (e) => { b.classList.remove("fe-aside"); if (e.dataTransfer.dropEffect !== "none") feAddClose(); };
+    $(".fe-badd", el).onclick = (e) => { if (feAddSrc(JSON.parse(el.dataset.src), FE.t, null)) e.currentTarget.textContent = "✓"; };
   });
   onFiles($(".fe-bring input", b), feBring);
 }
@@ -62,6 +89,7 @@ function feAddSrc(src, at, trackId) {
     else x.at = feRound(Math.max(0, x.at + (feFreeShift([{ track: t.id, at: x.at, len: x.len }], 0, new Set([x.id])) ?? 0)));   // a locked track in the way: the nearest gap
   });
   if (made) toast(`Made room: ${made} piece${made === 1 ? "" : "s"} moved later. ⌘Z puts them back.`);
+  return true;
 }
 function feDrop(e) {
   const raw = e.dataTransfer.getData("text/fe-src");

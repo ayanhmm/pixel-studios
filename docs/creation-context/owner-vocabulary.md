@@ -36,7 +36,7 @@ Personal preference app making skill, Personal pref Before models created, code 
 - **meant to be a story / story**: a video marked as a story, with **characters/places** (story items).
 - **Compile**, **Compiling**: the build and its queue; **Ongoing / Failed** tabs. **output**: the finished video. **covers / thumbnails**: video covers (Cover maker).
 - **Reviews**, **named reviews**, **pinned**, **version picker**, **individual clip level reviews**, **inline editing**: review comments on a video and on its scenes.
-- **film editor / post production**: the timeline editor add-on (the Post production button is removed, 2026-12-24).
+- **film editor / post production**: the timeline editor add-on (the Post production button is removed, 2026-12-24). **top bar** (its symbol buttons), **＋ button** (Add; was the left tab / the bin), **left tab** and **right tab** (the video's settings, the selected piece's), **drop-downs** (its right-click menus).
 - **top tab menu**: the All videos / Compiling tabs.
 - **video editor** tabs: Clips editor, Script, Setup, Branding, Components, Publish.
 

@@ -1,4 +1,6 @@
 // ---- exporting
+// what's being made is said beside the editor's name (the buttons are symbols); "" when it ends
+function feBusySay(btn, now) { FE.busyNow = now; btn.disabled = !!now; btn.classList.toggle("fe-working", !!now); feSaveState(); }
 async function feExport() {
   if (FE.busy) return;
   await feSave();
@@ -6,17 +8,16 @@ async function feExport() {
   fePause();
   FE.busy = "export";
   const btn = $(".fe-export", FE.root);
-  btn.disabled = true;
   const key = feProgKey(), poll = setInterval(async () => { const p = await fetch(`/api/film-editor/progress/${key}`).then((r) => r.json()).catch(() => null);
-    if (p?.now && FE.root) btn.textContent = `⏳ ${p.now} ${Math.round(p.percent || 0)}%`; }, 600);
-  btn.textContent = "⏳ Exporting…";
+    if (p?.now && FE.root && FE.busy) feBusySay(btn, `⏳ Exporting: ${p.now} ${Math.round(p.percent || 0)}%`); }, 600);
+  feBusySay(btn, "⏳ Exporting…");
   try {
     const d = await feSend("POST", `${fePath()}/export`, FE.ctx.project ? { reveal: true } : {});
     if (FE.ctx.reel) { FE.post = d.post; FE.compiled = d.reel?.final_compiled || FE.compiled; toast("Exported: the Final video is now this edit (the compiled one is kept)"); refresh(true); }
     else toast(`Exported ${feTime(d.duration)}: shown in Finder`);
     if (d.warning) errorBox(`⚠ ${d.warning}`);   // (code review 2026-12-08 #49) pieces whose file is gone, left out
   } catch { /* the error was shown */ }
-  finally { clearInterval(poll); FE.busy = ""; if (FE.root) { btn.disabled = false; btn.textContent = "⬇ Export"; feInsp(); } }
+  finally { clearInterval(poll); FE.busy = ""; feBusySay(btn, ""); if (FE.root) feInsp(); }
 }
 // (2026-12-08) 💾 Save: the edit made into a video of its own, kept as a version (the Final video doesn't change)
 function feSaveVersion() {
@@ -24,7 +25,7 @@ function feSaveVersion() {
   modal(`<h2>💾 Save this edit as a video</h2><div class="muted" style="font-size:13px">It's kept as a version of its own: the video's timeline → 🎞 Post production video. The Final video (the one that's posted) doesn't change.</div>
     <label>Name<input name="name" maxlength="80" autofocus placeholder="Version ${(FE.saves || []).length + 1}"></label>
     <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button type="button" class="ghost" value="cancel" formnovalidate>Cancel</button><button>💾 Save</button></div>`,
-  (f) => { feSaveVersionRun(String(f.get("name") || "").trim()); }, { nodirty: true });   // the pop-up closes at once: its progress is on the button
+  (f) => { feSaveVersionRun(String(f.get("name") || "").trim()); }, { nodirty: true });   // the pop-up closes at once: its progress is in the top bar
   $("#modal-body input[name=name]")?.focus();
 }
 async function feSaveVersionRun(name) {
@@ -33,9 +34,9 @@ async function feSaveVersionRun(name) {
   fePause();
   FE.busy = "save";
   const btn = $(".fe-savev", FE.root);
-  btn.disabled = true; btn.textContent = "⏳ Saving…";
+  feBusySay(btn, "⏳ Saving a version…");
   const poll = setInterval(async () => { const p = await fetch(`/api/film-editor/progress/${feProgKey()}`).then((r) => r.json()).catch(() => null);
-    if (p?.now && FE.root) btn.textContent = `⏳ ${p.now} ${Math.round(p.percent || 0)}%`; }, 600);
+    if (p?.now && FE.root && FE.busy) feBusySay(btn, `⏳ Saving a version: ${p.now} ${Math.round(p.percent || 0)}%`); }, 600);
   try {
     const d = await feSend("POST", `${fePath()}/save`, { name });
     FE.saves = d.reel?.post_saves || FE.saves;
@@ -43,7 +44,7 @@ async function feSaveVersionRun(name) {
     if (d.warning) errorBox(`⚠ ${d.warning}`);
     refresh(true);
   } catch { /* the error was shown */ }
-  finally { clearInterval(poll); FE.busy = ""; if (FE.root) { btn.disabled = false; btn.textContent = "💾 Save"; } }
+  finally { clearInterval(poll); FE.busy = ""; feBusySay(btn, ""); }
 }
 async function feUse(edited) {
   try { const d = await feSend("POST", `${fePath()}/use`, { edited }); FE.post = d.reel?.post || FE.post; FE.compiled = d.reel?.final_compiled || null; toast(edited ? "The Final video is the edited one" : "The Final video is the compiled one again"); refresh(true); feInsp(); } catch { /* shown */ }

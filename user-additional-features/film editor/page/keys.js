@@ -1,6 +1,7 @@
 // ---- keys (only while the editor is open, and not while typing in a box)
 function feKey(e) {
   if (!FE.root) return;
+  if (FE.menu?.contains(document.activeElement) || FE.addBox?.contains(document.activeElement)) return;   // a menu and ＋ Add have keys of their own
   if (FE.inline && !FE.root.contains(document.activeElement)) return;   // (inside a page: only while its own part has the focus)
   const tag = document.activeElement?.tagName, typingIn = ["INPUT", "TEXTAREA", "SELECT"].includes(tag) && document.activeElement.type !== "range" && document.activeElement.type !== "checkbox";
   if (document.querySelector("#modal[open]")) return;
@@ -60,12 +61,8 @@ function feKey(e) {
   })();
   if (did) { e.preventDefault(); e.stopPropagation(); }
 }
-function feKeysHelp() {
-  const rows = [["Space / K", "Play or pause"], ["L", "Play"], ["J", "Back 1 s"], ["← →", "A frame back or on (⇧: a second)"], ["↑ ↓", "The previous or next cut"], ["Home / End", "The start or the end"],
+// (2026-12-24, owner) the list of keys is in Site Settings → Shortcuts only (no button in the editor)
+SHORTCUTS.push(["Film editor", [["Space / K", "Play or pause"], ["L", "Play"], ["J", "Back 1 s"], ["← →", "A frame back or on (⇧: a second)"], ["↑ ↓", "The previous or next cut"], ["Home / End", "The start or the end"],
     ["S or ⌘B", "Split at the playhead"], ["Delete", "Delete the selected pieces"], ["⇧Delete", "Delete and close the gap"], ["⌘D", "Duplicate"], ["⌘C / ⌘V", "Copy, paste at the playhead"],
     ["⌥ ← →", "Nudge the selected pieces a frame (⇧: a second)"], ["⌥-drag", "Move a copy"], ["⌘-drag", "Move without snapping"], ["N", "Snap on or off"], ["⌘A", "Select everything"],
-    ["⌘Z / ⇧⌘Z", "Undo, redo"], ["+ / −", "Zoom in or out"], ["⌘ + scroll", "Zoom where the pointer is"], ["⇧Z", "Fit the whole video"], ["Esc", "Select nothing"]];
-  modal(`<h2>⌨ Film editor keys</h2><table class="fe-keytable">${rows.map(([k, w]) => `<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(w)}</td></tr>`).join("")}</table>
-    <div class="row" style="margin-top:14px;justify-content:flex-end"><button value="cancel" formnovalidate>OK</button></div>`, () => {}, { nodirty: true });
-}
-
+    ["⌘Z / ⇧⌘Z", "Undo, redo"], ["+ / −", "Zoom in or out"], ["⌘ + scroll", "Zoom where the pointer is"], ["⇧Z", "Fit the whole video"], ["Esc", "Select nothing"]]]);

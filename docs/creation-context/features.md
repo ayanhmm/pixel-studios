@@ -75,7 +75,7 @@ How to *use* each one is in the user guide (`docs/guide/`, with `README.md` as i
 
 | Feature | Where | Why / how |
 |---|---|---|
-| **🎭 Staging** (template editor and a scene's ✎ pop-up) | `STAGE_TABS`, `tplEditorGrid`, `castPanel`, `layerEditor`, `visRow` in app.js | the owner: settings that repeated in Cast and Layers live in one part with tabs: 👥 Cast (counts, things not placed), 📐 Layers (place, size, turn, seen, **Visibility** tick-list), ◎ Element-wise (Showing; ⇄ Motion = where it goes; ↻ Moves = what its body does, ⚡ Actions). The Where tab is gone. Old `ui.slot` values cast/layers lead here. |
+| **🎭 Staging** (template editor and a scene's ✎ pop-up) | `STAGE_TABS`, `tplEditorGrid`, `castPanel`, `layerEditor`, `visRow` in app.js | the owner: settings that repeated in Cast and Layers live in one part with tabs: 👥 Cast (counts, things not placed), 📐 Layers (place, size, turn, seen, **Visibility** tick-list), ◎ Element-wise (2026-12-24: a column of picture cards, `whoCard`, five in sight, and one row of tabs, `PIC_TABS` + Motion + Moves; ⇄ Motion = where it goes; ↻ Moves = what its body does, ⚡ Actions). (2026-12-24) The four parts are down the side (`.stage-side`), and explainer blocks fold. The Where tab is gone. Old `ui.slot` values cast/layers lead here. |
 | **Action moments** | `actionMoments`, `phaseMoves`; `Templates.SFX_WHEN` | Grouped "Starts" list; `prev:end` / `prev:start` (an action's previous one) and `actionend:<key>.<n>` (start + `actionSecs`). No data migration (only new values). |
 | **Delete a character or thing** | Layers rows `.ly-del`, `.ly-undo-row`; `castDelete`, `refAfterDelete`, `keysAfterDelete`, `castSnap`/`castRestore`, `unpointPast`; scene pop-up `dels`, `imagesAfterDels`, `voiceAfterDels`; server `Templates.unpointAll` / `unpointScene` (from `Clips`) | the owner chose: what pointed at the deleted one moves to the scene's start (offset kept), later ones renumbered; 🗑 only on characters and things. Confirm, ↶ Undo for the last one, stored only on Save. A scene's 🖼 Picture pane (saves at once, by position) is locked until the delete is saved. The server cleans dangling moments, layers, looks and variants on every save. |
 | **A template scene's pictures and background in its pop-up** | `sceneTplDialog` `fill()` (`data-host="bg"` / `"pics"`), `AFTER_RENDER`, `live()`, `wireClipPictures` | The clip editor's Images and BG tabs moved into Backgrounds → 🖼 This scene's and Staging → Element-wise → 🖼 Picture; storage unchanged; scenes made at a site keep the tabs. |
@@ -224,3 +224,13 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 
 - **Runs on Windows:** `src/main/windows/` (finding Java, building), `run.bat`, `start.bat`, each add-on's `start.bat`; `util/Computer`, `ProgramFinder`, `Desktop`, `PrivateFile`. Page words are changed while serving (`FileServing`, `HumanGuide`), so there is one copy of every page.
 - **rembg background remover** (`user-accessible-models/rembg-cutout/`, port 9107): the way to cut out pictures where Apple Vision isn't; IS-Net model, Apache 2.0, chosen because rembg's default model can't be used commercially.
+
+## Added 2026-12-24 (the film editor's screen)
+
+| Feature | Where | Why / how |
+|---|---|---|
+| **Symbol top bar** | film editor `page/timeline/draw.js` `feSymBtn`; shapes in `ui/line-icons.js`; progress `feBusySay` (export-page.js) | The owner: no video name (the page's title has it), no shortcuts button (`SHORTCUTS.push` in keys.js lists them in Site Settings). |
+| **＋ Add pop-up** | `page/bin.js` `feAddOpen`, `feBin` | Took the place of the left column. Stays open while adding; turns see-through while something is dragged out of it. |
+| **Two sides** | `page/inspector.js` `feLeft` (the video, the Final video, On the screen), `feInsp` (the selected piece) | The right side was too long. |
+| **Short right-click menus** | `page/timeline/tracks.js` `feMenuShow(x, y, title, parts)`, `feSubOpen`, `feMenuKey`; `feContext` (a piece), `feTrackMenu` (a track, also from its empty part) | Parts: a row of symbols, a line, a line with `sub`, or any html. Add a choice to a line's `sub`, not a line of its own. |
+| **Pop-ups stay where they were opened** | `feAt`, `feLeaves` (tracks.js) | A part of the page, so they scroll with it; closed once out of sight. |

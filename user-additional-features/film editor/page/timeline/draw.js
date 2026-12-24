@@ -1,23 +1,25 @@
 // ---- the layout
+// (2026-12-24, owner) the top bar's buttons are symbols: what each does is its hover label, and its name for a screen reader
+const feSymBtn = (cls, ic, tip, more = "", look = "ghost") => `<button type="button" class="${look} icon-only fe-sym ${cls}" data-tip="${esc(tip)}" aria-label="${esc(tip.split(/[:(]/)[0].trim())}" ${more}>${lineIcon(ic, 18)}</button>`;
 function feLayout() {
   const d = FE.doc, ratio = `${d.w} / ${d.h}`;
   FE.root.innerHTML = `<div class="fe-top">
       <button type="button" class="ghost small icon-only fe-close" data-tip="Close the film editor (it's saved as you go)" aria-label="Close">✕</button>
-      <span class="desk-name">🎞 Film editor</span><b class="fe-name">${esc(d.name || "")}</b>
-      <span class="fe-saved muted">✓ Saved</span>
-      <button type="button" class="ghost small icon-only fe-undo" aria-label="Undo">↶</button><button type="button" class="ghost small icon-only fe-redo" aria-label="Redo">↷</button>
+      <span class="desk-name">🎞 Film editor</span>
+      <span class="fe-saved muted" role="status">✓ Saved</span>
+      ${feSymBtn("fe-undo", "undo", "Undo")}${feSymBtn("fe-redo", "redo", "Redo")}
       <span class="fe-sep"></span>
-      <button type="button" class="ghost small fe-split" data-tip="Split at the playhead (S or ⌘B): the selected pieces, or every piece under the playhead when none is selected">✂ Split</button>
-      <button type="button" class="ghost small fe-del" data-tip="Delete the selected pieces (Delete). ⇧Delete closes the gap they leave">🗑 Delete</button>
-      <button type="button" class="tog small fe-snap" aria-pressed="${FE.snap}" data-tip="Snap (N): pieces stick to the playhead and to other pieces' edges. Hold ⌘ while dragging to move freely">🧲 Snap</button>
+      ${feSymBtn("fe-add", "plus", "Add scenes, voices, sounds, pictures, videos or files from your Mac", `aria-haspopup="dialog" aria-expanded="false"`)}
+      ${feSymBtn("fe-split", "scissors", "Split at the playhead (S or ⌘B): the selected pieces, or every piece under the playhead when none is selected")}
+      ${feSymBtn("fe-del", "trash", "Delete the selected pieces (Delete). ⇧Delete closes the gap they leave")}
+      ${feSymBtn("fe-snap", "magnet", "Snap (N): pieces stick to the playhead and to other pieces' edges. Hold ⌘ while dragging to move freely", `aria-pressed="${FE.snap}"`, "tog")}
       <span class="grow"></span>
-      <button type="button" class="ghost small icon-only fe-keys" data-tip="Keyboard shortcuts" aria-label="Keyboard shortcuts">⌨</button>
-      ${FE.ctx.reel ? `<button type="button" class="ghost small fe-reset" data-tip="Forget these edits and lay the video out again as Compile joins it (asks first)">↺ Start over</button>` : ""}
-      ${FE.ctx.reel ? `<button type="button" class="ghost fe-savev" data-tip="Save the edit as a video of its own, kept as a version (the video's timeline → Post production video). The Final video doesn't change">💾 Save</button>` : ""}
-      <button type="button" class="fe-export" data-tip="${FE.ctx.reel ? "Export the edited video with ffmpeg: it becomes this video's Final video (the compiled one is kept, to switch back)" : "Export the video as an mp4 (into this project's exports folder, shown in Finder)"}">⬇ Export</button>
+      ${FE.ctx.reel ? feSymBtn("fe-reset", "restart", "Start over: forget these edits and lay the video out again as Compile joins it (asks first)") : ""}
+      ${FE.ctx.reel ? feSymBtn("fe-savev", "save", "Save the edit as a video of its own, kept as a version (the video's timeline → Post production video). The Final video doesn't change") : ""}
+      ${feSymBtn("fe-export", "export", FE.ctx.reel ? "Export the edited video with ffmpeg: it becomes this video's Final video (the compiled one is kept, to switch back)" : "Export the video as an mp4 (into this project's exports folder, shown in Finder)", "", "")}
     </div>
     <div class="fe-mid">
-      <aside class="fe-bin"></aside>
+      <aside class="fe-left" aria-label="The video's settings"></aside>
       <section class="fe-view">
         <div class="fe-screen-wrap"><div class="fe-screen" style="aspect-ratio:${ratio}"></div></div>
         <div class="fe-transport">
@@ -29,7 +31,7 @@ function feLayout() {
           <span class="fe-clock"><b class="fe-now">0:00.00</b> <span class="muted">/ <span class="fe-tot">0:00.00</span></span></span>
         </div>
       </section>
-      <aside class="fe-insp"></aside>
+      <aside class="fe-insp" aria-label="The selected piece"></aside>
     </div>
     <div class="fe-tl">
       <div class="fe-tl-tools"><span class="muted" style="font-size:12px">Tracks</span><span class="grow"></span>
@@ -50,7 +52,7 @@ function feLayout() {
   $(".fe-split", r).onclick = feSplit;
   $(".fe-del", r).onclick = () => feDelete(false);
   $(".fe-snap", r).onclick = () => { FE.snap = !FE.snap; $(".fe-snap", r).setAttribute("aria-pressed", FE.snap); };
-  $(".fe-keys", r).onclick = feKeysHelp;
+  $(".fe-add", r).onclick = () => (FE.addBox ? feAddClose() : feAddOpen());
   $(".fe-reset", r)?.addEventListener("click", feReset);
   $(".fe-export", r).onclick = feExport;
   $(".fe-savev", r)?.addEventListener("click", feSaveVersion);
@@ -75,7 +77,7 @@ function feLayout() {
   sc.addEventListener("dragover", (e) => { if (e.dataTransfer.types.includes("text/fe-src")) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; } });
   sc.addEventListener("drop", feDrop);
   $(".fe-ruler", r).addEventListener("pointerdown", feRulerPointer);
-  feBin(); feDraw(); feSaveState(); feSync(true);   // the first frame shows at once
+  feDraw(); feSaveState(); feSync(true);   // the first frame shows at once
   if (FE.notes.length) toast(FE.notes[0]);
 }
 

@@ -1,5 +1,12 @@
 # Status
 
+## 2026-12-24: the screens the owner asked for (text boxes, Staging, Element-wise, film editor)
+- On master: Text boxes setting; one ? button (`ui/help-button.js`), Quiet mix by default, Staging down the side, Element-wise redrawn, explainer blocks fold.
+- Also on master: the film editor's new screen (symbol top bar, ＋ Add pop-up, short menus with sub-menus, two sides, the preview no longer over the top bar).
+- Checked: the groups these touch, and by eye in the browser on real videos with saving off. Not checked: the film editor's Export, Save and Bring in files by hand since its buttons changed.
+- Backward compatible: page only; no stored data, address or route changed.
+- **Windows, first real runs (commit 8503ba5a):** "Tests" and "Windows models" pass; "Windows" fails in 22 of 180 groups, from 10 causes. Listed in [pending.md](pending.md); none fixed yet.
+
 ## 2026-12-24: Windows
 - The owner's ask: every feature works on Windows too. How it's done: `util/Computer`, `ProgramFinder`, `Desktop` and `PrivateFile` hold what differs; other code asks them and never checks the system itself. Page and guide words are changed as they are sent (`Computer.words`), so pages are written once, for a Mac.
 - Checked on a Mac: the full suite; `StudioBuilder` builds the studio; every page file parses in its Windows words (`PIXEL_STUDIOS_COMPUTER=windows`); ffmpeg reads the new filter paths.

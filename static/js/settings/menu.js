@@ -220,7 +220,7 @@ defineShortcut({ id: "apworkflows", area: "Everywhere", label: "Turn Auto-pilot'
 const SHORTCUTS = [
   ["Voice studio", [["R", "Start or stop recording"], ["⌘Z / ⇧⌘Z", "Undo / redo in the recording"]]],
   ["Writing desk", [["⌘F", "Find in the text"], ["⌘S", "Save the text"]]],
-  ["Film editor and drawing", [["⌘Z / ⇧⌘Z", "Undo / redo"], ["⌘Y", "Redo"]]],
+  ["Drawing", [["⌘Z / ⇧⌘Z", "Undo / redo"], ["⌘Y", "Redo"]]],
   ["Auto-pilot workflow diagram", [["⌘C / ⌘V", "Copy / paste the picked nodes (also into another workflow)"], ["⌘D", "Duplicate the picked nodes"], ["Delete", "Delete the picked nodes or link"], ["⌘A", "Pick every node"], ["Esc", "Pick nothing"]]],
 ];
 defineShortcut({ id: "shortcuts", area: "Everywhere", label: "Open the shortcuts list", keys: ["?"], run: () => siteSettings({ group: "shortcuts" }) });
