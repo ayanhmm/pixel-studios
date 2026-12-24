@@ -12,7 +12,7 @@ const SS_GROUPS = [
   ["help", "❔", "Help and labels"],
   ["menus", "☰", "Page menus"],
   ["flags", "🚩", "Feature flags"],   // (2026-12-21) add-ons and the features inside them, on or off (settings/feature-flags.js)   // (2026-12-21) which options Filters, Sort and Contents show (settings/menu-settings.js)
-  ["autopilot", "🤖", "Auto-pilot", () => agentsOn(), "Auto-pilot"],   // [id, icon, name, installed?, add-on name]: without the add-on the category says to contact the administrator
+  ["autopilot", "🤖", "Auto-pilot", () => agentsOn(), "Auto-pilot"],   // [id, icon, name, installed?, add-on name, what it says when not there (optional)]: without the add-on the category says to contact the administrator
   ["semantic", "🧭", "Semantic index", () => installed("semantic-search"), "Semantic search"],
   ["storage", "🗂", "Storage"],
   ["shortcuts", "⌨", "Shortcuts"],
@@ -74,7 +74,7 @@ function siteSettings(opts = {}) {
     }
     if (SS.group === "shortcuts") return shortcutsPane();
     const grp = SS_GROUPS.find(([g]) => g === SS.group);
-    if (grp?.[3] && !grp[3]()) return missingAddOnHtml(grp[4]);
+    if (grp?.[3] && !grp[3]()) return grp[5] ? grp[5]() : missingAddOnHtml(grp[4]);   // (2026-12-24) a built-in feature turned off says so in its own words (dev/dev-tools.js)
     return groupHtml(SS.group);
   };
   const groups = () => SS_GROUPS.filter(([g, , , has]) => g === "shortcuts" || (has && !has()) || SITE_SETTINGS.some((s) => s.group === g && shown(s)));
@@ -90,7 +90,7 @@ function siteSettings(opts = {}) {
     wire(r);
   };
   // ---- shortcuts: one collapsible per area; each shortcut shows its keys (✕ takes one away), ＋ adds another, ↺ puts the defaults back
-  const keyRowHtml = (d) => `<div class="ss-key-row" data-ss-key="${esc(d.id)}"><span class="ss-key-label">${esc(d.label)}${d.available && !d.available() ? ` <span class="muted" style="font-size:12px">(needs the ${esc(d.addon || "add-on")} add-on. ${esc(typeof ADDON_ASK === "string" ? ADDON_ASK : "Contact the app administrator to get it.")})</span>` : ""}</span>
+  const keyRowHtml = (d) => `<div class="ss-key-row" data-ss-key="${esc(d.id)}"><span class="ss-key-label">${esc(d.label)}${d.available && !d.available() ? ` <span class="muted" style="font-size:12px">(${esc(d.unavailableText || `needs the ${d.addon || "add-on"} add-on. ${typeof ADDON_ASK === "string" ? ADDON_ASK : "Contact the app administrator to get it."}`)})</span>` : ""}</span>
     <span class="ss-key-chips">${keysOf(d).map((c) => `<kbd class="ss-chip">${esc(comboShow(c))}<button type="button" class="ss-chip-x" data-ss-keydel="${esc(d.id)}" data-combo="${esc(c)}" aria-label="Remove ${esc(comboShow(c))}" data-tip="Remove this key">✕</button></kbd>`).join("") || `<span class="muted">no key</span>`}
     <button type="button" class="ghost small ss-key-add" data-ss-keyadd="${esc(d.id)}" data-tip="Press the keys you want for this">＋ Add key</button>
     ${prefs.keymap?.[d.id] ? `<button type="button" class="ghost small" data-ss-keyreset="${esc(d.id)}" data-tip="Back to the original keys">↺</button>` : ""}</span></div>`;

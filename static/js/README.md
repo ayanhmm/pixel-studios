@@ -23,3 +23,4 @@ A statement that runs while loading may only use what an earlier file (or its ow
 - `templates-ui/`: 5 files
 - `template-editor/`: 4 files
 - `settings/`: 1 files
+- `dev/`: 4 files (Developer tools, 2026-12-24)

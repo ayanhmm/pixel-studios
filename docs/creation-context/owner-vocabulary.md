@@ -19,7 +19,7 @@ Personal preference app making skill, Personal pref Before models created, code 
 - **Videos**: All videos and Compiling. **All generations**: the list of every video (now Videos).
 - **resources** (was): the group that became Concepts, Catalog and Branding. **script inbox** (was): AI Scripts. **websites catalog** (was): Connections → the sites.
 - **top level menu**: the bar along the top. **section tab row**: the tabs under it. **back option**: the ← in the top bar.
-- **settings menu / ⚙ ▾**: Site Settings. Its groups: Appearance, Saving and time, Help and labels, **Page menus**, **Feature flags**, Auto-pilot, **Semantic index**, Storage, Shortcuts. **Restore defaults**: reset in Page menus (was "As at first").
+- **settings menu / ⚙ ▾**: Site Settings. Its groups: Appearance, Saving and time, Help and labels, **Page menus**, **Feature flags**, Auto-pilot, **Semantic index**, **Developer tools** (2026-12-24), Storage, Shortcuts. **Restore defaults**: reset in Page menus (was "As at first").
 - **Save button**: the cloud in the rail (a cross when something is unsaved). **how to use / how to section**: the Guides in the docs.
 
 ## The row above a list

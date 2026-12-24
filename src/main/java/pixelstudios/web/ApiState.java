@@ -205,6 +205,7 @@ public final class ApiState {
                 Keys.CUSTOM_SIZES, Util.list(s.get(Keys.CUSTOM_SIZES)), Keys.UNSAVED, (long) StoreChanges.unsaved(), Keys.SAVED_AT, StoreChanges.savedAt(),
                 Keys.INBOX, VideoFiles.get().downloads(null).toString(), Keys.USER_DATA, Config.ud().toString(), Keys.APP_DIR, Config.app().toString(), Keys.PAGE_VERSION, pageVersion());
         c.putAll(AddOnData.config());   // what add-ons add (the script inbox's count)
+        c.put("features", FeatureFlagRoutes.featuresNow());   // (2026-12-24) built-in features on in this run (Developer tools)
         return c;
     }
 

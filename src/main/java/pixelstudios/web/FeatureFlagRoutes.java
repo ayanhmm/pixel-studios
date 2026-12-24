@@ -21,6 +21,9 @@ import java.util.Set;
  * "addons"); add-ons the file names that aren't installed are listed as off for good. POST /api/feature-flags {id, on} saves the
  * person's switch for one add-on (user-data/settings/feature-flags.json); it applies at the next start, when the add-on is
  * collected or left out with the other folders, so off is exactly as if its folder weren't there.
+ * <p>
+ * (2026-12-24) Built-in features ({@link FeatureFlags#BUILT_IN}, today Developer tools) are listed too, under "features": off for
+ * good unless the file's "features" section says true; when it does, the same POST switches them for the person, at the next start.
  */
 public final class FeatureFlagRoutes {
     private FeatureFlagRoutes() {}
@@ -32,17 +35,32 @@ public final class FeatureFlagRoutes {
         String id = Util.str(q.body(), "id");
         if (!q.body().containsKey("on") || !(q.body().get("on") instanceof Boolean)) return Response.err(400, "Say on: true or false.");
         boolean on = (Boolean) q.body().get("on");
+        if (FeatureFlags.BUILT_IN.containsKey(id)) {   // (2026-12-24) a built-in feature: the administrator's word first, then the person's
+            if (on && AddOnFolders.flags().featureLocked(id)) return Response.err(400, FeatureFlags.BUILT_IN.get(id) + " is turned off for this studio in feature-flags.json, so it can't be turned on here. Ask the administrator.");
+            saveUserSwitch(id, on);
+            return Response.ok(state());
+        }
         AddOnFolders.Entry e = AddOnFolders.every(AddOnFolders.dir()).stream().filter(x -> x.id().equals(id)).findFirst().orElse(null);
         if (e == null) return Response.err(404, "There is no add-on " + id + " here, so it stays off.");
         FeatureFlags start = AddOnFolders.flags();
         if (on && start.locked(e.chain())) return Response.err(400, e.name() + " is turned off for this studio in feature-flags.json, so it can't be turned on here. Ask the administrator.");
         if (on && !AddOnFolders.switches().on(e.chain())) return Response.err(400, e.name() + " is turned off for this studio in server.json (\"addons\"), so it can't be turned on here. Ask the administrator.");
-        synchronized (FeatureFlagRoutes.class) {
-            Set<String> off = new LinkedHashSet<>(FeatureFlags.readUser(Config.ud()));
-            if (on) off.remove(id); else off.add(id);
-            FeatureFlags.saveUser(Config.ud(), off);
-        }
+        saveUserSwitch(id, on);
         return Response.ok(state());
+    }
+
+    private static synchronized void saveUserSwitch(String id, boolean on) throws IOException {
+        Set<String> off = new LinkedHashSet<>(FeatureFlags.readUser(Config.ud()));
+        if (on) off.remove(id); else off.add(id);
+        FeatureFlags.saveUser(Config.ud(), off);
+    }
+
+    /** (2026-12-24) The built-in features this run started with: id → on (the page reads it as S.config.features). */
+    static Map<String, Object> featuresNow() {
+        FeatureFlags start = AddOnFolders.flags();
+        Map<String, Object> out = new java.util.LinkedHashMap<>();
+        for (String id : new java.util.TreeSet<>(FeatureFlags.BUILT_IN.keySet())) out.put(id, start.featureOn(id));
+        return out;
     }
 
     private static volatile List<String> offByYou;
@@ -62,7 +80,7 @@ public final class FeatureFlagRoutes {
 
     /** Every add-on with its state now and at the next start. */
     static Map<String, Object> state() {
-        FeatureFlags start = AddOnFolders.flags(), next = new FeatureFlags(start.listedAll(), FeatureFlags.readUser(Config.ud()));
+        FeatureFlags start = AddOnFolders.flags(), next = new FeatureFlags(start.listedAll(), FeatureFlags.readUser(Config.ud()), start.featuresAll());
         List<Map<String, Object>> rows = new ArrayList<>();
         Set<String> present = new LinkedHashSet<>();
         boolean restart = false;
@@ -79,6 +97,13 @@ public final class FeatureFlagRoutes {
             if (!present.contains(l.getKey()))
                 rows.add(Util.obj("id", l.getKey(), "name", l.getKey(), "parent", "", "depth", 0, "present", false, "locked", true,
                         "install_off", false, "user_off", false, "on_now", false, "on_next", false));
-        return Util.obj("addons", rows, "restart", restart);
+        List<Map<String, Object>> features = new ArrayList<>();
+        for (String id : new java.util.TreeSet<>(FeatureFlags.BUILT_IN.keySet())) {
+            boolean onNow = start.featureOn(id), onNext = next.featureOn(id);
+            restart |= onNow != onNext;
+            features.add(Util.obj("id", id, "name", FeatureFlags.BUILT_IN.get(id), "locked", start.featureLocked(id),
+                    "user_off", next.userOff().contains(id), "on_now", onNow, "on_next", onNext));
+        }
+        return Util.obj("addons", rows, "features", features, "restart", restart);
     }
 }

@@ -46,7 +46,10 @@ function errorBox(msg, full = msg) {
   clearTimeout(errorBox.t);
   errorBox.t = setTimeout(() => $(".eb-x", box)?.click(), 5000);
 }
+// (2026-12-24) Developer tools → Show errors on screen sets this while it is on, to list each message too; null otherwise
+let showErrorWatch = null;
 function showError(msg, detail = {}) {
+  try { showErrorWatch?.(msg, detail); } catch { /* the list must never stop the error being shown */ }
   errorBox(msg, errorText(msg, detail));
   const same = errorsList.find((e) => e.msg === msg);
   if (same) { same.n++; same.at = Date.now(); same.detail = detail; }

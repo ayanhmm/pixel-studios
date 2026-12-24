@@ -20,14 +20,46 @@ import static testsupport.helpers.Check.check;
  * Part of the addons group (2026-12-21, owner): Site Settings → Feature flags. An add-on marked false in
  * configs/features/feature-flags.json, or switched off by the person (user-data/settings/feature-flags.json), is as if its
  * folder were missing at the next start, at every level; a false one can't be switched on; one the file names that isn't
- * installed is listed as off for good; an add-on the file doesn't name stays on.
+ * installed is listed as off for good; an add-on the file doesn't name stays on. (2026-12-24) Built-in features (Developer tools)
+ * are off unless the file's "features" section says true, a file from before that section keeps them off, and the person can
+ * switch one off for themselves when the file allows it.
  */
 final class FeatureFlagChecks {
     private FeatureFlagChecks() {}
 
     static void flags(TestContext ctx) {
         levels(ctx.tmp().resolve("flag-addons"));
+        builtIn();
         wholeStudio(ctx);
+        builtInStudio(ctx);
+    }
+
+    private static void builtIn() {
+        FeatureFlags none = new FeatureFlags(Map.of(), Set.of()), yes = new FeatureFlags(Map.of(), Set.of(), Map.of("developer-tools", true));
+        check(none.featureLocked("developer-tools") && !none.featureOn("developer-tools"), "a built-in feature the file doesn't name is off for good");
+        check(new FeatureFlags(Map.of(), Set.of(), Map.of("developer-tools", false)).featureLocked("developer-tools"), "marked false: off for good");
+        check(yes.featureOn("developer-tools") && !yes.withUser("developer-tools", false).featureOn("developer-tools"), "marked true: on, and the person can switch it off");
+        check(yes.withUser("alpha", false).featureOn("developer-tools"), "an add-on's switch leaves the built-in features as they were");
+    }
+
+    /** A studio whose file turns Developer tools on and whose person switched it off: off now, the page is told, and switching it
+     *  on is saved for the next start. */
+    private static void builtInStudio(TestContext ctx) {
+        int port = SideStudio.quietPort();
+        Path data = ctx.tmp().resolve("flag-data-builtin");
+        Text.write(data.resolve("configs").resolve("features").resolve("feature-flags.json"), "{\"addons\": {}, \"features\": {\"developer-tools\": true}}");
+        Text.write(data.resolve("settings").resolve("feature-flags.json"), "{\"off\": [\"developer-tools\"]}");
+        try (SideStudio s = SideStudio.start(TestEnvironment.classes(), SideStudio.env(ctx, data, port, TestEnvironment.ROOT.resolve("user-additional-features")),
+                ctx.tmp().resolve("flag-server-builtin.log"), port, "studio with Developer tools allowed")) {
+            JsonValue told = s.state().get("config").get("features");
+            check(told.get("developer-tools").isFalse(), "switched off by the person: the page is told it's off", told);
+            JsonValue dev = s.call("GET", "/api/feature-flags", null).json().get("features").findOrNull(a -> a.str("id").equals("developer-tools"));
+            check(dev != null && !dev.truthy("locked") && dev.truthy("user_off") && !dev.truthy("on_now"), "the row: allowed, switched off by you", dev);
+            JsonValue after = s.call("POST", "/api/feature-flags", Map.of("id", "developer-tools", "on", true)).json();
+            JsonValue dev2 = after.get("features").findOrNull(a -> a.str("id").equals("developer-tools"));
+            check(dev2.truthy("on_next") && !dev2.truthy("on_now") && after.truthy("restart"), "switched on: on at the next start", after);
+            check(!Text.read(data.resolve("settings").resolve("feature-flags.json")).contains("developer-tools"), "the switch is saved");
+        }
     }
 
     private static void levels(Path dir) {
@@ -73,6 +105,10 @@ final class FeatureFlagChecks {
             JsonValue desk2 = after.get("addons").findOrNull(a -> a.str("id").equals("drawing-desk"));
             check(desk2.truthy("on_next") && !desk2.truthy("on_now") && after.truthy("restart"), "switched on: on at the next start", after);
             check(!Text.read(data.resolve("settings").resolve("feature-flags.json")).contains("drawing-desk"), "the switch is saved");
+            // (2026-12-24) this file is from before "features" existed: Developer tools stays off for good, and the page is told
+            JsonValue dev = after.get("features").findOrNull(a -> a.str("id").equals("developer-tools"));
+            check(dev != null && dev.truthy("locked") && !dev.truthy("on_now"), "a file without \"features\": Developer tools off for good", after.get("features"));
+            check(s.call("POST", "/api/feature-flags", Map.of("id", "developer-tools", "on", true)).status() == 400, "Developer tools can't be switched on when the file doesn't allow it");
         }
     }
 

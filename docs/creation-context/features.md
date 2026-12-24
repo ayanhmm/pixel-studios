@@ -208,3 +208,9 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 | Feature | Where | Why / how |
 |---|---|---|
 | **Auto-pilot MCP server** (2026-12-24, opt-in) | Auto-pilot add-on: `user-accessible-functionalities/mcp server/` (`server/web/McpHttp`, `server/service/McpProtocol`, `McpToolbox`, `McpSessions`, `McpSessionContext`, `server/dao/McpData`, `server/bridge/McpStdioBridge`, `stdio-bridge.sh`, `page/mcp-panel.js`); `page/side-panel.js` + `page/chat.js` (the MCP server sub-section) | Lets Claude Code, Claude Desktop or any MCP client on this computer use Auto-pilot's read and edit tools, within Permissions; tests in group `autopilot_mcp`. |
+
+## Added 2026-12-24 (Developer tools)
+
+| Feature | Where | Why / how |
+|---|---|---|
+| **Developer tools** (2026-12-24, opt-in twice) | Core: `config/FeatureFlags.java` (`BUILT_IN`, `"features"`), `web/FeatureFlagRoutes.java`, `web/ApiState.java` (`config.features`); pages: `js/dev/` (`element-names.js`, `page-state.js`, `errors-on-screen.js`, `dev-tools.js`), hooks `callWatch` in `core/dom.js` and `showErrorWatch` in `ui/alerts.js`, `styles/shell/dev-tools.css`, a row in `settings/feature-flags.js` | The owner's ask: Alt+Shift+click names what you click (Copy name, Copy as a prompt), Copy page state, Show errors on screen. Allowed by the administrator's flag (shipped false), then three switches of the person's own, all off. See history.md 2026-12-24. |

@@ -193,6 +193,29 @@ title explains this.
   for good: the switch shows Off and can't be moved, whatever the person picks. An add-on the file doesn't name is on.
 - An add-on that isn't installed, or that `server.json`'s `"addons"` turns off, also shows Off for good.
 
+**Built into the studio** (2026-12-24): under the add-ons, Feature flags also lists parts of the studio itself that the
+administrator can allow, so far **Developer tools**. The file's `"features"` list names them with `true` or `false`; one it
+doesn't name is **off** (they are opt-in), so an older copy of the file keeps them off.
+
+### Developer tools (2026-12-24)
+
+How to name something on screen for a prompt to an agent:
+
+1. The administrator sets `"features": {"developer-tools": true}` in `user-data/configs/features/feature-flags.json` (a copy
+   of the whole shipped file) and restarts the studio. Until then **Site Settings → 🛠 Developer tools** says to contact the
+   administrator.
+2. In **Site Settings → 🛠 Developer tools** turn on **Alt+Shift+click names what you click** (or press ⌘⌥1). An **Inspecting**
+   badge shows in the left menu while it's on.
+3. Alt+Shift+click (⌥⇧+click on a Mac) anything, pop-ups too. A label shows its name (page > section > element, like *Home > Card "Mythology" >
+   "Open" button (2 of 3)*), its CSS selector and the address, and the name is already copied. **Copy as a prompt** copies one
+   sentence with all three and room for what to change. While this is on, Alt+Shift+click does nothing else; plain Shift+click works as usual.
+
+The other two switches: **Copy page state** (⌘⌥2) adds a button that copies the page's state for a bug report (address,
+tabs, pop-up, selection, Filters, Sort, Contents, the last 10 requests with their status but no contents, the last errors).
+**Show errors on screen** (⌘⌥3) puts a small bubble in the bottom right corner that counts errors; press it for the list,
+with Copy and Clear. Every switch starts off, and one that is off watches nothing. A developer can give an element its own
+name with a `data-name="…"` attribute, which wins over the guessed one.
+
 Auto-pilot follows along: tools that work through a switched-off or missing add-on aren't offered, and its Permissions tab
 names the add-on a group needs (see `agent autopilot/README.md`).
 

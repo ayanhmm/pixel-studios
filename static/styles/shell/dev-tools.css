@@ -1,0 +1,18 @@
+/* Developer tools (2026-12-24, owner; static/js/dev/): the name label at a Alt+Shift+click, the "Inspecting" badge in the left menu,
+   and the page errors bubble and its list. All three are on the browser's top layer (popovers), so they show over pop-ups too. */
+.dev-pop { position: fixed; inset: auto; margin: 0; max-width: min(460px, calc(100vw - 16px)); padding: 10px 12px; background: var(--panel); color: var(--text);
+  border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, .28); font-size: 13px; overflow: visible; }
+.dev-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.dev-name { font-weight: 600; line-height: 1.35; margin: 2px 0 6px; overflow-wrap: anywhere; user-select: all; }
+.dev-meta { font-size: 12px; margin: 2px 0; overflow-wrap: anywhere; }
+.dev-meta code { font-size: 11.5px; }
+.dev-pop-btns { gap: 6px; flex-wrap: wrap; margin: 8px 0 4px; }
+.rail-btn.dev-inspecting { color: var(--accent); font-weight: 600; }
+.dev-err-bubble { position: fixed; inset: auto 14px 14px auto; margin: 0; padding: 6px 11px; border-radius: 999px; font-size: 13px; background: var(--panel2);
+  color: var(--muted); border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0, 0, 0, .22); cursor: pointer; overflow: visible; }
+.dev-err-bubble.has { background: var(--bad-bg); color: var(--bad); border-color: var(--bad-line); font-weight: 600; }
+.dev-err-pop { inset: auto 14px 56px auto; width: min(460px, calc(100vw - 28px)); max-height: min(60vh, 520px); overflow: auto; }
+.dev-err-items { list-style: none; margin: 0; padding: 0; }
+.dev-err { border-top: 1px solid var(--line); padding: 7px 0; }
+.dev-err-msg { margin: 2px 0; overflow-wrap: anywhere; }
+.dev-err-stack { font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 4px 0; padding: 6px; background: var(--panel2); border-radius: 6px; max-height: 90px; overflow: auto; }
