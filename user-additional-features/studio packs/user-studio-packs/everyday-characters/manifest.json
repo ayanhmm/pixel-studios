@@ -1,0 +1,525 @@
+{
+  "name": "Everyday characters: family, teachers and the village",
+  "theme": "People and places › Everyday characters",
+  "description": "Kids, grandparents, teachers, a milkman, a wrestler and a messenger, drawn with elbows and knees that bend and talk; beards for ageing a face, and a guide on casting a story.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "people",
+    "characters",
+    "starter"
+  ],
+  "made": "2026-12-24T15:48:12+05:30",
+  "items": [
+    {
+      "kind": "guides",
+      "ref": "gd-ef988c",
+      "title": "Casting a story: characters and places that match",
+      "group": "Places & scenes",
+      "data": {
+        "title": "Casting a story: characters and places that match",
+        "text": "Use with \"From line to shot\" and \"Jointed characters\". The script is done; this is how the cast and the places get their pictures so the video looks like one piece.\n\n## Why this guide exists\nTwo Auto-pilot videos went wrong the same way. In the Karna video the Catalog's best match for Indra was a Japanese woodblock print of a seated Buddha, and one flat \"Golden shrine\" backdrop carried every scene. In the Eklavya video the Catalog had pictures named Eklavya and Dronacharya, but they were anime paintings with their own scenery: small rectangles floating over a blurred forest photo, next to a flat Dadi on the last two scenes. A name in the title proved nothing.\n\n## Cast first, then places\n1. List every person, thing and place the script names, one line each. Mark each: character (talks or acts), thing (held or shown), place.\n2. Characters are always rigged SVG cut-outs in the studio's flat style (jointed: arms bend at the elbow, legs at the knee). They are never a photo, a still, or art with its own background.\n3. For each character search the Catalog by meaning, but treat the answer as a candidate. Open it (look_at_picture) and ask: is it a cut-out in the same style as the others, and is it the right person? Names and aliases both count. If the search says none is a close match, or the best score is barely above the unrelated ones, it is not found.\n4. Not found, or the wrong kind: draw it. Start from a body that exists (Arjun for any bowman, Bheem for a strong fighter, Bhishma for an old elder): change the clothes' colour and design, the build, the face and what they hold; keep the parts and joints so every movement still works. Use drawing_shapes to see what the desk has, then compose_from_shapes. Save each new figure for next time.\n5. The same cast in every scene, one design each. A new face halfway through reads as a different story.\n6. Every character SVG needs ps-head, ps-eyes, ps-mouth-closed, ps-mouth-open, ps-arm-l, ps-arm-r, ps-leg-l, ps-leg-r (plus forearms and shins for jointed). A drawing with plain ids (head, mouth) cannot talk or move; the Eklavya run's Dronacharya was one, and showed as a black blob. Check with read_drawing before it goes in a scene.\n7. Talking: when a voice narrates a scene, the main character on screen gets talks: true so the mouth moves with the voice; the others react. Body moves alone are not talking.\n8. Drawing budget: if look_at_picture rejects a drawing twice, stop. Use a simpler design (one body from the Characters pack, recoloured) or a rigged Catalog character. Never ship a drawing the check rejected.\n\n## Places\n1. Every scene gets its own place when the story changes place (a river at noon, a court, a forest, a hut). One backdrop for every scene reads as an empty video.\n2. A place is a drawn scene or a photo that is darkened and softened (the Readable background morph) so characters and text stand out. A photo is never a character and never an inset rectangle.\n3. A drawn place beats a stock photo that only matches by word: \"palace court\" found a Scottish castle courtyard, \"Brahmin\" found nothing at all.\n- Blur and darkening: follow the card \"Backgrounds: choose the picture, then keep blur and darkening light\". Short version: photo Soften 0-4 (never above 6; 3 is about 10 px), Darken -20 to -40; the \"Blurred behind\" background (Dramatic moment, Two characters) is about 6 times stronger than its px label, so set its Blur to 2; never stack it with the Soften morph; a small landscape photo (under 1080 px short side) is soft already, so draw the place instead.\n\n## Before the build\n- Open one picture per distinct card, not every scene, and check style and subject.\n- No scene may have a place carrying it alone; the character or prop must be big enough to read on a phone.\n- Check the last scene: it shows a character or a picture (never a blank card), the same style as the rest, and the ending line is spoken. On-screen text uses the narration's language and script.\n- One video per story: fix with update_video, do not create a second.\n- After the build, review_video checks frames against the script. If it says a picture is the wrong subject or a different style, redraw that card; don't just rebuild.\n\n## If you must use a Catalog picture that isn't a cut-out\nOnly as a place, darkened and softened. Say so in your report so the owner can replace it.",
+        "group": "Places & scenes",
+        "when": "choosing or making the pictures for a story's characters, things and places, or when a Catalog search returns a picture whose subject, format or style you are not sure of"
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-654b70",
+      "title": "One narrator, silent figures",
+      "group": "Character design",
+      "data": {
+        "header": "Character design",
+        "title": "One narrator, silent figures",
+        "text": "Each project has one narrator (e.g. Dadaji) who is the only character with a talking block (talking, wave-hello, walk-in). Everyone the story is about uses Breathing, Slide in, Pop in or Still, or stands second, so no historical figure seems to say words they never said. Keep the same narrator, outfit and voice across the whole project."
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-01c470",
+      "title": "bindi didi",
+      "group": "character",
+      "tags": [
+        "character",
+        "rigged"
+      ],
+      "data": {
+        "name": "bindi didi",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>bindi didi</title><g transform=\"\"><path d=\"M50 96 Q46 30 100 34 Q154 30 150 96 L156 210 Q100 232 44 210 Z\" fill=\"#1d1410\"/></g><g id=\"ps-leg-l\" data-pivot=\"91.0 254.0\"><g transform=\"\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#e3ad78\"/><rect x=\"77\" y=\"246\" width=\"24\" height=\"52\" rx=\"8\" fill=\"#c8a46a\"/><path d=\"M75 380 Q75 366 89 366 Q105 366 107 380 Z\" fill=\"#2e2a2a\"/></g></g><g id=\"ps-leg-r\" data-pivot=\"113.0 254.0\"><g transform=\"\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#e3ad78\"/><rect x=\"99\" y=\"246\" width=\"24\" height=\"52\" rx=\"8\" fill=\"#c8a46a\"/><path d=\"M97 380 Q97 366 111 366 Q127 366 129 380 Z\" fill=\"#2e2a2a\"/></g></g><g transform=\"\"><path d=\"M66 152 Q100 140 134 152 L156 300 Q100 314 44 300Z\" fill=\"#e05a8a\"/><path d=\"M66 200 H134\" stroke=\"#fff\" stroke-width=\"4\" opacity=\".6\"/></g><g id=\"ps-arm-l\" data-pivot=\"54.5 162.0\"><g transform=\"\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"45\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#3f7fd9\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g></g><g id=\"ps-arm-r\" data-pivot=\"145.5 162.0\"><g transform=\"\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"136\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#3f7fd9\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g></g><g id=\"ps-head\" data-pivot=\"100.0 154.0\"><g transform=\"\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#c99567\"/><circle cx=\"61\" cy=\"97\" r=\"9\" fill=\"#c99567\"/><circle cx=\"139\" cy=\"97\" r=\"9\" fill=\"#c99567\"/><ellipse cx=\"100\" cy=\"90\" rx=\"40\" ry=\"50\" fill=\"#e3ad78\"/></g><g transform=\"\"><path d=\"M54 92 L58 56 L70 66 L74 40 L88 56 L98 32 L108 56 L122 40 L126 66 L140 56 L146 92 Q140 62 100 60 Q60 62 54 92Z\" fill=\"#1d1410\"/></g><g transform=\"\"><path d=\"M54 96 Q52 40 100 40 Q148 40 146 96 Q140 66 100 60 Q64 64 54 96Z\" fill=\"#1d1410\"/></g><g transform=\"\"><path d=\"M100 99 Q96 108 100 110\" stroke=\"#c99567\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/></g><g transform=\"\"><path d=\"M74 76 L92 82 M108 82 L126 76\" stroke=\"#1d1410\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/></g><g transform=\"\"><g fill=\"none\" stroke=\"#3a3a3a\" stroke-width=\"2.5\"><circle cx=\"83\" cy=\"95\" r=\"12\"/><circle cx=\"117\" cy=\"95\" r=\"12\"/><path d=\"M95 95 H105 M71 93 L58 90 M129 93 L142 90\"/></g></g><g transform=\"\"><circle cx=\"74\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".35\"/><circle cx=\"126\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".35\"/></g><g transform=\"\"><circle cx=\"100\" cy=\"74\" r=\"3\" fill=\"#d8443c\"/></g><g transform=\"\"><g fill=\"none\" stroke=\"#3a3a3a\" stroke-width=\"2.5\"><rect x=\"70\" y=\"85\" width=\"26\" height=\"19\" rx=\"4\"/><rect x=\"104\" y=\"85\" width=\"26\" height=\"19\" rx=\"4\"/><path d=\"M96 93 H104 M70 92 L58 89 M130 92 L142 89\"/></g></g><g id=\"ps-eyes\"><g transform=\"\"><ellipse cx=\"83\" cy=\"94\" rx=\"9\" ry=\"11\" fill=\"#fff\"/><ellipse cx=\"117\" cy=\"94\" rx=\"9\" ry=\"11\" fill=\"#fff\"/><ellipse cx=\"84\" cy=\"96\" rx=\"6\" ry=\"8\" fill=\"#3b6fb6\"/><ellipse cx=\"116\" cy=\"96\" rx=\"6\" ry=\"8\" fill=\"#3b6fb6\"/><circle cx=\"84\" cy=\"96\" r=\"3.5\" fill=\"#2b1d14\"/><circle cx=\"116\" cy=\"96\" r=\"3.5\" fill=\"#2b1d14\"/><circle cx=\"86\" cy=\"92\" r=\"2\" fill=\"#fff\"/><circle cx=\"118\" cy=\"92\" r=\"2\" fill=\"#fff\"/></g><g transform=\"\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g></g><g xmlns=\"http://www.w3.org/2000/svg\" id=\"ps-eyes-left\" style=\"opacity:0\"><ellipse cx=\"79.5\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#fff\"/><circle cx=\"81.5\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><ellipse cx=\"113.5\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#fff\"/><circle cx=\"115.5\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g><g xmlns=\"http://www.w3.org/2000/svg\" id=\"ps-eyes-right\" style=\"opacity:0\"><ellipse cx=\"86.5\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#fff\"/><circle cx=\"88.5\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><ellipse cx=\"120.5\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#fff\"/><circle cx=\"122.5\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g><g xmlns=\"http://www.w3.org/2000/svg\" id=\"ps-eyes-wide\" style=\"opacity:0\"><ellipse cx=\"83\" cy=\"94\" rx=\"8\" ry=\"9.5\" fill=\"#fff\" stroke=\"#fff\" stroke-width=\"1.6\"/><circle cx=\"83\" cy=\"95\" r=\"4.2\" fill=\"#fff\"/><circle cx=\"84.6\" cy=\"93\" r=\"1.4\" fill=\"#fff\"/><ellipse cx=\"117\" cy=\"94\" rx=\"8\" ry=\"9.5\" fill=\"#fff\" stroke=\"#fff\" stroke-width=\"1.6\"/><circle cx=\"117\" cy=\"95\" r=\"4.2\" fill=\"#fff\"/><circle cx=\"118.6\" cy=\"93\" r=\"1.4\" fill=\"#fff\"/></g><g xmlns=\"http://www.w3.org/2000/svg\" id=\"ps-eyes-narrow\" style=\"opacity:0\"><path d=\"M75 96 Q83 91 91 96 Q83 99 75 96Z\" fill=\"#fff\"/><path d=\"M109 96 Q117 91 125 96 Q117 99 109 96Z\" fill=\"#fff\"/></g><g xmlns=\"http://www.w3.org/2000/svg\" id=\"ps-eyes-happy\" style=\"opacity:0\"><path d=\"M76 98 Q83 88 90 98 M110 98 Q117 88 124 98\" stroke=\"#fff\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g><g xmlns=\"http://www.w3.org/2000/svg\" id=\"ps-eyes-closed\" style=\"opacity:0\"><path d=\"M76 95 Q83 101 90 95 M110 95 Q117 101 124 95\" stroke=\"#fff\" stroke-width=\"3.2\" fill=\"none\" stroke-linecap=\"round\"/></g><g xmlns=\"http://www.w3.org/2000/svg\" id=\"ps-brows-rest\"><path d=\"M74 80 Q83 75 92 80 M108 80 Q117 75 126 80\" stroke=\"#fff\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g><g xmlns=\"http://www.w3.org/2000/svg\" id=\"ps-brows-raised\" style=\"opacity:0\"><path d=\"M74 73 Q83 66 92 72 M108 72 Q117 66 126 73\" stroke=\"#fff\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g><g xmlns=\"http://www.w3.org/2000/svg\" id=\"ps-brows-angry\" style=\"opacity:0\"><path d=\"M74 76 L92 83 M108 83 L126 76\" stroke=\"#fff\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g><g xmlns=\"http://www.w3.org/2000/svg\" id=\"ps-brows-worried\" style=\"opacity:0\"><path d=\"M74 81 L92 74 M108 74 L126 81\" stroke=\"#fff\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g><g id=\"ps-mouth-closed\"><g transform=\"\"><path d=\"M89 119 Q100 128 111 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g></g><g id=\"ps-mouth-open\" style=\"opacity:0\"><g transform=\"\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g><g transform=\"\"><ellipse cx=\"100\" cy=\"121\" rx=\"5\" ry=\"6\" fill=\"#5e1a1a\"/></g><g transform=\"\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g></g><g xmlns=\"http://www.w3.org/2000/svg\" id=\"ps-mouth-smile\" style=\"opacity:0\"><path d=\"M84 116 Q100 133 116 116\" stroke=\"#fff\" stroke-width=\"3.2\" fill=\"none\" stroke-linecap=\"round\"/></g><g xmlns=\"http://www.w3.org/2000/svg\" id=\"ps-mouth-grin\" style=\"opacity:0\"><path d=\"M86 116 Q100 132 114 116 Z\" fill=\"#fff\" stroke=\"#fff\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M88 119.5 Q100 122 112 119.5\" stroke=\"#fff\" stroke-width=\"1.2\" fill=\"none\"/></g><g xmlns=\"http://www.w3.org/2000/svg\" id=\"ps-mouth-laugh\" style=\"opacity:0\"><path d=\"M84 114 Q100 142 116 114 Z\" fill=\"#5e1a1a\" stroke=\"#fff\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M87 115.5 H113\" stroke=\"#fff\" stroke-width=\"3.5\"/><ellipse cx=\"100\" cy=\"131\" rx=\"7\" ry=\"4\" fill=\"#e46a6a\"/></g><g xmlns=\"http://www.w3.org/2000/svg\" id=\"ps-mouth-angry\" style=\"opacity:0\"><rect x=\"87\" y=\"115\" width=\"26\" height=\"10\" rx=\"3\" fill=\"#fff\" stroke=\"#fff\" stroke-width=\"2\"/><path d=\"M93.5 115 V125 M100 115 V125 M106.5 115 V125 M87 120 H113\" stroke=\"#fff\" stroke-width=\"1.2\"/></g><g xmlns=\"http://www.w3.org/2000/svg\" id=\"ps-mouth-shout\" style=\"opacity:0\"><path d=\"M84 113 Q100 108 116 113 Q113 141 100 142 Q87 141 84 113Z\" fill=\"#5e1a1a\" stroke=\"#fff\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M86 114 Q100 110 114 114\" stroke=\"#fff\" stroke-width=\"3\" fill=\"none\"/><ellipse cx=\"100\" cy=\"134\" rx=\"8\" ry=\"4.5\" fill=\"#e46a6a\"/></g><g xmlns=\"http://www.w3.org/2000/svg\" id=\"ps-mouth-surprised\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"122\" rx=\"6.5\" ry=\"8.5\" fill=\"#5e1a1a\" stroke=\"#fff\" stroke-width=\"1.5\"/></g><g xmlns=\"http://www.w3.org/2000/svg\" id=\"ps-mouth-frown\" style=\"opacity:0\"><path d=\"M89 125 Q100 116 111 125\" stroke=\"#fff\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g></g></svg>",
+        "description": "Flat cartoon young woman: glasses, bindi, pink dress with blue sleeves.",
+        "tags": [
+          "character",
+          "rigged"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-18e9f9",
+      "title": "Village Girl (kid, elbows and knees)",
+      "group": "character",
+      "tags": [
+        "character",
+        "person",
+        "jointed",
+        "kid",
+        "village",
+        "rigged"
+      ],
+      "data": {
+        "name": "Village Girl (kid, elbows and knees)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>Village Girl (kid, elbows and knees)</title>\n  \n\n  \n  <g id=\"braids-back\">\n    <path d=\"M 56 140 Q 36 200 34 264\" fill=\"none\" stroke=\"#2b1d14\" stroke-width=\"20\" stroke-linecap=\"round\" />\n    <path d=\"M 56 140 Q 36 200 34 264\" fill=\"none\" stroke=\"#140e0a\" stroke-width=\"6\" stroke-linecap=\"round\" />\n    <path d=\"M 144 140 Q 164 200 166 264\" fill=\"none\" stroke=\"#2b1d14\" stroke-width=\"20\" stroke-linecap=\"round\" />\n    <path d=\"M 144 140 Q 164 200 166 264\" fill=\"none\" stroke=\"#140e0a\" stroke-width=\"6\" stroke-linecap=\"round\" />\n  </g>\n\n  \n  <g id=\"ps-leg-l\" data-pivot=\"89 252\">\n    <rect x=\"78\" y=\"246\" width=\"24\" height=\"66\" rx=\"12\" fill=\"#4a90e2\" stroke=\"#2c2238\" stroke-width=\"2.4\" />\n    <g id=\"ps-shin-l\" data-pivot=\"89 312\">\n      <rect x=\"78\" y=\"306\" width=\"24\" height=\"44\" rx=\"12\" fill=\"#4a90e2\" stroke=\"#2c2238\" stroke-width=\"2.4\" />\n      <ellipse cx=\"88\" cy=\"352\" rx=\"14\" ry=\"7\" fill=\"#c68642\" stroke=\"#2c2238\" stroke-width=\"2.4\" />\n    </g>\n  </g>\n  <g id=\"ps-leg-r\" data-pivot=\"111 252\">\n    <rect x=\"98\" y=\"246\" width=\"24\" height=\"66\" rx=\"12\" fill=\"#4a90e2\" stroke=\"#2c2238\" stroke-width=\"2.4\" />\n    <g id=\"ps-shin-r\" data-pivot=\"111 312\">\n      <rect x=\"98\" y=\"306\" width=\"24\" height=\"44\" rx=\"12\" fill=\"#4a90e2\" stroke=\"#2c2238\" stroke-width=\"2.4\" />\n      <ellipse cx=\"112\" cy=\"352\" rx=\"14\" ry=\"7\" fill=\"#c68642\" stroke=\"#2c2238\" stroke-width=\"2.4\" />\n    </g>\n  </g>\n\n  \n  <g id=\"kurta\">\n    <path d=\"M 56 152 Q 50 176 54 206 Q 56 236 62 252 L 138 252 Q 144 236 146 206 Q 150 172 144 152 Q 138 128 100 132 Q 68 128 56 152 Z\" fill=\"#f2b632\" stroke=\"#2c2238\" stroke-width=\"2.6\" stroke-linejoin=\"round\" />\n    <path d=\"M 100 116 Q 80 118 70 130 Q 70 146 100 146 Q 130 146 130 130 Q 120 118 100 116 Z\" fill=\"#e8b93a\" stroke=\"#2c2238\" stroke-width=\"2.4\" />\n    <path d=\"M 60 246 Q 100 250 140 246\" fill=\"none\" stroke=\"#e8b93a\" stroke-width=\"8\" stroke-linecap=\"round\" />\n  </g>\n\n  \n  <g id=\"ps-arm-l\" data-pivot=\"54.5 162\">\n    <rect x=\"44.5\" y=\"154\" width=\"20\" height=\"60\" rx=\"10\" fill=\"#c68642\" stroke=\"#2c2238\" stroke-width=\"2.4\" />\n    <g id=\"ps-forearm-l\" data-pivot=\"54.5 212\">\n      <rect x=\"45.5\" y=\"206\" width=\"18\" height=\"48\" rx=\"9\" fill=\"#c68642\" stroke=\"#2c2238\" stroke-width=\"2.4\" />\n      <circle cx=\"54.5\" cy=\"254\" r=\"10\" fill=\"#c68642\" stroke=\"#2c2238\" stroke-width=\"2.4\" />\n    </g>\n  </g>\n  <g id=\"ps-arm-r\" data-pivot=\"145.5 160\">\n    <rect x=\"135.5\" y=\"152\" width=\"20\" height=\"60\" rx=\"10\" fill=\"#c68642\" stroke=\"#2c2238\" stroke-width=\"2.4\" />\n    <g id=\"ps-forearm-r\" data-pivot=\"145.5 212\">\n      <rect x=\"136.5\" y=\"206\" width=\"18\" height=\"48\" rx=\"9\" fill=\"#c68642\" stroke=\"#2c2238\" stroke-width=\"2.4\" />\n      <circle cx=\"145.5\" cy=\"254\" r=\"10\" fill=\"#c68642\" stroke=\"#2c2238\" stroke-width=\"2.4\" />\n    </g>\n  </g>\n\n  \n  <rect x=\"92\" y=\"140\" width=\"16\" height=\"18\" rx=\"5\" fill=\"#c68642\" stroke=\"#2c2238\" stroke-width=\"2.4\" />\n\n  \n  <g id=\"ps-head\" data-pivot=\"100 146\">\n    <circle cx=\"100\" cy=\"96\" r=\"49\" fill=\"#c68642\" stroke=\"#2c2238\" stroke-width=\"2.4\" />\n    <circle cx=\"52\" cy=\"104\" r=\"8.5\" fill=\"#c68642\" stroke=\"#2c2238\" stroke-width=\"2.4\" />\n    <circle cx=\"148\" cy=\"102\" r=\"8.5\" fill=\"#c68642\" stroke=\"#2c2238\" stroke-width=\"2.4\" />\n    \n    <path d=\"M 51 106 Q 44 34 100 34 Q 156 34 149 106 Q 140 74 118 68 Q 100 72 82 68 Q 60 74 51 106 Z\" fill=\"#2b1d14\" stroke=\"#2c2238\" stroke-width=\"2.4\" />\n    <path d=\"M 76 66 Q 90 52 100 60 Q 110 52 124 66\" fill=\"none\" stroke=\"#140e0a\" stroke-width=\"3\" stroke-linecap=\"round\" />\n    \n    <g id=\"ps-brows-rest\">\n      <path d=\"M 74 84 Q 86 80 94 83\" fill=\"none\" stroke=\"#2b1d14\" stroke-width=\"3\" stroke-linecap=\"round\" />\n      <path d=\"M 106 83 Q 114 80 126 84\" fill=\"none\" stroke=\"#2b1d14\" stroke-width=\"3\" stroke-linecap=\"round\" />\n    </g>\n    <g id=\"ps-eyes\">\n      <ellipse cx=\"83\" cy=\"93\" ry=\"7.5\" fill=\"#2b1d14\" />\n      <ellipse cx=\"117\" cy=\"93\" rx=\"5.5\" ry=\"7.5\" fill=\"#2b1d14\" />\n      <circle cx=\"85\" cy=\"90\" r=\"1.9\" fill=\"#ffffff\" />\n      <circle cx=\"119\" cy=\"90\" r=\"1.9\" fill=\"#ffffff\" />\n    </g>\n    <path d=\"M 100 100 Q 96 108 100 110\" stroke=\"#2c2238\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" />\n    <g id=\"ps-mouth-closed\">\n      <path d=\"M 92 118 Q 100 126 110 116\" stroke=\"#2c2238\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" />\n    </g>\n    <g id=\"ps-mouth-open\" style=\"opacity:0\">\n      <ellipse cx=\"100\" cy=\"120\" rx=\"6\" ry=\"4.5\" fill=\"#5e1a1a\" />\n      <ellipse cx=\"100\" cy=\"123\" rx=\"3\" ry=\"1.6\" fill=\"#e46a6a\" />\n    </g>\n  </g>\n</svg>",
+        "description": "Cheerful 10-year-old village girl with two braids, yellow kurta, blue trousers, barefoot, front view, flat cartoon style. Indian skin tone, black braids with red ties. Jointed character with elbows and knees (ps-forearm-l/r, ps-shin-l/r). Drawn per guide gd-02dc6a (Jointed characters: elbows and knees).",
+        "tags": [
+          "character",
+          "person",
+          "jointed",
+          "kid",
+          "village",
+          "rigged"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-23f18c",
+      "title": "Ranveer (Rajput swordsman, elbows and knees)",
+      "group": "character",
+      "tags": [
+        "character",
+        "person",
+        "rigged",
+        "jointed",
+        "man",
+        "warrior",
+        "sword"
+      ],
+      "data": {
+        "name": "Ranveer (Rajput swordsman, elbows and knees)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>Ranveer (Rajput swordsman, elbows and knees)</title><g id=\"ps-leg-l\" data-pivot=\"89 252\"><g><rect x=\"78.5\" y=\"241.5\" width=\"21\" height=\"85.0\" rx=\"10.5\" fill=\"#efe4cc\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M93 250 L93 312\" stroke=\"#d3c4a3\" stroke-width=\"3\"/><circle cx=\"89\" cy=\"316\" r=\"10.5\" fill=\"#efe4cc\"/><g id=\"ps-shin-l\" data-pivot=\"89 316\"><g transform=\"rotate(9.0 89 316)\"><rect x=\"80.0\" y=\"307.0\" width=\"18\" height=\"68.0\" rx=\"9.0\" fill=\"#efe4cc\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M81 340 Q89 343 97 340\" stroke=\"#d3c4a3\" stroke-width=\"2\" fill=\"none\"/><path d=\"M81 348 Q89 351 97 348\" stroke=\"#d3c4a3\" stroke-width=\"2\" fill=\"none\"/><path d=\"M81 356 Q89 359 97 356\" stroke=\"#d3c4a3\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"89\" cy=\"316\" r=\"9.5\" fill=\"#efe4cc\"/><path d=\"M77 380 Q76 364 89 364 Q101 364 105 374 Q113 374 116 368 Q115 380 105 380 Z\" fill=\"#7a1f2b\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M83 370 L99 370\" stroke=\"#d4a62a\" stroke-width=\"2\"/></g></g></g></g><g id=\"ps-leg-r\" data-pivot=\"111 252\"><g><rect x=\"100.5\" y=\"241.5\" width=\"21\" height=\"85.0\" rx=\"10.5\" fill=\"#efe4cc\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M115 250 L115 312\" stroke=\"#d3c4a3\" stroke-width=\"3\"/><circle cx=\"111\" cy=\"316\" r=\"10.5\" fill=\"#efe4cc\"/><g id=\"ps-shin-r\" data-pivot=\"111 316\"><g transform=\"rotate(9.0 111 316)\"><rect x=\"102.0\" y=\"307.0\" width=\"18\" height=\"68.0\" rx=\"9.0\" fill=\"#efe4cc\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M103 340 Q111 343 119 340\" stroke=\"#d3c4a3\" stroke-width=\"2\" fill=\"none\"/><path d=\"M103 348 Q111 351 119 348\" stroke=\"#d3c4a3\" stroke-width=\"2\" fill=\"none\"/><path d=\"M103 356 Q111 359 119 356\" stroke=\"#d3c4a3\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"111\" cy=\"316\" r=\"9.5\" fill=\"#efe4cc\"/><path d=\"M99 380 Q98 364 111 364 Q123 364 127 374 Q135 374 138 368 Q137 380 127 380 Z\" fill=\"#7a1f2b\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M105 370 L121 370\" stroke=\"#d4a62a\" stroke-width=\"2\"/></g></g></g></g><path d=\"M64 168 Q64 146 88 146 L112 146 Q136 146 136 168 L142 272 Q100 280 58 272 Z\" fill=\"#f3ecdc\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M88 147 Q100 172 122 150 M100 160 Q112 190 132 196\" stroke=\"#d9cdb3\" stroke-width=\"3\" fill=\"none\"/><circle cx=\"118\" cy=\"182\" r=\"2.2\" fill=\"#d4a62a\"/><circle cx=\"124\" cy=\"192\" r=\"2.2\" fill=\"#d4a62a\"/><path d=\"M62 226 Q100 236 138 226 L139 244 Q100 254 61 244 Z\" fill=\"#a8232f\" stroke=\"#3a2530\" stroke-width=\"2\"/><path d=\"M70 244 L66 268 L76 268 Z\" fill=\"#7e1822\" stroke=\"#3a2530\" stroke-width=\"1.6\"/><path d=\"M62 262 Q100 270 140 262\" stroke=\"#d9cdb3\" stroke-width=\"3\" fill=\"none\"/><g id=\"ps-arm-l\" data-pivot=\"54.5 162\"><g><rect x=\"45.0\" y=\"152.5\" width=\"19\" height=\"67.0\" rx=\"9.5\" fill=\"#f3ecdc\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M49.5 160 L49.5 206\" stroke=\"#d9cdb3\" stroke-width=\"3\"/><circle cx=\"54.5\" cy=\"210\" r=\"9.5\" fill=\"#f3ecdc\"/><g id=\"ps-forearm-l\" data-pivot=\"54.5 210\"><g transform=\"rotate(-10.0 54.5 210)\"><rect x=\"45.5\" y=\"201.0\" width=\"18\" height=\"54.0\" rx=\"9.0\" fill=\"#f3ecdc\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><rect x=\"44.5\" y=\"241\" width=\"20\" height=\"7\" rx=\"3\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.6\"/><circle cx=\"54.5\" cy=\"255\" r=\"10.5\" fill=\"#c98c5a\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><circle cx=\"54.5\" cy=\"210\" r=\"9\" fill=\"#f3ecdc\"/></g></g></g></g><g id=\"ps-arm-r\" data-pivot=\"145.5 162\"><g><rect x=\"136.0\" y=\"152.5\" width=\"19\" height=\"67.0\" rx=\"9.5\" fill=\"#f3ecdc\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M140.5 160 L140.5 206\" stroke=\"#d9cdb3\" stroke-width=\"3\"/><circle cx=\"145.5\" cy=\"210\" r=\"9.5\" fill=\"#f3ecdc\"/><g id=\"ps-forearm-r\" data-pivot=\"145.5 210\"><g transform=\"rotate(10.0 145.5 210)\"><g transform=\"translate(145.5 255) rotate(-150) scale(1.15)\"><defs><linearGradient id=\"rv-blade\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#f4f7fa\"/><stop offset=\".55\" stop-color=\"#c9d1d9\"/><stop offset=\"1\" stop-color=\"#8e99a6\"/></linearGradient></defs><path d=\"M-5 10 L5 10 Q16 66 34 116 Q24 112 17 100 Q4 70 -5 10Z\" fill=\"url(#rv-blade)\" stroke=\"#3a2530\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M2 14 Q11 62 26 104\" stroke=\"#ffffff\" stroke-width=\"1.4\" fill=\"none\" opacity=\".8\"/><path d=\"M-15 8 Q0 2 15 8 Q16 12 12 13 Q0 9 -12 13 Q-16 12 -15 8Z\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.4\"/><rect x=\"-4\" y=\"-12\" width=\"8\" height=\"20\" rx=\"3\" fill=\"#4a2c18\" stroke=\"#3a2530\" stroke-width=\"1.2\"/><circle cx=\"0\" cy=\"-15\" r=\"6\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.4\"/></g><rect x=\"136.5\" y=\"201.0\" width=\"18\" height=\"54.0\" rx=\"9.0\" fill=\"#f3ecdc\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><rect x=\"135.5\" y=\"241\" width=\"20\" height=\"7\" rx=\"3\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.6\"/><circle cx=\"145.5\" cy=\"255\" r=\"10.5\" fill=\"#c98c5a\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><circle cx=\"145.5\" cy=\"210\" r=\"9\" fill=\"#f3ecdc\"/></g></g></g></g><g id=\"ps-head\" data-pivot=\"100 146\"><rect x=\"90\" y=\"122\" width=\"20\" height=\"30\" rx=\"7\" fill=\"#ad7346\"/><circle cx=\"55\" cy=\"98\" r=\"9\" fill=\"#ad7346\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><circle cx=\"145\" cy=\"98\" r=\"9\" fill=\"#ad7346\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M56 96 Q54 140 100 141 Q146 140 144 96 Q144 58 100 56 Q56 58 56 96Z\" fill=\"#c98c5a\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M57 92 Q58 112 64 118 L64 92Z M143 92 Q142 112 136 118 L136 92Z\" fill=\"#1c120d\"/><path d=\"M50 86 Q46 34 100 30 Q154 34 150 86 Q100 70 50 86Z\" fill=\"#e2731c\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M54 70 Q100 52 146 70 M52 58 Q100 40 148 58\" stroke=\"#c25a10\" stroke-width=\"4\" fill=\"none\"/><path d=\"M50 86 Q100 70 150 86\" stroke=\"#3a2530\" stroke-width=\"2.4\" fill=\"none\"/><circle cx=\"100\" cy=\"46\" r=\"6\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.6\"/><path d=\"M100 40 Q106 24 112 20\" stroke=\"#d4a62a\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-brows-rest\"><path d=\"M72 81 Q83 75 94 81 M106 81 Q117 75 128 81\" stroke=\"#1c120d\" stroke-width=\"4.5\" fill=\"none\" stroke-linecap=\"round\"/></g><g id=\"ps-brows-raised\" style=\"opacity:0\"><path d=\"M72 78.9 Q83 71.85 94 78.55 M106 78.55 Q117 71.85 128 78.9\" stroke=\"#1c120d\" stroke-width=\"4.5\" fill=\"none\" stroke-linecap=\"round\"/></g><g id=\"ps-brows-angry\" style=\"opacity:0\"><path d=\"M72 76 Q83 77 94 86 M106 86 Q117 77 128 76\" stroke=\"#1c120d\" stroke-width=\"4.5\" fill=\"none\" stroke-linecap=\"round\"/></g><g id=\"ps-brows-worried\" style=\"opacity:0\"><path d=\"M72 83 Q83 76 94 74 M106 74 Q117 76 128 83\" stroke=\"#1c120d\" stroke-width=\"4.5\" fill=\"none\" stroke-linecap=\"round\"/></g><g id=\"ps-eyes\"><ellipse cx=\"83\" cy=\"96\" rx=\"5\" ry=\"6\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"96\" rx=\"5\" ry=\"6\" fill=\"#2b1d14\"/><circle cx=\"84.8\" cy=\"93.6\" r=\"1.6\" fill=\"#ffffff\"/><circle cx=\"118.8\" cy=\"93.6\" r=\"1.6\" fill=\"#ffffff\"/></g><g id=\"ps-eyes-wide\" style=\"opacity:0\"><ellipse cx=\"83\" cy=\"96\" rx=\"8.5\" ry=\"9\" fill=\"#ffffff\" stroke=\"#2b1d14\" stroke-width=\"1.8\"/><ellipse cx=\"117\" cy=\"96\" rx=\"8.5\" ry=\"9\" fill=\"#ffffff\" stroke=\"#2b1d14\" stroke-width=\"1.8\"/><ellipse cx=\"83\" cy=\"96\" rx=\"3.75\" ry=\"4.5\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"96\" rx=\"3.75\" ry=\"4.5\" fill=\"#2b1d14\"/><circle cx=\"84.8\" cy=\"93.6\" r=\"1.6\" fill=\"#ffffff\"/><circle cx=\"118.8\" cy=\"93.6\" r=\"1.6\" fill=\"#ffffff\"/></g><g id=\"ps-eyes-narrow\" style=\"opacity:0\"><ellipse cx=\"83\" cy=\"97\" rx=\"6\" ry=\"2.2800000000000002\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"97\" rx=\"6\" ry=\"2.2800000000000002\" fill=\"#2b1d14\"/><path d=\"M76 94 L90 95 M110 95 L124 94\" stroke=\"#2b1d14\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></g><g id=\"ps-eyes-happy\" style=\"opacity:0\"><path d=\"M76.5 98 Q83 89 89.5 98\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M110.5 98 Q117 89 123.5 98\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g><g id=\"ps-eyes-closed\" style=\"opacity:0\"><path d=\"M76.5 95 Q83 101 89.5 95\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M110.5 95 Q117 101 123.5 95\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g><g id=\"ps-eyes-left\" style=\"opacity:0\"><ellipse cx=\"80.4\" cy=\"96\" rx=\"5\" ry=\"6\" fill=\"#2b1d14\"/><ellipse cx=\"114.4\" cy=\"96\" rx=\"5\" ry=\"6\" fill=\"#2b1d14\"/><circle cx=\"82.2\" cy=\"93.6\" r=\"1.6\" fill=\"#ffffff\"/><circle cx=\"116.2\" cy=\"93.6\" r=\"1.6\" fill=\"#ffffff\"/></g><g id=\"ps-eyes-right\" style=\"opacity:0\"><ellipse cx=\"85.6\" cy=\"96\" rx=\"5\" ry=\"6\" fill=\"#2b1d14\"/><ellipse cx=\"119.6\" cy=\"96\" rx=\"5\" ry=\"6\" fill=\"#2b1d14\"/><circle cx=\"87.39999999999999\" cy=\"93.6\" r=\"1.6\" fill=\"#ffffff\"/><circle cx=\"121.39999999999999\" cy=\"93.6\" r=\"1.6\" fill=\"#ffffff\"/></g><path d=\"M100 99 Q94 110 100 112\" stroke=\"#8e5d36\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M100 115 Q88 110 76 116 Q66 120 64 110 Q66 124 78 122 Q90 120 100 119 Q110 120 122 122 Q134 124 136 110 Q134 120 124 116 Q112 110 100 115Z\" fill=\"#1c120d\"/><path id=\"ps-mouth-closed\" d=\"M91 127 Q100 131 109 127\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-mouth-open\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"128\" rx=\"8\" ry=\"6.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"131.5\" rx=\"4.8\" ry=\"2.4\" fill=\"#e46a6a\"/></g><g id=\"ps-mouth-smile\" style=\"opacity:0\"><path d=\"M88 125 Q100 136 112 125\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g><g id=\"ps-mouth-grin\" style=\"opacity:0\"><path d=\"M88 125 Q100 139 112 125 Z\" fill=\"#fbf6ec\" stroke=\"#2b1d14\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><path d=\"M89 128 Q100 131 111 128\" stroke=\"#2b1d14\" stroke-width=\"1.2\" fill=\"none\"/></g><g id=\"ps-mouth-laugh\" style=\"opacity:0\"><path d=\"M85 123 C87 141 113 141 115 123 Z\" fill=\"#5e1a1a\" stroke=\"#2b1d14\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><path d=\"M86.5 124 L113.5 124 L111 128.5 L89 128.5 Z\" fill=\"#fbf6ec\"/><ellipse cx=\"100\" cy=\"136\" rx=\"7\" ry=\"3.4\" fill=\"#e46a6a\"/></g><g id=\"ps-mouth-angry\" style=\"opacity:0\"><rect x=\"89\" y=\"124\" width=\"22\" height=\"8\" rx=\"3\" fill=\"#fbf6ec\" stroke=\"#2b1d14\" stroke-width=\"2.2\"/><path d=\"M89 128 L111 128 M95 124 L95 132 M100 124 L100 132 M105 124 L105 132\" stroke=\"#2b1d14\" stroke-width=\"1.2\"/></g><g id=\"ps-mouth-shout\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"132.5\" rx=\"9\" ry=\"8.5\" fill=\"#5e1a1a\" stroke=\"#2b1d14\" stroke-width=\"2.2\"/><ellipse cx=\"100\" cy=\"137\" rx=\"5\" ry=\"2.6\" fill=\"#e46a6a\"/></g><g id=\"ps-mouth-surprised\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"129\" rx=\"5\" ry=\"6\" fill=\"#5e1a1a\" stroke=\"#2b1d14\" stroke-width=\"2.2\"/></g><g id=\"ps-mouth-frown\" style=\"opacity:0\"><path d=\"M90 131 Q100 123 110 131\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g></g></svg>",
+        "description": "A Rajput swordsman: saffron pagdi with a gold plume, curled moustache and sideburns, white angarkha with full sleeves and gold wrist bands, red sash, cream churidar and maroon jootis, holding a talwar (the Talwar component) in his right hand. Jointed: arms bend at the elbows (ps-forearm-l/r, the sword inside the right forearm) and legs at the knees (ps-shin-l/r). Drawn only from the Creation style card Jointed characters: elbows and knees (gd-02dc6a). Walks with Walk with knees; fights with Sword chop (jointed) in a scene cast.",
+        "tags": [
+          "character",
+          "person",
+          "rigged",
+          "jointed",
+          "man",
+          "warrior",
+          "sword"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-2a9a59",
+      "title": "Guruji (calm teacher, white kurta)",
+      "group": "character",
+      "tags": [
+        "character",
+        "person",
+        "rigged",
+        "claude generated",
+        "elder"
+      ],
+      "data": {
+        "name": "Guruji (calm teacher, white kurta)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>Guruji (calm teacher, white kurta)</title><g id=\"ps-leg-l\" data-pivot=\"89 252\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#d9d2c2\"/><path d=\"M75 380 Q75 366 89 366 Q105 366 107 380 Z\" fill=\"#2e2a2a\"/></g><g id=\"ps-leg-r\" data-pivot=\"111 252\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#d9d2c2\"/><path d=\"M97 380 Q97 366 111 366 Q127 366 129 380 Z\" fill=\"#2e2a2a\"/></g><rect x=\"62\" y=\"148\" width=\"76\" height=\"160\" rx=\"24\" fill=\"#f4f1ea\"/><path d=\"M84 150 L100 166 L116 150\" stroke=\"#c9a95c\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-arm-l\" data-pivot=\"54.5 162\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"45\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#f4f1ea\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g><g id=\"ps-arm-r\" data-pivot=\"145.5 162\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"136\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#f4f1ea\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g><g id=\"ps-head\" data-pivot=\"100 146\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#c39467\"/><circle cx=\"55\" cy=\"97\" r=\"9\" fill=\"#c39467\"/><circle cx=\"145\" cy=\"97\" r=\"9\" fill=\"#c39467\"/><circle cx=\"100\" cy=\"92\" r=\"46\" fill=\"#e3ad78\"/><path d=\"M54 94 Q50 38 100 38 Q150 38 146 94 Q138 60 104 58 Q84 70 60 66 Q56 78 54 94Z\" fill=\"#3a3a3a\"/><circle cx=\"74\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><circle cx=\"126\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><path d=\"M74 80 Q83 75 92 80 M108 80 Q117 75 126 80\" stroke=\"#454545\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-eyes\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g><path d=\"M100 99 Q96 108 100 110\" stroke=\"#9e7954\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M60 104 Q62 146 100 148 Q138 146 140 104 Q126 132 100 132 Q74 132 60 104Z\" fill=\"#ececec\"/><path id=\"ps-mouth-closed\" d=\"M89 119 Q100 128 111 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-mouth-open\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g></g></svg>",
+        "description": "Flat cartoon teacher: white hair and beard, white kurta and pyjama, calm face.",
+        "tags": [
+          "character",
+          "person",
+          "rigged",
+          "claude generated",
+          "elder"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-3686c6",
+      "title": "Dadi (grandmother, saree)",
+      "group": "character",
+      "tags": [
+        "character",
+        "person",
+        "elder",
+        "rigged",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Dadi (grandmother, saree)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>Dadi (grandmother, saree)</title><g id=\"ps-leg-l\" data-pivot=\"89 252\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#3b6fb6\"/><path d=\"M75 380 Q75 366 89 366 Q105 366 107 380 Z\" fill=\"#2e2a2a\"/></g><g id=\"ps-leg-r\" data-pivot=\"111 252\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#3b6fb6\"/><path d=\"M97 380 Q97 366 111 366 Q127 366 129 380 Z\" fill=\"#2e2a2a\"/></g><rect x=\"62\" y=\"148\" width=\"76\" height=\"160\" rx=\"24\" fill=\"#f2efe6\"/><path d=\"M66 156 L136 252 L136 290 L120 290 L62 196 Z\" fill=\"#3b6fb6\" opacity=\".95\"/><path d=\"M66 156 L136 252\" stroke=\"#f2c14e\" stroke-width=\"3\"/><g id=\"ps-arm-l\" data-pivot=\"54.5 162\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"45\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#f2efe6\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g><g id=\"ps-arm-r\" data-pivot=\"145.5 162\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"136\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#f2efe6\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g><g id=\"ps-head\" data-pivot=\"100 146\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#c39467\"/><circle cx=\"55\" cy=\"97\" r=\"9\" fill=\"#c39467\"/><circle cx=\"145\" cy=\"97\" r=\"9\" fill=\"#c39467\"/><circle cx=\"100\" cy=\"92\" r=\"46\" fill=\"#e3ad78\"/><circle cx=\"100\" cy=\"44\" r=\"17\" fill=\"#b9b9b9\"/><path d=\"M54 94 Q52 44 100 44 Q148 44 146 94 Q136 64 100 62 Q64 64 54 94Z\" fill=\"#b9b9b9\"/><circle cx=\"74\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><circle cx=\"126\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><path d=\"M74 80 Q83 75 92 80 M108 80 Q117 75 126 80\" stroke=\"#dedede\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-eyes\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g><g fill=\"none\" stroke=\"#3a3a3a\" stroke-width=\"2.5\"><circle cx=\"83\" cy=\"95\" r=\"12\"/><circle cx=\"117\" cy=\"95\" r=\"12\"/><path d=\"M95 95 H105 M71 93 L58 90 M129 93 L142 90\"/></g><path d=\"M100 99 Q96 108 100 110\" stroke=\"#9e7954\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"74\" r=\"3\" fill=\"#d8443c\"/><path id=\"ps-mouth-closed\" d=\"M89 119 Q100 128 111 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-mouth-open\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g></g></svg>",
+        "description": "Flat cartoon grandmother: grey bun, glasses, bindi, white saree with a blue border.",
+        "tags": [
+          "character",
+          "person",
+          "elder",
+          "rigged",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-5d645e",
+      "title": "Dadaji (grandfather, kurta)",
+      "group": "character",
+      "tags": [
+        "character",
+        "person",
+        "elder",
+        "rigged",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Dadaji (grandfather, kurta)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>Dadaji (grandfather, kurta)</title><g id=\"ps-leg-l\" data-pivot=\"89 252\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#f7f3e8\"/><path d=\"M75 380 Q75 366 89 366 Q105 366 107 380 Z\" fill=\"#2e2a2a\"/></g><g id=\"ps-leg-r\" data-pivot=\"111 252\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#f7f3e8\"/><path d=\"M97 380 Q97 366 111 366 Q127 366 129 380 Z\" fill=\"#2e2a2a\"/></g><rect x=\"62\" y=\"148\" width=\"76\" height=\"160\" rx=\"24\" fill=\"#f7f3e8\"/><path d=\"M66 160 Q62 230 68 262 L94 262 L96 158 Z M134 160 Q138 230 132 262 L106 262 L104 158 Z\" fill=\"#7a4b2a\"/><g id=\"ps-arm-l\" data-pivot=\"54.5 162\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#c68642\"/><rect x=\"45\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#f7f3e8\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#c68642\"/></g><g id=\"ps-arm-r\" data-pivot=\"145.5 162\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#c68642\"/><rect x=\"136\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#f7f3e8\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#c68642\"/></g><g id=\"ps-head\" data-pivot=\"100 146\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#aa7338\"/><circle cx=\"55\" cy=\"97\" r=\"9\" fill=\"#aa7338\"/><circle cx=\"145\" cy=\"97\" r=\"9\" fill=\"#aa7338\"/><circle cx=\"100\" cy=\"92\" r=\"46\" fill=\"#c68642\"/><path d=\"M54 100 Q52 74 64 64 Q60 84 62 104Z M146 100 Q148 74 136 64 Q140 84 138 104Z\" fill=\"#e6e6e6\"/><circle cx=\"74\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><circle cx=\"126\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><path d=\"M74 80 Q83 75 92 80 M108 80 Q117 75 126 80\" stroke=\"#9a9a9a\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-eyes\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g><g fill=\"none\" stroke=\"#3a3a3a\" stroke-width=\"2.5\"><circle cx=\"83\" cy=\"95\" r=\"12\"/><circle cx=\"117\" cy=\"95\" r=\"12\"/><path d=\"M95 95 H105 M71 93 L58 90 M129 93 L142 90\"/></g><path d=\"M100 99 Q96 108 100 110\" stroke=\"#8a5d2e\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M84 114 Q92 108 100 113 Q108 108 116 114 Q108 118 100 115 Q92 118 84 114Z\" fill=\"#e6e6e6\"/><path id=\"ps-mouth-closed\" d=\"M89 119 Q100 128 111 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-mouth-open\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g></g></svg>",
+        "description": "Flat cartoon grandfather: bald with white side hair, glasses, white kurta and dhoti, brown waistcoat.",
+        "tags": [
+          "character",
+          "person",
+          "elder",
+          "rigged",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-8ea278",
+      "title": "Veer (messenger, elbows and knees)",
+      "group": "character",
+      "tags": [
+        "character",
+        "person",
+        "rigged",
+        "jointed",
+        "man"
+      ],
+      "data": {
+        "name": "Veer (messenger, elbows and knees)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>Veer (messenger, elbows and knees)</title><g id=\"ps-leg-l\" data-pivot=\"89 252\"><g><rect x=\"79.0\" y=\"242\" width=\"20\" height=\"84\" rx=\"10.0\" fill=\"#d9a06b\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><rect x=\"76.5\" y=\"244\" width=\"25\" height=\"50\" rx=\"12.5\" fill=\"#f4efe4\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><rect x=\"79\" y=\"280\" width=\"20\" height=\"5\" rx=\"2\" fill=\"#dcd3c0\"/><circle cx=\"89\" cy=\"316\" r=\"10\" fill=\"#d9a06b\"/><g id=\"ps-shin-l\" data-pivot=\"89 316\"><g transform=\"rotate(9.0 89 316)\"><rect x=\"80.0\" y=\"306\" width=\"18\" height=\"66\" rx=\"9.0\" fill=\"#d9a06b\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><circle cx=\"89\" cy=\"316\" r=\"10\" fill=\"#d9a06b\"/><path d=\"M76 380 Q76 365 90 365 Q105 365 106 380 Z\" fill=\"#7a4a2a\" stroke=\"#3a2530\" stroke-width=\"2.4\"/></g></g></g></g><g id=\"ps-leg-r\" data-pivot=\"111 252\"><g><rect x=\"101.0\" y=\"242\" width=\"20\" height=\"84\" rx=\"10.0\" fill=\"#d9a06b\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><rect x=\"98.5\" y=\"244\" width=\"25\" height=\"50\" rx=\"12.5\" fill=\"#f4efe4\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><rect x=\"101\" y=\"280\" width=\"20\" height=\"5\" rx=\"2\" fill=\"#dcd3c0\"/><circle cx=\"111\" cy=\"316\" r=\"10\" fill=\"#d9a06b\"/><g id=\"ps-shin-r\" data-pivot=\"111 316\"><g transform=\"rotate(9.0 111 316)\"><rect x=\"102.0\" y=\"306\" width=\"18\" height=\"66\" rx=\"9.0\" fill=\"#d9a06b\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><circle cx=\"111\" cy=\"316\" r=\"10\" fill=\"#d9a06b\"/><path d=\"M98 380 Q98 365 112 365 Q127 365 128 380 Z\" fill=\"#7a4a2a\" stroke=\"#3a2530\" stroke-width=\"2.4\"/></g></g></g></g><path d=\"M64 168 Q64 146 88 146 L112 146 Q136 146 136 168 L139 266 Q100 274 61 266 Z\" fill=\"#e58a2e\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M100 148 L100 196\" stroke=\"#c96f1c\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"166\" r=\"2\" fill=\"#3a2530\"/><circle cx=\"100\" cy=\"180\" r=\"2\" fill=\"#3a2530\"/><path d=\"M62 238 Q100 246 138 238 L139 248 Q100 256 61 248 Z\" fill=\"#c96f1c\"/><path d=\"M86 146 Q100 160 114 146\" fill=\"none\" stroke=\"#c96f1c\" stroke-width=\"3\"/><g id=\"ps-arm-l\" data-pivot=\"54.5 162\"><g><rect x=\"45.0\" y=\"152.5\" width=\"19\" height=\"67.0\" rx=\"9.5\" fill=\"#e58a2e\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><rect x=\"47.5\" y=\"158\" width=\"5\" height=\"50\" rx=\"2.5\" fill=\"#c96f1c\" opacity=\".55\"/><circle cx=\"54.5\" cy=\"210\" r=\"9.5\" fill=\"#e58a2e\"/><g id=\"ps-forearm-l\" data-pivot=\"54.5 210\"><g transform=\"rotate(-10.0 54.5 210)\"><rect x=\"46.0\" y=\"201.5\" width=\"17\" height=\"50.5\" rx=\"8.5\" fill=\"#d9a06b\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><circle cx=\"54.5\" cy=\"255\" r=\"10.5\" fill=\"#d9a06b\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><rect x=\"45.0\" y=\"226\" width=\"19\" height=\"7\" rx=\"3\" fill=\"#c96f1c\"/><path d=\"M45.0 210 A9.5 9.5 0 0 0 64.0 210\" fill=\"#e58a2e\" stroke=\"#3a2530\" stroke-width=\"2.4\"/></g></g></g></g><g id=\"ps-arm-r\" data-pivot=\"145.5 162\"><g><rect x=\"136.0\" y=\"152.5\" width=\"19\" height=\"67.0\" rx=\"9.5\" fill=\"#e58a2e\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><rect x=\"138.5\" y=\"158\" width=\"5\" height=\"50\" rx=\"2.5\" fill=\"#c96f1c\" opacity=\".55\"/><circle cx=\"145.5\" cy=\"210\" r=\"9.5\" fill=\"#e58a2e\"/><g id=\"ps-forearm-r\" data-pivot=\"145.5 210\"><g transform=\"rotate(10.0 145.5 210)\"><rect x=\"137.0\" y=\"201.5\" width=\"17\" height=\"50.5\" rx=\"8.5\" fill=\"#d9a06b\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><circle cx=\"145.5\" cy=\"255\" r=\"10.5\" fill=\"#d9a06b\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><rect x=\"136.0\" y=\"226\" width=\"19\" height=\"7\" rx=\"3\" fill=\"#c96f1c\"/><path d=\"M136.0 210 A9.5 9.5 0 0 0 155.0 210\" fill=\"#e58a2e\" stroke=\"#3a2530\" stroke-width=\"2.4\"/></g></g></g></g><g id=\"ps-head\" data-pivot=\"100 146\"><rect x=\"91\" y=\"122\" width=\"18\" height=\"30\" rx=\"7\" fill=\"#bf8758\"/><circle cx=\"55\" cy=\"96\" r=\"9\" fill=\"#bf8758\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><circle cx=\"145\" cy=\"96\" r=\"9\" fill=\"#bf8758\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><ellipse cx=\"100\" cy=\"92\" rx=\"45\" ry=\"47\" fill=\"#d9a06b\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M55 92 Q50 40 100 40 Q150 40 145 92 Q140 66 118 60 Q104 72 84 64 Q62 70 55 92Z\" fill=\"#20140f\"/><path d=\"M57 70 Q100 52 143 70 L144 80 Q100 62 56 80 Z\" fill=\"#e58a2e\" stroke=\"#3a2530\" stroke-width=\"2\"/><path d=\"M72 80 Q82 74 92 79 M108 79 Q118 74 128 80\" stroke=\"#20140f\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-eyes\"><ellipse cx=\"83\" cy=\"95\" rx=\"5\" ry=\"6.5\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5\" ry=\"6.5\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92.5\" r=\"1.7\" fill=\"#fff\"/><circle cx=\"119\" cy=\"92.5\" r=\"1.7\" fill=\"#fff\"/></g><path d=\"M100 99 Q95 109 100 111\" stroke=\"#9e7350\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M84 116 Q92 111 100 114 Q108 111 116 116 Q108 118 100 116 Q92 118 84 116Z\" fill=\"#20140f\"/><path id=\"ps-mouth-closed\" d=\"M90 123 Q100 129 110 123\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-mouth-open\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"124\" rx=\"8.5\" ry=\"7\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"128\" rx=\"5\" ry=\"2.6\" fill=\"#e46a6a\"/></g></g></svg>",
+        "description": "A young Indian messenger in a saffron kurta, white dhoti shorts, saffron headband and sandals, with a moustache. Jointed: arms bend at the elbows (ps-forearm-l/r) and legs at the knees (ps-shin-l/r), drawn by the Creation style card Jointed characters: elbows and knees (gd-02dc6a). Walks with the movement Walk with knees.",
+        "tags": [
+          "character",
+          "person",
+          "rigged",
+          "jointed",
+          "man"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-a9d515",
+      "title": "Bhola (pehlwan, elbows and knees)",
+      "group": "character",
+      "tags": [
+        "character",
+        "person",
+        "rigged",
+        "jointed",
+        "man",
+        "wrestler",
+        "pehlwan",
+        "village"
+      ],
+      "data": {
+        "name": "Bhola (pehlwan, elbows and knees)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>Bhola (pehlwan, elbows and knees)</title><g id=\"ps-leg-l\" data-pivot=\"89 252\"><g><rect x=\"77.0\" y=\"240.0\" width=\"24\" height=\"88.0\" rx=\"12.0\" fill=\"#b9764a\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M93 270 Q96 290 93 306\" stroke=\"#9c5f37\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"89\" cy=\"316\" r=\"12\" fill=\"#b9764a\"/><g id=\"ps-shin-l\" data-pivot=\"89 316\"><g transform=\"rotate(9.0 89 316)\"><rect x=\"79.0\" y=\"306.0\" width=\"20\" height=\"70.0\" rx=\"10.0\" fill=\"#b9764a\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M86 330 Q83 344 86 356\" stroke=\"#9c5f37\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"89\" cy=\"316\" r=\"10\" fill=\"#b9764a\"/><path d=\"M79 380 Q78 366 89 365 Q98 366 101 372 Q111 373 112 378 Q111 381 103 381 Z\" fill=\"#b9764a\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M104 375 L104 380 M108 375 L108 380\" stroke=\"#9c5f37\" stroke-width=\"1.4\"/></g></g></g></g><g id=\"ps-leg-r\" data-pivot=\"111 252\"><g><rect x=\"99.0\" y=\"240.0\" width=\"24\" height=\"88.0\" rx=\"12.0\" fill=\"#b9764a\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M115 270 Q118 290 115 306\" stroke=\"#9c5f37\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"111\" cy=\"316\" r=\"12\" fill=\"#b9764a\"/><g id=\"ps-shin-r\" data-pivot=\"111 316\"><g transform=\"rotate(9.0 111 316)\"><rect x=\"101.0\" y=\"306.0\" width=\"20\" height=\"70.0\" rx=\"10.0\" fill=\"#b9764a\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M108 330 Q105 344 108 356\" stroke=\"#9c5f37\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"111\" cy=\"316\" r=\"10\" fill=\"#b9764a\"/><path d=\"M101 380 Q100 366 111 365 Q120 366 123 372 Q133 373 134 378 Q133 381 125 381 Z\" fill=\"#b9764a\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M126 375 L126 380 M130 375 L130 380\" stroke=\"#9c5f37\" stroke-width=\"1.4\"/></g></g></g></g><path d=\"M58 170 Q58 146 86 146 L114 146 Q142 146 142 170 Q144 206 136 236 L134 262 Q100 270 66 262 L64 236 Q56 206 58 170 Z\" fill=\"#b9764a\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M72 184 Q86 194 99 186 M101 186 Q114 194 128 184\" stroke=\"#9c5f37\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M100 192 L100 228\" stroke=\"#9c5f37\" stroke-width=\"2\" fill=\"none\"/><path d=\"M80 212 Q100 220 120 212\" stroke=\"#9c5f37\" stroke-width=\"1.8\" fill=\"none\" opacity=\".7\"/><circle cx=\"100\" cy=\"236\" r=\"2.2\" fill=\"#9c5f37\"/><path d=\"M74 160 Q100 172 126 160\" stroke=\"#cf8d5f\" stroke-width=\"3\" fill=\"none\" opacity=\".7\"/><path d=\"M64 244 Q100 254 136 244 L138 266 Q118 268 108 282 L92 282 Q82 268 62 266 Z\" fill=\"#b3262e\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M66 250 Q100 260 134 250\" stroke=\"#861a21\" stroke-width=\"3\" fill=\"none\"/><path d=\"M100 254 L94 268 L106 268 Z\" fill=\"#861a21\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><g id=\"ps-arm-l\" data-pivot=\"54.5 162\"><g><rect x=\"43.0\" y=\"150.5\" width=\"23\" height=\"71.0\" rx=\"11.5\" fill=\"#b9764a\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M49.5 168 Q45.5 186 49.5 202\" stroke=\"#9c5f37\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M43.0 184 Q54.5 188 66.0 184\" stroke=\"#1a110c\" stroke-width=\"2.2\" fill=\"none\"/><circle cx=\"48.5\" cy=\"187.5\" r=\"3\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.2\"/><circle cx=\"54.5\" cy=\"210\" r=\"11.5\" fill=\"#b9764a\"/><g id=\"ps-forearm-l\" data-pivot=\"54.5 210\"><g transform=\"rotate(-10.0 54.5 210)\"><rect x=\"44.5\" y=\"200.0\" width=\"20\" height=\"56.0\" rx=\"10.0\" fill=\"#b9764a\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M58.5 222 Q60.5 234 57.5 242\" stroke=\"#9c5f37\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"54.5\" cy=\"255\" r=\"12\" fill=\"#b9764a\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M48.5 251 L60.5 251 M48.5 256 L60.5 256\" stroke=\"#9c5f37\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><circle cx=\"54.5\" cy=\"210\" r=\"10\" fill=\"#b9764a\"/></g></g></g></g><g id=\"ps-arm-r\" data-pivot=\"145.5 162\"><g><rect x=\"134.0\" y=\"150.5\" width=\"23\" height=\"71.0\" rx=\"11.5\" fill=\"#b9764a\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M150.5 168 Q154.5 186 150.5 202\" stroke=\"#9c5f37\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M134.0 184 Q145.5 188 157.0 184\" stroke=\"#1a110c\" stroke-width=\"2.2\" fill=\"none\"/><circle cx=\"151.5\" cy=\"187.5\" r=\"3\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.2\"/><circle cx=\"145.5\" cy=\"210\" r=\"11.5\" fill=\"#b9764a\"/><g id=\"ps-forearm-r\" data-pivot=\"145.5 210\"><g transform=\"rotate(10.0 145.5 210)\"><rect x=\"135.5\" y=\"200.0\" width=\"20\" height=\"56.0\" rx=\"10.0\" fill=\"#b9764a\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M141.5 222 Q139.5 234 142.5 242\" stroke=\"#9c5f37\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"145.5\" cy=\"255\" r=\"12\" fill=\"#b9764a\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M139.5 251 L151.5 251 M139.5 256 L151.5 256\" stroke=\"#9c5f37\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><circle cx=\"145.5\" cy=\"210\" r=\"10\" fill=\"#b9764a\"/></g></g></g></g><g id=\"ps-head\" data-pivot=\"100 146\"><path d=\"M84 120 L84 152 L116 152 L116 120 Z\" fill=\"#9c5f37\"/><circle cx=\"54\" cy=\"98\" r=\"9.5\" fill=\"#9c5f37\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><circle cx=\"146\" cy=\"98\" r=\"9.5\" fill=\"#9c5f37\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M55 92 Q53 142 100 143 Q147 142 145 92 Q145 50 100 48 Q55 50 55 92Z\" fill=\"#b9764a\" stroke=\"#3a2530\" stroke-width=\"2.4\"/><path d=\"M62 70 Q100 44 138 70\" stroke=\"#9c5f37\" stroke-width=\"5\" fill=\"none\" opacity=\".55\" stroke-linecap=\"round\"/><path d=\"M97 49 Q93 38 100 32 Q104 40 103 49 Z\" fill=\"#1a110c\"/><g id=\"ps-brows-rest\"><path d=\"M70 83 Q82 77 94 83 M106 83 Q118 77 130 83\" stroke=\"#1a110c\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/></g><g id=\"ps-brows-raised\" style=\"opacity:0\"><path d=\"M70 77.0 Q82 68.0 94 76.0 M106 76.0 Q118 68.0 130 77.0\" stroke=\"#1a110c\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/></g><g id=\"ps-brows-angry\" style=\"opacity:0\"><path d=\"M70 78 Q82 79 94 88 M106 88 Q118 79 130 78\" stroke=\"#1a110c\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/></g><g id=\"ps-brows-worried\" style=\"opacity:0\"><path d=\"M70 85 Q82 78 94 76 M106 76 Q118 78 130 85\" stroke=\"#1a110c\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/></g><g id=\"ps-eyes\"><ellipse cx=\"83\" cy=\"96\" rx=\"4.8\" ry=\"5.6\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"96\" rx=\"4.8\" ry=\"5.6\" fill=\"#2b1d14\"/><circle cx=\"84.8\" cy=\"93.6\" r=\"1.6\" fill=\"#ffffff\"/><circle cx=\"118.8\" cy=\"93.6\" r=\"1.6\" fill=\"#ffffff\"/></g><g id=\"ps-eyes-wide\" style=\"opacity:0\"><ellipse cx=\"83\" cy=\"96\" rx=\"8.3\" ry=\"8.6\" fill=\"#ffffff\" stroke=\"#2b1d14\" stroke-width=\"1.8\"/><ellipse cx=\"117\" cy=\"96\" rx=\"8.3\" ry=\"8.6\" fill=\"#ffffff\" stroke=\"#2b1d14\" stroke-width=\"1.8\"/><ellipse cx=\"83\" cy=\"96\" rx=\"3.5999999999999996\" ry=\"4.199999999999999\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"96\" rx=\"3.5999999999999996\" ry=\"4.199999999999999\" fill=\"#2b1d14\"/><circle cx=\"84.8\" cy=\"93.6\" r=\"1.6\" fill=\"#ffffff\"/><circle cx=\"118.8\" cy=\"93.6\" r=\"1.6\" fill=\"#ffffff\"/></g><g id=\"ps-eyes-narrow\" style=\"opacity:0\"><ellipse cx=\"83\" cy=\"97\" rx=\"5.8\" ry=\"2.1279999999999997\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"97\" rx=\"5.8\" ry=\"2.1279999999999997\" fill=\"#2b1d14\"/><path d=\"M76.2 94 L89.8 95 M110.2 95 L123.8 94\" stroke=\"#2b1d14\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></g><g id=\"ps-eyes-happy\" style=\"opacity:0\"><path d=\"M76.7 98 Q83 89 89.3 98\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M110.7 98 Q117 89 123.3 98\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g><g id=\"ps-eyes-closed\" style=\"opacity:0\"><path d=\"M76.7 95 Q83 101 89.3 95\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M110.7 95 Q117 101 123.3 95\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g><g id=\"ps-eyes-left\" style=\"opacity:0\"><ellipse cx=\"80.4\" cy=\"96\" rx=\"4.8\" ry=\"5.6\" fill=\"#2b1d14\"/><ellipse cx=\"114.4\" cy=\"96\" rx=\"4.8\" ry=\"5.6\" fill=\"#2b1d14\"/><circle cx=\"82.2\" cy=\"93.6\" r=\"1.6\" fill=\"#ffffff\"/><circle cx=\"116.2\" cy=\"93.6\" r=\"1.6\" fill=\"#ffffff\"/></g><g id=\"ps-eyes-right\" style=\"opacity:0\"><ellipse cx=\"85.6\" cy=\"96\" rx=\"4.8\" ry=\"5.6\" fill=\"#2b1d14\"/><ellipse cx=\"119.6\" cy=\"96\" rx=\"4.8\" ry=\"5.6\" fill=\"#2b1d14\"/><circle cx=\"87.39999999999999\" cy=\"93.6\" r=\"1.6\" fill=\"#ffffff\"/><circle cx=\"121.39999999999999\" cy=\"93.6\" r=\"1.6\" fill=\"#ffffff\"/></g><path d=\"M100 99 Q93 111 101 113\" stroke=\"#9c5f37\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M70 128 Q74 138 86 141 M130 128 Q126 138 114 141\" stroke=\"#9c5f37\" stroke-width=\"2\" fill=\"none\" opacity=\".6\"/><path d=\"M100 116 Q86 110 74 116 Q62 122 58 108 Q56 126 72 125 Q88 123 100 121 Q112 123 128 125 Q144 126 142 108 Q138 122 126 116 Q114 110 100 116Z\" fill=\"#1a110c\"/><path id=\"ps-mouth-closed\" d=\"M91 129 Q100 133 109 129\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-mouth-open\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"130\" rx=\"8\" ry=\"6.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"133.5\" rx=\"4.8\" ry=\"2.4\" fill=\"#e46a6a\"/></g><g id=\"ps-mouth-smile\" style=\"opacity:0\"><path d=\"M88 127 Q100 138 112 127\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g><g id=\"ps-mouth-grin\" style=\"opacity:0\"><path d=\"M88 127 Q100 141 112 127 Z\" fill=\"#fbf6ec\" stroke=\"#2b1d14\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><path d=\"M89 130 Q100 133 111 130\" stroke=\"#2b1d14\" stroke-width=\"1.2\" fill=\"none\"/></g><g id=\"ps-mouth-laugh\" style=\"opacity:0\"><path d=\"M85 125 C87 143 113 143 115 125 Z\" fill=\"#5e1a1a\" stroke=\"#2b1d14\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><path d=\"M86.5 126 L113.5 126 L111 130.5 L89 130.5 Z\" fill=\"#fbf6ec\"/><ellipse cx=\"100\" cy=\"138\" rx=\"7\" ry=\"3.4\" fill=\"#e46a6a\"/></g><g id=\"ps-mouth-angry\" style=\"opacity:0\"><rect x=\"89\" y=\"126\" width=\"22\" height=\"8\" rx=\"3\" fill=\"#fbf6ec\" stroke=\"#2b1d14\" stroke-width=\"2.2\"/><path d=\"M89 130 L111 130 M95 126 L95 134 M100 126 L100 134 M105 126 L105 134\" stroke=\"#2b1d14\" stroke-width=\"1.2\"/></g><g id=\"ps-mouth-shout\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"134.5\" rx=\"9\" ry=\"8.5\" fill=\"#5e1a1a\" stroke=\"#2b1d14\" stroke-width=\"2.2\"/><ellipse cx=\"100\" cy=\"139\" rx=\"5\" ry=\"2.6\" fill=\"#e46a6a\"/></g><g id=\"ps-mouth-surprised\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"131\" rx=\"5\" ry=\"6\" fill=\"#5e1a1a\" stroke=\"#2b1d14\" stroke-width=\"2.2\"/></g><g id=\"ps-mouth-frown\" style=\"opacity:0\"><path d=\"M90 133 Q100 125 110 133\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g></g></svg>",
+        "description": "A village pehlwan (wrestler): shaved head with a small choti, heavy brows, big handlebar moustache, bare muscular arms with a black thread and gold tabeez, bare chest, red langot, barefoot. Jointed: arms bend at the elbows (ps-forearm-l/r) and legs at the knees (ps-shin-l/r); every joint is skin on skin. Drawn only from the Creation style card Jointed characters: elbows and knees (gd-02dc6a). Walks with Walk with knees; Talking hands if he narrates.",
+        "tags": [
+          "character",
+          "person",
+          "rigged",
+          "jointed",
+          "man",
+          "wrestler",
+          "pehlwan",
+          "village"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-b9e6a7",
+      "title": "Dronacharya Guru",
+      "group": "character",
+      "tags": [
+        "character",
+        "jointed",
+        "mythology",
+        "dronacharya",
+        "guru",
+        "sage",
+        "elder",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Dronacharya Guru",
+        "svg": "<svg viewBox=\"13 69.3333 174 219.6667\" width=\"174\" height=\"219.6667\" xmlns=\"http://www.w3.org/2000/svg\"><defs><style>.cls-1{fill:#f5f0e1;}.cls-2{fill:#e8dcc8;}.cls-3{fill:#d4c4a8;}.cls-4{fill:#1a1a1a;}.cls-5{fill:#ffffff;}.cls-6{fill:#2e2a2a;}.cls-7{fill:#f2b632;}.cls-8{fill:#3a6fd8;}.cls-9{fill:#4a4f63;}.cls-10{fill:#e6e6e6;}.cls-11{fill:#b49a62;}.cls-12{fill:#3a2530;}.cls-13{fill:#d8443c;}.cls-14{fill:#2e2a2a;}.cls-15{fill:#c99567;}.cls-16{fill:#1d1410;}</style></defs><g data-id=\"canvas\"><g data-id=\"head\"><g data-id=\"bald-crown\"><path data-id=\"head-outline\" cls-10=\"#e6e6e6\" d=\"M100 100 C60 40 40 100 100 100 Z\"/></g><g data-id=\"beard-moustache\"><path data-id=\"beard\" cls-4=\"#1a1a1a\" d=\"M100 200 C70 250 50 300 30 250 C10 240 10 160 30 120 C50 130 70 140 100 120 C130 140 150 130 170 120 C190 120 190 160 170 200 C150 250 130 250 110 240 Z M100 270 C80 290 60 290 50 270 C40 260 30 240 30 210 C40 180 70 170 100 170 C130 170 150 180 150 210 Z\"/></g><g data-id=\"eyes\"><circle data-id=\"eye-left\" cx=\"80\" cy=\"130\" r=\"10\" cls-5=\"#ffffff\"/><circle data-id=\"eye-right\" cx=\"120\" cy=\"130\" r=\"10\" cls-5=\"#ffffff\"/></g><g data-id=\"mouth\"><path data-id=\"mouth-line\" cls-4=\"#1a1a1a\" d=\"M100 190 h0\"/></g></g></g></svg>",
+        "description": "Guru Dronacharya ji: elderly sage guru with white hair (bald on top), long white beard and moustache, pale skin, wearing traditional white/cream kurta and dhoti/trousers, long sleeves. Jointed with elbows and knees. Rigged SVG in studio flat style with all movable parts for talking, blinking, waving, and teaching poses. Respectful depiction with honorific.",
+        "tags": [
+          "character",
+          "jointed",
+          "mythology",
+          "dronacharya",
+          "guru",
+          "sage",
+          "elder",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-bf9b83",
+      "title": "Acharya (scholar, saffron)",
+      "group": "character",
+      "tags": [
+        "character",
+        "person",
+        "rigged",
+        "claude generated",
+        "elder"
+      ],
+      "data": {
+        "name": "Acharya (scholar, saffron)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>Acharya (scholar, saffron)</title><g id=\"ps-leg-l\" data-pivot=\"89 252\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#f7f3e8\"/><path d=\"M75 380 Q75 366 89 366 Q105 366 107 380 Z\" fill=\"#2e2a2a\"/></g><g id=\"ps-leg-r\" data-pivot=\"111 252\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#f7f3e8\"/><path d=\"M97 380 Q97 366 111 366 Q127 366 129 380 Z\" fill=\"#2e2a2a\"/></g><rect x=\"62\" y=\"148\" width=\"76\" height=\"160\" rx=\"24\" fill=\"#e8862a\"/><path d=\"M66 156 L136 252 L136 290 L120 290 L62 196 Z\" fill=\"#f2c14e\" opacity=\".95\"/><path d=\"M66 156 L136 252\" stroke=\"#f2c14e\" stroke-width=\"3\"/><g id=\"ps-arm-l\" data-pivot=\"54.5 162\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#c68642\"/><rect x=\"45\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#e8862a\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#c68642\"/></g><g id=\"ps-arm-r\" data-pivot=\"145.5 162\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#c68642\"/><rect x=\"136\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#e8862a\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#c68642\"/></g><g id=\"ps-head\" data-pivot=\"100 146\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#aa7338\"/><circle cx=\"55\" cy=\"97\" r=\"9\" fill=\"#aa7338\"/><circle cx=\"145\" cy=\"97\" r=\"9\" fill=\"#aa7338\"/><circle cx=\"100\" cy=\"92\" r=\"46\" fill=\"#c68642\"/><path d=\"M54 100 Q52 74 64 64 Q60 84 62 104Z M146 100 Q148 74 136 64 Q140 84 138 104Z\" fill=\"#e6e6e6\"/><circle cx=\"74\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><circle cx=\"126\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><path d=\"M74 80 Q83 75 92 80 M108 80 Q117 75 126 80\" stroke=\"#9a9a9a\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-eyes\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g><path d=\"M100 99 Q96 108 100 110\" stroke=\"#8a5d2e\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M84 114 Q92 108 100 113 Q108 108 116 114 Q108 118 100 115 Q92 118 84 114Z\" fill=\"#e6e6e6\"/><path d=\"M60 104 Q62 146 100 148 Q138 146 140 104 Q126 132 100 132 Q74 132 60 104Z\" fill=\"#ececec\"/><path id=\"ps-mouth-closed\" d=\"M89 119 Q100 128 111 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-mouth-open\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g></g></svg>",
+        "description": "Flat cartoon scholar: bald old man with a white beard, saffron robe with a yellow sash, white dhoti.",
+        "tags": [
+          "character",
+          "person",
+          "rigged",
+          "claude generated",
+          "elder"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-c6571b",
+      "title": "Rohan (techie, green hoodie)",
+      "group": "character",
+      "tags": [
+        "character",
+        "person",
+        "rigged",
+        "claude generated",
+        "kid"
+      ],
+      "data": {
+        "name": "Rohan (techie, green hoodie)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>Rohan (techie, green hoodie)</title><g id=\"ps-leg-l\" data-pivot=\"89 252\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#2e3445\"/><path d=\"M75 380 Q75 366 89 366 Q105 366 107 380 Z\" fill=\"#2e2a2a\"/></g><g id=\"ps-leg-r\" data-pivot=\"111 252\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#2e3445\"/><path d=\"M97 380 Q97 366 111 366 Q127 366 129 380 Z\" fill=\"#2e2a2a\"/></g><rect x=\"62\" y=\"148\" width=\"76\" height=\"108\" rx=\"24\" fill=\"#2f8f5b\"/><g id=\"ps-arm-l\" data-pivot=\"54.5 162\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"45\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#2f8f5b\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g><g id=\"ps-arm-r\" data-pivot=\"145.5 162\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"136\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#2f8f5b\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g><g id=\"ps-head\" data-pivot=\"100 146\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#c39467\"/><circle cx=\"55\" cy=\"97\" r=\"9\" fill=\"#c39467\"/><circle cx=\"145\" cy=\"97\" r=\"9\" fill=\"#c39467\"/><circle cx=\"100\" cy=\"92\" r=\"46\" fill=\"#e3ad78\"/><path d=\"M54 94 Q50 38 100 38 Q150 38 146 94 Q138 60 104 58 Q84 70 60 66 Q56 78 54 94Z\" fill=\"#1d1410\"/><circle cx=\"74\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><circle cx=\"126\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><path d=\"M74 80 Q83 75 92 80 M108 80 Q117 75 126 80\" stroke=\"#221813\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-eyes\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g><g fill=\"none\" stroke=\"#3a3a3a\" stroke-width=\"2.5\"><circle cx=\"83\" cy=\"95\" r=\"12\"/><circle cx=\"117\" cy=\"95\" r=\"12\"/><path d=\"M95 95 H105 M71 93 L58 90 M129 93 L142 90\"/></g><path d=\"M100 99 Q96 108 100 110\" stroke=\"#9e7954\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><path id=\"ps-mouth-closed\" d=\"M89 119 Q100 128 111 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-mouth-open\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g></g></svg>",
+        "description": "Flat cartoon techie Rohan: glasses, green hoodie, dark trousers.",
+        "tags": [
+          "character",
+          "person",
+          "rigged",
+          "claude generated",
+          "kid"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-c9ad05",
+      "title": "Priya (teacher, purple kurta)",
+      "group": "character",
+      "tags": [
+        "character",
+        "person",
+        "rigged",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Priya (teacher, purple kurta)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>Priya (teacher, purple kurta)</title><path d=\"M50 96 Q46 30 100 34 Q154 30 150 96 L156 210 Q100 232 44 210 Z\" fill=\"#2a1a12\"/><g id=\"ps-leg-l\" data-pivot=\"89 252\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#2e3445\"/><path d=\"M75 380 Q75 366 89 366 Q105 366 107 380 Z\" fill=\"#2e2a2a\"/></g><g id=\"ps-leg-r\" data-pivot=\"111 252\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#2e3445\"/><path d=\"M97 380 Q97 366 111 366 Q127 366 129 380 Z\" fill=\"#2e2a2a\"/></g><rect x=\"62\" y=\"148\" width=\"76\" height=\"160\" rx=\"24\" fill=\"#7d4cc2\"/><path d=\"M84 150 L100 166 L116 150\" stroke=\"#f2c14e\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-arm-l\" data-pivot=\"54.5 162\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#f2c9a0\"/><rect x=\"45\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#7d4cc2\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#f2c9a0\"/></g><g id=\"ps-arm-r\" data-pivot=\"145.5 162\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#f2c9a0\"/><rect x=\"136\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#7d4cc2\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#f2c9a0\"/></g><g id=\"ps-head\" data-pivot=\"100 146\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#d0ac89\"/><circle cx=\"55\" cy=\"97\" r=\"9\" fill=\"#d0ac89\"/><circle cx=\"145\" cy=\"97\" r=\"9\" fill=\"#d0ac89\"/><circle cx=\"100\" cy=\"92\" r=\"46\" fill=\"#f2c9a0\"/><path d=\"M54 96 Q52 40 100 40 Q148 40 146 96 Q140 66 100 60 Q64 64 54 96Z\" fill=\"#2a1a12\"/><circle cx=\"74\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><circle cx=\"126\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><path d=\"M74 80 Q83 75 92 80 M108 80 Q117 75 126 80\" stroke=\"#321f15\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-eyes\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g><path d=\"M100 99 Q96 108 100 110\" stroke=\"#a98c70\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"74\" r=\"3\" fill=\"#d8443c\"/><path id=\"ps-mouth-closed\" d=\"M89 119 Q100 128 111 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-mouth-open\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g></g></svg>",
+        "description": "Flat cartoon teacher Priya: long dark hair, bindi, purple kurta, dark trousers.",
+        "tags": [
+          "character",
+          "person",
+          "rigged",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-d3180a",
+      "title": "Meera (girl, yellow kurta)",
+      "group": "character",
+      "tags": [
+        "character",
+        "person",
+        "kid",
+        "rigged",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Meera (girl, yellow kurta)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>Meera (girl, yellow kurta)</title><path d=\"M52 96 Q48 32 100 36 Q152 32 148 96 L150 150 Q100 160 50 150 Z\" fill=\"#1d1410\"/><g fill=\"#1d1410\"><ellipse cx=\"146\" cy=\"150\" rx=\"11\" ry=\"12\"/><ellipse cx=\"144\" cy=\"170\" rx=\"11\" ry=\"12\"/><ellipse cx=\"143\" cy=\"190\" rx=\"11\" ry=\"12\"/><ellipse cx=\"143\" cy=\"210\" rx=\"11\" ry=\"12\"/><ellipse cx=\"144\" cy=\"230\" rx=\"11\" ry=\"12\"/></g><rect x=\"136\" y=\"246\" width=\"16\" height=\"7\" rx=\"3\" fill=\"#d8443c\"/><g id=\"ps-leg-l\" data-pivot=\"89 252\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#d8443c\"/><path d=\"M75 380 Q75 366 89 366 Q105 366 107 380 Z\" fill=\"#2e2a2a\"/></g><g id=\"ps-leg-r\" data-pivot=\"111 252\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#d8443c\"/><path d=\"M97 380 Q97 366 111 366 Q127 366 129 380 Z\" fill=\"#2e2a2a\"/></g><rect x=\"62\" y=\"148\" width=\"76\" height=\"160\" rx=\"24\" fill=\"#f2b632\"/><path d=\"M84 150 L100 166 L116 150\" stroke=\"#d8443c\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-arm-l\" data-pivot=\"54.5 162\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#c68642\"/><rect x=\"45\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#f2b632\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#c68642\"/></g><g id=\"ps-arm-r\" data-pivot=\"145.5 162\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#c68642\"/><rect x=\"136\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#f2b632\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#c68642\"/></g><g id=\"ps-head\" data-pivot=\"100 146\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#aa7338\"/><circle cx=\"55\" cy=\"97\" r=\"9\" fill=\"#aa7338\"/><circle cx=\"145\" cy=\"97\" r=\"9\" fill=\"#aa7338\"/><circle cx=\"100\" cy=\"92\" r=\"46\" fill=\"#c68642\"/><path d=\"M54 94 Q52 40 100 40 Q148 40 146 94 Q132 60 100 62 Q70 60 54 94Z\" fill=\"#1d1410\"/><path d=\"M100 41 V62\" stroke=\"#2e2019\" stroke-width=\"2\"/><circle cx=\"74\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><circle cx=\"126\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><path d=\"M74 80 Q83 75 92 80 M108 80 Q117 75 126 80\" stroke=\"#221813\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-eyes\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g><path d=\"M100 99 Q96 108 100 110\" stroke=\"#8a5d2e\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"74\" r=\"3\" fill=\"#d8443c\"/><path id=\"ps-mouth-closed\" d=\"M89 119 Q100 128 111 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-mouth-open\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g></g></svg>",
+        "description": "Flat cartoon girl Meera: long black hair, yellow kurta, red leggings.",
+        "tags": [
+          "character",
+          "person",
+          "kid",
+          "rigged",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-d8e7d4",
+      "title": "Aarav (boy, blue t-shirt)",
+      "group": "character",
+      "tags": [
+        "character",
+        "person",
+        "kid",
+        "rigged",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Aarav (boy, blue t-shirt)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>Aarav (boy, blue t-shirt)</title><g id=\"ps-leg-l\" data-pivot=\"89 252\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#e3ad78\"/><rect x=\"77\" y=\"246\" width=\"24\" height=\"52\" rx=\"8\" fill=\"#c8a46a\"/><path d=\"M75 380 Q75 366 89 366 Q105 366 107 380 Z\" fill=\"#2e2a2a\"/></g><g id=\"ps-leg-r\" data-pivot=\"111 252\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#e3ad78\"/><rect x=\"99\" y=\"246\" width=\"24\" height=\"52\" rx=\"8\" fill=\"#c8a46a\"/><path d=\"M97 380 Q97 366 111 366 Q127 366 129 380 Z\" fill=\"#2e2a2a\"/></g><rect x=\"62\" y=\"148\" width=\"76\" height=\"108\" rx=\"24\" fill=\"#3f7fd9\"/><g id=\"ps-arm-l\" data-pivot=\"54.5 162\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"45\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#3f7fd9\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g><g id=\"ps-arm-r\" data-pivot=\"145.5 162\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"136\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#3f7fd9\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g><g id=\"ps-head\" data-pivot=\"100 146\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#c39467\"/><circle cx=\"55\" cy=\"97\" r=\"9\" fill=\"#c39467\"/><circle cx=\"145\" cy=\"97\" r=\"9\" fill=\"#c39467\"/><circle cx=\"100\" cy=\"92\" r=\"46\" fill=\"#e3ad78\"/><path d=\"M54 94 Q50 38 100 38 Q150 38 146 94 Q138 60 104 58 Q84 70 60 66 Q56 78 54 94Z\" fill=\"#1d1410\"/><circle cx=\"74\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><circle cx=\"126\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><path d=\"M74 80 Q83 75 92 80 M108 80 Q117 75 126 80\" stroke=\"#221813\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-eyes\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g><path d=\"M100 99 Q96 108 100 110\" stroke=\"#9e7954\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><path id=\"ps-mouth-closed\" d=\"M89 119 Q100 128 111 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-mouth-open\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g></g></svg>",
+        "description": "Flat cartoon boy Aarav: short black hair, blue t-shirt, tan shorts, shoes; front view.",
+        "tags": [
+          "character",
+          "person",
+          "kid",
+          "rigged",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-e7c93b",
+      "title": "Milkman",
+      "group": "character",
+      "tags": [
+        "character",
+        "milkman",
+        "rigged",
+        "worker"
+      ],
+      "data": {
+        "name": "Milkman",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>Milkman</title><defs><clipPath id=\"d67591c-up\"><rect x=\"-500\" y=\"-500\" width=\"1200\" height=\"716\"/></clipPath><clipPath id=\"d67591c-lo\"><rect x=\"-500\" y=\"205\" width=\"1200\" height=\"1200\"/></clipPath><clipPath id=\"d67591c-th\"><rect x=\"-500\" y=\"-500\" width=\"1200\" height=\"822\"/></clipPath><clipPath id=\"d67591c-sh\"><rect x=\"-500\" y=\"311\" width=\"1200\" height=\"1200\"/></clipPath></defs><g id=\"ps-leg-l\" data-pivot=\"89 252\"><g clip-path=\"url(#d67591c-th)\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#4a4f63\"/><path d=\"M75 380 Q75 366 89 366 Q105 366 107 380 Z\" fill=\"#2e2a2a\"/></g><g id=\"ps-shin-l\" data-pivot=\"89 316\"><g clip-path=\"url(#d67591c-sh)\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#4a4f63\"/><path d=\"M75 380 Q75 366 89 366 Q105 366 107 380 Z\" fill=\"#2e2a2a\"/></g></g></g><g id=\"ps-leg-r\" data-pivot=\"111 252\"><g clip-path=\"url(#d67591c-th)\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#4a4f63\"/><path d=\"M97 380 Q97 366 111 366 Q127 366 129 380 Z\" fill=\"#2e2a2a\"/></g><g id=\"ps-shin-r\" data-pivot=\"111 316\"><g clip-path=\"url(#d67591c-sh)\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#4a4f63\"/><path d=\"M97 380 Q97 366 111 366 Q127 366 129 380 Z\" fill=\"#2e2a2a\"/></g></g></g><g><rect x=\"62\" y=\"148\" width=\"76\" height=\"160\" rx=\"24\" fill=\"#f4f6f8\"/><path d=\"M86 150 L100 196 L114 150 Z\" fill=\"#3a6fd8\"/><path d=\"M86 150 L96 200 L92 300 M114 150 L104 200 L108 300\" stroke=\"#c9ced6\" stroke-width=\"2\" fill=\"none\"/></g><g id=\"ps-arm-l\" data-pivot=\"54.5 162\"><g clip-path=\"url(#d67591c-up)\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"45\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#3f7fd9\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g><g id=\"ps-forearm-l\" data-pivot=\"54.5 210\"><g clip-path=\"url(#d67591c-lo)\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"45\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#3f7fd9\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g></g></g><g id=\"ps-arm-r\" data-pivot=\"145.5 162\"><g clip-path=\"url(#d67591c-up)\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"136\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#3f7fd9\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g><g id=\"ps-forearm-r\" data-pivot=\"145.5 210\"><g clip-path=\"url(#d67591c-lo)\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"136\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#3f7fd9\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g></g></g><g id=\"ps-head\" data-pivot=\"100 146\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#c99567\"/><circle cx=\"55\" cy=\"97\" r=\"9\" fill=\"#c99567\"/><circle cx=\"145\" cy=\"97\" r=\"9\" fill=\"#c99567\"/><circle cx=\"100\" cy=\"92\" r=\"46\" fill=\"#e3ad78\"/><path d=\"M52 78 Q52 32 100 32 Q148 32 148 78Z\" fill=\"#d8443c\"/><rect x=\"40\" y=\"70\" width=\"104\" height=\"11\" rx=\"5\" fill=\"#b8352f\"/><g><path d=\"M84 114 Q92 108 100 113 Q108 108 116 114 Q108 118 100 115 Q92 118 84 114Z\" fill=\"#1d1410\"/></g><g id=\"ps-eyes\" data-pivot=\"100 95\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g><g id=\"ps-mouth-closed\" data-pivot=\"100 120\"><path d=\"M89 119 Q100 128 111 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g><g id=\"ps-mouth-open\" data-pivot=\"100 120\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g><g id=\"ps-brows-worried\" data-pivot=\"100 80\"><path d=\"M74 81 L92 74 M108 74 L126 81\" stroke=\"#1d1410\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g><g id=\"ps-brows-angry\" data-pivot=\"100 80\" style=\"opacity:0\"><path d=\"M74 76 L92 83 M108 83 L126 76\" stroke=\"#1d1410\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g><g id=\"ps-brows-raised\" data-pivot=\"100 80\" style=\"opacity:0\"><path d=\"M74 73 Q83 66 92 72 M108 72 Q117 66 126 73\" stroke=\"#1d1410\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g><g id=\"ps-brows-rest\" data-pivot=\"100 80\" style=\"opacity:0\"><path d=\"M74 80 Q83 75 92 80 M108 80 Q117 75 126 80\" stroke=\"#1d1410\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g></g></svg>",
+        "description": "A friendly 2D rigged milkman character wearing a white shirt and trousers, a cap, and holding a milk container / can in his hand. Usable in village or street scenes.",
+        "tags": [
+          "character",
+          "milkman",
+          "rigged",
+          "worker"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-ea0afb",
+      "title": "Ranger Vikram (khaki)",
+      "group": "character",
+      "tags": [
+        "character",
+        "person",
+        "rigged",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Ranger Vikram (khaki)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>Ranger Vikram (khaki)</title><g id=\"ps-leg-l\" data-pivot=\"89 252\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#5d5236\"/><path d=\"M75 380 Q75 366 89 366 Q105 366 107 380 Z\" fill=\"#4a3a22\"/></g><g id=\"ps-leg-r\" data-pivot=\"111 252\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#5d5236\"/><path d=\"M97 380 Q97 366 111 366 Q127 366 129 380 Z\" fill=\"#4a3a22\"/></g><rect x=\"62\" y=\"148\" width=\"76\" height=\"108\" rx=\"24\" fill=\"#8a7a4a\"/><path d=\"M66 160 Q62 230 68 262 L94 262 L96 158 Z M134 160 Q138 230 132 262 L106 262 L104 158 Z\" fill=\"#5d5236\"/><g id=\"ps-arm-l\" data-pivot=\"54.5 162\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#8d5524\"/><rect x=\"45\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#8a7a4a\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#8d5524\"/></g><g id=\"ps-arm-r\" data-pivot=\"145.5 162\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#8d5524\"/><rect x=\"136\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#8a7a4a\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#8d5524\"/></g><g id=\"ps-head\" data-pivot=\"100 146\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#79491e\"/><circle cx=\"55\" cy=\"97\" r=\"9\" fill=\"#79491e\"/><circle cx=\"145\" cy=\"97\" r=\"9\" fill=\"#79491e\"/><circle cx=\"100\" cy=\"92\" r=\"46\" fill=\"#8d5524\"/><path d=\"M54 94 Q50 38 100 38 Q150 38 146 94 Q138 60 104 58 Q84 70 60 66 Q56 78 54 94Z\" fill=\"#1d1410\"/><circle cx=\"74\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><circle cx=\"126\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><path d=\"M74 80 Q83 75 92 80 M108 80 Q117 75 126 80\" stroke=\"#221813\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-eyes\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g><path d=\"M100 99 Q96 108 100 110\" stroke=\"#623b19\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><path id=\"ps-mouth-closed\" d=\"M89 119 Q100 128 111 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-mouth-open\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g></g></svg>",
+        "description": "Flat cartoon forest ranger Vikram in a khaki uniform.",
+        "tags": [
+          "character",
+          "person",
+          "rigged",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-59c13e",
+      "title": "Full beard and moustache (dark)",
+      "group": "component",
+      "tags": [
+        "component",
+        "beard",
+        "hair",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Full beard and moustache (dark)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"54 96 92 68\"><title>Full beard and moustache (dark)</title><path d=\"M58 100 Q60 150 100 160 Q140 150 142 100 Q132 128 118 126 Q100 134 82 126 Q68 128 58 100Z\" fill=\"#2a1c14\" stroke=\"#3a2530\" stroke-width=\"1.2\"/><path d=\"M82 114 Q91 107 100 112 Q109 107 118 114 Q109 119 100 115 Q91 119 82 114Z\" fill=\"#2a1c14\"/></svg>",
+        "description": "Component: a full dark beard with moustache for the 200x400 character rig's head (mouth stays visible above it).",
+        "tags": [
+          "component",
+          "beard",
+          "hair",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-6a29e5",
+      "title": "Full beard and moustache (grey)",
+      "group": "component",
+      "tags": [
+        "component",
+        "beard",
+        "hair",
+        "elder",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Full beard and moustache (grey)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"54 96 92 68\"><title>Full beard and moustache (grey)</title><path d=\"M58 100 Q60 150 100 160 Q140 150 142 100 Q132 128 118 126 Q100 134 82 126 Q68 128 58 100Z\" fill=\"#d9d6cf\" stroke=\"#3a2530\" stroke-width=\"1.2\"/><path d=\"M82 114 Q91 107 100 112 Q109 107 118 114 Q109 119 100 115 Q91 119 82 114Z\" fill=\"#d9d6cf\"/></svg>",
+        "description": "Component: a full grey beard with moustache for the 200x400 character rig's head.",
+        "tags": [
+          "component",
+          "beard",
+          "hair",
+          "elder",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-c4f7df",
+      "title": "Clay statue of Dronacharya",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "prop",
+        "clay",
+        "statue",
+        "dronacharya",
+        "guru",
+        "mythology",
+        "drawn"
+      ],
+      "data": {
+        "name": "Clay statue of Dronacharya",
+        "svg": "<svg viewBox=\"48 8 117.3333 192\" width=\"117.3333\" height=\"192\" xmlns=\"http://www.w3.org/2000/svg\">\n  \n  <ellipse cx=\"100\" cy=\"190\" rx=\"50\" ry=\"10\" fill=\"#8b5a2b\"/>\n  <ellipse cx=\"100\" cy=\"185\" rx=\"48\" ry=\"8\" fill=\"#7a4a2a\"/>\n  \n  \n  <path d=\"M70 185 Q60 160 75 140 Q80 130 85 140 Q90 160 80 185 Z\" fill=\"#8b5a2b\"/>\n  <path d=\"M130 185 Q140 160 125 140 Q120 130 115 140 Q110 160 120 185 Z\" fill=\"#8b5a2b\"/>\n  \n  \n  <path d=\"M65 140 Q55 120 60 90 Q70 70 85 80 Q95 75 100 70 Q105 75 115 80 Q130 70 140 90 Q145 120 135 140 Z\" fill=\"#8b5a2b\"/>\n  \n  \n  <ellipse cx=\"100\" cy=\"85\" rx=\"30\" ry=\"8\" fill=\"#8b5a2b\"/>\n  \n  \n  <path d=\"M130 85 Q150 80 155 60 Q158 55 155 50 Q150 55 145 58 Q140 65 130 85 Z\" fill=\"#8b5a2b\"/>\n  \n  <circle cx=\"152\" cy=\"48\" r=\"8\" fill=\"#8b5a2b\"/>\n  <circle cx=\"158\" cy=\"46\" r=\"5\" fill=\"#8b5a2b\"/>\n  \n  \n  <path d=\"M70 85 Q60 95 55 115 Q58 125 65 130 Q70 135 75 120 Q78 110 70 85 Z\" fill=\"#8b5a2b\"/>\n  <ellipse cx=\"65\" cy=\"132\" rx=\"10\" ry=\"6\" fill=\"#8b5a2b\"/>\n  \n  \n  <ellipse cx=\"100\" cy=\"50\" rx=\"22\" ry=\"25\" fill=\"#8b5a2b\"/>\n  \n  \n  <ellipse cx=\"78\" cy=\"50\" rx=\"5\" ry=\"8\" fill=\"#8b5a2b\"/>\n  <ellipse cx=\"122\" cy=\"50\" rx=\"5\" ry=\"8\" fill=\"#8b5a2b\"/>\n  \n  \n  <path d=\"M100 25 Q105 15 100 10 Q95 15 100 25 Z\" fill=\"#4a2c1a\"/>\n  \n  \n  <path d=\"M78 65 Q75 80 80 95 Q85 105 90 110 Q100 115 110 110 Q115 105 120 95 Q125 80 122 65 Z\" fill=\"#d4c4a8\"/>\n  \n  \n  <ellipse cx=\"90\" cy=\"60\" rx=\"12\" ry=\"4\" fill=\"#d4c4a8\"/>\n  <ellipse cx=\"110\" cy=\"60\" rx=\"12\" ry=\"4\" fill=\"#d4c4a8\"/>\n  \n  \n  <path d=\"M90 48 Q95 46 100 48\" stroke=\"#2b1d14\" stroke-width=\"2\" fill=\"none\"/>\n  <path d=\"M100 48 Q105 46 110 48\" stroke=\"#2b1d14\" stroke-width=\"2\" fill=\"none\"/>\n  \n  \n  <path d=\"M88 40 Q95 38 100 40\" stroke=\"#2b1d14\" stroke-width=\"1.5\" fill=\"none\"/>\n  <path d=\"M100 40 Q105 38 112 40\" stroke=\"#2b1d14\" stroke-width=\"1.5\" fill=\"none\"/>\n  \n  \n  <path d=\"M80 100 Q85 102 90 100\" stroke=\"#7a4a2a\" stroke-width=\"0.8\" fill=\"none\" opacity=\"0.6\"/>\n  <path d=\"M110 100 Q115 102 120 100\" stroke=\"#7a4a2a\" stroke-width=\"0.8\" fill=\"none\" opacity=\"0.6\"/>\n  <path d=\"M90 120 Q95 122 100 120\" stroke=\"#7a4a2a\" stroke-width=\"0.8\" fill=\"none\" opacity=\"0.6\"/>\n  <path d=\"M100 120 Q105 122 110 120\" stroke=\"#7a4a2a\" stroke-width=\"0.8\" fill=\"none\" opacity=\"0.6\"/>\n  <path d=\"M85 140 Q90 142 95 140\" stroke=\"#7a4a2a\" stroke-width=\"0.8\" fill=\"none\" opacity=\"0.6\"/>\n  <path d=\"M105 140 Q110 142 115 140\" stroke=\"#7a4a2a\" stroke-width=\"0.8\" fill=\"none\" opacity=\"0.6\"/>\n  \n  \n  <path d=\"M70 135 Q80 138 85 140 Q90 142 95 140 Q100 144 105 140 Q110 138 115 140 Q120 135 130 135\" stroke=\"#6b4a1a\" stroke-width=\"1.5\" fill=\"none\" opacity=\"0.7\"/>\n</svg>",
+        "description": "Clay statue of Guru Dronacharya: seated in meditation pose, white beard and moustache, simple dhoti, hands in lap (right hand raised in teaching mudra), made of reddish-brown clay with natural texture. Small and portable, about knee-high to an adult. No background, just the statue.",
+        "tags": [
+          "thing",
+          "prop",
+          "clay",
+          "statue",
+          "dronacharya",
+          "guru",
+          "mythology",
+          "drawn"
+        ]
+      }
+    }
+  ]
+}

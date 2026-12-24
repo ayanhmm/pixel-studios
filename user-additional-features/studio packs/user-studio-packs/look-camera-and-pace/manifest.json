@@ -1,0 +1,640 @@
+{
+  "name": "Making videos: look, camera and pace",
+  "theme": "Making videos › Look and camera",
+  "description": "Picture words for framing and camera moves, planning each shot, transitions, slow pushes and two-shots, captions that never cover a face, one visual style per video, and clean studio, dark and night templates.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "how-to",
+    "camera",
+    "style",
+    "starter"
+  ],
+  "made": "2026-12-24T15:48:12+05:30",
+  "items": [
+    {
+      "kind": "guides",
+      "ref": "gd-1d0f3d",
+      "title": "Picture words: framing and camera moves the studio really has",
+      "group": "Places & scenes",
+      "data": {
+        "title": "Picture words: framing and camera moves the studio really has",
+        "text": "Use with \"The 30-second story (start here)\" and agents/templates.md section 7 (framing recipes). Say what the picture does in a small fixed vocabulary, and promise only moves the studio has. Checked against the studio's blocks on 2026-12-02.\n\n## Framing: wide, medium, close (set by character size and layout, not a lens)\nThere is no lens. Framing comes from how big the characters are, how much place shows, and the camera block. These ranges are our working convention; check them against the text bands in templates.md section 7.\n- Wide (the place and the scale carry it): crowds or small figures (character size about 18-30), the place picture doing the work, things beside them. Use for where, how many, how big, how alone.\n- Medium (the action): one or two characters at size about 40-50. The default; use for doing, striking, walking, speaking.\n- Close (the feeling): one character at about 56 or more, or the zoom on face. Use for a reaction, a realisation, the held last image. Keep the face clear of the subtitle band (bottom about 15%) and the big text (top third).\n\n## Moves the studio really has\n- Camera block (moves the whole scene, not the captions): Still, Push in (slowly closer; amount 1-60%, takes 0.5-20 s), Pull out, Pan (left or right, 1-30% of the width), Zoom on face (the first character's face, starts after a delay, takes 0.2-6 s, then holds), Shake (a short impact shake, 0.5-8%).\n- Background block: still, slow zoom in or out, pan left or right, blurred, solid colour.\n- Characters: slide in from left or right, pop in, fade in, walk in, still, breathing, talking, wave hello; face moves for reactions: laugh, smile, angry, shout, surprised, worried, wince; paths and drive moves for chariots and marches.\n- Transitions: cut, crossfade, dip to black, flash, whip.\n- Background elements: flying across, drifting, twinkling, shining, falling, rising, floating, swaying, turning, flickering.\nNOT available: tilt, orbit, tracking shots, crane, rack focus, depth of field, slow motion, a camera that follows a path. Never promise these in a scene note; use a pan, a push-in or a character path instead.\n\n## What each move says\n- Push in: pressure rising, a realisation coming. Pull out: scale revealed, aftermath, loneliness. Pan: travel, scanning an army, following a march. Zoom on face: THE dramatic line or the turn (once per short). Shake: an impact or a sound that hits, on its word, never as decoration.\n- Cut: the default. Crossfade: a gentle shift of time or place. Dip to black: time passing, a chapter or the end. Flash: a hit or a revelation. Whip: an abrupt change or a joke.\n- A face move on a listener is a reaction shot: hold it 0.5-1 s. The cause comes first (the shot of the thing), then the face.\n\n## Rules\n1. One camera move per scene at most, and tie it to a word (when/offset), not to seconds. Say it in the scene note, never in the narration (the narrator doesn't describe the picture).\n2. Vary the framing from scene to scene (wide, medium, close); not the same framing three scenes in a row.\n3. Hook scene: the most striking image of the story in the first frame, not an establishing shot. Last scene: a held image that echoes the first (the same framing, one thing changed).\n4. Big text can't show at frame 1 with any current block (Gold fade at delay 0 is still half visible at 0.4 s), so the hook's first frame must work on the picture alone.\n5. Check every scene against its line: where, who, near or far, day or night.\n\nSources: the studio's own block definitions (/api/state templates.blocks) and agents/templates.md; the idea of a small fixed set of framings plus one move per shot was prompted by the shot controls in the open-source Open-Higgsfield project (the Cinema Studio's fixed-camera and single-or-multiple-shot options).",
+        "group": "Places & scenes",
+        "when": "writing a scene's Visual/Idea line, choosing a camera, transition or reaction, or planning how a short's pictures change from scene to scene"
+      }
+    },
+    {
+      "kind": "guides",
+      "ref": "gd-59c7cd",
+      "title": "From line to shot: planning the picture for each beat",
+      "group": "Places & scenes",
+      "data": {
+        "title": "From line to shot: planning the picture for each beat",
+        "text": "Use with \"Picture words\" and \"The 30-second story (start here)\". The script is done; this is how each beat becomes a picture.\n\n## Plan the shots before the scenes\n1. Write each beat's line, then one sentence: what does the viewer SEE while it plays? If you can't draw it, the line is wrong, not the picture.\n2. Mute test: play the six shots in your head with no sound. If the story still reads (who wants what, what changed), the narration is flavour. If not, fix the shots first.\n3. One action per shot. A scene that needs two actions is two scenes, or one of them goes in the narration.\n4. Cause, then the face: show the thing (the conch, the cliff edge), then the reaction. The viewer supplies the feeling.\n\n## Beat to picture (30-45 s, 6-7 scenes)\n| Beat | Picture |\n|---|---|\n| Hook | The strangest image, big and clear; one character or one thing; a move that lands on the hook's last word. |\n| Setup | Who and where in one image: the person doing something that shows the want. |\n| But (the obstacle) | The thing in the way, shown before it is named; a wider shot for scale or a push-in for pressure. |\n| Therefore (the attempt) | The action in medium shot, the movement on the key word. |\n| Turn | The change: a different framing, an entrance, a face move; this is where a zoom on face or a shake belongs, once. |\n| Payoff | The answer to the hook shown, not told; hold the reaction. |\n| Loop line | The first image again, one thing changed, held about 1.5-2 s of silence. |\n\n## Showing instead of telling\n- The narrator adds what the picture can't (the year, the stakes, the irony, the cause); never what it shows plainly.\n- A feeling goes on an object (the second cup, the taped sole) or a face move, not into the line.\n- A lie, a dodge or a hidden fact can be shown by a pose that contradicts the words.\n- Don't let a background carry a scene: the characters and things do the story; the place only sets where.\n- Draw a figure once and reuse its body; put recurring set-ups into templates.\n\n## Timing\n- Scene length is the voice plus about 0.7-0.8 s, so seven scenes add 5 s of tails; plan words for the length, not scenes.\n- Tie every picture change to a word or an action, never to seconds; the voice is made after import and the words are the only stable clock.\n- Hold a reaction 0.5-1 s, the last image 1.5-2 s; cut within half a second of a comic punch.\n\n## Checklist\n1. Each beat has one picture sentence you can draw? 2. Passes the mute test? 3. One action per shot? 4. Cause before face? 5. Framing varies; one camera move per scene; the hook shot striking? 6. The last image echoes the first? 7. Every line checked against its shot (where, who, near or far)?\n\nSources: the studio's own recipes (agents/templates.md sections 6-7); Pixar's rules and short-form animation craft summarised in the fiction and comedy guides; the Open-Higgsfield review of 2026-12-02 found no writing guidance to copy.\n\nWHICH VIEW OF A CHARACTER: FRONT BY DEFAULT (owner's preference, 2026-12-03).\n- In scripts, use the FRONT view of characters. Do not switch to a \"Side view\" variant (or write \"variants\" for side views) unless the owner asks for profiles in that video.\n- Side views exist (variant \"Side view\" on the jointed characters, see Jointed characters: elbows and knees), but the owner prefers the front looks. Fights, walks, talking and strikes are planned for the front view with the front-view movements (Sword chop (jointed), Recoil (jointed), Jab (jointed)…), not the \"(side)\" ones.\n- Side views stay available: use one only when a scene truly needs a profile (the owner asks for it, or a beat that cannot be shown from the front), and say so in the notes.",
+        "group": "Places & scenes",
+        "when": "after the script's lines are written and before building scenes: deciding what each scene's picture shows and how the scenes follow each other"
+      }
+    },
+    {
+      "kind": "guides",
+      "ref": "gd-af76c7",
+      "title": "Final check before handing over: motion, captions, sound",
+      "group": "Movement & timing",
+      "data": {
+        "title": "Final check before handing over: motion, captions, sound",
+        "text": "Run through this after building, before giving a video to the owner (with 'Script review before handing over').\n\nMotion and text\n- Every big text holds at least 0.5 s + 0.3 s per word, the last line at least 2 s; nothing that has landed keeps drifting.\n- No caption or big text over a face, and none in the apps' button areas (top ~11%, bottom ~23%, right ~14%): check one frame per scene.\n- At most one camera move per scene, tied to a word; each trick used once.\n- The last frame is held, not black.\n\nSound\n- About -14 LUFS, peaks under -1 dB: `ffmpeg -i video.mp4 -af loudnorm=print_format=summary -f null -`.\n- No silent gap over 0.6-0.8 s inside the narration unless intended: `ffmpeg -i video.mp4 -af silencedetect=noise=-35dB:d=0.6 -f null -`.\n- No sound effect on top of a spoken word.\n\nPicture and file\n- No black or frozen stretches except an intended dip: `-vf blackdetect=d=0.1` and `-vf freezedetect=d=0.5`.\n- 1080x1920, 28-32 s, H.264, yuv420p.\n\nFix anything that fails before handing over, and say what was fixed.\n\nSources (ideas, in our words): HyperFrames' guides (Apache-2.0), ghost-editor and claude-shorts (MIT), video-shotcraft's final review (Apache-2.0).",
+        "group": "Movement & timing",
+        "when": "After building a video, before handing it over"
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-06962b",
+      "title": "Nothing stands still",
+      "group": "Animation & motion",
+      "data": {
+        "header": "Animation & motion",
+        "title": "Nothing stands still",
+        "text": "Every scene moves: one or two background motions that fit the place (dust on roads, rain at sea, rays at dawn, leaves on coasts), characters that blink and breathe, props with moving parts or a gentle move (float, sway, breathe). Vary the narrator's entrance between scenes. Check that every animation stays visible for the whole scene."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-41c8e7",
+      "title": "Transitions with meaning",
+      "group": "Pacing & editing",
+      "data": {
+        "header": "Pacing & editing",
+        "title": "Transitions with meaning",
+        "text": "Choose each scene's transition for a reason: crossfade between scenes in the same place (with bg: same), flash on a shock or a cannon, dip to black after a loss, a plain cut for a jump in time or place. Never the same transition everywhere."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-48c697",
+      "title": "Chibi SVG house style",
+      "group": "Visual style",
+      "data": {
+        "header": "Visual style",
+        "title": "Chibi SVG house style",
+        "text": "Everything is flat SVG in one family: chibi characters on the 200x400 rig (head about a third of the height), soft plum outlines (#3a2530), flat fills with at most one shade tone, no photos. Places are drawn 540x960 SVGs; props are the bold glossy kind (dark outline, soft drop shadow, gentle glow, moving ps- parts). Never mix in emojis, photos, icons or another art style inside one video."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-798293",
+      "title": "Arrive slow, leave clean",
+      "group": "Animation & motion",
+      "data": {
+        "header": "Animation & motion",
+        "title": "Arrive slow, leave clean",
+        "text": "How things move in and out, so videos don't feel machine-made.\n- Arrivals land softly: enter with ease `gentle` (or `springy` for a playful thing), about 0.4-0.8 s; a big move across the frame takes longer than a small one.\n- An exit is one smooth move, 40-50% shorter than its entrance (0.6 s in, about 0.3 s out).\n- Overlap, don't queue: the next thing starts when the previous is a third to half done (a character enters, its prop follows about 0.2 s later). All at once looks cheap; strictly one after another looks robotic.\n- Several things arriving: 0.05-0.1 s apart, in the direction the eye reads (top to bottom, or outward from the main figure), the whole group in under 0.8 s.\n- Vary entrances across a video (pop, from a side, grow, walk-in); never every character and prop fading or sliding in.\n- Bounce (`springy`, `bounce`) only on characters and props, never on text or numbers.\n- Once something has landed, it stays put: no slow drifting or pulsing on titles. Life comes from characters acting, background elements and the camera.\n- `linear` only for steady travel (a walk across, a march, a turning wheel).\n\nSources (ideas, in our words): HyperFrames' motion and caption guides (Apache-2.0); iart-ai/motion-skills and charlie947/motion-graphics-skills (MIT)."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-80375c",
+      "title": "Slow push and hold",
+      "group": "Camera & framing",
+      "data": {
+        "header": "Camera & framing",
+        "title": "Slow push and hold",
+        "text": "Each scene drifts gently: background zoom 100 to 106-110% over the scene, ease-in-out, no fast moves. A single character stands centred, feet near the bottom, about 52-56% of the frame tall; faces are never cut by the edge or covered by text; big text sits in the top third."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-afa892",
+      "title": "Two-shot for meetings",
+      "group": "Camera & framing",
+      "data": {
+        "header": "Camera & framing",
+        "title": "Two-shot for meetings",
+        "text": "When two people meet or face off, use the Two characters facing layout, the one the scene is about first. Hold the two-shot for the whole line; no cutting between them inside one scene."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-c9910b",
+      "title": "Shot recipes for 30-second stories",
+      "group": "Pacing & editing",
+      "data": {
+        "header": "Pacing & editing",
+        "title": "Shot recipes for 30-second stories",
+        "text": "Ready shot patterns, built only from blocks the studio has (see the guide 'Picture words').\n- Hook close-up: the most striking face or object big in frame 1 (layout one-centre, size 56+), no text yet; the question in the first line.\n- Reveal by pull-out: start close on a detail, `pull-out` on the reveal word to show the place or the scale.\n- Face-off: `two-facing`, both medium, slow `push-in` as tension rises; then a close-up of the one who speaks the turn.\n- Before/after: the same framing twice, one thing changed (a day/night variant, a crown gone); `crossfade` between them.\n- Number punch: big text `punch-centre` with the number on its word, a `shake` at most, then back to the picture.\n- Journey: a `walk-in` or a path across with a `pan`, 5-6 s, `linear`.\n- Echo ending: the last scene repeats the first framing with one change, held 2 s.\nUse 3-4 different recipes in a video; never the same one twice in a row.\n\nSource: the idea of a shot-recipe catalogue from video-shotcraft (Apache-2.0), rewritten for the studio's blocks."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-fb3528",
+      "title": "Captions that read and never cover a face",
+      "group": "Text & captions",
+      "data": {
+        "header": "Text & captions",
+        "title": "Captions that read and never cover a face",
+        "text": "- Captions: `word-highlight` or `two-line`. Group 3-5 words for normal narration, 2-3 for a fast hook, 4-6 for calm or devotional lines; at most 2 lines.\n- Start the first caption 0.1-0.3 s in, not at 0 s. One group on screen at a time.\n- Safe area on 1080x1920 for all three apps: keep text and faces out of the top ~11% (210 px), the bottom ~23% (450 px) and the right ~14% (150 px), where the apps' buttons and names sit. Captions sit just above that bottom band.\n- Never over a face: place captions below the chin first, else above the head; keep them in the same place while they fit instead of jumping up and down. Check where faces land before building (templates.md).\n- At most one highlighted word per group, in the accent colour, and only a word that carries the meaning (a name, a number, the turn). Light accents (yellow, lime) need dark text on a backing.\n- Big text: 1-2 lines, at most 5 words, the scene's key word or number. A line to read stays at least 0.5 s + 0.3 s per word; the last line at least 2 s.\n- Big text lands and stays still until it leaves; it leaves with a quick `blur` or `fade` (0.15-0.25 s), not a slide.\n- No em dashes on screen; no full sentences as big text.\n\nSources (ideas, in our words): ghost-editor (MIT), claude-shorts (MIT), charlie947/motion-graphics-skills (MIT), HyperFrames' caption guide (Apache-2.0)."
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-1c0861",
+      "title": "Never let a background carry a scene",
+      "group": "Scripts & style",
+      "data": {
+        "title": "Never let a background carry a scene",
+        "text": "Every scene needs something in front that carries the story: characters, or props and background elements large enough to read on a phone. A place on its own (even with distant armies, small birds or a slow zoom) reads as an empty scene. When a line describes people or a crowd (\"both armies stood facing each other\"), show them in the foreground, for example two groups in their own colours facing or fighting each other.",
+        "group": "Scripts & style"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-646ce4",
+      "title": "Small, short files for backgrounds",
+      "group": "Pictures & media",
+      "data": {
+        "title": "Small, short files for backgrounds",
+        "text": "Storage on this Mac is low, so never download long videos. For a background video keep only about 30 seconds (save it with length 30, or less), and prefer short clips that loop well over long ones. Backgrounds are usually darkened or blurred, so save background videos and pictures at 360p or 480p, not 1080p, 720p or the original: use 720p only when it will be shown sharp. Pick the smallest size that will still look right in the scene.",
+        "group": "Pictures & media"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-95e17d",
+      "title": "Backgrounds: choose the picture, then keep blur and darkening light",
+      "group": "Pictures & media",
+      "data": {
+        "title": "Backgrounds: choose the picture, then keep blur and darkening light",
+        "text": "A background should still be recognisable as a place. In the Eklavya video the forest turned into a green smear, and the cause was easy to fix.\n\n## Choosing the place picture\n- One place per place in the story (a river, a court, a forest, a hut), not one backdrop for the whole video. Match the time of day and mood of the line.\n- Best: a drawn place scene (an SVG, it can carry moving parts). Next: a photo whose subject is right. Never a photo with readable text, logos, a face you would have to name, or a watermark.\n- Size matters. The frame is 1080 x 1920 (portrait) and a picture is stretched to cover it. A 960 x 640 landscape photo (like \"Enchanting Forest\") is stretched about 3 times and is already soft before any blur. Prefer a picture at least 1080 px on its short side; if only a small one exists, use a drawn place instead.\n- A landscape photo in a portrait frame is cropped. Use the Focus across / Focus up-down morph settings so the part that matters stays in view.\n- Look at it first (look_at_picture). If you can't tell what the place is in the picture, it isn't a background.\n\n## How much blur and darkening (the numbers in the app)\n- Morph \"Soften\" (scene Images tab, ◐) runs 0 to 20 and is drawn as blur of (value / 6)% of the frame height: 3 is about 10 px, 6 is about 20 px, 20 is about 64 px. The \"Readable background\" preset is Brighten/darken -35 and Soften 3: that is the default for a photo behind characters and text.\n- Photos: Soften 0 to 4, never above 6. Darken -20 to -40 (brightness is 1 plus the value / 100). A drawn place usually needs no soften at all, only a little darkening if text sits on it.\n- The template background \"Blurred behind\" is far stronger than it looks. Its Blur setting (0 to 30) is drawn as (value / 3)% of the frame height: the default 8 is about 51 px, and 30 is about 190 px, though the label says px. Its Darken (0 to 80) is a percent. The templates \"Dramatic moment\" and \"Two characters\" use it by default, so their backgrounds come out as a smear. For those scenes lower its Blur to 2 (about 13 px) and Darken to 25-35, or change the scene's background block to Still or Slow zoom in and use the Readable morph.\n- Don't stack them: Blurred behind and the Soften morph add up. Use one.\n- Keep the picture still or with a slow zoom/pan, so the eye stays on the characters.\n\n## Check\nLook at one frame of every scene that has a different place. If the background has no clear shapes or the place can't be named, lower the blur or darkening, or pick a larger or drawn picture. Review_video's frames show it too.",
+        "group": "Pictures & media"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-eeeb39",
+      "title": "Scenes only use the video's and project's own",
+      "group": "Projects & videos",
+      "data": {
+        "title": "Scenes only use the video's and project's own",
+        "text": "A scene may only use what is its video's or its project's own: its pictures (place, characters, things) must be cards in the video's or project's Images (a Catalog picture that one of those cards uses also counts); a background video must be one of their video cards; and a scene's own background elements must be ready ones from their Components → Elements (or its template's own elements). So add things to the video first, then use them: a picture with POST /api/reels/<id>/images {kind, name} and then POST /api/reels/<id>/images/<card id>/image?from_image=<image id>; a background video with POST /api/reels/<id>/videos {video, name}; an element by adding it to the video's elements (POST /api/reels/<id> {elements: [...its elements, {name, element, image}]}). Anything else is refused by the API and isn't shown in the video. A JSON import asks about each one (add it to this video, the default, or leave it out of the scene): keep the default unless I say otherwise, and say what was added.",
+        "group": "Projects & videos"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-fd3657",
+      "title": "One visual style per video",
+      "group": "Reels/shorts",
+      "data": {
+        "title": "One visual style per video",
+        "text": "Keep a video looking like one design: don't mix cartoon presenters and glossy icons with emojis or very different art styles. No emojis in on-screen text. Use photo backgrounds that are darkened and softened (so text and pictures stay readable) with the same family of drawn or animated props in every scene; keep the presenter in the same style throughout.",
+        "group": "Reels/shorts"
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-f00921",
+      "title": "Minimal dark backdrop",
+      "group": "background",
+      "tags": [
+        "background",
+        "place",
+        "claude generated",
+        "minimal dark"
+      ],
+      "data": {
+        "name": "Minimal dark backdrop",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\" width=\"540\" height=\"960\"><defs><linearGradient id=\"bg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1c1d22\"/><stop offset=\"1\" stop-color=\"#0e0f12\"/></linearGradient><radialGradient id=\"v\" cx=\"0.5\" cy=\"0.45\" r=\"0.6\"><stop offset=\"0\" stop-color=\"#ffffff\" stop-opacity=\"0.06\"/><stop offset=\"1\" stop-color=\"#000\" stop-opacity=\"0\"/></radialGradient></defs><rect width=\"540\" height=\"960\" fill=\"url(#bg)\"/><rect width=\"540\" height=\"960\" fill=\"url(#v)\"/><path d=\"M190 120 H350\" stroke=\"#c9a95c\" stroke-width=\"2\" opacity=\".8\"/><path d=\"M230 840 H310\" stroke=\"#c9a95c\" stroke-width=\"2\" opacity=\".6\"/></svg>",
+        "description": "Backdrop: plain charcoal black with a faint centre light and two thin gold marks.",
+        "tags": [
+          "background",
+          "place",
+          "claude generated",
+          "minimal dark"
+        ]
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-1e8a5d",
+      "title": "Night · Picture",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Night · Picture",
+        "note": "Clean white type over a starry night. The scene's picture fills the frame and slowly zooms; a #3a4fd8 bar names it.",
+        "slots": {
+          "layout": "full-picture",
+          "background": "slow-zoom-in",
+          "character": "still-character",
+          "big_text": "lower-third",
+          "captions": "word-highlight",
+          "camera": "push-in",
+          "transition": "dip-to-black",
+          "sound": "epic",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "bottom"
+          },
+          "background": {
+            "from": 100,
+            "to": 114,
+            "duration": 7
+          },
+          "big_text": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "bar": "#3a4fd8",
+            "size": 4.5
+          },
+          "captions": {
+            "font": "arial-black",
+            "colour": "#ffffff",
+            "highlight": "#9fd3ff",
+            "size": 4.2,
+            "position": "bottom"
+          },
+          "camera": {
+            "amount": 8,
+            "duration": 6
+          },
+          "things": {
+            "size": 44,
+            "support": 24,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "breathe",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-2dc99f",
+      "title": "Minimal dark · Presenter",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Minimal dark · Presenter",
+        "note": "Quiet off-white serif on charcoal, a thin gold line. The host on the left talks (mouth moves with the narration), the point on the right, props at the bottom.",
+        "slots": {
+          "layout": "one-centre",
+          "background": "slow-zoom-in",
+          "character": "talking",
+          "big_text": "gold-fade",
+          "captions": "two-line",
+          "camera": "camera-still",
+          "transition": "dip-to-black",
+          "sound": "calm",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "size": 56,
+            "text_at": "top"
+          },
+          "background": {
+            "from": 100,
+            "to": 106,
+            "duration": 8
+          },
+          "big_text": {
+            "font": "georgia-bold",
+            "colour": "#f2efe6",
+            "size": 5.5
+          },
+          "captions": {
+            "colour": "#ffffff"
+          },
+          "things": {
+            "size": 34,
+            "support": 20,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-4507a7",
+      "title": "Night · Presenter",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Night · Presenter",
+        "note": "Clean white type over a starry night. The host on the left talks (mouth moves with the narration), the point on the right, props at the bottom.",
+        "slots": {
+          "layout": "one-centre",
+          "background": "slow-zoom-in",
+          "character": "talking",
+          "big_text": "gold-fade",
+          "captions": "two-line",
+          "camera": "camera-still",
+          "transition": "dip-to-black",
+          "sound": "epic",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "size": 56,
+            "text_at": "top"
+          },
+          "background": {
+            "from": 100,
+            "to": 106,
+            "duration": 8
+          },
+          "big_text": {
+            "font": "arial-black",
+            "colour": "#ffffff",
+            "size": 5.5
+          },
+          "captions": {
+            "colour": "#ffffff"
+          },
+          "things": {
+            "size": 34,
+            "support": 20,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-a5392d",
+      "title": "Minimal dark · Title",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Minimal dark · Title",
+        "note": "Quiet off-white serif on charcoal, a thin gold line. Big title in the middle; the narration below.",
+        "slots": {
+          "layout": "text-only",
+          "background": "slow-zoom-in",
+          "character": "still-character",
+          "big_text": "gold-fade",
+          "captions": "word-highlight",
+          "camera": "camera-still",
+          "transition": "dip-to-black",
+          "sound": "calm",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "middle"
+          },
+          "background": {
+            "from": 100,
+            "to": 108,
+            "duration": 6
+          },
+          "big_text": {
+            "font": "georgia-bold",
+            "colour": "#f2efe6",
+            "size": 8
+          },
+          "captions": {
+            "font": "arial-black",
+            "colour": "#f2efe6",
+            "highlight": "#c9a95c",
+            "size": 4.2,
+            "position": "bottom"
+          },
+          "things": {
+            "size": 40,
+            "support": 22,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-a85b17",
+      "title": "Minimal dark · Punch",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Minimal dark · Punch",
+        "note": "Quiet off-white serif on charcoal, a thin gold line. One huge number or word punches in.",
+        "slots": {
+          "layout": "text-only",
+          "background": "still",
+          "character": "still-character",
+          "big_text": "punch-centre",
+          "captions": "word-highlight",
+          "camera": "push-in",
+          "transition": "dip-to-black",
+          "sound": "calm",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "middle"
+          },
+          "big_text": {
+            "font": "impact",
+            "colour": "#ffffff",
+            "outline": "#c9a95c",
+            "size": 8
+          },
+          "captions": {
+            "font": "arial-black",
+            "colour": "#f2efe6",
+            "highlight": "#c9a95c",
+            "size": 4.2,
+            "position": "bottom"
+          },
+          "things": {
+            "size": 40,
+            "support": 22,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-c698c6",
+      "title": "Night · Punch",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Night · Punch",
+        "note": "Clean white type over a starry night. One huge number or word punches in.",
+        "slots": {
+          "layout": "text-only",
+          "background": "still",
+          "character": "still-character",
+          "big_text": "punch-centre",
+          "captions": "word-highlight",
+          "camera": "push-in",
+          "transition": "dip-to-black",
+          "sound": "epic",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "middle"
+          },
+          "big_text": {
+            "font": "impact",
+            "colour": "#ffffff",
+            "outline": "#9fd3ff",
+            "size": 8
+          },
+          "captions": {
+            "font": "arial-black",
+            "colour": "#ffffff",
+            "highlight": "#9fd3ff",
+            "size": 4.2,
+            "position": "bottom"
+          },
+          "things": {
+            "size": 40,
+            "support": 22,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-d2b060",
+      "title": "Night · Title",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Night · Title",
+        "note": "Clean white type over a starry night. Big title in the middle; the narration below.",
+        "slots": {
+          "layout": "text-only",
+          "background": "slow-zoom-in",
+          "character": "still-character",
+          "big_text": "gold-fade",
+          "captions": "word-highlight",
+          "camera": "camera-still",
+          "transition": "dip-to-black",
+          "sound": "epic",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "middle"
+          },
+          "background": {
+            "from": 100,
+            "to": 108,
+            "duration": 6
+          },
+          "big_text": {
+            "font": "arial-black",
+            "colour": "#ffffff",
+            "size": 8
+          },
+          "captions": {
+            "font": "arial-black",
+            "colour": "#ffffff",
+            "highlight": "#9fd3ff",
+            "size": 4.2,
+            "position": "bottom"
+          },
+          "things": {
+            "size": 40,
+            "support": 22,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-d7deef",
+      "title": "Minimal dark · Picture",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Minimal dark · Picture",
+        "note": "Quiet off-white serif on charcoal, a thin gold line. The scene's picture fills the frame and slowly zooms; a #c9a95c bar names it.",
+        "slots": {
+          "layout": "full-picture",
+          "background": "slow-zoom-in",
+          "character": "still-character",
+          "big_text": "lower-third",
+          "captions": "word-highlight",
+          "camera": "push-in",
+          "transition": "dip-to-black",
+          "sound": "calm",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "bottom"
+          },
+          "background": {
+            "from": 100,
+            "to": 114,
+            "duration": 7
+          },
+          "big_text": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "bar": "#c9a95c",
+            "size": 4.5
+          },
+          "captions": {
+            "font": "arial-black",
+            "colour": "#f2efe6",
+            "highlight": "#c9a95c",
+            "size": 4.2,
+            "position": "bottom"
+          },
+          "camera": {
+            "amount": 8,
+            "duration": 6
+          },
+          "things": {
+            "size": 44,
+            "support": 24,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "breathe",
+            "amount": 4
+          }
+        }
+      }
+    }
+  ]
+}

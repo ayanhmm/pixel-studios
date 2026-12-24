@@ -1,0 +1,1020 @@
+{
+  "name": "Science: atoms, the body and energy",
+  "theme": "Science › Lab and body",
+  "description": "Atoms, DNA, magnets, the human body and heart, radiation, lightning, microscope and a scientist in a lab coat, with the blueprint backdrop and templates.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "science",
+    "lab",
+    "starter"
+  ],
+  "made": "2026-12-24T15:48:12+05:30",
+  "items": [
+    {
+      "kind": "images",
+      "ref": "img-0bf35d",
+      "title": "Safe shield (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "science",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Safe shield (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-24.0 -24.0 448.0 448.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"7.20\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"14.40\" result=\"b\"/><feOffset in=\"b\" dy=\"18.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"200.0\" cy=\"200.0\" r=\"224.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><defs><filter id=\"o-sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"6\" stdDeviation=\"7\" flood-color=\"#000\" flood-opacity=\".28\"/></filter><linearGradient id=\"o-shg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#5be08a\"/><stop offset=\"1\" stop-color=\"#1f8a4c\"/></linearGradient><linearGradient id=\"o-shr\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#e8f6ee\"/><stop offset=\"1\" stop-color=\"#a8d8bb\"/></linearGradient></defs><g filter=\"url(#o-sh)\"><path d=\"M200 30 L340 80 Q345 250 200 370 Q55 250 60 80Z\" fill=\"url(#o-shr)\" stroke=\"#145c33\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M200 58 L315 98 Q318 238 200 340 Q82 238 85 98Z\" fill=\"url(#o-shg)\"/><path d=\"M135 200 L185 250 L275 150\" fill=\"none\" stroke=\"#fff\" stroke-width=\"30\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M110 105 Q150 85 200 80\" stroke=\"#fff\" stroke-width=\"8\" fill=\"none\" opacity=\".45\" stroke-linecap=\"round\"/></g></g></svg>",
+        "description": "A green shield with a white tick, for safety or protection. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "science",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-0db834",
+      "title": "Human body (potassium) (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "science",
+        "person",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Human body (potassium) (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-24.0 -24.0 448.0 448.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"7.20\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"14.40\" result=\"b\"/><feOffset in=\"b\" dy=\"18.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"200.0\" cy=\"200.0\" r=\"224.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><defs><filter id=\"o-sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"6\" stdDeviation=\"7\" flood-color=\"#000\" flood-opacity=\".28\"/></filter><linearGradient id=\"o-bod\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8fd3ff\"/><stop offset=\"1\" stop-color=\"#3a7bd5\"/></linearGradient><radialGradient id=\"o-dot\" cx=\"0.5\" cy=\"0.5\" r=\"0.5\"><stop offset=\"0\" stop-color=\"#fff7b0\"/><stop offset=\"0.5\" stop-color=\"#ffd21f\"/><stop offset=\"1\" stop-color=\"rgba(255,210,31,0)\"/></radialGradient></defs><g filter=\"url(#o-sh)\" opacity=\".95\"><circle cx=\"200\" cy=\"70\" r=\"42\" fill=\"url(#o-bod)\"/><path d=\"M140 120 Q200 105 260 120 L300 230 Q304 244 290 246 Q280 247 276 236 L250 170 L248 260 L262 380 Q262 392 248 392 L228 392 L205 280 L195 280 L172 392 L152 392 Q138 392 138 380 L152 260 L150 170 L124 236 Q120 247 110 246 Q96 244 100 230Z\" fill=\"url(#o-bod)\" stroke=\"#1f4f9a\" stroke-width=\"4\" stroke-linejoin=\"round\"/></g><circle cx=\"200\" cy=\"70\" r=\"16\" fill=\"url(#o-dot)\"/><circle cx=\"200\" cy=\"70\" r=\"4\" fill=\"#fff\"/><circle cx=\"180\" cy=\"150\" r=\"16\" fill=\"url(#o-dot)\"/><circle cx=\"180\" cy=\"150\" r=\"4\" fill=\"#fff\"/><circle cx=\"222\" cy=\"175\" r=\"16\" fill=\"url(#o-dot)\"/><circle cx=\"222\" cy=\"175\" r=\"4\" fill=\"#fff\"/><circle cx=\"195\" cy=\"215\" r=\"16\" fill=\"url(#o-dot)\"/><circle cx=\"195\" cy=\"215\" r=\"4\" fill=\"#fff\"/><circle cx=\"170\" cy=\"300\" r=\"16\" fill=\"url(#o-dot)\"/><circle cx=\"170\" cy=\"300\" r=\"4\" fill=\"#fff\"/><circle cx=\"232\" cy=\"310\" r=\"16\" fill=\"url(#o-dot)\"/><circle cx=\"232\" cy=\"310\" r=\"4\" fill=\"#fff\"/><circle cx=\"130\" cy=\"210\" r=\"16\" fill=\"url(#o-dot)\"/><circle cx=\"130\" cy=\"210\" r=\"4\" fill=\"#fff\"/><circle cx=\"270\" cy=\"210\" r=\"16\" fill=\"url(#o-dot)\"/><circle cx=\"270\" cy=\"210\" r=\"4\" fill=\"#fff\"/><circle cx=\"210\" cy=\"250\" r=\"16\" fill=\"url(#o-dot)\"/><circle cx=\"210\" cy=\"250\" r=\"4\" fill=\"#fff\"/></g></svg>",
+        "description": "A blue human body silhouette dotted with glowing points, showing potassium inside the body. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "science",
+          "person",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-100e5f",
+      "title": "Atom (moving, bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "rigged",
+        "science",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Atom (moving, bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\"><defs><linearGradient id=\"orb\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7fd3ff\"/><stop offset=\"1\" stop-color=\"#2f7de1\"/></linearGradient><radialGradient id=\"el\" cx=\".35\" cy=\".35\" r=\".7\"><stop offset=\"0\" stop-color=\"#b8ecff\"/><stop offset=\"1\" stop-color=\"#1f6fd9\"/></radialGradient><radialGradient id=\"p\" cx=\".35\" cy=\".35\" r=\".7\"><stop offset=\"0\" stop-color=\"#ffb199\"/><stop offset=\"1\" stop-color=\"#d8443c\"/></radialGradient><radialGradient id=\"n\" cx=\".35\" cy=\".35\" r=\".7\"><stop offset=\"0\" stop-color=\"#fff3a8\"/><stop offset=\"1\" stop-color=\"#f0b400\"/></radialGradient><radialGradient id=\"halo\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\"0\" stop-color=\"rgba(255,200,80,.75)\"/><stop offset=\"1\" stop-color=\"rgba(255,200,80,0)\"/></radialGradient></defs><g id=\"ps-spin\" data-pivot=\"200 200\"><g transform=\"rotate(0 200 200)\"><ellipse cx=\"200\" cy=\"200\" rx=\"165\" ry=\"62\" fill=\"none\" stroke=\"#1d1b22\" stroke-width=\"18\" opacity=\".35\"/><ellipse cx=\"200\" cy=\"200\" rx=\"165\" ry=\"62\" fill=\"none\" stroke=\"url(#orb)\" stroke-width=\"11\"/><circle cx=\"365\" cy=\"200\" r=\"19\" fill=\"#1d1b22\" opacity=\".35\"/><circle cx=\"365\" cy=\"200\" r=\"15\" fill=\"url(#el)\"/><circle cx=\"360\" cy=\"195\" r=\"5\" fill=\"#fff\" opacity=\".8\"/></g><g transform=\"rotate(60 200 200)\"><ellipse cx=\"200\" cy=\"200\" rx=\"165\" ry=\"62\" fill=\"none\" stroke=\"#1d1b22\" stroke-width=\"18\" opacity=\".35\"/><ellipse cx=\"200\" cy=\"200\" rx=\"165\" ry=\"62\" fill=\"none\" stroke=\"url(#orb)\" stroke-width=\"11\"/><circle cx=\"365\" cy=\"200\" r=\"19\" fill=\"#1d1b22\" opacity=\".35\"/><circle cx=\"365\" cy=\"200\" r=\"15\" fill=\"url(#el)\"/><circle cx=\"360\" cy=\"195\" r=\"5\" fill=\"#fff\" opacity=\".8\"/></g><g transform=\"rotate(120 200 200)\"><ellipse cx=\"200\" cy=\"200\" rx=\"165\" ry=\"62\" fill=\"none\" stroke=\"#1d1b22\" stroke-width=\"18\" opacity=\".35\"/><ellipse cx=\"200\" cy=\"200\" rx=\"165\" ry=\"62\" fill=\"none\" stroke=\"url(#orb)\" stroke-width=\"11\"/><circle cx=\"365\" cy=\"200\" r=\"19\" fill=\"#1d1b22\" opacity=\".35\"/><circle cx=\"365\" cy=\"200\" r=\"15\" fill=\"url(#el)\"/><circle cx=\"360\" cy=\"195\" r=\"5\" fill=\"#fff\" opacity=\".8\"/></g></g><g id=\"ps-glow\"><circle cx=\"200\" cy=\"200\" r=\"78\" fill=\"url(#halo)\"/></g><circle cx=\"178\" cy=\"186\" r=\"21\" fill=\"url(#p)\" stroke=\"#1d1b22\" stroke-width=\"3\"/><circle cx=\"218\" cy=\"180\" r=\"21\" fill=\"url(#n)\" stroke=\"#1d1b22\" stroke-width=\"3\"/><circle cx=\"194\" cy=\"216\" r=\"21\" fill=\"url(#n)\" stroke=\"#1d1b22\" stroke-width=\"3\"/><circle cx=\"224\" cy=\"212\" r=\"21\" fill=\"url(#p)\" stroke=\"#1d1b22\" stroke-width=\"3\"/><circle cx=\"174\" cy=\"218\" r=\"21\" fill=\"url(#p)\" stroke=\"#1d1b22\" stroke-width=\"3\"/><circle cx=\"204\" cy=\"198\" r=\"21\" fill=\"url(#p)\" stroke=\"#1d1b22\" stroke-width=\"3\"/><circle cx=\"200\" cy=\"170\" r=\"21\" fill=\"url(#n)\" stroke=\"#1d1b22\" stroke-width=\"3\"/><circle cx=\"230\" cy=\"196\" r=\"21\" fill=\"url(#n)\" stroke=\"#1d1b22\" stroke-width=\"3\"/><circle cx=\"186\" cy=\"182\" r=\"7\" fill=\"#fff\" opacity=\".7\"/></svg>",
+        "description": "A moving atom: a red and yellow nucleus with three blue orbits carrying electrons.",
+        "tags": [
+          "thing",
+          "rigged",
+          "science",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-1b3d7e",
+      "title": "Scientist (lab coat)",
+      "group": "character",
+      "tags": [
+        "character",
+        "person",
+        "science",
+        "rigged",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Scientist (lab coat)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>Scientist (lab coat)</title><g id=\"ps-leg-l\" data-pivot=\"89 252\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#3a3f52\"/><path d=\"M75 380 Q75 366 89 366 Q105 366 107 380 Z\" fill=\"#2e2a2a\"/></g><g id=\"ps-leg-r\" data-pivot=\"111 252\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#3a3f52\"/><path d=\"M97 380 Q97 366 111 366 Q127 366 129 380 Z\" fill=\"#2e2a2a\"/></g><rect x=\"62\" y=\"148\" width=\"76\" height=\"160\" rx=\"24\" fill=\"#f4f6f8\"/><path d=\"M86 150 L100 196 L114 150 Z\" fill=\"#3a6fd8\"/><path d=\"M86 150 L96 200 L92 300 M114 150 L104 200 L108 300\" stroke=\"#c9ced6\" stroke-width=\"2\" fill=\"none\"/><rect x=\"112\" y=\"214\" width=\"16\" height=\"12\" rx=\"2\" fill=\"#dfe3e8\"/><path d=\"M116 214 v-8\" stroke=\"#3a6fd8\" stroke-width=\"2\"/><g id=\"ps-arm-l\" data-pivot=\"54.5 162\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#8d5524\"/><rect x=\"45\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#f4f6f8\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#8d5524\"/></g><g id=\"ps-arm-r\" data-pivot=\"145.5 162\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#8d5524\"/><rect x=\"136\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#f4f6f8\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#8d5524\"/></g><g id=\"ps-head\" data-pivot=\"100 146\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#79491e\"/><circle cx=\"55\" cy=\"97\" r=\"9\" fill=\"#79491e\"/><circle cx=\"145\" cy=\"97\" r=\"9\" fill=\"#79491e\"/><circle cx=\"100\" cy=\"92\" r=\"46\" fill=\"#8d5524\"/><g fill=\"#1d1410\"><circle cx=\"56\" cy=\"82.0\" r=\"15\"/><circle cx=\"60.4\" cy=\"66.0\" r=\"15\"/><circle cx=\"73.6\" cy=\"52.0\" r=\"15\"/><circle cx=\"91.2\" cy=\"46\" r=\"15\"/><circle cx=\"108.8\" cy=\"46\" r=\"15\"/><circle cx=\"126.4\" cy=\"52.0\" r=\"15\"/><circle cx=\"139.6\" cy=\"66.0\" r=\"15\"/><circle cx=\"144\" cy=\"82.0\" r=\"15\"/></g><circle cx=\"74\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><circle cx=\"126\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><path d=\"M74 80 Q83 75 92 80 M108 80 Q117 75 126 80\" stroke=\"#221813\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-eyes\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g><g fill=\"none\" stroke=\"#3a3a3a\" stroke-width=\"2.5\"><circle cx=\"83\" cy=\"95\" r=\"12\"/><circle cx=\"117\" cy=\"95\" r=\"12\"/><path d=\"M95 95 H105 M71 93 L58 90 M129 93 L142 90\"/></g><path d=\"M100 99 Q96 108 100 110\" stroke=\"#623b19\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><path id=\"ps-mouth-closed\" d=\"M89 119 Q100 128 111 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-mouth-open\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g></g></svg>",
+        "description": "Flat cartoon scientist: curly hair, glasses, white lab coat.",
+        "tags": [
+          "character",
+          "person",
+          "science",
+          "rigged",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-215e6f",
+      "title": "Water drop (moving, bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "rigged",
+        "science",
+        "nature",
+        "water",
+        "claude generated",
+        "hidden"
+      ],
+      "data": {
+        "name": "Water drop (moving, bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\"><defs><filter id=\"sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"8\" stdDeviation=\"8\" flood-color=\"#000\" flood-opacity=\".35\"/></filter><radialGradient id=\"gl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".5\" stop-color=\"rgba(150,220,255,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,255,255,0)\"/></radialGradient><linearGradient id=\"w\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#9be3ff\"/><stop offset=\"1\" stop-color=\"#1f78d1\"/></linearGradient></defs><g id=\"ps-glow\"><circle cx=\"200\" cy=\"200\" r=\"190\" fill=\"url(#gl)\"/></g><g filter=\"url(#sh)\"><path d=\"M200 40 C200 40 95 170 95 240 A105 105 0 0 0 305 240 C305 170 200 40 200 40Z\" fill=\"url(#w)\" stroke=\"#1d1b22\" stroke-width=\"9\"/><path d=\"M150 230 A55 55 0 0 0 178 290\" fill=\"none\" stroke=\"#fff\" stroke-width=\"12\" stroke-linecap=\"round\" opacity=\".8\"/><circle cx=\"168\" cy=\"200\" r=\"9\" fill=\"#fff\" opacity=\".85\"/></g></svg>",
+        "description": "A moving blue water drop with a glow.",
+        "tags": [
+          "thing",
+          "rigged",
+          "science",
+          "nature",
+          "water",
+          "claude generated",
+          "hidden"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-2296a2",
+      "title": "Human body (moving)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "rigged",
+        "science",
+        "person",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Human body (moving)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\" width=\"400\" height=\"400\"><defs><filter id=\"sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"6\" stdDeviation=\"7\" flood-color=\"#000\" flood-opacity=\".28\"/></filter><linearGradient id=\"bod\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8fd3ff\"/><stop offset=\"1\" stop-color=\"#3a7bd5\"/></linearGradient><radialGradient id=\"dot\" cx=\"0.5\" cy=\"0.5\" r=\"0.5\"><stop offset=\"0\" stop-color=\"#fff7b0\"/><stop offset=\"0.5\" stop-color=\"#ffd21f\"/><stop offset=\"1\" stop-color=\"rgba(255,210,31,0)\"/></radialGradient></defs><g filter=\"url(#sh)\"><path d=\"M140 120 Q200 105 260 120 L300 230 Q304 244 290 246 Q280 247 276 236 L250 170 L248 260 L262 380 Q262 392 248 392 L228 392 L205 280 L195 280 L172 392 L152 392 Q138 392 138 380 L152 260 L150 170 L124 236 Q120 247 110 246 Q96 244 100 230Z\" fill=\"url(#bod)\" stroke=\"#1f4f9a\" stroke-width=\"4\" stroke-linejoin=\"round\"/><g id=\"ps-head\" data-pivot=\"200 112\"><circle cx=\"200\" cy=\"70\" r=\"42\" fill=\"url(#bod)\" stroke=\"#1f4f9a\" stroke-width=\"4\"/><circle cx=\"200\" cy=\"70\" r=\"16\" fill=\"url(#dot)\"/><circle cx=\"200\" cy=\"70\" r=\"4\" fill=\"#fff\"/></g></g><g id=\"ps-glow\"><circle cx=\"180\" cy=\"150\" r=\"16\" fill=\"url(#dot)\"/><circle cx=\"180\" cy=\"150\" r=\"4\" fill=\"#fff\"/><circle cx=\"222\" cy=\"175\" r=\"16\" fill=\"url(#dot)\"/><circle cx=\"222\" cy=\"175\" r=\"4\" fill=\"#fff\"/><circle cx=\"195\" cy=\"215\" r=\"16\" fill=\"url(#dot)\"/><circle cx=\"195\" cy=\"215\" r=\"4\" fill=\"#fff\"/><circle cx=\"170\" cy=\"300\" r=\"16\" fill=\"url(#dot)\"/><circle cx=\"170\" cy=\"300\" r=\"4\" fill=\"#fff\"/><circle cx=\"232\" cy=\"310\" r=\"16\" fill=\"url(#dot)\"/><circle cx=\"232\" cy=\"310\" r=\"4\" fill=\"#fff\"/><circle cx=\"130\" cy=\"210\" r=\"16\" fill=\"url(#dot)\"/><circle cx=\"130\" cy=\"210\" r=\"4\" fill=\"#fff\"/><circle cx=\"270\" cy=\"210\" r=\"16\" fill=\"url(#dot)\"/><circle cx=\"270\" cy=\"210\" r=\"4\" fill=\"#fff\"/><circle cx=\"210\" cy=\"250\" r=\"16\" fill=\"url(#dot)\"/><circle cx=\"210\" cy=\"250\" r=\"4\" fill=\"#fff\"/></g></svg>",
+        "description": "A moving blue human body silhouette with glowing points inside.",
+        "tags": [
+          "thing",
+          "rigged",
+          "science",
+          "person",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-27c228",
+      "title": "Fridge with magnet (moving, bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "rigged",
+        "science",
+        "magnet",
+        "home",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Fridge with magnet (moving, bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\"><defs><filter id=\"sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"8\" stdDeviation=\"8\" flood-color=\"#000\" flood-opacity=\".35\"/></filter><linearGradient id=\"fr\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\"1\" stop-color=\"#cdd8e6\"/></linearGradient><linearGradient id=\"mg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ff7a6b\"/><stop offset=\"1\" stop-color=\"#c62828\"/></linearGradient><radialGradient id=\"gl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\"0\" stop-color=\"rgba(127,211,255,.85)\"/><stop offset=\"1\" stop-color=\"rgba(127,211,255,0)\"/></radialGradient></defs><g filter=\"url(#sh)\"><rect x=\"110\" y=\"20\" width=\"180\" height=\"360\" rx=\"26\" fill=\"url(#fr)\" stroke=\"#1d1b22\" stroke-width=\"8\"/><line x1=\"110\" y1=\"140\" x2=\"290\" y2=\"140\" stroke=\"#1d1b22\" stroke-width=\"7\"/><rect x=\"262\" y=\"60\" width=\"12\" height=\"55\" rx=\"6\" fill=\"#9aa3b2\" stroke=\"#1d1b22\" stroke-width=\"4\"/><rect x=\"262\" y=\"165\" width=\"12\" height=\"90\" rx=\"6\" fill=\"#9aa3b2\" stroke=\"#1d1b22\" stroke-width=\"4\"/><path d=\"M130 40 L130 120\" stroke=\"#fff\" stroke-width=\"10\" stroke-linecap=\"round\" opacity=\".7\"/><rect x=\"140\" y=\"180\" width=\"80\" height=\"62\" rx=\"6\" fill=\"#fff7d6\" stroke=\"#9aa3b2\" stroke-width=\"4\" transform=\"rotate(-6 180 211)\"/><path d=\"M152 200 L205 196 M153 215 L198 211 M154 230 L190 227\" stroke=\"#9aa3b2\" stroke-width=\"5\" stroke-linecap=\"round\"/></g><g id=\"ps-glow\"><circle cx=\"186\" cy=\"182\" r=\"42\" fill=\"url(#gl)\"/></g><path d=\"M168 182 L168 168 A18 18 0 0 1 204 168 L204 182 L194 182 L194 168 A8 8 0 0 0 178 168 L178 182Z\" fill=\"url(#mg)\" stroke=\"#1d1b22\" stroke-width=\"4\" stroke-linejoin=\"round\"/><rect x=\"167\" y=\"182\" width=\"12\" height=\"10\" fill=\"#e8ecf2\" stroke=\"#1d1b22\" stroke-width=\"3\"/><rect x=\"193\" y=\"182\" width=\"12\" height=\"10\" fill=\"#e8ecf2\" stroke=\"#1d1b22\" stroke-width=\"3\"/></svg>",
+        "description": "A moving white fridge with a magnet holding a note on the door.",
+        "tags": [
+          "thing",
+          "rigged",
+          "science",
+          "magnet",
+          "home",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-2e6d27",
+      "title": "DNA helix (moving, bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "rigged",
+        "science",
+        "dna",
+        "claude generated"
+      ],
+      "data": {
+        "name": "DNA helix (moving, bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\"><defs><filter id=\"sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"8\" stdDeviation=\"8\" flood-color=\"#000\" flood-opacity=\".35\"/></filter><linearGradient id=\"s1\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#9b8cff\"/><stop offset=\"1\" stop-color=\"#5b3fd1\"/></linearGradient><linearGradient id=\"s2\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7fd3ff\"/><stop offset=\"1\" stop-color=\"#1f6fd9\"/></linearGradient><radialGradient id=\"gl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".5\" stop-color=\"rgba(160,190,255,.55)\"/><stop offset=\"1\" stop-color=\"rgba(160,190,255,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"200\" cy=\"200\" r=\"190\" fill=\"url(#gl)\"/></g><g filter=\"url(#sh)\"><line x1=\"200.0\" y1=\"40\" x2=\"200.0\" y2=\"40\" stroke=\"#1d1b22\" stroke-width=\"12\" stroke-linecap=\"round\"/><line x1=\"200.0\" y1=\"40\" x2=\"200.0\" y2=\"40\" stroke=\"#ff6b6b\" stroke-width=\"6\" stroke-linecap=\"round\"/><line x1=\"252.3\" y1=\"66\" x2=\"147.7\" y2=\"66\" stroke=\"#1d1b22\" stroke-width=\"12\" stroke-linecap=\"round\"/><line x1=\"252.3\" y1=\"66\" x2=\"147.7\" y2=\"66\" stroke=\"#ffd21f\" stroke-width=\"6\" stroke-linecap=\"round\"/><line x1=\"285.1\" y1=\"92\" x2=\"114.9\" y2=\"92\" stroke=\"#1d1b22\" stroke-width=\"12\" stroke-linecap=\"round\"/><line x1=\"285.1\" y1=\"92\" x2=\"114.9\" y2=\"92\" stroke=\"#4cc3ff\" stroke-width=\"6\" stroke-linecap=\"round\"/><line x1=\"286.3\" y1=\"118\" x2=\"113.7\" y2=\"118\" stroke=\"#1d1b22\" stroke-width=\"12\" stroke-linecap=\"round\"/><line x1=\"286.3\" y1=\"118\" x2=\"113.7\" y2=\"118\" stroke=\"#7ee081\" stroke-width=\"6\" stroke-linecap=\"round\"/><line x1=\"255.3\" y1=\"144\" x2=\"144.7\" y2=\"144\" stroke=\"#1d1b22\" stroke-width=\"12\" stroke-linecap=\"round\"/><line x1=\"255.3\" y1=\"144\" x2=\"144.7\" y2=\"144\" stroke=\"#ff6b6b\" stroke-width=\"6\" stroke-linecap=\"round\"/><line x1=\"203.7\" y1=\"170\" x2=\"196.3\" y2=\"170\" stroke=\"#1d1b22\" stroke-width=\"12\" stroke-linecap=\"round\"/><line x1=\"203.7\" y1=\"170\" x2=\"196.3\" y2=\"170\" stroke=\"#ffd21f\" stroke-width=\"6\" stroke-linecap=\"round\"/><line x1=\"150.8\" y1=\"196\" x2=\"249.2\" y2=\"196\" stroke=\"#1d1b22\" stroke-width=\"12\" stroke-linecap=\"round\"/><line x1=\"150.8\" y1=\"196\" x2=\"249.2\" y2=\"196\" stroke=\"#4cc3ff\" stroke-width=\"6\" stroke-linecap=\"round\"/><line x1=\"116.2\" y1=\"222\" x2=\"283.8\" y2=\"222\" stroke=\"#1d1b22\" stroke-width=\"12\" stroke-linecap=\"round\"/><line x1=\"116.2\" y1=\"222\" x2=\"283.8\" y2=\"222\" stroke=\"#7ee081\" stroke-width=\"6\" stroke-linecap=\"round\"/><line x1=\"112.7\" y1=\"248\" x2=\"287.3\" y2=\"248\" stroke=\"#1d1b22\" stroke-width=\"12\" stroke-linecap=\"round\"/><line x1=\"112.7\" y1=\"248\" x2=\"287.3\" y2=\"248\" stroke=\"#ff6b6b\" stroke-width=\"6\" stroke-linecap=\"round\"/><line x1=\"141.8\" y1=\"274\" x2=\"258.2\" y2=\"274\" stroke=\"#1d1b22\" stroke-width=\"12\" stroke-linecap=\"round\"/><line x1=\"141.8\" y1=\"274\" x2=\"258.2\" y2=\"274\" stroke=\"#ffd21f\" stroke-width=\"6\" stroke-linecap=\"round\"/><line x1=\"192.5\" y1=\"300\" x2=\"207.5\" y2=\"300\" stroke=\"#1d1b22\" stroke-width=\"12\" stroke-linecap=\"round\"/><line x1=\"192.5\" y1=\"300\" x2=\"207.5\" y2=\"300\" stroke=\"#4cc3ff\" stroke-width=\"6\" stroke-linecap=\"round\"/><line x1=\"246.0\" y1=\"326\" x2=\"154.0\" y2=\"326\" stroke=\"#1d1b22\" stroke-width=\"12\" stroke-linecap=\"round\"/><line x1=\"246.0\" y1=\"326\" x2=\"154.0\" y2=\"326\" stroke=\"#7ee081\" stroke-width=\"6\" stroke-linecap=\"round\"/><line x1=\"282.4\" y1=\"352\" x2=\"117.6\" y2=\"352\" stroke=\"#1d1b22\" stroke-width=\"12\" stroke-linecap=\"round\"/><line x1=\"282.4\" y1=\"352\" x2=\"117.6\" y2=\"352\" stroke=\"#ff6b6b\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M200.0 40 L252.3 66 L285.1 92 L286.3 118 L255.3 144 L203.7 170 L150.8 196 L116.2 222 L112.7 248 L141.8 274 L192.5 300 L246.0 326 L282.4 352\" fill=\"none\" stroke=\"#1d1b22\" stroke-width=\"22\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M200.0 40 L252.3 66 L285.1 92 L286.3 118 L255.3 144 L203.7 170 L150.8 196 L116.2 222 L112.7 248 L141.8 274 L192.5 300 L246.0 326 L282.4 352\" fill=\"none\" stroke=\"url(#s1)\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M200.0 40 L147.7 66 L114.9 92 L113.7 118 L144.7 144 L196.3 170 L249.2 196 L283.8 222 L287.3 248 L258.2 274 L207.5 300 L154.0 326 L117.6 352\" fill=\"none\" stroke=\"#1d1b22\" stroke-width=\"22\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M200.0 40 L147.7 66 L114.9 92 L113.7 118 L144.7 144 L196.3 170 L249.2 196 L283.8 222 L287.3 248 L258.2 274 L207.5 300 L154.0 326 L117.6 352\" fill=\"none\" stroke=\"url(#s2)\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></svg>",
+        "description": "A moving DNA double helix with blue and purple strands and coloured rungs.",
+        "tags": [
+          "thing",
+          "rigged",
+          "science",
+          "dna",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-2f4ad6",
+      "title": "Potassium-40 atom (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "science",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Potassium-40 atom (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-24.0 -24.0 448.0 448.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"7.20\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"14.40\" result=\"b\"/><feOffset in=\"b\" dy=\"18.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"200.0\" cy=\"200.0\" r=\"224.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><defs><filter id=\"o-sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"6\" stdDeviation=\"7\" flood-color=\"#000\" flood-opacity=\".28\"/></filter><radialGradient id=\"o-pr\" cx=\"0.38\" cy=\"0.35\" r=\"0.7\"><stop offset=\"0\" stop-color=\"#ff9a8a\"/><stop offset=\"1\" stop-color=\"#c62828\"/></radialGradient><radialGradient id=\"o-ne\" cx=\"0.38\" cy=\"0.35\" r=\"0.7\"><stop offset=\"0\" stop-color=\"#d8e2f0\"/><stop offset=\"1\" stop-color=\"#6b7a90\"/></radialGradient><radialGradient id=\"o-el\" cx=\"0.38\" cy=\"0.35\" r=\"0.7\"><stop offset=\"0\" stop-color=\"#bfe6ff\"/><stop offset=\"1\" stop-color=\"#1e88e5\"/></radialGradient><radialGradient id=\"o-glow\" cx=\"0.5\" cy=\"0.5\" r=\"0.5\"><stop offset=\"0\" stop-color=\"#fff3b0\"/><stop offset=\"1\" stop-color=\"rgba(255,243,176,0)\"/></radialGradient></defs><circle cx=\"200\" cy=\"200\" r=\"70\" fill=\"url(#o-glow)\"/><ellipse cx=\"200\" cy=\"200\" rx=\"70\" ry=\"43.4\" fill=\"none\" stroke=\"#7fd3ff\" stroke-width=\"3\" stroke-dasharray=\"2 7\" stroke-linecap=\"round\"/><ellipse cx=\"200\" cy=\"200\" rx=\"105\" ry=\"65.1\" fill=\"none\" stroke=\"#7fd3ff\" stroke-width=\"3\" stroke-dasharray=\"2 7\" stroke-linecap=\"round\"/><ellipse cx=\"200\" cy=\"200\" rx=\"140\" ry=\"86.8\" fill=\"none\" stroke=\"#7fd3ff\" stroke-width=\"3\" stroke-dasharray=\"2 7\" stroke-linecap=\"round\"/><ellipse cx=\"200\" cy=\"200\" rx=\"172\" ry=\"106.6\" fill=\"none\" stroke=\"#7fd3ff\" stroke-width=\"3\" stroke-dasharray=\"2 7\" stroke-linecap=\"round\"/><g filter=\"url(#o-sh)\"><circle cx=\"198.4\" cy=\"146.0\" r=\"13\" fill=\"url(#o-ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"182.7\" cy=\"155.6\" r=\"13\" fill=\"url(#o-ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"225.8\" cy=\"157.1\" r=\"13\" fill=\"url(#o-pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"208.5\" cy=\"157.7\" r=\"13\" fill=\"url(#o-pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"243.5\" cy=\"164.4\" r=\"13\" fill=\"url(#o-pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"195.0\" cy=\"165.5\" r=\"13\" fill=\"url(#o-pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"173.6\" cy=\"169.6\" r=\"13\" fill=\"url(#o-ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"158.1\" cy=\"169.7\" r=\"13\" fill=\"url(#o-pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"226.6\" cy=\"172.6\" r=\"13\" fill=\"url(#o-ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"211.8\" cy=\"174.1\" r=\"13\" fill=\"url(#o-ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"188.9\" cy=\"178.9\" r=\"13\" fill=\"url(#o-pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"241.2\" cy=\"179.7\" r=\"13\" fill=\"url(#o-ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"172.8\" cy=\"184.7\" r=\"13\" fill=\"url(#o-ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"201.1\" cy=\"187.3\" r=\"13\" fill=\"url(#o-ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"156.8\" cy=\"187.4\" r=\"13\" fill=\"url(#o-pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"216.9\" cy=\"189.1\" r=\"13\" fill=\"url(#o-pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"231.6\" cy=\"192.6\" r=\"13\" fill=\"url(#o-pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"252.1\" cy=\"194.0\" r=\"13\" fill=\"url(#o-ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"144.6\" cy=\"196.9\" r=\"13\" fill=\"url(#o-ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"182.3\" cy=\"196.9\" r=\"13\" fill=\"url(#o-ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"200.0\" cy=\"200.0\" r=\"13\" fill=\"url(#o-ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"163.0\" cy=\"202.1\" r=\"13\" fill=\"url(#o-pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"241.0\" cy=\"204.7\" r=\"13\" fill=\"url(#o-pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"193.4\" cy=\"206.1\" r=\"13\" fill=\"url(#o-pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"224.0\" cy=\"208.5\" r=\"13\" fill=\"url(#o-ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"175.1\" cy=\"210.5\" r=\"13\" fill=\"url(#o-pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"209.5\" cy=\"212.3\" r=\"13\" fill=\"url(#o-pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"152.7\" cy=\"213.9\" r=\"13\" fill=\"url(#o-ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"194.4\" cy=\"221.3\" r=\"13\" fill=\"url(#o-ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"243.5\" cy=\"221.3\" r=\"13\" fill=\"url(#o-pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"227.9\" cy=\"222.8\" r=\"13\" fill=\"url(#o-ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"165.9\" cy=\"224.8\" r=\"13\" fill=\"url(#o-ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"181.0\" cy=\"227.8\" r=\"13\" fill=\"url(#o-ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"209.2\" cy=\"228.4\" r=\"13\" fill=\"url(#o-pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"222.8\" cy=\"237.7\" r=\"13\" fill=\"url(#o-ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"238.2\" cy=\"239.2\" r=\"13\" fill=\"url(#o-pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"198.9\" cy=\"239.2\" r=\"13\" fill=\"url(#o-pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"165.2\" cy=\"240.3\" r=\"13\" fill=\"url(#o-pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"183.1\" cy=\"243.6\" r=\"13\" fill=\"url(#o-pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"210.2\" cy=\"249.9\" r=\"13\" fill=\"url(#o-ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/></g><circle cx=\"244.3\" cy=\"233.6\" r=\"10\" fill=\"url(#o-el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"155.7\" cy=\"166.4\" r=\"10\" fill=\"url(#o-el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"174.7\" cy=\"136.8\" r=\"10\" fill=\"url(#o-el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"254.2\" cy=\"144.2\" r=\"10\" fill=\"url(#o-el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"301.9\" cy=\"184.3\" r=\"10\" fill=\"url(#o-el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"289.9\" cy=\"233.6\" r=\"10\" fill=\"url(#o-el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"225.3\" cy=\"263.2\" r=\"10\" fill=\"url(#o-el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"145.8\" cy=\"255.8\" r=\"10\" fill=\"url(#o-el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"98.1\" cy=\"215.7\" r=\"10\" fill=\"url(#o-el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"110.1\" cy=\"166.4\" r=\"10\" fill=\"url(#o-el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"172.3\" cy=\"285.1\" r=\"10\" fill=\"url(#o-el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"83.4\" cy=\"248.0\" r=\"10\" fill=\"url(#o-el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"62.8\" cy=\"182.8\" r=\"10\" fill=\"url(#o-el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"122.5\" cy=\"127.7\" r=\"10\" fill=\"url(#o-el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"227.7\" cy=\"114.9\" r=\"10\" fill=\"url(#o-el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"316.6\" cy=\"152.0\" r=\"10\" fill=\"url(#o-el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"337.2\" cy=\"217.2\" r=\"10\" fill=\"url(#o-el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"277.5\" cy=\"272.3\" r=\"10\" fill=\"url(#o-el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"78.6\" cy=\"275.6\" r=\"10\" fill=\"url(#o-el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><rect x=\"128\" y=\"330\" width=\"144\" height=\"54\" rx=\"14\" fill=\"#1d1b22\" opacity=\".85\"/><text x=\"200\" y=\"369\" text-anchor=\"middle\" font-family=\"Arial Black,Arial\" font-weight=\"900\" font-size=\"34\" fill=\"#ffd21f\">K-40</text></g></svg>",
+        "description": "A potassium-40 atom: a cluster nucleus with electrons on rings, labelled K-40. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "science",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-42c228",
+      "title": "Magnet (moving, bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "rigged",
+        "science",
+        "magnet",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Magnet (moving, bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\"><defs><linearGradient id=\"red\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ff7a6b\"/><stop offset=\"1\" stop-color=\"#c62828\"/></linearGradient><linearGradient id=\"tip\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f4f6fa\"/><stop offset=\"1\" stop-color=\"#9aa3b2\"/></linearGradient><linearGradient id=\"fl\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#7fd3ff\"/><stop offset=\"1\" stop-color=\"#b38cff\"/></linearGradient><filter id=\"sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"8\" stdDeviation=\"8\" flood-color=\"#000\" flood-opacity=\".35\"/></filter></defs><g id=\"ps-glow\"><path d=\"M70 300 C70 56.0 330 56.0 330 300\" fill=\"none\" stroke=\"url(#fl)\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-dasharray=\"14 12\" opacity=\"0.57\"/><path d=\"M40 300 C40 8.0 360 8.0 360 300\" fill=\"none\" stroke=\"url(#fl)\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-dasharray=\"14 12\" opacity=\"0.32\"/><path d=\"M10 300 C10 -40.0 390 -40.0 390 300\" fill=\"none\" stroke=\"url(#fl)\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-dasharray=\"14 12\" opacity=\"0.07\"/></g><g filter=\"url(#sh)\"><path d=\"M95 300 L95 190 A105 105 0 0 1 305 190 L305 300 L245 300 L245 190 A45 45 0 0 0 155 190 L155 300 Z\" fill=\"url(#red)\" stroke=\"#1d1b22\" stroke-width=\"8\" stroke-linejoin=\"round\"/><rect x=\"95\" y=\"300\" width=\"60\" height=\"62\" rx=\"6\" fill=\"url(#tip)\" stroke=\"#1d1b22\" stroke-width=\"8\"/><rect x=\"245\" y=\"300\" width=\"60\" height=\"62\" rx=\"6\" fill=\"url(#tip)\" stroke=\"#1d1b22\" stroke-width=\"8\"/><text x=\"125\" y=\"345\" text-anchor=\"middle\" font-family=\"Arial\" font-weight=\"700\" font-size=\"34\" fill=\"#c62828\">N</text><text x=\"275\" y=\"345\" text-anchor=\"middle\" font-family=\"Arial\" font-weight=\"700\" font-size=\"34\" fill=\"#1f5fd1\">S</text><path d=\"M120 185 A82 82 0 0 1 190 112\" fill=\"none\" stroke=\"#fff\" stroke-width=\"10\" stroke-linecap=\"round\" opacity=\".45\"/></g><g id=\"ps-petals\" data-pivot=\"200 200\"><path d=\"M60 104 L64.0 116.0 L76 120 L64.0 124.0 L60 136 L56.0 124.0 L44 120 L56.0 116.0Z\" fill=\"#fff\"/><path d=\"M345 97 L348.25 106.75 L358 110 L348.25 113.25 L345 123 L341.75 113.25 L332 110 L341.75 106.75Z\" fill=\"#fff\"/><path d=\"M200 29 L202.75 37.25 L211 40 L202.75 42.75 L200 51 L197.25 42.75 L189 40 L197.25 37.25Z\" fill=\"#fff\"/></g></svg>",
+        "description": "A moving red horseshoe magnet with N and S poles and field arcs.",
+        "tags": [
+          "thing",
+          "rigged",
+          "science",
+          "magnet",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-4a0771",
+      "title": "Radiation sign (moving)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "rigged",
+        "science",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Radiation sign (moving)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\" width=\"400\" height=\"400\"><defs><filter id=\"sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"6\" stdDeviation=\"7\" flood-color=\"#000\" flood-opacity=\".28\"/></filter><radialGradient id=\"rad\" cx=\"0.38\" cy=\"0.35\" r=\"0.7\"><stop offset=\"0\" stop-color=\"#fff38a\"/><stop offset=\"0.7\" stop-color=\"#ffd21f\"/><stop offset=\"1\" stop-color=\"#f0b400\"/></radialGradient><radialGradient id=\"halo\" cx=\"0.5\" cy=\"0.5\" r=\"0.5\"><stop offset=\"0\" stop-color=\"rgba(255,230,80,.0)\"/><stop offset=\"0.75\" stop-color=\"rgba(255,230,80,.0)\"/><stop offset=\"0.86\" stop-color=\"rgba(255,230,80,.7)\"/><stop offset=\"1\" stop-color=\"rgba(255,230,80,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"200\" cy=\"200\" r=\"198\" fill=\"url(#halo)\"/></g><g filter=\"url(#sh)\"><circle cx=\"200\" cy=\"200\" r=\"175\" fill=\"#1d1b22\"/><circle cx=\"200\" cy=\"200\" r=\"160\" fill=\"url(#rad)\"/><g id=\"ps-spin\" data-pivot=\"200 200\"><path d=\"M200 200 L141.0 97.8 A118 118 0 0 1 259.0 97.8Z\" fill=\"#1d1b22\"/><path d=\"M200 200 L318.0 200.0 A118 118 0 0 1 259.0 302.2Z\" fill=\"#1d1b22\"/><path d=\"M200 200 L141.0 302.2 A118 118 0 0 1 82.0 200.0Z\" fill=\"#1d1b22\"/></g><circle cx=\"200\" cy=\"200\" r=\"42\" fill=\"url(#rad)\"/><circle cx=\"200\" cy=\"200\" r=\"30\" fill=\"#1d1b22\"/><path d=\"M95 120 A130 130 0 0 1 200 70\" fill=\"none\" stroke=\"#fff\" stroke-width=\"10\" stroke-linecap=\"round\" opacity=\".5\"/></g></svg>",
+        "description": "A moving radiation warning sign, yellow and black with a glow.",
+        "tags": [
+          "thing",
+          "rigged",
+          "science",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-58e0da",
+      "title": "Human brain (moving, bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "rigged",
+        "science",
+        "brain",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Human brain (moving, bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\"><defs><filter id=\"sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"8\" stdDeviation=\"8\" flood-color=\"#000\" flood-opacity=\".35\"/></filter><radialGradient id=\"gl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".5\" stop-color=\"rgba(255,200,225,.6)\"/><stop offset=\"1\" stop-color=\"rgba(255,255,255,0)\"/></radialGradient><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffc3d6\"/><stop offset=\"1\" stop-color=\"#e86f98\"/></linearGradient></defs><g id=\"ps-glow\"><circle cx=\"200\" cy=\"200\" r=\"190\" fill=\"url(#gl)\"/></g><g filter=\"url(#sh)\"><path d=\"M200 85 C160 60 105 75 95 120 C60 130 55 180 80 205 C65 240 95 285 140 280 C160 310 200 305 210 285 C240 310 290 300 300 265 C340 255 350 205 325 185 C345 150 320 105 280 105 C265 75 225 70 200 85Z\" fill=\"url(#b)\" stroke=\"#1d1b22\" stroke-width=\"9\" stroke-linejoin=\"round\"/><path d=\"M200 90 C185 140 215 180 200 285 M130 140 C150 150 150 175 130 185 M110 215 C140 210 155 230 150 255 M270 140 C250 150 250 175 270 185 M290 215 C260 210 245 230 250 255\" fill=\"none\" stroke=\"#b8406a\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M110 130 C120 105 145 95 170 95\" fill=\"none\" stroke=\"#fff\" stroke-width=\"9\" stroke-linecap=\"round\" opacity=\".7\"/></g><g id=\"ps-petals\" data-pivot=\"200 200\"><circle cx=\"60\" cy=\"110\" r=\"7\" fill=\"#fff59a\"/><circle cx=\"345\" cy=\"120\" r=\"6\" fill=\"#fff59a\"/><circle cx=\"340\" cy=\"300\" r=\"5\" fill=\"#fff59a\"/></g></svg>",
+        "description": "A moving pink cartoon brain with sparkles.",
+        "tags": [
+          "thing",
+          "rigged",
+          "science",
+          "brain",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-7e81c7",
+      "title": "Light bulb (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "science",
+        "prop",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Light bulb (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><circle cx=\"100\" cy=\"82\" r=\"52\" fill=\"#fff1a8\"/><path d=\"M72 112 Q78 134 80 150 H120 Q122 134 128 112Z\" fill=\"#fff1a8\"/><rect x=\"80\" y=\"150\" width=\"40\" height=\"30\" rx=\"6\" fill=\"#9aa3b2\"/><path d=\"M80 160 H120 M80 170 H120\" stroke=\"#6f7888\" stroke-width=\"3\"/><path d=\"M90 112 Q100 86 110 112\" stroke=\"#d99a2b\" stroke-width=\"4\" fill=\"none\"/><g stroke=\"#ffd27f\" stroke-width=\"5\" stroke-linecap=\"round\"><path d=\"M100 14 V2 M30 40 L20 32 M170 40 L180 32 M20 90 H6 M180 90 H194\"/></g></g></svg>",
+        "description": "A glowing light bulb with rays, for an idea. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "science",
+          "prop",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-9169df",
+      "title": "Human heart (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "numbers",
+        "science",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Human heart (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><path d=\"M100 175 Q30 120 30 75 Q30 35 65 35 Q90 35 100 60 Q110 35 135 35 Q170 35 170 75 Q170 120 100 175Z\" fill=\"#d8443c\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M70 60 Q60 70 62 88\" stroke=\"#ff9a8a\" stroke-width=\"8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M40 105 H75 L85 85 L100 125 L112 95 L120 105 H160\" fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" stroke-linejoin=\"round\"/></g></svg>",
+        "description": "A red heart with a white heartbeat line across it. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "numbers",
+          "science",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-a717c0",
+      "title": "Geiger counter (moving)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "rigged",
+        "science",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Geiger counter (moving)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\" width=\"400\" height=\"400\"><defs><filter id=\"sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"6\" stdDeviation=\"7\" flood-color=\"#000\" flood-opacity=\".28\"/></filter><linearGradient id=\"case\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffd54a\"/><stop offset=\"1\" stop-color=\"#e0a000\"/></linearGradient><linearGradient id=\"scr\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1b3a2a\"/><stop offset=\"1\" stop-color=\"#0d2016\"/></linearGradient></defs><g filter=\"url(#sh)\"><rect x=\"40\" y=\"110\" width=\"230\" height=\"230\" rx=\"28\" fill=\"url(#case)\" stroke=\"#7a5a00\" stroke-width=\"5\"/><rect x=\"60\" y=\"80\" width=\"190\" height=\"44\" rx=\"18\" fill=\"#3a3a44\"/><rect x=\"95\" y=\"70\" width=\"120\" height=\"22\" rx=\"10\" fill=\"#55555f\"/><rect x=\"62\" y=\"135\" width=\"186\" height=\"96\" rx=\"12\" fill=\"url(#scr)\" stroke=\"#24222e\" stroke-width=\"5\"/><g id=\"ps-glow\"><text x=\"155\" y=\"196\" text-anchor=\"middle\" font-family=\"Menlo,Courier New,monospace\" font-weight=\"700\" font-size=\"40\" fill=\"#7dffa0\">0.1</text><text x=\"155\" y=\"222\" text-anchor=\"middle\" font-family=\"Arial\" font-weight=\"700\" font-size=\"18\" fill=\"#7dffa0\">µSv</text><path d=\"M300 90 Q330 70 360 90 M290 70 Q330 40 370 70\" fill=\"none\" stroke=\"#7dffa0\" stroke-width=\"5\" stroke-linecap=\"round\"/></g><circle cx=\"100\" cy=\"285\" r=\"26\" fill=\"#3a3a44\" stroke=\"#24222e\" stroke-width=\"4\"/><g id=\"ps-tail\" data-pivot=\"100 285\"><path d=\"M100 285 L100 263\" stroke=\"#ffd54a\" stroke-width=\"5\" stroke-linecap=\"round\"/></g><circle cx=\"100\" cy=\"285\" r=\"5\" fill=\"#ffd54a\"/><rect x=\"150\" y=\"265\" width=\"34\" height=\"40\" rx=\"8\" fill=\"#d8443c\" stroke=\"#24222e\" stroke-width=\"4\"/><rect x=\"200\" y=\"265\" width=\"34\" height=\"40\" rx=\"8\" fill=\"#2f9e5a\" stroke=\"#24222e\" stroke-width=\"4\"/><path d=\"M270 250 C310 250 300 300 330 300 C350 300 350 270 340 250\" fill=\"none\" stroke=\"#3a3a44\" stroke-width=\"10\" stroke-linecap=\"round\"/><rect x=\"315\" y=\"150\" width=\"46\" height=\"110\" rx=\"18\" fill=\"#9aa3b2\" stroke=\"#24222e\" stroke-width=\"5\"/><rect x=\"322\" y=\"135\" width=\"32\" height=\"26\" rx=\"8\" fill=\"#55555f\"/><path d=\"M60 140 Q65 120 90 118\" stroke=\"#fff\" stroke-width=\"6\" fill=\"none\" opacity=\".4\" stroke-linecap=\"round\"/></g></svg>",
+        "description": "A moving Geiger counter: yellow meter reading µSv with a probe and signal waves.",
+        "tags": [
+          "thing",
+          "rigged",
+          "science",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-d57025",
+      "title": "Banana bunch (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "food",
+        "science",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Banana bunch (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-24.0 -24.0 448.0 448.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"7.20\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"14.40\" result=\"b\"/><feOffset in=\"b\" dy=\"18.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"200.0\" cy=\"200.0\" r=\"224.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><defs><filter id=\"o-sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"6\" stdDeviation=\"7\" flood-color=\"#000\" flood-opacity=\".28\"/></filter><linearGradient id=\"o-ban0\" x1=\"0\" y1=\"0\" x2=\"0.3\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff27a\"/><stop offset=\"0.55\" stop-color=\"#ffd21f\"/><stop offset=\"1\" stop-color=\"#e0a800\"/></linearGradient><linearGradient id=\"o-ban1\" x1=\"0\" y1=\"0\" x2=\"0.3\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff59a\"/><stop offset=\"0.55\" stop-color=\"#ffdc3a\"/><stop offset=\"1\" stop-color=\"#e8b010\"/></linearGradient><linearGradient id=\"o-ban2\" x1=\"0\" y1=\"0\" x2=\"0.3\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffef6a\"/><stop offset=\"0.55\" stop-color=\"#f9c80e\"/><stop offset=\"1\" stop-color=\"#d49a00\"/></linearGradient></defs><g filter=\"url(#o-sh)\" transform=\"translate(-10 75)\"><g transform=\"translate(10 30) rotate(14 200 200)\"><path d=\"M70 250 C90 150 190 90 300 110 C320 113 330 125 318 132 C230 135 150 190 120 270 C110 292 78 290 70 250Z\" fill=\"url(#o-ban0)\" stroke=\"#7a5a12\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M95 245 C115 170 190 120 290 118\" fill=\"none\" stroke=\"#fff6b0\" stroke-width=\"9\" stroke-linecap=\"round\" opacity=\".65\"/><path d=\"M112 262 C140 195 200 150 300 128\" fill=\"none\" stroke=\"#c99a12\" stroke-width=\"4\" opacity=\".55\"/><path d=\"M300 110 C318 104 336 112 338 124 C336 132 324 134 318 132Z\" fill=\"#6b4a1a\" stroke=\"#4a3210\" stroke-width=\"3\"/><ellipse cx=\"78\" cy=\"262\" rx=\"11\" ry=\"9\" fill=\"#4a3210\"/></g><g transform=\"translate(0 0) rotate(0 200 200)\"><path d=\"M70 250 C90 150 190 90 300 110 C320 113 330 125 318 132 C230 135 150 190 120 270 C110 292 78 290 70 250Z\" fill=\"url(#o-ban1)\" stroke=\"#7a5a12\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M95 245 C115 170 190 120 290 118\" fill=\"none\" stroke=\"#fff6b0\" stroke-width=\"9\" stroke-linecap=\"round\" opacity=\".65\"/><path d=\"M112 262 C140 195 200 150 300 128\" fill=\"none\" stroke=\"#c99a12\" stroke-width=\"4\" opacity=\".55\"/><path d=\"M300 110 C318 104 336 112 338 124 C336 132 324 134 318 132Z\" fill=\"#6b4a1a\" stroke=\"#4a3210\" stroke-width=\"3\"/><ellipse cx=\"78\" cy=\"262\" rx=\"11\" ry=\"9\" fill=\"#4a3210\"/></g><g transform=\"translate(-8 -26) rotate(-14 200 200)\"><path d=\"M70 250 C90 150 190 90 300 110 C320 113 330 125 318 132 C230 135 150 190 120 270 C110 292 78 290 70 250Z\" fill=\"url(#o-ban2)\" stroke=\"#7a5a12\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M95 245 C115 170 190 120 290 118\" fill=\"none\" stroke=\"#fff6b0\" stroke-width=\"9\" stroke-linecap=\"round\" opacity=\".65\"/><path d=\"M112 262 C140 195 200 150 300 128\" fill=\"none\" stroke=\"#c99a12\" stroke-width=\"4\" opacity=\".55\"/><path d=\"M300 110 C318 104 336 112 338 124 C336 132 324 134 318 132Z\" fill=\"#6b4a1a\" stroke=\"#4a3210\" stroke-width=\"3\"/><ellipse cx=\"78\" cy=\"262\" rx=\"11\" ry=\"9\" fill=\"#4a3210\"/></g><path d=\"M318 112 C335 95 352 70 350 48 L366 52 C370 78 352 110 332 128Z\" fill=\"#5d7a2a\" stroke=\"#3a4e18\" stroke-width=\"4\" stroke-linejoin=\"round\"/><rect x=\"342\" y=\"38\" width=\"30\" height=\"18\" rx=\"5\" fill=\"#4a3210\"/></g></g></svg>",
+        "description": "A bunch of ripe yellow bananas. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "food",
+          "science",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-d93ac2",
+      "title": "Geiger counter (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "science",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Geiger counter (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-24.0 -24.0 448.0 448.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"7.20\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"14.40\" result=\"b\"/><feOffset in=\"b\" dy=\"18.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"200.0\" cy=\"200.0\" r=\"224.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><defs><filter id=\"o-sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"6\" stdDeviation=\"7\" flood-color=\"#000\" flood-opacity=\".28\"/></filter><linearGradient id=\"o-case\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffd54a\"/><stop offset=\"1\" stop-color=\"#e0a000\"/></linearGradient><linearGradient id=\"o-scr\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1b3a2a\"/><stop offset=\"1\" stop-color=\"#0d2016\"/></linearGradient></defs><g filter=\"url(#o-sh)\"><rect x=\"40\" y=\"110\" width=\"230\" height=\"230\" rx=\"28\" fill=\"url(#o-case)\" stroke=\"#7a5a00\" stroke-width=\"5\"/><rect x=\"60\" y=\"80\" width=\"190\" height=\"44\" rx=\"18\" fill=\"#3a3a44\"/><rect x=\"95\" y=\"70\" width=\"120\" height=\"22\" rx=\"10\" fill=\"#55555f\"/><rect x=\"62\" y=\"135\" width=\"186\" height=\"96\" rx=\"12\" fill=\"url(#o-scr)\" stroke=\"#24222e\" stroke-width=\"5\"/><text x=\"155\" y=\"196\" text-anchor=\"middle\" font-family=\"Menlo,Courier New,monospace\" font-weight=\"700\" font-size=\"40\" fill=\"#7dffa0\">0.1</text><text x=\"155\" y=\"222\" text-anchor=\"middle\" font-family=\"Arial\" font-weight=\"700\" font-size=\"18\" fill=\"#7dffa0\">µSv</text><circle cx=\"100\" cy=\"285\" r=\"26\" fill=\"#3a3a44\" stroke=\"#24222e\" stroke-width=\"4\"/><path d=\"M100 285 L112 266\" stroke=\"#ffd54a\" stroke-width=\"5\" stroke-linecap=\"round\"/><rect x=\"150\" y=\"265\" width=\"34\" height=\"40\" rx=\"8\" fill=\"#d8443c\" stroke=\"#24222e\" stroke-width=\"4\"/><rect x=\"200\" y=\"265\" width=\"34\" height=\"40\" rx=\"8\" fill=\"#2f9e5a\" stroke=\"#24222e\" stroke-width=\"4\"/><path d=\"M270 250 C310 250 300 300 330 300 C350 300 350 270 340 250\" fill=\"none\" stroke=\"#3a3a44\" stroke-width=\"10\" stroke-linecap=\"round\"/><rect x=\"315\" y=\"150\" width=\"46\" height=\"110\" rx=\"18\" fill=\"#9aa3b2\" stroke=\"#24222e\" stroke-width=\"5\"/><rect x=\"322\" y=\"135\" width=\"32\" height=\"26\" rx=\"8\" fill=\"#55555f\"/><path d=\"M300 90 Q330 70 360 90 M290 70 Q330 40 370 70\" fill=\"none\" stroke=\"#7dffa0\" stroke-width=\"5\" stroke-linecap=\"round\" opacity=\".8\"/><path d=\"M60 140 Q65 120 90 118\" stroke=\"#fff\" stroke-width=\"6\" fill=\"none\" opacity=\".4\" stroke-linecap=\"round\"/></g></g></svg>",
+        "description": "A yellow Geiger counter with a reading of 0.1 µSv and a handheld probe. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "science",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-de9527",
+      "title": "Lightning bolt (moving, bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "rigged",
+        "science",
+        "weather",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Lightning bolt (moving, bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\"><defs><filter id=\"sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"8\" stdDeviation=\"8\" flood-color=\"#000\" flood-opacity=\".35\"/></filter><radialGradient id=\"gl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".5\" stop-color=\"rgba(255,240,140,.65)\"/><stop offset=\"1\" stop-color=\"rgba(255,255,255,0)\"/></radialGradient><linearGradient id=\"y\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff59a\"/><stop offset=\"1\" stop-color=\"#ffb21f\"/></linearGradient></defs><g id=\"ps-glow\"><circle cx=\"200\" cy=\"200\" r=\"190\" fill=\"url(#gl)\"/></g><g filter=\"url(#sh)\"><path d=\"M235 30 L110 220 L190 220 L160 370 L295 160 L212 160 L250 30Z\" fill=\"url(#y)\" stroke=\"#1d1b22\" stroke-width=\"9\" stroke-linejoin=\"round\"/><path d=\"M228 52 L140 200\" stroke=\"#fff\" stroke-width=\"9\" stroke-linecap=\"round\" opacity=\".8\"/></g></svg>",
+        "description": "A moving yellow lightning bolt with a glow.",
+        "tags": [
+          "thing",
+          "rigged",
+          "science",
+          "weather",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-e06c64",
+      "title": "Compass (moving, bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "rigged",
+        "science",
+        "compass",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Compass (moving, bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\"><defs><filter id=\"sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"8\" stdDeviation=\"8\" flood-color=\"#000\" flood-opacity=\".35\"/></filter><linearGradient id=\"br\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffe08a\"/><stop offset=\"1\" stop-color=\"#c8901c\"/></linearGradient><radialGradient id=\"dl\" cx=\".4\" cy=\".35\" r=\".8\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\"1\" stop-color=\"#e4e9f2\"/></radialGradient></defs><g filter=\"url(#sh)\"><rect x=\"182\" y=\"28\" width=\"36\" height=\"40\" rx=\"12\" fill=\"url(#br)\" stroke=\"#1d1b22\" stroke-width=\"7\"/><circle cx=\"200\" cy=\"215\" r=\"158\" fill=\"url(#br)\" stroke=\"#1d1b22\" stroke-width=\"8\"/><circle cx=\"200\" cy=\"215\" r=\"130\" fill=\"url(#dl)\" stroke=\"#1d1b22\" stroke-width=\"6\"/><line x1=\"318.0\" y1=\"215.0\" x2=\"296.0\" y2=\"215.0\" stroke=\"#1d1b22\" stroke-width=\"6\" stroke-linecap=\"round\"/><line x1=\"302.2\" y1=\"274.0\" x2=\"290.1\" y2=\"267.0\" stroke=\"#1d1b22\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"259.0\" y1=\"317.2\" x2=\"252.0\" y2=\"305.1\" stroke=\"#1d1b22\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"200.0\" y1=\"333.0\" x2=\"200.0\" y2=\"311.0\" stroke=\"#1d1b22\" stroke-width=\"6\" stroke-linecap=\"round\"/><line x1=\"141.0\" y1=\"317.2\" x2=\"148.0\" y2=\"305.1\" stroke=\"#1d1b22\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"97.8\" y1=\"274.0\" x2=\"109.9\" y2=\"267.0\" stroke=\"#1d1b22\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"82.0\" y1=\"215.0\" x2=\"104.0\" y2=\"215.0\" stroke=\"#1d1b22\" stroke-width=\"6\" stroke-linecap=\"round\"/><line x1=\"97.8\" y1=\"156.0\" x2=\"109.9\" y2=\"163.0\" stroke=\"#1d1b22\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"141.0\" y1=\"112.8\" x2=\"148.0\" y2=\"124.9\" stroke=\"#1d1b22\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"200.0\" y1=\"97.0\" x2=\"200.0\" y2=\"119.0\" stroke=\"#1d1b22\" stroke-width=\"6\" stroke-linecap=\"round\"/><line x1=\"259.0\" y1=\"112.8\" x2=\"252.0\" y2=\"124.9\" stroke=\"#1d1b22\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"302.2\" y1=\"156.0\" x2=\"290.1\" y2=\"163.0\" stroke=\"#1d1b22\" stroke-width=\"3\" stroke-linecap=\"round\"/><text x=\"200\" y=\"128\" text-anchor=\"middle\" font-family=\"Arial\" font-weight=\"700\" font-size=\"34\" fill=\"#d8443c\">N</text><text x=\"200\" y=\"325\" text-anchor=\"middle\" font-family=\"Arial\" font-weight=\"700\" font-size=\"30\" fill=\"#1d1b22\">S</text><text x=\"300\" y=\"226\" text-anchor=\"middle\" font-family=\"Arial\" font-weight=\"700\" font-size=\"30\" fill=\"#1d1b22\">E</text><text x=\"100\" y=\"226\" text-anchor=\"middle\" font-family=\"Arial\" font-weight=\"700\" font-size=\"30\" fill=\"#1d1b22\">W</text><g id=\"ps-tail\" data-pivot=\"200 215\"><path d=\"M200 215 L186 215 L200 120 L214 215Z\" fill=\"#e0453c\" stroke=\"#1d1b22\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M200 215 L186 215 L200 310 L214 215Z\" fill=\"#cfd6e2\" stroke=\"#1d1b22\" stroke-width=\"5\" stroke-linejoin=\"round\"/></g><circle cx=\"200\" cy=\"215\" r=\"12\" fill=\"url(#br)\" stroke=\"#1d1b22\" stroke-width=\"5\"/><path d=\"M110 150 A105 105 0 0 1 180 105\" fill=\"none\" stroke=\"#fff\" stroke-width=\"9\" stroke-linecap=\"round\" opacity=\".6\"/></g></svg>",
+        "description": "A moving brass compass with a swinging red needle and the four directions.",
+        "tags": [
+          "thing",
+          "rigged",
+          "science",
+          "compass",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-e30913",
+      "title": "Microscope (detailed) (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "science",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Microscope (detailed) (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-24.0 -24.0 448.0 448.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"7.20\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"14.40\" result=\"b\"/><feOffset in=\"b\" dy=\"18.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"200.0\" cy=\"200.0\" r=\"224.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><defs><filter id=\"o-sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"6\" stdDeviation=\"7\" flood-color=\"#000\" flood-opacity=\".28\"/></filter><linearGradient id=\"o-brass\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#ffe08a\"/><stop offset=\"0.5\" stop-color=\"#d4a23a\"/><stop offset=\"1\" stop-color=\"#8a6420\"/></linearGradient><linearGradient id=\"o-blk\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#4a4a58\"/><stop offset=\"1\" stop-color=\"#1d1b22\"/></linearGradient></defs><g filter=\"url(#o-sh)\"><path d=\"M90 360 H320 Q330 360 330 350 V338 Q330 328 320 328 H90 Q80 328 80 338 V350 Q80 360 90 360Z\" fill=\"url(#o-blk)\"/><path d=\"M250 330 Q300 260 270 180 L240 190 Q262 255 222 330Z\" fill=\"url(#o-blk)\"/><rect x=\"120\" y=\"250\" width=\"150\" height=\"20\" rx=\"5\" fill=\"url(#o-blk)\"/><rect x=\"150\" y=\"242\" width=\"60\" height=\"10\" rx=\"3\" fill=\"#9fd3ff\"/><g transform=\"rotate(-28 200 160)\"><rect x=\"170\" y=\"40\" width=\"56\" height=\"170\" rx=\"10\" fill=\"url(#o-brass)\" stroke=\"#5a4010\" stroke-width=\"4\"/><rect x=\"160\" y=\"22\" width=\"76\" height=\"30\" rx=\"8\" fill=\"url(#o-blk)\"/><rect x=\"178\" y=\"205\" width=\"40\" height=\"34\" rx=\"6\" fill=\"url(#o-blk)\"/><rect x=\"186\" y=\"236\" width=\"24\" height=\"22\" rx=\"4\" fill=\"#cfd6e0\" stroke=\"#24222e\" stroke-width=\"3\"/><path d=\"M180 60 V190\" stroke=\"#fff6c8\" stroke-width=\"6\" opacity=\".5\" stroke-linecap=\"round\"/></g><circle cx=\"272\" cy=\"200\" r=\"24\" fill=\"url(#o-brass)\" stroke=\"#5a4010\" stroke-width=\"4\"/><circle cx=\"272\" cy=\"200\" r=\"8\" fill=\"#5a4010\"/><path d=\"M196 300 L196 290\" stroke=\"#ffd21f\" stroke-width=\"6\"/><ellipse cx=\"180\" cy=\"300\" rx=\"34\" ry=\"8\" fill=\"#cfd6e0\" opacity=\".9\"/></g></g></svg>",
+        "description": "A detailed brass-and-black microscope with a slide on the stage. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "science",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-e78ffa",
+      "title": "Safe shield (moving)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "rigged",
+        "science",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Safe shield (moving)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\" width=\"400\" height=\"400\"><defs><filter id=\"sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"6\" stdDeviation=\"7\" flood-color=\"#000\" flood-opacity=\".28\"/></filter><linearGradient id=\"shg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#5be08a\"/><stop offset=\"1\" stop-color=\"#1f8a4c\"/></linearGradient><linearGradient id=\"shr\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#e8f6ee\"/><stop offset=\"1\" stop-color=\"#a8d8bb\"/></linearGradient><radialGradient id=\"gh\" cx=\"0.5\" cy=\"0.5\" r=\"0.5\"><stop offset=\"0\" stop-color=\"rgba(91,224,138,.75)\"/><stop offset=\"1\" stop-color=\"rgba(91,224,138,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"200\" cy=\"200\" r=\"200\" fill=\"url(#gh)\"/></g><g filter=\"url(#sh)\"><path d=\"M200 30 L340 80 Q345 250 200 370 Q55 250 60 80Z\" fill=\"url(#shr)\" stroke=\"#145c33\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M200 58 L315 98 Q318 238 200 340 Q82 238 85 98Z\" fill=\"url(#shg)\"/><path d=\"M135 200 L185 250 L275 150\" fill=\"none\" stroke=\"#fff\" stroke-width=\"30\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M110 105 Q150 85 200 80\" stroke=\"#fff\" stroke-width=\"8\" fill=\"none\" opacity=\".45\" stroke-linecap=\"round\"/></g><g id=\"ps-petals\" data-pivot=\"200 200\"><path d=\"M330 42 L334.5 55.5 L348 60 L334.5 64.5 L330 78 L325.5 64.5 L312 60 L325.5 55.5Z\" fill=\"#fff\"/><path d=\"M60 286 L63.5 296.5 L74 300 L63.5 303.5 L60 314 L56.5 303.5 L46 300 L56.5 296.5Z\" fill=\"#fff\"/><path d=\"M350 289 L352.75 297.25 L361 300 L352.75 302.75 L350 311 L347.25 302.75 L339 300 L347.25 297.25Z\" fill=\"#fff\"/></g></svg>",
+        "description": "A moving green safety shield with a tick and sparkles.",
+        "tags": [
+          "thing",
+          "rigged",
+          "science",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-fdd8c1",
+      "title": "Radiation sign (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "science",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Radiation sign (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-24.0 -24.0 448.0 448.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"7.20\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"14.40\" result=\"b\"/><feOffset in=\"b\" dy=\"18.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"200.0\" cy=\"200.0\" r=\"224.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><defs><filter id=\"o-sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"6\" stdDeviation=\"7\" flood-color=\"#000\" flood-opacity=\".28\"/></filter><radialGradient id=\"o-rad\" cx=\"0.38\" cy=\"0.35\" r=\"0.7\"><stop offset=\"0\" stop-color=\"#fff38a\"/><stop offset=\"0.7\" stop-color=\"#ffd21f\"/><stop offset=\"1\" stop-color=\"#f0b400\"/></radialGradient></defs><g filter=\"url(#o-sh)\"><circle cx=\"200\" cy=\"200\" r=\"175\" fill=\"#1d1b22\"/><circle cx=\"200\" cy=\"200\" r=\"160\" fill=\"url(#o-rad)\"/><path d=\"M200 200 L141.0 97.8 A118 118 0 0 1 259.0 97.8Z\" fill=\"#1d1b22\"/><path d=\"M200 200 L318.0 200.0 A118 118 0 0 1 259.0 302.2Z\" fill=\"#1d1b22\"/><path d=\"M200 200 L141.0 302.2 A118 118 0 0 1 82.0 200.0Z\" fill=\"#1d1b22\"/><circle cx=\"200\" cy=\"200\" r=\"42\" fill=\"url(#o-rad)\"/><circle cx=\"200\" cy=\"200\" r=\"30\" fill=\"#1d1b22\"/><path d=\"M95 120 A130 130 0 0 1 200 70\" fill=\"none\" stroke=\"#fff\" stroke-width=\"10\" stroke-linecap=\"round\" opacity=\".5\"/></g></g></svg>",
+        "description": "The yellow and black radiation warning sign. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "science",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-05d81e",
+      "title": "Human body (potassium)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "science",
+        "person",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Human body (potassium)",
+        "svg": "<svg viewBox=\"92.6667 22.6667 214.6667 377.3333\" width=\"214.6667\" height=\"377.3333\" xmlns=\"http://www.w3.org/2000/svg\"><defs><filter id=\"sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"6\" stdDeviation=\"7\" flood-color=\"#000\" flood-opacity=\".28\"/></filter><linearGradient id=\"bod\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8fd3ff\"/><stop offset=\"1\" stop-color=\"#3a7bd5\"/></linearGradient><radialGradient id=\"dot\" cx=\"0.5\" cy=\"0.5\" r=\"0.5\"><stop offset=\"0\" stop-color=\"#fff7b0\"/><stop offset=\"0.5\" stop-color=\"#ffd21f\"/><stop offset=\"1\" stop-color=\"rgba(255,210,31,0)\"/></radialGradient></defs><g filter=\"url(#sh)\" opacity=\".95\"><circle cx=\"200\" cy=\"70\" r=\"42\" fill=\"url(#bod)\"/><path d=\"M140 120 Q200 105 260 120 L300 230 Q304 244 290 246 Q280 247 276 236 L250 170 L248 260 L262 380 Q262 392 248 392 L228 392 L205 280 L195 280 L172 392 L152 392 Q138 392 138 380 L152 260 L150 170 L124 236 Q120 247 110 246 Q96 244 100 230Z\" fill=\"url(#bod)\" stroke=\"#1f4f9a\" stroke-width=\"4\" stroke-linejoin=\"round\"/></g><circle cx=\"200\" cy=\"70\" r=\"16\" fill=\"url(#dot)\"/><circle cx=\"200\" cy=\"70\" r=\"4\" fill=\"#fff\"/><circle cx=\"180\" cy=\"150\" r=\"16\" fill=\"url(#dot)\"/><circle cx=\"180\" cy=\"150\" r=\"4\" fill=\"#fff\"/><circle cx=\"222\" cy=\"175\" r=\"16\" fill=\"url(#dot)\"/><circle cx=\"222\" cy=\"175\" r=\"4\" fill=\"#fff\"/><circle cx=\"195\" cy=\"215\" r=\"16\" fill=\"url(#dot)\"/><circle cx=\"195\" cy=\"215\" r=\"4\" fill=\"#fff\"/><circle cx=\"170\" cy=\"300\" r=\"16\" fill=\"url(#dot)\"/><circle cx=\"170\" cy=\"300\" r=\"4\" fill=\"#fff\"/><circle cx=\"232\" cy=\"310\" r=\"16\" fill=\"url(#dot)\"/><circle cx=\"232\" cy=\"310\" r=\"4\" fill=\"#fff\"/><circle cx=\"130\" cy=\"210\" r=\"16\" fill=\"url(#dot)\"/><circle cx=\"130\" cy=\"210\" r=\"4\" fill=\"#fff\"/><circle cx=\"270\" cy=\"210\" r=\"16\" fill=\"url(#dot)\"/><circle cx=\"270\" cy=\"210\" r=\"4\" fill=\"#fff\"/><circle cx=\"210\" cy=\"250\" r=\"16\" fill=\"url(#dot)\"/><circle cx=\"210\" cy=\"250\" r=\"4\" fill=\"#fff\"/></svg>",
+        "description": "A blue human body silhouette dotted with glowing points, showing potassium inside the body.",
+        "tags": [
+          "thing",
+          "science",
+          "person",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-1c67a4",
+      "title": "Human heart",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "numbers",
+        "science",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Human heart",
+        "svg": "<svg viewBox=\"25.5 30.5 149 149\" width=\"149\" height=\"149\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M100 175 Q30 120 30 75 Q30 35 65 35 Q90 35 100 60 Q110 35 135 35 Q170 35 170 75 Q170 120 100 175Z\" fill=\"#d8443c\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M70 60 Q60 70 62 88\" stroke=\"#ff9a8a\" stroke-width=\"8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M40 105 H75 L85 85 L100 125 L112 95 L120 105 H160\" fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" stroke-linejoin=\"round\"/></svg>",
+        "description": "A red heart with a white heartbeat line across it.",
+        "tags": [
+          "thing",
+          "numbers",
+          "science",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-412ef3",
+      "title": "Geiger counter",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "science",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Geiger counter",
+        "svg": "<svg viewBox=\"31 47.6667 346.3333 308\" width=\"346.3333\" height=\"308\" xmlns=\"http://www.w3.org/2000/svg\"><defs><filter id=\"sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"6\" stdDeviation=\"7\" flood-color=\"#000\" flood-opacity=\".28\"/></filter><linearGradient id=\"case\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffd54a\"/><stop offset=\"1\" stop-color=\"#e0a000\"/></linearGradient><linearGradient id=\"scr\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1b3a2a\"/><stop offset=\"1\" stop-color=\"#0d2016\"/></linearGradient></defs><g filter=\"url(#sh)\"><rect x=\"40\" y=\"110\" width=\"230\" height=\"230\" rx=\"28\" fill=\"url(#case)\" stroke=\"#7a5a00\" stroke-width=\"5\"/><rect x=\"60\" y=\"80\" width=\"190\" height=\"44\" rx=\"18\" fill=\"#3a3a44\"/><rect x=\"95\" y=\"70\" width=\"120\" height=\"22\" rx=\"10\" fill=\"#55555f\"/><rect x=\"62\" y=\"135\" width=\"186\" height=\"96\" rx=\"12\" fill=\"url(#scr)\" stroke=\"#24222e\" stroke-width=\"5\"/><text x=\"155\" y=\"196\" text-anchor=\"middle\" font-family=\"Menlo,Courier New,monospace\" font-weight=\"700\" font-size=\"40\" fill=\"#7dffa0\">0.1</text><text x=\"155\" y=\"222\" text-anchor=\"middle\" font-family=\"Arial\" font-weight=\"700\" font-size=\"18\" fill=\"#7dffa0\">µSv</text><circle cx=\"100\" cy=\"285\" r=\"26\" fill=\"#3a3a44\" stroke=\"#24222e\" stroke-width=\"4\"/><path d=\"M100 285 L112 266\" stroke=\"#ffd54a\" stroke-width=\"5\" stroke-linecap=\"round\"/><rect x=\"150\" y=\"265\" width=\"34\" height=\"40\" rx=\"8\" fill=\"#d8443c\" stroke=\"#24222e\" stroke-width=\"4\"/><rect x=\"200\" y=\"265\" width=\"34\" height=\"40\" rx=\"8\" fill=\"#2f9e5a\" stroke=\"#24222e\" stroke-width=\"4\"/><path d=\"M270 250 C310 250 300 300 330 300 C350 300 350 270 340 250\" fill=\"none\" stroke=\"#3a3a44\" stroke-width=\"10\" stroke-linecap=\"round\"/><rect x=\"315\" y=\"150\" width=\"46\" height=\"110\" rx=\"18\" fill=\"#9aa3b2\" stroke=\"#24222e\" stroke-width=\"5\"/><rect x=\"322\" y=\"135\" width=\"32\" height=\"26\" rx=\"8\" fill=\"#55555f\"/><path d=\"M300 90 Q330 70 360 90 M290 70 Q330 40 370 70\" fill=\"none\" stroke=\"#7dffa0\" stroke-width=\"5\" stroke-linecap=\"round\" opacity=\".8\"/><path d=\"M60 140 Q65 120 90 118\" stroke=\"#fff\" stroke-width=\"6\" fill=\"none\" opacity=\".4\" stroke-linecap=\"round\"/></g></svg>",
+        "description": "A yellow Geiger counter with a reading of 0.1 µSv and a handheld probe.",
+        "tags": [
+          "thing",
+          "science",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-462162",
+      "title": "Microscope (detailed)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "science",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Microscope (detailed)",
+        "svg": "<svg viewBox=\"72.6667 19.3333 264.6667 353\" width=\"264.6667\" height=\"353\" xmlns=\"http://www.w3.org/2000/svg\"><defs><filter id=\"sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"6\" stdDeviation=\"7\" flood-color=\"#000\" flood-opacity=\".28\"/></filter><linearGradient id=\"brass\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#ffe08a\"/><stop offset=\"0.5\" stop-color=\"#d4a23a\"/><stop offset=\"1\" stop-color=\"#8a6420\"/></linearGradient><linearGradient id=\"blk\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#4a4a58\"/><stop offset=\"1\" stop-color=\"#1d1b22\"/></linearGradient></defs><g filter=\"url(#sh)\"><path d=\"M90 360 H320 Q330 360 330 350 V338 Q330 328 320 328 H90 Q80 328 80 338 V350 Q80 360 90 360Z\" fill=\"url(#blk)\"/><path d=\"M250 330 Q300 260 270 180 L240 190 Q262 255 222 330Z\" fill=\"url(#blk)\"/><rect x=\"120\" y=\"250\" width=\"150\" height=\"20\" rx=\"5\" fill=\"url(#blk)\"/><rect x=\"150\" y=\"242\" width=\"60\" height=\"10\" rx=\"3\" fill=\"#9fd3ff\"/><g transform=\"rotate(-28 200 160)\"><rect x=\"170\" y=\"40\" width=\"56\" height=\"170\" rx=\"10\" fill=\"url(#brass)\" stroke=\"#5a4010\" stroke-width=\"4\"/><rect x=\"160\" y=\"22\" width=\"76\" height=\"30\" rx=\"8\" fill=\"url(#blk)\"/><rect x=\"178\" y=\"205\" width=\"40\" height=\"34\" rx=\"6\" fill=\"url(#blk)\"/><rect x=\"186\" y=\"236\" width=\"24\" height=\"22\" rx=\"4\" fill=\"#cfd6e0\" stroke=\"#24222e\" stroke-width=\"3\"/><path d=\"M180 60 V190\" stroke=\"#fff6c8\" stroke-width=\"6\" opacity=\".5\" stroke-linecap=\"round\"/></g><circle cx=\"272\" cy=\"200\" r=\"24\" fill=\"url(#brass)\" stroke=\"#5a4010\" stroke-width=\"4\"/><circle cx=\"272\" cy=\"200\" r=\"8\" fill=\"#5a4010\"/><path d=\"M196 300 L196 290\" stroke=\"#ffd21f\" stroke-width=\"6\"/><ellipse cx=\"180\" cy=\"300\" rx=\"34\" ry=\"8\" fill=\"#cfd6e0\" opacity=\".9\"/></g></svg>",
+        "description": "A detailed brass-and-black microscope with a slide on the stage.",
+        "tags": [
+          "thing",
+          "science",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-5c8596",
+      "title": "Banana bunch",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "food",
+        "science",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Banana bunch",
+        "svg": "<svg viewBox=\"51 107.6667 316.3333 269.6667\" width=\"316.3333\" height=\"269.6667\" xmlns=\"http://www.w3.org/2000/svg\"><defs><filter id=\"sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"6\" stdDeviation=\"7\" flood-color=\"#000\" flood-opacity=\".28\"/></filter><linearGradient id=\"ban0\" x1=\"0\" y1=\"0\" x2=\"0.3\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff27a\"/><stop offset=\"0.55\" stop-color=\"#ffd21f\"/><stop offset=\"1\" stop-color=\"#e0a800\"/></linearGradient><linearGradient id=\"ban1\" x1=\"0\" y1=\"0\" x2=\"0.3\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff59a\"/><stop offset=\"0.55\" stop-color=\"#ffdc3a\"/><stop offset=\"1\" stop-color=\"#e8b010\"/></linearGradient><linearGradient id=\"ban2\" x1=\"0\" y1=\"0\" x2=\"0.3\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffef6a\"/><stop offset=\"0.55\" stop-color=\"#f9c80e\"/><stop offset=\"1\" stop-color=\"#d49a00\"/></linearGradient></defs><g filter=\"url(#sh)\" transform=\"translate(-10 75)\"><g transform=\"translate(10 30) rotate(14 200 200)\"><path d=\"M70 250 C90 150 190 90 300 110 C320 113 330 125 318 132 C230 135 150 190 120 270 C110 292 78 290 70 250Z\" fill=\"url(#ban0)\" stroke=\"#7a5a12\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M95 245 C115 170 190 120 290 118\" fill=\"none\" stroke=\"#fff6b0\" stroke-width=\"9\" stroke-linecap=\"round\" opacity=\".65\"/><path d=\"M112 262 C140 195 200 150 300 128\" fill=\"none\" stroke=\"#c99a12\" stroke-width=\"4\" opacity=\".55\"/><path d=\"M300 110 C318 104 336 112 338 124 C336 132 324 134 318 132Z\" fill=\"#6b4a1a\" stroke=\"#4a3210\" stroke-width=\"3\"/><ellipse cx=\"78\" cy=\"262\" rx=\"11\" ry=\"9\" fill=\"#4a3210\"/></g><g transform=\"translate(0 0) rotate(0 200 200)\"><path d=\"M70 250 C90 150 190 90 300 110 C320 113 330 125 318 132 C230 135 150 190 120 270 C110 292 78 290 70 250Z\" fill=\"url(#ban1)\" stroke=\"#7a5a12\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M95 245 C115 170 190 120 290 118\" fill=\"none\" stroke=\"#fff6b0\" stroke-width=\"9\" stroke-linecap=\"round\" opacity=\".65\"/><path d=\"M112 262 C140 195 200 150 300 128\" fill=\"none\" stroke=\"#c99a12\" stroke-width=\"4\" opacity=\".55\"/><path d=\"M300 110 C318 104 336 112 338 124 C336 132 324 134 318 132Z\" fill=\"#6b4a1a\" stroke=\"#4a3210\" stroke-width=\"3\"/><ellipse cx=\"78\" cy=\"262\" rx=\"11\" ry=\"9\" fill=\"#4a3210\"/></g><g transform=\"translate(-8 -26) rotate(-14 200 200)\"><path d=\"M70 250 C90 150 190 90 300 110 C320 113 330 125 318 132 C230 135 150 190 120 270 C110 292 78 290 70 250Z\" fill=\"url(#ban2)\" stroke=\"#7a5a12\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M95 245 C115 170 190 120 290 118\" fill=\"none\" stroke=\"#fff6b0\" stroke-width=\"9\" stroke-linecap=\"round\" opacity=\".65\"/><path d=\"M112 262 C140 195 200 150 300 128\" fill=\"none\" stroke=\"#c99a12\" stroke-width=\"4\" opacity=\".55\"/><path d=\"M300 110 C318 104 336 112 338 124 C336 132 324 134 318 132Z\" fill=\"#6b4a1a\" stroke=\"#4a3210\" stroke-width=\"3\"/><ellipse cx=\"78\" cy=\"262\" rx=\"11\" ry=\"9\" fill=\"#4a3210\"/></g><path d=\"M318 112 C335 95 352 70 350 48 L366 52 C370 78 352 110 332 128Z\" fill=\"#5d7a2a\" stroke=\"#3a4e18\" stroke-width=\"4\" stroke-linejoin=\"round\"/><rect x=\"342\" y=\"38\" width=\"30\" height=\"18\" rx=\"5\" fill=\"#4a3210\"/></g></svg>",
+        "description": "A bunch of ripe yellow bananas.",
+        "tags": [
+          "thing",
+          "food",
+          "science",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-81e000",
+      "title": "Potassium-40 atom",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "science",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Potassium-40 atom",
+        "svg": "<svg viewBox=\"21 87.6667 356.3333 301.3333\" width=\"356.3333\" height=\"301.3333\" xmlns=\"http://www.w3.org/2000/svg\"><defs><filter id=\"sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"6\" stdDeviation=\"7\" flood-color=\"#000\" flood-opacity=\".28\"/></filter><radialGradient id=\"pr\" cx=\"0.38\" cy=\"0.35\" r=\"0.7\"><stop offset=\"0\" stop-color=\"#ff9a8a\"/><stop offset=\"1\" stop-color=\"#c62828\"/></radialGradient><radialGradient id=\"ne\" cx=\"0.38\" cy=\"0.35\" r=\"0.7\"><stop offset=\"0\" stop-color=\"#d8e2f0\"/><stop offset=\"1\" stop-color=\"#6b7a90\"/></radialGradient><radialGradient id=\"el\" cx=\"0.38\" cy=\"0.35\" r=\"0.7\"><stop offset=\"0\" stop-color=\"#bfe6ff\"/><stop offset=\"1\" stop-color=\"#1e88e5\"/></radialGradient><radialGradient id=\"glow\" cx=\"0.5\" cy=\"0.5\" r=\"0.5\"><stop offset=\"0\" stop-color=\"#fff3b0\"/><stop offset=\"1\" stop-color=\"rgba(255,243,176,0)\"/></radialGradient></defs><circle cx=\"200\" cy=\"200\" r=\"70\" fill=\"url(#glow)\"/><ellipse cx=\"200\" cy=\"200\" rx=\"70\" ry=\"43.4\" fill=\"none\" stroke=\"#7fd3ff\" stroke-width=\"3\" stroke-dasharray=\"2 7\" stroke-linecap=\"round\"/><ellipse cx=\"200\" cy=\"200\" rx=\"105\" ry=\"65.1\" fill=\"none\" stroke=\"#7fd3ff\" stroke-width=\"3\" stroke-dasharray=\"2 7\" stroke-linecap=\"round\"/><ellipse cx=\"200\" cy=\"200\" rx=\"140\" ry=\"86.8\" fill=\"none\" stroke=\"#7fd3ff\" stroke-width=\"3\" stroke-dasharray=\"2 7\" stroke-linecap=\"round\"/><ellipse cx=\"200\" cy=\"200\" rx=\"172\" ry=\"106.6\" fill=\"none\" stroke=\"#7fd3ff\" stroke-width=\"3\" stroke-dasharray=\"2 7\" stroke-linecap=\"round\"/><g filter=\"url(#sh)\"><circle cx=\"198.4\" cy=\"146.0\" r=\"13\" fill=\"url(#ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"182.7\" cy=\"155.6\" r=\"13\" fill=\"url(#ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"225.8\" cy=\"157.1\" r=\"13\" fill=\"url(#pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"208.5\" cy=\"157.7\" r=\"13\" fill=\"url(#pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"243.5\" cy=\"164.4\" r=\"13\" fill=\"url(#pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"195.0\" cy=\"165.5\" r=\"13\" fill=\"url(#pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"173.6\" cy=\"169.6\" r=\"13\" fill=\"url(#ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"158.1\" cy=\"169.7\" r=\"13\" fill=\"url(#pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"226.6\" cy=\"172.6\" r=\"13\" fill=\"url(#ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"211.8\" cy=\"174.1\" r=\"13\" fill=\"url(#ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"188.9\" cy=\"178.9\" r=\"13\" fill=\"url(#pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"241.2\" cy=\"179.7\" r=\"13\" fill=\"url(#ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"172.8\" cy=\"184.7\" r=\"13\" fill=\"url(#ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"201.1\" cy=\"187.3\" r=\"13\" fill=\"url(#ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"156.8\" cy=\"187.4\" r=\"13\" fill=\"url(#pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"216.9\" cy=\"189.1\" r=\"13\" fill=\"url(#pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"231.6\" cy=\"192.6\" r=\"13\" fill=\"url(#pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"252.1\" cy=\"194.0\" r=\"13\" fill=\"url(#ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"144.6\" cy=\"196.9\" r=\"13\" fill=\"url(#ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"182.3\" cy=\"196.9\" r=\"13\" fill=\"url(#ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"200.0\" cy=\"200.0\" r=\"13\" fill=\"url(#ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"163.0\" cy=\"202.1\" r=\"13\" fill=\"url(#pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"241.0\" cy=\"204.7\" r=\"13\" fill=\"url(#pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"193.4\" cy=\"206.1\" r=\"13\" fill=\"url(#pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"224.0\" cy=\"208.5\" r=\"13\" fill=\"url(#ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"175.1\" cy=\"210.5\" r=\"13\" fill=\"url(#pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"209.5\" cy=\"212.3\" r=\"13\" fill=\"url(#pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"152.7\" cy=\"213.9\" r=\"13\" fill=\"url(#ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"194.4\" cy=\"221.3\" r=\"13\" fill=\"url(#ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"243.5\" cy=\"221.3\" r=\"13\" fill=\"url(#pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"227.9\" cy=\"222.8\" r=\"13\" fill=\"url(#ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"165.9\" cy=\"224.8\" r=\"13\" fill=\"url(#ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"181.0\" cy=\"227.8\" r=\"13\" fill=\"url(#ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"209.2\" cy=\"228.4\" r=\"13\" fill=\"url(#pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"222.8\" cy=\"237.7\" r=\"13\" fill=\"url(#ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"238.2\" cy=\"239.2\" r=\"13\" fill=\"url(#pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"198.9\" cy=\"239.2\" r=\"13\" fill=\"url(#pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"165.2\" cy=\"240.3\" r=\"13\" fill=\"url(#pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"183.1\" cy=\"243.6\" r=\"13\" fill=\"url(#pr)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/><circle cx=\"210.2\" cy=\"249.9\" r=\"13\" fill=\"url(#ne)\" stroke=\"#2a1a1a\" stroke-width=\"1.5\"/></g><circle cx=\"244.3\" cy=\"233.6\" r=\"10\" fill=\"url(#el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"155.7\" cy=\"166.4\" r=\"10\" fill=\"url(#el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"174.7\" cy=\"136.8\" r=\"10\" fill=\"url(#el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"254.2\" cy=\"144.2\" r=\"10\" fill=\"url(#el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"301.9\" cy=\"184.3\" r=\"10\" fill=\"url(#el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"289.9\" cy=\"233.6\" r=\"10\" fill=\"url(#el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"225.3\" cy=\"263.2\" r=\"10\" fill=\"url(#el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"145.8\" cy=\"255.8\" r=\"10\" fill=\"url(#el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"98.1\" cy=\"215.7\" r=\"10\" fill=\"url(#el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"110.1\" cy=\"166.4\" r=\"10\" fill=\"url(#el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"172.3\" cy=\"285.1\" r=\"10\" fill=\"url(#el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"83.4\" cy=\"248.0\" r=\"10\" fill=\"url(#el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"62.8\" cy=\"182.8\" r=\"10\" fill=\"url(#el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"122.5\" cy=\"127.7\" r=\"10\" fill=\"url(#el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"227.7\" cy=\"114.9\" r=\"10\" fill=\"url(#el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"316.6\" cy=\"152.0\" r=\"10\" fill=\"url(#el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"337.2\" cy=\"217.2\" r=\"10\" fill=\"url(#el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"277.5\" cy=\"272.3\" r=\"10\" fill=\"url(#el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><circle cx=\"78.6\" cy=\"275.6\" r=\"10\" fill=\"url(#el)\" stroke=\"#0b3a7a\" stroke-width=\"2\"/><rect x=\"128\" y=\"330\" width=\"144\" height=\"54\" rx=\"14\" fill=\"#1d1b22\" opacity=\".85\"/><text x=\"200\" y=\"369\" text-anchor=\"middle\" font-family=\"Arial Black,Arial\" font-weight=\"900\" font-size=\"34\" fill=\"#ffd21f\">K-40</text></svg>",
+        "description": "A potassium-40 atom: a cluster nucleus with electrons on rings, labelled K-40.",
+        "tags": [
+          "thing",
+          "science",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-b211c0",
+      "title": "Light bulb",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "science",
+        "prop",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Light bulb",
+        "svg": "<svg viewBox=\"1.3333 0 197.3333 184\" width=\"197.3333\" height=\"184\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"82\" r=\"52\" fill=\"#fff1a8\"/><path d=\"M72 112 Q78 134 80 150 H120 Q122 134 128 112Z\" fill=\"#fff1a8\"/><rect x=\"80\" y=\"150\" width=\"40\" height=\"30\" rx=\"6\" fill=\"#9aa3b2\"/><path d=\"M80 160 H120 M80 170 H120\" stroke=\"#6f7888\" stroke-width=\"3\"/><path d=\"M90 112 Q100 86 110 112\" stroke=\"#d99a2b\" stroke-width=\"4\" fill=\"none\"/><g stroke=\"#ffd27f\" stroke-width=\"5\" stroke-linecap=\"round\"><path d=\"M100 14 V2 M30 40 L20 32 M170 40 L180 32 M20 90 H6 M180 90 H194\"/></g></svg>",
+        "description": "A glowing light bulb with rays, for an idea.",
+        "tags": [
+          "thing",
+          "science",
+          "prop",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-b629c4",
+      "title": "Radiation sign",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "science",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Radiation sign",
+        "svg": "<svg viewBox=\"17.6667 21 364.6667 366.3333\" width=\"364.6667\" height=\"366.3333\" xmlns=\"http://www.w3.org/2000/svg\"><defs><filter id=\"sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"6\" stdDeviation=\"7\" flood-color=\"#000\" flood-opacity=\".28\"/></filter><radialGradient id=\"rad\" cx=\"0.38\" cy=\"0.35\" r=\"0.7\"><stop offset=\"0\" stop-color=\"#fff38a\"/><stop offset=\"0.7\" stop-color=\"#ffd21f\"/><stop offset=\"1\" stop-color=\"#f0b400\"/></radialGradient></defs><g filter=\"url(#sh)\"><circle cx=\"200\" cy=\"200\" r=\"175\" fill=\"#1d1b22\"/><circle cx=\"200\" cy=\"200\" r=\"160\" fill=\"url(#rad)\"/><path d=\"M200 200 L141.0 97.8 A118 118 0 0 1 259.0 97.8Z\" fill=\"#1d1b22\"/><path d=\"M200 200 L318.0 200.0 A118 118 0 0 1 259.0 302.2Z\" fill=\"#1d1b22\"/><path d=\"M200 200 L141.0 302.2 A118 118 0 0 1 82.0 200.0Z\" fill=\"#1d1b22\"/><circle cx=\"200\" cy=\"200\" r=\"42\" fill=\"url(#rad)\"/><circle cx=\"200\" cy=\"200\" r=\"30\" fill=\"#1d1b22\"/><path d=\"M95 120 A130 130 0 0 1 200 70\" fill=\"none\" stroke=\"#fff\" stroke-width=\"10\" stroke-linecap=\"round\" opacity=\".5\"/></g></svg>",
+        "description": "The yellow and black radiation warning sign.",
+        "tags": [
+          "thing",
+          "science",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-e1bfb0",
+      "title": "Safe shield",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "science",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Safe shield",
+        "svg": "<svg viewBox=\"49.3333 22.6667 301.3333 359.6667\" width=\"301.3333\" height=\"359.6667\" xmlns=\"http://www.w3.org/2000/svg\"><defs><filter id=\"sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"6\" stdDeviation=\"7\" flood-color=\"#000\" flood-opacity=\".28\"/></filter><linearGradient id=\"shg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#5be08a\"/><stop offset=\"1\" stop-color=\"#1f8a4c\"/></linearGradient><linearGradient id=\"shr\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#e8f6ee\"/><stop offset=\"1\" stop-color=\"#a8d8bb\"/></linearGradient></defs><g filter=\"url(#sh)\"><path d=\"M200 30 L340 80 Q345 250 200 370 Q55 250 60 80Z\" fill=\"url(#shr)\" stroke=\"#145c33\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M200 58 L315 98 Q318 238 200 340 Q82 238 85 98Z\" fill=\"url(#shg)\"/><path d=\"M135 200 L185 250 L275 150\" fill=\"none\" stroke=\"#fff\" stroke-width=\"30\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M110 105 Q150 85 200 80\" stroke=\"#fff\" stroke-width=\"8\" fill=\"none\" opacity=\".45\" stroke-linecap=\"round\"/></g></svg>",
+        "description": "A green shield with a white tick, for safety or protection.",
+        "tags": [
+          "thing",
+          "science",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-681552",
+      "title": "Blueprint backdrop",
+      "group": "background",
+      "tags": [
+        "background",
+        "place",
+        "claude generated",
+        "blueprint",
+        "science"
+      ],
+      "data": {
+        "name": "Blueprint backdrop",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\" width=\"540\" height=\"960\"><defs><linearGradient id=\"bg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#0d3d7a\"/><stop offset=\"1\" stop-color=\"#0a2a57\"/></linearGradient></defs><rect width=\"540\" height=\"960\" fill=\"url(#bg)\"/><path d=\"M0 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"1.2\" opacity=\"0.35\"/><path d=\"M18 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M36 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M54 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M72 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M90 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"1.2\" opacity=\"0.35\"/><path d=\"M108 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M126 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M144 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M162 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M180 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"1.2\" opacity=\"0.35\"/><path d=\"M198 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M216 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M234 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M252 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M270 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"1.2\" opacity=\"0.35\"/><path d=\"M288 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M306 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M324 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M342 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M360 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"1.2\" opacity=\"0.35\"/><path d=\"M378 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M396 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M414 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M432 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M450 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"1.2\" opacity=\"0.35\"/><path d=\"M468 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M486 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M504 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M522 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M540 0 V960\" stroke=\"#9cc7ff\" stroke-width=\"1.2\" opacity=\"0.35\"/><path d=\"M0 0 H540\" stroke=\"#9cc7ff\" stroke-width=\"1.2\" opacity=\"0.35\"/><path d=\"M0 18 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 36 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 54 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 72 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 90 H540\" stroke=\"#9cc7ff\" stroke-width=\"1.2\" opacity=\"0.35\"/><path d=\"M0 108 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 126 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 144 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 162 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 180 H540\" stroke=\"#9cc7ff\" stroke-width=\"1.2\" opacity=\"0.35\"/><path d=\"M0 198 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 216 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 234 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 252 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 270 H540\" stroke=\"#9cc7ff\" stroke-width=\"1.2\" opacity=\"0.35\"/><path d=\"M0 288 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 306 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 324 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 342 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 360 H540\" stroke=\"#9cc7ff\" stroke-width=\"1.2\" opacity=\"0.35\"/><path d=\"M0 378 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 396 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 414 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 432 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 450 H540\" stroke=\"#9cc7ff\" stroke-width=\"1.2\" opacity=\"0.35\"/><path d=\"M0 468 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 486 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 504 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 522 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 540 H540\" stroke=\"#9cc7ff\" stroke-width=\"1.2\" opacity=\"0.35\"/><path d=\"M0 558 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 576 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 594 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 612 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 630 H540\" stroke=\"#9cc7ff\" stroke-width=\"1.2\" opacity=\"0.35\"/><path d=\"M0 648 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 666 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 684 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 702 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 720 H540\" stroke=\"#9cc7ff\" stroke-width=\"1.2\" opacity=\"0.35\"/><path d=\"M0 738 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 756 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 774 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 792 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 810 H540\" stroke=\"#9cc7ff\" stroke-width=\"1.2\" opacity=\"0.35\"/><path d=\"M0 828 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 846 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 864 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 882 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 900 H540\" stroke=\"#9cc7ff\" stroke-width=\"1.2\" opacity=\"0.35\"/><path d=\"M0 918 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 936 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><path d=\"M0 954 H540\" stroke=\"#9cc7ff\" stroke-width=\"0.5\" opacity=\"0.18\"/><g fill=\"none\" stroke=\"#cfe3ff\" stroke-width=\"1.5\" opacity=\".35\"><circle cx=\"430\" cy=\"140\" r=\"70\"/><circle cx=\"430\" cy=\"140\" r=\"40\"/><path d=\"M360 140 H500 M430 70 V210\"/><path d=\"M40 830 L180 830 L180 900\" /><path d=\"M40 820 V840 M180 820 V840\"/><text x=\"88\" y=\"818\" fill=\"#cfe3ff\" stroke=\"none\" font-family=\"Courier New\" font-size=\"14\">140 mm</text><rect x=\"400\" y=\"760\" width=\"100\" height=\"140\"/><path d=\"M400 760 L500 900 M500 760 L400 900\"/></g><rect x=\"14\" y=\"14\" width=\"512\" height=\"932\" fill=\"none\" stroke=\"#cfe3ff\" stroke-width=\"2\" opacity=\".5\"/><rect x=\"330\" y=\"900\" width=\"196\" height=\"46\" fill=\"none\" stroke=\"#cfe3ff\" stroke-width=\"1.5\" opacity=\".6\"/><text x=\"342\" y=\"929\" fill=\"#cfe3ff\" opacity=\".7\" font-family=\"Courier New\" font-size=\"15\">SCIENCE · SHEET 1</text></svg>",
+        "description": "Backdrop: dark blue blueprint paper with a fine grid and faint drafting marks.",
+        "tags": [
+          "background",
+          "place",
+          "claude generated",
+          "blueprint",
+          "science"
+        ]
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-019748",
+      "title": "Blueprint · Picture",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Blueprint · Picture",
+        "note": "White technical type on a blueprint grid, sky-blue highlights. The scene's picture fills the frame and slowly zooms; a #1e6fd9 bar names it.",
+        "slots": {
+          "layout": "full-picture",
+          "background": "slow-zoom-in",
+          "character": "still-character",
+          "big_text": "lower-third",
+          "captions": "word-highlight",
+          "camera": "push-in",
+          "transition": "whip",
+          "sound": "calm",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "bottom"
+          },
+          "background": {
+            "from": 100,
+            "to": 114,
+            "duration": 7
+          },
+          "big_text": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "bar": "#1e6fd9",
+            "size": 4.5
+          },
+          "captions": {
+            "font": "arial-black",
+            "colour": "#ffffff",
+            "highlight": "#7fd3ff",
+            "size": 4.2,
+            "position": "bottom"
+          },
+          "camera": {
+            "amount": 8,
+            "duration": 6
+          },
+          "things": {
+            "size": 44,
+            "support": 24,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "breathe",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-301895",
+      "title": "Blueprint · Title",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Blueprint · Title",
+        "note": "White technical type on a blueprint grid, sky-blue highlights. Big title in the middle; the narration below.",
+        "slots": {
+          "layout": "text-only",
+          "background": "slow-zoom-in",
+          "character": "still-character",
+          "big_text": "gold-fade",
+          "captions": "word-highlight",
+          "camera": "camera-still",
+          "transition": "whip",
+          "sound": "calm",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "middle"
+          },
+          "background": {
+            "from": 100,
+            "to": 108,
+            "duration": 6
+          },
+          "big_text": {
+            "font": "din-condensed",
+            "colour": "#ffffff",
+            "size": 8
+          },
+          "captions": {
+            "font": "arial-black",
+            "colour": "#ffffff",
+            "highlight": "#7fd3ff",
+            "size": 4.2,
+            "position": "bottom"
+          },
+          "things": {
+            "size": 40,
+            "support": 22,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-d11c3d",
+      "title": "Blueprint · Presenter",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Blueprint · Presenter",
+        "note": "White technical type on a blueprint grid, sky-blue highlights. The host on the left talks (mouth moves with the narration), the point on the right, props at the bottom.",
+        "slots": {
+          "layout": "one-centre",
+          "background": "slow-zoom-in",
+          "character": "talking",
+          "big_text": "gold-fade",
+          "captions": "word-highlight",
+          "camera": "camera-still",
+          "transition": "whip",
+          "sound": "calm",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "size": 56,
+            "text_at": "top"
+          },
+          "background": {
+            "from": 100,
+            "to": 106,
+            "duration": 8
+          },
+          "big_text": {
+            "font": "din-condensed",
+            "colour": "#ffffff",
+            "size": 5.5
+          },
+          "captions": {
+            "font": "arial-black",
+            "colour": "#ffffff",
+            "highlight": "#7fd3ff",
+            "size": 4.2,
+            "position": "bottom"
+          },
+          "things": {
+            "size": 34,
+            "support": 20,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-d99cd0",
+      "title": "Blueprint · Punch",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Blueprint · Punch",
+        "note": "White technical type on a blueprint grid, sky-blue highlights. One huge number or word punches in.",
+        "slots": {
+          "layout": "text-only",
+          "background": "still",
+          "character": "wave-hello",
+          "big_text": "punch-centre",
+          "captions": "word-highlight",
+          "camera": "push-in",
+          "transition": "whip",
+          "sound": "calm",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "middle"
+          },
+          "big_text": {
+            "font": "impact",
+            "colour": "#ffffff",
+            "outline": "#7fd3ff",
+            "size": 8
+          },
+          "captions": {
+            "font": "arial-black",
+            "colour": "#ffffff",
+            "highlight": "#7fd3ff",
+            "size": 4.2,
+            "position": "bottom"
+          },
+          "things": {
+            "size": 40,
+            "support": 22,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-97109f",
+      "title": "Check every fact",
+      "group": "Scripts & style",
+      "data": {
+        "title": "Check every fact",
+        "text": "Only use facts you can source. Put the source in the script's notes, and say in the notes when something is uncertain. Never make up numbers, dates or quotes.",
+        "group": "Scripts & style"
+      }
+    }
+  ]
+}

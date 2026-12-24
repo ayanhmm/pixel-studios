@@ -1,0 +1,510 @@
+{
+  "name": "Railways and empire (1853–1896)",
+  "theme": "History › Railways and empire",
+  "description": "The first train from Bori Bunder to Thane, the railway guard and his signal flag, the 1896 Zanzibar war with its sultan, admiral and steam warship.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "history",
+    "railway",
+    "zanzibar",
+    "starter"
+  ],
+  "made": "2026-12-24T15:48:12+05:30",
+  "items": [
+    {
+      "kind": "images",
+      "ref": "img-1f847c",
+      "title": "Steam locomotive (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "history",
+        "vehicle",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Steam locomotive (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><rect x=\"30\" y=\"90\" width=\"100\" height=\"50\" rx=\"8\" fill=\"#2f3a5a\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"115\" y=\"60\" width=\"50\" height=\"80\" rx=\"6\" fill=\"#c0282d\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"125\" y=\"72\" width=\"30\" height=\"24\" fill=\"#bfe0ff\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"45\" y=\"58\" width=\"20\" height=\"34\" fill=\"#2f3a5a\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M40 140 H170\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"55\" cy=\"150\" r=\"16\" fill=\"#3a3a44\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"95\" cy=\"150\" r=\"16\" fill=\"#3a3a44\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"145\" cy=\"150\" r=\"12\" fill=\"#3a3a44\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"45\" cy=\"40\" r=\"12\" fill=\"#d0d4dc\"/><circle cx=\"62\" cy=\"28\" r=\"9\" fill=\"#e4e7ec\"/><path d=\"M20 135 L30 115 L30 140Z\" fill=\"#9aa3b2\"/></g></svg>",
+        "description": "An old steam locomotive with a red cab, puffing smoke. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "history",
+          "vehicle",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-26d8b8",
+      "title": "Railway guard (1853)",
+      "group": "character",
+      "tags": [
+        "character",
+        "person",
+        "rigged",
+        "history",
+        "railway",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Railway guard (1853)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>Railway guard (1853)</title><g id=\"ps-leg-l\" data-pivot=\"89 252\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#2b2b33\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><path d=\"M75 382 Q75 366 89 366 Q105 366 107 382 Z\" fill=\"#121212\" stroke=\"#3a2530\" stroke-width=\"1.5\"/></g><g id=\"ps-leg-r\" data-pivot=\"111 252\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#2b2b33\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><path d=\"M97 382 Q97 366 111 366 Q127 366 129 382 Z\" fill=\"#121212\" stroke=\"#3a2530\" stroke-width=\"1.5\"/></g><path d=\"M62 150 Q100 140 138 150 L142 292 Q100 300 58 292Z\" fill=\"#24503a\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M100 150 V296\" stroke=\"#1a3a2a\" stroke-width=\"3\"/><circle cx=\"104\" cy=\"170\" r=\"3.6\" fill=\"#d8b04a\"/><circle cx=\"104\" cy=\"194\" r=\"3.6\" fill=\"#d8b04a\"/><circle cx=\"104\" cy=\"218\" r=\"3.6\" fill=\"#d8b04a\"/><circle cx=\"104\" cy=\"242\" r=\"3.6\" fill=\"#d8b04a\"/><circle cx=\"104\" cy=\"266\" r=\"3.6\" fill=\"#d8b04a\"/><path d=\"M88 150 L100 164 L112 150Z\" fill=\"#fff\"/><path d=\"M95 156 L100 166 L105 156Z\" fill=\"#111\"/><path d=\"M64 226 H136\" stroke=\"#3b2414\" stroke-width=\"7\"/><g id=\"ps-arm-l\" data-pivot=\"54.5 162\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#efc39e\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><rect x=\"44\" y=\"152\" width=\"21\" height=\"88\" rx=\"10\" fill=\"#24503a\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><circle cx=\"54.5\" cy=\"250\" r=\"10\" fill=\"#efc39e\" stroke=\"#3a2530\" stroke-width=\"1.5\"/></g><g id=\"ps-arm-r\" data-pivot=\"145.5 162\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#efc39e\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><rect x=\"135\" y=\"152\" width=\"21\" height=\"88\" rx=\"10\" fill=\"#24503a\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><circle cx=\"145.5\" cy=\"250\" r=\"10\" fill=\"#efc39e\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><path d=\"M150 248 V170\" stroke=\"#5b3a1e\" stroke-width=\"4\"/><path d=\"M151 172 L184 182 L151 194Z\" fill=\"#d62f2f\" stroke=\"#3a2530\" stroke-width=\"1.2\"/></g><g id=\"ps-head\" data-pivot=\"100 146\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#d29c74\"/><circle cx=\"55\" cy=\"97\" r=\"9\" fill=\"#d29c74\"/><circle cx=\"145\" cy=\"97\" r=\"9\" fill=\"#d29c74\"/><circle cx=\"100\" cy=\"92\" r=\"46\" fill=\"#efc39e\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M54 102 Q50 70 66 58 Q60 84 62 108Z M146 102 Q150 70 134 58 Q140 84 138 108Z\" fill=\"#6b4226\"/><path d=\"M73 81 Q83 75 93 81 M107 81 Q117 75 127 81\" stroke=\"#2b1d14\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-eyes\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g><path d=\"M100 99 Q95 108 100 110\" stroke=\"#d29c74\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M82 114 Q91 107 100 112 Q109 107 118 114 Q109 119 100 115 Q91 119 82 114Z\" fill=\"#6b4226\"/><path id=\"ps-mouth-closed\" d=\"M90 119 Q100 127 110 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-mouth-open\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g><path d=\"M58 58 Q60 34 100 32 Q140 34 142 58Z\" fill=\"#1d3b2a\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><rect x=\"56\" y=\"52\" width=\"88\" height=\"10\" rx=\"3\" fill=\"#c0392b\"/><path d=\"M56 62 Q100 76 150 60 L148 68 Q100 82 58 70Z\" fill=\"#111\" /><circle cx=\"100\" cy=\"46\" r=\"5\" fill=\"#e5b93a\"/><path d=\"M55 96 Q56 124 74 128 Q66 114 68 98Z M145 96 Q144 124 126 128 Q134 114 132 98Z\" fill=\"#6b4226\"/></g></svg>",
+        "description": "A railway guard of 1853: a dark-green coat with brass buttons and a belt, a peaked cap with a red band, brown mutton-chop whiskers, and a red signal flag in his hand.",
+        "tags": [
+          "character",
+          "person",
+          "rigged",
+          "history",
+          "railway",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-a8f33b",
+      "title": "Sultan Khalid bin Barghash (Zanzibar, 1896)",
+      "group": "character",
+      "tags": [
+        "character",
+        "person",
+        "rigged",
+        "history",
+        "zanzibar",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Sultan Khalid bin Barghash (Zanzibar, 1896)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>Sultan Khalid bin Barghash (Zanzibar, 1896)</title><g id=\"ps-leg-l\" data-pivot=\"89 252\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#f7f5ef\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><path d=\"M75 382 Q75 366 89 366 Q105 366 107 382 Z\" fill=\"#6b4423\" stroke=\"#3a2530\" stroke-width=\"1.5\"/></g><g id=\"ps-leg-r\" data-pivot=\"111 252\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#f7f5ef\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><path d=\"M97 382 Q97 366 111 366 Q127 366 129 382 Z\" fill=\"#6b4423\" stroke=\"#3a2530\" stroke-width=\"1.5\"/></g><path d=\"M64 150 Q100 140 136 150 L148 372 Q100 380 52 372 Z\" fill=\"#f7f5ef\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M100 150 V376\" stroke=\"#e6e0cf\" stroke-width=\"5\"/><path d=\"M56 364 Q100 372 144 364\" stroke=\"#e6e0cf\" stroke-width=\"6\" fill=\"none\"/><path d=\"M58 152 Q48 260 40 372 L74 372 Q80 260 84 156Z M142 152 Q152 260 160 372 L126 372 Q120 260 116 156Z\" fill=\"#1f1d24\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><path d=\"M84 156 Q80 260 74 372 M116 156 Q120 260 126 372\" stroke=\"#d4a62a\" stroke-width=\"4\" fill=\"none\"/><path d=\"M86 214 H114 L112 222 H88Z\" fill=\"#8b5a2b\"/><path d=\"M96 222 Q92 246 108 254 Q100 240 104 222Z\" fill=\"#e0b040\" stroke=\"#3a2530\" stroke-width=\"1.2\"/><g id=\"ps-arm-l\" data-pivot=\"54.5 162\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#b57a45\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><rect x=\"44\" y=\"152\" width=\"21\" height=\"88\" rx=\"10\" fill=\"#1f1d24\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><circle cx=\"54.5\" cy=\"250\" r=\"10\" fill=\"#b57a45\" stroke=\"#3a2530\" stroke-width=\"1.5\"/></g><g id=\"ps-arm-r\" data-pivot=\"145.5 162\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#b57a45\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><rect x=\"135\" y=\"152\" width=\"21\" height=\"88\" rx=\"10\" fill=\"#1f1d24\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><circle cx=\"145.5\" cy=\"250\" r=\"10\" fill=\"#b57a45\" stroke=\"#3a2530\" stroke-width=\"1.5\"/></g><g id=\"ps-head\" data-pivot=\"100 146\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#93602f\"/><circle cx=\"55\" cy=\"97\" r=\"9\" fill=\"#93602f\"/><circle cx=\"145\" cy=\"97\" r=\"9\" fill=\"#93602f\"/><circle cx=\"100\" cy=\"92\" r=\"46\" fill=\"#b57a45\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M54 102 Q50 70 66 58 Q60 84 62 108Z M146 102 Q150 70 134 58 Q140 84 138 108Z\" fill=\"#1f1814\"/><path d=\"M58 100 Q60 150 100 160 Q140 150 142 100 Q132 128 118 126 Q100 134 82 126 Q68 128 58 100Z\" fill=\"#1f1814\" stroke=\"#3a2530\" stroke-width=\"1.2\"/><path d=\"M73 81 Q83 75 93 81 M107 81 Q117 75 127 81\" stroke=\"#2b1d14\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-eyes\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g><path d=\"M100 99 Q95 108 100 110\" stroke=\"#93602f\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M82 114 Q91 107 100 112 Q109 107 118 114 Q109 119 100 115 Q91 119 82 114Z\" fill=\"#1f1814\"/><path id=\"ps-mouth-closed\" d=\"M90 119 Q100 127 110 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-mouth-open\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g><path d=\"M54 72 Q50 36 100 32 Q150 36 146 72 Q138 54 100 52 Q62 54 54 72Z\" fill=\"#f4f1e8\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M57 64 Q100 42 143 64\" stroke=\"#2e6db4\" stroke-width=\"5\" fill=\"none\"/><path d=\"M60 56 Q100 36 140 56\" stroke=\"#c0392b\" stroke-width=\"4\" fill=\"none\"/><path d=\"M64 47 Q100 31 136 47\" stroke=\"#d4a62a\" stroke-width=\"3\" fill=\"none\"/></g></svg>",
+        "description": "Sultan Khalid bin Barghash of Zanzibar (1896): a white kanzu robe, a black bisht cloak with gold edges, an Omani turban striped blue, red and gold, a curved khanjar at the belt, and a dark beard. Drawn with respect.",
+        "tags": [
+          "character",
+          "person",
+          "rigged",
+          "history",
+          "zanzibar",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-d24cd9",
+      "title": "Cannon (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "rigged",
+        "history",
+        "war",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Cannon (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-12 -12 224 224\"><title>Cannon (bold)</title><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient><linearGradient id=\"metal\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#6d727c\"/><stop offset=\".5\" stop-color=\"#3c4048\"/><stop offset=\"1\" stop-color=\"#22252b\"/></linearGradient><linearGradient id=\"wood\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#b07a45\"/><stop offset=\"1\" stop-color=\"#6b4423\"/></linearGradient><radialGradient id=\"fire\" cx=\".3\" cy=\".5\" r=\".6\"><stop offset=\"0\" stop-color=\"#fff6c2\"/><stop offset=\".5\" stop-color=\"#ffb43a\"/><stop offset=\"1\" stop-color=\"#e2492b\"/></radialGradient><radialGradient id=\"corn\" cx=\".35\" cy=\".35\" r=\".7\"><stop offset=\"0\" stop-color=\"#5a4636\"/><stop offset=\"1\" stop-color=\"#1d1510\"/></radialGradient><linearGradient id=\"sack\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#e2c48f\"/><stop offset=\"1\" stop-color=\"#b08a52\"/></linearGradient></defs><g id=\"ps-glow\"><circle cx=\"100\" cy=\"100\" r=\"112\" fill=\"url(#hl)\"/></g><g transform=\"translate(-16 0)\"><g filter=\"url(#bo)\"><path d=\"M40 112 L150 76 Q164 72 168 84 L172 98 Q174 110 160 114 L52 140Z\" fill=\"url(#metal)\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M160 80 L176 74 L184 104 L168 112Z\" fill=\"#2b2e34\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M60 112 L150 84\" stroke=\"#9aa0aa\" stroke-width=\"5\" stroke-linecap=\"round\" opacity=\".7\"/><path d=\"M30 140 H120 L110 166 H40Z\" fill=\"url(#wood)\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"56\" cy=\"166\" r=\"22\" fill=\"url(#wood)\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"56\" cy=\"166\" r=\"6\" fill=\"#2b2b35\"/><circle cx=\"102\" cy=\"166\" r=\"22\" fill=\"url(#wood)\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"102\" cy=\"166\" r=\"6\" fill=\"#2b2b35\"/></g><g id=\"ps-flame\" data-pivot=\"184 90\"><path d=\"M184 90 Q200 70 214 84 Q206 90 214 100 Q200 112 184 96Z\" fill=\"url(#fire)\"/><circle cx=\"204\" cy=\"66\" r=\"9\" fill=\"#cfd3da\" opacity=\".85\"/><circle cx=\"214\" cy=\"52\" r=\"7\" fill=\"#dfe2e7\" opacity=\".7\"/></g></g></svg>",
+        "description": "A bold drawn cannon on a wooden carriage, with a muzzle flash and a puff of smoke (moving parts: flame, glow).",
+        "tags": [
+          "thing",
+          "rigged",
+          "history",
+          "war",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-e5702e",
+      "title": "British admiral (1896)",
+      "group": "character",
+      "tags": [
+        "character",
+        "person",
+        "rigged",
+        "history",
+        "navy",
+        "elder",
+        "claude generated"
+      ],
+      "data": {
+        "name": "British admiral (1896)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>British admiral (1896)</title><g id=\"ps-leg-l\" data-pivot=\"89 252\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#f4f1ea\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><path d=\"M75 382 Q75 366 89 366 Q105 366 107 382 Z\" fill=\"#151515\" stroke=\"#3a2530\" stroke-width=\"1.5\"/></g><g id=\"ps-leg-r\" data-pivot=\"111 252\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#f4f1ea\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><path d=\"M97 382 Q97 366 111 366 Q127 366 129 382 Z\" fill=\"#151515\" stroke=\"#3a2530\" stroke-width=\"1.5\"/></g><path d=\"M62 150 Q100 140 138 150 L144 300 Q100 308 56 300Z\" fill=\"#1c2747\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M100 150 V302\" stroke=\"#121a33\" stroke-width=\"3\"/><circle cx=\"90\" cy=\"172\" r=\"3.6\" fill=\"#e5b93a\"/><circle cx=\"110\" cy=\"172\" r=\"3.6\" fill=\"#e5b93a\"/><circle cx=\"90\" cy=\"196\" r=\"3.6\" fill=\"#e5b93a\"/><circle cx=\"110\" cy=\"196\" r=\"3.6\" fill=\"#e5b93a\"/><circle cx=\"90\" cy=\"220\" r=\"3.6\" fill=\"#e5b93a\"/><circle cx=\"110\" cy=\"220\" r=\"3.6\" fill=\"#e5b93a\"/><circle cx=\"90\" cy=\"244\" r=\"3.6\" fill=\"#e5b93a\"/><circle cx=\"110\" cy=\"244\" r=\"3.6\" fill=\"#e5b93a\"/><circle cx=\"90\" cy=\"268\" r=\"3.6\" fill=\"#e5b93a\"/><circle cx=\"110\" cy=\"268\" r=\"3.6\" fill=\"#e5b93a\"/><path d=\"M60 150 Q46 146 44 160 L66 166Z M140 150 Q154 146 156 160 L134 166Z\" fill=\"#e5b93a\" stroke=\"#3a2530\" stroke-width=\"1.2\"/><path d=\"M44 160 v10 M50 162 v10 M56 164 v10 M156 160 v10 M150 162 v10 M144 164 v10\" stroke=\"#e5b93a\" stroke-width=\"2.4\"/><path d=\"M88 150 L100 166 L112 150Z\" fill=\"#fff\"/><g id=\"ps-arm-l\" data-pivot=\"54.5 162\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#f1c9a5\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><rect x=\"44\" y=\"152\" width=\"21\" height=\"88\" rx=\"10\" fill=\"#1c2747\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><circle cx=\"54.5\" cy=\"250\" r=\"10\" fill=\"#f1c9a5\" stroke=\"#3a2530\" stroke-width=\"1.5\"/></g><g id=\"ps-arm-r\" data-pivot=\"145.5 162\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#f1c9a5\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><rect x=\"135\" y=\"152\" width=\"21\" height=\"88\" rx=\"10\" fill=\"#1c2747\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><circle cx=\"145.5\" cy=\"250\" r=\"10\" fill=\"#f1c9a5\" stroke=\"#3a2530\" stroke-width=\"1.5\"/></g><g id=\"ps-head\" data-pivot=\"100 146\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#d6a37c\"/><circle cx=\"55\" cy=\"97\" r=\"9\" fill=\"#d6a37c\"/><circle cx=\"145\" cy=\"97\" r=\"9\" fill=\"#d6a37c\"/><circle cx=\"100\" cy=\"92\" r=\"46\" fill=\"#f1c9a5\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M54 102 Q50 70 66 58 Q60 84 62 108Z M146 102 Q150 70 134 58 Q140 84 138 108Z\" fill=\"#d9d6cf\"/><path d=\"M58 100 Q60 150 100 160 Q140 150 142 100 Q132 128 118 126 Q100 134 82 126 Q68 128 58 100Z\" fill=\"#d9d6cf\" stroke=\"#3a2530\" stroke-width=\"1.2\"/><path d=\"M73 81 Q83 75 93 81 M107 81 Q117 75 127 81\" stroke=\"#8d8a84\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-eyes\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g><path d=\"M100 99 Q95 108 100 110\" stroke=\"#d6a37c\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M82 114 Q91 107 100 112 Q109 107 118 114 Q109 119 100 115 Q91 119 82 114Z\" fill=\"#cfccc4\"/><path id=\"ps-mouth-closed\" d=\"M90 119 Q100 127 110 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-mouth-open\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g><path d=\"M34 66 Q100 4 166 66 Q100 50 34 66Z\" fill=\"#14162a\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M40 64 Q100 50 160 64\" stroke=\"#d4a62a\" stroke-width=\"4\" fill=\"none\"/><circle cx=\"100\" cy=\"40\" r=\"6\" fill=\"#d4a62a\"/></g></svg>",
+        "description": "A Royal Navy admiral of 1896: a navy-blue frock coat with two rows of gold buttons and gold epaulettes, a black bicorne hat with gold trim, white trousers and a grey beard.",
+        "tags": [
+          "character",
+          "person",
+          "rigged",
+          "history",
+          "navy",
+          "elder",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-03a5e2",
+      "title": "British admiral: clothes",
+      "group": "component",
+      "tags": [
+        "component",
+        "clothes",
+        "history",
+        "navy",
+        "1896",
+        "claude generated"
+      ],
+      "data": {
+        "name": "British admiral: clothes",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"20 136 160 250\"><title>British admiral: clothes</title><path d=\"M62 150 Q100 140 138 150 L144 300 Q100 308 56 300Z\" fill=\"#1c2747\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M100 150 V302\" stroke=\"#121a33\" stroke-width=\"3\"/><circle cx=\"90\" cy=\"172\" r=\"3.6\" fill=\"#e5b93a\"/><circle cx=\"110\" cy=\"172\" r=\"3.6\" fill=\"#e5b93a\"/><circle cx=\"90\" cy=\"196\" r=\"3.6\" fill=\"#e5b93a\"/><circle cx=\"110\" cy=\"196\" r=\"3.6\" fill=\"#e5b93a\"/><circle cx=\"90\" cy=\"220\" r=\"3.6\" fill=\"#e5b93a\"/><circle cx=\"110\" cy=\"220\" r=\"3.6\" fill=\"#e5b93a\"/><circle cx=\"90\" cy=\"244\" r=\"3.6\" fill=\"#e5b93a\"/><circle cx=\"110\" cy=\"244\" r=\"3.6\" fill=\"#e5b93a\"/><circle cx=\"90\" cy=\"268\" r=\"3.6\" fill=\"#e5b93a\"/><circle cx=\"110\" cy=\"268\" r=\"3.6\" fill=\"#e5b93a\"/><path d=\"M60 150 Q46 146 44 160 L66 166Z M140 150 Q154 146 156 160 L134 166Z\" fill=\"#e5b93a\" stroke=\"#3a2530\" stroke-width=\"1.2\"/><path d=\"M44 160 v10 M50 162 v10 M56 164 v10 M156 160 v10 M150 162 v10 M144 164 v10\" stroke=\"#e5b93a\" stroke-width=\"2.4\"/><path d=\"M88 150 L100 166 L112 150Z\" fill=\"#fff\"/></svg>",
+        "description": "Component: the body and clothes of the rigged character 'British admiral' (no head, arms or legs), in the 200x400 character rig's coordinates.",
+        "tags": [
+          "component",
+          "clothes",
+          "history",
+          "navy",
+          "1896",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-300940",
+      "title": "Railway guard: clothes",
+      "group": "component",
+      "tags": [
+        "component",
+        "clothes",
+        "history",
+        "railway",
+        "1853",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Railway guard: clothes",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"20 136 160 250\"><title>Railway guard: clothes</title><path d=\"M62 150 Q100 140 138 150 L142 292 Q100 300 58 292Z\" fill=\"#24503a\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M100 150 V296\" stroke=\"#1a3a2a\" stroke-width=\"3\"/><circle cx=\"104\" cy=\"170\" r=\"3.6\" fill=\"#d8b04a\"/><circle cx=\"104\" cy=\"194\" r=\"3.6\" fill=\"#d8b04a\"/><circle cx=\"104\" cy=\"218\" r=\"3.6\" fill=\"#d8b04a\"/><circle cx=\"104\" cy=\"242\" r=\"3.6\" fill=\"#d8b04a\"/><circle cx=\"104\" cy=\"266\" r=\"3.6\" fill=\"#d8b04a\"/><path d=\"M88 150 L100 164 L112 150Z\" fill=\"#fff\"/><path d=\"M95 156 L100 166 L105 156Z\" fill=\"#111\"/><path d=\"M64 226 H136\" stroke=\"#3b2414\" stroke-width=\"7\"/></svg>",
+        "description": "Component: the body and clothes of the rigged character 'Railway guard' (no head, arms or legs), in the 200x400 character rig's coordinates.",
+        "tags": [
+          "component",
+          "clothes",
+          "history",
+          "railway",
+          "1853",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-5a9290",
+      "title": "British admiral: hat",
+      "group": "component",
+      "tags": [
+        "component",
+        "hat",
+        "history",
+        "navy",
+        "1896",
+        "claude generated"
+      ],
+      "data": {
+        "name": "British admiral: hat",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"28 0 144 96\"><title>British admiral: hat</title><path d=\"M34 66 Q100 4 166 66 Q100 50 34 66Z\" fill=\"#14162a\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M40 64 Q100 50 160 64\" stroke=\"#d4a62a\" stroke-width=\"4\" fill=\"none\"/><circle cx=\"100\" cy=\"40\" r=\"6\" fill=\"#d4a62a\"/></svg>",
+        "description": "Component: the bicorne hat from the rigged character 'British admiral', drawn for the 200x400 character rig (head centre 100,92, radius 46); reuse on other characters.",
+        "tags": [
+          "component",
+          "hat",
+          "history",
+          "navy",
+          "1896",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-7b3996",
+      "title": "Sultan Khalid: clothes",
+      "group": "component",
+      "tags": [
+        "component",
+        "clothes",
+        "history",
+        "zanzibar",
+        "1896",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Sultan Khalid: clothes",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"20 136 160 250\"><title>Sultan Khalid: clothes</title><path d=\"M64 150 Q100 140 136 150 L148 372 Q100 380 52 372 Z\" fill=\"#f7f5ef\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M100 150 V376\" stroke=\"#e6e0cf\" stroke-width=\"5\"/><path d=\"M56 364 Q100 372 144 364\" stroke=\"#e6e0cf\" stroke-width=\"6\" fill=\"none\"/><path d=\"M58 152 Q48 260 40 372 L74 372 Q80 260 84 156Z M142 152 Q152 260 160 372 L126 372 Q120 260 116 156Z\" fill=\"#1f1d24\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><path d=\"M84 156 Q80 260 74 372 M116 156 Q120 260 126 372\" stroke=\"#d4a62a\" stroke-width=\"4\" fill=\"none\"/><path d=\"M86 214 H114 L112 222 H88Z\" fill=\"#8b5a2b\"/><path d=\"M96 222 Q92 246 108 254 Q100 240 104 222Z\" fill=\"#e0b040\" stroke=\"#3a2530\" stroke-width=\"1.2\"/></svg>",
+        "description": "Component: the body and clothes of the rigged character 'Sultan Khalid' (no head, arms or legs), in the 200x400 character rig's coordinates.",
+        "tags": [
+          "component",
+          "clothes",
+          "history",
+          "zanzibar",
+          "1896",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-ba2504",
+      "title": "Sultan Khalid: hat",
+      "group": "component",
+      "tags": [
+        "component",
+        "hat",
+        "history",
+        "zanzibar",
+        "1896",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Sultan Khalid: hat",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"28 0 144 96\"><title>Sultan Khalid: hat</title><path d=\"M54 72 Q50 36 100 32 Q150 36 146 72 Q138 54 100 52 Q62 54 54 72Z\" fill=\"#f4f1e8\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M57 64 Q100 42 143 64\" stroke=\"#2e6db4\" stroke-width=\"5\" fill=\"none\"/><path d=\"M60 56 Q100 36 140 56\" stroke=\"#c0392b\" stroke-width=\"4\" fill=\"none\"/><path d=\"M64 47 Q100 31 136 47\" stroke=\"#d4a62a\" stroke-width=\"3\" fill=\"none\"/></svg>",
+        "description": "Component: the Omani turban (striped) from the rigged character 'Sultan Khalid', drawn for the 200x400 character rig (head centre 100,92, radius 46); reuse on other characters.",
+        "tags": [
+          "component",
+          "hat",
+          "history",
+          "zanzibar",
+          "1896",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-ec78b9",
+      "title": "Railway guard: hat",
+      "group": "component",
+      "tags": [
+        "component",
+        "hat",
+        "history",
+        "railway",
+        "1853",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Railway guard: hat",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"28 0 144 96\"><title>Railway guard: hat</title><path d=\"M58 58 Q60 34 100 32 Q140 34 142 58Z\" fill=\"#1d3b2a\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><rect x=\"56\" y=\"52\" width=\"88\" height=\"10\" rx=\"3\" fill=\"#c0392b\"/><path d=\"M56 62 Q100 76 150 60 L148 68 Q100 82 58 70Z\" fill=\"#111\" /><circle cx=\"100\" cy=\"46\" r=\"5\" fill=\"#e5b93a\"/></svg>",
+        "description": "Component: the peaked cap with red band from the rigged character 'Railway guard', drawn for the 200x400 character rig (head centre 100,92, radius 46); reuse on other characters.",
+        "tags": [
+          "component",
+          "hat",
+          "history",
+          "railway",
+          "1853",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-f8dd5d",
+      "title": "Steam locomotive",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "history",
+        "vehicle",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Steam locomotive",
+        "svg": "<svg viewBox=\"18 16.3333 156.5 154.8333\" width=\"156.5\" height=\"154.8333\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"30\" y=\"90\" width=\"100\" height=\"50\" rx=\"8\" fill=\"#2f3a5a\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"115\" y=\"60\" width=\"50\" height=\"80\" rx=\"6\" fill=\"#c0282d\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"125\" y=\"72\" width=\"30\" height=\"24\" fill=\"#bfe0ff\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"45\" y=\"58\" width=\"20\" height=\"34\" fill=\"#2f3a5a\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M40 140 H170\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"55\" cy=\"150\" r=\"16\" fill=\"#3a3a44\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"95\" cy=\"150\" r=\"16\" fill=\"#3a3a44\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"145\" cy=\"150\" r=\"12\" fill=\"#3a3a44\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"45\" cy=\"40\" r=\"12\" fill=\"#d0d4dc\"/><circle cx=\"62\" cy=\"28\" r=\"9\" fill=\"#e4e7ec\"/><path d=\"M20 135 L30 115 L30 140Z\" fill=\"#9aa3b2\"/></svg>",
+        "description": "An old steam locomotive with a red cab, puffing smoke.",
+        "tags": [
+          "thing",
+          "history",
+          "vehicle",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-9ae1dd",
+      "title": "Railway guard: red signal flag",
+      "group": "component",
+      "tags": [
+        "component",
+        "prop",
+        "flag",
+        "railway",
+        "1853",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Railway guard: red signal flag",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"140 160 52 96\"><title>Railway guard: red signal flag</title><path d=\"M150 248 V170\" stroke=\"#5b3a1e\" stroke-width=\"4\"/><path d=\"M151 172 L184 182 L151 194Z\" fill=\"#d62f2f\" stroke=\"#3a2530\" stroke-width=\"1.2\"/></svg>",
+        "description": "Component: a hand-held red railway signal flag on a wooden stick (drawn to sit in the rig's right hand at 145,250).",
+        "tags": [
+          "component",
+          "prop",
+          "flag",
+          "railway",
+          "1853",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-c83da3",
+      "title": "Railway guard: mutton-chop whiskers",
+      "group": "component",
+      "tags": [
+        "component",
+        "beard",
+        "hair",
+        "1853",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Railway guard: mutton-chop whiskers",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"48 90 104 44\"><title>Railway guard: mutton-chop whiskers</title><path d=\"M55 96 Q56 124 74 128 Q66 114 68 98Z M145 96 Q144 124 126 128 Q134 114 132 98Z\" fill=\"#6b4226\"/></svg>",
+        "description": "Component: brown Victorian mutton-chop whiskers for the 200x400 rig's head.",
+        "tags": [
+          "component",
+          "beard",
+          "hair",
+          "1853",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-d9d137",
+      "title": "Steam warship (1890s, silhouette)",
+      "group": "component",
+      "tags": [
+        "component",
+        "vehicle",
+        "ship",
+        "sea",
+        "1896",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Steam warship (1890s, silhouette)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-4 -116 158 146\"><title>Steam warship (1890s, silhouette)</title><path d=\"M0 0 L150 0 L132 26 L14 26Z\" fill=\"#4a4f57\"/><rect x=\"40\" y=\"-34\" width=\"70\" height=\"34\" fill=\"#5d636c\"/><rect x=\"58\" y=\"-62\" width=\"12\" height=\"30\" fill=\"#2f3237\"/><rect x=\"82\" y=\"-62\" width=\"12\" height=\"30\" fill=\"#2f3237\"/><path d=\"M20 -6 H40 M110 -6 H138\" stroke=\"#2f3237\" stroke-width=\"5\"/><g fill=\"#8d9097\" opacity=\".7\"><circle cx=\"64\" cy=\"-78\" r=\"12\"/><circle cx=\"74\" cy=\"-96\" r=\"16\"/><circle cx=\"88\" cy=\"-80\" r=\"11\"/></g></svg>",
+        "description": "Component: a grey steam warship with two funnels and smoke, seen side-on (flat, for places).",
+        "tags": [
+          "component",
+          "vehicle",
+          "ship",
+          "sea",
+          "1896",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-03e23f",
+      "title": "Bori Bunder station (1853)",
+      "group": "place",
+      "tags": [
+        "place",
+        "background",
+        "history",
+        "railway",
+        "india",
+        "station",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Bori Bunder station (1853)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\" width=\"540\" height=\"960\"><title>Bori Bunder station (1853)</title><defs><linearGradient id=\"sky4\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f2c27a\"/><stop offset=\"1\" stop-color=\"#fbe7c2\"/></linearGradient><linearGradient id=\"plat\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#b9a98d\"/><stop offset=\"1\" stop-color=\"#8a7a62\"/></linearGradient></defs><rect width=\"540\" height=\"960\" fill=\"url(#sky4)\"/><path d=\"M0 560 Q140 520 300 545 T540 530 V600 H0Z\" fill=\"#c9a27a\" opacity=\".55\"/><path d=\"M0 0 H540 V150 L270 70 L0 150Z\" fill=\"#6b4226\"/><path d=\"M0 150 L270 70\" stroke=\"#4e2f1a\" stroke-width=\"4\"/><path d=\"M60 150 L270 70\" stroke=\"#4e2f1a\" stroke-width=\"4\"/><path d=\"M120 150 L270 70\" stroke=\"#4e2f1a\" stroke-width=\"4\"/><path d=\"M180 150 L270 70\" stroke=\"#4e2f1a\" stroke-width=\"4\"/><path d=\"M240 150 L270 70\" stroke=\"#4e2f1a\" stroke-width=\"4\"/><path d=\"M300 150 L270 70\" stroke=\"#4e2f1a\" stroke-width=\"4\"/><path d=\"M360 150 L270 70\" stroke=\"#4e2f1a\" stroke-width=\"4\"/><path d=\"M420 150 L270 70\" stroke=\"#4e2f1a\" stroke-width=\"4\"/><path d=\"M480 150 L270 70\" stroke=\"#4e2f1a\" stroke-width=\"4\"/><path d=\"M540 150 L270 70\" stroke=\"#4e2f1a\" stroke-width=\"4\"/><path d=\"M0 150 H540\" stroke=\"#4e2f1a\" stroke-width=\"10\"/><rect x=\"22\" y=\"150\" width=\"16\" height=\"620\" fill=\"#5a3a22\"/><rect x=\"502\" y=\"150\" width=\"16\" height=\"620\" fill=\"#5a3a22\"/><path d=\"M40 210 L54 236 L68 210Z\" fill=\"#d62f2f\"/><path d=\"M82 216 L96 242 L110 216Z\" fill=\"#f1c40f\"/><path d=\"M124 222 L138 248 L152 222Z\" fill=\"#2e8b57\"/><path d=\"M166 227 L180 253 L194 227Z\" fill=\"#2e6db4\"/><path d=\"M208 230 L222 256 L236 230Z\" fill=\"#e67e22\"/><path d=\"M250 232 L264 258 L278 232Z\" fill=\"#d62f2f\"/><path d=\"M292 232 L306 258 L320 232Z\" fill=\"#f1c40f\"/><path d=\"M334 230 L348 256 L362 230Z\" fill=\"#2e8b57\"/><path d=\"M376 227 L390 253 L404 227Z\" fill=\"#2e6db4\"/><path d=\"M418 222 L432 248 L446 222Z\" fill=\"#e67e22\"/><path d=\"M460 216 L474 242 L488 216Z\" fill=\"#d62f2f\"/><path d=\"M502 210 L516 236 L530 210Z\" fill=\"#f1c40f\"/><path d=\"M40 210 Q270 254 520 210\" stroke=\"#5a3a22\" stroke-width=\"2\" fill=\"none\"/><path d=\"M40 260 L54 286 L68 260Z\" fill=\"#f1c40f\"/><path d=\"M82 266 L96 292 L110 266Z\" fill=\"#2e8b57\"/><path d=\"M124 272 L138 298 L152 272Z\" fill=\"#2e6db4\"/><path d=\"M166 277 L180 303 L194 277Z\" fill=\"#e67e22\"/><path d=\"M208 280 L222 306 L236 280Z\" fill=\"#d62f2f\"/><path d=\"M250 282 L264 308 L278 282Z\" fill=\"#f1c40f\"/><path d=\"M292 282 L306 308 L320 282Z\" fill=\"#2e8b57\"/><path d=\"M334 280 L348 306 L362 280Z\" fill=\"#2e6db4\"/><path d=\"M376 277 L390 303 L404 277Z\" fill=\"#e67e22\"/><path d=\"M418 272 L432 298 L446 272Z\" fill=\"#d62f2f\"/><path d=\"M460 266 L474 292 L488 266Z\" fill=\"#f1c40f\"/><path d=\"M502 260 L516 286 L530 260Z\" fill=\"#2e8b57\"/><path d=\"M40 260 Q270 304 520 260\" stroke=\"#5a3a22\" stroke-width=\"2\" fill=\"none\"/><rect x=\"150\" y=\"320\" width=\"240\" height=\"54\" rx=\"6\" fill=\"#1d3b2a\" stroke=\"#d8b04a\" stroke-width=\"4\"/><text x=\"270\" y=\"356\" text-anchor=\"middle\" font-family=\"Georgia, serif\" font-size=\"28\" font-weight=\"bold\" fill=\"#f3e2b3\">BORI BUNDER</text><rect y=\"600\" width=\"540\" height=\"360\" fill=\"url(#plat)\"/><path d=\"M0 600 H540\" stroke=\"#e6dcc8\" stroke-width=\"10\"/><g fill=\"#4a3b30\" opacity=\".55\"><circle cx=\"60\" cy=\"588\" r=\"12\"/><rect x=\"49\" y=\"596\" width=\"22\" height=\"30\" rx=\"8\"/><circle cx=\"94\" cy=\"582\" r=\"12\"/><rect x=\"83\" y=\"590\" width=\"22\" height=\"30\" rx=\"8\"/><circle cx=\"128\" cy=\"576\" r=\"12\"/><rect x=\"117\" y=\"584\" width=\"22\" height=\"30\" rx=\"8\"/><circle cx=\"162\" cy=\"588\" r=\"12\"/><rect x=\"151\" y=\"596\" width=\"22\" height=\"30\" rx=\"8\"/><circle cx=\"196\" cy=\"582\" r=\"12\"/><rect x=\"185\" y=\"590\" width=\"22\" height=\"30\" rx=\"8\"/><circle cx=\"230\" cy=\"576\" r=\"12\"/><rect x=\"219\" y=\"584\" width=\"22\" height=\"30\" rx=\"8\"/><circle cx=\"264\" cy=\"588\" r=\"12\"/><rect x=\"253\" y=\"596\" width=\"22\" height=\"30\" rx=\"8\"/><circle cx=\"298\" cy=\"582\" r=\"12\"/><rect x=\"287\" y=\"590\" width=\"22\" height=\"30\" rx=\"8\"/><circle cx=\"332\" cy=\"576\" r=\"12\"/><rect x=\"321\" y=\"584\" width=\"22\" height=\"30\" rx=\"8\"/><circle cx=\"366\" cy=\"588\" r=\"12\"/><rect x=\"355\" y=\"596\" width=\"22\" height=\"30\" rx=\"8\"/><circle cx=\"400\" cy=\"582\" r=\"12\"/><rect x=\"389\" y=\"590\" width=\"22\" height=\"30\" rx=\"8\"/><circle cx=\"434\" cy=\"576\" r=\"12\"/><rect x=\"423\" y=\"584\" width=\"22\" height=\"30\" rx=\"8\"/><circle cx=\"468\" cy=\"588\" r=\"12\"/><rect x=\"457\" y=\"596\" width=\"22\" height=\"30\" rx=\"8\"/></g><path d=\"M330 960 L470 600 M420 960 L500 600\" stroke=\"#3b3b3b\" stroke-width=\"6\"/><path d=\"M468 610 H502\" stroke=\"#6b4a2a\" stroke-width=\"3\"/><path d=\"M449 615 H491\" stroke=\"#6b4a2a\" stroke-width=\"4\"/><path d=\"M430 632 H480\" stroke=\"#6b4a2a\" stroke-width=\"4\"/><path d=\"M412 659 H468\" stroke=\"#6b4a2a\" stroke-width=\"5\"/><path d=\"M393 698 H457\" stroke=\"#6b4a2a\" stroke-width=\"6\"/><path d=\"M374 747 H446\" stroke=\"#6b4a2a\" stroke-width=\"7\"/><path d=\"M356 807 H434\" stroke=\"#6b4a2a\" stroke-width=\"8\"/><path d=\"M337 878 H423\" stroke=\"#6b4a2a\" stroke-width=\"8\"/><path d=\"M318 960 H412\" stroke=\"#6b4a2a\" stroke-width=\"9\"/></svg>",
+        "description": "Drawn: Bori Bunder station in Bombay on 16 April 1853: a wooden shed roof, rows of coloured bunting, a green 'BORI BUNDER' signboard, a crowd waiting on the stone platform and the rails beside it.",
+        "tags": [
+          "place",
+          "background",
+          "history",
+          "railway",
+          "india",
+          "station",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-384575",
+      "title": "Railway line to Thane (1853)",
+      "group": "place",
+      "tags": [
+        "place",
+        "background",
+        "history",
+        "railway",
+        "india",
+        "nature",
+        "outdoor",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Railway line to Thane (1853)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\" width=\"540\" height=\"960\"><title>Railway line to Thane (1853)</title><defs><linearGradient id=\"sky5\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#79b4e3\"/><stop offset=\"1\" stop-color=\"#e8f3e0\"/></linearGradient><linearGradient id=\"field\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8fbf62\"/><stop offset=\"1\" stop-color=\"#5d8f3c\"/></linearGradient></defs><rect width=\"540\" height=\"600\" fill=\"url(#sky5)\"/><path d=\"M0 520 Q90 360 200 430 Q300 330 420 420 Q480 380 540 410 V600 H0Z\" fill=\"#6f8f6a\"/><path d=\"M0 560 Q120 470 260 520 Q380 460 540 520 V620 H0Z\" fill=\"#7ea862\"/><rect y=\"580\" width=\"540\" height=\"380\" fill=\"url(#field)\"/><path d=\"M248 580 L120 960 M292 580 L420 960\" stroke=\"#4a4a4a\" stroke-width=\"7\"/><path d=\"M252 586 H288\" stroke=\"#7a5230\" stroke-width=\"3\"/><path d=\"M238 589 H302\" stroke=\"#7a5230\" stroke-width=\"4\"/><path d=\"M225 598 H315\" stroke=\"#7a5230\" stroke-width=\"4\"/><path d=\"M211 614 H329\" stroke=\"#7a5230\" stroke-width=\"5\"/><path d=\"M197 635 H343\" stroke=\"#7a5230\" stroke-width=\"6\"/><path d=\"M184 663 H356\" stroke=\"#7a5230\" stroke-width=\"7\"/><path d=\"M170 697 H370\" stroke=\"#7a5230\" stroke-width=\"7\"/><path d=\"M157 737 H383\" stroke=\"#7a5230\" stroke-width=\"8\"/><path d=\"M143 784 H397\" stroke=\"#7a5230\" stroke-width=\"9\"/><path d=\"M129 836 H411\" stroke=\"#7a5230\" stroke-width=\"10\"/><path d=\"M116 895 H424\" stroke=\"#7a5230\" stroke-width=\"10\"/><path d=\"M102 960 H438\" stroke=\"#7a5230\" stroke-width=\"11\"/><path d=\"M340 600 V530\" stroke=\"#5b3a1e\" stroke-width=\"3\"/><path d=\"M328 538 H352\" stroke=\"#5b3a1e\" stroke-width=\"3\"/><path d=\"M400 720 V590\" stroke=\"#5b3a1e\" stroke-width=\"5\"/><path d=\"M382 598 H418\" stroke=\"#5b3a1e\" stroke-width=\"4\"/><path d=\"M470 840 V650\" stroke=\"#5b3a1e\" stroke-width=\"7\"/><path d=\"M446 658 H494\" stroke=\"#5b3a1e\" stroke-width=\"5\"/><path d=\"M400 600 Q440 560 470 600 Q520 580 540 600\" stroke=\"#3b3b3b\" stroke-width=\"1.5\" fill=\"none\" opacity=\".5\"/><path d=\"M70 760 Q76.0 645.0 90 530\" stroke=\"#7a5230\" stroke-width=\"13.8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M90 530 Q42 495 -7 534\" stroke=\"#2f6b3a\" stroke-width=\"11.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M90 530 Q65 459 38 498\" stroke=\"#2f6b3a\" stroke-width=\"11.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M90 530 Q99 451 108 490\" stroke=\"#2f6b3a\" stroke-width=\"11.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M90 530 Q129 474 169 513\" stroke=\"#2f6b3a\" stroke-width=\"11.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M90 530 Q140 507 192 546\" stroke=\"#2f6b3a\" stroke-width=\"11.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M90 530 Q138 542 187 581\" stroke=\"#2f6b3a\" stroke-width=\"11.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M140 640 Q137.0 580.0 130 520\" stroke=\"#7a5230\" stroke-width=\"7.2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M130 520 Q105 502 79 522\" stroke=\"#2f6b3a\" stroke-width=\"6.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M130 520 Q117 483 103 503\" stroke=\"#2f6b3a\" stroke-width=\"6.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M130 520 Q135 479 139 499\" stroke=\"#2f6b3a\" stroke-width=\"6.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M130 520 Q150 491 171 511\" stroke=\"#2f6b3a\" stroke-width=\"6.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M130 520 Q156 508 183 528\" stroke=\"#2f6b3a\" stroke-width=\"6.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M130 520 Q155 526 181 547\" stroke=\"#2f6b3a\" stroke-width=\"6.0\" fill=\"none\" stroke-linecap=\"round\"/><g fill=\"#fff\" opacity=\".85\"><ellipse cx=\"260\" cy=\"560\" rx=\"18\" ry=\"10\"/><ellipse cx=\"240\" cy=\"540\" rx=\"26\" ry=\"14\"/><ellipse cx=\"210\" cy=\"512\" rx=\"34\" ry=\"18\"/></g></svg>",
+        "description": "Drawn: the new railway line from Bombay to Thane in 1853: rails running towards green hills, telegraph poles, palm trees and a puff of steam far down the line.",
+        "tags": [
+          "place",
+          "background",
+          "history",
+          "railway",
+          "india",
+          "nature",
+          "outdoor",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-b30655",
+      "title": "Zanzibar palace seafront (1896)",
+      "group": "place",
+      "tags": [
+        "place",
+        "background",
+        "history",
+        "sea",
+        "building",
+        "zanzibar",
+        "outdoor",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Zanzibar palace seafront (1896)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\" width=\"540\" height=\"960\"><title>Zanzibar palace seafront (1896)</title><defs><linearGradient id=\"sky3\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#4f8fd1\"/><stop offset=\"1\" stop-color=\"#cfe6f5\"/></linearGradient><linearGradient id=\"sea\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2aa3b8\"/><stop offset=\"1\" stop-color=\"#167a95\"/></linearGradient><linearGradient id=\"sand\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f1dcae\"/><stop offset=\"1\" stop-color=\"#d8b77a\"/></linearGradient></defs><rect width=\"540\" height=\"620\" fill=\"url(#sky3)\"/><g fill=\"#fff\" opacity=\".8\"><ellipse cx=\"110\" cy=\"140\" rx=\"70\" ry=\"22\"/><ellipse cx=\"150\" cy=\"128\" rx=\"46\" ry=\"22\"/><ellipse cx=\"420\" cy=\"200\" rx=\"80\" ry=\"20\"/></g><rect y=\"560\" width=\"540\" height=\"200\" fill=\"url(#sea)\"/><g transform=\"translate(60 560) scale(1.0)\"><path d=\"M0 0 L150 0 L132 26 L14 26Z\" fill=\"#4a4f57\"/><rect x=\"40\" y=\"-34\" width=\"70\" height=\"34\" fill=\"#5d636c\"/><rect x=\"58\" y=\"-62\" width=\"12\" height=\"30\" fill=\"#2f3237\"/><rect x=\"82\" y=\"-62\" width=\"12\" height=\"30\" fill=\"#2f3237\"/><path d=\"M20 -6 H40 M110 -6 H138\" stroke=\"#2f3237\" stroke-width=\"5\"/><g fill=\"#8d9097\" opacity=\".7\"><circle cx=\"64\" cy=\"-78\" r=\"12\"/><circle cx=\"74\" cy=\"-96\" r=\"16\"/><circle cx=\"88\" cy=\"-80\" r=\"11\"/></g></g><g transform=\"translate(190 560) scale(0.7)\"><path d=\"M0 0 L150 0 L132 26 L14 26Z\" fill=\"#4a4f57\"/><rect x=\"40\" y=\"-34\" width=\"70\" height=\"34\" fill=\"#5d636c\"/><rect x=\"58\" y=\"-62\" width=\"12\" height=\"30\" fill=\"#2f3237\"/><rect x=\"82\" y=\"-62\" width=\"12\" height=\"30\" fill=\"#2f3237\"/><path d=\"M20 -6 H40 M110 -6 H138\" stroke=\"#2f3237\" stroke-width=\"5\"/><g fill=\"#8d9097\" opacity=\".7\"><circle cx=\"64\" cy=\"-78\" r=\"12\"/><circle cx=\"74\" cy=\"-96\" r=\"16\"/><circle cx=\"88\" cy=\"-80\" r=\"11\"/></g></g><rect x=\"300\" y=\"300\" width=\"230\" height=\"300\" fill=\"#f5f1e6\" stroke=\"#b9b09c\" stroke-width=\"2\"/><rect x=\"300\" y=\"330\" width=\"230\" height=\"10\" fill=\"#d8cdb6\"/><rect x=\"310\" y=\"340\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"332\" y=\"340\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"354\" y=\"340\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"376\" y=\"340\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"398\" y=\"340\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"420\" y=\"340\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"442\" y=\"340\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"464\" y=\"340\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"486\" y=\"340\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"508\" y=\"340\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"300\" y=\"400\" width=\"230\" height=\"10\" fill=\"#d8cdb6\"/><rect x=\"310\" y=\"410\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"332\" y=\"410\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"354\" y=\"410\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"376\" y=\"410\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"398\" y=\"410\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"420\" y=\"410\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"442\" y=\"410\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"464\" y=\"410\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"486\" y=\"410\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"508\" y=\"410\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"300\" y=\"470\" width=\"230\" height=\"10\" fill=\"#d8cdb6\"/><rect x=\"310\" y=\"480\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"332\" y=\"480\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"354\" y=\"480\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"376\" y=\"480\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"398\" y=\"480\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"420\" y=\"480\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"442\" y=\"480\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"464\" y=\"480\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"486\" y=\"480\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"508\" y=\"480\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"300\" y=\"540\" width=\"230\" height=\"10\" fill=\"#d8cdb6\"/><rect x=\"310\" y=\"550\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"332\" y=\"550\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"354\" y=\"550\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"376\" y=\"550\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"398\" y=\"550\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"420\" y=\"550\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"442\" y=\"550\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"464\" y=\"550\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"486\" y=\"550\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"508\" y=\"550\" width=\"6\" height=\"56\" fill=\"#cfc4ad\"/><rect x=\"390\" y=\"190\" width=\"50\" height=\"112\" fill=\"#f5f1e6\" stroke=\"#b9b09c\" stroke-width=\"2\"/><circle cx=\"415\" cy=\"226\" r=\"16\" fill=\"#fff\" stroke=\"#6b6250\" stroke-width=\"3\"/><path d=\"M415 226 V214 M415 226 H425\" stroke=\"#333\" stroke-width=\"2.5\"/><path d=\"M384 192 L415 160 L446 192Z\" fill=\"#b5463a\"/><path d=\"M415 160 V128\" stroke=\"#5a4a3a\" stroke-width=\"3\"/><path d=\"M416 130 L446 138 L416 146Z\" fill=\"#c0392b\"/><rect y=\"740\" width=\"540\" height=\"220\" fill=\"url(#sand)\"/><path d=\"M0 742 Q135 724 270 742 T540 740\" stroke=\"#e9f6f8\" stroke-width=\"8\" fill=\"none\" opacity=\".8\"/><path d=\"M40 900 Q49.0 770.0 70 640\" stroke=\"#7a5230\" stroke-width=\"15.6\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M70 640 Q16 600 -40 645\" stroke=\"#2f6b3a\" stroke-width=\"13.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M70 640 Q41 559 12 604\" stroke=\"#2f6b3a\" stroke-width=\"13.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M70 640 Q80 550 90 594\" stroke=\"#2f6b3a\" stroke-width=\"13.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M70 640 Q114 577 160 621\" stroke=\"#2f6b3a\" stroke-width=\"13.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M70 640 Q126 613 185 658\" stroke=\"#2f6b3a\" stroke-width=\"13.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M70 640 Q124 654 180 698\" stroke=\"#2f6b3a\" stroke-width=\"13.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M510 940 Q501.0 825.0 480 710\" stroke=\"#7a5230\" stroke-width=\"13.8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M480 710 Q432 675 383 714\" stroke=\"#2f6b3a\" stroke-width=\"11.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M480 710 Q455 639 428 678\" stroke=\"#2f6b3a\" stroke-width=\"11.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M480 710 Q489 631 498 670\" stroke=\"#2f6b3a\" stroke-width=\"11.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M480 710 Q519 654 559 693\" stroke=\"#2f6b3a\" stroke-width=\"11.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M480 710 Q530 687 582 726\" stroke=\"#2f6b3a\" stroke-width=\"11.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M480 710 Q528 722 577 761\" stroke=\"#2f6b3a\" stroke-width=\"11.5\" fill=\"none\" stroke-linecap=\"round\"/></svg>",
+        "description": "Drawn: the Sultan's palace on the Zanzibar seafront in 1896, a white palace with long verandas and a clock tower, the turquoise sea with grey steam warships, a sandy shore and palm trees.",
+        "tags": [
+          "place",
+          "background",
+          "history",
+          "sea",
+          "building",
+          "zanzibar",
+          "outdoor",
+          "claude generated"
+        ]
+      }
+    }
+  ]
+}

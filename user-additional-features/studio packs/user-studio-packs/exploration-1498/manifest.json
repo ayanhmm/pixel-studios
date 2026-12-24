@@ -1,0 +1,442 @@
+{
+  "name": "Age of exploration: Vasco da Gama and Calicut (1498)",
+  "theme": "History › Age of exploration",
+  "description": "Vasco da Gama's arrival in Calicut: the explorer and the Zamorin with their clothes and hats, the coast and the stormy Cape, ships, pepper, a compass rose and Kerala houses.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "history",
+    "1498",
+    "kerala",
+    "starter"
+  ],
+  "made": "2026-12-24T15:48:12+05:30",
+  "items": [
+    {
+      "kind": "images",
+      "ref": "img-03b63e",
+      "title": "Vasco da Gama (explorer, 1498)",
+      "group": "character",
+      "tags": [
+        "character",
+        "person",
+        "rigged",
+        "history",
+        "explorer",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Vasco da Gama (explorer, 1498)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>Vasco da Gama (explorer, 1498)</title><path d=\"M58 152 Q30 270 40 372 L160 372 Q170 270 142 152Z\" fill=\"#a3242a\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><g id=\"ps-leg-l\" data-pivot=\"89 252\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#3a2f2a\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><path d=\"M75 382 Q75 366 89 366 Q105 366 107 382 Z\" fill=\"#4a2e1c\" stroke=\"#3a2530\" stroke-width=\"1.5\"/></g><g id=\"ps-leg-r\" data-pivot=\"111 252\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#3a2f2a\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><path d=\"M97 382 Q97 366 111 366 Q127 366 129 382 Z\" fill=\"#4a2e1c\" stroke=\"#3a2530\" stroke-width=\"1.5\"/></g><path d=\"M64 150 Q100 140 136 150 L140 288 Q100 296 60 288Z\" fill=\"#232028\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M100 150 V290\" stroke=\"#d4a62a\" stroke-width=\"4\"/><path d=\"M92 176 H108\" stroke=\"#d4a62a\" stroke-width=\"2.5\"/><path d=\"M92 200 H108\" stroke=\"#d4a62a\" stroke-width=\"2.5\"/><path d=\"M92 224 H108\" stroke=\"#d4a62a\" stroke-width=\"2.5\"/><path d=\"M92 248 H108\" stroke=\"#d4a62a\" stroke-width=\"2.5\"/><path d=\"M64 270 H136\" stroke=\"#6b3e1e\" stroke-width=\"7\"/><path d=\"M82 150 Q100 170 118 150\" stroke=\"#f2ece0\" stroke-width=\"7\" fill=\"none\"/><g id=\"ps-arm-l\" data-pivot=\"54.5 162\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#f0c29b\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><rect x=\"44\" y=\"152\" width=\"21\" height=\"88\" rx=\"10\" fill=\"#232028\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><circle cx=\"54.5\" cy=\"250\" r=\"10\" fill=\"#f0c29b\" stroke=\"#3a2530\" stroke-width=\"1.5\"/></g><g id=\"ps-arm-r\" data-pivot=\"145.5 162\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#f0c29b\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><rect x=\"135\" y=\"152\" width=\"21\" height=\"88\" rx=\"10\" fill=\"#232028\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><circle cx=\"145.5\" cy=\"250\" r=\"10\" fill=\"#f0c29b\" stroke=\"#3a2530\" stroke-width=\"1.5\"/></g><g id=\"ps-head\" data-pivot=\"100 146\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#d39d72\"/><circle cx=\"55\" cy=\"97\" r=\"9\" fill=\"#d39d72\"/><circle cx=\"145\" cy=\"97\" r=\"9\" fill=\"#d39d72\"/><circle cx=\"100\" cy=\"92\" r=\"46\" fill=\"#f0c29b\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M54 102 Q50 70 66 58 Q60 84 62 108Z M146 102 Q150 70 134 58 Q140 84 138 108Z\" fill=\"#2b211b\"/><path d=\"M58 100 Q60 150 100 160 Q140 150 142 100 Q132 128 118 126 Q100 134 82 126 Q68 128 58 100Z\" fill=\"#2b211b\" stroke=\"#3a2530\" stroke-width=\"1.2\"/><path d=\"M73 81 Q83 75 93 81 M107 81 Q117 75 127 81\" stroke=\"#2b1d14\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-eyes\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g><path d=\"M100 99 Q95 108 100 110\" stroke=\"#d39d72\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M82 114 Q91 107 100 112 Q109 107 118 114 Q109 119 100 115 Q91 119 82 114Z\" fill=\"#2b211b\"/><path id=\"ps-mouth-closed\" d=\"M90 119 Q100 127 110 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-mouth-open\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g><ellipse cx=\"100\" cy=\"50\" rx=\"54\" ry=\"18\" fill=\"#17151b\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M60 52 Q100 20 140 52\" fill=\"#17151b\"/><circle cx=\"128\" cy=\"44\" r=\"5\" fill=\"#d4a62a\"/></g></svg>",
+        "description": "Vasco da Gama, the Portuguese explorer who reached Calicut in 1498: a black doublet with gold bands, a red cape, a black flat cap with a gold badge, a white collar and a long dark beard.",
+        "tags": [
+          "character",
+          "person",
+          "rigged",
+          "history",
+          "explorer",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-907f6a",
+      "title": "Zamorin of Calicut (1498)",
+      "group": "character",
+      "tags": [
+        "character",
+        "person",
+        "rigged",
+        "history",
+        "kerala",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Zamorin of Calicut (1498)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>Zamorin of Calicut (1498)</title><g id=\"ps-leg-l\" data-pivot=\"89 252\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#fbf8ef\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><path d=\"M75 382 Q75 366 89 366 Q105 366 107 382 Z\" fill=\"#8b5a2b\" stroke=\"#3a2530\" stroke-width=\"1.5\"/></g><g id=\"ps-leg-r\" data-pivot=\"111 252\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#fbf8ef\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><path d=\"M97 382 Q97 366 111 366 Q127 366 129 382 Z\" fill=\"#8b5a2b\" stroke=\"#3a2530\" stroke-width=\"1.5\"/></g><path d=\"M64 150 Q100 140 136 150 L150 372 Q100 380 50 372 Z\" fill=\"#fbf8ef\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M100 150 V376\" stroke=\"#d4a62a\" stroke-width=\"5\"/><path d=\"M54 364 Q100 372 146 364\" stroke=\"#d4a62a\" stroke-width=\"6\" fill=\"none\"/><path d=\"M60 152 Q100 150 140 200 L134 214 Q96 172 64 168Z\" fill=\"#b3262c\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><path d=\"M62 160 Q100 160 138 206\" stroke=\"#e5b93a\" stroke-width=\"3\" fill=\"none\"/><path d=\"M80 154 Q100 186 120 154\" stroke=\"#e5b93a\" stroke-width=\"5\" fill=\"none\"/><circle cx=\"100\" cy=\"180\" r=\"6\" fill=\"#c0392b\" stroke=\"#e5b93a\" stroke-width=\"3\"/><g id=\"ps-arm-l\" data-pivot=\"54.5 162\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#b9783f\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><rect x=\"44\" y=\"152\" width=\"21\" height=\"88\" rx=\"10\" fill=\"#fbf8ef\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><circle cx=\"54.5\" cy=\"250\" r=\"10\" fill=\"#b9783f\" stroke=\"#3a2530\" stroke-width=\"1.5\"/></g><g id=\"ps-arm-r\" data-pivot=\"145.5 162\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#b9783f\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><rect x=\"135\" y=\"152\" width=\"21\" height=\"88\" rx=\"10\" fill=\"#fbf8ef\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><circle cx=\"145.5\" cy=\"250\" r=\"10\" fill=\"#b9783f\" stroke=\"#3a2530\" stroke-width=\"1.5\"/></g><g id=\"ps-head\" data-pivot=\"100 146\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#965d2c\"/><circle cx=\"55\" cy=\"97\" r=\"9\" fill=\"#965d2c\"/><circle cx=\"145\" cy=\"97\" r=\"9\" fill=\"#965d2c\"/><circle cx=\"100\" cy=\"92\" r=\"46\" fill=\"#b9783f\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M54 102 Q50 70 66 58 Q60 84 62 108Z M146 102 Q150 70 134 58 Q140 84 138 108Z\" fill=\"#1d1410\"/><path d=\"M73 81 Q83 75 93 81 M107 81 Q117 75 127 81\" stroke=\"#2b1d14\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-eyes\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g><path d=\"M100 99 Q95 108 100 110\" stroke=\"#965d2c\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M82 114 Q91 107 100 112 Q109 107 118 114 Q109 119 100 115 Q91 119 82 114Z\" fill=\"#1d1410\"/><path id=\"ps-mouth-closed\" d=\"M90 119 Q100 127 110 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-mouth-open\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g><path d=\"M56 64 Q56 30 100 26 Q144 30 144 64Z\" fill=\"#f6f1e4\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M56 64 Q100 52 144 64 L144 54 Q100 42 56 54Z\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.2\"/><path d=\"M88 30 L100 8 L112 30Z\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.2\"/><circle cx=\"100\" cy=\"50\" r=\"5\" fill=\"#2e8b57\" stroke=\"#f1c40f\" stroke-width=\"2\"/><circle cx=\"55\" cy=\"108\" r=\"5\" fill=\"#e5b93a\"/><circle cx=\"145\" cy=\"108\" r=\"5\" fill=\"#e5b93a\"/></g></svg>",
+        "description": "The Zamorin (Samoothiri), the king of Calicut in 1498: a white robe with a gold border, a red shawl edged in gold across the shoulder, gold necklaces and earrings, a white-and-gold headdress with a small crest, and a moustache. Drawn with respect.",
+        "tags": [
+          "character",
+          "person",
+          "rigged",
+          "history",
+          "kerala",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-95c2b4",
+      "title": "Black pepper (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "rigged",
+        "history",
+        "food",
+        "spice",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Black pepper (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-12 -12 224 224\"><title>Black pepper (bold)</title><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient><linearGradient id=\"metal\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#6d727c\"/><stop offset=\".5\" stop-color=\"#3c4048\"/><stop offset=\"1\" stop-color=\"#22252b\"/></linearGradient><linearGradient id=\"wood\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#b07a45\"/><stop offset=\"1\" stop-color=\"#6b4423\"/></linearGradient><radialGradient id=\"fire\" cx=\".3\" cy=\".5\" r=\".6\"><stop offset=\"0\" stop-color=\"#fff6c2\"/><stop offset=\".5\" stop-color=\"#ffb43a\"/><stop offset=\"1\" stop-color=\"#e2492b\"/></radialGradient><radialGradient id=\"corn\" cx=\".35\" cy=\".35\" r=\".7\"><stop offset=\"0\" stop-color=\"#5a4636\"/><stop offset=\"1\" stop-color=\"#1d1510\"/></radialGradient><linearGradient id=\"sack\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#e2c48f\"/><stop offset=\"1\" stop-color=\"#b08a52\"/></linearGradient></defs><g id=\"ps-glow\"><circle cx=\"100\" cy=\"100\" r=\"112\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><path d=\"M50 70 Q40 120 46 170 Q100 186 154 170 Q160 120 150 70 Q100 60 50 70Z\" fill=\"url(#sack)\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M50 70 Q100 92 150 70 Q140 52 100 50 Q60 52 50 70Z\" fill=\"#c9a874\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M64 74 Q100 86 136 74\" stroke=\"#8a6a3a\" stroke-width=\"4\" fill=\"none\"/><circle cx=\"76\" cy=\"62\" r=\"9\" fill=\"url(#corn)\" stroke=\"#120d0a\" stroke-width=\"2\"/><circle cx=\"94\" cy=\"56\" r=\"9\" fill=\"url(#corn)\" stroke=\"#120d0a\" stroke-width=\"2\"/><circle cx=\"112\" cy=\"58\" r=\"9\" fill=\"url(#corn)\" stroke=\"#120d0a\" stroke-width=\"2\"/><circle cx=\"130\" cy=\"64\" r=\"9\" fill=\"url(#corn)\" stroke=\"#120d0a\" stroke-width=\"2\"/><circle cx=\"86\" cy=\"68\" r=\"9\" fill=\"url(#corn)\" stroke=\"#120d0a\" stroke-width=\"2\"/><circle cx=\"104\" cy=\"66\" r=\"9\" fill=\"url(#corn)\" stroke=\"#120d0a\" stroke-width=\"2\"/><circle cx=\"122\" cy=\"70\" r=\"9\" fill=\"url(#corn)\" stroke=\"#120d0a\" stroke-width=\"2\"/><circle cx=\"100\" cy=\"46\" r=\"9\" fill=\"url(#corn)\" stroke=\"#120d0a\" stroke-width=\"2\"/><circle cx=\"118\" cy=\"48\" r=\"9\" fill=\"url(#corn)\" stroke=\"#120d0a\" stroke-width=\"2\"/><circle cx=\"82\" cy=\"50\" r=\"9\" fill=\"url(#corn)\" stroke=\"#120d0a\" stroke-width=\"2\"/><circle cx=\"30\" cy=\"178\" r=\"8\" fill=\"url(#corn)\" stroke=\"#120d0a\" stroke-width=\"2\"/><circle cx=\"46\" cy=\"186\" r=\"8\" fill=\"url(#corn)\" stroke=\"#120d0a\" stroke-width=\"2\"/><circle cx=\"164\" cy=\"182\" r=\"8\" fill=\"url(#corn)\" stroke=\"#120d0a\" stroke-width=\"2\"/><circle cx=\"178\" cy=\"174\" r=\"8\" fill=\"url(#corn)\" stroke=\"#120d0a\" stroke-width=\"2\"/><circle cx=\"150\" cy=\"190\" r=\"8\" fill=\"url(#corn)\" stroke=\"#120d0a\" stroke-width=\"2\"/></g><g id=\"ps-leaves\" data-pivot=\"160 60\"><path d=\"M150 60 Q176 26 196 36 Q186 70 150 60Z\" fill=\"#3f8f3f\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M152 58 Q180 46 192 40\" stroke=\"#2c6b2c\" stroke-width=\"3\" fill=\"none\"/><g fill=\"#c0392b\" stroke=\"#2b2b35\" stroke-width=\"2\"><circle cx=\"164\" cy=\"80\" r=\"6\"/><circle cx=\"172\" cy=\"90\" r=\"6\"/><circle cx=\"160\" cy=\"94\" r=\"6\"/></g></g></svg>",
+        "description": "A bold drawn sack of black peppercorns with loose peppercorns around it and a pepper vine with red berries (moving parts: leaves, glow).",
+        "tags": [
+          "thing",
+          "rigged",
+          "history",
+          "food",
+          "spice",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-b4cc05",
+      "title": "Sailing ship (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "history",
+        "vehicle",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Sailing ship (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><path d=\"M30 130 H170 L150 165 H50Z\" fill=\"#8a5a2b\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M100 130 V25\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M104 30 Q150 70 104 115Z\" fill=\"#f4efe3\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M96 45 Q60 80 96 115Z\" fill=\"#f4efe3\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M100 25 L125 32 L100 38Z\" fill=\"#d8443c\"/><path d=\"M15 178 Q40 168 65 178 T115 178 T165 178 T200 178\" fill=\"none\" stroke=\"#2a6fdb\" stroke-width=\"5\"/></g></svg>",
+        "description": "A wooden sailing ship with a white sail and red flag on water. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "history",
+          "vehicle",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-098408",
+      "title": "Vasco da Gama: clothes",
+      "group": "component",
+      "tags": [
+        "component",
+        "clothes",
+        "history",
+        "explorer",
+        "1498",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Vasco da Gama: clothes",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"20 136 160 250\"><title>Vasco da Gama: clothes</title><path d=\"M58 152 Q30 270 40 372 L160 372 Q170 270 142 152Z\" fill=\"#a3242a\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M64 150 Q100 140 136 150 L140 288 Q100 296 60 288Z\" fill=\"#232028\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M100 150 V290\" stroke=\"#d4a62a\" stroke-width=\"4\"/><path d=\"M92 176 H108\" stroke=\"#d4a62a\" stroke-width=\"2.5\"/><path d=\"M92 200 H108\" stroke=\"#d4a62a\" stroke-width=\"2.5\"/><path d=\"M92 224 H108\" stroke=\"#d4a62a\" stroke-width=\"2.5\"/><path d=\"M92 248 H108\" stroke=\"#d4a62a\" stroke-width=\"2.5\"/><path d=\"M64 270 H136\" stroke=\"#6b3e1e\" stroke-width=\"7\"/><path d=\"M82 150 Q100 170 118 150\" stroke=\"#f2ece0\" stroke-width=\"7\" fill=\"none\"/></svg>",
+        "description": "Component: the body and clothes of the rigged character 'Vasco da Gama' (no head, arms or legs), in the 200x400 character rig's coordinates.",
+        "tags": [
+          "component",
+          "clothes",
+          "history",
+          "explorer",
+          "1498",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-bad181",
+      "title": "Zamorin of Calicut: clothes",
+      "group": "component",
+      "tags": [
+        "component",
+        "clothes",
+        "history",
+        "kerala",
+        "1498",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Zamorin of Calicut: clothes",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"20 136 160 250\"><title>Zamorin of Calicut: clothes</title><path d=\"M64 150 Q100 140 136 150 L150 372 Q100 380 50 372 Z\" fill=\"#fbf8ef\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M100 150 V376\" stroke=\"#d4a62a\" stroke-width=\"5\"/><path d=\"M54 364 Q100 372 146 364\" stroke=\"#d4a62a\" stroke-width=\"6\" fill=\"none\"/><path d=\"M60 152 Q100 150 140 200 L134 214 Q96 172 64 168Z\" fill=\"#b3262c\" stroke=\"#3a2530\" stroke-width=\"1.5\"/><path d=\"M62 160 Q100 160 138 206\" stroke=\"#e5b93a\" stroke-width=\"3\" fill=\"none\"/><path d=\"M80 154 Q100 186 120 154\" stroke=\"#e5b93a\" stroke-width=\"5\" fill=\"none\"/><circle cx=\"100\" cy=\"180\" r=\"6\" fill=\"#c0392b\" stroke=\"#e5b93a\" stroke-width=\"3\"/></svg>",
+        "description": "Component: the body and clothes of the rigged character 'Zamorin of Calicut' (no head, arms or legs), in the 200x400 character rig's coordinates.",
+        "tags": [
+          "component",
+          "clothes",
+          "history",
+          "kerala",
+          "1498",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-d7b7b5",
+      "title": "Zamorin of Calicut: hat",
+      "group": "component",
+      "tags": [
+        "component",
+        "hat",
+        "history",
+        "kerala",
+        "1498",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Zamorin of Calicut: hat",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"28 0 144 96\"><title>Zamorin of Calicut: hat</title><path d=\"M56 64 Q56 30 100 26 Q144 30 144 64Z\" fill=\"#f6f1e4\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M56 64 Q100 52 144 64 L144 54 Q100 42 56 54Z\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.2\"/><path d=\"M88 30 L100 8 L112 30Z\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.2\"/><circle cx=\"100\" cy=\"50\" r=\"5\" fill=\"#2e8b57\" stroke=\"#f1c40f\" stroke-width=\"2\"/><circle cx=\"55\" cy=\"108\" r=\"5\" fill=\"#e5b93a\"/><circle cx=\"145\" cy=\"108\" r=\"5\" fill=\"#e5b93a\"/></svg>",
+        "description": "Component: the white-and-gold headdress from the rigged character 'Zamorin of Calicut', drawn for the 200x400 character rig (head centre 100,92, radius 46); reuse on other characters.",
+        "tags": [
+          "component",
+          "hat",
+          "history",
+          "kerala",
+          "1498",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-e7adfc",
+      "title": "Sailing ship",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "history",
+        "vehicle",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Sailing ship",
+        "svg": "<svg viewBox=\"12.1667 20.5 187.8333 167.3333\" width=\"187.8333\" height=\"167.3333\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M30 130 H170 L150 165 H50Z\" fill=\"#8a5a2b\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M100 130 V25\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M104 30 Q150 70 104 115Z\" fill=\"#f4efe3\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M96 45 Q60 80 96 115Z\" fill=\"#f4efe3\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M100 25 L125 32 L100 38Z\" fill=\"#d8443c\"/><path d=\"M15 178 Q40 168 65 178 T115 178 T165 178 T200 178\" fill=\"none\" stroke=\"#2a6fdb\" stroke-width=\"5\"/></svg>",
+        "description": "A wooden sailing ship with a white sail and red flag on water.",
+        "tags": [
+          "thing",
+          "history",
+          "vehicle",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-e7cd30",
+      "title": "Vasco da Gama: hat",
+      "group": "component",
+      "tags": [
+        "component",
+        "hat",
+        "history",
+        "explorer",
+        "1498",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Vasco da Gama: hat",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"28 0 144 96\"><title>Vasco da Gama: hat</title><ellipse cx=\"100\" cy=\"50\" rx=\"54\" ry=\"18\" fill=\"#17151b\" stroke=\"#3a2530\" stroke-width=\"1.8\"/><path d=\"M60 52 Q100 20 140 52\" fill=\"#17151b\"/><circle cx=\"128\" cy=\"44\" r=\"5\" fill=\"#d4a62a\"/></svg>",
+        "description": "Component: the black flat cap from the rigged character 'Vasco da Gama', drawn for the 200x400 character rig (head centre 100,92, radius 46); reuse on other characters.",
+        "tags": [
+          "component",
+          "hat",
+          "history",
+          "explorer",
+          "1498",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-05c2ba",
+      "title": "Kerala house (sloping tiled roof)",
+      "group": "component",
+      "tags": [
+        "component",
+        "building",
+        "house",
+        "kerala",
+        "india",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Kerala house (sloping tiled roof)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-20 -8 160 122\"><title>Kerala house (sloping tiled roof)</title><rect x=\"0\" y=\"40\" width=\"120\" height=\"70\" fill=\"#d9b48a\" stroke=\"#8a5a2b\" stroke-width=\"2\"/><path d=\"M-16 46 L60 -4 L136 46Z\" fill=\"#a0522d\" stroke=\"#6b3a1e\" stroke-width=\"2\"/><rect x=\"50\" y=\"70\" width=\"20\" height=\"40\" fill=\"#6b3a1e\"/></svg>",
+        "description": "Component: a small Kerala-style house with a sloping tiled roof (flat, for places).",
+        "tags": [
+          "component",
+          "building",
+          "house",
+          "kerala",
+          "india",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-12bae4",
+      "title": "Country sailing boat",
+      "group": "component",
+      "tags": [
+        "component",
+        "vehicle",
+        "boat",
+        "sea",
+        "india",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Country sailing boat",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-64 -96 128 132\"><title>Country sailing boat</title><path d=\"M-60 0 Q0 30 60 0 L50 14 Q0 34 -50 14Z\" fill=\"#7a4b2a\"/><path d=\"M0 0 V-90\" stroke=\"#5a3a22\" stroke-width=\"4\"/><path d=\"M2 -86 Q40 -50 2 -10Z\" fill=\"#f1e6cf\"/></svg>",
+        "description": "Component: a small wooden sailing boat with one cream sail, side-on (flat, for places).",
+        "tags": [
+          "component",
+          "vehicle",
+          "boat",
+          "sea",
+          "india",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-4161e3",
+      "title": "Coconut palm tree",
+      "group": "component",
+      "tags": [
+        "component",
+        "tree",
+        "nature",
+        "coast",
+        "india",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Coconut palm tree",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-130 -370 320 380\"><title>Coconut palm tree</title><path d=\"M0 0 Q9.0 -150.0 30 -300\" stroke=\"#7a5230\" stroke-width=\"18.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M30 -300 Q-32 -346 -97 -295\" stroke=\"#2f6b3a\" stroke-width=\"15.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M30 -300 Q-3 -393 -37 -342\" stroke=\"#2f6b3a\" stroke-width=\"15.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M30 -300 Q41 -404 53 -353\" stroke=\"#2f6b3a\" stroke-width=\"15.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M30 -300 Q81 -373 133 -322\" stroke=\"#2f6b3a\" stroke-width=\"15.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M30 -300 Q95 -331 163 -280\" stroke=\"#2f6b3a\" stroke-width=\"15.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M30 -300 Q92 -284 157 -233\" stroke=\"#2f6b3a\" stroke-width=\"15.0\" fill=\"none\" stroke-linecap=\"round\"/></svg>",
+        "description": "Component: a coconut palm with a curved trunk and six fronds (flat, for places).",
+        "tags": [
+          "component",
+          "tree",
+          "nature",
+          "coast",
+          "india",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-5ca9e0",
+      "title": "Cape of Good Hope (stormy sea)",
+      "group": "place",
+      "tags": [
+        "place",
+        "background",
+        "history",
+        "sea",
+        "storm",
+        "africa",
+        "outdoor",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Cape of Good Hope (stormy sea)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\" width=\"540\" height=\"960\"><title>Cape of Good Hope (stormy sea)</title><defs><linearGradient id=\"sky6\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#3a4a63\"/><stop offset=\"1\" stop-color=\"#8a9bb0\"/></linearGradient><linearGradient id=\"sea6\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2d5873\"/><stop offset=\"1\" stop-color=\"#173247\"/></linearGradient></defs><rect width=\"540\" height=\"600\" fill=\"url(#sky6)\"/><g fill=\"#5a6a80\" opacity=\".8\"><ellipse cx=\"120\" cy=\"120\" rx=\"160\" ry=\"50\"/><ellipse cx=\"400\" cy=\"90\" rx=\"180\" ry=\"56\"/><ellipse cx=\"300\" cy=\"200\" rx=\"200\" ry=\"40\"/></g><path d=\"M0 300 Q60 240 120 280 Q170 230 220 300 L250 600 H0Z\" fill=\"#4b4237\"/><path d=\"M0 330 Q70 300 130 330 L150 600 H0Z\" fill=\"#5d5245\"/><rect y=\"560\" width=\"540\" height=\"400\" fill=\"url(#sea6)\"/><path d=\"M0 590 Q30 580 60 590 Q90 580 120 590 Q150 580 180 590 Q210 580 240 590 Q270 580 300 590 Q330 580 360 590 Q390 580 420 590 Q450 580 480 590 Q510 580 540 590\" stroke=\"#e8f1f5\" stroke-width=\"2.0\" fill=\"none\" opacity=\"0.40\"/><path d=\"M0 634 Q30 621 60 634 Q90 621 120 634 Q150 621 180 634 Q210 621 240 634 Q270 621 300 634 Q330 621 360 634 Q390 621 420 634 Q450 621 480 634 Q510 621 540 634\" stroke=\"#e8f1f5\" stroke-width=\"2.6\" fill=\"none\" opacity=\"0.45\"/><path d=\"M0 678 Q30 662 60 678 Q90 662 120 678 Q150 662 180 678 Q210 662 240 678 Q270 662 300 678 Q330 662 360 678 Q390 662 420 678 Q450 662 480 678 Q510 662 540 678\" stroke=\"#e8f1f5\" stroke-width=\"3.2\" fill=\"none\" opacity=\"0.50\"/><path d=\"M0 722 Q30 703 60 722 Q90 703 120 722 Q150 703 180 722 Q210 703 240 722 Q270 703 300 722 Q330 703 360 722 Q390 703 420 722 Q450 703 480 722 Q510 703 540 722\" stroke=\"#e8f1f5\" stroke-width=\"3.8\" fill=\"none\" opacity=\"0.55\"/><path d=\"M0 766 Q30 744 60 766 Q90 744 120 766 Q150 744 180 766 Q210 744 240 766 Q270 744 300 766 Q330 744 360 766 Q390 744 420 766 Q450 744 480 766 Q510 744 540 766\" stroke=\"#e8f1f5\" stroke-width=\"4.4\" fill=\"none\" opacity=\"0.60\"/><path d=\"M0 810 Q30 785 60 810 Q90 785 120 810 Q150 785 180 810 Q210 785 240 810 Q270 785 300 810 Q330 785 360 810 Q390 785 420 810 Q450 785 480 810 Q510 785 540 810\" stroke=\"#e8f1f5\" stroke-width=\"5.0\" fill=\"none\" opacity=\"0.65\"/><path d=\"M0 854 Q30 826 60 854 Q90 826 120 854 Q150 826 180 854 Q210 826 240 854 Q270 826 300 854 Q330 826 360 854 Q390 826 420 854 Q450 826 480 854 Q510 826 540 854\" stroke=\"#e8f1f5\" stroke-width=\"5.6\" fill=\"none\" opacity=\"0.70\"/><path d=\"M0 898 Q30 867 60 898 Q90 867 120 898 Q150 867 180 898 Q210 867 240 898 Q270 867 300 898 Q330 867 360 898 Q390 867 420 898 Q450 867 480 898 Q510 867 540 898\" stroke=\"#e8f1f5\" stroke-width=\"6.2\" fill=\"none\" opacity=\"0.75\"/><path d=\"M0 942 Q30 908 60 942 Q90 908 120 942 Q150 908 180 942 Q210 908 240 942 Q270 908 300 942 Q330 908 360 942 Q390 908 420 942 Q450 908 480 942 Q510 908 540 942\" stroke=\"#e8f1f5\" stroke-width=\"6.8\" fill=\"none\" opacity=\"0.80\"/><g fill=\"#fff\" opacity=\".7\"><circle cx=\"263\" cy=\"603\" r=\"7\"/><circle cx=\"218\" cy=\"728\" r=\"6\"/><circle cx=\"223\" cy=\"856\" r=\"3\"/><circle cx=\"442\" cy=\"737\" r=\"7\"/><circle cx=\"499\" cy=\"672\" r=\"3\"/><circle cx=\"447\" cy=\"872\" r=\"8\"/><circle cx=\"246\" cy=\"770\" r=\"3\"/><circle cx=\"430\" cy=\"612\" r=\"7\"/><circle cx=\"180\" cy=\"896\" r=\"4\"/><circle cx=\"404\" cy=\"852\" r=\"6\"/><circle cx=\"310\" cy=\"818\" r=\"7\"/><circle cx=\"382\" cy=\"765\" r=\"5\"/><circle cx=\"277\" cy=\"672\" r=\"8\"/><circle cx=\"274\" cy=\"621\" r=\"7\"/><circle cx=\"303\" cy=\"848\" r=\"6\"/><circle cx=\"325\" cy=\"809\" r=\"5\"/><circle cx=\"461\" cy=\"617\" r=\"3\"/><circle cx=\"412\" cy=\"794\" r=\"4\"/><circle cx=\"537\" cy=\"755\" r=\"4\"/><circle cx=\"400\" cy=\"795\" r=\"3\"/><circle cx=\"492\" cy=\"619\" r=\"9\"/><circle cx=\"435\" cy=\"873\" r=\"9\"/><circle cx=\"310\" cy=\"754\" r=\"8\"/><circle cx=\"329\" cy=\"884\" r=\"6\"/></g><path d=\"M350 200 l-20 60 l20 0 l-14 54\" stroke=\"#f6f0c2\" stroke-width=\"4\" fill=\"none\" opacity=\".8\"/></svg>",
+        "description": "Drawn: the stormy sea off the Cape of Good Hope at the tip of Africa: dark rocky cliffs on the left, rolling white-capped waves, heavy grey clouds and a flash of lightning.",
+        "tags": [
+          "place",
+          "background",
+          "history",
+          "sea",
+          "storm",
+          "africa",
+          "outdoor",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-7389e9",
+      "title": "Calicut coast (1498)",
+      "group": "place",
+      "tags": [
+        "place",
+        "background",
+        "history",
+        "sea",
+        "india",
+        "kerala",
+        "outdoor",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Calicut coast (1498)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\" width=\"540\" height=\"960\"><title>Calicut coast (1498)</title><defs><linearGradient id=\"sky7\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#58a6dc\"/><stop offset=\"1\" stop-color=\"#fbe7b8\"/></linearGradient><linearGradient id=\"sea7\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#3fb1c2\"/><stop offset=\"1\" stop-color=\"#1f7f99\"/></linearGradient><linearGradient id=\"sand7\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f3dba6\"/><stop offset=\"1\" stop-color=\"#dcb672\"/></linearGradient></defs><rect width=\"540\" height=\"560\" fill=\"url(#sky7)\"/><path d=\"M0 470 Q100 420 220 450 Q330 410 540 450 V560 H0Z\" fill=\"#5f8f5a\" opacity=\".8\"/><rect y=\"520\" width=\"540\" height=\"200\" fill=\"url(#sea7)\"/><g transform=\"translate(120 540) scale(0.8)\"><path d=\"M-60 0 Q0 30 60 0 L50 14 Q0 34 -50 14Z\" fill=\"#7a4b2a\"/><path d=\"M0 0 V-90\" stroke=\"#5a3a22\" stroke-width=\"4\"/><path d=\"M2 -86 Q40 -50 2 -10Z\" fill=\"#f1e6cf\"/></g><g transform=\"translate(300 540) scale(0.55)\"><path d=\"M-60 0 Q0 30 60 0 L50 14 Q0 34 -50 14Z\" fill=\"#7a4b2a\"/><path d=\"M0 0 V-90\" stroke=\"#5a3a22\" stroke-width=\"4\"/><path d=\"M2 -86 Q40 -50 2 -10Z\" fill=\"#f1e6cf\"/></g><rect y=\"700\" width=\"540\" height=\"260\" fill=\"url(#sand7)\"/><path d=\"M0 702 Q135 684 270 702 T540 700\" stroke=\"#fff\" stroke-width=\"7\" fill=\"none\" opacity=\".8\"/><rect x=\"330\" y=\"640\" width=\"120\" height=\"70\" fill=\"#d9b48a\" stroke=\"#8a5a2b\" stroke-width=\"2\"/><path d=\"M314 646 L390.0 596 L466 646Z\" fill=\"#a0522d\" stroke=\"#6b3a1e\" stroke-width=\"2\"/><rect x=\"380.0\" y=\"670\" width=\"20\" height=\"40\" fill=\"#6b3a1e\"/><rect x=\"440\" y=\"640\" width=\"90\" height=\"70\" fill=\"#d9b48a\" stroke=\"#8a5a2b\" stroke-width=\"2\"/><path d=\"M424 646 L485.0 596 L546 646Z\" fill=\"#a0522d\" stroke=\"#6b3a1e\" stroke-width=\"2\"/><rect x=\"475.0\" y=\"670\" width=\"20\" height=\"40\" fill=\"#6b3a1e\"/><path d=\"M40 930 Q52.0 780.0 80 630\" stroke=\"#7a5230\" stroke-width=\"18.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M80 630 Q18 584 -47 635\" stroke=\"#2f6b3a\" stroke-width=\"15.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M80 630 Q47 537 13 588\" stroke=\"#2f6b3a\" stroke-width=\"15.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M80 630 Q91 526 103 577\" stroke=\"#2f6b3a\" stroke-width=\"15.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M80 630 Q131 557 183 608\" stroke=\"#2f6b3a\" stroke-width=\"15.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M80 630 Q145 599 213 650\" stroke=\"#2f6b3a\" stroke-width=\"15.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M80 630 Q142 646 207 697\" stroke=\"#2f6b3a\" stroke-width=\"15.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M150 760 Q144.0 675.0 130 590\" stroke=\"#7a5230\" stroke-width=\"10.2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M130 590 Q95 564 58 593\" stroke=\"#2f6b3a\" stroke-width=\"8.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M130 590 Q111 537 92 566\" stroke=\"#2f6b3a\" stroke-width=\"8.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M130 590 Q136 531 143 560\" stroke=\"#2f6b3a\" stroke-width=\"8.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M130 590 Q159 549 189 578\" stroke=\"#2f6b3a\" stroke-width=\"8.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M130 590 Q167 573 205 602\" stroke=\"#2f6b3a\" stroke-width=\"8.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M130 590 Q165 599 202 628\" stroke=\"#2f6b3a\" stroke-width=\"8.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M500 900 Q488.0 775.0 460 650\" stroke=\"#7a5230\" stroke-width=\"15.0\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M460 650 Q408 612 354 654\" stroke=\"#2f6b3a\" stroke-width=\"12.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M460 650 Q432 573 404 615\" stroke=\"#2f6b3a\" stroke-width=\"12.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M460 650 Q470 564 480 606\" stroke=\"#2f6b3a\" stroke-width=\"12.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M460 650 Q502 589 546 632\" stroke=\"#2f6b3a\" stroke-width=\"12.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M460 650 Q514 624 571 667\" stroke=\"#2f6b3a\" stroke-width=\"12.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M460 650 Q512 663 566 706\" stroke=\"#2f6b3a\" stroke-width=\"12.5\" fill=\"none\" stroke-linecap=\"round\"/></svg>",
+        "description": "Drawn: the Malabar coast near Calicut (Kozhikode) in 1498: coconut palms, a golden beach, Kerala houses with sloping tiled roofs, small sailing boats on a turquoise sea and green hills behind.",
+        "tags": [
+          "place",
+          "background",
+          "history",
+          "sea",
+          "india",
+          "kerala",
+          "outdoor",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-aede4f",
+      "title": "Ocean waves (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "ocean",
+        "waves",
+        "sea",
+        "nature",
+        "loop"
+      ],
+      "data": {
+        "name": "Ocean waves (synth)",
+        "kind": "effect",
+        "file": "Ocean waves (synth).mp3",
+        "description": "Slow ocean waves washing in and out. Best for: a shore, a harbour, a sea journey, a calm or sad coastal scene. Feel: calm, rolling. Length 17.0 s; its ends are cross-faded so it can repeat end to end without a click (the studio plays a sound effect once from its moment, so a scene only plays as much of it as the scene lasts). Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 7 while someone is speaking over it (it is a bed: keep it at 7, up to about 57 in a silent moment). Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "sea",
+          "beach",
+          "waves"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "ocean",
+          "waves",
+          "sea",
+          "nature",
+          "loop"
+        ],
+        "duration": 17.032
+      }
+    }
+  ]
+}

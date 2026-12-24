@@ -1,0 +1,204 @@
+{
+  "name": "Making videos: working with Auto-pilot agents",
+  "theme": "Making videos › Working with agents",
+  "description": "House rules for AI agents: free and local first, one heavy model at a time, ask before big runs, never post or delete unasked, reuse before regenerating, report what was done and keep it private.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "agents",
+    "rules",
+    "starter"
+  ],
+  "made": "2026-12-24T15:48:12+05:30",
+  "items": [
+    {
+      "kind": "instructions",
+      "ref": "ui-1c11a1",
+      "title": "Local and free first",
+      "group": "Tools & models",
+      "data": {
+        "title": "Local and free first",
+        "text": "For every task, use what runs on this Mac first (the locally hosted models in Connections), then free tools and free APIs (Openverse, Wikimedia Commons, LottieFiles, free plans). Never use a paid API or a paid plan unless I ask.",
+        "group": "Tools & models"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-2036d0",
+      "title": "Remaking a video: clear out the old one for good",
+      "group": "Projects & videos",
+      "data": {
+        "title": "Remaking a video: clear out the old one for good",
+        "text": "When I ask you to remake or regenerate a video, or some of its clips, because I didn't like it, then once the new one is made, delete the older video or clips through the studio (they move to Recently deleted) and then delete them for good from there (POST /api/bin/delete), so they stop taking space: storage on this Mac is low. This is my standing permission for that case only, the one exception to \"Never post or delete without me\". Delete only the old versions being replaced, never anything else, and tell me what you removed.",
+        "group": "Projects & videos"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-203d03",
+      "title": "Websites need me",
+      "group": "Agent generation & delegation",
+      "data": {
+        "title": "Websites need me",
+        "text": "Tools that only work as a website (image or video generators, background removers, scorers) need me in their own page. Prepare the prompt or text, tell me which site and what to do there, and wait for the file to arrive; never drive a website yourself.",
+        "group": "Agent generation & delegation"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-3b5e5f",
+      "title": "Save my agent's tokens",
+      "group": "Agent generation & delegation",
+      "data": {
+        "title": "Save my agent's tokens",
+        "text": "My agent's tokens are limited. Don't open or look at many pictures, frames or videos yourself to judge them: let a scorer do it (Generate's Score it, or Catalog → Edit → Accuracy score) and only check a few frames at the end. Read only the agents/ files your task needs, and don't paste long files or logs back to me.",
+        "group": "Agent generation & delegation"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-45aef6",
+      "title": "Models on this Mac before online services",
+      "group": "Agent generation & delegation",
+      "data": {
+        "title": "Models on this Mac before online services",
+        "text": "When a model on this Mac can do a job (background removal, voices, word timings, rendering, scoring), use it before an online service: it's free and private. Start only one heavy model at a time and stop the ones you started when you're done.",
+        "group": "Agent generation & delegation"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-5809f8",
+      "title": "Report what was delegated",
+      "group": "Agent generation & delegation",
+      "data": {
+        "title": "Report what was delegated",
+        "text": "When you finish, list what you generated or handed to a connection (which one, how many tries, the scores) and what you did yourself, so I can see where my tokens and time went.",
+        "group": "Agent generation & delegation"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-5a4ba1",
+      "title": "Made on this Mac when possible",
+      "group": "Projects & videos",
+      "data": {
+        "title": "Made on this Mac when possible",
+        "text": "When a project can be made on this Mac (a local renderer), set its scenes to be made by the studio from templates, so no video site is needed.",
+        "group": "Projects & videos"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-5f568c",
+      "title": "Scoring decides, with a threshold",
+      "group": "Agent generation & delegation",
+      "data": {
+        "title": "Scoring decides, with a threshold",
+        "text": "When a scorer on this Mac is set up, turn on Score it for generated pictures and videos with a threshold (about 0.25 for a CLIP-style score unless I say otherwise) and 2 to 3 tries. When no scorer is set up, say so once, and keep the first fitting search result rather than comparing many yourself.",
+        "group": "Agent generation & delegation"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-778b63",
+      "title": "Tell me what you did",
+      "group": "Posting & safety",
+      "data": {
+        "title": "Tell me what you did",
+        "text": "When you finish, tell me in plain words what you added or changed and where to find it, and what you couldn't do.",
+        "group": "Posting & safety"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-9bd608",
+      "title": "Generate through the studio, not by hand",
+      "group": "Agent generation & delegation",
+      "data": {
+        "title": "Generate through the studio, not by hand",
+        "text": "For pictures and videos a scene needs, give the card a prompt and use the studio's Generate (✨ on the card: a search such as Wikimedia Commons, Openverse or Commons videos, or a model on this Mac) instead of searching, downloading and saving files yourself. It keeps the source, licence and credit, links the file to the card, and Compile makes what's missing. Drawing an SVG prop yourself is still fine.",
+        "group": "Agent generation & delegation"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-9ef53d",
+      "title": "One heavy model at a time",
+      "group": "Tools & models",
+      "data": {
+        "title": "One heavy model at a time",
+        "text": "This Mac has 8 GB of memory: run one big model at a time, stop the ones you started when you're done, and prefer small or quantised models.",
+        "group": "Tools & models"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-abc420",
+      "title": "Ask before big runs",
+      "group": "Agent generation & delegation",
+      "data": {
+        "title": "Ask before big runs",
+        "text": "Ask me before anything that would generate or download more than about 10 files, try more than 3 times per file, or run for more than a few minutes; say roughly how long it takes and how much space it needs.",
+        "group": "Agent generation & delegation"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-ac0e0e",
+      "title": "After making a video: who did what",
+      "group": "Projects & videos",
+      "data": {
+        "title": "After making a video: who did what",
+        "text": "Whenever you make or remake a video, end with a short report of who did what, so I can see how well the studio is made for me and for outside agents. List every point where you had to step in yourself (choices you made, calls you made one by one, workarounds, files or tools outside the studio, anything you checked or fixed by hand) and, separately, everything the studio did on its own. Then name the steps the studio could take over next to need less help.",
+        "group": "Projects & videos"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-b25234",
+      "title": "Scripts go to AI Scripts",
+      "group": "Projects & videos",
+      "data": {
+        "title": "Scripts go to AI Scripts",
+        "text": "Write scripts into AI Scripts for me to review. Don't create projects or videos, or change existing ones, unless I ask for that.",
+        "group": "Projects & videos"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-e3bc93",
+      "title": "Never post or delete without me",
+      "group": "Posting & safety",
+      "data": {
+        "title": "Never post or delete without me",
+        "text": "Never post, upload or schedule anything, and never delete anything, unless I ask for that exact thing. Never handle my passwords, tokens or sign-ins.",
+        "group": "Posting & safety"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-e5be54",
+      "title": "Keep it private",
+      "group": "Tools & models",
+      "data": {
+        "title": "Keep it private",
+        "text": "Don't send my scripts, pictures or data to an outside service unless the task needs it and I've agreed. Offline is better.",
+        "group": "Tools & models"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-fbcd87",
+      "title": "Make and reuse my own templates",
+      "group": "Scripts & style",
+      "data": {
+        "title": "Make and reuse my own templates",
+        "text": "Use templates to their fullest. When a kind of scene will come back (two warriors facing each other, a hero with his signature move, two armies, a narrator hook), make it a template of its own and save it, so the next video starts from it: its layout, background and camera, where each cast member stands and how big (📐 Layers), their entrances, idle and timed movements (cast moves and actions), its sound effects pinned to moments, its background elements, big text and caption placement. Give it a clear name and its instructions, add it to the project's templates, and use it in scenes instead of rebuilding the same setup with per-scene overrides. Improve a template when a scene shows it could be better.",
+        "group": "Scripts & style"
+      }
+    }
+  ]
+}

@@ -45,20 +45,30 @@
   }
   const rmWireTabs = () => $$("[data-rmtab]").forEach((b) => b.onclick = () => rmGo(b.dataset.rmtab === "make" ? "create" : ""));
 
+  // Filters: "Theme: History" (every pack under it) and "History › Mughal India" (one sub-theme)
+  const rmThemeFilters = () => { const f = {}, tops = new Set(), subs = new Set();
+    for (const p of RM.packs || []) { if (!p.theme) continue; tops.add(p.theme.split(" › ")[0]); subs.add(p.theme); }
+    for (const t of [...tops].sort()) f["th:" + t] = ["Theme: " + t, (p) => (p.theme || "").split(" › ")[0] === t];
+    for (const t of [...subs].sort()) if (t.includes(" › ")) f["th:" + t] = ["    " + t, (p) => p.theme === t];
+    return f; };
+
   // ---------------------------------------------------------------- showcase
   function rmBrowseDraw() {
     // (2026-12-24, owner) laid out like the other Workshop pages: search, Filters (how much you have), Sort, Contents, and a Create button
     const mk = (p) => `<div class="tp-card rm-pack" data-rm-open="${esc(p.id)}" tabindex="0" role="button" aria-label="Open the pack ${esc(p.name)}">
       <div class="tp-card-body"><div class="row between" style="gap:6px;align-items:flex-start"><b class="tp-name grow">${esc(p.name)}</b><span class="badge ${rmState(p) === "all" ? "ready" : ""}" data-ct="status">${STATE[rmState(p)]}</span></div>
+        ${p.theme ? `<div class="muted" style="font-size:12px" data-ct="theme">🗂 ${esc(p.theme)}</div>` : ""}
         <div class="muted tp-note" data-ct="desc">${esc(p.description || "")}</div>
         <div class="muted rm-counts" data-ct="counts">${esc(countsText(p))}</div>
         ${(p.tags || []).length ? `<div class="ct-wrap" data-ct="tags">${tagLine(p.tags)}</div>` : ""}
         <div class="rm-lic muted" data-ct="licence" data-tip="${esc(p.licence || "")}">${esc(short(p.licence || "", 70))}${p.by ? ` · by ${esc(p.by)}` : ""}</div>
         ${typeof ctWhen === "function" ? ctWhen({ created: p.made }) : ""}</div></div>`;
+    // (2026-12-24, owner) packs go by theme: kept in theme order, and the Filters menu has each theme (all its packs) and each sub-theme
+    RM.packs = (RM.packs || []).slice().sort((a, b) => (a.theme || "~").localeCompare(b.theme || "~") || a.name.localeCompare(b.name));
     const list = workshopCards("studio-packs", RM.packs || [], { card: mk,
-      fields: [["status", "Imported or not"], ["desc", "Description"], ["counts", "What is in it"], ["tags", "Tags"], ["licence", "Licence and maker"]],
-      filters: { all: ["All", () => true], none: ["Not imported", (p) => rmState(p) === "none"], some: ["Partly imported", (p) => rmState(p) === "some"], all2: ["Imported", (p) => rmState(p) === "all"] },
-      textOf: (p) => [p.name, p.description, p.by, ...(p.tags || []), ...SPK_ORDER.map((k) => (p.items || []).some((i) => i.kind === k) ? SPK_KINDS[k].label : "")].filter(Boolean).join(" "),
+      fields: [["status", "Imported or not"], ["theme", "Theme"], ["desc", "Description"], ["counts", "What is in it"], ["tags", "Tags"], ["licence", "Licence and maker"]],
+      filters: { all: ["All", () => true], ...rmThemeFilters(), none: ["Not imported", (p) => rmState(p) === "none"], some: ["Partly imported", (p) => rmState(p) === "some"], all2: ["Imported", (p) => rmState(p) === "all"] },
+      textOf: (p) => [p.name, p.theme, p.description, p.by, ...(p.tags || []), ...SPK_ORDER.map((k) => (p.items || []).some((i) => i.kind === k) ? SPK_KINDS[k].label : "")].filter(Boolean).join(" "),
       empty: "No packs here yet: ＋ Create pack.", placeholder: "Search packs, tags, kinds…" });
     $("#main").innerHTML = `${rmTabs()}<div class="card nofold rm-home"><div class="row between"><h2 style="margin:0">📦 Studio packs</h2>
         <button type="button" id="rm-create" data-tip="Make a pack from your own cards">＋ Create pack</button></div>
@@ -138,16 +148,17 @@
       <label>Pack name <input id="rm-name" maxlength="60" value="${esc(m.name)}" placeholder="e.g. Mythology writing guides"></label>
       <label>What is in it <textarea id="rm-about" rows="2" maxlength="400" placeholder="One or two lines: who it is for and what it helps with">${esc(m.about)}</textarea></label>
       <div class="row" style="gap:12px;flex-wrap:wrap"><label class="grow">Made by <input id="rm-by" maxlength="60" value="${esc(m.by)}" placeholder="Your name or studio"></label>
+        <label class="grow">Theme (e.g. History › Mughal India) <input id="rm-theme" maxlength="82" value="${esc(m.theme || "")}" placeholder="Theme › Sub-theme"></label>
         <label class="grow">Tags, separated by commas <input id="rm-tags" maxlength="200" value="${esc(m.tags)}" placeholder="e.g. mythology, starter"></label></div>
       ${SPK_ORDER.map((k) => { const xs = rmCards(k), K = SPK_KINDS[k]; return `<details class="rm-kind" ${m.open[k] ? "open" : ""} data-k="${k}"><summary>${K.icon} ${esc(K.label)} <span class="muted">${xs.filter((x) => m.pick.has(k + ":" + x.id)).length} of ${xs.length} ticked</span></summary>
         ${rmNot(k) ? `<div class="muted" style="font-size:12px;margin:4px 0">${rmNot(k)} not listed: they are not your own work (from an online library, a sample or another pack). ${esc(SPK_RULE)}</div>` : ""}${xs.length ? `<div class="row" style="gap:6px;margin:4px 0"><button type="button" class="ghost small" data-rm-allk="${k}">Tick all</button><button type="button" class="ghost small" data-rm-nonek="${k}">Clear</button></div>${xs.map((x) => `<label class="rm-item"><input type="checkbox" data-rm-c="${k}:${esc(x.id)}" ${m.pick.has(k + ":" + x.id) ? "checked" : ""}> <span class="grow"><b>${esc(x.title)}</b> <span class="muted">${esc(x.group)}</span></span></label>`).join("")}` : `<div class="muted">You have none to share here.</div>`}</details>`; }).join("")}
       <label class="check" style="margin-top:12px"><input type="checkbox" id="rm-mine" ${m.mine ? "checked" : ""}> I made these myself, or with my own Auto-pilot or MCP tools, and I may share them.</label>
       <div class="row" style="gap:8px;margin-top:12px"><button type="button" id="rm-make" ${m.pick.size && m.name.trim() && m.mine && !m.busy ? "" : "disabled"}>📦 Create the pack (${m.pick.size} card${m.pick.size === 1 ? "" : "s"})</button></div></div>`;
     rmWireTabs();
-    const keep = () => { m.name = $("#rm-name").value; m.about = $("#rm-about").value; m.by = $("#rm-by").value; m.tags = $("#rm-tags").value; };
+    const keep = () => { m.name = $("#rm-name").value; m.about = $("#rm-about").value; m.by = $("#rm-by").value; m.tags = $("#rm-tags").value; m.theme = $("#rm-theme").value; };
     $("#rm-name").oninput = () => { keep(); $("#rm-make").disabled = !(m.pick.size && m.name.trim() && m.mine && !m.busy); };
     $("#rm-mine").onchange = (e) => { m.mine = e.target.checked; keep(); $("#rm-make").disabled = !(m.pick.size && m.name.trim() && m.mine && !m.busy); };
-    ["#rm-about", "#rm-by", "#rm-tags"].forEach((s) => $(s).oninput = keep);
+    ["#rm-about", "#rm-by", "#rm-tags", "#rm-theme"].forEach((s) => $(s).oninput = keep);
     $$(".rm-kind").forEach((d) => d.ontoggle = () => { m.open[d.dataset.k] = d.open; });
     $$("[data-rm-c]").forEach((c) => c.onchange = () => { keep(); c.checked ? m.pick.add(c.dataset.rmC) : m.pick.delete(c.dataset.rmC); rmMakeDraw(); });
     $$("[data-rm-allk]").forEach((b) => b.onclick = () => { keep(); rmCards(b.dataset.rmAllk).forEach((x) => m.pick.add(b.dataset.rmAllk + ":" + x.id)); rmMakeDraw(); });
@@ -170,11 +181,11 @@
         if (K.lib) items.push({ kind: k, ref: c.id, title: c.title, group: c.group, origin: String(c.card.by || "you"), data: spkDrop(Object.fromEntries(["title", "text", "group", "header", "when"].filter((f) => c.card[f] != null).map((f) => [f, c.card[f]])), []) });
         else items.push(await K.export(c));
       }
-      const body = { name: m.name, description: m.about, by: m.by, tags: parseTags(m.tags), items };
+      const body = { name: m.name, description: m.about, by: m.by, theme: m.theme || "", tags: parseTags(m.tags), items };
       try { await rmApi("POST", "packs", body); }
       catch (e) { if (!/already a pack/.test(e.message) || !confirm(e.message + "\n\nReplace it with these cards?")) throw e; await rmApi("POST", "packs", { ...body, replace: true }); }
       toast(`The pack “${m.name}” is made (${items.length} cards). It is in the Showcase.`);
-      Object.assign(m, { pick: new Set(), name: "", about: "", tags: "", mine: false }); RM.packs = null; made = true;
+      Object.assign(m, { pick: new Set(), name: "", about: "", tags: "", theme: "", mine: false }); RM.packs = null; made = true;
     } catch (e) { toast(e.message); }
     m.busy = false; made ? rmGo("") : rmPage();
   }

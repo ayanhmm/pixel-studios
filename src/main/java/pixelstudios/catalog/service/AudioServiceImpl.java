@@ -1,5 +1,6 @@
 package pixelstudios.catalog.service;
 
+import pixelstudios.catalog.Unlink;
 import pixelstudios.lipsync.MouthCache;
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.UserData;
@@ -66,13 +67,14 @@ public final class AudioServiceImpl implements AudioService {
         return Response.ok(Util.obj(CatalogKeys.SUGGESTIONS, SoundTriggers.dictionary().suggest(Util.list(body.get(Keys.WORDS)), Util.list(body.get(Keys.SFX)), Store.AUDIO.values())));
     }
 
-    @Override public Response delete(String id) throws IOException {
+    @Override public Response delete(String id, boolean force) throws IOException {
         Map<String, Object> a = Store.AUDIO.get(id);
         if (a == null) return missing();
         // (code review 2026-12-08 #10) not while a template, scene, project, video, picture or movement uses it (their
         // saves would be refused after). A scene's own voice isn't counted: a missing voice is shown and made again.
         List<String> users = MediaStore.usesOf(Util.str(a, Keys.ID), "", true);
-        if (!users.isEmpty()) return Response.err(400, MediaStore.inUse(users));
+        if (!users.isEmpty() && !force) return Response.err(409, MediaStore.inUseAsk(users, "sound"));   // (2026-12-24, owner) warn, and on "delete anyway" take it off them
+        if (!users.isEmpty()) Unlink.everywhere(Util.str(a, Keys.ID), "");
         Path file = Bin.ud(Util.str(a, Keys.FILE));
         // (lip sync, the owner's review) its saved mouth shapes go with it, and come back if it's restored
         MediaDetails.toBin(Store::removeAudio, "audio", a, Library.audioDir().resolve(Util.str(a, Keys.ID) + ".json"), file, file == null ? null : MouthCache.fileFor(file));

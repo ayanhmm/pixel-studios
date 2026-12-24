@@ -13,8 +13,8 @@ public interface ImageService {
     /** SVG drawn in code, pasted: {name, svg, tags?} */
     Response addCode(Map<String, Object> body) throws IOException;
 
-    /** Into Recently deleted with its variants, unless something uses it. */
-    Response delete(String id) throws IOException;
+    /** Into Recently deleted with its variants, refused while something uses it, unless forced (then it is taken off them). */
+    Response delete(String id, boolean force) throws IOException;
 
     /** For a method that does nothing to a picture: 404 when there's no such one, else null. */
     Response unanswered(String id);

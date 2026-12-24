@@ -1,0 +1,823 @@
+{
+  "name": "Explainers: money and numbers",
+  "theme": "Explainers › Money and numbers",
+  "description": "Make money and numbers felt: the guide and the rules, the piggy bank, coins, rupee sign, growth and bar charts, the bank, a clock and calendar, and a presenter in a blue blazer, with bold night backdrops.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "explainers",
+    "money",
+    "numbers",
+    "starter"
+  ],
+  "made": "2026-12-24T15:48:12+05:30",
+  "items": [
+    {
+      "kind": "guides",
+      "ref": "gd-b7bbf3",
+      "title": "Explainers: money, how it works, numbers and word origins",
+      "group": "Story writing",
+      "data": {
+        "title": "Explainers: money, how it works, numbers and word origins",
+        "text": "Use with \"The 30-second story (start here)\" and \"Science and facts shorts\". An explainer is still a story: one person in an everyday moment, a question, one analogy, a payoff.\n\n## Beat sheet (30 s, about 55-65 Hinglish words)\n| Time | Beat | Job |\n|---|---|---|\n| 0-3 s | Hook | A surprise, a question, or the viewer stuck in a small everyday problem. |\n| 3-8 s | Character + stakes | One person in a concrete moment (\"रिया ने…\", \"आपने ₹20 की chai का QR scan किया…\"). |\n| 8-20 s | The turn / explain | ONE analogy, then the mechanism with one concrete example and real numbers. |\n| 20-26 s | Payoff | The \"oh!\" moment, tied back to the hook. |\n| 26-30 s | Takeaway | One line to remember (money: plus the education-only card). |\nOne idea per short: if something is interesting but the viewer doesn't need it, cut it. Speak to \"आप\", no jargon a twelve-year-old couldn't follow.\nExamples:\n- Money (compounding): two friends, one starts ten years earlier; compounding as a snowball, interest on interest; \"shortcut नहीं, बस जल्दी शुरू करना।\" Numbers on screen are an illustration at a labelled assumed rate.\n- How it works (UPI): \"₹20 की chai का QR scan किया… दो second में पैसा पहुँचा कैसे?\" your bank, the NPCI switch, the shop's bank as three postmen in a relay; payoff: \"पैसा उड़ता नहीं, message उड़ता है।\"\n- Number (one statistic): a per-second or per-person figure from official data, plus one human comparison.\n- Word origin: \"Shampoo English नहीं, हिंदी से निकला है! चाँपो, यानी दबाओ, मालिश करो…\" (Merriam-Webster and Hobson-Jobson trace it to चाँपना).\n\n## Money Basics: what the narrator may and may not say (India)\n- Teach, never advise. SEBI's 2024 framework bars unregistered persons from giving securities advice or recommendations and from claiming returns, and bars regulated firms from associating with anyone who does. So: explain what a SIP, EMI, credit score or inflation is; NEVER name a stock or fund as a pick, say \"इसमें पैसा डालो\", or hint where prices are going. Safest: no real stock names or prices at all (SEBI allows educators only lagged market data).\n- No guaranteed returns: SEBI lists guaranteed or near-certain returns as the first scam red flag. Every return is \"an assumed rate, for illustration\", with \"returns guaranteed नहीं हैं\".\n- Never pose as an expert: ASCI requires investment advice givers to show a SEBI registration and other financial advisers a qualification; the narrator has neither, so stay purely educational. YouTube's 2026 policy also bars AI personas presenting as human experts on finance.\n- AI disclosure: ASCI requires virtual influencers to say they aren't human: \"AI-animated narrator\" in the caption or bio, and an end card \"केवल शिक्षा के लिए, निवेश सलाह नहीं\".\n- Scam episodes use the official messages: RBI's \"जानकार बनिए, सतर्क रहिए\": \"digital arrest\" doesn't exist in Indian law; never share an OTP or PIN; report at cybercrime.gov.in or call 1930. SEBI: check registration before acting on any tip; walk away from \"act now\" pressure.\n- Titles and covers promise only what the video delivers (YouTube's scam and deceptive-practices policy; Meta bans guaranteed-return claims). Anything sponsored gets an upfront \"Ad\" label.\n\n## Making numbers human\n- Shrink the unit: per day, per second, per person (\"इस video के तीस second में…\").\n- Frequency beats percent: \"हर चार में से एक\" lands harder than \"पच्चीस प्रतिशत\".\n- Familiar yardsticks: cricket grounds, Delhi to Mumbai, cups of chai, a month's salary.\n- One face first, then pull back to the total (people feel for a person, not a big number).\n- Keep comparisons fair: they can shrink an issue as easily as inflate it.\n- Sources: official primary data only (MoSPI/NSO, Census, RBI, NPCI, SEBI, ministries; the World Bank or UN for the world). Note the table, date and base year; show the source and year on screen; never a number from a viral post (check PIB Fact Check). Say the number as words in the narration.\n\n## Word origins\n- Sources: OED/Oxford, Merriam-Webster, Etymonline (dated first uses), Hobson-Jobson (1886, rich but Raj-era: cross-check), Platts's Urdu/Hindi dictionary (free on DSAL), McGregor's Oxford Hindi-English dictionary. Two agreeing sources.\n- When dictionaries say \"origin unknown\", say so: \"पक्का पता नहीं… सबसे मज़बूत theory है…\" (a good twist, not a weakness).\n- Famous false origins to avoid (or debunk as an episode): posh is not \"Port Out, Starboard Home\"; golf is not \"Gentlemen Only…\"; tip is not \"To Insure Promptness\"; news is not north-east-west-south. Rule of thumb: an acronym origin for a word older than the 20th century is almost always fake. A belief-based Hindi word story needs a Platts or McGregor check.\n\n## Checklist\n1. Exactly one idea, one analogy, one concrete example?\n2. 55-65 words, the hook in the first 3 s?\n3. Money: no buy/sell/fund/stock recommendation, no price hint, no real security named?\n4. Money: every return a labelled assumption, \"no guarantee\", the education-only card?\n5. The narrator never presented as a registered adviser or expert; AI narrator disclosed?\n6. Scam episodes match official RBI/SEBI advice?\n7. Every statistic from an official primary source, year on screen?\n8. The human comparison accurate and fair?\n9. Word origin confirmed in two reliable dictionaries, uncertainty said aloud, no acronym myths?\n10. Title and cover promise only what the video delivers?\n\nSources: SEBI's \"Spot any scam\" investor page; All India Radio on SEBI's finfluencer rules; YouTube's spam, deceptive practices and scams policy; the EU Data Visualisation Guide on making data relatable; Campaign India on ASCI's finfluencer credential rules; Free Press Journal on RBI's digital-arrest alert; Kotak Neo News on SEBI's 2026 market-data lag; VideoScribe on explainer scripts; Vizresponsibly on relatable numbers; The World (PRI) on Hobson-Jobson and \"shampoo\"; Michael Quinion (World Wide Words) on \"posh\". Regulations change: check the current SEBI circulars and ASCI guidelines before publishing a money video.",
+        "group": "Story writing",
+        "when": "writing a Money Basics, How It Works, Numbers That Shock or Words & Origins short, or any explainer of one concept, number or word"
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-4fcacc",
+      "title": "One figure, one number",
+      "group": "Thumbnails & covers",
+      "data": {
+        "header": "Thumbnails & covers",
+        "title": "One figure, one number",
+        "text": "The cover shows the story's main figure or object in the video's own style and one big word or number (3 words at most) in high contrast, taken from the hook. No clickbait the video doesn't pay off."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-671acb",
+      "title": "Date and number labels",
+      "group": "Text & captions",
+      "data": {
+        "header": "Text & captions",
+        "title": "Date and number labels",
+        "text": "Dates, distances and counts follow one format in every video: '12 March 1930', '≈34 km', '~1 घंटा 15 मिनट', '60,000+'. Use ≈ or ~ whenever the source gives an approximate figure, never a false exact number."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-94db7d",
+      "title": "Board and map for explaining",
+      "group": "Places & backgrounds",
+      "data": {
+        "header": "Places & backgrounds",
+        "title": "Board and map for explaining",
+        "text": "Use the Cork wall, Paper map or Typewriter backdrop when the narrator explains, asks the 'but wait' question or gives numbers; switch to a real drawn place as soon as the story moves somewhere. The board is the narrator's home, the place is the story's."
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-9195b9",
+      "title": "Spell out numbers in narration",
+      "group": "Language & voice",
+      "data": {
+        "title": "Spell out numbers in narration",
+        "text": "The voice model may read numbers, times, dates, units and symbols wrongly (as plain digits, or in the wrong language). So in the narration, which is what gets spoken, prefer writing them out as words the way they should be said, in the narration's language: e.g. \"पौने दस बजे\" not \"9:45\", \"zero point one microsievert\" not \"0.1 µSv\", \"potassium forty\" not \"potassium-40\", \"सन् उन्नीस सौ सैंतालीस\" not \"1947\", \"percent\" not \"%\". The subtitles show the narration as written, so they'll show the words too; the scene's on-screen text can keep the short form with digits.",
+        "group": "Language & voice"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-d9c8d0",
+      "title": "Make numbers felt",
+      "group": "Reels/shorts",
+      "data": {
+        "title": "Make numbers felt",
+        "text": "When a number matters, compare it to something familiar so the viewer feels its size (e.g. \"about fifty bananas = one dental X-ray\"). Only use comparisons you can source; put the source in the script's notes or the video's script.",
+        "group": "Reels/shorts"
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-173f56",
+      "title": "Clock (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "numbers",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Clock (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><circle cx=\"100\" cy=\"100\" r=\"80\" fill=\"#ffffff\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"80\" fill=\"none\" stroke=\"#2a6fdb\" stroke-width=\"10\"/><path d=\"M162.0 100.0 L170.0 100.0\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M153.7 131.0 L160.6 135.0\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M131.0 153.7 L135.0 160.6\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M100.0 162.0 L100.0 170.0\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M69.0 153.7 L65.0 160.6\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M46.3 131.0 L39.4 135.0\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M38.0 100.0 L30.0 100.0\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M46.3 69.0 L39.4 65.0\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M69.0 46.3 L65.0 39.4\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M100.0 38.0 L100.0 30.0\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M131.0 46.3 L135.0 39.4\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M153.7 69.0 L160.6 65.0\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M100 100 L100 55 M100 100 L130 115\" stroke=\"#2b2b35\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"6\" fill=\"#d8443c\"/></g></svg>",
+        "description": "A round wall clock with a blue rim. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "numbers",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-1bdb2b",
+      "title": "Piggy bank (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "money",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Piggy bank (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><ellipse cx=\"100\" cy=\"110\" rx=\"70\" ry=\"52\" fill=\"#f49ac1\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"160\" cy=\"100\" r=\"18\" fill=\"#f49ac1\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"164\" cy=\"102\" rx=\"9\" ry=\"7\" fill=\"#e0789f\"/><path d=\"M60 70 L70 45 L85 64\" fill=\"#f49ac1\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"135\" cy=\"88\" r=\"5\" fill=\"#2b2b35\"/><rect x=\"85\" y=\"58\" width=\"34\" height=\"8\" rx=\"4\" fill=\"#2b2b35\"/><path d=\"M60 155 V175 M90 160 V178 M115 160 V178 M140 155 V175\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"102\" cy=\"40\" r=\"16\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></g></svg>",
+        "description": "A pink piggy bank with a gold coin dropping in, for saving. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "money",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-267caf",
+      "title": "Bar chart (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "numbers",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Bar chart (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><path d=\"M30 20 V170 H180\" fill=\"none\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"45\" y=\"130\" width=\"24\" height=\"40\" fill=\"#6aa8ff\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"79\" y=\"100\" width=\"24\" height=\"70\" fill=\"#2f9e5a\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"113\" y=\"115\" width=\"24\" height=\"55\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"147\" y=\"50\" width=\"24\" height=\"120\" fill=\"#d8443c\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></g></svg>",
+        "description": "A bar chart with four coloured bars of different heights on two axes. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "numbers",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-4066e2",
+      "title": "Balance scale (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "life lessons",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Balance scale (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><path d=\"M100 30 V170 M65 175 H135\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M35 55 H165\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"30\" r=\"8\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M35 55 L15 115 H55Z M165 55 L145 115 H185Z\" fill=\"none\" stroke=\"#2b2b35\" stroke-width=\"3\"/><path d=\"M10 115 Q35 140 60 115Z M140 115 Q165 140 190 115Z\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></g></svg>",
+        "description": "A two-pan balance scale with gold pans, for justice, weighing or comparison. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "life lessons",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-45110c",
+      "title": "Coins (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "numbers",
+        "money",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Coins (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><ellipse cx=\"70\" cy=\"170\" rx=\"40\" ry=\"14\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M30 170 V160 M110 170 V160\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"70\" cy=\"160\" rx=\"40\" ry=\"14\" fill=\"#f7d774\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"70\" cy=\"150\" rx=\"40\" ry=\"14\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M30 150 V140 M110 150 V140\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"70\" cy=\"140\" rx=\"40\" ry=\"14\" fill=\"#f7d774\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"70\" cy=\"130\" rx=\"40\" ry=\"14\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M30 130 V120 M110 130 V120\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"70\" cy=\"120\" rx=\"40\" ry=\"14\" fill=\"#f7d774\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"130\" cy=\"170\" rx=\"40\" ry=\"14\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M90 170 V160 M170 170 V160\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"130\" cy=\"160\" rx=\"40\" ry=\"14\" fill=\"#f7d774\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"130\" cy=\"150\" rx=\"40\" ry=\"14\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M90 150 V140 M170 150 V140\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"130\" cy=\"140\" rx=\"40\" ry=\"14\" fill=\"#f7d774\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"100\" cy=\"110\" rx=\"40\" ry=\"14\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M60 110 V100 M140 110 V100\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"100\" cy=\"100\" rx=\"40\" ry=\"14\" fill=\"#f7d774\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"100\" y=\"105\" text-anchor=\"middle\" font-family=\"Arial\" font-weight=\"900\" font-size=\"16\" fill=\"#b8862b\">₹</text></g></svg>",
+        "description": "Stacks of gold coins, the top one marked with a rupee sign. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "numbers",
+          "money",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-540a80",
+      "title": "Growth chart (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "money",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Growth chart (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><path d=\"M25 20 V175 H185\" fill=\"none\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"40\" y=\"150\" width=\"20\" height=\"25\" fill=\"#6aa8ff\" opacity=\".6\"/><rect x=\"70\" y=\"135\" width=\"20\" height=\"40\" fill=\"#6aa8ff\" opacity=\".6\"/><rect x=\"100\" y=\"120\" width=\"20\" height=\"55\" fill=\"#6aa8ff\" opacity=\".6\"/><rect x=\"130\" y=\"95\" width=\"20\" height=\"80\" fill=\"#6aa8ff\" opacity=\".6\"/><rect x=\"160\" y=\"65\" width=\"20\" height=\"110\" fill=\"#6aa8ff\" opacity=\".6\"/><path d=\"M35 150 L70 130 L100 115 L130 85 L170 35\" fill=\"none\" stroke=\"#2f9e5a\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M170 35 L148 38 L165 55Z\" fill=\"#2f9e5a\"/></g></svg>",
+        "description": "A rising chart: bars growing taller with a green arrow climbing over them. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "money",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-61e9f7",
+      "title": "Rupee sign (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "money",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Rupee sign (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><circle cx=\"100\" cy=\"100\" r=\"85\" fill=\"#2f9e5a\"/><text x=\"100\" y=\"140\" text-anchor=\"middle\" font-family=\"Arial\" font-weight=\"900\" font-size=\"120\" fill=\"#fff\">₹</text></g></svg>",
+        "description": "A white rupee sign in a green circle. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "money",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-768825",
+      "title": "Ananya (money explainer, blue blazer)",
+      "group": "character",
+      "tags": [
+        "character",
+        "person",
+        "rigged",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Ananya (money explainer, blue blazer)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>Ananya (money explainer, blue blazer)</title><g id=\"ps-leg-l\" data-pivot=\"89 252\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#2e3445\"/><path d=\"M75 380 Q75 366 89 366 Q105 366 107 380 Z\" fill=\"#2e2a2a\"/></g><g id=\"ps-leg-r\" data-pivot=\"111 252\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#2e3445\"/><path d=\"M97 380 Q97 366 111 366 Q127 366 129 380 Z\" fill=\"#2e2a2a\"/></g><rect x=\"62\" y=\"148\" width=\"76\" height=\"108\" rx=\"24\" fill=\"#2f5fa8\"/><g id=\"ps-arm-l\" data-pivot=\"54.5 162\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#c68642\"/><rect x=\"45\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#2f5fa8\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#c68642\"/></g><g id=\"ps-arm-r\" data-pivot=\"145.5 162\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#c68642\"/><rect x=\"136\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#2f5fa8\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#c68642\"/></g><g id=\"ps-head\" data-pivot=\"100 146\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#aa7338\"/><circle cx=\"55\" cy=\"97\" r=\"9\" fill=\"#aa7338\"/><circle cx=\"145\" cy=\"97\" r=\"9\" fill=\"#aa7338\"/><circle cx=\"100\" cy=\"92\" r=\"46\" fill=\"#c68642\"/><circle cx=\"100\" cy=\"44\" r=\"17\" fill=\"#1d1410\"/><path d=\"M54 94 Q52 44 100 44 Q148 44 146 94 Q136 64 100 62 Q64 64 54 94Z\" fill=\"#1d1410\"/><circle cx=\"74\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><circle cx=\"126\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><path d=\"M74 80 Q83 75 92 80 M108 80 Q117 75 126 80\" stroke=\"#221813\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-eyes\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g><g fill=\"none\" stroke=\"#3a3a3a\" stroke-width=\"2.5\"><circle cx=\"83\" cy=\"95\" r=\"12\"/><circle cx=\"117\" cy=\"95\" r=\"12\"/><path d=\"M95 95 H105 M71 93 L58 90 M129 93 L142 90\"/></g><path d=\"M100 99 Q96 108 100 110\" stroke=\"#8a5d2e\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><path id=\"ps-mouth-closed\" d=\"M89 119 Q100 128 111 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-mouth-open\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g></g></svg>",
+        "description": "Flat cartoon woman Ananya, a money explainer: hair in a bun, round glasses, blue blazer, dark trousers.",
+        "tags": [
+          "character",
+          "person",
+          "rigged",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-8aa07f",
+      "title": "Bank building (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "how it works",
+        "building",
+        "money",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Bank building (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><polygon points=\"20.0,70.0 100.0,25.0 180.0,70.0\" fill=\"#d0d6e0\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"25\" y=\"70\" width=\"150\" height=\"14\" fill=\"#bfc6d1\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"40\" y=\"88\" width=\"16\" height=\"66\" fill=\"#eef1f5\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"72\" y=\"88\" width=\"16\" height=\"66\" fill=\"#eef1f5\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"112\" y=\"88\" width=\"16\" height=\"66\" fill=\"#eef1f5\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"144\" y=\"88\" width=\"16\" height=\"66\" fill=\"#eef1f5\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"20\" y=\"156\" width=\"160\" height=\"22\" fill=\"#bfc6d1\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"100\" y=\"62\" text-anchor=\"middle\" font-family=\"Arial\" font-weight=\"900\" font-size=\"22\" fill=\"#2b2b35\">₹</text></g></svg>",
+        "description": "A bank building with pillars and a rupee sign on the pediment. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "how it works",
+          "building",
+          "money",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-9f1b71",
+      "title": "Crowd of people (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "numbers",
+        "person",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Crowd of people (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><circle cx=\"40\" cy=\"70\" r=\"14\" fill=\"#6aa8ff\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M19.0 117.6 Q19.0 86.8 40 86.8 Q61.0 86.8 61.0 117.6Z\" fill=\"#6aa8ff\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"160\" cy=\"70\" r=\"14\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M139.0 117.6 Q139.0 86.8 160 86.8 Q181.0 86.8 181.0 117.6Z\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"70\" cy=\"60\" r=\"16\" fill=\"#2f9e5a\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M46.0 114.4 Q46.0 79.2 70 79.2 Q94.0 79.2 94.0 114.4Z\" fill=\"#2f9e5a\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"130\" cy=\"60\" r=\"16\" fill=\"#d8443c\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M106.0 114.4 Q106.0 79.2 130 79.2 Q154.0 79.2 154.0 114.4Z\" fill=\"#d8443c\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"55\" r=\"18\" fill=\"#7d4cc2\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M73.0 116.19999999999999 Q73.0 76.6 100 76.6 Q127.0 76.6 127.0 116.19999999999999Z\" fill=\"#7d4cc2\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></g></svg>",
+        "description": "A crowd: five people shown as coloured head-and-shoulder icons. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "numbers",
+          "person",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-de7300",
+      "title": "Calendar (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "money",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Calendar (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><rect x=\"30\" y=\"35\" width=\"140\" height=\"140\" rx=\"10\" fill=\"#fff\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"30\" y=\"35\" width=\"140\" height=\"35\" rx=\"10\" fill=\"#d8443c\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M65 22 V48 M135 22 V48\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"45\" y=\"82\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"73\" y=\"82\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"101\" y=\"82\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"129\" y=\"82\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"45\" y=\"104\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"73\" y=\"104\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"101\" y=\"104\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"129\" y=\"104\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"45\" y=\"126\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"73\" y=\"126\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"101\" y=\"126\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"129\" y=\"126\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#f2c14e\"/><rect x=\"45\" y=\"148\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"73\" y=\"148\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"101\" y=\"148\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"129\" y=\"148\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/></g></svg>",
+        "description": "A wall calendar with a red header and one day highlighted yellow. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "money",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-06cda5",
+      "title": "Piggy bank",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "money",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Piggy bank",
+        "svg": "<svg viewBox=\"25.5 18.8333 157.3333 164\" width=\"157.3333\" height=\"164\" xmlns=\"http://www.w3.org/2000/svg\"><ellipse cx=\"100\" cy=\"110\" rx=\"70\" ry=\"52\" fill=\"#f49ac1\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"160\" cy=\"100\" r=\"18\" fill=\"#f49ac1\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"164\" cy=\"102\" rx=\"9\" ry=\"7\" fill=\"#e0789f\"/><path d=\"M60 70 L70 45 L85 64\" fill=\"#f49ac1\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"135\" cy=\"88\" r=\"5\" fill=\"#2b2b35\"/><rect x=\"85\" y=\"58\" width=\"34\" height=\"8\" rx=\"4\" fill=\"#2b2b35\"/><path d=\"M60 155 V175 M90 160 V178 M115 160 V178 M140 155 V175\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"102\" cy=\"40\" r=\"16\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>",
+        "description": "A pink piggy bank with a gold coin dropping in, for saving.",
+        "tags": [
+          "thing",
+          "money",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-456a0a",
+      "title": "Crowd of people",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "numbers",
+        "person",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Crowd of people",
+        "svg": "<svg viewBox=\"13.8333 32.1667 172.3333 89.8333\" width=\"172.3333\" height=\"89.8333\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"40\" cy=\"70\" r=\"14\" fill=\"#6aa8ff\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M19.0 117.6 Q19.0 86.8 40 86.8 Q61.0 86.8 61.0 117.6Z\" fill=\"#6aa8ff\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"160\" cy=\"70\" r=\"14\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M139.0 117.6 Q139.0 86.8 160 86.8 Q181.0 86.8 181.0 117.6Z\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"70\" cy=\"60\" r=\"16\" fill=\"#2f9e5a\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M46.0 114.4 Q46.0 79.2 70 79.2 Q94.0 79.2 94.0 114.4Z\" fill=\"#2f9e5a\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"130\" cy=\"60\" r=\"16\" fill=\"#d8443c\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M106.0 114.4 Q106.0 79.2 130 79.2 Q154.0 79.2 154.0 114.4Z\" fill=\"#d8443c\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"55\" r=\"18\" fill=\"#7d4cc2\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M73.0 116.19999999999999 Q73.0 76.6 100 76.6 Q127.0 76.6 127.0 116.19999999999999Z\" fill=\"#7d4cc2\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>",
+        "description": "A crowd: five people shown as coloured head-and-shoulder icons.",
+        "tags": [
+          "thing",
+          "numbers",
+          "person",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-4f9a1d",
+      "title": "Rupee sign",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "money",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Rupee sign",
+        "svg": "<svg viewBox=\"13 13 174 174\" width=\"174\" height=\"174\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"85\" fill=\"#2f9e5a\"/><text x=\"100\" y=\"140\" text-anchor=\"middle\" font-family=\"Arial\" font-weight=\"900\" font-size=\"120\" fill=\"#fff\">₹</text></svg>",
+        "description": "A white rupee sign in a green circle.",
+        "tags": [
+          "thing",
+          "money",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-9758cd",
+      "title": "Growth chart",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "money",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Growth chart",
+        "svg": "<svg viewBox=\"20.5 15.5 169 164\" width=\"169\" height=\"164\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M25 20 V175 H185\" fill=\"none\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"40\" y=\"150\" width=\"20\" height=\"25\" fill=\"#6aa8ff\" opacity=\".6\"/><rect x=\"70\" y=\"135\" width=\"20\" height=\"40\" fill=\"#6aa8ff\" opacity=\".6\"/><rect x=\"100\" y=\"120\" width=\"20\" height=\"55\" fill=\"#6aa8ff\" opacity=\".6\"/><rect x=\"130\" y=\"95\" width=\"20\" height=\"80\" fill=\"#6aa8ff\" opacity=\".6\"/><rect x=\"160\" y=\"65\" width=\"20\" height=\"110\" fill=\"#6aa8ff\" opacity=\".6\"/><path d=\"M35 150 L70 130 L100 115 L130 85 L170 35\" fill=\"none\" stroke=\"#2f9e5a\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M170 35 L148 38 L165 55Z\" fill=\"#2f9e5a\"/></svg>",
+        "description": "A rising chart: bars growing taller with a green arrow climbing over them.",
+        "tags": [
+          "thing",
+          "money",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-a1392b",
+      "title": "Coins",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "numbers",
+        "money",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Coins",
+        "svg": "<svg viewBox=\"25.5 81.3333 149 107.3333\" width=\"149\" height=\"107.3333\" xmlns=\"http://www.w3.org/2000/svg\"><ellipse cx=\"70\" cy=\"170\" rx=\"40\" ry=\"14\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M30 170 V160 M110 170 V160\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"70\" cy=\"160\" rx=\"40\" ry=\"14\" fill=\"#f7d774\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"70\" cy=\"150\" rx=\"40\" ry=\"14\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M30 150 V140 M110 150 V140\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"70\" cy=\"140\" rx=\"40\" ry=\"14\" fill=\"#f7d774\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"70\" cy=\"130\" rx=\"40\" ry=\"14\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M30 130 V120 M110 130 V120\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"70\" cy=\"120\" rx=\"40\" ry=\"14\" fill=\"#f7d774\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"130\" cy=\"170\" rx=\"40\" ry=\"14\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M90 170 V160 M170 170 V160\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"130\" cy=\"160\" rx=\"40\" ry=\"14\" fill=\"#f7d774\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"130\" cy=\"150\" rx=\"40\" ry=\"14\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M90 150 V140 M170 150 V140\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"130\" cy=\"140\" rx=\"40\" ry=\"14\" fill=\"#f7d774\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"100\" cy=\"110\" rx=\"40\" ry=\"14\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M60 110 V100 M140 110 V100\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"100\" cy=\"100\" rx=\"40\" ry=\"14\" fill=\"#f7d774\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"100\" y=\"105\" text-anchor=\"middle\" font-family=\"Arial\" font-weight=\"900\" font-size=\"16\" fill=\"#b8862b\">₹</text></svg>",
+        "description": "Stacks of gold coins, the top one marked with a rupee sign.",
+        "tags": [
+          "thing",
+          "numbers",
+          "money",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-c77be5",
+      "title": "Bar chart",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "numbers",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Bar chart",
+        "svg": "<svg viewBox=\"25.5 15.5 159 159\" width=\"159\" height=\"159\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M30 20 V170 H180\" fill=\"none\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"45\" y=\"130\" width=\"24\" height=\"40\" fill=\"#6aa8ff\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"79\" y=\"100\" width=\"24\" height=\"70\" fill=\"#2f9e5a\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"113\" y=\"115\" width=\"24\" height=\"55\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"147\" y=\"50\" width=\"24\" height=\"120\" fill=\"#d8443c\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>",
+        "description": "A bar chart with four coloured bars of different heights on two axes.",
+        "tags": [
+          "thing",
+          "numbers",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-db5ae2",
+      "title": "Bank building",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "how it works",
+        "building",
+        "money",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Bank building",
+        "svg": "<svg viewBox=\"15.5 20.5 169 162.3333\" width=\"169\" height=\"162.3333\" xmlns=\"http://www.w3.org/2000/svg\"><polygon points=\"20.0,70.0 100.0,25.0 180.0,70.0\" fill=\"#d0d6e0\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"25\" y=\"70\" width=\"150\" height=\"14\" fill=\"#bfc6d1\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"40\" y=\"88\" width=\"16\" height=\"66\" fill=\"#eef1f5\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"72\" y=\"88\" width=\"16\" height=\"66\" fill=\"#eef1f5\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"112\" y=\"88\" width=\"16\" height=\"66\" fill=\"#eef1f5\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"144\" y=\"88\" width=\"16\" height=\"66\" fill=\"#eef1f5\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"20\" y=\"156\" width=\"160\" height=\"22\" fill=\"#bfc6d1\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"100\" y=\"62\" text-anchor=\"middle\" font-family=\"Arial\" font-weight=\"900\" font-size=\"22\" fill=\"#2b2b35\">₹</text></svg>",
+        "description": "A bank building with pillars and a rupee sign on the pediment.",
+        "tags": [
+          "thing",
+          "how it works",
+          "building",
+          "money",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-de5ea6",
+      "title": "Clock",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "numbers",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Clock",
+        "svg": "<svg viewBox=\"13 13 174 174\" width=\"174\" height=\"174\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"80\" fill=\"#ffffff\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"80\" fill=\"none\" stroke=\"#2a6fdb\" stroke-width=\"10\"/><path d=\"M162.0 100.0 L170.0 100.0\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M153.7 131.0 L160.6 135.0\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M131.0 153.7 L135.0 160.6\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M100.0 162.0 L100.0 170.0\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M69.0 153.7 L65.0 160.6\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M46.3 131.0 L39.4 135.0\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M38.0 100.0 L30.0 100.0\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M46.3 69.0 L39.4 65.0\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M69.0 46.3 L65.0 39.4\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M100.0 38.0 L100.0 30.0\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M131.0 46.3 L135.0 39.4\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M153.7 69.0 L160.6 65.0\" stroke=\"#2b2b35\" stroke-width=\"4\"/><path d=\"M100 100 L100 55 M100 100 L130 115\" stroke=\"#2b2b35\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"6\" fill=\"#d8443c\"/></svg>",
+        "description": "A round wall clock with a blue rim.",
+        "tags": [
+          "thing",
+          "numbers",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-fd98fc",
+      "title": "Calendar",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "money",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Calendar",
+        "svg": "<svg viewBox=\"25.5 17.1667 149 162.3333\" width=\"149\" height=\"162.3333\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"30\" y=\"35\" width=\"140\" height=\"140\" rx=\"10\" fill=\"#fff\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"30\" y=\"35\" width=\"140\" height=\"35\" rx=\"10\" fill=\"#d8443c\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M65 22 V48 M135 22 V48\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"45\" y=\"82\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"73\" y=\"82\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"101\" y=\"82\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"129\" y=\"82\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"45\" y=\"104\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"73\" y=\"104\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"101\" y=\"104\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"129\" y=\"104\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"45\" y=\"126\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"73\" y=\"126\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"101\" y=\"126\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"129\" y=\"126\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#f2c14e\"/><rect x=\"45\" y=\"148\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"73\" y=\"148\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"101\" y=\"148\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/><rect x=\"129\" y=\"148\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#dfe5ee\"/></svg>",
+        "description": "A wall calendar with a red header and one day highlighted yellow.",
+        "tags": [
+          "thing",
+          "money",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-1675f7",
+      "title": "Balance scale",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "life lessons",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Balance scale",
+        "svg": "<svg viewBox=\"5.5 17.1667 189 162.3333\" width=\"189\" height=\"162.3333\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M100 30 V170 M65 175 H135\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M35 55 H165\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"30\" r=\"8\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M35 55 L15 115 H55Z M165 55 L145 115 H185Z\" fill=\"none\" stroke=\"#2b2b35\" stroke-width=\"3\"/><path d=\"M10 115 Q35 140 60 115Z M140 115 Q165 140 190 115Z\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>",
+        "description": "A two-pan balance scale with gold pans, for justice, weighing or comparison.",
+        "tags": [
+          "thing",
+          "life lessons",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-ceec48",
+      "title": "Night bold backdrop",
+      "group": "background",
+      "tags": [
+        "background",
+        "place",
+        "claude generated",
+        "night bold",
+        "numbers"
+      ],
+      "data": {
+        "name": "Night bold backdrop",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\" width=\"540\" height=\"960\"><defs><linearGradient id=\"bg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#0b0b12\"/><stop offset=\"1\" stop-color=\"#16101f\"/></linearGradient></defs><rect width=\"540\" height=\"960\" fill=\"url(#bg)\"/><circle cx=\"20\" cy=\"420\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"20\" cy=\"450\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"20\" cy=\"480\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"20\" cy=\"510\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"20\" cy=\"540\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"20\" cy=\"570\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"20\" cy=\"600\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"20\" cy=\"630\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"20\" cy=\"660\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"20\" cy=\"690\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"50\" cy=\"420\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"50\" cy=\"450\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"50\" cy=\"480\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"50\" cy=\"510\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"50\" cy=\"540\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"50\" cy=\"570\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"50\" cy=\"600\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"50\" cy=\"630\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"50\" cy=\"660\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"50\" cy=\"690\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"80\" cy=\"420\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"80\" cy=\"450\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"80\" cy=\"480\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"80\" cy=\"510\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"80\" cy=\"540\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"80\" cy=\"570\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"80\" cy=\"600\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"80\" cy=\"630\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"80\" cy=\"660\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"80\" cy=\"690\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"110\" cy=\"420\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"110\" cy=\"450\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"110\" cy=\"480\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"110\" cy=\"510\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"110\" cy=\"540\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"110\" cy=\"570\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"110\" cy=\"600\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"110\" cy=\"630\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"110\" cy=\"660\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"110\" cy=\"690\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"140\" cy=\"420\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"140\" cy=\"450\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"140\" cy=\"480\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"140\" cy=\"510\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"140\" cy=\"540\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"140\" cy=\"570\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"140\" cy=\"600\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"140\" cy=\"630\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"140\" cy=\"660\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"140\" cy=\"690\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"170\" cy=\"420\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"170\" cy=\"450\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"170\" cy=\"480\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"170\" cy=\"510\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"170\" cy=\"540\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"170\" cy=\"570\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"170\" cy=\"600\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"170\" cy=\"630\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"170\" cy=\"660\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"170\" cy=\"690\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"200\" cy=\"420\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"200\" cy=\"450\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"200\" cy=\"480\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"200\" cy=\"510\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"200\" cy=\"540\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"200\" cy=\"570\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"200\" cy=\"600\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"200\" cy=\"630\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"200\" cy=\"660\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"200\" cy=\"690\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"230\" cy=\"420\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"230\" cy=\"450\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"230\" cy=\"480\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"230\" cy=\"510\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"230\" cy=\"540\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"230\" cy=\"570\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"230\" cy=\"600\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"230\" cy=\"630\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"230\" cy=\"660\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"230\" cy=\"690\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"260\" cy=\"420\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"260\" cy=\"450\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"260\" cy=\"480\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"260\" cy=\"510\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"260\" cy=\"540\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"260\" cy=\"570\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"260\" cy=\"600\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"260\" cy=\"630\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"260\" cy=\"660\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"260\" cy=\"690\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"290\" cy=\"420\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"290\" cy=\"450\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"290\" cy=\"480\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"290\" cy=\"510\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"290\" cy=\"540\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"290\" cy=\"570\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"290\" cy=\"600\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"290\" cy=\"630\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"290\" cy=\"660\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"290\" cy=\"690\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"320\" cy=\"420\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"320\" cy=\"450\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"320\" cy=\"480\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"320\" cy=\"510\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"320\" cy=\"540\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"320\" cy=\"570\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"320\" cy=\"600\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"320\" cy=\"630\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"320\" cy=\"660\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"320\" cy=\"690\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"350\" cy=\"420\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"350\" cy=\"450\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"350\" cy=\"480\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"350\" cy=\"510\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"350\" cy=\"540\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"350\" cy=\"570\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"350\" cy=\"600\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"350\" cy=\"630\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"350\" cy=\"660\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"350\" cy=\"690\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"380\" cy=\"420\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"380\" cy=\"450\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"380\" cy=\"480\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"380\" cy=\"510\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"380\" cy=\"540\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"380\" cy=\"570\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"380\" cy=\"600\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"380\" cy=\"630\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"380\" cy=\"660\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"380\" cy=\"690\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"410\" cy=\"420\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"410\" cy=\"450\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"410\" cy=\"480\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"410\" cy=\"510\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"410\" cy=\"540\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"410\" cy=\"570\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"410\" cy=\"600\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"410\" cy=\"630\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"410\" cy=\"660\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"410\" cy=\"690\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"440\" cy=\"420\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"440\" cy=\"450\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"440\" cy=\"480\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"440\" cy=\"510\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"440\" cy=\"540\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"440\" cy=\"570\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"440\" cy=\"600\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"440\" cy=\"630\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"440\" cy=\"660\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"440\" cy=\"690\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"470\" cy=\"420\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"470\" cy=\"450\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"470\" cy=\"480\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"470\" cy=\"510\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"470\" cy=\"540\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"470\" cy=\"570\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"470\" cy=\"600\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"470\" cy=\"630\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"470\" cy=\"660\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"470\" cy=\"690\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"500\" cy=\"420\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"500\" cy=\"450\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"500\" cy=\"480\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"500\" cy=\"510\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"500\" cy=\"540\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"500\" cy=\"570\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"500\" cy=\"600\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"500\" cy=\"630\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"500\" cy=\"660\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"500\" cy=\"690\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"530\" cy=\"420\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"530\" cy=\"450\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"530\" cy=\"480\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"530\" cy=\"510\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"530\" cy=\"540\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"530\" cy=\"570\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"530\" cy=\"600\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"530\" cy=\"630\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"530\" cy=\"660\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><circle cx=\"530\" cy=\"690\" r=\"2\" fill=\"#ffffff\" opacity=\".12\"/><path d=\"M-60 260 L600 60 L600 120 L-60 320Z\" fill=\"#ff2e88\" opacity=\".85\"/><path d=\"M-60 330 L600 130 L600 146 L-60 346Z\" fill=\"#00e5ff\" opacity=\".8\"/><path d=\"M-60 880 L600 700 L600 760 L-60 940Z\" fill=\"#00e5ff\" opacity=\".18\"/></svg>",
+        "description": "Backdrop: near-black with bold pink and cyan diagonal stripes.",
+        "tags": [
+          "background",
+          "place",
+          "claude generated",
+          "night bold",
+          "numbers"
+        ]
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-850002",
+      "title": "Night bold · Title",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Night bold · Title",
+        "note": "Huge white numbers, neon pink and cyan. Big title in the middle; the narration below.",
+        "slots": {
+          "layout": "text-only",
+          "background": "slow-zoom-in",
+          "character": "still-character",
+          "big_text": "gold-fade",
+          "captions": "word-highlight",
+          "camera": "camera-still",
+          "transition": "flash",
+          "sound": "tense",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "middle"
+          },
+          "background": {
+            "from": 100,
+            "to": 108,
+            "duration": 6
+          },
+          "big_text": {
+            "font": "impact",
+            "colour": "#ffffff",
+            "size": 8
+          },
+          "captions": {
+            "font": "arial-black",
+            "colour": "#ffffff",
+            "highlight": "#00e5ff",
+            "size": 4.2,
+            "position": "bottom"
+          },
+          "things": {
+            "size": 40,
+            "support": 22,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-b438d9",
+      "title": "Night bold · Presenter",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Night bold · Presenter",
+        "note": "Huge white numbers, neon pink and cyan. The host on the left talks (mouth moves with the narration), the point on the right, props at the bottom.",
+        "slots": {
+          "layout": "one-centre",
+          "background": "slow-zoom-in",
+          "character": "talking",
+          "big_text": "gold-fade",
+          "captions": "word-highlight",
+          "camera": "camera-still",
+          "transition": "flash",
+          "sound": "tense",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "size": 56,
+            "text_at": "top"
+          },
+          "background": {
+            "from": 100,
+            "to": 106,
+            "duration": 8
+          },
+          "big_text": {
+            "font": "impact",
+            "colour": "#ffffff",
+            "size": 5.5
+          },
+          "captions": {
+            "font": "arial-black",
+            "colour": "#ffffff",
+            "highlight": "#00e5ff",
+            "size": 4.2,
+            "position": "bottom"
+          },
+          "things": {
+            "size": 34,
+            "support": 20,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-e8aa12",
+      "title": "Night bold · Punch",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Night bold · Punch",
+        "note": "Huge white numbers, neon pink and cyan. One huge number or word punches in.",
+        "slots": {
+          "layout": "text-only",
+          "background": "still",
+          "character": "still-character",
+          "big_text": "punch-centre",
+          "captions": "word-highlight",
+          "camera": "shake",
+          "transition": "flash",
+          "sound": "tense",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "middle"
+          },
+          "big_text": {
+            "font": "impact",
+            "colour": "#ffffff",
+            "outline": "#00e5ff",
+            "size": 8
+          },
+          "captions": {
+            "font": "arial-black",
+            "colour": "#ffffff",
+            "highlight": "#00e5ff",
+            "size": 4.2,
+            "position": "bottom"
+          },
+          "things": {
+            "size": 40,
+            "support": 22,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-fe9126",
+      "title": "Night bold · Picture",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Night bold · Picture",
+        "note": "Huge white numbers, neon pink and cyan. The scene's picture fills the frame and slowly zooms; a #ff2e88 bar names it.",
+        "slots": {
+          "layout": "full-picture",
+          "background": "slow-zoom-in",
+          "character": "still-character",
+          "big_text": "lower-third",
+          "captions": "word-highlight",
+          "camera": "push-in",
+          "transition": "flash",
+          "sound": "tense",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "bottom"
+          },
+          "background": {
+            "from": 100,
+            "to": 114,
+            "duration": 7
+          },
+          "big_text": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "bar": "#ff2e88",
+            "size": 4.5
+          },
+          "captions": {
+            "font": "arial-black",
+            "colour": "#ffffff",
+            "highlight": "#00e5ff",
+            "size": 4.2,
+            "position": "bottom"
+          },
+          "camera": {
+            "amount": 8,
+            "duration": 6
+          },
+          "things": {
+            "size": 44,
+            "support": 24,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "breathe",
+            "amount": 4
+          }
+        }
+      }
+    }
+  ]
+}

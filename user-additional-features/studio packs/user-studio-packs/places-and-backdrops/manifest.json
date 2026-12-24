@@ -1,0 +1,642 @@
+{
+  "name": "Villages, cities and classrooms",
+  "theme": "People and places › Places",
+  "description": "Where everyday stories happen: a village at dusk, a city street, a classroom and a studio backdrop, houses and buildings with lights at night, and the drawing desk's backgrounds.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "places",
+    "backgrounds",
+    "starter"
+  ],
+  "made": "2026-12-24T15:48:12+05:30",
+  "items": [
+    {
+      "kind": "images",
+      "ref": "img-08a44b",
+      "title": "Clean studio backdrop",
+      "group": "background",
+      "tags": [
+        "background",
+        "place",
+        "claude generated",
+        "clean studio",
+        "indoor"
+      ],
+      "data": {
+        "name": "Clean studio backdrop",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\" width=\"540\" height=\"960\"><defs><linearGradient id=\"bg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f7f9fc\"/><stop offset=\"1\" stop-color=\"#e6ebf2\"/></linearGradient><linearGradient id=\"floor\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#dfe5ee\"/><stop offset=\"1\" stop-color=\"#cfd7e3\"/></linearGradient></defs><rect width=\"540\" height=\"960\" fill=\"url(#bg)\"/><ellipse cx=\"270\" cy=\"860\" rx=\"300\" ry=\"70\" fill=\"#000\" opacity=\".06\"/><rect x=\"0\" y=\"780\" width=\"540\" height=\"180\" fill=\"url(#floor)\"/><circle cx=\"470\" cy=\"110\" r=\"120\" fill=\"#6aa8ff\" opacity=\".08\"/><circle cx=\"60\" cy=\"300\" r=\"90\" fill=\"#f2c14e\" opacity=\".08\"/></svg>",
+        "description": "Backdrop: a plain bright studio wall and floor with soft light spots.",
+        "tags": [
+          "background",
+          "place",
+          "claude generated",
+          "clean studio",
+          "indoor"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-97b230",
+      "title": "City street",
+      "group": "place",
+      "tags": [
+        "place",
+        "background",
+        "city",
+        "outdoor",
+        "day",
+        "building",
+        "claude generated"
+      ],
+      "data": {
+        "name": "City street",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\" width=\"540\" height=\"960\"><title>City street</title><g transform=\"\"><defs xmlns=\"http://www.w3.org/2000/svg\"><linearGradient id=\"gsik6cf\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#070b1f\"/><stop offset=\"1\" stop-color=\"#2b3a75\"/></linearGradient></defs><rect xmlns=\"http://www.w3.org/2000/svg\" width=\"540\" height=\"960\" fill=\"url(#gsik6cf)\"/><g xmlns=\"http://www.w3.org/2000/svg\" fill=\"#fff\"><circle cx=\"0\" cy=\"0\" r=\"2\" opacity=\"0.4\"/><circle cx=\"97\" cy=\"53\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"194\" cy=\"106\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"291\" cy=\"159\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"388\" cy=\"212\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"485\" cy=\"265\" r=\"2\" opacity=\"0.9\"/><circle cx=\"42\" cy=\"318\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"139\" cy=\"371\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"236\" cy=\"424\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"333\" cy=\"477\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"430\" cy=\"530\" r=\"2\" opacity=\"0.8\"/><circle cx=\"527\" cy=\"23\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"84\" cy=\"76\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"181\" cy=\"129\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"278\" cy=\"182\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"375\" cy=\"235\" r=\"2\" opacity=\"0.7\"/><circle cx=\"472\" cy=\"288\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"29\" cy=\"341\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"126\" cy=\"394\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"223\" cy=\"447\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"320\" cy=\"500\" r=\"2\" opacity=\"0.6000000000000001\"/><circle cx=\"417\" cy=\"553\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"514\" cy=\"46\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"71\" cy=\"99\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"168\" cy=\"152\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"265\" cy=\"205\" r=\"2\" opacity=\"0.5\"/><circle cx=\"362\" cy=\"258\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"459\" cy=\"311\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"16\" cy=\"364\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"113\" cy=\"417\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"210\" cy=\"470\" r=\"2\" opacity=\"0.4\"/><circle cx=\"307\" cy=\"523\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"404\" cy=\"16\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"501\" cy=\"69\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"58\" cy=\"122\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"155\" cy=\"175\" r=\"2\" opacity=\"0.9\"/><circle cx=\"252\" cy=\"228\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"349\" cy=\"281\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"446\" cy=\"334\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"3\" cy=\"387\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"100\" cy=\"440\" r=\"2\" opacity=\"0.8\"/><circle cx=\"197\" cy=\"493\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"294\" cy=\"546\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"391\" cy=\"39\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"488\" cy=\"92\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"45\" cy=\"145\" r=\"2\" opacity=\"0.7\"/><circle cx=\"142\" cy=\"198\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"239\" cy=\"251\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"336\" cy=\"304\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"433\" cy=\"357\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"530\" cy=\"410\" r=\"2\" opacity=\"0.6000000000000001\"/><circle cx=\"87\" cy=\"463\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"184\" cy=\"516\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"281\" cy=\"9\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"378\" cy=\"62\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"475\" cy=\"115\" r=\"2\" opacity=\"0.5\"/><circle cx=\"32\" cy=\"168\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"129\" cy=\"221\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"226\" cy=\"274\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"323\" cy=\"327\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"420\" cy=\"380\" r=\"2\" opacity=\"0.4\"/><circle cx=\"517\" cy=\"433\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"74\" cy=\"486\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"171\" cy=\"539\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"268\" cy=\"32\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"365\" cy=\"85\" r=\"2\" opacity=\"0.9\"/><circle cx=\"462\" cy=\"138\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"19\" cy=\"191\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"116\" cy=\"244\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"213\" cy=\"297\" r=\"1.2\" opacity=\"0.7\"/></g></g><g transform=\"\"><defs xmlns=\"http://www.w3.org/2000/svg\"><linearGradient id=\"gabazdj\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#070b1f\"/><stop offset=\"1\" stop-color=\"#2b3a75\"/></linearGradient></defs><rect xmlns=\"http://www.w3.org/2000/svg\" width=\"540\" height=\"960\" fill=\"url(#gabazdj)\"/><g xmlns=\"http://www.w3.org/2000/svg\" fill=\"#fff\"><circle cx=\"0\" cy=\"0\" r=\"2\" opacity=\"0.4\"/><circle cx=\"97\" cy=\"53\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"194\" cy=\"106\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"291\" cy=\"159\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"388\" cy=\"212\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"485\" cy=\"265\" r=\"2\" opacity=\"0.9\"/><circle cx=\"42\" cy=\"318\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"139\" cy=\"371\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"236\" cy=\"424\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"333\" cy=\"477\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"430\" cy=\"530\" r=\"2\" opacity=\"0.8\"/><circle cx=\"527\" cy=\"23\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"84\" cy=\"76\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"181\" cy=\"129\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"278\" cy=\"182\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"375\" cy=\"235\" r=\"2\" opacity=\"0.7\"/><circle cx=\"472\" cy=\"288\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"29\" cy=\"341\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"126\" cy=\"394\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"223\" cy=\"447\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"320\" cy=\"500\" r=\"2\" opacity=\"0.6000000000000001\"/><circle cx=\"417\" cy=\"553\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"514\" cy=\"46\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"71\" cy=\"99\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"168\" cy=\"152\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"265\" cy=\"205\" r=\"2\" opacity=\"0.5\"/><circle cx=\"362\" cy=\"258\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"459\" cy=\"311\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"16\" cy=\"364\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"113\" cy=\"417\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"210\" cy=\"470\" r=\"2\" opacity=\"0.4\"/><circle cx=\"307\" cy=\"523\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"404\" cy=\"16\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"501\" cy=\"69\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"58\" cy=\"122\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"155\" cy=\"175\" r=\"2\" opacity=\"0.9\"/><circle cx=\"252\" cy=\"228\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"349\" cy=\"281\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"446\" cy=\"334\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"3\" cy=\"387\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"100\" cy=\"440\" r=\"2\" opacity=\"0.8\"/><circle cx=\"197\" cy=\"493\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"294\" cy=\"546\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"391\" cy=\"39\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"488\" cy=\"92\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"45\" cy=\"145\" r=\"2\" opacity=\"0.7\"/><circle cx=\"142\" cy=\"198\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"239\" cy=\"251\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"336\" cy=\"304\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"433\" cy=\"357\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"530\" cy=\"410\" r=\"2\" opacity=\"0.6000000000000001\"/><circle cx=\"87\" cy=\"463\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"184\" cy=\"516\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"281\" cy=\"9\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"378\" cy=\"62\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"475\" cy=\"115\" r=\"2\" opacity=\"0.5\"/><circle cx=\"32\" cy=\"168\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"129\" cy=\"221\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"226\" cy=\"274\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"323\" cy=\"327\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"420\" cy=\"380\" r=\"2\" opacity=\"0.4\"/><circle cx=\"517\" cy=\"433\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"74\" cy=\"486\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"171\" cy=\"539\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"268\" cy=\"32\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"365\" cy=\"85\" r=\"2\" opacity=\"0.9\"/><circle cx=\"462\" cy=\"138\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"19\" cy=\"191\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"116\" cy=\"244\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"213\" cy=\"297\" r=\"1.2\" opacity=\"0.7\"/></g></g><g transform=\"\"><defs xmlns=\"http://www.w3.org/2000/svg\"><linearGradient id=\"geuf63d\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#070b1f\"/><stop offset=\"1\" stop-color=\"#2b3a75\"/></linearGradient></defs><rect xmlns=\"http://www.w3.org/2000/svg\" width=\"540\" height=\"960\" fill=\"url(#geuf63d)\"/><g xmlns=\"http://www.w3.org/2000/svg\" fill=\"#fff\"><circle cx=\"0\" cy=\"0\" r=\"2\" opacity=\"0.4\"/><circle cx=\"97\" cy=\"53\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"194\" cy=\"106\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"291\" cy=\"159\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"388\" cy=\"212\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"485\" cy=\"265\" r=\"2\" opacity=\"0.9\"/><circle cx=\"42\" cy=\"318\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"139\" cy=\"371\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"236\" cy=\"424\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"333\" cy=\"477\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"430\" cy=\"530\" r=\"2\" opacity=\"0.8\"/><circle cx=\"527\" cy=\"23\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"84\" cy=\"76\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"181\" cy=\"129\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"278\" cy=\"182\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"375\" cy=\"235\" r=\"2\" opacity=\"0.7\"/><circle cx=\"472\" cy=\"288\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"29\" cy=\"341\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"126\" cy=\"394\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"223\" cy=\"447\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"320\" cy=\"500\" r=\"2\" opacity=\"0.6000000000000001\"/><circle cx=\"417\" cy=\"553\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"514\" cy=\"46\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"71\" cy=\"99\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"168\" cy=\"152\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"265\" cy=\"205\" r=\"2\" opacity=\"0.5\"/><circle cx=\"362\" cy=\"258\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"459\" cy=\"311\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"16\" cy=\"364\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"113\" cy=\"417\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"210\" cy=\"470\" r=\"2\" opacity=\"0.4\"/><circle cx=\"307\" cy=\"523\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"404\" cy=\"16\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"501\" cy=\"69\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"58\" cy=\"122\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"155\" cy=\"175\" r=\"2\" opacity=\"0.9\"/><circle cx=\"252\" cy=\"228\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"349\" cy=\"281\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"446\" cy=\"334\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"3\" cy=\"387\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"100\" cy=\"440\" r=\"2\" opacity=\"0.8\"/><circle cx=\"197\" cy=\"493\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"294\" cy=\"546\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"391\" cy=\"39\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"488\" cy=\"92\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"45\" cy=\"145\" r=\"2\" opacity=\"0.7\"/><circle cx=\"142\" cy=\"198\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"239\" cy=\"251\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"336\" cy=\"304\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"433\" cy=\"357\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"530\" cy=\"410\" r=\"2\" opacity=\"0.6000000000000001\"/><circle cx=\"87\" cy=\"463\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"184\" cy=\"516\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"281\" cy=\"9\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"378\" cy=\"62\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"475\" cy=\"115\" r=\"2\" opacity=\"0.5\"/><circle cx=\"32\" cy=\"168\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"129\" cy=\"221\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"226\" cy=\"274\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"323\" cy=\"327\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"420\" cy=\"380\" r=\"2\" opacity=\"0.4\"/><circle cx=\"517\" cy=\"433\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"74\" cy=\"486\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"171\" cy=\"539\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"268\" cy=\"32\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"365\" cy=\"85\" r=\"2\" opacity=\"0.9\"/><circle cx=\"462\" cy=\"138\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"19\" cy=\"191\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"116\" cy=\"244\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"213\" cy=\"297\" r=\"1.2\" opacity=\"0.7\"/></g></g><g transform=\"\"><defs xmlns=\"http://www.w3.org/2000/svg\"><linearGradient id=\"gznlotq\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#070b1f\"/><stop offset=\"1\" stop-color=\"#2b3a75\"/></linearGradient></defs><rect xmlns=\"http://www.w3.org/2000/svg\" width=\"540\" height=\"960\" fill=\"url(#gznlotq)\"/><g xmlns=\"http://www.w3.org/2000/svg\" fill=\"#fff\"><circle cx=\"0\" cy=\"0\" r=\"2\" opacity=\"0.4\"/><circle cx=\"97\" cy=\"53\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"194\" cy=\"106\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"291\" cy=\"159\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"388\" cy=\"212\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"485\" cy=\"265\" r=\"2\" opacity=\"0.9\"/><circle cx=\"42\" cy=\"318\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"139\" cy=\"371\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"236\" cy=\"424\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"333\" cy=\"477\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"430\" cy=\"530\" r=\"2\" opacity=\"0.8\"/><circle cx=\"527\" cy=\"23\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"84\" cy=\"76\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"181\" cy=\"129\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"278\" cy=\"182\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"375\" cy=\"235\" r=\"2\" opacity=\"0.7\"/><circle cx=\"472\" cy=\"288\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"29\" cy=\"341\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"126\" cy=\"394\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"223\" cy=\"447\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"320\" cy=\"500\" r=\"2\" opacity=\"0.6000000000000001\"/><circle cx=\"417\" cy=\"553\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"514\" cy=\"46\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"71\" cy=\"99\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"168\" cy=\"152\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"265\" cy=\"205\" r=\"2\" opacity=\"0.5\"/><circle cx=\"362\" cy=\"258\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"459\" cy=\"311\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"16\" cy=\"364\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"113\" cy=\"417\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"210\" cy=\"470\" r=\"2\" opacity=\"0.4\"/><circle cx=\"307\" cy=\"523\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"404\" cy=\"16\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"501\" cy=\"69\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"58\" cy=\"122\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"155\" cy=\"175\" r=\"2\" opacity=\"0.9\"/><circle cx=\"252\" cy=\"228\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"349\" cy=\"281\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"446\" cy=\"334\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"3\" cy=\"387\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"100\" cy=\"440\" r=\"2\" opacity=\"0.8\"/><circle cx=\"197\" cy=\"493\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"294\" cy=\"546\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"391\" cy=\"39\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"488\" cy=\"92\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"45\" cy=\"145\" r=\"2\" opacity=\"0.7\"/><circle cx=\"142\" cy=\"198\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"239\" cy=\"251\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"336\" cy=\"304\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"433\" cy=\"357\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"530\" cy=\"410\" r=\"2\" opacity=\"0.6000000000000001\"/><circle cx=\"87\" cy=\"463\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"184\" cy=\"516\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"281\" cy=\"9\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"378\" cy=\"62\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"475\" cy=\"115\" r=\"2\" opacity=\"0.5\"/><circle cx=\"32\" cy=\"168\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"129\" cy=\"221\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"226\" cy=\"274\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"323\" cy=\"327\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"420\" cy=\"380\" r=\"2\" opacity=\"0.4\"/><circle cx=\"517\" cy=\"433\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"74\" cy=\"486\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"171\" cy=\"539\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"268\" cy=\"32\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"365\" cy=\"85\" r=\"2\" opacity=\"0.9\"/><circle cx=\"462\" cy=\"138\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"19\" cy=\"191\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"116\" cy=\"244\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"213\" cy=\"297\" r=\"1.2\" opacity=\"0.7\"/></g></g><g transform=\"\"><defs xmlns=\"http://www.w3.org/2000/svg\"><linearGradient id=\"g1o6tmb\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#070b1f\"/><stop offset=\"1\" stop-color=\"#2b3a75\"/></linearGradient></defs><rect xmlns=\"http://www.w3.org/2000/svg\" width=\"540\" height=\"960\" fill=\"url(#g1o6tmb)\"/><g xmlns=\"http://www.w3.org/2000/svg\" fill=\"#fff\"><circle cx=\"0\" cy=\"0\" r=\"2\" opacity=\"0.4\"/><circle cx=\"97\" cy=\"53\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"194\" cy=\"106\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"291\" cy=\"159\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"388\" cy=\"212\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"485\" cy=\"265\" r=\"2\" opacity=\"0.9\"/><circle cx=\"42\" cy=\"318\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"139\" cy=\"371\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"236\" cy=\"424\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"333\" cy=\"477\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"430\" cy=\"530\" r=\"2\" opacity=\"0.8\"/><circle cx=\"527\" cy=\"23\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"84\" cy=\"76\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"181\" cy=\"129\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"278\" cy=\"182\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"375\" cy=\"235\" r=\"2\" opacity=\"0.7\"/><circle cx=\"472\" cy=\"288\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"29\" cy=\"341\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"126\" cy=\"394\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"223\" cy=\"447\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"320\" cy=\"500\" r=\"2\" opacity=\"0.6000000000000001\"/><circle cx=\"417\" cy=\"553\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"514\" cy=\"46\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"71\" cy=\"99\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"168\" cy=\"152\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"265\" cy=\"205\" r=\"2\" opacity=\"0.5\"/><circle cx=\"362\" cy=\"258\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"459\" cy=\"311\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"16\" cy=\"364\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"113\" cy=\"417\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"210\" cy=\"470\" r=\"2\" opacity=\"0.4\"/><circle cx=\"307\" cy=\"523\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"404\" cy=\"16\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"501\" cy=\"69\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"58\" cy=\"122\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"155\" cy=\"175\" r=\"2\" opacity=\"0.9\"/><circle cx=\"252\" cy=\"228\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"349\" cy=\"281\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"446\" cy=\"334\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"3\" cy=\"387\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"100\" cy=\"440\" r=\"2\" opacity=\"0.8\"/><circle cx=\"197\" cy=\"493\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"294\" cy=\"546\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"391\" cy=\"39\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"488\" cy=\"92\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"45\" cy=\"145\" r=\"2\" opacity=\"0.7\"/><circle cx=\"142\" cy=\"198\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"239\" cy=\"251\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"336\" cy=\"304\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"433\" cy=\"357\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"530\" cy=\"410\" r=\"2\" opacity=\"0.6000000000000001\"/><circle cx=\"87\" cy=\"463\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"184\" cy=\"516\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"281\" cy=\"9\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"378\" cy=\"62\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"475\" cy=\"115\" r=\"2\" opacity=\"0.5\"/><circle cx=\"32\" cy=\"168\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"129\" cy=\"221\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"226\" cy=\"274\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"323\" cy=\"327\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"420\" cy=\"380\" r=\"2\" opacity=\"0.4\"/><circle cx=\"517\" cy=\"433\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"74\" cy=\"486\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"171\" cy=\"539\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"268\" cy=\"32\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"365\" cy=\"85\" r=\"2\" opacity=\"0.9\"/><circle cx=\"462\" cy=\"138\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"19\" cy=\"191\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"116\" cy=\"244\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"213\" cy=\"297\" r=\"1.2\" opacity=\"0.7\"/></g></g><g transform=\"translate(-10.2 2.6)\"><defs xmlns=\"http://www.w3.org/2000/svg\"><linearGradient id=\"g9fyfel\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#070b1f\"/><stop offset=\"1\" stop-color=\"#2b3a75\"/></linearGradient></defs><rect xmlns=\"http://www.w3.org/2000/svg\" width=\"540\" height=\"960\" fill=\"url(#g9fyfel)\"/><g xmlns=\"http://www.w3.org/2000/svg\" fill=\"#fff\"><circle cx=\"0\" cy=\"0\" r=\"2\" opacity=\"0.4\"/><circle cx=\"97\" cy=\"53\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"194\" cy=\"106\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"291\" cy=\"159\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"388\" cy=\"212\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"485\" cy=\"265\" r=\"2\" opacity=\"0.9\"/><circle cx=\"42\" cy=\"318\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"139\" cy=\"371\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"236\" cy=\"424\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"333\" cy=\"477\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"430\" cy=\"530\" r=\"2\" opacity=\"0.8\"/><circle cx=\"527\" cy=\"23\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"84\" cy=\"76\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"181\" cy=\"129\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"278\" cy=\"182\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"375\" cy=\"235\" r=\"2\" opacity=\"0.7\"/><circle cx=\"472\" cy=\"288\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"29\" cy=\"341\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"126\" cy=\"394\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"223\" cy=\"447\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"320\" cy=\"500\" r=\"2\" opacity=\"0.6000000000000001\"/><circle cx=\"417\" cy=\"553\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"514\" cy=\"46\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"71\" cy=\"99\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"168\" cy=\"152\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"265\" cy=\"205\" r=\"2\" opacity=\"0.5\"/><circle cx=\"362\" cy=\"258\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"459\" cy=\"311\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"16\" cy=\"364\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"113\" cy=\"417\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"210\" cy=\"470\" r=\"2\" opacity=\"0.4\"/><circle cx=\"307\" cy=\"523\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"404\" cy=\"16\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"501\" cy=\"69\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"58\" cy=\"122\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"155\" cy=\"175\" r=\"2\" opacity=\"0.9\"/><circle cx=\"252\" cy=\"228\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"349\" cy=\"281\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"446\" cy=\"334\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"3\" cy=\"387\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"100\" cy=\"440\" r=\"2\" opacity=\"0.8\"/><circle cx=\"197\" cy=\"493\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"294\" cy=\"546\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"391\" cy=\"39\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"488\" cy=\"92\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"45\" cy=\"145\" r=\"2\" opacity=\"0.7\"/><circle cx=\"142\" cy=\"198\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"239\" cy=\"251\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"336\" cy=\"304\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"433\" cy=\"357\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"530\" cy=\"410\" r=\"2\" opacity=\"0.6000000000000001\"/><circle cx=\"87\" cy=\"463\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"184\" cy=\"516\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"281\" cy=\"9\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"378\" cy=\"62\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"475\" cy=\"115\" r=\"2\" opacity=\"0.5\"/><circle cx=\"32\" cy=\"168\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"129\" cy=\"221\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"226\" cy=\"274\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"323\" cy=\"327\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"420\" cy=\"380\" r=\"2\" opacity=\"0.4\"/><circle cx=\"517\" cy=\"433\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"74\" cy=\"486\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"171\" cy=\"539\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"268\" cy=\"32\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"365\" cy=\"85\" r=\"2\" opacity=\"0.9\"/><circle cx=\"462\" cy=\"138\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"19\" cy=\"191\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"116\" cy=\"244\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"213\" cy=\"297\" r=\"1.2\" opacity=\"0.7\"/></g></g><g transform=\"translate(-6.6 -40.7) translate(501.5 175.9) scale(0.8928571428571428) translate(-501.5 -175.9) translate(231.5 -304.1)\"><g transform=\"translate(54.0 347.0) scale(3.1335) translate(-11.0667 -15.5667)\"><circle cx=\"38\" cy=\"74\" r=\"24\" fill=\"#fbf7f2\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><circle cx=\"70\" cy=\"50\" r=\"32\" fill=\"#fbf7f2\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><circle cx=\"104\" cy=\"58\" r=\"28\" fill=\"#fbf7f2\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><circle cx=\"128\" cy=\"76\" r=\"18\" fill=\"#fbf7f2\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><rect x=\"38\" y=\"56\" width=\"90\" height=\"38\" rx=\"6\" fill=\"#fbf7f2\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><circle cx=\"38\" cy=\"74\" r=\"21.6\" fill=\"#fbf7f2\"/><circle cx=\"70\" cy=\"50\" r=\"29.6\" fill=\"#fbf7f2\"/><circle cx=\"104\" cy=\"58\" r=\"25.6\" fill=\"#fbf7f2\"/><circle cx=\"128\" cy=\"76\" r=\"15.6\" fill=\"#fbf7f2\"/><rect x=\"39\" y=\"56\" width=\"88\" height=\"35.6\" fill=\"#fbf7f2\"/><path d=\"M42 86 Q83.0 92 124 86\" stroke=\"#e2dbe8\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/></g></g><g transform=\"translate(74.7 -109.9) translate(197.3 598.2) scale(1.12) translate(-197.3 -598.2) translate(197.3 598.2) scale(1.12) translate(-197.3 -598.2) translate(197.3 598.2) scale(1.12) translate(-197.3 -598.2) translate(-72.7 105.6)\" data-el=\"e1\" data-src=\"img-c9d1f8\" data-name=\"City buildings at night (lights)\"><g id=\"ps-e1\"><g transform=\"translate(54.0 210.0) scale(1.8000) translate(0 0)\"><rect x=\"8\" y=\"110\" width=\"70\" height=\"190\" fill=\"#3d4258\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><rect x=\"12\" y=\"102\" width=\"62\" height=\"8\" fill=\"#3d4258\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><rect x=\"16.5\" y=\"122\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"37.0\" y=\"122\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"57.5\" y=\"122\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"16.5\" y=\"146\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"37.0\" y=\"146\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"57.5\" y=\"146\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"16.5\" y=\"170\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"37.0\" y=\"170\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"57.5\" y=\"170\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"16.5\" y=\"194\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"37.0\" y=\"194\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"57.5\" y=\"194\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"16.5\" y=\"218\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"37.0\" y=\"218\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"57.5\" y=\"218\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"16.5\" y=\"242\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"37.0\" y=\"242\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"57.5\" y=\"242\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"16.5\" y=\"266\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"37.0\" y=\"266\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"57.5\" y=\"266\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"82\" y=\"40\" width=\"86\" height=\"260\" fill=\"#4a5068\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><rect x=\"86\" y=\"32\" width=\"78\" height=\"8\" fill=\"#4a5068\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><rect x=\"94.5\" y=\"52\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"119.0\" y=\"52\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"143.5\" y=\"52\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"94.5\" y=\"76\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"119.0\" y=\"76\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"143.5\" y=\"76\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"94.5\" y=\"100\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"119.0\" y=\"100\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"143.5\" y=\"100\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"94.5\" y=\"124\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"119.0\" y=\"124\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"143.5\" y=\"124\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"94.5\" y=\"148\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"119.0\" y=\"148\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"143.5\" y=\"148\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"94.5\" y=\"172\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"119.0\" y=\"172\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"143.5\" y=\"172\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"94.5\" y=\"196\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"119.0\" y=\"196\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"143.5\" y=\"196\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"94.5\" y=\"220\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"119.0\" y=\"220\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"143.5\" y=\"220\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"94.5\" y=\"244\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"119.0\" y=\"244\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"143.5\" y=\"244\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"94.5\" y=\"268\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"119.0\" y=\"268\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"143.5\" y=\"268\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"172\" y=\"90\" width=\"60\" height=\"210\" fill=\"#363b50\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><rect x=\"176\" y=\"82\" width=\"52\" height=\"8\" fill=\"#363b50\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><rect x=\"184.0\" y=\"102\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"208.0\" y=\"102\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"184.0\" y=\"126\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"208.0\" y=\"126\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"184.0\" y=\"150\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"208.0\" y=\"150\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"184.0\" y=\"174\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"208.0\" y=\"174\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"184.0\" y=\"198\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"208.0\" y=\"198\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"184.0\" y=\"222\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"208.0\" y=\"222\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"184.0\" y=\"246\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"208.0\" y=\"246\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><path d=\"M124 40 L124 14 M118 20 L130 20\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><g id=\"ps-e1-win-a\"><rect x=\"13.5\" y=\"119\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"17.5\" y=\"123\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"54.5\" y=\"167\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"58.5\" y=\"171\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"13.5\" y=\"239\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"17.5\" y=\"243\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"91.5\" y=\"49\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"95.5\" y=\"53\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"116.0\" y=\"73\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"120.0\" y=\"77\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"91.5\" y=\"145\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"95.5\" y=\"149\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"116.0\" y=\"193\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"120.0\" y=\"197\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"116.0\" y=\"241\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"120.0\" y=\"245\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"140.5\" y=\"265\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"144.5\" y=\"269\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"205.0\" y=\"171\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"209.0\" y=\"175\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/></g><g id=\"ps-e1-win-b\"><rect x=\"13.5\" y=\"143\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"17.5\" y=\"147\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"13.5\" y=\"167\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"17.5\" y=\"171\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"34.0\" y=\"215\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"38.0\" y=\"219\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"34.0\" y=\"263\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"38.0\" y=\"267\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"91.5\" y=\"73\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"95.5\" y=\"77\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"116.0\" y=\"97\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"120.0\" y=\"101\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"116.0\" y=\"121\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"120.0\" y=\"125\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"140.5\" y=\"169\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"144.5\" y=\"173\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"140.5\" y=\"217\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"144.5\" y=\"221\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"116.0\" y=\"265\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"120.0\" y=\"269\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"181.0\" y=\"123\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"185.0\" y=\"127\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"205.0\" y=\"147\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"209.0\" y=\"151\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"181.0\" y=\"243\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"185.0\" y=\"247\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/></g><g id=\"ps-e1-win-c\"><rect x=\"34.0\" y=\"119\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"38.0\" y=\"123\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"34.0\" y=\"191\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"38.0\" y=\"195\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"54.5\" y=\"239\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"58.5\" y=\"243\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"116.0\" y=\"49\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"120.0\" y=\"53\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"140.5\" y=\"73\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"144.5\" y=\"77\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"140.5\" y=\"145\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"144.5\" y=\"149\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"91.5\" y=\"217\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"95.5\" y=\"221\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"140.5\" y=\"241\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"144.5\" y=\"245\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"181.0\" y=\"99\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"185.0\" y=\"103\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"205.0\" y=\"195\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"209.0\" y=\"199\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/></g><g id=\"ps-e1-win-d\"><rect x=\"34.0\" y=\"143\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"38.0\" y=\"147\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"34.0\" y=\"167\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"38.0\" y=\"171\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"13.5\" y=\"215\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"17.5\" y=\"219\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"54.5\" y=\"263\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"58.5\" y=\"267\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"140.5\" y=\"97\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"144.5\" y=\"101\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"140.5\" y=\"121\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"144.5\" y=\"125\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"116.0\" y=\"169\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"120.0\" y=\"173\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"91.5\" y=\"241\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"95.5\" y=\"245\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"205.0\" y=\"123\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"209.0\" y=\"127\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"181.0\" y=\"171\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"185.0\" y=\"175\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"205.0\" y=\"219\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"209.0\" y=\"223\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/></g><g id=\"ps-e1-win-e\"><rect x=\"54.5\" y=\"119\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"58.5\" y=\"123\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"54.5\" y=\"191\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"58.5\" y=\"195\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"34.0\" y=\"239\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"38.0\" y=\"243\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"140.5\" y=\"49\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"144.5\" y=\"53\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"91.5\" y=\"97\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"95.5\" y=\"101\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"91.5\" y=\"169\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"95.5\" y=\"173\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"140.5\" y=\"193\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"144.5\" y=\"197\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"91.5\" y=\"265\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"95.5\" y=\"269\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"205.0\" y=\"99\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"209.0\" y=\"103\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"181.0\" y=\"219\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"185.0\" y=\"223\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/></g><g id=\"ps-e1-win-f\"><rect x=\"54.5\" y=\"143\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"58.5\" y=\"147\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"13.5\" y=\"191\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"17.5\" y=\"195\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"54.5\" y=\"215\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"58.5\" y=\"219\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"13.5\" y=\"263\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"17.5\" y=\"267\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"91.5\" y=\"121\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"95.5\" y=\"125\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"116.0\" y=\"145\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"120.0\" y=\"149\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"91.5\" y=\"193\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"95.5\" y=\"197\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"116.0\" y=\"217\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"120.0\" y=\"221\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"181.0\" y=\"147\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"185.0\" y=\"151\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"181.0\" y=\"195\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"185.0\" y=\"199\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"205.0\" y=\"243\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"209.0\" y=\"247\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/></g></g></g></g><g transform=\"translate(21.9 -74) translate(73 297.2) scale(0.8928571428571428) translate(-73 -297.2) translate(73 297.2) scale(0.8928571428571428) translate(-73 -297.2) translate(73 297.3) scale(1.12) translate(-73 -297.3) translate(-197.2 -183.4)\"><g transform=\"translate(54.0 377.7) scale(2.4709) translate(-10.5 -7.3333)\"><circle cx=\"40\" cy=\"62\" r=\"26\" fill=\"#fbf7f2\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><circle cx=\"78\" cy=\"44\" r=\"34\" fill=\"#fbf7f2\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><circle cx=\"122\" cy=\"50\" r=\"30\" fill=\"#fbf7f2\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><circle cx=\"158\" cy=\"64\" r=\"24\" fill=\"#fbf7f2\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><rect x=\"40\" y=\"50\" width=\"118\" height=\"34\" rx=\"6\" fill=\"#fbf7f2\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><circle cx=\"40\" cy=\"62\" r=\"23.6\" fill=\"#fbf7f2\"/><circle cx=\"78\" cy=\"44\" r=\"31.6\" fill=\"#fbf7f2\"/><circle cx=\"122\" cy=\"50\" r=\"27.6\" fill=\"#fbf7f2\"/><circle cx=\"158\" cy=\"64\" r=\"21.6\" fill=\"#fbf7f2\"/><rect x=\"41\" y=\"50\" width=\"116\" height=\"31.6\" fill=\"#fbf7f2\"/><path d=\"M44 76 Q99.0 82 154 76\" stroke=\"#e2dbe8\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/></g></g><g transform=\"translate(-1.7 52.7)\"><rect xmlns=\"http://www.w3.org/2000/svg\" y=\"700\" width=\"540\" height=\"60\" fill=\"#b8b3aa\"/><rect xmlns=\"http://www.w3.org/2000/svg\" y=\"760\" width=\"540\" height=\"200\" fill=\"#4a4d55\"/><g xmlns=\"http://www.w3.org/2000/svg\" fill=\"#f2e6b8\"><rect x=\"10\" y=\"852\" width=\"60\" height=\"10\" rx=\"3\"/><rect x=\"130\" y=\"852\" width=\"60\" height=\"10\" rx=\"3\"/><rect x=\"250\" y=\"852\" width=\"60\" height=\"10\" rx=\"3\"/><rect x=\"370\" y=\"852\" width=\"60\" height=\"10\" rx=\"3\"/><rect x=\"490\" y=\"852\" width=\"60\" height=\"10\" rx=\"3\"/></g></g></svg>",
+        "description": "Backdrop: a city street at night, lit tower windows, clouds and a road.",
+        "tags": [
+          "place",
+          "background",
+          "city",
+          "outdoor",
+          "day",
+          "building",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-9f22ca",
+      "title": "Village at dusk",
+      "group": "place",
+      "tags": [
+        "place",
+        "background",
+        "village",
+        "outdoor",
+        "nature",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Village at dusk",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\" width=\"540\" height=\"960\"><defs><linearGradient id=\"sky\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#3d2c6b\"/><stop offset=\"0.6\" stop-color=\"#e7795b\"/><stop offset=\"1\" stop-color=\"#f7c473\"/></linearGradient><linearGradient id=\"gr\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#5d6b2f\"/><stop offset=\"1\" stop-color=\"#2f3a18\"/></linearGradient></defs><rect width=\"540\" height=\"640\" fill=\"url(#sky)\"/><circle cx=\"150\" cy=\"560\" r=\"70\" fill=\"#ffd27f\"/><path d=\"M0 560 Q120 470 260 540 T540 520 V700 H0 Z\" fill=\"#7b6a8f\" opacity=\".7\"/><rect y=\"620\" width=\"540\" height=\"340\" fill=\"url(#gr)\"/><g><rect x=\"60\" y=\"640\" width=\"110\" height=\"80\" fill=\"#c98b5a\"/><path d=\"M48 640 L115.0 576.0 L182 640 Z\" fill=\"#7a4b2a\"/><rect x=\"106.0\" y=\"686\" width=\"18\" height=\"34\" fill=\"#4a2c18\"/><rect x=\"70\" y=\"654\" width=\"14\" height=\"12\" fill=\"#ffd27f\"/></g><g><rect x=\"230\" y=\"660\" width=\"90\" height=\"66\" fill=\"#c98b5a\"/><path d=\"M218 660 L275.0 607.2 L332 660 Z\" fill=\"#7a4b2a\"/><rect x=\"266.0\" y=\"692\" width=\"18\" height=\"34\" fill=\"#4a2c18\"/><rect x=\"240\" y=\"674\" width=\"14\" height=\"12\" fill=\"#ffd27f\"/></g><g><rect x=\"380\" y=\"636\" width=\"120\" height=\"86\" fill=\"#c98b5a\"/><path d=\"M368 636 L440.0 567.2 L512 636 Z\" fill=\"#7a4b2a\"/><rect x=\"431.0\" y=\"688\" width=\"18\" height=\"34\" fill=\"#4a2c18\"/><rect x=\"390\" y=\"650\" width=\"14\" height=\"12\" fill=\"#ffd27f\"/></g><g><rect x=\"195\" y=\"600\" width=\"10\" height=\"70\" fill=\"#4a3220\"/><circle cx=\"200\" cy=\"590\" r=\"34\" fill=\"#3e5a26\"/><circle cx=\"179.6\" cy=\"604\" r=\"23.799999999999997\" fill=\"#4b6b2d\"/></g><g><rect x=\"345\" y=\"590\" width=\"10\" height=\"70\" fill=\"#4a3220\"/><circle cx=\"350\" cy=\"580\" r=\"30\" fill=\"#3e5a26\"/><circle cx=\"332.0\" cy=\"594\" r=\"21.0\" fill=\"#4b6b2d\"/></g><g><rect x=\"495\" y=\"610\" width=\"10\" height=\"70\" fill=\"#4a3220\"/><circle cx=\"500\" cy=\"600\" r=\"36\" fill=\"#3e5a26\"/><circle cx=\"478.4\" cy=\"614\" r=\"25.2\" fill=\"#4b6b2d\"/></g><g><rect x=\"25\" y=\"610\" width=\"10\" height=\"70\" fill=\"#4a3220\"/><circle cx=\"30\" cy=\"600\" r=\"28\" fill=\"#3e5a26\"/><circle cx=\"13.2\" cy=\"614\" r=\"19.599999999999998\" fill=\"#4b6b2d\"/></g><path d=\"M0 820 Q270 780 540 830\" stroke=\"#c9a26a\" stroke-width=\"26\" fill=\"none\" opacity=\".8\"/></svg>",
+        "description": "Backdrop: village houses and palm trees under an orange dusk sky.",
+        "tags": [
+          "place",
+          "background",
+          "village",
+          "outdoor",
+          "nature",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-a604ff",
+      "title": "Classroom",
+      "group": "place",
+      "tags": [
+        "place",
+        "background",
+        "indoor",
+        "science",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Classroom",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\" width=\"540\" height=\"960\"><rect width=\"540\" height=\"960\" fill=\"#efe3c8\"/><rect y=\"700\" width=\"540\" height=\"260\" fill=\"#9c7350\"/><rect x=\"0\" y=\"700\" width=\"540\" height=\"2\" fill=\"#7f5c3f\"/><rect x=\"0\" y=\"752\" width=\"540\" height=\"2\" fill=\"#7f5c3f\"/><rect x=\"0\" y=\"804\" width=\"540\" height=\"2\" fill=\"#7f5c3f\"/><rect x=\"0\" y=\"856\" width=\"540\" height=\"2\" fill=\"#7f5c3f\"/><rect x=\"0\" y=\"908\" width=\"540\" height=\"2\" fill=\"#7f5c3f\"/><rect x=\"50\" y=\"150\" width=\"440\" height=\"300\" rx=\"10\" fill=\"#7a5638\"/><rect x=\"64\" y=\"164\" width=\"412\" height=\"272\" fill=\"#2f5a46\"/><g stroke=\"#f4f1e6\" stroke-width=\"3\" fill=\"none\" opacity=\".85\"><path d=\"M100 230 q20 -30 40 0 t40 0\"/><path d=\"M100 300 H260\"/><circle cx=\"380\" cy=\"280\" r=\"46\"/><path d=\"M380 234 V326 M334 280 H426\"/><path d=\"M110 370 l30 -30 l30 30 l30 -30\"/></g><rect x=\"64\" y=\"436\" width=\"412\" height=\"12\" fill=\"#5c3f28\"/><rect x=\"120\" y=\"440\" width=\"34\" height=\"8\" fill=\"#f4f1e6\"/><circle cx=\"470\" cy=\"90\" r=\"34\" fill=\"#fff\" stroke=\"#5c3f28\" stroke-width=\"5\"/><path d=\"M470 90 V68 M470 90 L486 98\" stroke=\"#333\" stroke-width=\"4\" stroke-linecap=\"round\"/><rect x=\"60\" y=\"720\" width=\"420\" height=\"40\" rx=\"6\" fill=\"#c08a5a\"/><rect x=\"80\" y=\"760\" width=\"16\" height=\"140\" fill=\"#7f5c3f\"/><rect x=\"444\" y=\"760\" width=\"16\" height=\"140\" fill=\"#7f5c3f\"/><rect x=\"140\" y=\"702\" width=\"60\" height=\"18\" rx=\"3\" fill=\"#d8443c\"/><rect x=\"146\" y=\"690\" width=\"52\" height=\"14\" rx=\"3\" fill=\"#3f7fd9\"/></svg>",
+        "description": "Backdrop: a classroom with a green chalkboard, a wall clock and a wooden desk.",
+        "tags": [
+          "place",
+          "background",
+          "indoor",
+          "science",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-c9d1f8",
+      "title": "City buildings at night (lights)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "background element",
+        "rigged",
+        "building",
+        "city",
+        "night",
+        "lights"
+      ],
+      "data": {
+        "name": "City buildings at night (lights)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 300\" width=\"240\" height=\"300\"><title>City buildings at night (lights)</title><rect x=\"8\" y=\"110\" width=\"70\" height=\"190\" fill=\"#3d4258\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><rect x=\"12\" y=\"102\" width=\"62\" height=\"8\" fill=\"#3d4258\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><rect x=\"16.5\" y=\"122\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"37.0\" y=\"122\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"57.5\" y=\"122\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"16.5\" y=\"146\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"37.0\" y=\"146\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"57.5\" y=\"146\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"16.5\" y=\"170\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"37.0\" y=\"170\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"57.5\" y=\"170\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"16.5\" y=\"194\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"37.0\" y=\"194\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"57.5\" y=\"194\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"16.5\" y=\"218\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"37.0\" y=\"218\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"57.5\" y=\"218\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"16.5\" y=\"242\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"37.0\" y=\"242\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"57.5\" y=\"242\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"16.5\" y=\"266\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"37.0\" y=\"266\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"57.5\" y=\"266\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"82\" y=\"40\" width=\"86\" height=\"260\" fill=\"#4a5068\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><rect x=\"86\" y=\"32\" width=\"78\" height=\"8\" fill=\"#4a5068\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><rect x=\"94.5\" y=\"52\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"119.0\" y=\"52\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"143.5\" y=\"52\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"94.5\" y=\"76\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"119.0\" y=\"76\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"143.5\" y=\"76\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"94.5\" y=\"100\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"119.0\" y=\"100\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"143.5\" y=\"100\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"94.5\" y=\"124\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"119.0\" y=\"124\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"143.5\" y=\"124\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"94.5\" y=\"148\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"119.0\" y=\"148\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"143.5\" y=\"148\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"94.5\" y=\"172\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"119.0\" y=\"172\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"143.5\" y=\"172\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"94.5\" y=\"196\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"119.0\" y=\"196\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"143.5\" y=\"196\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"94.5\" y=\"220\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"119.0\" y=\"220\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"143.5\" y=\"220\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"94.5\" y=\"244\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"119.0\" y=\"244\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"143.5\" y=\"244\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"94.5\" y=\"268\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"119.0\" y=\"268\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"143.5\" y=\"268\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"172\" y=\"90\" width=\"60\" height=\"210\" fill=\"#363b50\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><rect x=\"176\" y=\"82\" width=\"52\" height=\"8\" fill=\"#363b50\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><rect x=\"184.0\" y=\"102\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"208.0\" y=\"102\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"184.0\" y=\"126\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"208.0\" y=\"126\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"184.0\" y=\"150\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"208.0\" y=\"150\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"184.0\" y=\"174\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"208.0\" y=\"174\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"184.0\" y=\"198\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"208.0\" y=\"198\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"184.0\" y=\"222\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"208.0\" y=\"222\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"184.0\" y=\"246\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"208.0\" y=\"246\" width=\"12\" height=\"14\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><path d=\"M124 40 L124 14 M118 20 L130 20\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><g id=\"ps-win-a\"><rect x=\"13.5\" y=\"119\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"17.5\" y=\"123\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"54.5\" y=\"167\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"58.5\" y=\"171\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"13.5\" y=\"239\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"17.5\" y=\"243\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"91.5\" y=\"49\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"95.5\" y=\"53\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"116.0\" y=\"73\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"120.0\" y=\"77\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"91.5\" y=\"145\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"95.5\" y=\"149\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"116.0\" y=\"193\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"120.0\" y=\"197\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"116.0\" y=\"241\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"120.0\" y=\"245\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"140.5\" y=\"265\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"144.5\" y=\"269\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"205.0\" y=\"171\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"209.0\" y=\"175\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/></g><g id=\"ps-win-b\"><rect x=\"13.5\" y=\"143\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"17.5\" y=\"147\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"13.5\" y=\"167\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"17.5\" y=\"171\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"34.0\" y=\"215\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"38.0\" y=\"219\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"34.0\" y=\"263\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"38.0\" y=\"267\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"91.5\" y=\"73\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"95.5\" y=\"77\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"116.0\" y=\"97\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"120.0\" y=\"101\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"116.0\" y=\"121\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"120.0\" y=\"125\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"140.5\" y=\"169\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"144.5\" y=\"173\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"140.5\" y=\"217\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"144.5\" y=\"221\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"116.0\" y=\"265\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"120.0\" y=\"269\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"181.0\" y=\"123\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"185.0\" y=\"127\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"205.0\" y=\"147\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"209.0\" y=\"151\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"181.0\" y=\"243\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"185.0\" y=\"247\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/></g><g id=\"ps-win-c\"><rect x=\"34.0\" y=\"119\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"38.0\" y=\"123\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"34.0\" y=\"191\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"38.0\" y=\"195\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"54.5\" y=\"239\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"58.5\" y=\"243\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"116.0\" y=\"49\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"120.0\" y=\"53\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"140.5\" y=\"73\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"144.5\" y=\"77\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"140.5\" y=\"145\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"144.5\" y=\"149\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"91.5\" y=\"217\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"95.5\" y=\"221\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"140.5\" y=\"241\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"144.5\" y=\"245\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"181.0\" y=\"99\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"185.0\" y=\"103\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"205.0\" y=\"195\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"209.0\" y=\"199\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/></g><g id=\"ps-win-d\"><rect x=\"34.0\" y=\"143\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"38.0\" y=\"147\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"34.0\" y=\"167\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"38.0\" y=\"171\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"13.5\" y=\"215\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"17.5\" y=\"219\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"54.5\" y=\"263\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"58.5\" y=\"267\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"140.5\" y=\"97\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"144.5\" y=\"101\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"140.5\" y=\"121\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"144.5\" y=\"125\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"116.0\" y=\"169\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"120.0\" y=\"173\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"91.5\" y=\"241\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"95.5\" y=\"245\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"205.0\" y=\"123\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"209.0\" y=\"127\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"181.0\" y=\"171\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"185.0\" y=\"175\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"205.0\" y=\"219\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"209.0\" y=\"223\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/></g><g id=\"ps-win-e\"><rect x=\"54.5\" y=\"119\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"58.5\" y=\"123\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"54.5\" y=\"191\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"58.5\" y=\"195\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"34.0\" y=\"239\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"38.0\" y=\"243\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"140.5\" y=\"49\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"144.5\" y=\"53\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"91.5\" y=\"97\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"95.5\" y=\"101\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"91.5\" y=\"169\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"95.5\" y=\"173\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"140.5\" y=\"193\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"144.5\" y=\"197\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"91.5\" y=\"265\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"95.5\" y=\"269\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"205.0\" y=\"99\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"209.0\" y=\"103\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"181.0\" y=\"219\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"185.0\" y=\"223\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/></g><g id=\"ps-win-f\"><rect x=\"54.5\" y=\"143\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"58.5\" y=\"147\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"13.5\" y=\"191\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"17.5\" y=\"195\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"54.5\" y=\"215\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"58.5\" y=\"219\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"13.5\" y=\"263\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"17.5\" y=\"267\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"91.5\" y=\"121\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"95.5\" y=\"125\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"116.0\" y=\"145\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"120.0\" y=\"149\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"91.5\" y=\"193\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"95.5\" y=\"197\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"116.0\" y=\"217\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"120.0\" y=\"221\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"181.0\" y=\"147\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"185.0\" y=\"151\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"181.0\" y=\"195\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"185.0\" y=\"199\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"205.0\" y=\"243\" width=\"18\" height=\"20\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"209.0\" y=\"247\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#ffcf6b\"/></g></svg>",
+        "description": "Three city blocks at night with grids of windows spread over six light groups ps-win-a..f, so lights go on and off here and there with Window lights (on and off). Use as a still background element (sway, amount 0). Drawn by Claude for Pixel Studios.",
+        "tags": [
+          "thing",
+          "background element",
+          "rigged",
+          "building",
+          "city",
+          "night",
+          "lights"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-d94cab",
+      "title": "Village houses at night (lights)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "background element",
+        "rigged",
+        "building",
+        "house",
+        "village",
+        "night",
+        "lights",
+        "india"
+      ],
+      "data": {
+        "name": "Village houses at night (lights)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 150\" width=\"300\" height=\"150\"><title>Village houses at night (lights)</title><rect x=\"10\" y=\"70\" width=\"90\" height=\"70\" fill=\"#b9784a\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><path d=\"M2 72 L55.0 36 L108 72 Z\" fill=\"#8a3b2a\" stroke=\"#1c1622\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M25.0 66 L33.0 62\" stroke=\"#5e2219\" stroke-width=\"1.4\"/><path d=\"M35.0 65 L43.0 58\" stroke=\"#5e2219\" stroke-width=\"1.4\"/><path d=\"M45.0 64 L53.0 54\" stroke=\"#5e2219\" stroke-width=\"1.4\"/><path d=\"M55.0 66 L63.0 50\" stroke=\"#5e2219\" stroke-width=\"1.4\"/><path d=\"M65.0 65 L73.0 54\" stroke=\"#5e2219\" stroke-width=\"1.4\"/><path d=\"M75.0 64 L83.0 58\" stroke=\"#5e2219\" stroke-width=\"1.4\"/><path d=\"M85.0 66 L93.0 62\" stroke=\"#5e2219\" stroke-width=\"1.4\"/><rect x=\"17.0\" y=\"86\" width=\"18\" height=\"16\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"75.0\" y=\"86\" width=\"18\" height=\"16\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"46.0\" y=\"110\" width=\"18\" height=\"30\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"105\" y=\"55\" width=\"110\" height=\"85\" fill=\"#c98a58\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><path d=\"M97 57 L160.0 21 L223 57 Z\" fill=\"#7a3326\" stroke=\"#1c1622\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M130.0 51 L138.0 47\" stroke=\"#5e2219\" stroke-width=\"1.4\"/><path d=\"M140.0 50 L148.0 43\" stroke=\"#5e2219\" stroke-width=\"1.4\"/><path d=\"M150.0 49 L158.0 39\" stroke=\"#5e2219\" stroke-width=\"1.4\"/><path d=\"M160.0 51 L168.0 35\" stroke=\"#5e2219\" stroke-width=\"1.4\"/><path d=\"M170.0 50 L178.0 39\" stroke=\"#5e2219\" stroke-width=\"1.4\"/><path d=\"M180.0 49 L188.0 43\" stroke=\"#5e2219\" stroke-width=\"1.4\"/><path d=\"M190.0 51 L198.0 47\" stroke=\"#5e2219\" stroke-width=\"1.4\"/><rect x=\"118.66666666666666\" y=\"71\" width=\"18\" height=\"16\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"183.33333333333331\" y=\"71\" width=\"18\" height=\"16\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"151.0\" y=\"110\" width=\"18\" height=\"30\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"220\" y=\"78\" width=\"72\" height=\"62\" fill=\"#a86a40\" stroke=\"#1c1622\" stroke-width=\"2.4\"/><path d=\"M212 80 L256.0 44 L300 80 Z\" fill=\"#8a3b2a\" stroke=\"#1c1622\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M226.0 74 L234.0 70\" stroke=\"#5e2219\" stroke-width=\"1.4\"/><path d=\"M236.0 73 L244.0 66\" stroke=\"#5e2219\" stroke-width=\"1.4\"/><path d=\"M246.0 72 L254.0 62\" stroke=\"#5e2219\" stroke-width=\"1.4\"/><path d=\"M256.0 74 L264.0 58\" stroke=\"#5e2219\" stroke-width=\"1.4\"/><path d=\"M266.0 73 L274.0 62\" stroke=\"#5e2219\" stroke-width=\"1.4\"/><path d=\"M276.0 72 L284.0 66\" stroke=\"#5e2219\" stroke-width=\"1.4\"/><path d=\"M286.0 74 L294.0 70\" stroke=\"#5e2219\" stroke-width=\"1.4\"/><rect x=\"239.0\" y=\"94\" width=\"18\" height=\"16\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><rect x=\"257.0\" y=\"110\" width=\"18\" height=\"30\" rx=\"1.5\" fill=\"#2b2433\" stroke=\"#1c1622\" stroke-width=\"1.8\"/><g id=\"ps-win-a\"><rect x=\"14.0\" y=\"83\" width=\"24\" height=\"22\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"18.0\" y=\"87\" width=\"16\" height=\"14\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"254.0\" y=\"107\" width=\"24\" height=\"36\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"258.0\" y=\"111\" width=\"16\" height=\"28\" rx=\"1\" fill=\"#ffcf6b\"/></g><g id=\"ps-win-b\"><rect x=\"72.0\" y=\"83\" width=\"24\" height=\"22\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"76.0\" y=\"87\" width=\"16\" height=\"14\" rx=\"1\" fill=\"#ffcf6b\"/><rect x=\"236.0\" y=\"91\" width=\"24\" height=\"22\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"240.0\" y=\"95\" width=\"16\" height=\"14\" rx=\"1\" fill=\"#ffcf6b\"/></g><g id=\"ps-win-c\"><rect x=\"43.0\" y=\"107\" width=\"24\" height=\"36\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"47.0\" y=\"111\" width=\"16\" height=\"28\" rx=\"1\" fill=\"#ffcf6b\"/></g><g id=\"ps-win-d\"><rect x=\"115.66666666666666\" y=\"68\" width=\"24\" height=\"22\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"119.66666666666666\" y=\"72\" width=\"16\" height=\"14\" rx=\"1\" fill=\"#ffcf6b\"/></g><g id=\"ps-win-e\"><rect x=\"180.33333333333331\" y=\"68\" width=\"24\" height=\"22\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"184.33333333333331\" y=\"72\" width=\"16\" height=\"14\" rx=\"1\" fill=\"#ffcf6b\"/></g><g id=\"ps-win-f\"><rect x=\"148.0\" y=\"107\" width=\"24\" height=\"36\" rx=\"4\" fill=\"#ffe3a3\" opacity=\".35\"/><rect x=\"152.0\" y=\"111\" width=\"16\" height=\"28\" rx=\"1\" fill=\"#ffcf6b\"/></g><path d=\"M26.0 86 L26.0 102 M17.0 94.0 L35.0 94.0\" stroke=\"#1c1622\" stroke-width=\"1.4\"/><path d=\"M84.0 86 L84.0 102 M75.0 94.0 L93.0 94.0\" stroke=\"#1c1622\" stroke-width=\"1.4\"/><path d=\"M127.66666666666666 71 L127.66666666666666 87 M118.66666666666666 79.0 L136.66666666666666 79.0\" stroke=\"#1c1622\" stroke-width=\"1.4\"/><path d=\"M192.33333333333331 71 L192.33333333333331 87 M183.33333333333331 79.0 L201.33333333333331 79.0\" stroke=\"#1c1622\" stroke-width=\"1.4\"/><path d=\"M248.0 94 L248.0 110 M239.0 102.0 L257.0 102.0\" stroke=\"#1c1622\" stroke-width=\"1.4\"/><path d=\"M0 140 L300 140\" stroke=\"#1c1622\" stroke-width=\"2.4\"/></svg>",
+        "description": "Three village houses (mud walls, tiled roofs) at night. Windows and doors are six light groups ps-win-a..f: each one fades on and off on its own with the movement Window lights (on and off). Use as a still background element (sway, amount 0) at the bottom of the frame. Drawn by Claude for Pixel Studios.",
+        "tags": [
+          "thing",
+          "background element",
+          "rigged",
+          "building",
+          "house",
+          "village",
+          "night",
+          "lights",
+          "india"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-74483e",
+      "title": "Festive bunting (string of flags)",
+      "group": "component",
+      "tags": [
+        "component",
+        "decoration",
+        "festival",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Festive bunting (string of flags)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-4 -4 470 60\"><title>Festive bunting (string of flags)</title><path d=\"M0 0 Q230 44 460 0\" stroke=\"#5a3a22\" stroke-width=\"2\" fill=\"none\"/><path d=\"M0 0 l14 26 l14 -26Z\" fill=\"#d62f2f\"/><path d=\"M42 6 l14 26 l14 -26Z\" fill=\"#f1c40f\"/><path d=\"M84 12 l14 26 l14 -26Z\" fill=\"#2e8b57\"/><path d=\"M126 17 l14 26 l14 -26Z\" fill=\"#2e6db4\"/><path d=\"M168 20 l14 26 l14 -26Z\" fill=\"#e67e22\"/><path d=\"M210 22 l14 26 l14 -26Z\" fill=\"#d62f2f\"/><path d=\"M252 22 l14 26 l14 -26Z\" fill=\"#f1c40f\"/><path d=\"M294 20 l14 26 l14 -26Z\" fill=\"#2e8b57\"/><path d=\"M336 17 l14 26 l14 -26Z\" fill=\"#2e6db4\"/><path d=\"M378 12 l14 26 l14 -26Z\" fill=\"#e67e22\"/><path d=\"M420 6 l14 26 l14 -26Z\" fill=\"#d62f2f\"/></svg>",
+        "description": "Component: a string of small coloured triangle flags (bunting) for celebrations.",
+        "tags": [
+          "component",
+          "decoration",
+          "festival",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-1594e6",
+      "title": "Drawn 9:16 places",
+      "group": "Places & backgrounds",
+      "data": {
+        "header": "Places & backgrounds",
+        "title": "Drawn 9:16 places",
+        "text": "Every place is an SVG with a 540x960 viewBox: horizon in the lower third so characters stand on the ground, the top third calm and uncluttered for the big text. Keep one place for a run of scenes with bg: same so only the foreground changes. Check a place's shape before using it: a wide map or photo is a prop, not a place. Build places from saved components (trees, domes, houses, boats) where they fit."
+      }
+    },
+    {
+      "kind": "shapes",
+      "ref": "backgrounds",
+      "title": "Backgrounds pack",
+      "group": "27 shapes",
+      "tags": [
+        "scene"
+      ],
+      "data": {
+        "name": "Backgrounds pack",
+        "for": [
+          "scene"
+        ],
+        "order": 1,
+        "note": "Ready-made shapes for the drawing desk: one pack, one folder: pack.json lists its categories, and each category's folder holds one file per shape. Each shape's svg is a whole SVG whose groups say which layer they go on (data-desk-layer; empty = the layer you're on); {ID} in a shape is replaced by a fresh id each time it's added.",
+        "categories": [
+          {
+            "name": "Skies",
+            "viewBox": "0 0 540 960",
+            "shapes": [
+              {
+                "name": "Day sky",
+                "description": "A bright blue daytime sky that fills the whole background, lighter near the horizon.",
+                "order": 10,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\">\n  <g data-desk-layer=\"sky\"><defs><linearGradient id=\"{ID}\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#6fb3ea\"/><stop offset=\"1\" stop-color=\"#d7ecf8\"/></linearGradient></defs><rect width=\"540\" height=\"960\" fill=\"url(#{ID})\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Sunset",
+                "description": "An orange, pink and purple evening sky that fills the whole background.",
+                "order": 20,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\">\n  <g data-desk-layer=\"sky\"><defs><linearGradient id=\"{ID}\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#3d2c6b\"/><stop offset=\".55\" stop-color=\"#e7795b\"/><stop offset=\"1\" stop-color=\"#f7c473\"/></linearGradient></defs><rect width=\"540\" height=\"960\" fill=\"url(#{ID})\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Night",
+                "description": "A dark blue night sky with stars that fills the whole background.",
+                "order": 30,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\">\n  <g data-desk-layer=\"sky\"><defs><linearGradient id=\"{ID}\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#070b1f\"/><stop offset=\"1\" stop-color=\"#2b3a75\"/></linearGradient></defs><rect width=\"540\" height=\"960\" fill=\"url(#{ID})\"/><g fill=\"#fff\"><circle cx=\"0\" cy=\"0\" r=\"2\" opacity=\"0.4\"/><circle cx=\"97\" cy=\"53\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"194\" cy=\"106\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"291\" cy=\"159\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"388\" cy=\"212\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"485\" cy=\"265\" r=\"2\" opacity=\"0.9\"/><circle cx=\"42\" cy=\"318\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"139\" cy=\"371\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"236\" cy=\"424\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"333\" cy=\"477\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"430\" cy=\"530\" r=\"2\" opacity=\"0.8\"/><circle cx=\"527\" cy=\"23\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"84\" cy=\"76\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"181\" cy=\"129\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"278\" cy=\"182\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"375\" cy=\"235\" r=\"2\" opacity=\"0.7\"/><circle cx=\"472\" cy=\"288\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"29\" cy=\"341\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"126\" cy=\"394\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"223\" cy=\"447\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"320\" cy=\"500\" r=\"2\" opacity=\"0.6000000000000001\"/><circle cx=\"417\" cy=\"553\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"514\" cy=\"46\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"71\" cy=\"99\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"168\" cy=\"152\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"265\" cy=\"205\" r=\"2\" opacity=\"0.5\"/><circle cx=\"362\" cy=\"258\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"459\" cy=\"311\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"16\" cy=\"364\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"113\" cy=\"417\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"210\" cy=\"470\" r=\"2\" opacity=\"0.4\"/><circle cx=\"307\" cy=\"523\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"404\" cy=\"16\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"501\" cy=\"69\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"58\" cy=\"122\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"155\" cy=\"175\" r=\"2\" opacity=\"0.9\"/><circle cx=\"252\" cy=\"228\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"349\" cy=\"281\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"446\" cy=\"334\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"3\" cy=\"387\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"100\" cy=\"440\" r=\"2\" opacity=\"0.8\"/><circle cx=\"197\" cy=\"493\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"294\" cy=\"546\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"391\" cy=\"39\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"488\" cy=\"92\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"45\" cy=\"145\" r=\"2\" opacity=\"0.7\"/><circle cx=\"142\" cy=\"198\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"239\" cy=\"251\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"336\" cy=\"304\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"433\" cy=\"357\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"530\" cy=\"410\" r=\"2\" opacity=\"0.6000000000000001\"/><circle cx=\"87\" cy=\"463\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"184\" cy=\"516\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"281\" cy=\"9\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"378\" cy=\"62\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"475\" cy=\"115\" r=\"2\" opacity=\"0.5\"/><circle cx=\"32\" cy=\"168\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"129\" cy=\"221\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"226\" cy=\"274\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"323\" cy=\"327\" r=\"1.2\" opacity=\"0.9\"/><circle cx=\"420\" cy=\"380\" r=\"2\" opacity=\"0.4\"/><circle cx=\"517\" cy=\"433\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"74\" cy=\"486\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"171\" cy=\"539\" r=\"1.2\" opacity=\"0.7\"/><circle cx=\"268\" cy=\"32\" r=\"1.2\" opacity=\"0.8\"/><circle cx=\"365\" cy=\"85\" r=\"2\" opacity=\"0.9\"/><circle cx=\"462\" cy=\"138\" r=\"1.2\" opacity=\"0.4\"/><circle cx=\"19\" cy=\"191\" r=\"1.2\" opacity=\"0.5\"/><circle cx=\"116\" cy=\"244\" r=\"1.2\" opacity=\"0.6000000000000001\"/><circle cx=\"213\" cy=\"297\" r=\"1.2\" opacity=\"0.7\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Room wall",
+                "description": "A plain beige indoor wall that fills the background, for scenes inside a house or office.",
+                "order": 40,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\">\n  <g data-desk-layer=\"sky\"><rect width=\"540\" height=\"960\" fill=\"#efe3c8\"/><rect y=\"690\" width=\"540\" height=\"14\" fill=\"#c8b48e\"/></g>\n</svg>\n"
+              }
+            ]
+          },
+          {
+            "name": "Sun, moon, clouds",
+            "viewBox": "0 100 540 400",
+            "shapes": [
+              {
+                "name": "Sun",
+                "description": "A round yellow sun with a soft glow, high in the sky.",
+                "order": 10,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 100 540 400\">\n  <g data-desk-layer=\"sky\"><circle cx=\"400\" cy=\"230\" r=\"70\" fill=\"#ffd27f\"/><circle cx=\"400\" cy=\"230\" r=\"110\" fill=\"#ffd27f\" opacity=\".25\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Moon",
+                "description": "A pale crescent moon for a night sky.",
+                "order": 20,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 100 540 400\">\n  <g data-desk-layer=\"sky\"><circle cx=\"150\" cy=\"220\" r=\"64\" fill=\"#f6ecc8\"/><g fill=\"#e3d6a8\" opacity=\".7\"><circle cx=\"132\" cy=\"206\" r=\"11\"/><circle cx=\"170\" cy=\"238\" r=\"8\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Cloud",
+                "description": "A soft white fluffy cloud floating in the sky.",
+                "order": 30,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 100 540 400\">\n  <g data-desk-layer=\"sky\"><g fill=\"#fff\" opacity=\".9\"><ellipse cx=\"260\" cy=\"300\" rx=\"80\" ry=\"34\"/><ellipse cx=\"220\" cy=\"284\" rx=\"46\" ry=\"34\"/><ellipse cx=\"300\" cy=\"278\" rx=\"52\" ry=\"40\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Birds",
+                "description": "A few small birds flying far away, drawn as simple V shapes.",
+                "order": 40,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 100 540 400\">\n  <g data-desk-layer=\"sky\"><g stroke=\"#3b3550\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"><path d=\"M120 250 q12 -12 24 0 q12 -12 24 0\"/><path d=\"M170 220 q12 -12 24 0 q12 -12 24 0\"/><path d=\"M215 262 q12 -12 24 0 q12 -12 24 0\"/></g></g>\n</svg>\n"
+              }
+            ]
+          },
+          {
+            "name": "Far away",
+            "viewBox": "0 260 540 520",
+            "shapes": [
+              {
+                "name": "Mountains",
+                "description": "A row of distant blue-grey mountains with snowy tops along the horizon.",
+                "order": 10,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 260 540 520\">\n  <g data-desk-layer=\"far\"><path d=\"M-20 640 L120 380 L220 520 L330 330 L460 560 L560 440 V700 H-20Z\" fill=\"#6c6a9c\"/><path d=\"M120 380 L150 436 L132 430 L110 446 L96 424Z M330 330 L366 396 L344 386 L322 404 L304 382Z\" fill=\"#fff\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Hills",
+                "description": "Gentle rolling green hills far away along the horizon.",
+                "order": 20,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 260 540 520\">\n  <g data-desk-layer=\"far\"><path d=\"M-20 650 Q120 520 270 610 T560 600 V720 H-20Z\" fill=\"#7fae6a\"/><path d=\"M-20 700 Q200 600 380 680 T560 660 V760 H-20Z\" fill=\"#5f9455\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "City skyline",
+                "description": "The outline of a distant city: tall buildings with lit windows along the horizon.",
+                "order": 30,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 260 540 520\">\n  <g data-desk-layer=\"far\"><g fill=\"#5c6f8f\"><rect x=\"0\" y=\"400\" width=\"120\" height=\"300\"/><rect x=\"110\" y=\"320\" width=\"90\" height=\"380\"/><rect x=\"195\" y=\"440\" width=\"120\" height=\"260\"/><rect x=\"305\" y=\"280\" width=\"100\" height=\"420\"/><rect x=\"400\" y=\"370\" width=\"140\" height=\"330\"/></g><g fill=\"#fff6c8\" opacity=\".7\"><rect x=\"12\" y=\"360\" width=\"10\" height=\"14\"/><rect x=\"49\" y=\"421\" width=\"10\" height=\"14\"/><rect x=\"86\" y=\"482\" width=\"10\" height=\"14\"/><rect x=\"123\" y=\"543\" width=\"10\" height=\"14\"/><rect x=\"160\" y=\"604\" width=\"10\" height=\"14\"/><rect x=\"197\" y=\"665\" width=\"10\" height=\"14\"/><rect x=\"234\" y=\"406\" width=\"10\" height=\"14\"/><rect x=\"271\" y=\"467\" width=\"10\" height=\"14\"/><rect x=\"308\" y=\"528\" width=\"10\" height=\"14\"/><rect x=\"345\" y=\"589\" width=\"10\" height=\"14\"/><rect x=\"382\" y=\"650\" width=\"10\" height=\"14\"/><rect x=\"419\" y=\"391\" width=\"10\" height=\"14\"/><rect x=\"456\" y=\"452\" width=\"10\" height=\"14\"/><rect x=\"493\" y=\"513\" width=\"10\" height=\"14\"/><rect x=\"530\" y=\"574\" width=\"10\" height=\"14\"/><rect x=\"47\" y=\"635\" width=\"10\" height=\"14\"/><rect x=\"84\" y=\"376\" width=\"10\" height=\"14\"/><rect x=\"121\" y=\"437\" width=\"10\" height=\"14\"/><rect x=\"158\" y=\"498\" width=\"10\" height=\"14\"/><rect x=\"195\" y=\"559\" width=\"10\" height=\"14\"/><rect x=\"232\" y=\"620\" width=\"10\" height=\"14\"/><rect x=\"269\" y=\"361\" width=\"10\" height=\"14\"/><rect x=\"306\" y=\"422\" width=\"10\" height=\"14\"/><rect x=\"343\" y=\"483\" width=\"10\" height=\"14\"/><rect x=\"380\" y=\"544\" width=\"10\" height=\"14\"/><rect x=\"417\" y=\"605\" width=\"10\" height=\"14\"/><rect x=\"454\" y=\"666\" width=\"10\" height=\"14\"/><rect x=\"491\" y=\"407\" width=\"10\" height=\"14\"/><rect x=\"528\" y=\"468\" width=\"10\" height=\"14\"/><rect x=\"45\" y=\"529\" width=\"10\" height=\"14\"/><rect x=\"82\" y=\"590\" width=\"10\" height=\"14\"/><rect x=\"119\" y=\"651\" width=\"10\" height=\"14\"/><rect x=\"156\" y=\"392\" width=\"10\" height=\"14\"/><rect x=\"193\" y=\"453\" width=\"10\" height=\"14\"/><rect x=\"230\" y=\"514\" width=\"10\" height=\"14\"/><rect x=\"267\" y=\"575\" width=\"10\" height=\"14\"/><rect x=\"304\" y=\"636\" width=\"10\" height=\"14\"/><rect x=\"341\" y=\"377\" width=\"10\" height=\"14\"/><rect x=\"378\" y=\"438\" width=\"10\" height=\"14\"/><rect x=\"415\" y=\"499\" width=\"10\" height=\"14\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Sea far away",
+                "description": "A strip of calm blue sea at the horizon, far in the distance.",
+                "order": 40,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 260 540 520\">\n  <g data-desk-layer=\"far\"><rect y=\"560\" width=\"540\" height=\"60\" fill=\"#5a7fa6\"/><path d=\"M0 560 H540\" stroke=\"#a9c3df\" stroke-width=\"3\"/></g>\n</svg>\n"
+              }
+            ]
+          },
+          {
+            "name": "Middle",
+            "viewBox": "60 420 420 320",
+            "shapes": [
+              {
+                "name": "Tree",
+                "description": "A leafy green tree with a brown trunk, standing in the middle distance.",
+                "order": 10,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 420 420 320\">\n  <g data-desk-layer=\"middle\"><rect x=\"250\" y=\"560\" width=\"26\" height=\"150\" rx=\"6\" fill=\"#7a4b2a\"/><circle cx=\"263\" cy=\"520\" r=\"70\" fill=\"#3f8a4a\"/><circle cx=\"215\" cy=\"560\" r=\"44\" fill=\"#4f9d58\"/><circle cx=\"312\" cy=\"556\" r=\"46\" fill=\"#4f9d58\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Pine trees",
+                "description": "A small group of tall, pointed dark green pine trees.",
+                "order": 20,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 420 420 320\">\n  <g data-desk-layer=\"middle\"><g fill=\"#2f6b3d\"><path d=\"M120 520 L170 720 H70Z\"/><path d=\"M200 480 L250 680 H150Z\"/><path d=\"M400 540 L450 740 H350Z\"/></g><g fill=\"#5a3a20\"><rect x=\"113\" y=\"720\" width=\"14\" height=\"30\"/><rect x=\"193\" y=\"680\" width=\"14\" height=\"30\"/><rect x=\"393\" y=\"740\" width=\"14\" height=\"30\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "House",
+                "description": "A simple house with a sloping roof, a door and windows.",
+                "order": 30,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 420 420 320\">\n  <g data-desk-layer=\"middle\"><rect x=\"170\" y=\"540\" width=\"200\" height=\"160\" fill=\"#e8d7b9\"/><path d=\"M150 545 L270 450 L390 545Z\" fill=\"#b8473c\"/><rect x=\"248\" y=\"610\" width=\"44\" height=\"90\" fill=\"#7a4b2a\"/><rect x=\"190\" y=\"580\" width=\"40\" height=\"36\" fill=\"#9fd3ff\" stroke=\"#fff\" stroke-width=\"4\"/><rect x=\"310\" y=\"580\" width=\"40\" height=\"36\" fill=\"#9fd3ff\" stroke=\"#fff\" stroke-width=\"4\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Hut",
+                "description": "A small village hut with a thatched roof and mud walls.",
+                "order": 40,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 420 420 320\">\n  <g data-desk-layer=\"middle\"><rect x=\"200\" y=\"590\" width=\"140\" height=\"100\" fill=\"#c98b5a\"/><path d=\"M186 594 L270 510 L354 594Z\" fill=\"#7a4b2a\"/><rect x=\"256\" y=\"640\" width=\"28\" height=\"50\" fill=\"#4a2c18\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Palm tree",
+                "description": "A tall palm tree with a curved trunk and long fronds, for a beach or tropical place.",
+                "order": 50,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 420 420 320\">\n  <g data-desk-layer=\"middle\"><path d=\"M300 700 Q290 600 320 500\" stroke=\"#8a5a32\" stroke-width=\"16\" fill=\"none\"/><g fill=\"#3f8a4a\"><ellipse cx=\"320\" cy=\"500\" rx=\"70\" ry=\"16\" transform=\"rotate(-60 320 500) translate(50 0)\"/><ellipse cx=\"320\" cy=\"500\" rx=\"70\" ry=\"16\" transform=\"rotate(-20 320 500) translate(50 0)\"/><ellipse cx=\"320\" cy=\"500\" rx=\"70\" ry=\"16\" transform=\"rotate(20 320 500) translate(50 0)\"/><ellipse cx=\"320\" cy=\"500\" rx=\"70\" ry=\"16\" transform=\"rotate(60 320 500) translate(50 0)\"/><ellipse cx=\"320\" cy=\"500\" rx=\"70\" ry=\"16\" transform=\"rotate(100 320 500) translate(50 0)\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Street lamp",
+                "description": "A tall street lamp on a post, for a road or a city at night.",
+                "order": 60,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 420 420 320\">\n  <g data-desk-layer=\"middle\"><rect x=\"96\" y=\"480\" width=\"10\" height=\"230\" fill=\"#3a3d44\"/><path d=\"M80 480 H122 L114 466 H88Z\" fill=\"#3a3d44\"/><circle cx=\"101\" cy=\"490\" r=\"12\" fill=\"#ffe9a8\"/></g>\n</svg>\n"
+              }
+            ]
+          },
+          {
+            "name": "Ground and water",
+            "viewBox": "0 600 540 360",
+            "shapes": [
+              {
+                "name": "Grass",
+                "description": "Green grassy ground along the bottom of the scene, for a field, park or garden.",
+                "order": 10,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 600 540 360\">\n  <g data-desk-layer=\"ground\"><path d=\"M0 690 Q270 650 540 690 V960 H0Z\" fill=\"#5d8f3a\"/><path d=\"M0 760 Q270 720 540 770 V960 H0Z\" fill=\"#4c7a2f\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Sand",
+                "description": "Sandy ground in warm beige along the bottom, for a beach or desert.",
+                "order": 20,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 600 540 360\">\n  <g data-desk-layer=\"ground\"><path d=\"M0 680 Q270 650 540 680 V960 H0Z\" fill=\"#e3c49b\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Sea",
+                "description": "Blue sea with small waves along the bottom of the scene.",
+                "order": 30,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 600 540 360\">\n  <g data-desk-layer=\"ground\"><rect y=\"620\" width=\"540\" height=\"340\" fill=\"#1f4f86\"/><g stroke=\"#8ec0f0\" stroke-width=\"3\" fill=\"none\" opacity=\".5\"><path d=\"M0 650 q16 -8 32 0\"/><path d=\"M83 687 q16 -8 32 0\"/><path d=\"M166 724 q16 -8 32 0\"/><path d=\"M249 761 q16 -8 32 0\"/><path d=\"M332 798 q16 -8 32 0\"/><path d=\"M415 835 q16 -8 32 0\"/><path d=\"M498 872 q16 -8 32 0\"/><path d=\"M81 909 q16 -8 32 0\"/><path d=\"M164 656 q16 -8 32 0\"/><path d=\"M247 693 q16 -8 32 0\"/><path d=\"M330 730 q16 -8 32 0\"/><path d=\"M413 767 q16 -8 32 0\"/><path d=\"M496 804 q16 -8 32 0\"/><path d=\"M79 841 q16 -8 32 0\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Road",
+                "description": "A grey road with lane markings running across the bottom of the scene.",
+                "order": 40,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 600 540 360\">\n  <g data-desk-layer=\"ground\"><rect y=\"700\" width=\"540\" height=\"60\" fill=\"#b8b3aa\"/><rect y=\"760\" width=\"540\" height=\"200\" fill=\"#4a4d55\"/><g fill=\"#f2e6b8\"><rect x=\"10\" y=\"852\" width=\"60\" height=\"10\" rx=\"3\"/><rect x=\"130\" y=\"852\" width=\"60\" height=\"10\" rx=\"3\"/><rect x=\"250\" y=\"852\" width=\"60\" height=\"10\" rx=\"3\"/><rect x=\"370\" y=\"852\" width=\"60\" height=\"10\" rx=\"3\"/><rect x=\"490\" y=\"852\" width=\"60\" height=\"10\" rx=\"3\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Floor",
+                "description": "A wooden indoor floor along the bottom of the scene, to go with the room wall.",
+                "order": 50,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 600 540 360\">\n  <g data-desk-layer=\"ground\"><rect y=\"700\" width=\"540\" height=\"260\" fill=\"#9c7350\"/><g fill=\"#7f5c3f\"><rect y=\"752\" width=\"540\" height=\"2\"/><rect y=\"804\" width=\"540\" height=\"2\"/><rect y=\"856\" width=\"540\" height=\"2\"/><rect y=\"908\" width=\"540\" height=\"2\"/></g></g>\n</svg>\n"
+              }
+            ]
+          },
+          {
+            "name": "In front",
+            "viewBox": "0 780 540 180",
+            "shapes": [
+              {
+                "name": "Bushes",
+                "description": "Round green bushes right in front of the scene, partly covering the ground.",
+                "order": 10,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 780 540 180\">\n  <g data-desk-layer=\"front\"><g fill=\"#3e7a3a\"><circle cx=\"60\" cy=\"900\" r=\"70\"/><circle cx=\"150\" cy=\"920\" r=\"60\"/><circle cx=\"470\" cy=\"910\" r=\"75\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Flowers",
+                "description": "Small colourful flowers in the grass at the very front of the scene.",
+                "order": 20,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 780 540 180\">\n  <g data-desk-layer=\"front\"><path d=\"M90 880 V940\" stroke=\"#3f8a4a\" stroke-width=\"4\"/><g fill=\"#f2789a\"><circle cx=\"82\" cy=\"880\" r=\"8\"/><circle cx=\"98\" cy=\"880\" r=\"8\"/><circle cx=\"90\" cy=\"872\" r=\"8\"/><circle cx=\"90\" cy=\"888\" r=\"8\"/></g><circle cx=\"90\" cy=\"880\" r=\"6\" fill=\"#f2c14e\"/><path d=\"M150 900 V960\" stroke=\"#3f8a4a\" stroke-width=\"4\"/><g fill=\"#f2789a\"><circle cx=\"142\" cy=\"900\" r=\"8\"/><circle cx=\"158\" cy=\"900\" r=\"8\"/><circle cx=\"150\" cy=\"892\" r=\"8\"/><circle cx=\"150\" cy=\"908\" r=\"8\"/></g><circle cx=\"150\" cy=\"900\" r=\"6\" fill=\"#f2c14e\"/><path d=\"M400 890 V950\" stroke=\"#3f8a4a\" stroke-width=\"4\"/><g fill=\"#f2789a\"><circle cx=\"392\" cy=\"890\" r=\"8\"/><circle cx=\"408\" cy=\"890\" r=\"8\"/><circle cx=\"400\" cy=\"882\" r=\"8\"/><circle cx=\"400\" cy=\"898\" r=\"8\"/></g><circle cx=\"400\" cy=\"890\" r=\"6\" fill=\"#f2c14e\"/><path d=\"M460 870 V930\" stroke=\"#3f8a4a\" stroke-width=\"4\"/><g fill=\"#f2789a\"><circle cx=\"452\" cy=\"870\" r=\"8\"/><circle cx=\"468\" cy=\"870\" r=\"8\"/><circle cx=\"460\" cy=\"862\" r=\"8\"/><circle cx=\"460\" cy=\"878\" r=\"8\"/></g><circle cx=\"460\" cy=\"870\" r=\"6\" fill=\"#f2c14e\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Fence",
+                "description": "A wooden picket fence running across the front of the scene.",
+                "order": 30,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 780 540 180\">\n  <g data-desk-layer=\"front\"><g fill=\"#d9b98a\"><path d=\"M8 960 V840 L22 824 L36 840 V960Z\"/><path d=\"M64 960 V840 L78 824 L92 840 V960Z\"/><path d=\"M120 960 V840 L134 824 L148 840 V960Z\"/><path d=\"M176 960 V840 L190 824 L204 840 V960Z\"/><path d=\"M232 960 V840 L246 824 L260 840 V960Z\"/><path d=\"M288 960 V840 L302 824 L316 840 V960Z\"/><path d=\"M344 960 V840 L358 824 L372 840 V960Z\"/><path d=\"M400 960 V840 L414 824 L428 840 V960Z\"/><path d=\"M456 960 V840 L470 824 L484 840 V960Z\"/><path d=\"M512 960 V840 L526 824 L540 840 V960Z\"/><rect y=\"870\" width=\"540\" height=\"12\"/><rect y=\"920\" width=\"540\" height=\"12\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Rocks",
+                "description": "A few grey rocks and stones at the front of the scene.",
+                "order": 40,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 780 540 180\">\n  <g data-desk-layer=\"front\"><g fill=\"#8a8f98\"><path d=\"M30 960 Q40 880 110 890 Q170 900 170 960Z\"/><path d=\"M400 960 Q410 900 470 905 Q530 915 530 960Z\"/></g></g>\n</svg>\n"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-08c5b1",
+      "title": "Clean studio · Title",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Clean studio · Title",
+        "note": "Friendly dark type on a bright studio, blue accents. Big title in the middle; the narration below.",
+        "slots": {
+          "layout": "text-only",
+          "background": "slow-zoom-in",
+          "character": "still-character",
+          "big_text": "gold-fade",
+          "captions": "two-line",
+          "camera": "camera-still",
+          "transition": "whip",
+          "sound": "upbeat",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "middle"
+          },
+          "background": {
+            "from": 100,
+            "to": 108,
+            "duration": 6
+          },
+          "big_text": {
+            "font": "arial-rounded",
+            "colour": "#ffffff",
+            "size": 8
+          },
+          "captions": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "size": 3.6
+          },
+          "things": {
+            "size": 40,
+            "support": 22,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-74d89a",
+      "title": "Clean studio · Picture",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Clean studio · Picture",
+        "note": "Friendly dark type on a bright studio, blue accents. The scene's picture fills the frame and slowly zooms; a #2f6fd6 bar names it.",
+        "slots": {
+          "layout": "full-picture",
+          "background": "slow-zoom-in",
+          "character": "still-character",
+          "big_text": "lower-third",
+          "captions": "two-line",
+          "camera": "push-in",
+          "transition": "whip",
+          "sound": "upbeat",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "bottom"
+          },
+          "background": {
+            "from": 100,
+            "to": 114,
+            "duration": 7
+          },
+          "big_text": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "bar": "#2f6fd6",
+            "size": 4.5
+          },
+          "captions": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "size": 3.6
+          },
+          "camera": {
+            "amount": 8,
+            "duration": 6
+          },
+          "things": {
+            "size": 44,
+            "support": 24,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "breathe",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-954790",
+      "title": "Clean studio · Presenter",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Clean studio · Presenter",
+        "note": "Friendly dark type on a bright studio, blue accents. The host on the left talks (mouth moves with the narration), the point on the right, props at the bottom.",
+        "slots": {
+          "layout": "one-centre",
+          "background": "slow-zoom-in",
+          "character": "talking",
+          "big_text": "gold-fade",
+          "captions": "two-line",
+          "camera": "camera-still",
+          "transition": "whip",
+          "sound": "upbeat",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "size": 56,
+            "text_at": "top"
+          },
+          "background": {
+            "from": 100,
+            "to": 106,
+            "duration": 8
+          },
+          "big_text": {
+            "font": "arial-rounded",
+            "colour": "#ffffff",
+            "size": 5.5
+          },
+          "captions": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "size": 3.6
+          },
+          "things": {
+            "size": 34,
+            "support": 20,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-d4f09e",
+      "title": "Clean studio · Punch",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Clean studio · Punch",
+        "note": "Friendly dark type on a bright studio, blue accents. One huge number or word punches in.",
+        "slots": {
+          "layout": "text-only",
+          "background": "still",
+          "character": "still-character",
+          "big_text": "punch-centre",
+          "captions": "two-line",
+          "camera": "push-in",
+          "transition": "whip",
+          "sound": "upbeat",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "middle"
+          },
+          "big_text": {
+            "font": "arial-rounded",
+            "colour": "#ffffff",
+            "outline": "#2f6fd6",
+            "size": 8
+          },
+          "captions": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "size": 3.6
+          },
+          "things": {
+            "size": 40,
+            "support": 22,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    }
+  ]
+}

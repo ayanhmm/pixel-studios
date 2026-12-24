@@ -1,0 +1,683 @@
+{
+  "name": "Explainers: how things work, inventions and maps",
+  "theme": "Explainers › How things work",
+  "description": "Gears, engines, phones, routers and QR codes; the abacus, chess, buttons, cotton and tulsi from India; and maps, pins, mountains and rivers for 'where' shorts.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "explainers",
+    "how it works",
+    "indian inventions",
+    "maps",
+    "starter"
+  ],
+  "made": "2026-12-24T15:48:12+05:30",
+  "items": [
+    {
+      "kind": "images",
+      "ref": "img-16d56e",
+      "title": "Buttons (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "indian inventions",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Buttons (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><circle cx=\"70\" cy=\"75\" r=\"42\" fill=\"#f4efe3\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"70\" cy=\"75\" r=\"29.4\" fill=\"none\" stroke=\"#2b2b35\" stroke-width=\"2\" opacity=\".4\"/><circle cx=\"59.5\" cy=\"64.5\" r=\"4.2\" fill=\"#2b2b35\"/><circle cx=\"80.5\" cy=\"64.5\" r=\"4.2\" fill=\"#2b2b35\"/><circle cx=\"59.5\" cy=\"85.5\" r=\"4.2\" fill=\"#2b2b35\"/><circle cx=\"80.5\" cy=\"85.5\" r=\"4.2\" fill=\"#2b2b35\"/><circle cx=\"140\" cy=\"70\" r=\"30\" fill=\"#e8c27e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"140\" cy=\"70\" r=\"21.0\" fill=\"none\" stroke=\"#2b2b35\" stroke-width=\"2\" opacity=\".4\"/><circle cx=\"132.5\" cy=\"62.5\" r=\"3.0\" fill=\"#2b2b35\"/><circle cx=\"147.5\" cy=\"62.5\" r=\"3.0\" fill=\"#2b2b35\"/><circle cx=\"132.5\" cy=\"77.5\" r=\"3.0\" fill=\"#2b2b35\"/><circle cx=\"147.5\" cy=\"77.5\" r=\"3.0\" fill=\"#2b2b35\"/><circle cx=\"125\" cy=\"140\" r=\"38\" fill=\"#d9b878\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"125\" cy=\"140\" r=\"26.6\" fill=\"none\" stroke=\"#2b2b35\" stroke-width=\"2\" opacity=\".4\"/><circle cx=\"115.5\" cy=\"130.5\" r=\"3.8\" fill=\"#2b2b35\"/><circle cx=\"134.5\" cy=\"130.5\" r=\"3.8\" fill=\"#2b2b35\"/><circle cx=\"115.5\" cy=\"149.5\" r=\"3.8\" fill=\"#2b2b35\"/><circle cx=\"134.5\" cy=\"149.5\" r=\"3.8\" fill=\"#2b2b35\"/><circle cx=\"55\" cy=\"150\" r=\"26\" fill=\"#f4e3d9\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"55\" cy=\"150\" r=\"18.2\" fill=\"none\" stroke=\"#2b2b35\" stroke-width=\"2\" opacity=\".4\"/><circle cx=\"48.5\" cy=\"143.5\" r=\"2.6\" fill=\"#2b2b35\"/><circle cx=\"61.5\" cy=\"143.5\" r=\"2.6\" fill=\"#2b2b35\"/><circle cx=\"48.5\" cy=\"156.5\" r=\"2.6\" fill=\"#2b2b35\"/><circle cx=\"61.5\" cy=\"156.5\" r=\"2.6\" fill=\"#2b2b35\"/></g></svg>",
+        "description": "Four sewing buttons of different sizes and colours. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "indian inventions",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-31a6db",
+      "title": "Map pin (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "maps",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Map pin (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><path d=\"M100 185 Q50 120 50 80 A50 50 0 1 1 150 80 Q150 120 100 185Z\" fill=\"#d8443c\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"80\" r=\"20\" fill=\"#fff\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></g></svg>",
+        "description": "A red map location pin. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "maps",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-35310d",
+      "title": "Gear (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "how it works",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Gear (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><polygon points=\"144.6,82.8 144.6,97.2 130.9,99.0 127.5,109.7 137.4,119.2 129.0,130.8 116.8,124.3 107.8,130.9 110.2,144.4 96.6,148.9 90.6,136.5 79.4,136.5 73.4,148.9 59.8,144.4 62.2,130.9 53.2,124.3 41.0,130.8 32.6,119.2 42.5,109.7 39.1,99.0 25.4,97.2 25.4,82.8 39.1,81.0 42.5,70.3 32.6,60.8 41.0,49.2 53.2,55.7 62.2,49.1 59.8,35.6 73.4,31.1 79.4,43.5 90.6,43.5 96.6,31.1 110.2,35.6 107.8,49.1 116.8,55.7 129.0,49.2 137.4,60.8 127.5,70.3 130.9,81.0\" fill=\"#9aa3b2\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"85\" cy=\"90\" r=\"18.0\" fill=\"#fff\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon points=\"185.7,145.7 185.7,154.3 177.0,157.6 174.5,163.8 178.3,172.2 172.2,178.3 163.8,174.5 157.6,177.0 154.3,185.7 145.7,185.7 142.4,177.0 136.2,174.5 127.8,178.3 121.7,172.2 125.5,163.8 123.0,157.6 114.3,154.3 114.3,145.7 123.0,142.4 125.5,136.2 121.7,127.8 127.8,121.7 136.2,125.5 142.4,123.0 145.7,114.3 154.3,114.3 157.6,123.0 163.8,125.5 172.2,121.7 178.3,127.8 174.5,136.2 177.0,142.4\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"150\" cy=\"150\" r=\"10.8\" fill=\"#fff\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></g></svg>",
+        "description": "Two meshing gears, a large grey one and a small gold one. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "how it works",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-372f68",
+      "title": "Tulsi leaves (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "indian inventions",
+        "nature",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Tulsi leaves (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><path d=\"M100 190 V40\" stroke=\"#5a7d2a\" stroke-width=\"7\"/><g transform=\"translate(100 150) rotate(-25)\"><path d=\"M0 0 Q30 -22 60 0 Q30 22 0 0Z\" fill=\"#4f9d3a\" stroke=\"#2d5a1a\" stroke-width=\"3\"/><path d=\"M0 0 H55\" stroke=\"#2d5a1a\" stroke-width=\"2\"/></g><g transform=\"translate(100 150) rotate(205)\"><path d=\"M0 0 Q30 -22 60 0 Q30 22 0 0Z\" fill=\"#5aae46\" stroke=\"#2d5a1a\" stroke-width=\"3\"/><path d=\"M0 0 H55\" stroke=\"#2d5a1a\" stroke-width=\"2\"/></g><g transform=\"translate(100 115) rotate(-30)\"><path d=\"M0 0 Q30 -22 60 0 Q30 22 0 0Z\" fill=\"#5aae46\" stroke=\"#2d5a1a\" stroke-width=\"3\"/><path d=\"M0 0 H55\" stroke=\"#2d5a1a\" stroke-width=\"2\"/></g><g transform=\"translate(100 115) rotate(210)\"><path d=\"M0 0 Q30 -22 60 0 Q30 22 0 0Z\" fill=\"#4f9d3a\" stroke=\"#2d5a1a\" stroke-width=\"3\"/><path d=\"M0 0 H55\" stroke=\"#2d5a1a\" stroke-width=\"2\"/></g><g transform=\"translate(100 80) rotate(-35)\"><path d=\"M0 0 Q30 -22 60 0 Q30 22 0 0Z\" fill=\"#66bb52\" stroke=\"#2d5a1a\" stroke-width=\"3\"/><path d=\"M0 0 H55\" stroke=\"#2d5a1a\" stroke-width=\"2\"/></g><g transform=\"translate(100 80) rotate(215)\"><path d=\"M0 0 Q30 -22 60 0 Q30 22 0 0Z\" fill=\"#5aae46\" stroke=\"#2d5a1a\" stroke-width=\"3\"/><path d=\"M0 0 H55\" stroke=\"#2d5a1a\" stroke-width=\"2\"/></g><g transform=\"translate(100 48) rotate(-60)\"><path d=\"M0 0 Q30 -22 60 0 Q30 22 0 0Z\" fill=\"#73c65e\" stroke=\"#2d5a1a\" stroke-width=\"3\"/><path d=\"M0 0 H55\" stroke=\"#2d5a1a\" stroke-width=\"2\"/></g><g transform=\"translate(100 48) rotate(240)\"><path d=\"M0 0 Q30 -22 60 0 Q30 22 0 0Z\" fill=\"#66bb52\" stroke=\"#2d5a1a\" stroke-width=\"3\"/><path d=\"M0 0 H55\" stroke=\"#2d5a1a\" stroke-width=\"2\"/></g></g></svg>",
+        "description": "A sprig of tulsi (holy basil) leaves. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "indian inventions",
+          "nature",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-3baf27",
+      "title": "Chess pieces (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "indian inventions",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Chess pieces (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><path d=\"M60 175 H110 L102 150 Q104 120 92 105 Q108 96 104 78 Q100 60 85 60 Q70 60 66 78 Q62 96 78 105 Q66 120 68 150Z\" fill=\"#f4efe3\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M110 175 H175 L168 150 Q170 110 150 95 L160 70 Q150 50 130 50 L120 40 L118 60 Q105 75 108 100 Q120 102 128 98 Q118 120 114 150Z\" fill=\"#2b2b35\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"140\" cy=\"66\" r=\"4\" fill=\"#fff\"/></g></svg>",
+        "description": "Two chess pieces, a white pawn and a black knight. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "indian inventions",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-5829e2",
+      "title": "QR code (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "how it works",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "QR code (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><rect width=\"200\" height=\"200\" rx=\"10\" fill=\"#fff\"/><g transform=\"translate(26 26)\"><rect x=\"63\" y=\"0\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"0\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"7\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"7\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"56\" y=\"14\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"14\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"70\" y=\"14\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"77\" y=\"14\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"14\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"21\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"21\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"28\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"28\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"56\" y=\"35\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"35\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"70\" y=\"35\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"77\" y=\"35\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"35\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"42\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"42\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"49\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"49\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"0\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"7\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"14\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"21\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"28\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"35\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"42\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"49\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"56\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"70\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"77\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"91\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"98\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"112\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"119\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"133\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"140\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"0\" y=\"63\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"21\" y=\"63\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"42\" y=\"63\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"63\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"63\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"63\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"63\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"0\" y=\"70\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"21\" y=\"70\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"42\" y=\"70\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"70\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"70\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"70\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"70\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"0\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"7\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"14\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"21\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"28\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"35\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"42\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"49\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"56\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"70\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"77\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"91\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"98\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"112\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"119\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"133\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"140\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"0\" y=\"84\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"21\" y=\"84\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"42\" y=\"84\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"84\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"84\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"84\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"84\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"91\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"91\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"91\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"91\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"56\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"70\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"77\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"91\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"98\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"112\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"119\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"133\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"140\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"105\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"105\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"105\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"105\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"112\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"112\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"112\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"112\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"56\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"70\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"77\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"91\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"98\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"112\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"119\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"133\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"140\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"126\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"126\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"126\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"126\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"133\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"133\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"133\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"133\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"56\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"70\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"77\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"91\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"98\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"112\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"119\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"133\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"140\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"0\" y=\"0\" width=\"49\" height=\"49\" fill=\"#000\"/><rect x=\"7\" y=\"7\" width=\"35\" height=\"35\" fill=\"#fff\"/><rect x=\"14\" y=\"14\" width=\"21\" height=\"21\" fill=\"#000\"/><rect x=\"98\" y=\"0\" width=\"49\" height=\"49\" fill=\"#000\"/><rect x=\"105\" y=\"7\" width=\"35\" height=\"35\" fill=\"#fff\"/><rect x=\"112\" y=\"14\" width=\"21\" height=\"21\" fill=\"#000\"/><rect x=\"0\" y=\"98\" width=\"49\" height=\"49\" fill=\"#000\"/><rect x=\"7\" y=\"105\" width=\"35\" height=\"35\" fill=\"#fff\"/><rect x=\"14\" y=\"112\" width=\"21\" height=\"21\" fill=\"#000\"/></g></g></svg>",
+        "description": "A black-and-white QR code. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "how it works",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-7c60ae",
+      "title": "Map (moving, bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "rigged",
+        "maps",
+        "travel",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Map (moving, bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\"><defs><filter id=\"sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"8\" stdDeviation=\"8\" flood-color=\"#000\" flood-opacity=\".35\"/></filter><radialGradient id=\"gl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".5\" stop-color=\"rgba(255,230,160,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,255,255,0)\"/></radialGradient><linearGradient id=\"m1\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff6dc\"/><stop offset=\"1\" stop-color=\"#f1d9a0\"/></linearGradient><linearGradient id=\"m2\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f8ecc6\"/><stop offset=\"1\" stop-color=\"#e2c27e\"/></linearGradient></defs><g id=\"ps-glow\"><circle cx=\"200\" cy=\"200\" r=\"190\" fill=\"url(#gl)\"/></g><g filter=\"url(#sh)\"><path d=\"M50 100 L150 70 L250 100 L350 70 L350 300 L250 330 L150 300 L50 330Z\" fill=\"url(#m1)\" stroke=\"#1d1b22\" stroke-width=\"9\" stroke-linejoin=\"round\"/><path d=\"M150 70 L150 300 L250 330 L250 100Z\" fill=\"url(#m2)\"/><path d=\"M150 70 L150 300 M250 100 L250 330\" stroke=\"#1d1b22\" stroke-width=\"6\"/><path d=\"M80 150 C110 140 120 170 150 160 C180 150 200 190 230 180 C260 170 290 200 320 190\" fill=\"none\" stroke=\"#4aa3e0\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M90 240 C120 220 140 250 170 235\" fill=\"none\" stroke=\"#2f9e4f\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M270 120 L300 140 M300 120 L270 140\" stroke=\"#d8443c\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M200 250 C200 250 180 225 180 212 A20 20 0 0 1 220 212 C220 225 200 250 200 250Z\" fill=\"#d8443c\" stroke=\"#1d1b22\" stroke-width=\"5\"/><circle cx=\"200\" cy=\"212\" r=\"6\" fill=\"#fff\"/></g></svg>",
+        "description": "A moving folded map with a river, a route, a pin and a cross.",
+        "tags": [
+          "thing",
+          "rigged",
+          "maps",
+          "travel",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-8aacf3",
+      "title": "Smartphone (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "how it works",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Smartphone (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><rect x=\"55\" y=\"15\" width=\"90\" height=\"170\" rx=\"16\" fill=\"#2b2b35\"/><rect x=\"63\" y=\"30\" width=\"74\" height=\"135\" rx=\"6\" fill=\"#bfe0ff\"/><circle cx=\"100\" cy=\"176\" r=\"5\" fill=\"#9aa3b2\"/><rect x=\"75\" y=\"45\" width=\"50\" height=\"8\" rx=\"4\" fill=\"#6aa8ff\"/><rect x=\"75\" y=\"62\" width=\"34\" height=\"8\" rx=\"4\" fill=\"#9fc6ff\"/><rect x=\"75\" y=\"110\" width=\"50\" height=\"40\" rx=\"6\" fill=\"#2f9e5a\"/><text x=\"100\" y=\"137\" text-anchor=\"middle\" font-family=\"Arial\" font-weight=\"900\" font-size=\"16\" fill=\"#fff\">PAY</text></g></svg>",
+        "description": "A smartphone showing a payment screen with a green PAY button. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "how it works",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-a4c950",
+      "title": "Compass rose (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "maps",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Compass rose (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><circle cx=\"100\" cy=\"100\" r=\"80\" fill=\"#f4e3b5\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"64\" fill=\"none\" stroke=\"#a8844f\" stroke-width=\"2\"/><polygon points=\"100.0,22.0 112.0,100.0 100.0,178.0 88.0,100.0\" fill=\"#7a5a30\"/><polygon points=\"22.0,100.0 100.0,88.0 178.0,100.0 100.0,112.0\" fill=\"#a8844f\"/><polygon points=\"100.0,22.0 112.0,100.0 100.0,100.0\" fill=\"#c0282d\"/><circle cx=\"100\" cy=\"100\" r=\"7\" fill=\"#2b2b35\"/><text x=\"100\" y=\"18\" text-anchor=\"middle\" font-family=\"Georgia\" font-weight=\"700\" font-size=\"18\" fill=\"#2b2b35\">N</text></g></svg>",
+        "description": "A parchment-coloured compass rose with a red north pointer. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "maps",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-b42d3e",
+      "title": "Car engine (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "how it works",
+        "vehicle",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Car engine (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><rect x=\"60\" y=\"40\" width=\"80\" height=\"110\" rx=\"8\" fill=\"#c9ced6\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"72\" y=\"85\" width=\"56\" height=\"34\" fill=\"#6f7888\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M100 119 V170\" stroke=\"#2b2b35\" stroke-width=\"8\"/><circle cx=\"100\" cy=\"172\" r=\"12\" fill=\"#9aa3b2\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"92\" y=\"20\" width=\"16\" height=\"22\" fill=\"#d8443c\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M100 50 L92 65 L104 62 L96 78\" fill=\"none\" stroke=\"#f2c14e\" stroke-width=\"5\"/><path d=\"M60 70 H40 M140 70 H160\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></g></svg>",
+        "description": "A simplified car engine block with a lightning spark and a pulley. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "how it works",
+          "vehicle",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-b8a5cc",
+      "title": "Abacus (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "indian inventions",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Abacus (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><rect x=\"25\" y=\"30\" width=\"150\" height=\"140\" rx=\"8\" fill=\"none\" stroke=\"#8a5a2b\" stroke-width=\"12\"/><path d=\"M31 55 H169\" stroke=\"#b9a07a\" stroke-width=\"3\"/><circle cx=\"45\" cy=\"55\" r=\"9\" fill=\"#d8443c\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"62\" cy=\"55\" r=\"9\" fill=\"#d8443c\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"79\" cy=\"55\" r=\"9\" fill=\"#d8443c\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"140\" cy=\"55\" r=\"9\" fill=\"#d8443c\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M31 85 H169\" stroke=\"#b9a07a\" stroke-width=\"3\"/><circle cx=\"45\" cy=\"85\" r=\"9\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"62\" cy=\"85\" r=\"9\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"120\" cy=\"85\" r=\"9\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"137\" cy=\"85\" r=\"9\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"154\" cy=\"85\" r=\"9\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M31 115 H169\" stroke=\"#b9a07a\" stroke-width=\"3\"/><circle cx=\"45\" cy=\"115\" r=\"9\" fill=\"#2f9e5a\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"115\" r=\"9\" fill=\"#2f9e5a\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"117\" cy=\"115\" r=\"9\" fill=\"#2f9e5a\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"134\" cy=\"115\" r=\"9\" fill=\"#2f9e5a\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M31 145 H169\" stroke=\"#b9a07a\" stroke-width=\"3\"/><circle cx=\"45\" cy=\"145\" r=\"9\" fill=\"#2a6fdb\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"62\" cy=\"145\" r=\"9\" fill=\"#2a6fdb\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"79\" cy=\"145\" r=\"9\" fill=\"#2a6fdb\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"96\" cy=\"145\" r=\"9\" fill=\"#2a6fdb\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"150\" cy=\"145\" r=\"9\" fill=\"#2a6fdb\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></g></svg>",
+        "description": "An abacus: a wooden frame with four wires of red, yellow, green and blue beads. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "indian inventions",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-cd39ea",
+      "title": "Mountains (moving, bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "rigged",
+        "maps",
+        "nature",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Mountains (moving, bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\"><defs><filter id=\"sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"8\" stdDeviation=\"8\" flood-color=\"#000\" flood-opacity=\".35\"/></filter><linearGradient id=\"rk\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8e9bb0\"/><stop offset=\"1\" stop-color=\"#4b5568\"/></linearGradient><linearGradient id=\"rk2\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7a879c\"/><stop offset=\"1\" stop-color=\"#3c4558\"/></linearGradient><radialGradient id=\"gl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".5\" stop-color=\"rgba(190,225,255,.55)\"/><stop offset=\"1\" stop-color=\"rgba(190,225,255,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"200\" cy=\"210\" r=\"195\" fill=\"url(#gl)\"/></g><g filter=\"url(#sh)\"><path d=\"M20 340 L130 170 L190 250 L260 120 L380 340Z\" fill=\"url(#rk)\" stroke=\"#1d1b22\" stroke-width=\"7\" stroke-linejoin=\"round\"/><path d=\"M80 340 L150 230 L220 340Z\" fill=\"url(#rk2)\" stroke=\"#1d1b22\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M260 120 L222 190 L242 182 L258 200 L275 180 L298 192Z\" fill=\"#ffffff\" stroke=\"#1d1b22\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M130 170 L108 205 L124 200 L136 212 L150 198Z\" fill=\"#ffffff\" stroke=\"#1d1b22\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M262 150 L262 105\" stroke=\"#1d1b22\" stroke-width=\"4\"/><path d=\"M262 105 L292 115 L262 125Z\" fill=\"#ff9933\" stroke=\"#1d1b22\" stroke-width=\"3\"/></g><g id=\"ps-petals\" data-pivot=\"200 200\"><circle cx=\"70\" cy=\"110\" r=\"7\" fill=\"#fff\"/><circle cx=\"330\" cy=\"90\" r=\"6\" fill=\"#fff\"/><circle cx=\"350\" cy=\"200\" r=\"5\" fill=\"#fff\"/><circle cx=\"50\" cy=\"230\" r=\"5\" fill=\"#fff\"/></g></svg>",
+        "description": "Moving snow-capped mountains with a flag on the highest peak.",
+        "tags": [
+          "thing",
+          "rigged",
+          "maps",
+          "nature",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-d045a0",
+      "title": "Cotton plant (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "indian inventions",
+        "nature",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Cotton plant (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><path d=\"M100 190 V90 M100 130 L60 100 M100 115 L140 85\" stroke=\"#6b4a2a\" stroke-width=\"7\" fill=\"none\"/><g><path d=\"M82 80 L100 96 L118 80\" fill=\"#7a5a30\"/><circle cx=\"88\" cy=\"70\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/><circle cx=\"112\" cy=\"70\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/><circle cx=\"100\" cy=\"58\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/><circle cx=\"100\" cy=\"76\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/></g><g><path d=\"M37 95 L55 111 L73 95\" fill=\"#7a5a30\"/><circle cx=\"43\" cy=\"85\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/><circle cx=\"67\" cy=\"85\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/><circle cx=\"55\" cy=\"73\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/><circle cx=\"55\" cy=\"91\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/></g><g><path d=\"M127 80 L145 96 L163 80\" fill=\"#7a5a30\"/><circle cx=\"133\" cy=\"70\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/><circle cx=\"157\" cy=\"70\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/><circle cx=\"145\" cy=\"58\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/><circle cx=\"145\" cy=\"76\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/></g></g></svg>",
+        "description": "A cotton plant with fluffy white bolls on brown branches. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "indian inventions",
+          "nature",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-e4d52e",
+      "title": "River (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "maps",
+        "nature",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "River (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><rect x=\"10\" y=\"10\" width=\"180\" height=\"180\" rx=\"20\" fill=\"#cfe8b8\"/><path d=\"M60 10 Q30 60 80 90 Q130 120 90 160 Q75 178 95 190\" fill=\"none\" stroke=\"#2a6fdb\" stroke-width=\"22\" stroke-linecap=\"round\"/><path d=\"M60 10 Q30 60 80 90 Q130 120 90 160 Q75 178 95 190\" fill=\"none\" stroke=\"#7fb8ff\" stroke-width=\"6\" stroke-linecap=\"round\" opacity=\".7\"/><circle cx=\"150\" cy=\"50\" r=\"16\" fill=\"#3f8a4a\"/><circle cx=\"40\" cy=\"150\" r=\"14\" fill=\"#3f8a4a\"/></g></svg>",
+        "description": "A map tile showing a winding blue river through green land. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "maps",
+          "nature",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-e91132",
+      "title": "Wi-Fi router (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "how it works",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Wi-Fi router (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><rect x=\"30\" y=\"110\" width=\"140\" height=\"44\" rx=\"10\" fill=\"#2b2b35\"/><circle cx=\"60\" cy=\"132\" r=\"5\" fill=\"#2f9e5a\"/><circle cx=\"78\" cy=\"132\" r=\"5\" fill=\"#2f9e5a\"/><path d=\"M55 110 V70 M145 110 V70\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M80 74.0 Q100 58.0 120 74.0\" fill=\"none\" stroke=\"#2a6fdb\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M60 68.0 Q100 36.0 140 68.0\" fill=\"none\" stroke=\"#2a6fdb\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M40 62.0 Q100 14.0 160 62.0\" fill=\"none\" stroke=\"#2a6fdb\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"82\" r=\"7\" fill=\"#2a6fdb\"/></g></svg>",
+        "description": "A Wi-Fi router with two antennas and signal arcs. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "how it works",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-14e600",
+      "title": "Map pin",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "maps",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Map pin",
+        "svg": "<svg viewBox=\"45.5 25.5 109 164.8333\" width=\"109\" height=\"164.8333\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M100 185 Q50 120 50 80 A50 50 0 1 1 150 80 Q150 120 100 185Z\" fill=\"#d8443c\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"80\" r=\"20\" fill=\"#fff\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>",
+        "description": "A red map location pin.",
+        "tags": [
+          "thing",
+          "maps",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-2c1110",
+      "title": "Cotton plant",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "indian inventions",
+        "nature",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Cotton plant",
+        "svg": "<svg viewBox=\"23.8333 38.8333 152.3333 153.1667\" width=\"152.3333\" height=\"153.1667\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M100 190 V90 M100 130 L60 100 M100 115 L140 85\" stroke=\"#6b4a2a\" stroke-width=\"7\" fill=\"none\"/><g><path d=\"M82 80 L100 96 L118 80\" fill=\"#7a5a30\"/><circle cx=\"88\" cy=\"70\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/><circle cx=\"112\" cy=\"70\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/><circle cx=\"100\" cy=\"58\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/><circle cx=\"100\" cy=\"76\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/></g><g><path d=\"M37 95 L55 111 L73 95\" fill=\"#7a5a30\"/><circle cx=\"43\" cy=\"85\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/><circle cx=\"67\" cy=\"85\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/><circle cx=\"55\" cy=\"73\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/><circle cx=\"55\" cy=\"91\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/></g><g><path d=\"M127 80 L145 96 L163 80\" fill=\"#7a5a30\"/><circle cx=\"133\" cy=\"70\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/><circle cx=\"157\" cy=\"70\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/><circle cx=\"145\" cy=\"58\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/><circle cx=\"145\" cy=\"76\" r=\"16\" fill=\"#ffffff\" stroke=\"#d8d2c4\" stroke-width=\"2\"/></g></svg>",
+        "description": "A cotton plant with fluffy white bolls on brown branches.",
+        "tags": [
+          "thing",
+          "indian inventions",
+          "nature",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-36452d",
+      "title": "Chess pieces",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "indian inventions",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Chess pieces",
+        "svg": "<svg viewBox=\"55.5 34.6667 124 144.8333\" width=\"124\" height=\"144.8333\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M60 175 H110 L102 150 Q104 120 92 105 Q108 96 104 78 Q100 60 85 60 Q70 60 66 78 Q62 96 78 105 Q66 120 68 150Z\" fill=\"#f4efe3\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M110 175 H175 L168 150 Q170 110 150 95 L160 70 Q150 50 130 50 L120 40 L118 60 Q105 75 108 100 Q120 102 128 98 Q118 120 114 150Z\" fill=\"#2b2b35\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"140\" cy=\"66\" r=\"4\" fill=\"#fff\"/></svg>",
+        "description": "Two chess pieces, a white pawn and a black knight.",
+        "tags": [
+          "thing",
+          "indian inventions",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-3ab3d7",
+      "title": "QR code",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "how it works",
+        "claude generated"
+      ],
+      "data": {
+        "name": "QR code",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\" width=\"200\" height=\"200\"><rect width=\"200\" height=\"200\" rx=\"10\" fill=\"#fff\"/><g transform=\"translate(26 26)\"><rect x=\"63\" y=\"0\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"0\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"7\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"7\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"56\" y=\"14\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"14\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"70\" y=\"14\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"77\" y=\"14\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"14\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"21\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"21\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"28\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"28\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"56\" y=\"35\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"35\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"70\" y=\"35\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"77\" y=\"35\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"35\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"42\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"42\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"49\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"49\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"0\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"7\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"14\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"21\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"28\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"35\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"42\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"49\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"56\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"70\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"77\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"91\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"98\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"112\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"119\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"133\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"140\" y=\"56\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"0\" y=\"63\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"21\" y=\"63\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"42\" y=\"63\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"63\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"63\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"63\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"63\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"0\" y=\"70\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"21\" y=\"70\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"42\" y=\"70\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"70\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"70\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"70\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"70\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"0\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"7\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"14\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"21\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"28\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"35\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"42\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"49\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"56\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"70\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"77\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"91\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"98\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"112\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"119\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"133\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"140\" y=\"77\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"0\" y=\"84\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"21\" y=\"84\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"42\" y=\"84\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"84\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"84\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"84\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"84\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"91\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"91\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"91\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"91\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"56\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"70\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"77\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"91\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"98\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"112\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"119\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"133\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"140\" y=\"98\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"105\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"105\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"105\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"105\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"112\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"112\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"112\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"112\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"56\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"70\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"77\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"91\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"98\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"112\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"119\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"133\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"140\" y=\"119\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"126\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"126\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"126\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"126\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"133\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"133\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"133\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"133\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"56\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"63\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"70\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"77\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"84\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"91\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"98\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"105\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"112\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"119\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"126\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"133\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"140\" y=\"140\" width=\"7\" height=\"7\" fill=\"#000\"/><rect x=\"0\" y=\"0\" width=\"49\" height=\"49\" fill=\"#000\"/><rect x=\"7\" y=\"7\" width=\"35\" height=\"35\" fill=\"#fff\"/><rect x=\"14\" y=\"14\" width=\"21\" height=\"21\" fill=\"#000\"/><rect x=\"98\" y=\"0\" width=\"49\" height=\"49\" fill=\"#000\"/><rect x=\"105\" y=\"7\" width=\"35\" height=\"35\" fill=\"#fff\"/><rect x=\"112\" y=\"14\" width=\"21\" height=\"21\" fill=\"#000\"/><rect x=\"0\" y=\"98\" width=\"49\" height=\"49\" fill=\"#000\"/><rect x=\"7\" y=\"105\" width=\"35\" height=\"35\" fill=\"#fff\"/><rect x=\"14\" y=\"112\" width=\"21\" height=\"21\" fill=\"#000\"/></g></svg>",
+        "description": "A black-and-white QR code.",
+        "tags": [
+          "thing",
+          "how it works",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-758c80",
+      "title": "Gear",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "how it works",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Gear",
+        "svg": "<svg viewBox=\"20.5 26.3333 169.8333 164\" width=\"169.8333\" height=\"164\" xmlns=\"http://www.w3.org/2000/svg\"><polygon points=\"144.6,82.8 144.6,97.2 130.9,99.0 127.5,109.7 137.4,119.2 129.0,130.8 116.8,124.3 107.8,130.9 110.2,144.4 96.6,148.9 90.6,136.5 79.4,136.5 73.4,148.9 59.8,144.4 62.2,130.9 53.2,124.3 41.0,130.8 32.6,119.2 42.5,109.7 39.1,99.0 25.4,97.2 25.4,82.8 39.1,81.0 42.5,70.3 32.6,60.8 41.0,49.2 53.2,55.7 62.2,49.1 59.8,35.6 73.4,31.1 79.4,43.5 90.6,43.5 96.6,31.1 110.2,35.6 107.8,49.1 116.8,55.7 129.0,49.2 137.4,60.8 127.5,70.3 130.9,81.0\" fill=\"#9aa3b2\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"85\" cy=\"90\" r=\"18.0\" fill=\"#fff\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon points=\"185.7,145.7 185.7,154.3 177.0,157.6 174.5,163.8 178.3,172.2 172.2,178.3 163.8,174.5 157.6,177.0 154.3,185.7 145.7,185.7 142.4,177.0 136.2,174.5 127.8,178.3 121.7,172.2 125.5,163.8 123.0,157.6 114.3,154.3 114.3,145.7 123.0,142.4 125.5,136.2 121.7,127.8 127.8,121.7 136.2,125.5 142.4,123.0 145.7,114.3 154.3,114.3 157.6,123.0 163.8,125.5 172.2,121.7 178.3,127.8 174.5,136.2 177.0,142.4\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"150\" cy=\"150\" r=\"10.8\" fill=\"#fff\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>",
+        "description": "Two meshing gears, a large grey one and a small gold one.",
+        "tags": [
+          "thing",
+          "how it works",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-76bbd6",
+      "title": "Smartphone",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "how it works",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Smartphone",
+        "svg": "<svg viewBox=\"53 13 94 174\" width=\"94\" height=\"174\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"55\" y=\"15\" width=\"90\" height=\"170\" rx=\"16\" fill=\"#2b2b35\"/><rect x=\"63\" y=\"30\" width=\"74\" height=\"135\" rx=\"6\" fill=\"#bfe0ff\"/><circle cx=\"100\" cy=\"176\" r=\"5\" fill=\"#9aa3b2\"/><rect x=\"75\" y=\"45\" width=\"50\" height=\"8\" rx=\"4\" fill=\"#6aa8ff\"/><rect x=\"75\" y=\"62\" width=\"34\" height=\"8\" rx=\"4\" fill=\"#9fc6ff\"/><rect x=\"75\" y=\"110\" width=\"50\" height=\"40\" rx=\"6\" fill=\"#2f9e5a\"/><text x=\"100\" y=\"137\" text-anchor=\"middle\" font-family=\"Arial\" font-weight=\"900\" font-size=\"16\" fill=\"#fff\">PAY</text></svg>",
+        "description": "A smartphone showing a payment screen with a green PAY button.",
+        "tags": [
+          "thing",
+          "how it works",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-77a536",
+      "title": "Tulsi leaves",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "indian inventions",
+        "nature",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Tulsi leaves",
+        "svg": "<svg viewBox=\"41.3333 0 117.3333 194\" width=\"117.3333\" height=\"194\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M100 190 V40\" stroke=\"#5a7d2a\" stroke-width=\"7\"/><g transform=\"translate(100 150) rotate(-25)\"><path d=\"M0 0 Q30 -22 60 0 Q30 22 0 0Z\" fill=\"#4f9d3a\" stroke=\"#2d5a1a\" stroke-width=\"3\"/><path d=\"M0 0 H55\" stroke=\"#2d5a1a\" stroke-width=\"2\"/></g><g transform=\"translate(100 150) rotate(205)\"><path d=\"M0 0 Q30 -22 60 0 Q30 22 0 0Z\" fill=\"#5aae46\" stroke=\"#2d5a1a\" stroke-width=\"3\"/><path d=\"M0 0 H55\" stroke=\"#2d5a1a\" stroke-width=\"2\"/></g><g transform=\"translate(100 115) rotate(-30)\"><path d=\"M0 0 Q30 -22 60 0 Q30 22 0 0Z\" fill=\"#5aae46\" stroke=\"#2d5a1a\" stroke-width=\"3\"/><path d=\"M0 0 H55\" stroke=\"#2d5a1a\" stroke-width=\"2\"/></g><g transform=\"translate(100 115) rotate(210)\"><path d=\"M0 0 Q30 -22 60 0 Q30 22 0 0Z\" fill=\"#4f9d3a\" stroke=\"#2d5a1a\" stroke-width=\"3\"/><path d=\"M0 0 H55\" stroke=\"#2d5a1a\" stroke-width=\"2\"/></g><g transform=\"translate(100 80) rotate(-35)\"><path d=\"M0 0 Q30 -22 60 0 Q30 22 0 0Z\" fill=\"#66bb52\" stroke=\"#2d5a1a\" stroke-width=\"3\"/><path d=\"M0 0 H55\" stroke=\"#2d5a1a\" stroke-width=\"2\"/></g><g transform=\"translate(100 80) rotate(215)\"><path d=\"M0 0 Q30 -22 60 0 Q30 22 0 0Z\" fill=\"#5aae46\" stroke=\"#2d5a1a\" stroke-width=\"3\"/><path d=\"M0 0 H55\" stroke=\"#2d5a1a\" stroke-width=\"2\"/></g><g transform=\"translate(100 48) rotate(-60)\"><path d=\"M0 0 Q30 -22 60 0 Q30 22 0 0Z\" fill=\"#73c65e\" stroke=\"#2d5a1a\" stroke-width=\"3\"/><path d=\"M0 0 H55\" stroke=\"#2d5a1a\" stroke-width=\"2\"/></g><g transform=\"translate(100 48) rotate(240)\"><path d=\"M0 0 Q30 -22 60 0 Q30 22 0 0Z\" fill=\"#66bb52\" stroke=\"#2d5a1a\" stroke-width=\"3\"/><path d=\"M0 0 H55\" stroke=\"#2d5a1a\" stroke-width=\"2\"/></g></svg>",
+        "description": "A sprig of tulsi (holy basil) leaves.",
+        "tags": [
+          "thing",
+          "indian inventions",
+          "nature",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-871e3e",
+      "title": "Buttons",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "indian inventions",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Buttons",
+        "svg": "<svg viewBox=\"23 28 151.5 154.8333\" width=\"151.5\" height=\"154.8333\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"70\" cy=\"75\" r=\"42\" fill=\"#f4efe3\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"70\" cy=\"75\" r=\"29.4\" fill=\"none\" stroke=\"#2b2b35\" stroke-width=\"2\" opacity=\".4\"/><circle cx=\"59.5\" cy=\"64.5\" r=\"4.2\" fill=\"#2b2b35\"/><circle cx=\"80.5\" cy=\"64.5\" r=\"4.2\" fill=\"#2b2b35\"/><circle cx=\"59.5\" cy=\"85.5\" r=\"4.2\" fill=\"#2b2b35\"/><circle cx=\"80.5\" cy=\"85.5\" r=\"4.2\" fill=\"#2b2b35\"/><circle cx=\"140\" cy=\"70\" r=\"30\" fill=\"#e8c27e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"140\" cy=\"70\" r=\"21.0\" fill=\"none\" stroke=\"#2b2b35\" stroke-width=\"2\" opacity=\".4\"/><circle cx=\"132.5\" cy=\"62.5\" r=\"3.0\" fill=\"#2b2b35\"/><circle cx=\"147.5\" cy=\"62.5\" r=\"3.0\" fill=\"#2b2b35\"/><circle cx=\"132.5\" cy=\"77.5\" r=\"3.0\" fill=\"#2b2b35\"/><circle cx=\"147.5\" cy=\"77.5\" r=\"3.0\" fill=\"#2b2b35\"/><circle cx=\"125\" cy=\"140\" r=\"38\" fill=\"#d9b878\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"125\" cy=\"140\" r=\"26.6\" fill=\"none\" stroke=\"#2b2b35\" stroke-width=\"2\" opacity=\".4\"/><circle cx=\"115.5\" cy=\"130.5\" r=\"3.8\" fill=\"#2b2b35\"/><circle cx=\"134.5\" cy=\"130.5\" r=\"3.8\" fill=\"#2b2b35\"/><circle cx=\"115.5\" cy=\"149.5\" r=\"3.8\" fill=\"#2b2b35\"/><circle cx=\"134.5\" cy=\"149.5\" r=\"3.8\" fill=\"#2b2b35\"/><circle cx=\"55\" cy=\"150\" r=\"26\" fill=\"#f4e3d9\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"55\" cy=\"150\" r=\"18.2\" fill=\"none\" stroke=\"#2b2b35\" stroke-width=\"2\" opacity=\".4\"/><circle cx=\"48.5\" cy=\"143.5\" r=\"2.6\" fill=\"#2b2b35\"/><circle cx=\"61.5\" cy=\"143.5\" r=\"2.6\" fill=\"#2b2b35\"/><circle cx=\"48.5\" cy=\"156.5\" r=\"2.6\" fill=\"#2b2b35\"/><circle cx=\"61.5\" cy=\"156.5\" r=\"2.6\" fill=\"#2b2b35\"/></svg>",
+        "description": "Four sewing buttons of different sizes and colours.",
+        "tags": [
+          "thing",
+          "indian inventions",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-882601",
+      "title": "Abacus",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "indian inventions",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Abacus",
+        "svg": "<svg viewBox=\"16.3333 21.3333 167.3333 157.3333\" width=\"167.3333\" height=\"157.3333\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"25\" y=\"30\" width=\"150\" height=\"140\" rx=\"8\" fill=\"none\" stroke=\"#8a5a2b\" stroke-width=\"12\"/><path d=\"M31 55 H169\" stroke=\"#b9a07a\" stroke-width=\"3\"/><circle cx=\"45\" cy=\"55\" r=\"9\" fill=\"#d8443c\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"62\" cy=\"55\" r=\"9\" fill=\"#d8443c\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"79\" cy=\"55\" r=\"9\" fill=\"#d8443c\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"140\" cy=\"55\" r=\"9\" fill=\"#d8443c\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M31 85 H169\" stroke=\"#b9a07a\" stroke-width=\"3\"/><circle cx=\"45\" cy=\"85\" r=\"9\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"62\" cy=\"85\" r=\"9\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"120\" cy=\"85\" r=\"9\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"137\" cy=\"85\" r=\"9\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"154\" cy=\"85\" r=\"9\" fill=\"#f2c14e\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M31 115 H169\" stroke=\"#b9a07a\" stroke-width=\"3\"/><circle cx=\"45\" cy=\"115\" r=\"9\" fill=\"#2f9e5a\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"115\" r=\"9\" fill=\"#2f9e5a\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"117\" cy=\"115\" r=\"9\" fill=\"#2f9e5a\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"134\" cy=\"115\" r=\"9\" fill=\"#2f9e5a\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M31 145 H169\" stroke=\"#b9a07a\" stroke-width=\"3\"/><circle cx=\"45\" cy=\"145\" r=\"9\" fill=\"#2a6fdb\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"62\" cy=\"145\" r=\"9\" fill=\"#2a6fdb\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"79\" cy=\"145\" r=\"9\" fill=\"#2a6fdb\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"96\" cy=\"145\" r=\"9\" fill=\"#2a6fdb\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"150\" cy=\"145\" r=\"9\" fill=\"#2a6fdb\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>",
+        "description": "An abacus: a wooden frame with four wires of red, yellow, green and blue beads.",
+        "tags": [
+          "thing",
+          "indian inventions",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-a210f2",
+      "title": "Compass rose",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "maps",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Compass rose",
+        "svg": "<svg viewBox=\"15.5 3 169 181.5\" width=\"169\" height=\"181.5\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"80\" fill=\"#f4e3b5\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"64\" fill=\"none\" stroke=\"#a8844f\" stroke-width=\"2\"/><polygon points=\"100.0,22.0 112.0,100.0 100.0,178.0 88.0,100.0\" fill=\"#7a5a30\"/><polygon points=\"22.0,100.0 100.0,88.0 178.0,100.0 100.0,112.0\" fill=\"#a8844f\"/><polygon points=\"100.0,22.0 112.0,100.0 100.0,100.0\" fill=\"#c0282d\"/><circle cx=\"100\" cy=\"100\" r=\"7\" fill=\"#2b2b35\"/><text x=\"100\" y=\"18\" text-anchor=\"middle\" font-family=\"Georgia\" font-weight=\"700\" font-size=\"18\" fill=\"#2b2b35\">N</text></svg>",
+        "description": "A parchment-coloured compass rose with a red north pointer.",
+        "tags": [
+          "thing",
+          "maps",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-c8ef88",
+      "title": "Car engine",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "how it works",
+        "vehicle",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Car engine",
+        "svg": "<svg viewBox=\"35.5 15.5 129 173.1667\" width=\"129\" height=\"173.1667\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"60\" y=\"40\" width=\"80\" height=\"110\" rx=\"8\" fill=\"#c9ced6\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"72\" y=\"85\" width=\"56\" height=\"34\" fill=\"#6f7888\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M100 119 V170\" stroke=\"#2b2b35\" stroke-width=\"8\"/><circle cx=\"100\" cy=\"172\" r=\"12\" fill=\"#9aa3b2\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"92\" y=\"20\" width=\"16\" height=\"22\" fill=\"#d8443c\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M100 50 L92 65 L104 62 L96 78\" fill=\"none\" stroke=\"#f2c14e\" stroke-width=\"5\"/><path d=\"M60 70 H40 M140 70 H160\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>",
+        "description": "A simplified car engine block with a lightning spark and a pulley.",
+        "tags": [
+          "thing",
+          "how it works",
+          "vehicle",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-e040a6",
+      "title": "Wi-Fi router",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "how it works",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Wi-Fi router",
+        "svg": "<svg viewBox=\"28 32.1667 144 124\" width=\"144\" height=\"124\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"30\" y=\"110\" width=\"140\" height=\"44\" rx=\"10\" fill=\"#2b2b35\"/><circle cx=\"60\" cy=\"132\" r=\"5\" fill=\"#2f9e5a\"/><circle cx=\"78\" cy=\"132\" r=\"5\" fill=\"#2f9e5a\"/><path d=\"M55 110 V70 M145 110 V70\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M80 74.0 Q100 58.0 120 74.0\" fill=\"none\" stroke=\"#2a6fdb\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M60 68.0 Q100 36.0 140 68.0\" fill=\"none\" stroke=\"#2a6fdb\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M40 62.0 Q100 14.0 160 62.0\" fill=\"none\" stroke=\"#2a6fdb\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"82\" r=\"7\" fill=\"#2a6fdb\"/></svg>",
+        "description": "A Wi-Fi router with two antennas and signal arcs.",
+        "tags": [
+          "thing",
+          "how it works",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-ee393f",
+      "title": "River",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "maps",
+        "nature",
+        "claude generated"
+      ],
+      "data": {
+        "name": "River",
+        "svg": "<svg viewBox=\"8 0 184 200\" width=\"184\" height=\"200\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"10\" width=\"180\" height=\"180\" rx=\"20\" fill=\"#cfe8b8\"/><path d=\"M60 10 Q30 60 80 90 Q130 120 90 160 Q75 178 95 190\" fill=\"none\" stroke=\"#2a6fdb\" stroke-width=\"22\" stroke-linecap=\"round\"/><path d=\"M60 10 Q30 60 80 90 Q130 120 90 160 Q75 178 95 190\" fill=\"none\" stroke=\"#7fb8ff\" stroke-width=\"6\" stroke-linecap=\"round\" opacity=\".7\"/><circle cx=\"150\" cy=\"50\" r=\"16\" fill=\"#3f8a4a\"/><circle cx=\"40\" cy=\"150\" r=\"14\" fill=\"#3f8a4a\"/></svg>",
+        "description": "A map tile showing a winding blue river through green land.",
+        "tags": [
+          "thing",
+          "maps",
+          "nature",
+          "claude generated"
+        ]
+      }
+    }
+  ]
+}

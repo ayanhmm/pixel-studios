@@ -3,6 +3,7 @@ package pixelstudios.catalog.service;
 import pixelstudios.util.Keys;
 import pixelstudios.catalog.Images;
 import pixelstudios.catalog.Library;
+import pixelstudios.catalog.Unlink;
 import pixelstudios.catalog.MediaDetails;
 import pixelstudios.catalog.MediaStore;
 import pixelstudios.catalog.SavedAnimations;
@@ -48,12 +49,16 @@ public final class ImageServiceImpl implements ImageService {
         return Response.ok(Library.imageOut(MediaStore.addImage(title, saved, "code", tags)));
     }
 
-    @Override public Response delete(String id) throws IOException {
+    @Override public Response delete(String id, boolean force) throws IOException {
         Map<String, Object> e = Store.IMAGES.get(id);
         if (e == null) return missing();
         List<String> users = MediaStore.usesOf(Util.str(e, Keys.ID), Util.str(e, Keys.ID), false);   // (code review 2026-12-08 #10)
         for (Map<String, Object> v : Variants.list(e)) for (String u : MediaStore.usesOf(Util.str(v, Keys.ID), Util.str(e, Keys.ID), false)) if (!users.contains(u)) users.add(u);
-        if (!users.isEmpty()) return Response.err(400, MediaStore.inUse(users));
+        if (!users.isEmpty() && !force) return Response.err(409, MediaStore.inUseAsk(users, "picture"));   // (2026-12-24, owner) warn, and on "delete anyway" take it off them
+        if (!users.isEmpty()) {
+            Unlink.everywhere(Util.str(e, Keys.ID), Util.str(e, Keys.ID));
+            for (Map<String, Object> v : Variants.list(e)) Unlink.everywhere(Util.str(v, Keys.ID), Util.str(e, Keys.ID));
+        }
         List<Path> files = new ArrayList<>(Arrays.asList(Images.picture(Util.str(e, Keys.FILE)), SavedAnimations.owned(Util.str(e, Keys.LOTTIE))));
         for (Map<String, Object> v : Variants.list(e)) { files.add(Images.picture(Util.str(v, Keys.FILE))); files.add(Bin.ud(Util.str(v, Keys.MODEL))); }   // its variants go with it
         files.add(Bin.ud(Util.str(e, Keys.MODEL)));   // (2026-12-03) a 3D model's .glb goes with its poster (and comes back with it)

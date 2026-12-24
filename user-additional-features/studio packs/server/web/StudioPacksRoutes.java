@@ -88,6 +88,15 @@ public final class StudioPacksRoutes {
     }
 
     /** Tags as short lower-case words: at most 12, no repeats (the same limit cards have). */
+    /** (2026-12-24, owner) A pack's theme, as "Theme › Subtheme" (at most two levels, short), so the Showcase can group packs by what they are about. */
+    private static String theme(Object o) {
+        String t = o == null ? "" : String.valueOf(o).replaceAll("\\s+", " ").trim();
+        String[] bits = t.split("\\s*[›>]\\s*");
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < Math.min(2, bits.length); i++) if (!bits[i].isBlank()) out.append(out.length() > 0 ? " › " : "").append(bits[i].length() > 40 ? bits[i].substring(0, 40) : bits[i]);
+        return out.toString();
+    }
+
     private static List<Object> tags(Object o) {
         List<Object> out = new ArrayList<>();
         for (Object t : Util.list(o)) {
@@ -133,7 +142,7 @@ public final class StudioPacksRoutes {
         if (items.size() > MOST_ITEMS) return Response.err(400, "A pack holds at most " + MOST_ITEMS + " cards.");
         Map<String, Object> pack = Util.obj("name", name, "description", Util.str(b, "description").trim(), "version", 1,
             "licence", Util.str(b, "licence").isBlank() ? "Made by its author; free to use in your own videos" : Util.str(b, "licence").trim(),
-            "by", Util.str(b, "by").trim(), "credits", Util.str(b, "credits").trim(), "tags", tags(b.get("tags")), "made", Util.stamp(), "items", items);
+            "by", Util.str(b, "by").trim(), "theme", theme(b.get("theme")), "credits", Util.str(b, "credits").trim(), "tags", tags(b.get("tags")), "made", Util.stamp(), "items", items);
         packs.write(id, pack);
         pack.put("id", id);
         return Response.ok(summary(pack));

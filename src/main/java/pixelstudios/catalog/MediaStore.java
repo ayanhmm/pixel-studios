@@ -105,6 +105,12 @@ public final class MediaStore {
         return "It's used by " + String.join(", ", users.subList(0, Math.min(5, users.size()))) + (users.size() > 5 ? " and " + (users.size() - 5) + " more" : "") + ". Take it off them first.";
     }
 
+    /** (2026-12-24, owner) The warning shown before a delete that takes it off what uses it; the page asks "Delete it anyway?". */
+    public static String inUseAsk(List<String> users, String what) {
+        return "It's used by " + String.join(", ", users.subList(0, Math.min(5, users.size()))) + (users.size() > 5 ? " and " + (users.size() - 5) + " more" : "")
+            + ". If you delete it, each of them simply goes back to having no " + what + ". Delete it anyway?";
+    }
+
     private static boolean names(Object o, String id) {
         if (o instanceof Map<?, ?> m) { for (Object v : m.values()) if (names(v, id)) return true; return false; }
         if (o instanceof List<?> l) { for (Object v : l) if (names(v, id)) return true; return false; }

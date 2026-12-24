@@ -18,9 +18,12 @@ final class DeletingTests {
     private DeletingTests() {}
 
     /** Refused because the video uses it. */
-    private static void inUse(String path) {
+    private static void inUse(String path) { inUse(path, 400); }
+    /** (2026-12-24, owner) a picture or sound answers 409 with a warning ("Delete it anyway?"); a variant still 400. */
+    private static void inUse(String path, int status) {
         Http.Res d = Http.call("DELETE", path);
-        check(d.status() == 400 && d.error().contains("TEST rv10 v"), d);
+        check(d.status() == status && d.error().contains("TEST rv10 v"), d);
+        if (status == 409) check(d.error().endsWith("Delete it anyway?"), d);
     }
     /**
      * Code review 2026-12-08 #10: a Catalog sound or picture (or a variant) that something uses can't be deleted; the
@@ -40,12 +43,18 @@ final class DeletingTests {
         String rid = r.str("id");
         try {
             ok("/api/reels/" + rid, JsonValue.obj("audios", JsonValue.arr(aid)));
-            inUse("/api/audio/" + aid);
+            inUse("/api/audio/" + aid, 409);
             JsonValue card = ok("/api/reels/" + rid + "/images", JsonValue.obj("kind", "thing", "name", "rv10 thing"));
             ok("/api/reels/" + rid + "/images/" + card.str("id") + "/image?from_image=" + iid, JsonValue.obj());
-            inUse("/api/images/" + iid);
+            inUse("/api/images/" + iid, 409);
             ok("/api/reels/" + rid + "/images/" + card.str("id") + "/image?from_image=" + iid + "&variant=" + vid, JsonValue.obj());   // the card shows that variant
             inUse("/api/images/" + iid + "/variants/" + vid);
+            // "Delete it anyway": it goes to Recently deleted and the video's card and sound simply go back to having none
+            eq(Http.call("DELETE", "/api/audio/" + aid + "?force=1").status(), 200);
+            check(!Api.reel(rid).toString().contains(aid), "the sound is off the video");
+            eq(Http.call("DELETE", "/api/images/" + iid + "?force=1").status(), 200);
+            check(!Api.reel(rid).toString().contains(iid), "the picture is off the card");
+            check(!Steps.ids(state().get("images")).contains(iid), "and gone from the Catalog");
         } finally {
             Steps.drop(r, p);
         }

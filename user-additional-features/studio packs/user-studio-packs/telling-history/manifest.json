@@ -1,0 +1,1146 @@
+{
+  "name": "Telling history well",
+  "theme": "History › Telling history",
+  "description": "How to tell a true story from the past: the guide and the rules, labels for dates, backdrops that look like old paper, cork boards and maps, and the scrolls, hourglasses and crowns that say 'long ago'.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "history",
+    "how-to",
+    "starter"
+  ],
+  "made": "2026-12-24T15:48:12+05:30",
+  "items": [
+    {
+      "kind": "guides",
+      "ref": "gd-968441",
+      "title": "History shorts",
+      "group": "Story writing",
+      "data": {
+        "title": "History shorts",
+        "text": "Use with \"The 30-second story (start here)\". History works on Shorts when it feels like you are inside one moment, not reading a timeline.\n\n## Structures that work\n- In medias res: open inside the moment (\"1911 की एक सुबह, Louvre की दीवार पर सिर्फ़ चार कीलें बची थीं।\"), then rewind one line.\n- One decision: \"बस एक फ़ैसले ने…\": show who chose, what they risked, what it cost.\n- One human detail instead of five facts: a scene gives experience, not information.\n- The twist ending, hinted at in the hook (the Mona Lisa's thief turned out to be a worker who had helped build its glass case).\n- Myth vs fact: the popular belief, \"पर सच क्या है?\", the sourced answer (works only when the fact is solid).\n- The number that shocks: ONE number per short, sourced (Ashoka's own Rock Edict XIII gives the Kalinga toll; cite the edict, not a meme; check the figures).\nUse the Dadaji style where the project picks it: a warm detective grandfather, \"पर रुको…\" at the turn, \"कहा जाता है\" for what is told rather than proven.\n\n## Accuracy\n- Dates: only well-established ones; \"लगभग\", \"सदी\" for ancient ones; a contested date as a range or left out. Spell them as spoken (\"सन् उन्नीस सौ सैंतालीस\").\n- Contested claims: say whose account it is (\"इतिहासकार मानते हैं…\", \"एक दरबारी लेखक ने लिखा…\"). Court chronicles flatter their patrons.\n- Quotes: never invent one. Viral lines pinned on Gandhi ji, Vivekananda ji, Chanakya or Napoleon are often fake: use only what you can trace to a primary source, otherwise paraphrase.\n- Uncertainty words (\"कहा जाता है\", \"कुछ इतिहासकारों के अनुसार\", \"पक्का सबूत नहीं है, पर…\") are for honesty, never a fig leaf to pass on a rumour.\n\n## The biggest risk in India: communal and nationalist framing\nFact-checkers in India name communal history narratives as a top misinformation trend. So:\n- Never make a medieval ruler stand for a whole community today; show rulers as political actors.\n- No \"heroes and villains by religion\". Where the record shows both sides (a temple destroyed, grants given), don't hide either.\n- No \"our side vs their side\", no present-day politics, no baiting comments.\n- Respectful forms for national figures (Gandhi ji, Bhagat Singh ji, Dr. Ambedkar, Sir C. V. Raman) and honorifics for rulers where they fit.\nOne wrong viral short can cost a channel's trust for good, and platforms label or remove misleading content.\n\n## People to draw\nA recognisable figure must look like themselves (User's instructions); draw them once and reuse. Never a generic stand-in, never only a crowd around a figure the story is about.\n\n## Checklist (with the review guide)\n1. One person, one moment, nameable in a line.\n2. The hook is a scene, a decision or a sharp question, not a date.\n3. Stakes: what was risked or lost.\n4. One concrete detail from a source.\n5. लेकिन / तो beats; a reveal near the end.\n6. Every date, number and quote sourced (sources in the script's notes); uncertain points marked.\n7. No invented quotes.\n8. Neutrality pass: no communal or political framing; both sides where the record has both.\n9. At most 2-3 names.\n10. Ends on a reframe or a question, not a lecture.\n\nSources: Nieman Storyboard on reporting and writing scenes; Poynter on writing powerful scenes (conflict, revelation, decision points, detail, emotion); Scroll on why historians lose to WhatsApp history; SOAS's \"new India history project\" blog; Poynter on Indian fact-checkers; Jenny Hoyos (vidIQ) on but/so beats and short hooks. Example premises (Mona Lisa 1911, Ashoka's edict, Konark's tower) are starting points: check every fact before use.",
+        "group": "Story writing",
+        "when": "writing a short about a real event, ruler, freedom fighter, war, invention's backstory or monument, in India or the world"
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-671acb",
+      "title": "Date and number labels",
+      "group": "Text & captions",
+      "data": {
+        "header": "Text & captions",
+        "title": "Date and number labels",
+        "text": "Dates, distances and counts follow one format in every video: '12 March 1930', '≈34 km', '~1 घंटा 15 मिनट', '60,000+'. Use ≈ or ~ whenever the source gives an approximate figure, never a false exact number."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-6857e6",
+      "title": "Respectful historical figures",
+      "group": "Character design",
+      "data": {
+        "header": "Character design",
+        "title": "Respectful historical figures",
+        "text": "Draw real people from history on the standard rig (ps-head, ps-eyes, both mouths, arms, legs) in period-correct dress, dignified and calm: no caricature, no exaggerated noses or skin tones, age shown by beard, hair and costume. Save each new hat, clothes, beard and hand-held item as its own component image and reuse components before drawing anything new."
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-97109f",
+      "title": "Check every fact",
+      "group": "Scripts & style",
+      "data": {
+        "title": "Check every fact",
+        "text": "Only use facts you can source. Put the source in the script's notes, and say in the notes when something is uncertain. Never make up numbers, dates or quotes.",
+        "group": "Scripts & style"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-ba37df",
+      "title": "Recognisable people must look like themselves",
+      "group": "Pictures & media",
+      "data": {
+        "title": "Recognisable people must look like themselves",
+        "text": "Reuse what's in my images first, except for people the public can recognise: gods and saints, historical and national figures, leaders, scientists, sportspeople, actors, any real well-known person. Such a person must look like themselves. If the Catalog already has them as a rigged SVG cut-out in the studio's flat style (search names and aliases, e.g. 'Gandhi ji', 'Mahatma Gandhi'), reuse that. A photo, a rectangular picture, or art with its own background or scenery does not count, even when the name matches: it won't sit with the other characters, so don't use it for a character. In that case, or if the Catalog has nothing, draw a new character who clearly resembles them, with their known look (face shape, hair or baldness, glasses, beard or moustache, their usual clothes and items, e.g. Gandhi ji: bald head, round glasses, white dhoti and shawl, walking stick), drawn with respect and never as a caricature, then save it (and its parts as components) for next time. Never stand a generic person in for them, and never show only crowds around a story whose main person can't be seen: in the Salt March video Gandhi ji was left out and generic villagers walked instead, which was wrong. Generic reused people are fine only for unnamed people (crowds, villagers, students).",
+        "group": "Pictures & media"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-d361a2",
+      "title": "Respect for gods and historical figures",
+      "group": "Scripts & style",
+      "data": {
+        "title": "Respect for gods and historical figures",
+        "text": "When a script mentions gods, saints or historical and national figures, speak of them with respect. Use fitting honorifics: \"भगवान\" / \"श्री\" for gods (e.g. भगवान श्री कृष्ण, भगवान शिव), \"ji\" / \"जी\" for revered people (e.g. Gandhi ji, Bhagat Singh ji), and titles like Mr, Sir, Dr, Mahatma, Swami or Guru where they belong (e.g. Sir C. V. Raman, Dr. A. P. J. Abdul Kalam). In Hindi and Hinglish use the respectful plural (\"वे\", \"उन्होंने\", \"आप\"), never \"तू\" / \"तुम\" or \"उसने\" for them. No jokes, slang, mockery or casual nicknames about them; keep the on-screen text, captions and titles just as respectful.",
+        "group": "Scripts & style"
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-908b6f",
+      "title": "Old scroll (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "history",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Old scroll (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><path d=\"M45 40 H150 V160 H45Z\" fill=\"#f4e3b5\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"35\" y=\"30\" width=\"20\" height=\"140\" rx=\"10\" fill=\"#d9b878\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"145\" y=\"30\" width=\"20\" height=\"140\" rx=\"10\" fill=\"#d9b878\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M68 64 H132\" stroke=\"#a8844f\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M68 82 H114\" stroke=\"#a8844f\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M68 100 H132\" stroke=\"#a8844f\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M68 118 H114\" stroke=\"#a8844f\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M68 136 H132\" stroke=\"#a8844f\" stroke-width=\"4\" stroke-linecap=\"round\"/></g></svg>",
+        "description": "An unrolled old scroll with lines of writing. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "history",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-d5f661",
+      "title": "Hourglass (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "history",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Hourglass (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><rect x=\"45\" y=\"20\" width=\"110\" height=\"16\" rx=\"6\" fill=\"#8a5a2b\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"45\" y=\"164\" width=\"110\" height=\"16\" rx=\"6\" fill=\"#8a5a2b\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M60 36 Q60 85 100 100 Q60 115 60 164 H140 Q140 115 100 100 Q140 85 140 36Z\" fill=\"#e8f3ff\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M72 60 H128 Q120 85 100 95 Q80 85 72 60Z\" fill=\"#f2c14e\"/><path d=\"M100 100 V150 M70 164 Q100 135 130 164Z\" fill=\"#f2c14e\" stroke=\"#f2c14e\" stroke-width=\"3\"/></g></svg>",
+        "description": "An hourglass with golden sand running through, wooden ends. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "history",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-ff09cd",
+      "title": "Sword and shield (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "history",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Sword and shield (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><path d=\"M140 30 L150 40 L80 140 L70 130Z\" fill=\"#cfd6e0\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M62 120 L90 148 M76 134 L58 152\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M40 60 Q75 50 110 60 Q112 120 75 160 Q38 120 40 60Z\" fill=\"#2a6fdb\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M75 62 V150 M45 95 H105\" stroke=\"#f2c14e\" stroke-width=\"6\"/></g></svg>",
+        "description": "A blue shield with a gold cross and a sword behind it. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "history",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-642ade",
+      "title": "Sword and shield",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "history",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Sword and shield",
+        "svg": "<svg viewBox=\"35.5 24.6667 119 140.6667\" width=\"119\" height=\"140.6667\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M140 30 L150 40 L80 140 L70 130Z\" fill=\"#cfd6e0\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M62 120 L90 148 M76 134 L58 152\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M40 60 Q75 50 110 60 Q112 120 75 160 Q38 120 40 60Z\" fill=\"#2a6fdb\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M75 62 V150 M45 95 H105\" stroke=\"#f2c14e\" stroke-width=\"6\"/></svg>",
+        "description": "A blue shield with a gold cross and a sword behind it.",
+        "tags": [
+          "thing",
+          "history",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-9744f9",
+      "title": "Old scroll",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "history",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Old scroll",
+        "svg": "<svg viewBox=\"30.5 25.5 139 149\" width=\"139\" height=\"149\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M45 40 H150 V160 H45Z\" fill=\"#f4e3b5\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"35\" y=\"30\" width=\"20\" height=\"140\" rx=\"10\" fill=\"#d9b878\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"145\" y=\"30\" width=\"20\" height=\"140\" rx=\"10\" fill=\"#d9b878\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M68 64 H132\" stroke=\"#a8844f\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M68 82 H114\" stroke=\"#a8844f\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M68 100 H132\" stroke=\"#a8844f\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M68 118 H114\" stroke=\"#a8844f\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M68 136 H132\" stroke=\"#a8844f\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg>",
+        "description": "An unrolled old scroll with lines of writing.",
+        "tags": [
+          "thing",
+          "history",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-d6cec7",
+      "title": "Hourglass",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "history",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Hourglass",
+        "svg": "<svg viewBox=\"40.5 15.5 119 169\" width=\"119\" height=\"169\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"45\" y=\"20\" width=\"110\" height=\"16\" rx=\"6\" fill=\"#8a5a2b\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"45\" y=\"164\" width=\"110\" height=\"16\" rx=\"6\" fill=\"#8a5a2b\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M60 36 Q60 85 100 100 Q60 115 60 164 H140 Q140 115 100 100 Q140 85 140 36Z\" fill=\"#e8f3ff\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M72 60 H128 Q120 85 100 95 Q80 85 72 60Z\" fill=\"#f2c14e\"/><path d=\"M100 100 V150 M70 164 Q100 135 130 164Z\" fill=\"#f2c14e\" stroke=\"#f2c14e\" stroke-width=\"3\"/></svg>",
+        "description": "An hourglass with golden sand running through, wooden ends.",
+        "tags": [
+          "thing",
+          "history",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-35039a",
+      "title": "Paper map backdrop",
+      "group": "background",
+      "tags": [
+        "background",
+        "place",
+        "claude generated",
+        "paper map",
+        "maps"
+      ],
+      "data": {
+        "name": "Paper map backdrop",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\" width=\"540\" height=\"960\"><defs><linearGradient id=\"bg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f1e2bd\"/><stop offset=\"1\" stop-color=\"#e2cb98\"/></linearGradient><radialGradient id=\"v\" cx=\"0.5\" cy=\"0.5\" r=\"0.75\"><stop offset=\"0.6\" stop-color=\"#000\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#5a3a10\" stop-opacity=\"0.35\"/></radialGradient></defs><rect width=\"540\" height=\"960\" fill=\"url(#bg)\"/><rect width=\"540\" height=\"960\" fill=\"url(#v)\"/><path d=\"M-20 60 Q25 49 70 46 Q115 69 160 43 Q205 62 250 55 Q295 33 340 60 Q385 32 430 57 Q475 34 520 44 Q565 55 610 73\" fill=\"none\" stroke=\"#b08d57\" stroke-width=\"1.2\" opacity=\".35\"/><path d=\"M-20 115 Q25 92 70 104 Q115 123 160 133 Q205 120 250 111 Q295 144 340 97 Q385 137 430 107 Q475 94 520 100 Q565 104 610 128\" fill=\"none\" stroke=\"#b08d57\" stroke-width=\"1.2\" opacity=\".35\"/><path d=\"M-20 170 Q25 151 70 173 Q115 178 160 165 Q205 173 250 153 Q295 144 340 158 Q385 181 430 167 Q475 159 520 173 Q565 167 610 162\" fill=\"none\" stroke=\"#b08d57\" stroke-width=\"1.2\" opacity=\".35\"/><path d=\"M-20 225 Q25 243 70 233 Q115 210 160 228 Q205 227 250 240 Q295 239 340 217 Q385 254 430 210 Q475 220 520 235 Q565 204 610 225\" fill=\"none\" stroke=\"#b08d57\" stroke-width=\"1.2\" opacity=\".35\"/><path d=\"M-20 280 Q25 252 70 287 Q115 296 160 283 Q205 303 250 273 Q295 292 340 284 Q385 285 430 278 Q475 300 520 298 Q565 278 610 287\" fill=\"none\" stroke=\"#b08d57\" stroke-width=\"1.2\" opacity=\".35\"/><path d=\"M-20 335 Q25 309 70 343 Q115 344 160 355 Q205 354 250 326 Q295 328 340 342 Q385 306 430 333 Q475 315 520 320 Q565 309 610 346\" fill=\"none\" stroke=\"#b08d57\" stroke-width=\"1.2\" opacity=\".35\"/><path d=\"M-20 390 Q25 368 70 380 Q115 383 160 405 Q205 365 250 388 Q295 393 340 405 Q385 409 430 405 Q475 377 520 387 Q565 382 610 405\" fill=\"none\" stroke=\"#b08d57\" stroke-width=\"1.2\" opacity=\".35\"/><path d=\"M-20 445 Q25 472 70 431 Q115 426 160 434 Q205 429 250 444 Q295 450 340 436 Q385 415 430 442 Q475 437 520 448 Q565 472 610 453\" fill=\"none\" stroke=\"#b08d57\" stroke-width=\"1.2\" opacity=\".35\"/><path d=\"M-20 500 Q25 501 70 505 Q115 511 160 482 Q205 524 250 511 Q295 522 340 512 Q385 494 430 496 Q475 476 520 505 Q565 474 610 483\" fill=\"none\" stroke=\"#b08d57\" stroke-width=\"1.2\" opacity=\".35\"/><path d=\"M-20 555 Q25 538 70 541 Q115 545 160 537 Q205 525 250 541 Q295 531 340 550 Q385 527 430 570 Q475 562 520 541 Q565 540 610 549\" fill=\"none\" stroke=\"#b08d57\" stroke-width=\"1.2\" opacity=\".35\"/><path d=\"M-20 610 Q25 602 70 595 Q115 631 160 630 Q205 608 250 609 Q295 585 340 594 Q385 601 430 601 Q475 630 520 596 Q565 581 610 628\" fill=\"none\" stroke=\"#b08d57\" stroke-width=\"1.2\" opacity=\".35\"/><path d=\"M-20 665 Q25 667 70 651 Q115 668 160 646 Q205 667 250 684 Q295 687 340 673 Q385 651 430 660 Q475 645 520 676 Q565 667 610 676\" fill=\"none\" stroke=\"#b08d57\" stroke-width=\"1.2\" opacity=\".35\"/><path d=\"M-20 720 Q25 710 70 709 Q115 739 160 739 Q205 741 250 732 Q295 739 340 730 Q385 704 430 721 Q475 711 520 701 Q565 692 610 711\" fill=\"none\" stroke=\"#b08d57\" stroke-width=\"1.2\" opacity=\".35\"/><path d=\"M-20 775 Q25 761 70 783 Q115 802 160 773 Q205 801 250 795 Q295 802 340 770 Q385 758 430 764 Q475 757 520 763 Q565 782 610 791\" fill=\"none\" stroke=\"#b08d57\" stroke-width=\"1.2\" opacity=\".35\"/><path d=\"M-20 830 Q25 850 70 829 Q115 839 160 842 Q205 805 250 836 Q295 855 340 841 Q385 845 430 829 Q475 811 520 842 Q565 820 610 842\" fill=\"none\" stroke=\"#b08d57\" stroke-width=\"1.2\" opacity=\".35\"/><path d=\"M-20 885 Q25 913 70 881 Q115 879 160 903 Q205 898 250 872 Q295 863 340 871 Q385 909 430 897 Q475 864 520 898 Q565 914 610 891\" fill=\"none\" stroke=\"#b08d57\" stroke-width=\"1.2\" opacity=\".35\"/><path d=\"M-20 940 Q25 931 70 942 Q115 918 160 921 Q205 968 250 946 Q295 942 340 957 Q385 936 430 955 Q475 960 520 928 Q565 925 610 932\" fill=\"none\" stroke=\"#b08d57\" stroke-width=\"1.2\" opacity=\".35\"/><path d=\"M60 0 V960\" stroke=\"#8c6b3f\" stroke-dasharray=\"4 6\" opacity=\".25\"/><path d=\"M180 0 V960\" stroke=\"#8c6b3f\" stroke-dasharray=\"4 6\" opacity=\".25\"/><path d=\"M300 0 V960\" stroke=\"#8c6b3f\" stroke-dasharray=\"4 6\" opacity=\".25\"/><path d=\"M420 0 V960\" stroke=\"#8c6b3f\" stroke-dasharray=\"4 6\" opacity=\".25\"/><path d=\"M0 80 H540\" stroke=\"#8c6b3f\" stroke-dasharray=\"4 6\" opacity=\".25\"/><path d=\"M0 200 H540\" stroke=\"#8c6b3f\" stroke-dasharray=\"4 6\" opacity=\".25\"/><path d=\"M0 320 H540\" stroke=\"#8c6b3f\" stroke-dasharray=\"4 6\" opacity=\".25\"/><path d=\"M0 440 H540\" stroke=\"#8c6b3f\" stroke-dasharray=\"4 6\" opacity=\".25\"/><path d=\"M0 560 H540\" stroke=\"#8c6b3f\" stroke-dasharray=\"4 6\" opacity=\".25\"/><path d=\"M0 680 H540\" stroke=\"#8c6b3f\" stroke-dasharray=\"4 6\" opacity=\".25\"/><path d=\"M0 800 H540\" stroke=\"#8c6b3f\" stroke-dasharray=\"4 6\" opacity=\".25\"/><path d=\"M0 920 H540\" stroke=\"#8c6b3f\" stroke-dasharray=\"4 6\" opacity=\".25\"/><g transform=\"translate(450 860)\" opacity=\".75\"><circle r=\"44\" fill=\"none\" stroke=\"#7a5a30\" stroke-width=\"2\"/><path d=\"M0 -40 L8 0 L0 40 L-8 0Z\" fill=\"#7a5a30\"/><path d=\"M-40 0 L0 8 L40 0 L0 -8Z\" fill=\"#a8844f\"/><text y=\"-50\" text-anchor=\"middle\" font-family=\"Georgia\" font-size=\"16\" fill=\"#7a5a30\">N</text></g></svg>",
+        "description": "Backdrop: aged parchment with faint map contour lines and a small compass.",
+        "tags": [
+          "background",
+          "place",
+          "claude generated",
+          "paper map",
+          "maps"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-824a53",
+      "title": "Cork wall backdrop",
+      "group": "background",
+      "tags": [
+        "background",
+        "place",
+        "claude generated",
+        "cork wall",
+        "history"
+      ],
+      "data": {
+        "name": "Cork wall backdrop",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\" width=\"540\" height=\"960\"><defs><linearGradient id=\"bg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#b4824f\"/><stop offset=\"1\" stop-color=\"#9b6b3c\"/></linearGradient></defs><rect width=\"540\" height=\"960\" fill=\"url(#bg)\"/><circle cx=\"129\" cy=\"522\" r=\"1.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"338\" cy=\"63\" r=\"1.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"140\" cy=\"225\" r=\"3.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"292\" cy=\"528\" r=\"1.9\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"125\" cy=\"146\" r=\"3.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"400\" cy=\"645\" r=\"1.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"163\" cy=\"30\" r=\"2.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"321\" cy=\"883\" r=\"1.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"213\" cy=\"769\" r=\"2.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"475\" cy=\"94\" r=\"1.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"139\" cy=\"645\" r=\"2.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"227\" cy=\"800\" r=\"2.3\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"315\" cy=\"868\" r=\"2.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"462\" cy=\"951\" r=\"2.5\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"377\" cy=\"313\" r=\"2.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"385\" cy=\"203\" r=\"2.8\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"154\" cy=\"61\" r=\"2.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"48\" cy=\"769\" r=\"1.9\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"11\" cy=\"410\" r=\"1.9\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"24\" cy=\"590\" r=\"1.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"297\" cy=\"885\" r=\"1.6\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"539\" cy=\"297\" r=\"1.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"512\" cy=\"933\" r=\"1.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"84\" cy=\"41\" r=\"2.9\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"195\" cy=\"133\" r=\"2.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"249\" cy=\"499\" r=\"2.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"335\" cy=\"903\" r=\"2.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"343\" cy=\"687\" r=\"3.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"528\" cy=\"500\" r=\"2.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"426\" cy=\"948\" r=\"1.7\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"333\" cy=\"607\" r=\"1.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"252\" cy=\"652\" r=\"1.8\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"399\" cy=\"21\" r=\"1.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"520\" cy=\"241\" r=\"2.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"96\" cy=\"178\" r=\"2.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"162\" cy=\"362\" r=\"2.7\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"525\" cy=\"656\" r=\"1.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"353\" cy=\"259\" r=\"1.7\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"351\" cy=\"93\" r=\"2.3\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"364\" cy=\"215\" r=\"2.8\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"43\" cy=\"712\" r=\"1.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"146\" cy=\"756\" r=\"1.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"170\" cy=\"803\" r=\"2.3\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"184\" cy=\"795\" r=\"1.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"318\" cy=\"404\" r=\"2.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"251\" cy=\"609\" r=\"1.6\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"19\" cy=\"397\" r=\"1.4\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"509\" cy=\"845\" r=\"3.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"302\" cy=\"946\" r=\"2.6\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"403\" cy=\"803\" r=\"2.5\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"294\" cy=\"854\" r=\"2.9\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"65\" cy=\"235\" r=\"1.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"484\" cy=\"864\" r=\"2.3\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"260\" cy=\"116\" r=\"2.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"358\" cy=\"504\" r=\"1.9\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"184\" cy=\"242\" r=\"2.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"438\" cy=\"59\" r=\"1.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"289\" cy=\"784\" r=\"1.4\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"498\" cy=\"774\" r=\"2.8\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"263\" cy=\"548\" r=\"1.9\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"134\" cy=\"593\" r=\"2.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"255\" cy=\"745\" r=\"1.0\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"419\" cy=\"44\" r=\"1.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"526\" cy=\"820\" r=\"1.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"171\" cy=\"302\" r=\"1.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"317\" cy=\"346\" r=\"1.4\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"231\" cy=\"123\" r=\"1.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"429\" cy=\"544\" r=\"1.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"326\" cy=\"751\" r=\"1.8\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"336\" cy=\"414\" r=\"1.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"410\" cy=\"302\" r=\"3.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"249\" cy=\"235\" r=\"2.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"434\" cy=\"215\" r=\"1.3\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"506\" cy=\"359\" r=\"3.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"66\" cy=\"663\" r=\"3.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"360\" cy=\"704\" r=\"2.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"438\" cy=\"688\" r=\"2.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"418\" cy=\"43\" r=\"1.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"356\" cy=\"361\" r=\"2.8\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"454\" cy=\"116\" r=\"2.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"452\" cy=\"914\" r=\"2.3\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"20\" cy=\"737\" r=\"2.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"58\" cy=\"719\" r=\"3.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"297\" cy=\"835\" r=\"1.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"131\" cy=\"173\" r=\"1.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"137\" cy=\"575\" r=\"3.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"522\" cy=\"360\" r=\"1.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"456\" cy=\"928\" r=\"1.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"84\" cy=\"385\" r=\"3.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"52\" cy=\"718\" r=\"3.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"317\" cy=\"824\" r=\"1.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"79\" cy=\"495\" r=\"3.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"363\" cy=\"821\" r=\"2.3\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"480\" cy=\"295\" r=\"1.6\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"108\" cy=\"547\" r=\"1.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"418\" cy=\"138\" r=\"3.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"379\" cy=\"198\" r=\"2.3\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"260\" cy=\"692\" r=\"2.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"423\" cy=\"847\" r=\"1.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"481\" cy=\"622\" r=\"2.7\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"518\" cy=\"820\" r=\"1.5\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"419\" cy=\"132\" r=\"2.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"486\" cy=\"245\" r=\"2.9\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"99\" cy=\"87\" r=\"2.8\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"50\" cy=\"801\" r=\"1.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"244\" cy=\"705\" r=\"1.7\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"181\" cy=\"419\" r=\"2.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"348\" cy=\"713\" r=\"2.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"294\" cy=\"114\" r=\"1.6\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"61\" cy=\"852\" r=\"3.0\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"285\" cy=\"673\" r=\"2.5\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"409\" cy=\"284\" r=\"2.5\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"58\" cy=\"907\" r=\"1.7\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"360\" cy=\"488\" r=\"1.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"366\" cy=\"544\" r=\"1.4\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"97\" cy=\"854\" r=\"2.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"58\" cy=\"537\" r=\"3.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"300\" cy=\"622\" r=\"2.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"422\" cy=\"677\" r=\"1.2\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"407\" cy=\"521\" r=\"2.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"54\" cy=\"260\" r=\"1.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"23\" cy=\"485\" r=\"1.5\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"473\" cy=\"907\" r=\"2.0\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"191\" cy=\"813\" r=\"1.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"319\" cy=\"654\" r=\"2.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"100\" cy=\"182\" r=\"1.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"441\" cy=\"719\" r=\"2.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"464\" cy=\"766\" r=\"2.2\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"307\" cy=\"194\" r=\"1.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"16\" cy=\"771\" r=\"3.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"171\" cy=\"870\" r=\"1.7\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"528\" cy=\"659\" r=\"1.7\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"16\" cy=\"183\" r=\"2.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"416\" cy=\"635\" r=\"2.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"107\" cy=\"751\" r=\"1.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"60\" cy=\"272\" r=\"2.4\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"73\" cy=\"761\" r=\"2.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"14\" cy=\"594\" r=\"2.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"291\" cy=\"893\" r=\"1.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"375\" cy=\"129\" r=\"2.9\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"387\" cy=\"710\" r=\"1.8\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"503\" cy=\"827\" r=\"2.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"262\" cy=\"105\" r=\"1.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"456\" cy=\"678\" r=\"1.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"378\" cy=\"516\" r=\"1.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"165\" cy=\"446\" r=\"2.7\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"237\" cy=\"437\" r=\"1.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"198\" cy=\"356\" r=\"2.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"121\" cy=\"3\" r=\"1.5\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"77\" cy=\"442\" r=\"1.4\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"12\" cy=\"561\" r=\"2.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"75\" cy=\"584\" r=\"2.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"32\" cy=\"22\" r=\"2.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"18\" cy=\"685\" r=\"1.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"214\" cy=\"26\" r=\"3.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"130\" cy=\"374\" r=\"1.4\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"336\" cy=\"333\" r=\"1.3\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"436\" cy=\"279\" r=\"3.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"426\" cy=\"923\" r=\"2.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"16\" cy=\"323\" r=\"3.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"51\" cy=\"655\" r=\"3.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"57\" cy=\"654\" r=\"1.0\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"260\" cy=\"182\" r=\"2.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"108\" cy=\"935\" r=\"2.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"495\" cy=\"902\" r=\"1.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"406\" cy=\"606\" r=\"1.9\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"99\" cy=\"397\" r=\"2.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"290\" cy=\"747\" r=\"1.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"451\" cy=\"531\" r=\"3.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"433\" cy=\"421\" r=\"2.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"186\" cy=\"788\" r=\"2.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"513\" cy=\"41\" r=\"1.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"444\" cy=\"88\" r=\"2.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"173\" cy=\"577\" r=\"2.8\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"474\" cy=\"837\" r=\"2.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"538\" cy=\"2\" r=\"1.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"183\" cy=\"299\" r=\"2.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"130\" cy=\"47\" r=\"1.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"316\" cy=\"11\" r=\"1.5\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"119\" cy=\"540\" r=\"1.9\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"426\" cy=\"514\" r=\"1.4\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"336\" cy=\"40\" r=\"2.8\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"464\" cy=\"97\" r=\"3.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"46\" cy=\"447\" r=\"1.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"347\" cy=\"731\" r=\"2.9\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"218\" cy=\"635\" r=\"2.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"451\" cy=\"571\" r=\"2.8\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"63\" cy=\"7\" r=\"1.7\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"184\" cy=\"184\" r=\"2.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"228\" cy=\"622\" r=\"2.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"135\" cy=\"804\" r=\"1.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"233\" cy=\"81\" r=\"1.5\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"405\" cy=\"199\" r=\"1.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"503\" cy=\"514\" r=\"1.9\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"488\" cy=\"912\" r=\"2.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"253\" cy=\"564\" r=\"1.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"100\" cy=\"92\" r=\"2.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"272\" cy=\"59\" r=\"2.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"402\" cy=\"265\" r=\"2.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"253\" cy=\"189\" r=\"2.7\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"56\" cy=\"287\" r=\"1.9\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"111\" cy=\"468\" r=\"2.8\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"527\" cy=\"940\" r=\"2.9\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"509\" cy=\"414\" r=\"3.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"284\" cy=\"520\" r=\"1.8\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"154\" cy=\"445\" r=\"3.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"404\" cy=\"893\" r=\"2.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"71\" cy=\"510\" r=\"2.2\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"513\" cy=\"2\" r=\"3.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"192\" cy=\"927\" r=\"1.8\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"265\" cy=\"229\" r=\"1.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"451\" cy=\"579\" r=\"2.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"168\" cy=\"237\" r=\"2.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"390\" cy=\"326\" r=\"1.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"339\" cy=\"648\" r=\"3.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"515\" cy=\"714\" r=\"2.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"275\" cy=\"798\" r=\"2.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"9\" cy=\"44\" r=\"2.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"484\" cy=\"870\" r=\"2.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"200\" cy=\"607\" r=\"1.6\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"369\" cy=\"952\" r=\"2.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"418\" cy=\"426\" r=\"1.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"244\" cy=\"921\" r=\"1.3\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"75\" cy=\"36\" r=\"2.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"447\" cy=\"894\" r=\"2.3\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"171\" cy=\"574\" r=\"1.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"151\" cy=\"681\" r=\"3.0\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"235\" cy=\"73\" r=\"1.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"484\" cy=\"922\" r=\"2.4\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"168\" cy=\"332\" r=\"2.4\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"171\" cy=\"260\" r=\"3.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"171\" cy=\"377\" r=\"1.6\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"225\" cy=\"397\" r=\"3.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"124\" cy=\"192\" r=\"1.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"401\" cy=\"805\" r=\"2.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"509\" cy=\"935\" r=\"2.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"145\" cy=\"464\" r=\"1.6\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"94\" cy=\"467\" r=\"1.4\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"489\" cy=\"171\" r=\"3.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"349\" cy=\"137\" r=\"1.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"168\" cy=\"623\" r=\"1.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"26\" cy=\"922\" r=\"2.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"421\" cy=\"416\" r=\"1.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"152\" cy=\"126\" r=\"1.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"207\" cy=\"900\" r=\"2.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"4\" cy=\"356\" r=\"1.3\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"133\" cy=\"340\" r=\"3.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"56\" cy=\"813\" r=\"2.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"287\" cy=\"820\" r=\"2.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"251\" cy=\"517\" r=\"2.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"450\" cy=\"192\" r=\"2.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"162\" cy=\"824\" r=\"3.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"144\" cy=\"194\" r=\"1.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"221\" cy=\"838\" r=\"1.3\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"85\" cy=\"118\" r=\"1.9\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"284\" cy=\"735\" r=\"1.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"176\" cy=\"567\" r=\"1.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"273\" cy=\"359\" r=\"1.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"379\" cy=\"740\" r=\"2.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"466\" cy=\"802\" r=\"1.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"146\" cy=\"118\" r=\"2.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"394\" cy=\"239\" r=\"2.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"245\" cy=\"459\" r=\"2.2\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"533\" cy=\"507\" r=\"2.0\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"37\" cy=\"408\" r=\"2.9\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"32\" cy=\"820\" r=\"1.8\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"198\" cy=\"206\" r=\"2.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"233\" cy=\"833\" r=\"2.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"6\" cy=\"357\" r=\"1.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"201\" cy=\"626\" r=\"2.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"79\" cy=\"211\" r=\"1.8\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"75\" cy=\"78\" r=\"1.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"106\" cy=\"27\" r=\"2.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"289\" cy=\"708\" r=\"2.8\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"238\" cy=\"655\" r=\"1.3\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"121\" cy=\"133\" r=\"1.7\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"63\" cy=\"167\" r=\"2.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"15\" cy=\"337\" r=\"1.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"255\" cy=\"134\" r=\"1.4\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"316\" cy=\"912\" r=\"1.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"52\" cy=\"940\" r=\"2.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"35\" cy=\"842\" r=\"2.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"36\" cy=\"9\" r=\"2.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"341\" cy=\"90\" r=\"2.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"476\" cy=\"217\" r=\"1.7\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"517\" cy=\"50\" r=\"2.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"310\" cy=\"82\" r=\"1.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"445\" cy=\"881\" r=\"1.9\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"530\" cy=\"635\" r=\"2.2\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"309\" cy=\"329\" r=\"2.3\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"335\" cy=\"341\" r=\"2.7\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"241\" cy=\"692\" r=\"2.9\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"267\" cy=\"820\" r=\"1.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"506\" cy=\"115\" r=\"3.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"455\" cy=\"303\" r=\"2.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"269\" cy=\"369\" r=\"2.9\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"128\" cy=\"352\" r=\"1.5\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"135\" cy=\"253\" r=\"2.5\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"395\" cy=\"199\" r=\"1.7\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"305\" cy=\"236\" r=\"2.5\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"438\" cy=\"350\" r=\"1.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"323\" cy=\"408\" r=\"1.4\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"239\" cy=\"54\" r=\"2.7\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"265\" cy=\"556\" r=\"1.6\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"370\" cy=\"213\" r=\"2.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"187\" cy=\"956\" r=\"2.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"62\" cy=\"402\" r=\"2.9\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"315\" cy=\"103\" r=\"2.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"258\" cy=\"518\" r=\"2.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"202\" cy=\"40\" r=\"1.8\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"337\" cy=\"674\" r=\"3.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"315\" cy=\"651\" r=\"1.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"534\" cy=\"803\" r=\"2.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"499\" cy=\"406\" r=\"2.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"228\" cy=\"355\" r=\"1.4\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"377\" cy=\"540\" r=\"1.8\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"175\" cy=\"156\" r=\"3.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"93\" cy=\"379\" r=\"1.4\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"299\" cy=\"351\" r=\"2.6\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"379\" cy=\"159\" r=\"2.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"54\" cy=\"516\" r=\"3.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"215\" cy=\"63\" r=\"1.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"124\" cy=\"250\" r=\"1.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"257\" cy=\"417\" r=\"1.6\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"143\" cy=\"749\" r=\"3.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"133\" cy=\"248\" r=\"1.8\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"488\" cy=\"95\" r=\"2.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"122\" cy=\"439\" r=\"3.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"447\" cy=\"136\" r=\"1.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"146\" cy=\"488\" r=\"1.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"402\" cy=\"484\" r=\"2.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"528\" cy=\"413\" r=\"1.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"316\" cy=\"373\" r=\"1.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"233\" cy=\"1\" r=\"2.7\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"273\" cy=\"915\" r=\"2.9\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"139\" cy=\"603\" r=\"2.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"109\" cy=\"152\" r=\"3.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"262\" cy=\"709\" r=\"1.3\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"361\" cy=\"580\" r=\"1.4\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"47\" cy=\"77\" r=\"2.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"4\" cy=\"79\" r=\"2.7\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"382\" cy=\"531\" r=\"2.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"142\" cy=\"673\" r=\"1.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"369\" cy=\"399\" r=\"1.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"280\" cy=\"315\" r=\"3.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"24\" cy=\"203\" r=\"1.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"505\" cy=\"692\" r=\"2.4\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"244\" cy=\"768\" r=\"1.8\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"85\" cy=\"377\" r=\"1.9\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"295\" cy=\"574\" r=\"1.6\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"219\" cy=\"565\" r=\"1.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"307\" cy=\"255\" r=\"2.7\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"358\" cy=\"706\" r=\"2.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"344\" cy=\"768\" r=\"1.4\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"270\" cy=\"96\" r=\"3.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"237\" cy=\"121\" r=\"3.2\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"122\" cy=\"505\" r=\"1.6\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"270\" cy=\"460\" r=\"1.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"11\" cy=\"22\" r=\"2.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"383\" cy=\"834\" r=\"3.0\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"186\" cy=\"284\" r=\"2.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"162\" cy=\"293\" r=\"1.3\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"219\" cy=\"624\" r=\"1.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"128\" cy=\"152\" r=\"1.9\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"340\" cy=\"79\" r=\"2.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"268\" cy=\"348\" r=\"2.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"228\" cy=\"683\" r=\"2.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"234\" cy=\"330\" r=\"3.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"165\" cy=\"709\" r=\"1.6\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"404\" cy=\"197\" r=\"1.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"402\" cy=\"919\" r=\"2.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"389\" cy=\"576\" r=\"2.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"330\" cy=\"232\" r=\"1.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"353\" cy=\"877\" r=\"2.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"477\" cy=\"542\" r=\"1.7\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"442\" cy=\"350\" r=\"2.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"196\" cy=\"696\" r=\"1.6\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"75\" cy=\"844\" r=\"2.7\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"347\" cy=\"699\" r=\"1.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"258\" cy=\"363\" r=\"2.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"331\" cy=\"455\" r=\"1.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"494\" cy=\"187\" r=\"3.0\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"529\" cy=\"132\" r=\"2.7\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"66\" cy=\"571\" r=\"3.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"297\" cy=\"124\" r=\"1.9\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"85\" cy=\"663\" r=\"2.4\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"170\" cy=\"425\" r=\"3.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"297\" cy=\"567\" r=\"1.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"116\" cy=\"116\" r=\"1.4\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"479\" cy=\"234\" r=\"1.5\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"124\" cy=\"865\" r=\"1.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"418\" cy=\"800\" r=\"1.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"1\" cy=\"619\" r=\"2.8\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"504\" cy=\"723\" r=\"2.8\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"427\" cy=\"330\" r=\"1.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"523\" cy=\"869\" r=\"3.0\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"245\" cy=\"241\" r=\"2.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"143\" cy=\"277\" r=\"3.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"244\" cy=\"196\" r=\"1.8\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"58\" cy=\"862\" r=\"1.9\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"429\" cy=\"747\" r=\"1.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"328\" cy=\"117\" r=\"1.4\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"186\" cy=\"163\" r=\"1.7\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"421\" cy=\"583\" r=\"1.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"300\" cy=\"19\" r=\"2.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"539\" cy=\"162\" r=\"1.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"199\" cy=\"820\" r=\"1.6\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"457\" cy=\"360\" r=\"1.8\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"395\" cy=\"897\" r=\"1.7\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"289\" cy=\"10\" r=\"1.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"101\" cy=\"942\" r=\"1.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"95\" cy=\"763\" r=\"1.6\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"196\" cy=\"4\" r=\"1.5\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"474\" cy=\"941\" r=\"1.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"89\" cy=\"615\" r=\"2.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"402\" cy=\"764\" r=\"3.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"473\" cy=\"527\" r=\"1.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"360\" cy=\"194\" r=\"1.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"358\" cy=\"27\" r=\"1.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"20\" cy=\"490\" r=\"3.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"176\" cy=\"427\" r=\"3.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"414\" cy=\"670\" r=\"1.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"379\" cy=\"620\" r=\"1.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"69\" cy=\"813\" r=\"2.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"361\" cy=\"131\" r=\"2.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"464\" cy=\"270\" r=\"1.5\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"294\" cy=\"320\" r=\"2.8\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"281\" cy=\"671\" r=\"1.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"186\" cy=\"721\" r=\"1.4\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"40\" cy=\"891\" r=\"2.6\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"219\" cy=\"920\" r=\"1.9\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"498\" cy=\"601\" r=\"1.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"238\" cy=\"53\" r=\"2.4\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"334\" cy=\"475\" r=\"2.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"420\" cy=\"712\" r=\"2.9\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"47\" cy=\"663\" r=\"2.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"214\" cy=\"158\" r=\"2.9\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"518\" cy=\"871\" r=\"1.6\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"506\" cy=\"600\" r=\"1.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"156\" cy=\"633\" r=\"2.8\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"1\" cy=\"422\" r=\"2.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"493\" cy=\"611\" r=\"2.7\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"338\" cy=\"561\" r=\"2.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"185\" cy=\"62\" r=\"2.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"475\" cy=\"71\" r=\"2.8\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"20\" cy=\"152\" r=\"1.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"314\" cy=\"229\" r=\"2.6\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"6\" cy=\"524\" r=\"2.5\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"77\" cy=\"274\" r=\"1.5\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"313\" cy=\"143\" r=\"1.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"31\" cy=\"884\" r=\"2.9\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"527\" cy=\"256\" r=\"1.7\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"4\" cy=\"925\" r=\"2.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"402\" cy=\"380\" r=\"2.9\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"371\" cy=\"811\" r=\"1.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"509\" cy=\"176\" r=\"3.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"475\" cy=\"710\" r=\"3.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"523\" cy=\"223\" r=\"3.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"200\" cy=\"341\" r=\"2.4\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"196\" cy=\"707\" r=\"1.5\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"262\" cy=\"187\" r=\"2.3\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"529\" cy=\"729\" r=\"2.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"477\" cy=\"159\" r=\"2.8\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"535\" cy=\"729\" r=\"1.9\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"204\" cy=\"102\" r=\"2.9\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"446\" cy=\"342\" r=\"1.7\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"349\" cy=\"743\" r=\"1.3\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"279\" cy=\"274\" r=\"3.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"393\" cy=\"185\" r=\"2.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"352\" cy=\"205\" r=\"2.6\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"202\" cy=\"565\" r=\"2.0\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"531\" cy=\"107\" r=\"2.3\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"355\" cy=\"556\" r=\"2.9\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"515\" cy=\"795\" r=\"2.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"168\" cy=\"342\" r=\"2.6\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"139\" cy=\"894\" r=\"2.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"415\" cy=\"646\" r=\"1.6\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"87\" cy=\"824\" r=\"2.7\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"45\" cy=\"787\" r=\"1.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"470\" cy=\"536\" r=\"2.0\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"337\" cy=\"302\" r=\"2.8\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"343\" cy=\"562\" r=\"2.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"525\" cy=\"68\" r=\"1.6\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"143\" cy=\"66\" r=\"1.5\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"150\" cy=\"614\" r=\"1.5\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"467\" cy=\"47\" r=\"1.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"80\" cy=\"600\" r=\"2.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"108\" cy=\"163\" r=\"2.7\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"213\" cy=\"483\" r=\"1.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"443\" cy=\"199\" r=\"2.7\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"421\" cy=\"105\" r=\"1.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"303\" cy=\"291\" r=\"2.8\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"99\" cy=\"177\" r=\"2.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"478\" cy=\"480\" r=\"1.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"122\" cy=\"466\" r=\"1.9\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"477\" cy=\"222\" r=\"1.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"475\" cy=\"615\" r=\"1.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"242\" cy=\"739\" r=\"1.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"462\" cy=\"804\" r=\"2.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"377\" cy=\"535\" r=\"1.9\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"159\" cy=\"420\" r=\"2.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"65\" cy=\"932\" r=\"2.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"122\" cy=\"851\" r=\"3.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"53\" cy=\"450\" r=\"2.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"14\" cy=\"370\" r=\"2.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"468\" cy=\"158\" r=\"1.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"16\" cy=\"931\" r=\"1.5\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"254\" cy=\"671\" r=\"1.6\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"432\" cy=\"345\" r=\"2.3\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"508\" cy=\"303\" r=\"1.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"65\" cy=\"827\" r=\"2.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"341\" cy=\"820\" r=\"2.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"27\" cy=\"330\" r=\"2.9\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"110\" cy=\"710\" r=\"1.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"295\" cy=\"603\" r=\"1.3\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"45\" cy=\"561\" r=\"2.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"210\" cy=\"923\" r=\"2.4\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"369\" cy=\"187\" r=\"2.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"250\" cy=\"634\" r=\"3.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"83\" cy=\"657\" r=\"2.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"130\" cy=\"486\" r=\"2.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"320\" cy=\"382\" r=\"2.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"532\" cy=\"512\" r=\"2.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"42\" cy=\"790\" r=\"2.4\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"475\" cy=\"77\" r=\"3.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"140\" cy=\"446\" r=\"1.2\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"245\" cy=\"547\" r=\"2.3\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"88\" cy=\"104\" r=\"1.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"114\" cy=\"420\" r=\"1.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"366\" cy=\"280\" r=\"1.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"390\" cy=\"40\" r=\"1.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"331\" cy=\"360\" r=\"3.0\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"83\" cy=\"5\" r=\"3.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"243\" cy=\"235\" r=\"2.8\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"348\" cy=\"108\" r=\"2.3\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"338\" cy=\"297\" r=\"2.4\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"265\" cy=\"721\" r=\"1.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"475\" cy=\"904\" r=\"1.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"442\" cy=\"558\" r=\"1.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"4\" cy=\"815\" r=\"1.7\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"360\" cy=\"238\" r=\"2.0\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"37\" cy=\"832\" r=\"1.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"133\" cy=\"310\" r=\"2.0\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"223\" cy=\"909\" r=\"1.7\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"353\" cy=\"675\" r=\"1.8\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"93\" cy=\"911\" r=\"1.8\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"485\" cy=\"871\" r=\"1.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"185\" cy=\"169\" r=\"1.5\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"254\" cy=\"292\" r=\"2.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"271\" cy=\"382\" r=\"1.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"484\" cy=\"541\" r=\"1.6\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"94\" cy=\"936\" r=\"2.6\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"380\" cy=\"829\" r=\"1.4\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"428\" cy=\"726\" r=\"1.2\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"216\" cy=\"10\" r=\"2.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"26\" cy=\"436\" r=\"3.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"290\" cy=\"323\" r=\"2.3\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"464\" cy=\"679\" r=\"1.4\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"312\" cy=\"463\" r=\"2.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"384\" cy=\"665\" r=\"3.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"257\" cy=\"112\" r=\"2.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"183\" cy=\"143\" r=\"1.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"2\" cy=\"226\" r=\"1.8\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"97\" cy=\"426\" r=\"1.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"170\" cy=\"947\" r=\"2.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"378\" cy=\"841\" r=\"1.9\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"427\" cy=\"224\" r=\"3.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"138\" cy=\"957\" r=\"1.2\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"278\" cy=\"468\" r=\"1.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"152\" cy=\"274\" r=\"2.8\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"486\" cy=\"114\" r=\"1.9\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"390\" cy=\"154\" r=\"2.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"148\" cy=\"598\" r=\"2.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"213\" cy=\"10\" r=\"2.8\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"153\" cy=\"914\" r=\"1.3\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"10\" cy=\"710\" r=\"1.4\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"328\" cy=\"72\" r=\"1.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"518\" cy=\"928\" r=\"2.7\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"50\" cy=\"737\" r=\"2.4\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"14\" cy=\"562\" r=\"2.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"325\" cy=\"621\" r=\"2.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"402\" cy=\"478\" r=\"2.5\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"518\" cy=\"726\" r=\"1.8\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"136\" cy=\"511\" r=\"1.7\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"16\" cy=\"528\" r=\"1.3\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"158\" cy=\"793\" r=\"2.0\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"277\" cy=\"284\" r=\"1.8\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"491\" cy=\"903\" r=\"2.4\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"474\" cy=\"457\" r=\"2.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"345\" cy=\"21\" r=\"2.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"152\" cy=\"559\" r=\"2.6\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"147\" cy=\"436\" r=\"2.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"452\" cy=\"407\" r=\"1.2\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"82\" cy=\"301\" r=\"1.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"271\" cy=\"735\" r=\"1.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"380\" cy=\"7\" r=\"1.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"48\" cy=\"567\" r=\"1.7\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"507\" cy=\"126\" r=\"2.5\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"445\" cy=\"169\" r=\"1.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"300\" cy=\"649\" r=\"2.4\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"164\" cy=\"200\" r=\"2.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"191\" cy=\"826\" r=\"2.9\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"202\" cy=\"348\" r=\"1.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"396\" cy=\"402\" r=\"1.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"53\" cy=\"840\" r=\"1.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"244\" cy=\"817\" r=\"2.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"158\" cy=\"447\" r=\"1.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"86\" cy=\"873\" r=\"1.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"458\" cy=\"359\" r=\"2.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"2\" cy=\"803\" r=\"2.9\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"167\" cy=\"600\" r=\"1.7\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"125\" cy=\"771\" r=\"1.9\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"420\" cy=\"193\" r=\"2.7\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"460\" cy=\"483\" r=\"2.7\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"70\" cy=\"745\" r=\"3.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"396\" cy=\"438\" r=\"2.4\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"275\" cy=\"454\" r=\"1.3\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"378\" cy=\"279\" r=\"1.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"481\" cy=\"72\" r=\"1.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"484\" cy=\"720\" r=\"1.3\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"511\" cy=\"644\" r=\"2.6\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"443\" cy=\"682\" r=\"2.7\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"179\" cy=\"574\" r=\"1.3\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"339\" cy=\"344\" r=\"3.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"302\" cy=\"831\" r=\"2.6\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"257\" cy=\"532\" r=\"1.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"355\" cy=\"781\" r=\"1.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"179\" cy=\"603\" r=\"1.9\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"163\" cy=\"267\" r=\"1.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"60\" cy=\"490\" r=\"2.8\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"201\" cy=\"569\" r=\"2.9\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"433\" cy=\"291\" r=\"2.9\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"286\" cy=\"22\" r=\"1.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"292\" cy=\"111\" r=\"2.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"300\" cy=\"473\" r=\"1.9\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"197\" cy=\"704\" r=\"2.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"40\" cy=\"917\" r=\"1.9\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"408\" cy=\"370\" r=\"1.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"201\" cy=\"356\" r=\"2.8\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"185\" cy=\"104\" r=\"2.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"103\" cy=\"562\" r=\"2.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"229\" cy=\"934\" r=\"2.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"520\" cy=\"361\" r=\"1.6\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"268\" cy=\"593\" r=\"1.6\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"238\" cy=\"524\" r=\"1.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"530\" cy=\"359\" r=\"3.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"438\" cy=\"542\" r=\"1.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"435\" cy=\"561\" r=\"2.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"387\" cy=\"473\" r=\"2.9\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"5\" cy=\"181\" r=\"2.4\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"197\" cy=\"601\" r=\"2.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"170\" cy=\"277\" r=\"1.8\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"487\" cy=\"253\" r=\"2.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"451\" cy=\"583\" r=\"1.9\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"122\" cy=\"767\" r=\"1.9\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"22\" cy=\"661\" r=\"2.8\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"331\" cy=\"831\" r=\"2.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"41\" cy=\"582\" r=\"2.6\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"255\" cy=\"838\" r=\"2.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"146\" cy=\"725\" r=\"2.9\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"85\" cy=\"516\" r=\"2.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"536\" cy=\"616\" r=\"1.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"14\" cy=\"456\" r=\"1.3\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"359\" cy=\"805\" r=\"2.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"454\" cy=\"264\" r=\"2.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"537\" cy=\"676\" r=\"1.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"308\" cy=\"93\" r=\"2.2\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"12\" cy=\"781\" r=\"1.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"482\" cy=\"255\" r=\"2.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"131\" cy=\"498\" r=\"2.4\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"67\" cy=\"623\" r=\"1.4\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"332\" cy=\"799\" r=\"1.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"263\" cy=\"876\" r=\"1.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"255\" cy=\"190\" r=\"2.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"539\" cy=\"284\" r=\"1.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"523\" cy=\"209\" r=\"1.8\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"45\" cy=\"86\" r=\"1.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"499\" cy=\"206\" r=\"1.5\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"493\" cy=\"545\" r=\"1.7\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"152\" cy=\"923\" r=\"2.0\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"532\" cy=\"181\" r=\"2.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"306\" cy=\"323\" r=\"2.9\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"203\" cy=\"35\" r=\"2.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"189\" cy=\"3\" r=\"1.9\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"94\" cy=\"601\" r=\"1.3\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"43\" cy=\"902\" r=\"1.4\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"317\" cy=\"373\" r=\"2.7\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"151\" cy=\"730\" r=\"2.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"307\" cy=\"710\" r=\"2.5\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"360\" cy=\"685\" r=\"2.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"170\" cy=\"529\" r=\"2.3\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"99\" cy=\"641\" r=\"1.3\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"165\" cy=\"152\" r=\"2.7\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"124\" cy=\"874\" r=\"2.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"22\" cy=\"825\" r=\"1.5\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"178\" cy=\"281\" r=\"1.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"156\" cy=\"512\" r=\"1.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"203\" cy=\"655\" r=\"2.6\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"216\" cy=\"185\" r=\"2.7\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"190\" cy=\"640\" r=\"1.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"524\" cy=\"110\" r=\"2.5\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"76\" cy=\"586\" r=\"1.4\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"390\" cy=\"614\" r=\"1.7\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"430\" cy=\"932\" r=\"1.3\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"180\" cy=\"169\" r=\"2.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"273\" cy=\"656\" r=\"1.5\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"140\" cy=\"166\" r=\"2.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"484\" cy=\"727\" r=\"2.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"359\" cy=\"327\" r=\"1.4\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"254\" cy=\"827\" r=\"2.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"292\" cy=\"72\" r=\"2.3\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"398\" cy=\"676\" r=\"2.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"93\" cy=\"925\" r=\"3.2\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"77\" cy=\"730\" r=\"1.7\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"409\" cy=\"928\" r=\"2.8\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"433\" cy=\"933\" r=\"1.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"230\" cy=\"672\" r=\"1.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"429\" cy=\"451\" r=\"1.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"160\" cy=\"843\" r=\"2.9\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"403\" cy=\"919\" r=\"1.4\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"344\" cy=\"898\" r=\"2.8\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"64\" cy=\"116\" r=\"2.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"43\" cy=\"375\" r=\"2.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"477\" cy=\"733\" r=\"2.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"487\" cy=\"589\" r=\"3.0\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"264\" cy=\"248\" r=\"1.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"76\" cy=\"895\" r=\"1.9\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"314\" cy=\"882\" r=\"2.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"352\" cy=\"134\" r=\"1.7\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"122\" cy=\"240\" r=\"2.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"294\" cy=\"865\" r=\"3.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"313\" cy=\"568\" r=\"1.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"373\" cy=\"90\" r=\"2.4\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"126\" cy=\"958\" r=\"2.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"6\" cy=\"342\" r=\"1.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"53\" cy=\"144\" r=\"3.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"203\" cy=\"542\" r=\"1.4\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"513\" cy=\"692\" r=\"3.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"223\" cy=\"688\" r=\"2.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"268\" cy=\"693\" r=\"2.7\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"412\" cy=\"514\" r=\"3.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"234\" cy=\"24\" r=\"1.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"202\" cy=\"651\" r=\"2.8\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"333\" cy=\"113\" r=\"3.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"477\" cy=\"422\" r=\"2.3\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"461\" cy=\"236\" r=\"2.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"425\" cy=\"663\" r=\"2.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"255\" cy=\"831\" r=\"1.4\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"144\" cy=\"648\" r=\"3.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"199\" cy=\"307\" r=\"2.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"306\" cy=\"720\" r=\"2.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"231\" cy=\"379\" r=\"2.0\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"163\" cy=\"649\" r=\"1.8\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"222\" cy=\"161\" r=\"2.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"305\" cy=\"421\" r=\"1.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"4\" cy=\"60\" r=\"1.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"81\" cy=\"516\" r=\"1.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"123\" cy=\"942\" r=\"1.6\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"461\" cy=\"819\" r=\"2.5\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"361\" cy=\"521\" r=\"1.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"322\" cy=\"156\" r=\"2.4\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"275\" cy=\"779\" r=\"3.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"65\" cy=\"231\" r=\"2.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"74\" cy=\"948\" r=\"2.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"214\" cy=\"615\" r=\"1.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"531\" cy=\"801\" r=\"1.4\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"260\" cy=\"652\" r=\"2.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"293\" cy=\"457\" r=\"1.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"22\" cy=\"69\" r=\"1.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"468\" cy=\"812\" r=\"2.9\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"42\" cy=\"384\" r=\"1.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"114\" cy=\"792\" r=\"1.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"231\" cy=\"791\" r=\"2.6\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"229\" cy=\"427\" r=\"1.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"78\" cy=\"343\" r=\"2.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"248\" cy=\"885\" r=\"1.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"422\" cy=\"267\" r=\"2.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"144\" cy=\"328\" r=\"2.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"242\" cy=\"91\" r=\"1.8\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"4\" cy=\"260\" r=\"1.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"172\" cy=\"437\" r=\"2.8\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"138\" cy=\"523\" r=\"3.0\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"188\" cy=\"150\" r=\"1.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"98\" cy=\"620\" r=\"1.4\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"372\" cy=\"40\" r=\"2.5\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"307\" cy=\"628\" r=\"1.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"173\" cy=\"680\" r=\"2.4\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"241\" cy=\"825\" r=\"2.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"254\" cy=\"179\" r=\"1.7\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"80\" cy=\"442\" r=\"2.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"444\" cy=\"844\" r=\"2.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"425\" cy=\"921\" r=\"2.2\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"248\" cy=\"899\" r=\"2.3\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"147\" cy=\"911\" r=\"1.8\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"113\" cy=\"457\" r=\"2.5\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"164\" cy=\"50\" r=\"3.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"49\" cy=\"337\" r=\"2.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"324\" cy=\"288\" r=\"2.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"453\" cy=\"162\" r=\"2.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"450\" cy=\"14\" r=\"2.4\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"516\" cy=\"273\" r=\"2.6\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"250\" cy=\"894\" r=\"1.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"300\" cy=\"674\" r=\"1.4\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"81\" cy=\"514\" r=\"1.7\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"103\" cy=\"531\" r=\"1.3\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"424\" cy=\"718\" r=\"3.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"488\" cy=\"540\" r=\"1.6\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"142\" cy=\"347\" r=\"1.0\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"393\" cy=\"382\" r=\"2.8\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"332\" cy=\"39\" r=\"2.8\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"232\" cy=\"417\" r=\"2.8\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"526\" cy=\"1\" r=\"1.5\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"133\" cy=\"770\" r=\"2.1\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"230\" cy=\"743\" r=\"1.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"31\" cy=\"1\" r=\"1.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"20\" cy=\"934\" r=\"2.2\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"436\" cy=\"263\" r=\"1.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"17\" cy=\"75\" r=\"2.0\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"171\" cy=\"7\" r=\"2.8\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"373\" cy=\"127\" r=\"3.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"163\" cy=\"665\" r=\"1.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"174\" cy=\"452\" r=\"2.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"514\" cy=\"150\" r=\"2.5\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"366\" cy=\"204\" r=\"2.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"380\" cy=\"176\" r=\"1.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"377\" cy=\"119\" r=\"1.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"194\" cy=\"641\" r=\"1.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"491\" cy=\"624\" r=\"3.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"532\" cy=\"447\" r=\"3.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"446\" cy=\"731\" r=\"1.3\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"519\" cy=\"598\" r=\"1.2\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"476\" cy=\"369\" r=\"2.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"539\" cy=\"846\" r=\"2.8\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"27\" cy=\"22\" r=\"1.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"447\" cy=\"821\" r=\"1.9\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"439\" cy=\"820\" r=\"2.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"307\" cy=\"479\" r=\"1.7\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"421\" cy=\"564\" r=\"1.4\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"51\" cy=\"820\" r=\"1.4\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"458\" cy=\"735\" r=\"1.6\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"180\" cy=\"412\" r=\"2.6\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"344\" cy=\"323\" r=\"2.3\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"190\" cy=\"768\" r=\"1.5\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"228\" cy=\"435\" r=\"1.4\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"271\" cy=\"121\" r=\"2.6\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"431\" cy=\"958\" r=\"1.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"66\" cy=\"791\" r=\"1.0\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"177\" cy=\"55\" r=\"1.7\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"232\" cy=\"519\" r=\"3.0\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"469\" cy=\"945\" r=\"2.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"72\" cy=\"418\" r=\"2.3\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"133\" cy=\"170\" r=\"1.1\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"6\" cy=\"153\" r=\"2.3\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"175\" cy=\"781\" r=\"2.8\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"191\" cy=\"173\" r=\"2.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"381\" cy=\"496\" r=\"3.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"174\" cy=\"75\" r=\"2.9\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"256\" cy=\"764\" r=\"2.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"12\" cy=\"880\" r=\"1.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"149\" cy=\"405\" r=\"2.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"134\" cy=\"774\" r=\"1.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"430\" cy=\"543\" r=\"2.5\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"161\" cy=\"132\" r=\"3.0\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"138\" cy=\"849\" r=\"2.6\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"417\" cy=\"361\" r=\"2.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"226\" cy=\"588\" r=\"1.9\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"220\" cy=\"97\" r=\"2.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"99\" cy=\"741\" r=\"2.4\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"436\" cy=\"511\" r=\"1.5\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"64\" cy=\"87\" r=\"2.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"310\" cy=\"484\" r=\"2.4\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"256\" cy=\"141\" r=\"2.9\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"148\" cy=\"306\" r=\"1.6\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"409\" cy=\"884\" r=\"1.6\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"452\" cy=\"308\" r=\"1.6\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"421\" cy=\"227\" r=\"1.4\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"169\" cy=\"107\" r=\"2.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"264\" cy=\"70\" r=\"2.6\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"211\" cy=\"457\" r=\"2.4\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"406\" cy=\"568\" r=\"1.8\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"178\" cy=\"138\" r=\"1.1\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"99\" cy=\"853\" r=\"1.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"466\" cy=\"310\" r=\"1.8\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"118\" cy=\"746\" r=\"1.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"172\" cy=\"409\" r=\"2.9\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"54\" cy=\"37\" r=\"2.2\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"484\" cy=\"290\" r=\"2.0\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"384\" cy=\"583\" r=\"2.8\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"523\" cy=\"828\" r=\"2.3\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"125\" cy=\"601\" r=\"2.3\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"166\" cy=\"713\" r=\"1.5\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"7\" cy=\"817\" r=\"2.4\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"421\" cy=\"901\" r=\"2.3\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"198\" cy=\"454\" r=\"1.7\" fill=\"#6d4424\" opacity=\".7\"/><circle cx=\"69\" cy=\"216\" r=\"2.7\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"165\" cy=\"371\" r=\"3.1\" fill=\"#d2a06a\" opacity=\".7\"/><circle cx=\"367\" cy=\"523\" r=\"1.0\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"306\" cy=\"76\" r=\"1.7\" fill=\"#b98352\" opacity=\".7\"/><circle cx=\"502\" cy=\"851\" r=\"1.8\" fill=\"#8a5a32\" opacity=\".7\"/><circle cx=\"435\" cy=\"571\" r=\"1.6\" fill=\"#b98352\" opacity=\".7\"/><g transform=\"rotate(-6 120 170)\"><rect x=\"40\" y=\"90\" width=\"170\" height=\"150\" fill=\"#fff6c9\"/><path d=\"M58 130 H190 M58 160 H180 M58 190 H150\" stroke=\"#b9a979\" stroke-width=\"3\"/></g><g transform=\"rotate(5 420 820)\"><rect x=\"330\" y=\"740\" width=\"170\" height=\"160\" fill=\"#f4f1ea\"/><rect x=\"345\" y=\"755\" width=\"140\" height=\"100\" fill=\"#c9c2b4\"/></g><g transform=\"rotate(4 430 140)\"><rect x=\"370\" y=\"70\" width=\"140\" height=\"120\" fill=\"#e9f3ff\"/></g><path d=\"M125 100 Q270 260 430 82 M430 82 Q470 400 415 750\" stroke=\"#c0282d\" stroke-width=\"2.5\" fill=\"none\" opacity=\".85\"/><circle cx=\"125\" cy=\"100\" r=\"9\" fill=\"#d63a2f\"/><circle cx=\"122\" cy=\"97\" r=\"3\" fill=\"#ff8a80\"/><circle cx=\"430\" cy=\"82\" r=\"9\" fill=\"#d63a2f\"/><circle cx=\"427\" cy=\"79\" r=\"3\" fill=\"#ff8a80\"/><circle cx=\"415\" cy=\"750\" r=\"9\" fill=\"#d63a2f\"/><circle cx=\"412\" cy=\"747\" r=\"3\" fill=\"#ff8a80\"/><rect x=\"0\" y=\"0\" width=\"540\" height=\"960\" fill=\"none\" stroke=\"#5a3a1e\" stroke-width=\"22\"/></svg>",
+        "description": "Backdrop: a cork pin board with notes and a photo joined by red string.",
+        "tags": [
+          "background",
+          "place",
+          "claude generated",
+          "cork wall",
+          "history"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-95c3b0",
+      "title": "Gold and paper backdrop",
+      "group": "background",
+      "tags": [
+        "background",
+        "place",
+        "claude generated",
+        "gold paper",
+        "history"
+      ],
+      "data": {
+        "name": "Gold and paper backdrop",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\" width=\"540\" height=\"960\"><defs><linearGradient id=\"bg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fbf3dc\"/><stop offset=\"1\" stop-color=\"#efdfb5\"/></linearGradient><linearGradient id=\"gold\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#d4a437\"/><stop offset=\"0.5\" stop-color=\"#f7e08a\"/><stop offset=\"1\" stop-color=\"#b8862b\"/></linearGradient></defs><rect width=\"540\" height=\"960\" fill=\"url(#bg)\"/><rect x=\"18\" y=\"18\" width=\"504\" height=\"924\" fill=\"none\" stroke=\"url(#gold)\" stroke-width=\"6\"/><rect x=\"30\" y=\"30\" width=\"480\" height=\"900\" fill=\"none\" stroke=\"#b8862b\" stroke-width=\"1\"/><g transform=\"translate(36 36) scale(1 1)\"><path d=\"M0 0 Q40 0 40 40 M0 0 Q0 40 40 40 M10 10 L28 28\" fill=\"none\" stroke=\"#b8862b\" stroke-width=\"2.5\"/><circle cx=\"40\" cy=\"40\" r=\"4\" fill=\"#b8862b\"/></g><g transform=\"translate(504 36) scale(-1 1)\"><path d=\"M0 0 Q40 0 40 40 M0 0 Q0 40 40 40 M10 10 L28 28\" fill=\"none\" stroke=\"#b8862b\" stroke-width=\"2.5\"/><circle cx=\"40\" cy=\"40\" r=\"4\" fill=\"#b8862b\"/></g><g transform=\"translate(36 924) scale(1 -1)\"><path d=\"M0 0 Q40 0 40 40 M0 0 Q0 40 40 40 M10 10 L28 28\" fill=\"none\" stroke=\"#b8862b\" stroke-width=\"2.5\"/><circle cx=\"40\" cy=\"40\" r=\"4\" fill=\"#b8862b\"/></g><g transform=\"translate(504 924) scale(-1 -1)\"><path d=\"M0 0 Q40 0 40 40 M0 0 Q0 40 40 40 M10 10 L28 28\" fill=\"none\" stroke=\"#b8862b\" stroke-width=\"2.5\"/><circle cx=\"40\" cy=\"40\" r=\"4\" fill=\"#b8862b\"/></g><path d=\"M200 70 H340 M230 82 H310\" stroke=\"#b8862b\" stroke-width=\"2\" opacity=\".7\"/></svg>",
+        "description": "Backdrop: cream paper with a thin gold border and corner ornaments.",
+        "tags": [
+          "background",
+          "place",
+          "claude generated",
+          "gold paper",
+          "history"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-95f802",
+      "title": "Typewriter paper backdrop",
+      "group": "background",
+      "tags": [
+        "background",
+        "place",
+        "claude generated",
+        "typewriter",
+        "words"
+      ],
+      "data": {
+        "name": "Typewriter paper backdrop",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\" width=\"540\" height=\"960\"><defs><linearGradient id=\"bg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fbf7ee\"/><stop offset=\"1\" stop-color=\"#f1e9d8\"/></linearGradient></defs><rect width=\"540\" height=\"960\" fill=\"url(#bg)\"/><path d=\"M40 120 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M40 154 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M40 188 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M40 222 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M40 256 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M40 290 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M40 324 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M40 358 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M40 392 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M40 426 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M40 460 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M40 494 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M40 528 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M40 562 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M40 596 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M40 630 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M40 664 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M40 698 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M40 732 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M40 766 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M40 800 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M40 834 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M40 868 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M40 902 H500\" stroke=\"#9fb7d6\" stroke-width=\"1\" opacity=\".55\"/><path d=\"M92 40 V920\" stroke=\"#e28a8a\" stroke-width=\"1.6\" opacity=\".8\"/><circle cx=\"430\" cy=\"830\" r=\"58\" fill=\"none\" stroke=\"#9a6b3a\" stroke-width=\"10\" opacity=\".12\"/><circle cx=\"436\" cy=\"826\" r=\"50\" fill=\"#9a6b3a\" opacity=\".05\"/><circle cx=\"30\" cy=\"200\" r=\"9\" fill=\"#d8cfbd\"/><circle cx=\"30\" cy=\"480\" r=\"9\" fill=\"#d8cfbd\"/><circle cx=\"30\" cy=\"760\" r=\"9\" fill=\"#d8cfbd\"/></svg>",
+        "description": "Backdrop: ruled cream typewriter paper.",
+        "tags": [
+          "background",
+          "place",
+          "claude generated",
+          "typewriter",
+          "words"
+        ]
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-1112ce",
+      "title": "Paper map · Title",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Paper map · Title",
+        "note": "Dark ink serif on old parchment, map-pin red. Big title in the middle; the narration below.",
+        "slots": {
+          "layout": "text-only",
+          "background": "slow-zoom-in",
+          "character": "still-character",
+          "big_text": "gold-fade",
+          "captions": "two-line",
+          "camera": "camera-still",
+          "transition": "crossfade",
+          "sound": "calm",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "middle"
+          },
+          "background": {
+            "from": 100,
+            "to": 108,
+            "duration": 6
+          },
+          "big_text": {
+            "font": "georgia-bold",
+            "colour": "#fff3d6",
+            "size": 8
+          },
+          "captions": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "size": 3.6
+          },
+          "things": {
+            "size": 40,
+            "support": 22,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-1a541a",
+      "title": "Paper map · Presenter",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Paper map · Presenter",
+        "note": "Dark ink serif on old parchment, map-pin red. The host on the left talks (mouth moves with the narration), the point on the right, props at the bottom.",
+        "slots": {
+          "layout": "one-centre",
+          "background": "slow-zoom-in",
+          "character": "talking",
+          "big_text": "gold-fade",
+          "captions": "two-line",
+          "camera": "camera-still",
+          "transition": "crossfade",
+          "sound": "calm",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "size": 56,
+            "text_at": "top"
+          },
+          "background": {
+            "from": 100,
+            "to": 106,
+            "duration": 8
+          },
+          "big_text": {
+            "font": "georgia-bold",
+            "colour": "#fff3d6",
+            "size": 5.5
+          },
+          "captions": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "size": 3.6
+          },
+          "things": {
+            "size": 34,
+            "support": 20,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-2171c6",
+      "title": "Typewriter · Punch",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Typewriter · Punch",
+        "note": "Typed words on ruled paper, red-pen highlights. One huge number or word punches in.",
+        "slots": {
+          "layout": "text-only",
+          "background": "still",
+          "character": "still-character",
+          "big_text": "punch-centre",
+          "captions": "two-line",
+          "camera": "push-in",
+          "transition": "cut",
+          "sound": "calm",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "middle"
+          },
+          "big_text": {
+            "font": "courier-bold",
+            "colour": "#fff8e7",
+            "outline": "#1c1c1c",
+            "size": 8
+          },
+          "captions": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "size": 3.6
+          },
+          "things": {
+            "size": 40,
+            "support": 22,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-278293",
+      "title": "Cork wall · Title",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Cork wall · Title",
+        "note": "Typed headlines on a pinned cork board, red-string accents. Big title in the middle; the narration below.",
+        "slots": {
+          "layout": "text-only",
+          "background": "slow-zoom-in",
+          "character": "still-character",
+          "big_text": "gold-fade",
+          "captions": "two-line",
+          "camera": "camera-still",
+          "transition": "whip",
+          "sound": "tense",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "middle"
+          },
+          "background": {
+            "from": 100,
+            "to": 108,
+            "duration": 6
+          },
+          "big_text": {
+            "font": "courier-bold",
+            "colour": "#ffffff",
+            "size": 8
+          },
+          "captions": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "size": 3.6
+          },
+          "things": {
+            "size": 40,
+            "support": 22,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-2abd02",
+      "title": "Gold and paper · Presenter",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Gold and paper · Presenter",
+        "note": "Antique gold serif on cream paper with a gilt border. The host on the left talks (mouth moves with the narration), the point on the right, props at the bottom.",
+        "slots": {
+          "layout": "one-centre",
+          "background": "slow-zoom-in",
+          "character": "talking",
+          "big_text": "gold-fade",
+          "captions": "two-line",
+          "camera": "camera-still",
+          "transition": "crossfade",
+          "sound": "soft-devotional",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "size": 56,
+            "text_at": "top"
+          },
+          "background": {
+            "from": 100,
+            "to": 106,
+            "duration": 8
+          },
+          "big_text": {
+            "font": "georgia-bold",
+            "colour": "#ffe2a3",
+            "size": 5.5
+          },
+          "captions": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "size": 3.6
+          },
+          "things": {
+            "size": 34,
+            "support": 20,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-35af46",
+      "title": "Paper map · Punch",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Paper map · Punch",
+        "note": "Dark ink serif on old parchment, map-pin red. One huge number or word punches in.",
+        "slots": {
+          "layout": "text-only",
+          "background": "still",
+          "character": "still-character",
+          "big_text": "punch-centre",
+          "captions": "two-line",
+          "camera": "push-in",
+          "transition": "crossfade",
+          "sound": "calm",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "middle"
+          },
+          "big_text": {
+            "font": "georgia-bold",
+            "colour": "#fff3d6",
+            "outline": "#7a5a30",
+            "size": 8
+          },
+          "captions": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "size": 3.6
+          },
+          "things": {
+            "size": 40,
+            "support": 22,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-523fad",
+      "title": "Typewriter · Picture",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Typewriter · Picture",
+        "note": "Typed words on ruled paper, red-pen highlights. The scene's picture fills the frame and slowly zooms; a #1c1c1c bar names it.",
+        "slots": {
+          "layout": "full-picture",
+          "background": "slow-zoom-in",
+          "character": "still-character",
+          "big_text": "lower-third",
+          "captions": "two-line",
+          "camera": "push-in",
+          "transition": "cut",
+          "sound": "calm",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "bottom"
+          },
+          "background": {
+            "from": 100,
+            "to": 114,
+            "duration": 7
+          },
+          "big_text": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "bar": "#1c1c1c",
+            "size": 4.5
+          },
+          "captions": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "size": 3.6
+          },
+          "camera": {
+            "amount": 8,
+            "duration": 6
+          },
+          "things": {
+            "size": 44,
+            "support": 24,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "breathe",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-55e4cb",
+      "title": "Typewriter · Presenter",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Typewriter · Presenter",
+        "note": "Typed words on ruled paper, red-pen highlights. The host on the left talks (mouth moves with the narration), the point on the right, props at the bottom.",
+        "slots": {
+          "layout": "one-centre",
+          "background": "slow-zoom-in",
+          "character": "talking",
+          "big_text": "gold-fade",
+          "captions": "two-line",
+          "camera": "camera-still",
+          "transition": "cut",
+          "sound": "calm",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "size": 56,
+            "text_at": "top"
+          },
+          "background": {
+            "from": 100,
+            "to": 106,
+            "duration": 8
+          },
+          "big_text": {
+            "font": "courier-bold",
+            "colour": "#fff8e7",
+            "size": 5.5
+          },
+          "captions": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "size": 3.6
+          },
+          "things": {
+            "size": 34,
+            "support": 20,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-5c0402",
+      "title": "Typewriter · Title",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Typewriter · Title",
+        "note": "Typed words on ruled paper, red-pen highlights. Big title in the middle; the narration below.",
+        "slots": {
+          "layout": "text-only",
+          "background": "slow-zoom-in",
+          "character": "still-character",
+          "big_text": "gold-fade",
+          "captions": "two-line",
+          "camera": "camera-still",
+          "transition": "cut",
+          "sound": "calm",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "middle"
+          },
+          "background": {
+            "from": 100,
+            "to": 108,
+            "duration": 6
+          },
+          "big_text": {
+            "font": "courier-bold",
+            "colour": "#fff8e7",
+            "size": 8
+          },
+          "captions": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "size": 3.6
+          },
+          "things": {
+            "size": 40,
+            "support": 22,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-61b617",
+      "title": "Gold and paper · Picture",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Gold and paper · Picture",
+        "note": "Antique gold serif on cream paper with a gilt border. The scene's picture fills the frame and slowly zooms; a #b8862b bar names it.",
+        "slots": {
+          "layout": "full-picture",
+          "background": "slow-zoom-in",
+          "character": "still-character",
+          "big_text": "lower-third",
+          "captions": "two-line",
+          "camera": "push-in",
+          "transition": "crossfade",
+          "sound": "soft-devotional",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "bottom"
+          },
+          "background": {
+            "from": 100,
+            "to": 114,
+            "duration": 7
+          },
+          "big_text": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "bar": "#b8862b",
+            "size": 4.5
+          },
+          "captions": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "size": 3.6
+          },
+          "camera": {
+            "amount": 8,
+            "duration": 6
+          },
+          "things": {
+            "size": 44,
+            "support": 24,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "breathe",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-7a926d",
+      "title": "Cork wall · Punch",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Cork wall · Punch",
+        "note": "Typed headlines on a pinned cork board, red-string accents. One huge number or word punches in.",
+        "slots": {
+          "layout": "text-only",
+          "background": "still",
+          "character": "still-character",
+          "big_text": "punch-centre",
+          "captions": "two-line",
+          "camera": "push-in",
+          "transition": "whip",
+          "sound": "tense",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "middle"
+          },
+          "big_text": {
+            "font": "impact",
+            "colour": "#ffffff",
+            "outline": "#ffd54a",
+            "size": 8
+          },
+          "captions": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "size": 3.6
+          },
+          "things": {
+            "size": 40,
+            "support": 22,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-8ac121",
+      "title": "Gold and paper · Punch",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Gold and paper · Punch",
+        "note": "Antique gold serif on cream paper with a gilt border. One huge number or word punches in.",
+        "slots": {
+          "layout": "text-only",
+          "background": "still",
+          "character": "still-character",
+          "big_text": "punch-centre",
+          "captions": "two-line",
+          "camera": "push-in",
+          "transition": "crossfade",
+          "sound": "soft-devotional",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "middle"
+          },
+          "big_text": {
+            "font": "georgia-bold",
+            "colour": "#ffe2a3",
+            "outline": "#8a5a12",
+            "size": 8
+          },
+          "captions": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "size": 3.6
+          },
+          "things": {
+            "size": 40,
+            "support": 22,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-a4619f",
+      "title": "Gold and paper · Title",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Gold and paper · Title",
+        "note": "Antique gold serif on cream paper with a gilt border. Big title in the middle; the narration below.",
+        "slots": {
+          "layout": "text-only",
+          "background": "slow-zoom-in",
+          "character": "still-character",
+          "big_text": "gold-fade",
+          "captions": "two-line",
+          "camera": "camera-still",
+          "transition": "crossfade",
+          "sound": "soft-devotional",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "middle"
+          },
+          "background": {
+            "from": 100,
+            "to": 108,
+            "duration": 6
+          },
+          "big_text": {
+            "font": "georgia-bold",
+            "colour": "#ffe2a3",
+            "size": 8
+          },
+          "captions": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "size": 3.6
+          },
+          "things": {
+            "size": 40,
+            "support": 22,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-bd5db8",
+      "title": "Cork wall · Picture",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Cork wall · Picture",
+        "note": "Typed headlines on a pinned cork board, red-string accents. The scene's picture fills the frame and slowly zooms; a #c0282d bar names it.",
+        "slots": {
+          "layout": "full-picture",
+          "background": "slow-zoom-in",
+          "character": "still-character",
+          "big_text": "lower-third",
+          "captions": "two-line",
+          "camera": "push-in",
+          "transition": "whip",
+          "sound": "tense",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "bottom"
+          },
+          "background": {
+            "from": 100,
+            "to": 114,
+            "duration": 7
+          },
+          "big_text": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "bar": "#c0282d",
+            "size": 4.5
+          },
+          "captions": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "size": 3.6
+          },
+          "camera": {
+            "amount": 8,
+            "duration": 6
+          },
+          "things": {
+            "size": 44,
+            "support": 24,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "breathe",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-c6899d",
+      "title": "Cork wall · Presenter",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Cork wall · Presenter",
+        "note": "Typed headlines on a pinned cork board, red-string accents. The host on the left talks (mouth moves with the narration), the point on the right, props at the bottom.",
+        "slots": {
+          "layout": "one-centre",
+          "background": "slow-zoom-in",
+          "character": "talking",
+          "big_text": "gold-fade",
+          "captions": "two-line",
+          "camera": "camera-still",
+          "transition": "whip",
+          "sound": "tense",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "size": 56,
+            "text_at": "top"
+          },
+          "background": {
+            "from": 100,
+            "to": 106,
+            "duration": 8
+          },
+          "big_text": {
+            "font": "courier-bold",
+            "colour": "#ffffff",
+            "size": 5.5
+          },
+          "captions": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "size": 3.6
+          },
+          "things": {
+            "size": 34,
+            "support": 20,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "auto",
+            "amount": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "templates",
+      "ref": "t-f51a1f",
+      "title": "Paper map · Picture",
+      "group": "",
+      "tags": [],
+      "data": {
+        "name": "Paper map · Picture",
+        "note": "Dark ink serif on old parchment, map-pin red. The scene's picture fills the frame and slowly zooms; a #7a5a30 bar names it.",
+        "slots": {
+          "layout": "full-picture",
+          "background": "slow-zoom-in",
+          "character": "still-character",
+          "big_text": "lower-third",
+          "captions": "two-line",
+          "camera": "push-in",
+          "transition": "crossfade",
+          "sound": "calm",
+          "things": "things-spread"
+        },
+        "settings": {
+          "layout": {
+            "text_at": "bottom"
+          },
+          "background": {
+            "from": 100,
+            "to": 114,
+            "duration": 7
+          },
+          "big_text": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "bar": "#7a5a30",
+            "size": 4.5
+          },
+          "captions": {
+            "font": "arial-bold",
+            "colour": "#ffffff",
+            "size": 3.6
+          },
+          "camera": {
+            "amount": 8,
+            "duration": 6
+          },
+          "things": {
+            "size": 44,
+            "support": 24,
+            "count": 5,
+            "enter": "pop",
+            "delay": 0.6,
+            "move": "breathe",
+            "amount": 4
+          }
+        }
+      }
+    }
+  ]
+}

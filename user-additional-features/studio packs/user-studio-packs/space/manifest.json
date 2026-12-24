@@ -1,0 +1,754 @@
+{
+  "name": "Space: planets, rockets and the Moon",
+  "theme": "Science › Space",
+  "description": "Planets, the Sun and Moon, a black hole, rockets, satellites and an astronaut, plus the night sky and outer space as backdrops.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "science",
+    "space",
+    "starter"
+  ],
+  "made": "2026-12-24T15:48:12+05:30",
+  "items": [
+    {
+      "kind": "images",
+      "ref": "img-08ac8c",
+      "title": "Black hole (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "space",
+        "science",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Black hole (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><rect width=\"200\" height=\"200\" rx=\"24\" fill=\"#0b0b18\"/><ellipse cx=\"100\" cy=\"100\" rx=\"88\" ry=\"24\" fill=\"none\" stroke=\"#ff9a3c\" stroke-width=\"12\"/><circle cx=\"100\" cy=\"100\" r=\"44\" fill=\"#000\"/><circle cx=\"100\" cy=\"100\" r=\"48\" fill=\"none\" stroke=\"#ffd27f\" stroke-width=\"4\"/><path d=\"M12 100 Q100 70 188 100\" fill=\"none\" stroke=\"#ffcf7a\" stroke-width=\"5\" opacity=\".8\"/></g></svg>",
+        "description": "A black hole: a black disc with a glowing orange accretion ring on dark space. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "space",
+          "science",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-2ecf53",
+      "title": "Telescope (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "science",
+        "space",
+        "prop",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Telescope (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><g transform=\"rotate(-28 100 100)\"><rect x=\"30\" y=\"80\" width=\"130\" height=\"30\" rx=\"8\" fill=\"#3f5f9f\"/><rect x=\"150\" y=\"74\" width=\"22\" height=\"42\" rx=\"5\" fill=\"#2c467a\"/><rect x=\"18\" y=\"86\" width=\"16\" height=\"18\" rx=\"3\" fill=\"#2c467a\"/></g><path d=\"M100 112 L66 186 M100 112 L134 186 M100 112 V186\" stroke=\"#5a4636\" stroke-width=\"7\" stroke-linecap=\"round\"/></g></svg>",
+        "description": "A blue telescope on a wooden tripod. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "science",
+          "space",
+          "prop",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-3705f0",
+      "title": "Rocket (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "space",
+        "vehicle",
+        "science",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Rocket (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><path d=\"M100 14 Q140 50 136 120 H64 Q60 50 100 14Z\" fill=\"#eef1f5\"/><path d=\"M100 14 Q122 32 130 56 H70 Q78 32 100 14Z\" fill=\"#d8443c\"/><circle cx=\"100\" cy=\"86\" r=\"15\" fill=\"#5fb6ff\" stroke=\"#3a4a6a\" stroke-width=\"5\"/><path d=\"M64 96 L40 140 L64 128Z M136 96 L160 140 L136 128Z\" fill=\"#d8443c\"/><rect x=\"80\" y=\"120\" width=\"40\" height=\"14\" fill=\"#8a93a3\"/><path d=\"M84 134 Q100 190 116 134Z\" fill=\"#ffb347\"/><path d=\"M92 134 Q100 168 108 134Z\" fill=\"#fff1a8\"/></g></svg>",
+        "description": "A white rocket with red fins and a round window, flame firing. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "space",
+          "vehicle",
+          "science",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-3ca3ad",
+      "title": "Saturn (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "space",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Saturn (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><ellipse cx=\"100\" cy=\"100\" rx=\"92\" ry=\"26\" fill=\"none\" stroke=\"#d9b878\" stroke-width=\"12\" transform=\"rotate(-18 100 100)\"/><circle cx=\"100\" cy=\"100\" r=\"55\" fill=\"#e8c27e\"/><path d=\"M50 85 Q100 75 150 85 M47 105 Q100 95 153 105 M55 125 Q100 117 145 125\" stroke=\"#c99a52\" stroke-width=\"7\" fill=\"none\"/><path d=\"M10 120 Q100 150 190 80\" fill=\"none\" stroke=\"#d9b878\" stroke-width=\"12\" transform=\"rotate(-6 100 100)\"/></g></svg>",
+        "description": "Planet Saturn with its rings. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "space",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-47b84a",
+      "title": "Satellite (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "space",
+        "science",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Satellite (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><rect x=\"80\" y=\"80\" width=\"40\" height=\"40\" rx=\"6\" fill=\"#d0d6e0\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"15\" y=\"88\" width=\"55\" height=\"24\" fill=\"#2a6fdb\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"130\" y=\"88\" width=\"55\" height=\"24\" fill=\"#2a6fdb\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M70 100 H80 M120 100 H130 M100 80 V60\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M85 55 Q100 40 115 55\" fill=\"none\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M33 88 V112 M51 88 V112 M148 88 V112 M166 88 V112\" stroke=\"#9fd3ff\" stroke-width=\"2\"/></g></svg>",
+        "description": "A satellite with two blue solar panels and an antenna. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "space",
+          "science",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-4e3c2b",
+      "title": "Sun (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "space",
+        "sky",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Sun (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><path d=\"M162.0 100.0 L190.0 100.0\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M153.7 131.0 L177.9 145.0\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M131.0 153.7 L145.0 177.9\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M100.0 162.0 L100.0 190.0\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M69.0 153.7 L55.0 177.9\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M46.3 131.0 L22.1 145.0\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M38.0 100.0 L10.0 100.0\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M46.3 69.0 L22.1 55.0\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M69.0 46.3 L55.0 22.1\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M100.0 38.0 L100.0 10.0\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M131.0 46.3 L145.0 22.1\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M153.7 69.0 L177.9 55.0\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"52\" fill=\"#ffd24a\" stroke=\"#f2a63a\" stroke-width=\"6\"/></g></svg>",
+        "description": "A yellow cartoon sun with rays. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "space",
+          "sky",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-58413d",
+      "title": "Jupiter (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "space",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Jupiter (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><circle cx=\"100\" cy=\"100\" r=\"82\" fill=\"#e0b98a\"/><path d=\"M40 50 H160\" stroke=\"#c4956a\" stroke-width=\"10\"/><path d=\"M22 75 H178\" stroke=\"#a87650\" stroke-width=\"12\"/><path d=\"M18 100 H182\" stroke=\"#d9a873\" stroke-width=\"9\"/><path d=\"M22 122 H178\" stroke=\"#a87650\" stroke-width=\"12\"/><path d=\"M40 148 H160\" stroke=\"#c4956a\" stroke-width=\"9\"/><ellipse cx=\"128\" cy=\"128\" rx=\"18\" ry=\"11\" fill=\"#c0503a\"/><circle cx=\"100\" cy=\"100\" r=\"82\" fill=\"none\" stroke=\"#7a5236\" stroke-width=\"5\"/></g></svg>",
+        "description": "Planet Jupiter with banded stripes and the Great Red Spot. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "space",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-699f2d",
+      "title": "Sun (moving, bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "rigged",
+        "science",
+        "space",
+        "sun",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Sun (moving, bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\"><defs><filter id=\"sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"8\" stdDeviation=\"8\" flood-color=\"#000\" flood-opacity=\".35\"/></filter><radialGradient id=\"sd\" cx=\".38\" cy=\".35\" r=\".75\"><stop offset=\"0\" stop-color=\"#fff6b0\"/><stop offset=\".6\" stop-color=\"#ffd21f\"/><stop offset=\"1\" stop-color=\"#ff9a1f\"/></radialGradient><radialGradient id=\"ha\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".45\" stop-color=\"rgba(255,200,60,.8)\"/><stop offset=\"1\" stop-color=\"rgba(255,200,60,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"200\" cy=\"200\" r=\"198\" fill=\"url(#ha)\"/></g><g id=\"ps-spin\" data-pivot=\"200 200\"><path d=\"M318.8 183.3 L378.0 200.0 L318.8 216.7Z\" fill=\"#ffb21f\" stroke=\"#1d1b22\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M311.3 245.0 L354.2 289.0 L294.6 273.9Z\" fill=\"#ffb21f\" stroke=\"#1d1b22\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M273.9 294.6 L289.0 354.2 L245.0 311.3Z\" fill=\"#ffb21f\" stroke=\"#1d1b22\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M216.7 318.8 L200.0 378.0 L183.3 318.8Z\" fill=\"#ffb21f\" stroke=\"#1d1b22\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M155.0 311.3 L111.0 354.2 L126.1 294.6Z\" fill=\"#ffb21f\" stroke=\"#1d1b22\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M105.4 273.9 L45.8 289.0 L88.7 245.0Z\" fill=\"#ffb21f\" stroke=\"#1d1b22\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M81.2 216.7 L22.0 200.0 L81.2 183.3Z\" fill=\"#ffb21f\" stroke=\"#1d1b22\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M88.7 155.0 L45.8 111.0 L105.4 126.1Z\" fill=\"#ffb21f\" stroke=\"#1d1b22\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M126.1 105.4 L111.0 45.8 L155.0 88.7Z\" fill=\"#ffb21f\" stroke=\"#1d1b22\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M183.3 81.2 L200.0 22.0 L216.7 81.2Z\" fill=\"#ffb21f\" stroke=\"#1d1b22\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M245.0 88.7 L289.0 45.8 L273.9 105.4Z\" fill=\"#ffb21f\" stroke=\"#1d1b22\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M294.6 126.1 L354.2 111.0 L311.3 155.0Z\" fill=\"#ffb21f\" stroke=\"#1d1b22\" stroke-width=\"6\" stroke-linejoin=\"round\"/></g><g filter=\"url(#sh)\"><circle cx=\"200\" cy=\"200\" r=\"112\" fill=\"url(#sd)\" stroke=\"#1d1b22\" stroke-width=\"8\"/><path d=\"M130 160 A85 85 0 0 1 190 112\" fill=\"none\" stroke=\"#fff\" stroke-width=\"11\" stroke-linecap=\"round\" opacity=\".6\"/></g></svg>",
+        "description": "A moving glossy sun with pointed rays and a glow.",
+        "tags": [
+          "thing",
+          "rigged",
+          "science",
+          "space",
+          "sun",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-769035",
+      "title": "Astronaut",
+      "group": "character",
+      "tags": [
+        "character",
+        "person",
+        "space",
+        "science",
+        "rigged",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Astronaut",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>Astronaut</title><rect x=\"66\" y=\"150\" width=\"68\" height=\"90\" rx=\"12\" fill=\"#c9d1db\"/><g id=\"ps-leg-l\" data-pivot=\"89 252\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#eef1f5\"/><path d=\"M75 380 Q75 366 89 366 Q105 366 107 380 Z\" fill=\"#8a93a3\"/></g><g id=\"ps-leg-r\" data-pivot=\"111 252\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#eef1f5\"/><path d=\"M97 380 Q97 366 111 366 Q127 366 129 380 Z\" fill=\"#8a93a3\"/></g><rect x=\"62\" y=\"148\" width=\"76\" height=\"108\" rx=\"24\" fill=\"#f4f6f8\"/><rect x=\"88\" y=\"176\" width=\"24\" height=\"16\" rx=\"3\" fill=\"#3c6fd1\"/><circle cx=\"94\" cy=\"184\" r=\"3\" fill=\"#e05252\"/><circle cx=\"104\" cy=\"184\" r=\"3\" fill=\"#f2c14e\"/><path d=\"M62 232 H138\" stroke=\"#c9d1db\" stroke-width=\"6\"/><g id=\"ps-arm-l\" data-pivot=\"54.5 162\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#f2c9a0\"/><rect x=\"45\" y=\"154\" width=\"19\" height=\"92\" rx=\"9\" fill=\"#f4f6f8\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#e8ecf0\"/></g><g id=\"ps-arm-r\" data-pivot=\"145.5 162\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#f2c9a0\"/><rect x=\"136\" y=\"154\" width=\"19\" height=\"92\" rx=\"9\" fill=\"#f4f6f8\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#e8ecf0\"/></g><g id=\"ps-head\" data-pivot=\"100 146\"><circle cx=\"100\" cy=\"92\" r=\"60\" fill=\"#e9eef3\" stroke=\"#b9c3cf\" stroke-width=\"4\"/><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#d0ac89\"/><circle cx=\"55\" cy=\"97\" r=\"9\" fill=\"#d0ac89\"/><circle cx=\"145\" cy=\"97\" r=\"9\" fill=\"#d0ac89\"/><circle cx=\"100\" cy=\"92\" r=\"46\" fill=\"#f2c9a0\"/><path d=\"M54 94 Q50 38 100 38 Q150 38 146 94 Q138 60 104 58 Q84 70 60 66 Q56 78 54 94Z\" fill=\"#3a2a1d\"/><circle cx=\"74\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><circle cx=\"126\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".28\"/><path d=\"M74 80 Q83 75 92 80 M108 80 Q117 75 126 80\" stroke=\"#453222\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-eyes\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g><path d=\"M100 99 Q96 108 100 110\" stroke=\"#a98c70\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><path id=\"ps-mouth-closed\" d=\"M89 119 Q100 128 111 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><g id=\"ps-mouth-open\" style=\"opacity:0\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g><path d=\"M46 70 Q100 20 154 70\" stroke=\"#ffffff\" stroke-width=\"5\" fill=\"none\" opacity=\".55\"/><circle cx=\"100\" cy=\"92\" r=\"60\" fill=\"#9fd3ff\" opacity=\".12\"/></g></svg>",
+        "description": "Flat cartoon astronaut in a white spacesuit with a clear round helmet.",
+        "tags": [
+          "character",
+          "person",
+          "space",
+          "science",
+          "rigged",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-b00593",
+      "title": "Earth (moving, bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "rigged",
+        "science",
+        "space",
+        "earth",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Earth (moving, bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\"><defs><filter id=\"sh\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"8\" stdDeviation=\"8\" flood-color=\"#000\" flood-opacity=\".35\"/></filter><radialGradient id=\"oc\" cx=\".35\" cy=\".3\" r=\".8\"><stop offset=\"0\" stop-color=\"#6fc3ff\"/><stop offset=\".6\" stop-color=\"#2a7fd4\"/><stop offset=\"1\" stop-color=\"#10437f\"/></radialGradient><linearGradient id=\"ld\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8fe07a\"/><stop offset=\"1\" stop-color=\"#2f9e4f\"/></linearGradient><radialGradient id=\"atm\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".78\" stop-color=\"rgba(120,200,255,0)\"/><stop offset=\".88\" stop-color=\"rgba(120,200,255,.75)\"/><stop offset=\"1\" stop-color=\"rgba(120,200,255,0)\"/></radialGradient><clipPath id=\"cl\"><circle cx=\"200\" cy=\"200\" r=\"150\"/></clipPath></defs><g id=\"ps-glow\"><circle cx=\"200\" cy=\"200\" r=\"196\" fill=\"url(#atm)\"/></g><g filter=\"url(#sh)\"><circle cx=\"200\" cy=\"200\" r=\"150\" fill=\"url(#oc)\" stroke=\"#1d1b22\" stroke-width=\"8\"/><g clip-path=\"url(#cl)\"><path d=\"M95 120 C120 95 165 92 185 112 C200 128 188 150 170 158 C150 166 158 192 140 205 C118 220 92 200 86 178 C80 155 78 138 95 120Z\" fill=\"url(#ld)\" stroke=\"#1f6b35\" stroke-width=\"4\"/><path d=\"M215 175 C240 160 280 168 292 192 C304 218 288 250 270 272 C255 290 238 312 222 300 C206 288 214 262 205 240 C196 220 196 188 215 175Z\" fill=\"url(#ld)\" stroke=\"#1f6b35\" stroke-width=\"4\"/><path d=\"M250 85 C275 80 300 92 305 110 C300 125 278 128 262 120 C248 112 240 95 250 85Z\" fill=\"url(#ld)\" stroke=\"#1f6b35\" stroke-width=\"4\"/><path d=\"M110 262 C130 255 160 265 165 285 C160 300 135 305 118 296 C104 288 100 270 110 262Z\" fill=\"url(#ld)\" stroke=\"#1f6b35\" stroke-width=\"4\"/><path d=\"M70 150 Q120 135 160 150 M235 140 Q285 125 330 145 M90 240 Q140 228 190 242 M230 320 Q270 305 320 318\" stroke=\"#fff\" stroke-width=\"9\" stroke-linecap=\"round\" fill=\"none\" opacity=\".75\"/></g><path d=\"M105 140 A110 110 0 0 1 185 72\" fill=\"none\" stroke=\"#fff\" stroke-width=\"10\" stroke-linecap=\"round\" opacity=\".5\"/></g></svg>",
+        "description": "A moving, glossy Earth with green continents, clouds and a blue atmosphere glow.",
+        "tags": [
+          "thing",
+          "rigged",
+          "science",
+          "space",
+          "earth",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-b47918",
+      "title": "Moon (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "space",
+        "sky",
+        "night",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Moon (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><circle cx=\"100\" cy=\"100\" r=\"80\" fill=\"#efe6c6\"/><g fill=\"#d8cca2\"><circle cx=\"70\" cy=\"80\" r=\"16\"/><circle cx=\"122\" cy=\"118\" r=\"12\"/><circle cx=\"118\" cy=\"66\" r=\"8\"/><circle cx=\"76\" cy=\"134\" r=\"10\"/></g><path d=\"M40 60 a80 80 0 0 0 120 110 a90 90 0 0 1 -120 -110\" fill=\"#000\" opacity=\".08\"/></g></svg>",
+        "description": "A full moon with grey craters. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "space",
+          "sky",
+          "night",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-c7d332",
+      "title": "Moon mirror and laser (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "science",
+        "space",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Moon mirror and laser (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><rect x=\"34\" y=\"70\" width=\"132\" height=\"90\" rx=\"4\" fill=\"#8a93a3\"/><rect x=\"42\" y=\"78\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><rect x=\"42\" y=\"104\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><rect x=\"42\" y=\"130\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><rect x=\"72\" y=\"78\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><rect x=\"72\" y=\"104\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><rect x=\"72\" y=\"130\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><rect x=\"102\" y=\"78\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><rect x=\"102\" y=\"104\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><rect x=\"102\" y=\"130\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><rect x=\"132\" y=\"78\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><rect x=\"132\" y=\"104\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><rect x=\"132\" y=\"130\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><path d=\"M60 160 L50 190 M140 160 L150 190\" stroke=\"#5a5f6a\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M200 10 L110 110\" stroke=\"#ff3b3b\" stroke-width=\"5\" opacity=\".85\"/><circle cx=\"110\" cy=\"110\" r=\"8\" fill=\"#ff8a8a\"/></g></svg>",
+        "description": "A lunar laser-ranging mirror panel on legs with a red laser beam hitting it. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "science",
+          "space",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-ce138c",
+      "title": "Mars (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "space",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Mars (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><circle cx=\"100\" cy=\"100\" r=\"78\" fill=\"#c8553d\"/><circle cx=\"75\" cy=\"80\" r=\"14\" fill=\"#a3402c\"/><circle cx=\"125\" cy=\"120\" r=\"20\" fill=\"#a3402c\"/><circle cx=\"120\" cy=\"65\" r=\"8\" fill=\"#a3402c\"/><path d=\"M60 40 Q100 30 140 40\" stroke=\"#f4e3d9\" stroke-width=\"10\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"78\" fill=\"none\" stroke=\"#7a2e20\" stroke-width=\"5\"/></g></svg>",
+        "description": "Planet Mars: a red globe with craters and a white polar cap. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "space",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-deb628",
+      "title": "Earth (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "space",
+        "science",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Earth (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><defs><radialGradient id=\"o-e\" cx=\".35\" cy=\".35\" r=\".75\"><stop offset=\"0\" stop-color=\"#5fb6ff\"/><stop offset=\"1\" stop-color=\"#11457e\"/></radialGradient></defs><circle cx=\"100\" cy=\"100\" r=\"82\" fill=\"url(#o-e)\"/><g fill=\"#4fa356\"><path d=\"M56 70 q30 -26 56 -4 q8 22 -16 30 q-26 4 -30 26 q-20 -14 -10 -52z\"/><path d=\"M120 120 q30 -10 42 14 q-6 30 -36 24 q-18 -12 -6 -38z\"/></g><circle cx=\"100\" cy=\"100\" r=\"82\" fill=\"none\" stroke=\"#bfe3ff\" stroke-width=\"4\" opacity=\".5\"/></g></svg>",
+        "description": "Planet Earth: a blue globe with green continents. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "space",
+          "science",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-0564a6",
+      "title": "Earth",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "space",
+        "science",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Earth",
+        "svg": "<svg viewBox=\"13.8333 13.8333 172.3333 172.3333\" width=\"172.3333\" height=\"172.3333\" xmlns=\"http://www.w3.org/2000/svg\"><defs><radialGradient id=\"e\" cx=\".35\" cy=\".35\" r=\".75\"><stop offset=\"0\" stop-color=\"#5fb6ff\"/><stop offset=\"1\" stop-color=\"#11457e\"/></radialGradient></defs><circle cx=\"100\" cy=\"100\" r=\"82\" fill=\"url(#e)\"/><g fill=\"#4fa356\"><path d=\"M56 70 q30 -26 56 -4 q8 22 -16 30 q-26 4 -30 26 q-20 -14 -10 -52z\"/><path d=\"M120 120 q30 -10 42 14 q-6 30 -36 24 q-18 -12 -6 -38z\"/></g><circle cx=\"100\" cy=\"100\" r=\"82\" fill=\"none\" stroke=\"#bfe3ff\" stroke-width=\"4\" opacity=\".5\"/></svg>",
+        "description": "Planet Earth: a blue globe with green continents.",
+        "tags": [
+          "thing",
+          "space",
+          "science",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-0ba37a",
+      "title": "Moon",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "space",
+        "sky",
+        "night",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Moon",
+        "svg": "<svg viewBox=\"18 18 164 164\" width=\"164\" height=\"164\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"80\" fill=\"#efe6c6\"/><g fill=\"#d8cca2\"><circle cx=\"70\" cy=\"80\" r=\"16\"/><circle cx=\"122\" cy=\"118\" r=\"12\"/><circle cx=\"118\" cy=\"66\" r=\"8\"/><circle cx=\"76\" cy=\"134\" r=\"10\"/></g><path d=\"M40 60 a80 80 0 0 0 120 110 a90 90 0 0 1 -120 -110\" fill=\"#000\" opacity=\".08\"/></svg>",
+        "description": "A full moon with grey craters.",
+        "tags": [
+          "thing",
+          "space",
+          "sky",
+          "night",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-30dd15",
+      "title": "Jupiter",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "space",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Jupiter",
+        "svg": "<svg viewBox=\"13 13 174 174\" width=\"174\" height=\"174\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"82\" fill=\"#e0b98a\"/><path d=\"M40 50 H160\" stroke=\"#c4956a\" stroke-width=\"10\"/><path d=\"M22 75 H178\" stroke=\"#a87650\" stroke-width=\"12\"/><path d=\"M18 100 H182\" stroke=\"#d9a873\" stroke-width=\"9\"/><path d=\"M22 122 H178\" stroke=\"#a87650\" stroke-width=\"12\"/><path d=\"M40 148 H160\" stroke=\"#c4956a\" stroke-width=\"9\"/><ellipse cx=\"128\" cy=\"128\" rx=\"18\" ry=\"11\" fill=\"#c0503a\"/><circle cx=\"100\" cy=\"100\" r=\"82\" fill=\"none\" stroke=\"#7a5236\" stroke-width=\"5\"/></svg>",
+        "description": "Planet Jupiter with banded stripes and the Great Red Spot.",
+        "tags": [
+          "thing",
+          "space",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-35d128",
+      "title": "Black hole",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "space",
+        "science",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Black hole",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\" width=\"200\" height=\"200\"><rect width=\"200\" height=\"200\" rx=\"24\" fill=\"#0b0b18\"/><ellipse cx=\"100\" cy=\"100\" rx=\"88\" ry=\"24\" fill=\"none\" stroke=\"#ff9a3c\" stroke-width=\"12\"/><circle cx=\"100\" cy=\"100\" r=\"44\" fill=\"#000\"/><circle cx=\"100\" cy=\"100\" r=\"48\" fill=\"none\" stroke=\"#ffd27f\" stroke-width=\"4\"/><path d=\"M12 100 Q100 70 188 100\" fill=\"none\" stroke=\"#ffcf7a\" stroke-width=\"5\" opacity=\".8\"/></svg>",
+        "description": "A black hole: a black disc with a glowing orange accretion ring on dark space.",
+        "tags": [
+          "thing",
+          "space",
+          "science",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-3b60ff",
+      "title": "Mars",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "space",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Mars",
+        "svg": "<svg viewBox=\"17.1667 17.1667 165.6667 165.6667\" width=\"165.6667\" height=\"165.6667\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"78\" fill=\"#c8553d\"/><circle cx=\"75\" cy=\"80\" r=\"14\" fill=\"#a3402c\"/><circle cx=\"125\" cy=\"120\" r=\"20\" fill=\"#a3402c\"/><circle cx=\"120\" cy=\"65\" r=\"8\" fill=\"#a3402c\"/><path d=\"M60 40 Q100 30 140 40\" stroke=\"#f4e3d9\" stroke-width=\"10\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"78\" fill=\"none\" stroke=\"#7a2e20\" stroke-width=\"5\"/></svg>",
+        "description": "Planet Mars: a red globe with craters and a white polar cap.",
+        "tags": [
+          "thing",
+          "space",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-3e4657",
+      "title": "Moon mirror and laser",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "science",
+        "space",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Moon mirror and laser",
+        "svg": "<svg viewBox=\"31.3333 6.3333 168.6667 189\" width=\"168.6667\" height=\"189\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"34\" y=\"70\" width=\"132\" height=\"90\" rx=\"4\" fill=\"#8a93a3\"/><rect x=\"42\" y=\"78\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><rect x=\"42\" y=\"104\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><rect x=\"42\" y=\"130\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><rect x=\"72\" y=\"78\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><rect x=\"72\" y=\"104\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><rect x=\"72\" y=\"130\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><rect x=\"102\" y=\"78\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><rect x=\"102\" y=\"104\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><rect x=\"102\" y=\"130\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><rect x=\"132\" y=\"78\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><rect x=\"132\" y=\"104\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><rect x=\"132\" y=\"130\" width=\"24\" height=\"20\" fill=\"#cfe6ff\" stroke=\"#5a6c84\" stroke-width=\"2\"/><path d=\"M60 160 L50 190 M140 160 L150 190\" stroke=\"#5a5f6a\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M200 10 L110 110\" stroke=\"#ff3b3b\" stroke-width=\"5\" opacity=\".85\"/><circle cx=\"110\" cy=\"110\" r=\"8\" fill=\"#ff8a8a\"/></svg>",
+        "description": "A lunar laser-ranging mirror panel on legs with a red laser beam hitting it.",
+        "tags": [
+          "thing",
+          "science",
+          "space",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-7cc154",
+      "title": "Satellite",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "space",
+        "science",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Satellite",
+        "svg": "<svg viewBox=\"10.5 42.1667 179 82.3333\" width=\"179\" height=\"82.3333\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"80\" y=\"80\" width=\"40\" height=\"40\" rx=\"6\" fill=\"#d0d6e0\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"15\" y=\"88\" width=\"55\" height=\"24\" fill=\"#2a6fdb\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"130\" y=\"88\" width=\"55\" height=\"24\" fill=\"#2a6fdb\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M70 100 H80 M120 100 H130 M100 80 V60\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M85 55 Q100 40 115 55\" fill=\"none\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M33 88 V112 M51 88 V112 M148 88 V112 M166 88 V112\" stroke=\"#9fd3ff\" stroke-width=\"2\"/></svg>",
+        "description": "A satellite with two blue solar panels and an antenna.",
+        "tags": [
+          "thing",
+          "space",
+          "science",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-9c1345",
+      "title": "Sun",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "space",
+        "sky",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Sun",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\" width=\"200\" height=\"200\"><path d=\"M162.0 100.0 L190.0 100.0\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M153.7 131.0 L177.9 145.0\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M131.0 153.7 L145.0 177.9\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M100.0 162.0 L100.0 190.0\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M69.0 153.7 L55.0 177.9\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M46.3 131.0 L22.1 145.0\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M38.0 100.0 L10.0 100.0\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M46.3 69.0 L22.1 55.0\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M69.0 46.3 L55.0 22.1\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M100.0 38.0 L100.0 10.0\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M131.0 46.3 L145.0 22.1\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M153.7 69.0 L177.9 55.0\" stroke=\"#f2a63a\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"52\" fill=\"#ffd24a\" stroke=\"#f2a63a\" stroke-width=\"6\"/></svg>",
+        "description": "A yellow cartoon sun with rays.",
+        "tags": [
+          "thing",
+          "space",
+          "sky",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-b2b213",
+      "title": "Telescope",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "science",
+        "space",
+        "prop",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Telescope",
+        "svg": "<svg viewBox=\"19.6667 43 151.5 149\" width=\"151.5\" height=\"149\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"rotate(-28 100 100)\"><rect x=\"30\" y=\"80\" width=\"130\" height=\"30\" rx=\"8\" fill=\"#3f5f9f\"/><rect x=\"150\" y=\"74\" width=\"22\" height=\"42\" rx=\"5\" fill=\"#2c467a\"/><rect x=\"18\" y=\"86\" width=\"16\" height=\"18\" rx=\"3\" fill=\"#2c467a\"/></g><path d=\"M100 112 L66 186 M100 112 L134 186 M100 112 V186\" stroke=\"#5a4636\" stroke-width=\"7\" stroke-linecap=\"round\"/></svg>",
+        "description": "A blue telescope on a wooden tripod.",
+        "tags": [
+          "thing",
+          "science",
+          "space",
+          "prop",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-becd55",
+      "title": "Saturn",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "space",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Saturn",
+        "svg": "<svg viewBox=\"3.8333 43 192.3333 114\" width=\"192.3333\" height=\"114\" xmlns=\"http://www.w3.org/2000/svg\"><ellipse cx=\"100\" cy=\"100\" rx=\"92\" ry=\"26\" fill=\"none\" stroke=\"#d9b878\" stroke-width=\"12\" transform=\"rotate(-18 100 100)\"/><circle cx=\"100\" cy=\"100\" r=\"55\" fill=\"#e8c27e\"/><path d=\"M50 85 Q100 75 150 85 M47 105 Q100 95 153 105 M55 125 Q100 117 145 125\" stroke=\"#c99a52\" stroke-width=\"7\" fill=\"none\"/><path d=\"M10 120 Q100 150 190 80\" fill=\"none\" stroke=\"#d9b878\" stroke-width=\"12\" transform=\"rotate(-6 100 100)\"/></svg>",
+        "description": "Planet Saturn with its rings.",
+        "tags": [
+          "thing",
+          "space",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-ca73ef",
+      "title": "Rocket",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "space",
+        "vehicle",
+        "science",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Rocket",
+        "svg": "<svg viewBox=\"38 12.1667 124 152.3333\" width=\"124\" height=\"152.3333\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M100 14 Q140 50 136 120 H64 Q60 50 100 14Z\" fill=\"#eef1f5\"/><path d=\"M100 14 Q122 32 130 56 H70 Q78 32 100 14Z\" fill=\"#d8443c\"/><circle cx=\"100\" cy=\"86\" r=\"15\" fill=\"#5fb6ff\" stroke=\"#3a4a6a\" stroke-width=\"5\"/><path d=\"M64 96 L40 140 L64 128Z M136 96 L160 140 L136 128Z\" fill=\"#d8443c\"/><rect x=\"80\" y=\"120\" width=\"40\" height=\"14\" fill=\"#8a93a3\"/><path d=\"M84 134 Q100 190 116 134Z\" fill=\"#ffb347\"/><path d=\"M92 134 Q100 168 108 134Z\" fill=\"#fff1a8\"/></svg>",
+        "description": "A white rocket with red fins and a round window, flame firing.",
+        "tags": [
+          "thing",
+          "space",
+          "vehicle",
+          "science",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-bb53e5",
+      "title": "Night sky backdrop",
+      "group": "background",
+      "tags": [
+        "background",
+        "place",
+        "claude generated",
+        "night",
+        "space",
+        "sky"
+      ],
+      "data": {
+        "name": "Night sky backdrop",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\" width=\"540\" height=\"960\"><defs><linearGradient id=\"bg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#05061a\"/><stop offset=\"1\" stop-color=\"#0b1030\"/></linearGradient><radialGradient id=\"neb\" cx=\"0.25\" cy=\"0.25\" r=\"0.55\"><stop offset=\"0\" stop-color=\"#5b3aa8\" stop-opacity=\"0.45\"/><stop offset=\"1\" stop-color=\"#5b3aa8\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"neb2\" cx=\"0.8\" cy=\"0.75\" r=\"0.5\"><stop offset=\"0\" stop-color=\"#1e6fa8\" stop-opacity=\"0.35\"/><stop offset=\"1\" stop-color=\"#1e6fa8\" stop-opacity=\"0\"/></radialGradient></defs><rect width=\"540\" height=\"960\" fill=\"url(#bg)\"/><rect width=\"540\" height=\"960\" fill=\"url(#neb)\"/><rect width=\"540\" height=\"960\" fill=\"url(#neb2)\"/><circle cx=\"244.3\" cy=\"537.4\" r=\"1.8\" fill=\"#fff\" opacity=\"0.62\"/><circle cx=\"461.7\" cy=\"182.3\" r=\"2.4\" fill=\"#fff\" opacity=\"0.63\"/><circle cx=\"331.5\" cy=\"178.7\" r=\"1.8\" fill=\"#fff\" opacity=\"0.51\"/><circle cx=\"49.0\" cy=\"777.3\" r=\"0.7\" fill=\"#fff\" opacity=\"0.72\"/><circle cx=\"213.9\" cy=\"434.9\" r=\"2.4\" fill=\"#fff\" opacity=\"0.76\"/><circle cx=\"336.5\" cy=\"798.4\" r=\"0.7\" fill=\"#fff\" opacity=\"0.34\"/><circle cx=\"102.7\" cy=\"232.3\" r=\"0.7\" fill=\"#fff\" opacity=\"0.84\"/><circle cx=\"176.2\" cy=\"567.3\" r=\"1\" fill=\"#fff\" opacity=\"0.66\"/><circle cx=\"345.8\" cy=\"479.8\" r=\"0.7\" fill=\"#fff\" opacity=\"0.62\"/><circle cx=\"150.2\" cy=\"957.7\" r=\"0.7\" fill=\"#fff\" opacity=\"0.80\"/><circle cx=\"170.2\" cy=\"220.5\" r=\"1.3\" fill=\"#fff\" opacity=\"0.32\"/><circle cx=\"304.1\" cy=\"103.6\" r=\"0.7\" fill=\"#fff\" opacity=\"0.89\"/><circle cx=\"208.7\" cy=\"919.7\" r=\"0.7\" fill=\"#fff\" opacity=\"0.45\"/><circle cx=\"500.6\" cy=\"50.2\" r=\"1.8\" fill=\"#fff\" opacity=\"0.99\"/><circle cx=\"214.6\" cy=\"70.1\" r=\"1\" fill=\"#fff\" opacity=\"0.84\"/><circle cx=\"145.7\" cy=\"83.7\" r=\"1.3\" fill=\"#fff\" opacity=\"0.31\"/><circle cx=\"221.4\" cy=\"885.9\" r=\"1\" fill=\"#fff\" opacity=\"0.47\"/><circle cx=\"54.6\" cy=\"57.5\" r=\"1.8\" fill=\"#fff\" opacity=\"0.42\"/><circle cx=\"302.0\" cy=\"429.5\" r=\"1\" fill=\"#fff\" opacity=\"0.99\"/><circle cx=\"415.5\" cy=\"402.5\" r=\"1.8\" fill=\"#fff\" opacity=\"0.38\"/><circle cx=\"227.2\" cy=\"204.4\" r=\"1.3\" fill=\"#fff\" opacity=\"0.91\"/><circle cx=\"526.4\" cy=\"569.0\" r=\"0.7\" fill=\"#fff\" opacity=\"0.45\"/><circle cx=\"212.9\" cy=\"820.2\" r=\"2.4\" fill=\"#fff\" opacity=\"0.37\"/><circle cx=\"534.2\" cy=\"204.7\" r=\"1.3\" fill=\"#fff\" opacity=\"0.31\"/><circle cx=\"329.6\" cy=\"797.1\" r=\"1.8\" fill=\"#fff\" opacity=\"0.35\"/><circle cx=\"48.7\" cy=\"559.4\" r=\"1\" fill=\"#fff\" opacity=\"0.31\"/><circle cx=\"199.1\" cy=\"597.3\" r=\"1\" fill=\"#fff\" opacity=\"0.97\"/><circle cx=\"261.2\" cy=\"551.6\" r=\"1.8\" fill=\"#fff\" opacity=\"0.43\"/><circle cx=\"83.2\" cy=\"872.1\" r=\"2.4\" fill=\"#fff\" opacity=\"0.47\"/><circle cx=\"102.5\" cy=\"709.8\" r=\"2.4\" fill=\"#fff\" opacity=\"0.44\"/><circle cx=\"513.1\" cy=\"846.9\" r=\"2.4\" fill=\"#fff\" opacity=\"0.35\"/><circle cx=\"25.6\" cy=\"104.7\" r=\"2.4\" fill=\"#fff\" opacity=\"0.97\"/><circle cx=\"128.7\" cy=\"676.4\" r=\"1.3\" fill=\"#fff\" opacity=\"0.59\"/><circle cx=\"488.6\" cy=\"471.4\" r=\"2.4\" fill=\"#fff\" opacity=\"0.42\"/><circle cx=\"389.0\" cy=\"66.0\" r=\"1\" fill=\"#fff\" opacity=\"0.64\"/><circle cx=\"352.9\" cy=\"591.2\" r=\"0.7\" fill=\"#fff\" opacity=\"0.50\"/><circle cx=\"495.4\" cy=\"195.8\" r=\"0.7\" fill=\"#fff\" opacity=\"0.35\"/><circle cx=\"222.2\" cy=\"239.1\" r=\"0.7\" fill=\"#fff\" opacity=\"0.42\"/><circle cx=\"199.1\" cy=\"549.3\" r=\"1\" fill=\"#fff\" opacity=\"0.36\"/><circle cx=\"74.7\" cy=\"432.3\" r=\"1.3\" fill=\"#fff\" opacity=\"0.76\"/><circle cx=\"373.3\" cy=\"561.1\" r=\"1\" fill=\"#fff\" opacity=\"0.71\"/><circle cx=\"498.7\" cy=\"455.8\" r=\"1.3\" fill=\"#fff\" opacity=\"0.79\"/><circle cx=\"519.9\" cy=\"20.4\" r=\"0.7\" fill=\"#fff\" opacity=\"0.64\"/><circle cx=\"394.5\" cy=\"306.1\" r=\"0.7\" fill=\"#fff\" opacity=\"0.35\"/><circle cx=\"294.9\" cy=\"707.5\" r=\"1\" fill=\"#fff\" opacity=\"0.86\"/><circle cx=\"494.1\" cy=\"337.8\" r=\"1.8\" fill=\"#fff\" opacity=\"0.93\"/><circle cx=\"470.4\" cy=\"400.5\" r=\"0.7\" fill=\"#fff\" opacity=\"0.90\"/><circle cx=\"309.3\" cy=\"600.0\" r=\"1.8\" fill=\"#fff\" opacity=\"0.57\"/><circle cx=\"6.7\" cy=\"69.4\" r=\"0.7\" fill=\"#fff\" opacity=\"0.75\"/><circle cx=\"536.4\" cy=\"844.6\" r=\"1.3\" fill=\"#fff\" opacity=\"0.57\"/><circle cx=\"396.9\" cy=\"557.7\" r=\"1.8\" fill=\"#fff\" opacity=\"0.62\"/><circle cx=\"292.3\" cy=\"497.9\" r=\"2.4\" fill=\"#fff\" opacity=\"0.32\"/><circle cx=\"324.7\" cy=\"461.7\" r=\"1\" fill=\"#fff\" opacity=\"0.97\"/><circle cx=\"61.0\" cy=\"748.7\" r=\"1.8\" fill=\"#fff\" opacity=\"0.48\"/><circle cx=\"6.1\" cy=\"289.0\" r=\"2.4\" fill=\"#fff\" opacity=\"0.44\"/><circle cx=\"91.6\" cy=\"869.5\" r=\"1.8\" fill=\"#fff\" opacity=\"0.65\"/><circle cx=\"130.4\" cy=\"388.6\" r=\"1.3\" fill=\"#fff\" opacity=\"0.44\"/><circle cx=\"232.7\" cy=\"773.7\" r=\"1\" fill=\"#fff\" opacity=\"0.92\"/><circle cx=\"207.6\" cy=\"559.8\" r=\"1.3\" fill=\"#fff\" opacity=\"0.45\"/><circle cx=\"72.7\" cy=\"336.7\" r=\"0.7\" fill=\"#fff\" opacity=\"0.80\"/><circle cx=\"513.0\" cy=\"265.7\" r=\"1\" fill=\"#fff\" opacity=\"0.38\"/><circle cx=\"254.5\" cy=\"888.7\" r=\"1.8\" fill=\"#fff\" opacity=\"0.57\"/><circle cx=\"280.8\" cy=\"645.3\" r=\"2.4\" fill=\"#fff\" opacity=\"0.62\"/><circle cx=\"40.3\" cy=\"30.2\" r=\"2.4\" fill=\"#fff\" opacity=\"0.33\"/><circle cx=\"382.7\" cy=\"547.8\" r=\"1.3\" fill=\"#fff\" opacity=\"0.75\"/><circle cx=\"304.6\" cy=\"615.3\" r=\"1.8\" fill=\"#fff\" opacity=\"0.62\"/><circle cx=\"13.4\" cy=\"796.5\" r=\"1\" fill=\"#fff\" opacity=\"0.85\"/><circle cx=\"430.3\" cy=\"944.7\" r=\"0.7\" fill=\"#fff\" opacity=\"0.61\"/><circle cx=\"340.2\" cy=\"628.8\" r=\"1.3\" fill=\"#fff\" opacity=\"0.97\"/><circle cx=\"369.6\" cy=\"191.4\" r=\"1.8\" fill=\"#fff\" opacity=\"0.48\"/><circle cx=\"385.7\" cy=\"724.8\" r=\"2.4\" fill=\"#fff\" opacity=\"0.80\"/><circle cx=\"96.7\" cy=\"261.5\" r=\"1.3\" fill=\"#fff\" opacity=\"0.68\"/><circle cx=\"511.3\" cy=\"480.4\" r=\"1\" fill=\"#fff\" opacity=\"0.58\"/><circle cx=\"427.6\" cy=\"870.0\" r=\"0.7\" fill=\"#fff\" opacity=\"0.59\"/><circle cx=\"482.0\" cy=\"372.5\" r=\"1.8\" fill=\"#fff\" opacity=\"0.62\"/><circle cx=\"337.8\" cy=\"873.6\" r=\"1.8\" fill=\"#fff\" opacity=\"0.69\"/><circle cx=\"352.4\" cy=\"482.5\" r=\"1.3\" fill=\"#fff\" opacity=\"0.62\"/><circle cx=\"351.7\" cy=\"196.7\" r=\"0.7\" fill=\"#fff\" opacity=\"0.45\"/><circle cx=\"486.0\" cy=\"941.3\" r=\"1.3\" fill=\"#fff\" opacity=\"0.68\"/><circle cx=\"427.0\" cy=\"307.6\" r=\"0.7\" fill=\"#fff\" opacity=\"0.54\"/><circle cx=\"44.7\" cy=\"423.3\" r=\"2.4\" fill=\"#fff\" opacity=\"0.59\"/><circle cx=\"148.6\" cy=\"883.0\" r=\"1\" fill=\"#fff\" opacity=\"0.87\"/><circle cx=\"34.6\" cy=\"767.9\" r=\"1\" fill=\"#fff\" opacity=\"0.67\"/><circle cx=\"370.8\" cy=\"879.4\" r=\"1.8\" fill=\"#fff\" opacity=\"0.40\"/><circle cx=\"278.9\" cy=\"694.6\" r=\"1.8\" fill=\"#fff\" opacity=\"0.96\"/><circle cx=\"266.0\" cy=\"911.2\" r=\"0.7\" fill=\"#fff\" opacity=\"0.83\"/><circle cx=\"237.3\" cy=\"536.4\" r=\"2.4\" fill=\"#fff\" opacity=\"0.75\"/><circle cx=\"282.3\" cy=\"809.9\" r=\"2.4\" fill=\"#fff\" opacity=\"0.48\"/><circle cx=\"362.5\" cy=\"916.6\" r=\"2.4\" fill=\"#fff\" opacity=\"0.45\"/><circle cx=\"459.4\" cy=\"929.7\" r=\"2.4\" fill=\"#fff\" opacity=\"0.49\"/><circle cx=\"268.7\" cy=\"394.6\" r=\"0.7\" fill=\"#fff\" opacity=\"0.65\"/><circle cx=\"326.8\" cy=\"26.6\" r=\"0.7\" fill=\"#fff\" opacity=\"0.66\"/><circle cx=\"216.3\" cy=\"769.0\" r=\"2.4\" fill=\"#fff\" opacity=\"0.39\"/><circle cx=\"50.3\" cy=\"160.1\" r=\"2.4\" fill=\"#fff\" opacity=\"0.62\"/><circle cx=\"497.2\" cy=\"768.4\" r=\"1.8\" fill=\"#fff\" opacity=\"0.49\"/><circle cx=\"255.5\" cy=\"121.9\" r=\"1.8\" fill=\"#fff\" opacity=\"0.93\"/><circle cx=\"505.3\" cy=\"883.2\" r=\"2.4\" fill=\"#fff\" opacity=\"0.52\"/><circle cx=\"103.4\" cy=\"593.2\" r=\"1.3\" fill=\"#fff\" opacity=\"0.39\"/><circle cx=\"420.8\" cy=\"21.9\" r=\"1\" fill=\"#fff\" opacity=\"0.41\"/><circle cx=\"6.4\" cy=\"272.7\" r=\"1.3\" fill=\"#fff\" opacity=\"0.47\"/><circle cx=\"269.4\" cy=\"479.7\" r=\"2.4\" fill=\"#fff\" opacity=\"0.39\"/><circle cx=\"275.7\" cy=\"240.5\" r=\"1\" fill=\"#fff\" opacity=\"0.79\"/><circle cx=\"474.5\" cy=\"22.3\" r=\"1.8\" fill=\"#fff\" opacity=\"0.88\"/><circle cx=\"332.5\" cy=\"516.7\" r=\"2.4\" fill=\"#fff\" opacity=\"0.75\"/><circle cx=\"286.0\" cy=\"817.2\" r=\"2.4\" fill=\"#fff\" opacity=\"0.71\"/><circle cx=\"73.7\" cy=\"878.2\" r=\"1.3\" fill=\"#fff\" opacity=\"0.93\"/><circle cx=\"170.6\" cy=\"302.4\" r=\"1\" fill=\"#fff\" opacity=\"0.45\"/><circle cx=\"539.1\" cy=\"852.0\" r=\"1\" fill=\"#fff\" opacity=\"0.92\"/><circle cx=\"71.6\" cy=\"84.6\" r=\"1.8\" fill=\"#fff\" opacity=\"0.37\"/><circle cx=\"449.4\" cy=\"404.8\" r=\"1\" fill=\"#fff\" opacity=\"0.44\"/><circle cx=\"339.1\" cy=\"766.9\" r=\"0.7\" fill=\"#fff\" opacity=\"0.44\"/><circle cx=\"368.5\" cy=\"874.9\" r=\"1.3\" fill=\"#fff\" opacity=\"0.38\"/><circle cx=\"273.1\" cy=\"727.8\" r=\"2.4\" fill=\"#fff\" opacity=\"1.00\"/><circle cx=\"449.8\" cy=\"770.7\" r=\"1.8\" fill=\"#fff\" opacity=\"0.37\"/><circle cx=\"20.2\" cy=\"529.6\" r=\"2.4\" fill=\"#fff\" opacity=\"0.93\"/><circle cx=\"259.9\" cy=\"182.0\" r=\"0.7\" fill=\"#fff\" opacity=\"0.44\"/><circle cx=\"453.7\" cy=\"950.7\" r=\"0.7\" fill=\"#fff\" opacity=\"0.71\"/><circle cx=\"72.6\" cy=\"653.7\" r=\"0.7\" fill=\"#fff\" opacity=\"0.84\"/><circle cx=\"176.5\" cy=\"448.3\" r=\"2.4\" fill=\"#fff\" opacity=\"0.55\"/><circle cx=\"113.4\" cy=\"358.2\" r=\"0.7\" fill=\"#fff\" opacity=\"0.89\"/><circle cx=\"97.9\" cy=\"435.8\" r=\"1.3\" fill=\"#fff\" opacity=\"0.58\"/><circle cx=\"105.4\" cy=\"158.5\" r=\"2.4\" fill=\"#fff\" opacity=\"0.85\"/><circle cx=\"174.8\" cy=\"81.4\" r=\"1.8\" fill=\"#fff\" opacity=\"0.70\"/><circle cx=\"103.1\" cy=\"561.2\" r=\"1.3\" fill=\"#fff\" opacity=\"0.86\"/><circle cx=\"139.5\" cy=\"874.8\" r=\"1\" fill=\"#fff\" opacity=\"0.87\"/><circle cx=\"219.0\" cy=\"860.7\" r=\"2.4\" fill=\"#fff\" opacity=\"0.79\"/><circle cx=\"414.3\" cy=\"734.6\" r=\"1.8\" fill=\"#fff\" opacity=\"0.44\"/><circle cx=\"99.8\" cy=\"765.4\" r=\"1.3\" fill=\"#fff\" opacity=\"0.63\"/><circle cx=\"5.7\" cy=\"341.4\" r=\"2.4\" fill=\"#fff\" opacity=\"0.33\"/><circle cx=\"147.4\" cy=\"923.0\" r=\"1.3\" fill=\"#fff\" opacity=\"0.54\"/><circle cx=\"356.3\" cy=\"546.8\" r=\"2.4\" fill=\"#fff\" opacity=\"0.35\"/><circle cx=\"277.9\" cy=\"477.7\" r=\"1\" fill=\"#fff\" opacity=\"0.79\"/><circle cx=\"411.3\" cy=\"940.9\" r=\"0.7\" fill=\"#fff\" opacity=\"0.38\"/><circle cx=\"58.4\" cy=\"227.5\" r=\"1.8\" fill=\"#fff\" opacity=\"0.58\"/><circle cx=\"27.2\" cy=\"187.6\" r=\"1.8\" fill=\"#fff\" opacity=\"0.31\"/><circle cx=\"139.6\" cy=\"264.7\" r=\"1.3\" fill=\"#fff\" opacity=\"0.69\"/><circle cx=\"274.2\" cy=\"928.5\" r=\"2.4\" fill=\"#fff\" opacity=\"0.89\"/><circle cx=\"53.8\" cy=\"426.6\" r=\"0.7\" fill=\"#fff\" opacity=\"0.68\"/><circle cx=\"361.0\" cy=\"917.1\" r=\"1.8\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"86.4\" cy=\"452.9\" r=\"1\" fill=\"#fff\" opacity=\"0.90\"/><circle cx=\"292.7\" cy=\"572.7\" r=\"1.8\" fill=\"#fff\" opacity=\"0.96\"/><circle cx=\"227.2\" cy=\"505.7\" r=\"2.4\" fill=\"#fff\" opacity=\"0.52\"/><circle cx=\"286.4\" cy=\"463.9\" r=\"1.3\" fill=\"#fff\" opacity=\"0.69\"/><circle cx=\"153.1\" cy=\"687.9\" r=\"1.3\" fill=\"#fff\" opacity=\"0.32\"/><circle cx=\"417.1\" cy=\"562.4\" r=\"1\" fill=\"#fff\" opacity=\"0.59\"/><circle cx=\"369.5\" cy=\"50.7\" r=\"1.3\" fill=\"#fff\" opacity=\"0.82\"/><circle cx=\"27.1\" cy=\"949.2\" r=\"1.3\" fill=\"#fff\" opacity=\"0.35\"/><circle cx=\"489.0\" cy=\"412.3\" r=\"1.8\" fill=\"#fff\" opacity=\"0.48\"/><circle cx=\"408.0\" cy=\"43.6\" r=\"0.7\" fill=\"#fff\" opacity=\"0.96\"/><circle cx=\"390.3\" cy=\"449.6\" r=\"1\" fill=\"#fff\" opacity=\"0.72\"/><circle cx=\"62.2\" cy=\"599.3\" r=\"1.8\" fill=\"#fff\" opacity=\"0.38\"/><circle cx=\"465.0\" cy=\"342.4\" r=\"1\" fill=\"#fff\" opacity=\"0.39\"/><circle cx=\"239.1\" cy=\"641.2\" r=\"1.8\" fill=\"#fff\" opacity=\"0.72\"/><circle cx=\"345.4\" cy=\"654.7\" r=\"1.3\" fill=\"#fff\" opacity=\"0.84\"/><circle cx=\"286.6\" cy=\"957.7\" r=\"1.3\" fill=\"#fff\" opacity=\"0.81\"/><circle cx=\"128.7\" cy=\"109.3\" r=\"1.3\" fill=\"#fff\" opacity=\"0.85\"/><circle cx=\"337.5\" cy=\"344.8\" r=\"1.3\" fill=\"#fff\" opacity=\"0.73\"/><circle cx=\"391.5\" cy=\"671.1\" r=\"1\" fill=\"#fff\" opacity=\"0.74\"/><circle cx=\"406.8\" cy=\"182.2\" r=\"1\" fill=\"#fff\" opacity=\"0.65\"/><circle cx=\"352.6\" cy=\"188.1\" r=\"0.7\" fill=\"#fff\" opacity=\"0.74\"/><circle cx=\"5.1\" cy=\"249.1\" r=\"0.7\" fill=\"#fff\" opacity=\"0.74\"/><circle cx=\"55.3\" cy=\"520.0\" r=\"0.7\" fill=\"#fff\" opacity=\"0.83\"/><circle cx=\"493.0\" cy=\"154.4\" r=\"1\" fill=\"#fff\" opacity=\"0.74\"/><circle cx=\"201.5\" cy=\"459.4\" r=\"1\" fill=\"#fff\" opacity=\"0.54\"/><circle cx=\"267.0\" cy=\"128.0\" r=\"0.7\" fill=\"#fff\" opacity=\"0.86\"/><circle cx=\"241.5\" cy=\"789.2\" r=\"1\" fill=\"#fff\" opacity=\"0.61\"/><circle cx=\"403.6\" cy=\"374.5\" r=\"1\" fill=\"#fff\" opacity=\"0.56\"/><circle cx=\"353.0\" cy=\"949.6\" r=\"1.3\" fill=\"#fff\" opacity=\"0.50\"/><circle cx=\"409.9\" cy=\"793.1\" r=\"1\" fill=\"#fff\" opacity=\"0.60\"/><circle cx=\"199.4\" cy=\"93.1\" r=\"1.3\" fill=\"#fff\" opacity=\"0.35\"/><circle cx=\"44.8\" cy=\"541.6\" r=\"1.8\" fill=\"#fff\" opacity=\"0.87\"/><circle cx=\"250.3\" cy=\"790.6\" r=\"0.7\" fill=\"#fff\" opacity=\"0.35\"/><circle cx=\"115.2\" cy=\"635.6\" r=\"0.7\" fill=\"#fff\" opacity=\"0.79\"/><circle cx=\"267.2\" cy=\"733.6\" r=\"1.3\" fill=\"#fff\" opacity=\"0.50\"/><circle cx=\"77.2\" cy=\"343.5\" r=\"1.3\" fill=\"#fff\" opacity=\"0.56\"/><circle cx=\"63.4\" cy=\"680.9\" r=\"2.4\" fill=\"#fff\" opacity=\"0.72\"/><circle cx=\"487.3\" cy=\"659.6\" r=\"1.3\" fill=\"#fff\" opacity=\"0.61\"/><circle cx=\"433.6\" cy=\"292.6\" r=\"1.3\" fill=\"#fff\" opacity=\"0.45\"/><circle cx=\"522.6\" cy=\"700.6\" r=\"2.4\" fill=\"#fff\" opacity=\"0.47\"/><circle cx=\"195.3\" cy=\"350.9\" r=\"1.3\" fill=\"#fff\" opacity=\"0.77\"/><circle cx=\"315.8\" cy=\"764.3\" r=\"2.4\" fill=\"#fff\" opacity=\"0.56\"/><circle cx=\"210.7\" cy=\"148.6\" r=\"2.4\" fill=\"#fff\" opacity=\"0.69\"/><circle cx=\"95.4\" cy=\"728.6\" r=\"1.3\" fill=\"#fff\" opacity=\"0.87\"/><circle cx=\"119.5\" cy=\"55.4\" r=\"1\" fill=\"#fff\" opacity=\"0.70\"/><circle cx=\"521.9\" cy=\"625.2\" r=\"1.8\" fill=\"#fff\" opacity=\"0.34\"/><circle cx=\"295.3\" cy=\"756.5\" r=\"0.7\" fill=\"#fff\" opacity=\"0.53\"/><circle cx=\"147.8\" cy=\"101.2\" r=\"1.3\" fill=\"#fff\" opacity=\"0.36\"/><circle cx=\"342.4\" cy=\"138.1\" r=\"1.8\" fill=\"#fff\" opacity=\"0.47\"/><circle cx=\"119.0\" cy=\"734.7\" r=\"2.4\" fill=\"#fff\" opacity=\"0.54\"/><circle cx=\"247.9\" cy=\"336.4\" r=\"1.3\" fill=\"#fff\" opacity=\"0.77\"/><circle cx=\"266.6\" cy=\"515.8\" r=\"0.7\" fill=\"#fff\" opacity=\"0.80\"/><circle cx=\"494.1\" cy=\"394.2\" r=\"1.3\" fill=\"#fff\" opacity=\"0.90\"/><circle cx=\"435.2\" cy=\"800.5\" r=\"1.8\" fill=\"#fff\" opacity=\"0.97\"/><circle cx=\"345.7\" cy=\"502.9\" r=\"0.7\" fill=\"#fff\" opacity=\"0.86\"/><circle cx=\"227.7\" cy=\"403.6\" r=\"1\" fill=\"#fff\" opacity=\"0.47\"/><circle cx=\"87.6\" cy=\"609.8\" r=\"1\" fill=\"#fff\" opacity=\"0.52\"/><circle cx=\"210.2\" cy=\"507.9\" r=\"1.3\" fill=\"#fff\" opacity=\"0.98\"/><circle cx=\"32.0\" cy=\"296.1\" r=\"0.7\" fill=\"#fff\" opacity=\"0.51\"/><circle cx=\"84.0\" cy=\"882.9\" r=\"0.7\" fill=\"#fff\" opacity=\"0.83\"/><circle cx=\"9.3\" cy=\"461.8\" r=\"0.7\" fill=\"#fff\" opacity=\"0.52\"/><circle cx=\"106.7\" cy=\"344.9\" r=\"2.4\" fill=\"#fff\" opacity=\"0.46\"/><circle cx=\"387.3\" cy=\"571.0\" r=\"1\" fill=\"#fff\" opacity=\"0.61\"/><circle cx=\"483.0\" cy=\"386.4\" r=\"1.3\" fill=\"#fff\" opacity=\"0.74\"/><circle cx=\"508.7\" cy=\"528.4\" r=\"1.3\" fill=\"#fff\" opacity=\"0.64\"/><circle cx=\"217.4\" cy=\"917.5\" r=\"2.4\" fill=\"#fff\" opacity=\"0.84\"/><circle cx=\"49.9\" cy=\"828.1\" r=\"1.8\" fill=\"#fff\" opacity=\"0.33\"/><circle cx=\"511.7\" cy=\"769.4\" r=\"1.8\" fill=\"#fff\" opacity=\"0.98\"/><circle cx=\"429.1\" cy=\"743.2\" r=\"0.7\" fill=\"#fff\" opacity=\"0.76\"/><circle cx=\"128.3\" cy=\"10.4\" r=\"1.8\" fill=\"#fff\" opacity=\"0.93\"/><circle cx=\"243.0\" cy=\"236.7\" r=\"1.8\" fill=\"#fff\" opacity=\"0.72\"/><circle cx=\"84.9\" cy=\"150.6\" r=\"1.3\" fill=\"#fff\" opacity=\"0.40\"/><circle cx=\"490.4\" cy=\"777.6\" r=\"1\" fill=\"#fff\" opacity=\"0.75\"/><circle cx=\"536.3\" cy=\"255.8\" r=\"2.4\" fill=\"#fff\" opacity=\"0.34\"/><circle cx=\"308.8\" cy=\"171.2\" r=\"1\" fill=\"#fff\" opacity=\"0.87\"/><circle cx=\"456.9\" cy=\"789.2\" r=\"0.7\" fill=\"#fff\" opacity=\"0.55\"/><circle cx=\"332.0\" cy=\"506.8\" r=\"1.8\" fill=\"#fff\" opacity=\"0.79\"/><circle cx=\"44.7\" cy=\"718.7\" r=\"2.4\" fill=\"#fff\" opacity=\"0.90\"/><circle cx=\"163.9\" cy=\"757.7\" r=\"1.8\" fill=\"#fff\" opacity=\"0.44\"/><circle cx=\"368.4\" cy=\"750.2\" r=\"1.8\" fill=\"#fff\" opacity=\"0.45\"/><circle cx=\"293.4\" cy=\"504.6\" r=\"1\" fill=\"#fff\" opacity=\"0.96\"/><circle cx=\"520.5\" cy=\"303.5\" r=\"1.8\" fill=\"#fff\" opacity=\"0.35\"/><circle cx=\"165.1\" cy=\"448.5\" r=\"0.7\" fill=\"#fff\" opacity=\"0.55\"/><circle cx=\"371.0\" cy=\"101.5\" r=\"1.8\" fill=\"#fff\" opacity=\"0.77\"/><circle cx=\"403.2\" cy=\"753.0\" r=\"0.7\" fill=\"#fff\" opacity=\"0.76\"/><circle cx=\"6.7\" cy=\"362.0\" r=\"1.8\" fill=\"#fff\" opacity=\"0.47\"/><circle cx=\"304.6\" cy=\"439.8\" r=\"0.7\" fill=\"#fff\" opacity=\"0.90\"/><circle cx=\"456.0\" cy=\"690.5\" r=\"2.4\" fill=\"#fff\" opacity=\"0.41\"/><circle cx=\"339.0\" cy=\"900.0\" r=\"1.3\" fill=\"#fff\" opacity=\"0.97\"/><circle cx=\"407.7\" cy=\"533.4\" r=\"0.7\" fill=\"#fff\" opacity=\"0.48\"/><circle cx=\"108.0\" cy=\"702.2\" r=\"1.3\" fill=\"#fff\" opacity=\"0.52\"/><circle cx=\"147.9\" cy=\"451.0\" r=\"1.3\" fill=\"#fff\" opacity=\"0.61\"/><circle cx=\"206.5\" cy=\"97.8\" r=\"2.4\" fill=\"#fff\" opacity=\"0.37\"/><circle cx=\"366.0\" cy=\"680.0\" r=\"1\" fill=\"#fff\" opacity=\"0.44\"/><circle cx=\"19.7\" cy=\"444.6\" r=\"0.7\" fill=\"#fff\" opacity=\"0.37\"/><circle cx=\"17.5\" cy=\"947.9\" r=\"1.8\" fill=\"#fff\" opacity=\"0.58\"/><circle cx=\"39.2\" cy=\"883.8\" r=\"1.8\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"75.1\" cy=\"197.2\" r=\"1\" fill=\"#fff\" opacity=\"0.87\"/><circle cx=\"208.4\" cy=\"318.2\" r=\"1.8\" fill=\"#fff\" opacity=\"0.74\"/><circle cx=\"392.5\" cy=\"588.6\" r=\"1.3\" fill=\"#fff\" opacity=\"0.99\"/><circle cx=\"426.4\" cy=\"633.8\" r=\"2.4\" fill=\"#fff\" opacity=\"0.67\"/><circle cx=\"140.8\" cy=\"181.2\" r=\"1.3\" fill=\"#fff\" opacity=\"0.76\"/><circle cx=\"57.4\" cy=\"362.5\" r=\"2.4\" fill=\"#fff\" opacity=\"0.53\"/><circle cx=\"158.5\" cy=\"98.6\" r=\"1\" fill=\"#fff\" opacity=\"0.48\"/><circle cx=\"291.0\" cy=\"286.5\" r=\"1\" fill=\"#fff\" opacity=\"0.55\"/><circle cx=\"270.2\" cy=\"136.1\" r=\"1\" fill=\"#fff\" opacity=\"0.99\"/><circle cx=\"278.7\" cy=\"686.8\" r=\"1\" fill=\"#fff\" opacity=\"0.70\"/><circle cx=\"14.4\" cy=\"633.1\" r=\"0.7\" fill=\"#fff\" opacity=\"0.40\"/><circle cx=\"258.1\" cy=\"400.8\" r=\"1.3\" fill=\"#fff\" opacity=\"0.53\"/><circle cx=\"501.7\" cy=\"346.8\" r=\"1.8\" fill=\"#fff\" opacity=\"0.92\"/><circle cx=\"244.2\" cy=\"700.6\" r=\"1\" fill=\"#fff\" opacity=\"0.93\"/><circle cx=\"293.4\" cy=\"538.3\" r=\"2.4\" fill=\"#fff\" opacity=\"0.94\"/><circle cx=\"91.0\" cy=\"715.9\" r=\"1.3\" fill=\"#fff\" opacity=\"0.72\"/><circle cx=\"66.2\" cy=\"791.7\" r=\"1.3\" fill=\"#fff\" opacity=\"0.78\"/><circle cx=\"196.4\" cy=\"728.0\" r=\"1.3\" fill=\"#fff\" opacity=\"0.88\"/><circle cx=\"100.2\" cy=\"525.9\" r=\"0.7\" fill=\"#fff\" opacity=\"0.62\"/><circle cx=\"217.8\" cy=\"751.4\" r=\"1\" fill=\"#fff\" opacity=\"0.52\"/><circle cx=\"362.5\" cy=\"708.2\" r=\"1.8\" fill=\"#fff\" opacity=\"0.73\"/><circle cx=\"345.8\" cy=\"732.8\" r=\"1\" fill=\"#fff\" opacity=\"0.44\"/><circle cx=\"252.7\" cy=\"137.3\" r=\"1.8\" fill=\"#fff\" opacity=\"0.38\"/><circle cx=\"219.1\" cy=\"322.8\" r=\"1\" fill=\"#fff\" opacity=\"0.48\"/><circle cx=\"306.7\" cy=\"318.8\" r=\"0.7\" fill=\"#fff\" opacity=\"0.81\"/><circle cx=\"425.3\" cy=\"387.1\" r=\"1.8\" fill=\"#fff\" opacity=\"0.72\"/><circle cx=\"253.8\" cy=\"395.0\" r=\"2.4\" fill=\"#fff\" opacity=\"0.94\"/><circle cx=\"305.0\" cy=\"390.7\" r=\"1.3\" fill=\"#fff\" opacity=\"0.64\"/><circle cx=\"537.1\" cy=\"804.7\" r=\"1.8\" fill=\"#fff\" opacity=\"0.88\"/><circle cx=\"63.4\" cy=\"110.0\" r=\"2.4\" fill=\"#fff\" opacity=\"0.53\"/><circle cx=\"281.2\" cy=\"403.5\" r=\"0.7\" fill=\"#fff\" opacity=\"0.52\"/><circle cx=\"29.5\" cy=\"696.6\" r=\"1.8\" fill=\"#fff\" opacity=\"0.81\"/><circle cx=\"322.7\" cy=\"721.8\" r=\"1.3\" fill=\"#fff\" opacity=\"0.92\"/><circle cx=\"473.6\" cy=\"234.6\" r=\"1.8\" fill=\"#fff\" opacity=\"0.47\"/><circle cx=\"471.4\" cy=\"933.6\" r=\"1.8\" fill=\"#fff\" opacity=\"0.79\"/><circle cx=\"284.2\" cy=\"229.6\" r=\"1.3\" fill=\"#fff\" opacity=\"0.76\"/><circle cx=\"507.7\" cy=\"844.6\" r=\"1.3\" fill=\"#fff\" opacity=\"0.91\"/><circle cx=\"227.6\" cy=\"773.0\" r=\"1\" fill=\"#fff\" opacity=\"0.75\"/><circle cx=\"227.6\" cy=\"117.8\" r=\"0.7\" fill=\"#fff\" opacity=\"0.37\"/><circle cx=\"427.9\" cy=\"118.8\" r=\"2.4\" fill=\"#fff\" opacity=\"0.70\"/><circle cx=\"244.7\" cy=\"284.3\" r=\"1.3\" fill=\"#fff\" opacity=\"0.32\"/><circle cx=\"92.9\" cy=\"423.1\" r=\"1.8\" fill=\"#fff\" opacity=\"0.87\"/><circle cx=\"214.5\" cy=\"342.2\" r=\"2.4\" fill=\"#fff\" opacity=\"0.46\"/><circle cx=\"165.4\" cy=\"436.7\" r=\"1.3\" fill=\"#fff\" opacity=\"0.52\"/><circle cx=\"269.1\" cy=\"896.6\" r=\"1.8\" fill=\"#fff\" opacity=\"0.92\"/><circle cx=\"109.5\" cy=\"824.6\" r=\"0.7\" fill=\"#fff\" opacity=\"0.44\"/><circle cx=\"452.5\" cy=\"340.0\" r=\"1.8\" fill=\"#fff\" opacity=\"0.31\"/><circle cx=\"343.1\" cy=\"670.0\" r=\"2.4\" fill=\"#fff\" opacity=\"0.44\"/><circle cx=\"341.5\" cy=\"183.8\" r=\"0.7\" fill=\"#fff\" opacity=\"0.76\"/><circle cx=\"165.3\" cy=\"785.0\" r=\"1.3\" fill=\"#fff\" opacity=\"0.91\"/><circle cx=\"385.1\" cy=\"129.5\" r=\"1.8\" fill=\"#fff\" opacity=\"0.59\"/><circle cx=\"91.5\" cy=\"827.1\" r=\"0.7\" fill=\"#fff\" opacity=\"0.80\"/><circle cx=\"106.1\" cy=\"173.8\" r=\"1\" fill=\"#fff\" opacity=\"0.65\"/><circle cx=\"159.5\" cy=\"262.4\" r=\"2.4\" fill=\"#fff\" opacity=\"0.92\"/><circle cx=\"318.5\" cy=\"219.8\" r=\"1.3\" fill=\"#fff\" opacity=\"0.93\"/><circle cx=\"97.5\" cy=\"216.9\" r=\"1\" fill=\"#fff\" opacity=\"0.75\"/><circle cx=\"48.6\" cy=\"943.7\" r=\"1.8\" fill=\"#fff\" opacity=\"0.94\"/><circle cx=\"39.9\" cy=\"871.1\" r=\"0.7\" fill=\"#fff\" opacity=\"0.72\"/><circle cx=\"153.7\" cy=\"240.9\" r=\"2.4\" fill=\"#fff\" opacity=\"0.36\"/><circle cx=\"154.0\" cy=\"725.5\" r=\"1\" fill=\"#fff\" opacity=\"0.43\"/><circle cx=\"396.5\" cy=\"27.7\" r=\"1\" fill=\"#fff\" opacity=\"0.99\"/><circle cx=\"18.2\" cy=\"443.2\" r=\"2.4\" fill=\"#fff\" opacity=\"0.57\"/><circle cx=\"501.8\" cy=\"479.9\" r=\"1\" fill=\"#fff\" opacity=\"0.34\"/><circle cx=\"419.5\" cy=\"873.3\" r=\"1.3\" fill=\"#fff\" opacity=\"0.76\"/><circle cx=\"422.8\" cy=\"496.1\" r=\"2.4\" fill=\"#fff\" opacity=\"0.88\"/><circle cx=\"342.8\" cy=\"944.1\" r=\"2.4\" fill=\"#fff\" opacity=\"0.42\"/><circle cx=\"421.0\" cy=\"158.6\" r=\"2.4\" fill=\"#fff\" opacity=\"0.60\"/><circle cx=\"361.0\" cy=\"525.9\" r=\"1.3\" fill=\"#fff\" opacity=\"0.85\"/><circle cx=\"427.2\" cy=\"226.5\" r=\"1.8\" fill=\"#fff\" opacity=\"0.68\"/><circle cx=\"460.4\" cy=\"579.2\" r=\"1.3\" fill=\"#fff\" opacity=\"0.32\"/><circle cx=\"322.3\" cy=\"686.1\" r=\"2.4\" fill=\"#fff\" opacity=\"0.61\"/><circle cx=\"475.6\" cy=\"312.1\" r=\"2.4\" fill=\"#fff\" opacity=\"0.31\"/><circle cx=\"267.9\" cy=\"417.3\" r=\"1.8\" fill=\"#fff\" opacity=\"0.81\"/><circle cx=\"462.6\" cy=\"29.7\" r=\"0.7\" fill=\"#fff\" opacity=\"0.94\"/><circle cx=\"307.2\" cy=\"521.5\" r=\"1\" fill=\"#fff\" opacity=\"0.74\"/><circle cx=\"29.1\" cy=\"408.3\" r=\"1.3\" fill=\"#fff\" opacity=\"0.87\"/><circle cx=\"398.8\" cy=\"749.5\" r=\"2.4\" fill=\"#fff\" opacity=\"0.65\"/><circle cx=\"351.0\" cy=\"490.1\" r=\"1.8\" fill=\"#fff\" opacity=\"0.48\"/><circle cx=\"86.3\" cy=\"663.0\" r=\"2.4\" fill=\"#fff\" opacity=\"0.85\"/><circle cx=\"33.0\" cy=\"394.2\" r=\"1.3\" fill=\"#fff\" opacity=\"0.79\"/><circle cx=\"380.0\" cy=\"918.9\" r=\"1\" fill=\"#fff\" opacity=\"0.64\"/><circle cx=\"411.1\" cy=\"946.7\" r=\"1\" fill=\"#fff\" opacity=\"0.82\"/><circle cx=\"281.7\" cy=\"946.2\" r=\"0.7\" fill=\"#fff\" opacity=\"0.47\"/><circle cx=\"480.6\" cy=\"135.9\" r=\"1.8\" fill=\"#fff\" opacity=\"0.69\"/></svg>",
+        "description": "Backdrop: a starry night sky with faint blue and purple nebula.",
+        "tags": [
+          "background",
+          "place",
+          "claude generated",
+          "night",
+          "space",
+          "sky"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-bfbe87",
+      "title": "Outer space",
+      "group": "place",
+      "tags": [
+        "place",
+        "background",
+        "space",
+        "night",
+        "science",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Outer space",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 960\" width=\"540\" height=\"960\"><defs><radialGradient id=\"neb\" cx=\".3\" cy=\".3\" r=\".8\"><stop offset=\"0\" stop-color=\"#3b2a6e\"/><stop offset=\".6\" stop-color=\"#120d2c\"/><stop offset=\"1\" stop-color=\"#05040f\"/></radialGradient><radialGradient id=\"earth\" cx=\".35\" cy=\".35\" r=\".75\"><stop offset=\"0\" stop-color=\"#5fb6ff\"/><stop offset=\"1\" stop-color=\"#11457e\"/></radialGradient></defs><rect width=\"540\" height=\"960\" fill=\"url(#neb)\"/><circle cx=\"239.0\" cy=\"314.4\" r=\"2.2\" fill=\"#fff\" opacity=\"0.87\"/><circle cx=\"411.0\" cy=\"776.2\" r=\"1\" fill=\"#fff\" opacity=\"0.71\"/><circle cx=\"82.9\" cy=\"260.3\" r=\"1.2\" fill=\"#fff\" opacity=\"0.56\"/><circle cx=\"463.9\" cy=\"715.2\" r=\"1.2\" fill=\"#fff\" opacity=\"0.39\"/><circle cx=\"416.4\" cy=\"381.5\" r=\"1.2\" fill=\"#fff\" opacity=\"0.68\"/><circle cx=\"424.3\" cy=\"684.5\" r=\"1\" fill=\"#fff\" opacity=\"0.37\"/><circle cx=\"16.8\" cy=\"245.7\" r=\"2.2\" fill=\"#fff\" opacity=\"0.93\"/><circle cx=\"437.6\" cy=\"183.6\" r=\"0.8\" fill=\"#fff\" opacity=\"0.79\"/><circle cx=\"292.6\" cy=\"891.4\" r=\"0.8\" fill=\"#fff\" opacity=\"0.65\"/><circle cx=\"424.4\" cy=\"349.7\" r=\"0.8\" fill=\"#fff\" opacity=\"0.62\"/><circle cx=\"287.1\" cy=\"705.5\" r=\"0.8\" fill=\"#fff\" opacity=\"0.48\"/><circle cx=\"169.1\" cy=\"479.0\" r=\"2.2\" fill=\"#fff\" opacity=\"0.86\"/><circle cx=\"326.8\" cy=\"814.0\" r=\"2.2\" fill=\"#fff\" opacity=\"0.86\"/><circle cx=\"336.9\" cy=\"399.7\" r=\"1.6\" fill=\"#fff\" opacity=\"0.36\"/><circle cx=\"513.6\" cy=\"128.3\" r=\"1.2\" fill=\"#fff\" opacity=\"0.59\"/><circle cx=\"494.3\" cy=\"853.4\" r=\"1\" fill=\"#fff\" opacity=\"0.54\"/><circle cx=\"508.5\" cy=\"953.3\" r=\"1.2\" fill=\"#fff\" opacity=\"0.53\"/><circle cx=\"516.8\" cy=\"251.1\" r=\"0.8\" fill=\"#fff\" opacity=\"0.36\"/><circle cx=\"90.6\" cy=\"735.9\" r=\"1.2\" fill=\"#fff\" opacity=\"0.84\"/><circle cx=\"333.6\" cy=\"196.1\" r=\"1.2\" fill=\"#fff\" opacity=\"0.48\"/><circle cx=\"125.5\" cy=\"184.9\" r=\"0.8\" fill=\"#fff\" opacity=\"0.41\"/><circle cx=\"422.5\" cy=\"311.6\" r=\"1.6\" fill=\"#fff\" opacity=\"0.63\"/><circle cx=\"109.8\" cy=\"475.9\" r=\"1.2\" fill=\"#fff\" opacity=\"0.74\"/><circle cx=\"438.5\" cy=\"118.4\" r=\"1.6\" fill=\"#fff\" opacity=\"0.60\"/><circle cx=\"503.9\" cy=\"94.3\" r=\"1.2\" fill=\"#fff\" opacity=\"0.60\"/><circle cx=\"404.6\" cy=\"648.1\" r=\"1\" fill=\"#fff\" opacity=\"0.53\"/><circle cx=\"243.4\" cy=\"331.3\" r=\"1.6\" fill=\"#fff\" opacity=\"0.39\"/><circle cx=\"274.3\" cy=\"30.0\" r=\"2.2\" fill=\"#fff\" opacity=\"0.87\"/><circle cx=\"324.2\" cy=\"812.1\" r=\"1.2\" fill=\"#fff\" opacity=\"0.40\"/><circle cx=\"501.5\" cy=\"901.0\" r=\"1.2\" fill=\"#fff\" opacity=\"0.45\"/><circle cx=\"219.4\" cy=\"770.9\" r=\"1\" fill=\"#fff\" opacity=\"0.78\"/><circle cx=\"220.3\" cy=\"330.8\" r=\"1.2\" fill=\"#fff\" opacity=\"0.65\"/><circle cx=\"275.5\" cy=\"469.5\" r=\"1\" fill=\"#fff\" opacity=\"0.46\"/><circle cx=\"350.2\" cy=\"452.8\" r=\"1\" fill=\"#fff\" opacity=\"0.51\"/><circle cx=\"431.9\" cy=\"317.4\" r=\"2.2\" fill=\"#fff\" opacity=\"0.93\"/><circle cx=\"111.3\" cy=\"53.4\" r=\"1.2\" fill=\"#fff\" opacity=\"0.70\"/><circle cx=\"173.3\" cy=\"503.5\" r=\"1.2\" fill=\"#fff\" opacity=\"0.36\"/><circle cx=\"22.0\" cy=\"679.8\" r=\"2.2\" fill=\"#fff\" opacity=\"0.72\"/><circle cx=\"9.0\" cy=\"691.1\" r=\"1.6\" fill=\"#fff\" opacity=\"0.60\"/><circle cx=\"237.1\" cy=\"725.7\" r=\"1.6\" fill=\"#fff\" opacity=\"0.94\"/><circle cx=\"189.9\" cy=\"698.1\" r=\"1.6\" fill=\"#fff\" opacity=\"0.79\"/><circle cx=\"131.2\" cy=\"214.1\" r=\"2.2\" fill=\"#fff\" opacity=\"0.84\"/><circle cx=\"376.6\" cy=\"6.9\" r=\"0.8\" fill=\"#fff\" opacity=\"0.43\"/><circle cx=\"79.2\" cy=\"360.0\" r=\"0.8\" fill=\"#fff\" opacity=\"0.84\"/><circle cx=\"437.2\" cy=\"328.9\" r=\"1.2\" fill=\"#fff\" opacity=\"0.89\"/><circle cx=\"191.6\" cy=\"166.0\" r=\"1.6\" fill=\"#fff\" opacity=\"0.43\"/><circle cx=\"193.7\" cy=\"931.1\" r=\"0.8\" fill=\"#fff\" opacity=\"0.41\"/><circle cx=\"537.3\" cy=\"491.4\" r=\"1\" fill=\"#fff\" opacity=\"0.56\"/><circle cx=\"19.1\" cy=\"434.8\" r=\"1.2\" fill=\"#fff\" opacity=\"0.51\"/><circle cx=\"335.8\" cy=\"429.1\" r=\"0.8\" fill=\"#fff\" opacity=\"0.46\"/><circle cx=\"462.3\" cy=\"298.2\" r=\"1\" fill=\"#fff\" opacity=\"0.51\"/><circle cx=\"423.9\" cy=\"564.6\" r=\"1.2\" fill=\"#fff\" opacity=\"0.92\"/><circle cx=\"300.6\" cy=\"107.2\" r=\"1.6\" fill=\"#fff\" opacity=\"0.70\"/><circle cx=\"109.7\" cy=\"906.0\" r=\"1\" fill=\"#fff\" opacity=\"0.88\"/><circle cx=\"307.7\" cy=\"912.9\" r=\"0.8\" fill=\"#fff\" opacity=\"0.94\"/><circle cx=\"496.6\" cy=\"437.7\" r=\"0.8\" fill=\"#fff\" opacity=\"0.82\"/><circle cx=\"350.5\" cy=\"256.7\" r=\"2.2\" fill=\"#fff\" opacity=\"0.86\"/><circle cx=\"239.1\" cy=\"472.5\" r=\"1.6\" fill=\"#fff\" opacity=\"0.39\"/><circle cx=\"484.0\" cy=\"172.0\" r=\"1\" fill=\"#fff\" opacity=\"0.59\"/><circle cx=\"529.9\" cy=\"144.1\" r=\"0.8\" fill=\"#fff\" opacity=\"0.74\"/><circle cx=\"132.6\" cy=\"835.6\" r=\"1\" fill=\"#fff\" opacity=\"0.65\"/><circle cx=\"267.6\" cy=\"652.4\" r=\"1\" fill=\"#fff\" opacity=\"0.94\"/><circle cx=\"477.8\" cy=\"596.1\" r=\"0.8\" fill=\"#fff\" opacity=\"0.41\"/><circle cx=\"2.2\" cy=\"598.7\" r=\"1\" fill=\"#fff\" opacity=\"0.49\"/><circle cx=\"369.3\" cy=\"120.0\" r=\"0.8\" fill=\"#fff\" opacity=\"0.43\"/><circle cx=\"274.5\" cy=\"123.6\" r=\"1.6\" fill=\"#fff\" opacity=\"0.38\"/><circle cx=\"339.5\" cy=\"608.4\" r=\"1.2\" fill=\"#fff\" opacity=\"0.53\"/><circle cx=\"236.4\" cy=\"276.2\" r=\"1\" fill=\"#fff\" opacity=\"0.39\"/><circle cx=\"471.9\" cy=\"313.8\" r=\"1.2\" fill=\"#fff\" opacity=\"0.59\"/><circle cx=\"389.9\" cy=\"614.7\" r=\"1.2\" fill=\"#fff\" opacity=\"0.45\"/><circle cx=\"301.8\" cy=\"622.7\" r=\"0.8\" fill=\"#fff\" opacity=\"0.69\"/><circle cx=\"446.4\" cy=\"602.9\" r=\"1.6\" fill=\"#fff\" opacity=\"0.56\"/><circle cx=\"339.0\" cy=\"665.8\" r=\"1.2\" fill=\"#fff\" opacity=\"0.58\"/><circle cx=\"493.1\" cy=\"892.7\" r=\"0.8\" fill=\"#fff\" opacity=\"0.73\"/><circle cx=\"128.2\" cy=\"86.9\" r=\"2.2\" fill=\"#fff\" opacity=\"0.82\"/><circle cx=\"231.7\" cy=\"418.8\" r=\"0.8\" fill=\"#fff\" opacity=\"0.48\"/><circle cx=\"492.2\" cy=\"155.7\" r=\"1.6\" fill=\"#fff\" opacity=\"0.86\"/><circle cx=\"195.6\" cy=\"618.0\" r=\"0.8\" fill=\"#fff\" opacity=\"0.50\"/><circle cx=\"171.6\" cy=\"848.3\" r=\"0.8\" fill=\"#fff\" opacity=\"0.94\"/><circle cx=\"346.7\" cy=\"413.3\" r=\"1\" fill=\"#fff\" opacity=\"0.73\"/><circle cx=\"465.4\" cy=\"98.5\" r=\"1\" fill=\"#fff\" opacity=\"0.64\"/><circle cx=\"453.1\" cy=\"191.2\" r=\"1.2\" fill=\"#fff\" opacity=\"0.59\"/><circle cx=\"220.9\" cy=\"253.5\" r=\"2.2\" fill=\"#fff\" opacity=\"0.82\"/><circle cx=\"392.0\" cy=\"675.1\" r=\"0.8\" fill=\"#fff\" opacity=\"0.78\"/><circle cx=\"190.1\" cy=\"881.4\" r=\"1.2\" fill=\"#fff\" opacity=\"0.68\"/><circle cx=\"117.7\" cy=\"12.9\" r=\"1.6\" fill=\"#fff\" opacity=\"0.40\"/><circle cx=\"400.8\" cy=\"45.8\" r=\"1\" fill=\"#fff\" opacity=\"0.83\"/><circle cx=\"25.4\" cy=\"40.2\" r=\"1\" fill=\"#fff\" opacity=\"0.45\"/><circle cx=\"346.4\" cy=\"899.7\" r=\"0.8\" fill=\"#fff\" opacity=\"0.65\"/><circle cx=\"111.0\" cy=\"430.8\" r=\"2.2\" fill=\"#fff\" opacity=\"0.59\"/><circle cx=\"206.4\" cy=\"55.9\" r=\"1.2\" fill=\"#fff\" opacity=\"0.54\"/><circle cx=\"30.5\" cy=\"683.4\" r=\"0.8\" fill=\"#fff\" opacity=\"0.40\"/><circle cx=\"330.2\" cy=\"580.9\" r=\"1.2\" fill=\"#fff\" opacity=\"0.57\"/><circle cx=\"193.8\" cy=\"0.0\" r=\"0.8\" fill=\"#fff\" opacity=\"0.42\"/><circle cx=\"425.1\" cy=\"914.7\" r=\"0.8\" fill=\"#fff\" opacity=\"0.85\"/><circle cx=\"12.9\" cy=\"402.3\" r=\"1\" fill=\"#fff\" opacity=\"0.79\"/><circle cx=\"64.0\" cy=\"435.2\" r=\"1\" fill=\"#fff\" opacity=\"0.62\"/><circle cx=\"94.9\" cy=\"592.9\" r=\"1\" fill=\"#fff\" opacity=\"0.56\"/><circle cx=\"105.1\" cy=\"227.4\" r=\"0.8\" fill=\"#fff\" opacity=\"0.47\"/><circle cx=\"68.8\" cy=\"563.9\" r=\"2.2\" fill=\"#fff\" opacity=\"0.79\"/><circle cx=\"329.9\" cy=\"82.9\" r=\"1.2\" fill=\"#fff\" opacity=\"0.75\"/><circle cx=\"288.4\" cy=\"186.2\" r=\"1.6\" fill=\"#fff\" opacity=\"0.57\"/><circle cx=\"351.0\" cy=\"767.3\" r=\"0.8\" fill=\"#fff\" opacity=\"0.48\"/><circle cx=\"510.6\" cy=\"675.3\" r=\"1.2\" fill=\"#fff\" opacity=\"0.74\"/><circle cx=\"392.9\" cy=\"829.5\" r=\"1.2\" fill=\"#fff\" opacity=\"0.84\"/><circle cx=\"83.7\" cy=\"338.4\" r=\"1.6\" fill=\"#fff\" opacity=\"0.72\"/><circle cx=\"252.8\" cy=\"916.6\" r=\"2.2\" fill=\"#fff\" opacity=\"0.61\"/><circle cx=\"454.4\" cy=\"250.1\" r=\"0.8\" fill=\"#fff\" opacity=\"0.40\"/><circle cx=\"245.3\" cy=\"427.4\" r=\"2.2\" fill=\"#fff\" opacity=\"0.86\"/><circle cx=\"18.5\" cy=\"86.9\" r=\"2.2\" fill=\"#fff\" opacity=\"0.88\"/><circle cx=\"134.7\" cy=\"606.9\" r=\"1.2\" fill=\"#fff\" opacity=\"0.39\"/><circle cx=\"181.8\" cy=\"628.3\" r=\"1.6\" fill=\"#fff\" opacity=\"0.59\"/><circle cx=\"278.4\" cy=\"523.4\" r=\"1.2\" fill=\"#fff\" opacity=\"0.69\"/><circle cx=\"30.4\" cy=\"561.8\" r=\"1\" fill=\"#fff\" opacity=\"0.42\"/><circle cx=\"282.6\" cy=\"657.6\" r=\"0.8\" fill=\"#fff\" opacity=\"0.66\"/><circle cx=\"38.8\" cy=\"429.7\" r=\"1\" fill=\"#fff\" opacity=\"0.66\"/><circle cx=\"472.3\" cy=\"639.2\" r=\"1\" fill=\"#fff\" opacity=\"0.55\"/><circle cx=\"87.0\" cy=\"811.2\" r=\"1.2\" fill=\"#fff\" opacity=\"0.45\"/><circle cx=\"80.4\" cy=\"537.4\" r=\"1.6\" fill=\"#fff\" opacity=\"0.38\"/><circle cx=\"400.5\" cy=\"880.4\" r=\"2.2\" fill=\"#fff\" opacity=\"0.73\"/><circle cx=\"50.9\" cy=\"570.1\" r=\"1\" fill=\"#fff\" opacity=\"0.58\"/><circle cx=\"407.4\" cy=\"886.8\" r=\"0.8\" fill=\"#fff\" opacity=\"0.77\"/><circle cx=\"282.6\" cy=\"658.7\" r=\"1.6\" fill=\"#fff\" opacity=\"0.66\"/><circle cx=\"471.9\" cy=\"663.2\" r=\"0.8\" fill=\"#fff\" opacity=\"0.80\"/><circle cx=\"356.9\" cy=\"128.9\" r=\"0.8\" fill=\"#fff\" opacity=\"0.75\"/><circle cx=\"338.4\" cy=\"545.0\" r=\"1.2\" fill=\"#fff\" opacity=\"0.70\"/><circle cx=\"83.2\" cy=\"453.2\" r=\"2.2\" fill=\"#fff\" opacity=\"0.45\"/><circle cx=\"48.5\" cy=\"647.0\" r=\"1\" fill=\"#fff\" opacity=\"0.93\"/><circle cx=\"392.2\" cy=\"749.4\" r=\"2.2\" fill=\"#fff\" opacity=\"0.48\"/><circle cx=\"448.5\" cy=\"303.5\" r=\"1\" fill=\"#fff\" opacity=\"0.47\"/><circle cx=\"504.1\" cy=\"845.9\" r=\"1.6\" fill=\"#fff\" opacity=\"0.55\"/><circle cx=\"461.7\" cy=\"99.6\" r=\"2.2\" fill=\"#fff\" opacity=\"0.44\"/><circle cx=\"37.2\" cy=\"942.4\" r=\"1\" fill=\"#fff\" opacity=\"0.46\"/><circle cx=\"497.3\" cy=\"635.1\" r=\"1.6\" fill=\"#fff\" opacity=\"0.74\"/><circle cx=\"204.2\" cy=\"300.4\" r=\"1.6\" fill=\"#fff\" opacity=\"0.58\"/><circle cx=\"96.3\" cy=\"662.9\" r=\"1.2\" fill=\"#fff\" opacity=\"0.47\"/><circle cx=\"450.1\" cy=\"678.5\" r=\"2.2\" fill=\"#fff\" opacity=\"0.89\"/><circle cx=\"339.9\" cy=\"92.6\" r=\"0.8\" fill=\"#fff\" opacity=\"0.38\"/><circle cx=\"300.4\" cy=\"787.1\" r=\"1\" fill=\"#fff\" opacity=\"0.85\"/><circle cx=\"102.7\" cy=\"296.4\" r=\"1.6\" fill=\"#fff\" opacity=\"0.36\"/><circle cx=\"467.0\" cy=\"198.7\" r=\"2.2\" fill=\"#fff\" opacity=\"0.46\"/><circle cx=\"230.3\" cy=\"154.9\" r=\"2.2\" fill=\"#fff\" opacity=\"0.65\"/><circle cx=\"252.8\" cy=\"29.4\" r=\"2.2\" fill=\"#fff\" opacity=\"0.76\"/><circle cx=\"213.0\" cy=\"464.7\" r=\"1\" fill=\"#fff\" opacity=\"0.60\"/><circle cx=\"131.4\" cy=\"81.0\" r=\"0.8\" fill=\"#fff\" opacity=\"0.93\"/><circle cx=\"530.9\" cy=\"693.1\" r=\"1.6\" fill=\"#fff\" opacity=\"0.47\"/><circle cx=\"310.2\" cy=\"916.7\" r=\"1.2\" fill=\"#fff\" opacity=\"0.86\"/><circle cx=\"385.1\" cy=\"709.0\" r=\"0.8\" fill=\"#fff\" opacity=\"0.69\"/><circle cx=\"75.2\" cy=\"792.4\" r=\"2.2\" fill=\"#fff\" opacity=\"0.89\"/><circle cx=\"233.4\" cy=\"312.9\" r=\"2.2\" fill=\"#fff\" opacity=\"0.71\"/><circle cx=\"494.6\" cy=\"619.0\" r=\"1\" fill=\"#fff\" opacity=\"0.58\"/><circle cx=\"347.7\" cy=\"75.6\" r=\"2.2\" fill=\"#fff\" opacity=\"0.65\"/><circle cx=\"530.9\" cy=\"215.2\" r=\"1.2\" fill=\"#fff\" opacity=\"0.73\"/><circle cx=\"397.7\" cy=\"840.6\" r=\"1\" fill=\"#fff\" opacity=\"0.86\"/><circle cx=\"380.5\" cy=\"626.6\" r=\"1.6\" fill=\"#fff\" opacity=\"0.85\"/><circle cx=\"70.4\" cy=\"124.0\" r=\"1\" fill=\"#fff\" opacity=\"0.42\"/><circle cx=\"446.8\" cy=\"360.9\" r=\"0.8\" fill=\"#fff\" opacity=\"0.86\"/><circle cx=\"18.5\" cy=\"676.1\" r=\"1.2\" fill=\"#fff\" opacity=\"0.50\"/><circle cx=\"446.8\" cy=\"288.0\" r=\"1.6\" fill=\"#fff\" opacity=\"0.86\"/><circle cx=\"390.8\" cy=\"759.3\" r=\"1.6\" fill=\"#fff\" opacity=\"0.87\"/><circle cx=\"31.3\" cy=\"209.0\" r=\"1.2\" fill=\"#fff\" opacity=\"0.72\"/><circle cx=\"56.3\" cy=\"840.8\" r=\"0.8\" fill=\"#fff\" opacity=\"0.41\"/><circle cx=\"428.0\" cy=\"350.6\" r=\"2.2\" fill=\"#fff\" opacity=\"0.76\"/><circle cx=\"180.5\" cy=\"692.6\" r=\"1\" fill=\"#fff\" opacity=\"0.93\"/><circle cx=\"47.0\" cy=\"763.1\" r=\"1\" fill=\"#fff\" opacity=\"0.86\"/><circle cx=\"221.5\" cy=\"137.0\" r=\"1.2\" fill=\"#fff\" opacity=\"0.46\"/><circle cx=\"502.7\" cy=\"769.4\" r=\"1.2\" fill=\"#fff\" opacity=\"0.44\"/><circle cx=\"301.5\" cy=\"762.2\" r=\"1\" fill=\"#fff\" opacity=\"0.77\"/><circle cx=\"134.3\" cy=\"427.0\" r=\"2.2\" fill=\"#fff\" opacity=\"0.48\"/><circle cx=\"282.0\" cy=\"753.9\" r=\"1.6\" fill=\"#fff\" opacity=\"0.91\"/><circle cx=\"350.7\" cy=\"178.2\" r=\"1\" fill=\"#fff\" opacity=\"0.57\"/><circle cx=\"12.6\" cy=\"454.0\" r=\"1.6\" fill=\"#fff\" opacity=\"0.65\"/><circle cx=\"498.2\" cy=\"223.2\" r=\"1.6\" fill=\"#fff\" opacity=\"0.57\"/><circle cx=\"481.3\" cy=\"233.0\" r=\"2.2\" fill=\"#fff\" opacity=\"0.78\"/><circle cx=\"4.1\" cy=\"578.8\" r=\"0.8\" fill=\"#fff\" opacity=\"0.63\"/><circle cx=\"182.4\" cy=\"432.9\" r=\"1.2\" fill=\"#fff\" opacity=\"0.60\"/><circle cx=\"46.7\" cy=\"568.9\" r=\"1\" fill=\"#fff\" opacity=\"0.62\"/><circle cx=\"61.3\" cy=\"353.9\" r=\"0.8\" fill=\"#fff\" opacity=\"0.70\"/><circle cx=\"162.6\" cy=\"382.8\" r=\"1.2\" fill=\"#fff\" opacity=\"0.72\"/><circle cx=\"66.1\" cy=\"110.4\" r=\"0.8\" fill=\"#fff\" opacity=\"0.35\"/><circle cx=\"456.6\" cy=\"646.9\" r=\"1.6\" fill=\"#fff\" opacity=\"0.74\"/><circle cx=\"166.5\" cy=\"180.7\" r=\"0.8\" fill=\"#fff\" opacity=\"0.59\"/><circle cx=\"488.9\" cy=\"899.6\" r=\"1.6\" fill=\"#fff\" opacity=\"0.46\"/><circle cx=\"278.7\" cy=\"221.6\" r=\"2.2\" fill=\"#fff\" opacity=\"0.83\"/><circle cx=\"316.3\" cy=\"283.7\" r=\"1\" fill=\"#fff\" opacity=\"0.72\"/><circle cx=\"167.9\" cy=\"68.5\" r=\"1\" fill=\"#fff\" opacity=\"0.90\"/><circle cx=\"106.3\" cy=\"334.8\" r=\"1\" fill=\"#fff\" opacity=\"0.39\"/><circle cx=\"206.2\" cy=\"921.1\" r=\"1\" fill=\"#fff\" opacity=\"0.51\"/><circle cx=\"381.5\" cy=\"480.7\" r=\"1.6\" fill=\"#fff\" opacity=\"0.44\"/><circle cx=\"285.6\" cy=\"643.9\" r=\"0.8\" fill=\"#fff\" opacity=\"0.73\"/><circle cx=\"391.7\" cy=\"512.4\" r=\"1.6\" fill=\"#fff\" opacity=\"0.36\"/><circle cx=\"213.9\" cy=\"177.8\" r=\"1.2\" fill=\"#fff\" opacity=\"0.64\"/><circle cx=\"30.9\" cy=\"162.9\" r=\"1.2\" fill=\"#fff\" opacity=\"0.45\"/><circle cx=\"400.3\" cy=\"618.3\" r=\"1.6\" fill=\"#fff\" opacity=\"0.70\"/><circle cx=\"256.8\" cy=\"908.1\" r=\"1.2\" fill=\"#fff\" opacity=\"0.38\"/><circle cx=\"293.3\" cy=\"172.6\" r=\"0.8\" fill=\"#fff\" opacity=\"0.76\"/><circle cx=\"440.7\" cy=\"742.0\" r=\"1.6\" fill=\"#fff\" opacity=\"0.47\"/><circle cx=\"459.5\" cy=\"323.5\" r=\"1.6\" fill=\"#fff\" opacity=\"0.80\"/><circle cx=\"539.0\" cy=\"212.3\" r=\"1.2\" fill=\"#fff\" opacity=\"0.53\"/><circle cx=\"445.6\" cy=\"432.2\" r=\"2.2\" fill=\"#fff\" opacity=\"0.46\"/><circle cx=\"75.0\" cy=\"837.0\" r=\"1.6\" fill=\"#fff\" opacity=\"0.51\"/><circle cx=\"394.3\" cy=\"547.8\" r=\"1.2\" fill=\"#fff\" opacity=\"0.90\"/><circle cx=\"26.4\" cy=\"620.1\" r=\"1.2\" fill=\"#fff\" opacity=\"0.63\"/><circle cx=\"30.1\" cy=\"926.9\" r=\"0.8\" fill=\"#fff\" opacity=\"0.52\"/><circle cx=\"385.1\" cy=\"149.1\" r=\"1.2\" fill=\"#fff\" opacity=\"0.82\"/><circle cx=\"531.7\" cy=\"203.5\" r=\"1\" fill=\"#fff\" opacity=\"0.84\"/><circle cx=\"343.0\" cy=\"439.6\" r=\"1.2\" fill=\"#fff\" opacity=\"0.94\"/><circle cx=\"249.4\" cy=\"57.0\" r=\"1.2\" fill=\"#fff\" opacity=\"0.65\"/><circle cx=\"291.1\" cy=\"802.0\" r=\"1.2\" fill=\"#fff\" opacity=\"0.43\"/><circle cx=\"220.1\" cy=\"669.8\" r=\"1.6\" fill=\"#fff\" opacity=\"0.61\"/><circle cx=\"499.2\" cy=\"211.7\" r=\"1.2\" fill=\"#fff\" opacity=\"0.41\"/><circle cx=\"444.7\" cy=\"588.2\" r=\"1.6\" fill=\"#fff\" opacity=\"0.60\"/><circle cx=\"228.3\" cy=\"904.3\" r=\"2.2\" fill=\"#fff\" opacity=\"0.70\"/><circle cx=\"483.3\" cy=\"89.0\" r=\"0.8\" fill=\"#fff\" opacity=\"0.59\"/><circle cx=\"276.6\" cy=\"92.9\" r=\"1.2\" fill=\"#fff\" opacity=\"0.51\"/><circle cx=\"216.6\" cy=\"930.9\" r=\"0.8\" fill=\"#fff\" opacity=\"0.41\"/><circle cx=\"534.8\" cy=\"817.2\" r=\"1.6\" fill=\"#fff\" opacity=\"0.39\"/><circle cx=\"190.1\" cy=\"55.8\" r=\"1.6\" fill=\"#fff\" opacity=\"0.93\"/><circle cx=\"8.9\" cy=\"314.9\" r=\"1.2\" fill=\"#fff\" opacity=\"0.83\"/><circle cx=\"385.5\" cy=\"509.3\" r=\"1.2\" fill=\"#fff\" opacity=\"0.59\"/><circle cx=\"163.9\" cy=\"695.8\" r=\"1.6\" fill=\"#fff\" opacity=\"0.76\"/><circle cx=\"219.4\" cy=\"802.9\" r=\"1\" fill=\"#fff\" opacity=\"0.69\"/><circle cx=\"118.8\" cy=\"517.3\" r=\"1.6\" fill=\"#fff\" opacity=\"0.73\"/><circle cx=\"300.5\" cy=\"425.1\" r=\"2.2\" fill=\"#fff\" opacity=\"0.47\"/><circle cx=\"304.4\" cy=\"165.0\" r=\"1\" fill=\"#fff\" opacity=\"0.91\"/><circle cx=\"378.9\" cy=\"270.7\" r=\"1\" fill=\"#fff\" opacity=\"0.36\"/><circle cx=\"527.5\" cy=\"821.9\" r=\"2.2\" fill=\"#fff\" opacity=\"0.83\"/><circle cx=\"84.5\" cy=\"666.7\" r=\"1.6\" fill=\"#fff\" opacity=\"0.84\"/><circle cx=\"360.0\" cy=\"383.9\" r=\"1.2\" fill=\"#fff\" opacity=\"0.67\"/><circle cx=\"269.8\" cy=\"596.2\" r=\"0.8\" fill=\"#fff\" opacity=\"0.81\"/><circle cx=\"101.6\" cy=\"4.2\" r=\"1.6\" fill=\"#fff\" opacity=\"0.37\"/><circle cx=\"156.0\" cy=\"927.1\" r=\"2.2\" fill=\"#fff\" opacity=\"0.37\"/><circle cx=\"415.8\" cy=\"408.1\" r=\"1.6\" fill=\"#fff\" opacity=\"0.60\"/><circle cx=\"294.3\" cy=\"24.3\" r=\"1.2\" fill=\"#fff\" opacity=\"0.60\"/><circle cx=\"302.0\" cy=\"770.2\" r=\"1\" fill=\"#fff\" opacity=\"0.82\"/><circle cx=\"496.8\" cy=\"911.8\" r=\"1.6\" fill=\"#fff\" opacity=\"0.43\"/><circle cx=\"161.2\" cy=\"236.3\" r=\"0.8\" fill=\"#fff\" opacity=\"0.64\"/><circle cx=\"507.1\" cy=\"653.2\" r=\"1\" fill=\"#fff\" opacity=\"0.38\"/><circle cx=\"93.0\" cy=\"644.8\" r=\"1.6\" fill=\"#fff\" opacity=\"0.53\"/><circle cx=\"89.5\" cy=\"498.3\" r=\"1.2\" fill=\"#fff\" opacity=\"0.55\"/><circle cx=\"303.3\" cy=\"412.4\" r=\"2.2\" fill=\"#fff\" opacity=\"0.38\"/><circle cx=\"123.4\" cy=\"152.4\" r=\"1.6\" fill=\"#fff\" opacity=\"0.76\"/><circle cx=\"1.4\" cy=\"629.7\" r=\"1\" fill=\"#fff\" opacity=\"0.52\"/><circle cx=\"31.3\" cy=\"244.7\" r=\"2.2\" fill=\"#fff\" opacity=\"0.89\"/><circle cx=\"386.6\" cy=\"589.8\" r=\"1.2\" fill=\"#fff\" opacity=\"0.40\"/><circle cx=\"102.0\" cy=\"275.5\" r=\"1.2\" fill=\"#fff\" opacity=\"0.40\"/><circle cx=\"291.1\" cy=\"852.7\" r=\"0.8\" fill=\"#fff\" opacity=\"0.64\"/><circle cx=\"489.6\" cy=\"377.8\" r=\"1\" fill=\"#fff\" opacity=\"0.52\"/><circle cx=\"168.1\" cy=\"838.3\" r=\"0.8\" fill=\"#fff\" opacity=\"0.43\"/><circle cx=\"56.6\" cy=\"853.3\" r=\"2.2\" fill=\"#fff\" opacity=\"0.47\"/><circle cx=\"282.4\" cy=\"419.6\" r=\"0.8\" fill=\"#fff\" opacity=\"0.48\"/><circle cx=\"0.5\" cy=\"327.6\" r=\"1.2\" fill=\"#fff\" opacity=\"0.76\"/><circle cx=\"430.0\" cy=\"270.1\" r=\"1.6\" fill=\"#fff\" opacity=\"0.76\"/><circle cx=\"422.9\" cy=\"454.0\" r=\"0.8\" fill=\"#fff\" opacity=\"0.91\"/><circle cx=\"330.3\" cy=\"108.9\" r=\"1\" fill=\"#fff\" opacity=\"0.87\"/><circle cx=\"290.3\" cy=\"176.2\" r=\"0.8\" fill=\"#fff\" opacity=\"0.81\"/><circle cx=\"66.7\" cy=\"908.1\" r=\"1\" fill=\"#fff\" opacity=\"0.82\"/><circle cx=\"529.0\" cy=\"931.6\" r=\"2.2\" fill=\"#fff\" opacity=\"0.91\"/><circle cx=\"121.1\" cy=\"289.2\" r=\"1\" fill=\"#fff\" opacity=\"0.47\"/><circle cx=\"327.0\" cy=\"632.5\" r=\"1\" fill=\"#fff\" opacity=\"0.80\"/><circle cx=\"330\" cy=\"700\" r=\"180\" fill=\"url(#earth)\"/><g fill=\"#4fa356\" opacity=\".9\"><path d=\"M250 620 q40 -40 90 -10 q20 30 -20 50 q-40 10 -50 40 q-30 -20 -20 -80z\"/><path d=\"M360 740 q50 -20 70 20 q-10 50 -60 40 q-30 -20 -10 -60z\"/></g><path d=\"M150 700 a180 180 0 0 0 360 0\" fill=\"#000\" opacity=\".25\"/><circle cx=\"120\" cy=\"220\" r=\"46\" fill=\"#e0a86a\"/><ellipse cx=\"120\" cy=\"220\" rx=\"84\" ry=\"18\" fill=\"none\" stroke=\"#f3d29a\" stroke-width=\"6\" opacity=\".8\"/></svg>",
+        "description": "Backdrop: outer space with Earth and a ringed planet among stars.",
+        "tags": [
+          "place",
+          "background",
+          "space",
+          "night",
+          "science",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "guides",
+      "ref": "gd-59bf97",
+      "title": "Science and facts shorts",
+      "group": "Story writing",
+      "data": {
+        "title": "Science and facts shorts",
+        "text": "Use with \"The 30-second story (start here)\". A fact short is still a story: the hero is the question, the villain is the wrong answer everyone believes, and the payoff is the real mechanism made obvious.\n\n## The open-question explainer (30 s)\n| Beat | Time | Words | Job |\n|---|---|---|---|\n| Question hook | 0-3 s | 7-10 | A specific \"why/how\" the viewer can't answer, or a shocking specific stated as fact (\"आप रोज़ जो banana खाते हो, वो थोड़ा radioactive है!\"). |\n| Wrong answer | 3-8 s | 10-12 | The obvious guess, then \"पर ये वजह नहीं है।\" |\n| Clue | 8-15 s | 12-15 | Half the answer, then a new question (\"तो फिर…?\"). |\n| Real answer | 15-24 s | 15-18 | The mechanism, in ONE concrete image or analogy. |\n| Twist + loop | 24-30 s | 8-12 | A \"तो इसका मतलब…\" consequence that surprises, ending on words that point back to line 1. |\n\n## Make the mechanism obvious\n- One everyday analogy carries the science: a child on a swing for resonance (each small push at the right moment makes the swing go higher), a crowded room for heat, a queue for traffic. One analogy per short; draw it.\n- One number per short, made human: \"चालीस मीटर\", \"सोलह सौ साल\"; and say the number as words in the narration.\n- Concrete nouns, no jargon; explain a hard word the first time (\"potassium forty, यानी potassium का एक हल्का radioactive रूप\").\n- A character still helps: the scientist who noticed, \"you\" doing something everyday, an animal with a problem.\n\n## Myth vs fact\nOpen with the belief people hold, \"पर सच क्या है?\", the evidence with its source, end on the surprising truth (the project's \"Myth, then the truth\" card). Never mock the people who believed it. Only do it when the fact is solid; mark anything still debated.\n\n## Accuracy\nScience facts get the same rule as history: a source for every claim in the notes (a textbook, NASA, WHO, a paper, an encyclopedia), no rounded numbers presented as exact, units spelled for the voice. Viral \"fact\" pages are not sources. Health claims: never advice, only explanation.\n\n## Checklist\n1. Is the question specific enough that the viewer can't answer it?\n2. Is the obvious wrong answer named and knocked down?\n3. Does the explanation rest on one picture-able analogy?\n4. Is there exactly one number, sourced and said in words?\n5. Does the last line add a \"so that means…\" surprise and loop to the first?\n6. Could a 12-year-old follow it?\n\nSources: research summary on short-form explainer structure (hook, context, payoff, loop; Shortimize, Kineclip); John Scott (Social Media Examiner) on curiosity loops and writing for laypeople; the owner's mythology-video-studio skill (its bridge short: the swing analogy and the ironic payoff); the studio's Scientific Facts creation style cards.",
+        "group": "Story writing",
+        "when": "writing a short that explains a science fact, a 'why/how does…', a number that shocks, a body or space fact, or a myth-vs-fact"
+      }
+    },
+    {
+      "kind": "sounds",
+      "ref": "aud-05e31f",
+      "title": "Drone, epic pad (synth)",
+      "group": "effect",
+      "tags": [
+        "sfx",
+        "synth",
+        "claude generated",
+        "drone",
+        "epic",
+        "pad",
+        "ambience",
+        "loop"
+      ],
+      "data": {
+        "name": "Drone, epic pad (synth)",
+        "kind": "effect",
+        "file": "Drone epic pad (synth).mp3",
+        "description": "A broad, rising-and-falling pad with an octave and a fifth, slow and solemn. Best for: an underlay for myth and epic narration, a grand or sacred scene, a big reveal. Feel: grand, solemn. Length 22.0 s; its ends are cross-faded so it can repeat end to end without a click (the studio plays a sound effect once from its moment, so a scene only plays as much of it as the scene lasts). Suggested volume in a scene (the studio's % scale, measured against a narrator voice at about -27 dB): about 3 while someone is speaking over it (it is a bed: keep it at 3, up to about 26 in a silent moment). Made from scratch on this Mac by Claude (2026-12-02) with code (numpy): no samples or recordings, so it is an approximation of the real sound, not a recording; original work with no licence limits.",
+        "note": "Claude generated: synthesised sound effect, original work, no licence limits.",
+        "source": "Synthesised by Claude on this Mac (numpy), 2026-12-02; no samples",
+        "aliases": [
+          "epic pad",
+          "mythology bed",
+          "cinematic pad"
+        ],
+        "tags": [
+          "sfx",
+          "synth",
+          "claude generated",
+          "drone",
+          "epic",
+          "pad",
+          "ambience",
+          "loop"
+        ],
+        "duration": 22.047
+      }
+    }
+  ]
+}

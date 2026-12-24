@@ -1,0 +1,353 @@
+{
+  "name": "Making videos: stories, hooks and pace",
+  "theme": "Making videos › Story and hooks",
+  "description": "How to build a 30-second story: the first two seconds, hook checks, topics that get shared, twists, life lessons, the energy arc and the rules that keep scripts short and complete.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "how-to",
+    "writing",
+    "hooks",
+    "starter"
+  ],
+  "made": "2026-12-24T15:48:12+05:30",
+  "items": [
+    {
+      "kind": "guides",
+      "ref": "gd-329e52",
+      "title": "Original fiction and twist stories",
+      "group": "Story writing",
+      "data": {
+        "title": "Original fiction and twist stories",
+        "text": "Use with \"The 30-second story (start here)\". Here nobody's history limits you, so the craft carries everything. The narrator tells the story; characters are silent figures (faces, poses, movements) and speak only through the narrator (\"उसने कहा, 'कल आना।'\").\n\n## Beat sheet (35-40 s; about 70-85 Hinglish words at the studio's pace)\n| Time | Beat | Words | Job |\n|---|---|---|---|\n| 0-3 s | Hook | 8-10 | Start inside the trouble on one striking image; the narration asks what the picture doesn't answer (\"इस तलवार को कोई उठा नहीं पाया… फिर एक धोबी की बेटी आई।\"). |\n| 3-8 s | Want | 12-15 | Who, what they want, their flaw, shown in one action. The narrator adds only what can't be seen: a name, the past, why it matters. |\n| 8-25 s | Tries | 30-40 | Two or three attempts, each harder or costlier, each because of the last (never \"and then\"). One clear action per shot. |\n| 25-30 s | Low point / choice | 8-10 | A held reaction (the face, then what it sees), very few words. Silence works. |\n| 30-37 s | Payoff or twist | 10-14 | Answers the hook and changes how the opening reads. |\n| 37-40 s | Button | 4-8 | An image or line that echoes the first frame, so a replay loops. |\nFor 30 s use two tries; for 60 s three full tries, never a second plot.\n\n## Character in one line\n[Name] wants [a visible goal] but [a flaw or an opposing force], so [first action]. (\"छोटू, गाँव का सबसे कमज़ोर पहलवान, मंदिर का घंटा उठाकर साबित करना चाहता है कि वो बेकार नहीं, पर उसने आज तक कोई काम पूरा नहीं किया।\")\nMake viewers care in 5 seconds: show them TRYING (effort earns sympathy more than winning), give them an attitude (a passive hero kills interest), make visible what they'd lose, set them against their opposite. One hero, one goal, one obstacle; merge or cut everyone else.\n\n## Twists\nTypes: reveal (the beggar was the king), reversal (the hunter is the hunted), irony (they get exactly what they wanted and it ruins them), recontextualisation (the last image changes what everything meant), false ending (solved, then one more turn).\nMake it fair:\n- Write the ending first, then plant 2-3 clues backwards.\n- Each clue has an innocent reading the first time and makes sense on rewatch (a red thread on the teacher's wrist in the opening shot).\n- Show a clue once, in plain sight, not in close-up, while the narration talks about something else.\n- The twist obeys the story's own rules. The pictures never lie; the narrator may lead you gently astray.\nFailures: no setup (a cheat), a twist guessable from the title or cover, a coincidence that rescues the hero, twists stacked on twists, a twist that changes nothing emotionally. A twist isn't required; a real change is.\n\n## Show it (animation rules)\n- Mute test: plan the shots first and imagine them without sound. If the story works, the narration is flavour; if not, fix the shots.\n- Show the cause, then the face (the cliff edge, then the reaction): the viewer supplies the feeling.\n- Big, clear poses and one action per beat (the studio's movements: strikes, dodges, walks, faces).\n- One or two places; keep the hero's screen side fixed against the threat.\n- Never narrate what's plainly visible; add names, the past, motive, time passing, irony, stakes.\n\n## Kids' stories and fables\nOne simple visible want (get home, win the race, find the lost thing); one moral, chosen before writing; animals that read at once (crow = clever, peacock = vain); the rule of three (try, fail, try harder, fail worse, a low point that teaches, then success); gentle stakes (embarrassed, lost, left out), solved by kindness or cleverness, never luck. Show the moral through the result (the vain peacock alone in the rain), or say it once as a short last line, never a lecture.\n\n## Series and recurring characters\nBuild a story engine: a repeatable situation plus a flaw that never fully heals and keeps blocking what the character wants (\"पंडित जी का shortcut\": every clever shortcut costs him double). Each episode stands alone, re-introduces the character in one action within 3 s, keeps a visual signature (outfit, prop, colour) and a running rhyme (a narrator catchphrase, the same opening shot). Vary the pattern every time: YouTube's inauthentic-content rule hits series that repeat the same story with the names swapped.\n\n## Checklist\n1. First frame plus first line raise a question?\n2. Want + flaw + obstacle in one sentence?\n3. One conflict, one or two characters, one or two places?\n4. Every beat follows from the last (\"because of that\")?\n5. One readable action per shot, reaction shots at key moments?\n6. Works with the sound off?\n7. Every narration line adds what the picture can't show?\n8. A twist planted at least twice in plain sight and fair on rewatch?\n9. Something or someone changes by the end?\n10. The last image echoes the first?\n\nSources: Pixar's 22 rules of storytelling (Emma Coats, via Open Culture); Jericho Writers on flash fiction; SmokeLong Quarterly on the six-word story; Writer's Digest and CrimeReads on misdirection and fair twists; BINUS on story arcs in one-minute animation; LibreTexts on writing voice-overs; Tara Lazar on the rule of three; LitReactor on fables; Paste on comedy story engines. Short-form retention numbers from vendors are rough guides only.",
+        "group": "Story writing",
+        "when": "writing an invented story short: anime-style drama, fantasy or fight story, a kids' story or fable, a twist-ending micro-story, or a series with recurring characters"
+      }
+    },
+    {
+      "kind": "guides",
+      "ref": "gd-6c578d",
+      "title": "Script review before handing over",
+      "group": "Story writing",
+      "data": {
+        "title": "Script review before handing over",
+        "text": "Run this on every script after writing it, together with the visual checks in agents/video-json.md (draw every scene, every action, every cut). Fix what fails, then run it again.\n\n## Find where attention drops\nRead the script as a viewer with a thumb over the screen. Mark the first line where you'd swipe. Name the failure:\n- Weak hook: people leave in the first second. Rewrite the first line and the first picture.\n- No escalation: the middle repeats or explains; attention bleeds. Add a लेकिन, cut a fact, move the second-best moment earlier.\n- Buried payoff: the good part comes too early or too late. Move it after 20 s and make it the peak.\nQuote the weak line, rewrite it, read the whole again.\n\n## The checklist (yes / no)\n1. Is the one idea writable as one sentence?\n2. Is the first spoken line 7-11 words, no greeting, no date-first, no \"क्या आप जानते हैं\" padding?\n3. Do the first picture, the big text (2-5 words) and the first words point at the same thing, and work on mute?\n4. Is there one person (or \"you\") who wants something, with stakes?\n5. Is every beat joined by लेकिन or तो, with no \"and then\" chains?\n6. Does something new arrive at least every 5 s (about every scene)?\n7. By 15 s, has the viewer got a partial answer and a fresh question?\n8. Does the payoff come after 20 s and surprise, not just repeat the hook?\n9. Is the last line 5-8 words, surprise word last, echoing the first line?\n10. At most one follow line, inside the story; no \"like, share, subscribe\" list?\n11. 55-65 Hinglish words for 30 s at the project voice's speed (check the real total after the voices are made)?\n12. Every line drawable, and no line narrates what the picture already shows?\n13. Every fact, date, number and quote sourced in the script's notes; uncertain points marked; no invented verses, dialogue or quotes?\n14. Respect and neutrality: honorifics, no jokes on the sacred, no communal, caste or political framing?\n15. Every person the story is about drawn as themselves (not a stand-in, not a prop)?\n16. Numbers spelled as spoken in the narration; Hindi in Devanagari?\n17. The title, cover text and hook ask the same question?\n18. Not a repeat of an existing video's title or idea (the owner's \"No repeats\")?\n\n## When you hand it over\nSay which guide rules it follows and anything you couldn't check. Don't hand over a script whose hook you'd swipe past yourself.\n\nSources: the vyralcontent viral-short-form retention reference (failure modes and the critique steps); the 12-point pre-flight from the structure research (Hoyos, Scott, Kineclip, Shortimize); the mythology and history checklists in their guides; the owner's User's instructions.",
+        "group": "Story writing",
+        "when": "checking a finished short script (yours or the owner's) before importing it, handing it over or building it"
+      }
+    },
+    {
+      "kind": "guides",
+      "ref": "gd-7bf334",
+      "title": "Life lessons, parables and emotional stories",
+      "group": "Story writing",
+      "data": {
+        "title": "Life lessons, parables and emotional stories",
+        "text": "Use with \"The 30-second story (start here)\". The rule that matters most: the story carries the lesson; the narrator never preaches it.\n\n## Beat sheet (30-45 s; about 60-80 Hinglish words)\n| Time | Job |\n|---|---|\n| 0-3 s | A concrete situation, not a theme: a person or animal, what they want, something odd or at stake (\"एक राजा ने सौ सोने के सिक्के एक पत्थर के नीचे छुपाए…\"). Never \"आज की कहानी हमें सिखाएगी…\". |\n| 3-10 s | One trait per character (fox = cunning) and the problem; one place. |\n| 10-25 s | The complication in लेकिन / तो steps, two attempts at most; plant a small object or line to pay off. |\n| 25-35 s | The turn: a character's CHOICE, or what a choice cost. The meaning lives here. |\n| 35-42 s | Land it: the planted object returns as an image, one short line or a question, then stop. |\n| last 1-2 s | Silence on the final image. Nothing after the payoff (no \"like and share\"). |\n\n## Land the lesson without preaching\nThe consequence of the choice should make the lesson unavoidable. Pick one mode:\n- Fable (Panchatantra, Aesop): a closed ending; one short moral line in your own words is allowed.\n- Parable (Zen, Jataka): an open ending the viewer interprets.\nEnd on an image (the planted object, changed), a question, or a silent action. Never \"Moral of the story…\".\nBefore (preachy): \"पापा ने अपने लिए नए shoes नहीं लिए, मेरे लिए bat ले आए। माँ-बाप की sacrifice कभी मत भूलना। Like और share करो!\"\nAfter (shown): \"Diwali का bonus आया। पापा अपने फटे shoes बदलने market गए। लौटे… तो हाथ में मेरा पहला cricket bat था। मैंने पूछा, 'आपके shoes?' बोले, 'अभी चल रहे हैं।' [pause] बीस साल बाद आज उनकी अलमारी खोली… sole पर अब भी tape लगा है।\" Hold the taped sole 2 s. Nobody says \"sacrifice\".\n\n## Emotional craft\n- Specific beats general: the tape on the sole, not \"old shoes\"; the untouched cold chai, not \"he was sad\". Sentimentality swaps particular detail for a warm fog.\n- Restraint: understatement makes the viewer infer the feeling, and inferring is what moves them. A composed character who cracks once hits harder than constant tears.\n- The small gesture: a hand on a shoulder, a coin pushed back across a counter. With silent figures it is the main tool (a face action, a slow movement).\n- Earned, not manipulative: name what the character stands to lose before writing; the feeling must follow from those stakes, not from music, tears and piled-up tragedy.\n- What gets shared: high-arousal feelings (awe, elevation) spread more; plain sadness spreads LESS (Berger and Milkman). \"Being moved\" (kama muta) comes from a sudden closeness: reunions, unexpected kindness, an outsider treated as family. Seeing moral beauty (elevation, Haidt) makes people want to help. So turn sadness toward warmth, awe or quiet triumph; build to a moment where a bond suddenly deepens or someone is unexpectedly good.\n\n## Sources and truth\n- Panchatantra (Sanskrit, traditionally credited to Vishnusharma, about 200 BCE-300 CE): lift one inner tale and credit it (\"पंचतंत्र की एक कहानी, retold\"). Jataka tales: old translations (Cowell, Babbitt) are public domain; retell in your own words, never copy a modern translator's wording.\n- Akbar-Birbal and Tenali Raman: Birbal and Tenali Ramakrishna were real, but the jester tales are later folklore: \"एक लोककथा के अनुसार…\", never history.\n- True motivational stories: viral anecdotes and quotes about famous people are very often fake (a decision quote Ratan Tata denied; invented Kalam stories; the Einstein \"nine times table\" tale). Never invent or decorate a quote, dialogue or scene for a real person; verify with two independent sources, ideally a primary one, and search \"[phrase] fact check\" first. If it can't be verified, drop the name and tell it as \"एक कहानी कहती है…\" with an anonymous character.\n\n## Platform rules\nYouTube's inauthentic-content rule (July 2025; clarified July 2026) names narrated stories with only superficial differences, and content built to be distressing or emotionally manipulative (repeated loss, staged animal distress), as not monetisable. So: no sad-template factory (the dying mother, the secretly rich beggar every week), no fake \"true story\" captions. Vary structures, endings (open and closed) and feelings (awe, humour, warmth).\n\n## Checklist\n1. A concrete person or animal with a want in frame 1 and line 1, not a theme?\n2. 60-80 words, with silence at the end?\n3. लेकिन / तो steps, no \"and then\"?\n4. The turn is a choice (or its cost) the viewer can see?\n5. Ends on an image, an action or a question, with no \"moral of the story\" or share appeal after it?\n6. One specific object or gesture carries the feeling?\n7. The emotion earned by stakes set up earlier?\n8. Lands on warmth, awe or elevation, not only sadness?\n9. Every real person's quote and event verified twice, or the name removed?\n10. A classic tale credited and retold in your own words; folk tales labelled?\n11. Different from the last five videos in structure and ending?\n\nSources: Berger and Milkman's study of what gets shared (Scientific American summary); Wikipedia on kama muta; Algoe and Haidt on elevation (summary); LitReactor on fables; Ellen Bass on sentiment vs sentimentality (Hippocampus); Writers.com on authentic emotion; Wikipedia on the Panchatantra, Birbal and Tenali Rama; Gutenberg and archive.org for public-domain Jataka and Panchatantra translations; fact checks by The Quint, Factly, NewsMeter and Snopes; YouTube Help on altered content; Search Engine Journal, TechCrunch and Tubefilter on YouTube's 2025-2026 policy.",
+        "group": "Story writing",
+        "when": "writing a moral, motivational or emotional short: Panchatantra, Jataka, Akbar-Birbal, Tenali Raman, Zen tales, a parent's sacrifice, a stranger's kindness, a true inspiring story"
+      }
+    },
+    {
+      "kind": "guides",
+      "ref": "gd-a4d219",
+      "title": "The 30-second story (start here)",
+      "group": "Story writing",
+      "data": {
+        "title": "The 30-second story (start here)",
+        "text": "Read this first for every short. The other Story writing guides add to it: Hooks (gd-c4e643), Picking topics (gd-a67fa3), Writing lines for the narrator's voice (gd-9bc7b6), Script review (gd-6c578d), and one guide per kind of story: Mythology (gd-6cd287), History (gd-968441), Science and facts (gd-59bf97), Original fiction and twists, incl. anime, kids' stories and series (gd-329e52), Comedy (gd-abb1c4), Life lessons, parables and emotional stories (gd-7bf334), Explainers: money, how it works, numbers, word origins (gd-b7bbf3), Nature and animals (gd-509015). Craft guides for the words themselves: Narration in English (gd-26d920), Narration in Hindi and Hinglish (gd-8b142f), Dialogue craft (gd-7fab18), Dialogue in Hindi (gd-5fe776), Making the audience feel: rasa, omission, calm structures (gd-7eb4a6), and AI-sounding writing: the lint pass (gd-b7a2f6). Always read the one that fits the video, and the narration guide for its language. A project's own Creation style picks and the owner's User's instructions win where they differ (e.g. a project's BORED card).\n\n## The one big fix\nThe studio's scripts so far were accurate but flat: a list of facts (\"X is true. Y is also true.\"). A short is a story when someone WANTS something, something STANDS IN THE WAY, they DO something about it, and the end SURPRISES. Every short needs:\n- one person (a king, a builder, a god, an animal, a child, or \"you\"),\n- one moment (a place and a time you could film),\n- one question the viewer wants answered, opened in line 1 and answered near the end,\n- stakes (what is lost if it goes wrong),\n- one concrete detail you can draw (four nails on an empty wall, a sinking chariot wheel, a bolt that snaps),\n- a turn: the answer is not the obvious one.\nFacts go INSIDE that frame. A fact that doesn't move the story is cut, however interesting.\n\n## One idea\nBefore writing anything, write the video's single idea in one sentence (\"The Taj Mahal's minarets lean outward on purpose, so an earthquake throws them away from the tomb.\"). If it needs two sentences, it is two videos.\n\n## The length (studio-measured)\n- 30 s on screen is about 55-65 Hinglish words spoken by Meera at 1.2 (Mythology's voice), because each scene adds about 0.7 s after its voice. Seven scenes cost about 5 s of tails, six scenes about 4 s.\n- General voiceover pace is 2.5 words/s (about 75 words in 30 s) for English; Hindi words are longer, so plan by the studio's own numbers above and check the real total after the voices are made. If it runs long, cut words, not scenes.\n- Sentences of 6-12 spoken words, one idea each. The important word goes LAST.\n\n## Two beat sheets that fit 30 s\nA. Story (myth, history, fun stories): Hook -> But -> Therefore -> Payoff -> Loop line.\n| Beat | Time | Words | Job |\n|---|---|---|---|\n| Hook | 0-3 s | 7-11 | The strangest element as tension or a question; hint at the end. No greeting, no date, no context first. |\n| Setup | 3-8 s | 10-12 | Who, where, what they want. One concrete image. |\n| लेकिन (But) | 8-15 s | 12-15 | The obstacle or threat. Name the stakes. |\n| तो (Therefore) | 15-22 s | 12-15 | What they did about it; ideally a smaller \"but even then…\" twist. |\n| Payoff | 22-27 s | 8-12 | The answer to the hook, with the surprising detail. The peak of the video. |\n| Loop line | 27-30 s | 5-8 | A short punch that echoes or flows back into the first line, so a replay feels seamless. |\n\nB. Open-question explainer (science, \"why does…\"): Question -> Wrong answer -> Clue -> Real answer -> Twist + loop. See the guide \"Science and facts shorts\".\n\nThese fit inside the BORED card (B = hook, O = setup, R = the लेकिन/तो beats, E = payoff, D = follow line). Each scene of the video carries about one beat; 6-7 scenes.\n\n## Rules that keep people watching\n- Join beats with लेकिन (but) or तो (therefore). If two facts only join with \"and then\", cut one.\n- Something new every 3-5 s: a new fact, a new picture, a turn, a one-word line. When one question is answered, open the next at once.\n- Halfway test: someone who leaves at 15 s should already have got something (a partial answer) and still have an open question.\n- Put the second-best moment early and keep the best for the payoff, after 20 s. Never bury the payoff in the middle, never give it away in the hook.\n- Pace like a rollercoaster: fast hook, steady middle, fast peak, quick end. People remember the peak and the last line most, so those get the most care.\n- Specific beats general: \"चालीस मीटर की मीनार\" not \"बहुत बड़ी मीनार\"; \"चार कीलें\" not \"कुछ नहीं बचा\". Show feelings through a detail, never name them (\"बहुत दुखी हुए\" is weak).\n- At most 2-3 named people in 30 s.\n- Every line must be drawable: the scene shows what the line says. Name the picture in a small fixed vocabulary: wide (place and scale), medium (action), close (feeling), plus at most one camera move per scene, said in the scene note and never in the narration. Only moves the studio has: push in, pull out, pan, zoom on face, shake; see the guides \"Picture words\" (gd-1d0f3d) and \"From line to shot\" (gd-59c7cd). If a line can't be shown, rewrite it. Never narrate what the picture already shows plainly.\n- Cut filler: \"दोस्तों\", \"आज हम बात करेंगे\", \"क्या आप जानते हैं\" padding, \"interesting fact\", outros. End the moment the idea ends.\n\n## Endings\n- Payoff: deliver exactly what the hook promised, then stop. Surprise but satisfy.\n- Last line: 5-8 words, surprise word last, a reframe not a summary (\"यानी Taj का सबसे perfect हिस्सा… वही है जो टेढ़ा है।\" beats \"तो यह smart engineering थी।\").\n- Loop: echo a key word from line 1, or end on words the hook completes.\n- Follow line: at most one, and part of the story: a teaser of the next story (\"अगली बार, भीष्म की प्रतिज्ञा।\") or a line worth sending (\"ये उस दोस्त को भेजो जो कहता है history boring है।\"). Never \"like, share, subscribe\" lists or \"full video on my channel\".\n\n## How to write it (order)\n1. Write the one-sentence idea and the sources (see the mythology / history / science guides).\n2. Write 6-10 hooks (guide \"Hooks: the first two seconds\"), pick the best.\n3. Write the LAST line next, so the hook and the payoff match.\n4. Fill the middle with लेकिन/तो beats; one beat per scene.\n5. Count words, read it aloud in your head at the narrator's pace, cut.\n6. Run the guide \"Script review before handing over\".\n\n## Before / after (example; check the facts before using it)\nFlat: \"Taj Mahal के चार minarets हैं। ये थोड़े बाहर झुके हैं। ऐसा earthquake से बचाने के लिए किया गया। यह smart engineering है।\"\nStory:\n- Hook: \"Taj Mahal के चारों minarets टेढ़े हैं… और ये गलती नहीं है।\"\n- Setup: \"Shah Jahan, Mumtaz के लिए दुनिया का सबसे perfect मकबरा बनवा रहे हैं।\"\n- लेकिन: \"लेकिन architects को एक डर है: ज़मीन काँपी, तो चालीस मीटर की मीनार सीधे dome पर गिरेगी।\"\n- तो: \"तो उन्होंने हर मीनार को जानबूझकर थोड़ा बाहर झुका दिया, इतना कम कि आँख से दिखे भी नहीं।\"\n- Payoff: \"भूकंप आया, तो मीनार गिरेगी ज़रूर… पर dome से दूर।\"\n- Loop: \"यानी Taj का सबसे perfect हिस्सा… वही है जो टेढ़ा है।\"\nIt has a person, stakes (Mumtaz's tomb), a question (why crooked?), tension and a payoff that flips \"crooked\" into \"perfect\".\n\nA model to study: the owner's mythology-video-studio skill has an English example short about the 1831 Broughton bridge that soldiers marched into collapse. Its moves: a shocking first line, a present-tense scene with sensory detail, escalation (\"a little harder every step\"), a comic double turn (\"Luckily, the river was only two feet deep. Unluckily, the river was only two feet deep.\"), an everyday analogy for the science (pushing a child on a swing), and an ironic last line that reframes everything. Copy those moves, not the words.\n\nSources: Trey Parker and Matt Stone's \"but / therefore\" rule (perell.com/note/but-therefore-rule); Jenny Hoyos on Shorts (blog.youtube/creator-and-artist-stories/youtube-shorts-deep-dive, vidiq.com/blog/post/how-jenny-hoyos-gets-10m-views-per-youtube-short); John Scott, Social Media Examiner on curiosity loops; Kineclip and Shortimize on retention (shortimize.com/blog/youtube-shorts-retention-rate, citing a 5,400-Short study: the best kept 70-90% past the swipe); the iart-ai short-form-video skill and the vyralcontent viral-short-form skill (skills.sh); the owner's own mythology-video-studio skill (references/script.md, SCRIPT_example_english_short.md); studio measurements on r-2821c0 and r-45278d (2026-12-01).",
+        "group": "Story writing",
+        "when": "writing or rewriting any 20-45 s short (Reels / Shorts), before any other story guide; it is the core every other story guide builds on"
+      }
+    },
+    {
+      "kind": "guides",
+      "ref": "gd-a67fa3",
+      "title": "Picking topics that get watched and shared",
+      "group": "Story writing",
+      "data": {
+        "title": "Picking topics that get watched and shared",
+        "text": "A great script on a topic nobody wants to watch or send still dies. Pick the topic before the hook. (Posting is the owner's job; this guide is about choosing and framing.)\n\n## What the platforms reward, and what a script controls\n- Instagram ranks Reels mainly on watch time, likes per reach and sends per reach; sends (shares by DM) count most with non-followers, which is where a new channel grows (Adam Mosseri, Jan 2025). New Reels are shown to a small group first and widened if they do well.\n- YouTube tests each Short on a small seed audience; \"Viewed vs. Swiped away\" is the first gate. Since March 2025 every play is a view, but only engaged views count for earnings.\n- Originality is enforced: Instagram (since April 2026) stops recommending accounts that mostly repost; YouTube's \"inauthentic content\" rule (July 2025, clarified July 2026) withholds earnings from templated, near-identical or mass-produced AI videos. So EVERY video needs its own angle and a real explanation, never a template with the names swapped. A shared look, narrator and series are fine.\n- Both platforms hold back from recommending: present-day politics and social issues, clickbait and engagement bait (\"comment YES\"), exaggerated health or money claims, misinformation, violence, suggestive content (Instagram tightened its India filters in Nov 2026).\nWhat a script moves: the swipe (hook), watch time (open loop held to the end), rewatches (a loop line or a detail caught the second time), sends (a moment worth forwarding to a specific person), saves (a number or a list worth keeping), comments (one honest open question).\n\n## What makes a topic worth sending\nContent that stirs high-arousal feelings (awe, amusement, surprise) is shared more than calm or sad content, and useful or surprising content spreads too (Berger and Milkman's study of what gets shared). For Indian viewers:\n- Pride in \"our\" knowledge: the science in an old practice, a forgotten Indian inventor or king (only checkable claims).\n- \"I didn't know this\": the lesser-known side of a famous figure.\n- Origins of everyday things: why the ₹ sign looks like that, where chai came from, why we say namaste.\n- Numbers that shock (saved and sent): compounding, animal records, history in figures.\n- Myth vs fact, done kindly.\n- Desi framing: a mother, an exam, a cricket comparison.\n- A short story with a twist ending (drives rewatches).\nDebate about interpretation (\"सबसे बड़ा धनुर्धर कौन?\") is fine; never invent controversy about faith, caste, region or politics.\n\n## Finding topics without paid tools\n- YouTube Studio → Analytics → Trends: what your audience searches, breakout videos, and \"Content gaps for Shorts\" (searches with few good answers): the best free source.\n- Google Trends, set to India and \"YouTube Search\": compare names, watch \"Rising\" a few days before festivals and film releases.\n- YouTube autocomplete: the subject plus \"kyu\", \"kaise\", \"sach\", \"story\".\n- The Indian calendar: Diwali, Holi, Navratri, Janmashtami, Ganesh Chaturthi, Onam, Pongal, Eid, Christmas, Guru Purab, Republic and Independence Day, ISRO launches, Budget Day (money basics), board exams, the monsoon, big film releases (a mythology film is the moment for \"the real story behind…\"). Make the video 3-7 days before the peak.\n- Mix about 70-80% evergreen (mythology, science, animals, origins) with 20-30% timely. Turn a hit into a series (Part 2, the same narrator, a recurring character) soon after.\n- Check the owner's videos and AI Scripts first: no repeats or near-copies.\n\n## Staying accurate and respectful while riding a trend\nOne solid source per claim (a scholarly translation, ASI, NCERT, ISRO, RBI/SEBI); legends labelled as legends (\"महाभारत के अनुसार…\", \"लोक मान्यता है…\"); never scripture presented as proven science. In India, social-media posts have led to arrests under the law on outraging religious feelings (BNS 299), so: no mockery, no ranking of faiths, no caste or communal angle, no present-day politics. Money videos teach concepts only (no stock tips, no guaranteed returns, an \"education only\" line), and the narrator never poses as a human financial or medical expert. No staged animal-distress-then-rescue stories.\n\n## Title, cover text, caption, hashtags (for the owner's post kit)\n- Cover and first-frame text: the hook in under about 7 words; the same question as the title and the first spoken line.\n- YouTube title: the curiosity line plus the name people search (Karna, Kohinoor, SIP); no need for #shorts.\n- Instagram caption: the main search phrase in the first line, the way people type it, then a line of context and the source (\"Source: Valmiki Ramayana, Sundara Kanda\").\n- Hashtags: 3-5 specific ones (Instagram allows at most 5 since Dec 2025, and says they sort posts rather than add reach). No #viral.\n- First comment: a real question, a \"Part 2?\" vote or the source, never \"comment YES\" bait.\n\n## Topic checklist (before scripting)\n1. Can the hook be one line that makes an Indian viewer think \"रुको, सच में?\"\n2. Who exactly would someone send it to?\n3. Does it bring awe, amusement or useful surprise (not anger at a group)?\n4. Is there demand: a Trends or content-gap hit, autocomplete, a rising Google Trend, or a date within a week?\n5. Can every claim be sourced, legend kept apart from fact?\n6. Free of religious mockery, caste, communal or party angles, health or money promises and distress formulas?\n7. A new angle compared with the channel's last ten videos?\n8. A rewatch moment and a natural Part 2?\n9. A name or term people actually search?\n\nSources: Instagram Creators, \"Recommendations and originality\"; Meta, \"An Update on the Content We Recommend on Instagram in India\" (Nov 2026); YouTube Help, channel monetisation policies and \"Explore trends on YouTube\"; Google India blog on 2025 YouTube trends; Scientific American on Berger and Milkman's research on what goes viral; Social Media Today on Mosseri's 2025 signals and the April 2026 originality update; TechCrunch on Shorts view counting (Mar 2025) and YouTube's AI-slop policy (Jul 2026); Meta Newsroom on Trial Reels; Buffer and vidIQ algorithm guides (opinion). Platform rules change: recheck the dates before relying on a specific rule.",
+        "group": "Story writing",
+        "when": "choosing what a short is about, planning a series or a festival video, or writing its title, caption and hashtags"
+      }
+    },
+    {
+      "kind": "guides",
+      "ref": "gd-b7a2f6",
+      "title": "AI-sounding writing: tells to remove from English and Hindi scripts",
+      "group": "Dialogue & narration writing",
+      "data": {
+        "title": "AI-sounding writing: tells to remove from English and Hindi scripts",
+        "text": "Run after the draft and before \"Script review before handing over\". One tell alone proves nothing; a cluster or a repeat gives a script away. State fixes positively, and when you want a voice, give one example short of the target voice rather than a rule list.\n\n## English tells and fixes\n- Trailer openers: \"In a world where...\", \"Imagine a place where...\" -> start inside a concrete moment with a noun and a time.\n- \"Little did he know...\" -> state the fact that makes it ironic, or show the consequence.\n- \"Not just X, but Y\" and \"It's not X, it's Y\" (arguing with a claim nobody made) -> say Y directly, with a specific.\n- Forced rule of three everywhere -> use two or four when true; make the third surprising.\n- Em dashes everywhere (they can't be voiced) -> a full stop or comma, and a pause mark.\n- Hollow superlatives (incredible, legendary, epic, game-changing) -> a number, a scale or a consequence.\n- Inflated significance (\"a testament to\", \"reshaped history\", \"enduring legacy\"), shallow \"-ing\" tails (\"highlighting the importance of\") -> name the real effect or cut.\n- Vague authority (\"experts say\") -> name the source or drop it.\n- Run-ups (\"Here's the thing\", \"Let that sink in\", \"Let's dive in\") -> start with the point.\n- Closing fragments that restate the point, profound-sounding maxims (\"Some doors never close\") -> end on a specific image.\n- Same sentence opening repeated; same length everywhere -> vary the subject and the length.\n- Rhetorical question stacks -> one question, with a surprising answer.\n- Pompous verbs (\"serves as\", \"boasts\") -> \"is\", \"has\".\n- Stock words: tapestry, delve, realm, journey, symphony, beacon, vibrant, pivotal -> plain concrete nouns.\n- A one-word dramatic fragment every beat -> at most one fragment beat per short.\n- A symmetric moral at the end, an uplifting line after every beat, weather-as-mood openers, generic names, everything resolved with a smile -> cut the last line and try again.\n\n## Hindi tells (our own list; verify against real output)\n- Over-Sanskritised connectives (अतः, तथापि, परंतु) and bookish vocabulary for plain things.\n- Stock openers: \"आज की कहानी\", \"एक अनोखी कहानी\", \"यह सिर्फ़ एक कहानी नहीं\", \"आइए जानते हैं\", \"क्या आप जानते हैं\", \"नमस्कार दोस्तो\".\n- Calques from English: \"मैं आशा करता हूँ\", \"यह बहुत अच्छा विचार है\", \"ऐसा प्रतीत होता है कि\".\n- The repeated ending \"और इसी तरह...\", the announced moral, motivational cliches (\"हार मत मानो\", \"सफलता क़दम चूमेगी\").\n- Stated emotions (\"मुझे बहुत दुख है\"), wrong gendered verbs for a female narrator, \"वह\" everywhere, passive \"उनके द्वारा बनाया गया\".\n- Every line a complete grammatical statement, no particles, no fragments; \"!\" on every line.\n\n## Story-level tells\nCharacters who explain their feelings in full sentences; one tone for every character; a hook that is a question stack; a lesson-learned ending; no lie, dodge or interruption anywhere in the dialogue.\n\n## The lint pass\n1. Search the draft for each tell above and fix every hit. 2. Read aloud: any line you'd never say to a friend gets rewritten. 3. Check that no two consecutive sentences open the same way or run the same length. 4. Cut the first and the last sentence and see if the short still works. 5. Hear it on the voice with no picture.\n\nSources: AI Writing Tropes (tropes.fyi) and its gist; Pangram's \"signs of AI writing\"; the blader/humanizer README; Decrypt and Search Engine Land on AI tics (snippets; detector-vendor statistics are weak evidence, so treat these as habits to avoid, not proof of anything); Anthropic's prompting guidance on generic output and positive framing.",
+        "group": "Dialogue & narration writing",
+        "when": "before handing over any script: run this lint pass, or when a draft feels generic, stagey or machine-written"
+      }
+    },
+    {
+      "kind": "guides",
+      "ref": "gd-c045bb",
+      "title": "Hook check: score it before building",
+      "group": "Story writing",
+      "data": {
+        "title": "Hook check: score it before building",
+        "text": "Before building a short, score its hook (with 'Hooks: the first two seconds' and 'The 30-second story'). The first 3 seconds decide whether people stay.\n\nScore 0-2 each; rebuild the hook if the total is under 7 of 10:\n1. Picture: frame 1 alone is striking (a face, a strange object, a conflict), not an establishing shot.\n2. Question or tension: the first line opens a question, a contradiction or a surprise the viewer wants resolved.\n3. Specific: a name, a number, a place, not a general claim (each one makes a hook stronger).\n4. Feeling: conviction, a twist, humour or awe; flat facts score 0.\n5. Payoff promised: the video clearly answers it by the end (a reveal or punchline, not a fade-out).\n\nStrongest hook kinds first: a bold or contrarian claim, a curiosity gap, a clear promise of value, a pattern break, a glimpse of the payoff, starting mid-action. Weakest: 'Today I'll tell you about…'.\nWrite two hook versions and keep the higher score. Big hook text, if any, must not repeat the first spoken words.\n\nSource (ideas, in our words): claude-shorts' hook scoring (MIT).",
+        "group": "Story writing",
+        "when": "Before writing or building any short"
+      }
+    },
+    {
+      "kind": "guides",
+      "ref": "gd-c4e643",
+      "title": "Hooks: the first two seconds",
+      "group": "Story writing",
+      "data": {
+        "title": "Hooks: the first two seconds",
+        "text": "The hook decides whether anyone sees the rest. On Shorts, a new video is first shown to a small test audience and only spreads if they stay (YouTube's own explanation); Instagram ranks Reels on watch time, likes per reach and sends per reach (Adam Mosseri, 2025). Creators who live on Shorts say you have about one second.\n\n## What a hook must do (in about 2 s)\n- Say what the video is about.\n- Open exactly ONE question the viewer now wants answered.\n- Promise a payoff the next 28 s really deliver. A hook the video doesn't pay off loses trust, likes and shares.\n\n## Length\nA study of 1,178 hooks from Shorts with over a million views found a median of 11 spoken words (most 9-13). That describes winners, it doesn't prove 11 is best; for our narrator keep the first spoken line to 7-11 words, sayable in about 2-3 s, with no pause inside it.\n\n## Three layers, one idea\nThe first frame, the on-screen text and the first spoken words must all point at the same idea, or the viewer is confused and swipes.\n- First frame: the most striking image, mid-motion (a character already doing the thing), never a title card, logo, fade from black or a still. It must make sense paused and on mute. (In the studio: the scene's cast enters with `enter: none` or is already moving; the hook scene has the big text on from the start.)\n- On-screen text (the scene's big text): 2-5 words that sharpen the promise, not a copy of the voice. Many people start with sound off.\n- Spoken line: the promise itself.\n\n## Hook types (pick from at least three different ones)\n- Curiosity gap: \"महाभारत का सबसे बड़ा योद्धा कभी लड़ा ही नहीं… क्यों?\"\n- Paradox stated as fact: \"जिसने पर्वत उठा लिया, वो एक युद्ध से भाग गया।\"\n- \"You've been told X, but…\": \"आपको बताया गया Taj बाईस साल में बना… असली कहानी कुछ और है।\"\n- Sharp, specific question (never a vague one): \"अगर सूरज आठ minute के लिए गायब हो जाए, तो धरती पर पहले क्या होगा?\"\n- Stakes: \"एक श्राप, और पूरा यदुवंश ख़त्म।\"\n- In medias res (start inside the moment): \"पहिया धँस चुका था, और अर्जुन का तीर तैयार था…\"\n- The shocking specific: \"ये एक लोहे का खंभा है, जिसमें सोलह सौ साल से जंग नहीं लगी।\"\n- Payoff first, then rewind: \"ये कुंभकर्ण है, छह महीने बाद जागते हुए… पर ये नींद मिली कैसे?\"\n- Visual interrupt: frame 1 shows something impossible (a child walking out of fire unburnt), half a second of silence, then \"ये प्रह्लाद है… और आग उसे जला क्यों नहीं पाई?\"\n- \"If X, then why Y?\": \"अगर कृष्ण भगवान थे, तो उन्होंने युद्ध रोका क्यों नहीं?\"\nUse questions sparingly; a statement with a gap in it is usually stronger. Don't use the same type in every video.\n\n## Hook mistakes that kill retention\n- Greetings and throat-clearing: \"नमस्ते दोस्तों\", \"आज हम बात करेंगे\", \"इस video में\", \"क्या आप जानते हैं…\" as padding.\n- Context before conflict: \"बहुत समय पहले…\", a date or a definition as the first words.\n- Vague: \"क्या आप history के बारे में जानते हैं?\", \"ये कहानी आपको हैरान कर देगी\".\n- Two ideas or two stacked hooks in the opener.\n- Giving the answer away in the hook (nothing left to wait for).\n- Clickbait the video can't honour, or a \"controversial\" framing the sources don't support (see the mythology and history guides).\n\n## Picking the hook\n1. Write 6-10 hooks across at least three types. Mark any number you made up as \"to check\".\n2. For each: does it name something specific? Does it open one question? Is the payoff in this video? Does it work with sound off? Can it be said in 2-3 s?\n3. Rank the top three and say in one line why the winner works.\n4. Test: would the hook work as the video's title and cover? (The owner's rule: cover, title and first two seconds ask the same thing.) If no clean hook exists, the idea itself may be weak: pick another.\n5. Keep the hook going: right after it, one short line that foreshadows the payoff, then the first लेकिन.\n\n## Measuring after posting\nInstagram's Trial Reels show a reel to non-followers first: post two versions that differ ONLY in the hook (first 2-3 s and text) and keep the winner. On YouTube compare \"Viewed vs. Swiped away\" and the first 3 s of the retention curve with the channel's own average; a weak viewed % means a new opening, not a new middle.\n\nSources: TechCrunch on YouTube's Shorts algorithm (2023); vidIQ on the Shorts algorithm and on hooks (vidiq.com/blog/post/viral-video-hooks-youtube-shorts); Overseeros study of 1,178 Shorts hooks (overseeros.com/blog/youtube-shorts-hooks-study); Social Media Today on Mosseri's 2025 signals; Meta Newsroom on Trial Reels (Dec 2024); Creator Science podcast with Jenny Hoyos; Simon Willison's notes on the MrBeast production guide; the vyralcontent viral-hooks skill and the pm-claude-skills hook-writer skill; the owner's mythology-video-studio skill (BORED hook shapes). Platform numbers are thin: treat percentages from creators as experience, not data.",
+        "group": "Story writing",
+        "when": "writing or choosing the first line, first picture and first on-screen text of a short, or when a video's viewed-vs-swiped is low"
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-6a404e",
+      "title": "Greek column (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "life lessons",
+        "building",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Greek column (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><rect x=\"45\" y=\"25\" width=\"110\" height=\"18\" fill=\"#eef1f5\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M55 43 Q100 55 145 43\" fill=\"#e2e6ec\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M72 55 V160\" stroke=\"#c9ced6\" stroke-width=\"4\"/><path d=\"M86 55 V160\" stroke=\"#c9ced6\" stroke-width=\"4\"/><path d=\"M100 55 V160\" stroke=\"#c9ced6\" stroke-width=\"4\"/><path d=\"M114 55 V160\" stroke=\"#c9ced6\" stroke-width=\"4\"/><path d=\"M128 55 V160\" stroke=\"#c9ced6\" stroke-width=\"4\"/><rect x=\"62\" y=\"50\" width=\"76\" height=\"112\" fill=\"none\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"50\" y=\"162\" width=\"100\" height=\"16\" fill=\"#eef1f5\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></g></svg>",
+        "description": "A white Greek stone column with a flat capital and base. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "life lessons",
+          "building",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-864741",
+      "title": "Candle (bold)",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "life lessons",
+        "rigged",
+        "bold",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Candle (bold)",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"-12.0 -12.0 224.0 224.0\"><defs><filter id=\"bo\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"135%\"><feMorphology in=\"SourceAlpha\" operator=\"dilate\" radius=\"3.60\" result=\"d\"/><feFlood flood-color=\"#1d1b22\"/><feComposite in2=\"d\" operator=\"in\" result=\"ol\"/><feGaussianBlur in=\"d\" stdDeviation=\"7.20\" result=\"b\"/><feOffset in=\"b\" dy=\"9.00\" result=\"ob\"/><feFlood flood-color=\"#000\" flood-opacity=\".38\"/><feComposite in2=\"ob\" operator=\"in\" result=\"sh\"/><feMerge><feMergeNode in=\"sh\"/><feMergeNode in=\"ol\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><radialGradient id=\"hl\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\".55\" stop-color=\"rgba(255,236,170,.55)\"/><stop offset=\"1\" stop-color=\"rgba(255,236,170,0)\"/></radialGradient></defs><g id=\"ps-glow\"><circle cx=\"100.0\" cy=\"100.0\" r=\"112.0\" fill=\"url(#hl)\"/></g><g filter=\"url(#bo)\"><rect x=\"75\" y=\"80\" width=\"50\" height=\"100\" rx=\"6\" fill=\"#f4efe3\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M100 80 V65\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M100 20 Q118 45 100 64 Q82 45 100 20Z\" fill=\"#ffb347\"/><path d=\"M100 34 Q108 48 100 60 Q92 48 100 34Z\" fill=\"#fff1a8\"/><circle cx=\"100\" cy=\"45\" r=\"40\" fill=\"#ffd27f\" opacity=\".15\"/><path d=\"M90 90 Q92 110 88 120\" stroke=\"#e5dccb\" stroke-width=\"5\" fill=\"none\"/></g></svg>",
+        "description": "A lit white candle with a soft glow round the flame. Bold version: thick dark outline and soft glow, so it reads at small size.",
+        "tags": [
+          "thing",
+          "life lessons",
+          "rigged",
+          "bold",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-5c337b",
+      "title": "Candle",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "life lessons",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Candle",
+        "svg": "<svg viewBox=\"58 3 84 181.5\" width=\"84\" height=\"181.5\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"75\" y=\"80\" width=\"50\" height=\"100\" rx=\"6\" fill=\"#f4efe3\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M100 80 V65\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M100 20 Q118 45 100 64 Q82 45 100 20Z\" fill=\"#ffb347\"/><path d=\"M100 34 Q108 48 100 60 Q92 48 100 34Z\" fill=\"#fff1a8\"/><circle cx=\"100\" cy=\"45\" r=\"40\" fill=\"#ffd27f\" opacity=\".15\"/><path d=\"M90 90 Q92 110 88 120\" stroke=\"#e5dccb\" stroke-width=\"5\" fill=\"none\"/></svg>",
+        "description": "A lit white candle with a soft glow round the flame.",
+        "tags": [
+          "thing",
+          "life lessons",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "images",
+      "ref": "img-af7a11",
+      "title": "Greek column",
+      "group": "thing",
+      "tags": [
+        "thing",
+        "life lessons",
+        "building",
+        "claude generated"
+      ],
+      "data": {
+        "name": "Greek column",
+        "svg": "<svg viewBox=\"40.5 20.5 119 162.3333\" width=\"119\" height=\"162.3333\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"45\" y=\"25\" width=\"110\" height=\"18\" fill=\"#eef1f5\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M55 43 Q100 55 145 43\" fill=\"#e2e6ec\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M72 55 V160\" stroke=\"#c9ced6\" stroke-width=\"4\"/><path d=\"M86 55 V160\" stroke=\"#c9ced6\" stroke-width=\"4\"/><path d=\"M100 55 V160\" stroke=\"#c9ced6\" stroke-width=\"4\"/><path d=\"M114 55 V160\" stroke=\"#c9ced6\" stroke-width=\"4\"/><path d=\"M128 55 V160\" stroke=\"#c9ced6\" stroke-width=\"4\"/><rect x=\"62\" y=\"50\" width=\"76\" height=\"112\" fill=\"none\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"50\" y=\"162\" width=\"100\" height=\"16\" fill=\"#eef1f5\" stroke=\"#2b2b35\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>",
+        "description": "A white Greek stone column with a flat capital and base.",
+        "tags": [
+          "thing",
+          "life lessons",
+          "building",
+          "claude generated"
+        ]
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-26ebac",
+      "title": "30-second short",
+      "group": "Pacing & editing",
+      "data": {
+        "header": "Pacing & editing",
+        "title": "30-second short",
+        "text": "Total 28-32 s: 6-7 scenes of 3-5 s, one idea and one or two short lines each, no pause in the hook, voice speed about 1.2 (the project voice's speed), no silent tail. After making the voices, check the total and cut words, not scenes, if it runs long."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-28fce9",
+      "title": "Energy arc for a 30-second short",
+      "group": "Pacing & editing",
+      "data": {
+        "header": "Pacing & editing",
+        "title": "Energy arc for a 30-second short",
+        "text": "Shape the video's energy before choosing shots.\n- Open (first ~3 s): the hook image and question, with one clear hold of at least 1 s on the thing to remember.\n- Hero (next ~4 s): the slowest, best-made scene: one main character doing one complete action.\n- Build (~16-19 s): alternate busier and calmer scenes; after one or two busy scenes, one quieter beat.\n- Payoff (last ~4-5 s): the peak, then a held final image of at least 1-2 s. Put the most information-heavy scene just before the payoff, not at the start.\n- First drafts are usually too fast: when unsure, hold longer. Key information holds at least 1 s before the next cut.\n- Each trick (a shake, a zoom on face, a flash) stars once per video; a scene that adds nothing new is cut.\n- End on a held frame, never a black tail (the apps loop the video; a black end flashes at the loop).\n\nSources (ideas, in our words): video-shotcraft (Apache-2.0), ghost-editor (MIT), iart-ai/motion-skills (MIT)."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-6239be",
+      "title": "The hook question",
+      "group": "Thumbnails & covers",
+      "data": {
+        "header": "Thumbnails & covers",
+        "title": "The hook question",
+        "text": "Put the hook question itself on the cover over the main place, with the key prop beside it, so the cover and the first two seconds ask the same thing."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-714b1d",
+      "title": "BORED loop in 30 seconds",
+      "group": "Story & script",
+      "data": {
+        "header": "Story & script",
+        "title": "BORED loop in 30 seconds",
+        "text": "From the mythology video studio skill, sized for 30 s: B, one question or surprising claim heard in the first two seconds; O, one concrete line of date, place and person; R, two or three beats that each answer a little and open a new 'लेकिन...'; E, the real answer, restating the question in other words; D, one short follow line by the narrator. About 6-7 scenes and 55-65 words at speed 1.2. Every 'but' is a real turn, never a fake cliffhanger."
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-1f0d79",
+      "title": "No repeats",
+      "group": "Scripts & style",
+      "data": {
+        "title": "No repeats",
+        "text": "Before writing, check the titles in AI Scripts and in my projects' videos, and don't repeat them or make near-copies.",
+        "group": "Scripts & style"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-218bde",
+      "title": "Short vertical videos",
+      "group": "Scripts & style",
+      "data": {
+        "title": "Short vertical videos",
+        "text": "Make 9:16 shorts of about 20 to 45 seconds: 3 to 6 scenes of about 5 seconds, a hook in the first scene and a follow call at the end.",
+        "group": "Scripts & style"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-50f24f",
+      "title": "Pace: tight and short",
+      "group": "Reels/shorts",
+      "data": {
+        "title": "Pace: tight and short",
+        "text": "Aim for about 25–35 seconds for a facts short (never past 45). One idea per scene, one or two short lines each. In Expressive voices keep pauses small (pause_after 0, [pause] markers only where a beat really helps) and speed around 1.1; no long silence at the end. After making the voices, check the total length and cut words if it runs long.",
+        "group": "Reels/shorts"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-55ecb5",
+      "title": "Hook in the first two seconds",
+      "group": "Reels/shorts",
+      "data": {
+        "title": "Hook in the first two seconds",
+        "text": "The first scene's key word or claim must be heard within about 1.5–2 seconds: start with it (\"Banana radioactive होता है?\"), not with a lead-in like \"क्या आप जानते हो…\". No pauses in the hook, a quick lively speed (about 1.1), and the on-screen text saying the same thing at once.",
+        "group": "Reels/shorts"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-57d8ea",
+      "title": "Something moves in every scene",
+      "group": "Reels/shorts",
+      "data": {
+        "title": "Something moves in every scene",
+        "text": "No still frames: give backgrounds a slow zoom or pan (if a photo needs darkening or blur for readability, use a darkened, softened copy of it with Slow zoom in instead of the still Blurred behind), vary the presenter between scenes (talking, wave hello, walk in), and give pictures movement (moving parts or the Things block's Moves). Check that every animation stays visible for the whole scene; replace any that vanish or shrink to a dot.",
+        "group": "Reels/shorts"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-978bc1",
+      "title": "Plain, simple words",
+      "group": "Scripts & style",
+      "data": {
+        "title": "Plain, simple words",
+        "text": "Write for a general Indian audience: everyday words, short sentences, no jargon. Explain any hard word the first time it's used.",
+        "group": "Scripts & style"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-c515df",
+      "title": "Complete, site-ready scripts",
+      "group": "Scripts & style",
+      "data": {
+        "title": "Complete, site-ready scripts",
+        "text": "Every script you write must be complete and site-ready, never just notes. Its readable script (the Script tab; a video document's script field) is written in the writing desk's own syntax so it shows formatted: each scene starts with \"Scene n (Hook / its role / End · template): name\", then \"Visual: …\", \"On-screen: …\" (with the hyphen), and one \"VO: (emotion intensity) text\" line per voice line, with [pause 0.3] markers where a beat helps; a blank line between scenes, and a \"# Notes\" heading at the end with the sources and credits. Every scene also has its voice lines with emotions, intensity, speed and pauses, its Idea (what's shown), a note with the scene's job, its on-screen text, template and pictures. Before handing it over, check it with the studio's import and show me how the first scene reads.",
+        "group": "Scripts & style"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-ee4fc8",
+      "title": "End with the presenter",
+      "group": "Reels/shorts",
+      "data": {
+        "title": "End with the presenter",
+        "text": "The last scene is the follow call, said by the presenter (waving), short and energetic, with the on-screen text matching it. No long silent tail after the last word.",
+        "group": "Reels/shorts"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-f8d9c5",
+      "title": "Rate it before handing it over",
+      "group": "Reels/shorts",
+      "data": {
+        "title": "Rate it before handing it over",
+        "text": "Before telling me a video is done, check a frame from each scene and the total length, and rate it honestly (facts, hook, pace, layout, style, readability, motion, voice, music, effects, ending, overall out of 10). Fix anything you'd rate 5 or below, or tell me why you couldn't.",
+        "group": "Reels/shorts"
+      }
+    }
+  ]
+}

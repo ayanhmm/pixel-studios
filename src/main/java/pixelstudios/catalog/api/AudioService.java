@@ -13,8 +13,8 @@ public interface AudioService {
     /** Rename, kind, a note (for example its licence), details, trigger words (a sound effect's). */
     Response edit(String id, Map<String, Object> body) throws IOException;
 
-    /** Into Recently deleted, unless something uses it. */
-    Response delete(String id) throws IOException;
+    /** Into Recently deleted, refused while something uses it, unless forced (then it is taken off them). */
+    Response delete(String id, boolean force) throws IOException;
 
     /** (2026-12-11) The sound effects a scene's spoken words suggest, at the words: {words: [word or {word, start?}],
      *  sfx?: the scene's sounds now} → {suggestions: [{n, word, at?, audio, name, volume, when, trigger}]}. Changes nothing. */

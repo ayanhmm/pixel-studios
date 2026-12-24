@@ -1,16 +1,18 @@
 {
-  "name": "Captions and hashtags",
-  "description": "Ready-to-edit captions and hashtag sets for Instagram posts: calls to action, a question for comments, an AI note, and hashtags for nature, funny animals and AI video.",
+  "name": "Posting: captions and hashtags",
+  "theme": "Posting › Captions and hashtags",
+  "description": "Ready-to-edit captions and hashtag sets for Instagram posts: calls to action, a question for comments, an AI note, and hashtags for nature, fun and learning.",
   "version": 1,
   "licence": "Made by the studio's authors; free to use in your own videos",
   "by": "Pixel Studios authors",
   "credits": "",
   "tags": [
+    "posting",
     "captions",
     "hashtags",
     "starter"
   ],
-  "made": "2026-12-24T12:59:00+05:30",
+  "made": "2026-12-24T15:48:12+05:30",
   "items": [
     {
       "kind": "captions",

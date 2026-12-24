@@ -1,0 +1,1874 @@
+{
+  "name": "Making videos: characters, rigs and movement",
+  "theme": "Making videos › Characters and movement",
+  "description": "Building characters that talk and move: jointed rigs, 3D additions, smooth timing, saving and reusing parts, and the drawing desk's faces, hair, bodies and things; basic movements (walk, sway, talk, laugh).",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "how-to",
+    "characters",
+    "rigs",
+    "starter"
+  ],
+  "made": "2026-12-24T15:48:12+05:30",
+  "items": [
+    {
+      "kind": "guides",
+      "ref": "gd-02071d",
+      "title": "3D characters: adding new things the builder doesn't have",
+      "group": "Characters & rigs",
+      "data": {
+        "title": "3D characters: adding new things the builder doesn't have",
+        "text": "3D characters: adding new things the builder doesn't have\n\nThe 3D builder (Catalog → Images → Build a 3D character) offers bodies, a few clothes and hairstyles, and three pieces (crown, armbands, belt). Anything else (sunglasses, moustache, cigarette, cap, headband, uniform details, a leather jacket, long hair, a scarf) is made by a script that dresses the body itself and writes a normal .glb. First done 2026-12-04 for the five \"Hero - …\" models.\n\n════════ 1. WHERE THE SCRIPT IS\nPixel Studios/user-additional-features/3d characters/user-data/custom-pieces/\n- dress.py: the tools and five finished outfits (cop, radhe, agent, wrestler, wanted). Copy the nearest one to start.\n- view.html (models side by side), multi.html (one head from several angles).\nIt uses the add-on's tools/make-body.py without changing it (it replaces make-body's pieces step and wraps its material reader). It needs the 3D characters add-on, its makehuman-source data, and Python 3 with numpy and Pillow. Always run with -B (no __pycache__ in the app):\n  python3 -B dress.py <a temporary output folder> [name …]\nBuild into a temporary folder, never into the studio's data. Copy dress.py (e.g. dress.before-X.py) before a big change, and keep the old .glb under another name: the owner often wants to go back to an earlier look.\n\n════════ 2. ADDING A CHARACTER\n- SPECS (bottom of dress.py): hero(name, sliders, hair, clothes). Sliders are the builder's (gender, age, muscle, weight, detail sliders); hair \"none\" when the script builds the hair. Give an adult an adult age (25 or more).\n- OUTFITS: SPECS key → a function(k) that dresses that body.\n- PLAIN: names of builder clothes whose texture is dropped so a tint gives a flat colour (a tint on a textured cloth stays dark).\n\n════════ 3. THE TOOLS (k = the body being dressed; metres, y up, facing +z, +x = the viewer's right)\nLandmarks: k.head[\"<bone>\"] (neck01, spine01, spine05, upperarm01.L, lowerarm01.L, wrist.L, upperleg01.L, lowerleg01.L, foot.L, oris05 = upper lip), k.ey (eye height), k.ex (half the eye spacing), k.neck, k.waist, k.sx (shoulder half width).\n- k.wear(conditions, colour, inflate, smooth): a garment = the body where every condition array is > 0, edges cut cleanly. Returns its surface.\n- torso(k, lo, sleeve=…, vneck=…): conditions for shirts and jackets (sleeve: 0.6 = short, 1.2 = below the elbow, 1.93 = wrist).\n- trousers(k, top, colour, widths=[ankle … hip], hem=…): straight or flared legs. Without widths-shaping a cut looks like leggings.\n- tailor(k, P, T, J): turns a tight cut into a loose jacket (falls straight over the muscles, roomy sleeves, creases). Use it for every jacket or coat: a plain cut looks like spandex. Leather: dark, rough about 0.6, metal 0.\n- woven(k, P, T, J, W, classify, colours): checks, faded denim, printed cloth.\n- On a surface: k.patch (pockets, lapels, collars), k.rect, k.disc (buttons, badges), k.line (seams, stitching, chains, zips), k.around (belts, cuffs, bracelets).\n- k.add(points, triangles, colour, bone=\"head\", metal=…, rough=…, alpha=…): any shape of your own, fixed to one bone.\n- tube(path, radii, sides): hair strands, frames, cords, cigarette.\n- Ready pieces: aviators(k), shades_on(k) (narrow gold frame), back_glasses(k, jacket) (hung behind the collar), moustache(k, thickness), cigarette(k), curtains(k, colour) (long parted hair). Cap, headband, scarf and wrestling trunks are inside the cop, wanted, agent and wrestler functions.\n\n════════ 4. A NEW PIECE, STEP BY STEP (the cigarette)\n1. Find the spot from landmarks and the surface: height = k.head[\"oris05\"] minus about 1 cm, x = 0.014 (corner of the mouth), z = k.front((k.pos, k.tris), x, y) just inside the skin.\n2. Choose a direction (out, a little down, to the side) and normalise it.\n3. Make short tubes along it: filter (tan, 0–2.2 cm), paper (white, to 7.4 cm), ash (grey), ember (orange).\n4. k.add each with bone \"head\" (the default) so it moves with the head. Things on the chest use \"spine01\", at the waist \"spine05\"; cloth takes the body's own weights (k.near).\n5. Call the function inside the outfit, build, look, adjust.\n\n════════ 5. HAIR (the longest part)\n- Locks follow guide curves from the parting (front to back); each lock gathers to its own point, lengths uneven.\n- A dark short layer underneath hides the scalp. Roots start at different spots along the parting, or a tuft appears.\n- Volume: lift each lock off the head by a different amount and leave gaps (\"aerial\"). All the same lift, or too many strands, looks like a helmet; pressed close looks painted on.\n- Front hair comes forward past the brow; sides sweep back so the profile shows.\n- Judge it from the front, 40–45°, 90° and 180°. What looks right in front is often a thick block from the side.\n\n════════ 6. LOOK, THEN IMPORT\n1. Copy view.html, multi.html and \"3d player/page/vendor\" next to an out/ folder holding the .glb files; serve that folder (python3 -I -m http.server <port> --bind 127.0.0.1 --directory <folder>). view.html?n=a,b&gap=.7&h=1.9&turn=40 (h = metres shown; head=1 for heads). Stop your server afterwards.\n2. Look at every model, full body and head, before showing the owner. Fix floating parts, gaps and clipping first. Say honestly what still differs from the reference.\n3. Add to the catalog only when the owner says so: Catalog → Images → add the .glb (the 3D player), or its add-on page. The poster, skeleton and face shapes are read then.\n4. Check the added model's face shapes are listed (blink, mouth, smile, angry, surprised, worried). None means it won't talk or blink.\n\n════════ 7. LIMITS AND CARE\n- Re-saving such a model in the builder drops every custom thing. Say so.\n- Added pieces are rigid on their bone: a cigarette doesn't follow the lips, hair doesn't swing.\n- Copy clothes, body shape and hair from references if asked, but keep a generic face: don't make a real person's likeness, don't name the model after them, and warn that posting a recognisable film look can draw a complaint; smoking may need a health warning.\n- Reference pictures: view them only; never download film stills into the studio. Never solve a CAPTCHA; use another search page.\n- Proper builder options (kept on re-save) would be a change to the add-on itself: only when the owner asks.\n\n════════ 8. SEVERAL LOOKS OF ONE CHARACTER = ONE PICTURE WITH VARIANTS\nWhen the owner asks for variants of a character, they mean the same person:\n- Build every look from exactly the same sliders, skin, eyes and eyebrows (one BASE in dress.py). Change only hair, clothes and added pieces. Check the heads side by side (view.html?head=1&gap=.34) before showing.\n- In the catalog: one picture, not several. Import the first look as the picture, then each other look on the 3D player as a variant of it (POST /api/3d-player/models with id and variant \"new\", the name as the variant's name), and name the default: POST /api/images/<id>/variants/default {name}.\n- Check every variant lists its face shapes.\n- The five looks of \"Hero\" (2026-12-04): Swagger cop (default), College romantic, Secret agent, Wrestler, Street brawler. dress.before-one-character.py is the script from when each had its own body.",
+        "group": "Characters & rigs",
+        "when": "a 3D character needs something the builder doesn't offer: glasses, moustache, cigarette, cap, headband, uniform details, a jacket, special hair or a film costume"
+      }
+    },
+    {
+      "kind": "guides",
+      "ref": "gd-02dc6a",
+      "title": "Jointed characters: elbows and knees",
+      "group": "Characters & rigs",
+      "data": {
+        "title": "Jointed characters: elbows and knees",
+        "text": "Jointed characters: elbows and knees\n\nEverything needed to draw, move and check a character whose arms bend at the elbow and legs at the knee, on the studio's normal rig. Follow every step in order; nothing outside this card is needed.\n\n══════════════════════════════════════\n1. WHAT A JOINTED CHARACTER IS\n══════════════════════════════════════\n- The normal rigged character: one SVG, viewBox \"0 0 200 400\", standing, facing the viewer, feet at the bottom, with the parts ps-head, ps-eyes (or ps-eye-l / ps-eye-r), ps-mouth-closed, ps-mouth-open, ps-arm-l, ps-arm-r, ps-leg-l, ps-leg-r (\"-l\" = the left of the picture).\n- Plus four nested parts, each inside its parent:\n  • ps-forearm-l inside ps-arm-l, ps-forearm-r inside ps-arm-r: the lower arm with the hand; it bends at the elbow.\n  • ps-shin-l inside ps-leg-l, ps-shin-r inside ps-leg-r: the lower leg with the foot; it bends at the knee.\n  These four are Movable aspects in the Catalog (forearm-l, forearm-r, shin-l, shin-r).\n- Why it works: the page finds every element whose id starts with \"ps-\", at any depth, and turns it around its own data-pivot, given in the drawing's own viewBox units. A nested part's pivot is written in the same units as everything else (where the joint is in the standing drawing), never in its parent's turned units. When the shoulder turns, the whole arm group turns, the elbow pivot travels with it, and the forearm's own bend is added on top. This is forward kinematics: the hand follows the forearm, the forearm follows the upper arm, the upper arm follows the shoulder.\n- Everything else still works as on any rigged character: talk (mouths), blink (eyes), nod (head), wave (turns the whole arm about 150 degrees; the forearm rides along), walk-in and the cast's slides, the template's breathe, picture Movements, movement sounds.\n\n══════════════════════════════════════\n2. WHERE THE JOINTS ARE (the house rig; keep these numbers so every character matches)\n══════════════════════════════════════\n- Neck (ps-head pivot): 100 146.\n- Shoulders (ps-arm-l / ps-arm-r pivots): 54.5 162 and 145.5 162.\n- Elbows (ps-forearm-l / ps-forearm-r pivots): 54.5 210 and 145.5 210.\n- Hands: centre 54.5 255 and 145.5 255, radius about 10.5.\n- Hips (ps-leg-l / ps-leg-r pivots): 89 252 and 111 252.\n- Knees (ps-shin-l / ps-shin-r pivots): 89 316 and 111 316.\n- Feet: soles at y 380, feet about 30 wide, centred under the knee.\n- Lengths: upper arm 48, forearm to the hand's centre 45; thigh 64, shin with foot 64. Head: a circle or ellipse about 45 x 47 centred near 100 92. Body: from y 146 to about 266, about 76 wide.\n- Children, very old or very large characters may change sizes, but keep the joints in proportion and always put each pivot exactly on its joint.\n\n══════════════════════════════════════\n3. THE STRUCTURE OF ONE LIMB (copy this nesting exactly; the ids are what the studio reads)\n══════════════════════════════════════\nArm (right of the picture; the left one is the same with -l, x 54.5 and the rest bend -10):\n\n<g id=\"ps-arm-r\" data-pivot=\"145.5 162\">\n  <g>                                         ← plain inner group, no id (room for a fixed turn if ever needed)\n    UPPER ARM: capsule from the shoulder to the elbow\n    ELBOW CAP: circle centred on 145.5 210, radius = half the limb's width\n    <g id=\"ps-forearm-r\" data-pivot=\"145.5 210\">\n      <g transform=\"rotate(10 145.5 210)\">    ← the rest bend (section 5), on a group WITHOUT an id\n        HELD PROP (if any), drawn first so the hand is on top of its grip\n        FOREARM: capsule from the elbow down to the wrist\n        HAND: circle at 145.5 255\n        CUFF: half circle under the elbow, in the sleeve's colour (section 4), only when a sleeve covers the elbow\n      </g>\n    </g>\n  </g>\n</g>\n\nLeg (left of the picture; the right one is the same with -r and x 111):\n\n<g id=\"ps-leg-l\" data-pivot=\"89 252\">\n  <g>\n    THIGH: capsule from the hip to the knee (under shorts, a dhoti or trousers as the costume needs)\n    KNEE CAP: circle centred on 89 316, radius = half the leg's width\n    <g id=\"ps-shin-l\" data-pivot=\"89 316\">\n      <g transform=\"rotate(9 89 316)\">        ← the rest bend (section 5)\n        SHIN: capsule from the knee down to the ankle\n        KNEE COVER: circle on 89 316 in the shin's colour, no outline (hides the shin's own top outline)\n        FOOT: shoe, sandal or bare foot, sole at y 380\n      </g>\n    </g>\n  </g>\n</g>\n\nRules for the structure:\n- A ps- group NEVER has a transform attribute. The studio animates ps- groups with CSS, and a CSS transform replaces an SVG transform attribute, so the drawing would jump. Any fixed turn goes on an inner group with no id, as above.\n- The hand is inside the forearm group and the foot inside the shin group, so they can never come apart from their limb.\n- A held prop (sword, staff, lamp, flag, book) goes inside the forearm group, drawn BEFORE the hand so the fingers close over its grip, and placed so its grip is at the hand's centre. Then it follows every bend of the elbow and every turn of the shoulder.\n- Nothing else goes inside the limb groups (no body parts, no shadows of other parts).\n\n══════════════════════════════════════\n4. NO GAPS AT THE JOINTS (the most common fault of jointed drawings)\n══════════════════════════════════════\n- Draw both pieces of every limb as capsules: a rect with rx = half its width, or a thick line with stroke-linecap=\"round\". The upper piece's lower end and the lower piece's upper end must both be CENTRED ON THE JOINT PIVOT, so their round ends overlap at every angle.\n  For a capsule of width w ending at a joint y: the rect's top (or bottom) edge is at y - w/2 (or y + w/2). Example: an upper arm 19 wide from the shoulder to the elbow at 210 is y 152.5 to 219.5.\n- The cap: a circle centred on the pivot, radius = half the limb's width (sleeve 9.5, bare arm 8.5, leg 10), filled in the colour of whatever covers the joint. Drawn after the upper piece and before the lower group.\n- The lower piece is drawn after the cap, so its top round end lies over the joint. To hide its outline there:\n  • same material above and below (bare arm, trousers on both thigh and shin): end the lower group with a cover circle on the pivot in the lower piece's colour, no outline;\n  • a sleeve or shorts covering the joint over bare skin: end the lower group with a CUFF, a half circle under the pivot in the sleeve's colour, outlined: path \"M x-r y A r r 0 0 0 x+r y\" (x, y = the pivot, r = half the sleeve's width). Bare skin then never shows over the sleeve's end.\n- A sleeve or trouser leg ends exactly at the joint or below it on the lower piece, never just above the joint (a notch shows when the joint bends).\n- Outlines: outline each capsule on its own (house outline #3a2530, about 2.4 wide). The cap and covers hide the lines where pieces cross.\n- Bracelets, cuffs and patterns on the forearm go inside the forearm group so they bend with it.\n\n══════════════════════════════════════\n5. REST BEND, DIRECTION AND HOW FAR EACH JOINT GOES\n══════════════════════════════════════\n- The studio's \"swing\" turns a part equally both ways around where it is drawn. So the drawing carries a small rest bend and the swing moves around it: the joint never bends backwards.\n- Angles: positive = clockwise in SVG; a part hanging down then moves to the LEFT of the picture. For a left-of-picture limb \"inwards\" (towards the body) is minus; for a right-of-picture limb it is plus.\n- Elbows: rest bend 10 degrees inwards: ps-forearm-l's inner group rotate(-10 54.5 210), ps-forearm-r's rotate(10 145.5 210). Movements may bend them 0 to about 40 degrees further inwards; never outwards past straight.\n- Knees: rest bend 9 degrees, BOTH shins the same way: rotate(9 89 316) and rotate(9 111 316) (the feet sit a little to the picture's left). The knees therefore bend for walking to the RIGHT:\n  • flip: false for entrances from the left (from-left), exits to the right (to-right) and paths going right;\n  • flip: true for entrances from the right (from-right), exits to the left (to-left) and paths going left.\n  With fixed kinds keep knees within 0 to about 20 degrees; with keys see below.\n- Fixed kinds (swing, nod, bob, pulse, shake…) keep amount at most 3 (swing 1 = plus/minus 12 degrees; nod 1 = out 8, back 3). Fine for small idle life, but every part moves at once and evenly, so a walk or a strike made of them looks mechanical. For joints use keys (section 8).\n- Keys steps take degrees directly (-360 to 360; keep amount 1). Ranges including the rest bend: elbows 0 to about 140 inwards (the hand may reach the chest, or behind the head in a wind-up), never outwards past straight; knees 0 to about 45 (more reads as a kick).\n- Directions for a character walking RIGHT (unflipped): thigh forward = MINUS, back = plus; knee bends = PLUS on the shin; upper arm forward = minus, back = plus; elbow bends forward = MINUS on both forearms. Flip true mirrors all of it for walking left. A raised right arm is minus (-90 out to the side, -150 up beside the head); a raised left arm is plus.\n- Keys steps in one movement share a duration and use phase to stay in time (a knee a quarter to a third behind its thigh).\n\n══════════════════════════════════════\n6. DRAWING ORDER (back to front, top to bottom of the file)\n══════════════════════════════════════\n1) anything behind everything (hair or a cloak behind the head, a quiver on the back)\n2) ps-leg-l, then ps-leg-r (each with its shin inside)\n3) the body (clothes, belt or sash, buttons, a shawl)\n4) ps-arm-l, then ps-arm-r (each with its forearm inside, a held prop inside the forearm)\n5) ps-head: neck, ears, face shape, hair, headwear, brows, ps-eyes, nose, moustache or beard, ps-mouth-closed, ps-mouth-open (style=\"opacity:0\")\nAn arm in front of the body is then drawn over it, and the head over everything.\n\n══════════════════════════════════════\n7. THE LOOK (house style, so jointed characters sit with the others)\n══════════════════════════════════════\n- Chibi proportions: the head about a third of the height; flat fills, at most one shade tone per colour; soft plum outline #3a2530; no gradients except on metal props; no photos, emojis or another art style.\n- Skin: pick a natural Indian skin tone and a slightly darker shade for the neck and ears; no exaggerated skin tones.\n- Grown men must read grown: a moustache or beard, a firmer brow, a stronger jaw or sideburns. Children: rounder face, no facial hair.\n- Recognisable people must look like themselves (their known dress, beard, headwear); reuse their character from the Catalog if it exists.\n- Clothes in period: draw sleeves and trouser legs on the right pieces (section 4). Reuse saved components (hats, clothes, beards, props) from the Catalog before drawing new ones, and save each new hat, clothes, beard and hand-held item as its own component image.\n\n══════════════════════════════════════\n8. MOVEMENTS THAT GO WITH IT (Catalog → Templates → Movements)\n══════════════════════════════════════\nThe studio's movement steps (agents/templates.md 4e) that make joints look alive:\n- kind \"keys\": keys [{at 0–1, deg, x, y (x/y = % of the part's own box), ease}], 2–16 keys with rising at, over duration seconds (0.1–20, default 1.2), then speed. ease is how it goes ON to the next key: in-out (default), linear, in (speeds up), out (slows down: a settle), snap (a fast hit), back (overshoot), ease. A first key after 0 starts from rest; a last key before 1 returns to the first.\n- phase 0–0.95 (any step): how far behind in its cycle. delay 0–30 s: starts later.\n- part \"whole\": the whole picture (y = dip, x = lean or step).\n- actions on a cast member: [{move, when, offset}] (at most 6) play a movement ONCE at a moment (when = start, end, text, word:<n>, enter:/in:/exit:/path:/pathend:characters.<n>, or action:characters.<n>.<k> to follow another action, e.g. a recoil 0.25 s after a strike; since 2026-12-08 also actionend:characters.<n>.<k> when that action has played once, and, for an action only, prev:end / prev:start = its own previous action's end or start, so a chain is [{move: A, when: word:2}, {move: B, when: prev:end}]). SFX can use action:… and actionend:… too (a clang about 0.6 s into the chop). Editor: the template's 🎭 Staging → ◎ Element-wise → ↻ Moves → ⚡ Actions (a scene's: its ✎ template pop-up, same place). A movement with once: true (Plays: Once) plays each step one cycle from when it starts, then rests; a picture's own move may override it (moves.custom[n].once). Without it, steps loop in moves or on a picture.\n\nHow to build a good one (the beats from the sources):\n- Hold → anticipation (a slow wind-up the other way, ease out) → action (a snap, about a tenth of the move) → follow-through past the target → settle (ease out) → back to rest.\n- Joints overlap: the elbow leads or trails the shoulder (phase or later keys), never moves in exact step with it.\n- The body takes part: a whole-picture x/y step leans back on the wind-up and steps into the hit; a walk dips at each footfall.\n- Keep loops whole: every step of a walk has the same duration; phases give the offsets.\n\nThe four movements (all kind keys; degrees as section 5):\n- Walk with knees (mv-7cf9c8), stride 0.8 s, unflipped walks right:\n  leg-l [0: -22, 0.5: 22, 1: -22]; leg-r the same, phase 0.5.\n  shin-l [0: 0, 0.3: 32 ease out, 0.55: 0, 1: 0], phase 0.35; shin-r the same, phase 0.85. The knee bends as the leg swings through (about 0.65 of the cycle) and is straight before the heel lands.\n  arm-l [0: 14, 0.5: -14, 1: 14]; arm-r the same, phase 0.5. forearm-l [0: 0, 0.5: -18, 1: 0]; forearm-r the same, phase 0.5 (the elbow bends as the arm swings forward).\n  whole y [0: 1.5, 0.25: 0, 0.5: 1.5, 0.75: 0, 1: 1.5] (dips with both feet down).\n  Put it in the cast's enter/exit/path moves for every sideways walk, instead of March step. Make the walk last a whole number of strides (0.8, 1.6, 2.4, 3.2 s…); the trailing legs finish up to 0.7 s after the slide stops. Keep paths short: the body glides at a steady speed, so a long path still shows the feet sliding a little.\n- Elbow sway (mv-62edb4), always: forearm-l [0: 0, 0.5: -5, 1: 0] 3.2 s; forearm-r [0: 0, 0.5: 5, 1: 0] 3.6 s, phase 0.3; arm-l [0, 0.5: -1.5] 3.2 s; arm-r [0, 0.5: 1.5] 3.6 s, phase 0.3. Slow, out of step, so the arms never look stiff. On the picture's own Movements.\n- Talking hands (mv-9e2c75), when talking: forearm-r [0: 0, 0.25: 55 out, 0.45: 45, 0.6: 60 out, 0.85: 20, 1: 0] 2.4 s with arm-r [0, 0.25: -10, 0.6: -12, 1: 0] 2.4 s (the hand lifts to the chest in two beats while the shoulder opens); forearm-l [0, 0.3: -45 out, 0.6: -35, 1: 0] 3 s phase 0.5 with arm-l [0, 0.3: 8, 0.6: 10, 1: 0] 3 s phase 0.5. ONLY on a narrator's picture (a talking move plays whenever the scene's words are spoken).\n- Sword chop (jointed) (mv-1f3428), 1.4 s, plays once, for a sword in the right forearm (remade 2026-12-01): arm-r [0: 0, 0.15: 90 out, 0.32: 170, 0.42: 175 snap, 0.52: 40 out, 0.62: 32, 0.85: 25, 1: 0]; forearm-r [0: 0, 0.15: 25 out, 0.32: 55, 0.42: 60 snap, 0.52: 24 out, 0.85: 15, 1: 0]; arm-l [0, 0.42: -8, 0.52: 15 out, 0.85: 8, 1: 0]; whole [0, 0.42: x -1.5, 0.52: x 2.5 y 1 out, 0.85: x 2, 1: 0]. The sword goes UP ACROSS HIS OWN CHEST to behind the head (+ angles), then cuts down to a level blade at belly height; the hit lands at 0.73 s. Cast action at a word.\n- Sword cut high (jointed) (mv-9f5cc1), 1.4 s, plays once: arm-r [0, 0.15: 90 out, 0.3: 175, 0.85: 175, 1: 0]; forearm-r [0, 0.15: 25 out, 0.3: 60, 0.42: 180 snap, 0.52: 222 out, 0.62: 228, 0.75: 222, 0.85: 100, 1: 0]. Sword up behind the head, straight up, then whipped OVER THE TOP to a rising blade at head height (0.73 s), and back over the top. It passes over a ducking opponent and would hit a standing one: pair it with Duck.\n- Recoil (jointed) (mv-57ef20), 1 s, plays once: guard (forearm-l -100, forearm-r 100, arm-l 22, arm-r -22) and whole x +22 (jumps to the RIGHT as seen, about 8% of a vertical frame at size 42), holds at +20, steps back. Cast action when action:characters.<n>.<k>, offset 0.6 (it jumps as the blade arrives).\n- Duck (jointed) (mv-deaf48), 1.2 s, plays once: a deep wrestler's crouch (leg-l 60, leg-r -60, shin-l -105, shin-r 105), whole y +12 (the drop that keeps the feet on the ground for that bend: less floats, more sinks), same guard; low from 0.24 to 0.78 s, then stands. Cast action 0.35 s after Sword cut high starts.\n- Dodge under (jointed) (mv-3f3354), 1 s, plays once: a quick boxer's dodge for a character whose attacker is on its LEFT as seen: in 0.12 s the knees bend (thighs 32, shins 55), fists come up by the head (arms 25, forearms 115) and the whole body drops y 7, shifts x 9 and leans deg 26 away (whole deg is not mirrored by flip either: + leans right as seen); holds to 0.55 s, springs back. Use it instead of Duck under Sword cut high, 0.39 s after the cut starts (the blade passes over the leaning face).\n- Fight stance (jointed) (mv-62bc9e, 1.6 s loop) and Fight stance quick (jointed) (mv-5cfdcd, 1.2 s loop): a ready bounce in the cast's moves for fighters who aren't striking. Knees bend just as far as the body dips (thigh th, shin -2×th; dip = 64(1-cos th)+64(1-cos th) units of the 400-tall box), so the feet stay down: th 12 with dip 0.7%, th 20 with dip 1.8%. Different tempos on the two fighters so they never bob together. Legs and whole only, so arm moves still play; walks and actions take over while they run.\n- Laugh (jointed) (mv-8089d7), 1.4 s, plays once: the head tips back and shakes three times and the shoulders bounce (whole y). Until faces change, this is how a laugh shows. Cast action at the word.\n- Catch breath (jointed) (mv-fa8704), 2.4 s loop: after a fight, the chest rises and falls (whole y 1), head and knees soften.\n- Idle moves start about 1.1 to 1.4 s into a scene (after the cast is in), not at 0.\n- FACES THAT CHANGE (2026-12-01): inside ps-head draw ps-brows-rest/raised/angry/worried, ps-eyes (rest) plus ps-eyes-wide/narrow/happy/closed/left/right, and ps-mouth-closed/open plus ps-mouth-smile/grin/laugh/angry/shout/surprised/frown; every position but the rest hidden (style=\"opacity:0\"). Ranveer and Bhola have them all (raised brows kept low under a turban; the laugh mouth opens down to the chin with teeth and tongue so it reads at video size). Use the built-in m-face-* actions (laugh, smile, angry, shout, surprised, worried, wince) on words or on the other fighter's action (shout on a strike at action +0.45, surprised on the recoil, wince in the dodge); Laugh (jointed) mv-8089d7 now shows the laugh mouth and happy eyes with a bigger head tip.\n- Jab (jointed) (mv-496b3e), 3.4 s, plays once: a straight punch to the LEFT as seen with the arm on the left of the picture (arm-l cocks -20, snaps to 95 at 0.35 s, forearm-l 95 then -5; arm-r and forearm-r at guard; whole leans -6 deg) and HOLDS the fist out to 2.72 s, a frozen stop-short. Put it on the word the fist lands on: when word:n, offset -0.35. For Bhola at x 61 against Ranveer at 30 (size 42) the fist stops under the chin with a little air when Ranveer uses Flinch back.\n- Flinch back (jointed) (mv-6f4e40), 3 s, plays once: attacker on the RIGHT as seen: snaps back in 0.13 s, whole deg -12, x -9 (leans and shifts left), free hand up; holds to 2.7 s. Start it 0.2 s after the jab (action:characters.<n>.<k>, offset 0.2).\n- FLIP DOES NOT MIRROR PARTS (learned 2026-12-01): a flipped character's ps-arm-r is still on the RIGHT as seen, and + still swings a hanging arm to the LEFT as seen. Pick the arm by where it is on screen, not by its name, and test it (the first jab went away from the opponent).\n- UNITS (learned 2026-12-01, when a recoil of 12 was invisible): a whole-picture x or y is a PERCENT OF THE PICTURE'S OWN BOX (x of its width, y of its height), not of the frame. The box is half as wide as it is tall, so at size s in a vertical (9:16) video, x 1 = s × 0.0089 % of the frame's width (0.37% at size 42: x 22 moved Bhola 8%, measured) and y 1 = s/100 % of the frame's height (0.42% at size 42). In a landscape (16:9) video x 1 = s × 0.0028 %. Sizes that read: a jump back x 20–25, a lean 2–3, a walk dip y 1.5, a deep crouch y 10–12.\n- WHICH WAY A SWING GOES (learned 2026-12-01): these are flat front-facing puppets, so FORWARD (minus on an unflipped arm) is TOWARD THE OTHER FIGHTER. An arm raised forward sweeps through whoever stands in front (the first chop went through Bhola's face on its wind-up). Wind up with + angles (up across the own chest, behind the head), come over the top, and let only the strike reach forward.\n- TEST A SWING AGAINST THE OTHER FIGHTER: draw it at the real spacing (both pictures, their x and size) at 6–8 moments, wind-up included, before using it; and check the strike lands where the words say (a \"miss over the head\" must pass above the crouched head, not into the chest).\n- A CHARACTER ON A PATH STANDS AT ITS OWN x UNTIL THE PATH STARTS: set x to the path's first point, or it shows there and then jumps (Ranveer appeared at 30 for 0.1 s, then jumped off screen to walk in). Across scenes with the same place, each character starts where it ended in the scene before.\n- A whole-picture x step is NOT mirrored by flip: +x always moves right as seen. Make a reaction for the side its attacker is on (Recoil is for an attacker on the left).\n- Spacing two characters: a character's picture is as wide as half its height, but the drawing inside differs; measure each one's drawn extent in its 200-wide box (render it, take the bounding box, also at the widest pose of its movements) and convert: at size s, one box unit = s × 0.0044 % of the frame width (s 42: 0.19 %). Ranveer: -57 to +99 from his centre at rest (+112 at the chop's hit); Bhola: ±59. At 42 % tall they stand at x 30 and 70; Bhola comes to 64 for a strike and 61 to duck one. Then draw the scene and look before handing it over.\n- Making new ones: start from the editor's ready keys (Strike, Overhead swing, Anticipate, Knee bend, Thigh swing, Step dip, Recoil), then set degrees by section 5. Work out the pose at each key with the still poses in section 9f before saving.\n- Which way: the picture's own Movements (POST /api/images/<id> {moves: {custom: [{movement, when}]}}) for what the character always does (set only when the owner asks); the cast's moves or enter/exit/path moves for one kind of scene; the cast's actions for something done once.\n- Sounds: moves.custom[n].sfx or a template's sfx with when action:…, only when the owner asks.\n\n══════════════════════════════════════\n9. MAKING ONE, STEP BY STEP\n══════════════════════════════════════\na. Reuse first: search the Catalog (image-index.json: names, aliases, tags \"jointed\", \"character\") for a jointed character that fits, and for components (hats, clothes, beards, props). Recognisable people must look like themselves.\nb. Plan the costume against the joints: what covers each elbow and knee (sleeve, bare, trousers, dhoti, shorts), so you know which cap, cover or cuff each joint needs.\nc. Write the SVG with a small script (Python is fine) that draws each capsule from the joint numbers in section 2, so pivots and capsule ends can't drift apart. Build each limb with exactly the nesting in section 3, in the order of section 6.\nd. Add the rest bends (section 5), caps, covers and cuffs (section 4), and any held prop inside its forearm (grip at the hand's centre, drawn before the hand).\ne. Check the code: every ps- id once; each data-pivot exactly on its joint; no transform attribute on any ps- element; the mouth-open group has style=\"opacity:0\"; no scripts, no outside links, no foreignObject.\nf. Still poses (render with rsvg-convert, on a plain background, at 2x): rest; forearms bent -30 and +45 (and 0); shins at 0 and +20; the right arm at -150 (as Wave turns it); a stride at 0.5, 0.65 and 0.8 of its cycle and every key pose of any action (work out each part's angle from the keys and phases), drawn with the same generator using extra angles on the inner groups. Look for: gaps or notches at joints, skin showing over a sleeve end, a hand or prop coming off its forearm, knees or elbows bending backwards, a prop crossing the face. Fix and repeat until all are clean.\ng. Add it: POST /api/images/code {name: \"<Name> (<role>, elbows and knees)\", svg, tags: [\"character\", \"person\", \"rigged\", \"jointed\", + man / woman / kid / elder / warrior …]}. Then POST /api/images/<id> {description: what it shows, that it has elbows and knees and which card drew it; source: \"claude generated\"}. Its rig list must show forearm-l, forearm-r, shin-l, shin-r.\nh. Movements: only those the owner asked for (Elbow sway is the usual one on the picture itself).\ni. Check it moving in the studio's own scene code: on any studio page, render a scene with sceneDoc(slots, settings with a cast that walks it in along a short path with Walk with knees and has an action, content {place, chars: await svgChars([\"/user-data/…svg\"]) (a leading slash), things: [], text: \"\", narration: \"\"}, {duration, preview: true}) into a fixed box. Take the box's animations ONCE right after inserting it (getAnimations({subtree: true}); finished ones vanish from later calls), pause them, set currentTime every 0.1–0.2 s and read each part's computed rotate (parts are found by [id$=\"-ps-<part>\"]). Screenshots of a paused scene can lag; trust the numbers and the stills. Or a throwaway video \"TEST … (delete me)\": build it, look at frames every 0.1–0.2 s, then delete the test video and its voice and say so.\nj. Tell the owner its name, what it can do, and anything that still looks off.\n\n══════════════════════════════════════\n10. NEVER\n══════════════════════════════════════\n- A transform attribute on a ps- element.\n- A pivot that isn't exactly on its joint.\n- A hand, foot or held prop outside its forearm or shin group.\n- A joint that bends backwards (check the rest bend against every movement's range).\n- A sleeve ending just above a joint, or bare skin drawn over a sleeve's end.\n- Joints that move in exact step with their parent (use phase or later keys); a fight move on the picture's own Movements (use a cast action at the moment, and once: true).\n- Talking hands on anyone but the narrator; a fighting move on a picture's own Movements (it would fight in every scene).\n- Copying another skill's or site's text into a card or a drawing: rewrite in your own words and name the source.\n\n══════════════════════════════════════\n11. A COMPLETE SKELETON (fill in the costume; numbers are the house rig)\n══════════════════════════════════════\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\" width=\"200\" height=\"400\"><title>NAME (role, elbows and knees)</title>\n <g id=\"ps-leg-l\" data-pivot=\"89 252\"><g>\n  <rect x=\"79\" y=\"242\" width=\"20\" height=\"84\" rx=\"10\" fill=\"SKIN_OR_CLOTH\" stroke=\"#3a2530\" stroke-width=\"2.4\"/>\n  <circle cx=\"89\" cy=\"316\" r=\"10\" fill=\"SKIN_OR_CLOTH\"/>\n  <g id=\"ps-shin-l\" data-pivot=\"89 316\"><g transform=\"rotate(9 89 316)\">\n   <rect x=\"80\" y=\"307\" width=\"18\" height=\"65\" rx=\"9\" fill=\"SKIN_OR_CLOTH\" stroke=\"#3a2530\" stroke-width=\"2.4\"/>\n   <circle cx=\"89\" cy=\"316\" r=\"9\" fill=\"SKIN_OR_CLOTH\"/>\n   FOOT (sole at 380)\n  </g></g>\n </g></g>\n (ps-leg-r: the same with x 111)\n BODY\n <g id=\"ps-arm-l\" data-pivot=\"54.5 162\"><g>\n  <rect x=\"45\" y=\"152.5\" width=\"19\" height=\"67\" rx=\"9.5\" fill=\"SLEEVE\" stroke=\"#3a2530\" stroke-width=\"2.4\"/>\n  <circle cx=\"54.5\" cy=\"210\" r=\"9.5\" fill=\"SLEEVE\"/>\n  <g id=\"ps-forearm-l\" data-pivot=\"54.5 210\"><g transform=\"rotate(-10 54.5 210)\">\n   HELD PROP (grip at 54.5 255)\n   <rect x=\"46\" y=\"201.5\" width=\"17\" height=\"50.5\" rx=\"8.5\" fill=\"SKIN\" stroke=\"#3a2530\" stroke-width=\"2.4\"/>\n   <circle cx=\"54.5\" cy=\"255\" r=\"10.5\" fill=\"SKIN\" stroke=\"#3a2530\" stroke-width=\"2.4\"/>\n   <path d=\"M45 210 A9.5 9.5 0 0 0 64 210\" fill=\"SLEEVE\" stroke=\"#3a2530\" stroke-width=\"2.4\"/>\n  </g></g>\n </g></g>\n (ps-arm-r: the same with x 145.5 and rotate(10 145.5 210))\n <g id=\"ps-head\" data-pivot=\"100 146\"> neck, ears, face, hair, headwear, brows,\n  <g id=\"ps-eyes\">…</g>, nose, moustache or beard,\n  <path id=\"ps-mouth-closed\" …/>, <g id=\"ps-mouth-open\" style=\"opacity:0\">…</g>\n </g>\n</svg>\n\n══════════════════════════════════════\n12. EXAMPLES IN THE CATALOG\n══════════════════════════════════════\n- Bhola (pehlwan, elbows and knees), img-a9d515: bare arms and legs, so every joint is skin on skin (caps and covers in skin, no cuffs); thick capsules (upper arm 23, forearm 20, thigh 24, shin 20) with caps of half their width; a black thread with a gold tabeez inside the upper arm group; red langot drawn in the body over the tops of the thighs; bare feet. No movements of its own (image only).\n- Veer (messenger, elbows and knees), img-8ea278: saffron kurta with half sleeves (cuffs at the elbows), white shorts over bare knees (knee caps in skin), sandals. Elbow sway on its own Movements.\n- Ranveer (Rajput swordsman, elbows and knees), img-23f18c: full angarkha sleeves and churidar covering every joint (covers, no cuffs), the Talwar component (img-77c9fb) inside the right forearm at translate(145.5 255) rotate(-150) scale(1.15), drawn before the hand. Elbow sway on its own Movements. In a fight scene: cast path with moves [\"mv-7cf9c8\"], then actions [{move: \"mv-1f3428\", when: …}]. Checked in the studio scene code (2026-12-01): thighs ±22, knees 0 to 32 trailing, body dips 1.5%, then the chop winds up to -150/-60 and snaps to 36/24 in about 0.13 s.\n- Known limit: rsvg stills cut off anything past the 200 × 400 box (a raised sword, a waving hand); the studio's scenes draw it. Feet slide a little on long paths.\n\nSources (ideas only, rewritten in my own words; the owner approved them on 2026-12-01):\n- The owner's mythology-video-studio skill, \"Cutout Puppets\" style: separate upper arm, forearm, hand and legs with pivots inside the joints; a raised hand is shoulder turn plus elbow bend plus wrist follow; anticipation, action, settle; reject gaps at joints, hands detached from props, stiff arms with only forearms moving.\n- jvinhit, \"SVG from Zero to Senior, part 23: character rigging and jointed animation\" (jvinhit.github.io; no licence stated): nested joint groups, each child's angle adds to its parent's; place a joint before turning it; wave = shoulder up plus a swinging elbow; walk = legs in opposite phase, knee bending on the back swing, a small body bob.\n- OpenMontage, svg-character-animation skill (github.com/calesthio/OpenMontage; repository AGPL-3.0, the skill file says MIT): stable pivots; parts stay joined at their pivots in motion; check sampled frames show real movement.\n\nTHE SHARED MYTHOLOGY BODY AND ITS POSES (2026-12-01, learned on the Mahabharata short and Hanuman ji):\n- One jointed body carries Shri Krishna img-006592, Bhishma img-40db4f, Arjun img-23425f, Bheem img-b6cade, Hanuman ji img-937d9f and the two soldiers img-7b06f9 / img-8ef810: right hand ps-held, left hand ps-held-l, right arm drawn IN FRONT of the face. Make new figures from it by changing colours, build, face and what they hold.\n- Poses for the right arm on this body (unflipped): hand to the MOUTH (blowing a conch) = arm-r 110, forearm-r 118, held turned +50 (Blow conch mv-cab247). Hand flat on the HEART = arm-r 35, forearm-r 125 (Hand on heart mv-9e4f3b). They look alike in a thumbnail: check at full size that the hand is where the name says.\n- Riding in a chariot: put the chariot (a cast thing, z 10) IN FRONT and hide the rider's legs on the cast member (hide: [\"leg-l\",\"leg-r\"]; the shins go with them), or they read as standing behind it. A character's path y is its lift: a raised rider's path points need y = its lift, or it drops to the ground when the path runs.\n- A cast thing needs enter: {style: \"none\"} to be there from the first frame (the Things block's pop-in waits 0.9 s), and an item stands at its own x until its path starts, so start paths at 0.\n- Paths and cast x run -150 to 250 (% of the frame): a frame-wide chariot can drive in from fully off screen (Chariot drive mv-16be03 in the path's moves; riders on the same path, offset by the same amount).\n\nSIDE VIEWS AS VARIANTS (2026-12-03, learned drawing profiles of the Mythology cast, Ranveer and Bhola):\n- A side view is a VARIANT of the character's picture, named \"Side view\" (tags: side view, profile, facing right): the same skeleton and part names (a variant must have at least the default's parts), facing RIGHT; flip it for a character facing left. Add one with POST /images/<id>/variants {name, svg, description, tags}; a scene picks it with images.variants {\"characters.<n>\": {use: <variant id>}} (by name in a video document: \"variants\": {\"characters.0\": \"Side view\"}).\n- Near side is the RIGHT: ps-arm-r, ps-forearm-r, ps-leg-r, ps-shin-r, ps-held are the near ones (in front); the left ones are the far side (a little darker). Both arms pivot near x 92-106 (not 54/145), both legs near x 94-106, and the left-hand item (bow, gada, shield) is held in front of the body so it shows.\n- Swing directions in profile: FORWARD = MINUS for an arm or thigh (hand/knee goes to the right); a shin bends back with PLUS; a forearm folds forward and up with MINUS. So movements that swing in the picture's plane work unchanged (Walk with knees, Elbow sway, Fight stance, Catch breath, Laugh, the face moves). Movements written for the FRONT view with arms folding toward the body's centre (positive on arm-r) go BEHIND the body in profile: Sword chop, Sword cut high, Recoil, Duck, Dodge under, Jab, Flinch back, Blow conch, Hand on heart, Talking hands.\n- So each has a side-view twin with its own id (use these on side-view characters): Sword chop (side) mv-b85043, Sword cut high (side) mv-2a673b, Recoil (side) mv-e12585, Duck (side) mv-3cd150, Dodge under (side) mv-98682b, Jab (side) mv-478a22, Flinch back (side) mv-1bb7e7, Blow conch (side) mv-08eccb, Hand on heart (side) mv-2ff551, Talking hands (side) mv-7e11c9. Whole x/y/deg are not mirrored by flip, so the twins keep the same whole moves as the originals.\n- Reaching points with the near arm (arm-r, forearm-r), unflipped: hand to the mouth (blowing a conch) arm -82, forearm -126, conch (ps-held) -30; hand on the heart arm 14, forearm -128.\n- A held sword goes ALONG the forearm: the blade points down and a little forward at rest, up and back in a wind-up, forward in a cut (the talwar component already is drawn that way; a straight sword is rotated -18 degrees). A blade pointing up from the fist swings BEHIND the body in a cut.\n- A movement picks its steps by the picture's tags (movement ways), and a scene passes the IMAGE's tags, not the variant's, so one movement id can't choose by view yet: use the \"(side)\" ids in side-view scenes.\n- Side views exist for Shri Krishna, Arjun, Bheem, Bhishma, Hanuman ji, both soldiers, Ranveer and Bhola (generator: side.py in the drawing sessions' scratch; presets mirror the front views).\n\nPREFERENCE: the owner prefers the front looks to the side looks in scripts. Use the \"Side view\" variants only when asked (see Which view of a character: front by default, in From line to shot).",
+        "group": "Characters & rigs",
+        "when": "drawing, changing or moving a character whose arms bend at the elbow and legs at the knee (fights, strikes, walks with real steps), or building a new figure on the jointed rig"
+      }
+    },
+    {
+      "kind": "guides",
+      "ref": "gd-11a96a",
+      "title": "Movement that looks smooth: timing, overlaps and paths",
+      "group": "Characters & rigs",
+      "data": {
+        "title": "Movement that looks smooth: timing, overlaps and paths",
+        "text": "Movement that looks smooth: timing, overlaps and paths\n\nUse this before giving any character or prop movements or a path, in a script or by hand.\n\n1. WHAT THE STUDIO DOES FOR YOU (since 2026-12-11)\n- A movement eases in and out, drawn or 3D, characters and props. No need to add keys just to avoid a snap.\n- A path set to \"Over and over\" glides from its last point back to its first.\n- In a short scene, the way out waits for the way in to finish.\n\n2. ONE BIG MOVEMENT PER LIMB AT A TIME\n- Movements on the same part add up. A walk, a dance and a cigarette throw together tangle the arms and bend the legs.\n- Movements on a path, and a character's all-the-time movements, run for the whole path or scene. A gesture on the same arms lands on top of them.\n- Start a gesture after the character has come in: its offset later than the way in ends.\n\n3. PATHS\n- A walking character keeps the path's height at 0. Anything more lifts it off the ground; 0, 18, 0, 18 looks like floating unless a jump movement goes with it.\n- \"Once\" to go somewhere and stay. \"There and back\" to pace. \"Over and over\" only when going round is the point.\n\n4. CHECK BEFORE HANDING OVER\n- Look at frames: during the way in, where one movement joins another, and where the path comes round.\n- After the studio itself is updated, scenes already made still move the old way: press \"Generate on this Mac\" on them again.",
+        "group": "Characters & rigs",
+        "when": "Before giving any character or prop movements or a path."
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-234ffb",
+      "title": "Save every component on its own, and reuse it",
+      "group": "Pictures & media",
+      "data": {
+        "title": "Save every component on its own, and reuse it",
+        "text": "When you draw or generate a picture made of parts (a character, a prop, a place), also save each reusable component as its own SVG image in Catalog → Images, named and tagged clearly (e.g. \"Vasco da Gama: hat\", tags: component, hat, 1498): heads, hats, hands, clothes, weapons, animals, buildings, trees, props. Before drawing anything new, first search my images (and the drawing desk's ★ Your SVGs) for a component that fits and reuse it, changing only colours or size if needed. Draw from scratch only what doesn't exist yet. This saves tokens and keeps characters consistent across videos.",
+        "group": "Pictures & media"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-2b4616ce60f7990a",
+      "title": "Every character talks, has a full rig, and is checked before the build",
+      "group": "Pictures & media",
+      "data": {
+        "title": "Every character talks, has a full rig, and is checked before the build",
+        "text": "Lessons from two Eklavya runs: mouths never moved, one guru was a black blob, a second video was made instead of fixing the first.\n\n1. Narration is not silence. In a scene where a voice narrates, the main character on screen gets talks: true so the mouth follows the voice; the others react (moves or a pose). Body moves alone do not count as talking.\n2. A character SVG must have ps-head, ps-eyes, ps-mouth-closed, ps-mouth-open, ps-arm-l, ps-arm-r, ps-leg-l, ps-leg-r (and forearms or shins for jointed). Plain ids like head or mouth cannot talk or move. Check with read_drawing before using it in a scene.\n3. A drawing the picture check (look_at_picture) rejects is never used. After two failed attempts stop; use a simpler design or a rigged Catalog character recoloured.\n4. One video per story. Fix it with update_video; do not create a second video from the same draft. If you did, tell the owner which to delete.\n5. The last scene shows a character or a picture, never a blank card. On-screen text is in the same language and script as the narration (Devanagari with Devanagari; no English card after a Hindi story).\n6. Before telling the owner it is done, list anything the review flagged and what you did about it.",
+        "group": "Pictures & media"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-3e40a6",
+      "title": "Tag what you add",
+      "group": "Pictures & media",
+      "data": {
+        "title": "Tag what you add",
+        "text": "Tag everything you add with where it came from (wikimedia commons, openverse, the site's name) and with your name when you made it (e.g. claude generated).",
+        "group": "Pictures & media"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-558738",
+      "title": "SVG things: draw them with moving parts",
+      "group": "Pictures & media",
+      "data": {
+        "title": "SVG things: draw them with moving parts",
+        "text": "When you make an SVG for a scene's thing (an animal, object or prop), prefer drawing it with named moving parts so it comes alive in the video: groups with ids ps-tail, ps-wing-l / ps-wing-r, ps-head, ps-eyes (or ps-eye-l / ps-eye-r), ps-ear-l / ps-ear-r, ps-leg-l / ps-leg-r, ps-fin, ps-petals, ps-leaves, ps-spin, ps-glow or ps-flame, each with data-pivot=\"x y\" at its joint (see static/template-samples/thing-bird.svg). Draw it side-on, filling a square viewBox, big and detailed rather than icon-like. Also set the Things block's Moves setting (sway, float, breathe, wiggle, spin, tilt, pulse or auto) so nothing sits still. Give it the tags thing and rigged, and reuse it rather than drawing it again.",
+        "group": "Pictures & media"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-88a095",
+      "title": "A name match is not enough: check what the picture is",
+      "group": "Pictures & media",
+      "data": {
+        "title": "A name match is not enough: check what the picture is",
+        "text": "A Catalog search result is only a candidate. Before a scene uses it, check three things: (1) What is it? A character or thing must be a rigged SVG cut-out in the studio's flat style. A photo, a still, a woodblock print or any rectangular picture is only ever a darkened, softened place background, never a character. (2) Is it the right subject? A name in the title is not proof: open it with look_at_picture. If the search says none is a close match, or the best score is barely above the rest, treat it as not found. (3) Does it match the others? Every picture in a video is one style. When any of the three fails, don't use it: draw the character or place (drawing_shapes, then compose_from_shapes, reusing a body such as Arjun's for a bowman) and save it for next time. Give every scene its own place so the video isn't one background; a place is a drawn scene or a darkened photo, and a story with a river, a court and a forest needs all three.",
+        "group": "Pictures & media"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-9cd335",
+      "title": "Draw story figures once, then reuse their bodies",
+      "group": "Pictures & media",
+      "data": {
+        "title": "Draw story figures once, then reuse their bodies",
+        "text": "When a story needs a recognisable figure who isn't in the Catalog (Arjun, Bhishma, Bheem…), draw them: a figure is a one-time investment, so never turn them into props (a conch for Bhishma, a bow for Arjun) or leave them out. Save each one, and build them so they can be reused: once Arjun exists, he is also the body for any bowman; Bheem (a big man with his gada) is the body for any strong fighter. Make new characters from these by changing the clothes' colour or design, the build (thinner arms, a bigger belly), the face and what they hold, instead of drawing from nothing. Keep the parts and joints the same so every movement made for one works for all.",
+        "group": "Pictures & media"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-9dc18c",
+      "title": "Reuse images before getting new ones",
+      "group": "Pictures & media",
+      "data": {
+        "title": "Reuse images before getting new ones",
+        "text": "Check user-data/media/image-index.json first and use an image that's already here. Only search for or make a new image when there's no usable one, and then prefer a free Wikimedia Commons file or a drawn SVG over an image generator.",
+        "group": "Pictures & media"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-b27a28",
+      "title": "Talking characters",
+      "group": "Pictures & media",
+      "data": {
+        "title": "Talking characters",
+        "text": "For scenes the studio makes, always use rigged, jointed SVG characters in the studio's flat style (they talk, blink and wave). A story character is never a photo, a rectangular picture, or art that carries its own background or scenery, even if the Catalog has one with the right name. Give each scene a place picture so its background moves.",
+        "group": "Pictures & media"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-ba37df",
+      "title": "Recognisable people must look like themselves",
+      "group": "Pictures & media",
+      "data": {
+        "title": "Recognisable people must look like themselves",
+        "text": "Reuse what's in my images first, except for people the public can recognise: gods and saints, historical and national figures, leaders, scientists, sportspeople, actors, any real well-known person. Such a person must look like themselves. If the Catalog already has them as a rigged SVG cut-out in the studio's flat style (search names and aliases, e.g. 'Gandhi ji', 'Mahatma Gandhi'), reuse that. A photo, a rectangular picture, or art with its own background or scenery does not count, even when the name matches: it won't sit with the other characters, so don't use it for a character. In that case, or if the Catalog has nothing, draw a new character who clearly resembles them, with their known look (face shape, hair or baldness, glasses, beard or moustache, their usual clothes and items, e.g. Gandhi ji: bald head, round glasses, white dhoti and shawl, walking stick), drawn with respect and never as a caricature, then save it (and its parts as components) for next time. Never stand a generic person in for them, and never show only crowds around a story whose main person can't be seen: in the Salt March video Gandhi ji was left out and generic villagers walked instead, which was wrong. Generic reused people are fine only for unnamed people (crowds, villagers, students).",
+        "group": "Pictures & media"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-c252e8",
+      "title": "Props: bold drawn SVGs on photo backgrounds",
+      "group": "Pictures & media",
+      "data": {
+        "title": "Props: bold drawn SVGs on photo backgrounds",
+        "text": "The owner's preferred look: real photos as backgrounds (softened and darkened with the Readable background morph) and bold, glossy drawn SVG props with moving parts (dark outline, gradients, a soft shadow, a highlight, and ps-glow / ps-spin / ps-tail parts), like \"Magnet (moving, bold)\" and \"Atom (moving, bold)\" in the images. Real photo cut-outs and flat icon PNGs as props looked bad to the owner (2026-11-29); don't use them. A scene's props must have no background of their own: reuse the bold moving SVGs in the image index first, otherwise draw one in the same style (tag it thing, rigged, claude generated). Only the place (background) may be a full photo. Never use a JPG photo or a picture with a solid backdrop as a prop.",
+        "group": "Pictures & media"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-f524c6",
+      "title": "Free licences only",
+      "group": "Pictures & media",
+      "data": {
+        "title": "Free licences only",
+        "text": "Use CC0 and public domain first; CC BY only with the credit kept; never non-commercial (NC) or no-derivatives (ND) files, and no brand logos or trademarks.",
+        "group": "Pictures & media"
+      }
+    },
+    {
+      "kind": "movements",
+      "ref": "mv-2d5a43",
+      "title": "Window lights (on and off)",
+      "group": "lights",
+      "tags": [
+        "lights",
+        "building",
+        "night"
+      ],
+      "data": {
+        "name": "Window lights (on and off)",
+        "description": "Loop: six groups of windows (ps-win-a..f) fade off and back on, each on its own slow timing (4.5 to 9 s), so a village or city at night feels lived in. For Village houses / City buildings at night (lights).",
+        "tags": [
+          "lights",
+          "building",
+          "night"
+        ],
+        "steps": [
+          {
+            "part": "win-a",
+            "kind": "glow",
+            "amount": 2.2,
+            "duration": 5.0,
+            "phase": 0
+          },
+          {
+            "part": "win-b",
+            "kind": "glow",
+            "amount": 2.2,
+            "duration": 7.0,
+            "phase": 0.3
+          },
+          {
+            "part": "win-c",
+            "kind": "glow",
+            "amount": 2.2,
+            "duration": 6.0,
+            "phase": 0.6
+          },
+          {
+            "part": "win-d",
+            "kind": "glow",
+            "amount": 2.2,
+            "duration": 9.0,
+            "phase": 0.15
+          },
+          {
+            "part": "win-e",
+            "kind": "glow",
+            "amount": 2.2,
+            "duration": 4.5,
+            "phase": 0.8
+          },
+          {
+            "part": "win-f",
+            "kind": "glow",
+            "amount": 2.2,
+            "duration": 8.0,
+            "phase": 0.45
+          }
+        ],
+        "when": "always"
+      }
+    },
+    {
+      "kind": "movements",
+      "ref": "mv-2ff551",
+      "title": "Hand on heart (side)",
+      "group": "side view",
+      "tags": [
+        "side view",
+        "jointed"
+      ],
+      "data": {
+        "name": "Hand on heart (side)",
+        "description": "2.6 s, once, SIDE VIEW facing right: the near hand comes to rest on the chest over the heart (arm 14, forearm -128), holds with the eyes softly closed, then lowers. Counterpart of Hand on heart (jointed).",
+        "tags": [
+          "side view",
+          "jointed"
+        ],
+        "steps": [
+          {
+            "part": "arm-r",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0,
+                "deg": 0
+              },
+              {
+                "at": 0.22,
+                "deg": 14,
+                "ease": "out"
+              },
+              {
+                "at": 0.85,
+                "deg": 14
+              },
+              {
+                "at": 1,
+                "deg": 0
+              }
+            ],
+            "duration": 2.6
+          },
+          {
+            "part": "forearm-r",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0,
+                "deg": 0
+              },
+              {
+                "at": 0.22,
+                "deg": -128,
+                "ease": "out"
+              },
+              {
+                "at": 0.85,
+                "deg": -128
+              },
+              {
+                "at": 1,
+                "deg": 0
+              }
+            ],
+            "duration": 2.6
+          },
+          {
+            "part": "eyes",
+            "kind": "show",
+            "position": "closed",
+            "duration": 1.3,
+            "delay": 0.7
+          }
+        ],
+        "when": "always",
+        "once": true
+      }
+    },
+    {
+      "kind": "movements",
+      "ref": "mv-62edb4",
+      "title": "Elbow sway",
+      "group": "idle",
+      "tags": [
+        "idle",
+        "jointed"
+      ],
+      "data": {
+        "name": "Elbow sway",
+        "description": "Idle life for jointed characters: forearms ease in about 5° at the elbow and back, slowly and out of step, with a little shoulder give. On the picture's own Movements.",
+        "tags": [
+          "idle",
+          "jointed"
+        ],
+        "steps": [
+          {
+            "part": "forearm-l",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0,
+                "deg": 0
+              },
+              {
+                "at": 0.5,
+                "deg": -5
+              },
+              {
+                "at": 1,
+                "deg": 0
+              }
+            ],
+            "duration": 3.2
+          },
+          {
+            "part": "forearm-r",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0,
+                "deg": 0
+              },
+              {
+                "at": 0.5,
+                "deg": 5
+              },
+              {
+                "at": 1,
+                "deg": 0
+              }
+            ],
+            "duration": 3.6,
+            "phase": 0.3
+          },
+          {
+            "part": "arm-l",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0,
+                "deg": 0
+              },
+              {
+                "at": 0.5,
+                "deg": -1.5
+              },
+              {
+                "at": 1,
+                "deg": 0
+              }
+            ],
+            "duration": 3.2
+          },
+          {
+            "part": "arm-r",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0,
+                "deg": 0
+              },
+              {
+                "at": 0.5,
+                "deg": 1.5
+              },
+              {
+                "at": 1,
+                "deg": 0
+              }
+            ],
+            "duration": 3.6,
+            "phase": 0.3
+          }
+        ],
+        "when": "always"
+      }
+    },
+    {
+      "kind": "movements",
+      "ref": "mv-7cf9c8",
+      "title": "Walk with knees",
+      "group": "walk",
+      "tags": [
+        "walk",
+        "march",
+        "people",
+        "jointed"
+      ],
+      "data": {
+        "name": "Walk with knees",
+        "description": "Jointed walk (unflipped walks right): stride 0.8 s, thighs ±22°, knees trail their thighs a quarter (bend to 32° as the leg swings through), arms swing against the legs, elbows bend forward, body dips at each footfall. For sideways enters, exits, short paths.",
+        "tags": [
+          "walk",
+          "march",
+          "people",
+          "jointed"
+        ],
+        "steps": [
+          {
+            "part": "leg-l",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0,
+                "deg": -22
+              },
+              {
+                "at": 0.5,
+                "deg": 22
+              },
+              {
+                "at": 1,
+                "deg": -22
+              }
+            ],
+            "duration": 0.8
+          },
+          {
+            "part": "shin-l",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0,
+                "deg": 0
+              },
+              {
+                "at": 0.3,
+                "deg": 32,
+                "ease": "out"
+              },
+              {
+                "at": 0.55,
+                "deg": 0
+              },
+              {
+                "at": 1,
+                "deg": 0
+              }
+            ],
+            "duration": 0.8,
+            "phase": 0.35
+          },
+          {
+            "part": "leg-r",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0,
+                "deg": -22
+              },
+              {
+                "at": 0.5,
+                "deg": 22
+              },
+              {
+                "at": 1,
+                "deg": -22
+              }
+            ],
+            "duration": 0.8,
+            "phase": 0.5
+          },
+          {
+            "part": "shin-r",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0,
+                "deg": 0
+              },
+              {
+                "at": 0.3,
+                "deg": 32,
+                "ease": "out"
+              },
+              {
+                "at": 0.55,
+                "deg": 0
+              },
+              {
+                "at": 1,
+                "deg": 0
+              }
+            ],
+            "duration": 0.8,
+            "phase": 0.85
+          },
+          {
+            "part": "arm-l",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0,
+                "deg": 14
+              },
+              {
+                "at": 0.5,
+                "deg": -14
+              },
+              {
+                "at": 1,
+                "deg": 14
+              }
+            ],
+            "duration": 0.8
+          },
+          {
+            "part": "forearm-l",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0,
+                "deg": 0
+              },
+              {
+                "at": 0.5,
+                "deg": -18
+              },
+              {
+                "at": 1,
+                "deg": 0
+              }
+            ],
+            "duration": 0.8
+          },
+          {
+            "part": "arm-r",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0,
+                "deg": 14
+              },
+              {
+                "at": 0.5,
+                "deg": -14
+              },
+              {
+                "at": 1,
+                "deg": 14
+              }
+            ],
+            "duration": 0.8,
+            "phase": 0.5
+          },
+          {
+            "part": "forearm-r",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0,
+                "deg": 0
+              },
+              {
+                "at": 0.5,
+                "deg": -18
+              },
+              {
+                "at": 1,
+                "deg": 0
+              }
+            ],
+            "duration": 0.8,
+            "phase": 0.5
+          },
+          {
+            "part": "whole",
+            "kind": "keys",
+            "duration": 0.8,
+            "keys": [
+              {
+                "at": 0,
+                "y": 1.5
+              },
+              {
+                "at": 0.25,
+                "y": 0
+              },
+              {
+                "at": 0.5,
+                "y": 1.5
+              },
+              {
+                "at": 0.75,
+                "y": 0
+              },
+              {
+                "at": 1,
+                "y": 1.5
+              }
+            ]
+          }
+        ],
+        "when": "always"
+      }
+    },
+    {
+      "kind": "movements",
+      "ref": "mv-7e11c9",
+      "title": "Talking hands (side)",
+      "group": "side view",
+      "tags": [
+        "side view",
+        "jointed"
+      ],
+      "data": {
+        "name": "Talking hands (side)",
+        "description": "2.4 s loop, SIDE VIEW facing right, for a narrator: the near forearm lifts forward in two beats and opens out, the far one answers half a cycle later. Counterpart of Talking hands.",
+        "tags": [
+          "side view",
+          "jointed"
+        ],
+        "steps": [
+          {
+            "part": "forearm-r",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0,
+                "deg": 0
+              },
+              {
+                "at": 0.25,
+                "deg": -55,
+                "ease": "out"
+              },
+              {
+                "at": 0.45,
+                "deg": -45
+              },
+              {
+                "at": 0.6,
+                "deg": -60,
+                "ease": "out"
+              },
+              {
+                "at": 0.85,
+                "deg": -20
+              },
+              {
+                "at": 1,
+                "deg": 0
+              }
+            ],
+            "duration": 2.4
+          },
+          {
+            "part": "arm-r",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0,
+                "deg": 0
+              },
+              {
+                "at": 0.25,
+                "deg": -10
+              },
+              {
+                "at": 0.6,
+                "deg": -12
+              },
+              {
+                "at": 1,
+                "deg": 0
+              }
+            ],
+            "duration": 2.4
+          },
+          {
+            "part": "forearm-l",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0,
+                "deg": 0
+              },
+              {
+                "at": 0.3,
+                "deg": -45,
+                "ease": "out"
+              },
+              {
+                "at": 0.6,
+                "deg": -35
+              },
+              {
+                "at": 1,
+                "deg": 0
+              }
+            ],
+            "duration": 3,
+            "phase": 0.5
+          },
+          {
+            "part": "arm-l",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0,
+                "deg": 0
+              },
+              {
+                "at": 0.3,
+                "deg": -8
+              },
+              {
+                "at": 0.6,
+                "deg": -10
+              },
+              {
+                "at": 1,
+                "deg": 0
+              }
+            ],
+            "duration": 3,
+            "phase": 0.5
+          }
+        ],
+        "when": "always"
+      }
+    },
+    {
+      "kind": "movements",
+      "ref": "mv-8089d7",
+      "title": "Laugh (jointed)",
+      "group": "laugh",
+      "tags": [
+        "laugh",
+        "reaction",
+        "jointed"
+      ],
+      "data": {
+        "name": "Laugh (jointed)",
+        "description": "1.6 s, once: a big laugh: laugh mouth and happy closed eyes (needs the face layers), the head tips back and shakes three times, the shoulders bounce with each beat, then settles. Head, face and whole only, so talking hands still play. Cast action at the word.",
+        "tags": [
+          "laugh",
+          "reaction",
+          "jointed"
+        ],
+        "steps": [
+          {
+            "part": "mouth",
+            "kind": "show",
+            "position": "laugh",
+            "duration": 1.6
+          },
+          {
+            "part": "eyes",
+            "kind": "show",
+            "position": "happy",
+            "duration": 1.6
+          },
+          {
+            "part": "head",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0,
+                "deg": 0,
+                "ease": "out"
+              },
+              {
+                "at": 0.12,
+                "deg": -15
+              },
+              {
+                "at": 0.27,
+                "deg": -7
+              },
+              {
+                "at": 0.42,
+                "deg": -16
+              },
+              {
+                "at": 0.57,
+                "deg": -7
+              },
+              {
+                "at": 0.72,
+                "deg": -14
+              },
+              {
+                "at": 1,
+                "deg": 0
+              }
+            ],
+            "duration": 1.6
+          },
+          {
+            "part": "whole",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0
+              },
+              {
+                "at": 0.12,
+                "y": -1.6
+              },
+              {
+                "at": 0.27,
+                "y": 0.5
+              },
+              {
+                "at": 0.42,
+                "y": -1.6
+              },
+              {
+                "at": 0.57,
+                "y": 0.5
+              },
+              {
+                "at": 0.72,
+                "y": -1.3
+              },
+              {
+                "at": 1
+              }
+            ],
+            "duration": 1.6
+          }
+        ],
+        "when": "always",
+        "once": true
+      }
+    },
+    {
+      "kind": "movements",
+      "ref": "mv-9e2c75",
+      "title": "Talking hands",
+      "group": "talk",
+      "tags": [
+        "talk",
+        "gesture",
+        "jointed"
+      ],
+      "data": {
+        "name": "Talking hands",
+        "description": "While speaking: the right forearm lifts to the chest in two beats and opens out, the left answers half a cycle later; the shoulders open a little. For jointed narrators only.",
+        "tags": [
+          "talk",
+          "gesture",
+          "jointed"
+        ],
+        "steps": [
+          {
+            "part": "forearm-r",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0,
+                "deg": 0
+              },
+              {
+                "at": 0.25,
+                "deg": 55,
+                "ease": "out"
+              },
+              {
+                "at": 0.45,
+                "deg": 45
+              },
+              {
+                "at": 0.6,
+                "deg": 60,
+                "ease": "out"
+              },
+              {
+                "at": 0.85,
+                "deg": 20
+              },
+              {
+                "at": 1,
+                "deg": 0
+              }
+            ],
+            "duration": 2.4
+          },
+          {
+            "part": "arm-r",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0,
+                "deg": 0
+              },
+              {
+                "at": 0.25,
+                "deg": -10
+              },
+              {
+                "at": 0.6,
+                "deg": -12
+              },
+              {
+                "at": 1,
+                "deg": 0
+              }
+            ],
+            "duration": 2.4
+          },
+          {
+            "part": "forearm-l",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0,
+                "deg": 0
+              },
+              {
+                "at": 0.3,
+                "deg": -45,
+                "ease": "out"
+              },
+              {
+                "at": 0.6,
+                "deg": -35
+              },
+              {
+                "at": 1,
+                "deg": 0
+              }
+            ],
+            "duration": 3,
+            "phase": 0.5
+          },
+          {
+            "part": "arm-l",
+            "kind": "keys",
+            "keys": [
+              {
+                "at": 0,
+                "deg": 0
+              },
+              {
+                "at": 0.3,
+                "deg": 8
+              },
+              {
+                "at": 0.6,
+                "deg": 10
+              },
+              {
+                "at": 1,
+                "deg": 0
+              }
+            ],
+            "duration": 3,
+            "phase": 0.5
+          }
+        ],
+        "when": "talking"
+      }
+    },
+    {
+      "kind": "movements",
+      "ref": "mv-9e4f3b",
+      "title": "Hand on heart (jointed)",
+      "group": "devotion",
+      "tags": [
+        "devotion",
+        "jointed",
+        "mythology"
+      ],
+      "data": {
+        "name": "Hand on heart (jointed)",
+        "description": "2.6 s, once: the right hand comes to rest flat on the chest over the heart (arm 35, forearm 125), holds with eyes softly closed, then lowers. For any figure on the shared Mahabharata body; Hanuman ji's signature.",
+        "tags": [
+          "devotion",
+          "jointed",
+          "mythology"
+        ],
+        "steps": [
+          {
+            "part": "arm-r",
+            "kind": "keys",
+            "duration": 2.6,
+            "keys": [
+              {
+                "at": 0,
+                "deg": 0
+              },
+              {
+                "at": 0.22,
+                "deg": 35,
+                "ease": "out"
+              },
+              {
+                "at": 0.85,
+                "deg": 35
+              },
+              {
+                "at": 1,
+                "deg": 0
+              }
+            ]
+          },
+          {
+            "part": "forearm-r",
+            "kind": "keys",
+            "duration": 2.6,
+            "keys": [
+              {
+                "at": 0,
+                "deg": 0
+              },
+              {
+                "at": 0.22,
+                "deg": 125,
+                "ease": "out"
+              },
+              {
+                "at": 0.85,
+                "deg": 125
+              },
+              {
+                "at": 1,
+                "deg": 0
+              }
+            ]
+          },
+          {
+            "part": "eyes",
+            "kind": "show",
+            "position": "closed",
+            "duration": 1.3,
+            "delay": 0.7
+          }
+        ],
+        "when": "always",
+        "once": true
+      }
+    },
+    {
+      "kind": "movements",
+      "ref": "mv-ab5140",
+      "title": "March step",
+      "group": "walk",
+      "tags": [
+        "walk",
+        "march",
+        "people"
+      ],
+      "data": {
+        "name": "March step",
+        "description": "Walking in step: legs swing opposite each other about ±22° (one stride every 0.8 s), arms swing against them about ±10°, the head bobs on each step. Put it on every sideways enter, exit and path of a rigged character so it walks instead of sliding.",
+        "tags": [
+          "walk",
+          "march",
+          "people"
+        ],
+        "steps": [
+          {
+            "part": "leg-l",
+            "kind": "swing",
+            "amount": 1.85,
+            "speed": 1.5
+          },
+          {
+            "part": "leg-r",
+            "kind": "swing",
+            "amount": 1.85,
+            "speed": 1.5,
+            "mirror": true
+          },
+          {
+            "part": "arm-l",
+            "kind": "swing",
+            "amount": 0.85,
+            "speed": 1.5,
+            "mirror": true
+          },
+          {
+            "part": "arm-r",
+            "kind": "swing",
+            "amount": 0.85,
+            "speed": 1.5
+          },
+          {
+            "part": "head",
+            "kind": "bob",
+            "amount": 0.5,
+            "speed": 4.0
+          }
+        ],
+        "when": "always"
+      }
+    },
+    {
+      "kind": "shapes",
+      "ref": "characters",
+      "title": "Characters pack",
+      "group": "87 shapes",
+      "tags": [
+        "character"
+      ],
+      "data": {
+        "name": "Characters pack",
+        "for": [
+          "character"
+        ],
+        "order": 1,
+        "note": "Ready-made shapes for the drawing desk: one pack, one folder: pack.json lists its categories, and each category's folder holds one file per shape. Each shape's svg is a whole SVG whose groups say which layer they go on (data-desk-layer; empty = the layer you're on); {ID} in a shape is replaced by a fresh id each time it's added.",
+        "categories": [
+          {
+            "name": "Faces",
+            "viewBox": "30 30 140 130",
+            "shapes": [
+              {
+                "name": "Round",
+                "description": "A round face with skin colour and ears, the base of a friendly cartoon character's head.",
+                "order": 10,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 30 140 130\">\n  <g data-desk-layer=\"head\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#c99567\"/><circle cx=\"55\" cy=\"97\" r=\"9\" fill=\"#c99567\"/><circle cx=\"145\" cy=\"97\" r=\"9\" fill=\"#c99567\"/><circle cx=\"100\" cy=\"92\" r=\"46\" fill=\"#e3ad78\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Oval",
+                "description": "An oval face, a little longer than wide, for a calm grown-up character.",
+                "order": 20,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 30 140 130\">\n  <g data-desk-layer=\"head\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#c99567\"/><circle cx=\"61\" cy=\"97\" r=\"9\" fill=\"#c99567\"/><circle cx=\"139\" cy=\"97\" r=\"9\" fill=\"#c99567\"/><ellipse cx=\"100\" cy=\"90\" rx=\"40\" ry=\"50\" fill=\"#e3ad78\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Square",
+                "description": "A square face with a strong jaw, for a sturdy or tough character.",
+                "order": 30,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 30 140 130\">\n  <g data-desk-layer=\"head\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#c99567\"/><circle cx=\"56\" cy=\"97\" r=\"9\" fill=\"#c99567\"/><circle cx=\"144\" cy=\"97\" r=\"9\" fill=\"#c99567\"/><rect x=\"56\" y=\"48\" width=\"88\" height=\"90\" rx=\"26\" fill=\"#e3ad78\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Long",
+                "description": "A long, narrow face, for a tall or thin character.",
+                "order": 40,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 30 140 130\">\n  <g data-desk-layer=\"head\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#c99567\"/><circle cx=\"65\" cy=\"92\" r=\"9\" fill=\"#c99567\"/><circle cx=\"135\" cy=\"92\" r=\"9\" fill=\"#c99567\"/><ellipse cx=\"100\" cy=\"88\" rx=\"35\" ry=\"54\" fill=\"#e3ad78\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Pointed chin",
+                "description": "A face that narrows to a pointed chin, for a sharp or clever-looking character.",
+                "order": 50,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 30 140 130\">\n  <g data-desk-layer=\"head\"><rect x=\"92\" y=\"124\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#c99567\"/><circle cx=\"57\" cy=\"90\" r=\"9\" fill=\"#c99567\"/><circle cx=\"143\" cy=\"90\" r=\"9\" fill=\"#c99567\"/><path d=\"M56 82 Q56 40 100 40 Q144 40 144 82 Q144 122 100 142 Q56 122 56 82Z\" fill=\"#e3ad78\"/></g>\n</svg>\n"
+              }
+            ]
+          },
+          {
+            "name": "Hair",
+            "viewBox": "30 20 140 150",
+            "shapes": [
+              {
+                "name": "Short",
+                "description": "Short, neat dark hair that hugs the top of the head.",
+                "order": 10,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"head\"><path d=\"M54 94 Q50 38 100 38 Q150 38 146 94 Q138 60 104 58 Q84 70 60 66 Q56 78 54 94Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Spiky",
+                "description": "Short hair standing up in spikes, for a lively young character.",
+                "order": 20,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"head\"><path d=\"M54 92 L58 56 L70 66 L74 40 L88 56 L98 32 L108 56 L122 40 L126 66 L140 56 L146 92 Q140 62 100 60 Q60 62 54 92Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Side part",
+                "description": "Short hair combed to one side with a side parting, a tidy office look.",
+                "order": 30,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"head\"><path d=\"M54 96 Q50 38 104 40 Q150 42 146 96 Q144 64 120 58 Q96 74 62 68 Q56 80 54 96Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Long",
+                "description": "Long straight hair falling past the shoulders.",
+                "order": 40,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"hair-back\"><path d=\"M50 96 Q46 30 100 34 Q154 30 150 96 L156 210 Q100 232 44 210 Z\" fill=\"#1d1410\"/></g>\n  <g data-desk-layer=\"head\"><path d=\"M54 96 Q52 40 100 40 Q148 40 146 96 Q140 66 100 60 Q64 64 54 96Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Bob",
+                "description": "A chin-length bob haircut with a fringe.",
+                "order": 50,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"hair-back\"><path d=\"M48 100 Q44 36 100 36 Q156 36 152 100 L152 138 Q100 148 48 138Z\" fill=\"#1d1410\"/></g>\n  <g data-desk-layer=\"head\"><path d=\"M54 92 Q52 40 100 40 Q148 40 146 92 Q140 70 100 72 Q60 70 54 92Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Braid",
+                "description": "Long hair in a single plait hanging over one shoulder.",
+                "order": 60,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"hair-back\"><path d=\"M52 96 Q48 32 100 36 Q152 32 148 96 L150 150 Q100 160 50 150 Z\" fill=\"#1d1410\"/><g fill=\"#1d1410\"><ellipse cx=\"146\" cy=\"150\" rx=\"11\" ry=\"12\"/><ellipse cx=\"144\" cy=\"170\" rx=\"11\" ry=\"12\"/><ellipse cx=\"143\" cy=\"190\" rx=\"11\" ry=\"12\"/><ellipse cx=\"143\" cy=\"210\" rx=\"11\" ry=\"12\"/><ellipse cx=\"144\" cy=\"230\" rx=\"11\" ry=\"12\"/></g><rect x=\"136\" y=\"246\" width=\"16\" height=\"7\" rx=\"3\" fill=\"#d8443c\"/></g>\n  <g data-desk-layer=\"head\"><path d=\"M54 94 Q52 40 100 40 Q148 40 146 94 Q132 60 100 62 Q70 60 54 94Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Ponytail",
+                "description": "Hair pulled back into a ponytail at the back of the head.",
+                "order": 70,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"hair-back\"><path d=\"M140 70 Q176 84 168 150 Q162 176 150 190 Q156 150 146 110Z\" fill=\"#1d1410\"/></g>\n  <g data-desk-layer=\"head\"><path d=\"M54 94 Q52 40 100 40 Q148 40 146 94 Q136 62 100 62 Q66 62 54 94Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Bun",
+                "description": "Hair tied up in a round bun on top of the head.",
+                "order": 80,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"head\"><circle cx=\"100\" cy=\"44\" r=\"17\" fill=\"#b9b9b9\"/><path d=\"M54 94 Q52 44 100 44 Q148 44 146 94 Q136 64 100 62 Q64 64 54 94Z\" fill=\"#b9b9b9\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Curly",
+                "description": "A full head of curly hair.",
+                "order": 90,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"head\"><g fill=\"#1d1410\"><circle cx=\"56\" cy=\"82\" r=\"15\"/><circle cx=\"60.4\" cy=\"66\" r=\"15\"/><circle cx=\"73.6\" cy=\"52\" r=\"15\"/><circle cx=\"91.2\" cy=\"46\" r=\"15\"/><circle cx=\"108.8\" cy=\"46\" r=\"15\"/><circle cx=\"126.4\" cy=\"52\" r=\"15\"/><circle cx=\"139.6\" cy=\"66\" r=\"15\"/><circle cx=\"144\" cy=\"82\" r=\"15\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Bald on top",
+                "description": "Hair only around the sides and back, bald on top, for an older character.",
+                "order": 100,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"head\"><path d=\"M54 100 Q52 74 64 64 Q60 84 62 104Z M146 100 Q148 74 136 64 Q140 84 138 104Z\" fill=\"#e6e6e6\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Cap",
+                "description": "A baseball cap worn on the head, covering the hair.",
+                "order": 110,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"30 20 140 150\">\n  <g data-desk-layer=\"head\"><path d=\"M52 78 Q52 32 100 32 Q148 32 148 78Z\" fill=\"#d8443c\"/><rect x=\"40\" y=\"70\" width=\"104\" height=\"11\" rx=\"5\" fill=\"#b8352f\"/></g>\n</svg>\n"
+              }
+            ]
+          },
+          {
+            "name": "Eyes",
+            "viewBox": "66 76 68 36",
+            "shapes": [
+              {
+                "name": "Dots",
+                "description": "Two simple black dot eyes, the plainest cartoon look.",
+                "order": 10,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"66 76 68 36\">\n  <g data-desk-layer=\"eyes\"><circle cx=\"83\" cy=\"95\" r=\"5\" fill=\"#2b1d14\"/><circle cx=\"117\" cy=\"95\" r=\"5\" fill=\"#2b1d14\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Shiny",
+                "description": "Two eyes with white shine spots, lively and friendly.",
+                "order": 20,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"66 76 68 36\">\n  <g data-desk-layer=\"eyes\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Big",
+                "description": "Two large round eyes, for a cute or surprised look.",
+                "order": 30,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"66 76 68 36\">\n  <g data-desk-layer=\"eyes\"><ellipse cx=\"83\" cy=\"94\" rx=\"9\" ry=\"11\" fill=\"#fff\"/><ellipse cx=\"117\" cy=\"94\" rx=\"9\" ry=\"11\" fill=\"#fff\"/><ellipse cx=\"84\" cy=\"96\" rx=\"6\" ry=\"8\" fill=\"#3b6fb6\"/><ellipse cx=\"116\" cy=\"96\" rx=\"6\" ry=\"8\" fill=\"#3b6fb6\"/><circle cx=\"84\" cy=\"96\" r=\"3.5\" fill=\"#2b1d14\"/><circle cx=\"116\" cy=\"96\" r=\"3.5\" fill=\"#2b1d14\"/><circle cx=\"86\" cy=\"92\" r=\"2\" fill=\"#fff\"/><circle cx=\"118\" cy=\"92\" r=\"2\" fill=\"#fff\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Happy",
+                "description": "Two eyes closed in smiling arcs, for a laughing or content character.",
+                "order": 40,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"66 76 68 36\">\n  <g data-desk-layer=\"eyes\"><path d=\"M76 98 Q83 88 90 98 M110 98 Q117 88 124 98\" stroke=\"#2b1d14\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Sleepy",
+                "description": "Two half-closed eyes with heavy lids, for a tired or bored character.",
+                "order": 50,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"66 76 68 36\">\n  <g data-desk-layer=\"eyes\"><ellipse cx=\"83\" cy=\"96\" rx=\"6\" ry=\"5\" fill=\"#2b1d14\"/><ellipse cx=\"117\" cy=\"96\" rx=\"6\" ry=\"5\" fill=\"#2b1d14\"/><path d=\"M75 94 Q83 88 91 94 M109 94 Q117 88 125 94\" stroke=\"#e3ad78\" stroke-width=\"5\" fill=\"none\"/></g>\n</svg>\n"
+              }
+            ]
+          },
+          {
+            "name": "Mouths (closed)",
+            "viewBox": "80 106 40 28",
+            "shapes": [
+              {
+                "name": "Smile",
+                "description": "A closed, gentle smile; shown when the character isn't talking.",
+                "order": 10,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"80 106 40 28\">\n  <g data-desk-layer=\"mouth-closed\"><path d=\"M89 119 Q100 128 111 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Straight",
+                "description": "A straight, neutral closed mouth; serious or calm.",
+                "order": 20,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"80 106 40 28\">\n  <g data-desk-layer=\"mouth-closed\"><path d=\"M90 121 H110\" stroke=\"#2b1d14\" stroke-width=\"3\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Grin",
+                "description": "A wide closed grin, cheeky or very pleased.",
+                "order": 30,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"80 106 40 28\">\n  <g data-desk-layer=\"mouth-closed\"><path d=\"M86 116 Q100 132 114 116 Z\" fill=\"#fff\" stroke=\"#2b1d14\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Smirk",
+                "description": "A lopsided closed smirk, sly or amused.",
+                "order": 40,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"80 106 40 28\">\n  <g data-desk-layer=\"mouth-closed\"><path d=\"M90 121 Q102 124 112 115\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+              }
+            ]
+          },
+          {
+            "name": "Mouths (open, talking)",
+            "viewBox": "80 106 40 28",
+            "shapes": [
+              {
+                "name": "Open",
+                "description": "An open mouth shown while a word is spoken; pairs with a closed mouth for simple lip sync.",
+                "order": 10,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"80 106 40 28\">\n  <g data-desk-layer=\"mouth-open\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Big open",
+                "description": "A wide-open mouth, for shouting, laughing or big words.",
+                "order": 20,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"80 106 40 28\">\n  <g data-desk-layer=\"mouth-open\"><path d=\"M87 115 Q100 140 113 115 Z\" fill=\"#5e1a1a\"/><path d=\"M88 116 H112\" stroke=\"#fff\" stroke-width=\"3\"/><ellipse cx=\"100\" cy=\"128\" rx=\"6\" ry=\"3\" fill=\"#e46a6a\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Small o",
+                "description": "A small round open mouth, for soft words or surprise.",
+                "order": 30,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"80 106 40 28\">\n  <g data-desk-layer=\"mouth-open\"><ellipse cx=\"100\" cy=\"121\" rx=\"5\" ry=\"6\" fill=\"#5e1a1a\"/></g>\n</svg>\n"
+              }
+            ]
+          },
+          {
+            "name": "Mouth shapes",
+            "viewBox": "86 108 28 28",
+            "shapes": [
+              {
+                "name": "All nine at once (X shows; the rest hidden)",
+                "description": "All nine lip-sync mouth shapes in one piece, each on its own layer, so a talking character moves its lips with each sound.",
+                "order": 10,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"86 108 28 28\">\n  <g data-desk-layer=\"mouth-x\"><path d=\"M90 119.5 Q100 126.6 110 119.5\" fill=\"none\" stroke=\"#2b1d14\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>\n  <g data-desk-layer=\"mouth-a\"><path d=\"M90 121.5 Q100 122.8 110 121.5\" fill=\"none\" stroke=\"#2b1d14\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>\n  <g data-desk-layer=\"mouth-b\"><path d=\"M90 121 Q95 116.6 100 116.6 Q105 116.6 110 121 Q105 125.6 100 125.6 Q95 125.6 90 121Z\" fill=\"#ffffff\" stroke=\"#2b1d14\" stroke-width=\"2.1\" stroke-linejoin=\"round\"/><path d=\"M90.6 121.1 L109.4 121.1\" fill=\"none\" stroke=\"#2b1d14\" stroke-width=\"1.05\" stroke-linecap=\"round\"/></g>\n  <g data-desk-layer=\"mouth-c\"><path d=\"M90.5 119 Q95 115.6 100 115.6 Q105 115.6 109.5 119 Q108.5 127.2 100 128.4 Q91.5 127.2 90.5 119Z\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125.4\" rx=\"4.8\" ry=\"2.3\" fill=\"#e46a6a\"/></g>\n  <g data-desk-layer=\"mouth-d\"><path d=\"M89.5 118 Q95 113.6 100 113.6 Q105 113.6 110.5 118 Q110 130.5 100 134.4 Q90 130.5 89.5 118Z\" fill=\"#5e1a1a\"/><path d=\"M91.6 117.2 Q100 114.4 108.4 117.2 L108 119.8 Q100 117.4 92 119.8Z\" fill=\"#ffffff\"/><ellipse cx=\"100\" cy=\"129.8\" rx=\"5.2\" ry=\"2.8\" fill=\"#e46a6a\"/></g>\n  <g data-desk-layer=\"mouth-e\"><path d=\"M93 120 Q93 115.2 100 115.2 Q107 115.2 107 120 Q107 127.2 100 127.8 Q93 127.2 93 120Z\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"3.4\" ry=\"1.7\" fill=\"#e46a6a\"/></g>\n  <g data-desk-layer=\"mouth-f\"><ellipse cx=\"100\" cy=\"121.4\" rx=\"5.6\" ry=\"5.4\" fill=\"none\" stroke=\"#2b1d14\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"100\" cy=\"121.4\" rx=\"2.7\" ry=\"3.1\" fill=\"#5e1a1a\"/></g>\n  <g data-desk-layer=\"mouth-g\"><path d=\"M91 119.5 Q100 116.8 109 119.5 Q108 124.4 100 125 Q92 124.4 91 119.5Z\" fill=\"#5e1a1a\"/><path d=\"M93.4 118.1 Q100 116.6 106.6 118.1 L106.2 122.2 Q100 123.4 93.8 122.2Z\" fill=\"#ffffff\"/><path d=\"M91.4 122.2 Q100 128.2 108.6 122.2\" fill=\"none\" stroke=\"#2b1d14\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>\n  <g data-desk-layer=\"mouth-h\"><path d=\"M91 119 Q95 115.8 100 115.8 Q105 115.8 109 119 Q108 126.8 100 127.8 Q92 126.8 91 119Z\" fill=\"#5e1a1a\"/><path d=\"M93 117.2 Q100 115.2 107 117.2 L106.6 119.4 Q100 117.6 93.4 119.4Z\" fill=\"#ffffff\"/><path d=\"M95.2 125.8 Q94.4 121 98 120.2 Q100 119.7 102 120.2 Q105.6 121 104.8 125.8 Q100 127.2 95.2 125.8Z\" fill=\"#e46a6a\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "A: lips together (M, B, P)",
+                "description": "Lip-sync mouth A: lips pressed together, for the sounds M, B and P.",
+                "order": 20,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"86 108 28 28\">\n  <g data-desk-layer=\"mouth-a\"><path d=\"M90 121.5 Q100 122.8 110 121.5\" fill=\"none\" stroke=\"#2b1d14\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "B: teeth together (K, S, T, EE)",
+                "description": "Lip-sync mouth B: a little open with the teeth together, for K, S, T and EE.",
+                "order": 30,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"86 108 28 28\">\n  <g data-desk-layer=\"mouth-b\"><path d=\"M90 121 Q95 116.6 100 116.6 Q105 116.6 110 121 Q105 125.6 100 125.6 Q95 125.6 90 121Z\" fill=\"#ffffff\" stroke=\"#2b1d14\" stroke-width=\"2.1\" stroke-linejoin=\"round\"/><path d=\"M90.6 121.1 L109.4 121.1\" fill=\"none\" stroke=\"#2b1d14\" stroke-width=\"1.05\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "C: open (EH, AE)",
+                "description": "Lip-sync mouth C: open, for the vowels in 'bed' and 'cat'.",
+                "order": 40,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"86 108 28 28\">\n  <g data-desk-layer=\"mouth-c\"><path d=\"M90.5 119 Q95 115.6 100 115.6 Q105 115.6 109.5 119 Q108.5 127.2 100 128.4 Q91.5 127.2 90.5 119Z\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125.4\" rx=\"4.8\" ry=\"2.3\" fill=\"#e46a6a\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "D: wide open (AA)",
+                "description": "Lip-sync mouth D: wide open, for the vowel in 'father'.",
+                "order": 50,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"86 108 28 28\">\n  <g data-desk-layer=\"mouth-d\"><path d=\"M89.5 118 Q95 113.6 100 113.6 Q105 113.6 110.5 118 Q110 130.5 100 134.4 Q90 130.5 89.5 118Z\" fill=\"#5e1a1a\"/><path d=\"M91.6 117.2 Q100 114.4 108.4 117.2 L108 119.8 Q100 117.4 92 119.8Z\" fill=\"#ffffff\"/><ellipse cx=\"100\" cy=\"129.8\" rx=\"5.2\" ry=\"2.8\" fill=\"#e46a6a\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "E: slightly round (AO, ER)",
+                "description": "Lip-sync mouth E: slightly rounded, for the vowels in 'thought' and 'bird'.",
+                "order": 60,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"86 108 28 28\">\n  <g data-desk-layer=\"mouth-e\"><path d=\"M93 120 Q93 115.2 100 115.2 Q107 115.2 107 120 Q107 127.2 100 127.8 Q93 127.2 93 120Z\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"3.4\" ry=\"1.7\" fill=\"#e46a6a\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "F: puckered (OO, W)",
+                "description": "Lip-sync mouth F: puckered lips, for OO and W.",
+                "order": 70,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"86 108 28 28\">\n  <g data-desk-layer=\"mouth-f\"><ellipse cx=\"100\" cy=\"121.4\" rx=\"5.6\" ry=\"5.4\" fill=\"none\" stroke=\"#2b1d14\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"100\" cy=\"121.4\" rx=\"2.7\" ry=\"3.1\" fill=\"#5e1a1a\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "G: teeth on the lower lip (F, V)",
+                "description": "Lip-sync mouth G: upper teeth on the lower lip, for F and V.",
+                "order": 80,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"86 108 28 28\">\n  <g data-desk-layer=\"mouth-g\"><path d=\"M91 119.5 Q100 116.8 109 119.5 Q108 124.4 100 125 Q92 124.4 91 119.5Z\" fill=\"#5e1a1a\"/><path d=\"M93.4 118.1 Q100 116.6 106.6 118.1 L106.2 122.2 Q100 123.4 93.8 122.2Z\" fill=\"#ffffff\"/><path d=\"M91.4 122.2 Q100 128.2 108.6 122.2\" fill=\"none\" stroke=\"#2b1d14\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "H: tongue up (L)",
+                "description": "Lip-sync mouth H: tongue up behind the teeth, for L.",
+                "order": 90,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"86 108 28 28\">\n  <g data-desk-layer=\"mouth-h\"><path d=\"M91 119 Q95 115.8 100 115.8 Q105 115.8 109 119 Q108 126.8 100 127.8 Q92 126.8 91 119Z\" fill=\"#5e1a1a\"/><path d=\"M93 117.2 Q100 115.2 107 117.2 L106.6 119.4 Q100 117.6 93.4 119.4Z\" fill=\"#ffffff\"/><path d=\"M95.2 125.8 Q94.4 121 98 120.2 Q100 119.7 102 120.2 Q105.6 121 104.8 125.8 Q100 127.2 95.2 125.8Z\" fill=\"#e46a6a\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "X: at rest (between words)",
+                "description": "Lip-sync mouth X: closed and at rest, shown between words.",
+                "order": 100,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"86 108 28 28\">\n  <g data-desk-layer=\"mouth-x\"><path d=\"M90 119.5 Q100 126.6 110 119.5\" fill=\"none\" stroke=\"#2b1d14\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>\n</svg>\n"
+              }
+            ]
+          },
+          {
+            "name": "Expressions",
+            "viewBox": "60 60 80 90",
+            "shapes": [
+              {
+                "name": "Eyebrows: all moods",
+                "description": "Eyebrows for every mood in one piece (rest, raised, angry, worried), each on its own layer, so a movement can change the mood.",
+                "order": 10,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 60 80 90\">\n  <g data-desk-layer=\"brows-rest\"><path d=\"M74 80 Q83 75 92 80 M108 80 Q117 75 126 80\" stroke=\"#1d1410\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n  <g data-desk-layer=\"brows-raised\"><path d=\"M74 73 Q83 66 92 72 M108 72 Q117 66 126 73\" stroke=\"#1d1410\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n  <g data-desk-layer=\"brows-angry\"><path d=\"M74 76 L92 83 M108 83 L126 76\" stroke=\"#1d1410\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n  <g data-desk-layer=\"brows-worried\"><path d=\"M74 81 L92 74 M108 74 L126 81\" stroke=\"#1d1410\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Thick eyebrows: all moods",
+                "description": "Thick, bold eyebrows for every mood in one piece, each on its own layer.",
+                "order": 20,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 60 80 90\">\n  <g data-desk-layer=\"brows-rest\"><path d=\"M74 80 Q83 75 92 80 M108 80 Q117 75 126 80\" stroke=\"#1d1410\" stroke-width=\"5.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n  <g data-desk-layer=\"brows-raised\"><path d=\"M74 73 Q83 66 92 72 M108 72 Q117 66 126 73\" stroke=\"#1d1410\" stroke-width=\"5.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n  <g data-desk-layer=\"brows-angry\"><path d=\"M74 76 L92 83 M108 83 L126 76\" stroke=\"#1d1410\" stroke-width=\"5.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n  <g data-desk-layer=\"brows-worried\"><path d=\"M74 81 L92 74 M108 74 L126 81\" stroke=\"#1d1410\" stroke-width=\"5.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Eyes: all moods",
+                "description": "Eyes for every mood in one piece (open, wide, narrowed, happy, closed, looking left or right), each on its own layer.",
+                "order": 30,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 60 80 90\">\n  <g data-desk-layer=\"eyes\"><ellipse cx=\"83\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"85\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><ellipse cx=\"117\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"119\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g>\n  <g data-desk-layer=\"eyes-left\"><ellipse cx=\"79.5\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"81.5\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><ellipse cx=\"113.5\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"115.5\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g>\n  <g data-desk-layer=\"eyes-right\"><ellipse cx=\"86.5\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"88.5\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/><ellipse cx=\"120.5\" cy=\"95\" rx=\"5.5\" ry=\"7\" fill=\"#2b1d14\"/><circle cx=\"122.5\" cy=\"92\" r=\"1.8\" fill=\"#fff\"/></g>\n  <g data-desk-layer=\"eyes-wide\"><ellipse cx=\"83\" cy=\"94\" rx=\"8\" ry=\"9.5\" fill=\"#fff\" stroke=\"#2b1d14\" stroke-width=\"1.6\"/><circle cx=\"83\" cy=\"95\" r=\"4.2\" fill=\"#2b1d14\"/><circle cx=\"84.6\" cy=\"93\" r=\"1.4\" fill=\"#fff\"/><ellipse cx=\"117\" cy=\"94\" rx=\"8\" ry=\"9.5\" fill=\"#fff\" stroke=\"#2b1d14\" stroke-width=\"1.6\"/><circle cx=\"117\" cy=\"95\" r=\"4.2\" fill=\"#2b1d14\"/><circle cx=\"118.6\" cy=\"93\" r=\"1.4\" fill=\"#fff\"/></g>\n  <g data-desk-layer=\"eyes-narrow\"><path d=\"M75 96 Q83 91 91 96 Q83 99 75 96Z\" fill=\"#2b1d14\"/><path d=\"M109 96 Q117 91 125 96 Q117 99 109 96Z\" fill=\"#2b1d14\"/></g>\n  <g data-desk-layer=\"eyes-happy\"><path d=\"M76 98 Q83 88 90 98 M110 98 Q117 88 124 98\" stroke=\"#2b1d14\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n  <g data-desk-layer=\"eyes-closed\"><path d=\"M76 95 Q83 101 90 95 M110 95 Q117 101 124 95\" stroke=\"#2b1d14\" stroke-width=\"3.2\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Mouths: all moods",
+                "description": "Mouths for every mood in one piece (smile, grin, laugh, angry, shout, surprised, frown), each on its own layer.",
+                "order": 40,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 60 80 90\">\n  <g data-desk-layer=\"mouth-closed\"><path d=\"M89 119 Q100 128 111 119\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g>\n  <g data-desk-layer=\"mouth-open\"><ellipse cx=\"100\" cy=\"121\" rx=\"9\" ry=\"7.5\" fill=\"#5e1a1a\"/><ellipse cx=\"100\" cy=\"125\" rx=\"5.5\" ry=\"3\" fill=\"#e46a6a\"/></g>\n  <g data-desk-layer=\"mouth-smile\"><path d=\"M84 116 Q100 133 116 116\" stroke=\"#2b1d14\" stroke-width=\"3.2\" fill=\"none\" stroke-linecap=\"round\"/></g>\n  <g data-desk-layer=\"mouth-grin\"><path d=\"M86 116 Q100 132 114 116 Z\" fill=\"#fff\" stroke=\"#2b1d14\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M88 119.5 Q100 122 112 119.5\" stroke=\"#2b1d14\" stroke-width=\"1.2\" fill=\"none\"/></g>\n  <g data-desk-layer=\"mouth-laugh\"><path d=\"M84 114 Q100 142 116 114 Z\" fill=\"#5e1a1a\" stroke=\"#2b1d14\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M87 115.5 H113\" stroke=\"#fff\" stroke-width=\"3.5\"/><ellipse cx=\"100\" cy=\"131\" rx=\"7\" ry=\"4\" fill=\"#e46a6a\"/></g>\n  <g data-desk-layer=\"mouth-angry\"><rect x=\"87\" y=\"115\" width=\"26\" height=\"10\" rx=\"3\" fill=\"#fff\" stroke=\"#2b1d14\" stroke-width=\"2\"/><path d=\"M93.5 115 V125 M100 115 V125 M106.5 115 V125 M87 120 H113\" stroke=\"#2b1d14\" stroke-width=\"1.2\"/></g>\n  <g data-desk-layer=\"mouth-shout\"><path d=\"M84 113 Q100 108 116 113 Q113 141 100 142 Q87 141 84 113Z\" fill=\"#5e1a1a\" stroke=\"#2b1d14\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M86 114 Q100 110 114 114\" stroke=\"#fff\" stroke-width=\"3\" fill=\"none\"/><ellipse cx=\"100\" cy=\"134\" rx=\"8\" ry=\"4.5\" fill=\"#e46a6a\"/></g>\n  <g data-desk-layer=\"mouth-surprised\"><ellipse cx=\"100\" cy=\"122\" rx=\"6.5\" ry=\"8.5\" fill=\"#5e1a1a\" stroke=\"#2b1d14\" stroke-width=\"1.5\"/></g>\n  <g data-desk-layer=\"mouth-frown\"><path d=\"M89 125 Q100 116 111 125\" stroke=\"#2b1d14\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+              }
+            ]
+          },
+          {
+            "name": "Face details",
+            "viewBox": "50 60 100 96",
+            "shapes": [
+              {
+                "name": "Eyebrows",
+                "description": "A pair of simple dark eyebrows above the eyes.",
+                "order": 10,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><path d=\"M74 80 Q83 75 92 80 M108 80 Q117 75 126 80\" stroke=\"#1d1410\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Cross eyebrows",
+                "description": "Eyebrows slanted down toward the nose, for an angry or cross character.",
+                "order": 20,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><path d=\"M74 76 L92 82 M108 82 L126 76\" stroke=\"#1d1410\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Nose",
+                "description": "A simple nose in the middle of the face.",
+                "order": 30,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><path d=\"M100 99 Q96 108 100 110\" stroke=\"#c99567\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Button nose",
+                "description": "A small round button nose, for a cute or young character.",
+                "order": 40,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><ellipse cx=\"100\" cy=\"106\" rx=\"5\" ry=\"4\" fill=\"#c99567\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Round glasses",
+                "description": "A pair of round glasses with thin frames, for a studious or wise character.",
+                "order": 50,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><g fill=\"none\" stroke=\"#3a3a3a\" stroke-width=\"2.5\"><circle cx=\"83\" cy=\"95\" r=\"12\"/><circle cx=\"117\" cy=\"95\" r=\"12\"/><path d=\"M95 95 H105 M71 93 L58 90 M129 93 L142 90\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Square glasses",
+                "description": "A pair of square-framed glasses, for a teacher, scientist or office worker.",
+                "order": 60,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><g fill=\"none\" stroke=\"#3a3a3a\" stroke-width=\"2.5\"><rect x=\"70\" y=\"85\" width=\"26\" height=\"19\" rx=\"4\"/><rect x=\"104\" y=\"85\" width=\"26\" height=\"19\" rx=\"4\"/><path d=\"M96 93 H104 M70 92 L58 89 M130 92 L142 89\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Moustache",
+                "description": "A dark moustache above the mouth.",
+                "order": 70,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><path d=\"M84 114 Q92 108 100 113 Q108 108 116 114 Q108 118 100 115 Q92 118 84 114Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Beard",
+                "description": "A full beard around the jaw and chin.",
+                "order": 80,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><path d=\"M60 104 Q62 146 100 148 Q138 146 140 104 Q126 132 100 132 Q74 132 60 104Z\" fill=\"#1d1410\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Bindi",
+                "description": "A red bindi dot on the forehead between the eyebrows.",
+                "order": 90,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><circle cx=\"100\" cy=\"74\" r=\"3\" fill=\"#d8443c\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Rosy cheeks",
+                "description": "Soft pink blush on both cheeks, for a happy, shy or cold character.",
+                "order": 100,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><circle cx=\"74\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".35\"/><circle cx=\"126\" cy=\"110\" r=\"7\" fill=\"#e88\" opacity=\".35\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Freckles",
+                "description": "A sprinkle of freckles across the nose and cheeks.",
+                "order": 110,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"50 60 100 96\">\n  <g data-desk-layer=\"face\"><g fill=\"#9a5a3a\"><circle cx=\"76\" cy=\"106\" r=\"1.4\"/><circle cx=\"80\" cy=\"110\" r=\"1.4\"/><circle cx=\"72\" cy=\"110\" r=\"1.4\"/><circle cx=\"124\" cy=\"106\" r=\"1.4\"/><circle cx=\"120\" cy=\"110\" r=\"1.4\"/><circle cx=\"128\" cy=\"110\" r=\"1.4\"/></g></g>\n</svg>\n"
+              }
+            ]
+          },
+          {
+            "name": "Bodies",
+            "viewBox": "36 136 128 180",
+            "shapes": [
+              {
+                "name": "T-shirt",
+                "description": "A body in a plain short-sleeved T-shirt, casual everyday clothes.",
+                "order": 10,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 136 128 180\">\n  <g data-desk-layer=\"body\"><rect x=\"62\" y=\"148\" width=\"76\" height=\"108\" rx=\"24\" fill=\"#3f7fd9\"/><path d=\"M86 150 Q100 162 114 150\" stroke=\"#2f62ad\" stroke-width=\"4\" fill=\"none\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Kurta",
+                "description": "A body in a long Indian kurta tunic, for a traditional or festive look.",
+                "order": 20,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 136 128 180\">\n  <g data-desk-layer=\"body\"><rect x=\"62\" y=\"148\" width=\"76\" height=\"160\" rx=\"24\" fill=\"#f2b632\"/><path d=\"M84 150 L100 166 L116 150\" stroke=\"#d8443c\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Dress",
+                "description": "A body in a simple dress, flaring out below the waist.",
+                "order": 30,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 136 128 180\">\n  <g data-desk-layer=\"body\"><path d=\"M66 152 Q100 140 134 152 L156 300 Q100 314 44 300Z\" fill=\"#e05a8a\"/><path d=\"M66 200 H134\" stroke=\"#fff\" stroke-width=\"4\" opacity=\".6\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Lab coat",
+                "description": "A body in a white lab coat over a shirt, for a scientist, doctor or teacher.",
+                "order": 40,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 136 128 180\">\n  <g data-desk-layer=\"body\"><rect x=\"62\" y=\"148\" width=\"76\" height=\"160\" rx=\"24\" fill=\"#f4f6f8\"/><path d=\"M86 150 L100 196 L114 150 Z\" fill=\"#3a6fd8\"/><path d=\"M86 150 L96 200 L92 300 M114 150 L104 200 L108 300\" stroke=\"#c9ced6\" stroke-width=\"2\" fill=\"none\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Hoodie",
+                "description": "A body in a hooded sweatshirt, a relaxed young look.",
+                "order": 50,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 136 128 180\">\n  <g data-desk-layer=\"body\"><path d=\"M76 146 Q100 132 124 146 L120 160 Q100 152 80 160Z\" fill=\"#6a8f3a\"/><rect x=\"62\" y=\"150\" width=\"76\" height=\"110\" rx=\"24\" fill=\"#7aa344\"/><rect x=\"78\" y=\"214\" width=\"44\" height=\"22\" rx=\"8\" fill=\"#6a8f3a\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Robot",
+                "description": "A metal robot body with panels and lights, for a machine character.",
+                "order": 60,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 136 128 180\">\n  <g data-desk-layer=\"body\"><rect x=\"60\" y=\"148\" width=\"80\" height=\"108\" rx=\"8\" fill=\"#9aa3b2\"/><rect x=\"76\" y=\"168\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#3c4a5e\"/><circle cx=\"88\" cy=\"186\" r=\"5\" fill=\"#4fd1c5\"/><circle cx=\"112\" cy=\"186\" r=\"5\" fill=\"#f2c14e\"/></g>\n</svg>\n"
+              }
+            ]
+          },
+          {
+            "name": "Arms (both)",
+            "viewBox": "36 146 128 126",
+            "shapes": [
+              {
+                "name": "Short sleeves",
+                "description": "Both arms with short sleeves and bare forearms, jointed at the shoulder and elbow.",
+                "order": 10,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 146 128 126\">\n  <g data-desk-layer=\"arm-l\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"45\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#3f7fd9\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g>\n  <g data-desk-layer=\"arm-r\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"136\" y=\"154\" width=\"19\" height=\"58\" rx=\"9\" fill=\"#3f7fd9\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Long sleeves",
+                "description": "Both arms in long sleeves down to the wrists, jointed at the shoulder and elbow.",
+                "order": 20,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 146 128 126\">\n  <g data-desk-layer=\"arm-l\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"45\" y=\"154\" width=\"19\" height=\"96\" rx=\"9\" fill=\"#3f7fd9\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g>\n  <g data-desk-layer=\"arm-r\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"136\" y=\"154\" width=\"19\" height=\"96\" rx=\"9\" fill=\"#3f7fd9\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Bare arms",
+                "description": "Both arms bare from the shoulder, jointed at the shoulder and elbow.",
+                "order": 30,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 146 128 126\">\n  <g data-desk-layer=\"arm-l\"><rect x=\"46\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"45\" y=\"154\" width=\"19\" height=\"20\" rx=\"9\" fill=\"#e3ad78\"/><circle cx=\"54.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g>\n  <g data-desk-layer=\"arm-r\"><rect x=\"137\" y=\"156\" width=\"17\" height=\"98\" rx=\"8.5\" fill=\"#e3ad78\"/><rect x=\"136\" y=\"154\" width=\"19\" height=\"20\" rx=\"9\" fill=\"#e3ad78\"/><circle cx=\"145.5\" cy=\"256\" r=\"10\" fill=\"#e3ad78\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Robot arms",
+                "description": "Both arms of a robot, metal tubes with round joints at the shoulder and elbow.",
+                "order": 40,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36 146 128 126\">\n  <g data-desk-layer=\"arm-l\"><rect x=\"46\" y=\"154\" width=\"17\" height=\"100\" rx=\"4\" fill=\"#9aa3b2\"/><circle cx=\"54.5\" cy=\"204\" r=\"6\" fill=\"#3c4a5e\"/><rect x=\"44\" y=\"250\" width=\"21\" height=\"14\" rx=\"4\" fill=\"#3c4a5e\"/></g>\n  <g data-desk-layer=\"arm-r\"><rect x=\"137\" y=\"154\" width=\"17\" height=\"100\" rx=\"4\" fill=\"#9aa3b2\"/><circle cx=\"145.5\" cy=\"204\" r=\"6\" fill=\"#3c4a5e\"/><rect x=\"135\" y=\"250\" width=\"21\" height=\"14\" rx=\"4\" fill=\"#3c4a5e\"/></g>\n</svg>\n"
+              }
+            ]
+          },
+          {
+            "name": "Legs (both)",
+            "viewBox": "60 240 80 146",
+            "shapes": [
+              {
+                "name": "Trousers",
+                "description": "Both legs in long trousers with shoes, jointed at the hip and knee so the character can walk.",
+                "order": 10,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 240 80 146\">\n  <g data-desk-layer=\"leg-l\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#4a4f63\"/><path d=\"M75 380 Q75 366 89 366 Q105 366 107 380 Z\" fill=\"#2e2a2a\"/></g>\n  <g data-desk-layer=\"leg-r\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#4a4f63\"/><path d=\"M97 380 Q97 366 111 366 Q127 366 129 380 Z\" fill=\"#2e2a2a\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Shorts",
+                "description": "Both legs in shorts with bare knees and shoes, jointed at the hip and knee.",
+                "order": 20,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 240 80 146\">\n  <g data-desk-layer=\"leg-l\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#e3ad78\"/><rect x=\"77\" y=\"246\" width=\"24\" height=\"52\" rx=\"8\" fill=\"#c8a46a\"/><path d=\"M75 380 Q75 366 89 366 Q105 366 107 380 Z\" fill=\"#2e2a2a\"/></g>\n  <g data-desk-layer=\"leg-r\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#e3ad78\"/><rect x=\"99\" y=\"246\" width=\"24\" height=\"52\" rx=\"8\" fill=\"#c8a46a\"/><path d=\"M97 380 Q97 366 111 366 Q127 366 129 380 Z\" fill=\"#2e2a2a\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Boots",
+                "description": "Both legs in trousers tucked into tall boots, jointed at the hip and knee.",
+                "order": 30,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 240 80 146\">\n  <g data-desk-layer=\"leg-l\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#4a4f63\"/><path d=\"M75 380 Q75 366 89 366 Q105 366 107 380 Z\" fill=\"#7a4b2a\"/><rect x=\"77\" y=\"330\" width=\"24\" height=\"44\" rx=\"5\" fill=\"#7a4b2a\"/></g>\n  <g data-desk-layer=\"leg-r\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"132\" rx=\"9\" fill=\"#4a4f63\"/><path d=\"M97 380 Q97 366 111 366 Q127 366 129 380 Z\" fill=\"#7a4b2a\"/><rect x=\"99\" y=\"330\" width=\"24\" height=\"44\" rx=\"5\" fill=\"#7a4b2a\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Robot legs",
+                "description": "Both legs of a robot, metal with round knee joints and flat feet.",
+                "order": 40,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 240 80 146\">\n  <g data-desk-layer=\"leg-l\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"128\" rx=\"4\" fill=\"#9aa3b2\"/><circle cx=\"89\" cy=\"312\" r=\"6\" fill=\"#3c4a5e\"/><rect x=\"73\" y=\"368\" width=\"32\" height=\"12\" rx=\"3\" fill=\"#3c4a5e\"/></g>\n  <g data-desk-layer=\"leg-r\"><rect x=\"101\" y=\"248\" width=\"20\" height=\"128\" rx=\"4\" fill=\"#9aa3b2\"/><circle cx=\"111\" cy=\"312\" r=\"6\" fill=\"#3c4a5e\"/><rect x=\"95\" y=\"368\" width=\"32\" height=\"12\" rx=\"3\" fill=\"#3c4a5e\"/></g>\n</svg>\n"
+              }
+            ]
+          },
+          {
+            "name": "Held items (right hand)",
+            "viewBox": "55 70 190 220",
+            "shapes": [
+              {
+                "name": "Sword",
+                "description": "A straight sword with a cross guard, a hero's or knight's weapon; held in the character's right hand.",
+                "order": 10,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"55 70 190 220\">\n  <g data-desk-layer=\"held\"><g transform=\"translate(145.5 256) rotate(-165)\"><path d=\"M-5 13 L5 13 L3.5 104 L0 118 L-3.5 104 Z\" fill=\"#d7dde3\" stroke=\"#5f6a75\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M0 16 L0 104\" stroke=\"#fff\" stroke-width=\"1.2\" opacity=\".7\"/><path d=\"M-15 8 Q0 2 15 8 L14 13 Q0 9 -14 13 Z\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.3\"/><rect x=\"-4\" y=\"-12\" width=\"8\" height=\"21\" rx=\"3\" fill=\"#4a2c18\" stroke=\"#3a2530\" stroke-width=\"1.2\"/><circle cx=\"0\" cy=\"-15\" r=\"5.5\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.3\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Talwar (curved sword)",
+                "description": "A curved Indian talwar sword, for a warrior or royal character; held in the character's right hand.",
+                "order": 20,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"55 70 190 220\">\n  <g data-desk-layer=\"held\"><g transform=\"translate(145.5 256) rotate(-150)\"><path d=\"M-5 10 L5 10 Q16 66 34 116 Q24 112 17 100 Q4 70 -5 10Z\" fill=\"#d7dde3\" stroke=\"#5f6a75\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-15 8 Q0 2 15 8 Q16 12 12 13 Q0 9 -12 13 Q-16 12 -15 8Z\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.3\"/><rect x=\"-4\" y=\"-12\" width=\"8\" height=\"20\" rx=\"3\" fill=\"#4a2c18\" stroke=\"#3a2530\" stroke-width=\"1.2\"/><circle cx=\"0\" cy=\"-15\" r=\"6\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.3\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Lathi (stick)",
+                "description": "A long bamboo lathi stick, for a guard, an elder or a village fighter; held in the character's right hand.",
+                "order": 30,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"55 70 190 220\">\n  <g data-desk-layer=\"held\"><g transform=\"translate(145.5 256) rotate(12)\"><rect x=\"-3.5\" y=\"-70\" width=\"7\" height=\"180\" rx=\"3.5\" fill=\"#8b5a2b\" stroke=\"#4a2c18\" stroke-width=\"1.2\"/><rect x=\"-4.5\" y=\"-6\" width=\"9\" height=\"12\" rx=\"2\" fill=\"#c9a05a\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Staff",
+                "description": "A tall wooden walking staff, for a wizard, sage or traveller; held in the character's right hand.",
+                "order": 40,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"55 70 190 220\">\n  <g data-desk-layer=\"held\"><g transform=\"translate(145.5 256) rotate(0)\"><rect x=\"-3\" y=\"-150\" width=\"6\" height=\"250\" rx=\"3\" fill=\"#7a4b2a\" stroke=\"#4a2c18\" stroke-width=\"1.1\"/><circle cx=\"0\" cy=\"-156\" r=\"9\" fill=\"#d4a62a\" stroke=\"#7a5a12\" stroke-width=\"1.4\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Spear",
+                "description": "A long spear with a pointed metal tip, for a hunter or soldier; held in the character's right hand.",
+                "order": 50,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"55 70 190 220\">\n  <g data-desk-layer=\"held\"><g transform=\"translate(145.5 256) rotate(0)\"><rect x=\"-2.5\" y=\"-150\" width=\"5\" height=\"240\" rx=\"2.5\" fill=\"#8b5a2b\"/><path d=\"M0 -186 L8 -150 L-8 -150 Z\" fill=\"#cfd6dd\" stroke=\"#5f6a75\" stroke-width=\"1.2\"/><rect x=\"-4\" y=\"-152\" width=\"8\" height=\"5\" fill=\"#d4a62a\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Flag",
+                "description": "A flag on a pole, for a parade, a team or a victory; held in the character's right hand.",
+                "order": 60,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"55 70 190 220\">\n  <g data-desk-layer=\"held\"><g transform=\"translate(145.5 256) rotate(0)\"><rect x=\"-2.5\" y=\"-160\" width=\"5\" height=\"200\" rx=\"2.5\" fill=\"#6b4a2a\"/><path d=\"M2 -158 L70 -146 L2 -118 Z\" fill=\"#e8742c\" stroke=\"#a5481a\" stroke-width=\"1.4\"/><circle cx=\"0\" cy=\"-162\" r=\"4\" fill=\"#d4a62a\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Book",
+                "description": "An open book, for a student, teacher or storyteller; held in the character's right hand.",
+                "order": 70,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"55 70 190 220\">\n  <g data-desk-layer=\"held\"><g transform=\"translate(145.5 256) rotate(0)\"><rect x=\"-18\" y=\"-6\" width=\"36\" height=\"46\" rx=\"3\" fill=\"#8a2b2b\" stroke=\"#4a1616\" stroke-width=\"1.4\"/><rect x=\"-15\" y=\"-3\" width=\"30\" height=\"40\" rx=\"2\" fill=\"#f4ecd8\"/><rect x=\"-18\" y=\"-6\" width=\"6\" height=\"46\" fill=\"#6e2020\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Diya (lamp)",
+                "description": "A small clay oil lamp with a flame, for Diwali or a prayer; held in the character's right hand.",
+                "order": 80,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"55 70 190 220\">\n  <g data-desk-layer=\"held\"><g transform=\"translate(145.5 256) rotate(0)\"><path d=\"M-16 -10 Q0 6 16 -10 Q12 -2 0 0 Q-12 -2 -16 -10Z\" fill=\"#c4682c\" stroke=\"#7a3a14\" stroke-width=\"1.3\"/><path d=\"M0 -14 Q6 -24 0 -36 Q-6 -24 0 -14Z\" fill=\"#ffb627\"/><path d=\"M0 -17 Q3 -23 0 -29 Q-3 -23 0 -17Z\" fill=\"#fff3b0\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Torch (fire)",
+                "description": "A burning wooden torch, for a cave, a night march or an old castle; held in the character's right hand.",
+                "order": 90,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"55 70 190 220\">\n  <g data-desk-layer=\"held\"><g transform=\"translate(145.5 256) rotate(0)\"><rect x=\"-4\" y=\"-40\" width=\"8\" height=\"70\" rx=\"3\" fill=\"#6b4a2a\"/><path d=\"M-9 -40 Q-12 -62 0 -82 Q4 -66 10 -60 Q12 -48 9 -40Z\" fill=\"#ff8c1a\"/><path d=\"M-4 -42 Q-5 -56 1 -68 Q4 -56 5 -42Z\" fill=\"#ffd84d\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Flower",
+                "description": "A single flower on a stem, to give or to hold; held in the character's right hand.",
+                "order": 100,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"55 70 190 220\">\n  <g data-desk-layer=\"held\"><g transform=\"translate(145.5 256) rotate(0)\"><path d=\"M0 0 Q4 -30 0 -60\" stroke=\"#3f8a3a\" stroke-width=\"3\" fill=\"none\"/><g fill=\"#e8507a\"><ellipse cx=\"0\" cy=\"-70\" rx=\"6\" ry=\"10\" transform=\"rotate(0 0 -62)\"/><ellipse cx=\"0\" cy=\"-70\" rx=\"6\" ry=\"10\" transform=\"rotate(72 0 -62)\"/><ellipse cx=\"0\" cy=\"-70\" rx=\"6\" ry=\"10\" transform=\"rotate(144 0 -62)\"/><ellipse cx=\"0\" cy=\"-70\" rx=\"6\" ry=\"10\" transform=\"rotate(216 0 -62)\"/><ellipse cx=\"0\" cy=\"-70\" rx=\"6\" ry=\"10\" transform=\"rotate(288 0 -62)\"/></g><circle cx=\"0\" cy=\"-62\" r=\"5\" fill=\"#ffd34d\"/></g></g>\n</svg>\n"
+              }
+            ]
+          },
+          {
+            "name": "Held items (left hand)",
+            "viewBox": "-45 70 190 220",
+            "shapes": [
+              {
+                "name": "Sword",
+                "description": "A straight sword with a cross guard, a hero's or knight's weapon; held in the character's left hand.",
+                "order": 10,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-45 70 190 220\">\n  <g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) rotate(165) scale(-1 1)\"><path d=\"M-5 13 L5 13 L3.5 104 L0 118 L-3.5 104 Z\" fill=\"#d7dde3\" stroke=\"#5f6a75\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M0 16 L0 104\" stroke=\"#fff\" stroke-width=\"1.2\" opacity=\".7\"/><path d=\"M-15 8 Q0 2 15 8 L14 13 Q0 9 -14 13 Z\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.3\"/><rect x=\"-4\" y=\"-12\" width=\"8\" height=\"21\" rx=\"3\" fill=\"#4a2c18\" stroke=\"#3a2530\" stroke-width=\"1.2\"/><circle cx=\"0\" cy=\"-15\" r=\"5.5\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.3\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Talwar (curved sword)",
+                "description": "A curved Indian talwar sword, for a warrior or royal character; held in the character's left hand.",
+                "order": 20,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-45 70 190 220\">\n  <g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) rotate(150) scale(-1 1)\"><path d=\"M-5 10 L5 10 Q16 66 34 116 Q24 112 17 100 Q4 70 -5 10Z\" fill=\"#d7dde3\" stroke=\"#5f6a75\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-15 8 Q0 2 15 8 Q16 12 12 13 Q0 9 -12 13 Q-16 12 -15 8Z\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.3\"/><rect x=\"-4\" y=\"-12\" width=\"8\" height=\"20\" rx=\"3\" fill=\"#4a2c18\" stroke=\"#3a2530\" stroke-width=\"1.2\"/><circle cx=\"0\" cy=\"-15\" r=\"6\" fill=\"#d4a62a\" stroke=\"#3a2530\" stroke-width=\"1.3\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Lathi (stick)",
+                "description": "A long bamboo lathi stick, for a guard, an elder or a village fighter; held in the character's left hand.",
+                "order": 30,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-45 70 190 220\">\n  <g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) rotate(-12) scale(-1 1)\"><rect x=\"-3.5\" y=\"-70\" width=\"7\" height=\"180\" rx=\"3.5\" fill=\"#8b5a2b\" stroke=\"#4a2c18\" stroke-width=\"1.2\"/><rect x=\"-4.5\" y=\"-6\" width=\"9\" height=\"12\" rx=\"2\" fill=\"#c9a05a\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Staff",
+                "description": "A tall wooden walking staff, for a wizard, sage or traveller; held in the character's left hand.",
+                "order": 40,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-45 70 190 220\">\n  <g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) rotate(0) scale(-1 1)\"><rect x=\"-3\" y=\"-150\" width=\"6\" height=\"250\" rx=\"3\" fill=\"#7a4b2a\" stroke=\"#4a2c18\" stroke-width=\"1.1\"/><circle cx=\"0\" cy=\"-156\" r=\"9\" fill=\"#d4a62a\" stroke=\"#7a5a12\" stroke-width=\"1.4\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Spear",
+                "description": "A long spear with a pointed metal tip, for a hunter or soldier; held in the character's left hand.",
+                "order": 50,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-45 70 190 220\">\n  <g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) rotate(0) scale(-1 1)\"><rect x=\"-2.5\" y=\"-150\" width=\"5\" height=\"240\" rx=\"2.5\" fill=\"#8b5a2b\"/><path d=\"M0 -186 L8 -150 L-8 -150 Z\" fill=\"#cfd6dd\" stroke=\"#5f6a75\" stroke-width=\"1.2\"/><rect x=\"-4\" y=\"-152\" width=\"8\" height=\"5\" fill=\"#d4a62a\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Flag",
+                "description": "A flag on a pole, for a parade, a team or a victory; held in the character's left hand.",
+                "order": 60,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-45 70 190 220\">\n  <g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) rotate(0) scale(-1 1)\"><rect x=\"-2.5\" y=\"-160\" width=\"5\" height=\"200\" rx=\"2.5\" fill=\"#6b4a2a\"/><path d=\"M2 -158 L70 -146 L2 -118 Z\" fill=\"#e8742c\" stroke=\"#a5481a\" stroke-width=\"1.4\"/><circle cx=\"0\" cy=\"-162\" r=\"4\" fill=\"#d4a62a\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Book",
+                "description": "An open book, for a student, teacher or storyteller; held in the character's left hand.",
+                "order": 70,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-45 70 190 220\">\n  <g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) rotate(0) scale(-1 1)\"><rect x=\"-18\" y=\"-6\" width=\"36\" height=\"46\" rx=\"3\" fill=\"#8a2b2b\" stroke=\"#4a1616\" stroke-width=\"1.4\"/><rect x=\"-15\" y=\"-3\" width=\"30\" height=\"40\" rx=\"2\" fill=\"#f4ecd8\"/><rect x=\"-18\" y=\"-6\" width=\"6\" height=\"46\" fill=\"#6e2020\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Diya (lamp)",
+                "description": "A small clay oil lamp with a flame, for Diwali or a prayer; held in the character's left hand.",
+                "order": 80,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-45 70 190 220\">\n  <g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) rotate(0) scale(-1 1)\"><path d=\"M-16 -10 Q0 6 16 -10 Q12 -2 0 0 Q-12 -2 -16 -10Z\" fill=\"#c4682c\" stroke=\"#7a3a14\" stroke-width=\"1.3\"/><path d=\"M0 -14 Q6 -24 0 -36 Q-6 -24 0 -14Z\" fill=\"#ffb627\"/><path d=\"M0 -17 Q3 -23 0 -29 Q-3 -23 0 -17Z\" fill=\"#fff3b0\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Torch (fire)",
+                "description": "A burning wooden torch, for a cave, a night march or an old castle; held in the character's left hand.",
+                "order": 90,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-45 70 190 220\">\n  <g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) rotate(0) scale(-1 1)\"><rect x=\"-4\" y=\"-40\" width=\"8\" height=\"70\" rx=\"3\" fill=\"#6b4a2a\"/><path d=\"M-9 -40 Q-12 -62 0 -82 Q4 -66 10 -60 Q12 -48 9 -40Z\" fill=\"#ff8c1a\"/><path d=\"M-4 -42 Q-5 -56 1 -68 Q4 -56 5 -42Z\" fill=\"#ffd84d\"/></g></g>\n</svg>\n"
+              },
+              {
+                "name": "Flower",
+                "description": "A single flower on a stem, to give or to hold; held in the character's left hand.",
+                "order": 100,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-45 70 190 220\">\n  <g data-desk-layer=\"held-l\"><g transform=\"translate(54.5 256) rotate(0) scale(-1 1)\"><path d=\"M0 0 Q4 -30 0 -60\" stroke=\"#3f8a3a\" stroke-width=\"3\" fill=\"none\"/><g fill=\"#e8507a\"><ellipse cx=\"0\" cy=\"-70\" rx=\"6\" ry=\"10\" transform=\"rotate(0 0 -62)\"/><ellipse cx=\"0\" cy=\"-70\" rx=\"6\" ry=\"10\" transform=\"rotate(72 0 -62)\"/><ellipse cx=\"0\" cy=\"-70\" rx=\"6\" ry=\"10\" transform=\"rotate(144 0 -62)\"/><ellipse cx=\"0\" cy=\"-70\" rx=\"6\" ry=\"10\" transform=\"rotate(216 0 -62)\"/><ellipse cx=\"0\" cy=\"-70\" rx=\"6\" ry=\"10\" transform=\"rotate(288 0 -62)\"/></g><circle cx=\"0\" cy=\"-62\" r=\"5\" fill=\"#ffd34d\"/></g></g>\n</svg>\n"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "shapes",
+      "ref": "objects",
+      "title": "Objects pack",
+      "group": "16 shapes",
+      "tags": [
+        "object"
+      ],
+      "data": {
+        "name": "Objects pack",
+        "for": [
+          "object"
+        ],
+        "order": 1,
+        "note": "Ready-made shapes for the drawing desk: one pack, one folder: pack.json lists its categories, and each category's folder holds one file per shape. Each shape's svg is a whole SVG whose groups say which layer they go on (data-desk-layer; empty = the layer you're on); {ID} in a shape is replaced by a fresh id each time it's added.",
+        "categories": [
+          {
+            "name": "Shapes",
+            "viewBox": "0 0 200 200",
+            "shapes": [
+              {
+                "name": "Circle",
+                "description": "A plain filled circle, to colour and use as a dot, a ball, a badge or a background shape.",
+                "order": 10,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><circle cx=\"100\" cy=\"100\" r=\"70\" fill=\"#3f7fd9\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Square",
+                "description": "A plain filled square, for a box, a sign or a background panel.",
+                "order": 20,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><rect x=\"35\" y=\"35\" width=\"130\" height=\"130\" rx=\"14\" fill=\"#3f7fd9\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Triangle",
+                "description": "A plain filled triangle, for a warning sign, a roof or a pointer.",
+                "order": 30,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><path d=\"M100 28 L172 160 H28Z\" fill=\"#3f7fd9\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Star",
+                "description": "A five-pointed star, for a rating, a reward or a night sky.",
+                "order": 40,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><path d=\"M100 22 L120 76 L178 78 L132 114 L148 170 L100 138 L52 170 L68 114 L22 78 L80 76Z\" fill=\"#f2c14e\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Heart",
+                "description": "A red heart shape, for love, a like or health.",
+                "order": 50,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><path d=\"M100 166 Q30 118 30 76 Q30 40 64 40 Q88 40 100 64 Q112 40 136 40 Q170 40 170 76 Q170 118 100 166Z\" fill=\"#e0445a\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Speech bubble",
+                "description": "A white speech bubble with a tail, to show what a character says.",
+                "order": 60,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><path d=\"M30 50 Q30 30 50 30 H150 Q170 30 170 50 V120 Q170 140 150 140 H90 L60 168 L66 140 H50 Q30 140 30 120Z\" fill=\"#fff\" stroke=\"#2b1d14\" stroke-width=\"4\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Arrow",
+                "description": "A thick arrow pointing right, to point at something or show direction.",
+                "order": 70,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><path d=\"M24 86 H120 V54 L176 100 L120 146 V114 H24Z\" fill=\"#d8443c\"/></g>\n</svg>\n"
+              }
+            ]
+          },
+          {
+            "name": "Things",
+            "viewBox": "0 0 200 200",
+            "shapes": [
+              {
+                "name": "Ball",
+                "description": "A round bouncy ball with a stripe, a toy or sports ball.",
+                "order": 10,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><circle cx=\"100\" cy=\"100\" r=\"70\" fill=\"#f05a4a\"/><path d=\"M30 100 Q100 60 170 100 M100 30 Q70 100 100 170\" stroke=\"#fff\" stroke-width=\"8\" fill=\"none\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Book",
+                "description": "A closed hardback book, for study, a story or a library.",
+                "order": 20,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><path d=\"M100 50 Q60 34 20 44 V160 Q60 150 100 166Z\" fill=\"#3f7fd9\"/><path d=\"M100 50 Q140 34 180 44 V160 Q140 150 100 166Z\" fill=\"#336bba\"/><path d=\"M100 54 Q64 40 28 50 V152 Q64 144 100 158Z\" fill=\"#fffaf0\"/><path d=\"M100 54 Q136 40 172 50 V152 Q136 144 100 158Z\" fill=\"#f6efdf\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Gift box",
+                "description": "A wrapped present with a ribbon and bow, for a birthday or festival.",
+                "order": 30,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><rect x=\"36\" y=\"80\" width=\"128\" height=\"94\" rx=\"6\" fill=\"#d8443c\"/><rect x=\"28\" y=\"62\" width=\"144\" height=\"26\" rx=\"5\" fill=\"#e85a4f\"/><rect x=\"92\" y=\"62\" width=\"16\" height=\"112\" fill=\"#f2c14e\"/><path d=\"M100 62 Q70 30 60 50 Q58 62 100 62 Q142 62 140 50 Q130 30 100 62Z\" fill=\"#f2c14e\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Cup",
+                "description": "A cup of tea or coffee with a handle and a little steam.",
+                "order": 40,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><path d=\"M46 60 H140 L130 170 Q128 180 118 180 H68 Q58 180 56 170Z\" fill=\"#f4f6f8\" stroke=\"#9aa3b2\" stroke-width=\"3\"/><path d=\"M140 84 Q176 84 172 116 Q168 140 136 138\" stroke=\"#9aa3b2\" stroke-width=\"10\" fill=\"none\"/><path d=\"M76 40 Q70 26 80 16 M100 40 Q94 26 104 16\" stroke=\"#c9ced6\" stroke-width=\"4\" fill=\"none\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Apple",
+                "description": "A shiny red apple with a leaf, for food, health or a teacher.",
+                "order": 50,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><path d=\"M100 60 Q60 40 42 80 Q30 120 60 160 Q80 182 100 166 Q120 182 140 160 Q170 120 158 80 Q140 40 100 60Z\" fill=\"#d83a3a\"/><path d=\"M100 60 Q102 40 112 28\" stroke=\"#6b3e1f\" stroke-width=\"6\" fill=\"none\"/><path d=\"M106 44 Q128 30 140 44 Q124 56 106 44Z\" fill=\"#4f9d58\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Flower",
+                "description": "A single flower with petals on a stem with leaves.",
+                "order": 60,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><path d=\"M100 110 V186\" stroke=\"#3f8a4a\" stroke-width=\"8\"/><g fill=\"#f2789a\"><ellipse cx=\"100\" cy=\"66\" rx=\"20\" ry=\"32\" transform=\"rotate(0 100 90)\"/><ellipse cx=\"100\" cy=\"66\" rx=\"20\" ry=\"32\" transform=\"rotate(72 100 90)\"/><ellipse cx=\"100\" cy=\"66\" rx=\"20\" ry=\"32\" transform=\"rotate(144 100 90)\"/><ellipse cx=\"100\" cy=\"66\" rx=\"20\" ry=\"32\" transform=\"rotate(216 100 90)\"/><ellipse cx=\"100\" cy=\"66\" rx=\"20\" ry=\"32\" transform=\"rotate(288 100 90)\"/></g><circle cx=\"100\" cy=\"90\" r=\"18\" fill=\"#f2c14e\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Key",
+                "description": "A golden key, for a secret, a lock or an idea that opens something.",
+                "order": 70,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><circle cx=\"64\" cy=\"100\" r=\"34\" fill=\"none\" stroke=\"#e0a33a\" stroke-width=\"14\"/><path d=\"M96 100 H178 M150 100 V128 M168 100 V120\" stroke=\"#e0a33a\" stroke-width=\"14\" stroke-linecap=\"round\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Bottle",
+                "description": "A glass bottle with a cap, for a drink or a potion.",
+                "order": 80,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><rect x=\"84\" y=\"20\" width=\"32\" height=\"20\" rx=\"4\" fill=\"#3a6fd8\"/><path d=\"M86 40 H114 V64 Q140 76 140 104 V170 Q140 182 128 182 H72 Q60 182 60 170 V104 Q60 76 86 64Z\" fill=\"#9fd3ff\" opacity=\".85\"/></g>\n</svg>\n"
+              },
+              {
+                "name": "Light bulb",
+                "description": "A glowing light bulb, the sign of an idea.",
+                "order": 90,
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\">\n  <g data-desk-layer=\"main\"><circle cx=\"100\" cy=\"82\" r=\"52\" fill=\"#fff1a8\"/><path d=\"M72 112 Q78 134 80 150 H120 Q122 134 128 112Z\" fill=\"#fff1a8\"/><rect x=\"80\" y=\"150\" width=\"40\" height=\"30\" rx=\"6\" fill=\"#9aa3b2\"/></g>\n</svg>\n"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

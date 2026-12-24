@@ -46,7 +46,7 @@ public final class MediaRoutes {
         if (parts.size() != 2) return null;
         String id = parts.get(1);
         if (q.method().equals("POST")) return audio.edit(id, q.body());
-        if (q.method().equals("DELETE")) return audio.delete(id);
+        if (q.method().equals("DELETE")) return audio.delete(id, "1".equals(q.query().get(pixelstudios.util.Keys.FORCE)));
         return audio.unanswered(id);
     }
 
@@ -59,7 +59,7 @@ public final class MediaRoutes {
         if (parts.size() != 2) return null;
         String id = parts.get(1);
         if (q.method().equals("POST")) return imageDetails.edit(id, q.body());
-        if (q.method().equals("DELETE")) return images.delete(id);
+        if (q.method().equals("DELETE")) return images.delete(id, "1".equals(q.query().get(pixelstudios.util.Keys.FORCE)));
         return images.unanswered(id);
     }
 }
