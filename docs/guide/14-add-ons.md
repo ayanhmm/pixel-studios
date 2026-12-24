@@ -152,6 +152,14 @@ sudo tlmgr install standalone preview doublestroke ms setspace rsfs relsize ragg
 
 Open a new Terminal after BasicTeX so `latex` is found (the studio also looks in `/Library/TeX/texbin`). The Manim block's form then says "Manim is ready". Without LaTeX, graphs, shapes and number lines still work. Clips are kept light for an 8 GB Mac: 720p, 30 fps, a few seconds, one at a time, stopped after 5 minutes. Only the recipes in `host/pixel_manim.py` run: an expression is read as numbers, `x` and a few functions (never run as code), and LaTeX lines may only use common maths commands.
 
+### Studio packs: sharing Auto-pilot workflows (2026-12-24)
+
+**Workshop → Studio packs** holds packs of pictures, movements, templates, sounds, guides, styles, instructions and **Auto-pilot workflows**.
+
+- **To save a workflow from a pack:** open the pack, open **🤖 Auto-pilot workflows**, tick it and press **Import**. It's then your own, under Auto-pilot → Workflows, to change or delete. The guides its steps read come with it when you don't have them. Workflows must be on (Site Settings → Auto-pilot → Workflows); if they're off, the page says so.
+- **To share yours:** **Create pack** lists the workflows you made. Which AI models you chose and past runs are left out, and the ones that come with the studio aren't listed (everyone has them).
+- **Safety:** a step that may build or delete something waits for your OK after you import it, whatever the pack says. You can turn that off in the step yourself.
+
 ## Turning add-ons on and off without moving folders (2026-12-16)
 
 An add-on can also be switched off for one install while its folder stays where it is. A switched-off add-on behaves

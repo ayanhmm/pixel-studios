@@ -67,6 +67,7 @@ function spkWhy(kind, c) {
     if (x.credit || x.creator || x.license || x.license_url || x.openverse_id || x.landing || x.commons_title) return "someone else's picture (it has a credit or licence)";
     if (SPK_THEIRS.test(from) || !SPK_OWN_PICS.some((p) => from.toLowerCase().startsWith(p))) return `from “${from || "unknown"}”, not made by you`;
   } else if (SPK_KINDS[kind]?.lib && SPK_THEIRS.test(from)) return "it came from a sample or another pack";
+  if (SPK_KINDS[kind]?.why?.(x)) return SPK_KINDS[kind].why(x);
   if ((x.tags || []).includes("from " + SPK_TAG)) return "it came from a studio pack";
   return "";
 }
@@ -77,3 +78,8 @@ const SPK_ORDER = ["guides", "styles", "instructions", "captions", "shapes", "so
 const spkLibHave = (kind, t) => (LIBS[kind]?.items() || []).some((x) => spkSame(x.title, t));
 if (typeof fetch === "function") fetch("/api/drawing-desk/packs").then((r) => r.json()).then((d) => { window.__spkShapes = (d.packs || []).flatMap((p) => [p.name, String(p.file || "").replace(/\.json$/, "")]).filter(Boolean); }).catch(() => {});
 const spkHave = (kind, t) => SPK_KINDS[kind]?.lib ? spkLibHave(kind, t) : !!SPK_KINDS[kind]?.have?.(t);
+// One card as a pack's item, its kind with it (2026-12-24: pictures, movements and templates were sent without one, and refused).
+async function spkItem(kind, c) {
+  if (!SPK_KINDS[kind].lib) return { kind, ...await SPK_KINDS[kind].export(c) };
+  return { kind, ref: c.id, title: c.title, group: c.group, origin: String(c.card.by || "you"), data: spkDrop(Object.fromEntries(["title", "text", "group", "header", "when"].filter((f) => c.card[f] != null).map((f) => [f, c.card[f]])), []) };
+}

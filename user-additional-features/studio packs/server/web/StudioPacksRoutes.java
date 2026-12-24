@@ -1,6 +1,6 @@
 package pixelstudios.addons.studiopacks.web;
 
-import pixelstudios.addons.studiopacks.dao.PackDao;
+import pixelstudios.addons.studiopacks.dao.StudioPackDao;
 import pixelstudios.http.Request;
 import pixelstudios.http.Response;
 import pixelstudios.util.Keys;
@@ -19,11 +19,11 @@ import java.util.Set;
  */
 public final class StudioPacksRoutes {
     /** What a pack can hold so far; the page imports each through that library's own routes. */
-    private static final Set<String> KINDS = Set.of("guides", "styles", "instructions", "captions", "shapes", "sounds", "images", "movements", "templates");
+    private static final Set<String> KINDS = Set.of("guides", "styles", "instructions", "captions", "shapes", "sounds", "images", "movements", "templates", "workflows");
     private static final int MOST_ITEMS = 500;
-    private final PackDao packs;
+    private final StudioPackDao packs;
 
-    public StudioPacksRoutes(PackDao packs) { this.packs = packs; }
+    public StudioPacksRoutes(StudioPackDao packs) { this.packs = packs; }
 
     public Response route(Request q) {
         List<String> p = q.parts();
@@ -83,7 +83,8 @@ public final class StudioPacksRoutes {
             for (String k : List.of("credit", "creator", "license", "license_url", "openverse_id", "landing", "commons_title")) if (data.containsKey(k)) return "it carries someone else's credit or licence";
             if (o.isEmpty() || OWN_PICTURES.stream().noneMatch(p -> o.toLowerCase().startsWith(p))) return "a picture must say it was made by you or your tools";
         }
-        if (List.of("guides", "styles", "instructions").contains(kind) && o.isEmpty()) return "it doesn't say who made it";
+        if (kind.equals("workflows") && Boolean.TRUE.equals(data.get("built_in"))) return "it comes with the studio";
+        if (List.of("guides", "styles", "instructions", "workflows").contains(kind) && o.isEmpty()) return "it doesn't say who made it";
         return null;
     }
 

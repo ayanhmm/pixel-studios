@@ -1,6 +1,6 @@
 package addontests.studiopacks.unit;
 
-import pixelstudios.addons.studiopacks.dao.PackDao;
+import pixelstudios.addons.studiopacks.dao.StudioPackDao;
 import pixelstudios.addons.studiopacks.web.StudioPacksRoutes;
 import pixelstudios.config.Config;
 import pixelstudios.http.Request;
@@ -33,7 +33,7 @@ public final class StudioPacksTest {
             Files.writeString(starter.resolve("basics/manifest.json"), Json.write(Util.obj("name", "Basics", "tags", List.of("starter"),
                     "items", List.of(Util.obj("kind", "guides", "title", "G", "data", Util.obj("title", "G", "text", "x"))))));
             Files.writeString(starter.resolve("basics/files/a.mp3"), "abc");
-            StudioPacksRoutes routes = new StudioPacksRoutes(new PackDao(() -> starter, () -> user));
+            StudioPacksRoutes routes = new StudioPacksRoutes(new StudioPackDao(() -> starter, () -> user));
             List<String> packs = List.of("studio-packs", "packs");
 
             eq((long) Util.list(Util.map(call(routes, "GET", packs, Map.of()).body()).get("packs")).size(), 1L);
@@ -57,6 +57,12 @@ public final class StudioPacksTest {
             eq((long) tryPic.apply("Auto-pilot", "Pd"), 200L);
             eq((long) call(routes, "POST", packs, Util.obj("name", "G", "items", List.of(Util.obj("kind", "guides", "title", "S", "origin", "sample", "data", Util.obj("title", "S", "text", "z"))))).status(), 400L);
             eq((long) call(routes, "POST", packs, Util.obj("name", "Pe", "items", List.of(Util.obj("kind", "images", "title", "P", "origin", "code", "data", Util.obj("name", "P", "svg", "<svg/>", "creator", "Someone"))))).status(), 400L);
+            // an Auto-pilot workflow of the user's own goes in; one that comes with the studio doesn't
+            java.util.function.BiFunction<String, Boolean, Integer> tryFlow = (name, builtIn) -> call(routes, "POST", packs, Util.obj("name", name, "items", List.of(
+                    Util.obj("kind", "workflows", "title", "W", "origin", "you", "data", Util.obj("name", "W", "nodes", List.of(), "built_in", builtIn))))).status();
+            eq((long) tryFlow.apply("Wa", false), 200L);
+            eq((long) tryFlow.apply("Wb", true), 400L);
+            eq((long) call(routes, "DELETE", List.of("studio-packs", "packs", "wa"), Map.of()).status(), 200L);
             eq((long) call(routes, "DELETE", List.of("studio-packs", "packs", "pd"), Map.of()).status(), 200L);
             eq((long) Util.list(Util.map(call(routes, "GET", packs, Map.of()).body()).get("packs")).size(), 2L);
 

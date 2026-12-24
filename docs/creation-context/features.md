@@ -124,6 +124,7 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 
 | Feature | Where | Why / how |
 |---|---|---|
+| **Studio packs** (2026-12-24) | add-on `studio packs/`: packs of your own cards, made (Create pack) and imported (Showcase); what each kind needs is in `page/pack-kinds.js`, Auto-pilot workflows in `page/pack-workflows.js`. |
 | **What a movement is made for** (2026-12-24) | `movements/suits.js`: 3D, jointed or simple rigged characters; the Movements page starts on one that suits and warns on another (nothing is refused). |
 | **Timed on a moment** (2026-12-24) | A character's or thing's `enter`, `exit` and `path` take `{when, offset?}`, and `part_times` makes a part of its picture go or appear (dropped, taken off, handed over). Page: `scene-render/timing.js` (drawing), `templates-ui/member-moments.js` (controls); server check: `templates/MemberMoments`. |
 | **Cut off by the frame** (2026-12-24) | `builds/framing.js`: a head, hand or held thing outside the picture, looked for nine times over each scene; with the checks below. |

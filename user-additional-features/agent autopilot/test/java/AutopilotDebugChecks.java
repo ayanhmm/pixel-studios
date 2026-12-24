@@ -47,7 +47,7 @@ final class AutopilotDebugChecks {
         JsonValue failed = runs.find(x -> x.str("state").equals("failed"));
         JsonValue f = Api.get(DEBUG + "/run?run=" + failed.str("id"));
         check(f.str("verdict").contains("Draft"), "a failed run's verdict names the step", f);
-        check(Support.status("GET", DEBUG + "/chat?chat=" + URLEncoder.encode("no chat has these words zq", StandardCharsets.UTF_8), null) == 404, "no such chat");
+        check(Support.status("GET", DEBUG + "/chat?chat=" + URLEncoder.encode("no chat has these words qjxvk", StandardCharsets.UTF_8), null) == 404, "no such chat");
         check(Support.status("GET", DEBUG + "/run?run=run-0000000000000000", null) == 404, "no such run");
         check(Support.status("GET", DEBUG + "/chat", null) == 400, "say which chat");
         // every starter comes without alerts

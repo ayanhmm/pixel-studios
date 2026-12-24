@@ -24,17 +24,17 @@ import java.util.stream.Stream;
  * what a user makes, and a changed starter pack (its tags), is written to {@code user-data/packs/<pack>/}. Both folders are read, the
  * user's copy wins, and only the user's own copy can be deleted.
  */
-public final class PackDao {
+public final class StudioPackDao {
     public static final String DIR = "user-studio-packs", MANIFEST = "manifest.json";
     private static final long MAX_PACK = 20_000_000;
 
     public static final String USER_DIR = "packs";
     private final Supplier<Path> starter, user;
 
-    public PackDao() { this(() -> AddOns.folder("studio-packs").resolve(DIR), () -> AddOns.folder("studio-packs").resolve("user-data").resolve(USER_DIR)); }
+    public StudioPackDao() { this(() -> AddOns.folder("studio-packs").resolve(DIR), () -> AddOns.folder("studio-packs").resolve("user-data").resolve(USER_DIR)); }
 
     /** Packs in two given folders (a test's own). */
-    public PackDao(Supplier<Path> starter, Supplier<Path> user) { this.starter = starter; this.user = user; }
+    public StudioPackDao(Supplier<Path> starter, Supplier<Path> user) { this.starter = starter; this.user = user; }
 
     private static Path under(Path root, String id) {
         if (id == null || !id.matches("[a-z0-9][a-z0-9-]{0,60}")) return null;

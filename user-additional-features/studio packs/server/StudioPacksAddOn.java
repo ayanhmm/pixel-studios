@@ -1,7 +1,7 @@
 package pixelstudios.addons.studiopacks;
 
 import pixelstudios.addons.AddOns;
-import pixelstudios.addons.studiopacks.dao.PackDao;
+import pixelstudios.addons.studiopacks.dao.StudioPackDao;
 import pixelstudios.addons.studiopacks.web.StudioPacksRoutes;
 import pixelstudios.http.Request;
 import pixelstudios.http.Response;
@@ -13,7 +13,7 @@ import pixelstudios.http.Response;
  * saving rules (names, limits) stay in one place; this part only reads and writes the packs' files.
  */
 public final class StudioPacksAddOn implements AddOns.Server {
-    private final StudioPacksRoutes routes = new StudioPacksRoutes(new PackDao());
+    private final StudioPacksRoutes routes = new StudioPacksRoutes(new StudioPackDao());
 
     public StudioPacksAddOn() {}
 

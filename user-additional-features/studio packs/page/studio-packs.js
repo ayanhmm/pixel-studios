@@ -43,6 +43,9 @@
     rmApi("GET", "packs").then((d) => { const was = JSON.stringify([RM.packs, RM.problems]); RM.packs = d.packs; RM.problems = d.problems || []; RM.err = ""; return was !== JSON.stringify([RM.packs, RM.problems]); },
       (e) => { RM.err = e.message; if (!RM.packs) RM.packs = []; return true; }).then((changed) => { if (changed && !RM.open && RM.tab === "browse") rmBrowseDraw(); });
   }
+  // Auto-pilot's workflows aren't in the page's state: asked for when the page is opened, and drawn again when they changed
+  const rmWorkflows = () => spkWfLoad().then((changed) => { if (changed && location.pathname.startsWith("/addon/studio-packs")) RM.tab === "make" ? $("#rm-name") && rmMakeKeep() : RM.open ? RM.pack && rmOpenDraw() : RM.packs && rmBrowseDraw(); });
+  const rmMakeKeep = () => { rmKeep(); rmMakeDraw(); };
   const rmWireTabs = () => $$("[data-rmtab]").forEach((b) => b.onclick = () => rmGo(b.dataset.rmtab === "make" ? "create" : ""));
 
   // Filters: "Theme: History" (every pack under it) and "History › Mughal India" (one sub-theme)
@@ -72,7 +75,7 @@
       empty: "No packs here yet: ＋ Create pack.", placeholder: "Search packs, tags, kinds…" });
     $("#main").innerHTML = `${rmTabs()}<div class="card nofold rm-home"><div class="row between"><h2 style="margin:0">📦 Studio packs</h2>
         <button type="button" id="rm-create" data-tip="Make a pack from your own cards">＋ Create pack</button></div>
-      <div class="muted" style="font-size:12px;margin:4px 0 8px">Pictures (with their accuracy scores), movements, templates, drawing-desk shapes, sounds, captions, guides, creation styles and agent instructions made by the studio's authors, ready to use. Open a pack, tick what you want and import it: each one becomes your own card, tagged “studio pack”, to change or delete as you like. Nothing is overwritten, and what you already have is marked.</div>
+      <div class="muted" style="font-size:12px;margin:4px 0 8px">Pictures (with their accuracy scores), movements, templates, drawing-desk shapes, sounds, captions, guides, creation styles, agent instructions and Auto-pilot workflows made by the studio's authors, ready to use. Open a pack, tick what you want and import it: each one becomes your own card, tagged “studio pack”, to change or delete as you like. Nothing is overwritten, and what you already have is marked.</div>
       ${RM.err ? `<div class="err">${esc(RM.err)}</div>` : ""}
       ${RM.packs ? list.html : `<div class="muted">Loading…</div>`}
       ${(RM.problems || []).map((t) => `<div class="muted" style="font-size:12px">${esc(t)}</div>`).join("")}</div>`;
@@ -87,7 +90,7 @@
   function rmOpenDraw() {
     const p = RM.pack;
     if (!p) { $("#main").innerHTML = `${rmTabs()}<div class="card nofold"><div class="muted">Loading…</div></div>`; rmWireTabs(); return; }
-    const items = p.items || [], fresh = items.map((it, i) => [it, i]).filter(([it]) => !spkHave(it.kind, it.title));
+    const items = p.items || [], canTake = (it) => !spkHave(it.kind, it.title) && !SPK_KINDS[it.kind]?.blocked?.(), fresh = items.map((it, i) => [it, i]).filter(([it]) => canTake(it));
     // (2026-12-24, owner) each kind is a drop-down, and each item a card that shows what it is (no eye to press): pictures and shapes drawn,
     // sounds with a play button, text cards with their first lines
     const clip = (x, n) => { x = String(x || "").replace(/\s+/g, " ").trim(); return x.length > n ? x.slice(0, n) + "…" : x; };
@@ -96,15 +99,17 @@
       if (it.kind === "shapes") return `<div class="rm-pv">${((d.categories || [])[0]?.shapes || []).slice(0, 4).map((x) => spkSvgImg(x.svg, 52)).join("")}</div>`;
       if (it.kind === "sounds") return `<div class="rm-pv"><button type="button" class="ghost small" data-rm-play="${items.indexOf(it)}" aria-label="Play ${esc(it.title)}">▶ Play</button></div>`;
       if (it.kind === "movements") return `<div class="rm-text">${esc(clip(d.description, 140) || `${(d.steps || []).length} steps`)}<div class="muted">${(d.steps || []).length} step${(d.steps || []).length === 1 ? "" : "s"}${d.once ? " · plays once" : ""}</div></div>`;
+      if (SPK_KINDS[it.kind]?.shown) return `<div class="rm-text">${SPK_KINDS[it.kind].shown(d)}</div>`;
       if (it.kind === "templates") return `<div class="rm-text">${esc(clip(d.note, 160) || "A scene template")}</div>`;
       return `<div class="rm-text">${esc(clip(d.text, 170))}</div>`; };
-    const row = ([it, i]) => { const have = spkHave(it.kind, it.title);
-      return `<label class="rm-card ${have ? "have" : ""}"><input type="checkbox" data-rm-i="${i}" ${RM.pick.has(i) ? "checked" : ""} ${have ? "disabled" : ""} aria-label="Import ${esc(it.title)}">
+    const row = ([it, i]) => { const have = spkHave(it.kind, it.title), off = SPK_KINDS[it.kind]?.blocked?.();
+      return `<label class="rm-card ${have ? "have" : ""}"><input type="checkbox" data-rm-i="${i}" ${RM.pick.has(i) ? "checked" : ""} ${have || off ? "disabled" : ""} aria-label="Import ${esc(it.title)}">
         ${shown(it)}<b>${esc(it.title)}</b>${it.group ? `<span class="muted" style="font-size:12px">${esc(it.group)}</span>` : ""}${(it.tags || []).length ? `<span>${tagLine((it.tags || []).slice(0, 3))}</span>` : ""}${have ? `<span class="badge">you have it</span>` : ""}</label>`; };
     const kindBox = (k) => { const xs = items.map((it, i) => [it, i]).filter(([it]) => it.kind === k); if (!xs.length) return "";
       const K = SPK_KINDS[k], newN = xs.filter(([it]) => !spkHave(k, it.title)).length, ticked = xs.filter(([, i]) => RM.pick.has(i)).length;
       return `<details class="rm-kind" data-k="${k}" ${RM.kopen[k] ? "open" : ""}><summary>${K.icon} ${esc(K.label)} <span class="muted">${xs.length} · ${newN} new${ticked ? ` · ${ticked} ticked` : ""}</span></summary>
-        <div class="row" style="gap:6px;margin:6px 0"><button type="button" class="ghost small" data-rm-kt="${k}" ${newN ? "" : "disabled"}>Tick all new</button><button type="button" class="ghost small" data-rm-kc="${k}" ${ticked ? "" : "disabled"}>Clear</button></div>
+        ${K.blocked?.() ? `<div class="muted" style="font-size:12px;margin:6px 0">${esc(K.blocked())}</div>` : ""}
+        <div class="row" style="gap:6px;margin:6px 0"><button type="button" class="ghost small" data-rm-kt="${k}" ${newN && !K.blocked?.() ? "" : "disabled"}>Tick all new</button><button type="button" class="ghost small" data-rm-kc="${k}" ${ticked ? "" : "disabled"}>Clear</button></div>
         <div class="rm-grid">${xs.map(row).join("")}</div></details>`; };
     $("#main").innerHTML = `${rmTabs()}<div class="card nofold"><div class="row between"><div class="row" style="gap:8px;align-items:center"><button type="button" class="ghost small icon-only" id="rm-back" data-tip="Back to the showcase" aria-label="Back to the showcase">←</button><h2 style="margin:0">${esc(p.name)}</h2><span class="badge ${rmState(p) === "all" ? "ready" : ""}">${STATE[rmState(p)]}</span></div>
         <span class="muted">${esc(countsText(p))}</span></div>
@@ -114,12 +119,12 @@
       ${SPK_ORDER.map(kindBox).join("")}
       <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="ghost" id="rm-all" ${fresh.length ? "" : "disabled"}>Tick all new</button>
         <button type="button" id="rm-go" ${RM.pick.size ? "" : "disabled"}>⤓ Import ${RM.pick.size || ""} ticked</button>
-        <span class="muted" style="font-size:12px;align-self:center">${fresh.length ? `${fresh.length} of ${items.length} are new to you.` : "You have all of these already."} Agent instructions come in switched on, as with samples.</span></div></div>`;
+        <span class="muted" style="font-size:12px;align-self:center">${fresh.length ? `${fresh.length} of ${items.length} are new to you.` : rmState(p) === "all" ? "You have all of these already." : "Nothing here can be imported now."} Agent instructions come in switched on, as with samples.</span></div></div>`;
     rmWireTabs();
     $("#rm-back").onclick = () => rmGo("");
     $$("[data-rm-i]").forEach((c) => c.onchange = () => { c.checked ? RM.pick.add(+c.dataset.rmI) : RM.pick.delete(+c.dataset.rmI); rmOpenDraw(); });
     $$(".rm-kind").forEach((d) => d.ontoggle = () => { RM.kopen[d.dataset.k] = d.open; });
-    $$("[data-rm-kt]").forEach((b) => b.onclick = () => { items.forEach((it, i) => { if (it.kind === b.dataset.rmKt && !spkHave(it.kind, it.title)) RM.pick.add(i); }); rmOpenDraw(); });
+    $$("[data-rm-kt]").forEach((b) => b.onclick = () => { items.forEach((it, i) => { if (it.kind === b.dataset.rmKt && canTake(it)) RM.pick.add(i); }); rmOpenDraw(); });
     $$("[data-rm-kc]").forEach((b) => b.onclick = () => { items.forEach((it, i) => { if (it.kind === b.dataset.rmKc) RM.pick.delete(i); }); rmOpenDraw(); });
     $$("[data-rm-play]").forEach((b) => b.onclick = async (e) => { e.preventDefault(); e.stopPropagation();
       try { RM.audio?.pause(); const it = items[+b.dataset.rmPlay], f = await rmApi("GET", `packs/${encodeURIComponent(p.id)}/files/${encodeURIComponent(it.data.file)}`);
@@ -131,13 +136,16 @@
   }
   async function rmImport(p) {
     const go = $("#rm-go"); go.disabled = true; go.textContent = "Importing…";
-    let done = 0; const failed = [], ids = {};   // ids: a movement's old id → its new one, for the templates that use it
+    let done = 0; const failed = [], ids = {};   // ids: a movement's or guide's old id → its new one, for the templates and workflows that use it
+    // a workflow brings the pack's guides its steps read, when you haven't got them
+    for (const i of [...RM.pick]) if (p.items[i].kind === "workflows") for (const g of spkGd(p.items[i].data)) { const at = p.items.findIndex((x) => x.kind === "guides" && x.ref === g); if (at >= 0 && !spkHave("guides", p.items[at].title)) RM.pick.add(at); }
     for (const i of [...RM.pick].sort((a, b) => SPK_ORDER.indexOf(p.items[a].kind) - SPK_ORDER.indexOf(p.items[b].kind) || a - b)) {
       const it = p.items[i], k = SPK_KINDS[it.kind], lib = LIBS[it.kind];
       try {
         if (k.lib) {
           if (!lib) throw new Error(`this studio has no “${it.kind}” cards`);
-          await spkApi("POST", lib.api, { ...it.data, by: `studio pack: ${p.name}`, ...(it.kind === "instructions" ? { enabled: true } : {}) });
+          const made = await spkApi("POST", lib.api, { ...it.data, by: `studio pack: ${p.name}`, ...(it.kind === "instructions" ? { enabled: true } : {}) });
+          if (it.kind === "guides" && it.ref && made?.id) ids[it.ref] = made.id;
         } else { const nid = await k.make(it, p, ids); if (it.kind === "movements" && it.ref) ids[it.ref] = nid; }
         done++;
       } catch (e) { failed.push(`${it.title}: ${e.message}`); }
@@ -145,7 +153,7 @@
     RM.pick = new Set();
     toast(`${done} card${done === 1 ? "" : "s"} imported${failed.length ? `, ${failed.length} not` : ""}. Each is tagged “${SPK_TAG}”.`);
     if (failed.length) alert(`Not imported:\n${failed.join("\n")}`);
-    await refresh(true);
+    await refresh(true); await spkWfLoad();
     rmOpenDraw();
   }
 
@@ -153,21 +161,22 @@
   const rmAll = (k) => { const K = SPK_KINDS[k]; return K.lib ? (LIBS[k]?.items() || []).filter((x) => !x.project).map((x) => ({ id: x.id, title: x.title || x.header || "(untitled)", group: x.group || x.header || "", tags: [], card: x })) : K.cards(); };
   const rmCards = (k) => rmAll(k).filter((c) => !spkWhy(k, c));   // only your own work is offered
   const rmNot = (k) => rmAll(k).length - rmCards(k).length;     // …and how many were left out for that
+  const rmKeep = () => { const m = RM.mk; m.name = $("#rm-name").value; m.about = $("#rm-about").value; m.by = $("#rm-by").value; m.tags = $("#rm-tags").value; m.theme = $("#rm-theme").value; };
   function rmMakeDraw() {
     const m = RM.mk;
     $("#main").innerHTML = `${rmTabs()}<div class="card nofold"><h2>Create a pack</h2>
-      <p class="muted">Tick your own cards to put in a pack, in this studio's <b>studio packs</b> folder. Put in only what you made yourself: nothing taken from someone else's work, and no private details. Cards that came from a studio pack are not offered again. Templates bring the movements they use.</p>
+      <p class="muted">Tick your own cards to put in a pack, in this studio's <b>studio packs</b> folder. Put in only what you made yourself: nothing taken from someone else's work, and no private details. Cards that came from a studio pack are not offered again. Templates bring the movements they use, and workflows the guides their steps read (not which models you chose).</p>
       <label>Pack name <input id="rm-name" maxlength="60" value="${esc(m.name)}" placeholder="e.g. Mythology writing guides"></label>
       <label>What is in it <textarea id="rm-about" rows="2" maxlength="400" placeholder="One or two lines: who it is for and what it helps with">${esc(m.about)}</textarea></label>
       <div class="row" style="gap:12px;flex-wrap:wrap"><label class="grow">Made by <input id="rm-by" maxlength="60" value="${esc(m.by)}" placeholder="Your name or studio"></label>
         <label class="grow">Theme (e.g. History › Mughal India) <input id="rm-theme" maxlength="82" value="${esc(m.theme || "")}" placeholder="Theme › Sub-theme"></label>
         <label class="grow">Tags, separated by commas <input id="rm-tags" maxlength="200" value="${esc(m.tags)}" placeholder="e.g. mythology, starter"></label></div>
       ${SPK_ORDER.map((k) => { const xs = rmCards(k), K = SPK_KINDS[k]; return `<details class="rm-kind" ${m.open[k] ? "open" : ""} data-k="${k}"><summary>${K.icon} ${esc(K.label)} <span class="muted">${xs.filter((x) => m.pick.has(k + ":" + x.id)).length} of ${xs.length} ticked</span></summary>
-        ${rmNot(k) ? `<div class="muted" style="font-size:12px;margin:4px 0">${rmNot(k)} not listed: they are not your own work (from an online library, a sample or another pack). ${esc(SPK_RULE)}</div>` : ""}${xs.length ? `<div class="row" style="gap:6px;margin:4px 0"><button type="button" class="ghost small" data-rm-allk="${k}">Tick all</button><button type="button" class="ghost small" data-rm-nonek="${k}">Clear</button></div>${xs.map((x) => `<label class="rm-item"><input type="checkbox" data-rm-c="${k}:${esc(x.id)}" ${m.pick.has(k + ":" + x.id) ? "checked" : ""}> <span class="grow"><b>${esc(x.title)}</b> <span class="muted">${esc(x.group)}</span></span></label>`).join("")}` : `<div class="muted">You have none to share here.</div>`}</details>`; }).join("")}
+        ${rmNot(k) ? `<div class="muted" style="font-size:12px;margin:4px 0">${rmNot(k)} not listed: they are not your own work (from an online library, a sample or another pack), or they come with the studio. ${esc(SPK_RULE)}</div>` : ""}${xs.length ? `<div class="row" style="gap:6px;margin:4px 0"><button type="button" class="ghost small" data-rm-allk="${k}">Tick all</button><button type="button" class="ghost small" data-rm-nonek="${k}">Clear</button></div>${xs.map((x) => `<label class="rm-item"><input type="checkbox" data-rm-c="${k}:${esc(x.id)}" ${m.pick.has(k + ":" + x.id) ? "checked" : ""}> <span class="grow"><b>${esc(x.title)}</b> <span class="muted">${esc(x.group)}</span></span></label>`).join("")}` : `<div class="muted">You have none to share here.</div>`}</details>`; }).join("")}
       <label class="check" style="margin-top:12px"><input type="checkbox" id="rm-mine" ${m.mine ? "checked" : ""}> I made these myself, or with my own Auto-pilot or MCP tools, and I may share them.</label>
       <div class="row" style="gap:8px;margin-top:12px"><button type="button" id="rm-make" ${m.pick.size && m.name.trim() && m.mine && !m.busy ? "" : "disabled"}>📦 Create the pack (${m.pick.size} card${m.pick.size === 1 ? "" : "s"})</button></div></div>`;
     rmWireTabs();
-    const keep = () => { m.name = $("#rm-name").value; m.about = $("#rm-about").value; m.by = $("#rm-by").value; m.tags = $("#rm-tags").value; m.theme = $("#rm-theme").value; };
+    const keep = rmKeep;
     $("#rm-name").oninput = () => { keep(); $("#rm-make").disabled = !(m.pick.size && m.name.trim() && m.mine && !m.busy); };
     $("#rm-mine").onchange = (e) => { m.mine = e.target.checked; keep(); $("#rm-make").disabled = !(m.pick.size && m.name.trim() && m.mine && !m.busy); };
     ["#rm-about", "#rm-by", "#rm-tags", "#rm-theme"].forEach((s) => $(s).oninput = keep);
@@ -185,13 +194,11 @@
       if (notMine.length) throw new Error(`${notMine.map(([x, w]) => `“${x.c.title}” (${w})`).slice(0, 5).join("; ")} can't go in a pack. ${SPK_RULE}`);
       if (!m.mine) throw new Error("Tick that you made these yourself. " + SPK_RULE);
       const have = new Set(picked.map((x) => x.k + ":" + x.c.id));
-      for (const x of [...picked]) for (const mv of SPK_KINDS[x.k].needs?.(x.c) || []) {   // the movements a template uses go along
-        const c = rmCards("movements").find((y) => y.id === mv); if (c && !have.has("movements:" + mv)) { have.add("movements:" + mv); picked.push({ k: "movements", c }); } }
+      for (const x of [...picked]) for (const id of await SPK_KINDS[x.k].needs?.(x.c) || []) {   // the movements a template uses, and the guides a workflow's steps read, go along
+        const k = id.startsWith("gd-") ? "guides" : "movements", c = rmCards(k).find((y) => y.id === id); if (c && !have.has(k + ":" + id)) { have.add(k + ":" + id); picked.push({ k, c }); } }
       const items = [];
       for (const { k, c } of picked) {
-        const K = SPK_KINDS[k];
-        if (K.lib) items.push({ kind: k, ref: c.id, title: c.title, group: c.group, origin: String(c.card.by || "you"), data: spkDrop(Object.fromEntries(["title", "text", "group", "header", "when"].filter((f) => c.card[f] != null).map((f) => [f, c.card[f]])), []) });
-        else items.push(await K.export(c));
+        items.push(await spkItem(k, c));
       }
       const body = { name: m.name, description: m.about, by: m.by, theme: m.theme || "", tags: parseTags(m.tags), items };
       try { await rmApi("POST", "packs", body); }
@@ -202,5 +209,5 @@
     m.busy = false; made ? rmGo("") : rmPage();
   }
 
-  ADDONS["studio-packs"] = { page: () => { rmPage(); if (typeof a11y === "function") a11y($("#main")); } };   // a Workshop page (left menu → Workshop), /addon/studio-packs
+  ADDONS["studio-packs"] = { page: () => { rmPage(); rmWorkflows(); if (typeof a11y === "function") a11y($("#main")); } };   // a Workshop page (left menu → Workshop), /addon/studio-packs
 })();

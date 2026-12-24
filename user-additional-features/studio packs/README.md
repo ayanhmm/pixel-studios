@@ -1,6 +1,6 @@
 # Studio packs
 
-A pack is a folder of things the studio's authors made (so they are free to share): pictures drawn in code, movements, templates (each brings the movements it uses), guides, creation styles and agent instructions so far; sounds, drawing-desk shapes and captions are still to come. The **Studio packs** page lists the packs, lets you tick what you want and imports it into your own cards (edit or delete them as you like). The **Create pack** tab turns your own cards into a pack.
+A pack is a folder of things the studio's authors made (so they are free to share): pictures drawn in code, movements, templates (each brings the movements it uses), Auto-pilot workflows (each brings the guides its steps read), guides, creation styles and agent instructions so far; sounds, drawing-desk shapes and captions are still to come. The **Studio packs** page lists the packs, lets you tick what you want and imports it into your own cards (edit or delete them as you like). The **Create pack** tab turns your own cards into a pack.
 
 - Only things we made ourselves go into a pack: nothing taken from Openverse, Wikimedia Commons, Kenney or LottieFiles, and no private details. The packs are in the repo, so a clone already has them.
 - Importing never overwrites: a card you already have (same title) is marked and skipped. Each imported card says `from pack: <name>`.
@@ -9,7 +9,7 @@ A pack is a folder of things the studio's authors made (so they are free to shar
 
 ## Pack format
 
-`user-studio-packs/<pack>/manifest.json`: `{name, description, version, licence, by, credits, made, items: [{kind: guides | styles | instructions, ref, title, group, data: {title, text, group|header, when?}}]}`. `files/` beside it is kept for pictures and sounds later. 3D models are not in the plan yet (they are big: a separate downloadable pack, undecided).
+`user-studio-packs/<pack>/manifest.json`: `{name, description, version, licence, by, credits, made, items: [{kind: guides | styles | instructions | captions | shapes | sounds | images | movements | templates | workflows, ref, title, group, data: {title, text, group|header, when?}}]}`. `files/` beside it is kept for pictures and sounds later. 3D models are not in the plan yet (they are big: a separate downloadable pack, undecided).
 
 ## Folders
 
