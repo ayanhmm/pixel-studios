@@ -1,7 +1,7 @@
 {
   "id": "wf-make-a-video",
   "name": "Make a video",
-  "description": "Plans a video on a topic, makes its cards, writes it and has it reviewed (sent back to Write up to two times), then builds and checks it after your OK. Comes with the studio: copy it to change it.",
+  "description": "Plans a video on a topic, makes its cards (rigged cut-out characters, checked), writes it and has it reviewed (sent back to Write up to two times), then builds and checks it after your OK; a bad build goes back to Write up to two more times.",
   "tags": [
     "starter",
     "video"
@@ -71,12 +71,13 @@
       "name": "Make cards",
       "x": 440,
       "y": 200,
-      "instruction": "Find or make the character, place and thing cards the outline needs, from the Catalog first. Draw only what isn't there.",
+      "instruction": "Find or make the character, place and thing cards the outline needs. Search the Catalog by meaning, but a hit is only a candidate: open it with look_at_picture; use it only if it is the right subject and a rigged cut-out in the flat style (a place may be a darkened, softened photo; never a character). If none fits, draw it (start from a body that exists, then compose_from_shapes) and look at it after. Two failed looks at one drawing: stop, use a simpler design or a rigged Catalog character recoloured. Never keep a drawing the picture check rejected. Every character needs ps-head, ps-eyes, ps-mouth-closed, ps-mouth-open, arms and legs. One place per place in the story. If the owner has the guide “Casting a story: characters and places that match”, read it first.",
       "groups": [
         "reading",
         "guides",
         "images",
-        "drawing"
+        "drawing",
+        "pictures"
       ],
       "inputs": [
         {
@@ -99,7 +100,7 @@
         }
       ],
       "pause_before": false,
-      "max_steps": 40
+      "max_steps": 50
     },
     {
       "id": "n4",
@@ -107,14 +108,15 @@
       "name": "Write",
       "x": 640,
       "y": 200,
-      "instruction": "Follow the guide's steps 2 and 3 (Audio, Scenes): write the video document from the outline with these cards, check it, and make the video in the project. Then run sound_check on it and do what it lists (music, auto-ducking, equaliser, levelling, sound effects). If the review sent it back, fix what its notes say in the same video.",
+      "instruction": "Follow the guide's steps 2 and 3 (Audio, Scenes): write the video document from the outline with these cards, check it, and make the video in the project. Rules: (1) every character is a rigged SVG cut-out in the studio's flat style with ps-head, ps-eyes, ps-mouth-closed, ps-mouth-open, arms and legs (read_drawing to check); a Catalog name match with a photo or other art is not a character. (2) In a scene where a voice narrates, the main character on screen has talks: true; others react with moves or a pose. (3) The last scene shows a character or a picture, never a blank card, and on-screen text uses the narration's language and script. (4) One video per story: fix it with update_video, never make a second one from the same draft. Then run sound_check on it and do what it lists (music, auto-ducking, equaliser, levelling, sound effects). If the review or the check after the build sent it back, fix what its notes say in the same video with update_video.",
       "groups": [
         "reading",
         "guides",
         "drafting",
         "creating",
         "scenes",
-        "sounds"
+        "sounds",
+        "pictures"
       ],
       "inputs": [
         {
@@ -152,11 +154,12 @@
       "name": "Review",
       "x": 840,
       "y": 200,
-      "instruction": "Review the video before it is built: its warnings, whether every scene's words, cards and lengths fit the outline, and the guides. Pass it only when nothing needs fixing; otherwise say exactly what to fix.",
+      "instruction": "Review the video before it is built: its warnings, whether every scene's words, cards and lengths fit the outline, and the guides. Open each distinct card with look_at_picture and check it is the right subject, a rigged cut-out for characters (not a black or empty shape) with the mouth parts, and that talking is on in narrated scenes (talks: true), the last scene is not blank, on-screen text matches the narration's language, and there is only one video for this story. Pass it only when nothing needs fixing; otherwise say exactly what to fix.",
       "groups": [
         "reading",
         "guides",
-        "drafting"
+        "drafting",
+        "pictures"
       ],
       "inputs": [
         {
@@ -202,12 +205,13 @@
       "name": "Build and check",
       "x": 1240,
       "y": 120,
-      "instruction": "Follow the guide's step 4 (Check): build the video's scenes, compile it, then check the compiled video with check_built_video. Say what is good and what still needs the owner's eye.",
+      "instruction": "Follow the guide's step 4 (Check): build the video's scenes, compile it, then check the compiled video with check_built_video and review_video (it looks at frames against the script). Judge the result honestly: good is true only when no scene shows a black or empty shape, a photo as a character, a blank last scene, text in the wrong language, or a mouth that never moves where a character should talk. Say what is good and what still needs the owner's eye.",
       "groups": [
         "reading",
         "guides",
         "building",
-        "pictures"
+        "pictures",
+        "scenes"
       ],
       "inputs": [
         {
@@ -220,17 +224,65 @@
           "name": "built",
           "type": "boolean",
           "required": true,
-          "description": "Whether it compiled"
+          "description": "The video compiled"
+        },
+        {
+          "name": "good",
+          "type": "boolean",
+          "required": true,
+          "description": "The checks found nothing that needs fixing"
         },
         {
           "name": "summary",
           "type": "text",
           "required": true,
-          "description": "How the built video turned out"
+          "description": "What is good and what is wrong, scene by scene"
         }
       ],
       "pause_before": true,
-      "max_steps": 50
+      "max_steps": 60
+    },
+    {
+      "id": "n8",
+      "kind": "condition",
+      "name": "Good?",
+      "x": 1440,
+      "y": 120,
+      "from": "n7",
+      "field": "good",
+      "op": "is",
+      "value": "true"
+    },
+    {
+      "id": "n9",
+      "kind": "step",
+      "name": "Hand over",
+      "x": 1640,
+      "y": 120,
+      "instruction": "Tell the owner in a few lines how it went: the video's id, what the checks found, and anything still wrong or that needs their eye. Do not build again.",
+      "groups": [
+        "reading"
+      ],
+      "inputs": [
+        {
+          "from": "n7",
+          "field": "summary"
+        },
+        {
+          "from": "n7",
+          "field": "built"
+        }
+      ],
+      "output": [
+        {
+          "name": "report",
+          "type": "text",
+          "required": true,
+          "description": "What was made and what still needs the owner's eye"
+        }
+      ],
+      "pause_before": false,
+      "max_steps": 10
     }
   ],
   "links": [
@@ -265,6 +317,22 @@
       "when": "no",
       "back": true,
       "max": 2
+    },
+    {
+      "from": "n7",
+      "to": "n8"
+    },
+    {
+      "from": "n8",
+      "to": "n4",
+      "when": "no",
+      "back": true,
+      "max": 2
+    },
+    {
+      "from": "n8",
+      "to": "n9",
+      "when": "yes"
     }
   ]
 }

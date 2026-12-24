@@ -111,7 +111,7 @@ final class AutopilotWorkflowTests {
         check(Support.status("POST", W + "/wf-make-a-video", obj("name", "Mine")) == 409, "a starter can't be changed");
         check(Support.status("DELETE", W + "/wf-make-a-video", null) == 409, "or deleted");
         JsonValue copy = ok(W, obj("from", "wf-make-a-video")).get("workflow");
-        check(copy.str("name").equals("Make a video (copy)") && !copy.truthy("built_in") && copy.get("nodes").size() == 7 && !copy.str("id").equals("wf-make-a-video"), copy);
+        check(copy.str("name").equals("Make a video (copy)") && !copy.truthy("built_in") && copy.get("nodes").size() == 9 && !copy.str("id").equals("wf-make-a-video"), copy);
         Api.delete(W + "/" + copy.str("id"));
         check(Support.status("GET", W + "/wf-nothere", null) == 404);
     }
