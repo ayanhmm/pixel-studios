@@ -71,21 +71,8 @@ function spkWhy(kind, c) {
   return "";
 }
 const SPK_RULE = "Only things you made yourself, or made with your own Auto-pilot or MCP tools, can go in a pack.";
-// A card's preview (HTML) for the pop-up of a pack's items: text as text, pictures drawn, sounds playable.
+// A picture or shape drawn from its SVG, for the item cards of an open pack.
 const spkSvgImg = (svg, h = 220) => `<img alt="" style="max-width:100%;max-height:${h}px;background:#fff;border-radius:6px" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(String(svg).replace(/\{ID\}/g, "x"))}">`;
-async function spkPreview(it, pack) {
-  const d = it.data || {}, t = (x) => `<div style="white-space:pre-wrap;margin:6px 0">${esc(x || "")}</div>`, tags = (it.tags || d.tags || []).length ? `<div class="muted" style="font-size:12px">Tags: ${esc((it.tags || d.tags).join(", "))}</div>` : "";
-  let body = "";
-  if (SPK_KINDS[it.kind]?.lib || it.kind === "captions") body = `${d.group || d.header || it.group ? `<div class="muted">${esc(d.group || d.header || it.group)}</div>` : ""}${t(d.text)}`;
-  else if (it.kind === "images") body = `<div style="text-align:center">${spkSvgImg(d.svg, 300)}</div>${t(d.description)}${(d.scores || []).length ? `<div class="muted">Accuracy score: ${(d.scores || []).map((s) => s.score).join(", ")}</div>` : ""}`;
-  else if (it.kind === "shapes") body = (d.categories || []).map((c) => `<div class="side-title">${esc(c.name)} <span class="muted">${(c.shapes || []).length}</span></div><div style="display:flex;flex-wrap:wrap;gap:6px">${(c.shapes || []).slice(0, 16).map((s) => `<span title="${esc(s.name)}">${spkSvgImg(s.svg, 70)}</span>`).join("")}</div>`).join("");
-  else if (it.kind === "sounds") { const f = await spkApi("GET", `studio-packs/packs/${encodeURIComponent(pack.id)}/files/${encodeURIComponent(d.file)}`);
-    body = `<audio controls style="width:100%" src="data:audio/mpeg;base64,${f.base64}"></audio>${t(d.description)}<div class="muted" style="font-size:12px">${esc(d.note || "")}</div>`; }
-  else if (it.kind === "movements") body = `${t(d.description)}<div class="muted">${(d.steps || []).length} step${(d.steps || []).length === 1 ? "" : "s"}${d.once ? " · plays once" : ""}</div><pre style="max-height:240px;overflow:auto;font-size:11px">${esc(JSON.stringify(d.steps || [], null, 1).slice(0, 3000))}</pre>`;
-  else if (it.kind === "templates") body = `${t(d.note)}<div class="muted">Parts</div><pre style="max-height:260px;overflow:auto;font-size:11px">${esc(JSON.stringify(d.slots || {}, null, 1).slice(0, 3000))}</pre>`;
-  return `<h2>${esc(it.title)}</h2><div class="muted" style="font-size:12px">${esc(SPK_KINDS[it.kind]?.label || it.kind)} · from the pack “${esc(pack.name)}”</div>${body}${tags}
-    <div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`;
-}
 const SPK_ORDER = ["guides", "styles", "instructions", "captions", "shapes", "sounds", "images", "movements", "templates"];   // imported in this order: a template's movements first
 const spkLibHave = (kind, t) => (LIBS[kind]?.items() || []).some((x) => spkSame(x.title, t));
 if (typeof fetch === "function") fetch("/api/drawing-desk/packs").then((r) => r.json()).then((d) => { window.__spkShapes = (d.packs || []).flatMap((p) => [p.name, String(p.file || "").replace(/\.json$/, "")]).filter(Boolean); }).catch(() => {});

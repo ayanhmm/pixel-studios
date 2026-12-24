@@ -4,7 +4,7 @@
 // Create), so names and limits are checked in one place, then tags the card so its source says "studio pack".
 // Names start with rm. Its server part is /api/studio-packs (server/web/StudioPacksRoutes.java).
 (() => {
-  const RM = { render: false, audio: null, tab: "browse", packs: null, problems: [], open: "", pack: null, pick: new Set(), err: "",
+  const RM = { kopen: {}, audio: null, tab: "browse", packs: null, problems: [], open: "", pack: null, pick: new Set(), err: "",
     mk: { mine: false, pick: new Set(), name: "", about: "", by: "", tags: "", open: {}, busy: false } };
   const rmApi = (method, path, body) => spkApi(method, "studio-packs/" + path, body);
   const countsText = (p) => SPK_ORDER.map((k) => [SPK_KINDS[k].label, (p.items || []).filter((i) => i.kind === k).length]).filter((x) => x[1]).map(([l, n]) => `${n} ${l.toLowerCase()}`).join(" · ") || "empty";
@@ -88,27 +88,39 @@
     const p = RM.pack;
     if (!p) { $("#main").innerHTML = `${rmTabs()}<div class="card nofold"><div class="muted">Loading…</div></div>`; rmWireTabs(); return; }
     const items = p.items || [], fresh = items.map((it, i) => [it, i]).filter(([it]) => !spkHave(it.kind, it.title));
+    // (2026-12-24, owner) each kind is a drop-down, and each item a card that shows what it is (no eye to press): pictures and shapes drawn,
+    // sounds with a play button, text cards with their first lines
+    const clip = (x, n) => { x = String(x || "").replace(/\s+/g, " ").trim(); return x.length > n ? x.slice(0, n) + "…" : x; };
+    const shown = (it) => { const d = it.data || {};
+      if (it.kind === "images") return `<div class="rm-pv">${spkSvgImg(d.svg, 110)}</div>`;
+      if (it.kind === "shapes") return `<div class="rm-pv">${((d.categories || [])[0]?.shapes || []).slice(0, 4).map((x) => spkSvgImg(x.svg, 52)).join("")}</div>`;
+      if (it.kind === "sounds") return `<div class="rm-pv"><button type="button" class="ghost small" data-rm-play="${items.indexOf(it)}" aria-label="Play ${esc(it.title)}">▶ Play</button></div>`;
+      if (it.kind === "movements") return `<div class="rm-text">${esc(clip(d.description, 140) || `${(d.steps || []).length} steps`)}<div class="muted">${(d.steps || []).length} step${(d.steps || []).length === 1 ? "" : "s"}${d.once ? " · plays once" : ""}</div></div>`;
+      if (it.kind === "templates") return `<div class="rm-text">${esc(clip(d.note, 160) || "A scene template")}</div>`;
+      return `<div class="rm-text">${esc(clip(d.text, 170))}</div>`; };
     const row = ([it, i]) => { const have = spkHave(it.kind, it.title);
-      const thumb = !RM.render ? "" : it.kind === "images" ? `<span class="rm-thumb">${spkSvgImg(it.data.svg, 56)}</span>`
-        : it.kind === "shapes" ? `<span class="rm-thumb">${((it.data.categories || [])[0]?.shapes || []).slice(0, 3).map((s) => spkSvgImg(s.svg, 56)).join("")}</span>`
-        : it.kind === "sounds" ? `<button type="button" class="ghost small icon-only" data-rm-play="${i}" data-tip="Play it" aria-label="Play ${esc(it.title)}">▶</button>` : "";
-      return `<label class="rm-item ${have ? "have" : ""}"><input type="checkbox" data-rm-i="${i}" ${RM.pick.has(i) ? "checked" : ""} ${have ? "disabled" : ""}> ${thumb}<span class="grow"><b>${esc(it.title)}</b> ${it.group ? `<span class="muted">· ${esc(it.group)}</span>` : ""} ${tagLine((it.tags || []).slice(0, 4))}</span> <button type="button" class="ghost small icon-only" data-rm-pv="${i}" data-tip="Preview it before you import" aria-label="Preview ${esc(it.title)}">👁</button> ${have ? `<span class="badge">you have it</span>` : ""}</label>`; };
+      return `<label class="rm-card ${have ? "have" : ""}"><input type="checkbox" data-rm-i="${i}" ${RM.pick.has(i) ? "checked" : ""} ${have ? "disabled" : ""} aria-label="Import ${esc(it.title)}">
+        ${shown(it)}<b>${esc(it.title)}</b>${it.group ? `<span class="muted" style="font-size:12px">${esc(it.group)}</span>` : ""}${(it.tags || []).length ? `<span>${tagLine((it.tags || []).slice(0, 3))}</span>` : ""}${have ? `<span class="badge">you have it</span>` : ""}</label>`; };
+    const kindBox = (k) => { const xs = items.map((it, i) => [it, i]).filter(([it]) => it.kind === k); if (!xs.length) return "";
+      const K = SPK_KINDS[k], newN = xs.filter(([it]) => !spkHave(k, it.title)).length, ticked = xs.filter(([, i]) => RM.pick.has(i)).length;
+      return `<details class="rm-kind" data-k="${k}" ${RM.kopen[k] ? "open" : ""}><summary>${K.icon} ${esc(K.label)} <span class="muted">${xs.length} · ${newN} new${ticked ? ` · ${ticked} ticked` : ""}</span></summary>
+        <div class="row" style="gap:6px;margin:6px 0"><button type="button" class="ghost small" data-rm-kt="${k}" ${newN ? "" : "disabled"}>Tick all new</button><button type="button" class="ghost small" data-rm-kc="${k}" ${ticked ? "" : "disabled"}>Clear</button></div>
+        <div class="rm-grid">${xs.map(row).join("")}</div></details>`; };
     $("#main").innerHTML = `${rmTabs()}<div class="card nofold"><div class="row between"><div class="row" style="gap:8px;align-items:center"><button type="button" class="ghost small icon-only" id="rm-back" data-tip="Back to the showcase" aria-label="Back to the showcase">←</button><h2 style="margin:0">${esc(p.name)}</h2><span class="badge ${rmState(p) === "all" ? "ready" : ""}">${STATE[rmState(p)]}</span></div>
         <span class="muted">${esc(countsText(p))}</span></div>
       ${p.description ? `<p class="muted">${esc(p.description)}</p>` : ""}
       <div class="muted" style="font-size:12px">${esc(p.licence || "")}${p.by ? ` · by ${esc(p.by)}` : ""}${p.credits ? ` · ${esc(p.credits)}` : ""}</div>
       <div class="row" style="gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap"><span class="muted" style="font-size:12px">Tags:</span>${tagLine(p.tags) || `<span class="muted" style="font-size:12px">none</span>`}<button type="button" class="ghost small" id="rm-retag" data-tip="Change this pack's tags (they help you find it in the showcase)">✎ Edit tags</button></div>
-      ${SPK_ORDER.map((k) => { const xs = items.map((it, i) => [it, i]).filter(([it]) => it.kind === k); return xs.length ? `<div class="side-title">${SPK_KINDS[k].icon} ${esc(SPK_KINDS[k].label)} <span class="muted">${xs.length}</span></div>${xs.map(row).join("")}` : ""; }).join("")}
+      ${SPK_ORDER.map(kindBox).join("")}
       <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="ghost" id="rm-all" ${fresh.length ? "" : "disabled"}>Tick all new</button>
-        <button type="button" class="tog" id="rm-render" aria-pressed="${!!RM.render}" data-tip="Show each picture and shape drawn in the list, and a play button on each sound">▦ Render previews</button>
         <button type="button" id="rm-go" ${RM.pick.size ? "" : "disabled"}>⤓ Import ${RM.pick.size || ""} ticked</button>
         <span class="muted" style="font-size:12px;align-self:center">${fresh.length ? `${fresh.length} of ${items.length} are new to you.` : "You have all of these already."} Agent instructions come in switched on, as with samples.</span></div></div>`;
     rmWireTabs();
     $("#rm-back").onclick = () => rmGo("");
     $$("[data-rm-i]").forEach((c) => c.onchange = () => { c.checked ? RM.pick.add(+c.dataset.rmI) : RM.pick.delete(+c.dataset.rmI); rmOpenDraw(); });
-    $$("[data-rm-pv]").forEach((b) => b.onclick = async (e) => { e.preventDefault(); e.stopPropagation();
-      try { modal(await spkPreview(items[+b.dataset.rmPv], p), () => {}, { cls: "wide", nodirty: true, popup: true }); } catch (err) { toast(err.message); } });
-    $("#rm-render").onclick = () => { RM.render = !RM.render; rmOpenDraw(); };
+    $$(".rm-kind").forEach((d) => d.ontoggle = () => { RM.kopen[d.dataset.k] = d.open; });
+    $$("[data-rm-kt]").forEach((b) => b.onclick = () => { items.forEach((it, i) => { if (it.kind === b.dataset.rmKt && !spkHave(it.kind, it.title)) RM.pick.add(i); }); rmOpenDraw(); });
+    $$("[data-rm-kc]").forEach((b) => b.onclick = () => { items.forEach((it, i) => { if (it.kind === b.dataset.rmKc) RM.pick.delete(i); }); rmOpenDraw(); });
     $$("[data-rm-play]").forEach((b) => b.onclick = async (e) => { e.preventDefault(); e.stopPropagation();
       try { RM.audio?.pause(); const it = items[+b.dataset.rmPlay], f = await rmApi("GET", `packs/${encodeURIComponent(p.id)}/files/${encodeURIComponent(it.data.file)}`);
         RM.audio = new Audio("data:audio/mpeg;base64," + f.base64); RM.audio.play(); } catch (err) { toast(err.message); } });

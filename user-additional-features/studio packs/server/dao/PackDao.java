@@ -1,5 +1,6 @@
 package pixelstudios.addons.studiopacks.dao;
 
+import pixelstudios.util.PrivateFile;
 import pixelstudios.addons.AddOns;
 import pixelstudios.util.Json;
 import pixelstudios.util.Util;
@@ -8,7 +9,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -99,7 +99,7 @@ public final class PackDao {
         Files.createDirectories(dir);
         Path tmp = dir.resolve(MANIFEST + ".tmp");
         Files.writeString(tmp, text, StandardCharsets.UTF_8);
-        Files.move(tmp, dir.resolve(MANIFEST), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        PrivateFile.replace(tmp, dir.resolve(MANIFEST));
     }
 
     /** Deletes the user's own pack (never a starter one). */
