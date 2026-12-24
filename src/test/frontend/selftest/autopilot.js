@@ -45,7 +45,7 @@ export default async function (check) {
         reaches: wfReaches(WF.cur, "n1", "n7") && !wfReaches(WF.cur, "n7", "n1") });
     } finally { clearTimeout(WF.saveTimer); WF.cur = keep.cur; WF.on = keep.on; WF.sel = keep.sel; WF.ver = keep.ver; WF.savedVer = keep.saved; if (keep.clip == null) localStorage.removeItem("ps.wfClip"); else localStorage.setItem("ps.wfClip", keep.clip); }
     go("home"); await wait(200);
-    return got.sections === 2 && got.card && got.url1 === "/autopilot/workflows" && got.search && got.create && got.url2 === "/autopilot/workflows/wf-make-a-video" && got.nodes === 7 && got.links === 7 && got.back === 1
+    return got.sections === 2 && got.card && got.url1 === "/autopilot/workflows" && got.search && got.create && got.url2 === "/autopilot/workflows/wf-make-a-video" && got.nodes === 9 && got.links === 10 && got.back === 2
       && got.readOnly && got.tabs === 2 && got.panel && got.pasted === 2 && got.linked && got.notes && got.plan && got.reaches || JSON.stringify(got);
   });
   await check("Auto-pilot's ↶ Undo shows under a message whose work can still be undone, and only while it isn't working (2026-12-17)", async () => {
