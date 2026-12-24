@@ -131,7 +131,18 @@ public final class AutopilotRouter {
         return null;
     }
 
-    static String clock(double epochSeconds) {
+    /** In how many ms the first of a job's free models that rest is free again, or -1 when none rests. */
+    public static long freeAgainMs(String job) {
+        double first = 0, now = Util.now();
+        for (Pick p : candidates(job)) {
+            if (p.paid() || (!AutopilotData.local(p.provider()) && !AutopilotData.hasKey(Util.str(p.provider(), Keys.ID)))) continue;
+            double until = Util.num(AutopilotRouterNotes.limit(p.pm()), AutopilotKeys.UNTIL);
+            if (until > now && (first == 0 || until < first)) first = until;
+        }
+        return first == 0 ? -1 : (long) ((first - now) * 1000);
+    }
+
+    public static String clock(double epochSeconds) {
         java.time.ZonedDateTime t = java.time.Instant.ofEpochMilli((long) (epochSeconds * 1000)).atZone(java.time.ZoneId.systemDefault());
         long days = java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.now(), t.toLocalDate());   // (found testing: "until 07:46" read as already past)
         return (days == 1 ? "tomorrow " : days > 1 ? t.toLocalDate() + " " : "") + t.toLocalTime().withNano(0);
@@ -160,6 +171,14 @@ public final class AutopilotRouter {
      * and asks again, at most this many times. A provider that can't be reached at all isn't waited for: it isn't running.
      */
     static final int SIDE_FAILED_ROUNDS = 2;
+
+    /** (2026-12-24, found in a real run: one look at a card took over eight minutes while its two models failed) a small job, such as a look or a summary, waits once, two minutes at most: its caller goes on without it. */
+    static final long SMALL_WAIT_MS = 120_000L;
+    /** (2026-12-24, found in a real run: nine looks one after the other each waited 90 s for nothing) a job's small asks don't wait again for ten minutes after one waited in vain. */
+    private static final long IN_VAIN_MS = 600_000L;
+    private static final Map<String, Long> waitedInVain = new java.util.concurrent.ConcurrentHashMap<>();
+    private static boolean mayWait(String job, AutopilotLlm.Ask ask) { return !small(ask) || System.currentTimeMillis() - waitedInVain.getOrDefault(job, 0L) > IN_VAIN_MS; }
+    private static boolean small(AutopilotLlm.Ask ask) { return ask.tools().isEmpty() && ask.maxTokens() <= 4096; }
 
     private static Result call(String job, AutopilotLlm.Ask ask, long tokens, Notes notes, PaidGate gate, String paidMode, int maxSwitches, java.util.function.Function<AutopilotLlm.Answer, String> check, int round) {
         List<Pick> list = candidates(job);
@@ -209,7 +228,7 @@ public final class AutopilotRouter {
             tried = p;
             long started = System.currentTimeMillis();
             try {
-                AutopilotLlm.Answer a = AutopilotRemembered.call(p, job, send, mem, 300);
+                AutopilotLlm.Answer a = AutopilotRemembered.call(p, job, send, mem, cfg.timeout(send.maxTokens()));
                 AutopilotRouterNotes.learn(p.pm(), a.headers());
                 double cost = (a.tokensIn() * Util.num(p.model(), AutopilotKeys.PRICE_IN) + a.tokensOut() * Util.num(p.model(), AutopilotKeys.PRICE_OUT)) / 1_000_000.0;
                 long in = a.tokensIn() > 0 ? a.tokensIn() : tokens;   // a provider that reports no usage: the estimate
@@ -219,6 +238,7 @@ public final class AutopilotRouter {
                 String wrong = check == null ? null : check.apply(a);
                 if (wrong != null) { score(p.pm(), job, false); why.add(label(p) + ": " + wrong); triedWhy = wrong; continue; }
                 score(p.pm(), job, true);
+                if (small(ask)) waitedInVain.remove(job);
                 if (mem != null) {
                     AutopilotMemory.setLast(mem, job, p.pm());
                     if (p.pm().equals(preferred)) AutopilotMemory.release(mem, job); else AutopilotMemory.stay(mem, job, p.pm(), cfg.cooldownSeconds());
@@ -270,7 +290,8 @@ public final class AutopilotRouter {
                 }
             }
         }
-        if (shortest <= SHORT_WAIT_MS && round < 4) {
+        if (small(ask) && round > 1) waitedInVain.put(job, System.currentTimeMillis());
+        if (shortest <= (small(ask) ? SMALL_WAIT_MS : SHORT_WAIT_MS) && round < (small(ask) ? 2 : 4) && mayWait(job, ask)) {
             long ms = Math.max(1000L, shortest + 2000);   // (found testing: + 0.5 s woke it while the rest still showed)
             notes.note("switch", "Every model is busy for a moment: waiting " + Math.round(ms / 1000.0) + " s and trying again.");
             if (!StopSignal.sleep(ms)) return new Result(null, null, "Stopped.", null, null);   // (2026-12-12) Stop ends the wait at once

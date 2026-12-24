@@ -10,6 +10,7 @@ import java.util.List;
 
 import static testsupport.helpers.Api.ok;
 import static testsupport.helpers.Check.check;
+import static testsupport.helpers.Check.eq;
 
 /** Part of the autopilot group: approval cards, money caps, rate limits, pinned chats, removing a provider. */
 final class AutopilotLimits {
@@ -97,6 +98,26 @@ final class AutopilotLimits {
         return far2;
     }
 
+    /** (2026-12-24) No model can look: the first look waits once, the next one says so at once, and the chat goes on without them. */
+    private static void looksWaitOnce(String talks) {
+        JsonValue seer = ok(PROVIDERS, JsonValue.obj("name", "Seer", "style", "openai", "url", "http://127.0.0.1:" + TestEnvironment.AP_REMOTE + "/v1", "plan", "free",
+                "models", JsonValue.arr(JsonValue.obj("id", "fake-eyes", "vision", true)))).get("provider");
+        ok(PROVIDERS + "/" + seer.str("id") + "/key", JsonValue.obj("key", "sk-test-SEER-789"));
+        String looks = seer.str("id") + "/fake-eyes";
+        ok(AutopilotChats.SETTINGS, JsonValue.obj("jobs", JsonValue.obj("talking", JsonValue.arr(talks), "pictures", JsonValue.arr(looks))));
+        String pic = AutopilotChats.state().get("images").find(i -> i.str("file").endsWith(".svg") || i.str("file").endsWith(".png")).str("id");
+        JsonValue down = JsonValue.obj("status", 502), look = AutopilotChats.use("look_at_picture", JsonValue.obj("image_id", pic, "question", "ok?"));
+        AutopilotChats.remote(down, down, down, down, down, down);
+        AutopilotChats.local(look, look, AutopilotChats.say("Went on."));
+        JsonValue c = AutopilotChats.chat("look twice");
+        eq(c.get("log").filter(x -> AutopilotChats.text(x).contains("busy for a moment")).size(), 1, c.get("log"));
+        List<JsonValue> st = c.get("log").filter(x -> x.opt("kind").is("step"));
+        check(st.size() == 2 && st.stream().allMatch(x -> !x.truthy("ok") && x.str("detail").contains("no model could look just now")), st);
+        eq(AutopilotChats.lastEntry(c).str("text"), "Went on.", c.get("log"));
+        AutopilotChats.remote();
+        Api.delete(PROVIDERS + "/" + seer.str("id"));
+    }
+
     /**
      * (2026-12-09, found testing on FreeLLMAPI) every model only briefly limited ("free again in 1 s"): it waits that long
      * and asks again instead of failing the chat; the rest is what the provider said, not two minutes.
@@ -117,6 +138,7 @@ final class AutopilotLimits {
         check(c.str("state").equals("failed") && c.str("status").contains("No model could answer"), c.str("state"), c.str("status"));
         AutopilotChats.local(AutopilotChats.say("Rested."));   // its rest is over before the next check
         check(AutopilotChats.lastEntry(AutopilotChats.chat("four last")).str("text").equals("Rested."), "asked again after its rest");
+        looksWaitOnce(big);
         ok(AutopilotChats.SETTINGS, JsonValue.obj("jobs", JsonValue.obj("talking", JsonValue.arr(big, far2.str("id") + "/fake-p"))));
         ok(AutopilotChats.SETTINGS, JsonValue.obj("rules", "", "prompts", JsonValue.arr()));
         check(Api.get("/api/autopilot").str("rules").equals(""));

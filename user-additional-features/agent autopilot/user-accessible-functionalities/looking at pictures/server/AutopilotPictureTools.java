@@ -26,7 +26,7 @@ import java.util.Map;
 public final class AutopilotPictureTools implements AddOns.Server, AutopilotTools.Part {
     static final List<AutopilotTools.Tool> TOOLS = List.of(
         new AutopilotTools.Tool("look_at_picture", "pictures", "Look at a Catalog picture (PNG, JPEG, WebP, or an SVG drawing: drawn as a picture first) with a model that can see, and answer a question about it. Use it after drawing or changing a picture, to check it before you finish.",
-            AutopilotTools.schema("image_id", "string", "The picture's id (img-…)", true, "question", "string", "What to look for", true, "variant", "string", "A variant's id or name (else the default look)", false)));
+            AutopilotTools.schema("image_id", "string", "The picture's id (img-…), or a video's own copy of one (s-…)", true, "question", "string", "What to look for", true, "variant", "string", "A variant's id or name (else the default look)", false)));
     @Override public List<AutopilotTools.Tool> tools() { return TOOLS; }
 
     @Override public String summary(String name, Map<String, Object> a) { return name.equals("look_at_picture") ? "Looked at picture " + Util.str(a, Keys.IMAGE_ID) : null; }
@@ -37,7 +37,7 @@ public final class AutopilotPictureTools implements AddOns.Server, AutopilotTool
 
     private static AutopilotTools.Out lookAt(AutopilotContext ctx, String id, String question, String variant) {
         Map<String, Object> img;
-        synchronized (Store.LOCK) { img = Store.IMAGES.get(id); img = img == null ? null : new LinkedHashMap<>(img); }
+        synchronized (Store.LOCK) { img = Store.IMAGES.get(id); img = img == null ? videosCopy(id) : new LinkedHashMap<>(img); }
         if (img == null) return AutopilotTools.Out.err("No picture " + id + ". search_catalog finds them.");
         String file = Util.str(img, Keys.FILE), what = Util.str(img, Keys.NAME);
         if (!variant.isBlank()) {
@@ -63,6 +63,17 @@ public final class AutopilotPictureTools implements AddOns.Server, AutopilotTool
             return ctx.look(Util.obj(Keys.MIME, mime, AutopilotKeys.B64, Base64.getEncoder().encodeToString(Files.readAllBytes(p))), "Picture " + id + " (" + what + "). " + question);
         } catch (IOException e) { return AutopilotTools.Out.err("Couldn't read it: " + e.getMessage()); }
         finally { if (tmp != null) try { Files.deleteIfExists(tmp); } catch (IOException ignored) { /* a temp file */ } }
+    }
+
+    /** (2026-12-24, found in a real run: the review of a video could look at none of its cards) A video keeps its own copy of each card, under its own id. */
+    private static Map<String, Object> videosCopy(String id) {
+        for (Map<String, Object> video : Store.REELS.values())
+            for (Map<String, Object> x : Util.maps(video.get(Keys.IMAGES))) if (!id.isBlank() && Util.str(x, Keys.ID).equals(id)) {
+                Map<String, Object> copy = new LinkedHashMap<>(x);
+                copy.put(Keys.FILE, Util.str(x, Keys.IMAGE));
+                return copy;
+            }
+        return null;
     }
 
     /** An SVG drawn as a PNG (about 768 px on its long side, on white): headless Chrome, else rsvg-convert; null when neither can. */

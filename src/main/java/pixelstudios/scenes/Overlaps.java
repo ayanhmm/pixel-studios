@@ -57,10 +57,15 @@ public final class Overlaps {
             double lx = clamp(l.x() - d, l.x() - l.x0(), W - (l.x1() - l.x())), rx = clamp(r.x() + d, r.x() - r.x0(), W - (r.x1() - r.x()));
             Map<String, Object> apart = new LinkedHashMap<>();
             if ((r.x0() + rx - r.x()) - (l.x1() + lx - l.x()) >= -0.5) { apart.put(l.key(), round(lx)); apart.put(r.key(), round(rx)); }
-            double f = Math.max(0.5, 1 - (ox + 3) / (a.w() + b.w()));   // both smaller by this much
             Map<String, Object> smaller = new LinkedHashMap<>();
-            smaller.put(a.key(), round(a.size() * f));
-            smaller.put(b.key(), round(b.size() * f));
+            if (a.thing() != b.thing()) {   // (2026-12-24, found in a video a workflow made: a mother half her family's size) a person keeps their size: only the thing shrinks
+                Box t = a.thing() ? a : b;
+                smaller.put(t.key(), round(t.size() * Math.max(0.4, 1 - (ox + 3) / t.w())));
+            } else {
+                double f = Math.max(0.5, 1 - (ox + 3) / (a.w() + b.w()));   // both smaller by this much
+                smaller.put(a.key(), round(a.size() * f));
+                smaller.put(b.key(), round(b.size() * f));
+            }
             out.add(Util.obj(Keys.A, a.key(), Keys.B, b.key(), Keys.A_NAME, a.name(), Keys.B_NAME, b.name(), Keys.ACROSS, round(across), Keys.APART, apart, Keys.SMALLER, smaller));
         }
         return out;

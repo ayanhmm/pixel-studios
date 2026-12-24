@@ -1,7 +1,10 @@
 package pixelstudios.addons.autopilot.chat;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.addons.autopilot.api.StopSignal;
 import pixelstudios.addons.autopilot.dao.AutopilotData;
+import pixelstudios.addons.autopilot.llm.AutopilotMemory;
+import pixelstudios.addons.autopilot.llm.AutopilotRouter;
 import pixelstudios.addons.autopilot.tools.AutopilotResources;
 import pixelstudios.addons.autopilot.tools.AutopilotTools;
 import pixelstudios.addons.autopilot.validation.WorkflowGraph;
@@ -104,6 +107,28 @@ final class AutopilotWorkflowSteps {
         String t = "Only " + FEW_LEFT + " more answers from you fit in this step. Stop searching and polishing: do what the next step can't go on without, then call finish_step with what you have, saying what is missing.";
         Util.list(c.get(AutopilotKeys.MESSAGES)).add(Util.obj(Keys.ROLE, "user", Keys.TEXT, "(A note from the studio, not the owner) " + t));
         AutopilotChat.log(c, "note", t);
+    }
+
+    /**
+     * (2026-12-24, found in a real run: it gave up although one model was free again in a minute and another in thirteen) nobody
+     * watches a workflow, so when no model can answer a step waits for the first one that will be free, up to
+     * workflow_wait_seconds (memory.json) for the whole step. False: there is nothing to wait for. Stop ends the wait.
+     */
+    static boolean waitForModels(Map<String, Object> c) {
+        long ms = groups(c) == null ? -1 : AutopilotRouter.freeAgainMs(AutopilotKeys.TALKING), waited = (long) Util.num(c, AutopilotKeys.WF_WAITED);
+        if (ms < 0) return false;
+        ms += 2000;
+        if (waited + ms / 1000 > AutopilotMemory.config().workflowWaitSeconds()) return false;
+        String t = "No model can answer now. Waiting until " + AutopilotRouter.clock(Util.now() + ms / 1000.0) + ", when one is free again, then going on.";
+        synchronized (AutopilotData.LOCK) {
+            c.put(AutopilotKeys.WF_WAITED, waited + ms / 1000);
+            c.put(AutopilotKeys.TURN_STEPS, Math.max(0L, (long) Util.num(c, AutopilotKeys.TURN_STEPS) - 1));   // the unanswered call isn't one of its steps
+            AutopilotChat.log(c, "note", t);
+            c.put(Keys.STATUS, t);
+            AutopilotChat.save(c);
+        }
+        StopSignal.sleep(ms);
+        return true;
     }
 
     /** Whether the last thing that happened in this chat is that its step handed over a valid output. */

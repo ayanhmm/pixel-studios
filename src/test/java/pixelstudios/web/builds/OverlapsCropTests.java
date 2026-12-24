@@ -123,6 +123,14 @@ final class OverlapsCropTests {
         ok("/api/reels/" + rid + "/import", o("doc", noLayers, "apply", true, "choices", o(ov.get(0).str("id"), "smaller")));
         ly = reel(rid).get("clips").get(0).get("images").get("layers");
         check(ly.get("characters.0").dbl("size") < 55 && ly.get("characters.1").dbl("size") < 55 && !ly.get("characters.0").has("x"), ly);
+        // (2026-12-24) a person and a thing: only the thing shrinks, the person keeps their size
+        JsonValue held = o("scenes", a(scene.with("images", o("characters", a(rig.get("id")), "things", a(rig2.get("id")), "layers", o()))
+                .with("cast", o("characters", a(o("x", 50, "size", 55)), "things", o("items", a(o("x", 55, "y", 70, "size", 40)))))));
+        List<JsonValue> h = overlapIssues(rid, held);
+        eq(h.size(), 1, h);
+        ok("/api/reels/" + rid + "/import", o("doc", held, "apply", true, "choices", o(h.get(0).str("id"), "smaller")));
+        ly = reel(rid).get("clips").get(0).get("images").get("layers");
+        check(ly.get("things.0").dbl("size") < 40 && !ly.has("characters.0"), ly);
         // meant: overlap_ok on the cast member (or a layer) leaves it out
         ok("/api/templates", o("id", tid, "cast", two(o("x", 44, "size", 55, "overlap_ok", true), o("x", 56, "size", 55))));
         JsonValue doc2 = o("scenes", a(o("id", cid, "images", o("characters", a(rig.get("id"), rig2.get("id")), "layers", o()))));

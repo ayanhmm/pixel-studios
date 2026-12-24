@@ -222,7 +222,7 @@ final class AutopilotWriteDocument {
         String head = "Draft " + id + ": “" + Util.str(doc, Keys.TITLE) + "”, " + Math.max(Util.list(doc.get(Keys.SCENES)).size(), Util.list(doc.get(Keys.CLIPS)).size()) + " scenes."
                 + (read.isEmpty() ? "" : " The writing model had the guides " + String.join(", ", read) + ".")
                 + (projectOwn.isBlank() ? "" : " It followed the project's own instructions.")
-                + voiceFix + again
+                + voiceFix + again + AutopilotDocumentFixes.spokenLength(doc)
                 + (icons.isEmpty() ? "" : " It still uses emoji-like icon pictures the owner dislikes (" + String.join(", ", icons) + "): give a fix to replace them.");
         String coverBad = r != null && r.status() == 200 ? AutopilotDocumentFixes.coverNote(doc, Util.map(r.body())) : "";   // (2026-12-15) a cover the check would leave out
         if (!coverBad.isEmpty() && !voiceFix.contains("Exact shape")) head += coverBad;

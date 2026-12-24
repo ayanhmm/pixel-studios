@@ -3,5 +3,9 @@
   "switch_keep_messages": 6,
   "gemini_cache_ttl_seconds": 3600,
   "cache_denied_seconds": 3600,
-  "failed_provider_rest_seconds": 90
+  "failed_provider_rest_seconds": 90,
+  "short_answer_seconds": 90,
+  "answer_seconds": 180,
+  "long_answer_seconds": 300,
+  "workflow_wait_seconds": 3600
 }

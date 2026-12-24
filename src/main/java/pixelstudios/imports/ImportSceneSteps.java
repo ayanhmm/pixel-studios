@@ -144,11 +144,11 @@ final class ImportSceneSteps {
                             + " If it's meant (a crowd, a thing held), keep it and mark it overlap_ok on its cast member or layer.",
                     apart.isEmpty() ? "smaller" : "apart",
                     "apart", apart.isEmpty() ? "Move them apart (no room in the frame: both would stand partly outside it, so it does nothing)" : "Move them apart (" + a + " to x " + apart.get(a) + ", " + c + " to x " + apart.get(c) + ")",
-                    "smaller", "Make both smaller (size " + smaller.get(a) + " and " + smaller.get(c) + ")", "keep", "Keep as is");
+                    "smaller", smaller.size() == 2 ? "Make both smaller (size " + smaller.get(a) + " and " + smaller.get(c) + ")" : "Make the thing smaller (" + smaller + "); the character keeps its size", "keep", "Keep as is");
             if (chosen.equals("keep") || chosen.equals("apart") && apart.isEmpty()) continue;
             Map<String, Object> img = b.get(Keys.IMAGES) instanceof Map ? Util.map(b.get(Keys.IMAGES)) : new LinkedHashMap<>(images);
             Map<String, Object> layers = new LinkedHashMap<>(Util.map(img.get(Keys.LAYERS)));
-            for (String key : List.of(a, c)) {
+            for (String key : chosen.equals("apart") ? List.of(a, c) : List.copyOf(smaller.keySet())) {
                 Map<String, Object> l = new LinkedHashMap<>(Util.map(layers.get(key)));
                 if (chosen.equals("apart")) l.put(Keys.X, apart.get(key)); else l.put(Keys.SIZE, smaller.get(key));
                 layers.put(key, l);

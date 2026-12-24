@@ -69,6 +69,7 @@ final class AutopilotTurn {
                 return;
             } catch (IllegalStateException e) {
                 if (stopping(c)) return;   // (2026-12-12) Stop ended the model call: stopped, not failed
+                if (AutopilotWorkflowSteps.waitForModels(c)) continue;
                 synchronized (AutopilotData.LOCK) { log(c, "error", e.getMessage()); finish(c, "failed", "No model could answer: see the chat"); }
                 return;
             }
@@ -199,7 +200,8 @@ final class AutopilotTurn {
                 String more = AutopilotVariantFollowUp.after(c, name, args, ok, variants);   // (2026-12-12) its side view and other variants follow
                 AutopilotFinalCheck.after(c, name, args, ok, out.made());   // (2026-12-12) what to check before it's done
                 AutopilotWorkingVideo.after(c, name, args, ok, Util.truthy(call, AutopilotKeys.DENIED), out.text(), out.made());   // (2026-12-19) the video it works on
-                toolResult(c, call, edit + (out.error() ? "Error: " + out.text() : out.text() + more));
+                List<Map<String, Object>> pending = Util.maps(c.get(AutopilotKeys.PENDING));   // (2026-12-24) empty: Stop answered this call while it ran
+                if (!pending.isEmpty()) toolResult(c, call, edit + (out.error() ? "Error: " + out.text() : out.text() + more));
                 log(c, "step", sum, "tool", name, "ok", !out.error(), "detail", Util.cut(out.text(), LOG_DETAIL));
                 if (out.made() != null) { Map<String, Object> m = new LinkedHashMap<>(out.made()); m.put(AutopilotKeys.TURN, AutopilotTurnUndo.turn(c)); Util.list(c.get(Keys.MADE)).add(m); }
                 if (out.pageJob() != null) {
@@ -209,8 +211,7 @@ final class AutopilotTurn {
                     log(c, "page_job", jobWhat(Util.str(j, Keys.KIND)) + " “" + Util.str(j, Keys.TITLE) + "” waits for an Auto-pilot page", "job", Util.str(j, Keys.ID));
                     AutopilotPageRunner.wake();
                 }
-                List<Map<String, Object>> pending = Util.maps(c.get(AutopilotKeys.PENDING));
-                pending.remove(0);
+                if (!pending.isEmpty()) pending.remove(0);
                 c.put(AutopilotKeys.PENDING, new ArrayList<Object>(pending));
                 save(c);
             }

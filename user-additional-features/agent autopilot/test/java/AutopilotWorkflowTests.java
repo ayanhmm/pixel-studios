@@ -58,6 +58,7 @@ final class AutopilotWorkflowTests {
             gateAndStop(id);
             goOn(id);
             fewLeft(id);
+            modelsBack(ctx, id);
             AutopilotDebugChecks.debugAndIssues(id, rid);   // (2026-12-21) the debugging digests and raising issues
             check(Support.status("DELETE", W + "/" + id, null) == 200, "deleted once no run is going");
             check(Api.get(W).get("workflows").all(w -> !w.str("id").equals(id)), "gone from the list");
@@ -215,6 +216,19 @@ final class AutopilotWorkflowTests {
         check(!sent.get(6).toString().contains("more answers from you fit"), "not told before");
         check(sent.get(7).toString().contains("Only 8 more answers from you fit"), "told at eight");
         ok(W + "/" + id, obj("nodes", nodes()));
+    }
+
+    /** (2026-12-24) No model can answer for longer than a chat waits: a workflow's step waits for the first one that is free, then goes on. */
+    private static void modelsBack(TestContext ctx, String id) {
+        java.nio.file.Path cfg = ctx.data.resolve("configs/addons/agent autopilot/memory.json");
+        try { java.nio.file.Files.createDirectories(cfg.getParent()); java.nio.file.Files.writeString(cfg, "{\"failed_provider_rest_seconds\": 1}"); } catch (java.io.IOException e) { throw new AssertionError(e); }
+        JsonValue down = obj("status", 502);
+        AutopilotChats.local(down, down, down, use("finish_step", obj("output", obj("line", "Worth the wait"))), use("finish_step", obj("output", obj("good", false))));
+        JsonValue run = rest(ok(W + "/" + id + "/run", obj("inputs", obj("topic", "waiting"))).get("run").str("id")).get("run");
+        eq(run.get("nodes").get("n2").get("output").str("line"), "Worth the wait", run);
+        JsonValue chat = Api.get(AutopilotChats.CHATS + "/" + run.get("nodes").get("n2").str("chat"));
+        check(chat.get("log").any(x -> x.str("text").contains("No model can answer now. Waiting until")), chat.get("log"));
+        try { java.nio.file.Files.delete(cfg); } catch (java.io.IOException e) { throw new AssertionError(e); }
     }
 
     /** A step that ends without handing over (after one reminder) stops the run at a gate; Stop stops a run at work. */

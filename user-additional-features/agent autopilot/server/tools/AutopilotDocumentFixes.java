@@ -211,6 +211,21 @@ public final class AutopilotDocumentFixes {
         return still.isEmpty() ? "" : " Scene(s) " + String.join(", ", still) + " show characters that don't move or act (none talks or has moves or a pose): give a fix so each acts (the speaker talking, the others reacting).";
     }
 
+    /** What a narrator says in a second, about (measured on built videos, with the pauses between sentences and scenes). */
+    private static final double WORDS_A_SECOND = 2.0;
+
+    /** (2026-12-24, found in a workflow's video: asked for 30 s, planned as "70 words", it had 92 and came to 47 s) The words the scenes speak, counted, and about how long that is. */
+    public static String spokenLength(Map<String, Object> doc) {
+        int words = 0;
+        for (Map<String, Object> sc : Util.maps(doc.get(Keys.SCENES))) {
+            StringBuilder said = new StringBuilder();
+            for (Map<String, Object> l : Util.maps(sc.get(Keys.LINES))) said.append(Util.str(l, Keys.TEXT)).append(' ');
+            String t = said.toString().isBlank() ? Util.str(sc, Keys.NARRATION) : said.toString();
+            for (String w : t.replaceAll("\\[[^\\]]*\\]", " ").split("\\s+")) if (w.codePoints().anyMatch(Character::isLetterOrDigit)) words++;
+        }
+        return words == 0 ? "" : " Spoken: " + words + " words, about " + Math.round(words / WORDS_A_SECOND) + " seconds. If that is well over the length asked for, give a fix that shortens the lines.";
+    }
+
     /** The emoji-like icon pictures a video document uses (by Catalog id or name), at most 12. */
     public static List<String> iconsIn(Map<String, Object> doc) {
         String text = Json.write(doc);

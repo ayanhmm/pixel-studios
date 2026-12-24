@@ -26,7 +26,13 @@ public final class AutopilotMemory {
     private AutopilotMemory() {}
 
     /** The settings of memory.json (the add-on's shipped file, whole-file override in user-data/configs/addons/agent autopilot/). */
-    public record Values(long cooldownSeconds, int keepMessages, long ttlSeconds, long deniedSeconds, long failedRestSeconds) {}
+    public record Values(long cooldownSeconds, int keepMessages, long ttlSeconds, long deniedSeconds, long failedRestSeconds, long shortAnswerSeconds, long answerSeconds, long longAnswerSeconds, long workflowWaitSeconds) {
+        /**
+         * (2026-12-24, found in a real run: a look at one picture held a workflow for 5 minutes) how long one call may take, by
+         * the longest answer it asks for: a look or a summary, a chat's step, a whole document. Then the next model is asked.
+         */
+        int timeout(int maxTokens) { return (int) Math.max(10, maxTokens <= 4096 ? shortAnswerSeconds : maxTokens <= 8192 ? answerSeconds : longAnswerSeconds); }
+    }
 
     public static Values config() {
         Map<String, Object> m = new LinkedHashMap<>();
@@ -36,7 +42,8 @@ public final class AutopilotMemory {
             Path use = mine != null && Files.isRegularFile(mine) ? mine : shipped;
             if (Files.isRegularFile(use)) m = Util.map(Json.parse(Files.readString(use)));
         } catch (java.io.IOException | RuntimeException e) { /* the defaults below */ }
-        return new Values(num(m, "sticky_cooldown_seconds", 300), (int) num(m, "switch_keep_messages", 6), num(m, "gemini_cache_ttl_seconds", 3600), num(m, "cache_denied_seconds", 3600), num(m, "failed_provider_rest_seconds", 90));
+        return new Values(num(m, "sticky_cooldown_seconds", 300), (int) num(m, "switch_keep_messages", 6), num(m, "gemini_cache_ttl_seconds", 3600), num(m, "cache_denied_seconds", 3600), num(m, "failed_provider_rest_seconds", 90),
+                num(m, "short_answer_seconds", 90), num(m, "answer_seconds", 180), num(m, "long_answer_seconds", 300), num(m, "workflow_wait_seconds", 3600));
     }
 
     private static long num(Map<String, Object> m, String k, long dflt) { return m.containsKey(k) && Util.num(m, k) >= 0 ? (long) Util.num(m, k) : dflt; }

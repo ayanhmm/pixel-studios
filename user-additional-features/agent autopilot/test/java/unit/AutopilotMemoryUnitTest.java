@@ -102,6 +102,7 @@ final class AutopilotMemoryUnitTest {
         for (Map<String, Object> bad : List.of(Util.obj("name", "G", "style", "gemini", "url", "https://x.test/v1beta", "memory", "server"), Util.obj("name", "G", "style", "openai", "url", "https://x.test/v1", "memory", "explicit")))
             try { ProviderValidator.fields(bad); check(false, "refused: " + bad); } catch (IllegalArgumentException expected) { check(expected.getMessage().length() > 10); }
         AutopilotMemory.Values v = AutopilotMemory.config();
+        check(v.shortAnswerSeconds() == 90 && v.answerSeconds() == 180 && v.longAnswerSeconds() == 300, "a look at a picture may not hold a run as long as a whole document");
         check(v.cooldownSeconds() >= 0 && v.keepMessages() > 0 && v.ttlSeconds() > 0, v);
     }
 }

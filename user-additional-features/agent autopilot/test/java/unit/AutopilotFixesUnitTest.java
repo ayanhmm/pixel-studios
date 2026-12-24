@@ -42,6 +42,16 @@ final class AutopilotFixesUnitTest {
         listCache();
         casts();
         drawings();
+        spoken();
+    }
+
+    /** (2026-12-24) The words a document speaks, counted: a scene's lines, else its narration; pauses and stops aren't words. */
+    private static void spoken() {
+        String said = AutopilotDocumentFixes.spokenLength(Util.obj("scenes", List.of(
+                Util.obj("narration", "not counted: it has lines", "lines", List.of(Util.obj("text", "एक तीर... [pause 0.3] और राजा !"))),
+                Util.obj("narration", "Two words"))));
+        check(said.contains("Spoken: 6 words, about 3 seconds"), said);
+        eq(AutopilotDocumentFixes.spokenLength(Util.obj("scenes", List.of())), "");
     }
 
     /** (2026-12-24, the owner's Eklavya videos) a movement by its name, a thing's word on a character, and things off the picture. */

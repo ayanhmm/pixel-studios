@@ -1,6 +1,8 @@
 package pixelstudios.addons.autopilot.tools;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
+import pixelstudios.addons.autopilot.api.ChatPause;
+import pixelstudios.addons.autopilot.api.StopSignal;
 import pixelstudios.addons.autopilot.llm.AutopilotLlm;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
@@ -50,7 +52,13 @@ public abstract class AutopilotContext {
     public abstract void picture(String url, String caption);
 
     public AutopilotTools.Out look(Map<String, Object> image, String question) {
-        AutopilotLlm.Answer a = llm("pictures", new AutopilotLlm.Ask("Describe what you see, plainly and exactly, and answer the question.", List.of(Util.obj(Keys.ROLE, "user", Keys.TEXT, question, Keys.IMAGES, List.of(image))), List.of(), 2048));
+        AutopilotLlm.Answer a;
+        try { a = llm("pictures", new AutopilotLlm.Ask("Describe what you see, plainly and exactly, and answer the question.", List.of(Util.obj(Keys.ROLE, "user", Keys.TEXT, question, Keys.IMAGES, List.of(image))), List.of(), 2048)); }
+        catch (ChatPause e) { throw e; }   // it waits for the owner
+        catch (IllegalStateException e) {
+            if (StopSignal.stopped()) throw e;
+            return AutopilotTools.Out.err(e.getMessage() + " Nothing is wrong with the picture itself: no model could look just now. Go on with the rest of the work; look again once near the end, and if that fails too, say it wasn't looked at.");
+        }
         return AutopilotTools.Out.ok(a.text());
     }
 

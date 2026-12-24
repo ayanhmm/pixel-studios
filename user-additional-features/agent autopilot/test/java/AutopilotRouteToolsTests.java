@@ -159,6 +159,10 @@ final class AutopilotRouteToolsTests {
         check(Api.get("/api/reels/" + rid).get("images").filter(x -> x.str("name").equals("AP Forest path")).size() == 1, "no second card of that name");
         check(st.get(3).str("detail").contains("in this video as " + thing), st.get(3));
         check(st.get(4).str("detail").contains("“AP Forest path” = " + forest.str("id")), st.get(4));
+        // (2026-12-24) a video's own copy of a card can be looked at under its own id
+        AutopilotChats.local(AutopilotChats.use("look_at_picture", JsonValue.obj("image_id", thing, "question", "ok?")), AutopilotChats.say("Seen: a sun."), AutopilotChats.say("Done."));
+        JsonValue look = Support.tail(AutopilotChats.message(c.str("id"), "look at the sun").get("log").filter(x -> x.opt("kind").is("step")), 1).get(0);
+        check(look.str("tool").equals("look_at_picture") && !look.str("detail").contains("No picture") && !look.str("detail").contains("file is missing"), look);
         Api.delete(AutopilotChats.CHATS + "/" + c.str("id"));
     }
 
