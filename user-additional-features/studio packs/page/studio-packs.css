@@ -1,14 +1,16 @@
 /* Studio packs (2026-12-24) */
 .rm-tabs { margin-bottom: 10px; }
-.rm-packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 10px; }
-.rm-pack { display: flex; flex-direction: column; gap: 4px; text-align: left; align-items: flex-start; padding: 12px; cursor: pointer; font-weight: 400; color: var(--text); }   /* a button: its own colour is not the page's, so dark text on the dark card without this */
-.rm-pack b { font-size: 15px; }
-.rm-desc { font-size: 13px; }
 .rm-counts, .rm-lic { font-size: 12px; }
-.rm-item { display: flex; align-items: center; gap: 8px; padding: 4px 2px; border-radius: 6px; }
+.rm-item { display: flex; align-items: center; gap: 8px; padding: 4px 6px; margin: 0; border-radius: 6px; font-size: 14px; color: var(--text); }
+.rm-item input[type=checkbox] { width: auto; flex: none; margin: 0; }   /* the page's inputs are full width: that stretched the box and squeezed the title */
+.rm-item .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rm-item .badge { flex: none; }
 .rm-item:hover { background: var(--panel2); }
 .rm-item.have { opacity: .6; }
 .rm-kind { margin-top: 8px; }
 .rm-kind > summary { cursor: pointer; font-weight: 600; }
 .rm-kind > summary .muted { margin-left: 8px; font-weight: 400; }
-.rm-pack:hover { border-color: var(--accent, currentColor); }
+.rm-pack { cursor: pointer; }
+.rm-pack .ct-wrap { display: flex; flex-wrap: wrap; gap: 4px; }
+.rm-thumb { display: inline-flex; gap: 4px; flex: none; }
+.rm-thumb img { height: 56px; width: auto; max-width: 96px; object-fit: contain; }

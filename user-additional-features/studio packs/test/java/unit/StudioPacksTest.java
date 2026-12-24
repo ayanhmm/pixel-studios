@@ -39,7 +39,7 @@ public final class StudioPacksTest {
             eq((long) Util.list(Util.map(call(routes, "GET", packs, Map.of()).body()).get("packs")).size(), 1L);
 
             Map<String, Object> mine = Util.obj("name", "My pack", "tags", List.of("Mine", "mine", "x"),
-                    "items", List.of(Util.obj("kind", "guides", "title", "T", "data", Util.obj("title", "T", "text", "y"))));
+                    "items", List.of(Util.obj("kind", "guides", "title", "T", "origin", "you", "data", Util.obj("title", "T", "text", "y"))));
             eq((long) call(routes, "POST", packs, mine).status(), 200L);
             check(Files.isRegularFile(user.resolve("my-pack/manifest.json")), "a pack made is kept in the user's folder");
             check(!Files.exists(starter.resolve("my-pack")), "and never in the starter folder");
@@ -47,6 +47,18 @@ public final class StudioPacksTest {
             eq((long) Util.list(Util.map(call(routes, "GET", packs, Map.of()).body()).get("packs")).size(), 2L);
             eq((long) call(routes, "POST", packs, Util.obj("name", "Bad", "items", List.of(Util.obj("kind", "videos", "data", Util.obj())))).status(), 400L);
             eq((long) call(routes, "POST", packs, Util.obj("name", "Empty", "items", List.of())).status(), 400L);
+
+            // only the user's own work: pictures from online libraries, samples, or with no maker named are refused
+            java.util.function.BiFunction<String, String, Integer> tryPic = (origin, name) -> call(routes, "POST", packs, Util.obj("name", name, "items", List.of(
+                    Util.obj("kind", "images", "title", "P", "origin", origin, "data", Util.obj("name", "P", "svg", "<svg/>"))))).status();
+            eq((long) tryPic.apply("openverse", "Pa"), 400L);
+            eq((long) tryPic.apply("", "Pb"), 400L);
+            eq((long) tryPic.apply("studio pack", "Pc"), 400L);
+            eq((long) tryPic.apply("Auto-pilot", "Pd"), 200L);
+            eq((long) call(routes, "POST", packs, Util.obj("name", "G", "items", List.of(Util.obj("kind", "guides", "title", "S", "origin", "sample", "data", Util.obj("title", "S", "text", "z"))))).status(), 400L);
+            eq((long) call(routes, "POST", packs, Util.obj("name", "Pe", "items", List.of(Util.obj("kind", "images", "title", "P", "origin", "code", "data", Util.obj("name", "P", "svg", "<svg/>", "creator", "Someone"))))).status(), 400L);
+            eq((long) call(routes, "DELETE", List.of("studio-packs", "packs", "pd"), Map.of()).status(), 200L);
+            eq((long) Util.list(Util.map(call(routes, "GET", packs, Map.of()).body()).get("packs")).size(), 2L);
 
             Response t = call(routes, "POST", List.of("studio-packs", "packs", "my-pack", "tags"), Util.obj("tags", List.of("A", "a", "b")));
             eq((long) t.status(), 200L);
