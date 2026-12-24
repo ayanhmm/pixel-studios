@@ -202,3 +202,9 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 |---|---|---|
 | **Platform wide bug fixes 7** (2026-12-21) | Pages: `ui/long-lists.js`, `ui/menu-options.js` + `settings/menu-settings.js` (Page menus), `settings/feature-flags.js`, `ui/popup-urls.js` + `ui/url-state.js` (ids in addresses), `template-editor/editor-page.js` + `import-export.js`, `pages/project-thumbs.js`, `nav/left-menu.js` (folders); core: `config/FeatureFlags.java`, `catalog/TagIds.java`, `util/Util.newId`; Auto-pilot add-on: `server/chat/AutopilotDebug.java`, `server/service/AutopilotIssues.java`, `server/web/DebugRoutes.java`, `page/workflow-chats.js` (answers and messages), `server/tools/AutopilotStudioSearch.best`, `sounds and music/server/AutopilotSoundCheck.java`, folders `debugging/` and `raising issues/`, `resources/workflows/` (4 starters) | The owner's 28 points (2026-12-21): see status.md. |
 
+
+## Added 2026-12-24 (Auto-pilot MCP server)
+
+| Feature | Where | Why / how |
+|---|---|---|
+| **Auto-pilot MCP server** (2026-12-24, opt-in) | Auto-pilot add-on: `user-accessible-functionalities/mcp server/` (`server/web/McpHttp`, `server/service/McpProtocol`, `McpToolbox`, `McpSessions`, `McpSessionContext`, `server/dao/McpData`, `server/bridge/McpStdioBridge`, `stdio-bridge.sh`, `page/mcp-panel.js`); `page/side-panel.js` + `page/chat.js` (the MCP server sub-section) | Lets Claude Code, Claude Desktop or any MCP client on this computer use Auto-pilot's read and edit tools, within Permissions; tests in group `autopilot_mcp`. |

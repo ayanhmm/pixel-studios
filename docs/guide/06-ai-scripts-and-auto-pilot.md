@@ -98,6 +98,21 @@ The Auto-pilot page has two sections at the top: **Agent Chat** (the chat as bef
 
 Workflows are in `user-additional-features/agent autopilot/user-data/autopilot/workflows/` (deleted ones in its `deleted/`, runs in `runs/`); the ones that come with the studio are in the add-on's `resources/workflows/`.
 
+## MCP server: Auto-pilot's tools for other AI assistants (2026-12-24)
+
+> Part of the *agent autopilot* add-on, in its `user-accessible-functionalities/mcp server/` folder. **Off at first:** turn it on in **Site Settings → Auto-pilot → MCP server**. Without that folder the section stays and says to contact the app administrator.
+
+It lets an AI assistant on this computer, such as **Claude Code** or **Claude Desktop**, use the studio with Auto-pilot's own tools, through the Model Context Protocol (MCP). The assistant is the model, so nothing it does there uses Auto-pilot's models, money or caps.
+
+- **What it offers:** the tools of the reading groups (*Reading the studio*, *Reading the guides*) and the editing groups (*Writing and checking video documents*, *Creating and changing videos and projects*, *Scenes and video settings*, *Pictures and cards*, *Templates and blocks*, *Movements*, *Sounds and music*, *Watermarks*, *Ideas*, *Reviews*), plus **save_draft**, which keeps a video document the assistant wrote. Building, deleting, drawing and the rest aren't offered yet (the panel lists them). Untick a group to offer fewer.
+- **Permissions still count:** only tools set to **Allowed** in **Settings → Permissions** are offered (there's no Ask me card over MCP, so Ask me and Never tools are left out), and **Pause Auto-pilot** pauses MCP calls too.
+- **On this computer only:** it listens at `http://127.0.0.1:8766/mcp` (change the port in the panel) and refuses anything from another computer or another web page.
+- **Adding it to Claude Code:** `claude mcp add --transport http pixel-studios http://127.0.0.1:8766/mcp` (the panel shows it with your port, and a Copy button).
+- **Adding it to Claude Desktop:** in Claude Desktop's settings, Developer → Edit Config, add the lines the panel shows (`"pixel-studios"` with the `stdio-bridge.sh` of this folder and `--port 8766`), then restart Claude Desktop. The studio has to be running with the MCP server on.
+- **Each assistant's session** keeps its own drafts and what it made while it's connected; it isn't one of your Auto-pilot chats and isn't saved. **Recent calls** in the panel lists what assistants did (which tool, when, whether it worked; never what they sent).
+
+Its settings and the list of calls are in `user-additional-features/agent autopilot/user-accessible-functionalities/mcp server/user-data/`.
+
 **On its own:** `user-additional-features/agent autopilot/start.sh` runs a private studio of its own (the add-on's `user-data/`, port 8771) and opens just the Auto-pilot page; your main studio isn't touched (see the add-on's `user-standalone-launch-instructions.md`).
 
 Chats, settings, usage and keys are in `user-additional-features/agent autopilot/user-data/autopilot/` (deleted chats in its `chats/deleted/`).

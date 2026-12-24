@@ -22,6 +22,7 @@ The tests of this add-on. Most run against a test studio, with `FakeLlm` standin
 - `AutopilotEfficiency`: part of `autopilot` (2026-12-17): guides reach the writing model (the always-give setting and guides the chat read), a found picture becomes a card in one call and an empty card is refused, build_status hints, check_built_video before a compile, the step-by-step guide and its route, start_video, undoing one message's work (↶ Undo and undo_turn).
 - `AutopilotMeaning`: part of `autopilot`: search_catalog by meaning when the semantic search add-on has an embedder (skipped without it).
 - `AutopilotWorkflowTests`: group `autopilot_workflows` (2026-12-19): Workflows off by default, the starter and its copy, alerts, a run with a send-back, a refused output and a tool outside the step's groups, the owner's OK, the combined chat and history, a gate, Stop, delete.
+- `AutopilotMcpTests`: group `autopilot_mcp` (2026-12-24): the MCP server off by default, turned on, real MCP calls (initialize, tools/list, a read tool, save_draft, a tool not offered, a batch, ending a session), refused Host, Origin and other requests, Ask me and Never tools left out, pausing, fewer groups, the stdio bridge, the call log without arguments, turned off.
 - `AutopilotDebugChecks`: part of `autopilot_workflows` (2026-12-21): a run's and a step chat's digests (by id and by name), a failed run's verdict, 404 and 400, every starter without alerts, raising an issue (kept, not sent while the form is the placeholder).
 
 ## Depends on
