@@ -85,7 +85,7 @@ final class MediaTests {
         // cleaning up
         for (JsonValue x : state().get("images"))
             if (List.of(im.str("id"), kept.str("id")).contains(x.str("id"))) Api.delete("/api/images/" + x.str("id"));
-        eq(Http.call("DELETE", "/api/audio/" + a.str("id")).status(), 400, "a sound a video uses can't be deleted (code review #10)");
+        eq(Http.call("DELETE", "/api/audio/" + a.str("id")).status(), 409, "a sound a video uses isn't deleted without asking (code review #10; 2026-12-24: 409, ?force=1 goes on)");
         Api.delete(base);
         Api.delete("/api/audio/" + a.str("id"));
         Api.delete("/api/projects/" + p.str("id"));

@@ -58,9 +58,8 @@ final class DeletingTests {
         } finally {
             Steps.drop(r, p);
         }
-        Api.delete("/api/audio/" + aid);   // nothing uses them now
-        Api.delete("/api/images/" + iid + "/variants/" + vid);
-        Api.delete("/api/images/" + iid);
+        eq(Http.call("DELETE", "/api/audio/" + aid).status(), 404, "already deleted above");
+        eq(Http.call("DELETE", "/api/images/" + iid).status(), 404, "already deleted above");
     }
     /** What a slow call gave: the picture, the answer, and the stand-in model. */
     private record Raced(JsonValue im, Http.Res answer, JsonValue model) {}

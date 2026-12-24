@@ -5,7 +5,6 @@ import pixelstudios.store.StoreChanges;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.store.StoreSaves;
 import pixelstudios.store.TemplateData;
-import pixelstudios.templates.Templates;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
 import java.util.ArrayList;
@@ -22,8 +21,8 @@ public final class Unlink {
     public static int everywhere(String id, String skipImage) {
         int[] n = {0};
         synchronized (Store.LOCK) {
-            for (Map<String, Object> t : TemplateData.MY_TEMPLATES.values()) if (clean(t, id, n)) StoreFiles.writeJson(Templates.templatePath(Util.str(t, Keys.ID)), t);
-            for (Map<String, Object> b : TemplateData.MY_BLOCKS.values()) if (clean(b, id, n)) StoreFiles.writeJson(Templates.blockPath(Util.str(b, Keys.KIND), Util.str(b, Keys.ID)), b);
+            for (Map<String, Object> t : TemplateData.MY_TEMPLATES.values()) if (clean(t, id, n)) CatalogNeeds.saveTemplate(t);
+            for (Map<String, Object> b : TemplateData.MY_BLOCKS.values()) if (clean(b, id, n)) CatalogNeeds.saveBlock(b);
             for (Map<String, Object> p : Store.PROJECTS.values()) if (clean(p, id, n)) StoreSaves.saveProject(p);
             for (Map<String, Object> r : Store.REELS.values()) {
                 boolean top = false;

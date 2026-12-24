@@ -66,6 +66,9 @@ import pixelstudios.store.SiteData;
 import pixelstudios.store.backup.BackupHooks;
 import pixelstudios.store.backup.api.BackupService;
 import pixelstudios.store.backup.service.BackupServiceImpl;
+import pixelstudios.store.StoreFiles;
+import pixelstudios.util.Keys;
+import pixelstudios.util.Util;
 import pixelstudios.templates.Templates;
 import pixelstudios.templates.api.TemplateService;
 import pixelstudios.templates.service.TemplateServiceImpl;
@@ -188,6 +191,8 @@ final class RouteWiring {
         Internal.use(StudioRoutes::locked);
         Api.useWatcherScans(Watcher.SCANS::get);
         CatalogNeeds.use(new CardGenerationImpl());
+        CatalogNeeds.useTemplates(t -> StoreFiles.writeJson(Templates.templatePath(Util.str(t, Keys.ID)), t),
+                b -> StoreFiles.writeJson(Templates.blockPath(Util.str(b, Keys.KIND), Util.str(b, Keys.ID)), b));
         BackupHooks.use(Templates::reload, MediaStore::writeIndex);   // a restore tells templates and the Catalog, so store calls neither
         VoicesNeeds.use(new ClipViewsImpl());
         SiteData.useLocalSites(Models::asSites);   // the models on this Mac are sites too (the locally hosted models add-on's)
