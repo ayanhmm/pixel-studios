@@ -180,7 +180,7 @@ Put an `"addons"` setting in `user-data/configs/server/server.json` (copy the ap
 
 ### Feature flags in Site Settings (2026-12-21)
 
-**⚙ ▾ → Site Settings → 🚩 Feature flags** lists every add-on with an **On / Off** switch, and the features inside an add-on
+**⚙ ▾ → Site Settings → 🚩 Feature flags** lists every add-on with an **On / Off** switch (an add-on with features inside it folds: press its name to show them, closed at first; 2026-12-24), and the features inside an add-on
 (add-ons in its `user-accessible-…` folders) indented under it. Off works exactly like the switches above: as if the folder
 weren't there. Its buttons stay and open the "Contact the app administrator" box, which adds "You turned it off in Site
 Settings → Feature flags." and a button back to the switch. Turning off an add-on turns off the features inside it. The

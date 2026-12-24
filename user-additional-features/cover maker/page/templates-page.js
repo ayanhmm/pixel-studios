@@ -1,5 +1,6 @@
 // ---- Resources → Branding → 🖼 Thumbnails (2026-12-09, owner: "here thumbnail templates are shown and can be created - ui
 // can be similar to catalog>templates"): the cover templates as cards, each drawn at its own size with sample pictures.
+if (typeof cardFields === "function") cardFields("thumbnails", [["preview", "Preview"], ["desc", "Description"], ["details", "Kind, size and characters"], ["created", "Created time", true]]);   // (2026-12-24) Contents
 const SAMPLES = () => ({ place: typeof SAMPLE === "object" ? SAMPLE.place : "", chars: typeof SAMPLE === "object" ? SAMPLE.chars : [] });
 const sampleChar = (i) => { const u = SAMPLES().chars[i % Math.max(1, SAMPLES().chars.length)]; return u ? { url: u } : null; };
 const SAMPLE_TITLE = "Your title here";
@@ -16,15 +17,15 @@ async function thumbs(main) {
   const sk = "cv-thumbs", f = CVM.filter;
   const list = sortList(sk, CVM.tpls.filter((t) => sizeMatch(t, f) && matches(sk, [t.name, t.description, sizeName(sizeOf(t)), t.builtin ? "built in" : "yours"].join(" "))));
   const card = (t) => { const z = sizeOf(t); return `<div class="tp-card cvt-card" data-cvt="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.name)}">
-      <div class="cvt-pv"><canvas class="cvt-cv" width="${z.w}" height="${z.h}" aria-hidden="true"></canvas></div>
+      <div class="cvt-pv" data-ct="preview"><canvas class="cvt-cv" width="${z.w}" height="${z.h}" aria-hidden="true"></canvas></div>
       <div class="tp-card-body"><div class="row between" style="gap:4px;align-items:flex-start"><b class="tp-name grow">${esc(t.name)}</b>
         ${kebab(t.builtin ? [["open", "👁 Open"], ["dup", "⧉ Duplicate to change"]] : [["open", "✎ Edit"], ["dup", "⧉ Duplicate"], ["del", "🗑 Delete", "danger"]])}</div>
-        <div class="muted tp-note">${esc(t.description || "")}</div>
-        <div class="row" style="gap:4px;margin-top:auto;flex-wrap:wrap"><span class="badge ${t.builtin ? "" : "ready"}">${t.builtin ? "built in" : "yours"}</span><span class="badge">${esc(sizeName(z))} · ${z.w}×${z.h}</span>${(t.layout.chars || []).length ? `<span class="badge">${t.layout.chars.length} character${t.layout.chars.length === 1 ? "" : "s"}</span>` : ""}</div></div></div>`; };
+        <div class="muted tp-note" data-ct="desc">${esc(t.description || "")}</div>
+        <div class="row" data-ct="details" style="gap:4px;margin-top:auto;flex-wrap:wrap"><span class="badge ${t.builtin ? "" : "ready"}">${t.builtin ? "built in" : "yours"}</span><span class="badge">${esc(sizeName(z))} · ${z.w}×${z.h}</span>${(t.layout.chars || []).length ? `<span class="badge">${t.layout.chars.length} character${t.layout.chars.length === 1 ? "" : "s"}</span>` : ""}</div>${ctWhen(t)}</div></div>`; };
   main.innerHTML = `<div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Thumbnails</h2>${help("Cover templates: where a video's cover puts its background (a frame of the video or a scene's place), up to three characters (each may hold a pose) and its title, how the title looks, and the cover's size (a YouTube thumbnail, a Shorts or Reels cover, an Instagram or Pinterest post, or your own). A video's 🎨 Cover maker (Branding → YouTube thumbnail) lays its cover out by one. Built-in ones are duplicated to change. Drawn here with sample pictures.")}</div>
       <button type="button" class="icon-only cvt-new" data-tip="New thumbnail template" aria-label="New thumbnail template">＋</button></div>
     <div class="row tp-search" style="gap:8px;margin:8px 0"><select class="cvt-size" aria-label="Size" style="width:auto"><option value="">All sizes</option>${CM_SIZES.map(([id, n, w, h]) => `<option value="${id}" ${f === id ? "selected" : ""}>${esc(n)} (${w}×${h})</option>`).join("")}<option value="custom" ${f === "custom" ? "selected" : ""}>Custom sizes</option></select><span class="grow"></span>${searchBox(sk, "Search thumbnail templates")}${sortSelect(sk, CVM.tpls)}</div>
-    <div class="card-grid tp-grid cvt-grid">${list.map(card).join("") || emptyBox(CVM.tpls.length ? "No thumbnail template matches." : "No thumbnail templates.")}</div></div>`;
+    <div class="card-grid tp-grid cvt-grid" data-ct-page="thumbnails">${list.map(card).join("") || emptyBox(CVM.tpls.length ? "No thumbnail template matches." : "No thumbnail templates.")}</div></div>`;
   tabs();
   main.querySelectorAll(".cvt-card").forEach((el) => { const t = CVM.tpls.find((x) => x.id === el.dataset.cvt); if (t) drawSample($(".cvt-cv", el), t); });
   wireSearch(sk, () => thumbs(main));

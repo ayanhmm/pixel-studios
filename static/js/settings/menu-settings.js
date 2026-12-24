@@ -7,7 +7,7 @@ const MS_HELP = {
 };
 const msHelp = (k) => `<span class="help-i" role="button" tabindex="0" aria-label="What is this?" data-help="${esc(MS_HELP[k])}">?</span>`;
 const msRow = (kind, id, label, on, note = "") => `<label class="ss-row ms-row"><span><b>${esc(label)}</b>${note ? `<div class="muted" style="font-size:12px">${esc(note)}</div>` : ""}</span><input type="checkbox" data-onoff data-mk="${esc(kind)}" data-mid="${esc(id)}" ${on ? "checked" : ""}></label>`;
-const msHead = (kind, title) => `<div class="row ms-head" style="gap:6px;align-items:center;margin:4px 0 8px"><b>${esc(title)}</b>${msHelp(kind)}<span class="grow"></span><button type="button" class="ghost small" data-ms-reset="${esc(kind)}" data-tip="Every option back to how it started">↺ As at first</button></div>`;
+const msHead = (kind, title) => `<div class="row ms-head" style="gap:6px;align-items:center;margin:4px 0 8px"><b>${esc(title)}</b>${msHelp(kind)}<span class="grow"></span><button type="button" class="ghost small" data-ms-reset="${esc(kind)}" data-tip="Every option back to how it started">Restore defaults</button></div>`;
 const msSub = (t) => `<div class="muted ms-sub" style="margin:10px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em">${esc(t)}</div>`;
 const MS_PAGE_NAMES = { movements: "Movements", poses: "Poses", aspects: "Aspects", templates: "Templates", blocks: "Template blocks", images: "Images", videos: "Videos",
   audio: "Audio", watermarks: "Watermarks", captions: "Captions", hashtags: "Hashtags", generations: "Videos and All generations" };

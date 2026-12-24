@@ -24,6 +24,9 @@
     const w = WF.cur;
     if (w.error) { $("#main").innerHTML = `${apSections("workflows")}<div class="card"><h2>Workflow</h2><div class="err">${esc(w.error)}</div><a href="${esc(wfUrl())}" class="btn-link" id="wf-back">← Workflows</a></div>`; wireSections(); $("#wf-back").onclick = (e) => { e.preventDefault(); WF.cur = null; wfGo(""); }; return; }
     WF.tab = tab;
+    // (2026-12-24, owner) a run has its own address: /autopilot/workflows/<id>/chats/<run id>
+    const urlRun = tab === "chats" ? wfParts()[4] || "" : "";
+    if (urlRun && urlRun !== WF.run) { WF.run = urlRun; WF.runData = null; WF.combined = null; WF.chatTab = "combined"; }
     const must = WF.alerts.filter((a) => a.level === "must").length, should = WF.alerts.length - must;
     $("#main").innerHTML = `${apSections("workflows")}<div class="wf-ed">
       <div class="wf-head"><a href="${esc(wfUrl())}" class="ghost small btn-link" id="wf-back" data-tip="All workflows">← Workflows</a>
@@ -41,7 +44,7 @@
       <div id="wf-body"></div></div>`;
     wireSections();
     $("#wf-back").onclick = async (e) => { e.preventDefault(); if (!(await wfFlush())) return; WF.cur = null; wfGo(""); };
-    $$("[data-wftab]").forEach((b) => b.onclick = () => wfGo(`${w.id}/${b.dataset.wftab}`, true));
+    $$("[data-wftab]").forEach((b) => b.onclick = () => wfGo(`${w.id}/${b.dataset.wftab}${b.dataset.wftab === "chats" && WF.run ? "/" + WF.run : ""}`, true));
     $("#wf-alerts").onclick = () => { if (WF.tab !== "diagram") { wfGo(`${w.id}/diagram`, true); } WF.sel.clear(); WF.link = -1; WF.showAlerts = true; wfDiagramDraw(); wfPanelDraw(); };
     $("#wf-details") && ($("#wf-details").onclick = () => wfDetails());
     $("#wf-copy").onclick = async () => { if (await wfFlush()) wfCopy(WF.cur || w); };

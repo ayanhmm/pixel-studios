@@ -163,11 +163,13 @@
   }
   function wfStepTools(n, dis) {
     const st = AP.st || {}, groups = st.groups || [], models = st.models || [], guides = S.guides || [];
-    return wfSec("Tool groups", `<div class="wf-checks">${groups.map((g) => g.installed === false
+    // (2026-12-24, owner) a search box above the tool groups and the models: it hides the ones that don't match (kept across the panel's redraws)
+    const find = (kind, what) => `<input type="search" class="wf-find" data-find="${kind}" value="${esc((WF.toolFind || {})[kind] || "")}" placeholder="Search ${what}" aria-label="Search ${what}">`;
+    return wfSec("Tool groups", `${find("groups", "tool groups")}<div class="wf-checks" data-finds="groups">${groups.map((g) => g.installed === false
         ? `<button type="button" class="ghost small wf-notyet" data-need="${esc(g.id)}" data-tip="${esc((g.needs ? "Needs " + g.needs + ". " : "") + ADDON_ASK)}">${esc(g.name)} · not installed</button>`
         : `<label class="check"><input type="checkbox" data-arr="groups" value="${esc(g.id)}" ${(n.groups || []).includes(g.id) ? "checked" : ""} ${dis}> ${esc(g.name)}</label>`).join("")}</div>`,
       "What this step's chat may do; it can't use any other tool. Groups you set to Never or Ask me under Permissions stay that way.")
-      + wfSec("Models", `<div class="wf-checks">${models.length ? models.map((m) => `<label class="check"><input type="checkbox" data-arr="models" data-most="5" value="${esc(m.pm)}" ${(n.models || []).includes(m.pm) ? "checked" : ""} ${dis}> ${esc(m.label)}${m.ready === false ? ` <span class="badge error">no key</span>` : ""}</label>`).join("") : `<span class="muted" style="font-size:12px">No models yet: add one under Connections → AI agents.</span>`}
+      + wfSec("Models", `${find("models", "models")}<div class="wf-checks" data-finds="models">${models.length ? models.map((m) => `<label class="check"><input type="checkbox" data-arr="models" data-most="5" value="${esc(m.pm)}" ${(n.models || []).includes(m.pm) ? "checked" : ""} ${dis}> ${esc(m.label)}${m.ready === false ? ` <span class="badge error">no key</span>` : ""}</label>`).join("") : `<span class="muted" style="font-size:12px">No models yet: add one under Connections → AI agents.</span>`}
         ${(n.models || []).filter((pm) => !models.some((m) => m.pm === pm)).map((pm) => `<label class="check"><input type="checkbox" data-arr="models" value="${esc(pm)}" checked ${dis}> ${esc(pm)} <span class="badge error">gone</span></label>`).join("")}</div>`,
       "Up to 5, tried in this order for this step. None picked: Auto-pilot's own lists (Site Settings → Auto-pilot → Models).")
       + wfSec("Guides", `<div class="wf-checks wf-scroll">${guides.length ? guides.map((g) => `<label class="check"><input type="checkbox" data-arr="guides" data-most="5" value="${esc(g.id)}" ${(n.guides || []).includes(g.id) ? "checked" : ""} ${dis}> ${esc(g.title || g.id)}</label>`).join("") : `<span class="muted" style="font-size:12px">No guides yet (Instructions → Guides).</span>`}</div>`,
@@ -178,6 +180,16 @@
   function wfPanelWire(p, n) {
     $("#wfp-del") && ($("#wfp-del").onclick = () => wfDeleteSel());
     $("#wfp-dup") && ($("#wfp-dup").onclick = () => { const c = wfCopySel(); if (c) wfPaste(c); });
+    // the search boxes of the Tools tab work for a read-only workflow too (they only hide what doesn't match)
+    $$("[data-find]", p).forEach((box) => {
+      const kind = box.dataset.find, list = $(`[data-finds="${kind}"]`, p);
+      const apply = () => {
+        const words = box.value.toLowerCase().split(/\s+/).filter(Boolean);
+        (WF.toolFind = WF.toolFind || {})[kind] = box.value;
+        $$(".check, .wf-notyet", list).forEach((el) => { const t = el.textContent.toLowerCase(); el.hidden = !words.every((w) => t.includes(w)); });
+      };
+      box.oninput = apply; apply();
+    });
     $$("[data-need]", p).forEach((b) => b.onclick = () => modal(`<h2>${esc(b.textContent.replace(/ · .*/, ""))} isn't installed</h2><div style="font-size:13px;margin:8px 0">${esc(b.dataset.tip)}</div><div class="row" style="justify-content:flex-end"><button value="cancel" formnovalidate>OK</button></div>`, () => {}, { nodirty: true, popup: true }));
     if (wfRO()) return;
     // plain fields: text saves as you type (the panel stays), a pick saves and draws the panel again

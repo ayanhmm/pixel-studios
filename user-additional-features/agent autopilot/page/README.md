@@ -12,7 +12,7 @@ Loaded in the order `../addon.json` lists them (one shared global scope, so a na
 - `connections.js`: Connections → AI agents
 - `workflows-page.js`: (2026-12-19) the Workflows section: its shared state and addresses, the cards page, New, Copy, Delete, the Run pop-up, Site Settings → Workflows and ⌘⇧U
 - `workflow-editor.js`: one workflow's editor: its header, the Diagram and Chats tabs, saving
-- `workflow-diagram.js`: the diagram: nodes, links, the ＋ after a node (adds a step or a condition right after it, or pastes from the clipboard), dragging, picking, copy and paste, Tidy
+- `workflow-diagram.js` (Copy, Duplicate and Paste buttons above the diagram, 2026-12-24): the diagram: nodes, links, the ＋ after a node (adds a step or a condition right after it, or pastes from the clipboard), dragging, picking, copy and paste, Tidy
 - `workflow-panel.js`: the diagram's right panel, in tabs: a step's (Setup, Prompts, Data, Tools), a condition's (Check, Ways), Start's or a link's settings; the alerts and a summary (Alerts, About)
 - `workflow-chats.js`: the Chats tab: runs, the combined chat and each step's chat, OK and Stop
 - `workflows.css`: their look

@@ -5,6 +5,7 @@ function renderCompiling() {
   $("#main").innerHTML = `<div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Compiling</h2>${help("Videos you pressed Compile on, and scenes made on this Mac (a scene's ▶, or Compile making its scenes): one at a time, while you keep working. Videos go in the order asked; a scene goes ahead of the waiting videos (never stopping the one building). Cancel takes a waiting one out of line, or stops the one building; either way its finished video stays as it was.")}</div></div>
     <div class="sub-tabs" role="tablist" style="margin-top:10px"><button type="button" class="tog small sub-tab" data-cqtab="ongoing" aria-pressed="${COMPILING_TAB === "ongoing"}">Ongoing <span class="pt-n">${BUILDS.jobs.length}</span></button><button type="button" class="tog small sub-tab" data-cqtab="failed" aria-pressed="${COMPILING_TAB === "failed"}">Failed <span class="pt-n">${(BUILDS.failed || []).length}</span></button></div>
     <div class="cq-list">${COMPILING_TAB === "failed" ? failedList() : compilingList()}</div></div>`;
+  videosTabs();   // (2026-12-24) drawn here too: the Ongoing / Failed tabs and the poll redraw only this page, which took the All videos / Compiling tabs with it
   if (!renderCompiling.busy) { renderCompiling.busy = true; buildsPoll().finally(() => { renderCompiling.busy = false; }); }   // fresh as it opens
 }
 function compilingList() {

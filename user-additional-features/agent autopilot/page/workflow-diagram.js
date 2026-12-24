@@ -14,13 +14,19 @@
     const ro = wfRO();
     $("#wf-body").innerHTML = `<div class="wf-split"><div class="wf-left">
         <div class="wf-tools row"><span class="grow"></span>
-          ${ro ? "" : `<button type="button" class="ghost small" id="wf-tidy" data-tip="Tidy: line the nodes up in the order they run">Tidy</button>`}
+          <button type="button" class="ghost small" id="wf-copy" data-tip="Copy the picked nodes (⌘C): paste them here or in another workflow">Copy</button>
+          ${ro ? "" : `<button type="button" class="ghost small" id="wf-dup" data-tip="Duplicate the picked nodes (⌘D): a copy of each lands below the diagram">Duplicate</button>
+          <button type="button" class="ghost small" id="wf-paste" data-tip="Paste the nodes copied last (⌘V)">Paste</button>
+          <button type="button" class="ghost small" id="wf-tidy" data-tip="Tidy: line the nodes up in the order they run">Tidy</button>`}
           <button type="button" class="ghost small icon-only" id="wf-zout" aria-label="Zoom out" data-tip="Zoom out">−</button>
           <button type="button" class="ghost small" id="wf-fit" data-tip="Fit the whole diagram">Fit</button>
           <button type="button" class="ghost small icon-only" id="wf-zin" aria-label="Zoom in" data-tip="Zoom in">＋</button></div>
         <div class="wf-canvas" id="wf-canvas" tabindex="0" aria-label="Workflow diagram: ⌘C and ⌘V copy and paste the picked nodes, Delete removes them"><svg id="wf-svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
         <div class="muted wf-hint">${ro ? "" : "＋ adds a step or a condition. "}Drag a node's ● onto another to link them. ⌘C / ⌘V copy and paste nodes, ⌘D duplicates, Delete removes.</div></div>
       <aside class="wf-panel card nofold" id="wf-panel" aria-label="Settings"></aside></div>`;
+    $("#wf-copy").onclick = () => wfCopySel();
+    $("#wf-dup") && ($("#wf-dup").onclick = () => { const c = wfCopySel(); if (c) wfPaste(c); });
+    $("#wf-paste") && ($("#wf-paste").onclick = () => wfPaste());
     $("#wf-tidy") && ($("#wf-tidy").onclick = () => { wfChange((w) => wfTidy(w)); wfFit(1); });
     $("#wf-zin").onclick = () => { WF.zoom = Math.min(2, WF.zoom + 0.15); wfDiagramDraw(); };
     $("#wf-zout").onclick = () => { WF.zoom = Math.max(0.35, WF.zoom - 0.15); wfDiagramDraw(); };
@@ -128,6 +134,8 @@
 
   function wfDiagramDraw() {
     const svg = $("#wf-svg"); if (!svg || !WF.cur) return;
+    const picked = (WF.cur.nodes || []).some((n) => WF.sel.has(n.id) && n.kind !== "start");   // Copy and Duplicate need a node picked (not Start)
+    ["#wf-copy", "#wf-dup"].forEach((q) => { const b = $(q); if (b) b.disabled = !picked; });
     const w = WF.cur, by = Object.fromEntries((w.nodes || []).map((n) => [n.id, n])), b = wfBounds(w);
     svg.setAttribute("viewBox", `0 0 ${b.w} ${b.h}`); svg.setAttribute("width", Math.round(b.w * WF.zoom)); svg.setAttribute("height", Math.round(b.h * WF.zoom));
     const links = (w.links || []).map((l, i) => {

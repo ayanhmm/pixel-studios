@@ -88,7 +88,7 @@ function renderIdeas() {
         </div>
       </div>
     </template>
-    ${ideas.length ? ctl.html + (shown.length ? ideaGroups(shown, ctl.searching) : `<div class="empty">No ideas match.</div>`) : `<div class="empty">No ideas yet. Press <b>＋</b> to write the first one.</div>`}`;
+    ${ideas.length ? ctl.html + (shown.length ? `<div data-ct-page="ideas">${ideaGroups(shown, ctl.searching)}</div>` : `<div class="empty">No ideas match.</div>`) : `<div class="empty">No ideas yet. Press <b>＋</b> to write the first one.</div>`}`;
   ctl.wire(renderIdeas);
   pageTabs();
   $("#ni-open").onclick = newIdeaDialog;
@@ -170,9 +170,9 @@ function ideaCard(i) {
     <span class="icard-head"><span class="scard-title" style="padding:0">${esc(i.title) || `<span class="muted">Untitled</span>`}</span>
       <span class="row" style="gap:2px;flex:none"><button type="button" class="mini-btn i-pin ${i.pinned ? "pinned" : ""}" data-tip="${i.pinned ? "Unpin" : "Pin it: pinned ideas stay first"}" aria-label="${i.pinned ? "Unpin" : "Pin"}">${i.pinned ? "★" : "☆"}</button>
         ${kebab([["edit", "✎ Open"], ["video", "🎬 Make a video"], ["del", "🗑 Delete", "danger"]])}</span></span>
-    ${pics.length ? `<span class="icard-pics">${pics.slice(0, 3).map((x, n) => `<img src="${imgUrl(x.file)}" alt="${esc(x.caption)}" data-view="${n}" loading="lazy">`).join("")}${pics.length > 3 ? `<span class="more" data-view="3">+${pics.length - 3}</span>` : ""}</span>` : ""}
-    <span class="scard-text">${esc(short(i.text || "", 180))}</span>
-    <span class="scard-sub">${vids.length ? `🎬 ${vids.length} video${vids.length === 1 ? "" : "s"} · ` : ""}${pics.length ? `🖼 ${pics.length} · ` : ""}${esc(fmtDate(i.updated || i.created))}</span></div>`;
+    ${pics.length ? `<span class="icard-pics" data-ct="pics">${pics.slice(0, 3).map((x, n) => `<img src="${imgUrl(x.file)}" alt="${esc(x.caption)}" data-view="${n}" loading="lazy">`).join("")}${pics.length > 3 ? `<span class="more" data-view="3">+${pics.length - 3}</span>` : ""}</span>` : ""}
+    <span class="scard-text" data-ct="text">${esc(short(i.text || "", 180))}</span>
+    <span class="scard-sub" data-ct="sub">${vids.length ? `🎬 ${vids.length} video${vids.length === 1 ? "" : "s"} · ` : ""}${pics.length ? `🖼 ${pics.length} · ` : ""}${esc(fmtDate(i.updated || i.created))}</span>${ctWhen(i)}</div>`;
 }
 
 function editIdea(idea) {

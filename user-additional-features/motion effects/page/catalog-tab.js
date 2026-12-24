@@ -3,6 +3,7 @@
 // pressing a card plays it there. A card's ⋮ has ✎ Change and try (its settings, words of your own, played as you
 // change them) and ＋ Make a block with it (a big text or captions block of your own with this look set); ＋ at the top
 // does the same from a list of looks. An effect is also set in any block's Settings tab, or on a cast member's path.
+if (typeof cardFields === "function") cardFields("motion-effects", [["effect", "Which effect it belongs to"], ["needs", "Where it is set"], ["created", "Created time", true]]);   // (2026-12-24) Contents
 const MFX_WHERE = { big_text: "Big text", captions: "Captions", cast: "a cast member's path (Staging → Cast)" };
 const MFX_SAMPLE = "Make it move";
 let MFX_TAB = "";   // the effect whose looks show ("": all of them)
@@ -62,8 +63,8 @@ function renderMotionEffects() {
   const card = ({ e, l, li }) => `<div class="tp-card" data-mfx="${esc(e.id)}" data-look="${li}" tabindex="0" role="button" aria-label="Play ${esc(e.name)}: ${esc(l.name)}">
       <div class="tp-card-body"><div class="row between" style="gap:4px;align-items:flex-start">${slots ? PLAY_BTN : ""}<b class="tp-name grow">${esc(l.name)}</b>
         ${kebab([["try", "✎ Change and try"], ...(mfxBase(e) ? [["new", "＋ Make a block with it"]] : [])])}</div>
-        <div class="muted tp-note">${esc(e.name)}</div>
-        <div class="tp-needs">Set in: ${esc(e.parts.map((p) => MFX_WHERE[p] || p).join(", "))}</div></div></div>`;
+        <div class="muted tp-note" data-ct="effect">${esc(e.name)}</div>
+        <div class="tp-needs" data-ct="needs">Set in: ${esc(e.parts.map((p) => MFX_WHERE[p] || p).join(", "))}</div>${ctWhen(l)}</div></div>`;
   const tabs = `<nav class="re-tabs sub-nav mi-nav" aria-label="Motion effects">${[["", "All", all.reduce((n, e) => n + e.looks.length, 0)], ...all.map((e) => [e.id, e.name, e.looks.length])].map(([id, name, n]) =>
     `<button type="button" class="re-tab ${id === MFX_TAB ? "on" : ""}" ${id === MFX_TAB ? 'aria-current="page"' : ""} data-mfx-tab="${esc(id)}"${id ? ` data-tip="${esc(all.find((e) => e.id === id).what)}"` : ""}>${esc(name)} <span class="muted">${n}</span></button>`).join("")}</nav>`;
   $("#main").innerHTML = `
@@ -73,7 +74,7 @@ function renderMotionEffects() {
       <button type="button" class="icon-only" id="mfx-new" data-tip="A new block of your own with a motion effect" aria-label="New block with a motion effect">＋</button></div></div>
     ${tabs}
     <div class="tp-layout"><div class="tp-list"><div class="row tp-search"><span class="muted" style="font-size:12px">${esc(eff ? eff.what : `${all.length} effect${all.length === 1 ? "" : "s"}. Each one is set in a block's Settings tab.`)}</span><span class="grow"></span>${searchBox("mfx", "Search motion effects…")}${sortSelect("mfx", [])}</div>
-      <div class="card-grid tp-grid">${looks.map(card).join("") || emptyBox()}</div></div>
+      <div class="card-grid tp-grid" data-ct-page="motion-effects">${looks.map(card).join("") || emptyBox()}</div></div>
     ${playAreaHtml("With a sample scene. Only one plays at a time.")}</div>`;
   wireSearch("mfx", () => renderMotionEffects());
   $$("[data-mfx-tab]").forEach((x) => x.onclick = () => { MFX_TAB = x.dataset.mfxTab; renderMotionEffects(); });

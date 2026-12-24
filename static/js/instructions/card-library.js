@@ -100,7 +100,7 @@ function renderCardLibrary(L) {
   const byFolder = !prefs[L.searchKey + "sort"] || prefs[L.searchKey + "sort"] === Object.keys(L.sorts)[0];
   const groups = L.groups().map((g) => [g, ctl.list.filter((x) => (x[L.key] || "Other") === g)]).filter(([g, xs]) => xs.length || (!searching && (L.showEmptyBuiltin || !L.builtin.includes(g))));
   $("#main").innerHTML = `${uiSubNav(L.tab)}
-    <div class="card">
+    <div class="card" data-ct-page="${L.api}">
       <div class="row between"><div class="row" style="gap:6px"><h2>${L.title}</h2>${help(L.help)}</div>
         <span class="row" style="gap:8px"><span class="muted">${L.count(all)}</span>${L.guide()}
           <button type="button" class="ghost icon-btn lib-folder" data-tip="New ${L.folder} (a folder for ${L.noun}s)" aria-label="New ${L.folder}">${ICON.folderPlus}</button>
@@ -133,8 +133,8 @@ function libCardHtml(L, x, opts = {}) {
       <span class="icard-head"><span class="scard-title" style="padding:0">${esc(x.title)}</span>
         <span class="row" style="gap:4px;flex:none">${"on" in c ? `<button type="button" class="ui-switch" role="switch" aria-checked="${!!c.on}" data-tip="${c.on ? `On: agents follow it${opts.project ? " for this project" : ""}. Click to turn it off` : "Off: agents ignore it. Click to turn it on"}" aria-label="${c.on ? "Turn off" : "Turn on"}"><i></i></button>` : ""}
           ${opts.project ? "" : kebab([["edit", "✎ Edit"], ["dup", "⧉ Duplicate"], ["del", "🗑 Delete", "danger"]])}</span></span>
-      <span class="scard-text">${esc(short(x.text, 260))}</span>
-      <span class="scard-sub">${sub}</span></div>`;
+      <span class="scard-text" data-ct="text">${esc(short(x.text, 260))}</span>
+      <span class="scard-sub" data-ct="sub">${sub}</span>${opts.project ? "" : ctWhen(x)}</div>`;
 }
 // One card's clicks: open it (click, Enter), turn it on or off, ⋮ edit / duplicate / delete.
 function wireLibCard(L, el, x, back) {

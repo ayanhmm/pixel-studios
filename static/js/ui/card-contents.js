@@ -19,6 +19,11 @@ const CARD_FIELDS = {
   watermarks: [CT_PREVIEW, ["details", "Font, style and places"], ["folder", "Folder menu"], CT_CREATED],
   captions: [["text", "The text"], ["tags", "Tags"], ["example", "Example badge"], CT_CREATED],
   hashtags: [["text", "The hashtags"], ["tags", "Tags"], ["example", "Example badge"], CT_CREATED],
+  // (2026-12-24, owner) every page with Filters and Sort has Contents: the Prompts pages and the idea board
+  instructions: [["text", "The instruction"], ["sub", "Status, who suggested it and date"], CT_CREATED],
+  styles: [["text", "How it's done"], ["sub", "Who picked it and date"], CT_CREATED],
+  guides: [["text", "The guide"], ["sub", "When to read it and date"], CT_CREATED],
+  ideas: [["pics", "Pictures"], ["text", "The notes"], ["sub", "Videos, pictures and date"], CT_CREATED],
   // (2026-12-19, owner) a project's videos and All generations: the video cards
   generations: [CT_PREVIEW, ["project", "Project (All generations)"], ["clips", "Clips, ready and length"], ["status", "Status and where it's posted"], ["actions", "Buttons (open project, export, edit)"], CT_CREATED],
 };

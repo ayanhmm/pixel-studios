@@ -89,3 +89,8 @@
 .ss-onoff-row > .ss-onoff { margin-left: auto; flex: 0 0 auto; }
 .ss-onoff .seg-b { padding: 5px 12px; }
 .ss-onoff-cb { position: absolute !important; opacity: 0; width: 1px !important; height: 1px; pointer-events: none; margin: 0; }
+
+/* (2026-12-24) Site Settings → Feature flags: an add-on folds over its features */
+.ff-group > summary { cursor: pointer; }
+.ff-group { border-bottom: 1px solid var(--line); }
+.ff-group > summary.ss-row { border-bottom: 0; }

@@ -160,3 +160,4 @@ button.wf-alert { cursor: pointer; }
 .wf-inputs { font-size: 12px; margin: 4px 0; }
 
 @media (max-width: 900px) { .wf-split, .wf-runs-split { grid-template-columns: 1fr; } }
+.wf-find { margin: 0 0 6px; }

@@ -4,7 +4,7 @@
 // the folders once, at start, so a switch takes effect the next time the studio starts. Switches that can't be turned on:
 // an add-on that isn't installed, one marked false in configs/features/feature-flags.json, and one turned off in
 // server.json's "addons". The person's own switches are kept in user-data/settings/feature-flags.json (web/FeatureFlagRoutes).
-const FF = { rows: null, restart: false, failed: "" };
+const FF = { rows: null, restart: false, failed: "", open: new Set() };   // open: the add-ons whose features are showing (2026-12-24: each add-on folds)
 const FF_HELP = "Feature flags turn add-ons, and the features inside them, on or off. Off works as if the add-on's folder weren't there: "
   + "its pages and buttons say to contact the administrator, and mention that you turned it off here. Turning off an add-on turns off "
   + "the features inside it too. The studio reads add-ons when it starts, so a change takes effect the next time it starts. "
@@ -30,15 +30,28 @@ function ffRowHtml(r) {
       ${line ? `<div class="muted ff-line" style="font-size:12px">${esc(line)}</div>` : ""}</span>
     <input type="checkbox" data-onoff data-ff="${esc(r.id)}" ${!locked && !r.user_off ? "checked" : ""} ${locked ? "disabled" : ""}></label>`;
 }
+// (2026-12-24, owner) an add-on with features inside it is a fold: its own switch on the heading, its features under it (closed at first)
+function ffGroupHtml({ top, kids }) {
+  if (!kids.length) return ffRowHtml(top);
+  const locked = !!ffWhyLocked(top), line = ffStateLine(top), on = kids.filter((k) => k.on_next).length;
+  return `<details class="ff-group" data-ff-fold="${esc(top.id)}" ${FF.open.has(top.id) ? "open" : ""}>
+    <summary class="ss-row ff-row" data-ff-row="${esc(top.id)}" style="${!locked && !top.user_off && !top.on_next ? "opacity:.55" : ""}">
+      <span><b>${esc(top.name || top.id)}</b> <span class="muted ff-line" style="font-size:12px">${kids.length} feature${kids.length === 1 ? "" : "s"}, ${on} on${line ? " · " + esc(line) : ""}</span></span>
+      <input type="checkbox" data-onoff data-ff="${esc(top.id)}" ${!locked && !top.user_off ? "checked" : ""} ${locked ? "disabled" : ""} aria-label="${esc(top.name || top.id)} on or off"></summary>
+    ${kids.map(ffRowHtml).join("")}</details>`;
+}
 function ffPanelHtml() {
   if (!FF.rows) return `<div class="muted">Loading…</div>`;
   const help = `<span class="help-i" role="button" tabindex="0" aria-label="What are feature flags?" data-help="${esc(FF_HELP)}">?</span>`;
   const head = `<div class="row" style="gap:6px;align-items:center;margin:4px 0 8px"><b>Feature flags</b>${help}</div>`;
   if (FF.failed) return head + `<div class="muted">${esc(FF.failed)}</div>`;
   const note = FF.restart ? `<div class="card ff-restart" style="margin:0 0 8px;font-size:13px">Your changes take effect the next time the studio starts.</div>` : "";
-  return head + note + (FF.rows.length ? FF.rows.map(ffRowHtml).join("") : `<div class="muted">No add-ons are installed.</div>`);
+  const groups = [];   // each add-on with the features after it (rows come parent first)
+  FF.rows.forEach((r) => { if (!r.depth || !groups.length) groups.push({ top: r, kids: [] }); else groups.at(-1).kids.push(r); });
+  return head + note + (groups.length ? groups.map(ffGroupHtml).join("") : `<div class="muted">No add-ons are installed.</div>`);
 }
 function ffWire(box) {
+  box.addEventListener("toggle", (e) => { const d = e.target.closest?.("[data-ff-fold]"); if (d) d.open ? FF.open.add(d.dataset.ffFold) : FF.open.delete(d.dataset.ffFold); }, true);
   box.addEventListener("change", async (e) => {
     const c = e.target.closest("[data-ff]"); if (!c) return;
     c.disabled = true;

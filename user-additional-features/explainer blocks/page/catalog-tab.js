@@ -3,6 +3,7 @@
 // right: pressing a card plays its sample there. A card's ⋮ has ✎ Change and try (its own fields and look, played as
 // they change) and ＋ Add to a scene… (a video's scene, then that scene's 📊 Explainer blocks… with the block added);
 // ＋ at the top does the same for any block. Nothing here is saved until a scene is.
+if (typeof cardFields === "function") cardFields("explainers", [["what", "What it does"], ["made", "How a sample is made"], ["needs", "Where it is set"], ["created", "Created time", true]]);   // (2026-12-24) Contents
 const XB_GROUPS = [["data", "Charts and data", ["chart", "timeline", "map"]], ["talk", "Quizzes and stories", ["quiz", "comic-panels"]], ["clips", "Clips", ["manim-clips"]]];
 let XB_TAB = "";   // the group whose blocks show ("": all of them)
 const xbGroupOf = (id) => XB_GROUPS.find(([, , ids]) => ids.includes(id))?.[0] || "other";
@@ -75,9 +76,9 @@ function xbCatalog(main) {
   const card = (b) => `<div class="tp-card" data-xb="${xbE(b.id)}" tabindex="0" role="button" aria-label="Play ${xbE(b.name)}">
       <div class="tp-card-body"><div class="row between" style="gap:4px;align-items:flex-start">${xbSample(b) ? PLAY_BTN : ""}<b class="tp-name grow">${xbE(b.icon)} ${xbE(b.name)}</b>
         ${kebab([...(xbSample(b) || b.form ? [["try", "✎ Change and try"]] : []), ["scene", "＋ Add to a scene…"]])}</div>
-        <div class="muted tp-note">${xbE(what(b))}</div>
-        ${b.sample ? "" : `<div class="tp-needs">Made on this Mac with Manim (see the guide's Manim clips steps): ✎ Change and try makes one${xbSample(b) ? ", and the newest plays here" : ""}.</div>`}
-        <div class="tp-needs">Set in: a scene's template editor → Staging → 📊 Explainer blocks</div></div></div>`;
+        <div class="muted tp-note" data-ct="what">${xbE(what(b))}</div>
+        ${b.sample ? "" : `<div class="tp-needs" data-ct="made">Made on this Mac with Manim (see the guide's Manim clips steps): ✎ Change and try makes one${xbSample(b) ? ", and the newest plays here" : ""}.</div>`}
+        <div class="tp-needs" data-ct="needs">Set in: a scene's template editor → Staging → 📊 Explainer blocks</div>${ctWhen(b)}</div></div>`;
   const tabs = `<nav class="re-tabs sub-nav mi-nav" aria-label="Groups of explainer blocks">${[["", "All", XB_BLOCKS], ...groups].map(([g, name, bs]) =>
     `<button type="button" class="re-tab ${g === XB_TAB ? "on" : ""}" ${g === XB_TAB ? 'aria-current="page"' : ""} data-xb-tab="${xbE(g)}">${xbE(name)} <span class="muted">${bs.length}</span></button>`).join("")}</nav>`;
   main.innerHTML = `${catalogNav("explainers")}${tplSubNav("explainers")}
@@ -85,7 +86,7 @@ function xbCatalog(main) {
       <button type="button" class="icon-only" id="xb-new" data-tip="Add an explainer block to a scene" aria-label="Add an explainer block to a scene">＋</button></div></div>
     ${tabs}
     <div class="tp-layout"><div class="tp-list"><div class="row tp-search"><span class="muted" style="font-size:12px">${XB_BLOCKS.length} block${XB_BLOCKS.length === 1 ? "" : "s"}, up to ${XB_MAX} per scene.</span><span class="grow"></span>${searchBox("xb", "Search explainer blocks…")}${sortSelect("xb", [])}</div>
-      <div class="card-grid tp-grid">${list.map(card).join("") || emptyBox()}</div></div>
+      <div class="card-grid tp-grid" data-ct-page="explainers">${list.map(card).join("") || emptyBox()}</div></div>
     ${playAreaHtml("With a sample scene. Only one plays at a time.")}</div>`;
   wireSearch("xb", () => xbCatalog(main));
   $$("[data-xb-tab]", main).forEach((x) => x.onclick = () => { XB_TAB = x.dataset.xbTab; xbCatalog(main); });

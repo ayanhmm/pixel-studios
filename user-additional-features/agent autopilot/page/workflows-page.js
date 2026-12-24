@@ -152,7 +152,7 @@
         const r = await wfApi("POST", `/${encodeURIComponent(id)}/run`, { inputs });
         WF.list = null; WF.run = r.run.id; WF.runData = null; WF.combined = null; WF.chatTab = "combined";
         if (WF.cur?.id === id) WF.runs = [r.run, ...(WF.runs || []).filter((x) => x.id !== r.run.id)];   // the editor's Chats list shows it at once
-        toast("Started."); askNotices(); wfGo(`${id}/chats`);
+        toast("Started."); askNotices(); wfGo(`${id}/chats/${r.run.id}`);
       } catch (e) { toast(e.message); return false; }
     });
   }
