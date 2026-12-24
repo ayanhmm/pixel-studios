@@ -17,6 +17,7 @@
     "page/workflow-diagram.js",
     "page/workflow-panel.js",
     "page/workflow-chats.js",
+    "page/mcp-page.js",
     "page/pinned-chat.js"
   ],
   "styles": [

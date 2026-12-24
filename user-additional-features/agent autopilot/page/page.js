@@ -3,13 +3,14 @@
   // (2026-12-19, owner) the page's two sections: Agent Chat (the chats) and Workflows (workflows-page.js). (2026-12-20, owner: "in
   // auto pilot page, the headings should also change based on the tab/section selected - agent chat/ agent workflows") the
   // second is called Agent Workflows, and data-sections lets the top bar name the section picked
-  const apSections = (on) => tabBar([["chat", "Agent Chat"], ["workflows", "Agent Workflows"]], on, { attr: "apsec", cls: "sub-nav ap-sections", label: "Auto-pilot sections", navAttrs: "data-sections" });
+  const apSections = (on) => tabBar([["chat", "Agent Chat"], ["workflows", "Agent Workflows"], ["mcp", "MCP server"]], on, { attr: "apsec", cls: "sub-nav ap-sections", label: "Auto-pilot sections", navAttrs: "data-sections" });
   function wireSections() {
-    $$("[data-apsec]").forEach((b) => b.onclick = () => { if (b.dataset.apsec === "workflows") wfGo(""); else { if (wfOn()) { history.pushState(null, "", addr("autopilot", AP.cid)); view = parseHash(); } apPage(); } });
+    $$("[data-apsec]").forEach((b) => b.onclick = () => { if (b.dataset.apsec === "workflows") wfGo(""); else if (b.dataset.apsec === "mcp") mcpGo(); else { if (wfOn() || mcpOn()) { history.pushState(null, "", addr("autopilot", AP.cid)); view = parseHash(); } apPage(); } });
   }
   function apPage() {
     AP.runner = true; startRunner();
     if (wfOn()) { wfPage(); return; }
+    if (mcpOn()) { mcpPage(); return; }
     if (!AP.st) { $("#main").innerHTML = `<div class="card"><h2>${appIcon(AP_ICON, 26)} Auto-pilot</h2><div class="empty">Loading…</div></div>`; loadState(); return; }
     if (urlChat() && urlChat() !== AP.cid) { openChat(urlChat()); return; }
     apDraw();

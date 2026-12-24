@@ -47,7 +47,7 @@ function tplImportPick() {
   };
   document.body.append(inp); inp.click();
 }
-const tplFileButtons = () => `<button type="button" class="ghost small tp-import" data-tip="Import a template from a .template.json file: it opens here as a new template, saved when you press Save template" aria-label="Import template">⬆ Import</button><button type="button" class="ghost small tp-export" data-tip="Export this template as a file you can keep or open on another Mac" aria-label="Export template">⬇ Export</button>`;
+const tplFileButtons = () => `<button type="button" class="ghost small icon-only tp-import" data-tip="Import a template from a .template.json file: it opens here as a new template, saved when you press Save template" aria-label="Import template">⤓</button><button type="button" class="ghost small icon-only tp-export" data-tip="Export this template as a file you can keep or open on another Mac" aria-label="Export template">⤒</button>`;
 function wireTplFileButtons(root, st) {
   $(".tp-import", root)?.addEventListener("click", tplImportPick);
   $(".tp-export", root)?.addEventListener("click", () => tplExport(st));

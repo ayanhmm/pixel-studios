@@ -101,7 +101,7 @@
   const dockTick = () => { const d = $("#ap-dock"), want = dockShown(); if (!d || d.hidden === want) { if (want && !AP.st) loadState(false).then(drawDock); drawDock(); if (dockShown() && AP.cid && !AP.timer) pollChat(); } };
 
   // In the background on any page of this tab: the chat list's dots and waiting builds stay current.
-  setInterval(() => { if (onPage() && !wfOn() && !typing() && !(AP.chat && AP.chat.state === "working")) loadState(); }, 15000);
+  setInterval(() => { if (onPage() && !wfOn() && !mcpOn() && !typing() && !(AP.chat && AP.chat.state === "working")) loadState(); }, 15000);
   if (new URLSearchParams(location.search).get("alone") && location.pathname.startsWith("/autopilot")) AP.runner = true;
 
   // On its own (/addon/agent-autopilot?alone=1) the add-on's page is Auto-pilot; inside the studio its page stays AI Scripts.

@@ -17,3 +17,5 @@ Loaded in the order `../addon.json` lists them (one shared global scope, so a na
 - `workflow-chats.js`: the Chats tab: runs, the combined chat and each step's chat, OK and Stop
 - `workflows.css`: their look
 - `pinned-chat.js`: the pinned chat; loads last: it starts the timers and puts the page into the studio
+
+- `mcp-page.js`: the MCP server tab (`/autopilot/mcp`): what MCP is, whether it is on, and a button to its settings (the panel itself is the MCP server add-on's).

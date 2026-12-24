@@ -55,16 +55,28 @@ async function feReset() {
   filmEditor(FE.ctx);
 }
 
+function feOpenPage(id) { history.pushState(null, "", `/addon/film-editor?project=${encodeURIComponent(id)}`); view = parseHash(); render(); }
+
 // ---- its own page (/addon/film-editor): projects of any files, and the studio's videos
 async function filmEditorPage(main) {
   const alone = document.documentElement.classList.contains("alone");
+  // (2026-12-24, owner) a project opens as a page of its own (?project=<id>), the editor a section of it like under a video's Final video
+  const pid = new URLSearchParams(location.search).get("project");
+  if (pid) {
+    const here = `/addon/film-editor?project=${encodeURIComponent(pid)}`;
+    main.innerHTML = `<div class="card fe-page-head"><div class="row" style="gap:8px;align-items:center"><button type="button" class="ghost small icon-only fe-page-back" data-tip="Back to the film editor's projects" aria-label="Back to the projects">←</button><b>🎞 Film editor</b><span class="muted fe-page-name"></span></div></div>
+      <div class="fe-page-host"></div>`;
+    $(".fe-page-back", main).onclick = async () => { if (FE.root) { await feClose(); if (FE.root) return; } history.pushState(null, "", "/addon/film-editor"); view = parseHash(); render(); };
+    Promise.resolve(filmEditorInline($(".fe-page-host", main), { project: pid })).then(() => { const n = $(".fe-page-name", main); if (n && FE.doc) n.textContent = FE.doc.name || ""; });
+    return;
+  }
   main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🎞 Film editor</h2><button type="button" class="fep-new">＋ New project</button></div><div class="muted" style="font-size:12px;margin-top:4px">Videos are cut and saved with FFmpeg.</div>
     <div class="muted" style="margin-top:6px">Edit videos on a timeline: bring in videos, sounds and pictures from your Mac, trim, split and move them, fade them, change their speed and volume, then export an mp4. Everything runs on this Mac (ffmpeg).${alone ? " What you make is kept in this folder's user-data/." : " A studio video's post production opens from its Final video → 🎞 Post production."}</div></div>
     <div class="card"><div class="fep-list muted">Loading…</div></div>`;
   $(".fep-new", main).onclick = () => modal(`<h2>＋ New film editor project</h2><label>Name<input name="name" maxlength="120" placeholder="My film"></label>
       <label>Shape<select name="ratio"><option value="vertical">Vertical 9:16 (Reels, Shorts)</option><option value="landscape">Landscape 16:9</option><option value="square">Square 1:1</option><option value="portrait">Portrait 4:5</option></select></label>
       <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button type="button" class="ghost" value="cancel" formnovalidate>Cancel</button><button>Make it</button></div>`,
-    async (f) => { const d = await feSend("POST", "film-editor/projects", { name: String(f.get("name") || "").trim() || "My film", ratio: f.get("ratio") }); filmEditor({ project: d.id }); }, { nodirty: true });
+    async (f) => { const d = await feSend("POST", "film-editor/projects", { name: String(f.get("name") || "").trim() || "My film", ratio: f.get("ratio") }); feOpenPage(d.id); }, { nodirty: true });
   let d;
   try { d = await feGet("film-editor/projects"); } catch { return; }
   // (2026-12-19, owner) the projects as cards like the Catalog's: search, Sort, Contents (the list is drawn again on its own, from
@@ -82,7 +94,7 @@ async function filmEditorPage(main) {
       textOf: (p) => p.name, empty: "No projects yet: ＋ New project.", placeholder: "Search your projects…" });
     box.innerHTML = list.html;
     list.wire(draw);
-    $$(".fep-open", box).forEach((b) => b.onclick = () => filmEditor({ project: b.dataset.id }));
+    $$(".fep-open", box).forEach((b) => b.onclick = () => feOpenPage(b.dataset.id));
     $$(".fep-del", box).forEach((b) => b.onclick = async () => { if (!confirm("Move this project (its edit and the files brought into it) to Recently deleted?")) return; await feSend("DELETE", `film-editor/projects/${b.dataset.id}`).catch(() => {}); filmEditorPage(main); });
   };
   draw();

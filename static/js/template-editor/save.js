@@ -18,9 +18,9 @@ function renderTemplatePage(key) {
       <span class="badge ${ro ? "" : "ready"}">${ro ? "built in" : t ? "yours" : "new"}</span><span class="grow"></span>
       <span class="muted tp-state" style="font-size:12px">${TPED.dirty && !ro ? "not saved yet" : ""}</span>
       ${tplFileButtons()}
-      ${ro ? `<button type="button" class="tp-dup">⧉ Duplicate to change</button>` : `
+      ${ro ? `<button type="button" class="ghost small icon-only tp-dup" data-tip="Duplicate to change: a built-in template can only be looked at; this makes a copy of yours" aria-label="Duplicate to change">⧉</button>` : `
         ${t ? `<button type="button" class="danger small icon-only tp-del" data-tip="Delete it" aria-label="Delete">🗑</button>` : ""}
-        <button type="button" class="ghost tp-cancel">${TPED.dirty ? "Discard changes" : "Close"}</button><button type="button" class="tp-save" data-save>Save template</button>`}
+        <button type="button" class="ghost small icon-only tp-cancel" data-tip="${TPED.dirty ? "Discard changes and close" : "Close"}" aria-label="${TPED.dirty ? "Discard changes" : "Close"}">✕</button><button type="button" class="small icon-only tp-save" data-save data-tip="Save template" aria-label="Save template">💾</button>`}
     </div>
     ${tplEditorGrid(ed)}
     <div class="re-board tpe-board">
@@ -41,7 +41,7 @@ function renderTemplatePage(key) {
   $("#main").insertAdjacentHTML("afterbegin", tplEditorTabs("desk"));   // (2026-12-21) the template editor's two tabs (editor-page.js)
   TPLED.last = key;
   const root = $("#main .tpl-page");
-  const dirty = () => { if (!TPED.dirty) { TPED.dirty = true; root.classList.add("dirty"); $(".tp-state", root) && ($(".tp-state", root).textContent = "not saved yet"); $(".tp-cancel", root) && ($(".tp-cancel", root).textContent = "Discard changes"); } $(".tp-instr-all", root).textContent = tplInstr(st.slots, st.settings); };
+  const dirty = () => { if (!TPED.dirty) { TPED.dirty = true; root.classList.add("dirty"); $(".tp-state", root) && ($(".tp-state", root).textContent = "not saved yet"); $(".tp-cancel", root) && ($(".tp-cancel", root).setAttribute("data-tip", "Discard changes and close"), $(".tp-cancel", root).setAttribute("aria-label", "Discard changes")); } $(".tp-instr-all", root).textContent = tplInstr(st.slots, st.settings); };
   $(".tp-instr-all", root).textContent = tplInstr(st.slots, st.settings);
   wireTabBar(root, "tpe-tab", (k) => { TPED.btab = k; }, { panes: [".tpe-board .tpe-pane", "data-tpe"] });
   wireTplEditor(root, ed);

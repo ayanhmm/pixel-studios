@@ -137,5 +137,8 @@ html.fe-open { overflow: hidden; }
 .fe-tgrip:hover { opacity: 1; }
 
 /* (2026-12-24) the editor as a section of the video's page (the Final video's box), not over the whole window */
-.fe.fe-inline { position: relative; inset: auto; z-index: auto; height: min(88vh, 800px); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; outline: none; }
+.fe.fe-inline { position: relative; inset: auto; z-index: auto; height: max(96vh, 940px); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; outline: none; }
 .fe.fe-inline .fe-close { display: none; }
+/* a project as a page of its own: the editor fills the window under a slim header */
+.fe-page-host .fe.fe-inline { height: max(96vh, 940px); }
+.fe-page-head { padding: 8px 12px; margin-bottom: 8px; }

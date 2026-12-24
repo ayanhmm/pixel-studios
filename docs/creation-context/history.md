@@ -691,3 +691,6 @@ From a supervised Auto-pilot run (item 2 of the request): `GET /api/reels/<id>/w
 - Template editor (video editor scene box and Catalog template page): the "Template blocks" list is a narrow rail (icon + small text, a dot marks a changed part). Staging is no longer a part in it: its section (Cast, Layers, Element-wise, Explainer blocks) is always shown under the three panes; Layers still turns the middle preview into the drag stage (`ui.stab==="layers"`).
 - Final video: the box under it holds the film editor inline (`filmEditorInline`, class `fe-inline`) instead of the template editor; the "Post production" button is gone (the "edited one" badge and Use-compiled/edited buttons stay).
 - Sound block "cannot select another" could not be reproduced (clicked Sound then every other part, with and without the SFX tab): please report the steps if it still happens.
+
+## 2026-12-24 Auto-pilot: MCP server tab
+- Auto-pilot has a third top tab, MCP server (`/autopilot/mcp`, `page/mcp-page.js` in the agent autopilot add-on): what MCP is in plain words, whether the server is on, which groups/tools it offers, and a button that opens Site Settings → Auto-pilot → MCP server. Without the MCP add-on it says so. The add-on's script list is read at start: restart the studio after adding a page script.

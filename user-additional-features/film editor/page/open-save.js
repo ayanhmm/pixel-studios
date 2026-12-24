@@ -117,7 +117,7 @@ function feSaveState() {
 // (2026-12-24, owner) The editor as a section of the video's page (the Final video's box): opened in host, or, when it is already
 // open on this video, moved into the new host (the page draws itself again every few seconds and throws its old boxes away).
 function filmEditorInline(host, opts) {
-  if (FE.root && FE.inline && FE.ctx?.reel === opts.reel) { if (FE.root.parentElement !== host) host.append(FE.root); return; }
+  if (FE.root && FE.inline && FE.ctx?.reel === opts.reel && FE.ctx?.project === opts.project) { if (FE.root.parentElement !== host) host.append(FE.root); return; }
   return filmEditor(opts, host);
 }
 // …and closed (saved) once the page no longer shows it: another scene picked, or another page.
