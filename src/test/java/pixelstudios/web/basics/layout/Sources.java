@@ -119,6 +119,18 @@ public final class Sources {
         return out;
     }
 
+    /** A "?" button's markup in page code: its class in a class list, or a class made up for one. */
+    private static final Pattern HELP_BUTTON = Pattern.compile("class=\\\\?[\"'][^\"'>]*\\b(help-i|\\w+-qmark)\\b");
+
+    /** (2026-12-24) Page files that write a "?" button themselves instead of calling help() (a copy looked right but didn't open). */
+    public static List<String> writingTheirOwnHelpButton() throws IOException {
+        List<String> out = new ArrayList<>();
+        for (String path : live().keySet())
+            if (path.endsWith(".js") && !path.startsWith("src/test/") && !path.contains("/test/") && !path.equals("static/js/ui/help-button.js")
+                    && HELP_BUTTON.matcher(Files.readString(TestEnvironment.ROOT.resolve(path), StandardCharsets.ISO_8859_1)).find()) out.add(path);
+        return out;
+    }
+
     /** Every source file in use, with its number of lines. */
     public static Map<String, Integer> live() throws IOException {
         Map<String, Integer> lines = new TreeMap<>();

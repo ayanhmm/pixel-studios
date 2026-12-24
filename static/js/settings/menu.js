@@ -197,9 +197,9 @@ function applyTheme(mode) {
 $$("[data-theme-set]").forEach((b) => b.onclick = () => { prefs.theme = b.dataset.themeSet; savePrefs(); applyTheme(prefs.theme); });
 applyTheme(prefs.theme);
 
-// ------------------------------------------------------------ text box style (2026-12-24, owner): Classic, or one of three lighter looks (styles/shell/text-box-styles.css)
-const BOX_STYLES = ["quiet", "plain", "bar"];
-function applyBoxes(mode) { if (BOX_STYLES.includes(mode)) document.documentElement.dataset.boxes = mode; else document.documentElement.removeAttribute("data-boxes"); }
+// ------------------------------------------------------------ text box style (2026-12-24, owner): Classic, or one of three lighter looks (styles/shell/text-box-styles.css); Quiet mix unless you pick another (owner)
+const BOX_STYLES = ["quiet", "plain", "bar"], BOX_DEFAULT = "quiet";
+function applyBoxes(mode) { mode ||= BOX_DEFAULT; if (BOX_STYLES.includes(mode)) document.documentElement.dataset.boxes = mode; else document.documentElement.removeAttribute("data-boxes"); }
 applyBoxes(prefs.boxes);
 
 

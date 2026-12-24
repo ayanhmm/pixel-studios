@@ -26,6 +26,7 @@ import platformFixes7 from "./platform-fixes-7.js";
 import memberMoments from "./member-moments.js";
 import movementSuits from "./movement-suits.js";
 import studioPacks from "./studio-packs.js";
+import helpAndStaging from "./help-and-staging.js";
 import developerTools from "./developer-tools.js";
 import { wait } from "./helpers.js";
 
@@ -36,7 +37,7 @@ export async function run() {
     catch (e) { results.push({ name, ok: false, got: String(e && e.stack || e) }); }
   };
   for (let i = 0; i < 100 && !(S.templates && document.querySelector("[data-nav]")); i++) await wait(100);   // the studio's state is in
-  for (const area of [page_basics, scene_drawing, film_editor, page_fixes, review_fixes, autopilot, threeD, rigNames, svgMovements, smooth, catalogCards, warnings, lipSync, drawingMouths, batchFixes, platformFixes, platformFixes2, platformFixes3, platformFixes4, platformFixes5, platformFixes6, platformFixes7, memberMoments, movementSuits, studioPacks, developerTools]) await area(check);
+  for (const area of [page_basics, scene_drawing, film_editor, page_fixes, review_fixes, autopilot, threeD, rigNames, svgMovements, smooth, catalogCards, warnings, lipSync, drawingMouths, batchFixes, platformFixes, platformFixes2, platformFixes3, platformFixes4, platformFixes5, platformFixes6, platformFixes7, memberMoments, movementSuits, studioPacks, helpAndStaging, developerTools]) await area(check);
 
   const out = document.createElement("pre");
   out.id = "selftest-out";

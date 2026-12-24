@@ -34,25 +34,46 @@ function xbMomentOptions(r, c, items, at) {
     ...items.slice(0, at).map((it, k) => { const b = xbBlock(it.block); return b ? [`Block ${k + 1} (${b.name})`, (b.moments?.(it.data || {}) || []).map(([m, l]) => [`${b.id}:${k}:${m}`, l])] : null; }).filter((g) => g?.[1].length)];
   return groups;
 }
+const XB_OPEN = new WeakSet();   // the blocks unfolded (not saved: they start folded)
+// the first words a block's fields hold (its question, its title…), for its folded line
+function xbFirstWords(d) {
+  if (typeof d === "string") return /^(#|https?:|\/|[\w-]*$)/.test(d.trim()) ? "" : d.trim();
+  if (!d || typeof d !== "object") return "";
+  if (typeof d.title === "string" && d.title.trim()) return d.title.trim();
+  for (const v of Object.values(d)) { const t = xbFirstWords(v); if (t) return t; }
+  return "";
+}
+const xbLine = (data, comes) => { const said = xbFirstWords(data); return [said && `“${short(said, 40)}”`, comes].filter(Boolean).join(" · "); };
+// each block's own fields, and its fold remembered while the box is open
+function xbWireItems(root, items) {
+  $$(".xb-item", root).forEach((el) => { const it = items[Number(el.dataset.k)];
+    el.addEventListener("toggle", () => { if (el.open) XB_OPEN.add(it); else XB_OPEN.delete(it); });
+    $$("summary button", el).forEach((b) => b.addEventListener("click", (e) => e.preventDefault()));   // ↑ and ✕ don't fold it
+    const b = xbBlock(it.block); b?.wire?.($(".xb-form", el), it.data ||= {});
+    el.addEventListener("change", () => { $(".xb-sum .muted", el).textContent = xbLine(b ? b.read($(".xb-form", el), it.data || {}) : it.data, $(".xb-when", el).selectedOptions[0]?.textContent || ""); }); });   // its line says what it says now
+}
+const xbNewItem = (b) => { const it = { block: b.id, place: { ...XB_PLACE }, look: { theme: "dark" }, data: JSON.parse(JSON.stringify(b.sample || {})) }; XB_OPEN.add(it); return it; };
 function xbItemHtml(r, c, items, k) {
   const it = items[k], b = xbBlock(it.block), pl = xbPlace(it.place), look = it.look || {};
   const when = it.when || "start", groups = xbMomentOptions(r, c, items, k), known = groups.some(([, xs]) => xs.some(([w]) => w === when));
-  return `<div class="card xb-item" data-k="${k}"><div class="row between"><b>${xbE(b?.icon || "")} Block ${k + 1}: ${xbE(b?.name || it.block)}</b><span class="row" style="gap:4px">
-      ${k ? `<button type="button" class="mini-btn xb-up" aria-label="Move up" data-tip="Earlier in the list (drawn below the ones after it)">↑</button>` : ""}<button type="button" class="mini-btn xb-del" aria-label="Remove this block" data-tip="Take this block out of the scene">✕</button></span></div>
+  const comes = groups.flatMap(([, xs]) => xs).find(([w]) => w === when)?.[1] || when;
+  // (2026-12-24, owner) each block folds: its line says what it is, what it says and when it comes; one you add opens
+  return `<details class="cc-sec xb-item" data-k="${k}" ${XB_OPEN.has(it) ? "open" : ""}><summary><span class="xb-sum"><b>${xbE(b?.icon || "")} ${xbE(b?.name || it.block)}</b><span class="muted">${xbE(xbLine(it.data, comes))}</span></span><span class="row" style="gap:4px">
+      ${k ? `<button type="button" class="mini-btn xb-up" aria-label="Move up" data-tip="Earlier in the list (drawn below the ones after it)">↑</button>` : ""}<button type="button" class="mini-btn xb-del" aria-label="Remove this block" data-tip="Take this block out of the scene">✕</button></span></summary><div class="cc-sec-b">
     <div class="ss-grid" style="margin-top:6px">
       <label>Comes in</label><span class="row" style="gap:6px;flex-wrap:wrap"><select class="xb-when" style="width:auto">${groups.map(([g, xs]) => `<optgroup label="${xbE(g)}">${xs.map(([w, l]) => `<option value="${xbE(w)}" ${w === when ? "selected" : ""}>${xbE(l)}</option>`).join("")}</optgroup>`).join("")}${known ? "" : `<option value="${xbE(when)}" selected>${xbE(when)}</option>`}</select>
         <label style="font-size:12px">+ <input class="xb-off" type="number" step="0.1" min="-60" max="600" value="${xbE(it.offset ?? 0)}" style="width:60px"> s</label>
-        <label style="font-size:12px">stays <input class="xb-len" type="number" step="0.5" min="0.5" max="600" value="${xbE(it.length ?? "")}" placeholder="to the end" style="width:80px"> s</label></span>
+        <label style="font-size:12px">stays <input class="xb-len" type="number" step="0.5" min="0.5" max="600" value="${xbE(it.length ?? "")}" placeholder="to the end" style="width:104px"> s</label></span>
       <label>Place</label><span class="row" style="gap:6px;flex-wrap:wrap;font-size:12px"><label>across <input class="xb-x" type="number" min="0" max="100" value="${pl.x}" style="width:56px"> %</label><label>down <input class="xb-y" type="number" min="0" max="100" value="${pl.y}" style="width:56px"> %</label><label>width <input class="xb-w" type="number" min="10" max="100" value="${pl.w}" style="width:56px"> %</label></span>
       <label>Look</label><span class="row" style="gap:6px"><select class="xb-theme" style="width:auto">${[["dark", "Dark panel"], ["light", "Light panel"], ["none", "No panel"]].map(([t, l]) => `<option value="${t}" ${(look.theme || "dark") === t ? "selected" : ""}>${l}</option>`).join("")}</select><input type="color" class="xb-accent" value="${xbE(xbColour(look.accent, "#ffc83d"))}" style="width:52px;height:30px;padding:2px" data-tip="Its colour"></span>
     </div>
-    <div class="ss-grid xb-form" style="margin-top:8px">${b ? b.form(it.data || {}, r) : `<div class="muted">This block's folder isn't on this Mac: it is kept as it is. ${ADDON_ASK}</div>`}</div></div>`;
+    <div class="ss-grid xb-form" style="margin-top:8px">${b ? b.form(it.data || {}, r) : `<div class="muted">This block's folder isn't on this Mac: it is kept as it is. ${ADDON_ASK}</div>`}</div></div></details>`;
 }
 // add: a block to add as it opens (Catalog → Explainer blocks' ＋ Add to a scene…), when the scene has room for it.
 function xbSceneDialog(r, c, i, add = null) {
   const ui = XB_UI[c.id] = { items: JSON.parse(JSON.stringify(xbOf(r, c))) };
   const added = !!add && ui.items.length < XB_MAX;
-  if (added) ui.items.push(add);
+  if (added) { ui.items.push(add); XB_OPEN.add(add); }
   const readAll = () => xbReadItems(document, ui.items);
   const play = () => {
     const parts = sceneParts(r, c), stage = $("#xb-stage");
@@ -75,8 +96,8 @@ function xbSceneDialog(r, c, i, add = null) {
       if (!res) return false;
       delete XB_UI[c.id];
     }, { cls: "xb-modal", onClose: () => delete XB_UI[c.id] });
-    $$(".xb-item").forEach((el) => { const it = ui.items[Number(el.dataset.k)]; xbBlock(it.block)?.wire?.($(".xb-form", el), it.data ||= {}); });
-    $$(".xb-add").forEach((x) => x.addEventListener("click", () => { readAll(); const b = xbBlock(x.dataset.b); ui.items.push({ block: b.id, place: { ...XB_PLACE }, look: { theme: "dark" }, data: JSON.parse(JSON.stringify(b.sample || {})) }); MODAL.dirty = true; draw(); }));
+    xbWireItems(document, ui.items);
+    $$(".xb-add").forEach((x) => x.addEventListener("click", () => { readAll(); ui.items.push(xbNewItem(xbBlock(x.dataset.b))); MODAL.dirty = true; draw(); }));
     $$(".xb-del").forEach((x) => x.addEventListener("click", () => { readAll(); ui.items.splice(Number(x.closest(".xb-item").dataset.k), 1); MODAL.dirty = true; draw(); }));
     $$(".xb-up").forEach((x) => x.addEventListener("click", () => { readAll(); const k = Number(x.closest(".xb-item").dataset.k); [ui.items[k - 1], ui.items[k]] = [ui.items[k], ui.items[k - 1]]; MODAL.dirty = true; draw(); }));
     $(".xb-play")?.addEventListener("click", () => { readAll(); play(); });
@@ -125,7 +146,7 @@ function xbScenePanel(host, r, c, i) {
     const st = $(".xb-saved", host); if (st) st.textContent = "Saving…";
     const ok = await editStep(`Changed the explainer blocks of ${clipLabel(cc, ii)} in “${short(rr.title)}”`, `reels/${rr.id}`, { explainers: Object.keys(next).length ? next : null }, { explainers: before }, pagePath(), false).then(() => true).catch(() => false);
     if (!ok) host.dataset.sig = "";
-    const st2 = $(".xb-saved", host); if (st2) st2.textContent = ok ? "✓ Saved" : "Not saved: try again";
+    const st2 = $(".xb-saved", host); if (st2) { st2.textContent = ok ? "✓ Saved" : "Not saved: try again"; st2.classList.toggle("err", !ok); }
   };
   const soon = () => { clearTimeout(timer); timer = setTimeout(save, 400); };
   const play = () => {
@@ -141,8 +162,8 @@ function xbScenePanel(host, r, c, i) {
       <div class="xb-items xb-inline">${items.map((_, k) => xbItemHtml(rr, cc, items, k)).join("") || `<div class="muted" style="font-size:12px">No blocks in this scene yet.</div>`}</div>
       ${items.length < XB_MAX ? `<div class="row xb-adds" style="gap:6px;flex-wrap:wrap;margin-top:8px">${XB_BLOCKS.map((b) => `<button type="button" class="ghost small xb-add" data-b="${xbE(b.id)}">＋ ${xbE(b.icon)} ${xbE(b.name)}</button>`).join("")}</div>` : `<div class="muted" style="font-size:12px;margin-top:8px">This scene has ${XB_MAX} blocks: take one out to add another.</div>`}
       ${items.length ? `<div class="xb-side xb-inline-side"><button type="button" class="ghost small xb-play" style="margin-top:8px">▶ Play the scene with these</button><div class="tp-stage xb-stage" hidden></div></div>` : ""}</div>`;
-    $$(".xb-item", host).forEach((el) => { const it = items[Number(el.dataset.k)]; xbBlock(it.block)?.wire?.($(".xb-form", el), it.data ||= {}); });
-    $$(".xb-add", host).forEach((x) => x.addEventListener("click", () => { xbReadItems(host, items); const b = xbBlock(x.dataset.b); items.push({ block: b.id, place: { ...XB_PLACE }, look: { theme: "dark" }, data: JSON.parse(JSON.stringify(b.sample || {})) }); draw(); save(); }));
+    xbWireItems(host, items);
+    $$(".xb-add", host).forEach((x) => x.addEventListener("click", () => { xbReadItems(host, items); items.push(xbNewItem(xbBlock(x.dataset.b))); draw(); save(); }));
     $$(".xb-del", host).forEach((x) => x.addEventListener("click", () => { xbReadItems(host, items); items.splice(Number(x.closest(".xb-item").dataset.k), 1); draw(); save(); }));
     $$(".xb-up", host).forEach((x) => x.addEventListener("click", () => { xbReadItems(host, items); const k = Number(x.closest(".xb-item").dataset.k); [items[k - 1], items[k]] = [items[k], items[k - 1]]; draw(); save(); }));
     $(".xb-play", host)?.addEventListener("click", () => { xbReadItems(host, items); play(); });

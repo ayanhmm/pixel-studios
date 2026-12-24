@@ -68,7 +68,6 @@
 .ss-subcat:hover { background: var(--panel2); color: var(--text); }
 .ss-subcat.on { color: var(--accent); font-weight: 600; }
 .ss-panel-box input[type=checkbox], .ss-panel-box input[type=radio] { width: auto; flex: none; }
-.ss-qmark { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); color: var(--muted); font-size: 11px; font-weight: 700; line-height: 1; vertical-align: 1px; margin-right: 2px; }
 /* (2026-12-18, owner) the video page: its tabs are the one row pinned under the top bar (no second header); the Timeline tab holds
    the scenes, their tools and Compile, and the clips editor under them; Branding shows the player alone */
 #main:has(> .reel-ed) > nav.sub-nav:first-child { margin-right: -22px; padding-right: 22px; }

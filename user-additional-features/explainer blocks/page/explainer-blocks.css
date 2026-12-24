@@ -8,6 +8,11 @@
 @media (max-width: 800px) { .xb-dialog { grid-template-columns: 1fr; } }
 /* (2026-12-19) a scene's blocks inside its template editor → Staging → 📊 Explainer blocks (xbScenePanel) */
 .xb-items.xb-inline { max-height: none; overflow: visible; }
-.xb-inline .ss-grid { grid-template-columns: 1fr; }
+@media (max-width: 800px) { .xb-inline .ss-grid { grid-template-columns: 1fr; } }   /* (Staging is as wide as the page now) */
+.xb-item { margin-top: 0; }
+.xb-item > summary { display: flex; align-items: center; gap: 8px; }
+.xb-sum { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; }
+.xb-sum b { white-space: nowrap; }
+.xb-sum .muted { font-size: 12px; font-weight: 400; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .xb-inline-side .xb-stage { max-width: 220px; margin-top: 6px; }
-.xb-saved { color: var(--ok); }
+.xb-saved:not(.err) { color: var(--ok); }

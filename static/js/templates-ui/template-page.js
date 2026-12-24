@@ -76,7 +76,7 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
   const slotType = kindOf ? ui.picType?.(kindOf, Number(who.slice(1))) || "" : "";   // its picture's type: only those movements are offered
   // (2026-12-08, owner) Motion = where it goes over time; Moves = what its body does. Each setting in one place only.
   // Its place, size, turn and see-through are in Layers (the old Where tab is gone), its parts' Visibility too.
-  const COMPS = { char: [["motion", "⇄ Motion"], ["moves", "↻ Moves"]], thing: [["motion", "⇄ Motion"], ["moves", "✦ Looks & moves"]] };
+  const COMPS = { char: [["motion", "⇄ Motion"], ["moves", "↻ Moves"]], thing: [["motion", "⇄ Motion"], ["moves", "↻ Moves"]] };
   const GROUPS = { char: { motion: ["when", "inout", "path"], moves: ["move", "mvs", "during", "acts", "parts"] }, thing: { motion: ["when", "inout", "path"], moves: ["look", "mvs", "during", "acts", "parts"] } };
   const SEC = { when: "◷ When it comes in, which way it looks", inout: "⇄ How it comes in and goes out", path: "↝ Moving across the frame", move: "▶ Its usual way of moving (block)",
     mvs: "↻ Movements all through the scene", during: "⏯ Movements only while it comes in, goes out or moves across", acts: "⚡ Actions: a movement once, at a moment", parts: "✋ Parts that go or appear at a moment", look: "✦ How it keeps moving" };
@@ -93,7 +93,9 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
       ${ro || acts.length >= 6 || !mvs.length ? "" : `<button type="button" class="ghost small act-add" style="margin-top:6px">＋ An action</button>`}`; };
   // (2026-12-08, owner: the clip editor's Images tab is merged in) a scene's pop-up shows each one's own picture first:
   // its picture, variant, look and how it goes on across the cut (saved on the scene at once, as before)
-  const comps = [...(ui.isScene && kindOf ? [["pic", "🖼 Picture"]] : []), ...(COMPS[kindOf] || [])];
+  // (2026-12-24, owner: "I do not like how the element-wise page looks") its picture's own tabs (PIC_TABS, editors/scene-pictures.js)
+  // stand in this one row beside Motion and Moves: there were two rows of tabs, both starting with Picture
+  const picTabs = ui.isScene && kindOf ? PIC_TABS[who[0]] : [], comps = [...picTabs, ...(COMPS[kindOf] || [])];
   if (comps.length && !comps.some(([k]) => k === ui.ccomp)) ui.ccomp = comps[0][0];
   // movements done during a phase (coming in, going out, moving across): chips and a menu to add one
   const phase = (o, ph, word) => { const ids = o[ph]?.moves || [], can = ph === "path" ? (o.path?.points || []).length >= 2 : ph === "exit" ? !!o.exit?.style : true;
@@ -146,15 +148,27 @@ function castPanel(st, ro, needs, ui = TPED, resetLabel = st.cast ? "↺ The who
         ${lookOwn.length ? blockSettingsFields({ ...tb, settings: lookOwn }, vals, "data-tis", ro) : ""}`)
       + comp("mvs", mvsPart(t, "ti")) + comp("during", during(t)) + comp("acts", actions(t)) + comp("parts", partTimesPart(t, ui.picRig?.("thing", i) || [], partMoments, d, ro)) + groups()
       + `${Object.keys(t).length && !ro ? `<button type="button" class="ghost small ti-reset" style="margin-top:8px" data-tip="Everything set for this thing here and in Layers back to its block's">↺ All of this thing as its block</button>` : ""}</div>`; }
+  const onPic = picTabs.some(([k]) => k === ui.ccomp);
   if (!kindOf) body = `<div class="muted">No characters or things: set how many in the Cast tab.</div>`;
-  return `<div class="cast-box"><div class="ss-grid" style="margin-top:6px"><label>Showing</label><select class="cast-who" aria-label="Which character or thing">${members.map(([k, l]) => `<option value="${k}" ${who === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+  return `<div class="cast-box cast-side"><div class="cast-whos" role="group" aria-label="Which character or thing">${members.map(([k, l]) => whoCard(k, l, k === who, ui)).join("")}</div><div class="cast-main">
     ${comps.length ? tabBar(comps, ui.ccomp, { attr: "ccomp", cls: "imp-tabs tpe-itabs cast-tabs", label: "Its parts" }) : ""}
-    <div class="cast-pane">${ui.isScene && kindOf ? `<div class="cc-comp" data-comp="pic" ${ui.ccomp === "pic" ? "" : "hidden"}><div class="stp-host" data-nodirty data-host="pics" data-who="${esc(who)}"></div></div>` : ""}${body}</div></div>`;
+    <div class="cast-pane">${ui.isScene && kindOf ? `<div class="cast-pic" ${onPic ? "" : "hidden"}><div class="stp-host" data-nodirty data-host="pics" data-who="${esc(who)}"></div></div>` : ""}<div class="cast-own" ${onPic ? "hidden" : ""}>${body}</div></div></div></div>`;
 }
+// One character or thing to pick in Element-wise: its picture and name (a scene's), or its place in the cast (a template's).
+function whoCard(k, label, on, ui) {
+  return `<button type="button" class="cast-who ${on ? "on" : ""}" data-who="${k}" data-label="${esc(label)}" aria-pressed="${on}">${whoCardIn(k, label, ui)}</button>`;
+}
+function whoCardIn(k, label, ui) {
+  const [icon, ...words] = label.split(" "), i = Number(k.slice(1)), p = ui.isScene ? ui.picShown?.(k[0] === "c" ? "char" : "thing", i) : null, place = words.join(" ");
+  return `<span class="cast-who-pic ${ui.isScene && !p ? "none" : ""}">${p?.url ? `<img src="${esc(p.url)}" alt="">` : icon}</span><span class="cast-who-t"><b>${esc(p?.name || place.replace(" (speaks)", ""))}</b>${p ? `<span class="muted">${esc(place)}</span>` : ui.isScene ? `<span class="muted">No picture yet</span>` : / \(speaks\)$/.test(place) ? `<span class="muted">Speaks</span>` : ""}</span>`;
+}
+/** The cards again after a picture was chosen (it's saved at once, and the editor around it isn't drawn again). */
+const whoCardsNow = (box, ui) => $$(".cast-who", box).forEach((b) => { b.innerHTML = whoCardIn(b.dataset.who, b.dataset.label, ui); });
 const THING_OWN = ["enter", "amount", "backing", "backing_colour", "plays"];   // a Things block's settings each thing may set for itself
 // (2026-12-08) the Staging part's tabs; (2026-12-19, owner) 📊 Explainer blocks joined them (a scene's own, from the explainer
 // blocks add-on: it was a button in the clips editor's Scene tab)
-const STAGE_TABS = [["cast", "👥 Cast"], ["layers", "📐 Layers"], ["element", "◎ Element-wise"], ["xb", "📊 Explainer blocks"]];
+const STAGE_TABS = [["cast", "Cast", "👥", "How many characters and things there are, and how they come in together"], ["layers", "Layers", "📐", "Where each one ends up, and which is in front (drag them on the screen)"],
+  ["element", "Element-wise", "◎", "One character or thing at a time: how it comes in, moves and goes out"], ["xb", "Explainer blocks", "📊", "A scene's quizzes, timelines, charts, maps and Manim clips"]];
 // (2026-12-08, owner: "in the staging>layers, allow deleting a layer/object aswell, make sure that syncs up with rest of the
 // tabs") Deleting a character or thing: it goes with its place, moves, actions and Visibility; the ones after it move up
 // (Character 3 becomes Character 2), and every moment naming them follows. A moment that named the deleted one (another's

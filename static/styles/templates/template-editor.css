@@ -12,7 +12,7 @@
 .tpe-badges { display: flex; gap: 3px; flex: none; }
 .tpe-badges .badge { font-size: 11px; padding: 1px 5px; }
 .tpe-needs { font-size: 12px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
-.tpe-stage { position: sticky; top: 8px; }
+.tpe-stage { position: sticky; top: 8px; isolation: isolate; }   /* (2026-12-24) its layers stay under the top bar when the page scrolls */
 .tpe-stage .tp-pv { max-width: 400px; margin: 0; }
 .tpe-insp { padding: 10px 12px; }
 .tpe-blocks { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
@@ -36,7 +36,6 @@
 .steps-box .mf-steps { margin-top: 6px; }
 /* the template editor's bottom tabs, its cast; a scene's template pop-up */
 .tpe-board { margin-top: 14px; }
-.cast-c { margin-top: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
 a.pa-row { text-decoration: none; color: var(--text); }
 .asp-pos { display: grid; grid-template-columns: 86px minmax(0, 1fr) 28px; gap: 6px; align-items: center; margin-top: 8px; padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
 .asp-pos .ap-note { grid-column: 1 / -1; font-size: 12px; }
@@ -47,8 +46,6 @@ a.pa-row { text-decoration: none; color: var(--text); }
 .pp-menu, .kb-menu { max-height: 300px; overflow-y: auto; }
 /* the template editor's inspector tabs; the cast's characters and things */
 .tpe-itabs { margin: 8px 0 6px; border-radius: 10px 10px 0 0; }
-.cast-t { margin-top: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; }
-.cast-t summary { cursor: pointer; font-weight: 600; font-size: 13px; }
 .tp-instr-own { width: 100%; margin-top: 6px; font-size: 13px; }
 /* the cast: tabs that wrap, path points */
 .cast-tabs { flex-wrap: wrap; }
@@ -60,5 +57,26 @@ a.pa-row { text-decoration: none; color: var(--text); }
    Staging is a section of its own under the three panes, always shown */
 .tpe-part .tpe-txt { flex: none; width: 100%; }
 .tpe-part.own::after { content: ""; position: absolute; top: 5px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
-.tpe-staging { margin-top: 14px; padding: 10px 12px; }
+/* (2026-12-24, owner) Staging: its parts down the side as Blocks has them, the picked one in the middle */
+.tpe-staging { margin-top: 14px; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; align-items: start; }
+.stage-main { padding: 10px 12px; min-width: 0; }
+.stage-side .tpe-txt b { white-space: normal; line-height: 1.2; }
 .tpe-needs-line { font-size: 12px; font-weight: 400; margin-left: 8px; }
+/* (2026-12-24, owner) Element-wise: who, as picture cards in a column on the left; one row of tabs; fields no wider than they need */
+.cast-side { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 8px; }
+.cast-box.cast-side .cast-tabs { margin-top: 0; flex-wrap: wrap; overflow-x: visible; }
+.cast-side .cast-tabs button { padding-left: 9px; padding-right: 9px; }
+/* five in sight (54px each, 6px between), the rest by scrolling */
+.cast-whos { display: grid; gap: 6px; align-content: start; max-height: 294px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+@media (max-width: 800px) { .cast-side { grid-template-columns: minmax(0, 1fr); } }
+.cast-who { display: flex; align-items: center; gap: 9px; width: 100%; height: 54px; min-width: 0; padding: 5px 10px 5px 5px; text-align: left; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--text); font-weight: 400; }
+.cast-who:hover { background: var(--panel2); }
+.cast-who.on { background: var(--panel2); border-color: var(--accent); }
+.cast-who-pic { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 7px; background: var(--panel2); overflow: hidden; }
+.cast-who-pic img { width: 100%; height: 100%; object-fit: contain; }
+.cast-who-t { display: grid; min-width: 0; font-size: 11px; line-height: 1.35; }
+.cast-who-t b { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cast-who:has(.none) { border-style: dashed; }
+.cast-who:has(.none):not(.on) { opacity: .7; }
+.cast-pic .ss-grid { max-width: 640px; }
+.cast-pic .sp-thumb { width: 42px; height: 42px; }

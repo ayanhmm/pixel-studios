@@ -18,9 +18,6 @@
 .vis-btn { min-width: 160px; text-align: left; }
 .act-row .act-l { display: inline-flex; gap: 6px; align-items: center; margin: 0; font-size: 12px; }
 .act-row .act-n { min-width: 1.2em; }
-.stage-tabs { margin: 6px 0 4px; }
-/* (2026-12-20) in the template editor's narrow Staging box the 4th tab (Explainer blocks) was cut off: the tabs wrap to a 2nd row instead */
-.stage-tabs { flex-wrap: wrap; overflow-x: visible; }
 /* the video's warnings: a folder per scene, one per kind inside */
 .rw-tree { margin-top: 10px; display: grid; gap: 6px; max-height: 60vh; overflow: auto; }
 .rw-scene { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--panel2); }

@@ -98,8 +98,14 @@ function readCastMotion(box, o) {
 function wireCastPanel(root, st, ro, needs, changed, redraw, ui = TPED, reset = () => { st.cast = null; }) {
   const box = $(".cast-box", root);
   if (!box) return;
-  $(".cast-who", box)?.addEventListener("change", (e) => { ui.ctab = e.target.value; redraw(); });
-  wireTabBar(box, "ccomp", (k) => { ui.ccomp = k; }, { panes: [".cc-comp", "data-comp"] });
+  const whos = $(".cast-whos", box);   // the column keeps its place when the editor is drawn again, with the picked one in sight
+  if (whos) { whos.scrollTop = ui.whoTop || 0; const on = $(".cast-who.on", whos);
+    if (on && whos.clientHeight) { const y = on.offsetTop - whos.offsetTop; if (y < whos.scrollTop) whos.scrollTop = y; else if (y + on.offsetHeight > whos.scrollTop + whos.clientHeight) whos.scrollTop = y + on.offsetHeight - whos.clientHeight; }
+    whos.onscroll = () => { ui.whoTop = whos.scrollTop; }; }
+  $$(".cast-who", box).forEach((b) => b.onclick = () => { ui.ctab = b.dataset.who; redraw(); });
+  wireTabBar(box, "ccomp", (k) => { ui.ccomp = k; const own = $(`.cc-comp[data-comp="${k}"]`, box), pic = $(".cast-pic", box);   // its picture's tabs, or its motion and moves
+    if (pic) { pic.hidden = !!own; showPicTab(pic, k); }
+    $(".cast-own", box).hidden = !own; }, { panes: [".cc-comp", "data-comp"] });
   box.addEventListener("toggle", (e) => { const d = e.target; if (d.classList?.contains("cc-sec")) (ui.cOpen ||= {})[d.dataset.sec] = d.open; }, true);   // a part kept open as it's drawn again
   const tidy = () => {
     const t = st.cast?.things;
@@ -146,7 +152,7 @@ function wireCastPanel(root, st, ro, needs, changed, redraw, ui = TPED, reset = 
   });
   box.addEventListener("input", (e) => {
     const t = e.target;
-    if (t.matches(".cast-n, .cast-nt, .cast-who, .cast-thblk")) return;
+    if (t.matches(".cast-n, .cast-nt, .cast-thblk")) return;
     const m = memberOf(t);
     if (!m) return;
     if (partTimesInput(t, m.o)) { putBack(m); changed(); return; }

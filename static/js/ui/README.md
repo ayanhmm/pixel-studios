@@ -6,6 +6,7 @@
 - `alerts.js`: error boxes
 - `rich-text.js`: fonts in notes
 - `page-access.js`: the skip link, a name for every open pop-up, the tab's title
+- `help-button.js`: `help()`, the one source of every ? button, and the pop-up it opens; never write a ? by hand (2026-12-24)
 - `page-help.js`: what the top bar's ? says on pages with no ? of their own (2026-12-17)
 - `card-contents.js`: the Contents menu beside Filters and Sort: which fields a page's cards show (`prefs.cardFields`; the name always shows) (2026-12-18)
 - `long-lists.js`: lists that can grow show 10 rows at a time with a thin scroll bar: boxes marked `.cap-list`, and any on-screen box of more than 10 stacked rows you act on; `listSearch()` puts a search box above a list (2026-12-21)

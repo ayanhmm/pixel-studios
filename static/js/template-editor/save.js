@@ -211,11 +211,14 @@ function sceneTplDialog(r, c, i, base, keep = null, inline = null) {   // keep: 
       if (va) hb.append(...[lock(va.parentElement?.classList.contains("sp-box") ? va : va.parentElement || va)].flat());
     }
     if (hp) {
+      whoCardsNow(host, ui);
       const who = hp.dataset.who, n = Number(who.slice(1)) + 1;
       if (who[0] === "c") SP_MOREC[cc.id] = Math.max(SP_MOREC[cc.id] || 0, n); else SP_MORE[cc.id] = Math.max(SP_MORE[cc.id] || 0, n);
       (SP_UI[cc.id] ||= { who, tab: {} }).who = who;
       const d = inner(scenePictures(rr, cc)), va = allVars(d);
-      $(".sp-who", d)?.closest(".ss-grid")?.remove();   // which one: Element-wise's Showing
+      $(".sp-who", d)?.closest(".ss-grid")?.remove();   // which one: Element-wise's picture cards; its tabs: Element-wise's one row
+      $$(".sp-member > :not(.sp-comp), .sp-nochars", d).forEach((x) => x.remove());
+      showPicTab(d, PIC_TABS[who[0]].some(([k]) => k === ui.ccomp) ? ui.ccomp : "pic");
       if (va) (va.parentElement?.classList.contains("sp-box") ? va : va.parentElement || va).remove();   // every picture's variants: under Backgrounds
       $$(".sp-member", d).forEach((m) => { m.hidden = m.dataset.who !== who; });   // the others stay (hidden): a picture picked keeps theirs
       if (dels.length) { const box = document.createElement("div"); box.append(...d.childNodes); hp.replaceChildren(...lock(box)); }

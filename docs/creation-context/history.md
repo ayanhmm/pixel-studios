@@ -720,3 +720,12 @@ From a supervised Auto-pilot run (item 2 of the request): `GET /api/reels/<id>/w
 ## 2026-12-24: text box styles (owner: the boxes are big and crowd the screen)
 - Site Settings → Appearance → Text boxes (with a ? that explains it): Classic (today's look, the default), Quiet mix (dropdowns with a faint fill, text boxes with a dotted underline), Plain until hover, Side bar. Saved per browser in prefs.boxes; sets `<html data-boxes="quiet|plain|bar">` (settings/menu.js `applyBoxes`).
 - All the CSS is in static/styles/shell/text-box-styles.css, loaded after themes-and-basics.css; search boxes (type="search") and multi-select lists are never touched. Pages that draw boxes with their own CSS may need a patch later.
+
+## 2026-12-24: one ? button, Quiet mix by default, Staging down the side (owner)
+- The ? beside Text boxes did nothing on a click: it was a look-alike written by hand (`ss-qmark`) with only a hover label. Four more places copied the real one's markup. Now `help()` in `static/js/ui/help-button.js` is the only source (options: `inside` for a label, summary or button; `label`; `cls`); a Site Settings entry has `help: "words"`; layout_guard fails when a page file writes a ? itself.
+- Text boxes: Quiet mix unless another is picked (`BOX_DEFAULT`, settings/menu.js); Classic is now saved as "classic".
+- Staging: `STAGE_TABS` down the side with the same buttons as Blocks (`.stage-side`), the picked one in `.stage-main`. The Templates desk and the Clips editor both draw `tplEditorGrid`, so both have it. The layers no longer draw over the top bar when the page scrolls.
+
+## 2026-12-24: Element-wise redrawn, explainer blocks fold (owner: "I do not like how the element-wise page looks")
+- Element-wise had two rows of tabs both starting with Picture, an empty bordered box under them, notes that didn't fit a thing, and a "Clear pictures" that cleared the whole scene. Now: `whoCard()` picture cards instead of the Showing list, in a column on the left (owner: five in sight, the rest by scrolling; `ui.whoTop` keeps its place), one row of tabs (`PIC_TABS` in editors/scene-pictures.js beside Motion and Moves; `showPicTab()`), size as its own field, and the button says what it clears. The scene's pictures panel itself (sites' scenes) is the same one, with its own tabs.
+- Explainer blocks: each is a fold (`.xb-item` is a `<details>`), its line kept current as you edit (`xbLine`), folds remembered while the box is open (`XB_OPEN`).

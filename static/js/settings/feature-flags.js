@@ -56,8 +56,7 @@ function ffGroupHtml({ top, kids }) {
 }
 function ffPanelHtml() {
   if (!FF.rows) return `<div class="muted">Loading…</div>`;
-  const help = `<span class="help-i" role="button" tabindex="0" aria-label="What are feature flags?" data-help="${esc(FF_HELP)}">?</span>`;
-  const head = `<div class="row" style="gap:6px;align-items:center;margin:4px 0 8px"><b>Feature flags</b>${help}</div>`;
+  const head = `<div class="row" style="gap:6px;align-items:center;margin:4px 0 8px"><b>Feature flags</b>${help(FF_HELP, { label: "What are feature flags?" })}</div>`;
   if (FF.failed) return head + `<div class="muted">${esc(FF.failed)}</div>`;
   const note = FF.restart ? `<div class="card ff-restart" style="margin:0 0 8px;font-size:13px">Your changes take effect the next time the studio starts.</div>` : "";   // (the server now follows a switch at once: this stays for a studio that can't)
   const groups = [];   // each add-on with the features after it (rows come parent first)

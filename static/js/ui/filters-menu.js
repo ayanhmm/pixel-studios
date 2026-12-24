@@ -266,7 +266,7 @@ function filtersMenu() {
     row.className = "fx-row fx-tabs"; row.dataset.fxid = "collection";
     row.innerHTML = `<details class="fx-sub"><summary><span class="fx-ic">${lineIcon("all", 17)}</span><span class="fx-lbl">${tabs.matches("[data-mtabs]") ? "Collection" : "Category"}</span><b class="fx-val">${esc((cur?.textContent || "All").replace(/\s*\d+\s*$/, "").trim())}</b><span class="tf-caret">▾</span></summary></details>`;
     row.querySelector("details").append(tabs);
-    const qm = (t) => `<span class="help-i fx-help fx-cat-help" role="button" tabindex="0" aria-label="What is this?" data-help="${esc(t)}">?</span>`;
+    const qm = (t) => help(t, { inside: true, label: "What is this?", cls: "fx-help fx-cat-help" });
     const tipped = [...tabs.children].filter((c) => (c.dataset.tip || "").length > 24);
     // (2026-12-18, owner: the list broke with "?" on) each tab and its "?" share one line, so a tab without one, or "?" hidden, leaves the rest in place
     if (tipped.length) tipped.forEach((c) => { const t = c.dataset.tip; c.removeAttribute("data-tip"); const line = document.createElement("div"); line.className = "fx-tabline"; c.before(line); line.append(c); line.insertAdjacentHTML("beforeend", qm(t)); });
@@ -295,7 +295,7 @@ function filtersMenu() {
   // every row the same way: a plain outline picture, then its name (tags, accuracy, show hidden, by meaning, show)
   pop.querySelectorAll(".fx-hidden label.check").forEach((l) => { if (!l.querySelector(".fx-ic")) l.insertAdjacentHTML("afterbegin", `<span class="fx-ic">${lineIcon(l.dataset.fxIcon || "eye", 17)}</span>`); });
   pop.querySelectorAll(".f-meaning").forEach((b) => {
-    if (!b.dataset.fxd) { b.dataset.fxd = "1"; b.className = "f-meaning"; b.innerHTML = `<span class="fx-ic">${lineIcon("compass", 17)}</span><span class="fx-lbl">Semantic search</span><span class="help-i fx-help" role="button" tabindex="0" aria-label="What is semantic search?" data-help="Finds things by what they mean, not only by the words in their names or tags: “rain on a roof” finds a sound named “storm patter”. Turn it on, then type in the search box. Needs an embedder chosen in Connections → AI agents → Semantic index.">?</span><input type="checkbox" tabindex="-1" aria-hidden="true" style="pointer-events:none;margin-left:auto">`; }
+    if (!b.dataset.fxd) { b.dataset.fxd = "1"; b.className = "f-meaning"; b.innerHTML = `<span class="fx-ic">${lineIcon("compass", 17)}</span><span class="fx-lbl">Semantic search</span>${help("Finds things by what they mean, not only by the words in their names or tags: “rain on a roof” finds a sound named “storm patter”. Turn it on, then type in the search box. Needs an embedder chosen in Connections → AI agents → Semantic index.", { inside: true, label: "What is semantic search?", cls: "fx-help" })}<input type="checkbox" tabindex="-1" aria-hidden="true" style="pointer-events:none;margin-left:auto">`; }
     const c = b.querySelector("input"); if (c) c.checked = b.getAttribute("aria-pressed") === "true";
   });
   pop.querySelectorAll(".acc-filter > summary").forEach((sm) => {

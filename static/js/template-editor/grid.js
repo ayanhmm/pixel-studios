@@ -35,13 +35,15 @@ function tplEditorGrid(ed) {
   // the scene pop-up knows each cast member's picture: its Visibility lists that picture's own parts (2026-12-01)
   ui.picRig = (kind, i) => { const c0 = ed.content?.(), u = kind === "char" ? c0?.chars?.[i] : c0?.things?.[i], url = typeof u === "string" ? u : u?.url;
     const im = url && (S.images || []).find((y) => url === "/" + y.url || url.endsWith("/" + y.url)); return im?.rig?.length ? im.rig : null; };
+  ui.picShown = (kind, i) => { const key = `${kind === "char" ? "characters" : "things"}.${i}`, c0 = ed.content?.(), u = (kind === "char" ? c0?.chars : c0?.things)?.[i], url = typeof u === "string" ? u : u?.url;
+    return url ? { url, name: (ed.layers?.nameOf?.(key) || "").replace(/^\S+ /, "") } : null; };   // a scene's picture and its name, for Element-wise's cards
   ui.picType = (kind, i) => { const c0 = ed.content?.(), u = kind === "char" ? c0?.chars?.[i] : c0?.things?.[i], url = typeof u === "string" ? u : u?.url;
     if (!url) return "";   // no picture known (a template): both types are offered
     const im = (S.images || []).find((y) => url === "/" + y.url || url.endsWith("/" + y.url));
     return URL_MODEL[url] || im?.model ? "3d" : im ? pictureType(im) || "none" : /\.svg(\?|$)/i.test(url) ? "rigged-2d" : ""; };
   // (2026-12-08, owner) Cast and Layers are one part, 🎭 Staging, with three tabs: Cast (how many), Layers (where each
   // ends up, in front or behind, which parts show), Element-wise (one at a time: its Motion and Moves). Old names lead there.
-  // (2026-12-24, owner) Staging is no longer a part in the list: its section is always shown under the three panes. Old names lead to its tabs.
+  // (2026-12-24, owner) Staging is no longer a part in the list: its section is always shown under the three panes. Old names lead to its tabs, down its side.
   if (ui.slot === "character" || ui.slot === "things") { ui.slot = "layout"; ui.stab = "element"; }
   if (ui.slot === "cast") { ui.slot = "layout"; ui.stab ||= "cast"; }
   if (ui.slot === "layers") { ui.slot = "layout"; ui.stab = "layers"; }
@@ -62,6 +64,8 @@ function tplEditorGrid(ed) {
   const slotOwn = (k) => scene ? st.slots[k] !== t.slots[k] || !sameJson(st.settings[k] || {}, t.settings?.[k] || {}) : Object.keys(st.settings[k] || {}).length;
   const itab = (["elements", "motion", "scene"].includes(ui.itab) && k0 !== "background") || (ui.itab === "scene" && !scene) || (ui.itab === "sfx" && k0 !== "sound") ? "block" : ui.itab || "block";
   const where = scene ? "this scene" : "this template";
+  // (2026-12-24, owner) Staging looks like Blocks above it: its four parts down the side, the picked one in the middle
+  const stageTab = STAGE_TABS.find(([k]) => k === ui.stab), stageOwn = { cast: castOwn, layers: lyOwn };
   return `<div class="tpe-wrap"><div class="tpe-grid">
       <aside class="tpe-parts card"><div class="re-pane-h" data-tip="${scene ? "This scene's template, part by part: change any of it for this scene only (the template stays as it is). A part with a dot is changed here." : "A template is one block for each part of a scene. Click a part to choose its block and change its settings on the right, for this template only (the block itself stays as it is). A part with a dot is changed for this template."}">Blocks</div>
         ${TPL_SLOTS.filter((k) => k !== "character" && k !== "things").map(part).join("")}</aside>
@@ -94,16 +98,18 @@ function tplEditorGrid(ed) {
           <div class="tpe-ip" data-ip="instr" ${ui.itab === "instr" ? "" : "hidden"}><div class="muted" style="font-size:12px;margin:6px 0">What a renderer (or an AI model) follows for this part, with ${where}'s values.</div><pre class="tp-instr tpe-instr-part"></pre></div></div>
       </aside>
     </div>
-    <section class="tpe-staging card">
-      <div class="re-pane-h">🎭 Staging ${help("Who is in a scene made with this template and how each is staged. Cast: how many characters and things. Layers: where each one ends up and which is in front (drag them on the screen), and which of its parts show. Element-wise: one character or thing at a time, how it comes in, moves across and goes out (Motion) and what its body does (Moves).")}
-        <span class="muted tpe-needs-line">Needs: ${esc(needsText({ ...needs, ...(Array.isArray(st.cast?.characters) ? { characters: st.cast.characters.length } : {}), ...(st.needs_own || {}) }))}${castOwn || lyOwn ? ` · ${ownBadge(true)}` : ""}</span></div>
-      ${tabBar(STAGE_TABS, ui.stab, { attr: "stab", cls: "imp-tabs tpe-itabs stage-tabs", label: "Staging" })}
+    <section class="tpe-staging">
+      <aside class="tpe-parts card stage-side" role="tablist" aria-orientation="vertical" aria-label="Staging"><div class="re-pane-h">Staging</div>
+        ${STAGE_TABS.map(([k, name, icon, tip]) => `<button type="button" class="tpe-part ${k === ui.stab ? "on" : ""} ${stageOwn[k] ? "own" : ""}" role="tab" aria-selected="${k === ui.stab}" data-stab="${k}" data-tip="${esc(tip)}"><span class="tpe-ic">${icon}</span><span class="tpe-txt"><b>${name}</b></span></button>`).join("")}</aside>
+      <div class="stage-main card" role="tabpanel" aria-label="${stageTab[1]}">
+      <div class="re-pane-h">${stageTab[2]} ${stageTab[1]} ${help("Who is in a scene made with this template and how each is staged. Cast: how many characters and things. Layers: where each one ends up and which is in front (drag them on the screen), and which of its parts show. Element-wise: one character or thing at a time, how it comes in, moves across and goes out (Motion) and what its body does (Moves).")}
+        <span class="muted tpe-needs-line">Needs: ${esc(needsText({ ...needs, ...(Array.isArray(st.cast?.characters) ? { characters: st.cast.characters.length } : {}), ...(st.needs_own || {}) }))}${castOwn || lyOwn ? ` ${ownBadge(true)}` : ""}</span></div>
           ${ui.stab === "cast" ? castPanel(st, ro, needs, ui, scene ? (castOwn ? "↺ The cast as the template" : "") : st.cast ? "↺ The whole cast as its blocks say" : "", "cast")
           : ui.stab === "element" ? castPanel(st, ro, needs, ui, "", "element")
           : ui.stab === "xb" ? xbStagePane(scene)
           : `<div class="muted" style="font-size:12px;margin:6px 0">Front to back. ${scene ? "" : "Shown with sample pictures. "}A thing its block finds no room for is faded at the bottom: drag it in. ${help(scene ? "Where this scene's characters and things end up, and which is in front: drag one on the screen, or pick it here (arrow keys nudge it; Shift: more). Turn it, size it, make it see-through, hide it in this scene, or hide some of its parts (Visibility). 🗑 deletes a character or thing from this scene (it asks first; the ones after it move up, and what started at its moments starts when the scene starts; ↶ Undo brings it back until you save)." : "Where each character and thing ends up in scenes made with this template, and which is in front. Drag one on the screen (or pick it here and nudge it with the arrow keys; Shift: more). Pick one to set which of its parts show (Visibility). A scene can still change its own (its template pop-up → Staging → Layers). 🗑 deletes a character or thing (it asks first; the ones after it move up, and what started at its moments starts when the scene starts; ↶ Undo brings it back until you save).")}</div><div class="ly-list"></div><div class="ly-fields"></div>
           ${lyOwn && !ro ? `<button type="button" class="ghost small tpl-ly-reset" style="margin-top:8px">↺ All where ${scene ? "the template puts" : "their blocks put"} them</button>` : ""}`}
-    </section></div>`;
+      </div></section></div>`;
 }
 // A moving camera's start (2026-12-01): at its seconds, or at a moment of the scene (the moments sounds and actions use)
 // plus seconds after it.

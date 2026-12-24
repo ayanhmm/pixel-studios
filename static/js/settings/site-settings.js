@@ -1,7 +1,7 @@
 // ---- ⚙ ▾ → Site Settings (2026-12-18, owner): categories on the left, that category's settings on the right, a search box on top.
 // Everything on it comes from ONE list, SITE_SETTINGS. To add a switch, push one entry (an add-on can too):
 //   { id, group: "help", title, tip, key: "⌘⇧L" (its shortcut, shown), options: [[value, label, tip], …],
-//     get: () => current value, set: (value) => …, when: () => show it? (optional) }
+//     help: "words behind a ? beside the title" (optional), get: () => current value, set: (value) => …, when: () => show it? (optional) }
 // or a button: { id, group, title, tip, button: "🗂 Open Storage…", run: () => … },
 // or a whole panel an add-on draws: { id, group, sub: "Jobs", panel: { load: async () => …, render: () => html, wire: (box) => … }, when }.
 // An entry with `sub` sits in a collapsible sub-section of its category (Auto-pilot: Chat box, Jobs, Permissions…).
@@ -21,13 +21,13 @@ const SITE_SETTINGS = [
   { id: "theme", group: "appearance", title: "Appearance", tip: "Light, dark, or the same as your Mac.", dataAttr: "data-theme-set",
     options: [["auto", "◐ Auto", "The same as your Mac (changes with it)"], ["light", "☀ Light", "Always light"], ["dark", "☾ Dark", "Always dark"]],
     get: () => prefs.theme || "auto", set: (v) => { prefs.theme = v; savePrefs(); applyTheme(v); } },
-  { id: "boxes", group: "appearance", title: "Text boxes", titleHtml: `Text boxes <span class="ss-qmark" tabindex="0" role="img" aria-label="About text boxes" data-tip="How boxes you type in (text, text areas, dropdowns) look on every page. Classic is the original look. The other three are smaller and lighter. Search boxes never change.">?</span>`,
-    tip: "How the boxes you type in look: Classic, or a lighter, smaller look. Search boxes stay as they are.", dataAttr: "data-boxes-set",
-    options: [["classic", "Classic", "The original look: every box has a border and a fill"],
-      ["quiet", "Quiet mix", "Dropdowns have a faint fill; text boxes have a dotted underline. A box shows when you point at it or click"],
+  { id: "boxes", group: "appearance", title: "Text boxes", help: "How boxes you type in (text, text areas, dropdowns) look on every page. Quiet mix is the default; Classic is the original one. The three new looks are smaller and lighter. Search boxes never change.",
+    tip: "How the boxes you type in look: Quiet mix, two other light looks, or the original Classic. Search boxes stay as they are.", dataAttr: "data-boxes-set",
+    options: [["quiet", "Quiet mix", "The default. Dropdowns have a faint fill; text boxes have a dotted underline. A box shows when you point at it or click"],
+      ["classic", "Classic", "The original look: every box has a border and a fill"],
       ["plain", "Plain until hover", "Boxes look like plain text. They tint when you point at them and show a box when you click"],
       ["bar", "Side bar", "No box. A thin bar on the left shows when you point at one and turns blue while you type"]],
-    get: () => prefs.boxes || "classic", set: (v) => { prefs.boxes = v === "classic" ? "" : v; savePrefs(); applyBoxes(prefs.boxes); } },
+    get: () => prefs.boxes || BOX_DEFAULT, set: (v) => { prefs.boxes = v; savePrefs(); applyBoxes(prefs.boxes); } },
   { id: "autosave", group: "saving", dataAttr: "data-autosave", title: "Autosave", tip: "Save your changes by themselves after a while, or only when you press Save (⌘S).", key: "⌘S saves now",
     options: [[0, "Off", "Only when you press Save"], [30, "30 s", "30 seconds after your last change"], [60, "1 min", "A minute after your last change"], [300, "5 min", "5 minutes after your last change"]],
     get: () => Number(S.config?.autosave ?? 60),
@@ -35,7 +35,7 @@ const SITE_SETTINGS = [
   { id: "tplaces", group: "saving", dataAttr: "data-tplaces", title: "Time precision", tip: "How many decimals the time boxes (start, end, cuts) show and step by.",
     options: [[1, "0.1 s", "Times like 12.3 s"], [2, "0.01 s", "Times like 12.34 s"], [3, "0.001 s", "Times like 12.345 s, to the millisecond"]],
     get: () => Number(prefs.timePlaces || 1), set: (v) => { prefs.timePlaces = Number(v); savePrefs(); tplacesNow(); render(); toast(`Times now to ${tstep()} s`); } },
-  { id: "helpbtn", group: "help", title: "? help buttons", titleHtml: `<span class="ss-qmark" aria-hidden="true">?</span> help buttons`, tip: "The small ? buttons that explain things.", key: "⌘⇧K",
+  { id: "helpbtn", group: "help", title: "? help buttons", help: "Like this one. Rest the pointer on it to read it, or click to keep it open.", tip: "The small ? buttons that explain things.", key: "⌘⇧K",
     options: [[1, "Show", "Show the ? buttons everywhere"], [0, "Hide", "Hide them everywhere"]],
     get: () => (document.documentElement.classList.contains("hide-help") ? 0 : 1), set: (v) => setHelpHidden(Number(v) === 0) },
   { id: "hovertips", group: "help", title: "Hover labels", tip: "The small labels that appear when you rest the pointer on an icon.", key: "⌘⇧L",
@@ -58,7 +58,7 @@ function siteSettings(opts = {}) {
   if (opts.group) SS.sub = opts.sub || "";
   const root0 = () => $("#modal-body");
   const shown = (s) => (!s.when || s.when());
-  const rowHtml = (s) => `<div class="ss-row" data-ss="${esc(s.id)}"><div><b>${s.titleHtml || esc(s.title)}</b>${s.key ? ` <kbd class="ss-key">${esc(s.key)}</kbd>` : ""}<div class="muted" style="font-size:12px">${esc(s.tip)}</div></div>
+  const rowHtml = (s) => `<div class="ss-row" data-ss="${esc(s.id)}"><div><b>${esc(s.title)}</b>${s.help ? " " + help(s.help, { label: `About ${s.title}` }) : ""}${s.key ? ` <kbd class="ss-key">${esc(s.key)}</kbd>` : ""}<div class="muted" style="font-size:12px">${esc(s.tip)}</div></div>
     <div class="seg">${s.button ? `<button type="button" class="seg-b" data-ss-run="${esc(s.id)}">${esc(s.button)}</button>`
       : s.options.map(([v, label, tip]) => `<button type="button" class="seg-b ${String(s.get()) === String(v) ? "on" : ""}" ${s.dataAttr ? `${s.dataAttr}="${esc(v)}"` : ""} data-ss-set="${esc(s.id)}" data-v="${esc(v)}" data-tip="${esc(tip)}">${label}</button>`).join("")}</div></div>`;
   const entryHtml = (s) => (s.panel ? SS_PANEL_BOX(s.id) : rowHtml(s));

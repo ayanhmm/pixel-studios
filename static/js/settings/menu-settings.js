@@ -5,7 +5,7 @@ const MS_HELP = {
   sort: "Turn each order on or off in the Sort menu of every page. The orders pages offer start on (the list fills in as you open pages with a Sort button); the extra orders start off and work on any list whose items have what they sort by. The order you picked always stays in its menu.",
   contents: "Turn each part on or off in the Contents menu of each page. Off takes the part out of the menu; the cards keep showing or hiding it as you last ticked it there. The extra parts (id, last change, file size, picture size, number of words) start off and show on a card only when its item has them.",
 };
-const msHelp = (k) => `<span class="help-i" role="button" tabindex="0" aria-label="What is this?" data-help="${esc(MS_HELP[k])}">?</span>`;
+const msHelp = (k) => help(MS_HELP[k], { inside: true, label: "What is this?" });
 const msRow = (kind, id, label, on, note = "") => `<label class="ss-row ms-row"><span><b>${esc(label)}</b>${note ? `<div class="muted" style="font-size:12px">${esc(note)}</div>` : ""}</span><input type="checkbox" data-onoff data-mk="${esc(kind)}" data-mid="${esc(id)}" ${on ? "checked" : ""}></label>`;
 const msHead = (kind, title) => `<div class="row ms-head" style="gap:6px;align-items:center;margin:4px 0 8px"><b>${esc(title)}</b>${msHelp(kind)}<span class="grow"></span><button type="button" class="ghost small" data-ms-reset="${esc(kind)}" data-tip="Every option back to how it started">Restore defaults</button></div>`;
 const msSub = (t) => `<div class="muted ms-sub" style="margin:10px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em">${esc(t)}</div>`;

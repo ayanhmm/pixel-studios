@@ -125,6 +125,8 @@ final class LayoutGuardTests {
             problems.add(path + " works out a path under user-data/ itself; ask a class in store.dao");
         for (String path : Sources.routingOutsideWeb())
             problems.add(path + " routes requests; a request is matched in web and handled by a service");
+        for (String path : Sources.writingTheirOwnHelpButton())
+            problems.add(path + " writes a ? button by hand; call help(\"…\") from ui/help-button.js, the one source of them");
         problems.addAll(FeatureData.problems());
         problems.addAll(SharedState.problems());
         Sources.live().forEach((path, lines) -> {

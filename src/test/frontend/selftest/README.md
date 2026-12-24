@@ -27,4 +27,5 @@ Run by opening the page with `?selftest=1` (test group `page_checks`). `index.js
 - `member-moments.js`: a character or thing timed on a moment (coming in, going out, a path, parts that go or appear), a movement edited after its scene was made, and what the frame cuts off (2026-12-24)
 - `movement-suits.js`: which characters a movement is made for, and the preview's warning for another one (2026-12-24)
 - `studio-packs.js`: Auto-pilot workflows in studio packs: what goes into a pack, and what is made from one (2026-12-24)
+- `help-and-staging.js`: the one ? button and that every setting's ? opens, Quiet mix as the default text boxes, Staging's parts down the side in both editors (2026-12-24)
 - `developer-tools.js`: Developer tools (2026-12-24): the administrator's flag (off: contact-admin box, nothing runs), the three switches off at first, Alt+Shift+click naming (sections, data-name, "(2 of 3)", a selector that finds one element, Copy as a prompt), Copy page state (no request bodies, no ?… values), Show errors on screen, and its Feature flags row

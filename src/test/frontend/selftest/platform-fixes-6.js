@@ -127,10 +127,10 @@ export default async function (check) {
   // a CSS rule with this selector (any order of spaces) and this text in its body, in the page's own style sheets
   const ruleHas = (sel, body) => [...document.styleSheets].some((sh) => { try { return [...sh.cssRules].some((r) => (r.selectorText || "").replace(/\s+/g, " ").includes(sel) && r.style.cssText.includes(body)); } catch (e) { return false; } });
 
-  await check("Template editor: a pressed ▶ keeps its place (so the click reaches it), pop-ups sit in the window, and the Staging tabs wrap (2026-12-20)", () => {
+  await check("Template editor: a pressed ▶ keeps its place (so the click reaches it), pop-ups sit in the window, and the long Staging names wrap (2026-12-20)", () => {
     const play = ruleHas(".tp-pv:not(.on) .tp-pv-play:not(:disabled):active", "translate(-50%");
     const modal = ruleHas("#modal:modal", "position: fixed");
-    const tabs = ruleHas(".stage-tabs", "flex-wrap: wrap");
+    const tabs = ruleHas(".stage-side .tpe-txt b", "white-space: normal");   // (2026-12-24) they are down the side now: the long name wraps
     return play && modal && tabs || JSON.stringify({ play, modal, tabs });
   });
 
