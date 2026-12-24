@@ -197,6 +197,11 @@ function applyTheme(mode) {
 $$("[data-theme-set]").forEach((b) => b.onclick = () => { prefs.theme = b.dataset.themeSet; savePrefs(); applyTheme(prefs.theme); });
 applyTheme(prefs.theme);
 
+// ------------------------------------------------------------ text box style (2026-12-24, owner): Classic, or one of three lighter looks (styles/shell/text-box-styles.css)
+const BOX_STYLES = ["quiet", "plain", "bar"];
+function applyBoxes(mode) { if (BOX_STYLES.includes(mode)) document.documentElement.dataset.boxes = mode; else document.documentElement.removeAttribute("data-boxes"); }
+applyBoxes(prefs.boxes);
+
 
 // ------------------------------------------------------------ Auto-pilot's chat box: shown or hidden (Site Settings, or ⌘J)
 // (2026-12-17) The add-on's pinned chat reads prefs.apDockHidden (its page/pinned-chat.js) and follows within a second.

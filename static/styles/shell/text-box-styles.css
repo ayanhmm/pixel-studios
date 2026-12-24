@@ -1,0 +1,48 @@
+/* Text box styles (2026-12-24, owner: the boxes are big and crowd the screen). Site Settings → Appearance → Text boxes
+   sets <html data-boxes="quiet|plain|bar">; no attribute = Classic, the look in themes-and-basics.css, untouched.
+   Search boxes (type="search") are never changed. One block per style; every block treats the same three controls:
+   text boxes (input without a special type), text areas and dropdowns. */
+
+/* shared by the three new styles: smaller, lighter, and a dropdown arrow drawn by us */
+:root[data-boxes] input:not([type]), :root[data-boxes] input[type="text"], :root[data-boxes] input[type="number"], :root[data-boxes] input[type="url"],
+:root[data-boxes] input[type="email"], :root[data-boxes] input[type="password"], :root[data-boxes] input[type="tel"], :root[data-boxes] input[type="date"],
+:root[data-boxes] input[type="time"], :root[data-boxes] textarea, :root[data-boxes] select:not([multiple]) {
+  padding: 3px 7px; min-height: 28px; border-radius: 6px; font-size: 13px; transition: background .12s, box-shadow .12s, border-color .12s; }
+:root[data-boxes] textarea { min-height: 44px; line-height: 1.4; }
+:root[data-boxes] select:not([multiple]) { -webkit-appearance: none; appearance: none; padding-right: 22px; text-overflow: ellipsis;
+  background-repeat: no-repeat; background-position: right 7px center; background-size: 10px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23909098' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+
+/* ---- 1. Quiet mix (the owner's pick): dropdowns have a faint fill, text boxes a dotted underline; a box appears on hover and on click */
+:root[data-boxes="quiet"] select:not([multiple]) { background-color: color-mix(in srgb, var(--text) 6%, transparent); border-color: transparent; }
+:root[data-boxes="quiet"] select:not([multiple]):hover { background-color: color-mix(in srgb, var(--text) 10%, transparent); }
+:root[data-boxes="quiet"] input:not([type]), :root[data-boxes="quiet"] input[type="text"], :root[data-boxes="quiet"] input[type="number"], :root[data-boxes="quiet"] input[type="url"],
+:root[data-boxes="quiet"] input[type="email"], :root[data-boxes="quiet"] input[type="password"], :root[data-boxes="quiet"] input[type="tel"],
+:root[data-boxes="quiet"] input[type="date"], :root[data-boxes="quiet"] input[type="time"], :root[data-boxes="quiet"] textarea {
+  background: transparent; border-color: transparent; border-bottom: 1px dotted var(--line); border-radius: 0; }
+:root[data-boxes="quiet"] input:not([type]):hover, :root[data-boxes="quiet"] input[type="text"]:hover, :root[data-boxes="quiet"] input[type="number"]:hover,
+:root[data-boxes="quiet"] input[type="url"]:hover, :root[data-boxes="quiet"] input[type="email"]:hover, :root[data-boxes="quiet"] input[type="date"]:hover,
+:root[data-boxes="quiet"] input[type="time"]:hover, :root[data-boxes="quiet"] textarea:hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent); border-bottom-color: transparent; border-radius: 6px; }
+:root[data-boxes="quiet"] input:focus, :root[data-boxes="quiet"] textarea:focus, :root[data-boxes="quiet"] select:focus {
+  background: var(--bg); border-color: var(--accent); border-radius: 6px; outline: 0; box-shadow: 0 0 0 1px var(--accent); }
+
+/* ---- 2. Plain until hover: everything looks like text; a tint on hover, a box on click */
+:root[data-boxes="plain"] input:not([type]), :root[data-boxes="plain"] input[type="text"], :root[data-boxes="plain"] input[type="number"], :root[data-boxes="plain"] input[type="url"],
+:root[data-boxes="plain"] input[type="email"], :root[data-boxes="plain"] input[type="password"], :root[data-boxes="plain"] input[type="tel"],
+:root[data-boxes="plain"] input[type="date"], :root[data-boxes="plain"] input[type="time"], :root[data-boxes="plain"] textarea, :root[data-boxes="plain"] select:not([multiple]) {
+  background-color: transparent; border-color: transparent; }
+:root[data-boxes="plain"] select:not([multiple]) { background-position: right 7px center; }
+:root[data-boxes="plain"] input:hover, :root[data-boxes="plain"] textarea:hover, :root[data-boxes="plain"] select:not([multiple]):hover { background-color: color-mix(in srgb, var(--text) 7%, transparent); }
+:root[data-boxes="plain"] input:focus, :root[data-boxes="plain"] textarea:focus, :root[data-boxes="plain"] select:focus {
+  background-color: var(--bg); border-color: var(--accent); outline: 0; box-shadow: 0 0 0 1px var(--accent); }
+
+/* ---- 3. Side bar: no box; a thin bar on the left appears on hover and turns the accent colour while you edit */
+:root[data-boxes="bar"] input:not([type]), :root[data-boxes="bar"] input[type="text"], :root[data-boxes="bar"] input[type="number"], :root[data-boxes="bar"] input[type="url"],
+:root[data-boxes="bar"] input[type="email"], :root[data-boxes="bar"] input[type="password"], :root[data-boxes="bar"] input[type="tel"],
+:root[data-boxes="bar"] input[type="date"], :root[data-boxes="bar"] input[type="time"], :root[data-boxes="bar"] textarea, :root[data-boxes="bar"] select:not([multiple]) {
+  background-color: transparent; border-color: transparent; border-radius: 0 6px 6px 0; box-shadow: inset 2px 0 0 transparent; }
+:root[data-boxes="bar"] input:hover, :root[data-boxes="bar"] textarea:hover, :root[data-boxes="bar"] select:not([multiple]):hover {
+  background-color: color-mix(in srgb, var(--text) 5%, transparent); box-shadow: inset 2px 0 0 var(--line); }
+:root[data-boxes="bar"] input:focus, :root[data-boxes="bar"] textarea:focus, :root[data-boxes="bar"] select:focus {
+  background-color: color-mix(in srgb, var(--text) 5%, transparent); outline: 0; box-shadow: inset 2px 0 0 var(--accent); }
