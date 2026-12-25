@@ -117,7 +117,7 @@ function mdToHtml(md) {
 // one has a gradient) is drawn afresh wherever it shows: one kept answer drawn twice put the same id on the page twice.
 const guideIcon = (ic) => (typeof ic === "function" ? ic() : ic) || "";
 // The row of guides at the top of a guide's page.
-const guideTabs = (kind) => `<nav class="guide-tabs" aria-label="Guides"><a href="/home" class="guide-tab guide-home" data-tip="Back to the studio's home page"><img src="/logo.svg" alt="" width="20" height="20"><span>Home</span></a>${GUIDES.map(([pg, k, label, ic]) =>
+const guideTabs = (kind) => `<nav class="guide-tabs" aria-label="Guides"><a href="/home" class="guide-tab guide-home"><img src="/logo.svg" alt="" width="20" height="20"><span>Home</span></a>${GUIDES.map(([pg, k, label, ic]) =>
   `<a href="/${pg}" class="guide-tab ${k === kind ? "on" : ""}" ${k === kind ? 'aria-current="page"' : ""}>${guideIcon(ic)}<span>${esc(label)}</span></a>`).join("")}</nav>`;
 async function renderDocs(kind) {
   const page = DOC_PAGES[kind];

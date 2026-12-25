@@ -2,6 +2,8 @@
 
 - `folding.js`: folding cards
 - `tooltips.js`: hover labels
+- `tab-symbols.js`: turns the row of tabs pinned under the top bar into round symbols that slide open to show their name; which picture each tab has (`TAB_SYMBOLS`; an add-on names its own with `nameTabSymbols({"My tab": "mic"})`) (2026-12-25)
+- `tab-symbol-pictures.js`: those pictures, drawn in the style of `static/icons` (a coloured disc, a solid white picture) (2026-12-25)
 - `video-loading.js`: videos load when asked
 - `alerts.js`: error boxes
 - `rich-text.js`: fonts in notes

@@ -1,0 +1,40 @@
+/* (2026-12-25, owner) the row of tabs pinned under the top bar, in one of three looks (Site Settings → Appearance → Top tabs;
+   html[data-toptabs], js/ui/tab-symbols.js; the guides' row follows too):
+     open   round symbols that slide open to show their name when pointed at or reached with the keyboard; the open tab stays open
+     named  a symbol with its name always under it, like the left menu
+     names  words only, the original row
+   A closed name is 0 wide, never removed, so screen readers still say it. */
+
+/* ---- both symbol looks (--sym: how big a symbol is) */
+:root { --sym: 28px; }
+.sym-tab > .tab-ic > svg, .sym-tab > .tab-ic > img { display: block; width: var(--sym) !important; height: var(--sym) !important; border-radius: 50%; }
+.sym-tab .tab-two { display: grid; place-items: center; width: var(--sym); height: var(--sym); background: linear-gradient(135deg, #7d8798, #566074); color: #fff; font-size: 12px; font-weight: 700; }
+:root:not([data-toptabs="names"]) .sym-tab > .tab-ic { flex: none; display: block; width: var(--sym); height: var(--sym); border-radius: 50%; overflow: hidden; opacity: .82; transition: opacity .22s ease; }
+:root:not([data-toptabs="names"]) .sym-tab:is(:hover, :focus-visible, .on) > .tab-ic { opacity: 1; }
+:root:not([data-toptabs="names"]) .sym-tabs > .sym-tab { display: inline-flex; align-items: center; flex: none; margin: 0; border: 1px solid transparent; background: transparent; color: var(--muted); box-shadow: none; font-weight: 600; text-decoration: none; transition: background .22s ease, border-color .22s ease, color .22s ease; }
+:root:not([data-toptabs="names"]) .sym-tabs > .sym-tab:is(:hover, :focus-visible) { background: var(--panel2); border-color: var(--line); color: var(--text); }
+:root:not([data-toptabs="names"]) .sym-tabs > .sym-tab.on { background: color-mix(in srgb, var(--accent) 15%, transparent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--text); }
+.sym-tabs > .sym-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+:root:not([data-toptabs="names"]) #main > nav.sub-nav.sym-tabs:first-child { gap: 6px; padding-top: 2px; padding-bottom: 8px; }
+
+/* ---- open: symbols that slide open */
+[data-toptabs="open"] .sym-tabs > .sym-tab { gap: 0; height: 38px; padding: 0 4px; border-radius: 99px; font-size: 13px; }
+[data-toptabs="open"] .sym-tab > .tab-name { display: grid; grid-template-columns: 0fr; min-width: 0; transition: grid-template-columns .22s ease, min-width .22s ease; }
+[data-toptabs="open"] .sym-tab .tab-word { min-width: 0; overflow: hidden; white-space: nowrap; line-height: 28px; opacity: 0; transition: opacity .16s ease; }
+[data-toptabs="open"] .sym-tab .tab-word::before, [data-toptabs="open"] .sym-tab .tab-word::after { content: ""; display: inline-block; width: 9px; }
+[data-toptabs="open"] .sym-tab:is(:hover, :focus-visible) > .tab-name { grid-template-columns: 1fr; min-width: var(--least, 0px); }
+[data-toptabs="open"] .sym-tab.on > .tab-name { grid-template-columns: 1fr; }
+[data-toptabs="open"] .sym-tab:is(:hover, :focus-visible, .on) .tab-word { opacity: 1; }
+[data-toptabs="open"] .sym-tabs > .guide-home { margin-right: 6px; }
+
+/* ---- named: the symbol, its name under it (a long name takes two lines) */
+:root[data-toptabs="named"] { --sym: 24px; --tabrow-more: 16px; }   /* how much taller this row is: pages that fill the window take it off */
+[data-toptabs="named"] .sym-tabs { align-items: stretch; }
+[data-toptabs="named"] .sym-tabs > .sym-tab { flex-direction: column; justify-content: flex-start; gap: 3px; min-width: 76px; max-width: 98px; padding: 5px 4px 4px; border-radius: 11px; font-size: 10.500px; line-height: 1.25; }
+[data-toptabs="named"] .sym-tab .tab-word { display: block; text-align: center; white-space: normal; text-wrap: balance; }
+
+/* ---- names: words only, as the row was before the symbols (Connections and the guides keep their small pictures) */
+[data-toptabs="names"] .sym-tab > .tab-name, [data-toptabs="names"] .sym-tab .tab-word { display: contents; }
+[data-toptabs="names"] .sym-tab:not(.own-pic) > .tab-ic { display: none; }
+[data-toptabs="names"] .sym-tab.re-tab > .tab-ic > * { width: 16px !important; height: 16px !important; }
+[data-toptabs="names"] .sym-tab.guide-tab > .tab-ic > * { width: 20px !important; height: 20px !important; }
