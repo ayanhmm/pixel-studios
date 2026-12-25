@@ -59,7 +59,7 @@ const WORKSHOP = [
       { name: "Characters", addon: "blocky-characters", run: () => ADDONS["blocky-characters"].build() },
       { name: "Worlds", addon: "blocky-world", button: "Build a blocky world" },
       { name: "Props", addon: "blocky-world", button: "Make blocky props" },
-      { name: "Movements", addon: "blocky-characters", run: () => ADDONS["blocky-characters"].moves() },
+      { name: "Movements", addon: "blocky-characters", run: () => ADDONS["blocky-characters"].moves ? ADDONS["blocky-characters"].moves() : showError("Blocky movements isn't loaded yet: Pixel Studios has to be restarted once to load it.") },
     ] },
   ]],
   ["Miscellaneous", [

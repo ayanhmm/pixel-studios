@@ -91,7 +91,7 @@ function renderIdeas() {
     ${ideas.length ? ctl.html + (shown.length ? `<div data-ct-page="ideas">${ideaGroups(shown, ctl.searching)}</div>` : `<div class="empty">No ideas match.</div>`) : `<div class="empty">No ideas yet. Press <b>＋</b> to write the first one.</div>`}`;
   ctl.wire(renderIdeas);
   pageTabs();
-  $("#ni-open").onclick = () => openWorkshopTool("ideas-keeper", "Idea board");   // (2026-12-25, owner) the writing box is a page of the Workshop's Ideas keeper
+  $("#ni-open").onclick = newIdeaDialog;   // (2026-12-26, owner) Concepts → Idea board writes its idea in a pop-up, as before; the Workshop → Ideas keeper has its own tab for it
   if (newIdeaDialog.open) newIdeaDialog();   // pictures were added: draw the pop-up again
   foldCards();
   lazyMedia();

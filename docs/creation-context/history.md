@@ -907,3 +907,8 @@ Owner: "add 3D worlds" (all of: save the world, open it in 3D, use it in videos,
 - Blocky world builder: "Walk around this world in 3D" is its own section (`bwWalkSection`) below the builder, always there; `bwWalk({host})` draws the viewer into it only when Preview is pressed.
 - Catalog → Movements ＋ → `newMovementDialog` (tabs Create from existing / SVG / 3D / Blocky movements). Add pop-up links (Make an SVG, Make a 3D model, Film editor, Workshop) go to /workshop at the heading of Pictures / 3D player / Video / Sound.
 - Tested by hand in the scratch studio (WebKit): addresses incl. Back/Forward/reload, legacy addresses, each tab, walk section (Preview/Stop), movement pop-up, Add-tab links. Test groups not run (before the push).
+
+## 2026-12-26 (evening): Idea board stays a pop-up, builder in tabs, Movements needs a restart
+- Concepts → Idea board's ＋ opens its pop-up again (`/ideas`); Workshop → Ideas keeper is `/workshop/ideas-keeper`, same `newIdeaDialog` code, different address.
+- Build a blocky world: tabs Land / Scenery / Sky and camera / 3D things and flight (shared `tabBar` strip, groups always open, no inner scroll box, the picture sticks while the choices flow).
+- Blocky Movements "opens nothing" on the live studio: its `addon.json` was changed (blocky-moves.js) after the studio started, and the script list is read at start. Needs one restart; until then the tab says so (showError) instead of failing silently.
