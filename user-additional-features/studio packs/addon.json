@@ -1,11 +1,12 @@
 {
   "id": "studio-packs",
   "name": "Studio packs",
-  "what": "Packs of things made by the studio's authors (pictures, movements, templates, sounds, guides, creation styles, agent instructions, Auto-pilot workflows and more) that you can look through and import into your own cards with one click. Also a Make a pack tool to turn your own cards into a pack to share. Packs are folders in this add-on's user-studio-packs/. Without this folder the Studio packs page isn't there; everyone's own cards stay as they are.",
+  "what": "Packs of things made by the studio's authors (pictures, movements, templates, sounds, guides, creation styles, agent instructions, Auto-pilot workflows, blocky prop sets and more) that you can look through and import into your own cards with one click. Also a Make a pack tool to turn your own cards into a pack to share. Packs are folders in this add-on's user-studio-packs/. Without this folder the Studio packs page isn't there; everyone's own cards stay as they are.",
   "server": "pixelstudios.addons.studiopacks.StudioPacksAddOn",
   "scripts": [
     "page/pack-kinds.js",
     "page/pack-workflows.js",
+    "page/pack-blocky.js",
     "page/studio-packs.js"
   ],
   "styles": [

@@ -1,0 +1,84 @@
+{
+  "name": "Blocky props: Desert and jungle",
+  "theme": "Blocky 3D art › Desert and jungle",
+  "description": "Cactus, palms, a pyramid, a tent and a campfire. Made again as blocky 3D things from the Blocky prop maker's own recipes, in your Catalog → Images.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "blocky",
+    "3d",
+    "props",
+    "starter"
+  ],
+  "made": "2026-12-25T12:00:00+05:30",
+  "items": [
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-desert-and-jungle-cactus",
+      "title": "Cactus",
+      "group": "Desert and jungle",
+      "data": {
+        "recipe": "cactus",
+        "name": "Cactus",
+        "what": "A desert plant with arms."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-desert-and-jungle-palm",
+      "title": "Palm tree",
+      "group": "Desert and jungle",
+      "data": {
+        "recipe": "palm",
+        "name": "Palm tree",
+        "what": "A leaning trunk with a head of long leaves."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-desert-and-jungle-pyramid",
+      "title": "Pyramid",
+      "group": "Desert and jungle",
+      "data": {
+        "recipe": "pyramid",
+        "name": "Pyramid",
+        "what": "A stepped pyramid with a doorway."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-desert-and-jungle-boulder",
+      "title": "Boulder",
+      "group": "Desert and jungle",
+      "data": {
+        "recipe": "boulder",
+        "name": "Boulder",
+        "what": "A rounded rock or a heap of them."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-desert-and-jungle-campfire",
+      "title": "Campfire",
+      "group": "Desert and jungle",
+      "data": {
+        "recipe": "campfire",
+        "name": "Campfire",
+        "what": "Logs around a fire, with stones."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-desert-and-jungle-tent",
+      "title": "Tent",
+      "group": "Desert and jungle",
+      "data": {
+        "recipe": "tent",
+        "name": "Tent",
+        "what": "A canvas tent."
+      }
+    }
+  ]
+}

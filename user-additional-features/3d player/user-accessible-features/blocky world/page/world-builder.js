@@ -18,6 +18,19 @@ function bwModern(spec) {
 const bwLabel = (v) => (Array.isArray(v) ? v[0] : typeof v === "object" ? v.name : v);
 const bwPick = (list, r) => list[Math.floor(r() * list.length)];
 
+/** Draw a world full size and save it as a picture in Catalog → Images (tags background, place, blocky world…); the upload's answer, with the recipe kept for "Build another like this". extra: {description, tags, aliases} (Auto-pilot's). */
+async function bwSaveWorld(spec, extra = {}) {
+  const st = bwModern(spec), name = String(st.name || "Blocky world").trim().slice(0, 80) || "Blocky world", [, w, h] = BW_SHAPES[st.shape], cv = await bwRender(st, w, h), blob = await bwBlob(cv);
+  const tags = ["background", "place", "blocky world", BW_BIOMES[st.biome].name.toLowerCase(), BW_TIMES[st.time].name.toLowerCase(), ...(st.weather !== "clear" ? [BW_WEATHER[st.weather].toLowerCase()] : []), ...(extra.tags || [])].join(",");
+  const got = await upload(`images/upload?name=${encodeURIComponent(name)}&tags=${encodeURIComponent(tags)}`, blob, `${name}.png`);
+  if (got?.id) {
+    (prefs.bwWorlds ||= {})[got.id] = { ...st, name }; savePrefs();
+    got.tags = tags.split(",");
+    if (extra.description || extra.aliases) await call("POST", `images/${got.id}`, { description: extra.description, source: "Auto-pilot", ...(extra.aliases ? { aliases: extra.aliases } : {}) }).catch(() => {});
+  }
+  return got;
+}
+
 async function bwBuilder(opts = {}) {
   const st = bwModern(opts.spec || {});
   let busy = false, again = false, live = true, timer = 0;
@@ -44,16 +57,13 @@ async function bwBuilder(opts = {}) {
     <div class="row" style="margin-top:10px;gap:8px"><button type="button" class="ghost small bw-seed">🎲 Another land</button><button type="button" class="ghost small bw-surprise">✨ Surprise me</button></div>`;
   modal(`<h2>🌍 Build a blocky world</h2><div class="muted" style="font-size:12px;margin-bottom:6px">Our own blocks, painted by the studio. A picture to use behind a scene: stand your blocky characters in front of it.</div>
     <div class="row" style="gap:18px;align-items:flex-start;flex-wrap:wrap"><div style="width:340px;max-width:100%"><img class="bw-prev" alt="" style="width:100%;border-radius:12px;background:var(--panel2);min-height:120px;aspect-ratio:9/16"><div class="muted bw-note" style="font-size:12px;margin-top:6px"></div></div>
-      <div style="flex:1;min-width:320px;max-height:66vh;overflow:auto;padding-right:6px"><label>Name <input class="bw-name" maxlength="80" value="${esc(st.name)}"></label><div class="bw-body">${body()}</div></div></div>
+      <div style="flex:1;min-width:min(320px,100%);max-height:66vh;overflow:auto;padding-right:6px"><label>Name <input class="bw-name" maxlength="80" value="${esc(st.name)}"></label><div class="bw-body">${body()}</div></div></div>
     <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" data-save class="bw-save">Save to Catalog → Images</button></div>`,
   async () => {
     const name = ($(".bw-name", root()).value || "Blocky world").trim().slice(0, 80); st.name = name;
     $(".bw-save", root()).disabled = true; note("Drawing it full size…");
-    const [, w, h] = BW_SHAPES[st.shape], cv = await bwRender(st, w, h), blob = await bwBlob(cv);
-    const tags = ["background", "place", "blocky world", BW_BIOMES[st.biome].name.toLowerCase(), BW_TIMES[st.time].name.toLowerCase(), ...(st.weather !== "clear" ? [BW_WEATHER[st.weather].toLowerCase()] : [])].join(",");
-    const got = await upload(`images/upload?name=${encodeURIComponent(name)}&tags=${encodeURIComponent(tags)}`, blob, `${name}.png`).catch((e) => { showError("The picture couldn't be saved: " + String(e.message || e).slice(0, 160)); return null; });
+    const got = await bwSaveWorld(st).catch((e) => { showError("The picture couldn't be saved: " + String(e.message || e).slice(0, 160)); return null; });
     if (!got) { $(".bw-save", root())?.removeAttribute("disabled"); return false; }
-    if (got.id) { (prefs.bwWorlds ||= {})[got.id] = { ...st }; savePrefs(); }
     toast(`“${name}” saved to Catalog → Images`);
     return true;
   }, { cls: "wide xwide", nodirty: true, onClose: () => { live = false; refresh(true); } });

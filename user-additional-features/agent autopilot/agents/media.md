@@ -188,3 +188,9 @@ Prefer this to drawing from nothing: the pieces look good and a character comes 
 Routes and answers in full: api.md → "Making a picture from the ready-made shapes".
 
 **Accuracy scores in Auto-pilot (2026-12-10):** `search_catalog` shows each item's latest score; `accuracy_scores {kind, id}` all of them; `list_scorers` what can score; `score_catalog_item {kind, id, via, output?}` (group Models on this Mac, so it asks first) makes one. Only score when the owner asks.
+
+## Blocky 3D art: props and worlds (2026-12-25)
+Group "Blocky 3D art" (needs the Blocky world maker add-on). Always call `list_blocky_options` first: ids and words must be exactly as listed.
+- `make_blocky_prop {name, recipe, values?, description, tags, aliases?}`: one of 60+ recipes (trees, houses, towers, furniture, boats…) with its sliders and choices as `values` (left out = defaults; a number must lie in its limits, a choice must be one of its options). Saved as a 3D thing in Catalog → Images; tags start with `thing` and include `3d`. It is a page job: `wait_for_page_jobs` gives the picture id, then `look_at_3d_object` from several sides.
+- `make_blocky_world {name, world, description, tags, aliases?}`: a land drawn from one camera, saved as a picture to use as a background; tags start with `place`. `world` takes `biome, water, centre (main building), time, weather, view, shape, size, seed, trees, hills, path, clouds, scatter {kind: 0-3}`; same recipe and seed give the same land. Put characters in front of it like any background; the middle of every land is flat and open. Look at the picture before using it.
+- Whole sets of props (Village, Forest, Farm, Castle…) are Studio packs `Blocky props: …`, not tools. Over MCP only the listing works (making is a page job).

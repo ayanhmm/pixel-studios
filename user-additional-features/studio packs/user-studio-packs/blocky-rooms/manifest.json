@@ -1,0 +1,106 @@
+{
+  "name": "Blocky props: Rooms",
+  "theme": "Blocky 3D art › Rooms",
+  "description": "Table, chair, bed, shelf, chest, sofa, fireplace and lamp. Made again as blocky 3D things from the Blocky prop maker's own recipes, in your Catalog → Images.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "blocky",
+    "3d",
+    "props",
+    "starter"
+  ],
+  "made": "2026-12-25T12:00:00+05:30",
+  "items": [
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-rooms-table",
+      "title": "Table",
+      "group": "Rooms",
+      "data": {
+        "recipe": "table",
+        "name": "Table",
+        "what": "A table of any size."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-rooms-chair",
+      "title": "Chair",
+      "group": "Rooms",
+      "data": {
+        "recipe": "chair",
+        "name": "Chair",
+        "what": "A chair with a back."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-rooms-bed",
+      "title": "Bed",
+      "group": "Rooms",
+      "data": {
+        "recipe": "bed",
+        "name": "Bed",
+        "what": "A bed with a pillow."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-rooms-shelf",
+      "title": "Bookshelf",
+      "group": "Rooms",
+      "data": {
+        "recipe": "shelf",
+        "name": "Bookshelf",
+        "what": "Shelves full of books."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-rooms-chest",
+      "title": "Chest",
+      "group": "Rooms",
+      "data": {
+        "recipe": "chest",
+        "name": "Chest",
+        "what": "A treasure chest."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-rooms-sofa",
+      "title": "Sofa",
+      "group": "Rooms",
+      "data": {
+        "recipe": "sofa",
+        "name": "Sofa",
+        "what": "A soft sofa."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-rooms-fireplace",
+      "title": "Fireplace",
+      "group": "Rooms",
+      "data": {
+        "recipe": "fireplace",
+        "name": "Fireplace",
+        "what": "A stone fireplace with a fire."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-rooms-lamp",
+      "title": "Lamp",
+      "group": "Rooms",
+      "data": {
+        "recipe": "lamp",
+        "name": "Lamp",
+        "what": "A lamp post or a floor lamp."
+      }
+    }
+  ]
+}

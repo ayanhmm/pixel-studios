@@ -37,7 +37,7 @@ public final class AutopilotPageJobs {
     }
 
     static String jobWhat(String kind) {
-        return switch (kind) { case "character3d" -> "Saving the 3D character"; case "prop3d" -> "Making the 3D prop"; case "movement3d" -> "Making the movement"; default -> "Build of"; };
+        return switch (kind) { case "character3d" -> "Saving the 3D character"; case "prop3d" -> "Making the 3D prop"; case "movement3d" -> "Making the movement"; case "blockyprop" -> "Making the blocky prop"; case "blockyworld" -> "Making the blocky world"; default -> "Build of"; };
     }
 
     public static Map<String, Object> pageJob(Map<String, Object> c, String jobId, Map<String, Object> body) {
@@ -58,10 +58,10 @@ public final class AutopilotPageJobs {
             j.put(Keys.STATE, state); j.put(AutopilotKeys.REPORT, rep); j.put(Keys.FINISHED, Util.stamp());
             String failed = Util.list(rep.get(Keys.FAILED)).isEmpty() ? "" : ", failed: " + Util.cut(String.join("; ", Util.list(rep.get(Keys.FAILED)).stream().map(String::valueOf).toList()), 400);
             String kind = Util.str(j, Keys.KIND), title = "“" + Util.str(j, Keys.TITLE) + "”";
-            boolean picture = kind.equals("character3d") || kind.equals("prop3d");
+            boolean picture = kind.equals("character3d") || kind.equals("prop3d") || kind.equals("blockyprop") || kind.equals("blockyworld");
             String text = picture || kind.equals("movement3d")
                     ? (!state.equals("done") ? jobWhat(kind) + " " + title + " failed" + failed + "."
-                        : picture ? (kind.equals("prop3d") ? "The 3D prop " : "The 3D character ") + title + " is saved to Catalog → Images as picture " + Util.str(rep, Keys.IMAGE) + "."
+                        : picture ? (kind.equals("prop3d") ? "The 3D prop " : kind.equals("blockyprop") ? "The blocky prop " : kind.equals("blockyworld") ? "The blocky world " : "The 3D character ") + title + " is saved to Catalog → Images as picture " + Util.str(rep, Keys.IMAGE) + "."
                         : "The movement " + title + " is saved as movement " + Util.str(rep, Keys.MOVEMENT) + ".")
                     : (state.equals("done") ? "Build of " : "Build failed for ") + title + ": made " + Util.list(rep.get(Keys.MADE)).size() + " scene(s)" + failed
                     + (Util.truthy(rep, Keys.BUILT) ? ", compiled." : ", not compiled.")

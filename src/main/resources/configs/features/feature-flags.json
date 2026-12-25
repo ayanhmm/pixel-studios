@@ -25,6 +25,7 @@
     "autopilot-movements": true,
     "autopilot-pictures": true,
     "autopilot-props3d": true,
+    "autopilot-blocky": true,
     "autopilot-publishing": true,
     "autopilot-reading": true,
     "autopilot-reviews": true,

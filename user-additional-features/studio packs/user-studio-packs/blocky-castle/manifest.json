@@ -1,0 +1,84 @@
+{
+  "name": "Blocky props: Castle",
+  "theme": "Blocky 3D art › Castle",
+  "description": "A castle, towers, walls, an archway, a flag and a statue. Made again as blocky 3D things from the Blocky prop maker's own recipes, in your Catalog → Images.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "blocky",
+    "3d",
+    "props",
+    "starter"
+  ],
+  "made": "2026-12-25T12:00:00+05:30",
+  "items": [
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-castle-castle",
+      "title": "Castle",
+      "group": "Castle",
+      "data": {
+        "recipe": "castle",
+        "name": "Castle",
+        "what": "Walls, four corner towers, a gate and a tall keep."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-castle-tower",
+      "title": "Tower",
+      "group": "Castle",
+      "data": {
+        "recipe": "tower",
+        "name": "Tower",
+        "what": "A stone tower with a slit window and a door."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-castle-wall",
+      "title": "Wall or gate",
+      "group": "Castle",
+      "data": {
+        "recipe": "wall",
+        "name": "Wall or gate",
+        "what": "A long wall, with a gate if you want one."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-castle-archway",
+      "title": "Archway",
+      "group": "Castle",
+      "data": {
+        "recipe": "archway",
+        "name": "Archway",
+        "what": "A big gateway."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-castle-flag",
+      "title": "Flag",
+      "group": "Castle",
+      "data": {
+        "recipe": "flag",
+        "name": "Flag",
+        "what": "A flag on a pole."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-castle-statue",
+      "title": "Statue",
+      "group": "Castle",
+      "data": {
+        "recipe": "statue",
+        "name": "Statue",
+        "what": "A blocky statue on a stand."
+      }
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "name": "Blocky props: Winter",
+  "theme": "Blocky 3D art › Winter",
+  "description": "Snowy pines, a snowman, ice spikes, a tent and a fire. Made again as blocky 3D things from the Blocky prop maker's own recipes, in your Catalog → Images.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "blocky",
+    "3d",
+    "props",
+    "starter"
+  ],
+  "made": "2026-12-25T12:00:00+05:30",
+  "items": [
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-winter-pine",
+      "title": "Pine tree",
+      "group": "Winter",
+      "data": {
+        "recipe": "pine",
+        "name": "Pine tree",
+        "what": "A tall tree in rings of needles."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-winter-snowman",
+      "title": "Snowman",
+      "group": "Winter",
+      "data": {
+        "recipe": "snowman",
+        "name": "Snowman",
+        "what": "Three snowballs, a carrot nose and stick arms."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-winter-icespike",
+      "title": "Ice spike",
+      "group": "Winter",
+      "data": {
+        "recipe": "icespike",
+        "name": "Ice spike",
+        "what": "A spire of ice."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-winter-tent",
+      "title": "Tent",
+      "group": "Winter",
+      "data": {
+        "recipe": "tent",
+        "name": "Tent",
+        "what": "A canvas tent."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-winter-campfire",
+      "title": "Campfire",
+      "group": "Winter",
+      "data": {
+        "recipe": "campfire",
+        "name": "Campfire",
+        "what": "Logs around a fire, with stones."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-winter-fence",
+      "title": "Fence",
+      "group": "Winter",
+      "data": {
+        "recipe": "fence",
+        "name": "Fence",
+        "what": "A fence of any length."
+      }
+    }
+  ]
+}

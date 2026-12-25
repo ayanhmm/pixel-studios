@@ -1,0 +1,106 @@
+{
+  "name": "Blocky props: Village",
+  "theme": "Blocky 3D art › Village",
+  "description": "A village's houses, well, fence and things to put about it. Made again as blocky 3D things from the Blocky prop maker's own recipes, in your Catalog → Images.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "blocky",
+    "3d",
+    "props",
+    "starter"
+  ],
+  "made": "2026-12-25T12:00:00+05:30",
+  "items": [
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-village-house",
+      "title": "House",
+      "group": "Village",
+      "data": {
+        "recipe": "house",
+        "name": "House",
+        "what": "A house with a door, windows and a roof; as many floors as you like."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-village-hut",
+      "title": "Small hut",
+      "group": "Village",
+      "data": {
+        "recipe": "hut",
+        "name": "Small hut",
+        "what": "A tiny hut with a pointed roof."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-village-well",
+      "title": "Well",
+      "group": "Village",
+      "data": {
+        "recipe": "well",
+        "name": "Well",
+        "what": "A stone well with a little roof."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-village-fence",
+      "title": "Fence",
+      "group": "Village",
+      "data": {
+        "recipe": "fence",
+        "name": "Fence",
+        "what": "A fence of any length."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-village-lamp",
+      "title": "Lamp",
+      "group": "Village",
+      "data": {
+        "recipe": "lamp",
+        "name": "Lamp",
+        "what": "A lamp post or a floor lamp."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-village-crates",
+      "title": "Crates",
+      "group": "Village",
+      "data": {
+        "recipe": "crates",
+        "name": "Crates",
+        "what": "A stack of wooden crates."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-village-barrel",
+      "title": "Barrel",
+      "group": "Village",
+      "data": {
+        "recipe": "barrel",
+        "name": "Barrel",
+        "what": "A barrel with iron bands."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-village-bench",
+      "title": "Bench",
+      "group": "Village",
+      "data": {
+        "recipe": "bench",
+        "name": "Bench",
+        "what": "A bench for sitting."
+      }
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "name": "Blocky props: Fun",
+  "theme": "Blocky 3D art › Fun",
+  "description": "A balloon, a rainbow, a cake, a heart, a rocket, pumpkins and a gateway. Made again as blocky 3D things from the Blocky prop maker's own recipes, in your Catalog → Images.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "blocky",
+    "3d",
+    "props",
+    "starter"
+  ],
+  "made": "2026-12-25T12:00:00+05:30",
+  "items": [
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-fun-balloon",
+      "title": "Hot-air balloon",
+      "group": "Fun",
+      "data": {
+        "recipe": "balloon",
+        "name": "Hot-air balloon",
+        "what": "A striped balloon with a basket."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-fun-rainbow",
+      "title": "Rainbow",
+      "group": "Fun",
+      "data": {
+        "recipe": "rainbow",
+        "name": "Rainbow",
+        "what": "A big rainbow arch."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-fun-cake",
+      "title": "Cake",
+      "group": "Fun",
+      "data": {
+        "recipe": "cake",
+        "name": "Cake",
+        "what": "A layered cake with candles."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-fun-heart",
+      "title": "Big heart",
+      "group": "Fun",
+      "data": {
+        "recipe": "heart",
+        "name": "Big heart",
+        "what": "A heart made of blocks, standing up."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-fun-rocket",
+      "title": "Rocket",
+      "group": "Fun",
+      "data": {
+        "recipe": "rocket",
+        "name": "Rocket",
+        "what": "A rocket with fins and a red nose."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-fun-pumpkins",
+      "title": "Pumpkins",
+      "group": "Fun",
+      "data": {
+        "recipe": "pumpkins",
+        "name": "Pumpkins",
+        "what": "A pile of pumpkins."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-fun-portal",
+      "title": "Gateway",
+      "group": "Fun",
+      "data": {
+        "recipe": "portal",
+        "name": "Gateway",
+        "what": "A tall frame with a glowing purple middle."
+      }
+    }
+  ]
+}

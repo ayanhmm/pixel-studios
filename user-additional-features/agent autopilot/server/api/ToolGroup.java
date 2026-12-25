@@ -33,6 +33,7 @@ public record ToolGroup(String id, String name, String mode, String what) {
         new ToolGroup("film", "Film editor", "allowed", "Read and change a video's edit (tracks, cuts, overlays), render it, save versions, and the film editor's own projects. Uses your Mac's time."),
         new ToolGroup("watermarks", "Watermarks", "allowed", "Make text watermarks and folders, and place watermarks on projects, videos and scenes."),
         new ToolGroup("characters3d", "3D characters", "allowed", "Build 3D characters from the builder's parts and save them with props worn as ornaments (an Auto-pilot page saves the model; the studio opens one itself if none is open)."),
+        new ToolGroup("blocky", "Blocky 3D art", "allowed", "List what the Blocky prop maker and world maker can make, then make blocky props (more than 60 recipes with sliders) and blocky worlds (lands, buildings, weather, cameras) and save them to Catalog → Images (an Auto-pilot page draws them)."),
         new ToolGroup("props3d", "3D props and movements", "allowed", "Make 3D props from recipes or shapes, keep prop recipes, and make or import 3D movements (an Auto-pilot page builds them)."),
         new ToolGroup("look3d", "Looking at 3D objects", "allowed", "Look at a 3D prop or character from several sides; the picture shows in the chat. It only reads."),
         new ToolGroup("reviews", "Reviews", "allowed", "Read the owner's review comments on a video (pinned to a time on it or on a scene) and mark the ones it fixed as picked by the agent, with a note. Only the owner resolves them."),

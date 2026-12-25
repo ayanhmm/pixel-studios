@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-blocky",
+  "name": "Auto-pilot: Blocky 3D art",
+  "what": "Lets Auto-pilot list what the Blocky prop maker and world maker can make, make blocky props (more than 60 recipes with sliders) and blocky worlds (lands, buildings, weather, cameras) and save them to Catalog → Images. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
+  "server": "pixelstudios.addons.autopilot.blocky.AutopilotBlockyTools"
+}

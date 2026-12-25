@@ -24,7 +24,12 @@ function bwPage(main) {
   $$(".bw-again", main).forEach((b) => b.onclick = () => bwBuilder({ spec: { ...(prefs.bwWorlds?.[b.dataset.id] || {}), seed: undefined, name: ((S.images || []).find((x) => x.id === b.dataset.id)?.name || "Blocky world") + " 2" } }));
 }
 
-ADDONS["blocky-world"] = { build: bwBuilder, props: bwPropsBuilder, page: bwPage, sections: ["Build a blocky world", "Make blocky props"] };
+// makeProp: one recipe saved as a 3D thing without the window (Studio packs' blocky sets, Auto-pilot and MCP use it); values are the recipe's own choices.
+async function bwMakeProp(recipeId, values, name, tags = []) {
+  const p = bwPropById(recipeId); if (!p) throw new Error(`no blocky prop recipe “${recipeId}”`);
+  return bwSaveProp(bwMake(p, values), name || p.name, [p.group.toLowerCase(), ...tags]);
+}
+ADDONS["blocky-world"] = { build: bwBuilder, props: bwPropsBuilder, makeProp: bwMakeProp, makeWorld: bwSaveWorld, page: bwPage, sections: ["Build a blocky world", "Make blocky props"] };
 
 // The pinned tabs' pictures (ui/tab-symbols.js): a stepped hill with a sun, the same with a ＋, and a blocky tree. (If that file isn't
 // here, the tabs show two letters, as any tab without a picture does.)
@@ -32,5 +37,5 @@ if (typeof TAB_PICTURES !== "undefined" && typeof nameTabSymbols === "function")
   const hill = `<circle cx="20" cy="21" r="6.500"/><path d="M10 52V42h13V32h13V22h18v30z"/>`;
   TAB_PICTURES.blockyworld = ["#4fc46a", "#2a9b8a", hill]; TAB_PICTURES.blockyworldadd = ["#4fc46a", "#2a9b8a", hill + TAB_ADD];
   TAB_PICTURES.blockyprop = ["#d6a64a", "#8e5a2a", `<rect x="17" y="12" width="30" height="24" rx="2.500"/><rect x="27" y="36" width="10" height="17"/><path d="M24 20h6M34 26h6" stroke="C" stroke-width="3"/>`];
-  nameTabSymbols({ "blocky world maker": "blockyworld", "build a blocky world": "blockyworldadd", "make blocky props": "blockyprop", "blocky prop maker": "blockyprop" });
+  nameTabSymbols({ "2d world desk": "blockyworld", "world desk": "blockyworld", "blocky world maker": "blockyworld", "build a blocky world": "blockyworldadd", "make blocky props": "blockyprop", "blocky prop maker": "blockyprop" });
 }

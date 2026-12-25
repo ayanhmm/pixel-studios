@@ -1,0 +1,84 @@
+{
+  "name": "Blocky props: Farm",
+  "theme": "Blocky 3D art › Farm",
+  "description": "A barn, hay, a field, a cart and a scarecrow. Made again as blocky 3D things from the Blocky prop maker's own recipes, in your Catalog → Images.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "blocky",
+    "3d",
+    "props",
+    "starter"
+  ],
+  "made": "2026-12-25T12:00:00+05:30",
+  "items": [
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-farm-barn",
+      "title": "Barn",
+      "group": "Farm",
+      "data": {
+        "recipe": "barn",
+        "name": "Barn",
+        "what": "A big barn with wide doors."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-farm-haystack",
+      "title": "Haystack",
+      "group": "Farm",
+      "data": {
+        "recipe": "haystack",
+        "name": "Haystack",
+        "what": "A heap of hay bales."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-farm-farm",
+      "title": "Farm plot",
+      "group": "Farm",
+      "data": {
+        "recipe": "farm",
+        "name": "Farm plot",
+        "what": "A tilled plot with crops in rows."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-farm-scarecrow",
+      "title": "Scarecrow",
+      "group": "Farm",
+      "data": {
+        "recipe": "scarecrow",
+        "name": "Scarecrow",
+        "what": "A scarecrow with a pumpkin head."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-farm-fence",
+      "title": "Fence",
+      "group": "Farm",
+      "data": {
+        "recipe": "fence",
+        "name": "Fence",
+        "what": "A fence of any length."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-farm-cart",
+      "title": "Cart",
+      "group": "Farm",
+      "data": {
+        "recipe": "cart",
+        "name": "Cart",
+        "what": "A wooden cart with two wheels."
+      }
+    }
+  ]
+}

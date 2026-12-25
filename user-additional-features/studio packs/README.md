@@ -9,7 +9,7 @@ A pack is a folder of things the studio's authors made (so they are free to shar
 
 ## Pack format
 
-`user-studio-packs/<pack>/manifest.json`: `{name, description, version, licence, by, credits, made, items: [{kind: guides | styles | instructions | captions | shapes | sounds | images | movements | templates | workflows, ref, title, group, data: {title, text, group|header, when?}}]}`. `files/` beside it is kept for pictures and sounds later. 3D models are not in the plan yet (they are big: a separate downloadable pack, undecided).
+`user-studio-packs/<pack>/manifest.json`: `{name, description, version, licence, by, credits, made, items: [{kind: guides | styles | instructions | captions | shapes | sounds | images | movements | templates | workflows | blocky, ref, title, group, data: {title, text, group|header, when?}}]}`. `files/` beside it is kept for pictures and sounds later. 3D models are not in the plan yet (they are big: a separate downloadable pack, undecided).
 
 ## Folders
 
@@ -26,3 +26,4 @@ A pack is a folder of things the studio's authors made (so they are free to shar
 - The starter packs were made from our own catalog with a script that left out anything third-party (Openverse, Commons…), pictures with a credit, and anything naming a private detail.
 
 - Sounds and captions (2026-12-24): `sounds` items keep their file in the pack's `files/` folder (`GET /api/studio-packs/packs/<id>/files/<name>` answers it as base64; the page uploads it with the catalog's own audio upload, then sets description, aliases, tags and source); `captions` items are Captions & hashtags cards (`POST /api/library`). Both are made by hand into packs for now, not from Create pack.
+- Blocky props (2026-12-25): `blocky` items hold a recipe of the Blocky prop maker (`data: {recipe, values?, name, what}`), made again as a 3D thing by that add-on's `makeProp` (`page/pack-blocky.js`); without the Blocky world maker add-on they can't be ticked. The eight `blocky-*` packs were the prop maker's whole sets.

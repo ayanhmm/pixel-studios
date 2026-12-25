@@ -23,6 +23,7 @@ final class AutopilotCatalog {
 
     static void catalogAndDrafts(String cid, JsonValue still) {
         props(cid);
+        blocky(cid);
         scores(cid);
         noCover(cid);
         pictureDetails(cid);
@@ -46,6 +47,30 @@ final class AutopilotCatalog {
         String path = AutopilotChats.CHATS + "/" + job.str("chat") + "/jobs/" + job.str("id");
         ok(path, JsonValue.obj("state", "taken"));
         ok(path, JsonValue.obj("state", "failed", "report", JsonValue.obj("failed", JsonValue.arr("no page in the test"))));
+    }
+
+    /** (2026-12-25) Blocky props and worlds: the list, words and values it doesn't know refused, then a page job for each. */
+    private static void blocky(String cid) {
+        JsonValue prop = JsonValue.obj("name", "Red hut", "recipe", "house", "values", JsonValue.obj("w", 7), "description", "A small blocky house for a village scene.", "tags", JsonValue.arr("thing", "house", "3d"));
+        JsonValue land = JsonValue.obj("name", "Snowy camp", "world", JsonValue.obj("biome", "snow", "centre", "camp", "size", 32, "scatter", JsonValue.obj("tents", 1)),
+                "description", "A snowy land of blocks with a camp in it.", "tags", JsonValue.arr("place", "snow"));
+        AutopilotChats.local(AutopilotChats.use("load_tools", JsonValue.obj("groups", JsonValue.arr("blocky"))),
+                AutopilotChats.use("list_blocky_options", JsonValue.obj()),
+                AutopilotChats.use("make_blocky_prop", JsonValue.obj("name", "X", "recipe", "nope", "description", "A thing that has no recipe here.", "tags", JsonValue.arr("thing", "x", "3d"))),
+                AutopilotChats.use("make_blocky_prop", JsonValue.obj("name", "X", "recipe", "house", "values", JsonValue.obj("w", 900), "description", "A house far too wide to be made.", "tags", JsonValue.arr("thing", "x", "3d"))),
+                AutopilotChats.use("make_blocky_world", JsonValue.obj("name", "X", "world", JsonValue.obj("biome", "moon"), "description", "A land that the maker doesn't have.", "tags", JsonValue.arr("place", "x"))),
+                AutopilotChats.use("make_blocky_prop", prop), AutopilotChats.use("make_blocky_world", land), AutopilotChats.say("Queued."));
+        JsonValue c = AutopilotChats.message(cid, "make a blocky house and a land");
+        List<JsonValue> steps = Support.tail(c.get("log").filter(x -> List.of("list_blocky_options", "make_blocky_prop", "make_blocky_world").stream().anyMatch(t -> x.opt("tool").is(t))), 6);
+        check(JsonValue.of(steps.stream().map(x -> x.get("ok")).toList()).is(List.of(true, false, false, false, true, true)), steps);
+        check(steps.get(0).str("detail").contains("castle") && steps.get(3).str("detail").contains("meadow"), steps);
+        JsonValue jobs = Api.get("/api/autopilot/jobs").get("jobs"), house = jobs.find(j -> j.str("kind").equals("blockyprop")), world = jobs.find(j -> j.str("kind").equals("blockyworld"));
+        check(house.get("spec").str("recipe").equals("house") && house.get("spec").get("values").has("w") && world.get("spec").str("biome").equals("snow") && world.get("tags").contains("place"), jobs);
+        for (JsonValue j : List.of(house, world)) {
+            String path = AutopilotChats.CHATS + "/" + j.str("chat") + "/jobs/" + j.str("id");
+            ok(path, JsonValue.obj("state", "taken"));
+            ok(path, JsonValue.obj("state", "failed", "report", JsonValue.obj("failed", JsonValue.arr("no page in the test"))));
+        }
     }
 
     /** (2026-12-17, owner) With "Use accuracy scores when picking Catalog items" on, each hit says use, review or (left out) create. */

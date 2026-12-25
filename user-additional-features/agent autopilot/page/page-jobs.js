@@ -34,6 +34,17 @@
     if (s.save_recipe) await engine.save({ ...recipe, name: j.title });
     return { made: [im.id], failed: [], image: im.id };
   }
+  /** A blocky prop (a recipe and its values) or world (its choices) made with the Blocky world maker's own code, then described and tagged as Auto-pilot's. */
+  async function makeBlockyJob(j) {
+    const bw = ADDONS["blocky-world"], s = j.spec || {};
+    if (!bw) throw new Error("The Blocky world maker add-on isn't installed. Contact the app administrator to get it.");
+    const im = j.kind === "blockyprop" ? await bw.makeProp(s.recipe, s.values || {}, j.title) : await bw.makeWorld({ ...s, name: j.title });
+    if (!im?.id) throw new Error("It couldn't be saved.");
+    // its kind (thing, place) first, then the maker's own tags: Blocky art's list is found by them, so they mustn't be cut off at 12
+    const [first, ...rest] = j.tags || [], tags = [...new Set([first, ...(im.tags || []), ...rest])].filter(Boolean).slice(0, 12);
+    await call("POST", `images/${im.id}`, { description: j.description, source: "Auto-pilot", ...(j.aliases ? { aliases: j.aliases } : {}), tags });
+    return { made: [im.id], failed: [], image: im.id };
+  }
   async function makeMovementJob(j) {
     const player = ADDONS["3d-player"], s = j.spec || {};
     if (!player?.retargetClip) throw new Error("The movement maker add-on isn't installed. Contact the app administrator to get it.");
@@ -94,6 +105,14 @@
         }
         report = { made: [im.id], failed: [], image: im.id }; ok = true;
       } catch (e) { report = { made: [], failed: [String(e.message || e)] }; }
+      try { await api("POST", path, { state: ok ? "done" : "failed", report }); } catch { /* reported next time */ }
+      AP.jobBusy = "";
+      if (onPage() && AP.cid === j.chat) pollChat();
+      return;
+    }
+    if (j.kind === "blockyprop" || j.kind === "blockyworld") {   // (2026-12-25) a blocky prop or world: drawn by the Blocky world maker's own code
+      try { report = await makeBlockyJob(j); ok = true; }
+      catch (e) { report = { made: [], failed: [String(e.message || e)] }; }
       try { await api("POST", path, { state: ok ? "done" : "failed", report }); } catch { /* reported next time */ }
       AP.jobBusy = "";
       if (onPage() && AP.cid === j.chat) pollChat();

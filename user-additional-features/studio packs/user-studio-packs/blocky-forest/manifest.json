@@ -1,0 +1,106 @@
+{
+  "name": "Blocky props: Forest",
+  "theme": "Blocky 3D art › Forest",
+  "description": "Trees, bushes, flowers and things of the woods. Made again as blocky 3D things from the Blocky prop maker's own recipes, in your Catalog → Images.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "blocky",
+    "3d",
+    "props",
+    "starter"
+  ],
+  "made": "2026-12-25T12:00:00+05:30",
+  "items": [
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-forest-oak",
+      "title": "Oak tree",
+      "group": "Forest",
+      "data": {
+        "recipe": "oak",
+        "name": "Oak tree",
+        "what": "A tree with a round crown."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-forest-birch",
+      "title": "Birch tree",
+      "group": "Forest",
+      "data": {
+        "recipe": "birch",
+        "name": "Birch tree",
+        "what": "A thin white tree with light leaves."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-forest-pine",
+      "title": "Pine tree",
+      "group": "Forest",
+      "data": {
+        "recipe": "pine",
+        "name": "Pine tree",
+        "what": "A tall tree in rings of needles."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-forest-bush",
+      "title": "Bush",
+      "group": "Forest",
+      "data": {
+        "recipe": "bush",
+        "name": "Bush",
+        "what": "A low round bush, with berries if you like."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-forest-flowers",
+      "title": "Flower patch",
+      "group": "Forest",
+      "data": {
+        "recipe": "flowers",
+        "name": "Flower patch",
+        "what": "A patch of small flowers."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-forest-boulder",
+      "title": "Boulder",
+      "group": "Forest",
+      "data": {
+        "recipe": "boulder",
+        "name": "Boulder",
+        "what": "A rounded rock or a heap of them."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-forest-log",
+      "title": "Log or stump",
+      "group": "Forest",
+      "data": {
+        "recipe": "log",
+        "name": "Log or stump",
+        "what": "A stump, or a fallen log."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-forest-mushroom",
+      "title": "Big mushroom",
+      "group": "Forest",
+      "data": {
+        "recipe": "mushroom",
+        "name": "Big mushroom",
+        "what": "A tall mushroom."
+      }
+    }
+  ]
+}

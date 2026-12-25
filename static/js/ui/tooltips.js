@@ -120,6 +120,7 @@ function pageHeading() {
   const main = $("#main"); if (!main || view.page === "home" || view.page === "workshop" || document.body.classList.contains("guide-mode")) return null;
   const h = main.querySelector("h2, h1");
   if (!h || h.closest("dialog, details, .home-hero")) return null;
+  if (h.matches("[data-own-title]") && onToolPage()) return null;   // (2026-12-25) names one thing opened in a tool (a studio pack): the bar names the tool, so this stays
   let top = h; while (top.parentElement && top.parentElement !== main) top = top.parentElement;
   const kids = [...main.children].filter((c) => !c.matches("nav, .sub-nav"));
   if (kids.indexOf(top) > 1) return null;   // a heading further down is a section's, not the page's

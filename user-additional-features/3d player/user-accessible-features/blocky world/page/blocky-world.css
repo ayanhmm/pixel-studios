@@ -20,7 +20,6 @@
 .bw-scatter select { width: auto; }
 .bw-mode { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 999px; padding: 6px 14px; font-weight: 600; }
 .bw-mode.on { border-color: var(--accent); background: var(--panel2); box-shadow: 0 0 0 1px var(--accent) inset; }
-.bw-sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
-.bw-set { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); align-content: start; }
 .bw-grp { padding: 4px 12px; }
 .bw-now { margin-left: 6px; }
+@media (max-width: 600px) { .bw-controls .p3-row { grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr) 40px; } }

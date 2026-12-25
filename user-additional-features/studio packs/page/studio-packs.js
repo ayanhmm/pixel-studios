@@ -111,7 +111,7 @@
         ${K.blocked?.() ? `<div class="muted" style="font-size:12px;margin:6px 0">${esc(K.blocked())}</div>` : ""}
         <div class="row" style="gap:6px;margin:6px 0"><button type="button" class="ghost small" data-rm-kt="${k}" ${newN && !K.blocked?.() ? "" : "disabled"}>Tick all new</button><button type="button" class="ghost small" data-rm-kc="${k}" ${ticked ? "" : "disabled"}>Clear</button></div>
         <div class="rm-grid">${xs.map(row).join("")}</div></details>`; };
-    $("#main").innerHTML = `${rmTabs()}<div class="card nofold"><div class="row between"><div class="row" style="gap:8px;align-items:center"><button type="button" class="ghost small icon-only" id="rm-back" data-tip="Back to the showcase" aria-label="Back to the showcase">←</button><h2 style="margin:0">${esc(p.name)}</h2><span class="badge ${rmState(p) === "all" ? "ready" : ""}">${STATE[rmState(p)]}</span></div>
+    $("#main").innerHTML = `${rmTabs()}<div class="card nofold"><div class="row between"><div class="row" style="gap:8px;align-items:center"><button type="button" class="ghost small icon-only" id="rm-back" data-tip="Back to the showcase" aria-label="Back to the showcase">←</button><h2 style="margin:0" data-own-title>${esc(p.name)}</h2><span class="badge ${rmState(p) === "all" ? "ready" : ""}">${STATE[rmState(p)]}</span></div>
         <span class="muted">${esc(countsText(p))}</span></div>
       ${p.description ? `<p class="muted">${esc(p.description)}</p>` : ""}
       <div class="muted" style="font-size:12px">${esc(p.licence || "")}${p.by ? ` · by ${esc(p.by)}` : ""}${p.credits ? ` · ${esc(p.credits)}` : ""}</div>

@@ -1,12 +1,9 @@
-// Blocky world: 🧱 Make blocky props (2026-12-25; wider the same day, owner: "a lot of things can be made, like the 3D prop maker"). Three ways in one
+// Blocky world: 🧱 Make blocky props (2026-12-25; wider the same day, owner: "a lot of things can be made, like the 3D prop maker"). Two ways in one
 // window: Pick a prop (more than 60 recipes in five groups, each with its own sliders and choices, seen as you change them), Block by block (a grid
-// you paint layer by layer: prop-editor.js), and A whole set (a handful of matching props added at once). A prop is saved as a 3D thing (tagged
+// you paint layer by layer: prop-editor.js). Whole sets of props (Village, Forest…) are Studio packs, not part of this window. A prop is saved as a 3D thing (tagged
 // blocky prop) that the 3D player shows like any model. Names start with bw.
 
 const BW_PROP_VIEW = { turn: 32, tilt: 12, spin: 0 };   // a prop is seen from a corner above, so its depth shows (its View angle changes that)
-const BW_SETS = [["Village", ["house", "hut", "well", "fence", "lamp", "crates", "barrel", "bench"]], ["Forest", ["oak", "birch", "pine", "bush", "flowers", "boulder", "log", "mushroom"]],
-  ["Farm", ["barn", "haystack", "farm", "scarecrow", "fence", "cart"]], ["Castle", ["castle", "tower", "wall", "archway", "flag", "statue"]], ["Desert and jungle", ["cactus", "palm", "pyramid", "boulder", "campfire", "tent"]],
-  ["Rooms", ["table", "chair", "bed", "shelf", "chest", "sofa", "fireplace", "lamp"]], ["Winter", ["pine", "snowman", "icespike", "tent", "campfire", "fence"]], ["Fun", ["balloon", "rainbow", "cake", "heart", "rocket", "pumpkins", "portal"]]];
 
 let BW_PNG = null;
 async function bwAtlasPng() { return BW_PNG ||= await (await bwBlob(bwAtlas())).arrayBuffer(); }
@@ -18,7 +15,7 @@ async function bwSaveProp(prop, name, extraTags = []) {
   if (!im) return null;
   const tags = [...new Set([...(im.tags || []), "blocky prop", "prop", ...extraTags])];
   await call("POST", `images/${im.id}`, { tags: tags.join(", ") }).catch(() => showError(`“${name}” was added, but its “blocky prop” tag couldn't be set.`));
-  return im;
+  return { ...im, tags };
 }
 
 async function bwPropsBuilder() {
@@ -46,14 +43,13 @@ async function bwPropsBuilder() {
     later(0);
   };
   modal(`<h2>🧱 Make blocky props</h2>
-    <div class="row" style="gap:6px;margin-bottom:10px"><button type="button" class="bw-mode on" data-m="recipe">Pick a prop</button><button type="button" class="bw-mode" data-m="blocks">Block by block</button><button type="button" class="bw-mode" data-m="set">A whole set</button></div>
+    <div class="row" style="gap:6px;margin-bottom:10px"><button type="button" class="bw-mode on" data-m="recipe">Pick a prop</button><button type="button" class="bw-mode" data-m="blocks">Block by block</button></div>
     <div class="bw-pane" data-p="recipe"><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${["All", ...BW_GROUPS].map((g) => `<button type="button" class="bw-card bw-grp ${g === "All" ? "on" : ""}" data-g="${esc(g)}"><b>${esc(g)}</b></button>`).join("")}</div>
-      <div class="row" style="gap:18px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:280px"><label>Prop<br><select class="bw-recipe" style="width:100%">${optionsOf()}</select></label><div class="muted bw-what" style="font-size:13px;margin:6px 0"></div><div class="bw-controls"></div>
+      <div class="row" style="gap:18px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:min(280px,100%)"><label>Prop<br><select class="bw-recipe" style="width:100%">${optionsOf()}</select></label><div class="muted bw-what" style="font-size:13px;margin:6px 0"></div><div class="bw-controls"></div>
         <div class="row" style="gap:8px;margin-top:8px"><button type="button" class="ghost small bw-random">🎲 Surprise me</button><button type="button" class="ghost small bw-reset">Start again</button></div></div>
         <div style="width:360px;max-width:100%"><canvas class="bw-view" width="360" height="360" style="width:100%;border-radius:12px;background:var(--panel2)"></canvas><label class="p3-row">Turn <input type="range" class="bw-turn" min="0" max="360" value="36"></label><div class="muted bw-state" style="font-size:12px"></div></div></div>
       <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:180px">Name<br><input class="bw-name" maxlength="80" style="width:100%"></label><button type="button" class="bw-go">💾 Save as a 3D thing</button></div></div>
     <div class="bw-pane" data-p="blocks" hidden></div>
-    <div class="bw-pane" data-p="set" hidden><div class="muted" style="font-size:13px;margin-bottom:8px">Add matching props in one go, each at its starting size (change one afterwards in Pick a prop).</div><div class="bw-sets">${BW_SETS.map(([n, ids], i) => `<div class="bw-set"><b>${esc(n)}</b><div class="muted" style="font-size:12px">${esc(ids.map((id) => bwPropById(id)?.name).filter(Boolean).join(", "))}</div><button type="button" class="ghost small bw-addset" data-i="${i}">Add these ${ids.length}</button></div>`).join("")}</div></div>
     <div class="muted bw-note" style="font-size:12px;margin-top:8px"></div>
     <div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`,
   () => true, { cls: "wide xwide", nodirty: true, onClose: () => { live = false; refresh(true); } });
@@ -78,10 +74,5 @@ async function bwPropsBuilder() {
     e.target.disabled = false; note(im ? `✓ “${name}” is in Catalog → Images (3D). Make another, or Close.` : "");
     if (im) toast(`“${name}” added to Catalog → Images (3D)`);
   };
-  $$(".bw-addset", root()).forEach((b) => b.onclick = async () => {
-    const [sname, ids] = BW_SETS[+b.dataset.i]; b.disabled = true; let n = 0;
-    for (const id of ids) { const p = bwPropById(id); if (!p || !live) continue; note(`Adding ${p.name}…`); if (await bwSaveProp(bwMake(p), p.name, [sname.toLowerCase()])) n++; }
-    note(`✓ ${n} props of the ${sname} set added to Catalog → Images (3D).`); b.disabled = false; toast(`${n} blocky props added`);
-  });
   pickRecipe();
 }

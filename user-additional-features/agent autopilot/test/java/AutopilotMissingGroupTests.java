@@ -60,7 +60,7 @@ final class AutopilotMissingGroupTests {
      * installed and name it; groups that work partly through one keep their own tools and drop the ones that need it.
      */
     private static void addOnsMissing(Map<String, JsonValue> groups, List<String> tools) {
-        for (String g : List.of("film", "watermarks", "characters3d", "props3d", "look3d", "localmodels"))
+        for (String g : List.of("film", "watermarks", "characters3d", "props3d", "blocky", "look3d", "localmodels"))
             check(groups.get(g).get("installed").isFalse() && groups.get(g).str("needs").endsWith(" add-on"), g, groups.get(g));
         check(groups.get("props3d").str("needs").equals("the Prop maker, Sculta prop maker or Movement maker add-on"), groups.get("props3d"));
         check(groups.get("reading").str("needs").isEmpty() && groups.get("voices").get("installed").isTrue() && groups.get("drawing").get("installed").isTrue(), groups.get("voices"));

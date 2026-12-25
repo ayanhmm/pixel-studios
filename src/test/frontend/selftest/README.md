@@ -32,3 +32,4 @@ Run by opening the page with `?selftest=1` (test group `page_checks`). `index.js
 - `editors-in-depth.js`: what the detailed test of the film editor, the voice studio and the Workflows page found (2026-12-25)
 - `tab-symbols.js`: the pinned tabs are symbols on every page, each with its own picture, closed until pointed at (2026-12-25)
 - `workshop.js`: the Workshop page has a card for every tool, the side column marks the one you are on, and every button named on a card is on its tool's page (2026-12-25)
+- `blocky-makers.js`: the Blocky world maker's catalog file (read by Auto-pilot) and the blocky studio packs match the recipes and choices the page has (2026-12-25)
