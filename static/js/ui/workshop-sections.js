@@ -31,19 +31,19 @@ function wsMark(on) {
   pane.hidden = !on;
   wsTabMark();
 }
-// The tab that is lit: the open window's, the page a tab is (the editing desk), an add-on's older address, else Overview; and the
+// The tab that is lit: the open window's, the page a tab is (the Cover desk), an add-on's older address, else Overview; and the
 // other ways to do what the open tab does, above its window
 function wsTabMark() {
   const nav = $("#main > .ws-tabs[data-wstool]"), t = nav && workshopTool(nav.dataset.wstool); if (!t) return;
   const open = wsDialog().open && !$("#ws-pane")?.hidden, tab = open ? t.tabs.find((x) => x.name === WS.tab) || (!WS.tab && t.tabs.find((x) => x.holds && $(x.holds, wsDialog()))) : null;
-  const on = (tab || t.tabs.find((x) => x.at?.()) || (!open && view.reelId !== wsPageId(t) && t.tabs.find((x) => x.addon === view.reelId)))?.name || WS_OVERVIEW;
+  const on = (tab || t.tabs.find((x) => x.at?.()) || (!open && view.reelId !== wsPageId(t) && t.tabs.find((x) => wsTabAddons(x).includes(view.reelId))))?.name || WS_OVERVIEW;
   $$("[data-wstab]", nav).forEach((b) => { const me = b.dataset.wstab === on; b.classList.toggle("on", me); b.setAttribute("aria-selected", String(me)); });
   const ways = $("#ws-pane > .ws-ways"); if (!ways) return;
-  ways.hidden = !tab?.ways;
-  ways.innerHTML = (tab?.ways || []).map(([w], n) => `<button type="button" class="ghost small ${n === WS.way ? "on" : ""}" data-way="${n}" aria-pressed="${n === WS.way}">${esc(w)}</button>`).join("");
+  const all = wsWays(tab); ways.hidden = all.length < 2;
+  ways.innerHTML = all.map(([w], n) => `<button type="button" class="ghost small ${n === WS.way ? "on" : ""}" data-way="${n}" aria-pressed="${n === WS.way}">${esc(w)}</button>`).join("");
   $$("[data-way]", ways).forEach((b) => b.onclick = async () => {
     await closeModal(); if (wsDialog().open) return;
-    WS.fromPage = true; WS.tab = tab.name; WS.way = Number(b.dataset.way); tab.ways[b.dataset.way][1]();
+    WS.fromPage = true; WS.tab = tab.name; WS.way = Number(b.dataset.way); all[b.dataset.way][1]();
   });
 }
 // Only the page's own windows open in it: one opened from a click (or Enter / Space) inside the page. Site Settings, the command

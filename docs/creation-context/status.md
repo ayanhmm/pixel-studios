@@ -3,7 +3,9 @@
 ## 2026-12-25: the Workshop page and its side column
 - Workshop opens a page with every tool as a card; a second column beside the left menu lists the tools on every tool's page. The drop-down and the group tab rows are gone. Details in [history.md](history.md).
 - Checked: every card's buttons pressed in a real browser on a scratch copy, light and dark, 1440, 1024 and phone width.
-- Then the tools got tabs, Overview first (the 3D makers are tabs, not entries); the column's sections are Sound, Pictures, Video, 3D art, Ready made; Music beds and Sound effects are entries of their own on the voice studio's page.
+- Then the tools got tabs, Overview first (the 3D makers are tabs, not entries); the column's sections are Sound, Pictures, Video, 3D player, Ready made; Music beds and Sound effects are entries of their own on the voice studio's page.
+- The Equaliser and Make a sound effect windows are redesigned (2026-12-25, see history.md); names in the Workshop are desks, with one Props desk.
+- Blocky prop sets are studio packs, and Auto-pilot can make blocky props and worlds (history.md). Next, being built: your own pictures on blocky characters, and 3D worlds with camera flights.
 - Decided (owner, 2026-12-25): the side column is for Workshop only; Concepts, Prompts, Branding, Catalog, Library and Connections keep their drop-down menus.
 
 ## 2026-12-25: creating-a-website folder

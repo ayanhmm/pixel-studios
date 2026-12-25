@@ -10,14 +10,15 @@
 //   tabs: a row of tabs under the top bar, after Overview (the tool's own page). (2026-12-25, owner: each tool here that makes things
 //     has them.) A tab: {name, run (opens it; without it, the button called `button` is pressed)}, and:
 //     addon: the add-on it needs; button: the page's own button it stands for (hidden there, so nothing shows twice);
-//     ways: the ways to do it, as buttons above its window, the first opened with the tab: [[words, run]];
+//     any: add-ons of which one is enough (the Props desk has two makers);
+//     ways: the ways to do it, as buttons above its window, the first opened with the tab: [[words, run, the add-on it needs]];
 //     holds: what its window holds, so the tab is lit when the page itself opened that window (a drawing's Open);
 //     at/href/leave: a tab that is a page, not a window (is it showing; its address; close it first, true when it could).
 //   on, part: a tool that is one part of another add-on's page (/addon/<on>?part=<part>).
 //   page: not an add-on but a page of the studio.   or: another add-on whose page it opens on when its own isn't installed.
 const wsQuery = (k) => new URLSearchParams(location.search).get(k);
 const wsGo = (href) => { if (location.pathname + location.search !== href) history.pushState(null, "", href); view = parseHash(); scrollTo(0, 0); render(); };
-const wsDesk = (id) => ({ name: "Editing desk", href: () => addr("addon", id) + "?desk=1", at: () => view.page === "addon" && view.reelId === id && wsQuery("desk") !== null });
+const wsDesk = (id, name) => ({ name, href: () => addr("addon", id) + "?desk=1", at: () => view.page === "addon" && view.reelId === id && wsQuery("desk") !== null });
 const drawDesk = () => ADDONS["drawing-desk"];
 const m3dHost = () => ADDONS["3d-player"], filmDesk = () => ADDONS["film-editor"];
 const WS_OVERVIEW = "Overview";
@@ -31,32 +32,33 @@ const WORKSHOP = [
       tabs: ["Make a sound effect", "Sound from text"].map((name) => ({ name, button: name })) },
   ]],
   ["Pictures", [
-    { id: "drawing-desk", name: "Drawing desk", pic: "nib", say: "Draw characters, things and places, with parts that can move.", tabs: [
-      { name: "Editing desk", button: "Make an SVG", run: () => drawDesk().desk(), holds: ".dc-svg" },
+    { id: "drawing-desk", name: "SVG art", pic: "nib", say: "Draw characters, things and places, with parts that can move.", tabs: [
+      { name: "Drawing desk", button: "Make an SVG", run: () => drawDesk().desk(), holds: ".dc-svg" },
       { name: "Build from skeleton", ways: [["Simple character", () => drawDesk().start("simple")], ["Jointed character", () => drawDesk().start("jointed")], ["Scene", () => drawDesk().start("scenebuild")]] },
       { name: "Draw from scratch", ways: [["Character", () => drawDesk().start("draw")], ["Scene", () => drawDesk().start("scene")], ["Object", () => drawDesk().start("object")]] },
       { name: "Make an SVG movement", ways: [["With sliders", () => drawDesk().start("mv-skeleton")], ["From poses", () => drawDesk().start("mv-poses")], ["Import a movement file", () => drawDesk().start("mv-import")]] },
       { name: "Paste SVG code", run: () => drawDesk().start("code") },
     ] },
-    { id: "cover-maker", name: "Cover maker", pic: "/thumbnails", say: "Lay out a thumbnail from pictures and a title.", tabs: [wsDesk("cover-maker")] },
-    { id: "watermarks", name: "Watermark maker", pic: "/watermarks", say: "Make the small mark that sits on your videos.", tabs: [wsDesk("watermarks")] },
+    { id: "cover-maker", name: "Cover maker", pic: "/thumbnails", say: "Lay out a thumbnail from pictures and a title.", tabs: [wsDesk("cover-maker", "Cover desk")] },
+    { id: "watermarks", name: "Watermark maker", pic: "/watermarks", say: "Make the small mark that sits on your videos.", tabs: [wsDesk("watermarks", "Watermark desk")] },
   ]],
   ["Video", [
     { id: "film-editor", name: "Film editor", pic: "clapper", say: "Cut and join clips, sound and text on a timeline.", does: ["New project"],
-      tabs: [{ name: "Editing desk", run: () => filmDesk().desk(), at: () => !!filmDesk()?.onDesk(), leave: () => filmDesk().leave() }] },
+      tabs: [{ name: "Film desk", run: () => filmDesk().desk(), at: () => !!filmDesk()?.onDesk(), leave: () => filmDesk().leave() }] },
     { id: "template-editor", name: "Template editor", pic: "/templates", page: "template-editor", say: "Decide how a scene looks and moves, part by part.", does: [["New template", () => { TPED.id = ""; go("template", "new"); }]] },
   ]],
-  ["3D art", [
-    { id: "3d-player", name: "Basic 3D art", pic: "cube", say: "3D people, things and movements for your scenes: make them, turn them, try their moves.", does: ["Import a 3D model"], tabs: [
-      { name: "3D character maker", addon: "3d-characters", run: () => ADDONS["3d-characters"].build() },
-      { name: "Sculta prop maker", addon: "sculta-prop-maker", button: "Make a prop", run: () => m3dHost().makeProp({ engine: "sculta" }), ways: [["Build with sliders", () => m3dHost().makeProp({ engine: "sculta" })], ["Draw from shapes", () => m3dHost().drawProp({ engine: "sculta" })]] },
-      { name: "3D prop maker", addon: "prop-maker", button: "Make a prop", run: () => m3dHost().makeProp({ engine: "builtin" }), ways: [["Build with sliders", () => m3dHost().makeProp({ engine: "builtin" })], ["Draw from shapes", () => m3dHost().drawProp({ engine: "builtin" })]] },
-      { name: "3D movement maker", addon: "movement-maker", button: "Make a movement", run: () => m3dHost().makeMovement({ mode: "make" }) },
+  ["3D player", [
+    { id: "3d-player", name: "Basic art", pic: "cube", say: "3D people, things and movements for your scenes: make them, turn them, try their moves.", does: ["Import a 3D model"], tabs: [
+      { name: "Character desk", addon: "3d-characters", run: () => ADDONS["3d-characters"].build() },
+      { name: "Props desk", any: ["prop-maker", "sculta-prop-maker"], button: "Make a prop", ways: [
+        ["Prop maker: with sliders", () => m3dHost().makeProp({ engine: "builtin" }), "prop-maker"], ["Prop maker: from shapes", () => m3dHost().drawProp({ engine: "builtin" }), "prop-maker"],
+        ["Sculta: with sliders", () => m3dHost().makeProp({ engine: "sculta" }), "sculta-prop-maker"], ["Sculta: from shapes", () => m3dHost().drawProp({ engine: "sculta" }), "sculta-prop-maker"]] },
+      { name: "Movements desk", addon: "movement-maker", button: "Make a movement", run: () => m3dHost().makeMovement({ mode: "make" }) },
     ] },
-    { id: "blocky-world", name: "Blocky 3D art", pic: "blocky", or: "blocky-characters", say: "Blocky people, animals, lands and things, in a blocky-world style of our own.", tabs: [
-      { name: "Blocky character maker", addon: "blocky-characters", run: () => ADDONS["blocky-characters"].build() },
-      { name: "Blocky world maker", addon: "blocky-world", button: "Build a blocky world" },
-      { name: "Blocky prop maker", addon: "blocky-world", button: "Make blocky props" },
+    { id: "blocky-world", name: "Blocky art", pic: "blocky", or: "blocky-characters", say: "Blocky people, animals, lands and things, in a blocky-world style of our own.", tabs: [
+      { name: "Character desk", addon: "blocky-characters", run: () => ADDONS["blocky-characters"].build() },
+      { name: "2D world desk", addon: "blocky-world", button: "Build a blocky world" },
+      { name: "Props desk", addon: "blocky-world", button: "Make blocky props" },
     ] },
   ]],
   ["Ready made", [
@@ -64,13 +66,16 @@ const WORKSHOP = [
   ]],
 ];
 const workshopTools = () => WORKSHOP.flatMap(([, tools]) => tools);
-// a tool by its id, or by the id of an add-on that is one of its tabs (/addon/3d-characters, an older address, is part of Basic 3D art)
-const workshopTool = (id) => workshopTools().find((t) => t.id === id) || workshopTools().find((t) => t.tabs?.some((x) => x.addon === id));
+// the add-ons a tab is made of, and the ways of it that are installed
+const wsTabAddons = (x) => x.any || (x.addon ? [x.addon] : []);
+const wsWays = (x) => (x?.ways || []).filter(([, , id]) => !id || !S.addons || installed(id));
+// a tool by its id, or by the id of an add-on that is one of its tabs (/addon/3d-characters, an older address, is part of Basic art)
+const workshopTool = (id) => workshopTools().find((t) => t.id === id) || workshopTools().find((t) => t.tabs?.some((x) => wsTabAddons(x).includes(id)));
 const wsToolPic = (t) => tabPicture(t.pic) || tabPicture("cube");
 const wsPageId = (t) => t.on || (t.or && !installed(t.id) && installed(t.or) ? t.or : t.id);
 const wsToolHref = (t) => t.page ? addr(t.page) : addr("addon", wsPageId(t)) + (t.part ? `?part=${t.part}` : "");
 // the add-on a tool (or one of its tabs) can't open without ("" when it is all there)
-const wsMissing = (t, tab) => t.page || !S.addons ? "" : [wsPageId(t), tab?.addon].filter(Boolean).find((id) => !installed(id)) || "";
+const wsMissing = (t, tab) => t.page || !S.addons ? "" : [wsPageId(t), tab?.addon].filter(Boolean).find((id) => !installed(id)) || (tab?.any?.some(installed) === false ? tab.any[0] : "");
 // the tool whose page is on screen (null on any other page)
 const wsHere = () => view.page !== "addon" ? null : workshopTools().find((t) => t.part && t.on === view.reelId && t.part === wsQuery("part")) || workshopTool(view.reelId) || null;
 const onToolPage = () => view.page === "addon" && !!workshopTool(view.reelId);
@@ -93,7 +98,7 @@ async function openWorkshopTool(id, words = "") {
   if (tab?.href) { wsGo(tab.href()); return; }
   if (here || was !== t || view.reelId !== wsPageId(t)) wsGo(wsToolHref(t));
   if (!tab && !does) return;
-  const run = tab ? tab.run || tab.ways?.[0][1] : does[1], label = tab ? tab.button : does[0];
+  const run = tab ? tab.run || wsWays(tab)[0]?.[1] : does[1], label = tab ? tab.button : does[0];
   const button = () => wsHeadButtons($("#main")).find((b) => wsLabel(b) === label);
   for (let i = 0; i < 80 && wsHere() === t; i++) {   // the page may still be loading its list
     if (run ? $("#ws-pane") : button()) {

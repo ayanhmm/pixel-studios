@@ -137,7 +137,7 @@ async function characterSheet(x) {
   return "";
 }
 
-// (2026-12-25, owner) The Editing desk tab: the drawing opened there last, else the one changed last, else an empty desk
+// (2026-12-25, owner) The Drawing desk tab: the drawing opened there last, else the one changed last, else an empty desk
 const deskMine = () => (S.images || []).filter((x) => deskable(x) && !x.hidden).sort((a, b) => String(b.updated || b.created || "").localeCompare(String(a.updated || a.created || "")));
 function deskOpen(x) { prefs.drawingDesk = x.id; savePrefs(); return drawBoard(deskModeOf(x), { edit: x }); }
 function deskLast() { const xs = deskMine(), x = xs.find((d) => d.id === prefs.drawingDesk) || xs[0]; return x ? deskOpen(x) : drawBoard("character"); }

@@ -70,14 +70,27 @@ export default async function (check) {
         MODAL.dirty = false; document.querySelector('#main > .ws-tabs [data-wstab="Overview"]').click(); await wait(200);
         if (m.open || lit() !== "Overview") bad.push(`Overview didn't close it: lit "${lit()}"`);
       }
-      const art = workshopTool("3d-player"), prop = art.tabs.find((x) => x.name === "3D prop maker");
+      const art = workshopTool("3d-player"), prop = art.tabs.find((x) => x.name === "Props desk");
       if (!wsMissing(art, prop)) {
         await openWorkshopTool("3d-player", prop.name); await until(() => m.open);
-        if (now() !== "3d-player" || lit() !== prop.name || document.querySelectorAll(".ws-ways:not([hidden]) button").length !== 2) bad.push(`${prop.name}: lit "${lit()}" in "${now()}"`);
+        if (now() !== "3d-player" || lit() !== prop.name || document.querySelectorAll(".ws-ways:not([hidden]) button").length !== wsWays(prop).length) bad.push(`${prop.name}: lit "${lit()}" in "${now()}"`);
       }
       await shut();
-      if (installed("3d-characters")) { go("addon", "3d-characters"); await wait(80); if (now() !== "3d-player" || lit() !== "3D character maker") bad.push(`/addon/3d-characters: lit "${lit()}" in "${now()}"`); }
+      if (installed("3d-characters")) { go("addon", "3d-characters"); await wait(80); if (now() !== "3d-player" || lit() !== "Character desk") bad.push(`/addon/3d-characters: lit "${lit()}" in "${now()}"`); }
     } finally { await shut(); go("home"); }
+    return !bad.length || bad.join("; ");
+  });
+
+  await check("Workshop: the one Props desk offers both prop makers, only the installed one when one is missing, and either add-on's address leads to it", () => {
+    const t = workshopTool("3d-player"), x = t.tabs.find((y) => y.name === "Props desk"), was = S.addons, bad = [];
+    const have = (...ids) => { S.addons = ["3d-player", ...ids].map((id) => ({ ...(was || []).find((a) => a.id === id), id })); return wsWays(x).map(([w]) => w.split(":")[0]).join(); };
+    try {
+      if (have("prop-maker", "sculta-prop-maker") !== "Prop maker,Prop maker,Sculta,Sculta") bad.push("both: " + wsWays(x).length);
+      if (have("sculta-prop-maker") !== "Sculta,Sculta" || wsMissing(t, x)) bad.push("Sculta alone");
+      if (have("prop-maker") !== "Prop maker,Prop maker" || wsMissing(t, x)) bad.push("prop maker alone");
+      have(); if (!wsMissing(t, x)) bad.push("neither: not said");
+      for (const id of x.any) if (workshopTool(id) !== t) bad.push(id + " leads elsewhere");
+    } finally { S.addons = was; }
     return !bad.length || bad.join("; ");
   });
 
@@ -97,18 +110,18 @@ export default async function (check) {
     return !bad.length || bad.join("; ");
   });
 
-  await check("Workshop: the cover maker and watermark maker have an Overview and an Editing desk; the cover on the desk is still there when you come back, and a watermark opens on the desk", async () => {
+  await check("Workshop: the cover maker and watermark maker have an Overview and a desk; the cover on the desk is still there when you come back, and a watermark opens on the desk", async () => {
     const bad = [], lit = () => document.querySelector("#main > .ws-tabs .on")?.dataset.wstab;
     const until = async (ok) => { for (let i = 0; i < 40 && !ok(); i++) await wait(100); return ok(); };
     const was = S.watermarks;
     try {
       if (!wsMissing(workshopTool("cover-maker"))) {
         await openWorkshopTool("cover-maker"); if (!(await until(() => document.querySelector("#main .cvt-card")))) bad.push("no cover templates on its Overview");
-        await openWorkshopTool("cover-maker", "Editing desk"); await until(() => document.querySelector("#main .cvm-title"));
-        if (lit() !== "Editing desk") bad.push(`cover desk: lit "${lit()}"`);
+        await openWorkshopTool("cover-maker", "Cover desk"); await until(() => document.querySelector("#main .cvm-title"));
+        if (lit() !== "Cover desk") bad.push(`cover desk: lit "${lit()}"`);
         const box = document.querySelector("#main .cvm-title"); if (box) box.value = "Selftest";
         await openWorkshopTool("cover-maker"); await until(() => document.querySelector("#main .cvt-card"));
-        await openWorkshopTool("cover-maker", "Editing desk"); await until(() => document.querySelector("#main .cvm-title"));
+        await openWorkshopTool("cover-maker", "Cover desk"); await until(() => document.querySelector("#main .cvm-title"));
         if (document.querySelector("#main .cvm-title")?.value !== "Selftest") bad.push("the cover on the desk was lost");
         CVM.desk?.remove(); CVM.desk = null;
       }
@@ -116,11 +129,25 @@ export default async function (check) {
         S.watermarks = [{ id: "wm-selftest", name: "Mine", kind: "text", text: "a" }];
         await openWorkshopTool("watermarks"); await wait(80);
         document.querySelector('#main [data-wm="wm-selftest"]')?.click(); await wait(80);
-        if (lit() !== "Editing desk" || document.querySelector("#main .we-name")?.value !== "Mine") bad.push("a watermark didn't open on the desk");
+        if (lit() !== "Watermark desk" || document.querySelector("#main .we-name")?.value !== "Mine") bad.push("a watermark didn't open on the desk");
         document.querySelector("#main .we-cancel")?.click(); await wait(80);
         if (lit() !== "Overview") bad.push("closing it didn't go back to Overview");
       }
     } finally { S.watermarks = was; go("home"); }
+    return !bad.length || bad.join("; ");
+  });
+
+  await check("Workshop: the equaliser's ＋ on a part of the sound makes one point and moves it; a sound effect's picture and sliders keep to its limits", () => {
+    if (typeof eqEditor !== "function" || typeof sxShape !== "function") return true;   // not in this install
+    const host = document.createElement("div"), bad = []; document.body.append(host);
+    try {
+      let n = 0; const ed = eqEditor(host, { bands: [], gain: 0 }, () => n++), more = host.querySelectorAll(".eq-more")[4];
+      more.click(); more.click();
+      if (ed.st.bands.length !== 1 || ed.st.bands[0].gain !== 3 || n !== 2) bad.push("＋ gave " + JSON.stringify(ed.st.bands));
+      host.querySelector(".eq-flat").click(); if (ed.st.bands.length) bad.push("not flat");
+      for (const f of [...Object.values(EQ_F), ...SX_WHOLE, ...Object.values(SX_KEYS).flat()]) if (sdFrom(f, 0) !== f.lo || sdFrom(f, SD_STEPS) !== f.hi || Math.abs(sdFrom(f, sdTo(f, f.def)) - f.def) > Math.max(f.step, f.def * 0.03)) bad.push(f.k + " slider");
+      if (/NaN|undefined/.test(sxShape({ source: "sine", repeat: { count: 3, every: 0.2 } }, 1, 60, 20))) bad.push("picture");
+    } finally { host.remove(); }
     return !bad.length || bad.join("; ");
   });
 
@@ -131,7 +158,7 @@ export default async function (check) {
     finally { closeFly(); go("home"); }
   });
 
-  await check("Workshop: Blocky 3D art lists characters, worlds and props together, and a character's Edit opens the blocky character maker with it", async () => {
+  await check("Workshop: Blocky art lists characters, worlds and props together, and a character's Edit opens the blocky character maker with it", async () => {
     const maker = ADDONS["blocky-characters"], bad = [];
     if (!ADDONS["blocky-world"]?.page || !maker) return true;   // not in this install
     const was = S.images, build = maker.build; let got = "";

@@ -20,7 +20,7 @@ const TAB_SYMBOLS = {
   // Auto-pilot
   "agent chat": "chat", "agent workflows": "flow", "mcp server": "plug",
   // Workshop
-  "templates desk": "/templates", "editing desk": "sliders", "build from skeleton": "person", "draw from scratch": "nib", "make an svg movement": "runner", "paste svg code": "script", "sculta prop maker": "puzzle", "3d prop maker": "sword", "3d movement maker": "runner", "film editor": "clapper", "cover maker": "/thumbnails", "watermark maker": "/watermarks",
+  "templates desk": "/templates", "drawing desk": "sliders", "cover desk": "/thumbnails", "watermark desk": "/watermarks", "film desk": "clapper", "character desk": "person", "props desk": "sword", "movements desk": "runner", "build from skeleton": "person", "draw from scratch": "nib", "make an svg movement": "runner", "paste svg code": "script", "sculta prop maker": "puzzle", "3d prop maker": "sword", "3d movement maker": "runner", "film editor": "clapper", "cover maker": "/thumbnails", "watermark maker": "/watermarks",
   "3d player": "cube", "import a 3d model": "bring", "make a movement": "runner", "make a prop": "sword",
   "3d character maker": "person", "build a 3d character": "personadd", "blocky character maker": "blocky", "build a blocky character": "blockyadd",
   "record a new voice": "mic", "make a music bed": "/audio", "make a sound effect": "speaker", "sound from text": "textsound", equaliser: "equaliser",

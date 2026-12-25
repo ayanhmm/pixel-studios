@@ -36,7 +36,7 @@ export default async function (check) {
   });
 
   await check("Workshop: every maker is in the one list, as a tool or a tab of one, the template editor too, and the left menu's Workshop is a link to its page (2026-12-25)", () => {
-    const ids = workshopTools().filter((t) => !t.on).flatMap((t) => [t.id, ...(t.tabs || []).map((x) => x.addon).filter((a) => a && a !== t.id)]), want = ["voice-studio", "3d-characters", "cover-maker", "watermarks", "template-editor"].filter((id) => !ids.includes(id));
+    const ids = workshopTools().filter((t) => !t.on).flatMap((t) => [t.id, ...(t.tabs || []).flatMap(wsTabAddons).filter((a) => a !== t.id)]), want = ["voice-studio", "3d-characters", "cover-maker", "watermarks", "template-editor"].filter((id) => !ids.includes(id));
     const link = $('#rail-conn a[data-nav="workshop"]')?.getAttribute("href");
     return !want.length && new Set(ids).size === ids.length && link === "/workshop" && !RAIL_GROUPS.tools || JSON.stringify({ want, link });
   });

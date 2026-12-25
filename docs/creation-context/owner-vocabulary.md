@@ -17,7 +17,7 @@ Personal preference app making skill, Personal pref Before models created, code 
 ## The left menu (the rail)
 - **left menu**: the sidebar. Groups: **Concepts** (AI scripts, Idea board), **Prompts** (Global instructions, Creation style, Guides), **Branding** (Hashtags, Captions, Watermarks, Thumbnails), **Catalog** (Templates, Template blocks, Movements, Poses, Movable aspects, Motion effects, Explainer blocks), **Library** (Audios, Images, Videos), **Connections**, **Workshop** (add-on tools; was "Tools"; since 2026-12-25 a page with every tool as a card, not a drop-down).
 - **editing desk** (2026-12-25): the tab where a tool's work is done, beside its Overview (drawing desk, cover maker, watermark maker, film editor).
-- **Basic 3D art** / **Blocky 3D art** (2026-12-25): his names for the two 3D entries of the Workshop; the 3D player's makers are tabs of the first, everything blocky of the second.
+- **Basic art** / **Blocky art** (2026-12-25; first "Basic 3D art" / "Blocky 3D art"): his names for the two entries of the Workshop's **3D player** section; the 3D player's makers are tabs of the first, everything blocky of the second. Its tabs: **Character desk**, **2D world desk** (a world is a picture; first "Blocky world maker"), **Props desk**.
 - **sub side column** (2026-12-25): the second column beside the left menu on the Workshop page and every tool's page, listing the tools (`#sub-rail`, `static/js/ui/workshop-menu.js`).
 - **Videos**: All videos and Compiling. **All generations**: the list of every video (now Videos).
 - **resources** (was): the group that became Concepts, Catalog and Branding. **script inbox** (was): AI Scripts. **websites catalog** (was): Connections → the sites.
@@ -68,3 +68,5 @@ Personal preference app making skill, Personal pref Before models created, code 
 
 ## Not heard from
 - script generation - features declined to send its list; ask it directly for a glossary if wanted.
+- **SVG art** (2026-12-25): the Workshop entry of the drawing desk add-on; its **Drawing desk** tab is where a drawing is made.
+- **… desk** (2026-12-25): his word for the tab where a thing is made: Drawing, Cover, Watermark, Film, Character, World, Props and Movements desk. One Props desk holds both prop makers.

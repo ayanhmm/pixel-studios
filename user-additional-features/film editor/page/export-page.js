@@ -79,7 +79,7 @@ async function filmEditorPage(main) {
   // (2026-12-24, owner) a project opens as a page of its own (?project=<id>), the editor a section of it like under a video's Final video
   const pid = new URLSearchParams(location.search).get("project");
   if (pid) {
-    // (2026-12-25, owner) the Editing desk tab; Overview (the projects) is the other one, so there is no ← of its own in the studio
+    // (2026-12-25, owner) the Film desk tab; Overview (the projects) is the other one, so there is no ← of its own in the studio
     FE_DESK.last = prefs.filmDesk = pid; savePrefs();
     main.innerHTML = `<div class="row fe-page-head" style="gap:8px;align-items:center">${alone ? `<button type="button" class="ghost small icon-only fe-page-back" data-tip="Back to the film editor's projects" aria-label="Back to the projects">←</button>` : ""}<b class="fe-page-name"></b></div>
       <div class="fe-page-host"></div>`;
