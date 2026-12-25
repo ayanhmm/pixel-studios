@@ -1,0 +1,14 @@
+{
+  "id": "blocky-characters",
+  "name": "Blocky character maker",
+  "what": "Build blocky-world style characters of our own design (a person with 10 looks, a four-legged animal with 4, a stalker with 4) from colours, or give a person a skin of your own. Each becomes a rigged .glb in Catalog → Images that the 3D player moves, and makes talk and blink, like any 3D character. Made in the page: no Python, no model, no third-party code.",
+  "scripts": [
+    "page/blocky-skin.js",
+    "page/blocky-models.js",
+    "page/blocky-glb.js",
+    "page/blocky-characters.js"
+  ],
+  "styles": [
+    "page/blocky-characters.css"
+  ]
+}

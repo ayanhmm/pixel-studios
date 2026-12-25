@@ -29,6 +29,7 @@ async function p3Read(file, view = P3_FRONT) {   // a .glb read on a hidden canv
   let stage = null;
   try {
     stage = await PS3D.stage(host, { buffer, still: true, view });
+    if (view.turn || view.tilt || view.spin) stage.setView(view);   // (framed for that angle, as the View angle pop-up does)
     const i = stage.info;
     return { buffer, poster: stage.poster(512), meta: { view, bones: i.bones, joints: i.joints, clips: i.clips, shapes: i.shapes, units: i.units, aspect: Math.round(i.aspect * 1000) / 1000, height: Math.round(i.height * 1000) / 1000, three: "0.170" } };
   } finally { stage?.dispose(); host.remove(); }   // (code review 2026-12-08 #36) its graphics context let go
@@ -38,7 +39,7 @@ async function p3Read(file, view = P3_FRONT) {   // a .glb read on a hidden canv
 async function p3Import(file, name = "", opts = {}) {
   let r;
   const was = opts.id && !opts.variant ? (S.images || []).find((x) => x.id === opts.id)?.model_meta?.view : undefined;   // made again: seen from the same angle
-  try { r = await p3Read(file, was || P3_FRONT); }
+  try { r = await p3Read(file, opts.view || was || P3_FRONT); }   // (opts.view: a new model's picture taken from this angle, e.g. the blocky props from a corner)
   catch (e) { showError(`“${file.name}” couldn't be read as a 3D model (${String(e?.message || e).slice(0, 160)}).`); return null; }
   const title = (name || file.name.replace(/\.[^.]*$/, "")).slice(0, opts.variant ? 40 : 80);
   const up = await upload(`3d-player/upload?name=${encodeURIComponent(title)}`, new Blob([r.buffer]), file.name);

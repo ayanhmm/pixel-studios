@@ -1,0 +1,12 @@
+/* Blocky characters (2026-12-25): the builder's cards and colour boxes */
+.bk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 4px 0 8px; }
+.bk-card { display: grid; gap: 4px; align-content: start; text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); font-weight: 400; }
+.bk-card b { font-size: 13px; font-weight: 600; }
+.bk-card:hover { border-color: var(--accent); filter: none; }
+.bk-card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; background: var(--panel2); }
+.bk-sw { display: flex; height: 14px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
+.bk-sw i { flex: 1; }
+.bk-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px 12px; }
+.bk-col { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 0; font-size: 12px; }
+.bk-col input { width: 36px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; }
+.bk-view { position: relative; border-radius: 12px; background: var(--panel2); overflow: hidden; }

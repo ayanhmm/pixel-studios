@@ -43,8 +43,8 @@ export default async function (check) {
     addDialog("images", "model3d");
     if (titles() !== "Build from skeleton|Draw from scratch|Make a 3D movement") return titles();
     pick("skeleton"); if (titles() !== "Build a prop|Build a character") return titles();
-    pick("prop"); if (titles() !== "Sculta|Pixel Studios 3D props maker") return titles();
-    body().querySelector(".m3d-back").click(); pick("character"); if (titles() !== "Pixel Studios 3D character maker") return titles();
+    pick("prop"); if (titles() !== "Sculta|Pixel Studios 3D props maker" + (installed("blocky-world") ? "|Blocky props" : "")) return titles();
+    body().querySelector(".m3d-back").click(); pick("character"); if (titles() !== "Pixel Studios 3D character maker" + (installed("blocky-characters") ? "|Blocky character maker" : "")) return titles();
     body().querySelector(".m3d-back").click(); body().querySelector(".m3d-back").click();
     pick("scratch"); if (titles() !== "Draw a prop") return titles();
     pick("prop"); if (titles() !== "Sculta|Pixel Studios 3D props maker") return titles();

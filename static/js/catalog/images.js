@@ -37,9 +37,10 @@ const m3dProp = (key, how) => [
     needs: ["3d-player", "prop-maker"], run: () => (how === "draw" ? m3dPlayer().drawProp({ engine: "builtin" }) : m3dPlayer().makeProp({ engine: "builtin" })) }];
 const M3D = [
   { k: "skeleton", ic: "🦴", t: "Build from skeleton", d: "Start from something ready-made and shape it with sliders.", kids: [
-    { k: "prop", ic: "🧱", t: "Build a prop", d: "A thing for your scenes: a sword, a throne, a goblet…", kids: m3dProp("prop", "build") },
+    { k: "prop", ic: "🧱", t: "Build a prop", d: "A thing for your scenes: a sword, a throne, a goblet…", kids: [...m3dProp("prop", "build"), { k: "blocky", ic: "🌳", t: "Blocky props", d: "Trees, a house, a well, a chest, a torch, a fence, a boat, a campfire: blocky-world style, our own shapes.", needs: ["3d-player", "blocky-world"], run: () => ADDONS["blocky-world"].props() }] },
     { k: "character", ic: "🧍", t: "Build a character", d: "A 3D person who talks, blinks, waves and walks.", kids: [
-      { k: "maker", ic: "🧍", t: "Pixel Studios 3D character maker", d: "A 3D person: body, face, skin, eyes, hair, clothes and pieces. Based on MakeHuman's body data.", needs: ["3d-player", "3d-characters"], run: () => ADDONS["3d-characters"].build() }] }] },
+      { k: "maker", ic: "🧍", t: "Pixel Studios 3D character maker", d: "A 3D person: body, face, skin, eyes, hair, clothes and pieces. Based on MakeHuman's body data.", needs: ["3d-player", "3d-characters"], run: () => ADDONS["3d-characters"].build() },
+      { k: "blocky", ic: "🧱", t: "Blocky character maker", d: "A blocky-world style person, four-legged animal or stalker, from colours or a skin of your own.", needs: ["3d-player", "blocky-characters"], run: () => ADDONS["blocky-characters"].build() }] }] },
   { k: "scratch", ic: "✏️", t: "Draw from scratch", d: "Put your own thing together from basic shapes.", kids: [
     { k: "prop", ic: "🧱", t: "Draw a prop", d: "Boxes, cylinders, cones, balls and rings, placed and coloured by you. Save it as a 3D thing, or as a recipe to use again.", kids: m3dProp("prop", "draw") }] },
   { k: "movement", ic: "🎞", t: "Make a 3D movement", d: "How a 3D character moves: a walk, a jump, a sword swing…", kids: [
