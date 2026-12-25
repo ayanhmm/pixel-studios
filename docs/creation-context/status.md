@@ -5,7 +5,7 @@
 - Also on master: the film editor's new screen (symbol top bar, ＋ Add pop-up, short menus with sub-menus, two sides, the preview no longer over the top bar).
 - Checked: the groups these touch, and by eye in the browser on real videos with saving off. Not checked: the film editor's Export, Save and Bring in files by hand since its buttons changed.
 - Backward compatible: page only; no stored data, address or route changed.
-- **Windows, first real runs (commit 8503ba5a):** "Tests" and "Windows models" passed; "Windows" failed in 22 of 180 groups, from 10 causes. All 10 are fixed; **not yet run on Windows again** (that needs a push). See [pending.md](pending.md).
+- **Windows on GitHub:** 22 failed groups of 180 at 8503ba5a, 2 at d3ecbd06; those 2 are fixed but **not yet run on Windows** (needs a push). See [pending.md](pending.md).
 
 ## 2026-12-24: Windows
 - The owner's ask: every feature works on Windows too. How it's done: `util/Computer`, `ProgramFinder`, `Desktop` and `PrivateFile` hold what differs; other code asks them and never checks the system itself. Page and guide words are changed as they are sent (`Computer.words`), so pages are written once, for a Mac.

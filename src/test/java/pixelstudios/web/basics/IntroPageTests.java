@@ -35,7 +35,7 @@ final class IntroPageTests {
             TestEnvironment.skip("the welcome page check (Google Chrome isn't installed)");
             return;
         }
-        List<String> still = videos("--force-prefers-reduced-motion"), moving = videos();
+        List<String> still = videos("--force-prefers-reduced-motion"), moving = videos("--force-prefers-no-reduced-motion");   // (said outright: a computer with its animations off, like GitHub's Windows, asks for less motion itself)
         check(still.size() == 3 && moving.size() == 3, still, moving);
         check(still.stream().allMatch(v -> v.contains(" controls") && !v.contains(" loop") && v.contains("preload=\"metadata\"") && !v.contains("autoplay")), still);
         check(moving.stream().allMatch(v -> v.contains(" controls") && v.contains(" loop")), moving);

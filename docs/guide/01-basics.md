@@ -222,7 +222,7 @@ Long lists come as cards, **20 to a page**, with **← Previous**, **Page n of N
 - **Shared drawing-desk packs** are cleaned like any SVG (no scripts, handlers or outside links; a viewBox is four numbers, else the problem is listed). A 3D character's spec takes only numbers for sliders and #rrggbb colours, and no markup. Numbers from LottieFiles, Openverse and Wikimedia Commons that aren't numbers are left out.
 - **3D previews** let go of their graphics as soon as they close (Chrome keeps only about 16 at once), and a model's file is fetched once for the previews that redraw it.
 - **Many waiting requests** (builds with wait, scenes rendering, voices or scores waiting their turn) no longer take every request thread: Save, Cancel and the page's own reading always get one.
-- **Keyboard and screen readers:** Shift+Tab leaves the writing desk (Tab still types spaces); the long searchable dropdowns announce the highlighted choice; focus shows in the ⚙ menu, notes and tag boxes; light-theme status badges and the intro page's button are easier to read; the intro page's clips have controls and don't start by themselves when the Mac asks for reduced motion.
+- **Keyboard and screen readers:** Shift+Tab leaves the writing desk (Tab still types spaces); the long searchable dropdowns announce the highlighted choice; focus shows in the ⚙ menu, notes and tag boxes; light-theme status badges and the intro page's button are easier to read; the intro page's clips have controls and don't start by themselves when the Mac asks for reduced motion. With reduced motion on, the studio's own buttons and menus stop moving, but your scenes still play their movements in every preview.
 
 ## Recently deleted: restore, or delete for good
 

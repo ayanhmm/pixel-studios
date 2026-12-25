@@ -25,6 +25,16 @@ export default async function (check) {
     const d = scene({ characters: [{ path: { points: p, duration: 1, when: "pathend:characters.1" } }, { path: { points: p, duration: 1, when: "word:1" } }] }, { chars: [RIG, RIG] });
     return Math.abs(d.events["path:characters.0"] - 2.5) < 0.01 || JSON.stringify(d.events);
   });
+  await check("a computer that asks for less motion still sees a scene's movements (2026-12-25)", () => {
+    const s = document.createElement("div"); s.innerHTML = '<div class="ps-scene"><i></i></div>'; document.body.append(s);
+    try {
+      const rules = [...document.styleSheets].flatMap((x) => { try { return [...x.cssRules]; } catch { return []; } })
+        .filter((r) => r.media && /prefers-reduced-motion/.test(r.media.mediaText)).flatMap((r) => [...r.cssRules]);
+      const hit = (el) => rules.some((r) => r.selectorText.split(/,(?![^(]*\))/).some((q) => el.matches(q.trim().replace(/::(before|after)$/, ""))));
+      const got = [rules.length > 0, hit(s.querySelector("i")), hit(s)];
+      return got.join() === "true,false,true" || got.join();
+    } finally { s.remove(); }
+  });
   await check("a held thing goes at a word; one shown at a word isn't there before", () => {
     const d = scene({ characters: [{ part_times: [{ part: "held", show: false, when: "word:2" }] }] }), e = scene({ characters: [{ part_times: [{ part: "held", show: true, when: "word:2" }] }] });
     const got = [d, e].flatMap((x) => [2, 3].map((t) => lookAt(x.html, ".c0 .p-held", t, "visibility")));

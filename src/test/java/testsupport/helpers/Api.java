@@ -171,11 +171,14 @@ public final class Api {
     /** A call to another studio: status 0 when nothing answers there. */
     public record Other(int status, JsonValue json, String text) {}
 
-    public static Other callOn(int port, String method, String path, Object body) {
+    public static Other callOn(int port, String method, String path, Object body) { return callOn(port, method, path, body, 5); }
+
+    /** The same, waiting this many seconds for the answer (an export makes a video before it answers). */
+    public static Other callOn(int port, String method, String path, Object body, int seconds) {
         try {
             Http.Res r = Http.trySend("http://127.0.0.1:" + port + path, method,
                     body == null ? null : JsonValue.of(body).toString().getBytes(java.nio.charset.StandardCharsets.UTF_8),
-                    Map.of("Content-Type", "application/json"), 5);
+                    Map.of("Content-Type", "application/json"), seconds);
             if (r.status() >= 400) return new Other(r.status(), JsonValue.NULL, r.text().length() > 300 ? r.text().substring(0, 300) : r.text());
             return new Other(r.status(), r.text().isEmpty() ? JsonValue.NULL : r.json(), r.text());
         } catch (IOException e) {

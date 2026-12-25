@@ -23,9 +23,10 @@ a.style-item { color: inherit; text-decoration: none; }   /* the left menu's ent
 .skip-link:focus { top: 8px; }
 main:focus { outline: none; }   /* main is focused only by the skip link, to start reading there */
 
-/* 3 ─ less motion */
+/* 3 ─ less motion. Not inside a scene: its movements are the video being made, and stopped they'd look broken (2026-12-25,
+   seen on Windows with its animation effects off) */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  :not(.ps-scene *), :not(.ps-scene *)::before, :not(.ps-scene *)::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 
 /* 4 ─ the top bar on a phone: the name goes (the logo stays; the heading stays for screen readers), then the fold button */

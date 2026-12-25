@@ -35,7 +35,7 @@ final class Variants {
     }
 
     static Answer call(int port, String method, String path, Object body) {
-        Api.Other o = Api.callOn(port, method, path, body);
+        Api.Other o = Api.callOn(port, method, path, body, 60);
         if (o.status() >= 400) return new Answer(o.status(), o.text().startsWith("{") ? JsonValue.parse(o.text()) : JsonValue.of(o.text()));
         return new Answer(o.status(), o.json());
     }
