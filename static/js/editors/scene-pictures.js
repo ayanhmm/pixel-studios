@@ -273,7 +273,6 @@ function clipInspector(r, c, i, projSite, scriptOnly, before = "") {
     </details>
     <details class="pd-sec scene-more" id="cs-scene"><summary>Scene<span class="ep-hint">${sceneSummary(c) ? esc(sceneSummary(c)) : "narration, on-screen text, camera, length"}</span></summary>${sceneFields(c, r.setup || SS_DEFAULTS, [...(reelProject(r)?.templates || []), ...(r.templates || [])], hosted)}</details>
     ${hosted ? "" : sceneBg(r, c) + scenePictures(r, c)}
-    ${voiceBox(r, c)}
     ${scriptOnly || mk.here ? "" : `<details class="pd-sec" id="cs-prompt"><summary>Prompt that's copied</summary><div class="full-prompt">${esc(c.full_prompt)}</div></details>`}
     <div class="row" style="margin-top:10px;gap:6px">
       ${scriptOnly ? "" : c.status === "waiting" ? `<button class="ghost small c-cancel">Stop waiting</button>`

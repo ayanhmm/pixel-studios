@@ -37,3 +37,27 @@
 .icon-only { min-width: 30px; padding-left: 6px !important; padding-right: 6px !important; font-size: 14px; }
 .ghost-btn { display: inline-grid; place-items: center; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; margin: 0; height: 26px; }
 .ghost-btn:hover { border-color: var(--accent); }
+
+/* (2026-12-24, owner) the YouTube thumbnail in ways: tabs, one pane each; the cover maker drawn in its pane */
+.th-ways { margin-top: 12px; }
+.th-pane { margin-top: 8px; }
+.th-pane[hidden] { display: none; }
+.th-cover-host { margin-top: 8px; }
+
+/* (2026-12-24, owner) Branding → Crop & watermark: the video on the left, the crop and the watermarks as two cards on the right, Save at the foot */
+.lk-wrap { display: grid; grid-template-columns: minmax(260px, 380px) minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 10px; }
+.lk-wrap > .re-grid { position: sticky; top: calc(var(--topbar-h, 0px) + 8px); margin: 0; }
+.lk-wrap .re-stage { border-radius: 14px; }
+.lk { display: grid; gap: 12px; margin: 0; }
+.lk-card { display: grid; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.lk-card > h4 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.lk-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; width: fit-content; max-width: 100%; border-radius: 10px; background: var(--panel2); }
+.lk-opt { position: relative; margin: 0; cursor: pointer; }
+.lk-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.lk-opt span { display: block; padding: 6px 12px; border-radius: 8px; font-size: 13px; }
+.lk-opt:has(input:checked) span { background: var(--accent); color: var(--on-accent); }
+.lk-opt:has(input:focus-visible) span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lk .crop-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 520px; }
+.lk-save { display: flex; align-items: center; gap: 10px; }
+@media (max-width: 900px) { .lk-wrap { grid-template-columns: 1fr; } .lk-wrap > .re-grid { position: static; } }
+.lk-card .brand-panel { margin-top: 0; padding-top: 0; border-top: 0; }

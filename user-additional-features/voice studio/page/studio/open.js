@@ -15,7 +15,7 @@ const VS = { st: null, hist: [], fut: [], tab: "clean", preview: null, previewKe
 // listed with the ready-made ones in the Voice tab's dropdown. Picking one copies its settings (changing it later changes
 // nothing already set). VS.naming: the name box under it ({mode: "new" | "rename", id}).
 async function vsLoadMine(root) {
-  const d = await call("GET", "voice-studio/voices").catch(() => null);
+  const d = await fetch("/api/voice-studio/voices").then((x) => x.ok ? x.json() : null).catch(() => null);   // (2026-12-24) not call(): it redraws the page, and the studio in the Clips editor is drawn again by that
   VS.mine = d?.voices || [];
   if (root?.isConnected) { vsTakes(root); if (VS.tab === "voice") vsPolish(root); }   // (a take's row names yours too)
 }
@@ -41,10 +41,11 @@ const VS_CLEAN_ROWS = [["trim_silence", "Cut the silence at the start and end", 
   ["compress", "Even out the loud and soft words", "A gentle compressor: soft words come up, loud ones come down, so it sounds steady."],
   ["normalize", "Level the loudness", "Levels the whole voice to about -16 LUFS, the loudness most reels and podcasts use."]];
 
-function voiceStudio(opts) {
+// (2026-12-24) the studio's state for what it is opened on (opts): the pop-up and the section on the Clips editor both start from here
+function vsInit(opts) {
   VS.opts = opts;
   VS.st = { pieces: [], finish: { fade_in: 0, fade_out: 0, gain: 0 }, sfx: [], sel: 0 };
-  VS.hist = []; VS.fut = []; VS.preview = null; VS.previewKey = ""; VS.tab = "clean"; VS.cursor = {}; VS.naming = null;
+  VS.hist = []; VS.fut = []; VS.preview = null; VS.previewKey = ""; VS.tab = "clean"; VS.page = "rec"; VS.cursor = {}; VS.naming = null;
   const kept = opts.start?.length === 1 && audioOf(opts.start[0].audio)?.studio;   // a voice saved here before: its takes and settings again
   if (kept) {
     VS.st.pieces = (kept.pieces || []).map((x) => { const a = x.audio && audioOf(x.audio);
@@ -55,13 +56,18 @@ function voiceStudio(opts) {
   } else {
     VS.st.pieces = (opts.start || []).map((x) => { const a = x.audio && audioOf(x.audio); return a ? { audio: a.id, name: a.name.slice(0, 40), url: audUrl(a), duration: a.duration, from: 0, to: 0, gap: 0, volume: 100, ...vsNewSettings() } : null; }).filter(Boolean);
   }
+}
+
+function vsHtml(opts, inline = false) {
   const tags0 = ["user recording", ...(opts.target ? ["voiceover"] : [])].join(", ");
   // (2026-12-08, owner: "no option to add lyrics" on the studio on its own) not for a scene: the words are yours to type or
   // paste (they scroll while you record, as a scene's narration does) and are kept with the voice, each word timed
   const lyr = !opts.target;
-  modal(`<div class="vs">
-    <div class="vs-head"><div><h2>🎙 Voice studio</h2><div class="muted" style="font-size:13px">For ${esc(opts.title)}. Record, trim, clean, shape, then save. ${help("Everything is done on this Mac and kept light: your browser records, and ffmpeg trims, joins and filters (no AI model, nothing uploaded anywhere). Takes you don't save are cleared after a day.")}</div></div>
+  return `<div class="vs vs-paged">
+    <div class="vs-head"><div>${inline ? "" : "<h2>🎙 Voice studio</h2>"}<div class="muted" style="font-size:13px">For ${esc(opts.title)}. Record, trim, clean, shape, then save. ${help("Everything is done on this Mac and kept light: your browser records, and ffmpeg trims, joins and filters (no AI model, nothing uploaded anywhere). Takes you don't save are cleared after a day.")}</div></div>
       <div class="row" style="gap:4px"><button type="button" class="ghost small icon-only vs-undo" data-tip="Undo in the studio (⌘Z)" aria-label="Undo">↶</button><button type="button" class="ghost small icon-only vs-redo" data-tip="Redo (⇧⌘Z)" aria-label="Redo">↷</button></div></div>
+    <div class="vs-pagebar" role="tablist" aria-label="The voice studio's sections"></div>
+    <div class="vs-page" data-page="rec">
     <div class="vs-top">
       <section class="vs-rec card"><div class="vs-rec-main">
           <button type="button" class="vs-recbtn" aria-label="Record" data-tip="Record a take (R)"><span></span></button>
@@ -82,17 +88,25 @@ function voiceStudio(opts) {
           <label class="ghost-btn small" style="cursor:pointer">⬆ A file<input type="file" class="vs-file" hidden accept=".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*"></label></span></div>
       <div class="muted" style="font-size:12px;margin:4px 0 8px">They play one after another, top to bottom: drag ⠿ to reorder, set where each starts and ends, a gap after it and its volume.</div>
       <div class="vs-takes"></div></section>
-    <section class="card vs-polish"><div class="vs-ptabs" role="tablist"></div><div class="vs-pbody"></div></section>
-    <section class="card vs-result"><div class="row" style="gap:10px;flex-wrap:wrap"><button type="button" class="vs-hear">▶ Hear the result</button><span class="vs-res-note muted" style="font-size:12px">Hear it before you save: it's made from your takes and settings.</span></div>
-      <canvas class="vs-res-wave" height="56" hidden></canvas></section>
-    <section class="vs-save card"><div class="ss-grid"><label>Name</label><input name="name" maxlength="80" required value="${esc(opts.name || "My voiceover")}">
+    </div>
+    <div class="vs-page" data-page="polish" hidden><section class="card vs-polish"><div class="vs-ptabs" role="tablist"></div><div class="vs-pbody"></div></section></div>
+    <div class="vs-page" data-page="details" hidden>
+    <section class="vs-save card"><b style="font-size:13px">🏷 This voice's name and tags</b><div class="ss-grid"><label>Name</label><input name="name" maxlength="80" required value="${esc(opts.name || "My voiceover")}">
       <label>Tags</label><div>${tagEditor("tags", tags0)}</div></div>
       <div class="muted" style="font-size:12px;margin-top:6px">${opts.target ? "Saved as this scene's voice (its words timed when the project has word timing), and in Catalog → Audios as a voiceover." : "Saved in Catalog → Audios as a voiceover."} “user recording” is always one of its tags.</div></section>
-    <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" class="vs-save-btn" formnovalidate>${opts.target ? "💾 Save as this scene's voice" : "💾 Save to Catalog → Audios"}</button></div>
-  </div>`, async (fd) => vsSave(fd), { cls: "wide xwide vs-pop", onClose: vsStop });
+    </div>
+    <section class="card vs-result vs-foot"><div class="row" style="gap:10px;flex-wrap:wrap"><button type="button" class="vs-hear">▶ Hear the result</button><span class="vs-res-note muted" style="font-size:12px">Hear it before you save: it's made from your takes and settings.</span></div>
+      <canvas class="vs-res-wave" height="56" hidden></canvas><div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px">${inline ? "" : '<button value="cancel" class="ghost" formnovalidate>Close</button>'}<button value="save" class="vs-save-btn" formnovalidate>${opts.target ? "💾 Save as this scene's voice" : "💾 Save to Catalog → Audios"}</button></div></section>
+  </div>`;
+}
+
+function voiceStudio(opts) {
+  vsInlineDrop();   // one studio at a time: a pop-up takes the section's place
+  vsInit(opts);
+  modal(vsHtml(opts), async (fd) => vsSave(fd), { cls: "wide xwide vs-pop", onClose: vsStop });
   const root = $("#modal-body");
   wireTagEditors(root);
-  $(".vs-lyrics", root)?.addEventListener("input", (e) => { VS.opts.script = e.target.value; MODAL.dirty = true; });
+  $(".vs-lyrics", root)?.addEventListener("input", (e) => { VS.opts.script = e.target.value; vsDirty(); });
   wireVoiceStudio(root);
   vsLoadMine(root);
 }
@@ -108,7 +122,7 @@ const vsSummary = (p) => { const c = p.clean || {}, v = p.voice || {}, on = VS_C
   const vo = pr ? pr[1] : my ? `★ ${my.name}` : [v.pitch ? `${v.pitch > 0 ? "+" : ""}${v.pitch} st` : "", v.speed && v.speed !== 1 ? `${v.speed}×` : "", v.echo && v.echo !== "none" ? v.echo : "", v.look && v.look !== "none" ? v.look : "", v.autotune && v.autotune !== "off" ? `autotune ${v.autotune}${v.scale === "chromatic" ? " chromatic" : (v.key || "auto") === "auto" && (v.scale || "auto") === "auto" ? " (finds the key)" : ` ${(v.key || "auto") === "auto" ? "key found" : v.key} ${(v.scale || "auto") === "auto" ? "" : v.scale}`.trimEnd()}` : ""].filter(Boolean).join(" · ");
   return [on ? `✨ ${on} clean` : "", vo ? `🎭 ${vo}` : ""].filter(Boolean).join("  ") || "as recorded"; };
 function vsSnap() { VS.hist.push(JSON.stringify(VS.st)); if (VS.hist.length > 60) VS.hist.shift(); VS.fut.length = 0; }
-function vsChanged(root, what = "all") { MODAL.dirty = true; vsResultNote(root); if (what === "all" || what === "takes") vsTakes(root); if (what === "all" || what === "polish") vsPolish(root); vsUndoBtns(root); }
+function vsChanged(root, what = "all") { vsDirty(); vsResultNote(root); if (what === "all" || what === "takes") vsTakes(root); if (what === "all" || what === "polish") vsPolish(root); vsUndoBtns(root); }
 function vsUndoBtns(root) { const u = $(".vs-undo", root), r = $(".vs-redo", root); if (u) u.disabled = !VS.hist.length; if (r) r.disabled = !VS.fut.length; }
 function vsResultNote(root) {
   if (!$(".vs-res-note", root)) return;
@@ -116,3 +130,32 @@ function vsResultNote(root) {
   $(".vs-res-note", root).textContent = !VS.st.pieces.length ? "Record a take (or add a clip) first." : fresh ? `The result: ${secs(VS.preview.duration)} s.${VS.preview.keys?.length ? ` Autotune found: ${VS.preview.keys.join("; ")}.` : ""}` : VS.preview ? "Changed since you heard it: ▶ to hear it again." : "Hear it before you save: it's made from your takes and settings.";
 }
 
+
+// (2026-12-24, owner) the studio as a section of the Clips editor (a scene's Voice studio, under its Template editor), not a pop-up: drawn
+// into host. key names what it is open on (reel and scene); drawn again for the same key (the page redraws now and then) it keeps its
+// takes and settings, and fresh starts it over (✎ Edit in studio on the scene's voice).
+function voiceStudioInline(host, opts, key, fresh = false) {
+  const keep = VS.inline && VS.inlineKey === key && VS.st && !fresh;
+  if (!keep) { vsStop(); vsInit(opts); } else VS.opts = opts;
+  const form = document.createElement("form");
+  form.className = "vs-inline";
+  form.innerHTML = vsHtml(opts, true);
+  host.replaceChildren(form);
+  VS.inline = form; VS.inlineKey = key;
+  form.onsubmit = async (e) => { e.preventDefault(); await vsSave(new FormData(form)); };
+  wireTagEditors(form);
+  $(".vs-lyrics", form)?.addEventListener("input", (e) => { VS.opts.script = e.target.value; vsDirty(); });
+  wireVoiceStudio(form);
+  vsLoadMine(form);
+  return form;
+}
+// the section is gone (another studio opened, or the page left): the microphone and sound stop
+function vsInlineDrop() {
+  if (!VS.inline) return;
+  vsStop(); VS.inline.innerHTML = `<div class="muted" style="padding:8px 0">The voice studio is open in a pop-up.</div>`;
+  VS.inline = null; VS.inlineKey = "";
+}
+// what changed since it was saved: the pop-up's own flag, or the section's (the page doesn't redraw over it while it is on)
+function vsDirty(on = true) { if (VS.inline) VS.inline.classList.toggle("dirty", on); else MODAL.dirty = on; }
+// is the studio still on screen (the pop-up open, or the section on the page)
+const vsLive = (root) => VS.inline ? root.isConnected : $("#modal").open;

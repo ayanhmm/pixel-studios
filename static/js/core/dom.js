@@ -124,9 +124,19 @@ async function call(method, path, body, extraHeaders = {}) {
 }
 
 // Floating labels, pop-ups and messages go on the browser's top layer, so they show over an open pop-up (a <dialog>) too.
+// RULE: a popover starts with the browser's "inset: 0" (stuck to all four edges). Safari does not drop it for a plain `inset: auto`, so a
+// pop-up the page places itself (left/top set in JS) needs `.its-class:popover-open { inset: auto; }` in its CSS (see #tip, .dev-pop, .fe-menu).
 function onTop(el) {
   if (!el.popover) el.popover = "manual";
   try { if (el.matches(":popover-open")) el.hidePopover(); el.showPopover(); } catch { /* an older browser: z-index still works outside pop-ups */ }
+}
+// (2026-12-24, owner) a section under the video that folds (a <details>): fn draws what is in it once it is open: now if it is, else when
+// it is first opened. sec._go() draws it at once (a button that opens the section and then needs its content).
+function lazySection(sec, fn) {
+  if (!sec) return;
+  let done = false;
+  const go = () => { if (done || !sec.open) return; done = true; fn(); };
+  sec._go = go; sec.addEventListener("toggle", go); go();
 }
 function toast(msg) {
   const t = $("#toast");
@@ -158,7 +168,7 @@ function dropMedia(el, remove = false) { if (!el) return; el.pause(); el.removeA
 // (an unsaved crop on a project page counts too, so a background redraw never undoes the box you just dragged; 2026-12-20:
 // so do the cursor in the Script tab's writing desk and a playing preview in the template editor under the video)
 const typing = () => ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName) || $("#modal").open
-  || ($("#crop-save") && !$("#crop-save").disabled) || !!$(".clip-ed.editing") || !!$("#reel-look.dirty") || !!$("#snd-ed.dirty") || !!$("#proj-defaults.dirty") || !!$("#pj-thumbs.dirty") || !!$("#video-style.dirty") || !!$(".mark-ed.dirty") || !!$(".wm-page.dirty") || !!$(".tpl-page.dirty") || !!$(".stp-inline.dirty") || !!$(".stp-inline .tp-pv.on") || !!$(".wd-inline.dirty") || !!document.activeElement?.closest?.(".wd-inline") || !!$("#modal[open] .bk-ed") || !!DRAG;
+  || ($("#crop-save") && !$("#crop-save").disabled) || !!$(".clip-ed.editing") || !!$("#reel-look.dirty") || !!$("#snd-ed.dirty") || !!$("#proj-defaults.dirty") || !!$("#pj-thumbs.dirty") || !!$("#video-style.dirty") || !!$(".mark-ed.dirty") || !!$(".wm-page.dirty") || !!$(".tpl-page.dirty") || !!$(".stp-inline.dirty") || !!$(".stp-inline .tp-pv.on") || !!$(".vs-inline.dirty") || !!$(".cvm-inline.dirty") || !!$(".vs-inline .vs-rec.on") || !!$(".wd-inline.dirty") || !!document.activeElement?.closest?.(".wd-inline") || !!$("#modal[open] .bk-ed") || !!DRAG;
 // The page keeps a light outline of everything (GET /api/outline) and asks only "what changed since <rev>?".
 // Heavy parts (a video's clips, script and publish details; an idea's full notes) are fetched when shown: see reelFull / ideaFull.
 let REV = 0;

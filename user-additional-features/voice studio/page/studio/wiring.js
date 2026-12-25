@@ -41,11 +41,12 @@ function wireVoiceStudio(root) {
     }
     if (p && (t.closest(".vs-tset") || !t.closest("input, button, select, label, canvas"))) {   // a take picked: the settings below are its
       if (st().sel !== i) { st().sel = i; vsTakes(root); vsPolish(root); }
-      if (t.closest(".vs-tset")) { if (!["clean", "voice"].includes(VS.tab)) { VS.tab = "clean"; vsPolish(root); } $(".vs-polish", root).scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+      if (t.closest(".vs-tset")) { VS.page = "polish"; if (!["clean", "voice"].includes(VS.tab)) VS.tab = "clean"; vsPolish(root); }
       return;
     }
     if (t.closest(".vs-same")) { const cur = st().pieces[st().sel]; vsSnap(); st().pieces.forEach((x) => { x.clean = { ...cur.clean }; x.voice = { ...cur.voice }; x.preset = cur.preset; }); toast("Every take has these settings now"); return vsChanged(root); }
-    const tab = t.closest("[data-vst]"); if (tab) { VS.tab = tab.dataset.vst; return vsPolish(root); }
+    const tab = t.closest("[data-vst]"); if (tab) { VS.tab = tab.dataset.vst; VS.page = "polish"; return vsPolish(root); }
+    const pg = t.closest("[data-vpage]"); if (pg) { VS.page = pg.dataset.vpage; return vsPolish(root); }
     const cur = st().pieces[st().sel];
     if (cur && t.closest(".vs-autoclean")) { vsSnap(); vsLeave(cur, true); Object.assign(cur.clean, { trim_silence: true, rumble: true, denoise: "light", deess: true, compress: true, normalize: true }); return vsChanged(root); }
     const dn = t.closest(".vs-dn"); if (cur && dn) { vsSnap(); vsLeave(cur, true); cur.clean.denoise = dn.dataset.dn; return vsChanged(root); }
@@ -66,7 +67,7 @@ function wireVoiceStudio(root) {
     e.stopPropagation();
     if (t.closest(".eq-ed")) return;   // (2026-12-18) the equaliser's own fields: it keeps them itself
     if (t.matches(".vs-eq")) { if (t.value === "custom") return; vsSnap(); if (t.value === "off") delete st().eq; else st().eq = t.value; return vsChanged(root, "polish"); }
-    if (t.matches(".vs-fxeq")) { const c1 = st().pieces[st().sel]; if (c1) { if (t.value === "off") delete c1.eq; else c1.eq = t.value; } MODAL.dirty = true; return; }
+    if (t.matches(".vs-fxeq")) { const c1 = st().pieces[st().sel]; if (c1) { if (t.value === "off") delete c1.eq; else c1.eq = t.value; } vsDirty(); return; }
     if (t.matches(".vs-forsel")) { st().sel = Number(t.value); vsTakes(root); vsPolish(root); return; }
     if (t.matches(".vs-mine-in")) return;   // a name being typed
     if (t.matches(".vs-preset")) {   // a voice picked: its settings copied onto the take (yours: its Clean ones too)
@@ -86,7 +87,7 @@ function wireVoiceStudio(root) {
       if (t.matches(".vs-gap")) p.gap = n(0, 10);
       if (t.matches(".vs-vol")) p.volume = n(0, 300);
       if (t.matches(".vs-from, .vs-to")) { const cv = $(".vs-wave", tk); vsPeaks(p.url).then((pk) => vsDraw(cv, pk, (p.from || 0) / p.duration, (p.to > 0 ? p.to : p.duration) / p.duration)); }
-      MODAL.dirty = true; vsResultNote(root); vsUndoBtns(root); return;
+      vsDirty(); vsResultNote(root); vsUndoBtns(root); return;
     }
     const cur = st().pieces[st().sel], v = cur?.voice || {}, f = st().finish, show = () => { const o = t.parentElement.querySelector(".vs-v"); if (o) o.textContent = t.value + (o.textContent.match(/[^\d.-].*$/)?.[0] || ""); };
     if (cur && t.matches("[data-vc]")) { cur.clean[t.dataset.vc] = t.checked; snapFor = null; vsLeave(cur, true); }
@@ -108,7 +109,7 @@ function wireVoiceStudio(root) {
     const ps = $(".vs-preset", root);
     if (ps && cur && ps.value !== (cur.preset || "")) { if (!cur.preset && !ps.querySelector('option[value=""]')) ps.insertAdjacentHTML("afterbegin", `<option value="">Your own settings (not saved as a voice)</option>`); ps.value = cur.preset || ""; }
     if (cur && t.closest(".vs-pbody") && !t.closest(".vs-sfx-row")) { const sb = $(`.vs-take[data-i="${st().sel}"] .vs-tset`, root); if (sb) sb.textContent = vsSummary(cur); }
-    MODAL.dirty = true; vsResultNote(root); vsUndoBtns(root);
+    vsDirty(); vsResultNote(root); vsUndoBtns(root);
   });
   root.addEventListener("change", (e) => { if (e.target.closest(".vs-takes, .vs-pbody")) { e.stopPropagation(); snapFor = null; } });
   $(".vs-addaud", root)?.addEventListener("change", (e) => {
@@ -134,7 +135,8 @@ function wireVoiceStudio(root) {
   if (VS.keys) document.removeEventListener("keydown", VS.keys, true);   // the one from an earlier opening
   if (VS.fxOnly) return;   // the Effects pop-up: no recording keys
   const keys = VS.keys = (e) => {
-    if (!$("#modal").open || !root.isConnected || !$(".vs", root)) { VS.keys = null; return document.removeEventListener("keydown", keys, true); }
+    if (!vsLive(root) || !root.isConnected || !$(".vs", root)) { VS.keys = null; return document.removeEventListener("keydown", keys, true); }
+    if (VS.inline && !(root.matches(":hover") || root.contains(document.activeElement))) return;   // on the page: only while the pointer or the cursor is in the studio
     const typing = e.target.matches?.("input:not([type=range]):not([type=checkbox]), textarea, select");
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && !typing) { e.preventDefault(); e.stopPropagation(); $(e.shiftKey ? ".vs-redo" : ".vs-undo", root).click(); return; }
     if (!typing && !e.metaKey && !e.ctrlKey && e.key.toLowerCase() === "r") { e.preventDefault(); vsRecord(root); }

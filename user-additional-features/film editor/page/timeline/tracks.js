@@ -124,7 +124,7 @@ const FE_SYM = (name, size = 17) => lineIcon(name, size);
 // (2026-12-24, owner: "the + button's dropdown scrolls with the screen") a pop-up belongs to the place it was opened from. feAt puts it
 // at a spot of the screen as a part of the page, so the page's own scrolling carries it along; feLeaves closes it once the spot it was
 // opened from (y, on el) is out of sight. Returns what stops the watching.
-function feAt(pop, left, top) { Object.assign(pop.style, { position: "absolute", left: `${left + scrollX}px`, top: `${top + scrollY}px` }); }
+function feAt(pop, left, top) { Object.assign(pop.style, { position: "absolute", right: "auto", bottom: "auto", left: `${left + scrollX}px`, top: `${top + scrollY}px` }); }
 function feLeaves(el, y, close) {
   const from = el.getBoundingClientRect().top;
   const look = () => { const spot = y + el.getBoundingClientRect().top - from, bar = $("#topbar")?.getBoundingClientRect().bottom || 0; if (spot < bar || spot > innerHeight) close(); };

@@ -29,15 +29,17 @@ function wireClipEdits(k, order, reorder) {
   });
   $(".c-export", el)?.addEventListener("click", (e) => exportCopy(r, "clip:" + c.id, e.target.closest("button")));   // (Clip details, 2026-12-01)
   $(".c-dup", el)?.addEventListener("click", () => duplicateClip(r, c, i));
-  $$("[data-sc]", el).forEach((f) => f.addEventListener("change", () => {   // a scene's own narration, text, camera, length, maker
-    const k = f.dataset.sc, v = readScene(el)[k];
+  // (2026-12-24) the expressive voice's fields are in the Voice studio section (#cs-voice), outside this panel: both are read the same way
+  [el, $("#cs-voice")].filter(Boolean).forEach((root) => $$("[data-sc]", root).forEach((f) => f.addEventListener("change", () => {   // a scene's own narration, text, camera, length, maker
+    const k = f.dataset.sc, v = readScene(root)[k];
     editStep(`Changed the ${k.replace(/_/g, " ")} of ${clipLabel(c, i)} in “${short(r.title)}”`, base, { [k]: v }, { [k]: c[k] ?? null }, pagePath(), false).catch(() => {});
-  }));
+  })));
   $(".sc-tpl-ed", el)?.addEventListener("click", () => {   // (2026-12-20) its box under the video when it's there (on the part asked for), else the pop-up
     const box = $("#main .stp-inline");
     if (!box) return sceneTplDialog(r, c, i, base);
+    const sec = box.closest("details"); if (sec) { sec.open = true; sec._go?.(); }   // (2026-12-24) its section opens, and draws
     if (STP_OPEN[c.id]) sceneTplDialog(r, c, i, base, null, box);
-    box.scrollIntoView({ block: "start", behavior: "smooth" });
+    (sec || box).scrollIntoView({ block: "start", behavior: "smooth" });
   });
   // (2026-12-19, owner) the Scene tab's ✎ This scene only / 🏞 Background / 🖼 Pictures / 📊 Explainer blocks buttons are gone: all of it is in
   // the template editor (the box under the video), Explainer blocks under its Staging → 📊 Explainer blocks
@@ -193,14 +195,13 @@ const voiceMoreList = (c) => (c.voice_more || []).map(({ audio, start, offset, t
 // like the scene's own voice: VM_WAY[clip:k] is the way shown under it (not saved); VM_DRAFT[clip] a piece being added
 // that has no audio yet (a row with its words and the three ways; saved once one of them gives it its audio)
 const VM_WAY = {}, VM_DRAFT = {};
-function vmWays(r, c, k, x, draft) {
+function vmWays(r, c, k, x, draft) {   // → {tabs, pane}: the ways along the top of a piece, and the one picked
   const key = `${c.id}:${k}`, way = VM_WAY[key];
-  if (!draft && !(key in VM_WAY)) return "";   // (2026-12-08) closed until its ✎
   const pvs = [...(r.voices || []), ...(reelProject(r)?.voices || [])], models = (S.local_models || []).filter((m) => m.role === "voice");
-  const pane = way === "generate" ? `<div class="row vm-pane" style="gap:6px;flex-wrap:wrap;margin-top:4px">${pvs.length ? `<select class="vm-pick" aria-label="Speaks with" style="width:auto;max-width:240px"><option value="">Speaks with the scene's voice</option>${pvs.map((v) => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join("")}</select>` : ""}
+  const pane = way === "generate" ? `<div class="row vm-pane" style="gap:6px;flex-wrap:wrap;margin-top:8px">${pvs.length ? `<select class="vm-pick" aria-label="Speaks with" style="width:auto;max-width:240px"><option value="">Speaks with the scene's voice</option>${pvs.map((v) => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join("")}</select>` : ""}
       <button type="button" class="small vm-make" ${models.length ? "" : "disabled data-tip=\"Add a voice model in Connections → Audio → Locally hosted\""}>✨ Make it from its words</button>
       ${models.length ? "" : `<span class="muted" style="font-size:12px">No voice model on this Mac yet: upload or record it instead.</span>`}</div>`
-    : way === "upload" ? `<label class="add-drop vm-drop" style="margin-top:4px">⬆ Choose a voice file from your Mac (MP3, M4A, WAV, AAC, OGG or FLAC)…<input type="file" class="vm-file" hidden accept=".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*"></label>`
-    : way === "voiceover" ? `<div class="row vm-pane" style="gap:8px;margin-top:4px;align-items:center"><span class="muted grow" style="font-size:12px">Record it in the voice studio with its words in front of you; it's saved in Catalog → Audios and becomes this piece.</span><button type="button" class="small vm-studio">🎙 Open the voice studio</button></div>` : "";
-  return `<div class="row" style="gap:6px;margin-top:4px" role="group" aria-label="How this piece gets its voice">${[["generate", "✨ Generate"], ["upload", "⬆ Upload"], ["voiceover", "🎙 Voiceover"]].map(([w, l]) => `<button type="button" class="tog small vm-way" data-w="${w}" aria-pressed="${way === w}">${l}</button>`).join("")}</div>${pane}`;
+    : way === "upload" ? `<label class="add-drop vm-drop" style="margin-top:8px">⬆ Choose a voice file from your Mac (MP3, M4A, WAV, AAC, OGG or FLAC)…<input type="file" class="vm-file" hidden accept=".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*"></label>`
+    : way === "voiceover" ? `<div class="vo-pane vo-studio-pane" style="margin-top:8px">${studioHost(k)}</div>` : "";
+  return { tabs: voTabs(way || "", "vm-way"), pane };
 }

@@ -24,7 +24,10 @@ const cmStyleFields = (l) => `<div class="cvm-style">
     ${field("Band behind", `<span class="row" style="gap:4px"><input type="checkbox" class="cvm-band-on" ${l.title.band ? "checked" : ""}><input type="color" class="cvm-band" value="${l.title.band || "#111111"}"></span>`)}
     ${field("Capitals", `<input type="checkbox" class="cvm-caps" ${l.title.caps ? "checked" : ""}>`)}
     ${field("Align", `<select class="cvm-align">${[["left", "Left"], ["center", "Centre"], ["right", "Right"]].map(([k, n]) => `<option value="${k}" ${(l.title.align || "center") === k ? "selected" : ""}>${n}</option>`).join("")}</select>`)}</div>`;
-const SEGS = [["tpl", "🧩 Template"], ["chars", "🧍 Characters"], ["title", "🔤 Title"], ["bg", "🖼 Background"]];   // the pop-ups' tabs
+const SEGS = [["tpl", "🧩 Template"], ["chars", "🧍 Characters"], ["pic", "📷 Picture"], ["title", "🔤 Title"], ["bg", "🖼 Background"]];
+// (2026-12-24, owner) how a cover is made, along the top; each way has its own side tabs (WAY_SEGS)
+const CVM_WAYS = [["layout", "🧩", "A cover layout"], ["scene", "🎬", "From a scene template"], ["image", "🖼", "Your image"], ["upload", "⬆", "Upload a picture"]];
+const WAY_SEGS = { layout: ["tpl", "chars", "title", "bg"], scene: ["title", "bg"], image: ["pic", "title", "bg"], upload: ["pic", "title", "bg"] };   // the pop-ups' tabs
 const segBar = (items, on) => tabBar(items, on, { attr: "cvmseg", cls: "cvm-tabs", label: "Cover settings" });
 const cmReadStyle = (root, l) => {
   const v = (c) => root.querySelector(c);

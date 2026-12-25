@@ -59,7 +59,7 @@ function editTemplate(main, t, from) {
   modal(`<h2>${isNew ? "New thumbnail template" : ro ? `👁 ${esc(t.name)}` : `✎ ${esc(t.name)}`}</h2>
     <div class="muted" style="font-size:13px">${ro ? "A built-in template: change it here and save it as a copy of your own." : "Drag the background, characters and title; the corner of each resizes it. Shown with sample pictures."}</div>
     <div class="cvm-grid"><div class="cvm-left">
-      ${segBar([["tpl", "📝 Template"], ["chars", "🧍 Characters"], ["title", "🔤 Title"], ["bg", "🖼 Background"]], "tpl")}
+      ${segBar([["tpl", "📝 Template"], ["chars", "🧍 Characters"], ["title", "🔤 Title"], ["bg", "🖼 Background"]], "tpl").replace('class="re-tabs cvm-tabs"', 'class="re-tabs cvm-tabs cvm-side"')}
       <div class="cvm-card cvm-pane" data-pane="tpl"><div class="cvm-sec"><h3>Template</h3>
       ${field("Name", `<input class="cvt-name" maxlength="40" value="${esc(isNew || ro ? `${base.name} (mine)`.slice(0, 40) : t.name)}">`)}
       ${field("About", `<input class="cvt-desc" maxlength="200" value="${esc(base.description || "")}">`)}

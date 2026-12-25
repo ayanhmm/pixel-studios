@@ -2,6 +2,7 @@
    and the page errors bubble and its list. All three are on the browser's top layer (popovers), so they show over pop-ups too. */
 .dev-pop { position: fixed; inset: auto; margin: 0; max-width: min(460px, calc(100vw - 16px)); padding: 10px 12px; background: var(--panel); color: var(--text);
   border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, .28); font-size: 13px; overflow: visible; }
+.dev-pop:popover-open { inset: auto; }   /* Safari keeps the browser's own "all four edges" unless :popover-open says otherwise */
 .dev-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
 .dev-name { font-weight: 600; line-height: 1.35; margin: 2px 0 6px; overflow-wrap: anywhere; user-select: all; }
 .dev-meta { font-size: 12px; margin: 2px 0; overflow-wrap: anywhere; }

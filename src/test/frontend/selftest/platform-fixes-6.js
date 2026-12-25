@@ -153,12 +153,12 @@ export default async function (check) {
     const r = (S.reels || []).find((x) => x.project_id && x.stage !== "script" && (x.clips || []).some((c) => tplOf(c.template_effective)));
     if (!r) return true;   // no such video in this install
     const was = RE.btab, c = r.clips.find((x) => tplOf(x.template_effective));
-    RE.btab = "scenes"; RE.sel = c.id; go(r.project_id, r.id);
+    RE.btab = "scenes"; RE.sel = c.id; go(r.project_id, r.id); KEEP_OPEN.add("re-tpl-sec"); render();   // (2026-12-24) the editor is in a section that folds: opened first
     for (let i = 0; i < 60 && !document.querySelector("#main .stp-inline .tpe-grid"); i++) await wait(100);
     const box = document.querySelector("#main .stp-inline"), grid = !!box?.querySelector(".tpe-grid"), modalOpen = $("#modal").open;
     let kept = true;
     if (grid) { STP_KEEP[c.id].dirty = true; render(); kept = document.querySelector("#main .stp-inline")?.classList.contains("dirty") && !document.querySelector("#main .stp-inline .stp-save").disabled; delete STP_KEEP[c.id]; render(); }
-    RE.btab = was; go("home"); await wait(200);
+    KEEP_OPEN.delete("re-tpl-sec"); RE.btab = was; go("home"); await wait(200);
     return grid && !modalOpen && kept || JSON.stringify({ box: !!box, grid, modalOpen, kept });
   });
 

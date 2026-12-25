@@ -13,7 +13,7 @@ with key detection); add fades and sound effects. Light ffmpeg work on this Mac,
 Keep this folder directly at `Pixel Studios/user-additional-features/voice studio/` (one level: not in a folder inside it; the studio and `start.sh` look only there) and (re)start the studio (`./run.sh`, which
 builds it). It then opens from:
 
-- a scene's **Voice** tab → **Voiceover** (and **✎ Edit in studio** on its voice);
+- the Clips editor's **Voice studio** section (under the Template editor) → its **Studio** way, drawn right there (and 🎙 on the scene's voice starts it from that voice; a voice piece's studio is still a pop-up);
 - **Catalog → Audios** → ＋ Add audio → **🎙 Voiceover**, and **🎙 Studio** on any audio;
 - a voice card's **🎛 Effects** (projects and videos): the effects are put on every voice the card makes.
 - **🎚 Equaliser** on the voice studio's page, **🎚** on every card in Catalog → Audios, the studio's **Finish** tab, a voice card's **🎛 Effects**, and a video's (or project's) **Setup → Voice → Equaliser**.

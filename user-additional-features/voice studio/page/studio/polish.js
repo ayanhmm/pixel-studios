@@ -1,5 +1,18 @@
 // ---- the polish tabs
+// (2026-12-24, owner) the studio's top-level sections: Recording (the recorder, its words, the takes and clips), Clean, Voice, Sound effects,
+// Finish, and Voice details (name and tags). Clean to Finish are the polish tabs; VS.page says which of Recording / polish / details shows.
+function vsPages(root) {
+  const bar = $(".vs-pagebar", root);
+  if (!bar) return;
+  const st = VS.st, page = VS.page || "rec", cur = page === "polish" ? VS.tab : page;
+  bar.innerHTML = [["rec", "🎙", `Recording${st.pieces.length ? ` · ${st.pieces.length}` : ""}`, "vpage"], ["clean", "✨", "Clean", "vst"], ["voice", "🎭", "Voice", "vst"], ["sfx", "🔊", `Sound effects${st.sfx.length ? ` · ${st.sfx.length}` : ""}`, "vst"], ["finish", "🎚", "Finish", "vst"], ["details", "🏷", "Voice details", "vpage"]]
+    .map(([k, ic, l, a]) => `<button type="button" role="tab" class="vs-pg ${cur === k ? "on" : ""}" aria-selected="${cur === k}" data-${a}="${k}"><span class="vs-pic">${ic}</span>${l}</button>`).join("");
+  $$(".vs-page", root).forEach((p) => { p.hidden = p.dataset.page !== page; });
+  if (page === "rec" && root.dataset.vsShown !== "rec") vsTakes(root);   // its waves are drawn at their width once they show
+  root.dataset.vsShown = page;
+}
 function vsPolish(root) {
+  vsPages(root);
   if (VS.fxOnly && !["clean", "voice"].includes(VS.tab)) VS.tab = "voice";   // the Effects pop-up: Clean and Voice only
   const st = VS.st, t = VS.tab, cur = st.pieces[st.sel];
   $(".vs-ptabs", root).innerHTML = [["clean", "✨ Clean"], ["voice", "🎭 Voice"], ...(VS.fxOnly ? [] : [["sfx", `🔊 Sound effects${st.sfx.length ? ` · ${st.sfx.length}` : ""}`], ["finish", "🎚 Finish"]])].map(([k, l]) => `<button type="button" role="tab" class="re-tab ${t === k ? "on" : ""}" aria-selected="${t === k}" data-vst="${k}">${l}</button>`).join("");
@@ -40,7 +53,7 @@ function vsEqMount(root) {
     st.eq = { bands: e.bands.map((b) => ({ ...b })), gain: e.gain };
     const sel = $(".vs-eq", root);
     if (sel && sel.value !== "custom") { if (!sel.querySelector('option[value="custom"]')) sel.insertAdjacentHTML("afterbegin", `<option value="custom">Your own settings (not saved)</option>`); sel.value = "custom"; }
-    MODAL.dirty = true; vsResultNote(root);
+    vsDirty(); vsResultNote(root);
   });
 }
 
@@ -69,7 +82,7 @@ async function vsMineDo(root, what) {
     const name = $(".vs-mine-in", root)?.value.trim(); if (!name) return toast("Give it a name.");
     d = await call("POST", "voice-studio/voices", VS.naming?.mode === "rename" ? { id: VS.naming.id, name } : { name, ...vsMineBody(cur) }).catch(() => null);
     if (!d) return;
-    if (VS.naming?.mode !== "rename") { cur.mine = cur.preset = d.voice.id; MODAL.dirty = true; }
+    if (VS.naming?.mode !== "rename") { cur.mine = cur.preset = d.voice.id; vsDirty(); }
     toast(VS.naming?.mode === "rename" ? `Renamed: “${name}”` : `“${name}” is one of your voices now`);
     VS.naming = null;
   } else if (what === "upd" && mine) {

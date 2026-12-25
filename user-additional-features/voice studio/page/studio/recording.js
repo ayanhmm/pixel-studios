@@ -25,7 +25,7 @@ async function vsRecordStart(root) {
   vsMics(root);
   if ($(".vs-countin", root).checked) {
     const c = $(".vs-count", root); c.hidden = false;
-    for (const n of [3, 2, 1]) { c.textContent = n; await new Promise((r) => setTimeout(r, 650)); if (!$("#modal").open) { vsStop(); return; } }
+    for (const n of [3, 2, 1]) { c.textContent = n; await new Promise((r) => setTimeout(r, 650)); if (!vsLive(root)) { vsStop(); return; } }
     c.hidden = true;
   }
   const mime = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus", "audio/webm"].find((m) => MediaRecorder.isTypeSupported?.(m)) || "";

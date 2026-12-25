@@ -206,7 +206,7 @@ export default async function (check) {
 
   await check("a voice piece whose audio is gone says so in its Voice tab (code review 2026-12-08 #22)", () => {
     const c = { id: "c-selftest", voice_more: [{ audio: "aud-gone", start: "after", offset: 0.3 }] }, r = { id: "r-selftest", project: "", clips: [c] };
-    const d = document.createElement("div"); d.innerHTML = voiceMoreBox(r, c, "");
+    VO_SEL[c.id] = 1; const d = document.createElement("div"); d.innerHTML = voiceMoreBox(r, c, ""); delete VO_SEL[c.id];
     const got = d.querySelector(".vm-audio")?.selectedOptions[0]?.textContent || "";
     return got.startsWith("⚠ Its audio is gone") || got;
   });

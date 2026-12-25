@@ -27,7 +27,7 @@ async function vsSave(fd) {
   const d = await call("POST", "voice-studio/save", { plan: vsPlanOf(VS.st), name, tags, ...(t ? { reel: t.reel, clip: t.clip } : {}), ...(lyrics ? { lyrics } : {}) }).catch(() => null);
   if (btn) { btn.disabled = false; btn.textContent = t ? "💾 Save as this scene's voice" : "💾 Save to Catalog → Audios"; }
   if (!d) return false;
-  MODAL.dirty = false;
+  vsDirty(false);
   toast(t ? `Saved as the scene's voice: ${secs(d.clip?.voice?.duration || d.audio?.duration || 0)} s${d.clip?.voice?.words ? `, ${d.clip.voice.words.length} words timed` : ""} (also in Catalog → Audios)` : `“${name}” is in Catalog → Audios${d.audio?.words?.length ? `, its ${d.audio.words.length} words timed` : ""}`);
   VS.opts.saved?.(d);
 }
@@ -47,6 +47,7 @@ function tidyEffects(p) {
 }
 // 🎛 Effects for a voice card (2026-12-02): the voice studio's Clean and Voice tabs, for every voice the card makes
 function voiceEffectsDialog(card, done) {
+  vsInlineDrop();
   VS.fxOnly = true; VS.opts = { target: null, script: "" };
   VS.st = { pieces: [{ name: card.name || "this voice", clean: { ...VS_CLEAN0, ...(card.effects?.clean || {}) }, voice: { ...VS_VOICE0, ...(card.effects?.voice || {}) }, preset: card.effects?.preset || "", ...(card.effects?.eq ? { eq: card.effects.eq } : {}), url: "", duration: 1 }],
     sel: 0, finish: { fade_in: 0, fade_out: 0, gain: 0 }, sfx: [] };

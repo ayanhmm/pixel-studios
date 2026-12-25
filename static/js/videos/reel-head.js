@@ -50,20 +50,24 @@ function lookStage(r, p, fmt, c) {
 }
 function reelLookCard(r, p, fmt) {
   const own = !!r.crop, c = cropOf(p, r, null);
-  return `<div class="re-sec" id="reel-look">
+  // (2026-12-24, owner: the layout wasn't liked) two cards, Crop and Watermarks, beside the video; Save at the foot
+  return `<div class="re-sec lk" id="reel-look">
     <div class="row between"><span class="row" style="gap:6px"><h3 class="re-h">Crop &amp; watermark for this video</h3>${help("Drag the box on the video: everything outside it (red) is cut off. Set one crop here and every clip of this video is cut the same way (a clip's own crop still wins). Both start as the project's. Your watermarks show on the video too: click one to pick it, then drag it. 👁 on the video hides or shows all of this.")}</span></div>
     <div class="muted crop-sum" style="font-size:12px">${own ? "its own crop" : "project's crop"} · ${esc(r.brand ? brandSummary(r.brand) : "project's watermark")}</div>
-    <div style="display:grid;gap:4px;margin-top:8px">
-      <label class="check" style="margin:0"><input type="radio" name="rl-crop" value="project" ${own ? "" : "checked"}> The project's crop</label>
-      <label class="check" style="margin:0"><input type="radio" name="rl-crop" value="own" ${own ? "checked" : ""}> One crop for every clip of this video</label></div>
-    <div class="crop-grid" style="margin-top:8px">${EDGES.map((k) => `<div><span class="muted" style="font-size:11px">${k} %</span><input type="number" min="0" max="90" step="0.5" data-edge="${k}" value="${edgeNum(c[k])}"></div>`).join("")}</div>
-    <div class="row" style="margin-top:8px;gap:6px">
-      <label class="check" style="margin:0" data-tip="Keep the box in the video's shape"><input type="checkbox" class="crop-lock" ${c.lock ? "checked" : ""}> Lock shape</label>
-      <button type="button" class="ghost small crop-site" data-tip="Set the box so it cuts away the site's watermark areas">⌖ Site's marks</button>
-      <button type="button" class="ghost small icon-only crop-reset" data-tip="Reset: cut nothing off" aria-label="Reset">↺</button>
-      <button type="button" class="ghost small crop-corner" data-tip="A typical corner watermark: 8% off the bottom">Bottom 8%</button></div>
-    ${brandPanel(r.brand, "Same as the project")}
-    <div class="row" style="margin-top:10px"><button type="button" id="rl-save" disabled>Save</button>
+    <section class="lk-card"><h4>✂ Crop</h4>
+      <div class="lk-seg" role="radiogroup" aria-label="Which crop">
+        <label class="lk-opt"><input type="radio" name="rl-crop" value="project" ${own ? "" : "checked"}><span>The project's crop</span></label>
+        <label class="lk-opt"><input type="radio" name="rl-crop" value="own" ${own ? "checked" : ""}><span>One crop for every clip of this video</span></label></div>
+      <div class="crop-grid">${EDGES.map((k) => `<div><span class="muted" style="font-size:11px;text-transform:capitalize">${k} %</span><input type="number" min="0" max="90" step="0.5" data-edge="${k}" value="${edgeNum(c[k])}"></div>`).join("")}</div>
+      <div class="row" style="gap:6px;flex-wrap:wrap">
+        <label class="check" style="margin:0" data-tip="Keep the box in the video's shape"><input type="checkbox" class="crop-lock" ${c.lock ? "checked" : ""}> Lock shape</label>
+        <span class="grow"></span>
+        <button type="button" class="ghost small crop-site" data-tip="Set the box so it cuts away the site's watermark areas">⌖ Site's marks</button>
+        <button type="button" class="ghost small crop-corner" data-tip="A typical corner watermark: 8% off the bottom">Bottom 8%</button>
+        <button type="button" class="ghost small icon-only crop-reset" data-tip="Reset: cut nothing off" aria-label="Reset">↺</button></div>
+      <div class="muted" style="font-size:12px">Drag the box on the video: everything outside it is cut off.</div></section>
+    <section class="lk-card"><h4>💧 Watermarks</h4>${brandPanel(r.brand, "Same as the project")}</section>
+    <div class="lk-save"><button type="button" id="rl-save" disabled>Save</button>
       <span class="muted" style="font-size:12px">Applies at the next <b>Build</b>.</span></div>
   </div>`;
 }

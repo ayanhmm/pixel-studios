@@ -96,5 +96,5 @@ function voiceStudioPage(main) {
 }
 
 // What the studio's page calls (2026-12-03)
-ADDONS["voice-studio"] = { open: voiceStudio, music: musicBed, sfx: soundMaker, sfxr: sfxrMaker, effectsDialog: voiceEffectsDialog, summary: vsFxSummary, page: voiceStudioPage,
+ADDONS["voice-studio"] = { open: voiceStudio, inline: voiceStudioInline, drop: vsInlineDrop, music: musicBed, sfx: soundMaker, sfxr: sfxrMaker, effectsDialog: voiceEffectsDialog, summary: vsFxSummary, page: voiceStudioPage,
   eq: equaliserDialog, eqOptions, eqName, eqLoad };   // (2026-12-18) the equaliser: its window, and what a video's Setup offers

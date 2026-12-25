@@ -69,3 +69,13 @@
 /* (2026-12-08) lyrics typed on the studio on its own; the Voice tab's dropdown and your own voices */
 .vs-lyrics { width: 100%; resize: vertical; font: inherit; }
 .vs-vpick { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+
+/* (2026-12-24, owner) the studio in sections along the top: Recording, Clean, Voice, Sound effects, Finish, Voice details */
+.vs-pagebar { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 10px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.vs-pg { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--text); font-weight: 400; }
+.vs-pg:hover { background: var(--panel2); }
+.vs-pg.on { background: var(--panel2); border-color: var(--accent); font-weight: 600; }
+.vs-pic { font-size: 16px; }
+.vs-page[hidden] { display: none; }
+.vs-paged .vs-ptabs { display: none; }
+.vs-foot .vs-foot-btns { display: flex; justify-content: flex-end; gap: 8px; }

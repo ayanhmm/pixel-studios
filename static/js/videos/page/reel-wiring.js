@@ -33,13 +33,14 @@ function wireReelPage(v) {
   // (2026-12-24, owner) the film editor (post production) is a section under the Final video, not a button: opened in its box, kept there
   // across the page's redraws (filmEditorInline); first the page tells the studio when each scene's voice pieces start (only it knows)
   const filmHost = $("#main [data-film-host]");
-  if (filmHost) {
+  if (filmHost) lazySection(filmHost.closest("details"), () => {   // (2026-12-24, owner) a section that folds: drawn once it is open
     if (!(r.clips || []).some((c) => c.status === "ready" && c.file)) filmHost.innerHTML = `<div class="muted" style="padding:10px 0">Make a scene first: post production edits the scenes.</div>`;
     else (async () => {
       if (!FILM_SENT.has(r.id)) { FILM_SENT.add(r.id); await sendSfxTimes(r).catch(() => {}); }
       if (filmHost.isConnected) ADDONS["film-editor"]?.inline(filmHost, { reel: r.id });
     })();
-  } else FILM_SENT.delete(r.id);
+  });
+  else FILM_SENT.delete(r.id);
   $$(".ps-pick").forEach((b) => b.onclick = () => { PS_PICK[r.id] = b.dataset.ps; render(); });
   $$(".ps-reveal").forEach((b) => b.onclick = () => { if (needAddOn("film-editor")) call("POST", `film-editor/reel/${r.id}/saves/${b.dataset.ps}/reveal`, {}).catch(() => {}); });
   $$(".ps-del").forEach((b) => b.onclick = () => {   // into Recently deleted
@@ -56,7 +57,8 @@ function wireReelPage(v) {
   $("#del-reel").onclick = async () => {
     if (confirm(`Delete "${r.title}"? Its folder and its downloads folder go with it, to Recently deleted (⚙ ▾), where you can restore it. Posts already on Instagram/YouTube stay there.`)) { await call("DELETE", `reels/${r.id}`); go(p.id); }
   };
-  $(".re-eye").onclick = (e) => {   // what's drawn over the video: on or off (remembered)
+  const eye = $(".re-eye");   // (the Branding tab draws the player only inside the section that is open)
+  if (eye) eye.onclick = (e) => {   // what's drawn over the video: on or off (remembered)
     prefs.reBare = !prefs.reBare; savePrefs();
     $(".re-stage").classList.toggle("bare", prefs.reBare);
     e.currentTarget.setAttribute("aria-pressed", String(!prefs.reBare));
@@ -173,7 +175,10 @@ function wireReelClip(v, { order, reorder }) {
   const k = { r, c, i, base, el };
   wireClipEdits(k, order, reorder);
   wireClipPictures(k);
-  wireClipVoice(k);
+  // (2026-12-24, owner) the scene's voice is a section under the Template editor (#cs-voice), outside the clip panel: wired on its own; the
+  // voice studio in it is drawn once the section is open
+  const vsec = $("#cs-voice");
+  if (vsec) { wireClipVoice({ ...k, el: vsec }); if ($("[data-vs-host]", vsec)) lazySection(vsec, () => mountVoiceStudio(k, vsec)); }
   wireClipMaking(k);
   wireClipCrop(k);
   $(".c-del", el)?.addEventListener("click", () => modal(`<h2>Delete “${esc(clipLabel(c, i))}”?</h2>
@@ -181,7 +186,7 @@ function wireReelClip(v, { order, reorder }) {
     <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" class="danger">🗑 Delete</button></div>`,
     () => call("DELETE", base).then(() => { toast(`Deleted ${clipLabel(c, i)}: it's in Recently deleted`); return true; }).catch(() => false)));
   const tpl = $("#main .stp-inline");   // (2026-12-20) the scene's template editor, in its box under the video
-  if (tpl) sceneTplDialog(r, c, i, base, null, tpl);
+  if (tpl) lazySection(tpl.closest("details"), () => sceneTplDialog(r, c, i, base, null, tpl));   // (2026-12-24) once its section is open
   onFiles($(".c-file", el), async ([f]) => {
     if (!f) return;
     toast("Adding " + f.name + "…");
