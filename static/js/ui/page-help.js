@@ -3,6 +3,7 @@
 // renderTopbar (ui/tooltips.js) asks pageHelpText() when the page's heading brought no "?" of its own.
 const PAGE_HELP = {
   home: "The front page: how many projects and videos you have, how many are built and posted, and quick ways in: + New video (or + New project), All generations and the Idea Board. The menu on the left opens every other part of the studio; Take the tour shows the main steps.",
+  workshop: "Every tool you make things with. Press a card to open the tool, or one of its buttons to start that right away. The column on the left keeps all the tools one click apart while you work.",
   projects: "Every project, in your own order and folders. A project keeps one site, one shape and one look, so its videos match. Click a project to open it, drag it to put it in order or into a folder, and use + New folder to group them.",
   dashboards: "Where finished videos are posted: your Instagram accounts and YouTube channels, what was posted and how it is doing. Click one to open its dashboard.",
   "dash-instagram": "Your Instagram accounts: add one with ＋ Add account, then post a finished video from its page. What was posted, and how it is doing, shows here.",

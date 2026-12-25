@@ -36,15 +36,27 @@ function strip(r, box) {
 
 // On its own (the Workshop page, or start.sh): pictures from this Mac (or your images, in the studio) and a title, downloaded as a PNG.
 // (2026-12-24, owner) the same layout as a video's cover maker: Size and Made from along the top, the settings of the way picked as side tabs.
+// (2026-12-25, owner: "give them overview and editing desk page") in the studio its page is the Overview (your cover templates) and
+// ?desk=1 the desk. The cover on the desk stays as you left it while you look elsewhere: its box is kept (CVM.desk) and put back.
+const onCoverDesk = () => document.documentElement.classList.contains("alone") || new URLSearchParams(location.search).has("desk");
 async function page(main) {
+  const desk = onCoverDesk();
+  if (!desk) return thumbs(main);
+  if (CVM.desk?.isConnected) return;   // drawn again while you work on it: nothing to redraw
   await loadTemplates();
-  if (addOnDrawStale("cover-maker")) return;   // left for another page while the templates loaded: don't draw over it
-  if (!CVM.layout) { main.innerHTML = `<div class="card"><h2>🎨 Cover maker</h2><div class="muted">No cover templates could be read.</div></div>`; return; }
+  if (addOnDrawStale("cover-maker") || !onCoverDesk()) return;   // left for another page while the templates loaded: don't draw over it
+  main.innerHTML = `<div class="muted tb-desc">A cover (a YouTube thumbnail, a Shorts or Instagram cover, or any size) from a background picture, up to three characters and a title. In the studio it uses a video's own frames, characters and title, and saves the cover as its thumbnail.</div>`;
+  if (CVM.desk && CVM.tpls.length) { main.append(CVM.desk); $(".cvm-tpls", CVM.desk).innerHTML = tplCards(); return; }
+  CVM.desk = document.createElement("div");
+  main.append(CVM.desk);
+  drawCoverDesk(CVM.desk);
+}
+function drawCoverDesk(main) {
+  if (!CVM.layout) { main.innerHTML = `<div class="card"><h2>🎨 Cover maker</h2><div class="muted">No cover templates could be read.</div></div>`; CVM.desk = null; return; }
   const st = { layout: clone(CVM.layout), size: { ...CVM.size } };
   const mine = typeof S !== "undefined" ? S.images || [] : [], ways = CVM_WAYS.filter(([k]) => k === "layout" || k === "upload" || (k === "image" && mine.length));
   let way = "layout", pic = null, curSeg = "tpl";
-  main.innerHTML = `<div class="muted tb-desc">A cover (a YouTube thumbnail, a Shorts or Instagram cover, or any size) from a background picture, up to three characters and a title. In the studio it uses a video's own frames, characters and title, and saves the cover as its thumbnail.</div>
-    <div class="cvm-top"><div class="cvm-toprow"><span class="cvm-lbl">Size</span>${sizePick(st.size)}<span class="cvm-lbl" style="margin-left:8px">Made from</span>${waysBar(ways, way)}</div></div>
+  main.innerHTML = `<div class="cvm-top"><div class="cvm-toprow"><span class="cvm-lbl">Size</span>${sizePick(st.size)}<span class="cvm-lbl" style="margin-left:8px">Made from</span>${waysBar(ways, way)}</div></div>
     <div class="cvm-grid"><div class="cvm-left">
       ${segBar(SEGS, "tpl").replace('class="re-tabs cvm-tabs"', 'class="re-tabs cvm-tabs cvm-side"')}
       <div class="cvm-card cvm-pane" data-pane="tpl"><div class="cvm-sec"><h3>Cover template</h3><div class="cvm-tpls">${tplCards()}</div></div></div>
@@ -53,7 +65,7 @@ async function page(main) {
       <div class="cvm-card cvm-pane" data-pane="title" hidden><div class="cvm-sec"><h3>Title</h3>${field("Title", `<input class="cvm-title" maxlength="120" value="Your title here">`)}${styleTitle(st.layout)}</div></div>
       <div class="cvm-card cvm-pane" data-pane="bg" hidden><div class="cvm-sec cvm-lay"><h3>Background</h3>${field("Picture", `<input type="file" class="cvm-bgfile" accept="image/*">`)}</div><div class="cvm-sec"><h3>Look</h3>${styleBg(st.layout)}</div></div>
     </div><div class="cvm-right">${stageHtml(st.size)}
-      <div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="cvm-dl">⬇ Download the cover</button></div></div></div>`;
+      <div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="ghost cvm-again">Start again</button><button type="button" class="cvm-dl">⬇ Download the cover</button></div></div></div>`;
   const files = { bg: null, chars: [] };
   const fromFile = (f) => f ? loadImg(URL.createObjectURL(f)) : Promise.resolve(null);
   const charRows = () => {   // each character place of the template, named by where it stands (left, middle, right); none: says so
@@ -83,6 +95,7 @@ async function page(main) {
     if (e.target.matches(".cvm-pic-file")) { const f0 = e.target.files[0]; if (f0) setPic(URL.createObjectURL(f0), f0.name); return; }
     if (e.target.closest(".cvm-style, .cvm-bgfile, .cvm-chfile, .cvm-fit2")) redraw();
   });
+  $(".cvm-again", main).onclick = () => { if (confirm("Start a new cover? The one on the desk is dropped.")) { main.remove(); CVM.desk = null; render(); } };
   $(".cvm-dl", main).onclick = () => ed.cv.toBlob((b) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "cover.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, "image/png");
   charRows(); setWay("layout");
 }

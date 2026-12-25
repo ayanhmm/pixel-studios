@@ -12,16 +12,16 @@ function cmdkItems() {
   page("Pages", "Being built now", addr("compiling"), "line:compiling");
   page("Pages", "Projects", addr("projects"), "line:projects");
   page("Pages", "Dashboards", addr("dashboards"), "line:dashboards");
+  page("Pages", "Workshop: every tool", addr("workshop"), "line:blocks");
   Object.entries(typeof ADDON_PAGES === "object" ? ADDON_PAGES : {}).forEach(([id, x]) => page("Pages", x.label, addr(id), "line:robot"));
   const groups = { concepts: "Concepts", instructions: "Prompts", branding: "Branding", catalog: "Catalog", library: "Library" };
   for (const [k, g] of Object.entries(groups)) {
     try { RAIL_GROUPS[k]().filter((x) => !x.none).forEach((x) => page(g, x.label, x.href, x.ic)); } catch { /* a group that can't list now */ }
   }
   (typeof CONN_GROUPS !== "undefined" ? CONN_GROUPS : []).forEach(([, gl, , subs]) => subs.forEach(([p, , l]) => page("Connections · " + gl, l, addr(p), "line:chip")));
-  TOOL_ADDONS.forEach(([id, ic]) => {
-    const name = (ADDON_INFO[id] || {}).name || id;
-    if (installed(id) && ADDONS[id]?.page) page("Workshop", name, addr("addon", id), "line:" + ic);
-    else if (installed(id)) { /* (2026-12-23) a feature inside an add-on, with no page of its own (movement maker, prop makers), opens the page it sits in */ const h = Object.keys(ADDON_INFO).find((k) => k !== id && installed(k) && ADDONS[k]?.page && ((ADDON_INFO[id] || {}).folder || ``).startsWith((ADDON_INFO[k] || {}).folder + `/`)); if (h) page(`Workshop`, name, addr(`addon`, h), `line:` + ic); } else if (ADDON_INFO[id]) out.push({ group: "Workshop", label: name, note: "not installed", run: () => needAddOn(id), ic: "line:" + ic });
+  workshopTools().forEach((t) => {
+    out.push({ group: "Workshop", label: t.name, href: wsToolHref(t), ic: "line:blocks", note: wsMissing(t) ? "not installed" : "", run: () => openWorkshopTool(t.id) });
+    (t.tabs || []).forEach((x) => out.push({ group: "Workshop", label: x.name, ic: "line:blocks", note: wsMissing(t, x) ? "not installed" : t.name, run: () => openWorkshopTool(t.id, x.name) }));
   });
   (S.projects || []).forEach((p) => page("Projects", p.name || "Untitled project", `/${encodeURIComponent(p.id)}`, "line:projects"));
   (S.reels || []).forEach((r) => {

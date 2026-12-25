@@ -260,7 +260,7 @@ function p3Page(main) {
       <div class="muted p3-info" data-ct="details" style="font-size:13px">Loading…</div>
       <div class="row ws-acts" data-ct="actions" style="gap:6px;flex-wrap:wrap"><select class="p3-clip" style="width:auto" aria-label="Its own animation"></select>
         ${P3_TEST_MOVES.map((t, k) => `<button type="button" class="ghost small p3-try" data-k="${k}">${esc(t.name)}</button>`).join("")}
-        <button type="button" class="ghost small p3-view-btn">🧊 View angle</button><button type="button" class="ghost small p3-talk">Talk</button><button type="button" class="ghost small p3-stop">Still</button></div>${ctWhen(m)}</div>`;
+        ${m.character_spec && ADDONS["3d-characters"] ? `<button type="button" class="ghost small p3-edit" data-tip="Change it in the 3D character maker">✎ Edit</button>` : ""}<button type="button" class="ghost small p3-view-btn">🧊 View angle</button><button type="button" class="ghost small p3-talk">Talk</button><button type="button" class="ghost small p3-stop">Still</button></div>${ctWhen(m)}</div>`;
   const list = workshopCards("3d-player", ms, { card, wide: true, fields: [["preview", "Its 3D view"], ["angles", "Horizontal and vertical angle sliders"], ["details", "Skeleton and face shapes"], ["actions", "Buttons (animation, tries, view angle)"]],
     filters: { all: ["All", () => true], people: ["With a skeleton (characters)", joints], things: ["Things (no skeleton the player knows)", (m) => !joints(m)] },
     empty: "No 3D models yet: ⬆ Import a 3D model.", placeholder: "Search your 3D models…" });
@@ -271,6 +271,7 @@ function p3Page(main) {
   list.wire();
   $$(".p3-tool", main).forEach((b) => b.onclick = () => (b.dataset.tool === "prop" ? p3PropMaker() : P3_TOOLS.find((t) => t.id === b.dataset.tool)?.open()));
   $(".p3-import", main).onclick = () => p3ImportDialog();
+  $$(".p3-edit", main).forEach((b) => b.onclick = () => ADDONS["3d-characters"].build({ image: ms.find((x) => x.id === b.closest(".p3-card").dataset.id) }));   // (2026-12-25) the character maker is a tab of this page
   $$(".p3-card", main).forEach(async (card) => {
     const m = (S.images || []).find((x) => x.id === card.dataset.id), view = $(".p3-view", card), info = $(".p3-info", card);
     try {

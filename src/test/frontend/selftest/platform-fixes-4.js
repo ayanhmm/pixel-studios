@@ -70,7 +70,7 @@ export default async function (check) {
     if (!installed("3d-player")) return true;   // not in this install
     go("addon", "3d-player"); await wait(500);
     const main = $("#main"), q = $("#topbar .help-i")?.dataset.help || "";
-    const line = /play in scenes like drawn ones/.test(main.textContent || ""), imp = $(".p3-import", main) || $$("#main .ws-tabs button").find((b) => /Import a 3D model/.test(b.textContent));
+    const line = /play in scenes like drawn ones/.test(main.textContent || ""), imp = $(".p3-import", main);
     go("home"); await wait(200);
     return (!line && /play in scenes like drawn ones/.test(q) && !!imp) || JSON.stringify({ line, q: q.slice(0, 80), imp: !!imp });
   });

@@ -184,14 +184,6 @@ export default async function (check) {
     } finally { back(); host.remove(); delete WD_LIVE[r.id]; localStorage.removeItem("desk:" + r.id); }
   });
 
-  await check("Workshop groups: every page of a group shows one row, the main page first, then each other page; a page's buttons are not tabs (2026-12-25)", () => {
-    if (typeof wsGroupTabs !== "function" || !wsHostHere("3d-player")) return true;   // the 3D player isn't installed here
-    const host = wsGroupTabs("3d-player"), member = wsGroupTabs("3d-characters");
-    const hostOk = host.me === wsPageName("3d-player") && host.after.includes('data-wslink="3d-characters"') && !/data-wssec/.test(host.after);
-    const memberOk = member.me === "3D character maker" && member.before.includes('data-wslink="3d-player"') && !/data-wssec/.test(member.before) && !member.after.includes('data-wslink="3d-characters"');
-    return hostOk && memberOk || JSON.stringify({ host, member });
-  });
-
   await check("Status counts follow Project and Created: each choice counts what picking it would show (2026-12-20)", () => {
     const key = "selftest-counts", now = new Date().toISOString(), old = new Date(Date.now() - 400 * 864e5).toISOString();
     // a: counted; b: older than the week; c: counted (not On); d: another project's (keep leaves it out)

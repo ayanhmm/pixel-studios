@@ -95,7 +95,7 @@ function renderAddOnPage(id) {
   const here = (S.addons || []).some((x) => x.id === id);
   const say = !here ? `${esc(i.name)} (an add-on) isn't installed. ${ADDON_ASK}${(S.addons_off_by_you || []).includes(id) ? " You turned it off in Site Settings → Developer tools → Feature flags." : ""}`
     : !ADDON_LOAD.ready ? "It's loading…"
-    : `${esc(i.name)} doesn't have a page of its own: it's used from inside the page it belongs to, which you open from the Workshop menu.`;
+    : `${esc(i.name)} doesn't have a page of its own: it's used from inside the page it belongs to, which you open from the Workshop.`;
   $("#main").innerHTML = `<div class="card"><h2>${esc(i.name)}</h2><div class="muted">${say}</div></div>`;
 }
 if (new URLSearchParams(location.search).get("alone")) document.documentElement.classList.add("alone");   // (an add-on on its own)

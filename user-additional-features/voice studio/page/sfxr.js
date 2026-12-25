@@ -66,7 +66,12 @@ function voiceStudioPage(main) {
   const alone = document.documentElement.classList.contains("alone");
   // (2026-12-19, owner) the Overview is one set of cards, like the Catalog's: search, Show (voices, music beds, sound effects), Sort, Contents
   const kindOf = (a) => (a.music ? "bed" : a.recipe || a.sfxr ? "fx" : "voice");
-  const items = [...new Map([...mine, ...beds, ...fxs].map((a) => [a.id, a])).values()];
+  // (2026-12-25, owner: "separate the voice studio current tabs into headings") in the studio its three kinds are three tools of the
+  // Workshop's side column on this one page: voices, ?part=music and ?part=effects. On its own it shows them all, as before.
+  const part = alone ? "" : { music: "bed", effects: "fx" }[new URLSearchParams(location.search).get("part")] || "voice";
+  const items = [...new Map([...mine, ...beds, ...fxs].map((a) => [a.id, a])).values()].filter((a) => !part || kindOf(a) === part);
+  const words = { voice: ["No voices yet: 🎙 Record a new voice.", "Search your voices…"], bed: ["No music beds yet: 🎼 Make a music bed.", "Search your music beds…"], fx: ["No sound effects yet: 🔊 Make a sound effect.", "Search your sound effects…"] }[part]
+    || ["Nothing saved yet: 🎙 Record a new voice, 🎼 Make a music bed or 🔊 Make a sound effect.", "Search your voices and sounds…"];
   const card = (a) => { const k = kindOf(a); return `<div class="ws-card vsp-card" data-aud="${esc(a.id)}">
       <div class="ws-pic ws-audio" data-ct="preview"><audio controls preload="none" src="${esc(audUrl(a))}"></audio></div>
       <b class="ws-name" data-tip="${esc(a.name)}">${esc(a.name)}</b>
@@ -75,14 +80,16 @@ function voiceStudioPage(main) {
       <div class="ws-acts">${k === "bed" ? `<button type="button" class="ghost small vsp-bed" data-aud="${esc(a.id)}" data-tip="Open its settings to change them: saved as a new bed, this one stays">🎼 Change</button>`
         : k === "fx" ? `<button type="button" class="ghost small vsp-fx" data-aud="${esc(a.id)}" data-tip="Open its recipe to change it: saved as a new sound, this one stays">🔊 Change</button>`
         : `<button type="button" class="ghost small vsp-edit" data-aud="${esc(a.id)}">🎙 Edit</button>`}</div>${ctWhen(a)}</div>`; };
-  const list = workshopCards("voice-studio", items, { card, fields: [["preview", "Player"], ["details", "Kind, details and length"], ["lyrics", "Words (voices with lyrics)"]],
-    filters: { all: ["All", () => true], voice: ["Voices", (a) => kindOf(a) === "voice"], bed: ["Music beds", (a) => kindOf(a) === "bed"], fx: ["Sound effects", (a) => kindOf(a) === "fx"] },
+  const list = workshopCards("voice-studio" + (part && part !== "voice" ? "-" + part : ""), items, { card, fields: [["preview", "Player"], ["details", "Kind, details and length"], ["lyrics", "Words (voices with lyrics)"]],
+    filters: part ? null : { all: ["All", () => true], voice: ["Voices", (a) => kindOf(a) === "voice"], bed: ["Music beds", (a) => kindOf(a) === "bed"], fx: ["Sound effects", (a) => kindOf(a) === "fx"] },
     textOf: (a) => [a.name, a.lyrics, a.music?.mood, a.music?.key, ...(a.tags || [])].filter(Boolean).join(" "),
-    empty: "Nothing saved yet: 🎙 Record a new voice, 🎼 Make a music bed or 🔊 Make a sound effect.", placeholder: "Search your voices and sounds…", wide: true });
+    empty: words[0], placeholder: words[1], wide: true });
   main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🎙 Voice studio</h2><span class="row" style="gap:6px"><button type="button" class="vsp-new">🎙 Record a new voice</button><button type="button" class="ghost vsp-music" data-tip="Quiet music for under a voice, made on this Mac by code">🎼 Make a music bed</button><button type="button" class="ghost vsp-sfx" data-tip="A whoosh, a bell, a drum hit… built from layers of tone and noise on this Mac">🔊 Make a sound effect</button><button type="button" class="ghost vsp-sfxr" data-tip="A retro sound (coin, laser, explosion…) written as sfxr / jsfxr text: paste it, or draw a random one">📝 Sound from text</button><button type="button" class="ghost vsp-eq" data-tip="Shape any audio's sound (rumble, mud, presence, air): try the ready-made equalisers or make your own">🎚 Equaliser</button></span></div>
     <div class="muted" style="margin-top:6px">Record a voice live, take after take; join, split and trim the takes; clean them, change the voice, autotune it, add fades and sound effects. Everything runs on this Mac. ${alone ? "What you save is kept in this folder's user-data/ (its Catalog → Audios)." : "What you save goes to Catalog → Audios."}</div></div>
     <div class="card">${list.html}</div>`;
   list.wire();
+  const KIND_OF = { "vsp-new": "voice", "vsp-eq": "voice", "vsp-music": "bed", "vsp-sfx": "fx", "vsp-sfxr": "fx" };
+  if (part) for (const [c, k] of Object.entries(KIND_OF)) $("." + c, main).hidden = k !== part;   // (another part's button)
   const back = () => { refresh(true); };
   $(".vsp-music", main).onclick = () => musicBed({ saved: back });
   $(".vsp-sfx", main).onclick = () => soundMaker({ saved: back });

@@ -1,5 +1,11 @@
 # Status
 
+## 2026-12-25: the Workshop page and its side column
+- Workshop opens a page with every tool as a card; a second column beside the left menu lists the tools on every tool's page. The drop-down and the group tab rows are gone. Details in [history.md](history.md).
+- Checked: every card's buttons pressed in a real browser on a scratch copy, light and dark, 1440, 1024 and phone width.
+- Then the tools got tabs, Overview first (the 3D makers are tabs, not entries); the column's sections are Sound, Pictures, Video, 3D art, Ready made; Music beds and Sound effects are entries of their own on the voice studio's page.
+- Decided (owner, 2026-12-25): the side column is for Workshop only; Concepts, Prompts, Branding, Catalog, Library and Connections keep their drop-down menus.
+
 ## 2026-12-25: creating-a-website folder
 - New docs only: [creating-a-website/](creating-a-website/README.md), linked from this folder's README. No code changed.
 

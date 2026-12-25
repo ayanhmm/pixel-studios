@@ -168,4 +168,4 @@ html.fe-open { overflow: hidden; }
 .fe.fe-inline .fe-close { display: none; }
 /* a project as a page of its own: the editor fills the window under a slim header */
 .fe-page-host .fe.fe-inline { height: max(96vh, 940px); }
-.fe-page-head { padding: 8px 12px; margin-bottom: 8px; }
+.fe-page-head { padding: 0 2px; margin-bottom: 8px; }

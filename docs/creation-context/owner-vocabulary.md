@@ -15,7 +15,10 @@ Personal preference app making skill, Personal pref Before models created, code 
 - **commit**: he decides when. **creation context**: `docs/creation-context/`. **user instructions / guides**: his instruction cards and the Guides page.
 
 ## The left menu (the rail)
-- **left menu**: the sidebar. Groups: **Concepts** (AI scripts, Idea board), **Prompts** (Global instructions, Creation style, Guides), **Branding** (Hashtags, Captions, Watermarks, Thumbnails), **Catalog** (Templates, Template blocks, Movements, Poses, Movable aspects, Motion effects, Explainer blocks), **Library** (Audios, Images, Videos), **Connections**, **Workshop** (add-on tools; was "Tools").
+- **left menu**: the sidebar. Groups: **Concepts** (AI scripts, Idea board), **Prompts** (Global instructions, Creation style, Guides), **Branding** (Hashtags, Captions, Watermarks, Thumbnails), **Catalog** (Templates, Template blocks, Movements, Poses, Movable aspects, Motion effects, Explainer blocks), **Library** (Audios, Images, Videos), **Connections**, **Workshop** (add-on tools; was "Tools"; since 2026-12-25 a page with every tool as a card, not a drop-down).
+- **editing desk** (2026-12-25): the tab where a tool's work is done, beside its Overview (drawing desk, cover maker, watermark maker, film editor).
+- **Basic 3D art** / **Blocky 3D art** (2026-12-25): his names for the two 3D entries of the Workshop; the 3D player's makers are tabs of the first, everything blocky of the second.
+- **sub side column** (2026-12-25): the second column beside the left menu on the Workshop page and every tool's page, listing the tools (`#sub-rail`, `static/js/ui/workshop-menu.js`).
 - **Videos**: All videos and Compiling. **All generations**: the list of every video (now Videos).
 - **resources** (was): the group that became Concepts, Catalog and Branding. **script inbox** (was): AI Scripts. **websites catalog** (was): Connections → the sites.
 - **top level menu**: the bar along the top. **section tab row**: the tabs under it. **back option**: the ← in the top bar.

@@ -19,6 +19,7 @@ The owner's test for any screen: does it suit **a person who makes videos** (or 
 ### Left menu
 - A narrow rail: **an outline symbol with a short word under it**. Home first; Save and Settings side by side at the bottom, symbols only.
 - Few entries, one or two words each. A group opens a small menu beside the rail with its pages; no nested menus on the page itself.
+- **A group with many tools opens a page, not a drop-down** (2026-12-25, for Workshop): every tool as a card with its options, and a second side column beside the rail that stays while you move between them and rests as a strip of symbols that opens by itself on hover, over the page ("open and close itself when the cursor hovers over it", 2026-12-25; a button for it was turned down). Closely related makers share one entry and are its tabs ("a single option for basic 3d art"); a tool's page has its Overview (what was made) and its desk or makers as tabs. Tabs never lead to another tool. Only Workshop has this column; the smaller groups keep their drop-down menus (his choice, 2026-12-25).
 - Names only: no counts, hints or summaries.
 - Symbols are one family: thin, one colour, taking the accent colour when open. Expressive enough to tell apart; two entries never share one. Offer a sheet of choices when unsure.
 - Group by what the user is doing. Here: Videos, Concepts, Prompts, Branding, Catalog, Library, Connections, Workshop.

@@ -97,11 +97,11 @@ export default async function (check) {
 
   // ---- Workshop pages: a window opens inside the page, not as a pop-up, and the list comes back when it closes
   await check("on a Workshop page a window opens in the page's section (not a pop-up) and goes back when it closes; a window from outside the page stays a pop-up", async () => {
-    const id = TOOL_ADDONS.map(([a]) => a).find((a) => installed(a) && ADDONS[a]?.page);
+    const id = workshopTools().filter((t) => !t.on).map((t) => t.id).find((a) => installed(a) && ADDONS[a]?.page);
     if (!id) return true;   // no Workshop add-on in this install
     go("addon", id); await wait(400);
-    const pane = $("#ws-pane"), nav = $("#main > .ws-tabs");
-    if (!pane || !nav) { go("home"); await wait(200); return JSON.stringify({ pane: !!pane, nav: !!nav }); }
+    const pane = $("#ws-pane");
+    if (!pane) { go("home"); await wait(200); return JSON.stringify({ pane: !!pane }); }
     const back = stand(["refresh"], [async () => {}]);
     try {
       WS.fromPage = true;   // as after a click on the page's own button

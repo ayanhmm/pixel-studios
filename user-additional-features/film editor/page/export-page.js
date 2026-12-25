@@ -58,26 +58,38 @@ async function feReset() {
 
 function feOpenPage(id) { history.pushState(null, "", `/addon/film-editor?project=${encodeURIComponent(id)}`); view = parseHash(); render(); }
 
+const feNewProject = () => modal(`<h2>＋ New film editor project</h2><label>Name<input name="name" maxlength="120" placeholder="My film"></label>
+      <label>Shape<select name="ratio"><option value="vertical">Vertical 9:16 (Reels, Shorts)</option><option value="landscape">Landscape 16:9</option><option value="square">Square 1:1</option><option value="portrait">Portrait 4:5</option></select></label>
+      <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button type="button" class="ghost" value="cancel" formnovalidate>Cancel</button><button>Make it</button></div>`,
+    async (f) => { const d = await feSend("POST", "film-editor/projects", { name: String(f.get("name") || "").trim() || "My film", ratio: f.get("ratio") }); feOpenPage(d.id); }, { nodirty: true });
+// (2026-12-25, owner: "in film editor also, these two tabs should appear") The studio's tab row (WORKSHOP, js/ui/workshop-menu.js)
+// calls these: the desk opens the project it had last, else the one changed last, else asks for a new one.
+const FE_DESK = { last: "" };
+const feOnDesk = () => view.page === "addon" && view.reelId === "film-editor" && !!new URLSearchParams(location.search).get("project");
+async function feLeaveDesk() { if (FE.root) await feClose(); return !FE.root; }   // false: its last changes couldn't be saved, and you chose to stay
+async function feOpenDesk() {
+  const all = (await feGet("film-editor/projects")).projects, last = FE_DESK.last || prefs.filmDesk;
+  const p = all.find((x) => x.id === last) || [...all].sort((a, b) => String(b.changed || "").localeCompare(String(a.changed || "")))[0];
+  p ? feOpenPage(p.id) : feNewProject();
+}
+
 // ---- its own page (/addon/film-editor): projects of any files, and the studio's videos
 async function filmEditorPage(main) {
   const alone = document.documentElement.classList.contains("alone");
   // (2026-12-24, owner) a project opens as a page of its own (?project=<id>), the editor a section of it like under a video's Final video
   const pid = new URLSearchParams(location.search).get("project");
   if (pid) {
-    const here = `/addon/film-editor?project=${encodeURIComponent(pid)}`;
-    main.innerHTML = `<div class="card fe-page-head"><div class="row" style="gap:8px;align-items:center"><button type="button" class="ghost small icon-only fe-page-back" data-tip="Back to the film editor's projects" aria-label="Back to the projects">←</button><b>🎞 Film editor</b><span class="muted fe-page-name"></span></div></div>
+    // (2026-12-25, owner) the Editing desk tab; Overview (the projects) is the other one, so there is no ← of its own in the studio
+    FE_DESK.last = prefs.filmDesk = pid; savePrefs();
+    main.innerHTML = `<div class="row fe-page-head" style="gap:8px;align-items:center">${alone ? `<button type="button" class="ghost small icon-only fe-page-back" data-tip="Back to the film editor's projects" aria-label="Back to the projects">←</button>` : ""}<b class="fe-page-name"></b></div>
       <div class="fe-page-host"></div>`;
-    $(".fe-page-back", main).onclick = async () => { if (FE.root) { await feClose(); if (FE.root) return; } history.pushState(null, "", "/addon/film-editor"); view = parseHash(); render(); };
+    if (alone) $(".fe-page-back", main).onclick = async () => { if (!(await feLeaveDesk())) return; history.pushState(null, "", "/addon/film-editor"); view = parseHash(); render(); };
     Promise.resolve(filmEditorInline($(".fe-page-host", main), { project: pid })).then(() => { const n = $(".fe-page-name", main); if (n && FE.doc) n.textContent = FE.doc.name || ""; });
     return;
   }
   main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🎞 Film editor</h2></div><div class="muted" style="font-size:12px;margin-top:4px">Videos are cut and saved with FFmpeg.</div>
     <div class="muted" style="margin-top:6px">Edit videos on a timeline: bring in videos, sounds and pictures from your Mac, trim, split and move them, fade them, change their speed and volume, then export an mp4. Everything runs on this Mac (ffmpeg).${alone ? " What you make is kept in this folder's user-data/." : " A studio video's post production opens from its Final video → 🎞 Post production."}</div></div>
     <div class="card"><div class="fep-list muted">Loading…</div></div>`;
-  const newProject = () => modal(`<h2>＋ New film editor project</h2><label>Name<input name="name" maxlength="120" placeholder="My film"></label>
-      <label>Shape<select name="ratio"><option value="vertical">Vertical 9:16 (Reels, Shorts)</option><option value="landscape">Landscape 16:9</option><option value="square">Square 1:1</option><option value="portrait">Portrait 4:5</option></select></label>
-      <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button type="button" class="ghost" value="cancel" formnovalidate>Cancel</button><button>Make it</button></div>`,
-    async (f) => { const d = await feSend("POST", "film-editor/projects", { name: String(f.get("name") || "").trim() || "My film", ratio: f.get("ratio") }); feOpenPage(d.id); }, { nodirty: true });
   let d;
   try { d = await feGet("film-editor/projects"); } catch { return; }
   // (2026-12-19, owner) the projects as cards like the Catalog's: search, Sort, Contents (the list is drawn again on its own, from
@@ -97,7 +109,7 @@ async function filmEditorPage(main) {
     list.wire(draw);
     // (2026-12-25, owner) New project is a ＋ symbol at the end of the search / Filters / Sort / Contents line, as on the other pages (not a tab)
     const bar = crSearchRow(box) || box.firstElementChild;
-    if (bar && !$(".fep-new", bar)) { bar.insertAdjacentHTML("beforeend", `<button type="button" class="ghost icon-btn fep-new" data-tip="New project" aria-label="New project">${ICON.plus}</button>`); $(".fep-new", bar).onclick = newProject; }
+    if (bar && !$(".fep-new", bar)) { bar.insertAdjacentHTML("beforeend", `<button type="button" class="ghost icon-btn fep-new" data-tip="New project" aria-label="New project">${ICON.plus}</button>`); $(".fep-new", bar).onclick = feNewProject; }
     $$(".fep-open", box).forEach((b) => b.onclick = () => feOpenPage(b.dataset.id));
     $$(".fep-del", box).forEach((b) => b.onclick = async () => { if (!confirm("Move this project (its edit and the files brought into it) to Recently deleted?")) return; await feSend("DELETE", `film-editor/projects/${b.dataset.id}`).catch(() => {}); filmEditorPage(main); });
   };
@@ -105,4 +117,4 @@ async function filmEditorPage(main) {
 }
 
 // What the studio's page calls (2026-12-08)
-ADDONS["film-editor"] = { open: filmEditor, inline: filmEditorInline, page: filmEditorPage, sections: [] };   // the tabs its page shows (named on its group's other pages before it is opened)
+ADDONS["film-editor"] = { open: filmEditor, inline: filmEditorInline, page: filmEditorPage, desk: feOpenDesk, onDesk: feOnDesk, leave: feLeaveDesk };

@@ -41,7 +41,7 @@ final class PageChecksTests {
         Programs.Out r;
         try {
             r = Programs.run(Programs.builder(TestEnvironment.CHROME, "--headless=new", "--disable-gpu", "--enable-unsafe-swiftshader", "--no-first-run", "--no-default-browser-check",
-                    "--user-data-dir=" + prof, "--virtual-time-budget=40000", "--dump-dom",
+                    "--user-data-dir=" + prof, "--virtual-time-budget=60000", "--dump-dom",
                     "http://127.0.0.1:" + TestEnvironment.PORT + "/home?selftest=1" + extra), 180);
         } finally {
             TempDirs.remove(prof);

@@ -3,3 +3,5 @@
 The studio's frame, on every page: themes, the top bar, the left menu, collapsibles, alerts and tab bars.
 
 Files: `themes-and-basics.css`, `top-bar.css`, `left-menu-groups.css`, `alerts-and-brand.css`, `folding-and-saving.css`, `left-menu-folders.css`, `collapsibles.css`, `tab-bars-and-warnings.css`, `small-screens-and-access.css` (24 px targets, the skip link, less motion, the top bar on a phone), `rail.css` (the left rail), `tab-symbols.css` (the pinned tabs as symbols that slide open to their names; the guides' row too), `palette-and-workshop.css` (the ⌘K box to jump to any page or action; Workshop pages' section tabs and on-page windows), `long-lists.css` (lists that can grow show 10 rows at a time with a thin scroll bar; the search box above such a list), `dev-tools.css` (Developer tools: the Alt+Shift+click name label, the Inspecting badge, the page errors bubble and its list; 2026-12-24).
+
+`workshop.css`: the second side column with the Workshop's tools, and the Workshop page's cards (2026-12-25).

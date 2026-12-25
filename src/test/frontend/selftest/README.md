@@ -31,3 +31,4 @@ Run by opening the page with `?selftest=1` (test group `page_checks`). `index.js
 - `developer-tools.js`: Developer tools (2026-12-24): the administrator's flag (off: contact-admin box, nothing runs), the three switches off at first, Alt+Shift+click naming (sections, data-name, "(2 of 3)", a selector that finds one element, Copy as a prompt), Copy page state (no request bodies, no ?… values), Show errors on screen, and its Feature flags row
 - `editors-in-depth.js`: what the detailed test of the film editor, the voice studio and the Workflows page found (2026-12-25)
 - `tab-symbols.js`: the pinned tabs are symbols on every page, each with its own picture, closed until pointed at (2026-12-25)
+- `workshop.js`: the Workshop page has a card for every tool, the side column marks the one you are on, and every button named on a card is on its tool's page (2026-12-25)

@@ -82,7 +82,8 @@ function renderSidebar() {
     ${group("library", "Library", "library", pg === "templates" && LIBRARY_TABS.includes(catTab()), "Library: your audios, pictures and videos")}`;
   // (2026-12-17) Connections live at the bottom of the rail, above Saved and Settings: a line and one plain text button that opens a menu of the four
   const conn = $("#rail-conn");
-  if (conn) { const on = CATALOG_TABS.some(([k]) => k === pg); conn.innerHTML = `<div class="rail-sep" role="separator"></div><button type="button" class="rail-cap ${on ? "active" : ""}" data-rail-group="connections" aria-haspopup="menu" aria-expanded="false" ${on ? 'aria-current="page"' : ""} data-tip="Connections: the sites, models and services the studio uses (video, image, audio, AI agents)">Connections</button><button type="button" class="rail-cap ${onToolPage() || onTemplateEditor() ? "active" : ""}" data-rail-group="tools" aria-haspopup="menu" aria-expanded="false" ${onToolPage() || onTemplateEditor() ? 'aria-current="page"' : ""} data-tip="Workshop: the add-ons you work in, like the drawing desk and voice studio">Workshop</button>`; }
+  if (conn) { const on = CATALOG_TABS.some(([k]) => k === pg); conn.innerHTML = `<div class="rail-sep" role="separator"></div><button type="button" class="rail-cap ${on ? "active" : ""}" data-rail-group="connections" aria-haspopup="menu" aria-expanded="false" ${on ? 'aria-current="page"' : ""} data-tip="Connections: the sites, models and services the studio uses (video, image, audio, AI agents)">Connections</button><a class="rail-cap ${onWorkshop() ? "active" : ""}" href="${addr("workshop")}" data-nav="workshop" ${onWorkshop() ? 'aria-current="page"' : ""} data-tip="Workshop: every tool you make things with, like the drawing desk and voice studio">Workshop</a>`; }
+  renderWorkshopColumn();
   renderTopbar();
 }
 const PLATFORMS = () => Object.keys(PLAT);
@@ -102,6 +103,7 @@ function videosTabs() {
 function topbarTitle() {
   const pg = view.page, tab = (typeof catTab === "function") ? catTab() : "";
   if (pg === "home") return ["home", "Home"];
+  if (pg === "workshop") return ["line:blocks", "Workshop"];
   if (pg === "all" || pg === "compiling") return ["videos", "Videos"];
   // (2026-12-20) an add-on page with sections (a tab row marked data-sections) names the one picked: "Auto-pilot · Agent Chat"
   if (ADDON_PAGES[pg]) { const sec = document.querySelector("#main nav[data-sections] [aria-selected=true]")?.textContent.trim(); return ["autopilot", ADDON_PAGES[pg].label + (sec ? " · " + sec : "")]; }
@@ -115,7 +117,7 @@ function topbarTitle() {
 }
 // The page's own heading (the first h2 near the top of the page) moves up into the bar: it is hidden in the page and named here.
 function pageHeading() {
-  const main = $("#main"); if (!main || view.page === "home" || document.body.classList.contains("guide-mode")) return null;
+  const main = $("#main"); if (!main || view.page === "home" || view.page === "workshop" || document.body.classList.contains("guide-mode")) return null;
   const h = main.querySelector("h2, h1");
   if (!h || h.closest("dialog, details, .home-hero")) return null;
   let top = h; while (top.parentElement && top.parentElement !== main) top = top.parentElement;
@@ -165,6 +167,7 @@ function renderTopbar() {
   const pg = view.page, t = topbarTitle(), h = pageHeading();
   let ht = h ? plainTitle(h) : "";
   if (pg === "addon" && (!ht || ht === view.reelId)) ht = ((S.addons || []).find((a) => a.id === view.reelId) || {}).name || ht;   // an add-on with no page of its own: its name, not its id
+  if (onToolPage()) ht = wsHere().name;   // (2026-12-25) a Workshop tool is called what its column and card call it
   let help = "";
   if (h) {
     h.classList.add("tb-moved");

@@ -35,11 +35,10 @@ export default async function (check) {
     return tab && !!d.textContent.trim() && panel && card || JSON.stringify({ tab, text: d.textContent.slice(0, 60), panel, card, asked });
   });
 
-  await check("Workshop: the 3D character maker is a tab of the 3D player and Cover maker and Watermark maker are tabs of the film editor; the menu has Template editor", () => {
-    const groups = wsGroupOf("3d-characters")?.[0] === "3d-player" && wsGroupOf("cover-maker")?.[0] === "film-editor" && wsGroupOf("watermarks")?.[0] === "film-editor";
-    const items = RAIL_GROUPS.tools(), tpl = items.some((x) => x.label === "Template editor");
-    const hidden = ["cover-maker", "watermarks"].every((m) => !wsHostHere("film-editor") || !items.some((x) => x.href === addr("addon", m)));
-    return groups && tpl && hidden || JSON.stringify({ groups, tpl, hidden, items: items.map((x) => x.label) });
+  await check("Workshop: every maker is in the one list, as a tool or a tab of one, the template editor too, and the left menu's Workshop is a link to its page (2026-12-25)", () => {
+    const ids = workshopTools().filter((t) => !t.on).flatMap((t) => [t.id, ...(t.tabs || []).map((x) => x.addon).filter((a) => a && a !== t.id)]), want = ["voice-studio", "3d-characters", "cover-maker", "watermarks", "template-editor"].filter((id) => !ids.includes(id));
+    const link = $('#rail-conn a[data-nav="workshop"]')?.getAttribute("href");
+    return !want.length && new Set(ids).size === ids.length && link === "/workshop" && !RAIL_GROUPS.tools || JSON.stringify({ want, link });
   });
 
   await check("a menu in Filters (a project picker too) is drawn as a row with its list, and picking in the list changes the page's own menu", () => {

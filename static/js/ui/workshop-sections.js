@@ -1,17 +1,16 @@
 // ------------------------------------------------------------ Workshop pages: windows open on the page, not as pop-ups (2026-12-18, owner)
-// On a Workshop page (voice studio, drawing desk, film editor, 3D player… the TOOL_ADDONS of ui/rail-flyout.js) a row of tabs is pinned
-// under the top bar (as on the Connections pages): the page's own list first, then (for a group of pages) each other page of the group.
-// (2026-12-25, owner: the rows got cluttered, a "Build a …" tab for every feature) The page's buttons (Build a …, Make a …) are no longer
-// tabs: they stay buttons at the top of the page, and the window one opens shows in the page with a tab of its own while it is open.
-// A window the page opens (a tab's, or a list row's Edit) shows in a plain section of the page (#ws-pane) instead of
-// a pop-up over it: the same window, the same buttons, just without the pop-up. Closing it (its ×, Cancel, Save, or the first tab)
+// On a tool's page (voice studio, drawing desk, film editor, 3D player… the WORKSHOP list of ui/workshop-menu.js) the page's buttons
+// (Build a …, Make a …) and a list row's Edit open their window in the page. (2026-12-25, owner) The second side column lists the
+// tools; a tool with `tabs` in that list has them in a row under the top bar, Overview first. The others (Studio packs) have no row: "‹ Back to …" above an open window goes back to the list.
+// A window the page opens shows in a plain section of the page (#ws-pane) instead of
+// a pop-up over it: the same window, the same buttons, just without the pop-up. Closing it (‹ Back, Cancel, Save, Esc, or the tool's own name in the side column)
 // brings the list back, and asks first when something isn't saved, as a pop-up does.
 // How: modal() (dialogs/modal.js) asks workshopInline() before it opens #modal; on a Workshop page the <dialog> is moved into the
 // section and opened with show() (not showModal), and goes back to the end of <body> when it closes, so every other page keeps its
 // pop-ups. Nothing in the add-ons changes: they still call modal(). A page that is drawn again while the window is open keeps it.
 // What is not a window stays as it was: the film editor's full-screen editor opens over the page as before; windows opened from outside
 // the page (top bar menus, the command palette, needAddOn's box: modal(..., { popup: true })) stay pop-ups.
-const WS = { want: "", dlg: null, page: "", fromPage: false };
+const WS = { tab: "", way: 0, dlg: null, page: "", fromPage: false };   // tab: the tab whose window is open (or opening); way: which of its ways
 const wsDialog = () => WS.dlg || (WS.dlg = document.getElementById("modal"));
 const wsText = (t) => String(t || "").replace(/\s+/g, " ").trim().replace(/^[^\p{L}\p{N}]+/u, "").replace(/^Create:\s*/, "").replace(/[…:]+$/, "").trim() || "Open";
 const wsLabel = (b) => wsText(b.getAttribute("aria-label") || b.textContent);
@@ -30,20 +29,27 @@ function wsMark(on) {
   if (!pane || !main) return;
   main.classList.toggle("ws-busy", on);
   pane.hidden = !on;
-  let key = on ? WS.want || "win" : "list";
-  const nav = $("#main > .ws-tabs");
-  if (!nav) return;
-  $(".ws-win", nav)?.remove();
-  if (on && key === "win") {   // a window with no tab of its own (a list row's Edit…): a tab named after it, while it is open
-    const h = $("#modal-body h2, #modal-body h3");
-    const l = (h ? h.textContent : "Open window").replace(/\s+/g, " ").trim().replace(/^[^\p{L}\p{N}]+/u, "").slice(0, 48) || "Open window";
-    nav.insertAdjacentHTML("beforeend", `<button type="button" role="tab" class="re-tab ws-win" data-wstab="win" aria-selected="true">${esc(l)}</button>`);
-  }
-  $$("[data-wstab]", nav).forEach((t) => { const me = t.dataset.wstab === key; t.classList.toggle("on", me); t.setAttribute("aria-selected", String(me)); });
+  wsTabMark();
+}
+// The tab that is lit: the open window's, the page a tab is (the editing desk), an add-on's older address, else Overview; and the
+// other ways to do what the open tab does, above its window
+function wsTabMark() {
+  const nav = $("#main > .ws-tabs[data-wstool]"), t = nav && workshopTool(nav.dataset.wstool); if (!t) return;
+  const open = wsDialog().open && !$("#ws-pane")?.hidden, tab = open ? t.tabs.find((x) => x.name === WS.tab) || (!WS.tab && t.tabs.find((x) => x.holds && $(x.holds, wsDialog()))) : null;
+  const on = (tab || t.tabs.find((x) => x.at?.()) || (!open && view.reelId !== wsPageId(t) && t.tabs.find((x) => x.addon === view.reelId)))?.name || WS_OVERVIEW;
+  $$("[data-wstab]", nav).forEach((b) => { const me = b.dataset.wstab === on; b.classList.toggle("on", me); b.setAttribute("aria-selected", String(me)); });
+  const ways = $("#ws-pane > .ws-ways"); if (!ways) return;
+  ways.hidden = !tab?.ways;
+  ways.innerHTML = (tab?.ways || []).map(([w], n) => `<button type="button" class="ghost small ${n === WS.way ? "on" : ""}" data-way="${n}" aria-pressed="${n === WS.way}">${esc(w)}</button>`).join("");
+  $$("[data-way]", ways).forEach((b) => b.onclick = async () => {
+    await closeModal(); if (wsDialog().open) return;
+    WS.fromPage = true; WS.tab = tab.name; WS.way = Number(b.dataset.way); tab.ways[b.dataset.way][1]();
+  });
 }
 // Only the page's own windows open in it: one opened from a click (or Enter / Space) inside the page. Site Settings, the command
 // palette's actions and the top bar's menus still open as pop-ups.
 const wsFrom = (e) => {
+  if (!wsDialog().open) WS.tab = "";   // a tab says which it is after this; anything else pressed on the page is no tab's
   if (e.metaKey || e.ctrlKey || e.altKey) WS.fromPage = false;   // a shortcut (⌘, Site Settings…) is not the page's own window
   else if (e.type === "pointerdown" || e.key === "Enter" || e.key === " ") WS.fromPage = !!e.target?.closest?.("#main") && !e.target.closest("dialog");
 };
@@ -53,8 +59,8 @@ document.addEventListener("keydown", wsFrom, true);
 function workshopInline(m, popup = false) {
   if (!m.open && (m.classList.contains("ws-inline") || m.classList.contains("ws-float"))) wsClosed();   // closed, but its "close" event hasn't come yet
   const pane = $("#ws-pane");
-  if (popup || !pane || !onToolPage() || m.open || !(WS.fromPage || WS.want)) return false;
-  WS.page = view.reelId;   // the page it belongs to: on another page it closes (wsKeep)
+  if (popup || !pane || !onToolPage() || m.open || !WS.fromPage) return false;
+  WS.page = wsHere().id;   // the page it belongs to: on another page it closes (wsKeep)
   pane.append(m);
   m.classList.add("ws-inline");
   m.show();
@@ -68,7 +74,7 @@ function wsClosed() {
   if (m.open || !(m.classList.contains("ws-inline") || m.classList.contains("ws-float"))) return;
   m.classList.remove("ws-inline", "ws-float");
   document.body.append(m);
-  WS.want = "";
+  WS.tab = "";
   wsMark(false);
 }
 // The page was drawn again (or another page opened) while the window was in it: put it back in the new section, or, on another
@@ -78,58 +84,37 @@ function wsKeep() {
   if (!$("#ws-pane")) $("#main")?.classList.remove("ws-busy");   // no section on this page: nothing is hidden for a window
   if (!m || !m.classList.contains("ws-inline") || $("#ws-pane")?.contains(m)) return;
   const pane = $("#ws-pane");
-  if (m.open && pane && onToolPage() && view.reelId === WS.page) { pane.append(m); wsMark(true); return; }
+  if (m.open && pane && onToolPage() && wsHere().id === WS.page) { pane.append(m); wsMark(true); return; }
   if (!m.isConnected || m.parentElement !== document.body) document.body.append(m);
   m.classList.remove("ws-inline");
   if (!m.open) return;
   m.classList.add("ws-float");
   if (!modalDirty()) { MODAL.dirty = false; m.close(); } else closeModal();
 }
-// (2026-12-19, owner) a page that is a tab of another (WS_GROUPS, ui/rail-flyout.js). A tab whose add-on isn't installed stays
-// and says who to ask (no disappearing features).
-// (2026-12-20, owner: "make sure all top tabs appear at the same time and always in any workshop") the whole group has one row,
-// the same on each of its pages: the main page (by its name), then each other page. (2026-12-25: a page's buttons are not tabs any
-// more, so a group's row is one tab per page.)
-const wsLinkTab = (id, label) => `<a role="tab" aria-selected="false" class="re-tab ws-link" href="${addr("addon", id)}" data-wslink="${esc(id)}">${esc(label)}</a>`;
-const wsPageName = (id) => ((ADDON_INFO[id] || {}).name || id).replace(/^Pixel Studios /, "");
-function wsGroupTabs(id) {
-  const g = wsGroupOf(id);
-  if (!g || !wsHostHere(g[0])) return { before: "", after: "", me: "" };
-  const [host, ms] = g, pages = [[host, wsPageName(host)], ...ms];
-  const tabsOf = ([p, l]) => wsLinkTab(p, l);
-  const at = pages.findIndex(([p]) => p === id);
-  return { before: pages.slice(0, at).map(tabsOf).join(""), after: pages.slice(at + 1).map(tabsOf).join(""), me: pages[at][1] };
-}
+// The section the windows show in, with its way back, on every tool's page (once per drawing of the page; a page's own tabs stay first)
 function workshopSections() {
   const main = $("#main");
   if (!main || !onToolPage()) { wsKeep(); return; }
-  // (2026-12-25, owner: "you go on one tab, the tab bar shows different options") the row belongs to ONE page and says which
-  // (data-wspage); a row left from another page (a page drawn late wrote over this one) is dropped and drawn again for this page.
-  // The row of every page of a group comes from the one list, WS_GROUPS, through wsGroupTabs: nothing else decides it.
-  const have = $(":scope > .ws-tabs[data-wspage]", main);
-  if (have && have.dataset.wspage === view.reelId) { wsKeep(); return; }
-  if (have) { have.remove(); $(":scope > #ws-pane", main)?.remove(); }
-  const btns = wsHeadButtons(main), grp = wsGroupTabs(view.reelId);
-  if (!btns.length && !grp.before && !grp.after) { wsKeep(); return; }
-  const name = ((ADDON_INFO[view.reelId] || {}).name || "this page").replace(/^Pixel Studios /, "");
-  main.insertAdjacentHTML("afterbegin", tabBar([["list", grp.me ? esc(grp.me) : "Overview"]], "list",
-    { attr: "wstab", cls: "ws-tabs sub-nav", label: `Sections of ${name}`, after: grp.after, navAttrs: `data-wspage="${esc(view.reelId)}"` }) + `<section id="ws-pane" class="ws-pane" hidden aria-label="Open window"></section>`);
-  if (grp.before) $(":scope > .ws-tabs", main).insertAdjacentHTML("afterbegin", grp.before);
-  $(":scope > .ws-tabs", main).onclick = async (e) => {
-    const ln = e.target.closest("[data-wslink]");
-    if (ln) {   // another page of this group: its add-on, or who to ask for it; on one of its sections, it opens there
-      const id = ln.dataset.wslink;
-      if (!installed(id) || !(ADDONS[id]?.page || ADDON_PAGE_ALIAS[id]?.())) { e.preventDefault(); e.stopPropagation(); needAddOn(id); }
-      return;
-    }
-    const t = e.target.closest("[data-wstab]"); if (!t) return;
-    const k = t.dataset.wstab, m = wsDialog();
-    if (k === "win") return;
-    if (m.open && m.classList.contains("ws-inline")) { await closeModal(); if (m.open) return; }   // "Keep editing": stay on the window
-    if (k === "list") wsMark(false);
-  };
+  const tool = wsHere(), had = $(":scope > #ws-pane", main);
+  if (had?.dataset.tool === tool.id) { wsKeep(); return; }
+  // another tool's: this page waits before it draws (the cover maker loads its templates first), so the earlier page's row is still there
+  if (had) { had.remove(); $(":scope > .ws-tabs[data-wstool]", main)?.remove(); }
+  const pane = document.createElement("section");
+  pane.dataset.tool = tool.id;
+  pane.id = "ws-pane"; pane.className = "ws-pane"; pane.hidden = true; pane.setAttribute("aria-label", "Open window");
+  pane.innerHTML = tool.tabs ? `<div class="row ws-ways" hidden></div>` : `<button type="button" class="ghost small ws-back">‹ Back to ${esc(tool.name)}</button>`;
+  if (tool.tabs) {
+    main.insertAdjacentHTML("afterbegin", tabBar([WS_OVERVIEW, ...tool.tabs.map((x) => x.name)].map((n) => [n, esc(n)]), WS_OVERVIEW,
+      { attr: "wstab", cls: "ws-tabs sub-nav", label: tool.name, navAttrs: `data-wstool="${esc(tool.id)}"` }));
+    main.firstElementChild.onclick = (e) => { const b = e.target.closest("[data-wstab]"); if (b) openWorkshopTool(tool.id, b.dataset.wstab); };
+    const twice = tool.tabs.filter((x) => x.button && !wsMissing(tool, x)).map((x) => x.button);
+    $$("button", main).forEach((b) => { if (!b.closest(".ws-tabs") && twice.includes(wsLabel(b))) b.classList.add("ws-tabbed"); });   // it is a tab: not shown twice
+  } else $(".ws-back", pane).onclick = () => closeModal();   // asks first when something isn't saved
+  const tabs = $(":scope > nav.sub-nav:first-child", main);
+  tabs ? tabs.after(pane) : main.prepend(pane);
   main.classList.remove("ws-busy");   // drawn again: the list shows, unless the window is still open (wsKeep puts it back)
   wsKeep();
+  wsTabMark();
 }
 wsDialog()?.addEventListener("close", wsClosed);
 // and as soon as it closes (its "open" goes), not only when the "close" event comes, which can come later
@@ -137,4 +122,4 @@ if (wsDialog()) new MutationObserver(() => { if (!wsDialog().open) wsClosed(); }
 // Esc closes a window in the page as it closes a pop-up (a dialog opened with show() gets no "cancel" from the browser)
 wsDialog()?.addEventListener("keydown", (e) => { const m = wsDialog(); if (e.key === "Escape" && m.open && m.classList.contains("ws-inline")) { e.preventDefault(); closeModal(); } });
 AFTER_RENDER.add(workshopSections);
-new MutationObserver(() => { const m = wsDialog(); if (m && !m.isConnected) wsKeep(); }).observe(document.getElementById("main") || document.body, { childList: true });
+new MutationObserver(() => { const m = wsDialog(); if (m && !m.isConnected) wsKeep(); if (onToolPage() && !$("#ws-pane") && $("#main").firstElementChild) workshopSections(); }).observe(document.getElementById("main") || document.body, { childList: true });

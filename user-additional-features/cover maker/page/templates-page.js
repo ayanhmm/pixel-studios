@@ -13,7 +13,9 @@ const sizeMatch = (t, f) => !f || (f === "custom" ? sizeOf(t).preset === "custom
 async function thumbs(main) {
   const tabs = () => { if (main.id === "main" && typeof pageTabs === "function") pageTabs(); };   // (the studio's Branding menu on top)
   if (!main.querySelector(".cvt-grid")) { main.innerHTML = `<div class="card"><h2>Thumbnails</h2><div class="empty">Loading…</div></div>`; tabs(); }
+  const at = location.pathname + (main.id === "main" && onCoverDesk());
   await loadTemplates();
+  if (main.id === "main" && at !== location.pathname + onCoverDesk()) return;   // another page (or the desk) was opened meanwhile
   const sk = "cv-thumbs", f = CVM.filter;
   const list = sortList(sk, CVM.tpls.filter((t) => sizeMatch(t, f) && matches(sk, [t.name, t.description, sizeName(sizeOf(t)), t.builtin ? "built in" : "yours"].join(" "))));
   const card = (t) => { const z = sizeOf(t); return `<div class="tp-card cvt-card" data-cvt="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.name)}">

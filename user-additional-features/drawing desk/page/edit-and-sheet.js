@@ -137,9 +137,14 @@ async function characterSheet(x) {
   return "";
 }
 
+// (2026-12-25, owner) The Editing desk tab: the drawing opened there last, else the one changed last, else an empty desk
+const deskMine = () => (S.images || []).filter((x) => deskable(x) && !x.hidden).sort((a, b) => String(b.updated || b.created || "").localeCompare(String(a.updated || a.created || "")));
+function deskOpen(x) { prefs.drawingDesk = x.id; savePrefs(); return drawBoard(deskModeOf(x), { edit: x }); }
+function deskLast() { const xs = deskMine(), x = xs.find((d) => d.id === prefs.drawingDesk) || xs[0]; return x ? deskOpen(x) : drawBoard("character"); }
+
 // Its own page (/addon/drawing-desk; on its own with ?alone=1): start a drawing, and your drawings to open on the desk
 function deskPage(main) {
-  const mine = (S.images || []).filter((x) => deskable(x) && !x.hidden).sort((a, b) => String(b.updated || b.created || "").localeCompare(String(a.updated || a.created || "")));
+  const mine = deskMine();
   // (2026-12-19, owner) your drawings as cards like the Catalog's: search, Show (characters, objects, scenes), Sort, Contents
   const KINDS = { character: "Characters", object: "Objects", scene: "Scenes" };
   const card = (x) => `<div class="ws-card vr-card" data-dk="${esc(x.id)}"><div class="vr-pic ws-pic" data-ct="preview"><img src="${esc(deskUrl(x.url))}" alt="" loading="lazy"></div><b class="ws-name" data-tip="${esc(x.name)}">${esc(x.name)}</b>
@@ -147,14 +152,14 @@ function deskPage(main) {
         <div class="row ws-acts" style="gap:4px" data-ct="actions"><button type="button" class="small dkp-open">🎨 Open</button><a class="ghost-btn small" href="${esc(deskUrl(x.url))}" download="${esc(x.name)}.svg">⬇ SVG</a></div>${ctWhen(x)}</div>`;
   const list = workshopCards("drawing-desk", mine, { card, fields: [["preview", "Picture"], ["details", "Kind, moving parts and warnings"], ["actions", "Buttons (open, download)"]],
     filters: { all: ["All", () => true], ...Object.fromEntries(Object.entries(KINDS).map(([k, label]) => [k, [label, (x) => deskModeOf(x) === k]])) },
-    textOf: (x) => [x.name, x.description, ...(x.tags || [])].filter(Boolean).join(" "), empty: "No drawings yet: ＋ Make an SVG… to start one.", placeholder: "Search your drawings…" });
+    textOf: (x) => [x.name, x.description, ...(x.tags || [])].filter(Boolean).join(" "), empty: "No drawings yet: build one from a skeleton, or draw one from scratch.", placeholder: "Search your drawings…" });
   main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🎨 Drawing desk</h2><span class="row" style="gap:6px"><button type="button" class="dkp-new">＋ Make an SVG…</button></span></div>
       <div class="muted" style="font-size:13px;margin-top:6px">Draw characters with moving parts (or build them from a skeleton), objects and scenes, layer by layer. Your drawings are kept in ${document.documentElement.classList.contains("alone") ? "this folder's user-data/ (open them here, ⬇ to save one as a file)" : "Catalog → Images"}.</div></div>
     <div class="card">${list.html}</div>`;
   list.wire();
   $(".dkp-new", main).onclick = () => newSvgDialog();
-  main.querySelectorAll(".dkp-open").forEach((b) => b.onclick = () => { const x = imageOf(b.closest("[data-dk]").dataset.dk); if (x) drawBoard(deskModeOf(x), { edit: x }); });
+  main.querySelectorAll(".dkp-open").forEach((b) => b.onclick = () => { const x = imageOf(b.closest("[data-dk]").dataset.dk); if (x) deskOpen(x); });
 }
 
 // What the studio's page calls (2026-12-03)
-ADDONS["drawing-desk"] = { drawBoard, newSvgDialog, deskTools, wireDeskPanel, faceLayers, page: deskPage };
+ADDONS["drawing-desk"] = { drawBoard, newSvgDialog, deskTools, wireDeskPanel, faceLayers, page: deskPage, start: startSvg, desk: deskLast };

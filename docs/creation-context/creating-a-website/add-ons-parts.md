@@ -67,3 +67,5 @@ Recipes, not models: the app ships none. **Goonj** and **Kokoro** (voices, Hindi
 
 ## Workshop
 All makers in one menu: the add-ons' tools directly, not hidden in a Catalog pop-up. "this should allow you direct access to the addon tools like drawing desk, voice studio, etc" (2026-12-18). First called Tools. Its pages use the same layout as every other page, and give the user the work, not a list of what already exists.
+
+**Since 2026-12-25** it is a page, not a menu: every tool as a card with what it does and buttons to start it, and a second side column listing the tools on every tool's page. A drop-down, and then a row of tabs for related tools, were both turned down ("The tab changes I don't like"). Tabs came back inside each tool: Overview, then its desk or makers.

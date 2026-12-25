@@ -1,3 +1,9 @@
+// Opens one way to make a drawing or a drawn movement (the names are NSV's, board/export.js): from the menu below, or a tab of its page
+function startSvg(k) {
+  const open = { "mv-skeleton": svgSkeletonMoveDialog, "mv-poses": svgPoseMoveDialog, "mv-import": svgImportMoveDialog, code: svgCodeDialog,
+    draw: () => drawBoard("character"), scene: () => drawBoard("scene"), scenebuild: () => drawBoard("scene", { build: true }), object: () => drawBoard("object") }[k];
+  return open ? open() : characterBuilder(k === "jointed");
+}
 function newSvgDialog(group = "") {
   const g = NSV[group], btn = (k, ic, t, d) => `<button type="button" class="choice nsv-choice" data-nsv="${k}"><span class="nsv-ic">${ic}</span><b>${t}</b><span class="muted">${d}</span></button>`;
   modal(`<h2>${g ? `${g[0]} ${g[1]}` : "Make an SVG image"}</h2>
@@ -7,7 +13,7 @@ function newSvgDialog(group = "") {
   $$("[data-nsv]", $("#modal-body")).forEach((b) => b.onclick = () => {
     const k = b.dataset.nsv;
     if (NSV[k]?.[3]) return newSvgDialog(k);   // a group: its own choices
-    openWithBack(() => newSvgDialog(group), () => k === "mv-skeleton" ? svgSkeletonMoveDialog() : k === "mv-poses" ? svgPoseMoveDialog() : k === "mv-import" ? svgImportMoveDialog() : k === "code" ? svgCodeDialog() :k === "draw" ? drawBoard("character") : k === "scene" ? drawBoard("scene") : k === "scenebuild" ? drawBoard("scene", { build: true }) : k === "object" ? drawBoard("object") : characterBuilder(k === "jointed"));
+    openWithBack(() => newSvgDialog(group), () => startSvg(k));
   });
 }
 // Build a character: choices on the left, the character talking on the right (the same as in a scene). jointed: its arms

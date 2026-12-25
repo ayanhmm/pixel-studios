@@ -80,29 +80,8 @@ export default async function (check) {
     } finally { box.close(); }
   }));
 
-  await check("Workshop tab rows: every page of a group shows the SAME row (the pages of WS_GROUPS, in order); only the highlighted one differs (2026-12-25)", () => {
-    if (typeof wsGroupTabs !== "function") return true;
-    const bad = [];
-    for (const [host, ms] of WS_GROUPS) {
-      if (!wsHostHere(host)) continue;
-      const want = [host, ...ms.map(([m]) => m)].join();
-      for (const id of [host, ...ms.map(([m]) => m)]) {
-        const g = wsGroupTabs(id), ids = (h) => [...h.matchAll(/data-wslink="([^"]+)"/g)].map((x) => x[1]);
-        const got = [...ids(g.before), id, ...ids(g.after)].join();
-        if (got !== want) bad.push({ id, got, want });
-      }
-    }
-    return !bad.length || JSON.stringify(bad);
-  });
-
-  await check("Workshop tab rows: a grouped page shows every page of its group from the start, and none of its buttons as tabs (2026-12-25)", () => {
-    if (typeof wsGroupTabs !== "function" || !wsHostHere("3d-player") || !installed("3d-characters")) return true;   // the 3D player or its maker is absent
-    const row = wsGroupTabs("3d-player").after;
-    return (/data-wslink="3d-characters"/.test(row) && !/data-wssec/.test(row)) || row;
-  });
-
   await check("Workshop → Template editor opens its own page with two tabs, Overview and Templates desk, not Catalog → Templates (2026-12-21)", () => {
-    const item = RAIL_GROUPS.tools().find((x) => x.label === "Template editor");
+    const item = { href: wsToolHref(workshopTool("template-editor")) };
     const tabs = [...new DOMParser().parseFromString(tplEditorTabs("overview"), "text/html").querySelectorAll("[data-tple]")].map((a) => a.textContent);
     return (item?.href === addr("template-editor") && tabs.join("|") === "Overview|Templates desk" && PAGES.includes("template-editor")) || JSON.stringify({ href: item?.href, tabs });
   });

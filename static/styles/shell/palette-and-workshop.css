@@ -13,12 +13,16 @@
 .cmdk-n { font-size: 12px; white-space: nowrap; }
 .cmdk-none { padding: 14px 10px; }
 .cmdk-foot { margin: 0; padding: 7px 14px; border-top: 1px solid var(--line); font-size: 12px; }
-/* Workshop pages (2026-12-18, owner): a row of tabs (js/ui/workshop-sections.js), and a window shows in the page (2026-12-25: the page's buttons stay buttons) */
-#main.ws-busy > :not(.ws-tabs):not(#ws-pane) { display: none !important; }
-.ws-pane { margin-top: 12px; }
+/* Workshop pages (2026-12-18, owner): a window shows in the page (js/ui/workshop-sections.js; the tools' column and the Workshop page: workshop.css) */
+#main.ws-busy > :not(#ws-pane, .ws-tabs) { display: none !important; }
+.ws-tabbed { display: none !important; }   /* a page's button that is a tab of it (the voice studio's) */
+.ws-ways > .on { border-color: var(--accent); color: var(--accent); }
+.ws-pane { scroll-margin-top: 130px; }   /* a window that opens isn't scrolled under the pinned top bar and tabs */
+.ws-pane > .ws-ways { gap: 6px; margin: 0 0 12px; }
+.ws-pane > .ws-back { margin: 0 0 12px; }
 #modal.ws-inline { position: relative; inset: auto; margin: 0; width: 100%; max-width: none; max-height: none; height: auto; box-shadow: none; z-index: auto; }
 #modal.ws-inline.script-pop { height: auto; }
-/* (2026-12-21, owner) a window shown in a Workshop page is a section of it, not a pop-up: no × at its top right (Overview, Cancel,
+/* (2026-12-21, owner) a window shown in a Workshop page is a section of it, not a pop-up: no × at its top right (‹ Back, Cancel,
    Save or Esc close it) */
 #modal.ws-inline > .modal-x, #modal.ws-inline .modal-x { display: none !important; }
 #modal.ws-float { position: fixed; inset: 0; margin: auto; z-index: 60; max-height: 92vh; overflow: auto; box-shadow: 0 18px 50px rgba(0, 0, 0, .45); }

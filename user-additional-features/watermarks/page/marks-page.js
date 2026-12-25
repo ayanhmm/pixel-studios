@@ -6,7 +6,8 @@ const WM_SORTS = { name: ["Name A–Z", (a, b) => a.name.localeCompare(b.name)],
   kind: ["Kind", (a, b) => (a.kind || "").localeCompare(b.kind || "") || a.name.localeCompare(b.name)] };
 const WM_FILTERS = { all: ["All", () => true], text: ["Text", (m) => m.kind === "text"], picture: ["Pictures", (m) => m.kind !== "text"], waiting: ["Waiting", (m) => !!m.waiting] };
 function marksPage() {
-  if (view.reelId) return renderMarkPage(view.reelId);
+  const maker = onMarkMaker(), open = (id) => maker ? wsGo(`${addr("addon", "watermarks")}?desk=${encodeURIComponent(id)}`) : go("watermarks", id);   // (2026-12-25) also the Watermark maker's Overview
+  if (view.reelId && !maker) return renderMarkPage(view.reelId);
   const folders = S.watermark_folders || [], ctl = cardControls("wm", WM_SORTS, WM_FILTERS, marksList(), (m) => [m.name, m.text, m.folder].join(" "));
   const list = ctl.list;
   const card = (m) => `<div class="wm-card" data-wm="${esc(m.id)}" draggable="true" data-tip="Click to edit; drag it into a folder or out of one">
@@ -34,7 +35,7 @@ function marksPage() {
     </div>`;
   pageTabs();
   ctl.wire();
-  $("#wm-new").onclick = () => markMakerDialog();
+  $("#wm-new").onclick = () => maker ? open("new") : markMakerDialog();
   // drag a watermark onto a folder (or onto the list outside folders) to move it
   const listBox = $(".wm-list");
   listBox.addEventListener("dragstart", (e) => { const r = e.target.closest?.(".wm-card"); if (!r) return; e.dataTransfer.setData("text/x-wm", r.dataset.wm); e.dataTransfer.effectAllowed = "move"; r.classList.add("dragging"); hideTip(); });
@@ -67,7 +68,7 @@ function marksPage() {
   });
   $$("[data-wm]").forEach((el) => {
     const m = markOf(el.dataset.wm);
-    el.onclick = (e) => { if (!e.target.closest("select, button")) go("watermarks", m.id); };
+    el.onclick = (e) => { if (!e.target.closest("select, button")) open(m.id); };
     $(".wm-move", el).onchange = (e) => editStep(`Moved the watermark “${m.name}” ${e.target.value ? `to “${e.target.value}”` : "out of its folder"}`, "watermarks", { id: m.id, folder: e.target.value }, { id: m.id, folder: m.folder || "" }, pagePath(), false).catch(() => {});
     $(".wm-cancel", el)?.addEventListener("click", () => call("POST", `watermarks/${m.id}/cancel`).catch(() => {}));
     $(".wm-del", el).onclick = async () => {

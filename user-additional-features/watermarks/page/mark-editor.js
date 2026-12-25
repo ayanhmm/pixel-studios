@@ -22,7 +22,7 @@ function renderMarkPage(id, host = null) {
   top.innerHTML = `<div class="wm-page ${WMED.dirty ? "dirty" : ""}">
     <div class="wm-top">
       <div class="wm-toprow">
-        ${m ? `<a href="/watermarks" class="re-back" data-tip="Back to the watermarks">←</a>` : ""}
+        ${m && !host ? `<a href="/watermarks" class="re-back" data-tip="Back to the watermarks">←</a>` : ""}
         <span class="wm-lbl">Name</span><input class="we-name" maxlength="40" value="${esc(st.name)}" placeholder="Name, e.g. My logo" aria-label="Name">
         <span class="wm-lbl">Folder</span><select class="we-folder" aria-label="Folder"><option value="">No folder</option>${(S.watermark_folders || []).map((f) => `<option ${f === st.folder ? "selected" : ""}>${esc(f)}</option>`).join("")}</select>
         ${m ? `<span class="badge">editing</span>` : ""}<span class="grow"></span>
@@ -124,7 +124,7 @@ function renderMarkPage(id, host = null) {
     if (tb) { WMED.tab = tb.dataset.shape; draw(); }
     if (pos) { const [x, y] = pos.dataset.pos.split(",").map(Number); Object.assign(cur(), { x, y }); dirty(); draw(); }
   });
-  const close = () => { if (host?.closest("#modal")) { Object.assign(WMED, { id: "", st: null, file: null, dirty: false, way: "creator", seg: "what" }); $("#modal").close(); go("watermarks"); } else if (host) freshMaker(host); else { Object.assign(WMED, { id: "", st: null, file: null, dirty: false, way: "creator", seg: "what" }); go("watermarks"); } };
+  const close = () => { if (host?.closest("#modal")) { Object.assign(WMED, { id: "", st: null, file: null, dirty: false, way: "creator", seg: "what" }); $("#modal").close(); go("watermarks"); } else if (host && onMarkDesk()) { Object.assign(WMED, { id: "", st: null, file: null, dirty: false, way: "creator", seg: "what" }); wsGo(addr("addon", "watermarks")); } else if (host) freshMaker(host); else { Object.assign(WMED, { id: "", st: null, file: null, dirty: false, way: "creator", seg: "what" }); go("watermarks"); } };
   $(".we-cancel", root).onclick = () => { if (!WMED.dirty || confirm(m ? "Discard your changes to this watermark?" : "Start again? What you made so far is dropped.")) { if (m) close(); else { Object.assign(WMED, { id: "", st: null, file: null, dirty: false, way: "creator", seg: "what" }); renderMarkPage("new", host); } } };
   $(".we-del", root)?.addEventListener("click", async () => {
     if (!confirm(`Delete the watermark “${m.name}”? Videos already built keep it; new builds leave it off. It moves to Recently deleted (⚙ ▾), where you can restore it.`)) return;
@@ -187,8 +187,17 @@ function wireExternal(root, st) {
   };
 }
 
-// Workshop → Watermark maker: only the maker (the watermarks already made are on Branding → Watermarks). Where to keep a new one is its Folder box.
+// Workshop → Watermark maker. (2026-12-25, owner: "give them overview and editing desk page") Overview is your watermarks, the same list
+// as Branding → Watermarks; ?desk= is the maker: an id (that watermark), "new", or 1 (the tab: what was on the desk last, else a new
+// one). Saving or closing goes back to the Overview. On its own the add-on is only the maker, as before.
+const markAlone = () => document.documentElement.classList.contains("alone");
+const onMarkMaker = () => view.page === "addon" && view.reelId === "watermarks" && !markAlone();
+const markDesk = () => new URLSearchParams(location.search).get("desk");
+const onMarkDesk = () => onMarkMaker() && markDesk() !== null;
 function makerPage(main) {
-  main.innerHTML = `<div class="muted tb-desc">Make a watermark: a line of text or a picture, or have an image site draw it. Choose its Folder before saving; your watermarks are on Branding → Watermarks.</div><div id="wm-maker-host"></div>`;
-  renderMarkPage("new", $("#wm-maker-host", main));
+  const want = markAlone() ? "new" : markDesk();
+  if (want === null) return marksPage();
+  main.innerHTML = `<div class="muted tb-desc">Make a watermark: a line of text or a picture, or have an image site draw it. Choose its Folder before saving; it is added to your watermarks (Overview here, and Branding → Watermarks).</div><div id="wm-maker-host"></div>`;
+  const id = want !== "1" ? want : WMED.st && markOf(WMED.id) ? WMED.id : "new";
+  renderMarkPage(id !== "new" && !markOf(id) ? "new" : id, $("#wm-maker-host", main));
 }

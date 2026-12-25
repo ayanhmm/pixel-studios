@@ -76,6 +76,8 @@ Read this before you suggest or design something. Left: what was tried or offere
 - **Copying a feature where it makes no sense.** He called the watermark option on caption sites a silly mistake.
 - **Saying it works after reading code.** Voice studio, first version: "lots of things seem to be broken". Click it.
 - **Passing the check, failing the eye.** Videos passed every rule and were "the worse thing i have ever seen": characters overlapped, stood still, or glided.
+- **Tabs that switch between tools.** Turned down, and so was having no tabs at all: a tool's tabs are its own Overview, desk and makers; the tools themselves are in the side column (2026-12-25).
+- **A pop-out menu inside a layered bar.** Its own z-index counts only inside that bar, so a new column covered it. After adding any fixed or sticky part, open every menu beside it (2026-12-25).
 - **Hiding a problem with style.** Clutter needs fewer things, not nicer boxes.
 - **Making him find things.** He couldn't find new features ("where have you added…?"). Say where, with the click path, and put them where he looks.
 - **Losing a feature while moving it.** Compare the list of controls before and after.
