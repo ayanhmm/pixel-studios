@@ -13,8 +13,7 @@
 .cmdk-n { font-size: 12px; white-space: nowrap; }
 .cmdk-none { padding: 14px 10px; }
 .cmdk-foot { margin: 0; padding: 7px 14px; border-top: 1px solid var(--line); font-size: 12px; }
-/* Workshop pages (2026-12-18, owner): the top buttons are section tabs (js/ui/workshop-sections.js), and a window shows in the page */
-#main .ws-moved { display: none !important; }
+/* Workshop pages (2026-12-18, owner): a row of tabs (js/ui/workshop-sections.js), and a window shows in the page (2026-12-25: the page's buttons stay buttons) */
 #main.ws-busy > :not(.ws-tabs):not(#ws-pane) { display: none !important; }
 .ws-pane { margin-top: 12px; }
 #modal.ws-inline { position: relative; inset: auto; margin: 0; width: 100%; max-width: none; max-height: none; height: auto; box-shadow: none; z-index: auto; }

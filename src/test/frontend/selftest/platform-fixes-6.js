@@ -184,16 +184,12 @@ export default async function (check) {
     } finally { back(); host.remove(); delete WD_LIVE[r.id]; localStorage.removeItem("desk:" + r.id); }
   });
 
-  await check("Workshop groups: every page of a group shows one row, the main page and its sections first, then each other page and its sections (2026-12-20)", () => {
+  await check("Workshop groups: every page of a group shows one row, the main page first, then each other page; a page's buttons are not tabs (2026-12-25)", () => {
     if (typeof wsGroupTabs !== "function" || !wsHostHere("3d-player")) return true;   // the 3D player isn't installed here
-    const was = prefs.wsSecs ? JSON.parse(JSON.stringify(prefs.wsSecs)) : undefined;   // the real save runs: put back after
-    try {
-      prefs.wsSecs = { "3d-characters": ["Build a 3D character"] };
-      const host = wsGroupTabs("3d-player", ["Import a 3D model"]), member = wsGroupTabs("3d-characters", ["Build a 3D character"]);
-      const hostOk = host.me === wsPageName("3d-player") && host.after.includes('data-wslink="3d-characters"') && host.after.includes('data-wssec="Build a 3D character"');
-      const memberOk = member.me === "3D character maker" && member.before.includes('data-wslink="3d-player"') && member.before.includes('data-wssec="Import a 3D model"') && !member.after;
-      return hostOk && memberOk || JSON.stringify({ host, member });
-    } finally { if (was === undefined) delete prefs.wsSecs; else prefs.wsSecs = was; savePrefs(); }
+    const host = wsGroupTabs("3d-player"), member = wsGroupTabs("3d-characters");
+    const hostOk = host.me === wsPageName("3d-player") && host.after.includes('data-wslink="3d-characters"') && !/data-wssec/.test(host.after);
+    const memberOk = member.me === "3D character maker" && member.before.includes('data-wslink="3d-player"') && !/data-wssec/.test(member.before) && !member.after.includes('data-wslink="3d-characters"');
+    return hostOk && memberOk || JSON.stringify({ host, member });
   });
 
   await check("Status counts follow Project and Created: each choice counts what picking it would show (2026-12-20)", () => {

@@ -1,7 +1,9 @@
 // ------------------------------------------------------------ Workshop pages: windows open on the page, not as pop-ups (2026-12-18, owner)
-// On a Workshop page (voice studio, drawing desk, film editor, 3D player… the TOOL_ADDONS of ui/rail-flyout.js), the buttons at the
-// top of the page become a row of section tabs pinned under the top bar (as on the Connections pages), with the page's own list as
-// the first tab. A window the page opens (a tab's, or a list row's Edit) shows in a plain section of the page (#ws-pane) instead of
+// On a Workshop page (voice studio, drawing desk, film editor, 3D player… the TOOL_ADDONS of ui/rail-flyout.js) a row of tabs is pinned
+// under the top bar (as on the Connections pages): the page's own list first, then (for a group of pages) each other page of the group.
+// (2026-12-25, owner: the rows got cluttered, a "Build a …" tab for every feature) The page's buttons (Build a …, Make a …) are no longer
+// tabs: they stay buttons at the top of the page, and the window one opens shows in the page with a tab of its own while it is open.
+// A window the page opens (a tab's, or a list row's Edit) shows in a plain section of the page (#ws-pane) instead of
 // a pop-up over it: the same window, the same buttons, just without the pop-up. Closing it (its ×, Cancel, Save, or the first tab)
 // brings the list back, and asks first when something isn't saved, as a pop-up does.
 // How: modal() (dialogs/modal.js) asks workshopInline() before it opens #modal; on a Workshop page the <dialog> is moved into the
@@ -86,58 +88,48 @@ function wsKeep() {
 // (2026-12-19, owner) a page that is a tab of another (WS_GROUPS, ui/rail-flyout.js). A tab whose add-on isn't installed stays
 // and says who to ask (no disappearing features).
 // (2026-12-20, owner: "make sure all top tabs appear at the same time and always in any workshop") the whole group has one row,
-// the same on each of its pages: the main page (by its name) and its sections, then each other page and its sections. Another
-// page's sections are the ones seen when it was last drawn (kept on this Mac, prefs.wsSecs); pressing one opens that page on it.
-const wsLinkTab = (id, label, sec = "") => `<a role="tab" aria-selected="false" class="re-tab ws-link" href="${addr("addon", id)}" data-wslink="${esc(id)}"${sec ? ` data-wssec="${esc(sec)}"` : ""}>${esc(label)}</a>`;
+// the same on each of its pages: the main page (by its name), then each other page. (2026-12-25: a page's buttons are not tabs any
+// more, so a group's row is one tab per page.)
+const wsLinkTab = (id, label) => `<a role="tab" aria-selected="false" class="re-tab ws-link" href="${addr("addon", id)}" data-wslink="${esc(id)}">${esc(label)}</a>`;
 const wsPageName = (id) => ((ADDON_INFO[id] || {}).name || id).replace(/^Pixel Studios /, "");
-function wsGroupTabs(id, labels = []) {
+function wsGroupTabs(id) {
   const g = wsGroupOf(id);
   if (!g || !wsHostHere(g[0])) return { before: "", after: "", me: "" };
   const [host, ms] = g, pages = [[host, wsPageName(host)], ...ms];
-  const known = prefs.wsSecs || (prefs.wsSecs = {});
-  // (an early run, before the page's own async part has drawn its buttons, has none yet: that keeps the last ones)
-  if (labels.length && JSON.stringify(known[id] || []) !== JSON.stringify(labels)) { known[id] = labels; savePrefs(); }
-  // (2026-12-21, owner: "the top level tabs for 3d character maker and watermark maker still only appear after we open their pages for
-  // the first time") a page not seen yet on this Mac shows the sections its add-on names (ADDONS[id].sections: a list, or a function
-  // that gives one), so the whole row is there from the start; once the page is drawn, what it really shows is kept instead.
-  const named = (p) => { const s = ADDONS[p]?.sections; try { return (typeof s === "function" ? s() : s) || []; } catch { return []; } };
-  // (2026-12-25) a page that names its sections (even none) is not overridden by what an older visit kept: a tab that no longer exists showed (and could not be opened)
-  const secsOf = (p) => ADDONS[p]?.sections !== undefined ? named(p).map(wsText) : (known[p] || []);
-  const tabsOf = ([p, l]) => wsLinkTab(p, l) + secsOf(p).map((s) => wsLinkTab(p, s, s)).join("");
+  const tabsOf = ([p, l]) => wsLinkTab(p, l);
   const at = pages.findIndex(([p]) => p === id);
   return { before: pages.slice(0, at).map(tabsOf).join(""), after: pages.slice(at + 1).map(tabsOf).join(""), me: pages[at][1] };
 }
 function workshopSections() {
   const main = $("#main");
-  if (!main || !onToolPage() || $(":scope > .ws-tabs", main)) { wsKeep(); return; }
-  const btns = wsHeadButtons(main), grp = wsGroupTabs(view.reelId, btns.map(wsLabel));
+  if (!main || !onToolPage()) { wsKeep(); return; }
+  // (2026-12-25, owner: "you go on one tab, the tab bar shows different options") the row belongs to ONE page and says which
+  // (data-wspage); a row left from another page (a page drawn late wrote over this one) is dropped and drawn again for this page.
+  // The row of every page of a group comes from the one list, WS_GROUPS, through wsGroupTabs: nothing else decides it.
+  const have = $(":scope > .ws-tabs[data-wspage]", main);
+  if (have && have.dataset.wspage === view.reelId) { wsKeep(); return; }
+  if (have) { have.remove(); $(":scope > #ws-pane", main)?.remove(); }
+  const btns = wsHeadButtons(main), grp = wsGroupTabs(view.reelId);
   if (!btns.length && !grp.before && !grp.after) { wsKeep(); return; }
-  btns.forEach((b, n) => { b.dataset.wsBtn = String(n); b.classList.add("ws-moved"); });
   const name = ((ADDON_INFO[view.reelId] || {}).name || "this page").replace(/^Pixel Studios /, "");
-  main.insertAdjacentHTML("afterbegin", tabBar([["list", grp.me ? esc(grp.me) : "Overview"], ...btns.map((b, n) => [String(n), esc(wsLabel(b))])], "list",
-    { attr: "wstab", cls: "ws-tabs sub-nav", label: `Sections of ${name}`, after: grp.after }) + `<section id="ws-pane" class="ws-pane" hidden aria-label="Open window"></section>`);
+  main.insertAdjacentHTML("afterbegin", tabBar([["list", grp.me ? esc(grp.me) : "Overview"]], "list",
+    { attr: "wstab", cls: "ws-tabs sub-nav", label: `Sections of ${name}`, after: grp.after, navAttrs: `data-wspage="${esc(view.reelId)}"` }) + `<section id="ws-pane" class="ws-pane" hidden aria-label="Open window"></section>`);
   if (grp.before) $(":scope > .ws-tabs", main).insertAdjacentHTML("afterbegin", grp.before);
-  $$("#main > .tb-toolbar").forEach((r) => { if (![...r.children].some((c) => !c.classList.contains("ws-moved") && !c.matches(".grow, .tb-count, :empty"))) r.classList.add("ws-moved"); });
   $(":scope > .ws-tabs", main).onclick = async (e) => {
     const ln = e.target.closest("[data-wslink]");
     if (ln) {   // another page of this group: its add-on, or who to ask for it; on one of its sections, it opens there
       const id = ln.dataset.wslink;
       if (!installed(id) || !(ADDONS[id]?.page || ADDON_PAGE_ALIAS[id]?.())) { e.preventDefault(); e.stopPropagation(); needAddOn(id); }
-      else WS.goto = ln.dataset.wssec || "";
       return;
     }
     const t = e.target.closest("[data-wstab]"); if (!t) return;
     const k = t.dataset.wstab, m = wsDialog();
     if (k === "win") return;
     if (m.open && m.classList.contains("ws-inline")) { await closeModal(); if (m.open) return; }   // "Keep editing": stay on the window
-    if (k === "list") { wsMark(false); return; }
-    WS.want = k;
-    $(`[data-ws-btn="${k}"]`, main)?.click();
-    setTimeout(() => { if (!m.open) WS.want = ""; }, 3000);   // a button that opens no window (a full-screen editor): the list stays the tab
+    if (k === "list") wsMark(false);
   };
   main.classList.remove("ws-busy");   // drawn again: the list shows, unless the window is still open (wsKeep puts it back)
   wsKeep();
-  if (WS.goto && btns.length) { const n = btns.findIndex((b) => wsLabel(b) === WS.goto); WS.goto = ""; if (n >= 0) setTimeout(() => $(`#main > .ws-tabs [data-wstab="${n}"]`)?.click(), 0); }   // a section pressed on another page of the group
 }
 wsDialog()?.addEventListener("close", wsClosed);
 // and as soon as it closes (its "open" goes), not only when the "close" event comes, which can come later

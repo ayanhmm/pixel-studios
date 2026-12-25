@@ -77,9 +77,13 @@ function needAddOn(id) {   // what it offers, or null after a pop-up saying who 
 // (2026-12-19, owner) an add-on whose page lives elsewhere, shown at /addon/<id> too (the watermark maker: a tab of the film editor,
 // the same page as Branding → Watermarks). Answers the function that draws it, or null without the add-on.
 const ADDON_PAGE_ALIAS = { watermarks: () => (addOn("watermarks")?.list ? () => { const was = view.reelId; view.reelId = ""; try { renderWatermarks(); } finally { view.reelId = was; } } : null) };
+const ADDON_DRAW = { id: "" };
+// true when the page `id` was left (or another drawn) while it waited: it must not write into the page that is there now
+const addOnDrawStale = (id) => !(view.page === "addon" && view.reelId === id && ADDON_DRAW.id === id);
 function renderAddOnPage(id) {
   const a = addOn(id), i = ADDON_INFO[id] || { name: id, folder: id, what: "" };
   if (a?.page) {   // (2026-12-20) a page drawn after a wait (the cover maker loads its templates first) gets its section tabs then
+    ADDON_DRAW.id = id;   // (2026-12-25) the page being drawn; a page that waits before it draws asks addOnDrawStale(id) after the wait
     const got = a.page($("#main"));
     if (got?.then) got.then(() => { if (view.page === "addon" && view.reelId === id) workshopSections(); }).catch(() => {});
     return got;

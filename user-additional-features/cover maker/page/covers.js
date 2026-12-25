@@ -38,6 +38,7 @@ function strip(r, box) {
 // (2026-12-24, owner) the same layout as a video's cover maker: Size and Made from along the top, the settings of the way picked as side tabs.
 async function page(main) {
   await loadTemplates();
+  if (addOnDrawStale("cover-maker")) return;   // left for another page while the templates loaded: don't draw over it
   if (!CVM.layout) { main.innerHTML = `<div class="card"><h2>🎨 Cover maker</h2><div class="muted">No cover templates could be read.</div></div>`; return; }
   const st = { layout: clone(CVM.layout), size: { ...CVM.size } };
   const mine = typeof S !== "undefined" ? S.images || [] : [], ways = CVM_WAYS.filter(([k]) => k === "layout" || k === "upload" || (k === "image" && mine.length));
