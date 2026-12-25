@@ -54,3 +54,13 @@
 #modal-body > h2:first-child, #modal-body > .site-pop:first-child { padding-right: 36px; }
 #ask-save { width: min(400px, 90vw); }
 
+
+/* (2026-12-25, owner: "like the ones in the templates desk") the side tabs as the Templates desk's Blocks column: a small card with a heading, each tab a picture over its name, and a gap before the card beside it */
+.wm-left { grid-template-columns: 96px minmax(0, 1fr); gap: 10px; }
+.wm-left > .wm-side { border: 1px solid var(--line); border-radius: var(--radius, 14px); background: var(--panel); padding: 8px 6px; gap: 4px; align-content: start; }
+.wm-left > .wm-side::before { content: "Settings"; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); text-align: center; margin: 0 0 2px; }
+.wm-left > .wm-side .re-tab { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; padding: 8px 2px; font-size: 12px; line-height: 1.2; border: 1px solid transparent; }
+.wm-left > .wm-side .re-tab > span:first-child { font-size: 20px; line-height: 1; }
+.wm-left > .wm-side .re-tab:hover { background: var(--panel2); }
+.wm-left > .wm-side .re-tab.on { border-color: var(--accent); box-shadow: none; }
+.wm-left > .wm-pane { border-radius: var(--radius, 14px); }

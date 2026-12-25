@@ -9,14 +9,21 @@ bwAdd("Nature", "oak", "Oak tree", "A tree with a round crown.", [bwNum("height"
 bwAdd("Nature", "birch", "Birch tree", "A thin white tree with light leaves.", [bwNum("height", "Trunk height", 4, 14, 7), bwNum("crown", "Crown size", 1, 4, 2), bwOpt("leaves", "Leaves", BW_LEAVES, "Birch leaves")],
   (v) => bwSolid((put) => { for (let y = 0; y < v.height; y++) put(0, y, 0, BW.birchLog); bwCrown(put, v, v.height, v.crown); }));
 bwAdd("Nature", "pine", "Pine tree", "A tall tree in rings of needles.", [bwNum("height", "Height", 5, 18, 9), bwNum("width", "Width", 1, 5, 3), bwOpt("snow", "Snow on it", ["No", "Yes"]), bwOpt("needles", "Needles", ["Pine needles", "Jungle leaves", "Leaves"])],
-  (v) => bwSolid((put) => {
-    for (let y = 0; y < v.height; y++) put(0, y, 0, BW.log);
-    for (let y = 2; y <= v.height; y++) {
-      const r = Math.min(v.width, Math.floor((v.height - y + 1) / 2) + (y % 2 ? 0 : 1));
-      for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) if (Math.abs(dx) + Math.abs(dz) <= r + (r > 1 ? 1 : 0) && (dx || dz || y >= v.height)) put(dx, y, dz, bwId(v.needles), true);
-      if (v.snow === "Yes") for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) if (Math.abs(dx) + Math.abs(dz) <= r + (r > 1 ? 1 : 0) && (dx || dz) && y % 2 === 0) put(dx, y + 1, dz, BW.snow, true);
+  (v) => {
+    const tree = bwSolid((put) => {
+      for (let y = 0; y < v.height; y++) put(0, y, 0, BW.log);
+      for (let y = 2; y <= v.height; y++) {
+        const r = Math.min(v.width, Math.floor((v.height - y + 1) / 2) + (y % 2 ? 0 : 1));
+        for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) if (Math.abs(dx) + Math.abs(dz) <= r + (r > 1 ? 1 : 0) && (dx || dz || y >= v.height)) put(dx, y, dz, bwId(v.needles), true);
+      }
+    });
+    // Snow lies as a thin cap on the needles open to the sky (2026-12-25: not the ground's snow block, whose sides are soil: it drew brown bands).
+    if (v.snow === "Yes") {
+      const full = new Set(tree.cells.map(([x, y, z]) => `${x},${y},${z}`));
+      for (const [x, y, z] of tree.cells) if (!full.has(`${x},${y + 1},${z}`)) tree.boxes.push(bwBox([x * 16, (y + 1) * 16, z * 16, (x + 1) * 16, (y + 1) * 16 + 4, (z + 1) * 16], "snowTop"));
     }
-  }));
+    return tree;
+  });
 bwAdd("Nature", "palm", "Palm tree", "A leaning trunk with a head of long leaves.", [bwNum("height", "Height", 4, 12, 7), bwNum("lean", "Lean", 0, 3, 1), bwOpt("leaves", "Leaves", ["Jungle leaves", "Leaves", "Autumn leaves"])],
   (v) => bwSolid((put) => {
     let x = 0; for (let y = 0; y < v.height; y++) { x = Math.round((y / v.height) * v.lean); put(x, y, 0, BW.log); }

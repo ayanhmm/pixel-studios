@@ -70,19 +70,19 @@ export default async function (check) {
         MODAL.dirty = false; document.querySelector('#main > .ws-tabs [data-wstab="Overview"]').click(); await wait(200);
         if (m.open || lit() !== "Overview") bad.push(`Overview didn't close it: lit "${lit()}"`);
       }
-      const art = workshopTool("3d-player"), prop = art.tabs.find((x) => x.name === "Props desk");
+      const art = workshopTool("3d-player"), prop = art.tabs.find((x) => x.name === "Props");
       if (!wsMissing(art, prop)) {
         await openWorkshopTool("3d-player", prop.name); await until(() => m.open);
         if (now() !== "3d-player" || lit() !== prop.name || document.querySelectorAll(".ws-ways:not([hidden]) button").length !== wsWays(prop).length) bad.push(`${prop.name}: lit "${lit()}" in "${now()}"`);
       }
       await shut();
-      if (installed("3d-characters")) { go("addon", "3d-characters"); await wait(80); if (now() !== "3d-player" || lit() !== "Character desk") bad.push(`/addon/3d-characters: lit "${lit()}" in "${now()}"`); }
+      if (installed("3d-characters")) { go("addon", "3d-characters"); await wait(80); if (now() !== "3d-player" || lit() !== "Characters") bad.push(`/addon/3d-characters: lit "${lit()}" in "${now()}"`); }
     } finally { await shut(); go("home"); }
     return !bad.length || bad.join("; ");
   });
 
-  await check("Workshop: the one Props desk offers both prop makers, only the installed one when one is missing, and either add-on's address leads to it", () => {
-    const t = workshopTool("3d-player"), x = t.tabs.find((y) => y.name === "Props desk"), was = S.addons, bad = [];
+  await check("Workshop: the one Props tab offers both prop makers, only the installed one when one is missing, and either add-on's address leads to it", () => {
+    const t = workshopTool("3d-player"), x = t.tabs.find((y) => y.name === "Props"), was = S.addons, bad = [];
     const have = (...ids) => { S.addons = ["3d-player", ...ids].map((id) => ({ ...(was || []).find((a) => a.id === id), id })); return wsWays(x).map(([w]) => w.split(":")[0]).join(); };
     try {
       if (have("prop-maker", "sculta-prop-maker") !== "Prop maker,Prop maker,Sculta,Sculta") bad.push("both: " + wsWays(x).length);

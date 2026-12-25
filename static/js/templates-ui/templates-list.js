@@ -47,7 +47,7 @@ function renderTemplates() {
   wirePageBars($("#main"), () => renderPage());
   wireSearch(sk, () => { delete PG[sk]; renderPage(); });
   wireTagFilter(sk, () => { delete PG[sk]; renderPage(); });
-  $("#tp-new")?.addEventListener("click", () => go("template", "new"));
+  $("#tp-new")?.addEventListener("click", () => openWorkshopTool("template-editor", "New template"));   // (2026-12-25, owner) the Workshop's Template editor
   $("#blk-new")?.addEventListener("click", () => newBlockDialog(MI_KIND));
   // the play area: one stage on the right; ▶ on a card plays that card there (again: stops it). See play-area.js.
   const pa = wirePlayArea($("#main"));

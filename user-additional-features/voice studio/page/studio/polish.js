@@ -5,8 +5,10 @@ function vsPages(root) {
   const bar = $(".vs-pagebar", root);
   if (!bar) return;
   const st = VS.st, page = VS.page || "rec", cur = page === "polish" ? VS.tab : page;
-  bar.innerHTML = [["rec", "🎙", `Recording${st.pieces.length ? ` · ${st.pieces.length}` : ""}`, "vpage"], ["clean", "✨", "Clean", "vst"], ["voice", "🎭", "Voice", "vst"], ["sfx", "🔊", `Sound effects${st.sfx.length ? ` · ${st.sfx.length}` : ""}`, "vst"], ["finish", "🎚", "Finish", "vst"], ["details", "🏷", "Voice details", "vpage"]]
-    .map(([k, ic, l, a]) => `<button type="button" role="tab" class="vs-pg ${cur === k ? "on" : ""}" aria-selected="${cur === k}" data-${a}="${k}"><span class="vs-pic">${ic}</span>${l}</button>`).join("");
+  // (2026-12-26, owner) the same tab strip as the drawing desk's window (tabBar, imp-tabs dc-tabs): one place draws them
+  bar.innerHTML = tabBar([["rec", `Recording${st.pieces.length ? ` · ${st.pieces.length}` : ""}`, 'data-vpage="rec"'], ["clean", "Clean", 'data-vst="clean"'], ["voice", "Voice", 'data-vst="voice"'],
+    ["sfx", `Sound effects${st.sfx.length ? ` · ${st.sfx.length}` : ""}`, 'data-vst="sfx"'], ["finish", "Finish", 'data-vst="finish"'], ["details", "Voice details", 'data-vpage="details"']], cur,
+    { attr: "vtab", cls: "imp-tabs dc-tabs", label: "The voice studio's sections" });
   $$(".vs-page", root).forEach((p) => { p.hidden = p.dataset.page !== page; });
   if (page === "rec" && root.dataset.vsShown !== "rec") vsTakes(root);   // its waves are drawn at their width once they show
   root.dataset.vsShown = page;

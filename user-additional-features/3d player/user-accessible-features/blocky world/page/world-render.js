@@ -95,6 +95,7 @@ async function bwScene(spec, canvas, width, height) {
 /** The land seen from a camera: a canvas. spec: the land's recipe + {time, view}. */
 async function bwRender(spec, width, height) {
   const canvas = document.createElement("canvas"), S = await bwScene(spec, canvas, width, height);
+  const people = await bwPlaceModels(S, spec.models); people.forEach((p) => p.update(0.5, 0));   // (the models of the recipe, midway along their walk)
   S.aim(bwCamera(S.w, spec.view, width / height)); S.draw();
   const out = document.createElement("canvas"); out.width = width; out.height = height; out.getContext("2d").drawImage(canvas, 0, 0); bwFalling(out, spec.weather);
   S.dispose();

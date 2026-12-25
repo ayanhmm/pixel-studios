@@ -32,7 +32,7 @@ async function thumbs(main) {
   main.querySelectorAll(".cvt-card").forEach((el) => { const t = CVM.tpls.find((x) => x.id === el.dataset.cvt); if (t) drawSample($(".cvt-cv", el), t); });
   wireSearch(sk, () => thumbs(main));
   $(".cvt-size", main).onchange = (e) => { CVM.filter = e.target.value; thumbs(main); };
-  $(".cvt-new", main).onclick = () => editTemplate(main, null, "cv-big-title");
+  $(".cvt-new", main).onclick = () => openWorkshopTool("cover-maker", "Cover desk");   // (2026-12-25, owner) making a cover is the Workshop page
   const act0 = async (id, what) => {
     const t = CVM.tpls.find((x) => x.id === id);
     if (!t) return;

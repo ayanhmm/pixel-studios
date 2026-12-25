@@ -63,6 +63,26 @@ const waysBox = (m) => `<div class="ways"><div class="row between" style="margin
   <button type="button" class="ghost small way-add" style="margin-top:6px">＋ A way for a kind of picture</button></div>`;
 const readWays = (root) => $$(".way", root).map((w) => ({ tags: $(".way-tags", w).value.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean), ...($(".way-when", w).value ? { when: $(".way-when", w).value } : {}), steps: readSteps($(".way-steps", w)) })).filter((w) => w.tags.length && w.steps.length);
 // Catalog → Templates → Movements: every movement as a card (yours first), the player and the chosen one on the right.
+// ＋ (2026-12-26, owner): a pop-up with tabs. Create from existing is what ＋ did before (the form on the right, from nothing or from a copy of
+// one); the other tabs are links to the Workshop's movement makers (SVG art, Basic art, Blocky art), which make them with their own tools.
+const MV_NEW_TABS = [["existing", "Create from existing"], ["go-svg", "SVG movements ↗"], ["go-3d", "3D movements ↗"], ["go-blocky", "Blocky movements ↗"]];
+const MV_NEW_GO = { "go-svg": () => openWorkshopTool("drawing-desk", "Movements"), "go-3d": () => openWorkshopTool("3d-player", "Movements"), "go-blocky": () => openWorkshopTool("blocky-world", "Movements") };
+function newMovementDialog() {
+  const mine = [...(S.movements || [])].sort((a, b) => (a.builtin ? 1 : 0) - (b.builtin ? 1 : 0) || String(a.name).localeCompare(String(b.name)));
+  modal(`<h2>New movement</h2>${tabBar(MV_NEW_TABS.map(([k, l]) => [k, esc(l)]), "existing", { attr: "mvnt", cls: "imp-tabs dc-tabs", label: "Ways to make a movement" })}
+    <div class="mvn-pane"><label>Start from<br><select class="mvn-from"><option value="">Nothing: a blank movement</option>${mine.map((m) => `<option value="${esc(m.id)}">${esc(m.name)} (${m.builtin ? "built in" : "yours"}, ${moveType(m) === "3d" ? "3D" : "2D"})</option>`).join("")}</select></label>
+      <div class="muted" style="font-size:12px;margin-top:6px">Opens the form beside the player: change its steps and save it as your own. To make a movement with a maker instead, use the other tabs: they lead to the Workshop.</div></div>
+    <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button type="button" class="mvn-go">Create</button></div>`, () => true, { nodirty: true });
+  const r = $("#modal-body");
+  $$("[data-mvnt]", r).forEach((b) => b.onclick = () => { const go = MV_NEW_GO[b.dataset.mvnt]; if (go) { $("#modal").close(); go(); } });
+  $(".mvn-go", r).onclick = () => {
+    const from = (S.movements || []).find((m) => m.id === $(".mvn-from", r).value);
+    $("#modal").close();
+    MVC.draft = from ? { ...JSON.parse(JSON.stringify(from)), id: undefined, builtin: false, name: from.name + " (mine)", from: from.id, type: moveType(from) }
+      : { name: "", description: "", tags: [], when: "always", steps: [{ part: "head", kind: "bob" }] };
+    renderMovements();
+  };
+}
 const MVC = { sel: "", draft: null, on: "", variant: "" };   // on: the picture picked to play on ("" = the first it's made for); variant: one of its variants ("" = its default)
 function renderMovements() {
   const all = S.movements || [], sk = "mvc", tagsOf = (m) => [m.builtin ? "built in" : "yours", moveType(m) === "3d" ? "3d movement" : "2d movement", ...(m.action ? ["drawn by the studio"] : (m.steps || []).length > 1 ? ["complex"] : []), ...(m.tags || [])];
@@ -135,7 +155,7 @@ function renderMovements() {
   $(".mv-with", side).onchange = play;
   wireTagFilter(sk, renderMovements); wireSearch(sk, renderMovements);
   $$("[data-mvc]").forEach((el) => { el.onclick = () => { MVC.sel = el.dataset.mvc; MVC.draft = null; renderMovements(); }; el.onkeydown = (e) => { if (e.key === "Enter") el.click(); }; });
-  $(".mvc-new").onclick = () => { MVC.draft = { name: "", description: "", tags: [], when: "always", steps: [{ part: "head", kind: "bob" }] }; renderMovements(); };
+  $(".mvc-new").onclick = newMovementDialog;
   $(".mvc-dup", side)?.addEventListener("click", () => { MVC.draft = { ...JSON.parse(JSON.stringify(cur)), id: undefined, builtin: false, name: cur.name + " (mine)", from: cur.id, type: curType }; renderMovements(); });
   $(".mvc-cancel", side)?.addEventListener("click", () => { MVC.draft = null; MVC.sel = ""; renderMovements(); });
   $(".mvc-del", side)?.addEventListener("click", async () => {

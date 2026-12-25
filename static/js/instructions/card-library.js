@@ -32,7 +32,7 @@ const LIBS = {
     sorts: { group: ["By topic", () => 0], ...BY_DATE }, filters: { all: ["All", () => true], on: ["On", (x) => x.enabled], off: ["Off", (x) => !x.enabled] }, filterLabel: "Status",
     builtinAdd: false, showEmptyBuiltin: false,   // a built-in topic: no ＋ on it, and hidden while empty
     help: "Your own instructions for AI agents (Claude and others) connected to the studio: how you like scripts written, projects set up and videos made. Turn a card on to make agents follow it, off to set it aside. Agents read the ones that are on from user-data/work/user-instructions.md, before the agents guide's defaults (agents/main.md) (never above its safety rules).",
-    intro: (all) => `User's custom agent instructions: extra rules of your own, so an agent makes scripts and projects the way you like them. ${all.length ? "" : "Press Create to write the first one, or pick from samples."}`,
+    intro: (all) => `User's custom agent instructions: extra rules of your own, so an agent makes scripts and projects the way you like them. ${all.length ? "" : "Press Create to write the first one, or add a Studio pack that has some (Workshop → Studio packs)."}`,
     count: (all) => `${all.filter((x) => x.enabled).length} of ${all.length} on`, guide: () => guideLink("help-agents", "How agents use them"),
     empty: `<div class="empty">No instructions yet. Press <b>Create</b> to write one, for example “Write narration in Hinglish”.</div>`,
     folderHelp: "Topics group your instructions, like folders, for example “Mythology videos” or “Thumbnails”.",
@@ -74,7 +74,7 @@ const LIBS = {
     filters: { all: ["All", () => true], used: ["Picked by a project", (x) => stUsers(x).length > 0], unused: ["Not picked", (x) => !stUsers(x).length] },
     builtinAdd: true, showEmptyBuiltin: true,
     help: "Your styles, kept like skills: under each header (visual style, character design, colour, camera, narration…) write the ways you like things made. Each project then picks one style per header (its page → Prompts → Creation style), and AI agents keep to those picks when they write its scripts and make its videos. Agents read the picks in user-data/work/project-instructions/<project id>.md, and the whole library in user-data/work/creation-styles.md.",
-    intro: (all) => `How you like videos made, written once and picked per project: for example a “Flat cel anime” visual style, “Grown-up proportions” for characters, a “Warm storyteller” narration.${all.length ? "" : " Press Create to write the first one, or pick from samples."}`,
+    intro: (all) => `How you like videos made, written once and picked per project: for example a “Flat cel anime” visual style, “Grown-up proportions” for characters, a “Warm storyteller” narration.${all.length ? "" : " Press Create to write the first one, or add a Studio pack that has some (Workshop → Studio packs)."}`,
     count: (all) => `${all.length} style${all.length === 1 ? "" : "s"} under ${stHeaders().length} headers`, guide: () => "",
     empty: "",
     folderHelp: "A header is a kind of style (a folder), for example “Lettering”, “Transitions” or “Mascot”. A project picks one style under each.",
@@ -104,7 +104,7 @@ function renderCardLibrary(L) {
       <div class="row between"><div class="row" style="gap:6px"><h2>${L.title}</h2>${help(L.help)}</div>
         <span class="row" style="gap:8px"><span class="muted">${L.count(all)}</span>${L.guide()}
           <button type="button" class="ghost icon-btn lib-folder" data-tip="New ${L.folder} (a folder for ${L.noun}s)" aria-label="New ${L.folder}">${ICON.folderPlus}</button>
-          <button type="button" class="icon-only lib-new" data-tip="New ${L.noun}${L.noSamples ? "" : ", written by you or picked from samples"}" aria-label="New ${L.noun}">＋</button></span></div>
+          <button type="button" class="icon-only lib-new" data-tip="New ${L.noun}" aria-label="New ${L.noun}">＋</button></span></div>
       <div class="muted" style="font-size:13px;margin-top:4px">${L.intro(all)}</div>
     </div>
     ${all.length || L.showEmptyBuiltin ? (all.length ? ctl.html : "") + (ctl.list.length || !all.length ? (byFolder
@@ -115,7 +115,7 @@ function renderCardLibrary(L) {
       : L.empty}`;
   if (all.length) ctl.wire(() => renderCardLibrary(L));
   pageTabs();
-  $(".lib-new").onclick = () => libCardDialog(L, null);   // (2026-12-18) one Create button: its pop-up has "Write your own" and "From samples" tabs (Guides have no samples)
+  $(".lib-new").onclick = () => libCardDialog(L, null);   // one Create button: its pop-up is the card to write
   $(".lib-folder").onclick = () => libFolderDialog(L);
   $$(".lib-folder-box").forEach((d) => d.addEventListener("toggle", () => { if (d.open) L.open.add(d.dataset.folder); else L.open.delete(d.dataset.folder); }));
   $$("[data-folder-add], [data-folder-rename], [data-folder-remove]").forEach((b) => b.onclick = (e) => {
@@ -148,36 +148,10 @@ function wireLibCard(L, el, x, back) {
     if (e.detail === "del" && confirm(L.delText(x))) call("DELETE", `${L.api}/${x.id}`).then(() => toast("Deleted")).catch(() => {});
   });
 }
-// (2026-12-18) The Create pop-up's tabs, like Library → Images' Add pop-up: write your own, or pick from samples. Only for a
-// new card of the library (not an edit, not a project's own instruction, not Guides, which have no samples).
-const libNewNav = (L, on) => L.noSamples ? "" : tabBar([["new", `Write your own ${esc(L.noun)}`], ["samples", "From samples"]], on, { attr: "libtab", cls: "imp-tabs add-tabs", label: `Ways to add ${L.noun}s` });
-function wireLibNewNav(L, on, folder = "") {
-  $$("[data-libtab]", $("#modal-body")).forEach((b) => b.onclick = () => {
-    if (b.dataset.libtab === on) return;
-    if (modalDirty() && !confirm("Leave what you've written? It isn't saved.")) return;   // switching tabs throws away what's typed
-    MODAL.dirty = false;
-    b.dataset.libtab === "samples" ? libSamplesDialog(L, folder) : libCardDialog(L, null, folder);
-  });
-}
-// From samples (agents/sample-user-instructions.md, agents/sample-creation-styles.md): the ones ticked become your own cards.
-async function libSamplesDialog(L, folder = "") {
-  const d = await call("GET", `${L.api}/samples`).catch(() => null);
-  if (!d) { toast("The samples couldn't be loaded. Try again in a moment."); return; }
-  const groups = [...new Set(d.samples.map((x) => x[L.key]))];
-  modal(`${libNewNav(L, "samples")}<h2>${L.samplesTitle}</h2><div class="muted" style="font-size:13px;margin-bottom:10px">${L.samplesNote}</div>
-    <div class="smp-list">${groups.map((g) => `<div class="smp-group"><div class="smp-gh">${L.icon(g)} ${esc(g)}</div>${d.samples.map((x, i) => x[L.key] !== g ? "" : `<label class="smp-item ${x.have ? "have" : ""}"><input type="checkbox" value="${i}" ${x.have ? "disabled" : ""}><span><b>${esc(x.title)}</b>${x.have ? ` <span class="badge ready">you have it</span>` : ""}<span class="muted">${esc(x.text)}</span></span></label>`).join("")}</div>`).join("")}</div>
-    <div class="row between" style="margin-top:12px"><span class="muted smp-n" style="font-size:12px"></span><span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Add the ticked ones</button></span></div>`,
-  async () => {
-    const picks = $$("#modal-body .smp-item input:checked").map((x) => d.samples[Number(x.value)]);
-    for (const x of picks) await call("POST", L.api, L.sample(x)).catch(() => {});
-    if (picks.length) { picks.forEach((x) => L.open.add(x[L.key])); toast(`Added ${picks.length} ${L.noun}${picks.length === 1 ? "" : "s"}`); }
-    return true;
-  }, { cls: "wide", nodirty: true });
-  const root = $("#modal-body");
-  wireLibNewNav(L, "samples", folder);
-  const count = () => { $(".smp-n", root).textContent = `${$$(".smp-item input:checked", root).length} ticked`; };
-  $(".smp-list", root).addEventListener("change", count); count();   // on the list, so it goes with this pop-up
-}
+// (2026-12-25, owner) The Create pop-up has no "From samples" tab any more: the samples are Studio packs now (Workshop → Studio packs: Making videos › Working with agents,
+// Starter creation styles…). The pop-up is just the card to write.
+const libNewNav = () => "";
+const wireLibNewNav = () => {};
 // A folder of your own: new, or renamed (its cards follow).
 function libFolderDialog(L, old = "") {
   const path = `${L.api}/${L.api === "styles" ? "headers" : "topics"}`;

@@ -40,9 +40,12 @@
     const s = j.spec || {}, world = j.kind === "blockyworld", chr = j.kind === "blockychar", bw = ADDONS[chr ? "blocky-characters" : "blocky-world"];
     if (!bw) throw new Error(`The ${chr ? "Blocky character maker" : "Blocky world maker"} add-on isn't installed. Contact the app administrator to get it.`);
     const { flight, ...land } = s, [first0, ...rest0] = j.tags || [];
+    if (world && land.models) {   // a model named by its name: found in the library (one that isn't there is said, not left out)
+      land.models = land.models.map((m) => { const im = (S.images || []).find((x) => x.model && !x.hidden && (x.id === m.image || String(x.name).toLowerCase() === String(m.image).toLowerCase())); if (!im) throw new Error(`There is no 3D model “${m.image}” in Catalog → Images (it needs a model file).`); return { ...m, image: im.id, name: im.name }; });
+    }
     const im = j.kind === "blockyprop" ? await bw.makeProp(s.recipe, s.values || {}, j.title)
       : chr ? await bw.make({ ...s, name: j.title }, { tags: j.tags || [] })
-      : await bw.makeWorld({ ...land, name: j.title }, { description: j.description, source: "Auto-pilot", ...(j.aliases ? { aliases: j.aliases } : {}), tags: rest0.slice(0, 4), ...(flight ? { flight: { flight: flight.move, seconds: flight.seconds, shape: land.shape || "vertical", characters: [], walk: "stand" } } : {}) });
+      : await bw.makeWorld({ ...land, name: j.title }, { description: j.description, source: "Auto-pilot", ...(j.aliases ? { aliases: j.aliases } : {}), tags: rest0.slice(0, 4), ...(flight ? { flight: { flight: flight.move, seconds: flight.seconds, shape: land.shape || "vertical" } } : {}) });
     if (!im?.id) throw new Error("It couldn't be saved.");
     // its kind (thing, place) first, then the maker's own tags: Blocky art's list is found by them, so they mustn't be cut off at 12
     const tags = [...new Set([first0, ...(im.tags || []), ...rest0])].filter(Boolean).slice(0, 12);

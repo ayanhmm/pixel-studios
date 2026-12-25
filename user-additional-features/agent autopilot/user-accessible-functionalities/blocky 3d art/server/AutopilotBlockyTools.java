@@ -123,8 +123,18 @@ public final class AutopilotBlockyTools implements AddOns.Server, AutopilotTools
             if (!Util.map(world.get("scatter")).containsKey(e.getKey())) return "scatter has no “" + e.getKey() + "”. Kinds: " + Util.map(world.get("scatter")).keySet() + ".";
             if (!(e.getValue() instanceof Number n) || n.intValue() < 0 || n.intValue() > 3) return "scatter levels are 0 (none) to 3 (lots).";
         }
+        if (w.containsKey("models")) {
+            if (!(w.get("models") instanceof List<?> ms) || ms.size() > 8) return "models is a list of up to 8 things: [{image, x, z, scale, turn, walk}].";
+            for (Object o : ms) {
+                if (!(o instanceof Map<?, ?> m) || !(m.get("image") instanceof String s) || s.isBlank()) return "each of models needs image: the name (or id) of a 3D model in Catalog → Images.";
+                for (String k : List.of("x", "z", "scale")) if (m.containsKey(k) && !(m.get(k) instanceof Number)) return "models: " + k + " is a number.";
+                if (m.containsKey("turn") && !(m.get("turn") instanceof Number t && t.intValue() >= 0 && t.intValue() <= 3)) return "models: turn is 0 (faces the camera), 1 (its right), 2 (away) or 3 (its left).";
+                if (m.containsKey("walk") && !(m.get("walk") instanceof Boolean)) return "models: walk is true or false.";
+                for (Object k : m.keySet()) if (!List.of("image", "x", "z", "scale", "turn", "walk").contains(String.valueOf(k))) return "a model has no “" + k + "”.";
+            }
+        }
         Object nameKey = w.get("name"); if (nameKey != null) return "Leave name out of world: the tool's name is used.";
-        for (String k : w.keySet()) if (!List.of("biome", "water", "centre", "time", "weather", "view", "shape", "size", "seed", "trees", "hills", "path", "clouds", "scatter").contains(k)) return "world has no “" + k + "”.";
+        for (String k : w.keySet()) if (!List.of("biome", "water", "centre", "time", "weather", "view", "shape", "size", "seed", "trees", "hills", "path", "clouds", "scatter", "models").contains(k)) return "world has no “" + k + "”.";
         return null;
     }
 
@@ -194,6 +204,7 @@ public final class AutopilotBlockyTools implements AddOns.Server, AutopilotTools
             Map<String, Object> w = Util.map(cat.get("world"));
             for (Map.Entry<String, Object> e : w.entrySet()) t.append("- ").append(e.getKey()).append(": ").append(e.getValue() instanceof Map<?, ?> m ? m.toString() : String.valueOf(e.getValue())).append('\n');
             t.append("- also: seed (whole number), trees 0-1, hills 0-1, path true|false, clouds true|false; scatter levels 0 none, 1 a few, 2 some, 3 lots.\n");
+            t.append("- models: your own 3D things from Catalog → Images stand in the land: [{image: its name or id, x: blocks right of the building (-30..30), z: blocks toward the camera (-12..12), scale (0.1-8, 1 as made), turn 0-3 quarter turns (0 faces the camera), walk: true|false (walks to the building)}], up to 8.\n");
             t.append("- flight (make_blocky_world flight.move): ").append(Util.map(cat.get("flights")).toString()).append(", flight.seconds 3-20.\n");
         }
         return t.toString();

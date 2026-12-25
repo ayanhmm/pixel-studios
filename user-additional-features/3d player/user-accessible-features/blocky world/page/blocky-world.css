@@ -18,8 +18,6 @@
 .bw-scatter { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 14px; margin: 6px 0; }
 .bw-scatter label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; font-size: 13px; }
 .bw-scatter select { width: auto; }
-.bw-mode { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 999px; padding: 6px 14px; font-weight: 600; }
-.bw-mode.on { border-color: var(--accent); background: var(--panel2); box-shadow: 0 0 0 1px var(--accent) inset; }
 .bw-grp { padding: 4px 12px; }
 .bw-now { margin-left: 6px; }
 @media (max-width: 600px) { .bw-controls .p3-row { grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr) 40px; } }
@@ -30,4 +28,15 @@
 .bw3-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 8px; }
 .bw3-bar label { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; }
 .bw3-bar select { width: auto; }
-.bw3-chips { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.bw-model { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 10px; margin: 6px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); }
+.bw-model .bw-mname { flex: 1 1 100%; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bw-model label { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.bw-model input[type=number] { width: 68px; }
+.bw-model select { width: auto; }
+.bw-model .bw-mdel { margin-left: auto; }
+
+/* the 3D walk-around: its own section below the builder (2026-12-26) */
+.bw-walksec { margin-top: 14px; }
+.bw-walksec.card { padding: 16px 18px; }
+.bw-walkh { margin: 0 0 4px; font-size: 16px; }
+.bw-walkhost:not(:empty) { margin-top: 10px; }

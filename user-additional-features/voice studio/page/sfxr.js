@@ -12,16 +12,17 @@ async function sfxrMaker(opts = {}) {
   const cat = await sfLoad();
   if (!cat) { toast("The sound maker can't be reached: is the voice studio add-on running?"); return; }
   const text = (o) => JSON.stringify(o, null, 2);
-  modal(`<h2>📝 A sound from text (sfxr)${opts.title ? ` ${esc(opts.title)}` : ""}</h2>
-    <div class="muted" style="font-size:13px;margin-bottom:8px">Retro sound effects (coins, lasers, explosions, power-ups, hits, jumps) written as <b>sfxr / jsfxr</b> text: a small list of named numbers. Paste yours below, or have a random one drawn. It is only parameters: the studio checks each one and makes the sound itself, so nothing can run. (Bells, whooshes and beds are better in 🔊 A sound effect.)</div>
-    <div class="row" style="gap:6px;flex-wrap:wrap" data-nodirty>${cat.presets.map((x) => `<button type="button" class="tog small sf-make" data-p="${esc(x.id)}" aria-pressed="false" data-tip="${esc(x.about)} A new random one each click">🎲 ${esc(x.name)}</button>`).join("")}</div>
-    <textarea class="sf-text" rows="14" spellcheck="false" style="width:100%;margin-top:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px" placeholder='{"wave_type": 0, "p_base_freq": 0.5, "p_env_decay": 0.3}'>${esc(opts.start ? text(opts.start) : "")}</textarea>
-    <div class="muted" style="font-size:12px">wave_type 0 square, 1 saw, 2 sine, 3 noise · p_... values 0-1 (some -1 to 1) · anything left out is neutral · <button type="button" class="ghost small sf-pretty">tidy the text</button></div>
-    <div class="row" style="gap:8px;align-items:center;margin-top:8px"><button type="button" class="sf-hear">▶ Hear it</button><span class="muted sf-state" style="font-size:12px"></span></div>
-    <audio class="sf-audio" controls style="width:100%;margin-top:8px" hidden></audio>
-    <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:180px">Name<br><input class="sf-name" maxlength="80" style="width:100%" value="${esc(opts.name || "")}"></label>
+  modal(`<h2>📝 Sound from text${opts.title ? ` ${esc(opts.title)}` : ""} ${help("Retro sound effects (coins, lasers, explosions, power-ups, hits, jumps) written as sfxr / jsfxr text: a small list of named numbers. Paste yours (or ask an AI agent for “jsfxr parameters”), or have a random one drawn. It is only parameters: the studio checks each one and makes the sound itself, so nothing can run. Bells, whooshes and beds are better in Make a sound effect.")}</h2>
+    <h3 class="sd-h">1 · Draw a random one ${help("Each button draws a new random sound of that kind, and plays it.")}</h3>
+    <div class="sd-card"><div class="row" style="gap:6px;flex-wrap:wrap" data-nodirty>${cat.presets.map((x) => `<button type="button" class="tog small sf-make" data-p="${esc(x.id)}" aria-pressed="false" data-tip="${esc(x.about)} A new random one each click">🎲 ${esc(x.name)}</button>`).join("")}</div></div>
+    <h3 class="sd-h">2 · The text ${help("wave_type 0 is square, 1 saw, 2 sine, 3 noise. The p_… values run 0 to 1 (some -1 to 1). Anything you leave out is neutral. Edit a number and press Hear it.")}</h3>
+    <div class="sd-card"><textarea class="sf-text" rows="12" spellcheck="false" style="width:100%;font-family:ui-monospace,Menlo,monospace;font-size:12px" placeholder='{"wave_type": 0, "p_base_freq": 0.5, "p_env_decay": 0.3}'>${esc(opts.start ? text(opts.start) : "")}</textarea>
+      <div style="margin-top:6px"><button type="button" class="ghost small sf-pretty">Tidy the text</button></div></div>
+    <div class="sd-card"><div class="row" style="gap:8px;align-items:center"><button type="button" class="sf-hear">▶ Hear it</button><span class="muted sf-state" style="font-size:12px"></span></div>
+      <audio class="sf-audio" controls style="width:100%;margin-top:8px" hidden></audio></div>
+    <div class="sd-card"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:180px">Name<br><input class="sf-name" maxlength="80" style="width:100%" value="${esc(opts.name || "")}"></label>
       <label style="flex:1;min-width:160px">Tags<br><input class="sf-tags" maxlength="200" placeholder="e.g. game, reward" style="width:100%"></label>
-      <button type="button" class="sf-save">💾 Save to Catalog → Audios</button></div>`, () => true, { cls: "wide", nodirty: true });
+      <button type="button" class="sf-save">💾 Save to Catalog → Audios</button></div></div>`, () => true, { cls: "wide", nodirty: true });
   const root = $("#modal-body"), q = (c) => root.querySelector(c);
   const read = () => {
     try { const o = JSON.parse(q(".sf-text").value); if (!o || typeof o !== "object" || Array.isArray(o)) throw new Error("not an object"); return o; }
@@ -68,7 +69,7 @@ function voiceStudioPage(main) {
   const kindOf = (a) => (a.music ? "bed" : a.recipe || a.sfxr ? "fx" : "voice");
   // (2026-12-25, owner: "separate the voice studio current tabs into headings") in the studio its three kinds are three tools of the
   // Workshop's side column on this one page: voices, ?part=music and ?part=effects. On its own it shows them all, as before.
-  const part = alone ? "" : { music: "bed", effects: "fx" }[new URLSearchParams(location.search).get("part")] || "voice";
+  const part = alone ? "" : { music: "bed", effects: "fx" }[view.part || new URLSearchParams(location.search).get("part")] || "voice";
   const items = [...new Map([...mine, ...beds, ...fxs].map((a) => [a.id, a])).values()].filter((a) => !part || kindOf(a) === part);
   const words = { voice: ["No voices yet: 🎙 Record a new voice.", "Search your voices…"], bed: ["No music beds yet: 🎼 Make a music bed.", "Search your music beds…"], fx: ["No sound effects yet: 🔊 Make a sound effect.", "Search your sound effects…"] }[part]
     || ["Nothing saved yet: 🎙 Record a new voice, 🎼 Make a music bed or 🔊 Make a sound effect.", "Search your voices and sounds…"];

@@ -68,6 +68,7 @@ function addr(a, b = "") {   // a page (and its sub-page) → its address
 }
 function parseHash() {
   const [, a = "", b = "", c = ""] = location.pathname.split("/").map((x) => decodeURIComponent(x));
+  if (a === "workshop" && b && typeof wsRoute === "function") { const r = wsRoute(b, c); if (r) return r; }   // (2026-12-26) a Workshop tool: /workshop/<tool> and /workshop/<tool>/<tab> (ui/workshop-menu.js)
   if (a === "connections") return { page: ADDR_CONN[c ? `${b}/${c}` : b] || ADDR_CONN[b] || "sites", reelId: "" };
   if (a === "library" && LIB_ADDR.includes(b)) return { page: "templates", reelId: b };
   if (a === "catalog" && LIB_ADDR.includes(b)) { history.replaceState(null, "", addr("templates", b) + location.search); return parseHash(); }   // deprecated address → the new one

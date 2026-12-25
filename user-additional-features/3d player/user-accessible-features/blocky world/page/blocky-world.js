@@ -38,5 +38,5 @@ if (typeof TAB_PICTURES !== "undefined" && typeof nameTabSymbols === "function")
   const hill = `<circle cx="20" cy="21" r="6.500"/><path d="M10 52V42h13V32h13V22h18v30z"/>`;
   TAB_PICTURES.blockyworld = ["#4fc46a", "#2a9b8a", hill]; TAB_PICTURES.blockyworldadd = ["#4fc46a", "#2a9b8a", hill + TAB_ADD];
   TAB_PICTURES.blockyprop = ["#d6a64a", "#8e5a2a", `<rect x="17" y="12" width="30" height="24" rx="2.500"/><rect x="27" y="36" width="10" height="17"/><path d="M24 20h6M34 26h6" stroke="C" stroke-width="3"/>`];
-  nameTabSymbols({ "2d world desk": "blockyworld", "world desk": "blockyworld", "blocky world maker": "blockyworld", "build a blocky world": "blockyworldadd", "make blocky props": "blockyprop", "blocky prop maker": "blockyprop" });
+  nameTabSymbols({ "blocky world": "blockyworld", "blocky props": "blockyprop", "2d world desk": "blockyworld", "world desk": "blockyworld", "blocky world maker": "blockyworld", "build a blocky world": "blockyworldadd", "make blocky props": "blockyprop", "blocky prop maker": "blockyprop" });
 }

@@ -1,7 +1,12 @@
 // ＋ Add (Catalog → Images, Audios, Videos): one pop-up, a tab for each way to add: upload files, make an SVG (images),
 // and each free source (Wikimedia Commons, Openverse, LottieFiles). It opens on the tab used last.
-const ADD_TABS = { images: [["upload", "Upload files"], ["svg", "Make an SVG"], ["model3d", "Make a 3D model"], ["free", "Online libraries"]],
-  audio: [["upload", "Upload files"], ["studio", "🎙 Voiceover"], ["music", "🎼 Music bed"], ["sfx", "🔊 Sound effect"], ["free", "Online libraries"]], videos: [["upload", "Upload files"], ["free", "Online libraries"]] };
+// (2026-12-25, owner) What is made rather than brought in is the Workshop's: those tabs ("go-…", shown with ↗) are links to its pages, not pop-ups.
+const ADD_TABS = { images: [["upload", "Upload files"], ["free", "Online libraries"], ["go-svg", "Make an SVG ↗"], ["go-model3d", "Make a 3D model ↗"]],
+  audio: [["upload", "Upload files"], ["free", "Online libraries"], ["go-sound", "Workshop ↗"]], videos: [["upload", "Upload files"], ["free", "Online libraries"], ["go-film", "Film editor ↗"]] };
+// (2026-12-26, owner) all four lead to the Workshop's page of all tools, at the heading of what they make
+const wsAllAt = (group) => () => { WS.scrollTo = group; go("workshop"); };
+const ADD_GO = { "go-svg": wsAllAt("Pictures"), "go-model3d": wsAllAt("3D player"), "go-film": wsAllAt("Video"), "go-sound": wsAllAt("Sound") };
+function addGo(key) { $("#modal").close(); ADD_GO[key]?.(); }
 // (2026-12-03, owner) the online libraries (open APIs) are one tab: a card each, then that library's search. Each library
 // is an add-on in user-additional-features/open apis/; its page part lists what it offers in ADDONS[id].libraries:
 // [{kind: images | audio | videos, key, order, icon, name, what, box(), wire()}].
@@ -57,7 +62,7 @@ function model3dDialog(path = []) {
     ${here ? "" : `<div class="muted" style="font-size:12px;margin-top:10px">3D is drawn with three.js.</div>`}
     <div class="row" style="margin-top:16px;justify-content:${here ? "space-between" : "flex-end"}">${here ? `<button type="button" class="ghost m3d-back">← Back</button>` : ""}<button value="cancel" class="ghost" formnovalidate>Cancel</button></div>`, () => {});
   const root = $("#modal-body");
-  $$("[data-addtab]", root).forEach((b) => b.onclick = () => { if (b.dataset.addtab !== "model3d") addDialog("images", b.dataset.addtab); });
+  $$("[data-addtab]", root).forEach((b) => b.onclick = () => { if (b.dataset.addtab.startsWith("go-")) addGo(b.dataset.addtab); else if (b.dataset.addtab !== "model3d") addDialog("images", b.dataset.addtab); });
   $(".m3d-back", root)?.addEventListener("click", () => model3dDialog(path.slice(0, -1)));
   $$("[data-m3d]", root).forEach((b) => b.onclick = () => {
     const n = list.find((x) => x.k === b.dataset.m3d);
@@ -74,9 +79,9 @@ function openWithBack(back, open) {
 function addDialog(kind, tab) {
   let on = tab || ADD_ON[kind] || "upload";
   if (libraries(kind).some((l) => l.key === on)) { ADD_LIB[kind] = on; on = "free"; }   // a library asked for by its own name
-  if (!ADD_TABS[kind].some(([k]) => k === on)) on = "upload";
+  if (!ADD_TABS[kind].some(([k]) => k === on) || on.startsWith("go-")) on = "upload";
   ADD_ON[kind] = on;
-  const wireNav = () => $$("[data-addtab]", $("#modal-body")).forEach((b) => b.onclick = () => { if (b.dataset.addtab !== on) addDialog(kind, b.dataset.addtab); });
+  const wireNav = () => $$("[data-addtab]", $("#modal-body")).forEach((b) => b.onclick = () => { if (b.dataset.addtab.startsWith("go-")) addGo(b.dataset.addtab); else if (b.dataset.addtab !== on) addDialog(kind, b.dataset.addtab); });
   if (on === "studio") {   // (2026-12-02) 🎙 record a voiceover in the voice studio, kept in Catalog → Audios
     ADD_ON[kind] = "upload";
     return openWithBack(() => addDialog(kind, "upload"), () => needAddOn("voice-studio")?.open({ title: "a voiceover for Catalog → Audios", script: "", target: null, name: "My voiceover", saved: () => refresh(true) }));

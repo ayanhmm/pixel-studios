@@ -4,15 +4,15 @@
 import { wait, stand } from "./helpers.js";
 
 export default async function (check) {
-  // ---- Global instructions / Creation styles: one Create, and its pop-up has the "From samples" tab
-  await check("Global instructions has one Create button, and its pop-up has Write your own and From samples tabs", async () => {
+  // ---- Global instructions / Creation styles: one Create, and its pop-up is just the card (no "From samples" tab since 2026-12-25: the samples are Studio packs)
+  await check("Global instructions has one Create button, and its pop-up has no tabs (samples are Studio packs)", async () => {
     go("instructions"); await wait(300);
     const main = $("#main"), news = $$(".lib-new", main), samples = $$(".lib-samples", main);
     let tabs = "";
     if (news[0]) { news[0].click(); await wait(80); tabs = $$("#modal-body [data-libtab]").map((b) => b.dataset.libtab).join(","); }
     if ($("#modal").open) $("#modal").close();
     go("home"); await wait(200);
-    return (news.length === 1 && samples.length === 0 && tabs === "new,samples") || JSON.stringify({ news: news.length, samples: samples.length, tabs });
+    return (news.length === 1 && samples.length === 0 && tabs === "") || JSON.stringify({ news: news.length, samples: samples.length, tabs });
   });
 
   // ---- the command palette

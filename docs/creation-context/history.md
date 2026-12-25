@@ -880,3 +880,30 @@ Owner: "add 3D worlds" (all of: save the world, open it in 3D, use it in videos,
 - **Not done on purpose:** a live 3D scene inside the scene renderer. The renderer takes a video as a background, so the flight is a recorded video; embedding the land's meshes in every scene would be big and isn't needed for a flight.
 - Packs: kind `blockyworld`; `blocky-worlds-lands` (8) and `blocky-worlds-moods` (6). Auto-pilot: `make_blocky_character` (kind, look, colors, hair, slim, pictures), `make_blocky_world` + `flight {move, seconds}`, listing of characters and flights; catalog JSON gained `flights` and `characters`; page job `blockychar`; the job report gives the video's id; MCP lists them (making is a page job).
 - Tested on a scratch studio (WebKit): a picture on the chest of a person (pixel checked), save and tag; a world opened from its description, a character walking in it, 📷 saved with tags; a 3 second flight with a character recorded and converted (720×1280 H.264, frames differ). Compiled all Java. Page checks added to `selftest/blocky-makers.js` (catalog flights/characters, recipe round trip, flight cameras, pictures placed inside their place, world packs).
+- **Snowy pines (fixed 2026-12-25):** their snow used the ground's Snow block, whose sides are soil, so the trees showed brown bands. The snow is now a thin white cap (a box) on every needle block open to the sky. Pictures and props saved before keep the old look until they are made again; a saved land opened in 3D shows the new trees. Page check added.
+
+
+## 2026-12-25 (late): Workshop names, 3D things in worlds, blocky movements, calmer sound dialogs
+- Workshop tab names: Basic art and Blocky art tabs are now **Characters / Props / Movements** (Blocky also **Worlds**); the voice studio's tool is **Music studio** (its record tab **Voice studio**), sound effects' tab **SFX desk**. Self-test `selftest/workshop.js` and the docs follow.
+- Blocky world: the recipe has `models` (your 3D models from the library: image, x, z, scale, turn, walk; `world-models.js`), drawn in the picture, views and flights; Auto-pilot `make_blocky_world` takes `models`. The builder has a section **Walk around this world** (opens `bwWalk` on the unsaved recipe and returns to the builder); the viewer has **▶ Preview the flight**.
+- **Blocky movements** (`blocky characters/page/blocky-moves.js`): 17 kinds written for blocky bodies (no hands/feet), previewed on a blocky character, saved as 3D movements (tag `blocky`). Looked at as frames on a person: walk, run, wave, jump, punch, dance move as intended.
+- Music bed and Sound from text dialogs rebuilt as numbered cards with **?** help; the side tabs of the Cover maker and Watermark maker look like the Templates desk's Blocks column.
+- Tested on a scratch studio (WebKit) by hand; page syntax and Java compile pass. Not run: full test groups (run before the push).
+
+
+## 2026-12-26: Ideas keeper, Create buttons into the Workshop, samples into packs
+- Workshop section **Ready made** is now **Miscellaneous**, with a new tool **Ideas keeper** (`sitePage: "ideas"` in `ui/workshop-menu.js`: a tool that is one of the studio's own pages, with tabs): Overview = the idea board, tab *Idea board* = the new-idea box inline (`newIdeaDialog`). The ＋ of the idea board opens it.
+- Create on Watermarks / the cover maker's Thumbnails / Templates opens the Workshop page (`openWorkshopTool`), not a pop-up.
+- Add audio / images / videos pop-ups: tabs are Upload files, Online libraries and links (`go-…` tabs: Workshop ↗ at the Sound heading, Make an SVG ↗, Make a 3D model ↗, Film editor ↗). `WS.scrollTo` makes the Workshop page scroll to a group.
+- Global instructions and Creation style: no "From samples" tab (`libNewNav` empty). The samples are packs: 8 missing instructions added to `working-with-agents`, new pack `creation-styles-starters` (27 styles). Self-test `platform-fixes-3.js` updated. Sample .md files stay as the agents' reference.
+- Tested by hand on a scratch studio (WebKit); page syntax passes. Test groups not run (before the push).
+
+
+## 2026-12-26 (later): Workshop addresses, shared tab strip, walk section, new-movement pop-up
+- **Addresses:** every Workshop tool is `/workshop/<tool>` and a tab's window `/workshop/<tool>/<tab>` (`wsRoute` in `ui/workshop-menu.js`, called by `parseHash`; `view.ws`, `view.tab`, `view.part`). `wsWindowAddr` writes the address when a window opens (pushState), `wsSyncTab` opens/closes the window when the address changes (Back, Forward, reload, `workshop-sections.js`), `wsCanon` rewrites older `/addon/<id>?part=` addresses. A Workshop window no longer writes `?popup=` (popup-urls.js skips `.ws-inline` windows). Ideas keeper is its own page `/workshop/ideas-keeper` (the `/ideas` page without the Workshop column stays under Concepts).
+- **Blocky Movements "not opening":** the tab ran before the Blocky characters add-on's scripts had loaded (`ADDONS["blocky-characters"]` undefined on a freshly loaded page). `openWorkshopTool` now waits for `ADDON_LOAD.ready`.
+- SVG art tabs: Drawing desk (was Draw from scratch; the old "Drawing desk" tab, which only reopened the last drawing, is gone), Build from skeleton, Movements, SVG code.
+- Voice studio window and Blocky props window use `tabBar` (`imp-tabs dc-tabs`), the same strip as the drawing desk's window. Music bed window: Sound / Settings / Your own tune tabs + one hear-and-save bar.
+- Blocky world builder: "Walk around this world in 3D" is its own section (`bwWalkSection`) below the builder, always there; `bwWalk({host})` draws the viewer into it only when Preview is pressed.
+- Catalog → Movements ＋ → `newMovementDialog` (tabs Create from existing / SVG / 3D / Blocky movements). Add pop-up links (Make an SVG, Make a 3D model, Film editor, Workshop) go to /workshop at the heading of Pictures / 3D player / Video / Sound.
+- Tested by hand in the scratch studio (WebKit): addresses incl. Back/Forward/reload, legacy addresses, each tab, walk section (Preview/Stop), movement pop-up, Add-tab links. Test groups not run (before the push).

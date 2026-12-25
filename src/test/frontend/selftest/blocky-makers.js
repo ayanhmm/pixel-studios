@@ -55,6 +55,12 @@ export default async function (check) {
     return (inside[0] > 200 && inside[1] < 60 && outside[0] < 60 && outside[1] > 200 && out.width >= 256) || show({ inside, outside, w: out.width });
   });
 
+  await check("snow on a pine tree is a white cap on the needles, never the ground's snow block (its soil sides drew brown bands)", () => {
+    const pine = bwPropById("pine"), snowy = bwMake(pine, { snow: "Yes" }), bare = bwMake(pine, { snow: "No" });
+    const ground = snowy.cells.filter((c) => c[3] === BW.snow).length, soil = snowy.boxes.filter((b) => !/^snowTop$/.test(typeof b.tiles === "string" ? b.tiles : b.tiles.side)).length;
+    return (!ground && !soil && snowy.boxes.length > 0 && !bare.boxes.length && snowy.cells.length === bare.cells.length) || show({ ground, soil, caps: snowy.boxes.length });
+  });
+
   await check("every item of a blocky studio pack is a recipe or world the page has, with values it takes", async () => {
     if (typeof SPK_KINDS === "undefined") return true;   // (the studio packs add-on isn't here)
     const packs = (await call("GET", "studio-packs/packs")).packs.filter((p) => p.id.startsWith("blocky-")), bad = [];

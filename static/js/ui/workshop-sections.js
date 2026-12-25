@@ -10,7 +10,7 @@
 // pop-ups. Nothing in the add-ons changes: they still call modal(). A page that is drawn again while the window is open keeps it.
 // What is not a window stays as it was: the film editor's full-screen editor opens over the page as before; windows opened from outside
 // the page (top bar menus, the command palette, needAddOn's box: modal(..., { popup: true })) stay pop-ups.
-const WS = { tab: "", way: 0, dlg: null, page: "", fromPage: false };   // tab: the tab whose window is open (or opening); way: which of its ways
+const WS = { tab: "", way: 0, dlg: null, page: "", fromPage: false, syncing: false, failed: "" };   // tab: the tab whose window is open (or opening); way: which of its ways
 const wsDialog = () => WS.dlg || (WS.dlg = document.getElementById("modal"));
 const wsText = (t) => String(t || "").replace(/\s+/g, " ").trim().replace(/^[^\p{L}\p{N}]+/u, "").replace(/^Create:\s*/, "").replace(/[…:]+$/, "").trim() || "Open";
 const wsLabel = (b) => wsText(b.getAttribute("aria-label") || b.textContent);
@@ -74,8 +74,29 @@ function wsClosed() {
   if (m.open || !(m.classList.contains("ws-inline") || m.classList.contains("ws-float"))) return;
   m.classList.remove("ws-inline", "ws-float");
   document.body.append(m);
+  const tool = wsHere();
   WS.tab = "";
   wsMark(false);
+  if (tool && tool.id === WS.page && view.tab && !WS.syncing) { history.replaceState(history.state, "", `/workshop/${tool.id}${location.search}`); view = parseHash(); }   // its tab is off the address
+}
+// The address of the window that is open: /workshop/<tool>/<its tab> (a window a page button opened has no tab: the tool's own address)
+function wsWindowAddr() {
+  const tool = wsHere(); if (!tool) return;
+  const tab = tool.tabs?.find((x) => x.name === WS.tab), to = `/workshop/${tool.id}${tab ? "/" + wsSlug(tab.name) : ""}`;
+  if (location.pathname !== to) history[location.pathname.startsWith("/workshop/" + tool.id) ? "pushState" : "replaceState"](history.state, "", to + location.search);
+  view = parseHash();
+}
+// The address says which tab is open (Back, Forward, a reload, a saved link): make the page show that one, closing another window first
+async function wsSyncTab() {
+  if (WS.syncing || !onToolPage() || view.ws !== wsHere().id) return;
+  const t = wsHere(), m = wsDialog(), open = m.open && m.classList.contains("ws-inline"), want = view.tab || "", cur = open ? (t.tabs?.some((x) => x.name === WS.tab) ? wsSlug(WS.tab) : "") : "";
+  const tab = wsTabOf(t, want);
+  if (want === cur || (want && !tab) || WS.failed === location.pathname) return;
+  WS.syncing = true;
+  try {
+    if (open) { await closeModal(); if (m.open) { WS.failed = location.pathname; wsWindowAddr(); return; } }
+    if (tab) await openWorkshopTool(t.id, tab.name);
+  } finally { WS.syncing = false; }
 }
 // The page was drawn again (or another page opened) while the window was in it: put it back in the new section, or, on another
 // page, close it (asking first if something isn't saved: until then it stays open as a window over the page)
@@ -122,4 +143,15 @@ if (wsDialog()) new MutationObserver(() => { if (!wsDialog().open) wsClosed(); }
 // Esc closes a window in the page as it closes a pop-up (a dialog opened with show() gets no "cancel" from the browser)
 wsDialog()?.addEventListener("keydown", (e) => { const m = wsDialog(); if (e.key === "Escape" && m.open && m.classList.contains("ws-inline")) { e.preventDefault(); closeModal(); } });
 AFTER_RENDER.add(workshopSections);
+AFTER_RENDER.add(wsCanon);
+AFTER_RENDER.add(wsSyncTab);
 new MutationObserver(() => { const m = wsDialog(); if (m && !m.isConnected) wsKeep(); if (onToolPage() && !$("#ws-pane") && $("#main").firstElementChild) workshopSections(); }).observe(document.getElementById("main") || document.body, { childList: true });
+// An older address of a tool (/addon/voice-studio?part=music, /ideas on the Workshop's tab bar…) is written as the tool's own: /workshop/<tool>
+function wsCanon() {
+  if (view.ws || view.page !== "addon" || !onToolPage()) return;
+  const t = wsHere();
+  if (view.reelId !== wsPageId(t)) return;   // an add-on that is one of its tabs (/addon/3d-characters): stays, and lights its tab
+  const q = new URLSearchParams(location.search); q.delete("part");
+  history.replaceState(history.state, "", `/workshop/${t.id}${q.toString() ? "?" + q : ""}`);
+  view = parseHash();
+}

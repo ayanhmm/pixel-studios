@@ -1,8 +1,8 @@
 {
   "name": "Making videos: working with Auto-pilot agents",
   "theme": "Making videos › Working with agents",
-  "description": "House rules for AI agents: free and local first, one heavy model at a time, ask before big runs, never post or delete unasked, reuse before regenerating, report what was done and keep it private.",
-  "version": 1,
+  "description": "House rules for AI agents: free and local first, one heavy model at a time, ask before big runs, never post or delete unasked, reuse before regenerating, report what was done and keep it private, plus the starter rules for language, pictures, scripts and sound.",
+  "version": 2,
   "licence": "Made by the studio's authors; free to use in your own videos",
   "by": "Pixel Studios authors",
   "credits": "",
@@ -198,6 +198,94 @@
         "title": "Make and reuse my own templates",
         "text": "Use templates to their fullest. When a kind of scene will come back (two warriors facing each other, a hero with his signature move, two armies, a narrator hook), make it a template of its own and save it, so the next video starts from it: its layout, background and camera, where each cast member stands and how big (📐 Layers), their entrances, idle and timed movements (cast moves and actions), its sound effects pinned to moments, its background elements, big text and caption placement. Give it a clear name and its instructions, add it to the project's templates, and use it in scenes instead of rebuilding the same setup with per-scene overrides. Improve a template when a scene shows it could be better.",
         "group": "Scripts & style"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-f8e0a8",
+      "title": "Pick a fitting voice",
+      "group": "Language & voice",
+      "data": {
+        "title": "Pick a fitting voice",
+        "text": "Use a voice model on this Mac that suits the video's language and mood, and say which one you chose.",
+        "group": "Language & voice"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-1c346c",
+      "title": "Label what you add",
+      "group": "Pictures & media",
+      "data": {
+        "title": "Label what you add",
+        "text": "Keep where each file came from (Wikimedia Commons, Openverse, the site's name) in its source field, never as a tag, and tag what you made yourself with your name (e.g. claude generated).",
+        "group": "Pictures & media"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-5de687",
+      "title": "Props without a background",
+      "group": "Pictures & media",
+      "data": {
+        "title": "Props without a background",
+        "text": "A scene's things (props) must have no background of their own: SVG drawings, see-through PNGs or animations. Only the background may be a full photo.",
+        "group": "Pictures & media"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-a097db",
+      "title": "Give speaking characters mouth shapes",
+      "group": "Pictures & media",
+      "data": {
+        "title": "Give speaking characters mouth shapes",
+        "text": "When I ask for a character who speaks, draw it with the mouth layers for lip sync: ps-mouth-closed plus ps-mouth-a, b, c, d and x at least (e to h too if you can), each hidden at first. Then set talks and lipsync on only the character who speaks in that scene, never the listeners or the narrator.",
+        "group": "Pictures & media"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-dbad46",
+      "title": "Ask for the guides before writing a script",
+      "group": "Scripts & style",
+      "data": {
+        "title": "Ask for the guides before writing a script",
+        "text": "Before you write or rewrite a script, ask for the guides whose \"when\" fits: for a short: The 30-second story, Hooks, the genre guide, the narration guide for the video's language and Script review before handing over. Name them by title (ids can change), ask for at most about 5 per write, and follow them over your own habits.",
+        "group": "Scripts & style"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-5b4d44",
+      "title": "Respect for real people and beliefs",
+      "group": "Scripts & style",
+      "data": {
+        "title": "Respect for real people and beliefs",
+        "text": "Speak of religious figures, saints and historical or national figures with respect, with their fitting titles and honorifics. No jokes, slang, mockery or casual nicknames about them, in the narration, on-screen text, captions and titles.",
+        "group": "Scripts & style"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-632991",
+      "title": "Sound that carries the video",
+      "group": "Reels/shorts",
+      "data": {
+        "title": "Sound that carries the video",
+        "text": "Under the voice, music that fits the topic at about 15 to 18%, set as the video's background music, with its credit noted when its licence asks for one. A few quiet sound effects for key moments only.",
+        "group": "Reels/shorts"
+      }
+    },
+    {
+      "kind": "instructions",
+      "ref": "ui-55901e",
+      "title": "Scenes name cards",
+      "group": "Agent generation & delegation",
+      "data": {
+        "title": "Scenes name cards",
+        "text": "Put a scene's place, characters and things in its Images (and a background video in its BG) by naming the video's or project's cards, not by ticking or copying pictures. Give a card that has no picture a Generate prompt (with the search's options, e.g. Commons SVG only) and leave the rest to Compile. Never replace a picture I picked.",
+        "group": "Agent generation & delegation"
       }
     }
   ]

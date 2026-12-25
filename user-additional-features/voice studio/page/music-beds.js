@@ -15,26 +15,29 @@ async function musicBed(opts = {}) {
   const st = { mood: first.id, key: first.key, tempo: first.tempo, length: 30, instruments: [...first.instruments], seed: Math.floor(Math.random() * 1e9), ...(opts.start || {}) };
   let heard = "";
   const mood = () => cat.moods.find((m) => m.id === st.mood);
-  modal(`<h2>🎼 A music bed${opts.title ? ` ${esc(opts.title)}` : ""}</h2>
-    <div class="muted" style="font-size:13px;margin-bottom:8px">Quiet music for under a voice, made on this Mac by code: no download, no AI model, no copyright. Same settings, same track. it is a synthesiser: best at slow drone and pad beds, okay for a simple tabla loop. For a tune of your own, write it in ABC notation below.</div>
-    <div class="row" style="gap:6px;flex-wrap:wrap" data-nodirty>${cat.moods.map((m) => `<button type="button" class="tog mb-mood" data-m="${esc(m.id)}" aria-pressed="false" data-tip="${esc(m.about)}">${esc(m.name)}</button>`).join("")}</div>
-    <div class="muted mb-about" style="font-size:12px;margin:4px 0 8px"></div>
-    <div class="row" style="gap:12px;flex-wrap:wrap;align-items:end">
+  modal(`<h2>🎼 Make a music bed${opts.title ? ` ${esc(opts.title)}` : ""} ${help("Quiet music for under a voice, made on this Mac by code: no download, no AI model, no copyright. The same settings always make the same track. It is a synthesiser: best at slow drone and pad beds, okay for a simple tabla loop.")}</h2>
+    ${tabBar([["sound", "Sound"], ["set", "Settings"], ["tune", "Your own tune"]], "sound", { attr: "mbt", cls: "imp-tabs dc-tabs", label: "Making a music bed" })}
+    <div class="mb-pane" data-mp="sound"><div class="mb-lab">Mood</div><div class="row" style="gap:6px;flex-wrap:wrap" data-nodirty>${cat.moods.map((m) => `<button type="button" class="tog mb-mood" data-m="${esc(m.id)}" aria-pressed="false" data-tip="${esc(m.about)}">${esc(m.name)}</button>`).join("")}</div>
+      <div class="muted mb-about" style="font-size:12.5px;margin:8px 0 14px"></div>
+    <div class="mb-lab">Instruments ${help("Which instruments play. At least one. A tune written below is played by the flute or the piano as well.")}</div><div class="row" style="gap:6px;flex-wrap:wrap">${cat.instruments.map((i) => `<button type="button" class="tog small mb-ins" data-i="${esc(i)}" aria-pressed="false">${MB_INS[i]?.[0] || "🎵"} ${esc(MB_INS[i]?.[1] || i)}</button>`).join("")}</div></div>
+    <div class="mb-pane" data-mp="set" hidden><div class="mb-lab">Settings ${help("Key and tempo set the feel (picking a mood fills in good ones). Length: make it as long as the video, or a little longer: it fades out at the end. Seed: the notes are chosen from it, so a new seed is another track with the same settings (press the dice).")}</div><div class="row" style="gap:14px;flex-wrap:wrap;align-items:end">
       <label>Key<br><select class="mb-key">${cat.keys.map((k) => `<option>${esc(k)}</option>`).join("")}</select></label>
       <label>Tempo (bpm)<br><input type="number" class="mb-tempo" min="${cat.limits.tempo[0]}" max="${cat.limits.tempo[1]}" style="width:84px"></label>
-      <label>Length (seconds)<br><input type="number" class="mb-length" min="${cat.limits.length[0]}" max="${cat.limits.length[1]}" style="width:84px" data-tip="How long the track is (5 to 120). Make it as long as the video, or a little longer: it fades out at the end"></label>
-      <label>Seed<br><span class="row" style="gap:4px"><input type="number" class="mb-seed" min="0" max="2147483647" style="width:120px"><button type="button" class="ghost small mb-dice" data-tip="Another track with the same settings: a new seed changes the notes">🎲</button></span></label></div>
-    <details class="mb-abc-box" style="margin:8px 0"${opts.start?.abc ? " open" : ""}><summary>🎵 Write the tune (ABC notation)</summary>
+      <label>Length (seconds)<br><input type="number" class="mb-length" min="${cat.limits.length[0]}" max="${cat.limits.length[1]}" style="width:84px" data-tip="5 to 120"></label>
+      <label>Seed<br><span class="row" style="gap:4px"><input type="number" class="mb-seed" min="0" max="2147483647" style="width:120px"><button type="button" class="ghost small mb-dice" data-tip="Another track with the same settings">🎲</button></span></label></div></div>
+    <div class="mb-pane" data-mp="tune" hidden><div class="mb-lab">A tune of your own, in ABC notation ${help("Leave it empty to let the mood make the music.")}</div>
       <div class="muted" style="font-size:12px;margin:6px 0">ABC is the standard plain-text format for tunes (abcnotation.com): notes <code>C D E F G A B c d</code>, lengths <code>C2 C/2</code>, rests <code>z</code>, bars <code>|</code>, repeats <code>|: :|</code>, chords in quotes <code>"Am"</code> (they drive the pad and bass). It starts with header lines and ends with the key, e.g. <code>L:1/4</code> <code>Q:1/4=90</code> <code>K:C</code>. It is only read as notes: nothing in it runs. The tune repeats to fill the length.</div>
       <textarea class="mb-abc" rows="8" spellcheck="false" style="width:100%;font-family:ui-monospace,Menlo,monospace;font-size:12px" placeholder='X:1&#10;T:My tune&#10;M:4/4&#10;L:1/4&#10;Q:1/4=90&#10;K:C&#10;"C"CCGG|"F"AAG2|'></textarea>
-      <div class="row" style="gap:10px;align-items:center;margin-top:4px;flex-wrap:wrap"><label>Played by <select class="mb-melody"><option value="flute">🪈 flute</option><option value="piano">🎹 piano</option></select></label><button type="button" class="ghost small mb-abc-clear">✕ Without a tune</button><span class="muted mb-abc-state" style="font-size:12px"></span></div></details>
-    <div class="row" style="gap:6px;flex-wrap:wrap;margin:10px 0">${cat.instruments.map((i) => `<button type="button" class="tog small mb-ins" data-i="${esc(i)}" aria-pressed="false">${MB_INS[i]?.[0] || "🎵"} ${esc(MB_INS[i]?.[1] || i)}</button>`).join("")}</div>
-    <div class="row" style="gap:8px;align-items:center"><button type="button" class="mb-hear">▶ Hear it</button><span class="muted mb-state" style="font-size:12px"></span></div>
-    <audio class="mb-audio" controls style="width:100%;margin-top:8px" hidden></audio>
-    <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:180px">Name<br><input class="mb-name" maxlength="80" style="width:100%" value="${esc(opts.name || "")}"></label>
+      <div class="row" style="gap:10px;align-items:center;margin-top:4px;flex-wrap:wrap"><label>Played by <select class="mb-melody"><option value="flute">🪈 flute</option><option value="piano">🎹 piano</option></select></label><button type="button" class="ghost small mb-abc-clear">✕ Without a tune</button><span class="muted mb-abc-state" style="font-size:12px"></span></div></div>
+    <div class="mb-bar"><div class="row" style="gap:8px;align-items:center"><button type="button" class="mb-hear">▶ Hear it</button><span class="muted mb-state" style="font-size:12px"></span></div>
+      <audio class="mb-audio" controls style="width:100%;margin-top:8px" hidden></audio>
+      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end;margin-top:12px"><label style="flex:1;min-width:180px">Name<br><input class="mb-name" maxlength="80" style="width:100%" value="${esc(opts.name || "")}"></label>
       <label style="flex:1;min-width:160px">Tags<br><input class="mb-tags" maxlength="200" placeholder="e.g. temple, night" style="width:100%"></label>
-      <button type="button" class="mb-save">💾 Save to Catalog → Audios</button></div>`, () => true, { cls: "wide", nodirty: true });
+      <button type="button" class="mb-save">💾 Save to Catalog → Audios</button></div></div>`, () => true, { cls: "wide", nodirty: true });
   const root = $("#modal-body"), $$$ = (q) => root.querySelector(q);
+  const showPane = (k) => { $$("[data-mp]", root).forEach((x) => { x.hidden = x.dataset.mp !== k; }); $$("[data-mbt]", root).forEach((b) => { b.classList.toggle("on", b.dataset.mbt === k); b.setAttribute("aria-selected", String(b.dataset.mbt === k)); }); };
+  $$("[data-mbt]", root).forEach((b) => b.onclick = () => showPane(b.dataset.mbt));
+  if (opts.start?.abc) showPane("tune");
   const paint = () => {
     $$(".mb-mood", root).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === st.mood)));
     $$(".mb-ins", root).forEach((b) => b.setAttribute("aria-pressed", String(st.instruments.includes(b.dataset.i))));

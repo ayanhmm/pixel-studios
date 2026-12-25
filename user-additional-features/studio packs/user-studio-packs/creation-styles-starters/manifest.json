@@ -1,0 +1,313 @@
+{
+  "name": "Making videos: starter creation styles",
+  "theme": "Making videos › Creation styles",
+  "description": "27 ready-made creation styles under 12 headers (visual style, character design, light, camera, pace, voice, story shape, music, captions and more): pick one per header for a project and agents keep to it. Change any card after adding it.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "styles",
+    "starter"
+  ],
+  "made": "2026-12-25T23:58:33+05:30",
+  "items": [
+    {
+      "kind": "styles",
+      "ref": "cs-a25c5c",
+      "title": "Flat cel anime",
+      "group": "Visual style",
+      "data": {
+        "header": "Visual style",
+        "title": "Flat cel anime",
+        "text": "Clean cel-shaded anime look: solid flat colour fills, one hard shadow tone per colour, crisp dark outlines of even weight, no gradients or painterly texture on characters. Backgrounds may be softer and more detailed than characters, like hand-painted anime backdrops."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-4fe012",
+      "title": "Storybook watercolour",
+      "group": "Visual style",
+      "data": {
+        "header": "Visual style",
+        "title": "Storybook watercolour",
+        "text": "Soft watercolour storybook look: visible paper texture, colours that bleed gently at the edges, light pencil lines, warm and calm. Nothing glossy or photographic."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-7dfc18",
+      "title": "Bold vector cartoon",
+      "group": "Visual style",
+      "data": {
+        "header": "Visual style",
+        "title": "Bold vector cartoon",
+        "text": "Simple vector cartoon shapes: rounded forms, thick outlines, bright flat colours, minimal detail, big readable silhouettes that work small on a phone."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-e39967",
+      "title": "Rigged-friendly cartoon people",
+      "group": "Character design",
+      "data": {
+        "header": "Character design",
+        "title": "Rigged-friendly cartoon people",
+        "text": "Characters drawn front-facing or three-quarter, standing, arms slightly away from the body and legs apart, so the head, eyes, mouth, arms and legs can be separate parts (ps-head, ps-eyes, ps-mouth-open, ps-arm-l…). Big heads (about one third of the height), large expressive eyes, simple hands."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-495fed",
+      "title": "Grown-up proportions",
+      "group": "Character design",
+      "data": {
+        "header": "Character design",
+        "title": "Grown-up proportions",
+        "text": "Adults look clearly adult: longer faces, defined jaws, taller bodies (6–7 heads tall), visible age cues (stubble, lines, posture). Never let a grown man read as a child."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-1c5515",
+      "title": "Mythic heroes",
+      "group": "Character design",
+      "data": {
+        "header": "Character design",
+        "title": "Mythic heroes",
+        "text": "Heroes and gods drawn with traditional dress and ornaments true to the story's culture, calm dignified faces, a clear signature colour each, and one prop that tells who they are."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-1b74fb",
+      "title": "Warm golden hour",
+      "group": "Colour & light",
+      "data": {
+        "header": "Colour & light",
+        "title": "Warm golden hour",
+        "text": "Warm, low golden light, long soft shadows, oranges and deep blues; faces lit from one side. Night scenes stay blue but keep a warm light source (lamp, fire, moon glow)."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-fa290e",
+      "title": "Bright and clean",
+      "group": "Colour & light",
+      "data": {
+        "header": "Colour & light",
+        "title": "Bright and clean",
+        "text": "High-key, bright, cheerful colours on light backgrounds, soft shadows, strong contrast between characters and background so they read at a glance."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-24b8dd",
+      "title": "Moody and cinematic",
+      "group": "Colour & light",
+      "data": {
+        "header": "Colour & light",
+        "title": "Moody and cinematic",
+        "text": "Low-key, desaturated with one accent colour per scene, strong contrast, haze or fog in the distance."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-754956",
+      "title": "Painted depth",
+      "group": "Places & backgrounds",
+      "data": {
+        "header": "Places & backgrounds",
+        "title": "Painted depth",
+        "text": "Backgrounds with clear foreground, middle and far layers (good for parallax), softer and less saturated with distance, nothing busy right behind where the characters stand."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-247bc2",
+      "title": "Simple stage",
+      "group": "Places & backgrounds",
+      "data": {
+        "header": "Places & backgrounds",
+        "title": "Simple stage",
+        "text": "Plain, uncluttered backgrounds: a floor line, one or two big shapes, a soft gradient sky; characters and on-screen text always stay readable."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-728974",
+      "title": "Vertical first",
+      "group": "Camera & framing",
+      "data": {
+        "header": "Camera & framing",
+        "title": "Vertical first",
+        "text": "Frame for 9:16: subjects in the middle two thirds, faces in the upper third, nothing important in the top 10% or the bottom 20% (where the app's buttons and subtitles sit)."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-9121ac",
+      "title": "Slow and steady",
+      "group": "Camera & framing",
+      "data": {
+        "header": "Camera & framing",
+        "title": "Slow and steady",
+        "text": "Gentle push-ins and slow pans only; no fast zooms or shakes. Hold each shot long enough to read the words."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-8303e0",
+      "title": "Lively but calm",
+      "group": "Animation & motion",
+      "data": {
+        "header": "Animation & motion",
+        "title": "Lively but calm",
+        "text": "Characters always alive (blink, breathe, small head moves) but never frantic; entrances by sliding or fading in; one bigger gesture (a wave, a point) per scene at most."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-38c263",
+      "title": "Bouncy kids' style",
+      "group": "Animation & motion",
+      "data": {
+        "header": "Animation & motion",
+        "title": "Bouncy kids' style",
+        "text": "Pop and bounce entrances, things that wiggle and float, quick cheerful moves, a little squash and stretch."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-62184c",
+      "title": "Warm storyteller",
+      "group": "Narration & tone",
+      "data": {
+        "header": "Narration & tone",
+        "title": "Warm storyteller",
+        "text": "Narrated like a grandparent telling a story: warm, simple sentences, a pause before the twist, gentle humour, never preachy."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-3d582d",
+      "title": "Punchy explainer",
+      "group": "Narration & tone",
+      "data": {
+        "header": "Narration & tone",
+        "title": "Punchy explainer",
+        "text": "Short punchy lines, one idea per scene, a hook in the first 2 seconds, a question or surprise every few scenes, direct \"you\"."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-e5baa1",
+      "title": "Devotional and calm",
+      "group": "Narration & tone",
+      "data": {
+        "header": "Narration & tone",
+        "title": "Devotional and calm",
+        "text": "Respectful, calm, reverent tone; Sanskrit or Hindi terms kept as they are with a short meaning; no jokes about the gods."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-a44414",
+      "title": "Hook, story, lesson",
+      "group": "Story & script",
+      "data": {
+        "header": "Story & script",
+        "title": "Hook, story, lesson",
+        "text": "Open with a striking question or image (1 scene), tell the story in 5–8 scenes with one clear turning point, end on a one-line lesson and a soft call to follow."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-52c158",
+      "title": "List countdown",
+      "group": "Story & script",
+      "data": {
+        "header": "Story & script",
+        "title": "List countdown",
+        "text": "\"Top 5\" style: a number on screen for each item, the best one last, each item one or two scenes."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-519c99",
+      "title": "Soft devotional",
+      "group": "Music & sound",
+      "data": {
+        "header": "Music & sound",
+        "title": "Soft devotional",
+        "text": "Gentle flute, tanpura drone and light percussion, low under the voice; swell a little at the turning point."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-83c33f",
+      "title": "Upbeat and light",
+      "group": "Music & sound",
+      "data": {
+        "header": "Music & sound",
+        "title": "Upbeat and light",
+        "text": "Light, bouncy ukulele or marimba music, quiet under speech, little sound effects on pops and entrances."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-c5a59b",
+      "title": "Reels pace",
+      "group": "Pacing & editing",
+      "data": {
+        "header": "Pacing & editing",
+        "title": "Reels pace",
+        "text": "Scenes of 2–4 seconds, a cut on every new idea, the whole video 30–60 seconds, no silent gaps longer than half a second."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-e96c3e",
+      "title": "Unhurried",
+      "group": "Pacing & editing",
+      "data": {
+        "header": "Pacing & editing",
+        "title": "Unhurried",
+        "text": "Scenes of 5–8 seconds with crossfades, room to breathe between lines, about 60–90 seconds in all."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-46cee2",
+      "title": "Big word captions",
+      "group": "Text & captions",
+      "data": {
+        "header": "Text & captions",
+        "title": "Big word captions",
+        "text": "Word-by-word captions, large and bold, near the lower middle, the spoken word highlighted; on-screen titles of at most 5 words."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-8dedd9",
+      "title": "Minimal text",
+      "group": "Text & captions",
+      "data": {
+        "header": "Text & captions",
+        "title": "Minimal text",
+        "text": "Only a short title on the first scene and key names when they first appear; subtitles plain and small."
+      }
+    },
+    {
+      "kind": "styles",
+      "ref": "cs-37b4c0",
+      "title": "Face and three words",
+      "group": "Thumbnails & covers",
+      "data": {
+        "header": "Thumbnails & covers",
+        "title": "Face and three words",
+        "text": "One big expressive face or character, a bright contrasting background, at most three huge words, nothing small."
+      }
+    }
+  ]
+}

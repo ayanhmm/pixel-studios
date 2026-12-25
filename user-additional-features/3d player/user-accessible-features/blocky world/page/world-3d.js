@@ -13,7 +13,7 @@
 const BW_RECIPE = /\[3D recipe\]\s*(\{.*\})/s;
 /** The description of a saved world: a sentence for people and, after it, its recipe as one line. */
 function bwDescribe(spec, words = "") {
-  const st = bwModern(spec), keep = ["name", "seed", "biome", "water", "centre", "time", "weather", "view", "shape", "size", "trees", "hills", "path", "clouds", "scatter"];
+  const st = bwModern(spec), keep = ["name", "seed", "biome", "water", "centre", "time", "weather", "view", "shape", "size", "trees", "hills", "path", "clouds", "scatter", "models"];
   const line = JSON.stringify(Object.fromEntries(keep.filter((k) => st[k] !== undefined).map((k) => [k, st[k]])));
   return `${words || `A blocky 3D world: ${BW_BIOMES[st.biome].name.toLowerCase()}, ${BW_TIMES[st.time].name.toLowerCase()}. Open it with 🧊 Walk around it.`}\n[3D recipe] ${line}`;
 }
@@ -38,33 +38,48 @@ function bwFlightCam(w, flight, u0) {
   return { pos: [c, y + 2.6, L(S - 1.5, w.hz + 9, lin)], look: [c, L(y + 4.6 + up, look[1]), L(c - 12, look[2])], fov: 60, free: true };   // along the path
 }
 
-// ---- characters in the land --------------------------------------------------------------------------------------------------
-/** Stand a 3D model of Catalog → Images (image: its record) in the land. opts: {x, z, walk ("toward": walks to the building), face (turns, quarter turns)}.
- *  → {update(u, seconds)}: puts it where it is at moment u of a flight; a blocky character swings its arms and legs while it walks. */
-async function bwAddCharacter(S, image, opts = {}) {
-  const lib = await PS3D.lib(await PS3D.fetchSrcs()), { THREE, GLTFLoader } = lib, buf = await fetch(`/user-data/${image.model}`).then((r) => { if (!r.ok) throw new Error(`“${image.name}” has no model file`); return r.arrayBuffer(); });
-  const gltf = await new Promise((ok, no) => new GLTFLoader().parse(buf, "", ok, no)), root = gltf.scene, tint = new THREE.Color(...S.t.tint);
+// ---- your own 3D things in the land ------------------------------------------------------------------------------------------
+// A world's recipe may hold models (world-models.js: the list on the builder and the viewer): [{image (a 3D model of Catalog → Images), x, z, scale, turn, walk}]. They are in the
+// picture, the views and the flights.
+const BW_GLB = new Map();   // a model's bytes, kept while the page is open (a picture is drawn again at each change)
+const bwSpot = (w, m) => [Math.max(1, Math.min(w.size - 2, w.hx + (Number(m.x) || 0))), Math.max(1, Math.min(w.size - 2, w.hz + 9 + (Number(m.z) || 0)))];
+/** Stand a 3D model of Catalog → Images in the land. cfg: one of the recipe's models (kept: change its fields and update() again). → {root, update(u, seconds)}:
+ *  puts it where it is at moment u of a flight (0..1); a blocky character swings its arms and legs while it walks. */
+async function bwAddCharacter(S, image, cfg = {}) {
+  const { THREE, GLTFLoader } = await PS3D.lib(await PS3D.fetchSrcs()), url = `/user-data/${image.model}`;
+  if (!BW_GLB.has(url)) BW_GLB.set(url, await fetch(url).then((r) => { if (!r.ok) throw new Error(`“${image.name}” has no model file`); return r.arrayBuffer(); }));
+  const gltf = await new Promise((ok, no) => new GLTFLoader().parse(BW_GLB.get(url).slice(0), "", ok, no)), root = gltf.scene, tint = new THREE.Color(...S.t.tint);
   root.traverse((o) => {   // lit like the land (flat, tinted by the time of day): the land has no lights
     if (!o.isMesh) return; o.frustumCulled = false;
     const m = o.material; o.material = new THREE.MeshBasicMaterial({ map: m.map || null, color: m.map ? tint.clone() : m.color.clone().multiply(tint), side: THREE.DoubleSide, alphaTest: m.alphaTest || (m.alphaMode === "MASK" ? 0.5 : 0) });
   });
   S.scene.add(root);
-  const bone = (n) => root.getObjectByName(n), legs = [bone("upperleg01.L"), bone("upperleg01.R")], arms = [bone("upperarm01.L"), bone("upperarm01.R")], blocky = legs.every(Boolean);
-  const w = S.w, x0 = opts.x ?? w.hx, z0 = opts.z ?? w.hz + 9, to = opts.walk === "toward" ? [x0, w.hz + 6] : null, from = to ? [x0, Math.min(w.size - 3, z0 + 12)] : [x0, z0];
-  const yaw = to ? Math.PI : (opts.face ?? 0) * (Math.PI / 2);
+  const bone = (n) => root.getObjectByName(n), legs = [bone("upperleg01.L"), bone("upperleg01.R")], arms = [bone("upperarm01.L"), bone("upperarm01.R")], blocky = legs.every(Boolean), w = S.w;
   return {
-    root,
+    root, cfg,
     update(u, secs = 0) {
-      const k = Math.max(0, Math.min(1, u)), x = from[0] + ((to ? to[0] : from[0]) - from[0]) * k, z = from[1] + ((to ? to[1] : from[1]) - from[1]) * k;
-      root.position.set(x, S.at(x, z) + 1, z); root.rotation.y = yaw;
-      if (blocky) { const ph = to ? secs * 7 : 0, a = to ? Math.sin(ph) : 0; legs[0].rotation.x = a * 0.7; legs[1].rotation.x = -a * 0.7; if (arms[0]) { arms[0].rotation.x = -a * 0.6; arms[1].rotation.x = a * 0.6; } }
+      const k = Math.max(0, Math.min(1, u)), [x0, z0] = bwSpot(w, cfg), walk = !!cfg.walk, from = [x0, Math.min(w.size - 2, z0 + 12)], to = [x0, w.hz + 6];
+      const x = walk ? from[0] + (to[0] - from[0]) * k : x0, z = walk ? from[1] + (to[1] - from[1]) * k : z0;
+      root.position.set(x, S.at(x, z) + 1, z); root.rotation.y = walk ? Math.PI : (Number(cfg.turn) || 0) * (Math.PI / 2); root.scale.setScalar(Math.max(0.05, Number(cfg.scale) || 1));
+      if (blocky) { const a = walk ? Math.sin(secs * 7) : 0; legs[0].rotation.x = a * 0.7; legs[1].rotation.x = -a * 0.7; if (arms[0]) { arms[0].rotation.x = -a * 0.6; arms[1].rotation.x = a * 0.6; } }
     },
+    remove() { S.scene.remove(root); },
   };
+}
+/** All the models of a recipe in the land (one that is gone from the library or can't be read is left out). */
+async function bwPlaceModels(scene, models) {
+  const out = [];
+  for (const m of (models || []).slice(0, BW_MODELS_MAX)) {
+    const im = (S.images || []).find((x) => x.id === m.image);
+    if (!im?.model) continue;
+    try { out.push(await bwAddCharacter(scene, im, bwModelOf(m))); } catch (e) { console.warn("blocky world: a 3D thing was left out:", e); }
+  }
+  return out;
 }
 
 // ---- recording a flight ------------------------------------------------------------------------------------------------------
 const BW_VIDEO_TYPES = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4"];
-/** Records a camera flight through a land as a video. spec: the land's recipe; opts: {flight, seconds (3..20), shape (vertical|wide|square), characters: [image records], walk: "toward"|"stand"}.
+/** Records a camera flight through a land as a video. spec: the land's recipe; opts: {flight, seconds (3..20), shape (vertical|wide|square), models (else the recipe's own), walk: "toward"|"stand" (else each model's own)}.
  *  → {blob, type}. It runs in real time (a 6 second flight takes about 6 seconds). Needs MediaRecorder (the browser's). */
 async function bwFlightVideo(spec, opts = {}, onProgress = () => {}) {
   if (typeof MediaRecorder === "undefined") throw new Error("This browser can't record video (no MediaRecorder). Use the studio in Chrome or Safari.");
@@ -76,7 +91,7 @@ async function bwFlightVideo(spec, opts = {}, onProgress = () => {}) {
   let S = null;
   try {
     canvas.width = W; canvas.height = H; S = await bwScene({ ...bwModern(spec), view: "front" }, canvas, W, H);
-    const people = []; for (const im of opts.characters || []) people.push(await bwAddCharacter(S, im, { x: S.w.hx + (people.length - ((opts.characters.length - 1) / 2)) * 2.2, walk: opts.walk === "stand" ? null : "toward" }));
+    const people = await bwPlaceModels(S, (opts.models || bwModern(spec).models || []).map((m) => ({ ...m, walk: opts.walk === "stand" ? false : opts.walk === "toward" ? true : m.walk })));
     const frame = (u, t) => { S.aim(bwFlightCam(S.w, flight, u)); people.forEach((p) => p.update(u, t)); S.draw(); };
     frame(0, 0);
     const rec = new MediaRecorder(canvas.captureStream(30), { mimeType: type, videoBitsPerSecond: 5_000_000 }), parts = [], done = new Promise((r) => { rec.onstop = r; });

@@ -26,6 +26,7 @@ if (typeof modal === "function") {
     const m = document.getElementById("modal"), was = m.open;
     const r = openModal.apply(this, args);
     if (!was && m.open) {
+      if (m.classList.contains("ws-inline") && typeof wsWindowAddr === "function") { wsWindowAddr(); return r; }   // a Workshop window: /workshop/<tool>/<tab>
       const byButton = POPUP.trigger && Date.now() - POPUP.at < 2000 ? popupNameOf(POPUP.trigger) : "";
       const title = popupSlug(m.querySelector("#modal-body h1, #modal-body h2, #modal-body h3")?.textContent);
       popupSet(byButton || title || "popup");

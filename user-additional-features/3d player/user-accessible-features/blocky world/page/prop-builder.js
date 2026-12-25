@@ -43,7 +43,7 @@ async function bwPropsBuilder() {
     later(0);
   };
   modal(`<h2>🧱 Make blocky props</h2>
-    <div class="row" style="gap:6px;margin-bottom:10px"><button type="button" class="bw-mode on" data-m="recipe">Pick a prop</button><button type="button" class="bw-mode" data-m="blocks">Block by block</button></div>
+    ${tabBar([["recipe", "Pick a prop"], ["blocks", "Block by block"]], "recipe", { attr: "m", cls: "imp-tabs dc-tabs", label: "Ways to make a prop" })}
     <div class="bw-pane" data-p="recipe"><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${["All", ...BW_GROUPS].map((g) => `<button type="button" class="bw-card bw-grp ${g === "All" ? "on" : ""}" data-g="${esc(g)}"><b>${esc(g)}</b></button>`).join("")}</div>
       <div class="row" style="gap:18px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:min(280px,100%)"><label>Prop<br><select class="bw-recipe" style="width:100%">${optionsOf()}</select></label><div class="muted bw-what" style="font-size:13px;margin:6px 0"></div><div class="bw-controls"></div>
         <div class="row" style="gap:8px;margin-top:8px"><button type="button" class="ghost small bw-random">🎲 Surprise me</button><button type="button" class="ghost small bw-reset">Start again</button></div></div>
@@ -54,8 +54,8 @@ async function bwPropsBuilder() {
     <div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`,
   () => true, { cls: "wide xwide", nodirty: true, onClose: () => { live = false; refresh(true); } });
   const note = (t) => { q(".bw-note").textContent = t; };
-  $$(".bw-mode", root()).forEach((b) => b.onclick = () => {
-    $$(".bw-mode", root()).forEach((x) => x.classList.toggle("on", x === b)); $$(".bw-pane", root()).forEach((p) => { p.hidden = p.dataset.p !== b.dataset.m; });
+  $$(".re-tab[data-m]", root()).forEach((b) => b.onclick = () => {
+    $$(".re-tab[data-m]", root()).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", String(x === b)); }); $$(".bw-pane", root()).forEach((p) => { p.hidden = p.dataset.p !== b.dataset.m; });
     if (b.dataset.m === "blocks" && !q('[data-p="blocks"]').dataset.ready) { q('[data-p="blocks"]').dataset.ready = "1"; bwBlockEditor(q('[data-p="blocks"]'), { save: bwSaveProp, note, alive: () => live }); }
   });
   $$(".bw-grp", root()).forEach((b) => b.onclick = () => { group = b.dataset.g; $$(".bw-grp", root()).forEach((x) => x.classList.toggle("on", x === b)); q(".bw-recipe").innerHTML = optionsOf(); recipe = bwPropById(q(".bw-recipe").value) || recipe; pickRecipe(); });

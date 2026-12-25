@@ -7,7 +7,8 @@
     "page/blocky-decals.js",
     "page/blocky-models.js",
     "page/blocky-glb.js",
-    "page/blocky-characters.js"
+    "page/blocky-characters.js",
+    "page/blocky-moves.js"
   ],
   "styles": [
     "page/blocky-characters.css"
