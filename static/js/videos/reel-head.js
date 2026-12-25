@@ -51,7 +51,7 @@ function lookStage(r, p, fmt, c) {
 function reelLookCard(r, p, fmt) {
   const own = !!r.crop, c = cropOf(p, r, null);
   // (2026-12-24, owner: the layout wasn't liked) two cards, Crop and Watermarks, beside the video; Save at the foot
-  return `<div class="re-sec lk" id="reel-look">
+  return `<div class="re-sec lk" id="reel-look"><div class="lk-top">
     <div class="row between"><span class="row" style="gap:6px"><h3 class="re-h">Crop &amp; watermark for this video</h3>${help("Drag the box on the video: everything outside it (red) is cut off. Set one crop here and every clip of this video is cut the same way (a clip's own crop still wins). Both start as the project's. Your watermarks show on the video too: click one to pick it, then drag it. 👁 on the video hides or shows all of this.")}</span></div>
     <div class="muted crop-sum" style="font-size:12px">${own ? "its own crop" : "project's crop"} · ${esc(r.brand ? brandSummary(r.brand) : "project's watermark")}</div>
     <section class="lk-card"><h4>✂ Crop</h4>
@@ -66,7 +66,8 @@ function reelLookCard(r, p, fmt) {
         <button type="button" class="ghost small crop-corner" data-tip="A typical corner watermark: 8% off the bottom">Bottom 8%</button>
         <button type="button" class="ghost small icon-only crop-reset" data-tip="Reset: cut nothing off" aria-label="Reset">↺</button></div>
       <div class="muted" style="font-size:12px">Drag the box on the video: everything outside it is cut off.</div></section>
-    <section class="lk-card"><h4>💧 Watermarks</h4>${brandPanel(r.brand, "Same as the project")}</section>
+      <section class="lk-card lk-wm" id="lk-wm"><h4>💧 Watermarks</h4>${brandPanel(r.brand, "Same as the project")}</section></div>
+    ${installed("watermarks") ? `<section class="lk-card lk-mk" id="lk-wmmaker"><h4>✏️ Watermark maker</h4><div class="lk-maker-host"></div></section>` : ""}
     <div class="lk-save"><button type="button" id="rl-save" disabled>Save</button>
       <span class="muted" style="font-size:12px">Applies at the next <b>Build</b>.</span></div>
   </div>`;
@@ -88,6 +89,8 @@ function wireReelLook(r, p) {
     changed();
   });
   wireBrandPanel(panel, ed, r.brand, p.brand, changed);
+  const mkHost = $(".lk-maker-host", card);   // (2026-12-25, owner) the watermark maker is part of the Watermarks section, always shown
+  if (mkHost) { if (typeof renderMarkPage === "function") renderMarkPage("new", mkHost); else mkHost.innerHTML = `<div class="muted">The watermark maker is loading…</div>`; }
   $("#rl-save").onclick = () => {
     card.classList.remove("dirty");
     editStep(`Changed the crop & watermark of “${short(r.title)}”`, `reels/${r.id}`, look(), { crop: r.crop ?? null, ...brandField(r.brand) }, pagePath(), false)

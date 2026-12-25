@@ -62,13 +62,27 @@ export default async function (check) {
     return ok || JSON.stringify(why);
   });
 
-  // ---- Watermarks: Create asks how (the creator here, or an image site), and "Make on a site" is gone
-  await check("Watermarks' Create opens a pop-up with the watermark creator and Create externally", async () => {
-    if (typeof markCreateDialog !== "function") return true;   // the watermarks add-on isn't in this install
-    markCreateDialog(); await wait(30);
-    const ways = $$("#modal-body [data-wmway]").map((b) => b.dataset.wmway).join(",");
-    if ($("#modal").open) $("#modal").close();
-    return ways === "here,site" || ways;
+  // ---- Watermarks: the Watermark maker page itself makes a new one: Made from the creator here or created externally (no pop-up)
+  await check("the Watermark maker (Workshop) is only the maker: the creator here and Create externally, no list", async () => {
+    if (typeof renderMarkPage !== "function") return true;   // the watermarks add-on isn't in this install
+    const box = document.createElement("div"); document.body.append(box);
+    try { renderMarkPage("new", box); } finally { Object.assign(WMED, { id: "", st: null, file: null, dirty: false, way: "creator", seg: "what" }); }
+    const ways = $$("[data-way]", box).map((b) => b.dataset.way).join(","), seg = $$("[data-wmseg]", box).map((b) => b.dataset.wmseg).join(",");
+    box.remove();
+    return (ways === "creator,site" && seg === "what,place") || ways + " | " + seg;
+  });
+
+  await check("unsaved changes to a watermark wait while another one is on the page", async () => {
+    if (typeof renderMarkPage !== "function") return true;
+    const box = document.createElement("div"), had = S.watermarks; document.body.append(box);
+    S.watermarks = [{ id: "wm-selftest", name: "Mine", kind: "text", text: "a" }];
+    let got = "";
+    try {
+      renderMarkPage("wm-selftest", box); const n = $(".we-name", box); n.value = "Changed"; n.dispatchEvent(new Event("input", { bubbles: true }));
+      renderMarkPage("new", box); const other = $(".we-name", box).value;
+      renderMarkPage("wm-selftest", box); got = other + "|" + $(".we-name", box).value + "|" + WMED.dirty;
+    } finally { S.watermarks = had; Object.assign(WMED, { id: "", st: null, file: null, dirty: false, way: "creator", seg: "what" }); box.remove(); }
+    return got === "|Changed|true" || got;
   });
 
   // ---- a picture's warnings: ⚠ on its card and in its ✎ Edit

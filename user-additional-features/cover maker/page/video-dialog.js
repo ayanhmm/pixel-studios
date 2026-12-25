@@ -25,7 +25,7 @@ async function coverOpen(r, k = 0, host = null) {   // host: drawn in that box (
       <div class="cvm-toprow cvm-covers"><span class="cvm-lbl">Cover</span><select class="cvm-cover-pick" aria-label="Which cover of this video" style="width:auto">${[r.cover ? "Main cover" : "Main cover", ...extra.map((x) => x.name)].map((n, i) => `<option value="${i}" ${i === k ? "selected" : ""}>${esc(short(n, 30))}</option>`).join("")}</select>
       <button type="button" class="ghost small cvm-cover-add" ${extra.length >= 10 ? "disabled" : ""} data-tip="Another cover of this video (a copy of this one to change: another size, another look)">＋ Add a cover</button>
       <button type="button" class="ghost small cvm-cover-name" ${k ? "" : "hidden"} data-tip="Rename this cover">✎ Rename</button><button type="button" class="ghost small cvm-cover-del" ${k ? "" : "hidden"} data-tip="Take this cover off the video">🗑 Remove</button></div>
-      <div class="cvm-toprow"><span class="cvm-lbl">Size</span>${sizePick(st.size)}<span class="cvm-lbl" style="margin-left:8px">Made from</span><div class="seg cvm-ways" role="group" aria-label="How the cover is made">${CVM_WAYS.map(([k, ic, l]) => `<button type="button" class="seg-b cvm-way ${k === way ? "on" : ""}" data-way="${k}" aria-pressed="${k === way}" ${k === "scene" && !scenes.length ? `disabled data-tip="None of the video's scenes is made from a template"` : `data-tip="${esc({ layout: "A cover template: its places for the characters, the title and a background (a frame of the video, or a place)", scene: "A still of one of the video's scenes, drawn by its scene template with its characters and place, at a moment you choose; the title goes on top", image: "One of your images (Catalog → Images) as the cover's picture, with the title on top", upload: "A picture from your Mac (made on an image site, or your own) as the cover's picture, with the title on top" }[k])}"`}>${ic} ${l}</button>`).join("")}</div></div></div>
+      <div class="cvm-toprow"><span class="cvm-lbl">Size</span>${sizePick(st.size)}<span class="cvm-lbl" style="margin-left:8px">Made from</span>${waysBar(CVM_WAYS, way, scenes.length ? {} : { scene: "None of the video's scenes is made from a template" })}</div></div>
     <div class="cvm-grid"><div class="cvm-left">
       ${segBar(SEGS, "tpl").replace('class="re-tabs cvm-tabs"', 'class="re-tabs cvm-tabs cvm-side"')}
       <div class="cvm-card cvm-pane" data-pane="tpl"><div class="cvm-sec"><h3>Cover template</h3><div class="cvm-tpls">${tplCards()}</div>
@@ -34,12 +34,7 @@ async function coverOpen(r, k = 0, host = null) {   // host: drawn in that box (
       <div class="cvm-card cvm-pane" data-pane="title" hidden><div class="cvm-sec"><h3>Title</h3>
 ${field("Title", `<input class="cvm-title" maxlength="120" value="${esc(was?.title ?? r.title ?? "")}">`)}
         ${styleTitle(st.layout)}</div></div>
-      <div class="cvm-card cvm-pane" data-pane="pic" hidden><div class="cvm-sec"><h3>Picture</h3>
-        <div class="cvm-pic cvm-pic-image" hidden><button type="button" class="small cvm-pic-pick" ${(S.images || []).length ? "" : "disabled"}>🖼 Choose from your images…</button> <span class="muted cvm-pic-name" style="font-size:12px"></span>${(S.images || []).length ? "" : `<div class="muted" style="font-size:12px;margin-top:4px">No images in Catalog → Images yet.</div>`}</div>
-        <div class="cvm-pic cvm-pic-upload" hidden><label class="add-drop" style="cursor:pointer">⬆ Choose a picture from your Mac…<input type="file" class="cvm-pic-file" accept="image/*" hidden></label>
-          <div class="muted" style="font-size:12px;margin-top:6px">Make one on an image site first if you like: <a href="/images" target="_blank" rel="noopener">open the image sites ↗</a>, save the picture, then choose it here. <span class="cvm-pic-name"></span></div></div>
-        ${field("Fit", `<select class="cvm-fit2"><option value="fill" selected>Fill the cover (cut to fit)</option><option value="whole">The whole picture, sides blurred</option></select>`)}
-        <div class="muted" style="font-size:12px">A picture from your Mac is used for the thumbnail you make, but its design isn't kept with the video (your images are).</div></div></div>
+      ${picturePane((S.images || []).length)}
       <div class="cvm-card cvm-pane" data-pane="bg" hidden>
       <div class="cvm-scenebox cvm-sec" hidden><h3>Scene</h3>
         ${field("Scene", `<select class="cvm-scene">${scenes.map((x, k) => `<option value="${k}" ${k === sceneK ? "selected" : ""}>${esc(short(x.label, 40))}</option>`).join("")}</select>`)}
@@ -114,15 +109,12 @@ ${field("Title", `<input class="cvm-title" maxlength="120" value="${esc(was?.tit
   };
   const setWay = (w) => {
     way = w;
-    root.querySelectorAll(".cvm-way").forEach((b) => { const on = b.dataset.way === w; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
-    root.querySelectorAll("[data-cvmseg]").forEach((x) => { x.hidden = !WAY_SEGS[w].includes(x.dataset.cvmseg); });   // each way has its own side tabs
-    if (WAY_SEGS[w][0] === "pic" || !WAY_SEGS[w].includes(curSeg)) segPick(WAY_SEGS[w][0]);   // a picture way opens on its Picture tab
-    $(".cvm-scenebox", root).hidden = w !== "scene"; root.querySelectorAll(".cvm-lay").forEach((x) => { x.hidden = w !== "layout"; });
-    root.querySelectorAll(".cvm-pic").forEach((x) => { x.hidden = !x.classList.contains("cvm-pic-" + w); });
+    applyWay(root, w, curSeg, segPick);
+    $(".cvm-scenebox", root).hidden = w !== "scene";
     const bgF = $(".cvm-bg", root)?.closest(".cvm-f"); if (bgF) bgF.hidden = w !== "layout";
     if (w === "scene") snap(); else redraw();
   };
-  const setPic = async (url, id, name) => { pic = await loadImg(url); picId = id || ""; root.querySelectorAll(".cvm-pic-name").forEach((n) => { n.textContent = pic ? name || "" : "That picture couldn't be read."; }); redraw(); };
+  const setPic = async (url, id, name) => { pic = await loadImg(url); picId = id || ""; showPicName(root, pic, name); redraw(); };
   // the design as the video keeps it (its cover field)
   const design = () => {
     const l = clone(cmReadStyle(root, st.layout));

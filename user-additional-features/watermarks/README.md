@@ -19,7 +19,7 @@ page/watermarks.js            the template layer, and what the add-on gives the 
 
 ## How to
 
-- **Add a watermark to videos:** Resources → Branding → Watermarks → ＋ (text or picture) → Save watermark; then add it
+- **Add a watermark to videos:** Resources → Branding → Watermarks → ＋ (opens Workshop → Watermark maker: text or picture) → Save watermark; then add it
   in Edit project → Branding (or a video's, or a clip's, crop and watermark) → Save, and build.
 - **Place a watermark inside scenes:** Catalog → Templates → a template of yours → 🎭 Staging → 📐 Layers → **Watermark** (it has no 🗑: only characters and things can be deleted there): drag it, set
   across, down, size and seen, or move it behind characters. It shows your first watermark; each video draws its own there.

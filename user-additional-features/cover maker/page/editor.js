@@ -199,3 +199,31 @@ const wireRot = (root, get, redraw, ed) => {
 };
 const slotPose = (i, type, sel, note = "") => field("Pose", `<select class="cvm-pose" data-i="${i}" ${type === "" ? "disabled" : ""}><option value="">${type === "" ? "None (this picture has no joints)" : "None"}</option>${type === "" ? "" : poseOptions(type, sel)}</select>`) + note;
 
+// What the video's cover maker (video-dialog.js) and the Workshop's cover maker page (covers.js) share, so the two never part ways
+// (owner, 2026-12-25): the "Made from" bar, the Picture tab, what picking a way does to the page, the picture's name, and how a
+// character place is named. Change any of these here, not in either page.
+const WAY_TIPS = { layout: "A cover template: its places for the characters, the title and a background (a frame of the video, or a place)",
+  scene: "A still of one of the video's scenes, drawn by its scene template with its characters and place, at a moment you choose; the title goes on top",
+  image: "One of your images (Catalog → Images) as the cover's picture, with the title on top",
+  upload: "A picture from your Mac (made on an image site, or your own) as the cover's picture, with the title on top" };
+/** The "Made from" buttons for the ways given ([key, icon, label]); `off` = {way: why it can't be used} shows that way greyed. */
+const waysBar = (ways, way, off = {}) => `<div class="seg cvm-ways" role="group" aria-label="How the cover is made">${ways.map(([k, ic, l]) => `<button type="button" class="seg-b cvm-way ${k === way ? "on" : ""}" data-way="${k}" aria-pressed="${k === way}" ${off[k] ? `disabled data-tip="${esc(off[k])}"` : `data-tip="${esc(WAY_TIPS[k])}"`}>${ic} ${l}</button>`).join("")}</div>`;
+/** The Picture tab: one of your images, or a picture from this Mac, and how it fits. */
+const picturePane = (hasImages) => `<div class="cvm-card cvm-pane" data-pane="pic" hidden><div class="cvm-sec"><h3>Picture</h3>
+  <div class="cvm-pic cvm-pic-image" hidden><button type="button" class="small cvm-pic-pick" ${hasImages ? "" : "disabled"}>🖼 Choose from your images…</button> <span class="muted cvm-pic-name" style="font-size:12px"></span>${hasImages ? "" : `<div class="muted" style="font-size:12px;margin-top:4px">No images in Catalog → Images yet.</div>`}</div>
+  <div class="cvm-pic cvm-pic-upload" hidden><label class="add-drop" style="cursor:pointer">⬆ Choose a picture from your Mac…<input type="file" class="cvm-pic-file" accept="image/*" hidden></label>
+    <div class="muted" style="font-size:12px;margin-top:6px">Make one on an image site first if you like: <a href="/images" target="_blank" rel="noopener">open the image sites ↗</a>, save the picture, then choose it here. <span class="cvm-pic-name"></span></div></div>
+  ${field("Fit", `<select class="cvm-fit2"><option value="fill" selected>Fill the cover (cut to fit)</option><option value="whole">The whole picture, sides blurred</option></select>`)}
+  <div class="muted" style="font-size:12px">A picture from your Mac is used for the thumbnail you make, but its design isn't kept with a video (your images are).</div></div></div>`;
+/** Picking a way: its button, its side tabs, its Picture block, and the tab to show (a picture way opens on its Picture tab). */
+function applyWay(root, w, curSeg, segPick) {
+  root.querySelectorAll(".cvm-way").forEach((b) => { const on = b.dataset.way === w; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+  root.querySelectorAll("[data-cvmseg]").forEach((x) => { x.hidden = !WAY_SEGS[w].includes(x.dataset.cvmseg); });
+  if (WAY_SEGS[w][0] === "pic" || !WAY_SEGS[w].includes(curSeg)) segPick(WAY_SEGS[w][0]);
+  root.querySelectorAll(".cvm-lay").forEach((x) => { x.hidden = w !== "layout"; });
+  root.querySelectorAll(".cvm-pic").forEach((x) => { x.hidden = !x.classList.contains("cvm-pic-" + w); });
+}
+/** The chosen picture's name next to its buttons (or why it couldn't be read). */
+const showPicName = (root, pic, name) => root.querySelectorAll(".cvm-pic-name").forEach((n) => { n.textContent = pic ? name || "" : "That picture couldn't be read."; });
+/** A character place of a template, named by where it stands. */
+const placeLabel = (c, i) => `Character ${i + 1}${c?.x == null ? "" : c.x < 38 ? " (left)" : c.x > 62 ? " (right)" : " (middle)"}`;

@@ -31,11 +31,14 @@ function renderProject(p) {
     <div class="card nofold pj-pane" id="proj-ui" data-pj="instructions" ${PJ_TAB === "instructions" ? "" : "hidden"}>${projectInstructions(p)}</div>
     <div class="card nofold pj-pane" id="proj-crop" data-pj="crop" ${PJ_TAB === "crop" ? "" : "hidden"}>
       <div class="row between"><h3>Branding</h3><span class="muted crop-sum" style="font-size:12px">${esc(cropsSummary(p.crop, p.crops))}</span></div>
-      ${cropVersions(p.crop, p.crops || [], fmt, p.id)}
-      ${brandPanel(p.brand)}
-      <div class="row" style="margin-top:12px"><button type="button" id="crop-save" data-save disabled>Save crop</button>
-        <span class="muted" style="font-size:12px">Clips are kept as downloaded and cropped when a video is built, so a saved change applies at the next <b>Build</b>.</span></div>
-      ${thumbsBox(p)}
+      <details class="pd-sec" id="pj-br-look" open><summary>Crop &amp; watermark</summary>
+        ${cropVersions(p.crop, p.crops || [], fmt, p.id)}
+        <div class="lk-cards">
+          <section class="lk-card lk-wm"><h4>💧 Watermarks</h4>${brandPanel(p.brand)}</section>
+          ${installed("watermarks") ? `<section class="lk-card lk-mk" id="pj-wmmaker"><h4>✏️ Watermark maker</h4><div class="lk-maker-host"></div></section>` : ""}</div>
+        <div class="row" style="margin-top:12px"><button type="button" id="crop-save" data-save disabled>Save crop</button>
+          <span class="muted" style="font-size:12px">Clips are kept as downloaded and cropped when a video is built, so a saved change applies at the next <b>Build</b>.</span></div></details>
+      <details class="pd-sec" id="pj-br-thumbs"><summary>Thumbnails</summary>${thumbsBox(p)}</details>
     </div>
     ${defaultsCard(p).replace('<div class="card" id="proj-defaults">', `<div class="card nofold pj-pane" id="proj-defaults" data-pj="defaults" ${PJ_TAB === "defaults" ? "" : "hidden"}>`)}
     ${isClipping(p) ? "" : `<div class="card nofold pj-pane" id="proj-media" data-pj="images" ${PJ_TAB === "images" ? "" : "hidden"}><details class="pd-sec" id="pj-imgs"><summary>Images</summary><div id="proj-story"><div class="row between"><h3>Images: characters, places &amp; things for every video</h3><span class="muted" style="font-size:12px">${(p.images || []).length || "none yet"}</span></div>
@@ -69,6 +72,8 @@ function renderProject(p) {
   wireCards("images", $("#proj-story"), `projects/${p.id}/images`, p.images || [], `the project “${p.name}”`);
   wireCards("videos", $("#proj-vcards"), `projects/${p.id}/videos`, Cards_videos(p), `the project “${p.name}”`);
   $(".pj-from-img")?.addEventListener("click", () => addFromImages(`projects/${p.id}/images`, `the project “${p.name}”`));
+  const mkHost = $("#pj-wmmaker .lk-maker-host");   // (2026-12-25, owner) the same watermark maker as the Clips editor's
+  if (mkHost && typeof renderMarkPage === "function") renderMarkPage("new", mkHost);
   const cropBox = $("#proj-crop .crop-versions"), projPanel = $("#proj-crop .brand-panel");
   const projLook = () => ({ ...collectCrops(cropBox), ...brandField(projPanel.value?.()) });
   const cropStart = JSON.stringify({ ...collectCrops(cropBox), ...brandField(p.brand) });

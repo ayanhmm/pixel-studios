@@ -43,35 +43,32 @@ async function page(main) {
   const mine = typeof S !== "undefined" ? S.images || [] : [], ways = CVM_WAYS.filter(([k]) => k === "layout" || k === "upload" || (k === "image" && mine.length));
   let way = "layout", pic = null, curSeg = "tpl";
   main.innerHTML = `<div class="muted tb-desc">A cover (a YouTube thumbnail, a Shorts or Instagram cover, or any size) from a background picture, up to three characters and a title. In the studio it uses a video's own frames, characters and title, and saves the cover as its thumbnail.</div>
-    <div class="cvm-top"><div class="cvm-toprow"><span class="cvm-lbl">Size</span>${sizePick(st.size)}<span class="cvm-lbl" style="margin-left:8px">Made from</span><div class="seg cvm-ways" role="group" aria-label="How the cover is made">${ways.map(([k, ic, l]) => `<button type="button" class="seg-b cvm-way ${k === way ? "on" : ""}" data-way="${k}" aria-pressed="${k === way}">${ic} ${l}</button>`).join("")}</div></div></div>
+    <div class="cvm-top"><div class="cvm-toprow"><span class="cvm-lbl">Size</span>${sizePick(st.size)}<span class="cvm-lbl" style="margin-left:8px">Made from</span>${waysBar(ways, way)}</div></div>
     <div class="cvm-grid"><div class="cvm-left">
       ${segBar(SEGS, "tpl").replace('class="re-tabs cvm-tabs"', 'class="re-tabs cvm-tabs cvm-side"')}
       <div class="cvm-card cvm-pane" data-pane="tpl"><div class="cvm-sec"><h3>Cover template</h3><div class="cvm-tpls">${tplCards()}</div></div></div>
       <div class="cvm-card cvm-pane" data-pane="chars" hidden><div class="cvm-sec"><h3>Characters</h3><div class="cvm-chars"></div></div></div>
-      <div class="cvm-card cvm-pane" data-pane="pic" hidden><div class="cvm-sec"><h3>Picture</h3>
-        <div class="cvm-pic cvm-pic-image" hidden><button type="button" class="small cvm-pic-pick">🖼 Choose from your images…</button> <span class="muted cvm-pic-name" style="font-size:12px"></span></div>
-        <div class="cvm-pic cvm-pic-upload" hidden><label class="add-drop" style="cursor:pointer">⬆ Choose a picture from your Mac…<input type="file" class="cvm-pic-file" accept="image/*" hidden></label><div class="muted" style="font-size:12px;margin-top:6px"><span class="cvm-pic-name"></span></div></div>
-        ${field("Fit", `<select class="cvm-fit2"><option value="fill" selected>Fill the cover (cut to fit)</option><option value="whole">The whole picture, sides blurred</option></select>`)}</div></div>
+      ${picturePane(mine.length)}
       <div class="cvm-card cvm-pane" data-pane="title" hidden><div class="cvm-sec"><h3>Title</h3>${field("Title", `<input class="cvm-title" maxlength="120" value="Your title here">`)}${styleTitle(st.layout)}</div></div>
       <div class="cvm-card cvm-pane" data-pane="bg" hidden><div class="cvm-sec cvm-lay"><h3>Background</h3>${field("Picture", `<input type="file" class="cvm-bgfile" accept="image/*">`)}</div><div class="cvm-sec"><h3>Look</h3>${styleBg(st.layout)}</div></div>
     </div><div class="cvm-right">${stageHtml(st.size)}
       <div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="cvm-dl">⬇ Download the cover</button></div></div></div>`;
   const files = { bg: null, chars: [] };
   const fromFile = (f) => f ? loadImg(URL.createObjectURL(f)) : Promise.resolve(null);
-  const charRows = () => { $(".cvm-chars", main).innerHTML = (st.layout.chars || []).map((_, i) => field(`Character ${i + 1}`, `<input type="file" class="cvm-chfile" data-i="${i}" accept="image/*">`)).join(""); };
+  const charRows = () => {   // each character place of the template, named by where it stands (left, middle, right); none: says so
+    const cs = st.layout.chars || [];
+    $(".cvm-chars", main).innerHTML = cs.length ? cs.map((c, i) => field(placeLabel(c, i), `<input type="file" class="cvm-chfile" data-i="${i}" accept="image/*">`)).join("") + `<div class="muted" style="font-size:12px;margin-top:6px">A picture for each place (a PNG with a see-through background works best). Drag it on the cover to move it; a corner resizes it.</div>`
+      : `<div class="muted" style="font-size:12px;margin:6px 0">This template has no characters.</div>`;
+  };
   const ed = editor(main, { state: st, title: () => $(".cvm-title", main).value, bg: async () => way === "layout" ? files.bg : pic, char: async (i) => way === "layout" ? files.chars[i] || null : null, onUndo: () => restyle(main, st.layout) });
   const redraw = () => { if (way !== "layout") st.layout.fit = $(".cvm-fit2", main).value; else delete st.layout.fit; cmReadStyle(main, st.layout); return ed.redraw(); };
   const segPick = wireTabBar(main, "cvmseg", (k) => { curSeg = k; }, { panes: [".cvm-pane", "data-pane"] });
   const setWay = (w) => {
     way = w;
-    main.querySelectorAll(".cvm-way").forEach((b) => { const on = b.dataset.way === w; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
-    main.querySelectorAll("[data-cvmseg]").forEach((x) => { x.hidden = !WAY_SEGS[w].includes(x.dataset.cvmseg); });
-    if (WAY_SEGS[w][0] === "pic" || !WAY_SEGS[w].includes(curSeg)) segPick(WAY_SEGS[w][0]);
-    main.querySelectorAll(".cvm-pic").forEach((x) => { x.hidden = !x.classList.contains("cvm-pic-" + w); });
-    main.querySelectorAll(".cvm-lay").forEach((x) => { x.hidden = w !== "layout"; });
+    applyWay(main, w, curSeg, segPick);
     redraw();
   };
-  const setPic = async (url, name) => { pic = await loadImg(url); main.querySelectorAll(".cvm-pic-name").forEach((n) => { n.textContent = pic ? name || "" : "That picture couldn't be read."; }); redraw(); };
+  const setPic = async (url, name) => { pic = await loadImg(url); showPicName(main, pic, name); redraw(); };
   main.addEventListener("click", async (e) => {
     if (e.target.closest(".cvm-pic-pick")) { const id = pickParts(await pickImage({ title: "A picture for the cover", kind: "thumbnail" })).id, im = id && imageOf(id); if (im) setPic("/" + im.url, im.name); return; }
     const wb = e.target.closest(".cvm-way"); if (wb) return setWay(wb.dataset.way);

@@ -18,5 +18,5 @@ const sceneMarksHtml = (marks) => marks.map((m) => { const at = `position:absolu
   return m.kind === "text" ? `<div class="wm-mark" style="${at}font-size:${m.size}cqh;line-height:1.2;white-space:nowrap;${esc(m.css)}">${esc(m.text)}</div>`
     : m.file ? `<img class="wm-mark" src="/${esc(m.file)}" alt="" style="${at}">` : ""; }).join("");
 
-ADDONS["watermarks"] = { panel: marksPanel, wirePanel: wireMarksPanel, draw: drawMarks, list: marksPage, scene: sceneMarks, sample: sampleMarks, html: sceneMarksHtml,
-  sections: ["New watermark", "New folder"] };   // the tabs its page shows (the film editor's tab row names them before the page is opened)
+ADDONS["watermarks"] = { page: makerPage, panel: marksPanel, wirePanel: wireMarksPanel, draw: drawMarks, list: marksPage, scene: sceneMarks, sample: sampleMarks, html: sceneMarksHtml,
+  sections: [] };   // the tabs its page shows (the film editor's tab row names them before the page is opened)
