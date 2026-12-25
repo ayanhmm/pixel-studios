@@ -11,7 +11,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -75,7 +74,7 @@ final class BackupTests {
         fakes.put(data.resolve("accounts/instagram/ig-abc123.json"),
                 JsonValue.obj("_v", 1, "id", "ig-abc123", "name", "Fake", "ig_user_id", "111", "access_token", "test-not-real").toString());
         fakes.put(data.resolve("accounts/youtube/yt-def456.json"),
-                JsonValue.obj("_v", 1, "id", "yt-def456", "refresh_token", "test-not-real-refresh", "access_token", "test-not-real").toString());
+                JsonValue.obj("_v", 1, "id", "yt-def456", "refresh_token", "test-not-real-refresh", "access_token", "test-not-real", "access_expires", 4102444800L).toString());
         Path client = data.resolve("youtube-client.json");
         if (!Files.exists(client))
             fakes.put(client, JsonValue.obj("_v", 1, "client_id", "test-not-real.apps.googleusercontent.com", "client_secret", "test-not-real").toString());
@@ -161,7 +160,9 @@ final class BackupTests {
         JsonValue back = s.get("reels").byId(rid);
         check(back.str("title").equals("Kept safe") && back.get("clips").get(0).str("status").equals("ready") && Files.exists(data.resolve(back.get("clips").get(0).str("original"))), back);
         fakes.forEach((f, b) -> {
-            check(Arrays.equals(Text.bytes(f), b.getBytes(StandardCharsets.UTF_8)), f);
+            // (2026-12-25) every field as it was. Not the bytes: the studio checks its sign-ins 20 s after it starts, and notes in the file how that went
+            JsonValue now = Text.json(f), was = JsonValue.parse(b);
+            for (String k : was.keys()) check(now.get(k).is(was.get(k)), "a restored sign-in's " + k + " changed", f);
             check(testsupport.helpers.FileModes.ownerOnly(f), "only the owner may open it", f);
         });
         check(s.get("accounts").get("instagram").any(a -> a.str("id").equals("ig-abc123")));
