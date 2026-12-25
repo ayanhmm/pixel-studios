@@ -103,7 +103,7 @@ public final class VoiceRenderChain {
         switch (Values.pick(voice, "look", VoiceEffects.LOOK)) {
             case "radio" -> chain.add("highpass=f=250,lowpass=f=4000,acompressor=threshold=-20dB:ratio=4:makeup=3");
             case "telephone" -> chain.add("highpass=f=500,lowpass=f=2800,acompressor=threshold=-22dB:ratio=6:makeup=4");
-            case "robot" -> chain.add("afftfilt=real='hypot(re,im)*sin(0)':imag='hypot(re,im)*cos(0)':win_size=512:overlap=0.75");
+            case "robot" -> chain.add("afftfilt=real='hypot(re,im)*sin(0)':imag='hypot(re,im)*cos(0)':win_size=512:overlap=0.75,volume=9dB");   // (2026-12-25) it came out about 10 dB quieter than the voice
             default -> { }
         }
         if (Util.truthy(clean, VoiceStudioKeys.COMPRESS)) chain.add("acompressor=threshold=-18dB:ratio=3:attack=10:release=150:makeup=2");

@@ -79,7 +79,7 @@ What you can do:
   go on every selected piece. A track's has its sliders and switches, then **Select ▸**, **Colour ▸** and **Height ▸**.
 - **Snap** (N) makes pieces stick to the playhead and to other pieces' edges; hold ⌘ while dragging to move freely.
 - **Undo and redo** (⌘Z, ⇧⌘Z) undo every change. It saves as you go.
-- **Keys:** Space plays or pauses, ← → step a frame (⇧ a second), ↑ ↓ jump to the previous or next cut, + and − zoom,
+- **Keys:** Space or K plays or pauses, ← → step a frame (⇧ a second), ↑ ↓ jump to the previous or next cut, + and − zoom,
   ⌘ + scroll zooms where the pointer is, ⇧Z fits the whole video. All of them: Site Settings → Shortcuts → Film editor.
 
 **Save** (2026-12-08) makes the edit into a video of its own, kept as a **version** under a name you give (blank:

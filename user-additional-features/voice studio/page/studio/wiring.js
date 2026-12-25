@@ -2,10 +2,11 @@ function wireVoiceStudio(root) {
   const st = () => VS.st;
   vsTakes(root); vsPolish(root); vsResultNote(root); vsUndoBtns(root);
   vsMics(root);
-  // Enter in a field doesn't close or save the studio (its fields keep what you typed)
+  // Enter in a field doesn't close or save the studio (its fields keep what you typed). Heard on the way down (2026-12-25): the
+  // pop-up's own "Enter presses Save" is on this same element and came first, so Enter in a take's number saved and closed it
   root.addEventListener("keydown", (e) => {
     if (e.target.matches(".vs-mine-in") && (e.key === "Enter" || e.key === "Escape")) { e.preventDefault(); e.stopPropagation(); return vsMineDo(root, e.key === "Enter" ? "ok" : "no"); }
-    if (e.key === "Enter" && e.target.matches("input:not(.tag-in)")) { e.preventDefault(); e.target.blur?.(); } });
+    if (e.key === "Enter" && e.target.matches("input:not(.tag-in)")) { e.preventDefault(); e.target.blur?.(); } }, true);
   root.addEventListener("click", async (e) => {
     const t = e.target;
     if (t.closest(".vs-recbtn")) return vsRecord(root);
@@ -111,7 +112,13 @@ function wireVoiceStudio(root) {
     if (cur && t.closest(".vs-pbody") && !t.closest(".vs-sfx-row")) { const sb = $(`.vs-take[data-i="${st().sel}"] .vs-tset`, root); if (sb) sb.textContent = vsSummary(cur); }
     vsDirty(); vsResultNote(root); vsUndoBtns(root);
   });
-  root.addEventListener("change", (e) => { if (e.target.closest(".vs-takes, .vs-pbody")) { e.stopPropagation(); snapFor = null; } });
+  root.addEventListener("change", (e) => { 
+    if (!e.target.closest(".vs-takes, .vs-pbody")) return;
+    e.stopPropagation(); snapFor = null;
+    // (2026-12-25) an end at or before the start leaves nothing to hear (▶ Hear failed on it): back to the take's own end, once the field is left
+    const tk = e.target.matches(".vs-from, .vs-to") && e.target.closest(".vs-take"), p = tk && st().pieces[Number(tk.dataset.i)];
+    if (p && p.to > 0 && p.to < p.from + 0.1) { p.to = 0; toast("It has to end after it starts: it plays to its own end now."); vsChanged(root); }
+  });
   $(".vs-addaud", root)?.addEventListener("change", (e) => {
     const a = audioOf(e.target.value); e.target.value = ""; if (!a) return;
     vsSnap(); st().pieces.push({ audio: a.id, url: audUrl(a), duration: a.duration, name: a.name.slice(0, 40), from: 0, to: 0, gap: 0, volume: 100, ...vsNewSettings() }); st().sel = st().pieces.length - 1; vsChanged(root);

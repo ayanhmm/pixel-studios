@@ -49,7 +49,10 @@ function vsPolish(root) {
 function vsEqMount(root) {
   const host = $(".vs-eqed", root); if (!host) return;
   const st = VS.st;
+  let last = 0;
   eqEditor(host, typeof st.eq === "object" ? st.eq : eqOf(st.eq), (e) => {
+    if (Date.now() - last > 700) { vsSnap(); vsUndoBtns(root); }   // (2026-12-25) one undo step for each drag or edit of the curve: ↶ used to skip it
+    last = Date.now();
     st.eq = { bands: e.bands.map((b) => ({ ...b })), gain: e.gain };
     const sel = $(".vs-eq", root);
     if (sel && sel.value !== "custom") { if (!sel.querySelector('option[value="custom"]')) sel.insertAdjacentHTML("afterbegin", `<option value="custom">Your own settings (not saved)</option>`); sel.value = "custom"; }

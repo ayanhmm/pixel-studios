@@ -53,6 +53,16 @@
     wfSavedNote();
     if (tab === "chats") wfChatsDraw(); else wfDiagramFrame();
   }
+  // (2026-12-25) the panel was drawn again half a second after each change, so a button pressed just then did nothing. Now a
+  // press is waited for, and nothing is drawn again when the saved copy says the same.
+  document.addEventListener("pointerdown", () => { WF.down = true; }, true);
+  ["pointerup", "pointercancel"].forEach((ev) => document.addEventListener(ev, () => setTimeout(() => { WF.down = false; }), true));
+  addEventListener("blur", () => { WF.down = false; });
+  const wfSame = (a, b) => {
+    const plain = (v) => Array.isArray(v) ? v.map(plain) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().filter((k) => v[k] !== undefined).map((k) => [k, plain(v[k])])) : v;
+    const of = (w) => JSON.stringify(plain([w.name, w.description, w.tags, w.inputs, w.nodes, w.links]));
+    return of(a) === of(b);
+  };
   function wfSavedNote(text) {
     const el = $("#wf-saved"); if (!el) return;
     el.textContent = text != null ? text : WF.saving || WF.ver !== WF.savedVer ? "Saving…" : WF.cur?.updated && !WF.cur.built_in ? `Saved ${wfWhen(WF.cur.updated)}` : "";
@@ -84,14 +94,16 @@
     WF.saving = true; wfSavedNote();
     try {
       const r = await wfApi("POST", "/" + encodeURIComponent(w.id), { name: w.name, description: w.description, tags: w.tags, inputs: w.inputs, nodes: w.nodes, links: w.links });
+      while (WF.down) await new Promise((r2) => setTimeout(r2, 30));   // a button being pressed is let go first
       if (WF.dirty === w && WF.ver === ver) WF.dirty = null;
       if (WF.cur !== w) return;   // another workflow is open now: its own counts stay as they are
-      WF.savedVer = ver; WF.alerts = r.alerts || []; WF.runs = r.runs || WF.runs; WF.list = null;
+      const was = JSON.stringify(WF.alerts); WF.savedVer = ver; WF.alerts = r.alerts || []; WF.runs = r.runs || WF.runs; WF.list = null;
       // the server's cleaned copy takes over only when nothing changed meanwhile and nothing is being typed (the panel's
-      // fields write into the nodes they were drawn for)
-      if (WF.ver === ver && !wfPanelTyping() && !WF.dragging) { const keepSel = [...WF.sel]; WF.cur = r.workflow; WF.sel = new Set(keepSel.filter((id) => wfNode(id))); if (WF.link >= (WF.cur.links || []).length) WF.link = -1; }
+      // fields write into the nodes they were drawn for), and only when it differs: then the panel stays as it is
+      const al = JSON.stringify(r.alerts || []), same = al === was && wfSame(w, r.workflow);
+      if (!same && WF.ver === ver && !wfPanelTyping() && !WF.dragging) { const keepSel = [...WF.sel]; WF.cur = r.workflow; WF.sel = new Set(keepSel.filter((id) => wfNode(id))); if (WF.link >= (WF.cur.links || []).length) WF.link = -1; }
       else w.updated = r.workflow.updated;
-      wfAlertsButton(); if (!WF.dragging) wfDiagramDraw(); if (!wfPanelTyping()) wfPanelDraw();
+      wfAlertsButton(); if (!WF.dragging) wfDiagramDraw(); if (!same && !wfPanelTyping()) wfPanelDraw();
       wfSavedNote();
     } catch (e) { if (WF.cur === w) wfSavedNote(`Not saved: ${e.message}`); }   // (said beside the header: a half-typed field name shouldn't pop up a message per key; the next change, Run, Copy or ← tries again)
     finally { WF.saving = false; }

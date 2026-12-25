@@ -145,9 +145,10 @@ async function feFreeze(x) {
   let d;
   try { d = await feSend("POST", "film-editor/frame", { ...(FE.ctx.reel ? { reel: FE.ctx.reel } : { project: FE.ctx.project }), src: x.src, t: into }); } catch { return; }
   const vt = FE.doc.tracks.filter((y) => y.kind === "video"), i = vt.findIndex((y) => y.id === x.track);
+  const at = feRound(t), free = (y) => !y.lock && !FE.doc.items.some((z) => z.track === y.id && z.at < at + 2 - 0.01 && feEnd(z) > at + 0.01);
+  let up = vt.slice(0, Math.max(0, i)).reverse().find(free);   // the nearest track above that's free there (2026-12-08: never on top of another piece)
+  if (!up && feTracksFull()) return;
   feChange(`Froze a frame of “${x.name}”`, () => {
-    const at = feRound(t), free = (y) => !y.lock && !FE.doc.items.some((z) => z.track === y.id && z.at < at + 2 - 0.01 && feEnd(z) > at + 0.01);
-    let up = vt.slice(0, Math.max(0, i)).reverse().find(free);   // the nearest track above that's free there (2026-12-08: never on top of another piece)
     if (!up) { up = { id: feNewTrackId("video"), kind: "video", name: `Video ${vt.length + 1}` }; FE.doc.tracks.unshift(up); }
     const y = { id: feId(), track: up.id, src: { frame: d.frame }, name: `${x.name} (still)`, at: feRound(t), in: 0, len: 2, speed: 1, volume: 100, fade_in: 0, fade_out: 0, fit: x.fit || "fit" };
     FE.doc.items.push(y); FE.sel = new Set([y.id]);
