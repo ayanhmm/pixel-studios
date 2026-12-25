@@ -11,12 +11,17 @@
     "page/studio/wiring.js",
     "page/studio/save.js",
     "page/music-beds.js",
+    "page/sound-player.js",
     "page/equaliser.js",
+    "page/equaliser-curve.js",
+    "page/equaliser-window.js",
+    "page/sound-layers.js",
     "page/sound-recipes.js",
     "page/sfxr.js"
   ],
   "styles": [
-    "page/voice-studio.css"
+    "page/voice-studio.css",
+    "page/sound-tools.css"
   ],
   "standalone": "start.sh"
 }

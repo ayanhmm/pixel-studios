@@ -9,6 +9,11 @@ Loaded in the order `../addon.json` lists them (one shared global scope).
 - `studio/wiring.js`: its buttons
 - `studio/save.js`: hearing, saving, a voice card's effects
 - `music-beds.js`: music beds
-- `equaliser.js`: the 🎚 equaliser window, its curve, and the equaliser menus
-- `sound-recipes.js`: sound effects from recipes
+- `sound-player.js`: the play button with its wave, and the sliders, both used by the two windows below
+- `equaliser.js`: the equalisers' list and menus, the filters, listening live
+- `equaliser-curve.js`: the curve you drag, the parts of a sound in words, the picked point's panel (also in the Finish tab)
+- `equaliser-window.js`: the 🎚 Equaliser window
+- `sound-layers.js`: a sound effect's layers: their pictures and sliders
+- `sound-recipes.js`: the Make a sound effect window
+- `sound-tools.css`: the looks of both windows
 - `sfxr.js`: sfxr sounds; registers the add-on

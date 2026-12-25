@@ -1,93 +1,131 @@
 // ------------------------------------------------------------ 🔊 Sound effects from recipes (2026-12-09, asked by the owner)
 // A sound effect is a short list of layers (a tone or noise, its pitch and glide, its shape, a filter, an echo, a repeat),
-// plain settings the studio checks and renders on this Mac: nothing anyone writes here is ever run as code. Start from a
-// ready recipe (a bell, a whoosh, a drum hit…) and change it. GET/POST voice-studio/sfx/…
+// plain settings the studio checks and renders on this Mac: nothing anyone writes here is ever run as code. GET/POST voice-studio/sfx/…
+// Redesigned 2026-12-25 (owner: its UI "can be improved very much"), easiest first: press a ready sound to hear it, change the whole of
+// it with four sliders or ask for a variation, and only then its layers (drawn over time) and the picked layer's settings (sound-layers.js).
 const SX = { cat: null };
-const SX_SOURCES = { sine: "Sine (a pure tone)", triangle: "Triangle (soft, hollow)", square: "Square (buzzy)", saw: "Saw (bright, rough)", "noise-white": "White noise (hiss)", "noise-pink": "Pink noise (soft wind)", "noise-brown": "Brown noise (rumble)" };
-const SX_NUM = [   // [key, label, min, max, default, step, tip]
-  ["freq", "Pitch (Hz)", 20, 12000, 440, 1, "How high it is. Noise ignores it"], ["freq_end", "Glides to (Hz)", 20, 12000, "", 1, "Leave empty for a steady pitch; fill it for a drop, a rise or a zap"],
-  ["harmonics", "Harmonics", 1, 8, 1, 1, "A sine only: more of them make it brighter and richer"], ["wobble_rate", "Wobble (Hz)", 0.1, 30, "", 0.1, "How fast the pitch wavers (vibrato)"], ["wobble_depth", "Wobble (%)", 0, 50, 0, 1, "How far the pitch wavers"],
-  ["start", "Starts at (s)", 0, 10, 0, 0.01, "When this layer begins"], ["dur", "Lasts (s)", 0.01, 10, "", 0.01, "Empty: to the end"], ["attack", "Attack (s)", 0, 5, 0.005, 0.001, "How long it takes to reach full volume"],
-  ["hold", "Hold (s)", 0, 10, 0, 0.01, "How long it stays at full volume"], ["decay", "Decay (s)", 0.01, 10, 0.3, 0.01, "How fast it dies away (the time to fall to a third)"], ["release", "Fade-out (s)", 0, 5, 0.02, 0.01, "A gentle fade at its very end"],
-  ["gain", "Volume (%)", 0, 100, 80, 1, "How loud this layer is against the others"]];
 async function sxLoad() {
   if (!SX.cat) SX.cat = await fetch("/api/voice-studio/sfx/starters").then((r) => r.json()).catch(() => null);
   return SX.cat;
 }
+const SX_WHOLE = [{ k: "pitch", label: "Pitch", lo: -12, hi: 12, step: 1, unit: "steps", scale: "lin", def: 0, ends: ["deeper", "higher"] }, { k: "tail", label: "Tail", lo: 0.25, hi: 4, step: 0.05, unit: "×", scale: "log", def: 1, ends: ["shorter", "longer"], tip: "How long every layer takes to die away" },
+  { k: "reverb", label: "Room", lo: 0, hi: 60, step: 1, unit: "%", scale: "lin", def: 0, ends: ["dry", "large hall"] }, { k: "length", label: "Length", lo: 0.1, hi: 10, step: 0.1, unit: "s", scale: "cube", def: 2 }];
+const sxClamp = (v, lo, hi) => Number(Math.max(lo, Math.min(hi, v)).toFixed(3));
+// Every layer's pitches (and where its filter cuts) times what up(kind) gives, and its dying away times what tail() gives
+const sxTurn = (layers, up, tail) => layers.map((x) => {
+  const l = structuredClone(x), turn = (o, hi, by) => { for (const k of ["freq", "freq_end"]) if (o[k]) o[k] = sxClamp(o[k] * by, 20, hi); };
+  if (!sxNoise(l)) turn(l, 12000, up("tone"));
+  if (l.filter) turn(l.filter, 16000, up("filter"));
+  l.decay = sxClamp((l.decay ?? 0.3) * tail(), 0.01, 10);
+  return l;
+});
 async function soundMaker(opts = {}) {
   const cat = await sxLoad();
   if (!cat) { toast("The sound maker can't be reached: is the voice studio add-on running?"); return; }
   const st = structuredClone(opts.start || cat.starters[0].recipe);
   if (!opts.start) st.seed = Math.floor(Math.random() * 1e9);
-  const root0 = { open: new Set([0]) };
-  const num = (l, [k, label, lo, hi, d, step, tip]) => `<label data-tip="${esc(tip)}">${esc(label)}<br><input type="number" data-k="${k}" min="${lo}" max="${hi}" step="${step}" value="${l[k] ?? ""}" placeholder="${d === "" ? "–" : d}" style="width:78px"></label>`;
-  const sub = (l, g, k, label, lo, hi, d, step, tip) => `<label data-tip="${esc(tip)}">${esc(label)}<br><input type="number" data-g="${g}" data-k="${k}" min="${lo}" max="${hi}" step="${step}" value="${l[g]?.[k] ?? ""}" placeholder="${d}" style="width:78px"></label>`;
-  const layerHtml = (l, i) => `<details class="sx-layer" data-i="${i}" ${root0.open.has(i) ? "open" : ""} style="border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0">
-      <summary style="cursor:pointer"><b>Layer ${i + 1}</b> · ${esc(SX_SOURCES[l.source] || l.source)}${l.freq_end ? ` · ${l.freq}→${l.freq_end} Hz` : l.source.startsWith("noise") ? "" : ` · ${l.freq} Hz`}</summary>
-      <div class="row" style="gap:10px;flex-wrap:wrap;align-items:end;margin-top:8px"><label>Sound<br><select data-k="source">${cat.sources.map((o) => `<option value="${esc(o)}" ${o === l.source ? "selected" : ""}>${esc(SX_SOURCES[o] || o)}</option>`).join("")}</select></label>
-        ${SX_NUM.map((f) => num(l, f)).join("")}</div>
-      <div class="row" style="gap:10px;flex-wrap:wrap;align-items:end;margin-top:8px"><label data-tip="Keeps only the low, the high or a band of the sound; the sweep moves it while the sound plays">Filter<br><select data-g="filter" data-k="type"><option value="">None</option>${cat.filters.map((o) => `<option value="${o}" ${l.filter?.type === o ? "selected" : ""}>${o === "low" ? "Low-pass (dull)" : o === "high" ? "High-pass (thin)" : "Band-pass (a band)"}</option>`).join("")}</select></label>
-        ${sub(l, "filter", "freq", "Cutoff (Hz)", 20, 16000, 1000, 1, "Where the filter cuts")}${sub(l, "filter", "freq_end", "Sweeps to (Hz)", 20, 16000, "–", 1, "Empty: it stays; else the cutoff glides here")}${sub(l, "filter", "q", "Sharpness", 0.3, 12, 0.8, 0.1, "Higher: a narrower, more ringing filter")}
-        ${sub(l, "echo", "delay", "Echo every (s)", 0.02, 1, "–", 0.01, "Empty: no echo")}${sub(l, "echo", "feedback", "Echo stays", 0, 0.85, 0.4, 0.05, "How much of each echo comes back (0 to 0.85)")}
-        ${sub(l, "repeat", "count", "Repeat (times)", 2, 8, "–", 1, "Empty: once; else the layer plays this many times")}${sub(l, "repeat", "every", "…every (s)", 0.02, 5, 0.3, 0.01, "The gap between repeats")}
-        ${st.layers.length > 1 ? `<button type="button" class="ghost small danger sx-del" data-tip="Take this layer out">🗑</button>` : ""}</div></details>`;
-  modal(`<h2>🔊 A sound effect${opts.title ? ` ${esc(opts.title)}` : ""}</h2>
-    <div class="muted" style="font-size:13px;margin-bottom:8px">Build a sound from layers: a tone or some noise, its pitch and shape, a filter, an echo. Start from a ready one and change it. Made on this Mac by code you can't break: these are settings, not a program. Same recipe, same sound.</div>
-    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:end"><label>Start from<br><select class="sx-start"><option value="">Pick a ready one…</option>${cat.starters.map((x) => `<option value="${esc(x.id)}" data-tip="${esc(x.about)}">${esc(x.name)}</option>`).join("")}</select></label>
-      <label>Length (s)<br><input type="number" class="sx-length" min="0.1" max="10" step="0.1" style="width:78px"></label>
-      <label data-tip="A room's echo over everything">Reverb (%)<br><input type="number" class="sx-reverb" min="0" max="60" style="width:78px"></label>
-      <label data-tip="Noise layers use it: another seed, another hiss">Seed<br><span class="row" style="gap:4px"><input type="number" class="sx-seed" min="0" max="2147483647" style="width:110px"><button type="button" class="ghost small sx-dice" data-tip="Another seed">🎲</button></span></label></div>
-    <div class="sx-layers"></div>
-    <div class="row" style="gap:8px;align-items:center;margin-top:6px"><button type="button" class="ghost small sx-add">＋ A layer</button><button type="button" class="sx-hear">▶ Hear it</button><span class="muted sx-state" style="font-size:12px"></span></div>
-    <audio class="sx-audio" controls style="width:100%;margin-top:8px" hidden></audio>
-    <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:180px">Name<br><input class="sx-name" maxlength="80" style="width:100%" value="${esc(opts.name || "")}"></label>
-      <label style="flex:1;min-width:160px">Tags<br><input class="sx-tags" maxlength="200" placeholder="e.g. magic, door" style="width:100%"></label>
-      <button type="button" class="sx-save">💾 Save to Catalog → Audios</button></div>`, () => true, { cls: "wide", nodirty: true });
-  const root = $("#modal-body"), q = (c) => root.querySelector(c);
-  const paint = () => {
-    q(".sx-length").value = st.length; q(".sx-reverb").value = st.reverb || 0; q(".sx-seed").value = st.seed;
-    q(".sx-layers").innerHTML = st.layers.map(layerHtml).join("");
-    q(".sx-add").hidden = st.layers.length >= 8;
+  let base = structuredClone(st), whole = { pitch: 0, tail: 1 }, sel = 0, last = JSON.stringify(st), made = "", asked = 0, timer = 0;
+  const undo = [];
+  modal(`<h2>${opts.title ? `Sound effect ${esc(opts.title)}` : "Make a sound effect"} ${help("A sound is made of up to 8 layers: tones and noises, each with its own pitch, shape, tone and echo. Start from a ready one and change it. It is made on this Mac by the studio's own code: the same settings always give the same sound.")}</h2>
+    <h3 class="sd-h">Start from a ready sound</h3>
+    <div class="sx-starts" data-nodirty>${cat.starters.map((x) => `<button type="button" class="sx-start" data-s="${esc(x.id)}" aria-pressed="false" data-tip="${esc(x.about)}">${sxPicture(x.recipe)}<b>${esc(x.name)}</b></button>`).join("")}</div>
+    <div class="sd-card" data-nodirty>${sdPlayerHtml("sx-hear")}
+      <div class="sx-tools"><button type="button" class="ghost small sx-vary" data-tip="The same kind of sound, a little different each time">Try a variation</button><button type="button" class="ghost small sx-undo" disabled>${lineIcon("undo", 16)} Undo</button>
+        <label class="check"><input type="checkbox" class="sx-auto" ${prefs.soundAuto === false ? "" : "checked"}> Play after each change</label><span class="muted sx-state" role="status"></span></div></div>
+    <div class="sd-card sx-whole"></div>
+    <div class="sd-card"><div class="row between" style="flex-wrap:wrap;gap:8px"><h3 class="sd-h" style="margin:0">Layers</h3><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="muted" style="font-size:12px">Add</span>${["sine", "square", "noise-white", "noise-brown"].map((k) => `<button type="button" class="ghost small sx-add" data-add="${k}">＋ ${SX_SOURCES[k][0]}</button>`).join("")}</div></div>
+      <div class="sx-layers"></div><div class="sx-times" aria-hidden="true"></div><div class="sx-panel"></div></div>
+    <div class="sd-card"><div class="sd-line"><input class="sx-name" maxlength="80" aria-label="Name" placeholder="Name this sound" value="${esc(opts.name || "")}"><input class="sx-tags" maxlength="200" aria-label="Tags" placeholder="Tags, e.g. magic, door"><button type="button" class="sx-save" data-save>Save to Catalog → Audios</button></div></div>`, () => true, { cls: "wide xwide" });
+  const root = $("#modal-body"), q = (c) => root.querySelector(c), say = (t) => { q(".sx-state").textContent = t; }; sdEnter(root);
+  // ---- hearing it: the studio makes the sound, unless this very one is already made
+  async function hear(play = true) {
+    const now = JSON.stringify(st), n = ++asked; clearTimeout(timer);
+    if (!root.isConnected) return;
+    if (made === now) { say(""); if (play) { player.au.currentTime = 0; player.au.play().catch(() => {}); } return; }
+    say("Making it…");
+    const r = await fetch("/api/voice-studio/sfx/render", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ recipe: st }) }).catch(() => null), d = await r?.json().catch(() => null);
+    if (n !== asked || !root.isConnected || !$("#modal").open) return;   // changed again meanwhile (that one is on its way), or closed
+    if (!r?.ok || !d) { say(d?.error || "It couldn't be made."); return; }
+    made = now; say(""); player.load(`/${d.url}?t=${Date.now()}`, d.duration, play);
+  }
+  const player = sdPlayer(root, () => { if (made === JSON.stringify(st)) return true; hear(); return false; });
+  const lit = (id) => $$(".sx-start", root).forEach((b) => { b.classList.toggle("on", b.dataset.s === id); b.setAttribute("aria-pressed", String(b.dataset.s === id)); });
+  const again = () => { clearTimeout(timer); if (q(".sx-auto").checked) timer = setTimeout(hear, 250); else say("Changed: press play to hear it"); };
+  // ---- after a change: kept for Undo, and heard when "Play after each change" is on
+  const changed = () => {
+    const now = JSON.stringify(st); if (now === last) return;
+    undo.push(last); if (undo.length > 60) undo.shift(); last = now; q(".sx-undo").disabled = false; MODAL.dirty = true; again();
   };
-  const clean = (l) => { for (const g of ["filter", "echo", "repeat"]) if (l[g] && !Object.keys(l[g]).length) delete l[g]; };
-  const DEF = { filter: { type: "low", freq: 1000, q: 0.8 }, echo: { delay: 0.2, feedback: 0.4 }, repeat: { count: 2, every: 0.3 } };
-  q(".sx-start").onchange = (e) => { const x = cat.starters.find((o) => o.id === e.target.value); if (!x) return; Object.assign(st, structuredClone(x.recipe), { seed: st.seed }); root0.open = new Set([0]); if (!q(".sx-name").value || q(".sx-name").dataset.auto === "1") { q(".sx-name").value = x.name; q(".sx-name").dataset.auto = "1"; } paint(); };
+  const rebase = () => { base = structuredClone(st); whole = { pitch: 0, tail: 1 }; wholePanel(); };   // a layer changed by hand: Pitch and Tail start again from it
+  const wholePanel = () => {
+    sdRedraw(q(".sx-whole"), `<h3 class="sd-h">The whole sound</h3><div class="sx-four">${SX_WHOLE.map((f) => sdSlider(f, f.k in whole ? whole[f.k] : st[f.k])).join("")}</div>`);
+    sdSliders(q(".sx-whole"), SX_WHOLE, (f, v, done) => {
+      if (f.k in whole) { whole[f.k] = v; st.layers = sxTurn(base.layers, () => Math.pow(2, whole.pitch / 12), () => whole.tail); } else st[f.k] = base[f.k] = v;
+      if (done && f.k === "length") for (const l of [...st.layers, ...base.layers]) if (l.start > v) l.start = v;   // a layer can't start after the end
+      rows(); if (done) { panel(); changed(); }
+    });
+  };
+  const rows = () => {
+    sdRedraw(q(".sx-layers"), st.layers.map((l, i) => sxLayerRow(l, i, st, i === sel)).join(""));
+    q(".sx-times").innerHTML = [0, 0.25, 0.5, 0.75, 1].map((x) => `<span>${Number((x * st.length).toFixed(2))} s</span>`).join("");
+    $$(".sx-add", root).forEach((b) => { b.disabled = st.layers.length >= 8; });
+  };
+  const panel = () => {
+    const l = st.layers[sel]; sdRedraw(q(".sx-panel"), sxPanelHtml(l, sel)); q(".sx-panel").style.setProperty("--c", SX_SOURCES[l.source][1]);
+    $$("[data-part]", q(".sx-panel")).forEach((box) => sdSliders(box, SX_KEYS[box.dataset.part], (f, v, done) => {
+      const at = f.g ? l[f.g] : l; if (f.k === "start") v = Math.min(v, st.length);
+      if (v === undefined) delete at[f.k]; else at[f.k] = v;
+      rows(); if (done) { rebase(); if (f.k === "wobble_depth" || f.k === "start") panel(); changed(); }
+    }));
+  };
+  const put = (r) => { for (const k of Object.keys(st)) delete st[k]; Object.assign(st, structuredClone(r)); sel = Math.min(sel, st.layers.length - 1); rebase(); rows(); panel(); };
+  const edit = () => { rebase(); rows(); panel(); changed(); };
+  q(".sx-starts").onclick = (e) => {
+    const x = cat.starters.find((o) => o.id === e.target.closest(".sx-start")?.dataset.s); if (!x) return;
+    const dirty = MODAL.dirty; sel = 0; put({ ...x.recipe, seed: st.seed }); lit(x.id); changed(); MODAL.dirty = dirty && undo.length > 0; hear();
+    const nm = q(".sx-name"); if (!nm.value || nm.dataset.auto === "1") { nm.value = x.name; nm.dataset.auto = "1"; }
+  };
   q(".sx-name").oninput = (e) => { e.target.dataset.auto = "0"; };
-  q(".sx-length").onchange = (e) => { st.length = Math.max(0.1, Math.min(10, Number(e.target.value) || 2)); paint(); };
-  q(".sx-reverb").onchange = (e) => { st.reverb = Math.max(0, Math.min(60, Number(e.target.value) || 0)); paint(); };
-  q(".sx-seed").onchange = (e) => { st.seed = Math.max(0, Math.min(2147483647, Math.floor(Number(e.target.value) || 0))); };
-  q(".sx-dice").onclick = () => { st.seed = Math.floor(Math.random() * 1e9); paint(); };
-  q(".sx-add").onclick = () => { st.layers.push({ source: "sine", freq: 440, decay: 0.3, gain: 60 }); root0.open = new Set([st.layers.length - 1]); paint(); };
-  q(".sx-layers").addEventListener("toggle", (e) => { const d = e.target.closest?.(".sx-layer"); if (d) d.open ? root0.open.add(Number(d.dataset.i)) : root0.open.delete(Number(d.dataset.i)); }, true);
-  q(".sx-layers").addEventListener("click", (e) => { const b = e.target.closest(".sx-del"); if (!b) return; st.layers.splice(Number(b.closest(".sx-layer").dataset.i), 1); root0.open = new Set([0]); paint(); });
-  q(".sx-layers").addEventListener("change", (e) => {
-    const t = e.target, l = st.layers[Number(t.closest(".sx-layer")?.dataset.i)];
-    if (!l || !t.dataset.k) return;
-    const g = t.dataset.g, k = t.dataset.k, v = t.value === "" ? undefined : t.tagName === "SELECT" ? t.value : Number(t.value);
-    if (g) {
-      if (v === undefined && (k === "type" || (g !== "filter" && ["delay", "count"].includes(k)))) delete l[g];
-      else { l[g] = l[g] || structuredClone(DEF[g]); if (v === undefined) delete l[g][k]; else l[g][k] = v; }
-      clean(l);
-    } else if (v === undefined) delete l[k]; else l[k] = v;
-    paint();
+  q(".sx-auto").onchange = (e) => { prefs.soundAuto = e.target.checked; savePrefs(); };
+  q(".sx-undo").onclick = () => { if (!undo.length) return; put(JSON.parse(undo.pop())); last = JSON.stringify(st); q(".sx-undo").disabled = !undo.length; lit(""); again(); };
+  q(".sx-vary").onclick = () => {
+    const near = (much) => Math.pow(2, (Math.random() - 0.5) * much), all = near(0.7);   // the tones move together, so they stay in tune
+    st.seed = Math.floor(Math.random() * 1e9); st.layers = sxTurn(st.layers, (kind) => kind === "tone" ? all * near(0.08) : near(0.8), () => near(0.7));
+    edit(); hear();
+  };
+  $$(".sx-add", root).forEach((b) => b.onclick = () => {
+    const src = b.dataset.add; st.layers.push({ source: src, ...(src.startsWith("noise") ? { filter: { type: "low", freq: src === "noise-brown" ? 400 : 5000, q: 0.8 } } : { freq: 440 }), decay: 0.3, gain: 60 });
+    sel = st.layers.length - 1; edit();
   });
-  q(".sx-hear").onclick = async (e) => {
-    e.target.disabled = true; q(".sx-state").textContent = "Making it…";
-    const d = await call("POST", "voice-studio/sfx/render", { recipe: st }).catch(() => null);
-    e.target.disabled = false; q(".sx-state").textContent = "";
-    if (!d || !root.isConnected) return;
-    const au = q(".sx-audio"); au.hidden = false; au.src = "/" + d.url + "?t=" + Date.now(); au.play().catch(() => {});
-    q(".sx-state").textContent = `${d.duration.toFixed(1)} s, ready`;
+  q(".sx-layers").onclick = (e) => {
+    const t = e.target.closest("button"), i = Number(e.target.closest(".sx-layer")?.dataset.i); if (!t) return;
+    if (t.matches(".sx-del")) { st.layers.splice(i, 1); if (sel >= i && sel) sel--; return edit(); }
+    if (t.matches(".sx-copy")) { st.layers.splice(i + 1, 0, structuredClone(st.layers[i])); sel = i + 1; return edit(); }
+    sel = i; rows(); panel();
   };
+  q(".sx-layers").onpointerdown = (e) => {   // a layer's shape dragged along: when it starts
+    const track = e.target.closest(".sx-track"); if (!track) return;
+    const i = Number(track.closest(".sx-layer").dataset.i), l = st.layers[i], w = track.getBoundingClientRect().width, was = l.start || 0, host = q(".sx-layers");
+    e.preventDefault(); host.setPointerCapture?.(e.pointerId); if (i !== sel) { sel = i; rows(); panel(); }
+    host.onpointermove = (m) => { l.start = sxClamp(Math.round((was + (m.clientX - e.clientX) / w * st.length) * 100) / 100, 0, Math.max(0, st.length - 0.05)); rows(); };
+    host.onpointerup = host.onpointercancel = () => { host.onpointermove = host.onpointerup = host.onpointercancel = null; if ((l.start || 0) !== was) edit(); };
+  };
+  q(".sx-panel").onclick = (e) => {
+    const l = st.layers[sel], b = e.target.closest("[data-src], [data-filter]"); if (!b) return;
+    if (b.dataset.src) { l.source = b.dataset.src; if (!sxNoise(l)) l.freq ??= 440; } else if (b.dataset.filter) l.filter = { ...(l.filter || SX_DEF.filter), type: b.dataset.filter }; else delete l.filter;
+    edit();
+  };
+  q(".sx-panel").onchange = (e) => { const g = e.target.dataset.has, l = st.layers[sel]; if (!g) return; if (e.target.checked) l[g] = structuredClone(SX_DEF[g]); else delete l[g]; edit(); };
   q(".sx-save").onclick = async (e) => {
-    const name = q(".sx-name").value.trim();
+    const name = q(".sx-name").value.trim(), b = e.currentTarget;
     if (!name) { toast("Give the sound a name first."); q(".sx-name").focus(); return; }
-    e.target.disabled = true;
+    b.disabled = true;
     const d = await call("POST", "voice-studio/sfx/save", { recipe: st, name, tags: q(".sx-tags").value.split(",").map((t) => t.trim()).filter(Boolean) }).catch(() => null);
-    if (!d) { e.target.disabled = false; return; }
+    if (!d) { b.disabled = false; return; }
     toast(`“${name}” is in Catalog → Audios (a sound effect)`);
-    MODAL.dirty = false; $("#modal").close(); opts.saved?.();
+    if (!b.isConnected) { refresh(); return; }   // another window was opened meanwhile: leave that one open
+    clearTimeout(timer); asked++; MODAL.dirty = false; player.au.pause(); $("#modal").close(); opts.saved?.();
   };
-  paint();
+  wholePanel(); rows(); panel(); if (!opts.start) lit(cat.starters[0].id);
+  hear(false);   // made at once, not played: its wave shows and the play button answers right away
 }
-
