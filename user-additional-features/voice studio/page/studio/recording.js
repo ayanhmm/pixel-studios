@@ -12,8 +12,8 @@ async function vsRecord(root) {
   if (VS_REC.rec) return vsStopRec(root);
   if (VS_REC.starting) return;   // (code review 2026-12-08 #23) a press during the count-in is ignored: it used to open a second microphone
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return toast("This browser can't record here.");
-  VS_REC.starting = true;
-  try { await vsRecordStart(root); } finally { VS_REC.starting = false; }
+  VS_REC.starting = true; $(".vs-rec", root)?.classList.add("starting");   // (2026-12-25) typing() holds page redraws during the count-in too: one used to end it silently
+  try { await vsRecordStart(root); } finally { VS_REC.starting = false; $(".vs-rec", root)?.classList.remove("starting"); }
 }
 async function vsRecordStart(root) {
   const state = $(".vs-rec-state", root);

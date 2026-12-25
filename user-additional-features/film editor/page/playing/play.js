@@ -4,7 +4,7 @@ function feFollow() { const sc = $(".fe-scroll", FE.root), x = FE.t * FE.zoom; i
 function fePlay() {
   if (FE.t >= feTotal() - 0.02) FE.t = 0;
   FE.playing = true; FE.t0 = FE.t; FE.p0 = performance.now();
-  $(".fe-play", FE.root).textContent = "⏸";
+  $(".fe-play", FE.root).textContent = "⏸"; FE.root.classList.add("fe-playing");   // (typing() in core/dom.js: no page redraw while it plays)
   const tick = () => {
     if (!FE.playing || !FE.root) return;
     FE.t = FE.t0 + (performance.now() - FE.p0) / 1000;
@@ -17,7 +17,8 @@ function fePlay() {
 }
 function fePause() {
   FE.playing = false; cancelAnimationFrame(FE.raf); feHandles();
-  if (FE.root) $(".fe-play", FE.root).textContent = "▶";
+  const b = FE.root && $(".fe-play", FE.root);   // (none while it is still opening: closing it then used to fail and leave it there)
+  if (b) { b.textContent = "▶"; FE.root.classList.remove("fe-playing"); }
   for (const el of FE.els.values()) if (el.pause) el.pause();
 }
 function feSync(seek) {

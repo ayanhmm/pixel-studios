@@ -69,3 +69,16 @@
 .lk-mk .wm-canvas .we-stage { max-height: 360px; }
 
 .lk-cards { display: grid; gap: 12px; margin-top: 12px; }
+
+/* a choice shown as cards (selectAsCards, videos/captions.js): captions of a project and of a video (2026-12-25) */
+.opt-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 6px 0 4px; }
+.opt-card { display: grid; gap: 2px; align-content: start; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); font-weight: 400; }
+.opt-card b { font-size: 13px; font-weight: 600; }
+.opt-card .muted { font-size: 12px; }
+.opt-card:hover:not(:disabled) { border-color: var(--accent); filter: none; }
+.opt-card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; background: var(--panel2); }
+.opt-card:disabled { opacity: .55; }
+.row:has(> .opt-cards) { flex-wrap: wrap; }
+.row > .opt-cards { flex: 1 1 100%; min-width: 0; order: 5; }
+.row:has(> .opt-cards) > label.b-range { flex: 0 0 auto; }
+

@@ -51,11 +51,7 @@ function defaultsCard(p) {
   const pdf = styleFields(p, SS_DEFAULTS, null, p.templates || [], true);   // its settings' rows, for the Voice and Style sections
   return `<div class="card" id="proj-defaults">
     <div class="row between"><h3>Default settings</h3>${help("Every new video in this project starts with these. Each video (and each clip) can still change its own on its page.")}</div>
-    <details class="pd-sec" id="pd-trim"><summary>Cuts<span class="ep-hint">${esc(timesText(times))}</span></summary>
-      <div class="row" style="gap:6px;margin-top:4px"><span class="muted" style="font-size:12px">Parts cut out of every new clip</span>
-        ${help(`Parts of each clip with a mark on the whole picture, cut out when its video arrives: an intro, an end card, a flash in the middle. They start as ${site?.name || "the site"}'s timed marks in Connections (↺ goes back to them).`)}
-        <button type="button" class="ghost small icon-only pd-trim-site" data-tip="Back to ${esc(site?.name || "the site")}'s timed marks from Connections" aria-label="Use the site's marks">↺</button></div>
-      ${timesEditor(times, "pd-times")}</details>
+    <!-- (2026-12-25, owner) Cuts moved to Branding → Crops & trims: pages/project.js -->
     <details class="pd-sec" id="pd-sound"><summary>Sound<span class="ep-hint">${esc(mode === "clips" ? "the clips' own sound" : `${(a.pool || []).length} track${(a.pool || []).length === 1 ? "" : "s"} in turn`)}</span></summary>
       <div class="pd-modes">
         ${[["clips", "🎬", "The clips' own sound only"], ["music", "🎵", "Music instead (new clips start muted)"], ["mix", "🎶", "Music over the clips' sound"]].map(([k, ic, l]) =>
@@ -88,6 +84,7 @@ function wireDefaults(p) {
   const card = $("#proj-defaults");
   if (!card) return;
   wireProjectVoices(p);
+  selectAsCards($(".pd-capsite", card)); selectAsCards($(".pd-timing", card));   // (2026-12-25, owner) the caption choices as cards, as the voices are
   const site = siteOf(p.site);
   const dirty = savedCheck(() => read(), $("#pd-save"), card);
   card.addEventListener("input", dirty);
@@ -100,10 +97,7 @@ function wireDefaults(p) {
     }
     dirty();
   });
-  wireTimes($(".pd-times", card), dirty);
-  $(".pd-trim-site", card).onclick = () => { $$(".pd-times .t-row", card).forEach((x) => x.remove()); (site?.times || []).forEach((t) => $(".pd-times .t-add", card).insertAdjacentHTML("beforebegin", timeRow(t))); dirty(); };
   const read = () => ({
-    times: readTimes($(".pd-times", card)),
     audio: { mode: $("input[name=pd-mode]:checked", card).value, pool: $$(".pd-aud:checked", card).map((x) => x.value), ...readMusic(card, "pd"), site: $(".pd-asite", card)?.value || "" },
     caption_site: $(".pd-capsite", card).value,
     ...($(".pd-timing", card) && !$(".pd-timing", card).disabled ? { timing_model: $(".pd-timing", card).value } : {}),
@@ -115,7 +109,7 @@ function wireDefaults(p) {
   wireTplChosen(card);
   $("#pd-save").onclick = () => {
     card.classList.remove("dirty");
-    const was = { times: projectTimes(p), audio: p.audio ?? null, caption_site: p.caption_site ?? "", ...(timingModels().length ? { timing_model: p.timing_model ?? "" } : {}),
+    const was = { audio: p.audio ?? null, caption_site: p.caption_site ?? "", ...(timingModels().length ? { timing_model: p.timing_model ?? "" } : {}),
       ...Object.fromEntries(SS_KEYS.map((k) => [k, p[k] ?? null])), ...(EMO_EDITED.has(p.id) ? { emotions: p.emotions || null } : {}), templates: p.templates || [] };
     const body = { id: p.id, ...read() };
     editStep(`Changed the defaults of “${p.name}”`, "projects", body, { id: p.id, ...was }, pagePath(), false).then(() => { EMO_EDITED.delete(p.id); dirty.start(); toast("Defaults saved"); }).catch(() => dirty());   // (code review 2026-12-08 #46) a failed save keeps the emotion table's changes

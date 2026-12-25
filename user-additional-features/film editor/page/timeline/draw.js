@@ -84,6 +84,7 @@ function feLayout() {
 // ---- drawing the timeline
 function feDraw() {
   if (!FE.root) return;
+  FE.sel = new Set([...FE.sel].filter((id) => feItem(id) && !feTrack(feItem(id).track)?.lock));   // (2026-12-25) locking a track lets go of its pieces, so nothing (settings, keys) changes them
   const d = FE.doc, r = FE.root, tot = feTotal(), z = FE.zoom;
   const width = Math.max(($(".fe-scroll", r).clientWidth || 800) - 4, (tot + 10) * z);
   $(".fe-canvas", r).style.width = `${width}px`;
@@ -94,13 +95,12 @@ function feDraw() {
   for (let i = 0, t = 0; t * z <= width; i++, t = i * step) ticks += `<i class="${i % every ? "" : "big"}" style="left:${t * z}px">${i % every ? "" : `<span>${feTime(t).replace(/\.00$/, "")}</span>`}</i>`;
   $(".fe-ruler", r).innerHTML = ticks;
   $(".fe-head-list", r).innerHTML = d.tracks.map((t) => `<div class="fe-head ${t.kind} ${t.size || ""}" data-track="${esc(t.id)}" style="height:${feTrackH(t)}px${t.color ? `;--tc:${FE_COLORS[t.color]}` : ""}" ${t.color ? `data-color="${esc(t.color)}"` : ""} data-tip="Drag it up or down to move the track; right-click or ⋯ for more">
-      <span class="fe-trow1"><span class="fe-tgrip" aria-hidden="true" data-tip="Drag to move the track up or down">⠿</span><input class="fe-tname" value="${esc(t.name || "")}" maxlength="40" aria-label="Track name">${feTrackBadges(t)}</span>
+      <span class="fe-trow1"><span class="fe-tgrip" aria-hidden="true" data-tip="Drag to move the track up or down">⠿</span><input class="fe-tname" value="${esc(t.name || "")}" maxlength="40" aria-label="Track name">${feTrackBadges(t)}${d.items.some((x) => x.track === t.id) || d.tracks.filter((y) => y.kind === t.kind).length < 2 ? "" : `<button type="button" class="ghost tiny icon-only fe-tdel" data-tip="Remove this empty track" aria-label="Remove track">✕</button>`}</span>
       <span class="row fe-tbtns">${t.kind === "video" ? `<button type="button" class="tog tiny fe-th" data-k="hide" aria-pressed="${!!t.hide}" data-tip="${t.hide ? "Hidden: show this track" : "Hide this track (its pictures aren't drawn)"}" aria-label="Hide">👁</button>` : `<button type="button" class="tog tiny fe-th" data-k="duck" aria-pressed="${!!t.duck}" data-tip="${t.duck ? "Ducked: it goes quieter while anything else sounds (voices, sound effects). Click to stop" : "Duck: make this track go quieter while voices and other sounds play (for music)"}" aria-label="Duck">⤵</button>`}
         <button type="button" class="tog tiny fe-th" data-k="mute" aria-pressed="${!!t.mute}" data-tip="${t.mute ? "Muted: turn its sound back on" : "Mute this track's sound"}" aria-label="Mute">🔇</button>
         <button type="button" class="tog tiny fe-solo" aria-pressed="${FE.solo.has(t.id)}" data-tip="${FE.solo.has(t.id) ? "Soloed: only soloed tracks are heard here. Click to stop" : "Solo: hear only this track (and other soloed ones) while you play here; the export isn't changed"}" aria-label="Solo">🎧</button>
         <button type="button" class="tog tiny fe-th" data-k="lock" aria-pressed="${!!t.lock}" data-tip="${t.lock ? "Locked: its pieces can't be changed. Click to unlock" : "Lock this track, so nothing on it changes by mistake"}" aria-label="Lock">🔒</button>
-        <button type="button" class="ghost tiny icon-only fe-tmenu" data-tip="More for this track: volume${t.kind === "video" ? ", opacity" : ""}, colour, height, move, duplicate, select, sync lock, delete" aria-label="More for this track">⋯</button>
-        ${d.items.some((x) => x.track === t.id) || d.tracks.filter((y) => y.kind === t.kind).length < 2 ? "" : `<button type="button" class="ghost tiny icon-only fe-tdel" data-tip="Remove this empty track" aria-label="Remove track">✕</button>`}</span></div>`).join("");
+        <button type="button" class="ghost tiny icon-only fe-tmenu" data-tip="More for this track: volume${t.kind === "video" ? ", opacity" : ""}, colour, height, move, duplicate, select, sync lock, delete" aria-label="More for this track">⋯</button></span></div>`).join("");
   $$(".fe-head", r).forEach((h) => {
     const t = feTrack(h.dataset.track);
     $(".fe-tname", h).onchange = (e) => feChange(`Renamed a track to “${e.target.value}”`, () => { t.name = e.target.value.trim().slice(0, 40); }, { draw: false });

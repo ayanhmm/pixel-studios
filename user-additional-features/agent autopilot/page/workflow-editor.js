@@ -28,7 +28,7 @@
     const urlRun = tab === "chats" ? wfParts()[4] || "" : "";
     if (urlRun && urlRun !== WF.run) { WF.run = urlRun; WF.runData = null; WF.combined = null; WF.chatTab = "combined"; }
     const must = WF.alerts.filter((a) => a.level === "must").length, should = WF.alerts.length - must;
-    $("#main").innerHTML = `${apSections("workflows")}<div class="wf-ed">
+    $("#main").innerHTML = `${apSections("workflows")}<div class="wf-ed" data-shows="${esc(wfShows(id, tab, WF.run))}">
       <div class="wf-head"><a href="${esc(wfUrl())}" class="ghost small btn-link" id="wf-back" data-tip="All workflows">← Workflows</a>
         <h2 class="wf-title">${esc(w.name)}</h2>${w.built_in ? `<span class="badge">starter</span>` : ""}
         ${help("Diagram: add a step or a condition with the ＋ after the last node (or after the node you picked), drag a node's ● handle onto another node to link them, click a node or link to set it up on the right. A step is an Auto-pilot chat with only its tool groups, models and guides; it takes inputs from any earlier step and hands over the output fields you list (checked before the next step starts). A condition reads one earlier output and goes the yes or the no way. A send-back link goes to an earlier step, at most the times you set. ⏸ Pause before: the run waits for your OK. Copy and paste nodes with ⌘C and ⌘V (also into another workflow), ⌘D duplicates, Delete removes. Chats: every run, its steps' chats and one combined chat of them all.")}
@@ -89,9 +89,9 @@
       WF.savedVer = ver; WF.alerts = r.alerts || []; WF.runs = r.runs || WF.runs; WF.list = null;
       // the server's cleaned copy takes over only when nothing changed meanwhile and nothing is being typed (the panel's
       // fields write into the nodes they were drawn for)
-      if (WF.ver === ver && !wfPanelTyping()) { const keepSel = [...WF.sel]; WF.cur = r.workflow; WF.sel = new Set(keepSel.filter((id) => wfNode(id))); if (WF.link >= (WF.cur.links || []).length) WF.link = -1; }
+      if (WF.ver === ver && !wfPanelTyping() && !WF.dragging) { const keepSel = [...WF.sel]; WF.cur = r.workflow; WF.sel = new Set(keepSel.filter((id) => wfNode(id))); if (WF.link >= (WF.cur.links || []).length) WF.link = -1; }
       else w.updated = r.workflow.updated;
-      wfAlertsButton(); wfDiagramDraw(); if (!wfPanelTyping()) wfPanelDraw();
+      wfAlertsButton(); if (!WF.dragging) wfDiagramDraw(); if (!wfPanelTyping()) wfPanelDraw();
       wfSavedNote();
     } catch (e) { if (WF.cur === w) wfSavedNote(`Not saved: ${e.message}`); }   // (said beside the header: a half-typed field name shouldn't pop up a message per key; the next change, Run, Copy or ← tries again)
     finally { WF.saving = false; }

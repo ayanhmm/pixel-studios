@@ -21,7 +21,7 @@ function marksPage() {
   const searching = ctl.searching;
   $("#main").innerHTML = `
     <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Watermarks</h2>${help("Make your watermarks here: a picture (a PNG with a see-through background works best) or a line of text in a font, colour and style of your choice, with a live preview. Set where each sits for every video shape. Projects, videos and clips then add them in their Crop & watermark section (several at once if you like). Pictures are kept in user-data/branding/watermarks/pictures/, apart from Catalog → Images.")}</div>
-      <span class="row" style="gap:6px"><button type="button" class="icon-only" id="wm-new" data-tip="New watermark: opens the Watermark maker (Workshop)" aria-label="New watermark">＋</button>
+      <span class="row" style="gap:6px"><button type="button" class="icon-only" id="wm-new" data-tip="New watermark: the watermark maker" aria-label="New watermark">＋</button>
         <button type="button" class="ghost icon-btn" id="wm-newfolder" data-tip="New folder" aria-label="New folder">${ICON.folderPlus}</button></span></div></div>
     ${marksList().length ? ctl.html : ""}
     <div class="wm-list" data-ct-page="watermarks">
@@ -34,7 +34,7 @@ function marksPage() {
     </div>`;
   pageTabs();
   ctl.wire();
-  $("#wm-new").onclick = () => go("addon", "watermarks");
+  $("#wm-new").onclick = () => markMakerDialog();
   // drag a watermark onto a folder (or onto the list outside folders) to move it
   const listBox = $(".wm-list");
   listBox.addEventListener("dragstart", (e) => { const r = e.target.closest?.(".wm-card"); if (!r) return; e.dataTransfer.setData("text/x-wm", r.dataset.wm); e.dataTransfer.effectAllowed = "move"; r.classList.add("dragging"); hideTip(); });
@@ -76,6 +76,12 @@ function marksPage() {
       toast(`Deleted “${m.name}”`);
     };
   });
+}
+// (2026-12-25, owner) ＋ opens the watermark maker as a pop-up over this page (as the cover maker's templates open theirs); it is the same maker the Workshop and the Clips editor draw
+function markMakerDialog() {
+  modal(`<h2>✏️ New watermark</h2><div id="wm-maker-host"></div>`, () => {}, { cls: "wide", nodirty: true });
+  Object.assign(WMED, { id: "", st: null, file: null, dirty: false, way: "creator", seg: "what" });
+  renderMarkPage("new", $("#wm-maker-host"));
 }
 function markFolderDialog(old = "") {
   nameDialog({ title: old ? "Rename folder" : "New watermark folder", old, ok: old ? "Rename" : "Create folder",

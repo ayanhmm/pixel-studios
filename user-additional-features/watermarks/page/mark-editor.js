@@ -124,7 +124,7 @@ function renderMarkPage(id, host = null) {
     if (tb) { WMED.tab = tb.dataset.shape; draw(); }
     if (pos) { const [x, y] = pos.dataset.pos.split(",").map(Number); Object.assign(cur(), { x, y }); dirty(); draw(); }
   });
-  const close = () => { Object.assign(WMED, { id: "", st: null, file: null, dirty: false, way: "creator", seg: "what" }); if (host) renderMarkPage("new", host); else go("watermarks"); };
+  const close = () => { if (host?.closest("#modal")) { Object.assign(WMED, { id: "", st: null, file: null, dirty: false, way: "creator", seg: "what" }); $("#modal").close(); go("watermarks"); } else if (host) freshMaker(host); else { Object.assign(WMED, { id: "", st: null, file: null, dirty: false, way: "creator", seg: "what" }); go("watermarks"); } };
   $(".we-cancel", root).onclick = () => { if (!WMED.dirty || confirm(m ? "Discard your changes to this watermark?" : "Start again? What you made so far is dropped.")) { if (m) close(); else { Object.assign(WMED, { id: "", st: null, file: null, dirty: false, way: "creator", seg: "what" }); renderMarkPage("new", host); } } };
   $(".we-del", root)?.addEventListener("click", async () => {
     if (!confirm(`Delete the watermark “${m.name}”? Videos already built keep it; new builds leave it off. It moves to Recently deleted (⚙ ▾), where you can restore it.`)) return;
@@ -155,6 +155,14 @@ function renderMarkPage(id, host = null) {
 }
 
 
+// The maker empty again, once a watermark is made. Saving draws the page anew, so the box it was in may be gone: the one on the page now
+// is used (2026-12-25: it kept the watermark just made, and Save would have made it twice).
+function freshMaker(host) {
+  Object.assign(WMED, { id: "", st: null, file: null, dirty: false, way: "creator", seg: "what" });
+  const at = host?.isConnected ? host : $("#wm-maker-host") || $(".lk-maker-host");
+  if (at) renderMarkPage("new", at);
+}
+
 // "Create externally": the prompt is copied, an image site opens, and the first picture downloaded from it becomes the watermark.
 function wireExternal(root, st) {
   const read = () => { WMED.desc = $(".we-desc", root).value; WMED.site = $(".we-site", root).value; WMED.see = $(".we-see", root).checked; };
@@ -175,8 +183,7 @@ function wireExternal(root, st) {
     } catch { return; }
     await copyToast(prompt, `Prompt copied: paste it into ${site.name}, then download the picture`, "Couldn't copy the prompt");
     openSite(site);
-    Object.assign(WMED, { id: "", st: null, file: null, dirty: false, way: "creator", seg: "what", desc: "" });
-    renderMarkPage("new", $(".wm-page", root).parentElement);
+    WMED.desc = ""; freshMaker(root.parentElement);
   };
 }
 

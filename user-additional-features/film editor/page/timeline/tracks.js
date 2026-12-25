@@ -95,6 +95,7 @@ function feContext(e) {
   e.preventDefault();
   if (!itEl) return feTrackMenu(feTrack(lane.dataset.track), e.clientX, e.clientY);
   const x = feItem(itEl.dataset.id);
+  if (feTrack(x.track).lock) return feTrackMenu(feTrack(x.track), e.clientX, e.clientY);   // (2026-12-25) a locked piece can't be changed: its track's menu, where it is unlocked
   if (!FE.sel.has(x.id)) { FE.sel = new Set([x.id]); feDraw(); }
   const what = feWhat(x.src), film = feTrack(x.track).kind === "video" && what !== "picture", info = feSrcInfo(x.src);
   const picked = [...FE.sel].map(feItem).filter(Boolean), who = picked.length > 1 ? `${picked.length} pieces` : `“${x.name || info.name}”`;

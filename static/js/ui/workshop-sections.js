@@ -101,7 +101,9 @@ function wsGroupTabs(id, labels = []) {
   // the first time") a page not seen yet on this Mac shows the sections its add-on names (ADDONS[id].sections: a list, or a function
   // that gives one), so the whole row is there from the start; once the page is drawn, what it really shows is kept instead.
   const named = (p) => { const s = ADDONS[p]?.sections; try { return (typeof s === "function" ? s() : s) || []; } catch { return []; } };
-  const tabsOf = ([p, l]) => wsLinkTab(p, l) + (known[p] || named(p).map(wsText)).map((s) => wsLinkTab(p, s, s)).join("");
+  // (2026-12-25) a page that names its sections (even none) is not overridden by what an older visit kept: a tab that no longer exists showed (and could not be opened)
+  const secsOf = (p) => ADDONS[p]?.sections !== undefined ? named(p).map(wsText) : (known[p] || []);
+  const tabsOf = ([p, l]) => wsLinkTab(p, l) + secsOf(p).map((s) => wsLinkTab(p, s, s)).join("");
   const at = pages.findIndex(([p]) => p === id);
   return { before: pages.slice(0, at).map(tabsOf).join(""), after: pages.slice(at + 1).map(tabsOf).join(""), me: pages[at][1] };
 }

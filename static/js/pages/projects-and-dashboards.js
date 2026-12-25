@@ -13,8 +13,8 @@ function renderProjectsPage() {
       <button type="button" class="ghost icon-btn" id="new-folder" data-tip="New folder (at the top level or inside another)" aria-label="New folder">${ICON.folderPlus}</button>
       <button type="button" class="ghost icon-btn" id="rename-folder" data-tip="Rename a folder" aria-label="Rename a folder">${ICON.folderPen}</button>
       <button type="button" class="ghost icon-btn" id="delete-folder" data-tip="Delete a folder (what's in it moves up a level)" aria-label="Delete a folder">${ICON.folderX}</button></div>
-    <div class="card proj-list">${searching ? (found.length ? `<div class="proj-tree">${found.map((p) => projectItem(p, "")).join("")}</div>` : `<div class="empty">No project matches.</div>`)
-      : S.projects.length || (S.folders || []).length ? `<div class="proj-tree">${projectTree("")}</div>`
+    <div class="card proj-list">${searching ? (found.length ? `<div class="proj-tree pj-cards"><div class="pj-grid">${found.map((p) => projectCard(p, "")).join("")}</div></div>` : `<div class="empty">No project matches.</div>`)
+      : S.projects.length || (S.folders || []).length ? `<div class="proj-tree pj-cards">${projectTree("", true)}</div>`
       : `<div class="empty">No projects yet. Press <b>Create</b> to make the first.</div>`}</div>`;
   wireSearch("projects", renderProjectsPage);
   $("#new-project").onclick = () => editProject(null);
@@ -22,6 +22,7 @@ function renderProjectsPage() {
   // (2026-12-21, owner) Rename and Delete sit beside New folder; the folders' own rows have no buttons any more
   $("#rename-folder").onclick = () => folderPickDialog("rename");
   $("#delete-folder").onclick = () => folderPickDialog("delete");
+  $$(".pj-cards .side-folder > summary").forEach((sm) => sm.addEventListener("click", (e) => e.preventDefault()));   // the folders' headings stay open (a heading, not a drop-down)
   $$(".side-folder").forEach((d) => d.addEventListener("toggle", () => {
     const key = "folder:" + d.dataset.folder;
     if (!!SIDE_OPEN[key] === d.open) return;   // the first draw, not a click

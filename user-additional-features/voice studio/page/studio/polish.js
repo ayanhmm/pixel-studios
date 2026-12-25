@@ -55,6 +55,20 @@ function vsEqMount(root) {
     if (sel && sel.value !== "custom") { if (!sel.querySelector('option[value="custom"]')) sel.insertAdjacentHTML("afterbegin", `<option value="custom">Your own settings (not saved)</option>`); sel.value = "custom"; }
     vsDirty(); vsResultNote(root);
   });
+  // (2026-12-25, owner) keep this curve as an equaliser of your own (the list above, the equaliser tool and a video's Setup all offer it)
+  if (!$(".vs-eq-keep", root)) host.insertAdjacentHTML("afterend", `<div class="row vs-eq-keep" style="gap:6px;flex-wrap:wrap;margin-top:6px"><input class="vs-eq-name" maxlength="40" placeholder="Name this equaliser" style="width:200px" aria-label="Name for the equaliser"><button type="button" class="ghost small vs-eq-save" data-tip="Keep this curve as one of your own equalisers (★ Yours)">★ Save as my equaliser</button></div>`);
+  $(".vs-eq-save", root).onclick = async () => {
+    const name = $(".vs-eq-name", root).value.trim();
+    if (!name) { toast("Give the equaliser a name."); $(".vs-eq-name", root).focus(); return; }
+    const cur = typeof st.eq === "object" ? st.eq : eqOf(st.eq);
+    const d = await call("POST", "voice-studio/eq/presets", { name, bands: cur.bands, gain: cur.gain }).catch(() => null);
+    if (!d) return;
+    await eqLoad(true);
+    st.eq = d.equaliser.id;
+    const sel = $(".vs-eq", root); if (sel) sel.innerHTML = eqOptions(st.eq, { custom: true });
+    toast(`“${name}” is one of your equalisers now (★ Yours)`);
+    vsDirty(); vsResultNote(root);
+  };
 }
 
 // (2026-12-08, owner) the Voice tab's voices as a dropdown (the ready-made ones, then yours; searchable when long, like

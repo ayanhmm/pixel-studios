@@ -100,7 +100,7 @@
 .wf-plus { cursor: pointer; }
 .wf-plus circle { fill: var(--panel); stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 3; }
 .wf-plus .wf-plus-x { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; fill: none; }
-.wf-plus .wf-plus-stub { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 3; fill: none; opacity: .7; }
+.wf-plus .wf-plus-stub { pointer-events: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 3; fill: none; opacity: .7; }
 .wf-plus:hover circle, .wf-plus:focus-visible circle { fill: var(--accent); stroke-dasharray: none; }
 .wf-plus:hover .wf-plus-x, .wf-plus:focus-visible .wf-plus-x { stroke: var(--panel); }
 .wf-plus:focus { outline: none; }

@@ -106,7 +106,7 @@ function feDelete(ripple) {
   if (stuck.size) toast(`Sync lock: not moved, as a piece is in the gap there (select it too): ${[...stuck].join(", ")}`);
 }
 function feDuplicate() {
-  const xs = [...FE.sel].map(feItem).filter(Boolean);
+  const xs = [...FE.sel].map(feItem).filter((x) => x && !feTrack(x.track).lock);
   if (!xs.length) return;
   const span = Math.max(...xs.map(feEnd)) - Math.min(...xs.map((x) => x.at));
   feChange(`Duplicated ${xs.length === 1 ? `“${xs[0].name}”` : `${xs.length} pieces`}`, () => {
@@ -117,15 +117,20 @@ function feDuplicate() {
 function feCopy() { FE.clipFrom = feProgKey(); FE.clip = [...FE.sel].map(feItem).filter(Boolean).map((x) => JSON.parse(JSON.stringify(x))); if (FE.clip.length) toast(`Copied ${FE.clip.length} piece${FE.clip.length === 1 ? "" : "s"}`); }
 function fePaste() {
   if (!FE.clip?.length) return toast("Copy a piece first (⌘C)");
-  const t0 = Math.min(...FE.clip.map((x) => x.at));
-  feChange(`Pasted ${FE.clip.length} piece${FE.clip.length === 1 ? "" : "s"}`, () => {
-    const made = FE.clip.filter((x) => feTrack(x.track)).map((x) => ({ ...x, id: feId(), at: feRound(FE.t + x.at - t0), group: undefined }));
+  // (2026-12-25) only onto tracks that are there and not locked
+  const clip = FE.clip.filter((x) => feTrack(x.track) && !feTrack(x.track).lock);
+  if (!clip.length) return toast(FE.clip.some((x) => feTrack(x.track)) ? "That track is locked (🔒 on its left)" : "The track it was copied from is gone");
+  const t0 = Math.min(...clip.map((x) => x.at));
+  feChange(`Pasted ${clip.length} piece${clip.length === 1 ? "" : "s"}`, () => {
+    const made = clip.map((x) => ({ ...x, id: feId(), at: feRound(FE.t + x.at - t0), group: undefined }));
     FE.doc.items.push(...made); feSettle(made); FE.sel = new Set(made.map((x) => x.id));
   });
 }
 function feDetach(x) {
+  const free = FE.doc.tracks.find((y) => y.kind === "audio" && !y.lock && !FE.doc.items.some((z) => z.track === y.id && z.at < feEnd(x) - 0.01 && feEnd(z) > x.at + 0.01));
+  if (!free && feTracksFull()) return;
   feChange(`Detached the sound of “${x.name}”`, () => {
-    let t = FE.doc.tracks.find((y) => y.kind === "audio" && !y.lock && !FE.doc.items.some((z) => z.track === y.id && z.at < feEnd(x) - 0.01 && feEnd(z) > x.at + 0.01));
+    let t = free;
     if (!t) { t = { id: feNewTrackId("audio"), kind: "audio", name: "Scene sound" }; FE.doc.tracks.push(t); }
     const g = x.group || "g" + Math.random().toString(16).slice(2, 8);
     x.group = g; x.mute = true;
@@ -149,7 +154,9 @@ async function feFreeze(x) {
   });
 }
 function feNewTrackId(kind) { let n = 1; while (feTrack(`${kind[0]}${n}`)) n++; return `${kind[0]}${n}`; }
+const feTracksFull = () => FE.doc.tracks.length >= 24 && (toast("At most 24 tracks"), true);   // (the server keeps no more)
 function feAddTrack(kind) {
+  if (feTracksFull()) return;
   feChange(`Added a ${kind === "video" ? "video" : "sound"} track`, () => {
     const t = { id: feNewTrackId(kind), kind, name: kind === "video" ? `Video ${FE.doc.tracks.filter((x) => x.kind === "video").length + 1}` : `Sound ${FE.doc.tracks.filter((x) => x.kind === "audio").length + 1}` };
     if (kind === "video") FE.doc.tracks.unshift(t); else FE.doc.tracks.push(t);

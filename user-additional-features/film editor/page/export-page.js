@@ -52,8 +52,8 @@ async function feUse(edited) {
 async function feReset() {
   if (!confirm("Forget these edits and lay the video out again as Compile joins it? (Your last export stays until you export again.)")) return;
   try { await feSend("DELETE", fePath()); } catch { return; }
-  FE.dirty = false;
-  filmEditor(FE.ctx);
+  FE.dirty = false; clearTimeout(FE.saveT);
+  filmEditor(FE.ctx, FE.inline ? FE.root.parentElement : null);   // (2026-12-25) in the page it stays in its box (it used to open over the whole window)
 }
 
 function feOpenPage(id) { history.pushState(null, "", `/addon/film-editor?project=${encodeURIComponent(id)}`); view = parseHash(); render(); }
@@ -71,10 +71,10 @@ async function filmEditorPage(main) {
     Promise.resolve(filmEditorInline($(".fe-page-host", main), { project: pid })).then(() => { const n = $(".fe-page-name", main); if (n && FE.doc) n.textContent = FE.doc.name || ""; });
     return;
   }
-  main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🎞 Film editor</h2><button type="button" class="fep-new">＋ New project</button></div><div class="muted" style="font-size:12px;margin-top:4px">Videos are cut and saved with FFmpeg.</div>
+  main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🎞 Film editor</h2></div><div class="muted" style="font-size:12px;margin-top:4px">Videos are cut and saved with FFmpeg.</div>
     <div class="muted" style="margin-top:6px">Edit videos on a timeline: bring in videos, sounds and pictures from your Mac, trim, split and move them, fade them, change their speed and volume, then export an mp4. Everything runs on this Mac (ffmpeg).${alone ? " What you make is kept in this folder's user-data/." : " A studio video's post production opens from its Final video → 🎞 Post production."}</div></div>
     <div class="card"><div class="fep-list muted">Loading…</div></div>`;
-  $(".fep-new", main).onclick = () => modal(`<h2>＋ New film editor project</h2><label>Name<input name="name" maxlength="120" placeholder="My film"></label>
+  const newProject = () => modal(`<h2>＋ New film editor project</h2><label>Name<input name="name" maxlength="120" placeholder="My film"></label>
       <label>Shape<select name="ratio"><option value="vertical">Vertical 9:16 (Reels, Shorts)</option><option value="landscape">Landscape 16:9</option><option value="square">Square 1:1</option><option value="portrait">Portrait 4:5</option></select></label>
       <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button type="button" class="ghost" value="cancel" formnovalidate>Cancel</button><button>Make it</button></div>`,
     async (f) => { const d = await feSend("POST", "film-editor/projects", { name: String(f.get("name") || "").trim() || "My film", ratio: f.get("ratio") }); feOpenPage(d.id); }, { nodirty: true });
@@ -95,6 +95,9 @@ async function filmEditorPage(main) {
       textOf: (p) => p.name, empty: "No projects yet: ＋ New project.", placeholder: "Search your projects…" });
     box.innerHTML = list.html;
     list.wire(draw);
+    // (2026-12-25, owner) New project is a ＋ symbol at the end of the search / Filters / Sort / Contents line, as on the other pages (not a tab)
+    const bar = crSearchRow(box) || box.firstElementChild;
+    if (bar && !$(".fep-new", bar)) { bar.insertAdjacentHTML("beforeend", `<button type="button" class="ghost icon-btn fep-new" data-tip="New project" aria-label="New project">${ICON.plus}</button>`); $(".fep-new", bar).onclick = newProject; }
     $$(".fep-open", box).forEach((b) => b.onclick = () => feOpenPage(b.dataset.id));
     $$(".fep-del", box).forEach((b) => b.onclick = async () => { if (!confirm("Move this project (its edit and the files brought into it) to Recently deleted?")) return; await feSend("DELETE", `film-editor/projects/${b.dataset.id}`).catch(() => {}); filmEditorPage(main); });
   };
@@ -102,4 +105,4 @@ async function filmEditorPage(main) {
 }
 
 // What the studio's page calls (2026-12-08)
-ADDONS["film-editor"] = { open: filmEditor, inline: filmEditorInline, page: filmEditorPage, sections: ["New project"] };   // the tabs its page shows (named on its group's other pages before it is opened)
+ADDONS["film-editor"] = { open: filmEditor, inline: filmEditorInline, page: filmEditorPage, sections: [] };   // the tabs its page shows (named on its group's other pages before it is opened)

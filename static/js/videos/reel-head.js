@@ -48,12 +48,14 @@ function lookStage(r, p, fmt, c) {
       <div class="wm-layer">${wmAreas(p.site, shapeOfRatio(w / h))}</div></div>
     <div class="muted re-stage-note">${src ? `On ${esc(clipLabel(src, r.clips.indexOf(src)))}` : "No clip has a video yet"} · the box is what's kept</div>`;
 }
+// what the video's clips are trimmed to, in a few words (its Crops & trims section's hint)
+const trimsSummary = (r) => { const n = (r.clips || []).filter((c) => c.file && !editSummary(c).startsWith("whole clip")).length; return n ? `${n} clip${n === 1 ? "" : "s"} trimmed` : "no trims"; };
+// (2026-12-25, owner) Crops & trims: the crop, and the trims (what the project cuts from every clip, and each clip's own trim)
 function reelLookCard(r, p, fmt) {
-  const own = !!r.crop, c = cropOf(p, r, null);
-  // (2026-12-24, owner: the layout wasn't liked) two cards, Crop and Watermarks, beside the video; Save at the foot
+  const own = !!r.crop, c = cropOf(p, r, null), times = projectTimes(p), clips = (r.clips || []).filter((x) => x.file);
   return `<div class="re-sec lk" id="reel-look"><div class="lk-top">
-    <div class="row between"><span class="row" style="gap:6px"><h3 class="re-h">Crop &amp; watermark for this video</h3>${help("Drag the box on the video: everything outside it (red) is cut off. Set one crop here and every clip of this video is cut the same way (a clip's own crop still wins). Both start as the project's. Your watermarks show on the video too: click one to pick it, then drag it. 👁 on the video hides or shows all of this.")}</span></div>
-    <div class="muted crop-sum" style="font-size:12px">${own ? "its own crop" : "project's crop"} · ${esc(r.brand ? brandSummary(r.brand) : "project's watermark")}</div>
+    <div class="row between"><span class="row" style="gap:6px"><h3 class="re-h">Crops &amp; trims for this video</h3>${help("Drag the box on the video: everything outside it (red) is cut off. Set one crop here and every clip of this video is cut the same way, or keep the project's. Trims cut a clip's start, end or parts of it; what the project cuts from every new clip is in its Branding → Crops & trims.")}</span></div>
+    <div class="muted crop-sum" style="font-size:12px">${own ? "its own crop" : "project's crop"} · ${esc(trimsSummary(r))}</div>
     <section class="lk-card"><h4>✂ Crop</h4>
       <div class="lk-seg" role="radiogroup" aria-label="Which crop">
         <label class="lk-opt"><input type="radio" name="rl-crop" value="project" ${own ? "" : "checked"}><span>The project's crop</span></label>
@@ -66,36 +68,51 @@ function reelLookCard(r, p, fmt) {
         <button type="button" class="ghost small crop-corner" data-tip="A typical corner watermark: 8% off the bottom">Bottom 8%</button>
         <button type="button" class="ghost small icon-only crop-reset" data-tip="Reset: cut nothing off" aria-label="Reset">↺</button></div>
       <div class="muted" style="font-size:12px">Drag the box on the video: everything outside it is cut off.</div></section>
-      <section class="lk-card lk-wm" id="lk-wm"><h4>💧 Watermarks</h4>${brandPanel(r.brand, "Same as the project")}</section></div>
-    ${installed("watermarks") ? `<section class="lk-card lk-mk" id="lk-wmmaker"><h4>✏️ Watermark maker</h4><div class="lk-maker-host"></div></section>` : ""}
+    <section class="lk-card"><h4>✂ Trims</h4>
+      <div class="muted" style="font-size:12px">${times.length ? `Cut from every clip when it arrived (the project's): ${esc(timesText(times))}.` : "The project cuts nothing from new clips."} Each clip can also be trimmed on its own:</div>
+      ${clips.length ? `<div class="lk-trims">${clips.map((x, i) => `<div class="lk-trim row" style="gap:8px"><b style="font-size:12px">${esc(clipLabel(x, r.clips.indexOf(x)))}</b><span class="muted grow" style="font-size:12px">${esc(editSummary(x))}</span><button type="button" class="ghost small lk-trim-go" data-clip="${esc(x.id)}" data-tip="Open this clip's trim, speed &amp; sound">Trim…</button></div>`).join("")}</div>` : `<div class="muted" style="font-size:12px">No clip has a video yet.</div>`}</section></div>
     <div class="lk-save"><button type="button" id="rl-save" disabled>Save</button>
       <span class="muted" style="font-size:12px">Applies at the next <b>Build</b>.</span></div>
   </div>`;
 }
+// (2026-12-25, owner) Watermarks: the video's own choice, and the watermark maker, as one section
+function reelWatermarkCard(r, p) {
+  return `<div class="re-sec lk" id="reel-look-wm"><div class="lk-top">
+    <div class="row between"><span class="row" style="gap:6px"><h3 class="re-h">Watermarks for this video</h3></span></div>
+    <div class="muted" style="font-size:12px">${esc(r.brand ? brandSummary(r.brand) : "project's watermark")}</div>
+    <section class="lk-card lk-wm" id="lk-wm"><h4>💧 Watermarks</h4>${brandPanel(r.brand, "Same as the project")}</section></div>
+    ${installed("watermarks") ? `<section class="lk-card lk-mk" id="lk-wmmaker"><h4>✏️ Watermark maker</h4><div class="lk-maker-host"></div></section>` : ""}
+    <div class="lk-save"><button type="button" id="rl-save2" disabled>Save</button>
+      <span class="muted" style="font-size:12px">Applies at the next <b>Build</b>.</span></div>
+  </div>`;
+}
 function wireReelLook(r, p) {
-  const card = $("#reel-look");
-  if (!card) return;
-  const ed = card.closest(".crop-ed") || $(".re-clip.crop-ed"), panel = $(".brand-panel", card);   // the box is drawn on the video above; its controls are in the tab below
+  const card = $("#reel-look"), wm = $("#reel-look-wm");
+  if (!card || !wm) return;
+  const ed = card.closest(".crop-ed") || $(".re-clip.crop-ed"), panel = $(".brand-panel", wm);   // the box is drawn on the video above; its controls are in the tab below
   if (!ed) return;
   if (!card.closest(".crop-ed")) ed.ctl = card;
   const mode = () => $("input[name=rl-crop]:checked", card).value;
   const crop = () => Object.fromEntries(EDGES.map((k) => [k, Number($(`[data-edge=${k}]`, card).value) || 0]));
   const look = () => ({ crop: mode() === "own" ? crop() : null, ...brandField(panel.value?.()) });
   const start = JSON.stringify({ crop: r.crop ?? null, ...brandField(r.brand) });
-  const changed = () => { $("#rl-save").disabled = JSON.stringify(look()) === start; card.classList.toggle("dirty", !$("#rl-save").disabled); };
+  const saves = [$("#rl-save"), $("#rl-save2")];
+  const changed = () => { const off = JSON.stringify(look()) === start; saves.forEach((b) => { b.disabled = off; }); card.classList.toggle("dirty", !off); wm.classList.toggle("dirty", !off); };
   wireCrop(ed, () => { if (mode() !== "own") $("input[value=own]", card).checked = true; changed(); });
   $$("input[name=rl-crop]", card).forEach((x) => x.onchange = () => {
     if (mode() === "project") { const c = p.crop || {}; EDGES.forEach((k) => $(`[data-edge=${k}]`, card).value = Number(c[k] || 0)); ed.refit(); }
     changed();
   });
   wireBrandPanel(panel, ed, r.brand, p.brand, changed);
-  const mkHost = $(".lk-maker-host", card);   // (2026-12-25, owner) the watermark maker is part of the Watermarks section, always shown
+  $$(".lk-trim-go", card).forEach((b) => b.onclick = () => { RE.sel = b.dataset.clip; RE.btab = "scenes"; RE.trim = true; render(); });   // that clip's Trim, speed & sound
+  const mkHost = $(".lk-maker-host", wm);   // (2026-12-25, owner) the watermark maker is part of the Watermarks section, always shown
   if (mkHost) { if (typeof renderMarkPage === "function") renderMarkPage("new", mkHost); else mkHost.innerHTML = `<div class="muted">The watermark maker is loading…</div>`; }
-  $("#rl-save").onclick = () => {
-    card.classList.remove("dirty");
+  const save = () => {
+    card.classList.remove("dirty"); wm.classList.remove("dirty");
     editStep(`Changed the crop & watermark of “${short(r.title)}”`, `reels/${r.id}`, look(), { crop: r.crop ?? null, ...brandField(r.brand) }, pagePath(), false)
       .then(() => toast("Saved. Rebuild to use it.")).catch(() => {});
   };
+  saves.forEach((b) => { b.onclick = save; });
 }
 
 // ---- A project's defaults: every new video starts with them (trims of its clips, its sound, caption site, thumbnail),

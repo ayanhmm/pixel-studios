@@ -34,7 +34,7 @@ function feKey(e) {
     if (cmd && k.toLowerCase() === "v") { fePaste(); return true; }
     if (cmd && k.toLowerCase() === "a") { FE.sel = new Set(FE.doc.items.filter((x) => !feTrack(x.track).lock).map((x) => x.id)); feDraw(); return true; }
     if (cmd) return false;
-    if (k === " " || k.toLowerCase() === "k") { if (k === " " || FE.playing) { FE.playing ? fePause() : fePlay(); } return true; }
+    if (k === " " || k.toLowerCase() === "k") { FE.playing ? fePause() : fePlay(); return true; }
     if (k.toLowerCase() === "l") { if (!FE.playing) fePlay(); return true; }
     if (k.toLowerCase() === "j") { fePause(); feSeek(FE.t - 1); return true; }
     if (k.toLowerCase() === "s") { feSplit(); return true; }

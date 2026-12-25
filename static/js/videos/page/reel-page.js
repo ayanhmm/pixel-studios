@@ -20,7 +20,7 @@ function renderReel(light) {
   if (!tabs.some(([k]) => k === RE.btab)) RE.btab = "scenes";
   const ci = r.clips.findIndex((c) => c.id === RE.sel), c = r.clips[ci];
   const total = r.clips.reduce((n, x) => n + (x.file ? editLength(x) : 0), 0);
-  const lookOn = RE.btab === "look" && KEEP_OPEN.has("br-look");   // the crop box is drawn on the video while Crop & watermark is open
+  const lookOn = RE.btab === "look" && (KEEP_OPEN.has("br-look") || KEEP_OPEN.has("br-wm"));   // the crop box is drawn on the video while Crops & trims or Watermarks is open
   const v = { r, p, site, scriptOnly, ready, fmt, tabs, ci, c, total, lookOn };
   $("#main").innerHTML = reelPageHtml(v);
   const strip = wireReelPage(v);
@@ -49,12 +49,13 @@ function stageIn(html, id, grid) {
 }
 function reelLookTab(v) {
   const { r, p, fmt, lookOn, grid } = v;
-  const host = ["br-look", "cap-ed", "thumb-ed"].find((id) => KEEP_OPEN.has(id) && (id !== "thumb-ed" || r.final)) || "";
+  const host = ["br-look", "br-wm", "cap-ed", "thumb-ed"].find((id) => KEEP_OPEN.has(id) && (id !== "thumb-ed" || r.final)) || "";
   const at = (id, html) => host === id ? stageIn(html, id, grid) : html;
-  return `<div class="re-sec"><div class="row" style="gap:6px"><h3 class="re-h">Branding</h3>${help("How the finished video looks to viewers: what's cut off and the watermarks stamped on (Crop & watermark: the video shows the crop box while it's open), the captioned version, and the YouTube thumbnail. Pick one: the video shows inside it. Captions and Thumbnail are about the finished video, so opening them shows it.")}</div>
-    <details class="pd-sec" id="br-look"><summary>Crop &amp; watermark<span class="ep-hint">${r.crop ? "its own crop" : "the project's crop"} · ${esc(r.brand ? brandSummary(r.brand) : "the project's watermark")}</span></summary>${lookOn ? `<div class="lk-wrap">${host === "br-look" ? grid : ""}${reelLookCard(r, p, fmt)}</div>` : ""}</details>
+  return `<div class="re-sec"><div class="row" style="gap:6px"><h3 class="re-h">Branding</h3>${help("How the finished video looks to viewers: what's cut off and trimmed (Crops & trims), the watermarks stamped on, (the video shows the crop box while either is open), the captioned version, and the thumbnail. Pick one: the video shows inside it. Captions and Thumbnail are about the finished video, so opening them shows it.")}</div>
+    <details class="pd-sec" id="br-look"><summary>Crops &amp; trims<span class="ep-hint">${r.crop ? "its own crop" : "the project's crop"} · ${esc(trimsSummary(r))}</span></summary>${lookOn ? `<div class="lk-wrap">${host === "br-look" ? grid : ""}${reelLookCard(r, p, fmt)}</div>` : ""}</details>
+    <details class="pd-sec" id="br-wm"><summary>Watermarks<span class="ep-hint">${esc(r.brand ? brandSummary(r.brand) : "the project's watermark")}</span></summary>${lookOn ? `<div class="lk-wrap">${host === "br-wm" ? grid : ""}${reelWatermarkCard(r, p)}</div>` : ""}</details>
     ${at("cap-ed", reelSecOf(captionSection(r), "cap-ed"))}
-    ${r.final ? at("thumb-ed", reelSecOf(thumbSection(r, p), "thumb-ed")) : `<details class="pd-sec" id="thumb-ed"><summary>YouTube thumbnail<span class="ep-hint">build first</span></summary><div class="muted" style="font-size:12px">Build the video first.</div></details>`}</div>`;
+    ${r.final ? at("thumb-ed", reelSecOf(thumbSection(r, p), "thumb-ed")) : `<details class="pd-sec" id="thumb-ed"><summary>Thumbnail<span class="ep-hint">build first</span></summary><div class="muted" style="font-size:12px">Build the video first.</div></details>`}</div>`;
 }
 function reelPartsTab(v) {
   const { r, p, scriptOnly } = v;
@@ -81,7 +82,6 @@ function reelStyleTab(v) {
       <div class="muted" style="font-size:12px;margin-top:8px">The templates this video's scenes can use, next to the project's (${esc((p.templates || []).map(tplOf).filter(Boolean).map((t) => t.name).join(", ") || "none")}). A scene's template list shows only these and the project's.</div>
       ${tplChosen("data-vtpl", r.templates || [], "Templates this video uses")}
       <div class="row" style="margin-top:10px"><button type="button" class="cmp-tpl-save" disabled>Save</button></div></div></details>
-  <details class="pd-sec" id="su-checks"><summary>Checks<span class="ep-hint">${hint(["video_checks"])}</span></summary><div class="ss-grid">${f.video_checks}</div></details>
   <div class="row" style="margin-top:10px"><button type="button" id="vs-save" data-save disabled>Save</button></div></div>`;
 }
 // the player's own buttons, beside its crop (✂) and export (⬇): build this scene, copy its instructions, import a video, split it, trim, speed & sound
@@ -163,7 +163,7 @@ function reelTimelineTools(v) {
       <button class="ghost small icon-only" id="open-reel" data-tip="Open this video's folder in Finder" aria-label="Video folder">📂</button>
       ${scriptOnly ? "" : `<button class="ghost small icon-only" id="back-to-script" data-tip="Back to script only (nothing is deleted)" aria-label="Back to script only">📝</button>`}
       ${phaseBadge(r)}
-      <button type="button" class="ghost small re-warn" id="re-warn" hidden aria-label="Warnings about this video">⚠ <span class="rw-n">0</span></button>
+      <button type="button" class="ghost small re-warn" id="re-warn" aria-label="Warnings about this video">⚠ <span class="rw-n">0</span></button>
       ${scriptOnly ? `<button type="button" id="start-making">Start making clips</button>`
         : `<button type="button" id="build" ${ready ? "" : "disabled"} data-tip="Join the ready scenes, in the board's order, with their voices, music, crop and watermarks, into the finished video${r.final ? " (again)" : ""}. It joins the build queue: one video is built at a time, and you can keep working meanwhile">🎬 Compile</button>`}</span>`;
 }

@@ -84,17 +84,21 @@ const ICON = {
   pen: `<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>`,
   cross: `<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`,
 };
-function projectTree(pg) {
-  const all = projectFolders(), top = S.projects.filter((p) => !folderOf(p)).map((p) => projectItem(p, pg)).join("");
+// (2026-12-25, owner: the drop-down look wasn't liked) cards = true: the Projects page's own look: projects as cards in a grid, folders as
+// headed sections that are always open. The same elements and classes as the tree, so dragging works as it did.
+const projectCard = (p, pg) => projectItem(p, pg).replace(/<\/div><\/div><\/a>$/, `</div><div class="muted pj-meta">${esc(siteName(p))} · ${reelsOf(p.id).length} video${reelsOf(p.id).length === 1 ? "" : "s"}</div></div></a>`);
+function projectTree(pg, cards = false) {
+  const item = cards ? projectCard : projectItem, grid = (h) => cards ? `<div class="pj-grid">${h}</div>` : h;
+  const all = projectFolders(), top = grid(S.projects.filter((p) => !folderOf(p)).map((p) => item(p, pg)).join(""));
   const folder = (f, depth) => {   // a folder: its sub-folders first, then its projects
     const subs = all.filter((x) => folderParent(x) === f), inside = S.projects.filter((p) => folderOf(p) === f);
     const count = S.projects.filter((p) => inFolderTree(p, f)).length, here = S.projects.some((p) => p.id === pg && inFolderTree(p, f));
-    const open = !!SIDE_OPEN["folder:" + f];
+    const open = cards || !!SIDE_OPEN["folder:" + f];
     return `<details class="side-folder ${depth ? "sub" : ""}" data-folder="${esc(f)}" ${open ? "open" : ""}>
-      <summary draggable="true"><span class="chev" aria-hidden="true">▸</span><span class="folder-icon">📁</span><span class="folder-name">${esc(folderName(f))}</span>
+      <summary draggable="true"><span class="chev" aria-hidden="true">▸</span><span class="folder-icon">📁</span><span class="folder-name">${esc(folderName(f))}</span>${cards ? `<span class="side-count">${count}</span>` : ""}
         ${!open && here ? `<span class="side-here" title="The page you're on is in here"></span>` : ""}
 </summary>
-      <div class="side-folder-body">${subs.map((x) => folder(x, depth + 1)).join("")}${inside.map((p) => projectItem(p, pg)).join("") || (subs.length ? "" : `<div class="folder-empty">Empty: drag projects here</div>`)}</div></details>`;
+      <div class="side-folder-body">${subs.map((x) => folder(x, depth + 1)).join("")}${grid(inside.map((p) => item(p, pg)).join("")) || (subs.length ? "" : `<div class="folder-empty">Empty: drag projects here</div>`)}</div></details>`;
   };
   return top + all.filter((f) => !folderParent(f)).map((f) => folder(f, 0)).join("") + `<div class="drop-top">Drop here to take it out of its folder (to the top level)</div>`;   // at the bottom, so showing it moves nothing
 }

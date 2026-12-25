@@ -28,6 +28,7 @@
 
   function wfPanelDraw() {
     const p = $("#wf-panel"); if (!p || !WF.cur) return;
+    WF.picks = wfPicks();
     const w = WF.cur, ro = wfRO(), dis = ro ? "disabled" : "", link = WF.link >= 0 && w.links?.[WF.link];
     const picked = link ? [] : [...WF.sel].map(wfNode).filter(Boolean);
     const kind = link ? "link" : picked.length > 1 ? "many" : picked.length ? picked[0].kind : "overview";
@@ -99,7 +100,10 @@
       if (k === "back") { if (el.checked) { l.back = true; l.max = l.max || 2; } else { delete l.back; delete l.max; delete l.at_limit; } }
       else if (k === "max") l.max = Math.max(1, Math.min(5, Math.round(+el.value || 2)));
       else if (k === "at_limit") { if (el.value) l.at_limit = el.value; else delete l.at_limit; }
-      else l[k] = el.value;
+      else {   // yes or no: the condition's other way takes the one this had (2026-12-25: both could end up the same)
+        const was = l.when || "yes", other = (WF.cur.links || []).find((x) => x !== l && x.from === l.from && (x.when || "yes") === el.value);
+        l.when = el.value; if (other) other.when = was;
+      }
     }));
   }
 

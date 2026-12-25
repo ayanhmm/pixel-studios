@@ -1,5 +1,8 @@
+// (2026-12-25, owner) each tab of a project has its own address: /<project>/videos, /description, /default-settings, /branding, /components, /prompts
+const PJ_SLUGS = { videos: "videos", about: "description", defaults: "default-settings", crop: "branding", images: "components", instructions: "prompts" };
 function renderProject(p) {
   const reels = reelsOf(p.id);
+  PJ_TAB = Object.keys(PJ_SLUGS).find((k) => PJ_SLUGS[k] === view.reelId) || "videos";
   if (PJ_TAB === "images" && isClipping(p)) PJ_TAB = "videos";
   const site = siteOf(p.site);
   const fmt = p.format === "landscape" ? "landscape" : "vertical";
@@ -31,13 +34,20 @@ function renderProject(p) {
     <div class="card nofold pj-pane" id="proj-ui" data-pj="instructions" ${PJ_TAB === "instructions" ? "" : "hidden"}>${projectInstructions(p)}</div>
     <div class="card nofold pj-pane" id="proj-crop" data-pj="crop" ${PJ_TAB === "crop" ? "" : "hidden"}>
       <div class="row between"><h3>Branding</h3><span class="muted crop-sum" style="font-size:12px">${esc(cropsSummary(p.crop, p.crops))}</span></div>
-      <details class="pd-sec" id="pj-br-look" open><summary>Crop &amp; watermark</summary>
+      <details class="pd-sec" id="pj-br-look" open><summary>Crops &amp; trims<span class="ep-hint">${esc(cropsSummary(p.crop, p.crops))} · ${esc(timesText(projectTimes(p)))}</span></summary>
         ${cropVersions(p.crop, p.crops || [], fmt, p.id)}
+        <section class="lk-card pj-cuts"><h4>✂ Trims: parts cut out of every new clip</h4>
+          <div class="row" style="gap:6px"><span class="muted" style="font-size:12px">Parts of each clip with a mark on the whole picture, cut out when its video arrives: an intro, an end card, a flash in the middle. They start as ${esc(siteOf(p.site)?.name || "the site")}'s timed marks in Connections (↺ goes back to them).</span>
+            <button type="button" class="ghost small icon-only pd-trim-site" data-tip="Back to ${esc(siteOf(p.site)?.name || "the site")}'s timed marks from Connections" aria-label="Use the site's marks">↺</button></div>
+          ${timesEditor(projectTimes(p), "pd-times")}</section>
+        <div class="row" style="margin-top:12px"><button type="button" id="crop-save" data-save disabled>Save crops &amp; trims</button>
+          <span class="muted" style="font-size:12px">Clips are kept as downloaded and cropped when a video is built, so a saved change applies at the next <b>Build</b>.</span></div></details>
+      <details class="pd-sec" id="pj-br-wm"><summary>Watermarks<span class="ep-hint">${esc(brandSummary(p.brand))}</span></summary>
         <div class="lk-cards">
           <section class="lk-card lk-wm"><h4>💧 Watermarks</h4>${brandPanel(p.brand)}</section>
           ${installed("watermarks") ? `<section class="lk-card lk-mk" id="pj-wmmaker"><h4>✏️ Watermark maker</h4><div class="lk-maker-host"></div></section>` : ""}</div>
-        <div class="row" style="margin-top:12px"><button type="button" id="crop-save" data-save disabled>Save crop</button>
-          <span class="muted" style="font-size:12px">Clips are kept as downloaded and cropped when a video is built, so a saved change applies at the next <b>Build</b>.</span></div></details>
+        <div class="row" style="margin-top:12px"><button type="button" id="crop-save2" data-save disabled>Save watermarks</button>
+          <span class="muted" style="font-size:12px">Applies at the next <b>Build</b>.</span></div></details>
       <details class="pd-sec" id="pj-br-thumbs"><summary>Thumbnails</summary>${thumbsBox(p)}</details>
     </div>
     ${defaultsCard(p).replace('<div class="card" id="proj-defaults">', `<div class="card nofold pj-pane" id="proj-defaults" data-pj="defaults" ${PJ_TAB === "defaults" ? "" : "hidden"}>`)}
@@ -59,6 +69,8 @@ function renderProject(p) {
     </div>`;
   wireTabBar($(".pj-tabs"), "pj-tab", (k) => {   // shown at once: nothing is drawn again, so changes not saved stay
     PJ_TAB = k;
+    const to = `/${encodeURIComponent(p.id)}/${PJ_SLUGS[k]}`;
+    if (location.pathname !== to) { history.pushState(null, "", to); view = parseHash(); }
     $$(`.pj-pane[data-pj="${PJ_TAB}"] .crop-ed`).forEach((ed) => ed.refit?.());   // a crop box drawn while hidden is sized now
   }, { panes: [".pj-pane", "data-pj"], panesIn: document });
   wireProjectInstructions(p);
@@ -74,20 +86,21 @@ function renderProject(p) {
   $(".pj-from-img")?.addEventListener("click", () => addFromImages(`projects/${p.id}/images`, `the project “${p.name}”`));
   const mkHost = $("#pj-wmmaker .lk-maker-host");   // (2026-12-25, owner) the same watermark maker as the Clips editor's
   if (mkHost && typeof renderMarkPage === "function") renderMarkPage("new", mkHost);
-  const cropBox = $("#proj-crop .crop-versions"), projPanel = $("#proj-crop .brand-panel");
-  const projLook = () => ({ ...collectCrops(cropBox), ...brandField(projPanel.value?.()) });
-  const cropStart = JSON.stringify({ ...collectCrops(cropBox), ...brandField(p.brand) });
-  wireBrandPanel(projPanel, $(".crop-ed[data-main]", cropBox), p.brand, null, () => { $("#crop-save").disabled = JSON.stringify(projLook()) === cropStart; });
-  wireCropVersions(cropBox, (x) => {
-    $("#crop-save").disabled = JSON.stringify(projLook()) === cropStart;
-    $("#proj-crop .crop-sum").textContent = cropsSummary(x.crop, x.crops);
-  });
-  $("#crop-save").onclick = async () => {
-    $("#crop-save").disabled = true;   // saved: a redraw may come now
-    const saved = await editStep(`Changed the crop, formats & watermark of “${p.name}”`, "projects", { id: p.id, ...projLook() },
-      { id: p.id, crop: p.crop || {}, crops: p.crops || [], ...brandField(p.brand) }, pagePath(), false).catch(() => null);
-    if (saved) toast(reelsOf(p.id).some((r) => r.final_file) ? "Crop saved. Rebuild a video to use it there." : "Crop saved. Videos use it when they're built.");
+  const cropBox = $("#proj-crop .crop-versions"), projPanel = $("#proj-crop .brand-panel"), saves = ["#crop-save", "#crop-save2"].map((x) => $(x));
+  const projLook = () => ({ ...collectCrops(cropBox), times: readTimes($(".pd-times", $("#proj-crop"))), ...brandField(projPanel.value?.()) });
+  const cropStart = JSON.stringify({ ...collectCrops(cropBox), times: projectTimes(p), ...brandField(p.brand) });
+  const changed = () => { const off = JSON.stringify(projLook()) === cropStart; saves.forEach((b) => { b.disabled = off; }); };
+  wireBrandPanel(projPanel, $(".crop-ed[data-main]", cropBox), p.brand, null, changed);
+  wireCropVersions(cropBox, (x) => { changed(); $("#proj-crop .crop-sum").textContent = cropsSummary(x.crop, x.crops); });
+  wireTimes($(".pd-times", $("#proj-crop")), changed);   // (2026-12-25, owner) the cuts moved here from Default settings
+  $(".pd-trim-site", $("#proj-crop")).onclick = () => { const box = $(".pd-times", $("#proj-crop")); $$(".t-row", box).forEach((x) => x.remove()); (siteOf(p.site)?.times || []).forEach((t) => $(".t-add", box).insertAdjacentHTML("beforebegin", timeRow(t))); changed(); };
+  const saveLook = async () => {
+    saves.forEach((b) => { b.disabled = true; });   // saved: a redraw may come now
+    const saved = await editStep(`Changed the crops, trims & watermark of “${p.name}”`, "projects", { id: p.id, ...projLook() },
+      { id: p.id, crop: p.crop || {}, crops: p.crops || [], times: projectTimes(p), ...brandField(p.brand) }, pagePath(), false).catch(() => null);
+    if (saved) toast(reelsOf(p.id).some((r) => r.final_file) ? "Saved. Rebuild a video to use it there." : "Saved. Videos use it when they're built.");
   };
+  saves.forEach((b) => { b.onclick = saveLook; });
   $("#edit-project").onclick = $("#proj-avatar").onclick = () => editProject(p);
   $("#export-project").onclick = (e) => exportOneFile({ projects: [p.id] }, p.name, e.currentTarget);
   publishing()?.wireProject();

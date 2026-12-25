@@ -85,6 +85,15 @@ export default async function (check) {
     return got === "|Changed|true" || got;
   });
 
+  await check("the watermark maker is empty again once a watermark is made, though the page was drawn anew meanwhile", async () => {
+    if (typeof freshMaker !== "function") return true;
+    const old = document.createElement("div"), box = document.createElement("div"); box.className = "lk-maker-host"; document.body.append(box);
+    try {
+      renderMarkPage("new", old); WMED.st.name = "Just made"; WMED.dirty = true; renderMarkPage("new", box); freshMaker(old);
+      return $(".we-name", $("#wm-maker-host") || $(".lk-maker-host")).value === "" && !WMED.dirty;
+    } finally { Object.assign(WMED, { id: "", st: null, file: null, dirty: false, way: "creator", seg: "what" }); box.remove(); }
+  });
+
   // ---- a picture's warnings: ⚠ on its card and in its ✎ Edit
   await check("a picture's warnings show as ⚠ on its card (a Contents part) and in its ✎ Edit; none, nothing", () => {
     const x = { warnings: [{ kind: "Missing eyes", text: "It's rigged but has no eyes, so it never blinks." }] };
@@ -96,7 +105,7 @@ export default async function (check) {
   await check("a changed video on screen keeps showing its copy until the new one arrives", async () => {
     const id = "r-selftest-move", wasView = view.reelId;
     let asked = 0;
-    const back = stand(["fetch"], [async () => { asked++; await wait(20); return { ok: false, status: 404, json: async () => ({}) }; }]);
+    const back = stand(["fetch"], [async (u) => { if (String(u).includes(id)) asked++; await wait(20); return { ok: false, status: 404, json: async () => ({}) }; }]);
     try {
       view.reelId = id; REELS_FULL.set(id, { id, clips: [] });
       staleReel(id);

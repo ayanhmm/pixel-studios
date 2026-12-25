@@ -4,7 +4,7 @@ function feLeft(x) {   // x: the one selected piece on a video track, or null
   const el = $(".fe-left", FE.root), d = FE.doc, p = FE.post;
   el.innerHTML = `<h3 class="fe-ih">${FE.ctx.reel ? "This video" : "This project"} <small class="muted">${d.w} × ${d.h} · ${feTime(feTotal())}</small></h3>
     ${FE.ctx.project ? `<label>Name<input class="fe-dn" maxlength="120" value="${esc(d.name || "")}"></label>` : ""}
-    <label>Fade out at the end (s)<input class="fe-def" type="number" min="0" max="5" step="0.5" value="${d.end_fade ?? 1}"></label>
+    <label data-tip="Only the sound: to fade the picture too, give the last piece a fade out">Fade the sound out at the end (s)<input class="fe-def" type="number" min="0" max="5" step="0.5" value="${d.end_fade ?? 1}"></label>
     <label class="chk"><input type="checkbox" class="fe-loud" ${d.loudness === "normal" ? "checked" : ""}> Level the loudness (about −16 LUFS, as for posting)</label>
     ${FE.ctx.reel ? `<h3 class="fe-ih">Final video</h3><div class="fe-post">${p?.file ? `<b>${p.use ? "It's this edit" : "It's the compiled one"}</b>
         <div class="muted">Exported ${esc(fmtDate(p.built))}${p.stale ? ". Changed since: export again for the changes" : ""}.</div>
@@ -44,7 +44,7 @@ function feInsp() {
         ${x.group ? `<button type="button" class="ghost small fe-unlink" data-tip="Its linked pieces move with it now. Unlink to move each on its own">⛓ Unlink</button>` : ""}
         ${t.kind === "video" && what !== "picture" ? `<button type="button" class="ghost small fe-freeze" data-tip="A still of the frame under the playhead, 2 s long, on the track above it (a freeze frame)">❄ Freeze frame</button>` : ""}
       </div>`;
-    $$(".fe-f", el).forEach((f) => f.addEventListener(f.type === "range" ? "input" : "change", () => feField(x, f)));
+    $$(".fe-f", el).forEach((f) => { f.addEventListener("change", () => feField(x, f)); if (f.type === "range") f.addEventListener("input", () => feField(x, f, false)); });
     $(".fe-detach", el)?.addEventListener("click", () => feDetach(x));
     $(".fe-unlink", el)?.addEventListener("click", () => feChange("Unlinked pieces", () => { const g = x.group; FE.doc.items.forEach((y) => { if (y.group === g) delete y.group; }); }));
     $(".fe-freeze", el)?.addEventListener("click", () => feFreeze(x));
@@ -111,11 +111,21 @@ function fePlaceWire(el, x) {
 }
 // a piece's speed: it still ends at the same moment of its source, and never runs into the next piece on its track
 function feSetSpeed(x, v) { const from = x.in || 0, end = from + x.len * feSpeed(x), hi = feRoom(x).hi; x.speed = v; x.len = feRound(Math.max(0.04, Math.min((end - from) / v, hi - x.at))); }
-function feField(x, f) {
+function feField(x, f, done = true) {
   const k = f.dataset.k, info = feSrcInfo(x.src);
   let v = f.type === "checkbox" ? f.checked : f.type === "number" || f.type === "range" || k === "speed" ? Number(f.value) : f.value;
   if (f.type === "range") { const vv = $(".fe-vv", FE.root); if (vv) vv.textContent = `${v} %`; }
   if ((f.type === "number" || k === "speed") && !Number.isFinite(v)) return feInsp();
+  if (f.type === "range") {   // (2026-12-25) heard and drawn while it slides; kept as one step to undo when it is let go
+    FE.slide ||= { doc: JSON.stringify(FE.doc) };
+    x[k] = v;
+    const el = FE.root.querySelector(`.fe-item[data-id="${CSS.escape(x.id)}"]`); if (el) el.outerHTML = feItemHtml(x);
+    feArt(); feSync(false);
+    if (!done) return;
+    FE.hist.push({ label: `Changed the ${k} of “${x.name || info.name}”`, doc: FE.slide.doc }); if (FE.hist.length > 150) FE.hist.shift();
+    FE.slide = null; FE.fut = []; feDirty();
+    return;
+  }
   feChange(`Changed the ${k.replace("_", " ")} of “${x.name || info.name}”`, () => {
     const room = feRoom(x);   // (2026-12-08) a piece never runs into the next one on its track
     if (k === "speed") feSetSpeed(x, v);
@@ -124,10 +134,12 @@ function feField(x, f) {
     else if (k === "at") { const d = feFreeShift([{ track: x.track, at: x.at, len: x.len }], Math.max(0, v) - x.at, new Set([x.id])); if (d != null) x.at = feRound(x.at + d); }
     else if (k === "track") { const d = feFreeShift([{ track: v, at: x.at, len: x.len }], 0, new Set([x.id])); x.track = v; if (d) x.at = feRound(x.at + d); }
     else if (["fade_in", "fade_out"].includes(k)) x[k] = feRound(Math.max(0, Math.min(v, x.len / 2)));   // (code review 2026-12-08 #17) at most half the piece, as the export does
-    else if (typeof v === "boolean") { if (v) x[k] = true; else delete x[k]; }
+    else if (typeof v === "boolean") {
+      if (v) x[k] = true; else delete x[k];
+      if (k === "loop" && !v) { if (Number.isFinite(info.len) && info.len) x.in = feRound((x.in || 0) % info.len); x.len = feRound(Math.min(x.len, feMaxLen(x))); }   // (2026-12-25) no longer looped: only as long as there is of it
+    }
     else x[k] = v;
-  }, { draw: f.type !== "range" });
-  if (f.type === "range") { const el = FE.root.querySelector(`.fe-item[data-id="${CSS.escape(x.id)}"]`); if (el) el.outerHTML = feItemHtml(x); feArt(); }
+  });
 }
 // the longest a piece can be from where it starts in its source (a picture or a looped sound: any length)
 function feMaxLen(x) { const info = feSrcInfo(x.src); return x.loop || !Number.isFinite(info.len) || !info.len ? 1800 : Math.max(0.04, (info.len - (x.in || 0)) / feSpeed(x)); }

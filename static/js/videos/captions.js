@@ -1,4 +1,17 @@
 // ---- Captions: send the finished video to a caption site, and post the captioned version it gives back.
+// (2026-12-25, owner) a choice drawn as cards, as the voices are, not a drop-down: the select stays (hidden) and keeps the value, so what
+// reads or listens to it is unchanged; a card sets it and sends its change. The text before " · " is the card's name, the rest its small line.
+function selectAsCards(sel) {
+  if (!sel || sel.dataset.cards) return;
+  sel.dataset.cards = "1"; sel.hidden = true;
+  const box = document.createElement("div");
+  box.className = "opt-cards"; box.setAttribute("role", "radiogroup");
+  const draw = () => { box.innerHTML = [...sel.options].map((o, i) => { const [t, ...rest] = o.textContent.split(" · ");
+    return `<button type="button" role="radio" class="opt-card ${i === sel.selectedIndex ? "on" : ""}" aria-checked="${i === sel.selectedIndex}" data-i="${i}" ${sel.disabled ? "disabled" : ""}><b>${esc(t.trim())}</b>${rest.length ? `<span class="muted">${esc(rest.join(" · "))}</span>` : ""}</button>`; }).join(""); };
+  draw();
+  box.addEventListener("click", (e) => { const b = e.target.closest(".opt-card"); if (!b || b.disabled) return; sel.selectedIndex = Number(b.dataset.i); draw(); sel.dispatchEvent(new Event("input", { bubbles: true })); sel.dispatchEvent(new Event("change", { bubbles: true })); });
+  (sel.closest("label") || sel).after(box);
+}
 function captionSection(r) {
   const proj = reelProject(r), projOff = proj?.caption_site === "none", own = r.captions || "";
   const choice = `<div class="row" style="gap:8px;margin-top:4px"><label class="b-range">Captions <select id="cap-mode">
@@ -29,6 +42,7 @@ function captionSection(r) {
 }
 function wireCaptions(r) {
   if (!$("#cap-ed")) return;
+  selectAsCards($("#cap-mode")); selectAsCards($("#cap-site"));
   $("#cap-mode")?.addEventListener("change", (e) => editStep(`Set the captions of “${short(r.title)}” to ${e.target.value === "none" ? "none" : e.target.value === "site" ? "a caption site" : "the project's choice"}`,
     `reels/${r.id}`, { captions: e.target.value || null }, { captions: r.captions || null }, pagePath(), false).catch(() => {}));
   $("#cap-go")?.addEventListener("click", async (e) => {
@@ -58,7 +72,7 @@ function thumbWays(p) {
 function thumbSection(r, p) {
   const t = r.thumb, tpl = p?.yt_thumb?.image, yt = platformPage("youtube"), cm = installed("cover-maker"), ways = cm ? [] : thumbWays(p).filter(([k]) => k !== "cover"), way = ways.some(([k]) => k === TH_WAY[r.id]) ? TH_WAY[r.id] : "frame";
   const pane = (k, html) => `<div class="th-pane" data-thpane="${k}" ${k === way ? "" : "hidden"}>${html}</div>`;
-  return `<details class="thumb-ed" id="thumb-ed"><summary>YouTube thumbnail<span class="ep-hint">${t ? { frame: "a frame of the video", upload: "your picture", project: "the project's template" }[t.kind] || "set" : tpl && p.yt_thumb.auto !== false ? `the project's template${yt ? " (made at upload)" : ""}` : "YouTube picks one"}</span></summary>
+  return `<details class="thumb-ed" id="thumb-ed"><summary>Thumbnail<span class="ep-hint">${t ? { frame: "a frame of the video", upload: "your picture", project: "the project's template" }[t.kind] || "set" : tpl && p.yt_thumb.auto !== false ? `the project's template${yt ? " (made at upload)" : ""}` : "YouTube picks one"}</span></summary>
     <div class="row" style="align-items:flex-start;gap:14px;margin-top:8px">
       ${t ? `<img class="thumb-pre" src="/user-data/${esc(t.file)}?m=${esc(t.made || "")}" alt="The thumbnail">` : `<div class="thumb-pre empty">No thumbnail chosen</div>`}
       <div class="grow" style="display:grid;gap:6px;align-content:start">
@@ -89,13 +103,13 @@ function wireThumb(r) {
   const v = () => $(".final video");
   if ($("#th-t")) $("#th-t").oninput = (e) => { $("#th-tv").textContent = secs(e.target.value) + " s"; if (v()) v().currentTime = Number(e.target.value); };
   const step = (label, run) => thumbStep(r, label, run);
-  if ($("#th-frame")) $("#th-frame").onclick = () => step(`Set the YouTube thumbnail of “${short(r.title)}” to a frame`, () => call("POST", `reels/${r.id}/thumbnail`, { frame: Number($("#th-t").value) }));
-  $("#th-tpl")?.addEventListener("click", () => step(`Made the YouTube thumbnail of “${short(r.title)}” from the project's template`, () => call("POST", `reels/${r.id}/thumbnail`, { project: true })));
-  onFiles($("#th-file"), ([f]) => f && step(`Uploaded a YouTube thumbnail for “${short(r.title)}”`, () => upload(`reels/${r.id}/thumbnail/upload`, f)));
-  $("#th-del")?.addEventListener("click", () => confirm("Remove this video's YouTube thumbnail? Its picture is deleted (make or upload another any time).") && call("DELETE", `reels/${r.id}/thumbnail`).catch(() => {}));
+  if ($("#th-frame")) $("#th-frame").onclick = () => step(`Set the thumbnail of “${short(r.title)}” to a frame`, () => call("POST", `reels/${r.id}/thumbnail`, { frame: Number($("#th-t").value) }));
+  $("#th-tpl")?.addEventListener("click", () => step(`Made the thumbnail of “${short(r.title)}” from the project's template`, () => call("POST", `reels/${r.id}/thumbnail`, { project: true })));
+  onFiles($("#th-file"), ([f]) => f && step(`Uploaded a thumbnail for “${short(r.title)}”`, () => upload(`reels/${r.id}/thumbnail/upload`, f)));
+  $("#th-del")?.addEventListener("click", () => confirm("Remove this video's thumbnail? Its picture is deleted (make or upload another any time).") && call("DELETE", `reels/${r.id}/thumbnail`).catch(() => {}));
   $("#th-pick")?.addEventListener("click", async () => {
     const id = pickParts(await pickImage({ title: "A thumbnail from your images", kind: "thumbnail" })).id;
-    if (id) step(`Set the YouTube thumbnail of “${short(r.title)}” from your images`, () => call("POST", `reels/${r.id}/thumbnail`, { image: id }));
+    if (id) step(`Set the thumbnail of “${short(r.title)}” from your images`, () => call("POST", `reels/${r.id}/thumbnail`, { image: id }));
   });
   // the ways: a tab shows its pane; the cover maker is drawn in its pane (not a pop-up) when its tab is shown
   const mountCover = () => { const h = $("[data-cover-host]", box); if (h && !h.dataset.on) { h.dataset.on = "1"; addOn("cover-maker")?.open?.(r, 0, h); } };

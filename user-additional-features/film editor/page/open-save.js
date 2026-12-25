@@ -68,7 +68,7 @@ async function feClose() {
   fePause();
   for (const el of FE.els.values()) feDropEl(el);
   FE.els.clear();
-  FE.root.remove(); FE.root = null; FE.inline = false;
+  FE.root.remove(); FE.root = null; FE.inline = false; FE_AT.focus = null; FE_AT.scrolls.clear();
   document.documentElement.classList.remove("fe-open");
   removeEventListener("keydown", feKey, true);
   removeEventListener("beforeunload", feUnload);
@@ -117,8 +117,20 @@ function feSaveState() {
 // (2026-12-24, owner) The editor as a section of the video's page (the Final video's box): opened in host, or, when it is already
 // open on this video, moved into the new host (the page draws itself again every few seconds and throws its old boxes away).
 function filmEditorInline(host, opts) {
-  if (FE.root && FE.inline && FE.ctx?.reel === opts.reel && FE.ctx?.project === opts.project) { if (FE.root.parentElement !== host) host.append(FE.root); return; }
+  if (FE.root && FE.inline && FE.ctx?.reel === opts.reel && FE.ctx?.project === opts.project) { if (FE.root.parentElement !== host) feMoveTo(host); return; }
   return filmEditor(opts, host);
+}
+// (2026-12-25) moved into the page's new box, the editor keeps what it lost before: where its timeline was scrolled to, and the keys
+// (a browser takes the focus and the scrolling from anything taken off the page, so about 2 s after each save the keys stopped working)
+const FE_AT = { focus: null, scrolls: new Map() };
+addEventListener("focusin", (e) => { FE_AT.focus = FE.root?.contains(e.target) ? e.target : null; }, true);
+addEventListener("pointerdown", (e) => { if (FE.root && !FE.root.contains(e.target) && !FE.menu?.contains(e.target) && !FE.addBox?.contains(e.target)) FE_AT.focus = null; }, true);
+addEventListener("scroll", (e) => { if (e.target !== document && FE.root?.contains(e.target)) FE_AT.scrolls.set(e.target, [e.target.scrollLeft, e.target.scrollTop]); }, true);
+function feMoveTo(host) {
+  const at = FE_AT.focus, was = [...FE_AT.scrolls];
+  host.append(FE.root);
+  for (const [el, [x, y]] of was) if (FE.root.contains(el)) { el.scrollLeft = x; el.scrollTop = y; } else FE_AT.scrolls.delete(el);
+  if (at && (!document.activeElement || document.activeElement === document.body)) (FE.root.contains(at) ? at : FE.root).focus({ preventScroll: true });
 }
 // …and closed (saved) once the page no longer shows it: another scene picked, or another page.
 let feOrphan = 0;

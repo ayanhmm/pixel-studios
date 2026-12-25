@@ -31,8 +31,22 @@
     if (parts.length > 2 && /%2F/i.test(location.pathname)) history.replaceState(null, "", wfUrl(parts.slice(2).join("/")));   // a link's one-part address, made plain
     const id = parts[2] || "", tab = parts[3] === "chats" ? "chats" : "diagram";
     if (!id) { WF.cur = null; return wfCards(); }
+    if (wfStays(id, tab, parts[4] || "")) return;
     return wfEditor(id, tab);
   }
+
+  // (2026-12-25) the studio draws the page again whenever anything in it changes (a picture that's done, a chat at work): an
+  // editor already showing this workflow, tab and run stays as it is. Drawing it from nothing closed the ＋ menu, let go of
+  // a node being dragged, left the keys (⌘C, Delete) dead and moved the chat back to its top.
+  function wfStays(id, tab, run) {
+    const ed = $("#main .wf-ed");
+    if (!ed || WF.cur?.id !== id || WF.cur.error || ed.dataset.shows !== wfShows(id, tab, run || (tab === "chats" ? WF.run : ""))) return false;
+    if (tab === "diagram" && WF.picks !== wfPicks() && !$("#wf-panel")?.contains(document.activeElement)) wfPanelDraw();
+    return true;
+  }
+  // what the panel's Tools tab lists: it's drawn again only when one of these changed
+  const wfPicks = () => JSON.stringify([(AP.st?.groups || []).map((g) => [g.id, g.installed]), (AP.st?.models || []).map((m) => [m.pm, m.label, m.ready]), (S.guides || []).map((g) => [g.id, g.title])]);
+  const wfShows = (id, tab, run) => [id, tab, tab === "chats" ? run : "", WF.on].join("|");
 
   // ---------------------------------------------------------------- the cards page
   function wfCards() {

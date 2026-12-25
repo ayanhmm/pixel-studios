@@ -78,7 +78,7 @@ function wireReelPage(v) {
   $$(".re-body details.pd-sec[id]").forEach((d) => d.addEventListener("toggle", () => {
     if (d.open === seen.has(d.id)) return;
     if (d.open) { seen.add(d.id); KEEP_OPEN.add(d.id); } else { seen.delete(d.id); KEEP_OPEN.delete(d.id); }
-    if (d.id === "br-look") setTimeout(render, 0);
+    if (d.id === "br-look" || d.id === "br-wm") setTimeout(render, 0);
     else if (d.open && ["cap-ed", "thumb-ed"].includes(d.id) && r.final && RE.sel !== "final") { RE.sel = "final"; setTimeout(render, 0); }
   }));
   // the scene's voice plays with its clip's video (as Build mixes it: 0.15 s after the clip's start), pausing and
