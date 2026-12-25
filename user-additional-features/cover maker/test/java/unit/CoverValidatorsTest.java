@@ -30,6 +30,12 @@ public final class CoverValidatorsTest {
         eq(CoverValidator.coverError(null), null);
         eq(CoverValidator.coverError(cover), null);
         eq(CoverValidator.coversError(List.of(cover)), "covers[1] needs a name");
+        cover.put("way", "image");   // (2026-12-25) one of your images: the page sent it and the studio refused it
+        eq(CoverValidator.coverError(cover), "cover.image says which of your images (way image)");
+        cover.put("image", "img-abc123");
+        eq(CoverValidator.coverError(cover), null);
+        cover.put("image", "../x");
+        eq(CoverValidator.coverError(cover), "cover.image is one of your images (its id in Catalog → Images)");
         eq(CoverValidator.fieldError("cover", "x"), "cover is {way, size, layout, …} (the cover maker's design of this video)");
         eq(CoverValidator.fieldError("other", "x"), null);
 

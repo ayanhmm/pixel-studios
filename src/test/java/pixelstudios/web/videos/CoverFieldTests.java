@@ -88,6 +88,8 @@ final class CoverFieldTests {
             Http.Res e = Http.call("POST", base, JsonValue.obj("covers", bad.body()));
             check(e.status() == 400 && e.error().contains(bad.why()), bad.why(), e);
         }
+        JsonValue mineToo = shorts.with("way", "image", "image", "img-selftest", "name", "From a picture");   // (2026-12-25) Made from: Your image
+        eq(ok(base, JsonValue.obj("covers", JsonValue.arr(mineToo))).get("covers").get(0), mineToo);
         ok(base, JsonValue.obj("covers", JsonValue.arr(shorts)));
         eq(reel(rid).get("covers"), JsonValue.arr(shorts), reel(rid).opt("covers"));
         // exported with the picture's name and the scene's number; read back into a copy of the video (Another video's way)

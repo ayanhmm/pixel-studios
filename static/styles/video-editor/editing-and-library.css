@@ -41,7 +41,6 @@
 /* (2026-12-24, owner) the YouTube thumbnail in ways: tabs, one pane each; the cover maker drawn in its pane */
 .th-ways { margin-top: 12px; }
 .th-pane { margin-top: 8px; }
-.th-pane[hidden] { display: none; }
 .th-cover-host { margin-top: 8px; }
 
 /* (2026-12-24, owner) Branding → Crop & watermark: the video on the left, the crop and the watermarks as two cards on the right, Save at the foot */

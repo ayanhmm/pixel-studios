@@ -61,3 +61,5 @@ A character place in a cover layout can carry `rot` (-180 to 180 degrees, clockw
 
 ## The pop-ups in segments (2026-12-09)
 A video's 🎨 Cover maker and a template's editor show a top bar (cover, size, made from) and **tabs** (Template, Characters, Title, Background), one card at a time; the preview stays in view on the right. In the scene way only Title and Background (the scene, its fit and moment) show.
+
+**Made from** (2026-12-24) has four ways: a cover layout, a scene template, **your image** (kept in the design as `way: "image"`, `image`: its id in Catalog → Images) and an upload (used for the thumbnail, not kept in the design). On Branding → YouTube thumbnail the maker is drawn in the page, not as a pop-up.

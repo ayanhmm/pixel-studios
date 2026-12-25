@@ -53,6 +53,4 @@
 .cvm-left > .cvm-side .re-tab { flex: none; text-align: left; padding: 8px 8px; white-space: normal; border-radius: 8px; border-bottom: 0; }
 .cvm-left > .cvm-side .re-tab.on { background: var(--panel2); box-shadow: 0 0 0 1px var(--accent) inset; }
 .cvm-left > .cvm-side + .cvm-pane, .cvm-left > .cvm-pane { grid-column: 2; border-top: 1px solid var(--line); border-radius: 0 12px 12px 0; }
-.cvm-left > .cvm-pane[hidden] { display: none; }
-.cvm-left > .cvm-side .re-tab[hidden] { display: none; }
 @media (max-width: 760px) { .cvm-left:has(> .cvm-side) { grid-template-columns: 1fr; } .cvm-left > .cvm-side { flex-direction: row; flex-wrap: wrap; border-right: 1px solid var(--line); border-radius: 12px 12px 0 0; grid-row: auto; grid-column: 1; } .cvm-left > .cvm-pane { grid-column: 1; border-radius: 0 0 12px 12px; } }

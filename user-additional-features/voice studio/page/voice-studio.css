@@ -76,6 +76,5 @@
 .vs-pg:hover { background: var(--panel2); }
 .vs-pg.on { background: var(--panel2); border-color: var(--accent); font-weight: 600; }
 .vs-pic { font-size: 16px; }
-.vs-page[hidden] { display: none; }
 .vs-paged .vs-ptabs { display: none; }
 .vs-foot .vs-foot-btns { display: flex; justify-content: flex-end; gap: 8px; }

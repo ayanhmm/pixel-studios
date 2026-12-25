@@ -83,14 +83,15 @@ final class CoverMakerTests {
         check(js.status() == 200 && js.has("ADDONS[\"cover-maker\"]"), js.status());
         check(state().get("addons").any(a -> a.str("id").equals("cover-maker")));
         String app = Api.pageSource();
-        check(app.contains("id=\"th-cover\"") && app.contains("needAddOn(\"cover-maker\")?.open(r)") && app.contains("\"cover-maker\": { name: \"Cover maker\""));
+        check(app.contains("data-cover-host") && app.contains("addOn(\"cover-maker\")?.open?.(r, 0, h)")   // (2026-12-24) drawn in the section, no button
+                 && app.contains("\"cover-maker\": { name: \"Cover maker\""));
         String cmjs = Api.addonSource("cover maker");   // (2026-12-09, "allow both") the second way: a still of a scene, drawn by sceneDoc
         for (String part : List.of("const segBar =", "data-pane=\"tpl\"", "data-pane=\"chars\"", "data-pane=\"title\"", "data-pane=\"bg\"", "styleTitle(st.layout)", "restyle(root, st.layout)"))   // (2026-12-09) the pop-ups in tabs and cards
             check(cmjs.contains(part), part);
         check(Text.read(TestEnvironment.ROOT.resolve("user-additional-features/cover maker/page/cover-maker.css")).contains(".cvm-card"));
         for (String part : List.of("class=\"cvm-who\"", "const rotField =", "slot.rot", "wireRot(root", "ed.onPick"))   // (2026-12-09) one character's form at a time, and a turn angle
             check(cmjs.contains(part), part);
-        check(cmjs.contains("data-way=\"scene\"") && cmjs.contains("async function sceneStill(") && cmjs.contains("sceneDoc(parts.slots") && cmjs.contains("subtitles: false")
+        check(cmjs.contains("[\"scene\", \"🎬\", \"From a scene template\"]") && cmjs.contains("async function sceneStill(") && cmjs.contains("sceneDoc(parts.slots") && cmjs.contains("subtitles: false")
                 && cmjs.contains("class=\"cvm-fit\""), "scene way");
     }
 
