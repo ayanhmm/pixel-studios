@@ -16,12 +16,14 @@ const BW_FACES = [   // name, normal, the 4 corners (0 or 1 along x, y, z), pict
 const BW_ATLAS = 128, BW_TILE = 16;
 
 class BwMesh {
-  constructor() { this.pos = []; this.nor = []; this.uv = []; this.col = []; this.idx = []; }
+  constructor(grow = 0) { this.grow = grow; this.pos = []; this.nor = []; this.uv = []; this.col = []; this.idx = []; }
+  /** Add another mesh's faces (a prop's boxes in a world). */
+  append(m) { const base = this.pos.length / 3; for (const k of ["pos", "nor", "uv", "col"]) for (const v of m[k]) this[k].push(v); for (const i of m.idx) this.idx.push(base + i); }
   /** One face: corners (world positions), the tile, how much of the tile it shows (w, h in pixels: 16 is all), brightness and a tint. */
   face(f, ox, oy, oz, sx, sy, sz, tile, wpx, hpx, shade, tint) {
     const [, n, corners, uvOf, , order] = f, base = this.pos.length / 3, tx = (bwTile(tile) % 8) * BW_TILE, ty = Math.floor(bwTile(tile) / 8) * BW_TILE;
     for (const c of corners) {
-      this.pos.push(ox + c[0] * sx, oy + c[1] * sy, oz + c[2] * sz); this.nor.push(n[0], n[1], n[2]);
+      this.pos.push(ox + (c[0] ? sx + this.grow : -this.grow), oy + (c[1] ? sy + this.grow : -this.grow), oz + (c[2] ? sz + this.grow : -this.grow)); this.nor.push(n[0], n[1], n[2]);
       const [u, v] = uvOf(c), uu = tx + 0.02 + u * (wpx - 0.04), vv = ty + (n[1] ? 0.02 + v * (hpx - 0.04) : BW_TILE - hpx + 0.02 + v * (hpx - 0.04));
       this.uv.push(uu / BW_ATLAS, vv / BW_ATLAS);
       this.col.push(shade * tint[0], shade * tint[1], shade * tint[2]);
@@ -32,7 +34,7 @@ class BwMesh {
 
 /** The faces of a land: {solid, water} meshes (positions in blocks). tint: [r, g, b] for the time of day. */
 function bwMeshVoxels(w, tint = [1, 1, 1]) {
-  const S = w.size, H = w.height, solid = new BwMesh(), water = new BwMesh(), v = w.vox, at = (x, y, z) => (x < 0 || z < 0 || y < 0 || x >= S || z >= S || y >= H ? 0 : v[(y * S + z) * S + x]);
+  const S = w.size, H = w.height, solid = new BwMesh(0.004), water = new BwMesh(), v = w.vox, at = (x, y, z) => (x < 0 || z < 0 || y < 0 || x >= S || z >= S || y >= H ? 0 : v[(y * S + z) * S + x]);
   for (let y = 0; y < H; y++) for (let z = 0; z < S; z++) for (let x = 0; x < S; x++) {
     const b = v[(y * S + z) * S + x];
     if (!b) continue;
@@ -45,6 +47,7 @@ function bwMeshVoxels(w, tint = [1, 1, 1]) {
       else solid.face(f, x, y, z, 1, 1, 1, tile, 16, 16, f[4], tint);
     }
   }
+  if (w.boxes?.length) solid.append(bwMeshProp({ cells: [], boxes: w.boxes }, tint, true));   // the thin parts of the things on the land
   return { solid, water };
 }
 
@@ -55,13 +58,16 @@ function bwMeshProp(prop, tint = [1, 1, 1], shaded = false) {
     const def = BW_BLOCKS[b];
     for (const f of BW_FACES) { const n = f[1]; if (have.has(key(x + n[0], y + n[1], z + n[2]))) continue; m.face(f, x, y, z, 1, 1, 1, f[0] === "top" ? def[1] : f[0] === "bottom" ? def[2] : def[3], 16, 16, shaded ? f[4] : 1, tint); }
   }
+  const cut = (a, b) => { const r = []; for (let p = a; p < b - 1e-6; p += 16) r.push([p, Math.min(b, p + 16)]); return r; };   // a picture is 16 pixels: a longer part is made of pieces
   for (const bx of prop.boxes || []) {
-    const [x0, y0, z0, x1, y1, z1] = bx.ext, t = typeof bx.tiles === "string" ? { top: bx.tiles, bottom: bx.tiles, side: bx.tiles } : bx.tiles, k = 1 / 16;
-    const dim = { x: x1 - x0, y: y1 - y0, z: z1 - z0 };
-    for (const f of BW_FACES) {
-      const name = f[0], tile = name === "top" ? t.top : name === "bottom" ? t.bottom : t.side;
-      const [wpx, hpx] = name === "top" || name === "bottom" ? [dim.x, dim.z] : name === "east" || name === "west" ? [dim.z, dim.y] : [dim.x, dim.y];
-      m.face(f, x0 * k, y0 * k, z0 * k, dim.x * k, dim.y * k, dim.z * k, tile, wpx, hpx, shaded ? f[4] : 1, tint);
+    const t = typeof bx.tiles === "string" ? { top: bx.tiles, bottom: bx.tiles, side: bx.tiles } : bx.tiles, k = 1 / 16;
+    for (const [x0, x1] of cut(bx.ext[0], bx.ext[3])) for (const [y0, y1] of cut(bx.ext[1], bx.ext[4])) for (const [z0, z1] of cut(bx.ext[2], bx.ext[5])) {
+      const dim = { x: x1 - x0, y: y1 - y0, z: z1 - z0 };
+      for (const f of BW_FACES) {
+        const name = f[0], tile = name === "top" ? t.top : name === "bottom" ? t.bottom : t.side;
+        const [wpx, hpx] = name === "top" || name === "bottom" ? [dim.x, dim.z] : name === "east" || name === "west" ? [dim.z, dim.y] : [dim.x, dim.y];
+        m.face(f, x0 * k, y0 * k, z0 * k, dim.x * k, dim.y * k, dim.z * k, tile, wpx, hpx, shaded ? f[4] : 1, tint);
+      }
     }
   }
   return m;

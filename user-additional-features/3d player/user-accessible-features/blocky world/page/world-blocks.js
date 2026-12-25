@@ -2,7 +2,7 @@
 // anyone else's. 16×16-pixel tiles in one 128×128 atlas. A block names the tiles of its top, bottom and sides. Names start with bw.
 
 const BW_TILES = ["grassTop", "grassSide", "dirt", "stone", "sand", "water", "logSide", "logTop", "leaves", "snowTop", "snowSide", "planks", "cobble", "roof",
-  "window", "door", "cactusSide", "cactusTop", "pineLeaves", "chest", "chestTop", "torch", "flame", "path", "mushTop", "mushStem", "cloud"];
+  "window", "door", "cactusSide", "cactusTop", "pineLeaves", "chest", "chestTop", "torch", "flame", "path", "mushTop", "mushStem", "cloud", ...BW_MORE_TILES];
 const bwTile = (n) => BW_TILES.indexOf(n);
 
 /** Blocks by id: [name, top, bottom, side] (tile names); id 0 is air. */
@@ -11,8 +11,8 @@ const BW_BLOCKS = [null,
   ["Log", "logTop", "logTop", "logSide"], ["Leaves", "leaves", "leaves", "leaves"], ["Snow", "snowTop", "dirt", "snowSide"], ["Planks", "planks", "planks", "planks"],
   ["Cobblestone", "cobble", "cobble", "cobble"], ["Roof", "roof", "roof", "roof"], ["Window", "window", "window", "window"], ["Door", "door", "door", "door"],
   ["Cactus", "cactusTop", "cactusTop", "cactusSide"], ["Pine needles", "pineLeaves", "pineLeaves", "pineLeaves"], ["Path", "path", "dirt", "dirt"], ["Cloud", "cloud", "cloud", "cloud"],
-  ["Mushroom cap", "mushTop", "mushStem", "mushTop"], ["Mushroom stem", "mushStem", "mushStem", "mushStem"]];
-const BW = Object.fromEntries(BW_BLOCKS.map((b, i) => (b ? [b[0].replace(/ /g, "").replace(/^./, (c) => c.toLowerCase()), i] : ["air", 0])));   // BW.grass = 1 …
+  ["Mushroom cap", "mushTop", "mushStem", "mushTop"], ["Mushroom stem", "mushStem", "mushStem", "mushStem"], ...BW_MORE_BLOCKS];
+const BW = Object.fromEntries(BW_BLOCKS.map((b, i) => (b ? [b[0].toLowerCase().replace(/ (.)/g, (_, c) => c.toUpperCase()), i] : ["air", 0])));   // BW.grass = 1 …
 
 /** A number from 0 to 1 for a place and a seed, always the same. */
 function bwHash(x, y, s = 0) {
@@ -62,6 +62,7 @@ function bwAtlas() {
       mushStem: (x, y) => noisy(x, y, [228, 218, 192], 0.05),
       cloud: (x, y) => noisy(x, y, [252, 252, 255], 0.02),
     };
+    Object.assign(kinds, bwMoreTiles(noisy));
     each(kinds[name]);
   });
   return cv;

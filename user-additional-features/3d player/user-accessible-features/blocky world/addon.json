@@ -1,13 +1,21 @@
 {
   "id": "blocky-world",
   "name": "Blocky world maker",
-  "what": "Build blocky-world style lands of our own design (a meadow, a forest, a desert, a snowy land; day or night; four camera angles) as pictures to use behind a scene, and blocky props (trees, a house, a chest, a campfire…) as 3D things for the 3D player. Made in the page: no Python, no model, no third-party code.",
+  "what": "Build blocky-world style lands of our own design as pictures to use behind a scene (twelve lands, water, a house or a village or a castle and more, six times of day, weather, eight camera angles, things scattered about) and blocky props as 3D things for the 3D player (more than 60 recipes with sliders: trees, houses, towers, furniture, boats, a rainbow…, or built block by block in a grid). Made in the page: no Python, no model, no third-party code.",
   "scripts": [
+    "page/world-tiles.js",
     "page/world-blocks.js",
     "page/world-gen.js",
+    "page/world-structures.js",
     "page/world-mesh.js",
     "page/world-props.js",
+    "page/world-props-nature.js",
+    "page/world-props-buildings.js",
+    "page/world-props-things.js",
     "page/world-render.js",
+    "page/world-builder.js",
+    "page/prop-editor.js",
+    "page/prop-builder.js",
     "page/blocky-world.js"
   ],
   "styles": [

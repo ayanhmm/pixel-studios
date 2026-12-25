@@ -1,8 +1,10 @@
-// Blocky world: making the land (2026-12-25). bwGenerate(spec) → {size, height, vox (Uint8Array of block ids), ground (height at the
-// middle), top (height at each column)}. The same recipe and seed always give the same land. The things placed on it (trees, a house,
-// a cactus) are also used alone as props (world-props.js): each is a function taking put(x, y, z, block) and a place. Names start with bw.
+// Blocky world: making the land (2026-12-25; wider the same day, owner: "a lot of things can be made"). bwGenerate(spec) → {size, height, vox (block
+// ids), top (height of each column), boxes (thin parts, in pixels), ground (height at the middle), hx, hz (where the main building stands)}.
+// The same recipe and seed always give the same land. spec: {seed, size (32|40|56), biome, hills 0..1, trees 0..1, water: none|river|lake|sea|island,
+// centre: house|village|castle|…, path, clouds, scatter: {flowers: 0..3, rocks: 0..3, …}}. The buildings and things are the props' recipes
+// (world-props*.js), put on the land by world-structures.js. Names start with bw.
 
-const BW_SIZE = 40, BW_HEIGHT = 40, BW_SEA = 5;
+const BW_HEIGHT = 44, BW_SEA = 5;
 function bwRandom(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const bwSmooth = (t) => t * t * (3 - 2 * t);
 function bwNoise(x, z, s) {   // smooth value noise, 0..1
@@ -10,100 +12,90 @@ function bwNoise(x, z, s) {   // smooth value noise, 0..1
   return (h(x0, z0) * (1 - fx) + h(x0 + 1, z0) * fx) * (1 - fz) + (h(x0, z0 + 1) * (1 - fx) + h(x0 + 1, z0 + 1) * fx) * fz;
 }
 const bwFbm = (x, z, s) => (bwNoise(x / 12, z / 12, s) * 0.55 + bwNoise(x / 6, z / 6, s + 1) * 0.3 + bwNoise(x / 3, z / 3, s + 2) * 0.15);
+const bwMix = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
 
-/** An oak: a log column and a round crown. place(x, y, z) is where the trunk stands (its foot). */
-function bwOak(put, x, y, z, rnd = () => 0.5) {
-  const h = 4 + Math.floor(rnd() * 2);
-  for (let i = 0; i < h; i++) put(x, y + i, z, BW.log);
-  for (let dy = h - 2; dy <= h + 1; dy++) {
-    const r = dy >= h ? 1 : 2;
-    for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
-      if (Math.abs(dx) === 2 && Math.abs(dz) === 2 && (dy === h - 2 || rnd() < 0.5)) continue;
-      if (dx === 0 && dz === 0 && dy < h) continue;
-      put(x + dx, y + dy, z + dz, BW.leaves, true);
-    }
+/** The lands: surface and under block, how many trees, how rough, and the tree each grows (a recipe id and its values). */
+const BW_BIOMES = {
+  meadow: { name: "Meadow", surface: "Grass", under: "Dirt", density: 0.05, tree: (r) => ["oak", { height: 4 + Math.floor(r * 2), crown: 2, leaves: "Leaves", trunk: "Log" }] },
+  forest: { name: "Forest", surface: "Grass", under: "Dirt", density: 0.16, tree: (r) => (r < 0.35 ? ["pine", { height: 7 + Math.floor(r * 10), width: 2, snow: "No", needles: "Pine needles" }] : ["oak", { height: 4 + Math.floor(r * 3), crown: 2, leaves: "Leaves", trunk: "Log" }]) },
+  birch: { name: "Birch wood", surface: "Grass", under: "Dirt", density: 0.13, tree: (r) => ["birch", { height: 5 + Math.floor(r * 5), crown: 2, leaves: "Birch leaves" }] },
+  jungle: { name: "Jungle", surface: "Jungle grass", under: "Dirt", density: 0.2, tree: (r) => ["oak", { height: 6 + Math.floor(r * 6), crown: 3, leaves: "Jungle leaves", trunk: "Log" }] },
+  savanna: { name: "Savanna", surface: "Dry grass", under: "Dirt", density: 0.025, tree: (r) => ["oak", { height: 3 + Math.floor(r * 2), crown: 3, leaves: "Leaves", trunk: "Log" }] },
+  desert: { name: "Desert", surface: "Sand", under: "Sandstone", density: 0.025, tree: (r) => (r < 0.15 ? ["palm", { height: 5 + Math.floor(r * 20), lean: 1, leaves: "Jungle leaves" }] : ["cactus", { height: 2 + Math.floor(r * 4), arms: r < 0.6 ? "One" : "None" }]) },
+  mesa: { name: "Red mesa", surface: "Red sand", under: "Terracotta", density: 0.012, amp: 1.6, steps: 3, tree: (r) => ["cactus", { height: 2 + Math.floor(r * 3), arms: "One" }] },
+  snow: { name: "Snow", surface: "Snow", under: "Dirt", density: 0.05, tree: (r) => ["pine", { height: 6 + Math.floor(r * 6), width: 2, snow: "Yes", needles: "Pine needles" }] },
+  swamp: { name: "Swamp", surface: "Jungle grass", under: "Dirt", density: 0.08, pools: true, tree: (r) => ["oak", { height: 4 + Math.floor(r * 2), crown: 2, leaves: "Jungle leaves", trunk: "Log" }] },
+  autumn: { name: "Autumn wood", surface: "Grass", under: "Dirt", density: 0.12, tree: (r) => ["oak", { height: 4 + Math.floor(r * 3), crown: 2, leaves: r < 0.7 ? "Autumn leaves" : "Birch leaves", trunk: "Log" }] },
+  cherry: { name: "Cherry grove", surface: "Grass", under: "Dirt", density: 0.09, tree: (r) => ["oak", { height: 4 + Math.floor(r * 2), crown: 2, leaves: "Cherry leaves", trunk: "Birch log" }] },
+  mountains: { name: "Mountains", surface: "Grass", under: "Stone", density: 0.06, amp: 2.8, tree: (r) => ["pine", { height: 6 + Math.floor(r * 5), width: 2, snow: "No", needles: "Pine needles" }] },
+};
+const BW_WATERS = { none: "None", river: "River", lake: "Lake", sea: "Sea behind", island: "Island" };
+
+/** Put a prop on the land: x, z where its middle goes, ground height gy (its floor is on gy + 1), rot 0..3 quarter turns. Cells go into the blocks, boxes into w.boxes. */
+function bwPlaceProp(w, prop, x, z, gy, rot = 0) {
+  const S = w.size, at = (xx, y, zz) => (y * S + zz) * S + xx;
+  for (const [cx, cy, cz, b] of prop.cells) {
+    let dx = cx, dz = cz; for (let r = 0; r < rot; r++) [dx, dz] = [-dz, dx];
+    const X = x + dx, Y = gy + 1 + cy, Z = z + dz;
+    if (X >= 0 && X < S && Z >= 0 && Z < S && Y >= 0 && Y < w.height) w.vox[at(X, Y, Z)] = b;
+  }
+  for (const bx of prop.boxes || []) {
+    let [x0, y0, z0, x1, y1, z1] = bx.ext;
+    for (let r = 0; r < rot; r++) [x0, z0, x1, z1] = [16 - z1, x0, 16 - z0, x1];
+    w.boxes.push({ ext: [x0 + x * 16, y0 + (gy + 1) * 16, z0 + z * 16, x1 + x * 16, y1 + (gy + 1) * 16, z1 + z * 16], tiles: bx.tiles });
   }
 }
-/** A pine: a tall trunk and narrowing rings of needles. */
-function bwPine(put, x, y, z, rnd = () => 0.5) {
-  const h = 6 + Math.floor(rnd() * 2);
-  for (let i = 0; i < h; i++) put(x, y + i, z, BW.log);
-  [[2, 2], [2, 3], [1, 4], [2, 5], [1, 6], [0, 7]].forEach(([r, dy]) => {
-    if (dy > h) return;
-    for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) if (Math.abs(dx) + Math.abs(dz) <= r + (r > 1 ? 1 : 0) && !(dx === 0 && dz === 0 && dy < h - 1)) put(x + dx, y + dy, z + dz, BW.pineneedles, true);
-  });
-}
-function bwCactus(put, x, y, z, rnd = () => 0.5) {
-  const h = 2 + Math.floor(rnd() * 3);
-  for (let i = 0; i < h; i++) put(x, y + i, z, BW.cactus);
-  if (h > 2 && rnd() < 0.7) { put(x + 1, y + 1, z, BW.cactus); put(x + 1, y + 2, z, BW.cactus); }
-}
-/** A house with its front (the door) towards +z: 7 wide, 6 deep, 4 walls high and a roof; x, z is its middle-back, y the floor. */
-function bwHouse(put, x, y, z) {
-  const x0 = x - 3, x1 = x + 3, z0 = z - 3, z1 = z + 2;
-  for (let xx = x0; xx <= x1; xx++) for (let zz = z0; zz <= z1; zz++) {
-    put(xx, y - 1, zz, BW.cobblestone);
-    put(xx, y, zz, BW.planks);
-    const edgeX = xx === x0 || xx === x1, edgeZ = zz === z0 || zz === z1;
-    if (!edgeX && !edgeZ) continue;
-    const corner = edgeX && edgeZ;
-    for (let h = 1; h <= 4; h++) {
-      let b = corner ? BW.log : BW.planks;
-      if (!corner && zz === z1 && xx === x && h <= 2) b = BW.door;
-      else if (!corner && h >= 2 && h <= 3 && ((zz === z1 && Math.abs(xx - x) === 2) || (edgeX && zz === z - 1 && h === 2) || (zz === z0 && xx === x && h === 2))) b = BW.window;
-      else if (h === 1 && !corner) b = BW.cobblestone;
-      put(xx, y + h, zz, b);
-    }
-  }
-  for (let k = 0; k < 4; k++) {   // a roof sloping down to the left and right, with a plank gable at each end
-    for (let zz = z0 - 1; zz <= z1 + 1; zz++) { put(x0 - 1 + k, y + 5 + k, zz, BW.roof, true); put(x1 + 1 - k, y + 5 + k, zz, BW.roof, true); }
-    for (let xx = x0 + k; xx <= x1 - k; xx++) { put(xx, y + 5 + k, z0, BW.planks); put(xx, y + 5 + k, z1, BW.planks); }
-  }
-  for (let zz = z0 - 1; zz <= z1 + 1; zz++) put(x, y + 8, zz, BW.roof, true);
+/** The blocks a prop covers, as a rectangle {x0, x1, z0, z1} around its middle (for levelling and keeping trees off it). */
+function bwFootprint(prop, rot = 0) {
+  let x0 = 0, x1 = 0, z0 = 0, z1 = 0;
+  const see = (x, z) => { for (let r = 0; r < rot; r++) [x, z] = [-z, x]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); };
+  for (const [x, , z] of prop.cells) see(x, z);
+  for (const b of prop.boxes || []) { see(Math.floor(b.ext[0] / 16), Math.floor(b.ext[2] / 16)); see(Math.floor((b.ext[3] - 0.01) / 16), Math.floor((b.ext[5] - 0.01) / 16)); }
+  return { x0, x1, z0, z1 };
 }
 
-/** The land. spec: {seed, biome: meadow|forest|desert|snow, trees 0..1, hills 0..1, river, house, path, clouds}. */
 function bwGenerate(spec) {
-  const S = BW_SIZE, H = BW_HEIGHT, seed = (spec.seed | 0) || 1, rnd = bwRandom(seed * 7919 + 13), biome = spec.biome || "meadow";
-  const vox = new Uint8Array(S * S * H), top = new Int16Array(S * S), at = (x, y, z) => (y * S + z) * S + x;
+  const S = [32, 40, 56].includes(spec.size) ? spec.size : 40, H = BW_HEIGHT, seed = (spec.seed | 0) || 1, rnd = bwRandom(seed * 7919 + 13), biome = BW_BIOMES[spec.biome] ? spec.biome : "meadow", B = BW_BIOMES[biome];
+  const vox = new Uint8Array(S * S * H), at = (x, y, z) => (y * S + z) * S + x;
   const inside = (x, y, z) => x >= 0 && x < S && z >= 0 && z < S && y >= 0 && y < H;
   const put = (x, y, z, b, soft) => { if (inside(x, y, z) && (!soft || vox[at(x, y, z)] === 0)) vox[at(x, y, z)] = b; };
-  const cx = S / 2, hills = spec.hills ?? 0.5, GROUND = 6;
-  const surface = { meadow: BW.grass, forest: BW.grass, desert: BW.sand, snow: BW.snow }[biome] || BW.grass, under = biome === "desert" ? BW.sand : BW.dirt;
+  const w = { size: S, height: H, vox, boxes: [], top: new Int16Array(S * S), zones: [], spec, biome, rnd, put, at };
+  const cx = S / 2, hills = spec.hills ?? 0.5, GROUND = 6, water = spec.water || (spec.river === false ? "none" : "river");
+  const hh = new Array(S * S), HG = (x, z) => hh[Math.max(0, Math.min(S - 1, x)) * S + Math.max(0, Math.min(S - 1, z))];
   const riverX = (z) => cx + 11 + Math.sin(z / 5 + seed) * 3;
-  const hh = [];
   for (let x = 0; x < S; x++) for (let z = 0; z < S; z++) {
     const clear = Math.max(0, Math.min(1, (Math.hypot(x - cx, z - (cx + 4)) - 6) / 8));   // a flat open place in the middle, for the characters
-    let h = GROUND + (bwFbm(x, z, seed) - 0.5) * 2 * hills * 9 * clear;
-    if (spec.river && Math.abs(x - riverX(z)) < 2.4) h = Math.min(h, BW_SEA - 1 - (Math.abs(x - riverX(z)) < 1.4 ? 0 : -1));
+    let h = GROUND + (bwFbm(x, z, seed) - 0.5) * 2 * hills * 9 * (B.amp || 1) * clear;
+    if (B.steps) h = Math.round(h / B.steps) * B.steps;
+    if (water === "river" && Math.abs(x - riverX(z)) < 2.4) h = Math.min(h, BW_SEA - 1 - (Math.abs(x - riverX(z)) < 1.4 ? 0 : -1));
+    if (water === "lake") h = bwMix(h, BW_SEA - 2, (5.5 - Math.hypot(x - (cx + 11), z - (cx + 1))) / 2);
+    if (water === "sea") h = bwMix(h, BW_SEA - 3, (S * 0.26 - z) / (S * 0.1));
+    if (water === "island") h = bwMix(h, BW_SEA - 3, (Math.hypot(x - cx, z - cx) - S * 0.3) / (S * 0.12));
+    if (B.pools && bwNoise(x / 4, z / 4, seed + 9) > 0.66 && clear > 0.6) h = Math.min(h, BW_SEA - 1);
     hh[x * S + z] = Math.max(2, Math.round(h));
   }
-  // the house stands level on its own ground
-  const house = spec.house !== false, hx = Math.round(cx), hz = Math.round(cx - 9);
-  if (house) { let sum = 0, n = 0; for (let x = hx - 5; x <= hx + 5; x++) for (let z = hz - 5; z <= hz + 4; z++) { sum += hh[x * S + z]; n++; } const lvl = Math.round(sum / n); for (let x = hx - 5; x <= hx + 5; x++) for (let z = hz - 5; z <= hz + 4; z++) hh[x * S + z] = lvl; }
+  w.hh = hh; w.level = (x0, x1, z0, z1) => {   // flat ground under a building: the average height of the place
+    let sum = 0, n = 0; for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) if (x >= 0 && x < S && z >= 0 && z < S) { sum += hh[x * S + z]; n++; }
+    const lvl = Math.max(BW_SEA + 1, Math.round(sum / Math.max(1, n))); for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) if (x >= 0 && x < S && z >= 0 && z < S) hh[x * S + z] = lvl; return lvl;
+  };
+  w.groundAt = HG;
+  bwStructures(w, "before");   // the buildings that need the ground levelled first
+  const surfaceId = bwId(B.surface), underId = bwId(B.under), sandId = BW.sand;
+  const mesaBand = (y) => [bwId("Terracotta"), BW.redSand, bwId("Terracotta"), BW.sandstone, BW.redSand][y % 5];
   for (let x = 0; x < S; x++) for (let z = 0; z < S; z++) {
-    const h = hh[x * S + z], beach = h <= BW_SEA && biome !== "snow";
-    for (let y = 0; y <= h; y++) put(x, y, z, y === h ? (beach ? BW.sand : surface) : y >= h - 3 ? (beach ? BW.sand : under) : BW.stone);
-    for (let y = h + 1; y <= BW_SEA; y++) put(x, y, z, BW.water);
-    top[x * S + z] = Math.max(h, 0);
+    const h = hh[x * S + z], beach = h <= BW_SEA && !["snow", "mountains", "swamp"].includes(biome);
+    for (let y = 0; y <= h; y++) {
+      let b = y === h ? (beach ? sandId : surfaceId) : y >= h - 3 ? (beach ? sandId : underId) : BW.stone;
+      if (biome === "mesa" && y < h && !beach) b = mesaBand(y);
+      if (biome === "mountains" && y === h) b = h >= 16 ? BW.snow : h >= 11 ? BW.stone : b;
+      if (biome === "snow" && h <= BW_SEA && y === h) b = bwId("Ice");
+      put(x, y, z, b);
+    }
+    for (let y = h + 1; y <= BW_SEA; y++) put(x, y, z, biome === "snow" ? bwId("Ice") : BW.water);
   }
-  const groundAt = (x, z) => hh[Math.max(0, Math.min(S - 1, x)) * S + Math.max(0, Math.min(S - 1, z))];
-  if (house) bwHouse(put, hx, groundAt(hx, hz) + 1, hz);
-  if (spec.path !== false) for (let z = hz + 3; z < S; z++) for (let w = -1; w <= 0; w++) { const x = hx + w; if (hh[x * S + z] > BW_SEA) { put(x, hh[x * S + z], z, BW.path); } }
-  // trees, and cacti in a desert, never on the open place, the path, the house or the water
-  const density = (spec.trees ?? 0.5) * (biome === "forest" ? 0.16 : biome === "desert" ? 0.025 : 0.05), trunks = [];
-  for (let x = 2; x < S - 2; x++) for (let z = 2; z < S - 2; z++) {
-    const h = hh[x * S + z];
-    if (h <= BW_SEA || Math.hypot(x - cx, z - (cx + 4)) < 6.5 || (house && Math.abs(x - hx) < 6 && Math.abs(z - hz) < 6) || (house && Math.abs(x - hx) < 9 && z > hz) || (spec.path !== false && Math.abs(x - hx + 0.5) < 2.5 && z > hz) || (z > S - 9 && Math.abs(x - cx) < 11) || (x > S - 9 && Math.abs(z - cx - 4) < 11) || rnd() > density) continue;   // (and none in front of the cameras)
-    if (trunks.some(([a, b]) => Math.abs(a - x) < 3 && Math.abs(b - z) < 3)) continue;
-    trunks.push([x, z]);
-    if (biome === "desert") bwCactus(put, x, h + 1, z, rnd);
-    else if (biome === "snow" || (biome === "forest" && rnd() < 0.35)) bwPine(put, x, h + 1, z, rnd);
-    else bwOak(put, x, h + 1, z, rnd);
-  }
-  if (spec.clouds !== false) for (let i = 0; i < 9; i++) {
-    const w = 4 + Math.floor(rnd() * 5), d = 3 + Math.floor(rnd() * 3), x0 = Math.floor(rnd() * S) - 2, z0 = Math.floor(rnd() * S) - 2, y = 22 + Math.floor(rnd() * 4);
-    for (let x = x0; x < x0 + w; x++) for (let z = z0; z < z0 + d; z++) if (!((x === x0 || x === x0 + w - 1) && (z === z0 || z === z0 + d - 1))) put(x, y, z, BW.cloud);
-  }
-  return { size: S, height: H, vox, top, ground: hh[Math.round(cx) * S + Math.round(cx + 4)], house, hx, hz };
+  bwStructures(w, "after");   // buildings, path, trees, things, clouds
+  for (let x = 0; x < S; x++) for (let z = 0; z < S; z++) { let y = H - 1; while (y > 0 && (!vox[at(x, y, z)] || vox[at(x, y, z)] === BW.cloud)) y--; w.top[x * S + z] = y; }
+  w.ground = w.top[Math.round(cx) * S + Math.round(cx + 4)];
+  w.hx = w.hx ?? Math.round(cx); w.hz = w.hz ?? Math.round(cx - 9);
+  return w;
 }
