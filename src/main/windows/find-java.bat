@@ -20,7 +20,7 @@ exit /b 0
 :try
 if defined PS_JAVA exit /b 0
 if not exist "%~1\bin\javac.exe" exit /b 0
-for /f "tokens=2" %%v in ('""%~1\bin\javac.exe" -version 2^>^&1"') do call :version "%~1" "%%v"
+for /f "tokens=2" %%v in ('""%~1\bin\javac.exe" -version"') do call :version "%~1" "%%v"
 exit /b 0
 
 :version

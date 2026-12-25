@@ -83,7 +83,7 @@ final class InstructionsTests {
             eq(post("/api/guides", bad), 400, bad);
         Path work;
         try (Stream<Path> walk = Files.walk(ctx.data)) {
-            work = walk.filter(p -> p.getFileName().toString().equals("guides.md") && !p.toString().contains("/versions/"))
+            work = walk.filter(p -> p.getFileName().toString().equals("guides.md") && !p.toString().replace('\\', '/').contains("/versions/"))
                     .findFirst().orElseThrow(() -> new AssertionError("no guides.md")).getParent();
         } catch (IOException e) {
             throw new AssertionError(e.toString());

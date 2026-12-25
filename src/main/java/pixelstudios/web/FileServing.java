@@ -117,16 +117,39 @@ final class FileServing {
         ex.getResponseHeaders().set("Cache-Control", "no-cache");
         if (tag.equals(ex.getRequestHeaders().getFirst("If-None-Match"))) { ex.sendResponseHeaders(304, -1); return; }
         ex.getResponseHeaders().set("Content-Type", TYPES.get(FileTypes.ext(t)));
+        long[] r = part(ex, said.length);
+        if (r == null) return;
+        int len = (int) (r[1] - r[0] + 1);
         boolean head = ex.getRequestMethod().equals("HEAD");
-        ex.sendResponseHeaders(200, head || said.length == 0 ? -1 : said.length);
-        if (!head && said.length > 0) try (OutputStream os = ex.getResponseBody()) { os.write(said); }
+        ex.sendResponseHeaders((int) r[2], head || len == 0 ? -1 : len);
+        if (!head && len > 0) try (OutputStream os = ex.getResponseBody()) { os.write(said, (int) r[0], len); }
+    }
+
+    /**
+     * What to send of something this long, as {first, last, status}: all of it (200), or the part a Range header asks for
+     * (206), with the headers that say so. Null when the range can't be served: the 416 is then already sent.
+     */
+    private static long[] part(HttpExchange ex, long size) throws IOException {
+        String range = ex.getRequestHeaders().getFirst("Range");
+        ex.getResponseHeaders().set("Accept-Ranges", "bytes");
+        // Not bytes, or several ranges: the header is ignored and the whole file sent (RFC 9110 14.2: a unit the server
+        // doesn't know MUST be ignored, and several ranges MAY be served as the whole), never a 416.
+        if (range == null || size == 0 || !range.startsWith("bytes=") || range.contains(",")) return new long[] { 0, size - 1, 200 };
+        long[] r = byteRange(range, size);
+        if (r == null) {   // a range we can't serve, so say what the file holds
+            ex.getResponseHeaders().set("Content-Range", "bytes */" + size);
+            ex.sendResponseHeaders(416, -1);
+            return null;
+        }
+        ex.getResponseHeaders().set("Content-Range", "bytes " + r[0] + "-" + r[1] + "/" + size);
+        return new long[] { r[0], r[1], 206 };
     }
 
     private static void file(HttpExchange ex, Path target, List<Path> bases) throws IOException {
         Path t = target.toAbsolutePath().normalize();
         if (!Files.isRegularFile(t)) { HttpDoor.sendJson(ex, 404, Util.obj(Keys.ERROR, "Not found")); return; }
         if (!inside(t, bases)) { HttpDoor.sendJson(ex, 403, Util.obj(Keys.ERROR, "Forbidden")); return; }
-        long size = Files.size(t), start = 0, end = size - 1;
+        long size = Files.size(t);
         // (review 2026-12-23) The studio's own page files (js, styles, icons, an add-on's page folder) may be kept by
         // the browser between page loads: they were sent "no-store", so all of them — about 250 files and 3 MB — were
         // read from disk and parsed again on every page the owner opened. The tag is the file's own time and size, so
@@ -140,34 +163,19 @@ final class FileServing {
             ex.sendResponseHeaders(304, -1);
             return;
         }
-        String range = ex.getRequestHeaders().getFirst("Range");
-        int status = 200;
-        // Not bytes, or several ranges: the header is ignored and the whole file sent (RFC 9110 14.2: a unit the server
-        // doesn't know MUST be ignored, and several ranges MAY be served as the whole), never a 416.
-        if (range != null && size > 0 && range.startsWith("bytes=") && !range.contains(",")) {
-            long[] r = byteRange(range, size);
-            if (r == null) {   // a range we can't serve, so say what the file holds
-                ex.getResponseHeaders().set("Content-Range", "bytes */" + size);
-                ex.sendResponseHeaders(416, -1);
-                return;
-            }
-            start = r[0];
-            end = r[1];
-            status = 206;
-            ex.getResponseHeaders().set("Content-Range", "bytes " + start + "-" + end + "/" + size);
-        }
+        long[] r = part(ex, size);
+        if (r == null) return;
         ex.getResponseHeaders().set("Content-Type", TYPES.getOrDefault(FileTypes.ext(t), "application/octet-stream"));
         if (FileTypes.ext(t).equals(".svg")) ex.getResponseHeaders().set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src data:");   // drawn pictures never run anything
-        ex.getResponseHeaders().set("Accept-Ranges", "bytes");
         // "no-cache" means: keep it, but ask first — the browser sends the tag back and gets a 304 when nothing changed.
         ex.getResponseHeaders().set("Cache-Control", tag != null ? "no-cache" : "no-store");
         if (tag != null) ex.getResponseHeaders().set("ETag", tag);
-        long len = size == 0 ? 0 : end - start + 1;
-        ex.sendResponseHeaders(status, len == 0 ? -1 : len);
+        long len = r[1] - r[0] + 1;
+        ex.sendResponseHeaders((int) r[2], len == 0 ? -1 : len);
         if (len == 0) return;
         // (2026-12-24) a channel, not RandomAccessFile: on Windows that one keeps the file from being deleted or replaced while it plays
         try (java.nio.channels.SeekableByteChannel f = Files.newByteChannel(t); OutputStream os = ex.getResponseBody()) {
-            f.position(start);
+            f.position(r[0]);
             byte[] buf = new byte[1 << 16];
             long left = len;
             while (left > 0) {

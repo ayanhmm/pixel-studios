@@ -54,8 +54,8 @@ public final class Sources {
             for (Path f : files.filter(p -> p.toString().endsWith(".java")).sorted().toList()) {
                 String text = Files.readString(f);
                 Matcher m = DECLARED.matcher(text);
-                String folder = base.relativize(f.getParent()).toString().replace('/', '.');
-                all.add(new Source(TestEnvironment.ROOT.relativize(f).toString(), m.find() ? m.group(1) : "", folder, uses(text)));
+                String folder = base.relativize(f.getParent()).toString().replace('\\', '/').replace('/', '.');
+                all.add(new Source(TestEnvironment.ROOT.relativize(f).toString().replace('\\', '/'), m.find() ? m.group(1) : "", folder, uses(text)));
             }
         }
         return all;
@@ -144,7 +144,7 @@ public final class Sources {
                     String name = f.getFileName().toString();
                     if (CODE_FILE.matcher(name).matches() && !name.endsWith(".min.js")) {
                         // (read as Latin-1 so a stray byte can't stop the count)
-                        lines.put(TestEnvironment.ROOT.relativize(f).toString(), (int) Files.readString(f, StandardCharsets.ISO_8859_1).lines().count());
+                        lines.put(TestEnvironment.ROOT.relativize(f).toString().replace('\\', '/'), (int) Files.readString(f, StandardCharsets.ISO_8859_1).lines().count());
                     }
                     return FileVisitResult.CONTINUE;
                 }

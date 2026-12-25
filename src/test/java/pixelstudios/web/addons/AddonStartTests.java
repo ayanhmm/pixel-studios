@@ -111,7 +111,7 @@ final class AddonStartTests {
         Path deep = addons.resolve("kept").resolve(starts.get(0).getFileName().toString());
         copyTree(starts.get(0), deep, Set.of("user-data"));
         Programs.Out r = Programs.run(startSh(deep, port, base, env), 60);
-        check(r.code() == 1 && r.stdout().contains("Put this folder directly in Pixel Studios/user-additional-features/"), r.code(), r.stdout(), r.stderr());
+        check(r.code() == 1 && r.all().replace('\\', '/').contains("Put this folder directly in Pixel Studios/user-additional-features/"), r.code(), r.stdout(), r.stderr());
         check(!Files.exists(deep.resolve("user-data")));
     }
     private static String tail(Path log) {

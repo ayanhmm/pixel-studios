@@ -38,6 +38,7 @@ Notes further down that say `tests/…` are from before the move: it is `src/tes
 
 - `windows.yml` (every push to master and every PR): starts the studio with `run.bat` from a folder with spaces and brackets in its name (`src/test/windows/start-check.ps1`), then runs all groups in six parts. A failed group shows as an annotation on the run's page.
 - `windows-models.yml` (when a model's files change, or by hand): sets up rembg, whisper, HyperFrames and Kokoro and asks each for one real result; for Anything V3 it checks only that `sd-cli` runs and has the options (the model needs its licence accepted by a person). goonj isn't checked there (1.2 GB).
+- Writing a test that must pass there too: compare paths after `.replace('\\', '/')`; put a path into an ffmpeg filter only through `Media.filterPath`; copy `run.bat` wherever `run.sh` is copied; tag downloads with the tests' `Media.tag`.
 - To see the Windows words on a Mac: `PIXEL_STUDIOS_COMPUTER=windows` with a data folder and port of its own.
 - `src/main/windows/StudioBuilder.java` does what `run.sh` does: a change to one goes in both.
 

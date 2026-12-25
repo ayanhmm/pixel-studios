@@ -48,6 +48,7 @@ public final class OpenApiAloneChecks {
         Support.mkdirs(app);
         Support.copyTree(TestEnvironment.ROOT.resolve("src"), app.resolve("src"));
         Support.copy(TestEnvironment.ROOT.resolve("run.sh"), app.resolve("run.sh"));
+        Support.copy(TestEnvironment.ROOT.resolve("run.bat"), app.resolve("run.bat"));
         int port = SideStudio.quietPort();
         Map<String, String> env = SideStudio.env(ctx, base.resolve("data"), port, addons);
         env.put("PIXEL_STUDIOS_CLASSES", app.resolve("build/classes").toString());

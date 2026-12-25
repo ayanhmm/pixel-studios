@@ -70,6 +70,7 @@ public final class Media {
 
     /** Set the macOS "where from" tag a browser puts on a download. */
     public static void tag(Path file, String... urls) {
+        if (TestEnvironment.WINDOWS) { zone(file, urls); return; }
         if (!MAC) {   // Linux: the names browsers use there (the file's address, then the page), which the studio reads
             try {
                 java.nio.file.attribute.UserDefinedFileAttributeView v = Files.getFileAttributeView(file, java.nio.file.attribute.UserDefinedFileAttributeView.class);
@@ -92,6 +93,18 @@ public final class Media {
             } finally {
                 Files.deleteIfExists(plist);
             }
+        } catch (IOException e) {
+            throw new AssertionError("could not tag " + file + ": " + e);
+        }
+    }
+
+    /** The note a browser on Windows puts beside a download: the file's address, then the page. For a file a page made itself (blob:) it names the site. */
+    private static void zone(Path file, String... urls) {
+        StringBuilder z = new StringBuilder("[ZoneTransfer]\r\nZoneId=3\r\n");
+        if (urls.length > 1) z.append("ReferrerUrl=").append(urls[1]).append("\r\n");
+        if (urls.length > 0) z.append("HostUrl=").append(urls[0].replaceFirst("^blob:(https?://[^/]+/).*", "$1")).append("\r\n");
+        try (java.io.OutputStream out = new java.io.FileOutputStream(file + ":Zone.Identifier")) {
+            out.write(z.toString().getBytes(StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new AssertionError("could not tag " + file + ": " + e);
         }

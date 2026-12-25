@@ -32,9 +32,11 @@ final class InboxTests {
                 "notes", "Source: snowleopard.org", "by", "Test agent", "evil", "<script>").toString());
         Text.write(inbox.resolve("broken.json"), "{not json");
         // nothing watches the folder (2026-12-03, owner): the page's Refresh button looks, and the count follows it
-        JsonValue rev = outline().get("rev");
+        // (its own count, not "rev": that one also moves when anything else in the studio changes, 2026-12-24)
+        JsonValue count = outline().get("config").get("agent_scripts");
         Api.sleep(4.5);
-        eq(outline().get("rev"), rev, "the inbox folder is still being watched");
+        eq(outline().get("config").get("agent_scripts"), count, "the inbox folder is still being watched");
+        JsonValue rev = outline().get("rev");
         JsonValue d = ok("/api/agent-scripts/refresh", JsonValue.obj());
         check(d.get("scripts").size() == 2 && outline().get("config").get("agent_scripts").is(2) && !outline().get("rev").is(rev), d);
         d = Api.get("/api/agent-scripts");

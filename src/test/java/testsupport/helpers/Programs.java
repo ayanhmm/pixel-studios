@@ -63,13 +63,27 @@ public final class Programs {
                 }
                 return new Out(p.exitValue(), Files.readAllBytes(out), Files.readString(err, StandardCharsets.ISO_8859_1));
             } finally {
-                Files.deleteIfExists(out);
-                Files.deleteIfExists(err);
+                drop(out);
+                drop(err);
             }
         } catch (IOException e) {
             throw new AssertionError("could not run " + b.command() + ": " + e);
         } catch (InterruptedException e) {
             throw new AssertionError("interrupted: " + b.command());
+        }
+    }
+
+    /** Delete an output file. On Windows one that a helper of Chrome's still has open can't go yet: tried for a second, then left for the system's temp clean-up. */
+    private static void drop(Path f) throws IOException, InterruptedException {
+        for (int k = 0; ; k++) {
+            try {
+                Files.deleteIfExists(f);
+                return;
+            } catch (IOException e) {
+                if (!TestEnvironment.WINDOWS) throw e;
+                if (k == 5) { f.toFile().deleteOnExit(); return; }
+                Thread.sleep(200);
+            }
         }
     }
 

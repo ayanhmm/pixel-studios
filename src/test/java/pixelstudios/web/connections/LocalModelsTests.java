@@ -49,7 +49,7 @@ final class LocalModelsTests {
         check(Files.isDirectory(run.ctx.data.resolve("models")));
         eq(post("/api/local-models/read-folder", JsonValue.obj("folder", "nope")), 400);
         JsonValue m = ok("/api/local-models/read-folder", JsonValue.obj("folder", "stand-in"));
-        check(m.str("name").equals("Stand-in voice") && m.num("port") == port && m.get("voices").is(List.of("v1", "v2")) && m.str("folder_path").endsWith("models/stand-in"), m);
+        check(m.str("name").equals("Stand-in voice") && m.num("port") == port && m.get("voices").is(List.of("v1", "v2")) && m.str("folder_path").replace('\\', '/').endsWith("models/stand-in"), m);
         JsonValue base = JsonValue.obj();
         for (String k : List.of("name", "role", "type", "start", "port", "health", "idle_minutes", "start_timeout", "languages", "voices")) base.put(k, m.get(k));
         base.put("folder", "stand-in");

@@ -34,7 +34,7 @@ public final class AppFiles {
                     String n = f.getFileName().toString();
                     // .index.json: the drawing desk writes them beside its packs
                     if (Files.isRegularFile(f) && !n.equals(".DS_Store") && !n.endsWith(".pyc") && !n.endsWith(".index.json") && !SKIP_DIRS.contains(n))
-                        out.add(TestEnvironment.ROOT.relativize(f).toString());
+                        out.add(TestEnvironment.ROOT.relativize(f).toString().replace('\\', '/'));
                     return FileVisitResult.CONTINUE;
                 }
             });

@@ -73,7 +73,7 @@ final class LocalVoiceTests {
         // (2026-12-01) the new voice is in the scene's own file too (it used to be only in memory, and a restart brought the old one back)
         Path cf;
         try (Stream<Path> walk = Files.walk(run.ctx.data)) {
-            cf = walk.filter(p -> p.endsWith(Path.of("clips", run.c1 + ".json")) && Files.isRegularFile(p) && !p.toString().contains("/versions/"))
+            cf = walk.filter(p -> p.endsWith(Path.of("clips", run.c1 + ".json")) && Files.isRegularFile(p) && !p.toString().replace('\\', '/').contains("/versions/"))
                     .findFirst().orElseThrow(() -> new AssertionError("no file of the scene"));
         } catch (IOException e) {
             throw new AssertionError(e.toString());

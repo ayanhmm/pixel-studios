@@ -43,6 +43,7 @@ public final class SideStudio implements AutoCloseable {
         Support.mkdirs(app);
         Support.copyTree(TestEnvironment.ROOT.resolve("src"), app.resolve("src"));
         Support.copy(TestEnvironment.ROOT.resolve("run.sh"), app.resolve("run.sh"));
+        Support.copy(TestEnvironment.ROOT.resolve("run.bat"), app.resolve("run.bat"));
         env.put("PIXEL_STUDIOS_CLASSES", app.resolve("build/classes").toString());
         env.put("PIXEL_STUDIOS_APP", TestEnvironment.ROOT.toString());
         compile(app, env);

@@ -12,7 +12,7 @@ import static testsupport.helpers.Check.fail;
 public final class DaoPathsTest {
     private DaoPathsTest() {}
 
-    private static String rel(java.nio.file.Path p) { return Config.ud().relativize(p).toString(); }
+    private static String rel(java.nio.file.Path p) { return Config.ud().relativize(p).toString().replace('\\', '/'); }
 
     public static void run() {
         for (java.nio.file.Path p : new java.nio.file.Path[]{ProjectDao.file("p1"), SiteDao.file("s1"), CatalogDao.audioFile("a1"), IdeaDao.file("i1"),

@@ -68,7 +68,7 @@ public final class Choose {
         for (String f : names) {
             Path p = Path.of(f);
             p = (Files.exists(p) ? p.toAbsolutePath() : TestEnvironment.ROOT.resolve(f)).normalize();
-            out.add(p.startsWith(TestEnvironment.ROOT) ? TestEnvironment.ROOT.relativize(p).toString() : f);
+            out.add(p.startsWith(TestEnvironment.ROOT) ? TestEnvironment.ROOT.relativize(p).toString().replace('\\', '/') : f);
         }
         return out;
     }

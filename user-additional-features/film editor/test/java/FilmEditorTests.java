@@ -44,7 +44,7 @@ final class FilmEditorTests {
         eq(frames(b, "1"), frames(a, "1"), "two exports of the same edit sound different");
         eq(frames(b, "0").size(), frames(a, "0").size(), "two exports of the same edit have different frame counts");
         Path stats = ctx.tmp().resolve("fe-psnr.txt");
-        Programs.must("ffmpeg", "-v", "error", "-i", a, "-i", b, "-lavfi", "[0:v][1:v]psnr=stats_file=" + stats, "-f", "null", "-");
+        Programs.must("ffmpeg", "-v", "error", "-i", a, "-i", b, "-lavfi", "[0:v][1:v]psnr=stats_file=" + pixelstudios.videos.Media.filterPath(stats.toString()), "-f", "null", "-");
         double worst = Double.POSITIVE_INFINITY;
         for (String l : Text.read(stats).lines().toList()) {
             String v = l.replaceAll(".*psnr_avg:(\\S+).*", "$1");

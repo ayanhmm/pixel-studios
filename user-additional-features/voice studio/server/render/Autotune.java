@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import pixelstudios.addons.voicestudio.dao.StudioFiles;
 import pixelstudios.voices.VoiceEffects;
 import pixelstudios.util.Util;
+import pixelstudios.videos.Media;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -54,7 +55,7 @@ public final class Autotune {
                 last = ratio[k];
             }
             Files.writeString(cmds, c.toString());
-            Ffmpeg.run(List.of("-i", cut.toString(), "-af", "asendcmd=f='" + cmds.toString().replace("'", "") + "',rubberband=pitch=1:formant=preserved:transients=smooth",
+            Ffmpeg.run(List.of("-i", cut.toString(), "-af", "asendcmd=f=" + Media.filterPath(cmds.toString()) + ",rubberband=pitch=1:formant=preserved:transients=smooth",
                     "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", out.toString()));
             return out;
         } finally {

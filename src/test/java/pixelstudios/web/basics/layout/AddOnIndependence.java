@@ -62,7 +62,7 @@ public final class AddOnIndependence {
                 Set<String> ids = new TreeSet<>(), packages = new TreeSet<>();
                 try (Stream<Path> files = Files.walk(d)) {
                     for (Path f : files.filter(Files::isRegularFile).toList()) {
-                        String name = f.getFileName().toString(), rel = ADDONS.relativize(f).toString();
+                        String name = f.getFileName().toString(), rel = ADDONS.relativize(f).toString().replace('\\', '/');
                         if (name.equals("addon.json")) { Matcher m = ID.matcher(Files.readString(f)); if (m.find()) ids.add(m.group(1)); }
                         else if (name.endsWith(".java") && rel.contains("/server/") && !rel.contains("/test/")) { Matcher m = PACKAGE.matcher(Files.readString(f)); if (m.find()) packages.add(m.group(1)); }
                     }
@@ -86,7 +86,7 @@ public final class AddOnIndependence {
                     boolean skipped = false;
                     for (Path part : rel) skipped |= SKIPPED.contains(part.toString());
                     if (skipped || !CODE_FILE.matcher(f.getFileName().toString()).matches()) continue;
-                    out.addAll(naming("user-additional-features/" + own.folder() + "/" + rel, Files.readString(f, java.nio.charset.StandardCharsets.ISO_8859_1), siblings));
+                    out.addAll(naming("user-additional-features/" + own.folder() + "/" + rel.toString().replace('\\', '/'), Files.readString(f, java.nio.charset.StandardCharsets.ISO_8859_1), siblings));
                 }
             }
         }

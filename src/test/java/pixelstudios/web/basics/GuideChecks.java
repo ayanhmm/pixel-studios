@@ -55,7 +55,7 @@ final class GuideChecks {
                 while (m.find()) {
                     String url = m.group(1);
                     if (url.matches("(?i)(https?|mailto):.*")) continue;
-                    String at = TestEnvironment.ROOT.relativize(f) + ":" + n + " " + url;
+                    String at = TestEnvironment.ROOT.relativize(f).toString().replace('\\', '/') + ":" + n + " " + url;
                     int hash = url.indexOf('#');
                     String file = hash < 0 ? url : url.substring(0, hash), anchor = hash < 0 ? "" : url.substring(hash + 1);
                     Path target = file.isEmpty() ? f : f.getParent().resolve(file).normalize();
