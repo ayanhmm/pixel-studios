@@ -177,7 +177,7 @@ export default async function (check) {
         { id: "st-d", name: "Selftest D", depth: 0, present: true, locked: true, install_off: false, user_off: false, on_now: false, on_next: false }] });
       const box = document.createElement("div"); box.innerHTML = ffPanelHtml();
       const cb = (id) => box.querySelector(`[data-ff="${id}"]`);
-      const grp = SS_GROUPS.some(([g]) => g === "flags") && SITE_SETTINGS.some((s) => s.id === "feature-flags" && s.group === "flags");
+      const grp = SS_GROUPS.some(([g]) => g === "devtools") && SITE_SETTINGS.some((s) => s.id === "feature-flags" && s.group === "devtools" && s.sub === "Feature flags");
       const ok1 = cb("st-a").checked && !cb("st-a").disabled && !cb("st-b").checked && cb("st-c").disabled && cb("st-d").disabled && !cb("st-d").checked;
       const nested = box.querySelector('[data-ff-row="st-b"]').style.paddingLeft !== box.querySelector('[data-ff-row="st-a"]').style.paddingLeft;
       const help = !!box.querySelector(".help-i[data-help]"), restart = !!box.querySelector(".ff-restart");

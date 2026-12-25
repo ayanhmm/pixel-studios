@@ -65,7 +65,7 @@ function needAddOn(id) {   // what it offers, or null after a pop-up saying who 
   modal(`<h2>${esc(i.name)} isn't ${there ? "ready" : "installed"}</h2>
     <div class="muted" style="font-size:13px;margin:8px 0">${esc(i.name)} is an add-on: ${esc(i.what)}.</div>
     <div style="font-size:13px">${there ? "It's there but can't start yet. " : ""}${ADDON_ASK}</div>
-    ${byYou ? `<div class="ff-byyou" style="font-size:13px;margin-top:6px">You turned it off in Site Settings → Feature flags.</div>` : ""}
+    ${byYou ? `<div class="ff-byyou" style="font-size:13px;margin-top:6px">You turned it off in Site Settings → Developer tools → Feature flags.</div>` : ""}
     <div class="row" style="margin-top:14px;justify-content:flex-end">${byYou ? `<button type="button" class="ghost" data-open-flags>🚩 Feature flags…</button>` : ""}<button value="cancel" formnovalidate>OK</button></div>`, () => {}, { nodirty: true, popup: true });
   // (2026-12-21, owner) an add-on the person switched off still opens this box (no disappearing features), saying it was them
   const b = byYou && $("[data-open-flags]"); if (b) b.onclick = () => { $("#modal").close(); siteSettings({ group: "flags" }); };
@@ -87,7 +87,7 @@ function renderAddOnPage(id) {
   // (review 2026-12-23) three different things, not two: not installed; still loading; or installed and used from
   // inside another page (the 3D player's movements and props makers), which said "It's loading…" for ever.
   const here = (S.addons || []).some((x) => x.id === id);
-  const say = !here ? `${esc(i.name)} (an add-on) isn't installed. ${ADDON_ASK}${(S.addons_off_by_you || []).includes(id) ? " You turned it off in Site Settings → Feature flags." : ""}`
+  const say = !here ? `${esc(i.name)} (an add-on) isn't installed. ${ADDON_ASK}${(S.addons_off_by_you || []).includes(id) ? " You turned it off in Site Settings → Developer tools → Feature flags." : ""}`
     : !ADDON_LOAD.ready ? "It's loading…"
     : `${esc(i.name)} doesn't have a page of its own: it's used from inside the page it belongs to, which you open from the Workshop menu.`;
   $("#main").innerHTML = `<div class="card"><h2>${esc(i.name)}</h2><div class="muted">${say}</div></div>`;

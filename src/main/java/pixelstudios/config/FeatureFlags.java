@@ -42,7 +42,7 @@ public final class FeatureFlags {
     /** The shipped file's place under a configs folder. */
     public static final String FILE = "features/feature-flags.json";
     /** (2026-12-24) The built-in features the file can turn on, id → name, each off unless the file says true. */
-    public static final Map<String, String> BUILT_IN = Map.of("developer-tools", "Developer tools");
+    public static final Map<String, String> BUILT_IN = Map.of("developer-tools", "Develop app");
 
     private final Map<String, Boolean> listed;
     private final Set<String> userOff;

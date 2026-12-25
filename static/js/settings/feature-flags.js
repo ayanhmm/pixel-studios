@@ -1,4 +1,4 @@
-// ---- Site Settings → Feature flags (2026-12-21, owner): one On / Off switch for each add-on, and for each feature inside an
+// ---- Site Settings → Developer tools → Feature flags (2026-12-21, owner): one On / Off switch for each add-on, and for each feature inside an
 // add-on (an add-on in a "user-accessible-…" folder), indented under it. Off works as if the add-on's folder weren't there:
 // its pages and buttons open the "contact the administrator" box, with a line saying it was turned off here. (2026-12-24, owner)
 // A switch takes effect at once on the server (it answers or stops answering that add-on); the page on screen changes when it
@@ -11,7 +11,7 @@ const FF_HELP = "Feature flags turn add-ons, and the features inside them, on or
   + "the features inside it too. Work an add-on already began (a running Auto-pilot chat or workflow, a schedule) is not stopped by turning it off: it goes on until the studio restarts, but nothing new starts. A change takes effect at once; reload the page (the bar that appears offers it) to see the buttons and pages appear or disappear. "
   + "A switch that can't be moved is off for good here: the add-on isn't installed, or the administrator marked it false in the "
   + "file configs/features/feature-flags.json (or turned it off in server.json). That file lists every add-on with true or false. "
-  + "Under \"Built into the studio\" are parts of the studio itself that the administrator can allow, like Developer tools: "
+  + "Under \"Built into the studio\" are parts of the studio itself that the administrator can allow, like Develop app: "
   + "they stay off unless that file's \"features\" list marks them true.";
 async function ffLoad() {
   try { const got = await call("GET", "feature-flags"); FF.rows = got.addons || []; FF.features = got.features || []; FF.restart = !!got.restart; FF.failed = ""; }
@@ -79,4 +79,4 @@ function ffWire(box) {
     box.innerHTML = ffPanelHtml();   // drawn here: the pressed On / Off button has the focus, which ssPanelsRedraw leaves alone
   });
 }
-SITE_SETTINGS.push({ id: "feature-flags", group: "flags", panel: { load: ffLoad, render: ffPanelHtml, wire: ffWire } });
+SITE_SETTINGS.push({ id: "feature-flags", group: "devtools", sub: "Feature flags", panel: { load: ffLoad, render: ffPanelHtml, wire: ffWire } });

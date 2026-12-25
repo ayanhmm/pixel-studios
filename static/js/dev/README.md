@@ -1,6 +1,6 @@
 # js/dev
 
-Site Settings → Developer tools (2026-12-24, owner): built into the studio, not an add-on. The administrator allows it with
+Site Settings → Developer tools → Develop app (2026-12-24, owner): built into the studio, not an add-on. The administrator allows it with
 `"features": {"developer-tools": true}` in `configs/features/feature-flags.json` (shipped false); then each of the three tools
 has its own On / Off, all off at first. A tool that is off adds no listener and keeps nothing.
 

@@ -1,6 +1,6 @@
 // ---- ⚙ ▾ → Site Settings (2026-12-18, owner): categories on the left, that category's settings on the right, a search box on top.
 // Everything on it comes from ONE list, SITE_SETTINGS. To add a switch, push one entry (an add-on can too):
-//   { id, group: "help", title, tip, key: "⌘⇧L" (its shortcut, shown), options: [[value, label, tip], …],
+//   { id, group: "saving", title, tip, key: "⌘⇧L" (its shortcut, shown), options: [[value, label, tip], …],
 //     help: "words behind a ? beside the title" (optional), get: () => current value, set: (value) => …, when: () => show it? (optional) }
 // or a button: { id, group, title, tip, button: "🗂 Open Storage…", run: () => … },
 // or a whole panel an add-on draws: { id, group, sub: "Jobs", panel: { load: async () => …, render: () => html, wire: (box) => … }, when }.
@@ -8,15 +8,15 @@
 // Rule (owner): every on/off switch added to the site has a shortcut, an entry here, and a line in Shortcuts (settings/menu.js).
 const SS_GROUPS = [
   ["appearance", "🎨", "Appearance"],
-  ["saving", "💾", "Saving and time"],
-  ["help", "❔", "Help and labels"],
-  ["menus", "☰", "Page menus"],
-  ["flags", "🚩", "Feature flags"],   // (2026-12-21) add-ons and the features inside them, on or off (settings/feature-flags.js)   // (2026-12-21) which options Filters, Sort and Contents show (settings/menu-settings.js)
-  ["autopilot", "🤖", "Auto-pilot", () => agentsOn(), "Auto-pilot"],   // [id, icon, name, installed?, add-on name, what it says when not there (optional)]: without the add-on the category says to contact the administrator
+  ["saving", "💾", "Saving"],
+  ["menus", "☰", "Page menus"],   // (2026-12-21) which options Filters, Sort and Contents show (settings/menu-settings.js)
+  ["autopilot", "🤖", "Auto-pilot", () => agentsOn(), "Auto-pilot"],   // [id, icon, name, installed?, add-on name]: without the add-on the category says to contact the administrator
   ["semantic", "🧭", "Semantic index", () => installed("semantic-search"), "Semantic search"],
-  ["storage", "🗂", "Storage"],
+  ["devtools", "🛠", "Developer tools"],   // (2026-12-25, owner) two sub-sections: Feature flags (settings/feature-flags.js) and Develop app (dev/dev-tools.js)
   ["shortcuts", "⌨", "Shortcuts"],
 ];
+// Categories that moved (2026-12-25): code that opens the old one lands on the new place
+const SS_MOVED = { help: ["appearance", ""], flags: ["devtools", "Feature flags"], storage: ["saving", ""] };
 const SITE_SETTINGS = [
   { id: "theme", group: "appearance", title: "Appearance", tip: "Light, dark, or the same as your Mac.", dataAttr: "data-theme-set",
     options: [["auto", "◐ Auto", "The same as your Mac (changes with it)"], ["light", "☀ Light", "Always light"], ["dark", "☾ Dark", "Always dark"]],
@@ -28,23 +28,30 @@ const SITE_SETTINGS = [
       ["plain", "Plain until hover", "Boxes look like plain text. They tint when you point at them and show a box when you click"],
       ["bar", "Side bar", "No box. A thin bar on the left shows when you point at one and turns blue while you type"]],
     get: () => prefs.boxes || BOX_DEFAULT, set: (v) => { prefs.boxes = v; savePrefs(); applyBoxes(prefs.boxes); } },
+  { id: "toptabs", group: "appearance", title: "Top tabs", dataAttr: "data-toptabs-set",
+    help: "The header is the bar at the top of a page: the page's name and, under it, a row of tabs that opens each of its sections (Script, Setup and Publish on a video, for example). It stays in place while you scroll. This picks how that row looks on every page that has one. Rest the pointer on an option to read what it does.",
+    tip: "How the row of tabs under a page's name looks: opening symbols, symbols with names, or names only.",
+    options: [["open", "Opening symbols", "The default. Round coloured symbols: point at one and it slides open to show its name. The tab you are on stays open. Takes the least room"],
+      ["named", "Symbols with names", "Each coloured symbol has its name under it all the time, like the left menu. Nothing to point at, but the row is taller"],
+      ["names", "Names only", "The original look: a line of words, with a blue line under the tab you are on"]],
+    get: () => document.documentElement.dataset.toptabs, set: (v) => { prefs.topTabs = v; savePrefs(); applyTopTabs(v); } },
+  { id: "tplaces", group: "appearance", dataAttr: "data-tplaces", title: "Time precision", tip: "How many decimals the time boxes (start, end, cuts) show and step by.",
+    options: [[1, "0.1 s", "Times like 12.3 s"], [2, "0.01 s", "Times like 12.34 s"], [3, "0.001 s", "Times like 12.345 s, to the millisecond"]],
+    get: () => Number(prefs.timePlaces || 1), set: (v) => { prefs.timePlaces = Number(v); savePrefs(); tplacesNow(); render(); toast(`Times now to ${tstep()} s`); } },
+  { id: "helpbtn", group: "appearance", title: "? help buttons", help: "Like this one. Rest the pointer on it to read it, or click to keep it open.", tip: "The small ? buttons that explain things.", key: "⌘⇧K",
+    options: [[1, "Show", "Show the ? buttons everywhere"], [0, "Hide", "Hide them everywhere"]],
+    get: () => (document.documentElement.classList.contains("hide-help") ? 0 : 1), set: (v) => setHelpHidden(Number(v) === 0) },
+  { id: "hovertips", group: "appearance", title: "Hover labels", tip: "The small labels that appear when you rest the pointer on an icon.", key: "⌘⇧L",
+    options: [[1, "Show", "Show hover labels on icons"], [0, "Hide", "Hide hover labels"]],
+    get: () => (prefs.hoverTipsOff ? 0 : 1), set: (v) => setHoverTips(Number(v) === 1) },
   { id: "autosave", group: "saving", dataAttr: "data-autosave", title: "Autosave", tip: "Save your changes by themselves after a while, or only when you press Save (⌘S).", key: "⌘S saves now",
     options: [[0, "Off", "Only when you press Save"], [30, "30 s", "30 seconds after your last change"], [60, "1 min", "A minute after your last change"], [300, "5 min", "5 minutes after your last change"]],
     get: () => Number(S.config?.autosave ?? 60),
     set: async (sec) => { await call("POST", "settings", { autosave: sec }).catch(() => null); toast(sec ? `Autosave after ${autosaveLabel(sec)}` : "Autosave is off: press Save (⌘S) to save"); } },
-  { id: "tplaces", group: "saving", dataAttr: "data-tplaces", title: "Time precision", tip: "How many decimals the time boxes (start, end, cuts) show and step by.",
-    options: [[1, "0.1 s", "Times like 12.3 s"], [2, "0.01 s", "Times like 12.34 s"], [3, "0.001 s", "Times like 12.345 s, to the millisecond"]],
-    get: () => Number(prefs.timePlaces || 1), set: (v) => { prefs.timePlaces = Number(v); savePrefs(); tplacesNow(); render(); toast(`Times now to ${tstep()} s`); } },
-  { id: "helpbtn", group: "help", title: "? help buttons", help: "Like this one. Rest the pointer on it to read it, or click to keep it open.", tip: "The small ? buttons that explain things.", key: "⌘⇧K",
-    options: [[1, "Show", "Show the ? buttons everywhere"], [0, "Hide", "Hide them everywhere"]],
-    get: () => (document.documentElement.classList.contains("hide-help") ? 0 : 1), set: (v) => setHelpHidden(Number(v) === 0) },
-  { id: "hovertips", group: "help", title: "Hover labels", tip: "The small labels that appear when you rest the pointer on an icon.", key: "⌘⇧L",
-    options: [[1, "Show", "Show hover labels on icons"], [0, "Hide", "Hide hover labels"]],
-    get: () => (prefs.hoverTipsOff ? 0 : 1), set: (v) => setHoverTips(Number(v) === 1) },
+  { id: "storage", group: "saving", title: "Storage", tip: "Where your data lives, the folder downloads arrive in, and extra folders to watch.", button: "🗂 Open Storage…", run: () => openSettings() },
   { id: "apdock", group: "autopilot", sub: "Chat box", title: "Auto-pilot chat box", tip: "The small chat bar at the bottom of every page.", key: "⌘J", when: () => agentsOn(),
     options: [[1, "Show", "Show the chat box on every page"], [0, "Hide", "Hide it (Auto-pilot's own page still works)"]],
     get: () => (prefs.apDockHidden ? 0 : 1), set: (v) => setApDock(Number(v) === 1) },
-  { id: "storage", group: "storage", title: "Storage", tip: "Where your data lives, the folder downloads arrive in, and extra folders to watch.", button: "🗂 Open Storage…", run: () => openSettings() },
 ];
 const SS = { group: "appearance", sub: "", q: "", isOpen: false };   // sub: the picked sub-section of a category that has some (Auto-pilot, Shortcuts)
 const SS_PANEL_BOX = (id) => `<div class="ss-panel-box ap-pane" data-ss-panel="${esc(id)}"></div>`;
@@ -54,8 +61,7 @@ function ssPanelsRedraw() { $$("[data-ss-panel]").forEach((box) => { const e = S
 const missingAddOnHtml = (name) => `<div class="card" style="margin:6px 0"><b>${esc(name)} is an add-on that isn't installed here.</b><div class="muted" style="margin-top:4px">${esc(typeof ADDON_ASK === "string" ? ADDON_ASK : "Contact the app administrator to get it.")}</div></div>`;
 function siteSettingsToggle() { if (SS.isOpen && $("#modal").open) $("#modal").close(); else siteSettings(); }
 function siteSettings(opts = {}) {
-  if (opts.group) { SS.group = opts.group; SS.q = ""; }
-  if (opts.group) SS.sub = opts.sub || "";
+  if (opts.group) { const [g, sub] = SS_MOVED[opts.group] || [opts.group, ""]; SS.group = g; SS.sub = opts.sub || sub; SS.q = ""; }
   const root0 = () => $("#modal-body");
   const shown = (s) => (!s.when || s.when());
   const rowHtml = (s) => `<div class="ss-row" data-ss="${esc(s.id)}"><div><b>${esc(s.title)}</b>${s.help ? " " + help(s.help, { label: `About ${s.title}` }) : ""}${s.key ? ` <kbd class="ss-key">${esc(s.key)}</kbd>` : ""}<div class="muted" style="font-size:12px">${esc(s.tip)}</div></div>
@@ -81,7 +87,7 @@ function siteSettings(opts = {}) {
     }
     if (SS.group === "shortcuts") return shortcutsPane();
     const grp = SS_GROUPS.find(([g]) => g === SS.group);
-    if (grp?.[3] && !grp[3]()) return grp[5] ? grp[5]() : missingAddOnHtml(grp[4]);   // (2026-12-24) a built-in feature turned off says so in its own words (dev/dev-tools.js)
+    if (grp?.[3] && !grp[3]()) return missingAddOnHtml(grp[4]);
     return groupHtml(SS.group);
   };
   const groups = () => SS_GROUPS.filter(([g, , , has]) => g === "shortcuts" || (has && !has()) || SITE_SETTINGS.some((s) => s.group === g && shown(s)));

@@ -188,10 +188,10 @@ Put an `"addons"` setting in `user-data/configs/server/server.json` (copy the ap
 
 ### Feature flags in Site Settings (2026-12-21)
 
-**⚙ ▾ → Site Settings → 🚩 Feature flags** lists every add-on with an **On / Off** switch (an add-on with features inside it folds: press its name to show them, closed at first; 2026-12-24), and the features inside an add-on
+**⚙ ▾ → Site Settings → 🛠 Developer tools → Feature flags** lists every add-on with an **On / Off** switch (an add-on with features inside it folds: press its name to show them, closed at first; 2026-12-24), and the features inside an add-on
 (add-ons in its `user-accessible-…` folders) indented under it. Off works exactly like the switches above: as if the folder
 weren't there. Its buttons stay and open the "Contact the app administrator" box, which adds "You turned it off in Site
-Settings → Feature flags." and a button back to the switch. Turning off an add-on turns off the features inside it. The
+Settings → Developer tools → Feature flags." and a button back to the switch. Turning off an add-on turns off the features inside it. The
 studio reads add-ons when it starts, so a change takes effect at the next start (the panel says so). The **?** next to the
 title explains this.
 
@@ -202,7 +202,7 @@ title explains this.
 - An add-on that isn't installed, or that `server.json`'s `"addons"` turns off, also shows Off for good.
 
 **Built into the studio** (2026-12-24): under the add-ons, Feature flags also lists parts of the studio itself that the
-administrator can allow, so far **Developer tools**. The file's `"features"` list names them with `true` or `false`; one it
+administrator can allow, so far **Develop app**. The file's `"features"` list names them with `true` or `false`; one it
 doesn't name is **off** (they are opt-in), so an older copy of the file keeps them off.
 
 ### Developer tools (2026-12-24)
@@ -210,9 +210,9 @@ doesn't name is **off** (they are opt-in), so an older copy of the file keeps th
 How to name something on screen for a prompt to an agent:
 
 1. The administrator sets `"features": {"developer-tools": true}` in `user-data/configs/features/feature-flags.json` (a copy
-   of the whole shipped file) and restarts the studio. Until then **Site Settings → 🛠 Developer tools** says to contact the
+   of the whole shipped file) and restarts the studio. Until then **Site Settings → 🛠 Developer tools → Develop app** says to contact the
    administrator.
-2. In **Site Settings → 🛠 Developer tools** turn on **Alt+Shift+click names what you click** (or press ⌘⌥1). An **Inspecting**
+2. In **Site Settings → 🛠 Developer tools → Develop app** turn on **Alt+Shift+click names what you click** (or press ⌘⌥1). An **Inspecting**
    badge shows in the left menu while it's on.
 3. Alt+Shift+click (⌥⇧+click on a Mac) anything, pop-ups too. A label shows its name (page > section > element, like *Home > Card "Mythology" >
    "Open" button (2 of 3)*), its CSS selector and the address, and the name is already copied. **Copy as a prompt** copies one

@@ -28,8 +28,8 @@ const shiftClick = (el) => el.dispatchEvent(new MouseEvent("click", { bubbles: t
 
 export default async function (check) {
   await check("Developer tools: the flag ships false, the category says to contact the administrator, and no tool runs even if it was on before (2026-12-24)", () => withDev(false, { naming: true, pageState: true, errors: true }, () => {
-    const grp = SS_GROUPS.find(([g]) => g === "devtools");
-    const said = grp && !grp[3]() && /contact the app administrator/i.test(grp[5]());
+    const off = SITE_SETTINGS.find((s) => s.id === "dev-off");   // Develop app says who to ask; the category itself stays, for Feature flags (2026-12-25)
+    const said = SS_GROUPS.some(([g, , , has]) => g === "devtools" && !has) && off.when() && off.sub === "Develop app" && /contact the app administrator/i.test(off.panel.render());
     const none = !DEVT.applied.naming && !DEVT.applied.pageState && !DEVT.applied.errors && callWatch === null && showErrorWatch === null
       && !$("#dev-err-bubble") && !$("#dev-inspecting");
     const rows = ["dev-naming", "dev-pageState", "dev-errors"].every((id) => SITE_SETTINGS.some((s) => s.id === id && s.group === "devtools" && !s.when()));
