@@ -87,7 +87,7 @@ final class SoundRecipesTests {
         for (String part : List.of("async function soundMaker(", "voice-studio/sfx/render", "voice-studio/sfx/save", "sx-hear", "vsp-sfx", "sfx: soundMaker"))
             check(vs.contains(part), part);
         String app = Api.pageSource();
-        check(app.contains("[\"sfx\", \"🔊 Sound effect\"]") && app.contains("au-recipe"));
+        check(app.contains("[\"go-sound\", \"Workshop ↗\"]") && app.contains("au-recipe"));
         check(Text.read(TestEnvironment.ROOT.resolve("user-additional-features/voice studio/server/web/VoiceStudioRoutes.java")).contains("SoundRecipeRoutes"));
     }
 }

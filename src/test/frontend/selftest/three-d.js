@@ -40,7 +40,7 @@ export default async function (check) {
     const wait = (ms) => new Promise((r) => setTimeout(r, ms)), body = () => document.querySelector("#modal-body");
     const titles = () => [...body().querySelectorAll("[data-m3d] b")].map((b) => b.textContent).join("|");
     const pick = (k) => body().querySelector(`[data-m3d="${k}"]`).click();
-    addDialog("images", "model3d");
+    model3dDialog();
     if (titles() !== "Build from skeleton|Draw from scratch|Make a 3D movement") return titles();
     pick("skeleton"); if (titles() !== "Build a prop|Build a character") return titles();
     pick("prop"); if (titles() !== "Sculta|Pixel Studios 3D props maker" + (installed("blocky-world") ? "|Blocky props" : "")) return titles();
@@ -58,7 +58,7 @@ export default async function (check) {
       if (!state.startsWith("✓")) return "drawing a box: " + state;
       MODAL.dirty = false; $("#modal").close();
     } else { MODAL.dirty = false; $("#modal").close(); }
-    addDialog("images", "model3d");
+    model3dDialog();
     pick("movement"); if (titles() !== "Build from skeleton|Import a clip file") return titles();
     pick("skeleton"); if (titles() !== "Pixel Studios 3D movements maker" || !body().textContent.includes("Based on BoneDry")) return titles();
     // with an add-on missing, its card says who to ask, and Back returns to the cards

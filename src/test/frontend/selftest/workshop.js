@@ -45,7 +45,7 @@ export default async function (check) {
 
   await check("Workshop: every tool that makes things has its row of tabs, Overview first; each tab names a button of the page that is then not shown twice, and every button named on a card is there", async () => {
     const bad = [], rows = workshopTools().filter((t) => t.tabs).map((t) => t.id).join();
-    if (rows !== "voice-studio,music-beds,sound-effects,drawing-desk,cover-maker,watermarks,film-editor,3d-player,blocky-world") bad.push("tabs on: " + rows);
+    if (rows !== "voice-studio,music-beds,sound-effects,drawing-desk,cover-maker,watermarks,film-editor,3d-player,blocky-world,ideas-keeper") bad.push("tabs on: " + rows);
     for (const t of workshopTools().filter((x) => !x.page && !wsMissing(x) && ADDONS[wsPageId(x)]?.page)) {
       const words = [...(t.tabs || []).map((x) => x.button), ...(t.does || [])].filter((w) => typeof w === "string");
       wsGo(wsToolHref(t));
@@ -57,6 +57,20 @@ export default async function (check) {
       (t.tabs || []).filter((x) => x.button && heads().some((b) => wsLabel(b) === x.button && b.offsetWidth)).forEach((x) => bad.push(`${t.id}: "${x.button}" is a tab and a button`));
     }
     go("home");
+    return !bad.length || bad.join("; ");
+  });
+
+  await check("Workshop: Back returns to the tab open before, and a new idea's window stays when a picture redraws its page", async () => {
+    const bad = [], m = document.querySelector("#modal"), until = async (ok) => { for (let i = 0; i < 60 && !ok(); i++) await wait(100); return ok(); };
+    try {
+      await openWorkshopTool("music-beds"); await openWorkshopTool("drawing-desk", "SVG code"); await openWorkshopTool("drawing-desk", "Movements");
+      if (location.pathname !== "/workshop/drawing-desk/movements") bad.push("at " + location.pathname);
+      history.back();
+      if (!await until(() => location.pathname === "/workshop/drawing-desk/svg-code" && WS.tab === "SVG code" && m.open)) bad.push("Back: " + location.pathname + " " + WS.tab);
+      await until(() => !WS.syncing);
+      await openWorkshopTool("ideas-keeper", "Idea board"); renderIdeas();
+      if (!m.isConnected || !m.open || !m.closest("#ws-pane") || !document.querySelector("#modal-body #new-idea")) bad.push("the idea's window is gone");
+    } finally { MODAL.dirty = false; if (m.open) m.close(); go("home"); }
     return !bad.length || bad.join("; ");
   });
 

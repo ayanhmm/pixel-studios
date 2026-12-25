@@ -98,7 +98,13 @@ const wsToolNow = () => view.page === "workshop" ? "" : onTemplateEditor() ? "te
 const wsStarts = (t) => [...(t.tabs || []).map((x) => x.name), ...(t.does || []).map((d) => Array.isArray(d) ? d[0] : d)];
 
 // Opens a tool on its Overview, or one thing it does. What is open on the page closes first (it asks when something isn't saved).
+// From one tab to another the address keeps the earlier tab until the new one is written (WS.syncing), so Back returns to it.
 async function openWorkshopTool(id, words = "") {
+  const t = workshopTool(id), held = WS.syncing;
+  if (t && (view.ws !== t.id || t.tabs?.some((x) => x.name === words && !x.href))) WS.syncing = true;
+  try { await wsOpen(id, words); } finally { WS.syncing = held; }
+}
+async function wsOpen(id, words) {
   const t = workshopTool(id), tab = t.tabs?.find((x) => x.name === words), missing = wsMissing(t, tab);
   if (missing) { needAddOn(missing); return; }
   const m = wsDialog();

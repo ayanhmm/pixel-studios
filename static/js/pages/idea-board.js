@@ -92,7 +92,10 @@ function renderIdeas() {
   ctl.wire(renderIdeas);
   pageTabs();
   $("#ni-open").onclick = newIdeaDialog;   // (2026-12-26, owner) Concepts → Idea board writes its idea in a pop-up, as before; the Workshop → Ideas keeper has its own tab for it
-  if (newIdeaDialog.open) newIdeaDialog();   // pictures were added: draw the pop-up again
+  if (newIdeaDialog.open) {   // pictures were added: draw the pop-up again
+    if (typeof workshopSections === "function") workshopSections();   // on the Workshop's Ideas keeper the window is in the page just drawn over: back into it first
+    newIdeaDialog();
+  }
   foldCards();
   lazyMedia();
   wireIdeaList(ideas);

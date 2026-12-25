@@ -81,7 +81,7 @@ final class MusicBedsTests {
         for (String part : List.of("async function musicBed(", "voice-studio/music/render", "voice-studio/music/save", "mb-hear", "vsp-music", "music: musicBed"))
             check(vs.contains(part), part);
         String app = Api.pageSource();
-        check(app.contains("[\"music\", \"🎼 Music bed\"]") && app.contains("au-bed"));
+        check(app.contains("[\"go-sound\", \"Workshop ↗\"]") && app.contains("au-bed"));
         check(Text.read(TestEnvironment.ROOT.resolve("user-additional-features/voice studio/server/web/VoiceStudioRoutes.java")).contains("MusicBedRoutes"));
     }
 }

@@ -912,3 +912,13 @@ Owner: "add 3D worlds" (all of: save the world, open it in 3D, use it in videos,
 - Concepts → Idea board's ＋ opens its pop-up again (`/ideas`); Workshop → Ideas keeper is `/workshop/ideas-keeper`, same `newIdeaDialog` code, different address.
 - Build a blocky world: tabs Land / Scenery / Sky and camera / 3D things and flight (shared `tabBar` strip, groups always open, no inner scroll box, the picture sticks while the choices flow).
 - Blocky Movements "opens nothing" on the live studio: its `addon.json` was changed (blocky-moves.js) after the studio started, and the script list is read at start. Needs one restart; until then the tab says so (showError) instead of failing silently.
+
+## 2026-12-26: the last Workshop changes tested before the push
+
+- Full suite and a browser pass (desktop, 1024, 768, phone; light and dark) over the two Workshop commits. Fixed on the way:
+  - **Ideas keeper:** adding a picture to a new idea on the Workshop page redrew the page over its own window and stopped halfway (`modal` was gone). `renderIdeas` now puts the window back in the page first (`workshopSections`).
+  - **Back** went from a tab to the tool's Overview, not to the tab open before: `openWorkshopTool` keeps the earlier tab's address until the next one is written (`WS.syncing`).
+  - **Phone widths:** the Cover desk's and Watermark desk's new side tabs are for wide windows only (on a phone they stay a row above), and the Voice studio, the Cover desk and the 3D and blocky Movements sliders fit.
+  - A style rule for `[hidden]` in the Cover maker removed (the studio has one for everything).
+- Page checks brought in line with the new names and links (Ideas keeper in the tool list, the Add pop-ups' Workshop links, the music bed's tune tab), and one added: Back between tabs, and the idea window staying.
+

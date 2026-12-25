@@ -100,7 +100,7 @@ final class AbcTunesTests {
             Api.delete("/api/audio/" + s.str("id"));
         }
         String vs = Api.addonSource("voice studio");
-        for (String part : List.of("mb-abc", "music/abc", "abcCheck", "Write the tune (ABC notation)"))
+        for (String part : List.of("mb-abc", "music/abc", "abcCheck", "A tune of your own, in ABC notation"))
             check(vs.contains(part), part);
         check(Text.read(TestEnvironment.ROOT.resolve("user-additional-features/voice studio/server/validation/MusicSettingsValidator.java")).contains("AbcNotation"));
     }
