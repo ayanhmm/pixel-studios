@@ -12,6 +12,33 @@ const bkLooksOf = (type) => (type === "person" ? BK_LOOKS : BK_CREATURE_LOOKS[ty
 const bkLook = (type, id) => bkLooksOf(type).find((l) => l.id === id) || bkLooksOf(type)[0];
 const bkColors = (type, look) => Object.fromEntries(BK_FIELDS[type].map(([k]) => [k, look[k]]));
 
+/** The skin a builder state paints (before the pictures on the body), what the character is made from (kept in the .glb), and the .glb itself. */
+const bkSkinOf = (st) => (st.mode === "upload" && st.upload && st.type === "person") ? st.upload : st.type === "person" ? bkPaint({ ...st.colors, hairStyle: st.hairStyle, slim: st.slim }) : bkPaintCreature(st.type, { ...st.colors, spots: st.spots, speckle: st.speckle });
+const bkSpecOf = (st) => ({ name: st.name, type: st.type, look: st.look, colors: st.colors, hairStyle: st.hairStyle, slim: st.type === "person" && st.slim, spots: st.spots, speckle: st.speckle, mode: st.mode, outer: st.outer, eyeRow: st.eyeRow, mouthRow: st.mouthRow, ...(st.decals.length ? { decals: st.decals, ...(st.mode === "upload" && st.upload ? { baseSkin: st.upload.toDataURL("image/png") } : {}) } : {}) });
+async function bkGlbOf(st) { const cur = bkSpecOf(st), skin = await bkApplyDecals(bkSkinOf(st), cur), png = await (await new Promise((r) => skin.toBlob(r, "image/png"))).arrayBuffer(); return bkBuild({ skin, png, spec: cur }); }   // (pictures on the body, blocky-decals.js, are painted into the skin)
+
+/** Make a blocky character without the window (Auto-pilot's and MCP's way, and any script's): input {name, type (person|animal|stalker), look, colors {key: "#rrggbb"}, hairStyle, slim, spots, outer,
+ *  pictures: [{image (a picture's id in Catalog → Images), spot (bkSpots' id, e.g. "body.front"), size, x, y, stretch, flip, raised}]}; extra {tags}. → the saved picture (its model, tagged blocky character, 3d character). */
+async function bkMake(input, extra = {}) {
+  const player = ADDONS["3d-player"]; if (!player) throw new Error("the 3D player add-on isn't here");
+  const type = BK_TYPES.some(([k]) => k === (input.type || "person")) ? input.type || "person" : null; if (!type) throw new Error(`type is one of ${BK_TYPES.map(([k]) => k).join(", ")}`);
+  const look = bkLook(type, input.look), colors = { ...bkColors(type, look), ...(input.colors || {}) };
+  for (const [k, v] of Object.entries(colors)) if (!BK_FIELDS[type].some(([f]) => f === k) || !/^#[0-9a-f]{6}$/i.test(v)) throw new Error(`colour “${k}” must be one of ${BK_FIELDS[type].map(([f]) => f).join(", ")} with a #rrggbb colour`);
+  const st = { name: String(input.name || "My blocky character").slice(0, 80), type, look: look.id, colors, hairStyle: input.hairStyle || look.hairStyle || "short", slim: input.slim ?? !!look.slim, spots: input.spots ?? !!look.spots, speckle: look.speckle,
+    mode: "paint", upload: null, outer: input.outer !== false, eyeRow: 4, mouthRow: 6, decals: [] };
+  for (const d of (input.pictures || []).slice(0, BK_DECAL_MAX)) {
+    const im = (S.images || []).find((x) => x.id === d.image); if (!im?.url) throw new Error(`picture ${d.image} isn't in Catalog → Images`);
+    const spot = d.spot || bkSpotFirst(st); if (!bkSpotOk(st, spot)) throw new Error(`“${spot}” isn't a place on a ${type}: ${bkSpots(st).map((x) => x.id).join(", ")}`);
+    st.decals.push({ spot, ...(await bkDecalLoad(`/${im.url}`)), size: d.size ?? 70, x: d.x ?? 0, y: d.y ?? 0, stretch: !!d.stretch, flip: !!d.flip, raised: d.raised ?? (type === "person" && st.outer), name: im.name });
+  }
+  const glb = await bkGlbOf(st), im = await player.import(new File([glb], `${st.name}.glb`, { type: "model/gltf-binary" }), st.name);
+  if (!im) throw new Error("it couldn't be saved");
+  const tags = [...new Set([...(im.tags || []), "blocky character", "3d character", ...(st.decals.length ? ["custom character"] : []), ...(extra.tags || [])])].slice(0, 12);
+  await call("POST", `images/${im.id}`, { tags: tags.join(", ") });
+  im.tags = tags;
+  return im;
+}
+
 async function bkBuilder(opts = {}) {
   const player = needAddOn("3d-player");
   if (!player) return;
@@ -20,15 +47,13 @@ async function bkBuilder(opts = {}) {
   if (editing?.model) was = bkRead(await fetch(`/user-data/${editing.model}`).then((r) => r.arrayBuffer()).catch(() => new ArrayBuffer(0)));
   const kept = was?.spec || {}, look0 = bkLook(kept.type || "person", kept.look);
   const st = { name: editing?.name || "My blocky character", type: kept.type || "person", look: look0.id, colors: kept.colors || bkColors(kept.type || "person", look0), hairStyle: kept.hairStyle || look0.hairStyle || "short",
-    slim: kept.slim ?? !!look0.slim, spots: kept.spots ?? !!look0.spots, mode: kept.mode || "paint", upload: null, outer: kept.outer !== false, eyeRow: kept.eyeRow ?? 4, mouthRow: kept.mouthRow ?? 6, speckle: kept.speckle ?? look0.speckle };
-  if (kept.mode === "upload" && was?.png) { const img = new Image(), url = URL.createObjectURL(new Blob([was.png], { type: "image/png" })); img.src = url; await img.decode().catch(() => {}); URL.revokeObjectURL(url); try { st.upload = bkFromImage(img); } catch { st.mode = "paint"; } }
+    slim: kept.slim ?? !!look0.slim, spots: kept.spots ?? !!look0.spots, mode: kept.mode || "paint", upload: null, decals: Array.isArray(kept.decals) ? kept.decals.filter((d) => d && typeof d.src === "string" && typeof d.spot === "string").slice(0, BK_DECAL_MAX) : [], outer: kept.outer !== false, eyeRow: kept.eyeRow ?? 4, mouthRow: kept.mouthRow ?? 6, speckle: kept.speckle ?? look0.speckle };
+  if (kept.mode === "upload" && (kept.baseSkin || was?.png)) { const img = new Image(), url = kept.baseSkin || URL.createObjectURL(new Blob([was.png], { type: "image/png" })); img.src = url; await img.decode().catch(() => {}); if (!kept.baseSkin) URL.revokeObjectURL(url); try { st.upload = bkFromImage(img); } catch { st.mode = "paint"; } }
   const view = {};
   let stage = null, built = null, busy = false, wantBuild = false, live = true, timer = 0;
   const root = () => $("#modal-body");
   const note = (t) => { const n = $(".bk-note", root()); if (n) n.textContent = t; };
-  const skinCanvas = () => (st.mode === "upload" && st.upload && st.type === "person") ? st.upload : st.type === "person" ? bkPaint({ ...st.colors, hairStyle: st.hairStyle, slim: st.slim }) : bkPaintCreature(st.type, { ...st.colors, spots: st.spots, speckle: st.speckle });
-  const spec = () => ({ name: st.name, type: st.type, look: st.look, colors: st.colors, hairStyle: st.hairStyle, slim: st.type === "person" && st.slim, spots: st.spots, speckle: st.speckle, mode: st.mode, outer: st.outer, eyeRow: st.eyeRow, mouthRow: st.mouthRow });
-  const make = async () => { const skin = skinCanvas(), png = await (await new Promise((r) => skin.toBlob(r, "image/png"))).arrayBuffer(); return bkBuild({ skin, png, spec: spec() }); };
+  const make = () => bkGlbOf(st);
   const show = async () => {
     if (busy) { wantBuild = true; return; }
     busy = true; wantBuild = false; note("Making the body…");
@@ -59,13 +84,14 @@ async function bkBuilder(opts = {}) {
       <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="ghost small bk-pick">⬆ Choose a skin picture</button><input type="file" class="bk-file" accept="image/png" hidden>${st.mode === "upload" && st.upload ? `<span class="badge ready">your skin is on</span><button type="button" class="ghost small bk-paint">Use a painted look instead</button>` : ""}</div>
       ${st.mode === "upload" && st.upload ? `<div class="row" style="gap:14px;margin-top:6px;flex-wrap:wrap"><label class="check" style="margin:0"><input type="checkbox" class="bk-outer" ${st.outer ? "checked" : ""}> Outer layer (hat, jacket…)</label>
         <label style="margin:0" data-tip="Which row of the face the eyes are on (1 is the top row), so blinking covers them">Eyes row <input type="number" class="bk-eye" min="1" max="5" value="${st.eyeRow}" style="width:60px"></label>
-        <label style="margin:0" data-tip="Which row the mouth is on, so talking opens it">Mouth row <input type="number" class="bk-mouth" min="2" max="6" value="${st.mouthRow}" style="width:60px"></label></div>` : ""}` : ""}`;
+        <label style="margin:0" data-tip="Which row the mouth is on, so talking opens it">Mouth row <input type="number" class="bk-mouth" min="2" max="6" value="${st.mouthRow}" style="width:60px"></label></div>` : ""}` : ""}
+    <div class="bk-dpart">${bkDecalsHtml(st)}</div>`;
   modal(`<h2>${editing ? "✎ Edit" : "🧱 Build"} a blocky character</h2>
     <div class="muted" style="font-size:12px;margin-bottom:6px">Our own blocky designs, in the style of blocky-world videos. Not Mojang's models or skins.</div>
     <div class="row" style="gap:18px;align-items:flex-start;flex-wrap:wrap">
       <div><div class="bk-view" role="img" aria-label="Live 3D preview of the character" style="width:230px;height:380px"></div><div class="muted bk-note" role="status" aria-live="polite" style="font-size:12px;margin-top:6px;max-width:230px"></div>
         <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small bk-try" data-f="blink">👁 Blink</button><button type="button" class="ghost small bk-try" data-f="mouthOpen">👄 Mouth</button><button type="button" class="ghost small bk-try" data-f="">Normal</button></div></div>
-      <div style="flex:1;min-width:320px;max-height:62vh;overflow:auto;padding-right:6px">
+      <div style="flex:1;min-width:min(320px,100%);max-height:62vh;overflow:auto;padding-right:6px">
         <label>Name <input class="bk-name" maxlength="80" value="${esc(st.name)}"></label><div class="bk-body">${body()}</div></div></div>
     <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" data-save class="bk-save">${editing ? "Save" : "Save to Catalog → Images"}</button></div>`,
   async () => {
@@ -78,7 +104,7 @@ async function bkBuilder(opts = {}) {
       im = await player.import(new File([glb], `${name}.glb`, { type: "model/gltf-binary" }), name, { id: editing?.id, rename: !!editing });
     } catch (e) { showError("It couldn't be saved: " + String(e.message || e).slice(0, 200)); }
     if (!im) { $(".bk-save", root())?.removeAttribute("disabled"); return false; }
-    const tags = [...new Set([...(im.tags || []), "blocky character", "3d character"])].slice(0, 12);
+    const tags = [...new Set([...(im.tags || []), "blocky character", "3d character", ...(st.decals.length ? ["custom character"] : [])])].slice(0, 12);
     // (the page lists a blocky character by this tag: if it can't be set, say so rather than let the character vanish from it)
     const tagged = await call("POST", `images/${im.id}`, { tags: tags.join(", ") }).then(() => true, () => false);
     if (!tagged) showError(`“${name}” was saved, but its “blocky character” tag couldn't be set, so it won't show on the Blocky character maker page until it is tagged (Catalog → Images → its tags).`);
@@ -87,7 +113,7 @@ async function bkBuilder(opts = {}) {
   }, { cls: "wide xwide", nodirty: true, onClose: () => { live = false; clearTimeout(timer); stage?.dispose(); stage = null; refresh(true); } });
   const wire = () => {
     const r = root();
-    $$("[data-type]", r).forEach((b) => b.onclick = () => { st.type = b.dataset.type; const l = bkLooksOf(st.type)[0]; Object.assign(st, { look: l.id, colors: bkColors(st.type, l), hairStyle: l.hairStyle || "short", slim: !!l.slim, spots: !!l.spots, speckle: l.speckle, mode: "paint" }); $(".bk-body", r).innerHTML = body(); wire(); changed(); });
+    $$("[data-type]", r).forEach((b) => b.onclick = () => { st.type = b.dataset.type; st.decals = st.decals.filter((d) => bkSpotOk(st, d.spot)); const l = bkLooksOf(st.type)[0]; Object.assign(st, { look: l.id, colors: bkColors(st.type, l), hairStyle: l.hairStyle || "short", slim: !!l.slim, spots: !!l.spots, speckle: l.speckle, mode: "paint" }); $(".bk-body", r).innerHTML = body(); wire(); changed(); });
     $$("[data-look]", r).forEach((b) => b.onclick = () => { const l = bkLook(st.type, b.dataset.look); Object.assign(st, { look: l.id, colors: bkColors(st.type, l), hairStyle: l.hairStyle || st.hairStyle, slim: l.slim ?? st.slim, spots: !!l.spots, speckle: l.speckle, mode: "paint" }); $(".bk-body", r).innerHTML = body(); wire(); changed(); });
     $$("[data-c]", r).forEach((i) => i.oninput = () => { st.colors[i.dataset.c] = i.value; st.mode = "paint"; changed(); });
     const on = (sel, f) => { const e = $(sel, r); if (e) e.onchange = () => { f(e); changed(); }; };
@@ -100,6 +126,8 @@ async function bkBuilder(opts = {}) {
       let url = ""; try { const img = new Image(); url = URL.createObjectURL(f); img.src = url; try { await img.decode(); } catch { throw new Error("That file isn't a picture the studio can read. Use a PNG skin, 64×64."); } URL.revokeObjectURL(url); st.upload = bkFromImage(img); st.mode = "upload"; $(".bk-body", r).innerHTML = body(); wire(); changed(); }
       catch (err) { if (url) URL.revokeObjectURL(url); showError(String(err.message || "That picture couldn't be read as a skin.")); }
     });
+    const redoDecals = () => { $(".bk-dpart", r).innerHTML = bkDecalsHtml(st); bkDecalsWire(r, st, redoDecals, changed); };
+    bkDecalsWire(r, st, redoDecals, changed);
     $$(".bk-try", r).forEach((b) => b.onclick = () => { if (!stage) return; stage.seek(0); stage.scene.traverse((o) => { if (o.morphTargetInfluences) { const i = o.morphTargetDictionary?.[b.dataset.f]; o.morphTargetInfluences.fill(0); if (i != null) o.morphTargetInfluences[i] = 1; } }); stage.renderer.render(stage.scene, stage.camera); });
   };
   wire(); show();
@@ -113,11 +141,11 @@ function bkPage(main) {
   const list = workshopCards("blocky-characters", mine, { card, fields: [["preview", "Picture"], ["actions", "Edit button"]], empty: "Nothing yet: 🧱 Build a blocky character.", placeholder: "Search your blocky characters…" });
   main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🧱 Blocky character maker</h2><button type="button" class="bk-new">🧱 Build a blocky character</button></div>
     <div class="muted" style="font-size:12px;margin-top:6px">Our own blocky designs, in the style of blocky-world videos. Not Mojang's models or skins.</div>
-    <div class="muted" style="margin-top:6px">Build a person, a four-legged animal or a stalker from colours (or give a person a skin of your own). Each becomes a 3D model in Catalog → Images that the 3D player moves and makes talk and blink, like any 3D character.</div></div>
+    <div class="muted" style="margin-top:6px">Build a person, a four-legged animal or a stalker from colours (give a person a skin of your own, or put your own pictures on the clothes and body). Each becomes a 3D model in Catalog → Images that the 3D player moves and makes talk and blink, like any 3D character.</div></div>
     <div class="card">${list.html}</div>`;
   list.wire();
   $(".bk-new", main).onclick = () => bkBuilder();
   $$(".bk-edit", main).forEach((b) => b.onclick = () => bkBuilder({ image: (S.images || []).find((x) => x.id === b.dataset.id) }));
 }
 
-ADDONS["blocky-characters"] = { build: bkBuilder, page: bkPage, sections: ["Build a blocky character"] };
+ADDONS["blocky-characters"] = { build: bkBuilder, make: bkMake, spots: bkSpots, page: bkPage, sections: ["Build a blocky character"] };

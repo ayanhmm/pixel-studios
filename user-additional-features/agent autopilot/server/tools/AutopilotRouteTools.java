@@ -38,7 +38,7 @@ public final class AutopilotRouteTools {
      * Null when fine (or not a new picture).
      */
     public static String detailsProblem(String tool, Map<String, Object> a) {
-        if ((!NEW_ITEM.contains(tool) && !tool.equals("save_3d_character") && !tool.equals("make_3d_prop") && !tool.equals("make_blocky_prop") && !tool.equals("make_blocky_world")) || !Util.str(a, Keys.IMAGE_ID).isBlank()) return null;
+        if ((!NEW_ITEM.contains(tool) && !tool.equals("save_3d_character") && !tool.equals("make_3d_prop") && !tool.equals("make_blocky_prop") && !tool.equals("make_blocky_world") && !tool.equals("make_blocky_character")) || !Util.str(a, Keys.IMAGE_ID).isBlank()) return null;
         String d = Util.str(a, Keys.DESCRIPTION).strip();
         if (d.length() < 20 || d.length() > 2000) return "Nothing saved: give it a description (20–2,000 characters: what it shows, its look, who or what it is, how it is meant to be used) so the owner and later chats can find and judge it.";
         List<String> tags = new ArrayList<>();
@@ -48,7 +48,7 @@ public final class AutopilotRouteTools {
         if (!KINDS.contains(tags.get(0))) return "Nothing saved: the first tag must be character, place or thing (what kind of picture it is); then what it is.";
         if (tags.stream().anyMatch(t -> List.of("wikimedia commons", "commons", "openverse", "ai", "ai generated", "auto-pilot", "autopilot").contains(t)))
             return "Nothing saved: where it came from is its source, not a tag; leave it out of the tags (the studio sets the source).";
-        if ((tool.equals("save_3d_character") || tool.equals("make_3d_prop") || tool.equals("make_blocky_prop")) && !tags.contains("3d")) return "Nothing saved: a 3D object's tags must include 3d.";
+        if ((tool.equals("save_3d_character") || tool.equals("make_3d_prop") || tool.equals("make_blocky_prop") || tool.equals("make_blocky_character")) && !tags.contains("3d")) return "Nothing saved: a 3D object's tags must include 3d.";
         return null;
     }
 

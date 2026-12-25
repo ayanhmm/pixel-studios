@@ -18,7 +18,9 @@ function bwModern(spec) {
 const bwLabel = (v) => (Array.isArray(v) ? v[0] : typeof v === "object" ? v.name : v);
 const bwPick = (list, r) => list[Math.floor(r() * list.length)];
 
-/** Draw a world full size and save it as a picture in Catalog → Images (tags background, place, blocky world…); the upload's answer, with the recipe kept for "Build another like this". extra: {description, tags, aliases} (Auto-pilot's). */
+/** Draw a world full size and save it as a picture in Catalog → Images (tags background, place, blocky world…); the upload's answer, with the recipe kept for "Build another like this"
+ *  (on this Mac, and in the picture's description so any copy opens in 3D: world-3d.js). extra: {description, tags, aliases, source} (Auto-pilot's), flight: {flight, seconds, shape, characters, walk}
+ *  (also record a camera flight through it as a video: the answer then has .flight). */
 async function bwSaveWorld(spec, extra = {}) {
   const st = bwModern(spec), name = String(st.name || "Blocky world").trim().slice(0, 80) || "Blocky world", [, w, h] = BW_SHAPES[st.shape], cv = await bwRender(st, w, h), blob = await bwBlob(cv);
   const tags = ["background", "place", "blocky world", BW_BIOMES[st.biome].name.toLowerCase(), BW_TIMES[st.time].name.toLowerCase(), ...(st.weather !== "clear" ? [BW_WEATHER[st.weather].toLowerCase()] : []), ...(extra.tags || [])].join(",");
@@ -26,7 +28,8 @@ async function bwSaveWorld(spec, extra = {}) {
   if (got?.id) {
     (prefs.bwWorlds ||= {})[got.id] = { ...st, name }; savePrefs();
     got.tags = tags.split(",");
-    if (extra.description || extra.aliases) await call("POST", `images/${got.id}`, { description: extra.description, source: "Auto-pilot", ...(extra.aliases ? { aliases: extra.aliases } : {}) }).catch(() => {});
+    await call("POST", `images/${got.id}`, { description: bwDescribe({ ...st, name }, extra.description), ...(extra.source ? { source: extra.source } : {}), ...(extra.aliases ? { aliases: extra.aliases } : {}) }).catch(() => {});   // (the recipe goes in the description: world-3d.js)
+    if (extra.flight) got.flight = await bwSaveFlight(st, { name: `${name} flight`, ...extra.flight }, { tags: extra.tags, description: extra.description, aliases: extra.aliases }, extra.onProgress);
   }
   return got;
 }
@@ -34,6 +37,7 @@ async function bwSaveWorld(spec, extra = {}) {
 async function bwBuilder(opts = {}) {
   const st = bwModern(opts.spec || {});
   let busy = false, again = false, live = true, timer = 0;
+  const fl = { on: false, kind: "path", secs: 6 };   // (a camera flight to record too: not part of the land's recipe)
   const root = () => $("#modal-body");
   const note = (t) => { const n = $(".bw-note", root()); if (n) n.textContent = t; };
   const show = async () => {
@@ -54,7 +58,12 @@ async function bwBuilder(opts = {}) {
     ${section("Time of day", "time", BW_TIMES)}${section("Weather", "weather", BW_WEATHER)}${section("Camera", "view", BW_VIEWS)}${section("Shape", "shape", BW_SHAPES)}${section("Size of the land", "size", BW_SIZES)}${scatter()}
     <div class="bw-sliders"><label>Trees <input type="range" class="bw-r" data-k="trees" min="0" max="100" value="${Math.round(st.trees * 100)}"></label><label>Hills <input type="range" class="bw-r" data-k="hills" min="0" max="100" value="${Math.round(st.hills * 100)}"></label></div>
     <div class="row" style="gap:14px;flex-wrap:wrap;margin-top:6px">${[["path", "Path to the building"], ["clouds", "Clouds"]].map(([k, n]) => `<label class="check" style="margin:0"><input type="checkbox" class="bw-c" data-k="${k}" ${st[k] ? "checked" : ""}> ${n}</label>`).join("")}</div>
-    <div class="row" style="margin-top:10px;gap:8px"><button type="button" class="ghost small bw-seed">🎲 Another land</button><button type="button" class="ghost small bw-surprise">✨ Surprise me</button></div>`;
+    <div class="row" style="margin-top:10px;gap:8px"><button type="button" class="ghost small bw-seed">🎲 Another land</button><button type="button" class="ghost small bw-surprise">✨ Surprise me</button></div>
+    <details class="bw-sec"><summary>3D: a camera flight <b class="bw-now bw-fnow">${fl.on ? esc(BW_FLIGHTS[fl.kind]) : "none"}</b></summary>
+      <div class="muted" style="font-size:12px">Besides the picture, record the camera moving through the land as a video for a scene's background (Catalog → Videos). Saving then takes about as long as the flight. To stand characters in the land, open a saved world with 🧊 Walk around it.</div>
+      <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:6px"><label class="check" style="margin:0"><input type="checkbox" class="bw-fon" ${fl.on ? "checked" : ""}> Also record a flight</label>
+        <label style="margin:0">Flight <select class="bw-fkind">${Object.entries(BW_FLIGHTS).map(([k, v]) => `<option value="${k}" ${fl.kind === k ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></label>
+        <label style="margin:0">Seconds <input type="number" class="bw-fsecs" min="3" max="20" value="${fl.secs}" style="width:64px"></label></div></details>`;
   modal(`<h2>🌍 Build a blocky world</h2><div class="muted" style="font-size:12px;margin-bottom:6px">Our own blocks, painted by the studio. A picture to use behind a scene: stand your blocky characters in front of it.</div>
     <div class="row" style="gap:18px;align-items:flex-start;flex-wrap:wrap"><div style="width:340px;max-width:100%"><img class="bw-prev" alt="" style="width:100%;border-radius:12px;background:var(--panel2);min-height:120px;aspect-ratio:9/16"><div class="muted bw-note" style="font-size:12px;margin-top:6px"></div></div>
       <div style="flex:1;min-width:min(320px,100%);max-height:66vh;overflow:auto;padding-right:6px"><label>Name <input class="bw-name" maxlength="80" value="${esc(st.name)}"></label><div class="bw-body">${body()}</div></div></div>
@@ -62,9 +71,9 @@ async function bwBuilder(opts = {}) {
   async () => {
     const name = ($(".bw-name", root()).value || "Blocky world").trim().slice(0, 80); st.name = name;
     $(".bw-save", root()).disabled = true; note("Drawing it full size…");
-    const got = await bwSaveWorld(st).catch((e) => { showError("The picture couldn't be saved: " + String(e.message || e).slice(0, 160)); return null; });
+    const got = await bwSaveWorld(st, fl.on ? { flight: { flight: fl.kind, seconds: fl.secs, shape: st.shape, characters: [], walk: "stand" }, onProgress: (u) => note(`Recording the flight… ${Math.round(u * 100)}%`) } : {}).catch((e) => { showError("The picture couldn't be saved: " + String(e.message || e).slice(0, 160)); return null; });
     if (!got) { $(".bw-save", root())?.removeAttribute("disabled"); return false; }
-    toast(`“${name}” saved to Catalog → Images`);
+    toast(`“${name}” saved to Catalog → Images${got.flight ? " (and its flight to Catalog → Videos)" : ""}`);
     return true;
   }, { cls: "wide xwide", nodirty: true, onClose: () => { live = false; refresh(true); } });
   const wire = () => {
@@ -73,6 +82,9 @@ async function bwBuilder(opts = {}) {
     $$(".bw-r", r).forEach((i) => i.oninput = () => { st[i.dataset.k] = +i.value / 100; changed(); });
     $$(".bw-c", r).forEach((i) => i.onchange = () => { st[i.dataset.k] = i.checked; changed(); });
     $$(".bw-sc", r).forEach((s) => s.onchange = () => { st.scatter[s.dataset.k] = +s.value; $(`.bw-now[data-for="scatter"]`, r).textContent = Object.entries(st.scatter).filter(([, v]) => v).map(([k]) => BW_SCATTER[k][0]).join(", ") || "nothing"; changed(); });
+    $(".bw-fon", r).onchange = (e) => { fl.on = e.target.checked; $(".bw-fnow", r).textContent = fl.on ? BW_FLIGHTS[fl.kind] : "none"; };
+    $(".bw-fkind", r).onchange = (e) => { fl.kind = e.target.value; $(".bw-fnow", r).textContent = fl.on ? BW_FLIGHTS[fl.kind] : "none"; };
+    $(".bw-fsecs", r).onchange = (e) => { fl.secs = Math.max(3, Math.min(20, +e.target.value || 6)); e.target.value = fl.secs; };
     $(".bw-seed", r).onclick = () => { st.seed = 1 + Math.floor(Math.random() * 99999); changed(); };
     $(".bw-surprise", r).onclick = () => {
       const q = Math.random; st.seed = 1 + Math.floor(q() * 99999); st.biome = bwPick(Object.keys(BW_BIOMES), q); st.water = bwPick(Object.keys(BW_WATERS), q); st.centre = bwPick(Object.keys(BW_CENTRES), q);

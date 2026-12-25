@@ -1,0 +1,235 @@
+{
+  "name": "Blocky worlds: Lands",
+  "theme": "Blocky 3D art › Lands",
+  "description": "Eight lands to stand your blocky characters in front of, or to walk around in 3D (🧊 Walk around it) and fly a camera through. Made again from the world maker's own recipes (same seed, same land), in your Catalog → Images.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "blocky",
+    "3d",
+    "worlds",
+    "starter"
+  ],
+  "made": "2026-12-25T18:00:00+05:30",
+  "items": [
+    {
+      "kind": "blockyworld",
+      "ref": "bw-blocky-worlds-lands-1",
+      "title": "Meadow village",
+      "group": "Lands",
+      "data": {
+        "name": "Meadow village",
+        "what": "A village of three houses round a well, under a noon sun.",
+        "world": {
+          "biome": "meadow",
+          "water": "river",
+          "centre": "village",
+          "time": "noon",
+          "seed": 11,
+          "scatter": {
+            "flowers": 2,
+            "bushes": 1
+          },
+          "shape": "vertical",
+          "size": 40,
+          "view": "front",
+          "weather": "clear",
+          "trees": 0.5,
+          "hills": 0.5,
+          "path": true,
+          "clouds": true
+        }
+      }
+    },
+    {
+      "kind": "blockyworld",
+      "ref": "bw-blocky-worlds-lands-2",
+      "title": "Forest cabin",
+      "group": "Lands",
+      "data": {
+        "name": "Forest cabin",
+        "what": "A small house deep in a pine and oak forest, golden hour.",
+        "world": {
+          "biome": "forest",
+          "water": "none",
+          "centre": "house",
+          "time": "golden",
+          "seed": 23,
+          "trees": 0.8,
+          "scatter": {
+            "mushrooms": 1,
+            "bushes": 2
+          },
+          "shape": "vertical",
+          "size": 40,
+          "view": "front",
+          "weather": "clear",
+          "hills": 0.5,
+          "path": true,
+          "clouds": true
+        }
+      }
+    },
+    {
+      "kind": "blockyworld",
+      "ref": "bw-blocky-worlds-lands-3",
+      "title": "Desert pyramid",
+      "group": "Lands",
+      "data": {
+        "name": "Desert pyramid",
+        "what": "A sandstone pyramid and palms, early morning.",
+        "world": {
+          "biome": "desert",
+          "water": "none",
+          "centre": "pyramid",
+          "time": "morning",
+          "seed": 5,
+          "scatter": {
+            "rocks": 1
+          },
+          "shape": "vertical",
+          "size": 40,
+          "view": "front",
+          "weather": "clear",
+          "trees": 0.5,
+          "hills": 0.5,
+          "path": true,
+          "clouds": true
+        }
+      }
+    },
+    {
+      "kind": "blockyworld",
+      "ref": "bw-blocky-worlds-lands-4",
+      "title": "Snowy camp",
+      "group": "Lands",
+      "data": {
+        "name": "Snowy camp",
+        "what": "Tents and a campfire in the snow at night.",
+        "world": {
+          "biome": "snow",
+          "water": "lake",
+          "centre": "camp",
+          "time": "night",
+          "seed": 8,
+          "scatter": {
+            "rocks": 1
+          },
+          "shape": "vertical",
+          "size": 40,
+          "view": "front",
+          "weather": "clear",
+          "trees": 0.5,
+          "hills": 0.5,
+          "path": true,
+          "clouds": true
+        }
+      }
+    },
+    {
+      "kind": "blockyworld",
+      "ref": "bw-blocky-worlds-lands-5",
+      "title": "Castle on the hills",
+      "group": "Lands",
+      "data": {
+        "name": "Castle on the hills",
+        "what": "A castle among hills and pines, evening.",
+        "world": {
+          "biome": "mountains",
+          "water": "river",
+          "centre": "castle",
+          "time": "evening",
+          "seed": 31,
+          "hills": 0.8,
+          "shape": "vertical",
+          "size": 40,
+          "view": "front",
+          "weather": "clear",
+          "trees": 0.5,
+          "path": true,
+          "clouds": true
+        }
+      }
+    },
+    {
+      "kind": "blockyworld",
+      "ref": "bw-blocky-worlds-lands-6",
+      "title": "Windmill farm",
+      "group": "Lands",
+      "data": {
+        "name": "Windmill farm",
+        "what": "A windmill, a haystack and a house, morning.",
+        "world": {
+          "biome": "meadow",
+          "water": "none",
+          "centre": "windmill",
+          "time": "morning",
+          "seed": 14,
+          "scatter": {
+            "flowers": 2
+          },
+          "shape": "vertical",
+          "size": 40,
+          "view": "front",
+          "weather": "clear",
+          "trees": 0.5,
+          "hills": 0.5,
+          "path": true,
+          "clouds": true
+        }
+      }
+    },
+    {
+      "kind": "blockyworld",
+      "ref": "bw-blocky-worlds-lands-7",
+      "title": "Island lighthouse",
+      "group": "Lands",
+      "data": {
+        "name": "Island lighthouse",
+        "what": "A lighthouse on an island, sea all round, dawn.",
+        "world": {
+          "biome": "meadow",
+          "water": "island",
+          "centre": "lighthouse",
+          "time": "dawn",
+          "seed": 19,
+          "path": false,
+          "shape": "vertical",
+          "size": 40,
+          "view": "front",
+          "weather": "clear",
+          "trees": 0.5,
+          "hills": 0.5,
+          "clouds": true
+        }
+      }
+    },
+    {
+      "kind": "blockyworld",
+      "ref": "bw-blocky-worlds-lands-8",
+      "title": "Jungle temple",
+      "group": "Lands",
+      "data": {
+        "name": "Jungle temple",
+        "what": "A mossy temple in thick jungle, noon.",
+        "world": {
+          "biome": "jungle",
+          "water": "river",
+          "centre": "temple",
+          "time": "noon",
+          "seed": 27,
+          "trees": 0.9,
+          "shape": "vertical",
+          "size": 40,
+          "view": "front",
+          "weather": "clear",
+          "hills": 0.5,
+          "path": true,
+          "clouds": true
+        }
+      }
+    }
+  ]
+}

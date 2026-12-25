@@ -23,3 +23,11 @@
 .bw-grp { padding: 4px 12px; }
 .bw-now { margin-left: 6px; }
 @media (max-width: 600px) { .bw-controls .p3-row { grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr) 40px; } }
+/* 3D worlds: the walk-around window (world-viewer.js) */
+.bw3-stage { position: relative; }
+.bw3-cv { width: 100%; max-height: 62vh; aspect-ratio: 960 / 560; border-radius: 12px; background: var(--panel2); display: block; touch-action: none; cursor: grab; outline: none; }
+.bw3-cv:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.bw3-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 8px; }
+.bw3-bar label { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.bw3-bar select { width: auto; }
+.bw3-chips { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }

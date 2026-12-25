@@ -251,8 +251,23 @@ What a tool's buttons open (Build a …, Make a …, a card's Edit) shows in the
 
 What you made with a tool is listed on its page as cards like the Catalog's, with the search box, **Filters** (a Show menu where the list has kinds: voices, music beds and sound effects; characters, objects and scenes), **Sort** and **Contents** (preview, details, buttons, created time). On **Basic art**, **Contents** can also hide the **Horizontal** and **Vertical** angle sliders under each model, the top bar's **?** says how 3D models play in scenes, and **⬆ Import a 3D model** takes one or more .glb or .gltf files. The **Template editor** has two tabs: **Overview** (the templates as cards; each opens in the editor) and **Templates desk** (the template being edited; with none open it starts a new one).
 
-### How to: make blocky props and worlds (2026-12-25)
+### How to: make blocky props, worlds and characters (2026-12-25)
 1. **Workshop → Blocky art → Props desk**: pick a prop (more than 60), move its sliders, 🎲 Surprise me, then 💾 Save as a 3D thing. Or paint **Block by block**.
 2. **Workshop → Blocky art → 2D world desk**: open the sections (Land, Water, Main building, Time, Weather, Camera, Shape, Size, Scattered about), then Save to Catalog → Images; use it as a scene background.
-3. Whole sets of props: **Studio packs** → the packs called "Blocky props: Village / Forest / Farm…" → import.
-4. Auto-pilot: group **Blocky 3D art** (`list_blocky_options`, `make_blocky_prop`, `make_blocky_world`); allow it in Settings → Permissions.
+3. Whole sets of props and ready-made lands: **Studio packs** → "Blocky props: Village / Forest / Farm…", "Blocky worlds: Lands" and "Moods" → import.
+4. Auto-pilot: group **Blocky 3D art** (`list_blocky_options`, `make_blocky_prop`, `make_blocky_world`, `make_blocky_character`); allow it in Settings → Permissions. Over MCP the listing works; making needs an Auto-pilot page open.
+
+### How to: walk around a 3D world and record a camera flight (2026-12-25)
+1. **Workshop → Blocky art → 2D world desk**: on a saved world press **🧊 Walk around it**. Drag to look, **W A S D** to move, **Q / E** down and up, the wheel forward and back. **Go to** jumps to one of the eight cameras; **Time** and **Weather** change the light.
+2. **Stand a character in it**: choose one of your 3D characters (up to three). They walk to the building while you look; untick "They walk to the building" to have them stand.
+3. **📷 Save this view as a picture** keeps what you see as a background (Catalog → Images).
+4. **🎬 Record the flight as a video**: pick a flight (along the path, slow orbit, push in to the building, rise over the land, slide across) and the seconds (3 to 20); it records in real time and saves a video to **Catalog → Videos** (tags: background, blocky world, camera flight). Use it as a scene's background in the scene's **BG** tab. Keep the studio in front while it records.
+5. While building a world you can also tick **3D: a camera flight → Also record a flight** to save the picture and the flight together.
+6. A world picture made by an older studio, or one with no recipe, can't be opened in 3D (it says so): build it again.
+
+### How to: put your own pictures on a blocky character (2026-12-25)
+1. **Workshop → Blocky art → Character desk → Build a blocky character**, choose the body and the look.
+2. Scroll to **Pictures on the body**: **⬆ Add a picture from a file**, or open **Or one of your pictures in Catalog → Images** and press one. It lands on the chest.
+3. Choose where it goes (chest, back, a sleeve, a trouser leg, the face, the hat…), and set **Size**, **Left ↔ right**, **Up ↕ down**; **Fill it** stretches it over the whole place, **Flip** turns it round, **Over the clothes** puts it on the outer layer (a badge or logo) instead of painting it into the clothes. Up to 8 pictures.
+4. Save. The character is tagged `custom character` and works like any other (movements, talking, blinking). **✎ Edit** opens it again with its pictures.
+5. Use only pictures you made or may use. Auto-pilot can do the same with `make_blocky_character` and the `pictures` list.

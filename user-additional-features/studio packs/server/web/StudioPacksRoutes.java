@@ -19,7 +19,7 @@ import java.util.Set;
  */
 public final class StudioPacksRoutes {
     /** What a pack can hold so far; the page imports each through that library's own routes. */
-    private static final Set<String> KINDS = Set.of("guides", "styles", "instructions", "captions", "shapes", "sounds", "images", "movements", "templates", "workflows", "blocky");
+    private static final Set<String> KINDS = Set.of("guides", "styles", "instructions", "captions", "shapes", "sounds", "images", "movements", "templates", "workflows", "blocky", "blockyworld");
     private static final int MOST_ITEMS = 500;
     private final StudioPackDao packs;
 

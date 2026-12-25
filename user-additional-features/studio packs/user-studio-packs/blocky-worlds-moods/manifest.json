@@ -1,0 +1,171 @@
+{
+  "name": "Blocky worlds: Moods",
+  "theme": "Blocky 3D art › Moods",
+  "description": "The same kind of land in different weather and light: rain, fog, snow, cloud and a starry night. Good moods for a scene's background, or for a camera flight.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "blocky",
+    "3d",
+    "worlds",
+    "starter"
+  ],
+  "made": "2026-12-25T18:00:00+05:30",
+  "items": [
+    {
+      "kind": "blockyworld",
+      "ref": "bw-blocky-worlds-moods-1",
+      "title": "Rainy market",
+      "group": "Moods",
+      "data": {
+        "name": "Rainy market",
+        "what": "A market square in the rain.",
+        "world": {
+          "biome": "meadow",
+          "water": "none",
+          "centre": "market",
+          "time": "noon",
+          "weather": "rain",
+          "seed": 41,
+          "shape": "vertical",
+          "size": 40,
+          "view": "front",
+          "trees": 0.5,
+          "hills": 0.5,
+          "path": true,
+          "clouds": true
+        }
+      }
+    },
+    {
+      "kind": "blockyworld",
+      "ref": "bw-blocky-worlds-moods-2",
+      "title": "Foggy ruins",
+      "group": "Moods",
+      "data": {
+        "name": "Foggy ruins",
+        "what": "Old ruins in a thick fog.",
+        "world": {
+          "biome": "swamp",
+          "water": "none",
+          "centre": "ruins",
+          "time": "morning",
+          "weather": "fog",
+          "seed": 42,
+          "shape": "vertical",
+          "size": 40,
+          "view": "front",
+          "trees": 0.5,
+          "hills": 0.5,
+          "path": true,
+          "clouds": true
+        }
+      }
+    },
+    {
+      "kind": "blockyworld",
+      "ref": "bw-blocky-worlds-moods-3",
+      "title": "Snowfall farm",
+      "group": "Moods",
+      "data": {
+        "name": "Snowfall farm",
+        "what": "A farm in falling snow.",
+        "world": {
+          "biome": "snow",
+          "water": "none",
+          "centre": "farm",
+          "time": "noon",
+          "weather": "snow",
+          "seed": 43,
+          "shape": "vertical",
+          "size": 40,
+          "view": "front",
+          "trees": 0.5,
+          "hills": 0.5,
+          "path": true,
+          "clouds": true
+        }
+      }
+    },
+    {
+      "kind": "blockyworld",
+      "ref": "bw-blocky-worlds-moods-4",
+      "title": "Cloudy stone circle",
+      "group": "Moods",
+      "data": {
+        "name": "Cloudy stone circle",
+        "what": "Standing stones under a grey sky.",
+        "world": {
+          "biome": "mountains",
+          "water": "none",
+          "centre": "stones",
+          "time": "golden",
+          "weather": "cloudy",
+          "seed": 44,
+          "shape": "vertical",
+          "size": 40,
+          "view": "front",
+          "trees": 0.5,
+          "hills": 0.5,
+          "path": true,
+          "clouds": true
+        }
+      }
+    },
+    {
+      "kind": "blockyworld",
+      "ref": "bw-blocky-worlds-moods-5",
+      "title": "Autumn house",
+      "group": "Moods",
+      "data": {
+        "name": "Autumn house",
+        "what": "A house in an autumn wood at golden hour.",
+        "world": {
+          "biome": "autumn",
+          "water": "lake",
+          "centre": "house",
+          "time": "golden",
+          "seed": 45,
+          "trees": 0.8,
+          "shape": "vertical",
+          "size": 40,
+          "view": "front",
+          "weather": "clear",
+          "hills": 0.5,
+          "path": true,
+          "clouds": true
+        }
+      }
+    },
+    {
+      "kind": "blockyworld",
+      "ref": "bw-blocky-worlds-moods-6",
+      "title": "Cherry grove at dawn",
+      "group": "Moods",
+      "data": {
+        "name": "Cherry grove at dawn",
+        "what": "A cherry grove and a small house at dawn.",
+        "world": {
+          "biome": "cherry",
+          "water": "none",
+          "centre": "house",
+          "time": "dawn",
+          "seed": 46,
+          "scatter": {
+            "flowers": 3
+          },
+          "shape": "vertical",
+          "size": 40,
+          "view": "front",
+          "weather": "clear",
+          "trees": 0.5,
+          "hills": 0.5,
+          "path": true,
+          "clouds": true
+        }
+      }
+    }
+  ]
+}

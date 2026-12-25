@@ -60,28 +60,44 @@ function bwCamera(w, view, aspect) {
   return sets[view] || sets.front;
 }
 
-/** The land seen from a camera: a canvas. spec: the land's recipe + {time, view}. */
-async function bwRender(spec, width, height) {
+/** The land as a live three.js scene on a canvas (the picture, the viewer and the flight video all use it): {THREE, renderer, scene, camera, w (the land), t (the time's look), aim(cam), at(x, z) (ground height), dispose()}.
+ *  spec: the land's recipe + {time, weather}; cam (for aim): {pos, look, fov} as bwCamera gives. */
+async function bwScene(spec, canvas, width, height) {
   const THREE = await bwThree(), t = bwWeatherOf(BW_TIMES[spec.time] || BW_TIMES.noon, spec.weather), w = bwGenerate(spec);
   const { solid, water } = bwMeshVoxels(w, t.tint);
-  const canvas = document.createElement("canvas"); canvas.width = width; canvas.height = height;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1); renderer.setSize(width, height, false);
   const tex = new THREE.CanvasTexture(bwAtlas()); tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = false; tex.flipY = false;   // (picture coordinates run down, as in a .glb)
-  const geo = (m) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(m.pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(m.uv, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(m.col, 3)); g.setIndex(m.idx); return g; };
+  const geos = [], geo = (m) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(m.pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(m.uv, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(m.col, 3)); g.setIndex(m.idx); geos.push(g); return g; };
   const scene = new THREE.Scene(), sky = new THREE.CanvasTexture(bwSky(t)); sky.colorSpace = THREE.SRGBColorSpace; scene.background = sky;
-  scene.fog = new THREE.Fog(new THREE.Color(t.fog), t.near || 24, (t.far || 62) * (w.size / 40) * ({ bird: 2.4, high: 1.9, wide: 1.5 }[spec.view] || 1));
+  const fogFar = (view) => (t.far || 62) * (w.size / 40) * ({ bird: 2.4, high: 1.9, wide: 1.5 }[view] || 1);
+  scene.fog = new THREE.Fog(new THREE.Color(t.fog), t.near || 24, fogFar(spec.view));
   const mat = new THREE.MeshBasicMaterial({ map: tex, vertexColors: true }), wmat = new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, transparent: true, opacity: 0.78, depthWrite: false });
   scene.add(new THREE.Mesh(geo(solid), mat)); if (water.idx.length) scene.add(new THREE.Mesh(geo(water), wmat));
-  const cam = bwCamera(w, spec.view, width / height), camera = new THREE.PerspectiveCamera(cam.fov, width / height, 0.1, 160);
-  // (a wide picture is shown with the same horizontal reach as a tall one is vertically: widen by the aspect)
-  if (width > height) camera.fov = cam.fov * 0.62;
-  const gy = (x, z) => w.top[Math.max(0, Math.min(w.size - 1, Math.round(x))) * w.size + Math.max(0, Math.min(w.size - 1, Math.round(z)))];
-  camera.position.set(cam.pos[0], Math.max(cam.pos[1], gy(cam.pos[0], cam.pos[2]) + 3), cam.pos[2]);
-  camera.lookAt(cam.look[0], cam.look[1], cam.look[2]); camera.updateProjectionMatrix();
-  renderer.render(scene, camera);
+  const camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 400);
+  const at = (x, z) => w.top[Math.max(0, Math.min(w.size - 1, Math.round(x))) * w.size + Math.max(0, Math.min(w.size - 1, Math.round(z)))];
+  const S = {
+    THREE, renderer, scene, camera, w, t, at, spec, aspect: width / height,
+    resize(wd, ht) { renderer.setSize(wd, ht, false); camera.aspect = wd / ht; S.aspect = wd / ht; camera.updateProjectionMatrix(); },
+    /** Put the camera there (never under the ground), looking there. A wide picture is shown with the same reach as a tall one: widen by the aspect. */
+    aim(cam) {
+      camera.fov = S.aspect > 1 ? cam.fov * 0.62 : cam.fov;
+      camera.position.set(cam.pos[0], Math.max(cam.pos[1], at(cam.pos[0], cam.pos[2]) + (cam.free ? 1.6 : 3)), cam.pos[2]);
+      camera.lookAt(cam.look[0], cam.look[1], cam.look[2]); camera.updateProjectionMatrix();
+      scene.fog.far = fogFar(cam.far || spec.view);
+    },
+    draw() { renderer.render(scene, camera); },
+    dispose() { geos.forEach((g) => g.dispose()); mat.dispose(); wmat.dispose(); tex.dispose(); sky.dispose(); renderer.dispose(); renderer.forceContextLoss(); },
+  };
+  return S;
+}
+
+/** The land seen from a camera: a canvas. spec: the land's recipe + {time, view}. */
+async function bwRender(spec, width, height) {
+  const canvas = document.createElement("canvas"), S = await bwScene(spec, canvas, width, height);
+  S.aim(bwCamera(S.w, spec.view, width / height)); S.draw();
   const out = document.createElement("canvas"); out.width = width; out.height = height; out.getContext("2d").drawImage(canvas, 0, 0); bwFalling(out, spec.weather);
-  geo(solid).dispose(); mat.dispose(); wmat.dispose(); tex.dispose(); sky.dispose(); renderer.dispose(); renderer.forceContextLoss();
+  S.dispose();
   return out;
 }
 

@@ -10,3 +10,17 @@
 .bk-col { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 0; font-size: 12px; }
 .bk-col input { width: 36px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; }
 .bk-view { position: relative; border-radius: 12px; background: var(--panel2); overflow: hidden; }
+/* pictures on the body (blocky-decals.js) */
+.bk-decal { display: flex; gap: 10px; align-items: flex-start; padding: 8px; margin: 6px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.bk-dthumb { width: 52px; height: 52px; object-fit: contain; border-radius: 8px; background: repeating-conic-gradient(var(--panel2) 0 25%, transparent 0 50%) 0 0 / 12px 12px; border: 1px solid var(--line); flex: none; }
+.bk-dbody { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.bk-dbody select { max-width: 100%; }
+.bk-dsliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 4px 12px; }
+.bk-dsl { display: grid; gap: 2px; margin: 0; font-size: 12px; }
+.bk-dsl input { width: 100%; }
+.bk-dlib { margin-top: 8px; }
+.bk-dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; margin-top: 6px; max-height: 180px; overflow: auto; }
+.bk-dgo { padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); aspect-ratio: 1; }
+.bk-dgo img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; }
+.bk-dgo:hover { border-color: var(--accent); filter: none; }
+.bk-dbody .row select { flex: 1; min-width: 0; }

@@ -34,16 +34,20 @@
     if (s.save_recipe) await engine.save({ ...recipe, name: j.title });
     return { made: [im.id], failed: [], image: im.id };
   }
-  /** A blocky prop (a recipe and its values) or world (its choices) made with the Blocky world maker's own code, then described and tagged as Auto-pilot's. */
+  /** A blocky prop (a recipe and its values), world (its choices, and a camera flight through it as a video if asked) or character (a body, its colours and the pictures on it) made with the
+   *  Blocky makers' own code, then described and tagged as Auto-pilot's. A world keeps its recipe in its description (so it opens as a 3D place), so it is described by the maker itself. */
   async function makeBlockyJob(j) {
-    const bw = ADDONS["blocky-world"], s = j.spec || {};
-    if (!bw) throw new Error("The Blocky world maker add-on isn't installed. Contact the app administrator to get it.");
-    const im = j.kind === "blockyprop" ? await bw.makeProp(s.recipe, s.values || {}, j.title) : await bw.makeWorld({ ...s, name: j.title });
+    const s = j.spec || {}, world = j.kind === "blockyworld", chr = j.kind === "blockychar", bw = ADDONS[chr ? "blocky-characters" : "blocky-world"];
+    if (!bw) throw new Error(`The ${chr ? "Blocky character maker" : "Blocky world maker"} add-on isn't installed. Contact the app administrator to get it.`);
+    const { flight, ...land } = s, [first0, ...rest0] = j.tags || [];
+    const im = j.kind === "blockyprop" ? await bw.makeProp(s.recipe, s.values || {}, j.title)
+      : chr ? await bw.make({ ...s, name: j.title }, { tags: j.tags || [] })
+      : await bw.makeWorld({ ...land, name: j.title }, { description: j.description, source: "Auto-pilot", ...(j.aliases ? { aliases: j.aliases } : {}), tags: rest0.slice(0, 4), ...(flight ? { flight: { flight: flight.move, seconds: flight.seconds, shape: land.shape || "vertical", characters: [], walk: "stand" } } : {}) });
     if (!im?.id) throw new Error("It couldn't be saved.");
     // its kind (thing, place) first, then the maker's own tags: Blocky art's list is found by them, so they mustn't be cut off at 12
-    const [first, ...rest] = j.tags || [], tags = [...new Set([first, ...(im.tags || []), ...rest])].filter(Boolean).slice(0, 12);
-    await call("POST", `images/${im.id}`, { description: j.description, source: "Auto-pilot", ...(j.aliases ? { aliases: j.aliases } : {}), tags });
-    return { made: [im.id], failed: [], image: im.id };
+    const tags = [...new Set([first0, ...(im.tags || []), ...rest0])].filter(Boolean).slice(0, 12);
+    await call("POST", `images/${im.id}`, { ...(world ? {} : { description: j.description, source: "Auto-pilot", ...(j.aliases ? { aliases: j.aliases } : {}) }), tags });
+    return { made: [im.id, ...(im.flight?.id ? [im.flight.id] : [])], failed: [], image: im.id, ...(im.flight?.id ? { video: im.flight.id } : {}) };
   }
   async function makeMovementJob(j) {
     const player = ADDONS["3d-player"], s = j.spec || {};
@@ -110,7 +114,7 @@
       if (onPage() && AP.cid === j.chat) pollChat();
       return;
     }
-    if (j.kind === "blockyprop" || j.kind === "blockyworld") {   // (2026-12-25) a blocky prop or world: drawn by the Blocky world maker's own code
+    if (j.kind === "blockyprop" || j.kind === "blockyworld" || j.kind === "blockychar") {   // (2026-12-25) a blocky prop, world or character: drawn by the Blocky makers' own code
       try { report = await makeBlockyJob(j); ok = true; }
       catch (e) { report = { made: [], failed: [String(e.message || e)] }; }
       try { await api("POST", path, { state: ok ? "done" : "failed", report }); } catch { /* reported next time */ }

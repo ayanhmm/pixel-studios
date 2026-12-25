@@ -19,15 +19,58 @@ export default async function (check) {
     return !off.length && show(catalog.world.scatterLevels) === show(BW_LEVELS) || off.join();
   });
 
-  await check("every item of a blocky studio pack is a recipe the page has, with values it takes", async () => {
+  await check("the blocky catalog lists the same camera flights, character kinds, looks, colours and body places as the page", () => {
+    if (typeof BW_FLIGHTS === "undefined" || typeof bkSpots === "undefined") return true;   // (the character maker isn't here)
+    const types = Object.fromEntries(BK_TYPES.map(([t, n]) => [t, { name: n, looks: bkLooksOf(t).map((l) => [l.id, l.name]), colours: BK_FIELDS[t].map(([k, n2]) => [k, n2]), spots: bkSpots({ type: t, slim: false }).map((s) => [s.id, s.label, !!s.over]) }]));
+    const file = Object.fromEntries(Object.entries(catalog.characters.types).map(([t, v]) => [t, { name: v.name, looks: v.looks.map((l) => [l.id, l.name]), colours: v.colours.map((c) => [c.key, c.label]), spots: v.spots.map((s) => [s.id, s.label, s.over]) }]));
+    const off = [];
+    if (show(catalog.flights) !== show(BW_FLIGHTS)) off.push("flights");
+    for (const t of new Set([...Object.keys(types), ...Object.keys(file)])) if (show(types[t]) !== show(file[t])) off.push(t);
+    if (show(catalog.characters.hairStyles) !== show(["short", "long", "none"]) || catalog.characters.pictureMax !== BK_DECAL_MAX) off.push("hair or picture limit");
+    return !off.length || off.join();
+  });
+
+  await check("a blocky world picture's description carries a recipe that opens it again as a 3D place", async () => {
+    const spec = { biome: "desert", centre: "pyramid", time: "dawn", weather: "fog", seed: 77, name: "Recipe check", scatter: { rocks: 2 } }, back = await bwRecipeOf({ id: "none", description: bwDescribe(spec, "A check.") });
+    return (back && back.biome === "desert" && back.centre === "pyramid" && back.seed === 77 && back.weather === "fog" && back.scatter.rocks === 2 && back.name === "Recipe check") || show(back);
+  });
+
+  await check("a camera flight keeps above the ground and inside the land, from its first moment to its last", () => {
+    const w = bwGenerate(bwModern({ seed: 5, biome: "forest", centre: "village", size: 40 })), bad = [];
+    for (const f of Object.keys(BW_FLIGHTS)) for (let i = 0; i <= 10; i++) {
+      const c = bwFlightCam(w, f, i / 10);
+      if (![...c.pos, ...c.look].every(Number.isFinite) || c.pos[0] < 0 || c.pos[0] > w.size + 1 || !(c.fov > 20 && c.fov < 100)) bad.push(`${f} ${i}`);
+    }
+    return !bad.length || bad.slice(0, 4).join();
+  });
+
+  await check("pictures on a blocky character land on the body place asked for, and only inside it", async () => {
+    if (typeof bkApplyDecals === "undefined") return true;
+    const cv = document.createElement("canvas"); cv.width = cv.height = 8; const g = cv.getContext("2d"); g.fillStyle = "#ff0000"; g.fillRect(0, 0, 8, 8);
+    const img = new Image(); img.src = cv.toDataURL(); await img.decode();
+    const d = bkDecalFromImage(img), spec = { type: "person", outer: true, decals: [{ spot: "body.front", ...d, size: 100, stretch: true, raised: true }] };
+    const base = document.createElement("canvas"); base.width = base.height = 64; base.getContext("2d").fillStyle = "#00ff00"; base.getContext("2d").fillRect(0, 0, 64, 64);
+    const out = await bkApplyDecals(base, spec), k = out.width / 64, over = bkSpots(spec).find((s) => s.id === "body.front").over, at = (x, y) => [...out.getContext("2d").getImageData(Math.floor(x * k), Math.floor(y * k), 1, 1).data];
+    const inside = at(over[0] + over[2] / 2, over[1] + over[3] / 2), outside = at(over[0] - 2, over[1] + over[3] / 2);
+    return (inside[0] > 200 && inside[1] < 60 && outside[0] < 60 && outside[1] > 200 && out.width >= 256) || show({ inside, outside, w: out.width });
+  });
+
+  await check("every item of a blocky studio pack is a recipe or world the page has, with values it takes", async () => {
     if (typeof SPK_KINDS === "undefined") return true;   // (the studio packs add-on isn't here)
     const packs = (await call("GET", "studio-packs/packs")).packs.filter((p) => p.id.startsWith("blocky-")), bad = [];
-    let n = 0;
+    let n = 0, lands = 0;
     for (const p of packs) for (const it of (await call("GET", `studio-packs/packs/${p.id}`)).items || []) {
-      const r = bwPropById(it.data?.recipe); n++;
+      n++;
+      if (it.kind === "blockyworld") {
+        lands++; const w = it.data?.world || {};
+        for (const [k, t] of [["biome", BW_BIOMES], ["water", BW_WATERS], ["centre", BW_CENTRES], ["time", BW_TIMES], ["weather", BW_WEATHER], ["view", BW_VIEWS], ["shape", BW_SHAPES]]) if (w[k] !== undefined && !t[w[k]]) bad.push(`${p.id}: ${it.title}: ${k} ${w[k]}`);
+        for (const k of Object.keys(w.scatter || {})) if (!BW_SCATTER[k]) bad.push(`${p.id}: ${it.title}: scatter ${k}`);
+        continue;
+      }
+      const r = bwPropById(it.data?.recipe);
       if (it.kind !== "blocky" || !r) { bad.push(`${p.id}: ${it.title}`); continue; }
       for (const k of Object.keys(it.data.values || {})) if (!(r.params || []).some((q) => q.key === k)) bad.push(`${p.id}: ${it.title}: ${k}`);
     }
-    return packs.length >= 8 && n > 0 && !bad.length || show({ packs: packs.length, n, bad });
+    return packs.length >= 10 && n > 0 && lands >= 10 && !bad.length || show({ packs: packs.length, n, lands, bad });
   });
 }
