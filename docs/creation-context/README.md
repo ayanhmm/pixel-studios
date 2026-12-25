@@ -28,6 +28,7 @@
 | [voice-and-sound.md](voice-and-sound.md) | Voices, Goonj findings, voice level, the synthesised sound-effects library, how effects are mixed and measured. |
 | [pr-self-review.md](pr-self-review.md) | Reviewing a pull request (merged or open): what to read, what to check, how to run it, how to report and post it. |
 | [sessions.md](sessions.md) | Who else works on the studio (the "script generation" session) and how to talk to it. |
+| **[creating-a-website/](creating-a-website/README.md)** (folder) | **Starting a new website or app**, or asking "how does the owner like this done?": how to work, foundations, look, UI rules, settings, every add-on and why it exists, AI, testing, lessons, a checklist. Start at its README. |
 | [pending.md](pending.md) | Planning: what's next, ideas kept for later, suggested, turned down. |
 
 ## Keep it current
@@ -36,4 +37,5 @@ Every change to Pixel Studios updates this folder in the same turn, the way the 
 - **status.md** after every round (what changed, what's uncommitted, what's live).
 - **history.md**: one short dated entry per round (what and why).
 - The topic file the change touched (architecture, data, features), and **pending.md** when an idea is postponed, built or turned down.
+- **creating-a-website/**: a new general preference, a new add-on (its row in `add-ons-catalogue.md`), or something turned down (`lessons.md`).
 - Dates are absolute (2026-11-29), never "today". Keep each file short and about one thing; add a new file (and a row above) rather than growing one past ~150 lines.

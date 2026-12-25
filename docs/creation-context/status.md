@@ -1,5 +1,8 @@
 # Status
 
+## 2026-12-25: creating-a-website folder
+- New docs only: [creating-a-website/](creating-a-website/README.md), linked from this folder's README. No code changed.
+
 ## 2026-12-24: the screens the owner asked for (text boxes, Staging, Element-wise, film editor)
 - On master: Text boxes setting; one ? button (`ui/help-button.js`), Quiet mix by default, Staging down the side, Element-wise redrawn, explainer blocks fold.
 - Also on master: the film editor's new screen (symbol top bar, ＋ Add pop-up, short menus with sub-menus, two sides, the preview no longer over the top bar).
