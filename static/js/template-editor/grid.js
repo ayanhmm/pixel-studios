@@ -29,6 +29,7 @@ function sceneDiff(t, st) {
   });
   return { overrides, template_settings, cast: sameJson(noL(st.cast), noL(t.cast)) ? null : noL(st.cast), sfx: sameJson(st.sfx || [], t.sfx || []) ? null : st.sfx || [], elements: sameJson(st.elements || [], t.elements || []) ? null : st.elements || [] };
 }
+const insideHead = (t) => (t ? `${t[2]} ${esc(t[1])}` : "");   // the contents box's heading: the tab it shows
 function tplEditorGrid(ed) {
   const { st, ro, ui } = ed, scene = ed.mode === "scene", t = ed.base, needs = tplNeeds(st);
   ui.isScene = scene;
@@ -64,6 +65,14 @@ function tplEditorGrid(ed) {
   const slotOwn = (k) => scene ? st.slots[k] !== t.slots[k] || !sameJson(st.settings[k] || {}, t.settings?.[k] || {}) : Object.keys(st.settings[k] || {}).length;
   const itab = (["elements", "motion", "scene"].includes(ui.itab) && k0 !== "background") || (ui.itab === "scene" && !scene) || (ui.itab === "sfx" && k0 !== "sound") ? "block" : ui.itab || "block";
   const where = scene ? "this scene" : "this template";
+  // the chosen part's own tabs: [key, label, icon, what it's for, changed?]
+  const itabs = [["block", "Block", "▦", "Which block this part uses"], ["settings", `Settings${slotOwn(k0) && k0 !== "background" ? " ·" : ""}`, "⚙", `The block's settings, for ${where} only`, slotOwn(k0)],
+    ...(k0 === "background" && scene ? [["scene", "This scene's", "🖼", "This scene's own picture, video or 3D scene"]] : []),
+    ...(k0 === "background" ? [["motion", `Motion on top${(st.bg_motion || []).length ? ` · ${st.bg_motion.length}` : ""}`, "❄", "Movement drawn over the picture: snow, light, mist…"], ["elements", `Elements${(st.elements || []).length ? ` · ${st.elements.length}` : ""}`, KIND_ICON.bg_element, "Things moving in the background: birds, a flag, a lamp…"]] : []),
+    ...(k0 === "sound" ? [["sfx", `SFX${(st.sfx || []).length ? ` · ${st.sfx.length}` : ""}`]] : []), ["instr", "Instruction", "≡", "What a renderer or an AI model follows for this part"]];
+  // (2026-12-26, owner: "the templates editor > backgrounds tab, lets change its layout to left tab + contents box as well") Backgrounds has six
+  // tabs: they stand down its side, like Blocks and Staging, and the picked one's contents have a box of their own
+  const sided = k0 === "background";
   // (2026-12-24, owner) Staging looks like Blocks above it: its four parts down the side, the picked one in the middle
   const stageTab = STAGE_TABS.find(([k]) => k === ui.stab), stageOwn = { cast: castOwn, layers: lyOwn };
   return `<div class="tpe-wrap"><div class="tpe-grid">
@@ -73,10 +82,11 @@ function tplEditorGrid(ed) {
         <div class="row" style="gap:6px;justify-content:center;margin-top:8px"><button type="button" class="ghost small ly-play" data-tip="Play it with these layers">▶ Play</button><span class="muted" style="font-size:var(--size-small)">held when all are in, before anyone leaves${scene ? "" : " · sample pictures"}</span></div>` : `${previewBox("tp-big")}<div class="row" style="gap:6px;justify-content:center;margin-top:8px" role="group" aria-label="What plays">
           <button type="button" class="tog small tpe-solo" aria-pressed="${!ui.solo}" data-solo="">The whole ${scene ? "scene" : "template"}</button><button type="button" class="tog small tpe-solo" aria-pressed="${!!ui.solo}" data-solo="1" >${KIND_ICON[k0]} ${esc(kindName(k0))} only</button></div>
         <div class="re-stage-note">▶ plays it ${scene ? "with this scene's pictures and words" : "with sample pictures; scenes use their own characters and place"}${(st.sfx || []).length ? ", and its sounds" : ""}.</div>`}</section>
+      ${sided ? `<div class="tpe-sided"><aside class="tpe-parts card tpe-iside" role="tablist" aria-orientation="vertical" aria-label="${esc(kindName(k0))}"><div class="re-pane-h">${esc(kindName(k0))}</div>${itabs.map(([k, l, icon, tip, own1]) => `<button type="button" class="tpe-part ${k === itab ? "on" : ""} ${own1 ? "own" : ""}" role="tab" aria-selected="${k === itab}" data-itab="${k}" data-tip="${esc(tip)}"><span class="tpe-ic">${icon}</span><span class="tpe-txt"><b>${l}</b></span></button>`).join("")}</aside>` : ""}
       <aside class="tpe-insp card">
-        <div class="re-pane-h">${KIND_ICON[k0]} ${esc(kindName(k0))}</div>
+        <div class="re-pane-h tpe-insp-h">${sided ? insideHead(itabs.find(([k]) => k === itab)) : `${KIND_ICON[k0]} ${esc(kindName(k0))}`}</div>
         <div class="tpe-pane" data-tpe="part">
-          ${tabBar([["block", "Block"], ["settings", `Settings${slotOwn(k0) ? " ·" : ""}`], ...(k0 === "background" && scene ? [["scene", "🖼 This scene's"]] : []), ...(k0 === "background" ? [["motion", `Motion on top${(st.bg_motion || []).length ? ` · ${st.bg_motion.length}` : ""}`], ["elements", `Elements${(st.elements || []).length ? ` · ${st.elements.length}` : ""}`]] : []), ...(k0 === "sound" ? [["sfx", `SFX${(st.sfx || []).length ? ` · ${st.sfx.length}` : ""}`]] : []), ["instr", "Instruction"]], itab, { attr: "itab", cls: "imp-tabs tpe-itabs", label: kindName(k0) })}
+          ${sided ? "" : tabBar(itabs.map(([k, l]) => [k, l]), itab, { attr: "itab", cls: "imp-tabs tpe-itabs", label: kindName(k0) })}
           <div class="tpe-ip" data-ip="block" ${itab === "block" ? "" : "hidden"}>
           <div class="muted" style="font-size:var(--size-small);margin:6px 0">${esc(kindNote(k0))}</div>
           <div class="tpe-blocks">${blocksOf.map((x) => `<button type="button" class="tpe-blk ${x.id === st.slots[k0] ? "on" : ""}" data-blk="${esc(x.id)}" aria-pressed="${x.id === st.slots[k0]}" ${ro ? "disabled" : ""} data-tip="${esc(x.note || "")}"><b>${esc(x.name)}</b><span class="muted">${x.builtin ? "built in" : "yours"}${x.custom ? " · own movement" : ""}${off && x.id === off.id ? " · off" : ""}${scene && x.id === t.slots[k0] ? " · the template's" : ""}</span></button>`).join("")}</div>
@@ -86,17 +96,17 @@ function tplEditorGrid(ed) {
             ${off && !ro && st.slots[k0] !== off.id ? `<button type="button" class="ghost small tpe-off" data-tip="Use “${esc(off.name)}”">Turn this part off${scene ? " in this scene" : ""}</button>` : ""}
             ${scene && own(k0) && !ro ? `<button type="button" class="ghost small tp-reset" data-slot="${k0}">↺ This part as the template</button>` : ""}
             </div>
-          </div><div class="tpe-ip" data-ip="settings" ${ui.itab === "settings" ? "" : "hidden"}>
+          </div><div class="tpe-ip" data-ip="settings" ${itab === "settings" ? "" : "hidden"}>
           <div class="muted" style="font-size:var(--size-small);margin:6px 0">${esc(b0?.name || "")}: its settings for ${where} (the block itself stays as it is).</div>
           ${b0 ? blockSettingsFields(b0, st.settings[k0] || {}, `data-ts-${k0}`, ro, ed.ownPics ? ed.ownPics() : null) : ""}
           ${k0 === "camera" && CAM_WHEN.includes(b0?.motion) ? camWhenFields(ed, needs) : ""}
           ${own(k0) && !ro ? `<button type="button" class="ghost small tp-reset" data-slot="${k0}" style="margin-top:8px">↺ ${scene ? "This part as the template" : "The block's own settings"}</button>` : ""}</div>
           ${k0 === "background" && scene ? `<div class="tpe-ip" data-ip="scene" ${itab === "scene" ? "" : "hidden"}><div class="muted" style="font-size:var(--size-small);margin:6px 0">This scene's own background: a picture (its place), a video or a 3D scene, or the scene before's. Saved at once (the rest of this pop-up waits for Save).</div><div class="stp-host" data-nodirty data-host="bg"></div></div>` : ""}
-          ${k0 === "background" ? `<div class="tpe-ip" data-ip="motion" ${ui.itab === "motion" ? "" : "hidden"}>${bgMotionPanel(ed)}</div>` : ""}
-          ${k0 === "background" ? `<div class="tpe-ip" data-ip="elements" ${ui.itab === "elements" ? "" : "hidden"}>${elementsPanel(ed)}</div>` : ""}
-          ${k0 === "sound" ? `<div class="tpe-ip" data-ip="sfx" ${ui.itab === "sfx" ? "" : "hidden"}><div class="muted" style="font-size:var(--size-small);margin:6px 0">Sound effects pinned to moments: when someone comes in, goes out, moves, or on a word.</div>${sfxPanel(ed, needs)}</div>` : ""}
-          <div class="tpe-ip" data-ip="instr" ${ui.itab === "instr" ? "" : "hidden"}><div class="muted" style="font-size:var(--size-small);margin:6px 0">What a renderer (or an AI model) follows for this part, with ${where}'s values.</div><pre class="tp-instr tpe-instr-part"></pre></div></div>
-      </aside>
+          ${k0 === "background" ? `<div class="tpe-ip" data-ip="motion" ${itab === "motion" ? "" : "hidden"}>${bgMotionPanel(ed)}</div>` : ""}
+          ${k0 === "background" ? `<div class="tpe-ip" data-ip="elements" ${itab === "elements" ? "" : "hidden"}>${elementsPanel(ed)}</div>` : ""}
+          ${k0 === "sound" ? `<div class="tpe-ip" data-ip="sfx" ${itab === "sfx" ? "" : "hidden"}><div class="muted" style="font-size:var(--size-small);margin:6px 0">Sound effects pinned to moments: when someone comes in, goes out, moves, or on a word.</div>${sfxPanel(ed, needs)}</div>` : ""}
+          <div class="tpe-ip" data-ip="instr" ${itab === "instr" ? "" : "hidden"}><div class="muted" style="font-size:var(--size-small);margin:6px 0">What a renderer (or an AI model) follows for this part, with ${where}'s values.</div><pre class="tp-instr tpe-instr-part"></pre></div></div>
+      </aside>${sided ? "</div>" : ""}
     </div>
     <section class="tpe-staging">
       <aside class="tpe-parts card stage-side" role="tablist" aria-orientation="vertical" aria-label="Staging"><div class="re-pane-h">Staging</div>
@@ -137,7 +147,7 @@ function wireTplEditor(root, ed) {
   // (2026-12-02 #27) kept at once; the preview drawn again 200 ms after the last change (a dragged slider rebuilt the scene each step)
   const changed = () => { ed.changed(); clearTimeout(play.t); play.t = setTimeout(play, 200); };
   $$(".tpe-part", root).forEach((b) => b.onclick = () => { ui.slot = b.dataset.part; ed.redraw(); });
-  wireTabBar(root, "itab", (k) => { ui.itab = k; }, { panes: [".tpe-ip", "data-ip"] });
+  wireTabBar(root, "itab", (k) => { ui.itab = k; const t = $(`.tpe-iside [data-itab="${k}"]`, root); if (t) $(".tpe-insp-h", root).textContent = `${$(".tpe-ic", t).textContent} ${$(".tpe-txt", t).textContent}`; }, { panes: [".tpe-ip", "data-ip"] });
   wireTabBar(root, "stab", (k) => { ui.stab = k; ed.redraw(); });   // (2026-12-08) Staging: Cast, Layers, Element-wise
   $$(".tpe-solo", root).forEach((b) => b.onclick = () => { ui.solo = !!b.dataset.solo; $$(".tpe-solo", root).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); if (!$(".tp-big", root).classList.contains("on")) $(".tp-big .tp-pv-play", root).click(); else pv.refresh(); });
   wireCastPanel(root, st, ro, needs, changed, ed.redraw, ui, scene ? () => { st.cast = JSON.parse(JSON.stringify(t.cast || null)); } : () => { st.cast = null; });
