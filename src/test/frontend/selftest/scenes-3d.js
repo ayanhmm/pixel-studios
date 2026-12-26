@@ -65,6 +65,27 @@ export default async function (check) {
     const off = Object.keys(page).filter((k) => show(page[k]) !== show(c[k])); return !off.length || off.map((k) => `${k}: ${show(page[k])} / ${show(c[k])}`).join("; ").slice(0, 500);
   });
 
+  await check("a 3D scene that carries on keeps its word cues on its own clock: the same moments in every scene it plays through", () => {
+    const b = base(), stage3d = { world, cast: [], shots: [{ secs: 1, from: cam }, { secs: 1, from: cam, word: "bread" }, { secs: 1, from: cam, word: "bread 2" }] };
+    const words = (text, by) => text.split(" ").map((word, i) => ({ word, start: i / 2 + by, end: i / 2 + 0.4 + by })), one = "the bread is hot", two = "buy the bread now";
+    const cuts = (c) => { const el = document.createElement("template"); el.innerHTML = draw(b.slots, b.settings, { stage3d, ...c }).html; const p = JSON.parse(el.content.querySelector(".ps3d-land").dataset.ps3dLand); return p.shots.map((s) => s.at ?? null).join() + "/" + (p.from || 0); };
+    const first = cuts({ words: words(one, 0), bgWords: { before: [], after: words(two, 4) } }), second = cuts({ words: words(two, 0), keepBgIn: 4, bgWords: { before: words(one, 0), after: [] } }), alone = cuts({ words: words(one, 0) });
+    return (first === ",0.5,5/0" && second === ",0.5,5/4" && alone === ",0.5,/0") || JSON.stringify({ first, second, alone });
+  });
+
+  await check("the words a kept background plays through are gathered from the scenes before and after, and stop where a new background starts", () => {
+    const clip = (id, word, same) => ({ id, narration: word, length: 3, voice: { duration: 2, words: [{ word, start: 1, end: 1.5 }] }, ...(same ? { bg: { same: true } } : {}) }), r = { id: "r-t", clips: [clip("a", "one"), clip("b", "two", true), clip("c", "three", true), clip("d", "four")] };
+    const say = (l) => l.map((w) => `${w.word}@${w.start.toFixed(2)}`).join(), got = (i, from) => { const x = bgRunWords(r, r.clips[i], r.clips[from]); return x ? `${say(x.before)}|${say(x.after)}` : "none"; }, [s0, s1] = r.clips.map(sceneSecs), two = `two@${(s0 + 1.15).toFixed(2)}`, three = `three@${(s0 + s1 + 1.15).toFixed(2)}`;
+    const all = [got(0, 0), got(1, 0), got(3, 3)].join(" "), want = [`|${two},${three}`, `one@1.15|${three}`, "none"].join(" ");
+    return all === want || `${all} / ${want}`;
+  });
+
+  await check("a cover's still of a 3D scene shows the moment asked for, not its first picture", async () => {
+    const far = { ...cam, pos: [8, 14, 30] }, at = async (t) => { const el = document.createElement("div"); el.style.cssText = "position:fixed;left:-9999px;top:0;width:90px;height:160px"; el.innerHTML = st3Backdrop({ world, cast: [], shots: [{ secs: 1, from: cam }, { secs: 1, from: far }] }); document.body.append(el);
+      try { await still3d(el, t); const im = el.querySelector(".ps3d-land img"); return im && !el.querySelector("canvas") ? im.src : ""; } finally { el.remove(); } };
+    const a = await at(0.5), b2 = await at(1.5), c = await at(0.5); return (a.length > 500 && a === c && a !== b2) || JSON.stringify([a.length, b2.length, a === c]);
+  });
+
   await check("the 3D scene desk opens on a town, makes three shots, and cuts between them on its strip", async () => {
     ADDONS["3d-scenes"].build({ tab: "camera" }); const root = () => document.querySelector("#modal-body"), till = async (f) => { for (let i = 0; i < 100 && !f(); i++) await wait(100); return f(); };
     try {

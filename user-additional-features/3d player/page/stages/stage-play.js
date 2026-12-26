@@ -65,6 +65,13 @@ PS3D.mountLands = async (root = document) => {
     } catch (e) { ST3_ON.delete(box); console.warn("3D scene:", e); }   // (its picture stays)
   }
 };
+/** The same scenes held t seconds in: shot(box) turns what is drawn into still pictures. */
+PS3D.stillLands = async (root, t, shot) => {
+  for (const box of root.querySelectorAll(".ps3d-land")) {
+    if (ST3_ON.has(box)) continue; ST3_ON.add(box);
+    try { const stage = await st3Fill(box); stage.seek(t); shot(box); stage.dispose(); } catch (e) { ST3_ON.delete(box); console.warn("3D scene:", e); }   // (its picture stays)
+  }
+};
 // ---- inside a scene that is being rendered: the renderer drives it with hf-seek ------------------------------------------------
 /** srcs64: three.js, packed (null: the 3D characters of the same scene brought it); glbs: {a model's address: its file, packed}. */
 PS3D.bootLands = (srcs64, glbs) => {

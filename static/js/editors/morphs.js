@@ -50,6 +50,16 @@ function bgClipOf(r, c) {   // BG → Same as the scene before: its picture or v
   while (x?.bg?.same && n++ < 60) x = sceneAt(r, x, -1);
   return x;
 }
+/** (2026-12-26) The words of the other scenes one background plays through, on that background's own clock (0 = where it began): {before, after}, or null when it is only
+ *  this scene's. A 3D scene that carries on finds its word cues and moves its mouths by them, so it stands at the cut where it stood just before it. */
+function bgRunWords(r, c, bc) {
+  const before = [], after = [], take = (x, at, list) => (x.voice?.words || []).forEach((w) => list.push({ ...w, start: w.start + 0.15 + at, end: w.end + 0.15 + at }));
+  let at = 0, x = bc, n = 0;
+  for (; x && x.id !== c.id && n < 60; x = sceneAt(r, x, 1), n++) { take(x, at, before); at += sceneSecs(x); }
+  if (!x) return null;
+  for (at += sceneSecs(c), x = sceneAt(r, c, 1); x?.bg?.same && n < 60; x = sceneAt(r, x, 1), n++) { take(x, at, after); at += sceneSecs(x); }
+  return before.length || after.length ? { before, after } : null;
+}
 const sceneSecs = (c) => { const words = String(c.narration || "").split(/\s+/).filter(Boolean).length;
   const more = (c.voice_more || []).reduce((t, x) => t + Math.max(0, Number(x.offset) || 0) + (Number(x.duration) || 0), 0);   // (2026-12-08) its voice pieces after the first
   return Number(c.length) || (c.voice?.duration || more ? Math.round(((c.voice?.duration ? c.voice.duration + 0.15 : 0) + more + 0.65) * 10) / 10 : words ? Math.min(60, Math.max(3, Math.round((words / 2.5 + 1.2) * 10) / 10)) : 5); };
@@ -152,6 +162,7 @@ function sceneParts(r, c, settingsNow = null, opts = {}) {
   const hasSwitch = switchUrls.length || switchPlace.length;
   let keepBgIn = 0;   // kept from the scene before: its background's movement goes on from where those scenes left it
   if (bc !== c) for (let x = sceneAt(r, c, -1), n = 0; x && n < 60; x = x.id === bc.id ? null : sceneAt(r, x, -1), n++) keepBgIn += sceneSecs(x);
+  const bgWords = stage3d ? bgRunWords(r, c, bc) : null;
   const nx = sceneAt(r, c, 1), keepBgOut = !!nx?.bg?.same;   // the next scene keeps this background: the transition leaves it in place
   const carry = opts.noCarry ? [] : carryInto(r, c);   // characters going on from the scene before
   const elCarry = opts.noCarry ? [] : elCarryInto(r, c);   // … and background elements
@@ -160,7 +171,7 @@ function sceneParts(r, c, settingsNow = null, opts = {}) {
   // a template that places the watermarks: the video's own are drawn into this scene (Build then doesn't stamp them again)
   const wl = settings.cast?.layers?.watermark, marks = wl && Object.keys(wl).length && watermarks() ? watermarks().scene(brandOf(reelProject(r), r, c), wl, r.format || "vertical") : null;
   return { slots, settings, duration, missing,
-    content: { ...(marks ? { marks } : {}), subtitles: r.setup?.subtitles !== false, place: places.map((x) => x.url).find(Boolean) || "", ...(stage3d ? { stage3d } : {}), ...(bgVideo ? { bgVideo } : { motion: Array.isArray(bbg.motion) || typeof bbg.motion === "string" ? bbg.motion : tplOf(bc.template_effective)?.bg_motion || [] }), ...(keepBgIn ? { keepBgIn } : {}), ...(keepBgOut ? { keepBgOut } : {}), ...(carry.some(Boolean) ? { carry } : {}), ...(elCarry.some(Boolean) ? { elCarry } : {}), chars: ((own.characters || []).length ? people.slice(0, Math.max(need, own.characters.length)) : people.slice(0, need)).map((x) => x.url).filter(Boolean), ...((own.characters || []).length > need ? { moreChars: true } : {}), layers: own.layers || {}, things, morphs, ...(viewChars.some(Boolean) ? { viewChars } : {}), ...(hasSwitch ? { switchChars, switchThings, switchPlace, switchUrls: [...switchUrls, ...switchPlace.map((w) => w.u)] } : {}), ...(placeVar ? { placeVar } : {}), charDrawn: ((own.characters || []).length ? people.slice(0, Math.max(need, own.characters.length)) : people.slice(0, need)).filter((x) => x.url).map((x) => x.drawn || ""), thingDrawn: ownThings.map((x) => x.drawn || ""), ownThings: (own.things || []).length ? things.length : 0, thingSizes: own.thing_sizes || [], text: c.on_screen_text || "", narration: c.narration || "",
+    content: { ...(marks ? { marks } : {}), subtitles: r.setup?.subtitles !== false, place: places.map((x) => x.url).find(Boolean) || "", ...(stage3d ? { stage3d } : {}), ...(bgWords ? { bgWords } : {}), ...(bgVideo ? { bgVideo } : { motion: Array.isArray(bbg.motion) || typeof bbg.motion === "string" ? bbg.motion : tplOf(bc.template_effective)?.bg_motion || [] }), ...(keepBgIn ? { keepBgIn } : {}), ...(keepBgOut ? { keepBgOut } : {}), ...(carry.some(Boolean) ? { carry } : {}), ...(elCarry.some(Boolean) ? { elCarry } : {}), chars: ((own.characters || []).length ? people.slice(0, Math.max(need, own.characters.length)) : people.slice(0, need)).map((x) => x.url).filter(Boolean), ...((own.characters || []).length > need ? { moreChars: true } : {}), layers: own.layers || {}, things, morphs, ...(viewChars.some(Boolean) ? { viewChars } : {}), ...(hasSwitch ? { switchChars, switchThings, switchPlace, switchUrls: [...switchUrls, ...switchPlace.map((w) => w.u)] } : {}), ...(placeVar ? { placeVar } : {}), charDrawn: ((own.characters || []).length ? people.slice(0, Math.max(need, own.characters.length)) : people.slice(0, need)).filter((x) => x.url).map((x) => x.drawn || ""), thingDrawn: ownThings.map((x) => x.drawn || ""), ownThings: (own.things || []).length ? things.length : 0, thingSizes: own.thing_sizes || [], text: c.on_screen_text || "", narration: c.narration || "",
       ...(c.voice?.words?.length ? { words: c.voice.words.map((w) => ({ ...w, start: w.start + 0.15, end: w.end + 0.15 })) } : {}),
       ...((c.voice_more || []).length ? { voiceMore: c.voice_more, voiceEnd: c.voice?.duration ? c.voice.duration + 0.15 : 0 } : {}) } };
 }

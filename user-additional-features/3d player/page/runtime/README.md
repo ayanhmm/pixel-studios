@@ -8,4 +8,4 @@ Plain scripts, loaded in this order by the studio's page (`addon.json`), by `loo
 - `wearables.js`
 - `model.js`
 - `orbit.js`
-- `scene-driver.js`
+- `scene-driver.js` (`PS3D.mountAll` live previews, `PS3D.stillAll` everything 3D held at one moment, `PS3D.boot` inside a render)

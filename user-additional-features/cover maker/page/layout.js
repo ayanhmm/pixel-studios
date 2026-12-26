@@ -83,7 +83,9 @@ async function sceneStill(r, c, t) {
   stage.innerHTML = doc.html;
   document.body.appendChild(stage);
   try {
-    await freeze(stage, Math.min(Number(t) || 0, (doc.duration || parts.duration || 1) - 0.01));
+    const at = Math.min(Number(t) || 0, (doc.duration || parts.duration || 1) - 0.01);
+    await still3d(stage, at);   // (2026-12-26) a 3D scene or character stands as it is at that moment, not as its first picture
+    await freeze(stage, at);
     return await stageCanvas(stage, w, h, getComputedStyle(stage).backgroundColor || "#000");
   } finally { stage.remove(); }
 }

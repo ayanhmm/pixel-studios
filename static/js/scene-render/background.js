@@ -4,6 +4,14 @@
 // vertical video (8 px showed as 51 px) and 3.6 times on a landscape one. Its default is 8 px and darken 25 %, as the block says.
 const BG_BLUR = { blur: 8, dim: 25 };
 const bgBlurFilter = (num) => `blur(${+(num("background", "blur", BG_BLUR.blur) / 10.8).toFixed(3)}cqw) brightness(${1 - num("background", "dim", BG_BLUR.dim) / 100})`;
+/** (2026-12-26) The words a 3D scene behind this one goes by, on its own clock: this scene's, further on by what it has already played (a background
+ *  kept from the scene before), between those of the other scenes it plays through (content.bgWords, editors/morphs.js). */
+const runWords = (said, { keepBgIn, bgWords }) => {
+  const on = Number(keepBgIn) || 0, own = on ? said.map((w) => ({ ...w, start: w.start + on, end: w.end + on })) : said;
+  return bgWords ? [...bgWords.before, ...own, ...bgWords.after] : own;
+};
+/** (2026-12-26) What is 3D in a drawn scene (root, on the page) as it is t seconds in, as still pictures: for a cover. Without the 3D player its flat pictures stay. */
+const still3d = async (root, t) => { await addOn("3d-player")?.still?.(root, t); };
 function sceneBackground(ctx) {
   const { content, opts, bg, val, num, A, D, id } = ctx;
   const libPic = imageOf(val("background", "picture"));
@@ -30,7 +38,7 @@ function sceneBackground(ctx) {
   const pxBg = over.includes("parallax") && !content.stage3d ? A("px", "from{transform:scale(1.12) translate(-2.6%,-1%)}to{transform:scale(1.12) translate(2.6%,1%)}", D, 0, { easing: "ease-in-out" }) : "";
   const pxFg = over.includes("parallax") ? A("pxf", "from{transform:translateX(.8%)}to{transform:translateX(-.8%)}", D, 0, { easing: "ease-in-out" }) : "";
   // (2026-12-26) a 3D scene: it plays over its picture, with its own camera, so the block's zoom, pan or drift stay off it
-  const stage = content.stage3d && !bgVid && !libPic && bg.motion !== "colour" ? addOn("3d-player")?.backdrop?.(content.stage3d, { said: ctx.said, from: Number(content.keepBgIn) || 0 }) || "" : "";
+  const stage = content.stage3d && !bgVid && !libPic && bg.motion !== "colour" ? addOn("3d-player")?.backdrop?.(content.stage3d, { said: runWords(ctx.said, content), from: Number(content.keepBgIn) || 0 }) || "" : "";
   const goOn = -(Number(content.keepBgIn) || 0);   // the scene before's background goes on from where it was
   const bgAnim = stage ? "" : bg.motion === "zoom" ? A("bg", `from{transform:scale(${num("background", "from", 100) / 100})}to{transform:scale(${num("background", "to", 112) / 100})}`, num("background", "duration", 6), goOn, { neg: true })
     : bg.motion === "pan" ? (() => { const d = (val("background", "direction") === "right" ? 1 : -1) * num("background", "distance", 10); return A("bg", `from{transform:scale(1.25) translateX(${-d / 2}%)}to{transform:scale(1.25) translateX(${d / 2}%)}`, num("background", "duration", 6), goOn, { neg: true }); })() : "";

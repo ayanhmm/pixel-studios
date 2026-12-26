@@ -33,7 +33,8 @@ template system. accessible via clips editor > branding > yt thumbnail").
   a vertical video), or filled to the cover and cut to fit (the default for a landscape one). The title goes on top, placed
   as the cover layout picked last says, with the same title controls. How: every animation is paused at that moment, what
   each shows is written into it, pictures become data addresses, a background video becomes its frame, and the whole is
-  drawn onto the canvas through an SVG `foreignObject`. A 3D character shows its poster there.
+  drawn onto the canvas through an SVG `foreignObject`. 3D scenes and 3D characters stand as they are at that
+  moment (2026-12-26, through the core's `still3d`; without the 3D player their pictures are used).
 
 ## Files
 

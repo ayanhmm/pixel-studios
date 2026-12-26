@@ -5,7 +5,9 @@ Plays a 3D scene: a land, a cast walking and talking on it, and the camera's sho
 - `stage-data.js`: what a 3D scene is made of (`st3Clean` makes one whole and safe), when a word is said (`st3Said`), what the player needs to play it (`st3Play`) and the box a scene's background gets (`st3Backdrop`).
 - `stage-ground.js`: where one can stand and walk: free ground, its height, and the way round houses and trees.
 - `stage-actors.js`: when each step happens, where somebody is and faces at a moment, and how their body stands.
-- `stage-play.js`: `st3Stage` builds it and answers `show(t)`; `PS3D.mountLands` plays the ones in the studio's previews, `PS3D.bootLands` the one in a scene being rendered.
+- `stage-play.js`: `st3Stage` builds it and answers `show(t)`; `PS3D.mountLands` plays the ones in the studio's previews, `PS3D.stillLands` holds them at one moment as still pictures (a cover), `PS3D.bootLands` the one in a scene being rendered.
+
+**A scene that carries on** (`bg.same`): the words it gets are those of every scene it plays through, on its own clock (0 = where it began), and `from` says how far it has played. So a cue has one moment, whichever of the scenes is drawn.
 
 **Everything follows from the time alone** (no randomness, nothing kept from the frame before), so a preview and a render are the same picture and any moment can be drawn first.
 
