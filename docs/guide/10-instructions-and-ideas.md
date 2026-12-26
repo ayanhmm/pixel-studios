@@ -8,7 +8,8 @@ It has two tabs (2026-11-30): **🧭 Global Instructions** (the rules below, eac
 
 **Resources → Concepts → User's instructions** keeps your own custom instructions for AI agents (Claude Code or any other) that you connect to the studio: how you like scripts written, projects set up and videos made. They're **cards**, grouped by topic (Language & voice, Tools & models, Pictures & media, Scripts & style, Projects & videos, Posting & safety, Other, and your own), like the Idea Board. Every topic starts closed: click one to open it.
 
-- **Your own topics** work like folders: **📁+** (next to ＋) makes one, for example *Mythology videos* or *Thumbnails*; it shows even while empty. Hover a topic of yours for **＋** (a new instruction in it), **✎** rename (its instructions follow) and **✕** remove (its instructions move to *Other*; nothing is deleted). In an instruction's **Topic** list, **＋ New topic…** makes one on the spot.
+- **The menu on the left** (2026-12-26) lists the topics with how many cards each has; **All** is first. Press one to see only its cards. Creation style, Guides, the Idea Board, AI Scripts and Watermarks are laid out the same way.
+- **Your own topics** work like folders: **📁+** (next to ＋) makes one, for example *Mythology videos* or *Thumbnails*; it shows even while empty. Press a topic of yours in the menu on the left; above its cards are **＋** (a new instruction in it), **✎** rename (its instructions follow) and **✕** remove (its instructions move to *Other*; nothing is deleted). In an instruction's **Topic** list, **＋ New topic…** makes one on the spot.
 
 - **Create** (2026-12-18: one button, like Library → Images) opens the card form (2026-12-25: the "From samples" tab is gone). The sample instructions and the 27 sample creation styles are **Studio packs** now: Workshop → Studio packs → *Making videos: working with Auto-pilot agents* and *Making videos: starter creation styles* (and the others): add a pack to get its cards as your own. The old sample files stay in `agent autopilot/agents/` as the agents' reference.
 - **Turn a card on or off** with its switch: on, agents follow it; off, they ignore it (it stays, dimmed, for later). The tab shows how many are on.
@@ -29,7 +30,7 @@ It has two tabs (2026-11-30): **🧭 Global Instructions** (the rules below, eac
 
 ## Idea Board
 
-![The Idea Board: cards grouped by project, pinned ones first](../../static/guide/idea-board.jpg)
+![The Idea Board: cards with their projects, pinned ones first](../../static/guide/idea-board.jpg)
 
 **Idea Board** (just under All generations) is a place for things you might make later.
 

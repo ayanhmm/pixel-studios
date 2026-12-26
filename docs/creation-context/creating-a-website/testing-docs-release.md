@@ -53,7 +53,7 @@ Before a big change note start-up time, memory and the time of a few pages. Comp
 - After a push, look at the automatic checks if he asks.
 
 ## Reviewing
-- Pull requests written elsewhere: read the whole change **and** what it touches, try it on a copy, post numbered findings, then fix or merge as he says. Recipe: [../pr-self-review.md](../pr-self-review.md).
+- Pull requests written elsewhere: read the whole change **and** what it touches, try it on a copy, post numbered findings, then fix or merge as he says. Recipe: [../pr-self-review.md](../pr-self-review.md). Its list of what must change with a feature (guide, how-tos, agents, permissions, MCP, import and export) is asked of your own work too, before a commit (2026-12-26).
 - A review of the whole project: record that tests pass, split by area, check every finding in the code, report by severity, change nothing until he picks numbers.
 - Once in a while review the look too: each page and pop-up against [ui-rules.md](ui-rules.md).
 

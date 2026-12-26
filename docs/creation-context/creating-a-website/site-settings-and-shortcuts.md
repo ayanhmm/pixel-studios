@@ -1,7 +1,9 @@
 # Site Settings, shortcuts, flags and developer tools
 
 ## One window for every setting of the site
-The ⚙ menu once held folding groups, then became **Site Settings** (⌘⇧S), a window with categories on the left, the category's settings on the right and a search box on top.
+The ⚙ menu once held folding groups, then became **Site Settings** (⌘⇧S), a window with the search and the categories on the left and the open page on the right.
+
+**Its look (2026-12-26, the owner asked for all its pages to be better):** each category has a line icon in its own colour, its pages listed under it, and every page starts with its name and a line saying what it is for. Settings sit in cards. A choice about looks shows a picture of each option. A page scrolls once: no list with a scroll bar of its own inside it. On a phone the categories are small tiles.
 
 - Everything comes from **one list** (`SITE_SETTINGS` in `static/js/settings/site-settings.js`). A new setting is one entry; an add-on can push its own.
 - A row: name, a short line, a `?` if needed, its shortcut, and the choices as buttons with the current one lit.

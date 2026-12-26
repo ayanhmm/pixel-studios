@@ -87,6 +87,9 @@ Read this before you suggest or design something. Left: what was tried or offere
 - **Styling `display` on something that can be `hidden`.** It comes back into view. One global rule fixes it.
 - **Shared listeners on a shared pop-up.** The second opening ran everything twice.
 - **Menus that work in one browser.** Safari clips and focuses differently.
+- **Tidying a page after it is drawn must happen before the screen is painted** (2026-12-26): in a MutationObserver's callback, not in a timer after it. A timer shows the untidied page for a moment at every redraw. Measure it frame by frame.
+- **No styles on a bare tag such as `aside`** (2026-12-26): every later one inherits them; the left menu's style covered the workflow board. Name the thing.
+- **What can't be changed says so where you try to change it**, with the way out as a button (2026-12-26).
 
 ## What he said was good
 The opening symbols and the choice of looks; Connections' cards; tags as a dropdown; the Staging and film editor drop-down menus; "the left menu and the top menu … look kind of really good" (2026-12-17). When in doubt, start from those.

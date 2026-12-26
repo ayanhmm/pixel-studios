@@ -3,3 +3,5 @@
 Pop-ups shared by several pages.
 
 Files: `edit-subtabs-and-generate.css`, `details-board.css` (the Details section at the bottom of every maker), `maker-parts.css` (a slider with its number, a round colour box, a maker's settings as side tabs).
+- `edit-item.css`: the ✎ Edit pop-up of a picture, sound or video (2026-12-26)
+- `site-settings.css`: ⚙ Site Settings, every page of it (2026-12-26)

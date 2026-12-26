@@ -153,4 +153,25 @@ export default async function (check) {
       return t.includes(ADDON_ASK) && !main.querySelector(".cvt-grid") && BRANDING_TABS.some(([k, , icon]) => k === "thumbnails" && icon === "thumbnails") || t.slice(0, 200);
     } finally { S.addons = addons; main.innerHTML = was; }
   });
+  await check("Workflows: a node can be pressed and picked, nothing lies over the board; a starter says it is for looking only and points at Make my own copy when you drag or delete (2026-12-26)", async () => {
+    if (!apOn()) return true;
+    const bad = [], q = (x) => document.querySelector(x), until = async (ok) => { for (let i = 0; i < 60 && !ok(); i++) await wait(100); return ok(); };
+    const press = (el, type, x, y) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, pointerId: 1, clientX: x, clientY: y }));
+    history.pushState(null, "", "/autopilot/workflows/wf-make-a-video"); view = parseHash(); render();
+    try {
+      if (!await until(() => q('.wf-node[data-node="n2"] rect') && q("#wf-panel"))) return "no diagram";
+      await wait(300); q("#wf-canvas").scrollIntoView({ block: "center" });
+      const r = q('.wf-node[data-node="n2"] rect').getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+      if (!document.elementFromPoint(x, y)?.closest(".wf-node")) bad.push("something lies over the node");
+      if (getComputedStyle(q("#wf-panel")).position !== "static") bad.push("the settings are not simply under the diagram");
+      const asked = () => { const was = q("#wf-locked")?.classList.contains("ask"); q("#wf-locked")?.classList.remove("ask"); return was; };
+      press(q('.wf-node[data-node="n2"] rect'), "pointerdown", x, y); press(q("#wf-canvas"), "pointerup", x, y);
+      if (!q('.wf-node[data-node="n2"].on') || asked()) bad.push("a press should only pick it");
+      press(q('.wf-node[data-node="n2"] rect'), "pointerdown", x, y); press(q("#wf-canvas"), "pointermove", x + 40, y); press(q("#wf-canvas"), "pointerup", x + 40, y);
+      if (!asked()) bad.push("a drag said nothing");
+      q("#wf-canvas").dispatchEvent(new KeyboardEvent("keydown", { key: "Delete", bubbles: true })); if (!asked()) bad.push("Delete said nothing");
+      if (!q("#wf-unlock")) bad.push("no copy button");
+    } finally { go("home"); }
+    return !bad.length || bad.join("; ");
+  });
 }

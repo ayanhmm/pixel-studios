@@ -19,4 +19,8 @@
 - `searched-list.js`: (2026-12-26) the search box, Sort and tag filter over a page's cards, and the list they leave (Templates, blocks, Movements, Poses, Movable aspects, Motion effects, Explainer blocks, Thumbnails).
 - `workshop-cards.js`: (2026-12-19) a Workshop page's list of what you made as cards, like the Catalog: a search box, a Show menu when the list holds kinds, Sort (newest, oldest, name) and its own Contents list (preview, created time). The add-on draws each card; `workshopCards(key, items, {card, fields, filters, wide})` adds the bar and the grid.
 
-`maker-parts.js` (2026-12-26): what every maker uses: `canvasPng`, `saveFile`, `saveImage`, `rangeBox` / `setRange` (a slider with its number). Use these rather than writing them again.
+`maker-parts.js` (2026-12-26): what every maker uses: `canvasPng`, `saveFile`, `saveImage`, `rangeBox` / `setRange` (a slider with its number). Use these rather than writing them again. Also a name that fills itself (`suggestName`), `whenGone`, `offScreen`, `oneAtATime`, `besidePreview`.
+`workshop-page.js` (2026-12-26): a Workshop page (`workshopPage`), its picture cards and their buttons (`madeCard`, `cardButtons`, `wireMadeCards`), and a Catalog page's heading and list (`pageHead`, `addButton`, `playList`). Every add-on's page uses these.
+`setting-rows.js` (2026-12-26): the sliders, choices and colours something is made with (`settingRows`, `wireSettingRows`), and its values held to what is allowed (`heldValues`).
+`side-folders.js` (2026-12-26): folders down the left and the picked one's cards beside them (Prompts, Concepts, Watermarks).
+`library-search.js` (2026-12-26, was in `open apis/page`): the search box over an open library (`sourceSearch` and its parts).

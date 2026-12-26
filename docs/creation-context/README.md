@@ -27,7 +27,7 @@
 | [testing-and-running.md](testing-and-running.md) | Running, restarting, testing, checking in the browser on a scratch copy; gotchas. |
 | [guides-and-writing.md](guides-and-writing.md) | Writing a script or a guide: the story, dialogue, narration and picture guides (ids), the owner's cards, the Kurukshetra example. |
 | [voice-and-sound.md](voice-and-sound.md) | Voices, Goonj findings, voice level, the synthesised sound-effects library, how effects are mixed and measured. |
-| [pr-self-review.md](pr-self-review.md) | Reviewing a pull request (merged or open): what to read, what to check, how to run it, how to report and post it. |
+| [pr-self-review.md](pr-self-review.md) | Reviewing a pull request (merged or open), or your own work before a commit: what to check, shared code, what had to change with it (docs, how-tos, Auto-pilot, MCP), how to run, report and post it. |
 | [sessions.md](sessions.md) | Who else works on the studio (the "script generation" session) and how to talk to it. |
 | **[creating-a-website/](creating-a-website/README.md)** (folder) | **Starting a new website or app**, or asking "how does the owner like this done?": how to work, foundations, look, UI rules, settings, every add-on and why it exists, AI, testing, lessons, a checklist. Start at its README. |
 | [pending.md](pending.md) | Planning: what's next, ideas kept for later, suggested, turned down. |

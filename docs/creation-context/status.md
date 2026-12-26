@@ -1,10 +1,19 @@
 # Status
 
+## 2026-12-26 (last of the day): Walk around tab, the Edit pop-up, Site Settings, no flash on redraw
+- Built: side menus in both character makers; a Walk around tab in Basic and Blocky art; the Library's Edit pop-up and the whole of Site Settings laid out anew; a page's old heading is no longer painted for a moment when it draws itself again (`static/js/ui/page-titles.js`). Reasons in [history.md](history.md).
+- Checked on a scratch copy in light and dark, at 1440, 1024 and phone width; new page checks in `selftest/edit-and-settings.js`. Not checked: Safari.
+
+## 2026-12-26 (after that): side menus, folder pages, clearer outlines
+- Built: side menus in the voice studio, both world builders and the workflow node editor (now under the diagram); Prompts, Concepts and Watermarks with folders on the left (`static/js/ui/side-folders.js`); shading on the sections that lacked it and a clearer outline (`--sec-line`). Reasons in [history.md](history.md).
+- Checked on a scratch copy in light and dark. Not checked: Safari, dragging a watermark with a real mouse.
+
 ## 2026-12-26 (night): shaded sections, better desks, flights played before saving, one source for shared pieces
-- Built, not committed: section shading on every page (the gentle one of two shown), the Cover and Watermark desks, the camera flight preview, Auto-pilot tools for 3D worlds, covers and studio packs, shared code merged, [when-you-add-something.md](when-you-add-something.md). Reasons in [history.md](history.md).
+- Built: section shading on every page (the gentle one of two shown), the Cover and Watermark desks, the camera flight preview, Auto-pilot tools for 3D worlds, covers and studio packs, shared code merged, [when-you-add-something.md](when-you-add-something.md). Reasons in [history.md](history.md).
 - Checked on a scratch copy: every test group, the test map rebuilt, desks and makers looked at in light and dark at 1440, 1024, 768 and phone width, and one job of each new kind done by a real page from a chat's list. Not checked: a chat where a real model picks the new tools itself, and Safari. The 3D character builder's own checks are skipped where MakeHuman's data isn't there.
 - New script files: restart the studio after taking this change.
 - Later the same day: eight pages share one bar over their cards (`static/js/ui/searched-list.js`); spare and made-up theme colours taken out. Text sizes and corners are names from one scale; drop-down choices, tab rows, open-library boxes and window buttons each have one shared piece ([when-you-add-something.md](when-you-add-something.md)).
+- Last: what add-ons repeated now comes from the core (`workshop-page.js`, `setting-rows.js`, `library-search.js`, more in `maker-parts.js`), and `layout_guard` checks that no add-on calls another's functions. `open apis/addon.json` changed, so the studio needs a restart. Not checked: a real search in the online libraries.
 
 ## 2026-12-26 (later): Details as a card of its own; sound, drawing and SVG windows laid out anew
 - Built and checked on a scratch copy, light and dark, 1440, 1024, 768 and phone width; page checks and the add-on, layout, ideas, 3D and music groups pass. Not checked: Safari, a real recording from the microphone, the full test suite (before the next push).

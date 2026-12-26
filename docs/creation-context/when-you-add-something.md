@@ -59,7 +59,7 @@ Many parts of the studio now lean on each other. This page says, for each kind o
 | A kind of section or card | the lists in `static/styles/shell/section-shading.css`, so it is shaded like the rest |
 | A colour or shade | a variable in `themes-and-basics.css` (**a name that isn't there fails**; write `var(--warn)`, with no spare colour after a comma), in the dark **and both light blocks, which must be equal** |
 | An icon | `static/js/ui/line-icons.js`; no emoji in names |
-| A script or style file of the studio | `static/index.html`, in the order it is needed; **no style sheet writes a rule for `[hidden]`** |
+| A script or style file of the studio | `static/index.html`, in the order it is needed; also `3d player/page/look.html` and the node tests, when a script they load on its own uses it; **no style sheet writes a rule for `[hidden]`** |
 | A setting | Site Settings, its default, import and export of settings, the guide |
 
 ## Something on the server
@@ -71,6 +71,8 @@ Many parts of the studio now lean on each other. This page says, for each kind o
 | A test group | its `…Groups.java` and `runner/Order.java` |
 
 ## The one place each shared thing lives
+**Two add-ons that need the same piece get it from the core (`static/js`, `static/styles`), never from each other** (2026-12-26, owner). A maker inside another add-on may also use that add-on's own pieces (the 3D makers use the 3D player's engine). `layout_guard` fails when an add-on calls a function only another one has, or when two scripts use one name for different things.
+
 Look here before you write something that may exist. If you need it slightly different, give the shared one an option.
 
 | What | Where |
@@ -82,14 +84,21 @@ Look here before you write something that may exist. If you need it slightly dif
 | Side tabs of a desk, round colour boxes | `.mk-sided`, `.mk-side`, `.mk-pane`, `.col-dot` in `maker-parts.css` |
 | A list of cards with its search, Sort and tags | three, by the kind of page: `workshopCards` (`ui/workshop-cards.js`) for a Workshop Overview, `searchedList` (`ui/searched-list.js`) for a list that is a page of its own, `cardControls` (`pages/all-generations.js`) for one with a Show menu and its own orders. All three use the same search box, Created filter and Sort |
 | Text sizes and corners | the scale in `themes-and-basics.css`: `--size-tiny` (11) … `--size-poster` (34), `--round-hair` (2) … `--round-full`. **A number of pixels in a style fails**; in a script's `style="…"` write `var(--size-small)` too |
+| A page an add-on or a desk shows in the Workshop: heading, buttons, credit, list | `workshopPage(main, {title, buttons, credit, about, list, items, acts})` in `static/js/ui/workshop-page.js` |
+| A made thing with a picture as a card, a card's buttons, what they do | `madeCard`, `cardButtons`, `wireMadeCards` in the same file |
+| A Catalog page's heading, its ＋, the cards beside a play area | `pageHead`, `addButton`, `playList` in the same file |
+| The sliders, choices and colours something is made with, and holding their values to what is allowed | `settingRows`, `wireSettingRows`, `heldValues` in `static/js/ui/setting-rows.js` (`.setting-row`) |
+| A name that fills itself until one is typed; letting go when a window closes; drawing out of sight; one slow preview at a time; a preview with its settings beside it | `suggestName`, `whenGone`, `offScreen`, `oneAtATime`, `besidePreview` in `static/js/ui/maker-parts.js` |
 | A drop-down's choices | `optionList(list, picked)` (`core/dom.js`): pairs `[value, label]`, or things with an id and a name |
 | A row of tabs | `tabBar` + `wireTabBar` (panes or a redraw) or `linkTabs` (each tab is a page), both in `pages/guides.js` |
 | The last row of a window (Cancel, Save) | `<div class="row window-buttons">` |
-| A search box over an open library | `srcFrame`, `srcQuery`, `srcPick`, `srcTick`, `srcMore`, `srcTags` and `sourceSearch` (`open apis/page/search.js`); the library gives its filters and its card |
+| A page of cards kept in folders | `sideFolders`, `projectFoldersOf`, `folderPic`, `sfEmpty` (`static/js/ui/side-folders.js`): the folders on the left, the cards beside them |
+| A side menu of symbols in a maker | `.mk-sided` with `tabBar(…, { cls: "mk-side" })`, each tab's words from `sideTab(icon, name, count)` (`maker-parts.js`) |
+| A search box over an open library | `srcFrame`, `srcQuery`, `srcPick`, `srcTick`, `srcMore`, `srcTags` and `sourceSearch` (`static/js/ui/library-search.js`); the library gives its filters and its card |
 | Line icons; the "?" button; what folds | `line-icons.js`, `help-button.js`, `folding.js` (all in `static/js/ui/`) |
 | Shades of sections; colours of the themes | `section-shading.css`, `themes-and-basics.css` (both in `static/styles/shell/`) |
 | Both kinds of 3D world: builder, walk, flights, preview, saving | `3d player/page/worlds/` |
-| Writing a `.glb`; movements from key moments; a prop's live preview | `glb-file.js`, `key-moments.js`, `prop-preview.js` in `3d player/page/` |
+| Writing a `.glb`; movements from key moments; a prop's live preview; a movement tried on a character | `glb-file.js`, `key-moments.js`, `prop-preview.js` in `3d player/page/` |
 | Bringing a pack's cards in | `spkImport` in `studio packs/page/pack-import.js` |
 | Auto-pilot's groups and their first permission | `server/api/ToolGroup.java` (the page, workflows and MCP all read it) |
 | Page jobs and their words | `server/tools/PageJobKind.java` |
@@ -103,3 +112,4 @@ Look here before you write something that may exist. If you need it slightly dif
 2. Look at it: light and dark, 1440, 1024, 768 and phone width.
 3. Take the add-on's folder away on a scratch copy: the rest still works, and its buttons say who to ask.
 4. Search for the old name if you renamed or moved something: code, guides, READMEs, tests.
+5. Go through [pr-self-review.md](pr-self-review.md), sections 3 and 4: the same list, asked as a reviewer would.

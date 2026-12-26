@@ -19,7 +19,7 @@ preparing a thumbnail keep working, what was posted stays on **All generations**
 your sign-ins stay in `user-data/accounts/` and `user-data/youtube-client.json`, untouched, for when the folder is back.
 See `publishing/README.md`.
 
-**Watermarks** (`watermarks/`) is your own watermarks, an add-on too. Without it **Resources → Branding → Watermarks**
+**Watermarks** (`watermarks/`) is your own watermarks, an add-on too. Folders are in the menu on the left: drag a watermark onto one, or use **Move to** in its **⋮** menu (2026-12-26). Without it **Resources → Branding → Watermarks**
 stays and opens to **"Watermarks cannot connect. Ask the administrator."**, and the **Your watermarks** panels say the
 same while cropping beside them keeps working. Your saved watermarks and every project's, video's and clip's choice of
 them are kept as they are. A video set to carry watermarks **is still built, without them**, and says **This build has
@@ -259,12 +259,12 @@ What you made with a tool is listed on its page as cards like the Catalog's, wit
 
 ### How to: make blocky props, worlds and characters (2026-12-25)
 1. **Workshop → Blocky art → Props**: pick a prop (more than 60), move its sliders, 🎲 Surprise me, then 💾 Save as a 3D thing. Or paint **Block by block**.
-2. **Workshop → Blocky art → Worlds** (or **Basic art → Worlds** for smooth lands): go through the tabs (**Land**, **Scenery**, **Sky and camera**, **3D things**, **Camera flight**, **Walk around**), give it a name and tags at the bottom, then **Save to library**; use it as a scene background.
+2. **Workshop → Blocky art → Worlds** (or **Basic art → Worlds** for smooth lands): go through the menu on the left (**Land**, **Scenery**, **Sky and camera**, **3D things**, **Camera flight**, **Walk around**), give it a name and tags at the bottom, then **Save to library**; use it as a scene background.
 3. Whole sets of props and ready-made lands: **Studio packs** → "Blocky props: Village / Forest / Farm…", "Blocky worlds: Lands" and "Moods" → import.
 4. Auto-pilot: group **3D props, worlds and movements** makes smooth lands (`list_3d_world_options`, `make_3d_world`); group **Blocky 3D art** (`list_blocky_options`, `make_blocky_prop`, `make_blocky_world`, `make_blocky_character`); allow it in Settings → Permissions. Over MCP the listing works; making needs an Auto-pilot page open.
 
 ### How to: walk around a 3D world and record a camera flight (2026-12-25)
-1. **Workshop → Basic art** or **Blocky art**: on a saved world press **🧊 Walk around it**. Drag to look, **W A S D** to move, **Q / E** down and up, the wheel forward and back. **Speed** (2026-12-26) sets how fast you move, from a quarter to six times the usual pace: the slider, its − and ＋, or the **[** and **]** keys; hold **Shift** to run. **Go to** jumps to one of the eight cameras; **Time** and **Weather** change the light.
+1. **Workshop → Basic art** or **Blocky art**: open the **Walk around** tab and pick a world from the list, or press **🧊 Walk around it** on a saved world (it opens the same tab). In **Library → Images**, a saved world's **✎ Edit** has a **Walk around** tab too (2026-12-26). Drag to look, **W A S D** to move, **Q / E** down and up, the wheel forward and back. **Speed** (2026-12-26) sets how fast you move, from a quarter to six times the usual pace: the slider, its − and ＋, or the **[** and **]** keys; hold **Shift** to run. **Go to** jumps to one of the eight cameras; **Time** and **Weather** change the light.
 2. **Your own 3D things in it**: add any 3D model of your library (a character, a prop, something you imported; up to eight). Each has a **Size**, **Right** and **Forward** (where it stands), **Faces**, and **Walks to the building**. The same list is in the world builder (tab **3D things**), and they are drawn into the saved picture, the views and the flights.
 3. **📷 Save this view as a picture** keeps what you see as a background (Library → Images).
 4. **▶ Preview the flight** plays the flight's camera right here before you record it (press again to stop). **🎬 Record the flight as a video**: pick a flight (along the path, slow orbit, push in to the building, rise over the land, slide across) and the seconds (3 to 20); it records in real time and saves a video to **the library's Videos** (tags: background, the kind of world, camera flight). Use it as a scene's background in the scene's **BG** tab. Keep the studio in front while it records.
@@ -290,7 +290,7 @@ What you made with a tool is listed on its page as cards like the Catalog's, wit
 
 ### How to: put your own pictures on a blocky character (2026-12-25)
 1. **Workshop → Blocky art → Characters → Build a blocky character**, choose the body and the look.
-2. Scroll to **Pictures on the body**: **⬆ Add a picture from a file**, or open **Or one of your pictures in Catalog → Images** and press one. It lands on the chest.
+2. In the menu on the left open **Pictures** (since 2026-12-26 the parts are a menu of symbols: **Body**, **Look**, **Colours**, **Your skin**, **Pictures**): **⬆ Add a picture from a file**, or open **Or one of your pictures in Catalog → Images** and press one. It lands on the chest.
 3. Choose where it goes (chest, back, a sleeve, a trouser leg, the face, the hat…), and set **Size**, **Left ↔ right**, **Up ↕ down**; **Fill it** stretches it over the whole place, **Flip** turns it round, **Over the clothes** puts it on the outer layer (a badge or logo) instead of painting it into the clothes. Up to 8 pictures.
 4. Save. The character is tagged `custom character` and works like any other (movements, talking, blinking). **✎ Edit** opens it again with its pictures.
 5. Use only pictures you made or may use. Auto-pilot can do the same with `make_blocky_character` and the `pictures` list.

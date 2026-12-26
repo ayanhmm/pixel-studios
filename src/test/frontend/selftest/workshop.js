@@ -119,7 +119,7 @@ export default async function (check) {
       S.audio = [{ id: "st-v", name: "v", tags: ["user recording"], ...made }, { id: "st-m", name: "m", music: { mood: "calm", key: "C" }, ...made }, { id: "st-e", name: "e", recipe: { layers: [1] }, ...made }];
       for (const [id, want] of [["voice-studio", "st-v"], ["music-beds", "st-m"], ["sound-effects", "st-e"]]) {
         wsGo(wsToolHref(workshopTool(id))); await wait(80);
-        const got = [...document.querySelectorAll("#main .vsp-card")].map((c) => c.dataset.aud).join();
+        const got = [...document.querySelectorAll("#main .vsp-card")].map((c) => c.dataset.id).join();
         if (got !== want) bad.push(`${id} lists ${got}`);
       }
     } finally { S.audio = was; go("home"); }

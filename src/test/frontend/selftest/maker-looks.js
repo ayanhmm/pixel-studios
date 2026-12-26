@@ -26,6 +26,25 @@ export default async function (check) {
     await shut();
     return (wave === 2 && on === "3" && Number(at) > 0.8) || `${wave} ${on} ${at}`;
   });
+  await check("setting rows: the slider and its number follow each other, and given values are held to what is allowed", async () => {
+    const box = document.createElement("div"), params = [{ key: "a", label: "A", min: 1, max: 5, step: 1, def: 2, integer: true }, { key: "b", label: "B", options: ["x", "y"], def: "x" }, { key: "c", label: "C", type: "color", def: "#112233" }];
+    const values = heldValues(params, { a: 99, b: "z", c: "red" }), told = [];
+    if (JSON.stringify(values) !== '{"a":5,"b":"x","c":"#112233"}' || heldValues(params, { a: "" }).a !== 2 || heldValues(params, { a: 3.4 }).a !== 3) return JSON.stringify(values);
+    box.innerHTML = settingRows(params, values); wireSettingRows(box, values, (k) => told.push(k));
+    const slider = box.querySelector("[data-k=a]"), number = box.querySelector("[data-n=a]");
+    slider.value = 3; slider.oninput(); const followed = number.value === "3" && values.a === 3;
+    number.value = 9; number.onchange();
+    return (followed && slider.value === "5" && number.value === "5" && values.a === 5 && told.join() === "a,a") || `${followed} ${slider.value} ${number.value} ${values.a} ${told}`;
+  });
+  await check("a Workshop page: its buttons run, a card's button gets its own thing, a filled-in name gives way to a typed one", async () => {
+    const main = document.createElement("div"), seen = [], items = [{ id: "one", name: "<b>One", url: "a.svg" }, { id: "two", name: "Two", url: "b.svg" }];
+    const list = { html: items.map((x) => madeCard(x, { badge: "kind", actions: cardButtons([false, ["t-open", "Open", "a tip"]]) })).join(""), wire: () => seen.push("wired") };
+    workshopPage(main, { title: "T", about: "what", buttons: [{ cls: "t-new", label: "New", run: () => seen.push("new") }, { cls: "t-off", label: "Off", off: true, run() {} }], list, items, acts: { ".t-open": (x) => seen.push(x.id) } });
+    main.querySelector(".t-new").click(); main.querySelectorAll(".t-open")[1].click();
+    const name = document.createElement("input"), named = suggestName(name); named("first"); named("second");
+    const filled = name.value; name.value = "mine"; name.dispatchEvent(new Event("input")); named("third");
+    return (seen.join() === "wired,new,two" && main.querySelector(".t-off").hidden && !main.querySelector(".ws-name b") && filled === "second" && name.value === "mine") || `${seen} ${filled} ${name.value}`;
+  });
   await check("a movement file fills Details with its own name and tags", async () => {
     const root = await opened(() => svgImportMoveDialog()), box = root.querySelector("[name=file]"), dt = new DataTransfer();
     dt.items.add(new File([SVG_MOVE_EXAMPLE], "wave.json", { type: "application/json" }));
@@ -61,6 +80,18 @@ export default async function (check) {
     const wrong = [...new Set([...text.matchAll(/var\((--(?:bg|panel|line|border|text|muted|accent|ok|warn|bad|stage|on|hover|sec|rv|over|behind|no|size|round)[\w-]*)/g)].map((m) => m[1]))].filter((v) => !made.has(v));
     return !wrong.length || "not in themes-and-basics.css: " + wrong.join(", ");
   });
+  await check("no add-on's style takes a name the core already styles (the world builder once squeezed the writing desk that way)", () => {
+    const names = (core) => { const got = new Set(); for (const s of document.styleSheets) { if (!s.href || s.href.includes("/addons/") === core || s.href.includes("section-shading")) continue;
+      const walk = (rules) => { for (const r of rules) { if (r.cssRules?.length) walk(r.cssRules); (r.selectorText || "").split(",").forEach((x) => { const m = x.trim().match(/^\.([a-z][\w-]*)$/); if (m) got.add(m[1]); }); } };
+      try { walk(s.cssRules); } catch { /* another site's sheet */ } } return got; };
+    const mine = names(true), both = [...names(false)].filter((n) => mine.has(n));
+    return !both.length || "in the core and in an add-on: " + both.join(", ");
+  });
+  await check("the writing desk: the text has most of the room", async () => {
+    const root = await opened(() => writingDesk({ id: "selftest-room", title: "Room", script: "" })), w = root.querySelector(".wd-editor")?.getBoundingClientRect().width || 0, all = root.querySelector(".wd-main")?.getBoundingClientRect().width || 1;
+    await shut(); localStorage.removeItem("desk:selftest-room");
+    return w > all * 0.6 || `${Math.round(w)} of ${Math.round(all)} px`;
+  });
   await check("text sizes and corners in the styles come from the one scale, not from numbers of their own", () => {
     const own = [];
     const walk = (rules) => { for (const r of rules) { if (r.cssRules?.length) walk(r.cssRules); if (!r.style) continue;
@@ -73,5 +104,25 @@ export default async function (check) {
     const named = document.createElement("select"); named.innerHTML = optionList([{ id: "x", name: "X" }, { id: "y", name: "Y" }], "y");
     const got = [box.value, box.options[0].text, box.options[1].text, named.value, named.options[0].text].join("|");
     return got === "b|A & B|<b>|y|X" || got;
+  });
+  await check("folders on the left: all cards at first, a folder shows only its own, and an empty one says so", () => {
+    const main = document.querySelector("#main"), was = prefs["selftestShelf"], host = document.createElement("div"); main.append(host);
+    const items = [{ id: "a", f: "One" }, { id: "b", f: "Two" }, { id: "c", f: "One" }], draw = () => {
+      const s = sideFolders({ key: "selftest", page: "selftest", all: { name: "All", icon: "folder" }, items, folderOf: (x) => x.f, card: (x) => `<i class="x-card">${x.id}</i>`,
+        folders: ["One", "Two", "<b>Three"].map((f) => ({ id: f, name: f, pic: folderPic("folder"), empty: f === "<b>Three" ? sfEmpty({ icon: "folder", title: "Empty" }) : "" })) });
+      host.innerHTML = s.html; s.wire(draw); };
+    const seen = () => [...host.querySelectorAll(".x-card")].map((x) => x.textContent).join(""), press = (n) => host.querySelectorAll(".sf-item")[n].click();
+    try {
+      delete prefs["selftestShelf"]; draw(); const all = seen(); press(1); const one = seen(); press(3); const none = !!host.querySelector(".sf-empty") && !host.querySelector(".sf-name b");
+      return (all === "abc" && one === "ac" && none) || `${all} ${one} ${none}`;
+    } finally { if (was === undefined) delete prefs["selftestShelf"]; else prefs["selftestShelf"] = was; savePrefs(); host.remove(); }
+  });
+  await check("the voice studio's and the world builder's side menus: a symbol and a name each, and the open one's settings", async () => {
+    const bad = [], look = async (name, open) => { await open(); for (let i = 0; i < 40 && !document.querySelector("#modal-body .mk-side .re-tab"); i++) await wait(50);
+      const tabs = [...document.querySelectorAll("#modal-body .mk-sided > .mk-side .re-tab")]; if (tabs.length < 5 || tabs.some((t) => !t.querySelector("svg") || !t.textContent.trim())) bad.push(`${name}: ${tabs.length}`);
+      tabs[1]?.click(); await wait(50); if (document.querySelectorAll("#modal-body .mk-side .re-tab.on").length !== 1) bad.push(`${name}: picked`); MODAL.dirty = false; document.querySelector("#modal").close(); };
+    if (typeof voiceStudio === "function" && installed("voice-studio")) await look("voice", () => voiceStudio({ title: "a check" }));
+    if (typeof WD_KITS !== "undefined" && WD_KITS["basic-world"]) await look("world", () => ADDONS["basic-world"].build());
+    return !bad.length || bad.join("; ");
   });
 }

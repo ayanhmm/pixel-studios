@@ -58,6 +58,7 @@ user-additional-features/<name>/
 ## How it plugs in
 - **Server:** the core knows interfaces only (`src/main/java/pixelstudios/addons/AddOns.java`): routes, a voice maker, a search source, a step in the build. It compiles and starts with no add-ons.
 - **Page:** each add-on registers itself (`ADDONS["cover-maker"] = {…}`) and uses hooks in `static/js/core/addons.js`: `addOnPage` for a page and menu entry, `addOnConnGroup` for a Connections tab, `addOnTplTab` for a Catalog tab, a pushed entry for Site Settings, `nameTabSymbols` for tab pictures.
+- **What two add-ons need lives in the core** (2026-12-26): their page (`workshopPage`), cards, rows of settings and search boxes come from `static/js/ui/`. One add-on never calls another's function.
 - The core asks `addOn(id)` quietly or `needAddOn(id)`, which shows the message.
 - Code read while the page loads must not need the add-on, or its absence breaks the whole page.
 - A part can bring one more tool to Auto-pilot, one more search source, one more block, without either side naming the other.

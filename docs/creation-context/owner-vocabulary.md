@@ -59,7 +59,7 @@ Personal preference app making skill, Personal pref Before models created, code 
 ## Auto-pilot
 - **auto pilot / autopilot mode / agent autopilot**: the add-on; **Agent Chat** and **Agent Workflows** are its two sections. **chat / agent workflow run**: one chat or one run.
 - **pin this chat to screen / pinned chat / dock**: the chat that stays on every page.
-- **Workflows**: **diagram box** (the node diagram), **right tab** (the right panel: Tools tab with Tool groups and Models), **Copy** (a node), **uid in the url** (each run's own id in the address), **Diagram** and **Chats** tabs, **node / step / condition**, **run** (has its own address), **default workflows** (the starters), **combined chat**.
+- **Workflows**: **diagram box** (the node diagram), **right tab** (the node's settings, under the diagram since 2026-12-26: Tools with Tool groups and Models), **Copy** (a node), **uid in the url** (each run's own id in the address), **Diagram** and **Chats** tabs, **node / step / condition**, **run** (has its own address), **default workflows** (the starters), **combined chat**.
 - **model memory / memory based models / cached tokens**: provider cache modes. **google ai studio models**: the Gemini provider. **learned model capabilities / auto routing by job / several keys per provider**: how Auto-pilot picks models and keys.
 - **eklavya script / karna video / mythology project**: his test videos and project.
 

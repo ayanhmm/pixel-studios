@@ -68,6 +68,9 @@ The owner builds "based on future expansion in mind" (2026-12-10). So: a **modul
 | A drop-down's choices | `optionList` in `static/js/core/dom.js` |
 | Tabs | `tabBar`, `linkTabs` in `static/js/pages/guides.js` |
 | The bar over a list of cards | `static/js/ui/searched-list.js` (a page's list), `workshop-cards.js` (a Workshop Overview) |
+| A tool's page, its cards, a Catalog page's heading | `static/js/ui/workshop-page.js` |
+| Rows of sliders, choices and colours, values held to what is allowed | `static/js/ui/setting-rows.js` |
+| Small parts of a maker's window | `static/js/ui/maker-parts.js` |
 | Contents of cards | `static/js/ui/card-contents.js` |
 | Long lists in pages | `static/js/ui/long-lists.js` |
 | Line icons | `static/js/ui/line-icons.js` |
@@ -85,6 +88,7 @@ A test (`src/test/java/pixelstudios/web/basics/LayoutGuardTests.java`) fails whe
 - a file is too long, a package has no README, or a layer calls upwards;
 - two features import each other, or one add-on names another;
 - shared state can be changed from outside;
+- one add-on calls another's function (2026-12-26: what two add-ons need moves to the core), or two scripts use one name for different things;
 - someone writes a second copy of a shared piece, or a second `[hidden]` rule.
 
 Another counts disk reads per request. Add a guard whenever the owner has to correct the same thing twice.

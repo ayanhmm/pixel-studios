@@ -70,3 +70,9 @@ The owner's test for any screen: does it suit **a person who makes videos** (or 
 
 ## Reduce, then arrange
 For any page: list what is on it, remove what is shown elsewhere, move words behind `?`, move rare actions into Details or Settings, group the rest into at most about three tabs, then arrange. Most rounds of "this looks bad" were fixed by removing things, not by adding style.
+
+### Side menus and folder pages (2026-12-26)
+- A maker's sections are a **side menu: a symbol with its name under it**, "similar to what we have in templates editor". Not a row of tabs along the top.
+- What is edited comes first at full width; the settings of the picked part are **below it**, not squeezed beside it (workflow diagram).
+- Cards kept in folders: folders on the left, cards in sight at once. Never a page of closed folder bars.
+- A section on a section has a slightly brighter outline than the page's own sections.

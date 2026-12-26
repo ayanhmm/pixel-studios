@@ -242,3 +242,8 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 | **Camera flight preview** | `3d player/page/worlds/world-3d.js` (`wdFlightPreview`), `world-builder.js` | Draws the land once, moves the camera; stops on a change of land or tab, on save and on close |
 | **Cover and Watermark desks** | `cover maker/page/`, `watermarks/page/mark-editor.js` | Shared parts in `ui/maker-parts.js` and `popups/maker-parts.css` |
 | **Auto-pilot: worlds, covers, packs** | `agent autopilot/user-accessible-functionalities/{3d worlds,covers,studio packs}/` | Page jobs: `PageJobKind` (server), `JOBS` (page) |
+| **What add-ons share** | `static/js/ui/`: `workshop-page.js`, `setting-rows.js`, `library-search.js`, `side-folders.js` (folders on the left, cards beside them), `maker-parts.js`, `searched-list.js` | Add-ons use the core's pieces, never each other's; `PageNames` in `layout_guard` checks the names scripts call |
+| **Edit pop-up** (2026-12-26) | `static/js/dialogs/edit-item.js`, `edit-item-stage.js`, `cutout-and-score.js`; `popups/edit-item.css` | One layout for pictures, sounds and videos; Details always at the bottom |
+| **Site Settings** (2026-12-26 look) | `static/js/settings/site-settings.js`, `setting-pictures.js`; `popups/site-settings.css` | An add-on's page: push to `SITE_SETTINGS` with `panel` and a line `say` |
+| **Walk around tab** | `3d player/page/worlds/world-viewer.js` (`wdWalkDesk`), `ui/workshop-menu.js` | Lists saved worlds that have a recipe |
+| **Walk around in Edit** | `world-viewer.js` (`wdEditTabs`), `js/dialogs/edit-item.js` (`addonEditTabs`) | Library → Images → ✎ Edit of a saved world. Any add-on can add a tab there with `editTabs(kind, item)` |
