@@ -47,8 +47,8 @@ function st3Plan(c, ground, eye, whereIs) {
   return { steps: list, end, place, facing, walks, short: walks.filter((w) => !w.walk.reached).map((w) => w.i) };
 }
 
-/** A cast member's body in the land: {plan, tall, stand(t)}. walk: the steps of the walk; said: the words of the scene (a talk follows them). */
-async function st3Actor(S, c, plan, walk, said = []) {
+/** A cast member's body in the land: {plan, tall, stand(t), palm(hand) (where that hand is, as it stands now)}. walk: the steps of the walk; said: the words of the scene (a talk follows them); arms: what it carries (st3Carry), or null. */
+async function st3Actor(S, c, plan, walk, said = [], arms = null) {
   const { THREE } = S, { faceShapes, SHOW, hash, keyAt, KINDS, LIP_OPEN } = PS3D.parts, { root } = await wdAddCharacter(S, { name: c.name, model: c.glb }, {});
   const body = new THREE.Group(), who = new THREE.Group(); S.scene.add(who); who.add(body); body.add(root); root.updateMatrixWorld(true);
   const bones = []; root.traverse((o) => { if (o.isBone) bones.push(o); });
@@ -73,6 +73,7 @@ async function st3Actor(S, c, plan, walk, said = []) {
     if (said.some((x) => x.end > talk.t0 && x.start < talk.t1) && !w) return 0;   // between two words
     const beat = (t - talk.t0) * 6.5, n = Math.floor(beat); return (0.2 + 0.8 * hash(n + Math.round(talk.t0 * 100))) * Math.sin((beat % 1) * Math.PI);
   };
+  const hands = arms && st3Hands(THREE, who, joints, arms);   // (stage-props.js)
   const stand = (t) => {
     for (const b of moving) b.quaternion.copy(rest.get(b).q);
     for (const m of face.all) m.morphTargetInfluences.fill(0);
@@ -98,6 +99,7 @@ async function st3Actor(S, c, plan, walk, said = []) {
     if (open) { shape(face.mouth, open); turn(joints.head, X, -2.2 * (0.5 - 0.5 * Math.cos(t * 9))); }
     const [x, y, z] = plan.place(t); who.position.set(x, y, z); who.rotation.y = plan.facing(t);
     body.position.set(across / 100 * high, up / 100 * high, 0); body.scale.setScalar(big); body.rotation.set(tip * Math.PI / 180, round * Math.PI / 180, -lean * Math.PI / 180, "YXZ");
+    if (hands) hands.put(t);
   };
-  return { id: c.id, plan, root: who, tall: high * c.scale, stand };
+  return { id: c.id, plan, root: who, tall: high * c.scale, stand, ...(hands ? { palm: hands.palm } : {}) };
 }

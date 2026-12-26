@@ -61,6 +61,18 @@
 .s3-nums { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; font-size: var(--size-small); }
 .s3-nums b { min-width: 40px; }
 .s3-nums input { width: 68px; }
+.s3-bit { position: relative; }
+.s3-flag { position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: var(--round-full); background: var(--warn); }
+.s3-look { padding: 12px 14px; margin-bottom: 16px; border: 1px solid var(--warn); border-radius: var(--round-card); background: color-mix(in srgb, var(--warn) 8%, var(--panel)); font-size: var(--size-note); }
+.s3-lookrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.s3-lookrow .s3-num { margin-top: 0; }
+.s3-lookrow .grow { flex: 1 1 160px; min-width: 0; }
+.s3-addthing > summary { cursor: pointer; font-size: var(--size-note); font-weight: 600; padding: 4px 0 8px; }
+.s3-words { line-height: 1.9; margin: 0; }
+.s3-w { padding: 1px 3px; border: 0; background: none; color: var(--text); font-size: var(--size-note); font-weight: 400; border-radius: var(--round-box); }
+.s3-w:hover { background: var(--panel2); }
+.s3-w.cue { border-bottom: 2px solid var(--accent); border-radius: 0; }
+.s3-fitrow { margin-top: 12px; }
 @media (max-width: 1100px) { .s3-castdesk { grid-template-columns: minmax(0, 1fr); } .s3-plan { max-width: 320px; } }
 @media (max-width: 860px) { .s3-desk { grid-template-columns: minmax(0, 1fr); } .s3-left { position: static; } .s3-stage { max-height: 56vh; } }
 @media (max-width: 600px) { .s3-stage { max-height: 40vh; } }

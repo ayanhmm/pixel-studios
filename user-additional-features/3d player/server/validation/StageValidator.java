@@ -9,8 +9,8 @@ import java.util.Map;
 public final class StageValidator {
     private StageValidator() {}
 
-    static final int MAX_CAST = 8, MAX_STEPS = 20, MAX_SHOTS = 20, MAX_TEXT = 120_000;
-    private static final List<String> STEPS = List.of("walk", "talk", "wave", "nod", "turn", "face", "move", "wait");
+    static final int MAX_CAST = 8, MAX_STEPS = 20, MAX_SHOTS = 20, MAX_PROPS = 12, MAX_TEXT = 120_000;
+    private static final List<String> STEPS = List.of("walk", "talk", "wave", "nod", "turn", "face", "move", "hold", "give", "drop", "wait");
 
     /** Why this can't be kept as a 3D scene, or null. */
     public static String error(Object scene) {
@@ -25,6 +25,10 @@ public final class StageValidator {
             List<Map<String, Object>> steps = Util.maps(one.get("steps"));
             if (steps.size() > MAX_STEPS) return "A character has at most " + MAX_STEPS + " steps.";
             for (Map<String, Object> step : steps) if (!STEPS.contains(Util.str(step, "do"))) return "A step's do is one of " + String.join(", ", STEPS) + ".";
+        }
+        if (stage.get("props") != null) {
+            if (!(stage.get("props") instanceof List<?> props) || props.size() > MAX_PROPS) return "scene.props is a list of at most " + MAX_PROPS + " things.";
+            for (Map<String, Object> one : Util.maps(props)) if (Util.str(one, "image").isEmpty()) return "Each of the things names its 3D model: image.";
         }
         for (Map<String, Object> shot : Util.maps(shots)) if (!(shot.get("from") instanceof Map<?, ?>) && Util.str(shot, "flight").isEmpty()) return "A shot has a camera (from) or a flight.";
         return plain(stage, 0);

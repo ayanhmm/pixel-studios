@@ -86,13 +86,18 @@ function wdCamera(w, view, aspect) {
   return sets[view] || sets.front;
 }
 
+/** A recipe's land on a canvas, with the pictures it has on it (pictures-on/land-pictures.js): every place that shows a land starts here. S.missed: the pictures with nothing under them. */
+async function wdScene(spec, canvas, width, height) {
+  const S = await wdKit(spec).scene(spec, canvas, width, height); S.missed = spec.pictures?.length ? await poLandPictures(S, spec.pictures) : [];
+  return S;
+}
 /** The land seen from a camera: a canvas. spec: the land's recipe + {time, view}. */
 async function wdRender(spec, width, height) {
-  const canvas = document.createElement("canvas"), S = await wdKit(spec).scene(spec, canvas, width, height);
+  const canvas = document.createElement("canvas"), S = await wdScene(spec, canvas, width, height);
   const people = await wdPlaceModels(S, spec.models); people.forEach((p) => p.update(0.5, 0));   // (the models of the recipe, midway along their walk)
   S.aim(wdCamera(S.w, spec.view, width / height)); S.draw();
   const out = document.createElement("canvas"); out.width = width; out.height = height; out.getContext("2d").drawImage(canvas, 0, 0); wdFalling(out, spec.weather);
-  S.dispose();
+  S.dispose(); out.missed = S.missed;
   return out;
 }
 
@@ -102,7 +107,7 @@ function wdStage({ THREE, renderer, scene, camera, w, t, spec, at, over = at, wi
   const fogFar = (view) => (t.far || 62) * (w.size / 40) * ({ bird: 2.4, high: 1.9, wide: 1.5 }[view] || 1);
   scene.fog = new THREE.Fog(new THREE.Color(t.fog), t.near || 24, fogFar(spec.view));
   const S = {
-    THREE, renderer, scene, camera, w, t, at, spec, lit, aspect: width / height,
+    THREE, renderer, scene, camera, w, t, at, spec, lit, trash, aspect: width / height,
     resize(wd, ht) { renderer.setSize(wd, ht, false); camera.aspect = wd / ht; S.aspect = wd / ht; camera.updateProjectionMatrix(); },
     /** Put the camera there (never under the ground), looking there. A wide picture is shown with the same reach as a tall one: widen by the aspect. */
     aim(cam) {

@@ -16,6 +16,9 @@
   "turn": "Turn",
   "face": "Show a feeling",
   "move": "Do a movement",
+  "hold": "Pick up a thing",
+  "give": "Give a thing",
+  "drop": "Drop a thing",
   "wait": "Stand still"
  },
  "paces": {
@@ -89,6 +92,7 @@
   "cast": 8,
   "steps": 20,
   "shots": 20,
-  "secs": 60
+  "secs": 60,
+  "props": 12
  }
 }

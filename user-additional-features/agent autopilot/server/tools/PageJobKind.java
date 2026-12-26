@@ -20,6 +20,7 @@ public record PageJobKind(String id, String doing, String noun, String saves) {
     public static final List<PageJobKind> ALL = List.of(
         new PageJobKind("character3d", "Saving the 3D character", "The 3D character", "picture"),
         new PageJobKind("prop3d", "Making the 3D prop", "The 3D prop", "picture"),
+        new PageJobKind("pictures3d", "Putting the pictures on", "The 3D thing", "picture"),
         new PageJobKind("movement3d", "Making the movement", "The movement", "movement"),
         new PageJobKind("world3d", "Making the 3D world", "The 3D world", "picture"),
         new PageJobKind("scene3d", "Making the 3D scene", "The 3D scene", "picture"),
@@ -40,7 +41,8 @@ public record PageJobKind(String id, String doing, String noun, String saves) {
         if (!done) return doing + " " + t + " failed" + failed.replaceFirst("^, failed", "").replaceFirst("\\.$", "") + ".";
         return switch (saves) {
             case "picture" -> noun + " " + t + " is saved to Catalog → Images as picture " + Util.str(report, Keys.IMAGE) + "."
-                    + (Util.str(report, Keys.VIDEO).isBlank() ? "" : " Its camera flight is saved to Catalog → Videos as " + Util.str(report, Keys.VIDEO) + ".");
+                    + (Util.str(report, Keys.VIDEO).isBlank() ? "" : " Its camera flight is saved to Catalog → Videos as " + Util.str(report, Keys.VIDEO) + ".")
+                    + (Util.list(report.get("look")).isEmpty() ? "" : " Look at: " + Util.cut(String.join(" ", Util.list(report.get("look")).stream().map(String::valueOf).toList()), 900));
             case "movement" -> noun + " " + t + " is saved as movement " + Util.str(report, Keys.MOVEMENT) + ".";
             default -> noun + " " + t + ": " + Util.list(report.get(Keys.MADE)).size() + " card(s) imported" + failed + ".";
         };

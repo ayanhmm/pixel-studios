@@ -44,6 +44,7 @@
     if (world && land.models) {   // a model named by its name: found in the library (one that isn't there is said, not left out)
       land.models = land.models.map((m) => { const im = (S.images || []).find((x) => x.model && !x.hidden && (x.id === m.image || String(x.name).toLowerCase() === String(m.image).toLowerCase())); if (!im) throw new Error(`There is no 3D model “${m.image}” in Catalog → Images (it needs a model file).`); return { ...m, image: im.id, name: im.name }; });
     }
+    if (world && land.pictures) land.pictures = land.pictures.map(pictureOf);
     const im = j.kind === "blockyprop" ? await bw.makeProp(s.recipe, s.values || {}, j.title)
       : chr ? await bw.make({ ...s, name: j.title }, { tags: j.tags || [] })
       : await bw.makeWorld({ ...land, name: j.title }, { description: j.description, source: "Auto-pilot", ...(j.aliases ? { aliases: j.aliases } : {}), tags: rest0.slice(0, 4), ...(flight ? { flight: { flight: flight.move, seconds: flight.seconds, shape: land.shape || "vertical" } } : {}) });
@@ -115,15 +116,23 @@
   }
   /** (2026-12-26) A 3D scene from a plan in words, made by the 3D scene maker itself: it finds the ground and works out the cameras. */
   async function makeSceneJob(j) {
-    const im = await maker("3d-scenes", "3D scene maker").make(j.spec, j.title, { tags: j.tags || [], about: j.description });
+    let looked = [];
+    const im = await maker("3d-scenes", "3D scene maker").make(j.spec, j.title, { tags: j.tags || [], about: j.description }, (list) => { looked = list; });
     if (!im?.id) throw new Error("It couldn't be saved.");
     await call("POST", `images/${im.id}`, { source: "Auto-pilot", ...(j.aliases ? { aliases: j.aliases } : {}) });
-    return { made: [im.id], failed: [], image: im.id };
+    return { made: [im.id], failed: [], image: im.id, ...(looked.length ? { look: looked.slice(0, 12).map((x) => String(x).slice(0, 200)) } : {}) };
+  }
+  /** A picture named by its id or its name, found in the library (one that isn't there is said, not left out). */
+  const pictureOf = (p) => { const im = (S.images || []).find((x) => x.url && !x.model && !x.hidden && (x.id === p.image || String(x.name).toLowerCase() === String(p.image).toLowerCase())); if (!im) throw new Error(`There is no picture “${p.image}” in Catalog → Images.`); return { ...p, image: im.id }; };
+  /** (2026-12-26) Pictures pressed onto a saved 3D thing, by the 3D player's own code. */
+  async function picturesJob(j) {
+    const got = await maker("3d-player", "3D player").putPictures(j.image, (j.spec.pictures || []).map(pictureOf));
+    return { made: [j.image], failed: [], image: j.image, ...(got.missed.length ? { look: got.missed.map((i) => `Picture ${i + 1} has nothing under it there: move it, or pick another side.`) } : {}) };
   }
   /** (2026-12-26) Cards of a studio pack, brought in by the Studio packs page's own import; agent instructions switched off. */
   const importPackJob = (j) => maker("studio-packs", "Studio packs").importPack(j.spec.pack, j.spec.picks, { instructionsOn: false });
   /** What a page can be asked to do besides building a video: a job's kind (server/tools/PageJobKind.java lists the same ones) → who does it. Each answers {made, failed, image?, video?, movement?}. */
-  const JOBS = { character3d: saveCharacterJob, prop3d: makePropJob, movement3d: makeMovementJob, world3d: makeArtJob, scene3d: makeSceneJob, blockyprop: makeArtJob, blockyworld: makeArtJob, blockychar: makeArtJob, cover: makeCoverJob, pack: importPackJob };
+  const JOBS = { character3d: saveCharacterJob, prop3d: makePropJob, pictures3d: picturesJob, movement3d: makeMovementJob, world3d: makeArtJob, scene3d: makeSceneJob, blockyprop: makeArtJob, blockyworld: makeArtJob, blockychar: makeArtJob, cover: makeCoverJob, pack: importPackJob };
   async function runJob(j) {
     const path = `/chats/${encodeURIComponent(j.chat)}/jobs/${encodeURIComponent(j.id)}`;
     try { await api("POST", path, { state: "taken" }); } catch { return; }   // another page took it

@@ -4,6 +4,7 @@ Plays a 3D scene: a land, a cast walking and talking on it, and the camera's sho
 
 - `stage-data.js`: what a 3D scene is made of (`st3Clean` makes one whole and safe), when a word is said (`st3Said`), what the player needs to play it (`st3Play`) and the box a scene's background gets (`st3Backdrop`).
 - `stage-ground.js`: where one can stand and walk: free ground, its height, and the way round houses and trees.
+- `stage-props.js`: things people use: who holds which, when (`st3Carry`), where each one is at a moment (`st3Things`), and the arms that carry them.
 - `stage-actors.js`: when each step happens, where somebody is and faces at a moment, and how their body stands.
 - `stage-play.js`: `st3Stage` builds it and answers `show(t)`; `PS3D.mountLands` plays the ones in the studio's previews, `PS3D.stillLands` holds them at one moment as still pictures (a cover), `PS3D.bootLands` the one in a scene being rendered.
 

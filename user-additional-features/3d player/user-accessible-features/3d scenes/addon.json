@@ -7,7 +7,11 @@
     "page/desk-parts.js",
     "page/desk-town.js",
     "page/desk-cast.js",
+    "page/desk-things.js",
     "page/desk-camera.js",
+    "page/shot-checks.js",
+    "page/voice-fit.js",
+    "page/desk-voice.js",
     "page/scene-desk.js",
     "page/scene-plan.js",
     "page/3d-scenes.js"

@@ -21,24 +21,26 @@ function st3ShotCam(w, shot, t, whereIs = () => null, tall = () => 1.6) {
 
 /** Build it. play: what st3Play answered. → {S (the land), ground, cast, shots, seconds, shoot(shots), show(t, cam), cameraAt(t), whereIs(id, t), resize(w, h), dispose()}; cam: look from there instead of the shot's camera. */
 async function st3Stage(canvas, play, width, height) {
-  const S = await wdKit(play.world).scene({ ...play.world, view: "front" }, canvas, width, height), ground = st3Ground(S), W = S.w;
+  const S = await wdScene({ ...play.world, view: "front" }, canvas, width, height), ground = st3Ground(S), W = S.w;
   const wide = { t0: 0, t1: 1, from: wdCamera(W, "front", width / height) };
   let { list: shots, end: shotsEnd } = st3Order(play.shots, (s) => s.secs);
   const plans = new Map(), high = new Map();
   const whereIs = (id, t) => plans.get(id)?.place(t) || null, tall = (id) => high.get(id) || 1.6;
   const cameraAt = (t) => { let s = shots[0]; for (const x of shots) if (t >= x.t0 - 1e-6) s = x; return s ? st3ShotCam(W, s, Math.max(t, s.t0), whereIs, tall) : wide.from; };
   for (const c of play.cast) plans.set(c.id, st3Plan(c, ground, (t) => cameraAt(t).pos, whereIs));
-  const cast = [];
-  for (const c of play.cast) { try { const a = await st3Actor(S, c, plans.get(c.id), play.walk, play.said); high.set(c.id, a.tall); cast.push(a); } catch (e) { console.warn("3D scene: a character was left out:", e); } }
+  const cast = [], carry = play.props ? st3Carry(play.cast.map((c) => ({ id: c.id, name: c.name, plan: plans.get(c.id) })), play.props) : null;   // (stage-props.js)
+  for (const c of play.cast) { try { const a = await st3Actor(S, c, plans.get(c.id), play.walk, play.said, carry?.arms.get(c.id)); high.set(c.id, a.tall); cast.push(a); } catch (e) { console.warn("3D scene: a character was left out:", e); } }
   for (const m of play.things || []) { try { (await wdAddCharacter(S, { name: m.name, model: m.glb }, { ...m, walk: false })).update(0, 0); } catch (e) { console.warn("3D scene: a thing was left out:", e); } }
+  const props = carry ? await st3Things(S, ground, play.props, carry, new Map(cast.map((a) => [a.id, a]))) : null;
   let sky = null;   // rain and snow fall over the picture
   if (play.world.weather === "rain" || play.world.weather === "snow") { sky = document.createElement("canvas"); sky.width = width; sky.height = height; sky.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none"; canvas.after(sky); }
-  return { S, ground, cast, plans, sky, cameraAt, whereIs, tall,
+  return { S, ground, cast, plans, props, get wrong() { return carry ? [...carry.wrong, ...(props?.far() || [])] : []; }, sky, cameraAt, whereIs, tall,
     get shots() { return shots; }, get seconds() { return Math.max(shotsEnd, ...[...plans.values()].map((p) => p.end), 0); },
     /** Other shots, on the same land and cast (the maker changes them all the time). */
     shoot(list) { ({ list: shots, end: shotsEnd } = st3Order(list, (s) => s.secs)); },
     show(t, cam = null) {
       for (const a of cast) a.stand(t);
+      if (props) props.show(t);
       st3Aim(S, ground, cam || cameraAt(t)); S.draw();
       if (sky) { sky.getContext("2d").clearRect(0, 0, sky.width, sky.height); wdFalling(sky, play.world.weather, t); }
     },

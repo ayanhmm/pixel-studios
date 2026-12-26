@@ -1,6 +1,9 @@
 // 3D scenes: the desk's own small pieces (2026-12-26): the towns to start from, the plan seen from above, moving the camera by hand, and the bits of
 // form its tabs share. Names start with sc3.
 
+/** The desk's tabs: {id, icon, label, at (its place in the row), html(D), wire(D, pane)}. Each desk-*.js puts its own here. */
+const SC3_TABS = [];
+
 /** Ready towns: a land's recipe each. Any world you saved can be used too. */
 const SC3_TOWNS = [
   ["town", "Town street", { kit: "blocky-world", seed: 14, size: 40, biome: "meadow", hills: 0.1, trees: 0.35, water: "none", centre: "town", path: false, scatter: { flowers: 1, bushes: 1 } }],
@@ -20,27 +23,27 @@ const sc3Town = (id) => { const t = sc3Towns().find(([x]) => x === id); return t
 function sc3Above(stage, px = 420) {
   const { S } = stage, { THREE } = S, n = S.w.size, was = { bg: S.scene.background, fog: S.scene.fog, w: S.renderer.domElement.width, h: S.renderer.domElement.height }, cam = new THREE.OrthographicCamera(-n / 2, n / 2, n / 2, -n / 2, 0.1, 60);
   cam.position.set(n / 2, 22.5, n / 2); cam.up.set(0, 0, -1); cam.lookAt(n / 2, 0, n / 2);
-  stage.cast.forEach((a) => { a.root.visible = false; }); S.scene.fog = null; S.renderer.setSize(px, px, false); S.renderer.render(S.scene, cam);
+  const hide = [...stage.cast, ...(stage.props?.list || [])]; hide.forEach((a) => { a.root.visible = false; }); S.scene.fog = null; S.renderer.setSize(px, px, false); S.renderer.render(S.scene, cam);
   const url = S.renderer.domElement.toDataURL("image/jpeg", 0.85);
-  S.scene.fog = was.fog; S.renderer.setSize(was.w, was.h, false); stage.cast.forEach((a) => { a.root.visible = true; });
+  S.scene.fog = was.fog; S.renderer.setSize(was.w, was.h, false); hide.forEach((a) => { a.root.visible = true; });
   return url;
 }
 
-/** Moving the camera with the mouse, a finger or the keys. now(): the camera it starts from; moved(cam): after each move. Drag: round what it looks at; Shift or two fingers: slide; wheel: nearer and further. */
-function sc3Fly(cv, now, moved) {
-  const held = new Map(); let gap = 0;
+/** Moving the camera with the mouse, a finger or the keys. now(): the camera it starts from; moved(cam): after each move; grab(event, canvas): {move(event), end()} when something in the picture is dragged instead, else null. Drag: round what it looks at; Shift or two fingers: slide; wheel: nearer and further. */
+function sc3Fly(cv, now, moved, grab = () => null) {
+  const held = new Map(); let gap = 0, thing = null;
   const turn = (c, dx, dy) => { const v = c.pos.map((p, i) => p - c.look[i]), r = Math.hypot(...v) || 1; let a = Math.atan2(v[0], v[2]) - dx * 0.008, e = Math.asin(v[1] / r) + dy * 0.008; e = Math.max(-0.5, Math.min(1.5, e)); return { ...c, pos: [c.look[0] + r * Math.cos(e) * Math.sin(a), c.look[1] + r * Math.sin(e), c.look[2] + r * Math.cos(e) * Math.cos(a)] }; };
   const slide = (c, dx, dy) => { const v = c.look.map((p, i) => p - c.pos[i]), r = Math.hypot(...v) || 1, k = r / (cv.clientHeight || 500) * 0.9, f = Math.hypot(v[0], v[2]) || 1, right = [-v[2] / f, 0, v[0] / f], by = [-dx * k * right[0], dy * k, -dx * k * right[2]]; return { ...c, pos: c.pos.map((p, i) => p + by[i]), look: c.look.map((p, i) => p + by[i]) }; };
   const near = (c, k) => { const v = c.pos.map((p, i) => p - c.look[i]), r = Math.hypot(...v), to = Math.max(0.6, Math.min(90, r * k)); return { ...c, pos: c.look.map((p, i) => p + v[i] * to / r) }; };
   const go = (c, fwd, side) => { const v = c.look.map((p, i) => p - c.pos[i]), f = Math.hypot(v[0], v[2]) || 1, by = [(v[0] * fwd - v[2] * side) / f, 0, (v[2] * fwd + v[0] * side) / f]; return { ...c, pos: c.pos.map((p, i) => p + by[i]), look: c.look.map((p, i) => p + by[i]) }; };
-  cv.onpointerdown = (e) => { cv.setPointerCapture(e.pointerId); held.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; cv.focus(); };
+  cv.onpointerdown = (e) => { cv.setPointerCapture(e.pointerId); held.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; cv.focus(); if (held.size === 1) thing = grab(e, cv); };
   cv.onpointermove = (e) => {
-    const was = held.get(e.pointerId); if (!was) return;
+    const was = held.get(e.pointerId); if (!was) return; if (thing) { thing.move(e); return; }
     const dx = e.clientX - was[0], dy = e.clientY - was[1]; held.set(e.pointerId, [e.clientX, e.clientY]); if (!dx && !dy) return;
     if (held.size > 1) { const [a, b] = [...held.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); let c = slide(now(), dx / 2, dy / 2); if (gap) c = near(c, gap / d); gap = d; moved(c); return; }
     moved(e.shiftKey || e.buttons === 2 ? slide(now(), dx, dy) : turn(now(), dx, dy));
   };
-  cv.onpointerup = cv.onpointercancel = (e) => { held.delete(e.pointerId); gap = 0; };
+  cv.onpointerup = cv.onpointercancel = (e) => { held.delete(e.pointerId); gap = 0; const it = thing; thing = null; it?.end(); };
   cv.oncontextmenu = (e) => e.preventDefault();
   cv.onwheel = (e) => { e.preventDefault(); moved(near(now(), Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.004))); };
   cv.onkeydown = (e) => {

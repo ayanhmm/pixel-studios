@@ -13,7 +13,7 @@
 const WD_RECIPE = /\[3D recipe\]\s*(\{.*\})/s;
 /** The description of a saved world: a sentence for people and, after it, its recipe as one line. */
 function wdDescribe(spec, words = "") {
-  const st = wdModern(spec), K = wdKit(st), keep = ["kit", "name", "seed", "biome", "water", "centre", "time", "weather", "view", "shape", "size", "trees", "hills", "path", "clouds", "scatter", "models", "light"];
+  const st = wdModern(spec), K = wdKit(st), keep = ["kit", "name", "seed", "biome", "water", "centre", "time", "weather", "view", "shape", "size", "trees", "hills", "path", "clouds", "scatter", "models", "light", "pictures"];
   const line = JSON.stringify(Object.fromEntries(keep.filter((k) => st[k] !== undefined).map((k) => [k, st[k]])));
   return `${words || `${K.noun[0].toUpperCase() + K.noun.slice(1)}: ${K.biomes[st.biome].name.toLowerCase()}, ${WD_TIMES[st.time].name.toLowerCase()}. Open it in 3D with 🧊 Walk around it.`}\n[3D recipe] ${line}`;
 }
@@ -91,7 +91,7 @@ async function wdFlightPreview(host, spec, now, onState = () => {}) {
   cv.className = "wd-fcv"; cv.width = Math.round(w * k); cv.height = Math.round(h * k); cv.style.aspectRatio = `${w} / ${h}`; cv.setAttribute("aria-label", "The camera flight");
   host.append(cv); onState("building", 0);
   try {
-    S3 = await wdKit(st).scene({ ...st, view: "front" }, cv, cv.width, cv.height);
+    S3 = await wdScene({ ...st, view: "front" }, cv, cv.width, cv.height);
     if (!live) { S3.dispose(); return { stop }; }
     const people = await wdPlaceModels(S3, st.models), t0 = last = performance.now();
     const tick = (t) => {
@@ -121,7 +121,7 @@ async function wdFlightVideo(spec, opts = {}, onProgress = () => {}) {
   host.style.cssText = "position:fixed;left:-10000px;top:0;width:8px;height:8px;overflow:hidden"; host.append(canvas); document.body.append(host);
   let S = null;
   try {
-    canvas.width = W; canvas.height = H; S = await wdKit(spec).scene({ ...wdModern(spec), view: "front" }, canvas, W, H);
+    canvas.width = W; canvas.height = H; S = await wdScene({ ...wdModern(spec), view: "front" }, canvas, W, H);
     const people = await wdPlaceModels(S, (opts.models || wdModern(spec).models || []).map((m) => ({ ...m, walk: opts.walk === "stand" ? false : opts.walk === "toward" ? true : m.walk })));
     const frame = (u, t) => { S.aim(wdFlightCam(S.w, flight, u)); people.forEach((p) => p.update(u, t)); S.draw(); };
     frame(0, 0);

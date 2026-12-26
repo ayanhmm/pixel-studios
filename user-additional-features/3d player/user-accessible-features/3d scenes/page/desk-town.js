@@ -30,3 +30,4 @@ function sc3TownWire(D, root) {
 }
 /** Shots are places in a land, so in another land they may look at nothing: the person says whether to start them again. */
 const sc3ClearShots = (D) => confirm(`Your ${D.scene.shots.length === 1 ? "shot was" : `${D.scene.shots.length} shots were`} set in the other town. Clear ${D.scene.shots.length === 1 ? "it" : "them"} and start the camera again here? (Cancel keeps ${D.scene.shots.length === 1 ? "it" : "them"}.)`);
+SC3_TABS.push({ id: "town", icon: "land", label: "Town", at: 0, html: sc3TownHtml, wire: sc3TownWire });

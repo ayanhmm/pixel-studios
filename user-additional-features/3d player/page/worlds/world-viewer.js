@@ -23,7 +23,7 @@ async function wdWalk(opts = {}) {
     note("Building the land…");
     cancelAnimationFrame(raf); S3?.dispose();
     const host = $(".wd3-stage", root()), old = $(".wd3-cv", root()), cv = document.createElement("canvas"); cv.className = "wd3-cv"; cv.width = 960; cv.height = 560; cv.tabIndex = 0; old ? old.replaceWith(cv) : host.prepend(cv);
-    S3 = await wdKit(st).scene(st, cv, 960, 560); if (!live) { S3.dispose(); return; }
+    S3 = await wdScene(st, cv, 960, 560); if (!live) { S3.dispose(); return; }
     people = await wdPlaceModels(S3, st.models);
     if (cam.x === 0 && cam.z === 0) jump("front");
     wireCanvas(cv); note(WD_WALK.say);

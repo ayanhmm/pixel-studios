@@ -15,13 +15,13 @@ function sc3CameraHtml(D) {
       ${s.flight ? "" : `<details class="s3-exact"><summary>Exact numbers</summary>${cam("Start", "from")}${cam("End", "to")}</details>`}
       <div class="s3-fields"><button type="button" class="ghost small s3-earlier" ${i ? "" : "disabled"}>Earlier</button><button type="button" class="ghost small s3-later" ${i < shots.length - 1 ? "" : "disabled"}>Later</button><button type="button" class="ghost small s3-copyshot" ${shots.length < ST3_MAX.shots ? "" : "disabled"}>Duplicate</button><button type="button" class="ghost small s3-delshot">Delete</button></div></div>`;
   const none = shots.length ? "" : `<div class="s3-none"><b>No shots yet</b><div class="muted">Move the camera in the picture and press “New shot from here”, or start from three ready ones.</div><button type="button" class="small s3-three">Make three shots for me</button></div>`;
-  return `${free}${none}${one}${frames}`;
+  return `${typeof sc3ChecksHtml === "function" ? sc3ChecksHtml(D) : ""}${free}${none}${one}${frames}`;
 }
 function sc3CameraWire(D, root) {
   const shots = D.scene.shots, i = D.shot, s = shots[i], done = () => { D.changed("shots"); D.redraw(); }, on = (sel, fn, ev = "onclick") => { const el = $(sel, root); if (el) el[ev] = () => fn(el); };
   const here = () => st3CamOf(D.camera()), pickShot = (n) => { D.shot = n; D.free = null; };
   on(".s3-newshot", () => { shots.splice(shots.length ? i + 1 : 0, 0, { secs: 3, from: here(), ease: "smooth" }); pickShot(shots.length > 1 ? i + 1 : 0); done(); D.go(D.stage.shots[D.shot]?.t0 || 0); });
-  on(".s3-asstart", () => { s.from = here(); if (s.follow) s.follow.at = D.stage.whereIs(s.follow.who, D.t); D.free = null; done(); D.go(D.stage.shots[i].t0); }); on(".s3-asend", () => { s.to = here(); D.free = null; done(); D.go(D.stage.shots[i].t1 - 0.01); });
+  on(".s3-asstart", () => { s.from = here(); if (s.follow) s.follow.at = D.stage.whereIs(s.follow.who, D.t); D.free = null; done(); D.go(D.stage.shots[i].t0); }); on(".s3-asend", () => { s.to = here(); D.free = null; done(); D.go(D.stage.shots[i].t1 - 0.01); }); if (typeof sc3ChecksWire === "function") sc3ChecksWire(D, root);
   on(".s3-backcam", () => { D.free = null; D.redraw(); D.draw(); });
   on(".s3-three", () => { D.scene.shots = sc3ThreeShots(D.stage, D.scene.cast[0]?.id); pickShot(0); done(); D.go(0); });
   $$(".s3-frame", root).forEach((b) => { b.onclick = () => { D.frameWho = $(".s3-framewho", root).value; const c = sc3Frame(D.stage, D.frameWho, b.dataset.frame, D.t); if (c) D.look(c); }; });
@@ -36,3 +36,4 @@ function sc3CameraWire(D, root) {
   on(".s3-earlier", () => swap(i - 1)); on(".s3-later", () => swap(i + 1)); on(".s3-copyshot", () => { shots.splice(i + 1, 0, JSON.parse(JSON.stringify(s))); pickShot(i + 1); done(); });
   on(".s3-delshot", () => { shots.splice(i, 1); pickShot(Math.max(0, i - 1)); done(); D.go(D.stage.shots[D.shot]?.t0 || 0); });
 }
+SC3_TABS.push({ id: "camera", icon: "clip", label: "Camera", at: 3, html: sc3CameraHtml, wire: sc3CameraWire });
