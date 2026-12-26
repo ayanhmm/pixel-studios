@@ -3,6 +3,10 @@
 .rng > input[type="range"] { width: 100%; padding: 0; margin: 0; accent-color: var(--accent); }
 .rng > output { font-size: var(--size-small); color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
 
+/* A colour box is filled with its colour (2026-12-26: a thin line in Chrome, nothing at all in Safari). */
+input[type="color"] { height: 32px; padding: 3px; }
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type="color"]::-webkit-color-swatch { border: 0; border-radius: var(--round-control); }
 input[type="color"].col-dot { width: 30px; height: 30px; padding: 0; flex: none; border: 2px solid var(--line); border-radius: 50%; overflow: hidden; background: none; cursor: pointer; }
 .col-dot::-webkit-color-swatch-wrapper { padding: 0; }
 .col-dot::-webkit-color-swatch { border: 0; }
