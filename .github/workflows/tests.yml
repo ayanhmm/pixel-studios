@@ -307,6 +307,7 @@ jobs:
             git -c core.quotePath=false ls-tree -r --full-tree HEAD > "$RUNNER_TEMP/test-record/tree.txt"
             sed -n 's/^  FAIL  //p' "$out" | sort -u > "$RUNNER_TEMP/test-record/failed.txt"
           fi
+          bash src/test/say-failures.sh "$out"   # each failed group on the run's page
           exit $code
 
       - name: Keep what this run found, for the next push's run

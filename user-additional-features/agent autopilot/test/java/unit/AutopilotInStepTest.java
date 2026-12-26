@@ -4,6 +4,7 @@ import pixelstudios.addons.autopilot.api.ToolGroup;
 import pixelstudios.addons.autopilot.tools.PageJobKind;
 import pixelstudios.config.AddOnFolders;
 import pixelstudios.config.Config;
+import pixelstudios.util.Computer;
 import pixelstudios.util.Json;
 import pixelstudios.util.Util;
 import java.io.IOException;
@@ -31,7 +32,7 @@ final class AutopilotInStepTest {
         Path addOn = AddOnFolders.dir().resolve("agent autopilot");
         jobs(Files.readString(addOn.resolve("page/page-jobs.js")));
         flags(AddOnFolders.dir());
-        groups(Files.readString(Config.app().resolve("docs/guide/06-ai-scripts-and-auto-pilot.md")));
+        groups(Computer.words(Files.readString(Config.app().resolve("docs/guide/06-ai-scripts-and-auto-pilot.md"))));   // (as this computer's owner reads it: "this PC" on Windows, like the groups' names)
     }
 
     private static void jobs(String page) {

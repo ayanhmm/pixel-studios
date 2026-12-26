@@ -48,7 +48,7 @@ export default async function (check) {
       const other = () => document.querySelector("#main > nav.sym-tabs .sym-tab:not(.on)"), name = () => other().querySelector(".tab-word"), pic = () => other().querySelector(".tab-ic").getBoundingClientRect();
       for (const [look, ok] of [["named", () => pic().width === 24 && name().getBoundingClientRect().top >= pic().bottom], ["names", () => pic().width === 0 && other().getBoundingClientRect().width > 40],
         ["open", () => pic().width === 28 && other().querySelector(".tab-name").getBoundingClientRect().width < 2]]) {
-        pick(look).click(); await wait(350);
+        pick(look).click(); for (let i = 0; i < 40 && (i < 2 || !ok()); i++) await wait(100);   // (a busy browser draws it later)
         if (!pick(look).classList.contains("on") || prefs.topTabs !== look || !ok()) bad.push(`"${look}" doesn't look as it says`);
       }
       siteSettings({ group: "storage" }); await wait(60);

@@ -62,16 +62,7 @@ jobs:
           src/test/run.sh $groups 2>&1 | tee "$RUNNER_TEMP/out.txt"
           code=$?
           set -e
-          # each failed group with its first lines, as an annotation
-          awk 'function put() { if (t != "" && n++ < 9) print "::error title=" t "::" substr(m, 1, 1500); t = "" }
-            /^  FAIL  /{ put(); t = $2; m = ""; i = 0; next }
-            /^  (PASS|SKIP)  |^--- server log|^java: /{ put(); next }
-            t != "" && i++ < 7 { gsub(/%/, "%25"); m = m $0 "%0A" }
-            END { put() }' "$RUNNER_TEMP/out.txt"
-          # (awk alone, not grep: grep finding nothing would fail this step when every test passed)
-          awk '/^  FAIL  /{ f = f " " $2 } END { if (f != "") print "::notice title=Failed groups::" f }' "$RUNNER_TEMP/out.txt"
-          awk '/^java: /{ after = 1; next } after && /^  - /{ m = m substr($0, 5) "%0A" } END { if (m != "") print "::notice title=Left out::" substr(m, 1, 1500) }' "$RUNNER_TEMP/out.txt"
-          grep '^java: ' "$RUNNER_TEMP/out.txt" | sed 's/^/::notice title=Result::/' || echo "::error title=No result::$(tail -15 "$RUNNER_TEMP/out.txt" | tr '\n' '|' | cut -c1-1500)"
+          bash src/test/say-failures.sh "$RUNNER_TEMP/out.txt"   # each failed group on the run's page
           exit $code
 
       - name: Keep the log of a failed run

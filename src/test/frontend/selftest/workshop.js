@@ -3,6 +3,8 @@ import { wait } from "./helpers.js";
 
 export default async function (check) {
   const col = () => document.querySelector("#sub-rail"), now = () => [...col().querySelectorAll(".sub-item.on")].map((x) => x.dataset.tool).join();
+  const until = async (ok) => { for (let i = 0; i < 60 && !ok(); i++) await wait(100); return ok(); };   // (a slow computer: up to 6 s)
+  const seen = () => JSON.stringify({ path: location.pathname, page: view.page, tool: view.ws || "", hidden: col().hidden, width: col().getBoundingClientRect().width, body: document.body.className, window: innerWidth });
   const shut = async () => { const m = document.querySelector("#modal"); if (m.open) { MODAL.dirty = false; m.close(); await wait(80); } };
 
   await check("Workshop: its page shows every tool as a card with a picture and a line; one that isn't installed stays and says who to ask", async () => {
@@ -24,8 +26,9 @@ export default async function (check) {
   await check("Workshop: the side column is there on its page and on every tool's page, marks the one you are on, and is on no other page", async () => {
     const bad = [];
     for (const t of workshopTools().filter((x) => !wsMissing(x))) {
-      wsGo(wsToolHref(t)); await wait(60);
-      if (col().hidden || col().getBoundingClientRect().width < 50 || now() !== t.id) bad.push(`${t.id}: marked "${now()}"`);
+      wsGo(wsToolHref(t));
+      if (document.documentElement.scrollWidth > innerWidth) bad.push(`${t.id}: wider than the window`);
+      if (!await until(() => !col().hidden && col().getBoundingClientRect().width >= 50 && now() === t.id)) bad.push(`${t.id}: marked "${now()}" ${seen()}`);
     }
     for (const p of ["home", "all", "ideas", "help"]) { go(p); await wait(60); if (!col().hidden || col().getBoundingClientRect().width) bad.push("shows on " + p); }
     go("home");
@@ -50,8 +53,8 @@ export default async function (check) {
       const words = [...(t.tabs || []).map((x) => x.button), ...(t.does || [])].filter((w) => typeof w === "string");
       wsGo(wsToolHref(t));
       let there = []; const heads = () => wsHeadButtons(document.querySelector("#main"));
-      for (let i = 0; i < 30 && !(there.length >= words.length && words.every((w) => there.includes(w))); i++) { await wait(100); there = heads().map(wsLabel); }
-      words.filter((w) => !there.includes(w)).forEach((w) => bad.push(`${t.id} has no "${w}" (${there})`));
+      for (let i = 0; i < 100 && !(there.length >= words.length && words.every((w) => there.includes(w))); i++) { await wait(100); there = heads().map(wsLabel); }
+      words.filter((w) => !there.includes(w)).forEach((w) => bad.push(`${t.id} has no "${w}" (${there}) ${seen()} ${document.querySelector("#main").textContent.trim().slice(0, 80)}`));
       const row = [...document.querySelectorAll("#main > .ws-tabs[data-wstool] [data-wstab]")].map((x) => x.dataset.wstab).join();
       if (row !== (t.tabs ? ["Overview", ...t.tabs.map((x) => x.name)].join() : "")) bad.push(`${t.id}: its tabs are "${row}"`);
       (t.tabs || []).filter((x) => x.button && heads().some((b) => wsLabel(b) === x.button && b.offsetWidth)).forEach((x) => bad.push(`${t.id}: "${x.button}" is a tab and a button`));
@@ -61,7 +64,7 @@ export default async function (check) {
   });
 
   await check("Workshop: Back returns to the tab open before, and a new idea's window stays when a picture redraws its page", async () => {
-    const bad = [], m = document.querySelector("#modal"), until = async (ok) => { for (let i = 0; i < 60 && !ok(); i++) await wait(100); return ok(); };
+    const bad = [], m = document.querySelector("#modal");
     try {
       await openWorkshopTool("music-beds"); await openWorkshopTool("drawing-desk", "SVG code");
       if (!await until(() => location.pathname === "/workshop/drawing-desk/svg-code" && m.open)) bad.push("SVG code didn't open: " + location.pathname);   // (2026-12-26) a tab left before its window opened is not one Back returns to
@@ -78,7 +81,6 @@ export default async function (check) {
 
   await check("Workshop: a tab opens its maker in the page and is lit, a prop maker's other way is above it, Overview closes it; an add-on's older address lights its tab", async () => {
     const bad = [], m = document.querySelector("#modal"), lit = () => [...document.querySelectorAll("#main > .ws-tabs .on")].map((x) => x.dataset.wstab).join();
-    const until = async (ok) => { for (let i = 0; i < 40 && !ok(); i++) await wait(100); return ok(); };
     try {
       if (!wsMissing(workshopTool("voice-studio"))) {
         await openWorkshopTool("voice-studio", "Equaliser");
@@ -128,7 +130,6 @@ export default async function (check) {
 
   await check("Workshop: the cover maker and watermark maker have an Overview and a desk; the cover on the desk is still there when you come back, and a watermark opens on the desk", async () => {
     const bad = [], lit = () => document.querySelector("#main > .ws-tabs .on")?.dataset.wstab;
-    const until = async (ok) => { for (let i = 0; i < 40 && !ok(); i++) await wait(100); return ok(); };
     const was = S.watermarks;
     try {
       if (!wsMissing(workshopTool("cover-maker"))) {
@@ -168,9 +169,9 @@ export default async function (check) {
   });
 
   await check("Workshop: a menu opened from the left menu shows in front of the side column", async () => {
-    go("workshop"); await wait(60);
+    go("workshop"); await until(() => document.body.classList.contains("has-sub-rail"));
     const b = document.querySelector('[data-rail-group="catalog"]'), z = (el) => Number(getComputedStyle(el).zIndex) || 0;
-    try { openFly(b); return z(document.querySelector("#sidebar")) > z(col()) || `menu ${z(document.querySelector("#sidebar"))}, column ${z(col())}`; }
+    try { openFly(b); return z(document.querySelector("#sidebar")) > z(col()) || `menu ${z(document.querySelector("#sidebar"))}, column ${z(col())}, menu there: ${!!document.querySelector("#sidebar #rail-fly")} ${seen()}`; }
     finally { closeFly(); go("home"); }
   });
 
