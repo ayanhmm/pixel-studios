@@ -39,8 +39,8 @@ body.guide-mode aside#sidebar { display: flex; }
 .dash-card { display: flex; gap: 12px; align-items: center; padding: 14px; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--panel2); color: var(--text); text-decoration: none; }
 .dash-card:hover { border-color: var(--accent); }
 /* with no top bar, what stuck below it sticks to the top of the window */
-.re-desk, .ap-list, .ap-side { top: 12px !important; }
-.ap-list, .ap-side { max-height: calc(100vh - 24px) !important; }
+.re-desk, .ap-list { top: 12px !important; }
+.ap-list { max-height: calc(100vh - 24px) !important; }
 #errbox { top: 12px !important; }
 /* short windows: the menu scrolls, but Save and Settings stay in reach at the bottom */
 .rail-foot { position: sticky; bottom: 0; background: var(--bg); padding-bottom: 2px; }

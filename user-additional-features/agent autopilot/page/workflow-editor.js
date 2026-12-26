@@ -38,7 +38,6 @@
         <button type="button" class="ghost small" id="wf-copy" ${WF.on ? "" : "disabled"} data-tip="Copy: a new workflow of your own with the same steps">⧉ Copy</button>
         ${w.built_in || !WF.on ? "" : `<button type="button" class="ghost small icon-only" id="wf-del" aria-label="Delete this workflow" data-tip="Delete (its runs stay in the history)">🗑</button>`}
         <button type="button" class="small" id="wf-run" ${WF.on && !must ? "" : "disabled"} data-tip="${wfRunTip()}">▶ Run</button></div>
-      ${w.built_in ? `<div class="wf-note muted">This workflow comes with the studio, so it can't be changed: press ⧉ Copy to make one of your own from it.</div>` : !WF.on ? `<div class="wf-note muted">Workflows are off (Site Settings → Auto-pilot → Workflows): you can look, not change or run.</div>` : ""}
       ${w.description ? `<div class="muted wf-head-desc">${esc(w.description)}</div>` : ""}
       ${tabBar([["diagram", "Diagram"], ["chats", `Chats${WF.runs.length ? ` <span class="muted">${WF.runs.length}</span>` : ""}`]], tab, { attr: "wftab", cls: "re-btabs wf-tabs", label: "Workflow" })}
       <div id="wf-body"></div></div>`;
@@ -82,7 +81,7 @@
   // fn changes WF.cur in place; the diagram (and the panel, unless it's being typed in) are drawn again and the workflow is
   // saved half a second later. The server's cleaned copy replaces this one only if nothing changed meanwhile.
   function wfChange(fn, { now = false, panel = true } = {}) {
-    if (wfRO()) { toast(WF.cur?.built_in ? "This one comes with the studio: Copy it to change it." : "Workflows are off: turn them on in Site Settings → Auto-pilot → Workflows."); return; }
+    if (wfRO()) { wfLockedSay(); return; }
     fn(WF.cur);
     WF.ver = (WF.ver || 0) + 1; WF.dirty = WF.cur;   // saved even if the page moves on before the timer
     wfDiagramDraw(); if (panel) wfPanelDraw(); wfSavedNote();

@@ -1,6 +1,6 @@
 /* Boxes are slightly see-through so the background shows behind every page */
 .card, .home-stats > div { background: color-mix(in srgb, var(--panel) 84%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-@media (max-width: 760px) { aside { background: var(--bg); } }
+@media (max-width: 760px) { aside:where(#sidebar, #sub-rail) { background: var(--bg); } }
 
 /* Project folders in the left menu */
 .side-folder { margin: 2px 0 2px 4px; }

@@ -1,7 +1,7 @@
-// Auto-pilot → Workflows → Diagram, the right panel (2026-12-19): the picked node's settings (a step's instruction,
+// Auto-pilot → Workflows → Diagram, the panel under the diagram (2026-12-19; below it, not beside it, since 2026-12-26, owner): the picked node's settings (a step's instruction,
 // tool groups, models, guides, inputs from any earlier step, output fields, pause; a condition's check; Start's run
 // inputs), the picked link's (yes or no, send-back and how many times), several picked nodes, or, with nothing
-// picked, the workflow's alerts and a summary, each in tabs (2026-12-19). Typing saves half a second after the last key; the
+// picked, the workflow's alerts and a summary, each in a side menu of symbols like the templates editor's (2026-12-26, owner). Typing saves half a second after the last key; the
 // panel isn't drawn again meanwhile.
   const wfOpts = (pairs, on) => pairs.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(on ?? "") ? "selected" : ""}>${esc(l)}</option>`).join("");
   const wfName = (id) => { const n = wfNode(id); return n ? (n.name || n.id) : id ? `${id} (gone)` : "…"; };
@@ -17,10 +17,12 @@
   // (what it is, its name, its buttons) and tabs: a step's Setup, Data and Tools, a condition's Check and Ways, and with
   // nothing picked the workflow's Alerts and About. The tab picked stays while you click around (one per kind), and the panel
   // keeps its scroll when it's drawn again for the same node and tab (after a save, or after a node is moved).
-  const WF_PTABS = { step: [["setup", "Setup"], ["prompts", "Prompts"], ["data", "Data"], ["tools", "Tools"]], condition: [["check", "Check"], ["ways", "Ways"]], overview: [["alerts", "Alerts"], ["about", "About"]] };
+  const WF_PTABS = { step: [["setup", "Setup", "aspects"], ["prompts", "Prompts", "script"], ["data", "Data", "link"], ["tools", "Tools", "blocks"]], condition: [["check", "Check", "target"], ["ways", "Ways", "branch"]], overview: [["alerts", "Alerts", "warn"], ["about", "About", "help"]] };
   const WF_KIND_IC = { start: "▶", step: "●", condition: "◆", link: "→", many: "⧉", overview: "≡" };
   function wfPTab(kind) { const t = (WF.ptab = WF.ptab || {})[kind]; return WF_PTABS[kind]?.some(([k]) => k === t) ? t : WF_PTABS[kind]?.[0][0] || ""; }
-  const wfPTabs = (kind, counts = {}) => tabBar(WF_PTABS[kind].map(([k, l]) => [k, counts[k] ? `${l}<span class="wfp-n">${counts[k]}</span>` : l]), wfPTab(kind), { attr: "wfptab", cls: "wfp-tabs", label: "Settings" });
+  const wfPTabs = (kind, counts = {}) => tabBar(WF_PTABS[kind].map(([k, l, ic]) => [k, sideTab(ic, l, counts[k])]), wfPTab(kind), { attr: "wfptab", cls: "mk-side", label: "Settings" });
+  // the side menu and the open tab's sections beside it
+  const wfSided = (kind, counts, body) => `<div class="mk-sided wfp-sided">${wfPTabs(kind, counts)}<div class="wfp-body">${body}</div></div>`;
   const wfHead = (kind, title, sub, acts = "") => `<div class="wfp-head"><span class="wfp-kind k-${kind}" aria-hidden="true">${WF_KIND_IC[kind] || "●"}</span>
     <div class="wfp-ht"><div class="wfp-k">${esc(sub)}</div><h3>${esc(title)}</h3></div>${acts ? `<span class="wfp-acts">${acts}</span>` : ""}</div>`;
   const wfSec = (title, body, helpText = "") => `<section class="wfp-sec">${title ? `<div class="wfp-st">${title}${helpText ? " " + help(helpText) : ""}</div>` : ""}${body}</section>`;
@@ -58,15 +60,15 @@
     const acts = ro || n.kind === "start" ? "" : `<button type="button" class="ghost small icon-only" id="wfp-dup" aria-label="Duplicate" data-tip="Duplicate (⌘D)">⧉</button><button type="button" class="ghost small icon-only" id="wfp-del" aria-label="Delete this node" data-tip="Delete (Delete key)">🗑</button>`;
     const head = wfHead(n.kind, n.name || (n.kind === "start" ? "Start" : "Untitled"), wfKind(n) + (must ? ` · ⚠ ${must} to fix` : al.length ? ` · ${al.length} alert${al.length === 1 ? "" : "s"}` : ""), acts);
     const name = `<label>Name</label><input data-f="name" maxlength="60" value="${esc(n.name || "")}" ${dis}>`;
-    if (n.kind === "start") { p.innerHTML = head + wfSec("", wfAlertList(al) + name) + wfStartBody(dis); return; }
+    if (n.kind === "start") { p.innerHTML = `${head}<div class="wfp-body">${wfSec("", wfAlertList(al) + name)}${wfStartBody(dis)}</div>`; return; }
     if (n.kind === "condition") {
       const tab = wfPTab("condition"), linked = (WF.cur.links || []).filter((l) => l.from === n.id).length;
-      p.innerHTML = head + wfPTabs("condition", { check: al.length, ways: linked }) + `<div class="wfp-body">${tab === "ways" ? wfCondWays(n) : wfSec("", wfAlertList(al) + name) + wfCondBody(n, dis)}</div>`;
+      p.innerHTML = head + wfSided("condition", { check: al.length, ways: linked }, tab === "ways" ? wfCondWays(n) : wfSec("", wfAlertList(al) + name) + wfCondBody(n, dis));
       return;
     }
     const tab = wfPTab("step"), io = (n.inputs || []).length + (n.output || []).length, tools = (n.groups || []).length + (n.models || []).length + (n.guides || []).length;
     const body = tab === "data" ? wfStepData(n, dis) : tab === "tools" ? wfStepTools(n, dis) : tab === "prompts" ? wfStepPrompts(n, dis) : wfSec("", wfAlertList(al) + name) + wfStepSetup(n, dis);
-    p.innerHTML = head + wfPTabs("step", { setup: al.length, prompts: (n.prompts || []).length, data: io, tools }) + `<div class="wfp-body">${body}</div>`;
+    p.innerHTML = head + wfSided("step", { setup: al.length, prompts: (n.prompts || []).length, data: io, tools }, body);
   }
 
   function wfOverview(p) {
@@ -80,7 +82,7 @@
         <div class="muted wf-hint">Click a node or a link to set it up. The ＋ after the last node (or after the node you picked) adds a step or a condition.</div>`
       : wfSec("", al.length ? al.map((a, i) => `<button type="button" class="wf-alert ${esc(a.level)}" data-al="${i}">${a.level === "must" ? "⚠ " : ""}${a.node ? `<b>${esc(wfName(a.node))}:</b> ` : ""}${esc(a.text)}</button>`).join("") : `<div class="wfp-ok">✓ No alerts: it's ready to run.</div>`,
         "What this workflow's checks found. Red (must fix): a run can't start until it's fixed, such as a step with no instruction, an input from a field no earlier step gives, or a condition without its yes way. Amber (worth a look): it runs, but maybe not as meant, such as a step nothing leads to.");
-    p.innerHTML = wfHead("overview", w.name, "Workflow") + wfPTabs("overview", { alerts: al.length }) + `<div class="wfp-body">${body}</div>`;
+    p.innerHTML = wfHead("overview", w.name, "Workflow") + wfSided("overview", { alerts: al.length }, body);
     if (must) p.querySelector('[data-wfptab="alerts"]')?.classList.add("wfp-must");
     $$("[data-al]", p).forEach((b) => b.onclick = () => { const a = al[+b.dataset.al]; if (a?.node && wfNode(a.node)) { WF.sel = new Set([a.node]); WF.link = -1; wfDiagramDraw(); wfPanelDraw(); } });
   }

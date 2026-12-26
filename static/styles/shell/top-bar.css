@@ -14,7 +14,8 @@ body.guide-mode main { margin: 0 auto; width: 100%; }
 .top-back:hover { border-color: var(--accent); color: var(--accent); }
 @media (max-width: 760px) {   /* narrow windows: the menu slides over the page instead of pushing it */
   .layout, body.side-hidden .layout { grid-template-columns: minmax(0, 1fr); }
-  aside { position: fixed; left: 0; top: 53px; bottom: 0; width: 260px; max-height: none; background: var(--bg); z-index: 15; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  /* (2026-12-26) only the two left menus: it also pinned every editor's own <aside> over its page (a workflow's settings covered its diagram) */
+  aside:where(#sidebar, #sub-rail) { position: fixed; left: 0; top: 53px; bottom: 0; width: 260px; max-height: none; background: var(--bg); z-index: 15; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
 }
 
 /* Settings menu (top right) */

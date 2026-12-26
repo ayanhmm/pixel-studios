@@ -1,5 +1,5 @@
-// Auto-pilot → Workflows → Diagram (2026-12-19): the workflow drawn as nodes and links on the left, the picked node's
-// settings on the right (workflow-panel.js). The ＋ after the last node (or after the node picked) adds a step, a
+// Auto-pilot → Workflows → Diagram (2026-12-19): the workflow drawn as nodes and links over the whole width, the
+// picked node's settings under it (workflow-panel.js; 2026-12-26, owner). The ＋ after the last node (or after the node picked) adds a step, a
 // condition or what's on the clipboard (2026-12-20, owner: "the plus node button always adds a node at the end of the
 // diagram rather than just after the step - also when pressing plus, also give option paste from clipboard"): when the
 // picked node already leads on, the ＋ sits on its link and the new node goes in between. Drag a node to move it,
@@ -10,9 +10,20 @@
   const wfKind = (n) => n.kind === "start" ? "Start" : n.kind === "condition" ? "Condition" : "Step";
   const OP_TEXT = { is: "is", is_not: "is not", contains: "contains", more_than: ">", less_than: "<", is_empty: "is empty", not_empty: "is not empty" };
 
+  // (2026-12-26, owner: "I'm unable to select and do anything basically on the nodes") A workflow that can't be changed (a starter, or Workflows
+  // are off) says so on the board, with the way out as a button; trying to change something there points at it, never nothing at all.
+  const wfLockedHtml = () => `<div class="wf-locked" id="wf-locked" role="status">${lineIcon("lock", 18)}<span>${WF.cur?.built_in && WF.on
+    ? `<b>This starter is for looking only.</b> Make your own copy to move, link, add and change its nodes.` : `<b>Workflows are off.</b> You can look, but not change or run anything.`}</span>
+    <button type="button" class="small" id="wf-unlock">${WF.on ? "Make my own copy" : "Open the setting"}</button></div>`;
+  function wfLockedSay() {
+    const box = $("#wf-locked"); if (!box) return toast("This workflow can't be changed here.");
+    box.classList.remove("ask"); void box.offsetWidth; box.classList.add("ask");
+    if (box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: "center" });
+  }
+
   function wfDiagramFrame() {
     const ro = wfRO();
-    $("#wf-body").innerHTML = `<div class="wf-split"><div class="wf-left">
+    $("#wf-body").innerHTML = `<div class="wf-stack"><div class="wf-left">${ro ? wfLockedHtml() : ""}
         <div class="wf-tools row"><span class="grow"></span>
           <button type="button" class="ghost small" id="wf-ncopy" data-tip="Copy the picked nodes (⌘C): paste them here or in another workflow">Copy</button>
           ${ro ? "" : `<button type="button" class="ghost small" id="wf-dup" data-tip="Duplicate the picked nodes (⌘D): a copy of each lands below the diagram">Duplicate</button>
@@ -21,9 +32,11 @@
           <button type="button" class="ghost small icon-only" id="wf-zout" aria-label="Zoom out" data-tip="Zoom out">−</button>
           <button type="button" class="ghost small" id="wf-fit" data-tip="Fit the diagram. A long one stops shrinking while you can still read it: scroll or drag for the rest.">Fit</button>
           <button type="button" class="ghost small icon-only" id="wf-zin" aria-label="Zoom in" data-tip="Zoom in">＋</button></div>
-        <div class="wf-canvas" id="wf-canvas" tabindex="0" aria-label="Workflow diagram: ⌘C and ⌘V copy and paste the picked nodes, Delete removes them"><svg id="wf-svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
-        <div class="muted wf-hint">${ro ? "" : "＋ adds a step or a condition. "}Drag a node's ● onto another to link them. ⌘C / ⌘V copy and paste nodes, ⌘D duplicates, Delete removes.</div></div>
+        <div class="wf-canvas${ro ? " locked" : ""}" id="wf-canvas" tabindex="0" aria-label="Workflow diagram: ⌘C and ⌘V copy and paste the picked nodes, Delete removes them"><svg id="wf-svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+        <div class="muted wf-hint">${ro ? "Click a node to see its settings below. ⌘C copies the picked nodes: paste them into a workflow of your own." : "＋ adds a step or a condition. Drag a node's ● onto another to link them. ⌘C / ⌘V copy and paste nodes, ⌘D duplicates, Delete removes."}</div></div>
       <aside class="wf-panel card nofold" id="wf-panel" aria-label="Settings"></aside></div>`;
+    $("#wf-unlock") && ($("#wf-unlock").onclick = () => WF.on ? wfCopy(WF.cur) : siteSettings({ group: "autopilot", sub: "Workflows" }));
+    $("#wf-panel").addEventListener("pointerdown", (e) => { if (wfRO() && e.target.closest("input, textarea, select, button")?.disabled) wfLockedSay(); });   // a setting that can't be changed here
     $("#wf-ncopy").onclick = () => wfCopySel();   // (2026-12-25) its own id: it shared the header's ⧉ Copy one, so neither button worked
     $("#wf-dup") && ($("#wf-dup").onclick = () => { const c = wfCopySel(); if (c) wfPaste(c); });
     $("#wf-paste") && ($("#wf-paste").onclick = () => wfPaste());
@@ -184,6 +197,7 @@
         if (e.shiftKey || e.metaKey || e.ctrlKey) { WF.sel.has(id) ? WF.sel.delete(id) : WF.sel.add(id); WF.link = -1; wfDiagramDraw(); wfPanelDraw(); return; }
         if (!WF.sel.has(id)) { WF.sel = new Set([id]); WF.link = -1; wfDiagramDraw(); wfPanelDraw(); }
         if (!wfRO()) wfDragNodes(e, p);
+        else { let said = false; wfTrack(e, (ev) => { const q = wfPoint(ev); if (!said && Math.hypot(q.x - p.x, q.y - p.y) > 6) { said = true; wfLockedSay(); } }, () => {}); }
         return;
       }
       if (lk) { WF.link = Number(lk.dataset.link); WF.sel.clear(); wfDiagramDraw(); wfPanelDraw(); return; }
