@@ -37,7 +37,7 @@ Look at every new page, window, list, row of settings and helper, and ask:
 | Do agents know what they can now do, and what they can't? | `user-additional-features/agent autopilot/agents/` (`main.md`, `api.md` for a route, `video-json.md` for a field, `media.md`, `rules.md`) |
 | Can Auto-pilot do what the page can? | a tool folder under `user-accessible-functionalities/`, **its switch in `feature-flags.json`**, its description; `AutopilotAddOnNeeds` when it works through an add-on |
 | Is its permission right? | `ToolGroup.java`: Ask me for what deletes, costs or changes rules, Never for posting; **named in `docs/guide/06`**, **expected in `AutopilotTests`** |
-| Should an assistant over MCP get it? | `McpData.READ_GROUPS` and `EDIT_GROUPS`, and the list in guide 06. Not what builds, deletes or changes rules. Work only a page can do can't run over MCP: say so |
+| Should an assistant over MCP get it? | `McpData.READ_GROUPS` and `EDIT_GROUPS`, and the list in guide 06. Not what builds, deletes or changes rules. Work only a page can do runs over MCP too (`PageJobKind.ask`): test one of them there |
 | Do workflows offer it? | they read the groups from the server: look at one step's list |
 | Work only a page can do? | **`PageJobKind` in Java and the same id in `JOBS`** |
 | A new choice in a 3D maker? | its catalog file, which is all Auto-pilot reads |

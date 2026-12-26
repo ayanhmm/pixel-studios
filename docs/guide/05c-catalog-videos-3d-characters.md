@@ -78,9 +78,9 @@ A `.glb` you already have goes in with **Add images → Upload files → Choose 
 2. Choose what it **Turns around**: its middle, or its top, bottom, left or right edge, like a hinge.
 3. In **Catalog → Templates → Movements → ＋ Add a movement**, choose **3D objects**, and move the part by its name. A lid hinged at its left or right edge opens with **turn** (a minus value turns the other way); a door hinged at its left edge opens with **twist**.
 
-**Looking round a preview:** drag with one finger to turn it (across, or up and down to see it from above or below), or use the **Horizontal** and **Vertical** sliders under it. Swipe with two fingers, or hold Shift and drag, to move it. Pinch, or use a mouse wheel, to come closer. Double-click puts it back. The **?** on the preview says the same. This only changes the preview.
+**Looking round a preview:** drag with one finger to turn it (across, or up and down to see it from above or below), or use the **Horizontal** and **Vertical** sliders under it. **Lean** (2026-12-26) tips it over to a side: the slider, or hold Option (Alt on Windows) and drag across. Swipe with two fingers, or hold Shift and drag, to move it. Pinch, or use a mouse wheel, to come closer. Double-click puts it back. The **?** on the preview says the same. This only changes the preview.
 
-**The angle scenes use:** ✎ Edit → **🧊 View angle**, set Horizontal and Vertical, and save.
+**The angle scenes use:** ✎ Edit → **🧊 View angle**, set Horizontal, Vertical and Lean, and save.
 
 **Editing a 3D character** (2026-12-12): a character built in the Pixel Studios 3D character maker has **🧍 Edit character** in its ✎ Edit pop-up (Details tab), next to 🧊 View angle, the way a drawing has **🎨 Edit drawing**: it opens the maker with that character's body, face, clothes, pieces and ornaments, and saving changes the same image. A variant opens the same way from ✎ Edit → Variants → 🧍. A 3D model brought in as a .glb file has no maker settings, so it has no Edit character (its name, tags, variants, movements and view angle still change in ✎ Edit).
 

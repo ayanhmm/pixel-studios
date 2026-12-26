@@ -1,5 +1,10 @@
 # Status
 
+## 2026-12-26 (last): 3D tools over MCP, Lean, the preview box, a template's own preview
+- Built: the 3D, blocky and looking tools over MCP; **Lean** in every 3D preview and in View angle; maker previews that fill their box; the **Preview** tab of a template. Reasons in [history.md](history.md).
+- Checked on a scratch copy: each kind of 3D thing and a cover made over a real MCP connection with the hidden page; looked at in the browser; page checks in `selftest/previews-3d.js`, MCP page work in the group `autopilot_mcp`. Not checked: Claude Desktop itself making a 3D thing.
+- Java and `addon.json` changed: restart the studio. An owner who picked MCP groups before ticks the new ones in Site Settings → Auto-pilot → MCP server.
+
 ## 2026-12-26 (last): toy-style characters
 - Built: the blocky character maker has two tabs, **Pixel style** (as before) and **Toy style**: smooth, rounded people with 10 looks, 9 faces, 9 kinds of hair, 8 hats, 9 shirts, 4 trousers, a backpack or cape, and clothing pictures of your own. Auto-pilot and MCP make them with `make_blocky_character`, kind `toy`.
 - Checked on a scratch copy: every choice looked at, seven movements, the face shapes, saving and ✎ Edit, a 3D scene with both styles. Not checked: Safari, a chat where a real model picks the kind itself.

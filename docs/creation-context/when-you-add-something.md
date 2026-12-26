@@ -31,7 +31,7 @@ Many parts of the studio now lean on each other. This page says, for each kind o
 | **The folder's switch** | `feature-flags.json` (`autopilot-<name>`) |
 | Its permission group: an existing one, or a new `ToolGroup` with a safe start (Ask me for whatever changes rules, deletes or costs; Never for posting) | `server/api/ToolGroup.java`; **its name in the Permissions list of `docs/guide/06`**; **the expected modes in `AutopilotTests`** |
 | The add-on it works through | `needs()` on the part, or its route in `AutopilotAddOnNeeds.ROUTES` |
-| Whether an assistant over **MCP** gets the group from the start | `McpData.READ_GROUPS` / `EDIT_GROUPS`; the list in guide 06. Leave out what builds, deletes or changes rules |
+| Whether an assistant over **MCP** gets the group from the start | `McpData.READ_GROUPS` / `EDIT_GROUPS`; the list in guide 06. Leave out what builds, deletes or changes rules. Page work needs nothing more: `McpToolbox` waits for it. A list of objects is declared `"objects"` in `AutopilotTools.schema`, not `"array"` (that says strings) |
 | **Workflows**: nothing. A step's list of tool groups is read from the server | (check that it shows on a node) |
 | A new picture it saves needs a description and tags | `NEW_ITEM`, `NEW_3D` or `NEW_VIEW` in `AutopilotRouteTools` |
 | What the model is told | the tool's own description first; `AutopilotPrompt` only for something every chat needs |
