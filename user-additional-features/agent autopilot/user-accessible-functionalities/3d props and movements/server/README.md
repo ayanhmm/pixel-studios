@@ -6,7 +6,7 @@ A folder taken away takes its tools with it: Auto-pilot isn't offered them, and 
 
 ## Classes
 
-- `AutopilotProp3dTools`: its tools (`AutopilotTools.Part`).
+- `AutopilotProp3dTools`: its tools (`AutopilotTools.Part`), also `put_pictures_on_3d` (a page job, `pictures3d`; the 3D player's `putPictures` does it).
 
 ## Depends on
 

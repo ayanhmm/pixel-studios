@@ -96,15 +96,16 @@ final class AutopilotCatalog {
         AutopilotChats.local(AutopilotChats.use("load_tools", JsonValue.obj("groups", JsonValue.arr("props3d", "images", "packs"))),
                 AutopilotChats.use("list_3d_world_options", JsonValue.obj()),
                 AutopilotChats.use("make_3d_world", JsonValue.obj("name", "X", "world", JsonValue.obj("biome", "jungle"), "description", "A land that only the blocky maker has.", "tags", JsonValue.arr("place", "x"))),
+                AutopilotChats.use("make_3d_world", JsonValue.obj("name", "X", "world", JsonValue.obj("biome", "beach", "pictures", JsonValue.arr(JsonValue.obj("image", pic, "side", "under"))), "description", "A picture on a side there isn't.", "tags", JsonValue.arr("place", "x"))),
                 AutopilotChats.use("make_3d_world", land),
                 AutopilotChats.use("list_cover_templates", JsonValue.obj()),
                 AutopilotChats.use("make_cover", JsonValue.obj("name", "X", "template", "nope", "place", pic, "description", "A cover from no template at all.", "tags", JsonValue.arr("x", "y"))),
                 AutopilotChats.use("make_cover", cover),
                 AutopilotChats.use("list_studio_packs", JsonValue.obj()), AutopilotChats.say("Queued."));
         JsonValue c = AutopilotChats.message(cid, "make a beach world and a cover");
-        List<JsonValue> steps = Support.tail(c.get("log").filter(x -> List.of("list_3d_world_options", "make_3d_world", "list_cover_templates", "make_cover", "list_studio_packs").stream().anyMatch(t -> x.opt("tool").is(t))), 7);
-        check(JsonValue.of(steps.stream().map(x -> x.get("ok")).toList()).is(List.of(true, false, true, true, false, true, true)), steps);
-        check(steps.get(0).str("detail").contains("beach") && steps.get(3).str("detail").contains(template) && steps.get(6).str("detail").contains(pack.str("id")), steps);
+        List<JsonValue> steps = Support.tail(c.get("log").filter(x -> List.of("list_3d_world_options", "make_3d_world", "list_cover_templates", "make_cover", "list_studio_packs").stream().anyMatch(t -> x.opt("tool").is(t))), 8);
+        check(JsonValue.of(steps.stream().map(x -> x.get("ok")).toList()).is(List.of(true, false, false, true, true, false, true, true)), steps);
+        check(steps.get(0).str("detail").contains("beach") && steps.get(2).str("detail").contains("side is one of") && steps.get(4).str("detail").contains(template) && steps.get(7).str("detail").contains(pack.str("id")), steps);
         AutopilotChats.local(AutopilotChats.use("import_studio_pack", JsonValue.obj("pack", pack.str("id"))), AutopilotChats.say("Queued."));
         JsonValue asked = AutopilotChats.message(cid, "import that pack");   // (its group is Ask me: nothing is queued until the owner says yes)
         check(AutopilotChats.open(asked).size() == 1, "importing a pack asks first", Support.tail(asked.get("log").toString(), 700));
@@ -127,10 +128,12 @@ final class AutopilotCatalog {
                 "description", "Asha walks to the stall and talks.", "tags", JsonValue.arr("place", "market"));
         AutopilotChats.local(AutopilotChats.use("load_tools", JsonValue.obj("groups", JsonValue.arr("props3d"))),
                 AutopilotChats.use("list_3d_scene_options", JsonValue.obj()),
-                AutopilotChats.use("make_3d_scene", scene.apply(JsonValue.obj("character", none, "name", "Asha"))), AutopilotChats.say("It needs a 3D character."));
+                AutopilotChats.use("make_3d_scene", scene.apply(JsonValue.obj("character", none, "name", "Asha"))),
+                AutopilotChats.use("put_pictures_on_3d", JsonValue.obj("image_id", none, "pictures", JsonValue.arr(JsonValue.obj("image", none)))), AutopilotChats.say("They need a 3D model."));
         JsonValue c = AutopilotChats.message(cid, "make a 3D scene in the market");
-        List<JsonValue> steps = Support.tail(c.get("log").filter(x -> List.of("list_3d_scene_options", "make_3d_scene").stream().anyMatch(t -> x.opt("tool").is(t))), 2);
-        check(JsonValue.of(steps.stream().map(x -> x.get("ok")).toList()).is(List.of(true, false)) && steps.get(0).str("detail").contains("village") && steps.get(1).str("detail").contains("3D character"), steps);
+        List<JsonValue> steps = Support.tail(c.get("log").filter(x -> List.of("list_3d_scene_options", "make_3d_scene", "put_pictures_on_3d").stream().anyMatch(t -> x.opt("tool").is(t))), 3);
+        check(JsonValue.of(steps.stream().map(x -> x.get("ok")).toList()).is(List.of(true, false, false)) && steps.get(0).str("detail").contains("village") && steps.get(0).str("detail").contains("hold")
+                && steps.get(1).str("detail").contains("3D character") && steps.get(2).str("detail").contains(".glb model"), steps);
     }
 
     /** (2026-12-17, owner) With "Use accuracy scores when picking Catalog items" on, each hit says use, review or (left out) create. */

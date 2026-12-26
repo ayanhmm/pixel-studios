@@ -38,3 +38,9 @@ function p3MovePreview(root, box) {
     play(movement) { cancel(); cancel = p3PlayMade(stage, movement); },
   };
 }
+/** The "Pictures on it" part of a prop maker's window (pictures-on/list.js), with the maker's own preview to click on. → {missed(numbers)}. */
+function p3PicsPart(host, list, view, changed) {
+  let gone = [];
+  const draw = () => { const o = poOpts({ missed: gone, place: poPlaceOn(list, view, draw, changed) }); host.innerHTML = poListHtml(list, o); poListWire(host, list, o, draw, changed); }; draw();
+  return { missed(m) { gone = m; poListMissed(host, m); } };
+}

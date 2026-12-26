@@ -18,13 +18,14 @@ async function p3PropMaker(opts = {}) {
     <div class="muted p3q-credit" style="font-size:var(--size-small);margin-top:4px"></div>
     <div class="muted p3q-what" style="font-size:var(--size-note);margin:6px 0"></div>
     <div class="row" style="gap:18px;flex-wrap:wrap;align-items:flex-start">
-      <div class="p3q-controls" style="flex:1;min-width:min(260px,100%)"></div>
+      <div style="flex:1;min-width:min(260px,100%)"><div class="p3q-controls"></div><details class="po-sec"><summary>Pictures on it</summary><div class="p3q-pics"></div></details></div>
       <div style="flex:1;min-width:min(260px,100%)"><div class="p3q-view" hidden></div><div class="muted p3q-state" style="font-size:var(--size-small);margin-top:6px"></div></div></div>
     ${detailsBoard({ name: "", nameCls: "p3q-name", tags: "prop", about: "", extra: p3vField(null, { shot: true }), buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="p3q-go" disabled data-tip="Keeps it in the library's Images as a 3D thing for your scenes">Save as a 3D thing</button>` })}`, () => true, { cls: "wide", nodirty: true });
   const root = $("#modal-body"), q = (c) => root.querySelector(c);
   let engine = engines[0], recipe = null, values = {}, glb = null, busy = 0, timer = 0;
   const shown = p3PropPreview(root, q(".p3q-view"));
   wireTagEditors(root); const preview = p3vWire(root, { shot: () => p3vShot(shown.stage()) });
+  const pics = [], drawPics = p3PicsPart(q(".p3q-pics"), pics, { host: () => q(".p3q-view"), stage: shown.stage }, () => schedule());
   const named = suggestName(q(".p3q-name")), say = (t) => { q(".p3q-state").textContent = t; };
   async function pickEngine() {
     engine = engines.find((e) => e.id === (q(".p3q-engine")?.value || engines[0].id)) || engines[0];
@@ -47,8 +48,9 @@ async function p3PropMaker(opts = {}) {
     try {
       const g = await engine.build(recipe, { ...values });
       if (my !== busy || !root.isConnected) return;
-      glb = g;
-      if (!(await shown.show(g, () => my === busy))) return;
+      const on = await poBake(g, pics); if (my !== busy || !root.isConnected) return;
+      glb = on.glb; drawPics.missed(on.missed);
+      if (!(await shown.show(glb, () => my === busy))) return;
       say(`✓ ${(g.byteLength / 1024).toFixed(0)} KB, drag to turn it (? shows the rest).`);
       q(".p3q-go").disabled = false;
     } catch (e) { if (my === busy) { glb = null; say("✗ " + (e?.message || e)); } }

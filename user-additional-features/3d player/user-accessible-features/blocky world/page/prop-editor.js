@@ -46,7 +46,7 @@ function bwBlockEditor(host, api) {
     } catch (e) { q(".be-state").textContent = "✗ " + String(e.message || e).slice(0, 120); }
     finally { busy = false; if (again && api.alive()) preview(); }
   };
-  const later = (ms = 250) => { clearTimeout(timer); timer = setTimeout(preview, ms); };
+  const later = (ms = 250) => { clearTimeout(timer); timer = setTimeout(() => { preview(); api.changed?.(); }, ms); };
   const mark = () => $$(".be-pal", host).forEach((b) => { b.style.borderColor = +b.dataset.b === block ? "var(--accent, #2f6fdb)" : "transparent"; });
   const cell = (e) => { const c = q(".be-grid"), r = c.getBoundingClientRect(), cs = r.width / N; return [Math.floor((e.clientX - r.left) / cs), Math.floor((e.clientY - r.top) / cs)]; };
   const set = (x, z) => {
@@ -77,5 +77,5 @@ function bwBlockEditor(host, api) {
   };
   mark(); draw(); later(0);
   /** What was built, for the window's own Save button; null (and a word about it) while there is nothing. */
-  return { prop: () => { const p = prop(); if (p.cells.length) return p; toast("Paint something first."); return null; } };
+  return { prop: (quiet) => { const p = prop(); if (p.cells.length) return p; if (!quiet) toast("Paint something first."); return null; } };
 }

@@ -40,10 +40,12 @@ final class Addons3dTests {
         // looking at a model is the player's own route (Auto-pilot asks it; it names none of the player's files): a picture that isn't a 3D object is refused
         check(testsupport.helpers.Http.call("POST", "/api/3d-player/look", JsonValue.obj("image_id", "img-nope")).status() == 404, "look at a missing model");
         String p = "/addons/3d-player/page/";
-        check(by.get("3d-player").get("scripts").is(List.of(p + "runtime/three-loader.js", p + "runtime/skeleton-names.js", p + "runtime/face-and-keys.js", p + "runtime/wearables.js",
-                p + "runtime/model.js", p + "runtime/orbit.js", p + "runtime/scene-driver.js", p + "glb-file.js", p + "key-moments.js", p + "preview-picture.js", p + "3d-player.js", p + "overview.js",
-                p + "prop-preview.js", p + "prop-form.js", p + "prop-draw.js", p + "worlds/world-looks.js", p + "worlds/world-models.js", p + "worlds/world-3d.js", p + "worlds/world-builder.js", p + "worlds/world-viewer.js", p + "worlds/world-light.js",
-                p + "stages/stage-data.js", p + "stages/stage-ground.js", p + "stages/stage-actors.js", p + "stages/stage-play.js")), by.get("3d-player").get("scripts"));
+        check(by.get("3d-player").get("scripts").is(List.of(p + "runtime/three-loader.js", p + "runtime/skeleton-names.js", p + "runtime/face-and-keys.js", p + "runtime/wearables.js", p + "runtime/model.js", p + "runtime/orbit.js",
+                p + "runtime/scene-driver.js", p + "glb-file.js", p + "pictures-on/cut.js", p + "pictures-on/land-pictures.js", p + "pictures-on/bake.js", p + "pictures-on/list.js",
+                p + "key-moments.js", p + "preview-picture.js", p + "3d-player.js", p + "overview.js", p + "prop-preview.js", p + "prop-form.js",
+                p + "prop-draw.js", p + "worlds/world-looks.js", p + "worlds/world-models.js", p + "worlds/world-3d.js", p + "worlds/world-pictures.js", p + "worlds/world-builder.js",
+                p + "worlds/world-viewer.js", p + "worlds/world-light.js", p + "stages/stage-data.js", p + "stages/stage-ground.js", p + "stages/stage-props.js", p + "stages/stage-actors.js",
+                p + "stages/stage-play.js")), by.get("3d-player").get("scripts"));
         List<String> served = new ArrayList<>(by.get("3d-player").get("scripts").strs());
         served.addAll(by.get("3d-characters").get("scripts").strs());
         served.addAll(List.of(p + "vendor/three.module.js", p + "vendor/GLTFLoader.js", p + "vendor/BufferGeometryUtils.js"));

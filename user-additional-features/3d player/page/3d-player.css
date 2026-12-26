@@ -27,3 +27,27 @@ button.help-i.ps3d-help { width: 22px; height: 22px; font-size: var(--size-note)
 /* the Preview picture field (preview-picture.js) */
 .p3v-pic { flex: none; display: grid; place-items: center; width: 76px; height: 76px; border: 1px solid var(--line); border-radius: var(--round-box); background: var(--panel2); overflow: hidden; font-size: var(--size-tiny); text-align: center; }
 .p3v-pic img { width: 100%; height: 100%; object-fit: contain; }
+/* ---- pictures on a 3D thing (pictures-on/list.js): the list, and the window with the thing beside it */
+.po-item { display: flex; gap: 10px; align-items: flex-start; padding: 8px; margin: 6px 0; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--panel); }
+.po-thumb { width: 52px; height: 52px; object-fit: contain; border-radius: var(--round-box); background: repeating-conic-gradient(var(--panel2) 0 25%, transparent 0 50%) 0 0 / 12px 12px; border: 1px solid var(--line); flex: none; }
+.po-body { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.po-body select { max-width: 100%; }
+.po-sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 4px 12px; }
+.po-sl { display: grid; gap: 2px; margin: 0; font-size: var(--size-small); }
+.po-sl input { width: 100%; }
+.po-lib { margin-top: 8px; }
+.po-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; margin-top: 6px; max-height: 180px; overflow: auto; }
+.po-go { padding: 2px; border: 1px solid var(--line); border-radius: var(--round-box); background: var(--panel); aspect-ratio: 1; }
+.po-go img { width: 100%; height: 100%; object-fit: contain; border-radius: var(--round-control); }
+.po-go:hover { border-color: var(--accent); filter: none; }
+.po-body .row select { flex: 1; min-width: 0; }
+.po-item.miss { border-color: var(--warn); }
+.po-gone { font-size: var(--size-small); color: var(--warn-ink); }
+.po-desk { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.po-view { position: relative; height: 340px; border-radius: var(--round-card); background: var(--panel2); }
+.po-view.placing { outline: 2px solid var(--accent); }
+.po-state { font-size: var(--size-small); margin-top: 6px; }
+@media (max-width: 700px) { .po-desk { grid-template-columns: minmax(0, 1fr); } }
+.po-sec { margin-top: 12px; }
+.po-sec h4 { display: none; }
+.po-sec > summary { cursor: pointer; font-weight: 650; font-size: var(--size-note); }

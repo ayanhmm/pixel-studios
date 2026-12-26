@@ -15,6 +15,7 @@ function wdModern(spec) {
   delete s.river; delete s.house;
   s.scatter = { ...s.scatter };
   s.models = (Array.isArray(s.models) ? s.models : []).slice(0, 8).map((m) => ({ ...m }));   // (its own list: the builder changes it)
+  if (Array.isArray(spec?.pictures) && spec.pictures.length) s.pictures = spec.pictures.slice(0, 12).map((p) => ({ ...p })); else delete s.pictures;
   if (spec?.seed == null) s.seed = 1 + Math.floor(Math.random() * 99999);
   return s;
 }
@@ -35,7 +36,7 @@ async function wdSaveWorld(spec, extra = {}) {
   return got;
 }
 
-const WD_TABS = [["land", "land", "Land"], ["scenery", "tree", "Scenery"], ["sky", "sun", "Sky and camera"], ["things", "cube", "3D things"], ["flight", "clip", "Camera flight"], ["walk", "movement", "Walk around"]];
+const WD_TABS = [["land", "land", "Land"], ["scenery", "tree", "Scenery"], ["sky", "sun", "Sky and camera"], ["things", "cube", "3D things"], ["pictures", "photo", "Pictures"], ["flight", "clip", "Camera flight"], ["walk", "movement", "Walk around"]];
 /** The builder's window. opts: {kit (which kind of world), spec (a recipe to start from), tab}. */
 async function wdBuilder(opts = {}) {
   const st = wdModern({ ...(opts.spec || {}), kit: opts.spec?.kit || opts.kit }), K = wdKit(st);
@@ -49,7 +50,7 @@ async function wdBuilder(opts = {}) {
     note("Building the land…");
     try {
       const [, w, h] = WD_SHAPES[st.shape], k = 480 / Math.max(w, h), cv = await wdRender(st, Math.round(w * k), Math.round(h * k));
-      if (live) { const img = $(".wd-prev", root()); img.src = cv.toDataURL(); img.style.aspectRatio = `${w} / ${h}`; note("Drawn small here; saved full size."); }
+      if (live) { poListMissed($(".wd-pics", root()), cv.missed); const img = $(".wd-prev", root()); img.src = cv.toDataURL(); img.style.aspectRatio = `${w} / ${h}`; note("Drawn small here; saved full size."); }
     } catch (e) { note("The land couldn't be drawn: " + String(e.message || e).slice(0, 200)); }
   }, () => live);
   // the flight playing in the picture's place (world-3d.js, wdFlightPreview): it stops when the land changes or another tab opens
@@ -77,6 +78,7 @@ async function wdBuilder(opts = {}) {
     + paneOf("sky", section("Time of day", "time") + section("Weather", "weather") + (K.lights ? section("Light", "light") : "") + section("Camera", "view") + section("Shape of the picture", "shape"))
     + paneOf("things", `<div class="wd-grp"><div class="wd-lab">Your own 3D things <b class="wd-now wd-mnow">${st.models.length || "none"}</b></div>
       <div class="muted" style="font-size:var(--size-small)">They stand in the land: in the picture, in the camera flight and when you walk around.</div><div class="wd-models">${wdModelsHtml(st)}</div></div>`)
+    + paneOf("pictures", `<div class="wd-pics"></div>`)
     + paneOf("flight", `<div class="wd-grp"><div class="wd-lab">A camera flight <b class="wd-now wd-fnow">${esc(WD_FLIGHTS[fl.kind])}</b></div>
       <div class="muted" style="font-size:var(--size-small)">The camera moves through your land: a video to use behind a scene. Pick a way, press Preview, and it plays on the left in the picture's shape.</div>
       <div class="wd-flights">${Object.entries(WD_FLIGHTS).map(([k, v]) => `<button type="button" class="wd-flight ${fl.kind === k ? "on" : ""}" aria-pressed="${fl.kind === k}" data-f="${k}">${wdFlightPic(k)}<span><b>${esc(v)}</b><small class="muted">${WD_FLIGHT_SAYS[k]}</small></span></button>`).join("")}</div>
@@ -116,6 +118,7 @@ async function wdBuilder(opts = {}) {
     $$(".wd-c", r).forEach((i) => i.onchange = () => { st[i.dataset.k] = i.checked; changed(); });
     $$(".wd-sc", r).forEach((s) => s.onchange = () => { st.scatter[s.dataset.k] = +s.value; $(`.wd-now[data-for="scatter"]`, r).textContent = scattered(); changed(); });
     wdModelsWire($(".wd-models", r), st, () => { $(".wd-mnow", r).textContent = st.models.length || "none"; changed(); });
+    wdPicturesPart($(".wd-pics", r), st, $(".wd-prev", root()), changed);
     $(".wd-fon", r).onchange = (e) => { fl.on = e.target.checked; };
     $$(".wd-flight", r).forEach((b) => b.onclick = () => { fl.kind = b.dataset.f; $(".wd-fnow", r).textContent = WD_FLIGHTS[fl.kind]; $$(".wd-flight", r).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); }); });
     $(".wd-fsecs", r).oninput = (e) => { fl.secs = Math.max(3, Math.min(20, +e.target.value || 6)); };

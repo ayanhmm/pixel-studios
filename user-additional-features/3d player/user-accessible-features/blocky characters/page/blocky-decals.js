@@ -79,36 +79,11 @@ async function bkApplyDecals(cv, spec) {
   return out;
 }
 
-// ---- the builder's part: the list of pictures and the buttons ----------------------------------------------------------------
-const bkSlider = (i, f, label, min, max, v, tip) => `<label class="bk-dsl" data-tip="${esc(tip)}">${label} <input type="range" class="bk-dr" data-i="${i}" data-f="${f}" min="${min}" max="${max}" value="${Math.round(v)}"></label>`;
-/** The "Pictures on the body" part of the builder (HTML). st: the builder's state. */
-function bkDecalsHtml(st) {
-  const spots = bkSpots(st), person = st.type === "person", mine = (S.images || []).filter((x) => x.url && !x.model && !x.hidden).slice(0, 48);
-  const row = (d, i) => `<div class="bk-decal" data-i="${i}"><img class="bk-dthumb" alt="" src="${esc(d.src)}">
-      <div class="bk-dbody"><div class="row" style="gap:8px;flex-wrap:wrap"><select class="bk-dspot" data-i="${i}" aria-label="Where on the body">${spots.map((s) => `<option value="${esc(s.id)}" ${s.id === d.spot ? "selected" : ""}>${esc(s.label)}</option>`).join("")}</select>
-        <button type="button" class="ghost small bk-ddel" data-i="${i}" aria-label="Remove this picture" data-tip="Take this picture off">✕</button></div>
-        <div class="bk-dsliders">${bkSlider(i, "size", "Size", 10, 200, d.size ?? 80, "How big, as a share of the place it is on (100 = all of it)")}${bkSlider(i, "x", "Left ↔ right", -60, 60, d.x ?? 0, "Move it sideways")}${bkSlider(i, "y", "Up ↕ down", -60, 60, d.y ?? 0, "Move it up or down")}</div>
-        <div class="row" style="gap:12px;flex-wrap:wrap"><label class="check" style="margin:0" data-tip="Fill the whole place, even if that squashes the picture"><input type="checkbox" class="bk-dc" data-i="${i}" data-f="stretch" ${d.stretch ? "checked" : ""}> Fill it</label>
-          <label class="check" style="margin:0"><input type="checkbox" class="bk-dc" data-i="${i}" data-f="flip" ${d.flip ? "checked" : ""}> Flip</label>
-          ${person && st.outer ? `<label class="check" style="margin:0" data-tip="On the outer layer, over the clothes (a badge, a logo). Off: painted into the clothes"><input type="checkbox" class="bk-dc" data-i="${i}" data-f="raised" ${d.raised !== false ? "checked" : ""}> Over the clothes</label>` : ""}</div></div></div>`;
-  return `<h4>Pictures on the body</h4><div class="muted" style="font-size:var(--size-small)">Put a picture of your own on the clothes or anywhere on the body: a logo on the chest, a pattern on the trousers, a badge, a face on the hat. It is painted into the skin. Use only pictures you made or are allowed to use.</div>
-    <div class="bk-decals">${(st.decals || []).map(row).join("") || `<div class="muted" style="margin:6px 0">No pictures yet.</div>`}</div>
-    <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="ghost small bk-dpick" ${(st.decals || []).length >= BK_DECAL_MAX ? "disabled" : ""}>⬆ Add a picture from a file</button><input type="file" class="bk-dfile" accept="image/*" hidden>
-      <span class="muted" style="font-size:var(--size-small)">${(st.decals || []).length} of ${BK_DECAL_MAX}</span></div>
-    ${mine.length ? `<details class="bk-dlib"><summary>Or one of your pictures in Library → Images</summary><div class="bk-dgrid">${mine.map((x) => `<button type="button" class="bk-dgo" data-id="${esc(x.id)}" data-tip="${esc(x.name)}" ${(st.decals || []).length >= BK_DECAL_MAX ? "disabled" : ""}><img alt="${esc(x.name)}" loading="lazy" src="/${esc(x.url)}"></button>`).join("")}</div></details>` : ""}`;
-}
+// ---- the builder's part: the 3D player's list of pictures (pictures-on/list.js), with this body's places ---------------------
+const bkPicList = (st) => ({ most: BK_DECAL_MAX, title: "Pictures on the body", about: "Put a picture of your own on the clothes or anywhere on the body: a logo on the chest, a pattern on the trousers, a badge, a face on the hat. It is painted into the skin.",
+  key: "spot", spots: bkSpots(st).map((s) => [s.id, s.label]), sliders: [["size", "Size", 10, 200, 80, "How big, as a share of the place it is on (100 = all of it)"], ["x", "Left ↔ right", -60, 60, 0, "Move it sideways"], ["y", "Up ↕ down", -60, 60, 0, "Move it up or down"]],
+  checks: [["stretch", "Fill it", "Fill the whole place, even if that squashes the picture"], ["flip", "Flip", ""], ...(st.type === "person" && st.outer ? [["raised", "Over the clothes", "On the outer layer, over the clothes (a badge, a logo). Off: painted into the clothes", true]] : [])],
+  add: async (source) => ({ spot: bkSpotFirst(st), ...(await bkDecalLoad(source)), size: 70, x: 0, y: 0, stretch: false, flip: false, raised: st.type === "person" && st.outer }) });
+const bkDecalsHtml = (st) => poListHtml(st.decals || [], bkPicList(st));
 /** Wire it up. again(): draw the builder's part again (after an add or a remove); changed(): the body needs making again. */
-function bkDecalsWire(r, st, again, changed) {
-  const add = async (source, name) => {
-    if ((st.decals ||= []).length >= BK_DECAL_MAX) { toast(`Up to ${BK_DECAL_MAX} pictures on one character.`); return; }
-    try { const p = await bkDecalLoad(source); st.decals.push({ spot: bkSpotFirst(st), ...p, size: 70, x: 0, y: 0, stretch: false, flip: false, raised: st.type === "person" && st.outer, ...(name ? { name } : {}) }); again(); changed(); }
-    catch (e) { showError(String(e.message || e)); }
-  };
-  $(".bk-dpick", r) && ($(".bk-dpick", r).onclick = () => $(".bk-dfile", r).click());
-  $(".bk-dfile", r) && ($(".bk-dfile", r).onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) add(f, f.name.replace(/\.[^.]*$/, "")); });
-  $$(".bk-dgo", r).forEach((b) => b.onclick = () => { const im = (S.images || []).find((x) => x.id === b.dataset.id); if (im) add(`/${im.url}`, im.name); });
-  $$(".bk-ddel", r).forEach((b) => b.onclick = () => { st.decals.splice(+b.dataset.i, 1); again(); changed(); });
-  $$(".bk-dspot", r).forEach((s) => s.onchange = () => { st.decals[+s.dataset.i].spot = s.value; changed(); });
-  $$(".bk-dr", r).forEach((s) => s.oninput = () => { st.decals[+s.dataset.i][s.dataset.f] = +s.value; changed(); });
-  $$(".bk-dc", r).forEach((c) => c.onchange = () => { st.decals[+c.dataset.i][c.dataset.f] = c.checked; changed(); });
-}
+const bkDecalsWire = (r, st, again, changed) => poListWire(r, st.decals ||= [], bkPicList(st), again, changed);

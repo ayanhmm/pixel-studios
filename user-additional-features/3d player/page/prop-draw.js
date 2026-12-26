@@ -30,7 +30,7 @@ function p3PropDraw(opts = {}) {
     ${engine.credit ? `<div class="muted" style="font-size:var(--size-small);margin-bottom:6px">${esc(engine.credit)}</div>` : ""}
     <div class="row p3d-add" style="gap:6px;flex-wrap:wrap">${Object.entries(P3D_SHAPES).map(([k, [ic, t]]) => `<button type="button" class="ghost small" data-add="${k}">${ic} Add a ${t.toLowerCase()}</button>`).join("")}</div>
     <div class="row" style="gap:18px;flex-wrap:wrap;align-items:flex-start;margin-top:8px">
-      <div style="flex:1;min-width:280px"><div class="p3d-list" role="list"></div><div class="p3d-edit"></div></div>
+      <div style="flex:1;min-width:280px"><div class="p3d-list" role="list"></div><div class="p3d-edit"></div><details class="po-sec"><summary>Pictures on it</summary><div class="p3d-pics"></div></details></div>
       <div style="flex:1;min-width:260px"><div class="p3q-view p3d-view" hidden></div><div class="muted p3d-state" style="font-size:var(--size-small);margin-top:6px"></div></div></div>
     ${detailsBoard({ name: "", nameCls: "p3d-name", nameMax: 40, namePlaceholder: "e.g. Water pot", tags: "prop", about: "", extra: p3vField(null, { shot: true }), buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button>
       <button type="button" class="ghost p3d-recipe" disabled data-tip="It appears under Build a prop, with a Size slider">📋 Save as a recipe to use again</button>
@@ -38,6 +38,7 @@ function p3PropDraw(opts = {}) {
   const root = $("#modal-body"), q = (c) => root.querySelector(c);
   const shown = p3PropPreview(root, q(".p3d-view"));
   wireTagEditors(root); const preview = p3vWire(root, { shot: () => p3vShot(shown.stage()) });
+  const pics = [], drawPics = p3PicsPart(q(".p3d-pics"), pics, { host: () => q(".p3d-view"), stage: shown.stage }, () => { MODAL.dirty = true; schedule(); });
   const say = (t) => { q(".p3d-state").textContent = t; };
   const enable = (on) => { q(".p3d-go").disabled = !on; q(".p3d-recipe").disabled = !on; };
   const name = () => q(".p3d-name").value.trim();
@@ -77,8 +78,9 @@ function p3PropDraw(opts = {}) {
     try {
       const g = await engine.build(engine.fromShapes(shapes, name() || "Prop"), {});
       if (my !== busy || !root.isConnected) return;
-      glb = g;
-      if (!(await shown.show(g, () => my === busy))) return;
+      const on = await poBake(g, pics); if (my !== busy || !root.isConnected) return;
+      glb = on.glb; drawPics.missed(on.missed);
+      if (!(await shown.show(glb, () => my === busy))) return;
       say(`✓ ${shapes.length} shape${shapes.length === 1 ? "" : "s"}. Drag the preview to turn it (? shows the rest).`);
       enable(true);
     } catch (e) { if (my === busy) { glb = null; say("✗ " + (e?.message || e)); } }

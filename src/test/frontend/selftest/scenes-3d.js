@@ -48,7 +48,7 @@ export default async function (check) {
 
   await check("the scripts a render gets start on their own, without the studio's page (a name only the page has would leave a still picture)", async () => {
     const urls = (id, pick = () => true) => (S.addons.find((a) => a.id === id)?.scripts || []).filter(pick), at = (parts) => urls("3d-player", (u) => parts.some((x) => u.endsWith(`/${x}.js`)));
-    const runtime = at(["three-loader", "skeleton-names", "face-and-keys", "wearables", "model", "scene-driver"]), lands = [...at(["world-looks", "world-3d", "world-light"]), ...at(["stage-ground", "stage-actors", "stage-play"])], bad = [];
+    const runtime = at(["three-loader", "skeleton-names", "face-and-keys", "wearables", "model", "scene-driver"]), lands = [...at(["world-looks", "world-3d", "world-light"]), ...at(["cut", "land-pictures"]), ...at(["stage-ground", "stage-props", "stage-actors", "stage-play"])], bad = [];
     const text = async (list) => (await Promise.all(list.map((u) => fetch(u).then((r) => r.text())))).join("\n"), rows = await text(["/js/ui/setting-rows.js"]);
     for (const kit of ["blocky-world", "basic-world"].filter((k) => WD_KITS[k])) {
       const f = document.createElement("iframe"); f.style.display = "none"; document.body.append(f);
@@ -92,7 +92,7 @@ export default async function (check) {
       if (!(await till(() => root().querySelector(".s3-cv")))) return "no picture: " + root().querySelector(".s3-note")?.textContent;
       await wait(50); root().querySelector(".s3-three").click(); await wait(100);
       const bits = root().querySelectorAll(".s3-bit").length, tabs = [...root().querySelectorAll("[data-s3tab]")].map((b) => b.dataset.s3tab).join();
-      return (bits >= 1 && tabs === "town,cast,camera" && root().querySelectorAll(".dt-board").length === 1) || JSON.stringify({ bits, tabs });
+      return (bits >= 1 && tabs === "town,cast,things,camera,voice" && root().querySelectorAll(".dt-board").length === 1) || JSON.stringify({ bits, tabs });
     } finally { MODAL.dirty = false; document.querySelector("#modal").close(); await wait(50); }
   });
 }

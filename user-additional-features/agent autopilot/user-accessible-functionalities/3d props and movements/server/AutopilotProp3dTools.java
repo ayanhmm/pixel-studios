@@ -5,6 +5,7 @@ import pixelstudios.addons.autopilot.tools.AutopilotContext;
 import pixelstudios.addons.autopilot.tools.AutopilotRouteTools;
 import pixelstudios.addons.autopilot.tools.AutopilotTools;
 import pixelstudios.addons.autopilot.tools.PageJobKind;
+import pixelstudios.addons.autopilot.tools.PicturesOn;
 import pixelstudios.util.Keys;
 import pixelstudios.http.Response;
 import pixelstudios.addons.AddOns;
@@ -37,6 +38,8 @@ public final class AutopilotProp3dTools implements AddOns.Server, AutopilotTools
 
     static final List<AutopilotTools.Tool> TOOLS = List.of(
         new AutopilotTools.Tool("list_prop_recipes", "props3d", "The 3D prop recipes there are, by maker (engine builtin = Pixel Studios 3D props maker, sculta = Sculta prop maker), each with its sliders (the values make_3d_prop takes).", AutopilotTools.schema()),
+        new AutopilotTools.Tool("put_pictures_on_3d", "props3d", "Put 2D pictures on a saved 3D thing: a smooth character, a prop (blocky or not) or an imported model; they replace any it had, and an empty list takes them all off. pictures (up to 8): [" + PicturesOn.SAYS + "]. A person's chest: side front, y about 22, size about 12. For a blocky character use make_blocky_character's own pictures; for a land, the world's pictures. Then look_at_3d_object, to see where they landed.",
+            AutopilotTools.schema(Keys.IMAGE_ID, "string", "The 3D thing's picture id", true, "pictures", "array", "The pictures and where they go", true)),
         new AutopilotTools.Tool("make_3d_prop", "props3d", "Make a 3D prop and save it to Catalog → Images. Give either recipe (an id from list_prop_recipes, with values for its sliders) or shapes (to draw it from scratch: up to 30 of {shape: box|cylinder|cone|ball|ring, x (-1.5 to 1.5, left/right), y (0 to 3, height of its middle), z (back/front), w, h, d (0.02 to 2), rx, ry, rz (degrees), color \"#rrggbb\", finish: matte|shiny|metal|glow, hole: true (engine sculta only: cuts it out), part: a name a movement can turn (lid, door), pivot: \"\"|top|bottom|left|right (turns about that edge, like a hinge)}). save_recipe true also keeps it as a recipe to use again. Then wait_for_page_jobs for its picture id, and look_at_3d_object from several sides.",
             AutopilotTools.schema("name", "string", "Its name (≤ 40)", true, "engine", "string", "builtin (default) or sculta", false, "recipe", "string", "A recipe id", false, "values", "object", "The recipe's slider values", false, "shapes", "array", "Shapes to draw it from", false, "save_recipe", "boolean", "Also keep it as a recipe", false,
                 "description", "string", "What it shows, 20–2,000 characters", true, "tags", "array", "2–12 tags: thing first, then what it is, and 3d", true, "aliases", "array", "Other names", false)),
@@ -53,6 +56,7 @@ public final class AutopilotProp3dTools implements AddOns.Server, AutopilotTools
         String n = Util.cut(Util.str(a, Keys.NAME), 60);
         return switch (name) {
             case "list_prop_recipes" -> "Read the prop recipes";
+            case "put_pictures_on_3d" -> "Asked to put pictures on " + Util.str(a, Keys.IMAGE_ID);
             case "make_3d_prop" -> "Asked to make the 3D prop " + n;
             case "save_prop_recipe" -> "Kept a prop recipe";
             case "make_3d_movement" -> "Asked to make the movement " + n;
@@ -61,10 +65,25 @@ public final class AutopilotProp3dTools implements AddOns.Server, AutopilotTools
         };
     }
 
+    /** Pictures on a saved 3D thing: the page presses them on and saves the same picture again. */
+    private static AutopilotTools.Out putPictures(Map<String, Object> a) {
+        String name;
+        synchronized (Store.LOCK) {
+            Map<String, Object> im = Store.IMAGES.get(Util.str(a, Keys.IMAGE_ID));
+            if (im == null || !Util.str(im, Keys.MODEL).endsWith(".glb")) return AutopilotTools.Out.err("image_id must be the picture id of a 3D thing with a .glb model (search_catalog finds them).");
+            if (Util.list(im.get(Keys.TAGS)).contains("blocky character")) return AutopilotTools.Out.err("A blocky character's pictures are painted into its skin: give them to make_blocky_character (pictures).");
+            name = Util.str(im, Keys.NAME);
+        }
+        List<Object> pictures = Util.list(a.get("pictures"));
+        String bad = pictures.isEmpty() ? null : PicturesOn.problem(pictures, 8);   // (an empty list takes them off)
+        return bad != null ? AutopilotTools.Out.err(bad) : PageJobKind.ask("pictures3d", name, Util.obj("pictures", pictures), Util.obj(Keys.IMAGE_ID, Util.str(a, Keys.IMAGE_ID)));
+    }
+
     private static String route(String engine) { return engine.equals("sculta") ? "sculta-prop-maker" : "prop-maker"; }
     private static String missing(String engine) { return "The " + (engine.equals("sculta") ? "Sculta prop maker" : "Prop maker") + " add-on isn't installed. Contact the app administrator to get it."; }
 
     @Override public AutopilotTools.Out run(AutopilotContext ctx, String name, Map<String, Object> a) throws IOException {
+        if (name.equals("put_pictures_on_3d")) return putPictures(a);
         String engine = Util.str(a, AutopilotKeys.ENGINE).isBlank() ? "builtin" : Util.str(a, AutopilotKeys.ENGINE);
         if (!engine.equals("builtin") && !engine.equals("sculta")) return AutopilotTools.Out.err("engine is builtin or sculta.");
         if (name.equals("list_prop_recipes")) {

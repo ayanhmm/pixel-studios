@@ -82,11 +82,14 @@ final class Models3dChecks {
         check(Support.status("POST", at, JsonValue.obj("id", "img-nope", "scene", good)) == 404 && Support.status("POST", at, JsonValue.obj("id", model, "scene", good)) == 400, "only on a picture");
         for (JsonValue bad : List.of(JsonValue.obj(), JsonValue.obj("world", world, "cast", JsonValue.arr(), "shots", JsonValue.arr(JsonValue.obj("secs", 2))),
                 JsonValue.obj("world", world, "cast", JsonValue.arr(JsonValue.obj("image", model, "steps", JsonValue.arr(JsonValue.obj("do", "fly")))), "shots", JsonValue.arr()),
+                JsonValue.obj("world", world, "cast", JsonValue.arr(), "shots", JsonValue.arr(), "props", JsonValue.arr(JsonValue.obj("name", "no model"))),
                 JsonValue.obj("world", world, "cast", JsonValue.arr(JsonValue.obj("image", model, "name", "<b>x</b>")), "shots", JsonValue.arr())))
             check(Support.status("POST", at, JsonValue.obj("id", id, "scene", bad)) == 400, bad);
         check(Support.status("POST", at, JsonValue.obj("id", id, "scene", good, "picture", PNG)) == 400, "a plain picture isn't drawn over");
         JsonValue kept = ok(at, JsonValue.obj("id", id, "scene", good));
         check(kept.get("scene3d").is(good) && state().get("images").find(i -> i.str("id").equals(id)).get("scene3d").is(good), kept);
+        JsonValue held = JsonValue.obj("world", world, "cast", JsonValue.arr(JsonValue.obj("id", "c1", "image", model, "steps", JsonValue.arr(JsonValue.obj("do", "hold", "prop", "p1"), JsonValue.obj("do", "drop", "prop", "p1")))), "props", JsonValue.arr(JsonValue.obj("id", "p1", "image", model, "x", 20, "z", 25)), "shots", JsonValue.arr());
+        check(ok(at, JsonValue.obj("id", id, "scene", held)).get("scene3d").is(held), "things people use are kept");
         JsonValue again = ok(at, JsonValue.obj("id", id, "scene", good, "picture", PNG));
         check(again.str("url").equals(kept.str("url")) && magicPng("/" + again.str("url")), again);   // the same file: videos' cards point at it
     }

@@ -34,6 +34,7 @@ public final class WorldChoices {
         for (Map.Entry<String, Object> e : w.entrySet()) t.append("- ").append(e.getKey()).append(": ").append(e.getValue() instanceof Map<?, ?> m ? m.toString() : String.valueOf(e.getValue())).append('\n');
         t.append("- also: seed (whole number), trees 0-1, hills 0-1, path true|false, clouds true|false; scatter levels 0 none, 1 a few, 2 some, 3 lots.\n");
         t.append("- models: your own 3D things from Catalog → Images stand in the land: [{image: its name or id, x: blocks right of the building (-30..30), z: blocks toward the camera (-12..12), scale (0.1-8, 1 as made), turn 0-3 quarter turns (0 faces the camera), walk: true|false (walks to the building)}], up to 8.\n");
+        t.append("- pictures: up to 12 of the owner's pictures pressed onto houses, rocks or the ground: [").append(PicturesOn.SAYS).append("]; size 5-15 suits a wall. Look at the world after, to see where they landed.\n");
         t.append("- flight (flight.move): ").append(Util.map(cat.get("flights")).toString()).append(", flight.seconds 3-20.\n");
         return t.toString();
     }
@@ -62,8 +63,13 @@ public final class WorldChoices {
                 for (Object k : m.keySet()) if (!List.of("image", "x", "z", "scale", "turn", "walk").contains(String.valueOf(k))) return "a model has no “" + k + "”.";
             }
         }
+        if (w.containsKey("pictures")) {
+            if (!(w.get("pictures") instanceof List<?> ps)) return "pictures is a list: [{image, side, x, y, size}].";
+            String bad = PicturesOn.problem(ps, 12);
+            if (bad != null) return bad;
+        }
         Object nameKey = w.get("name"); if (nameKey != null) return "Leave name out of world: the tool's name is used.";
-        for (String k : w.keySet()) if (!List.of("biome", "water", "centre", "time", "weather", "light", "view", "shape", "size", "seed", "trees", "hills", "path", "clouds", "scatter", "models").contains(k)) return "world has no “" + k + "”.";
+        for (String k : w.keySet()) if (!List.of("biome", "water", "centre", "time", "weather", "light", "view", "shape", "size", "seed", "trees", "hills", "path", "clouds", "scatter", "models", "pictures").contains(k)) return "world has no “" + k + "”.";
         return null;
     }
 

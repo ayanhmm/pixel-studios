@@ -22,6 +22,7 @@ What a tool is, which tools a chat is offered, and what the tool groups share. E
 - `AutopilotStillScenes`: (2026-12-24) scenes where people only stand and talk, and one gesture used in three scenes or more. A warning only: it goes with a draft's faults and a video's warnings, and holds nothing back.
 - `AutopilotCatalogMatch`: whole-word and tag matching for Catalog searches (plurals, stop words, scores).
 - `AutopilotVariantFollowUp`: after a picture's drawing changes, the variants still to change, and one reminder.
+- `PicturesOn`: what a model may say about pictures on a 3D thing or a land, for every tool that takes them.
 - `AutopilotFinalCheck`: what a chat drew and changed for this message, checked before it says done (one reminder): drawings it never looked at, videos left with a MUST FIX warning.
 
 ## Depends on

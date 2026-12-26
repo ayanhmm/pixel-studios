@@ -34,6 +34,9 @@ Run by opening the page with `?selftest=1` (test group `page_checks`). `index.js
 - `workshop.js`: the Workshop page has a card for every tool, the side column marks the one you are on, and every button named on a card is on its tool's page (2026-12-25)
 - `details-and-worlds.js`: the Details section at the bottom of every maker, sky colours, a saved smooth world, preview pictures
 - `scenes-3d.js`: 3D scenes: old scenes unchanged, the seam, cues, walking, one moment one picture, the scripts a render gets, the desk (2026-12-26).
+- `scenes-3d-things.js`: 3D scenes: things held, given and dropped, fitting to a voice, shots that may look wrong (2026-12-26).
+- `pictures-on.js`: 2D pictures on 3D things and lands: placed, written into the model, taken off (2026-12-26).
+- `looking-over.js`: the overview sheet and the report of a finished video (2026-12-26).
 - `edit-and-settings.js`: the Library's Edit pop-up for a picture, a sound and a video; every page of Site Settings, its pictures of choices and its search; the character makers' side menus; the Workshop's Walk around tabs.
 - `maker-looks.js`: each maker's tools and its Details are two separate cards; Sound from text's sliders and text agree; a movement file fills Details; the setting rows and the Workshop page that add-ons share; the one bar over cards (`searchedList`) searches, sorts and filters; styles use only theme colours that exist and the one scale of text sizes and corners; a drop-down's choices (`optionList`)
 - `blocky-makers.js`: the Blocky world maker's catalog file (read by Auto-pilot) and the blocky studio packs match the recipes and choices the page has (2026-12-25)
