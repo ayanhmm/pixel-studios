@@ -5,6 +5,7 @@
 
 /* A colour box is filled with its colour (2026-12-26: a thin line in Chrome, nothing at all in Safari). */
 input[type="color"] { height: 32px; padding: 3px; }
+.check input[type="color"], .po-item input[type="color"] { width: 48px; flex: none; }   /* beside words it would be squeezed to nothing */
 input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
 input[type="color"]::-webkit-color-swatch { border: 0; border-radius: var(--round-control); }
 input[type="color"].col-dot { width: 30px; height: 30px; padding: 0; flex: none; border: 2px solid var(--line); border-radius: 50%; overflow: hidden; background: none; cursor: pointer; }
