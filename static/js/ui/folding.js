@@ -7,6 +7,21 @@ function foldKind() {
   if (projectOf(view.page)) return "project";
   return view.page;
 }
+/** Makes a box fold under its heading row (the arrow, the keyboard and screen-reader parts). → what opens or shuts it. */
+function makeFold(box, head, h3, key, closed) {
+  box.classList.add("fold");
+  box.classList.toggle("folded", closed);
+  head.classList.add("fold-head");
+  head.tabIndex = 0;
+  head.setAttribute("role", "button");
+  head.setAttribute("aria-expanded", String(!closed));
+  h3.insertAdjacentHTML("afterbegin", `<span class="chev" aria-hidden="true">▸</span>`);
+  return () => {
+    const now = !box.classList.toggle("folded");
+    head.setAttribute("aria-expanded", String(now));
+    FOLD_STATE[key] = !now;
+  };
+}
 function foldCards() {
   const kind = foldKind();
   const store = FOLD_STATE;
@@ -16,18 +31,7 @@ function foldCards() {
     if (!h3) return;
     const key = kind + ":clip:" + clip.dataset.clip;
     const closed = key in store ? store[key] : FOLDS_START_CLOSED;
-    clip.classList.add("fold");
-    clip.classList.toggle("folded", closed);
-    head.classList.add("fold-head");
-    head.tabIndex = 0;
-    head.setAttribute("role", "button");
-    head.setAttribute("aria-expanded", String(!closed));
-    h3.insertAdjacentHTML("afterbegin", `<span class="chev" aria-hidden="true">▸</span>`);
-    const flip = () => {
-      const now = !clip.classList.toggle("folded");
-      head.setAttribute("aria-expanded", String(now));
-      FOLD_STATE[key] = !now;
-    };
+    const flip = makeFold(clip, head, h3, key, closed);
     head.addEventListener("click", (e) => { if (!e.target.closest("button, a, input, select, textarea, label")) flip(); });
     head.addEventListener("keydown", (e) => { if (e.target === head && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); flip(); } });
   });
@@ -39,18 +43,7 @@ function foldCards() {
     if (!h3 || card.children.length < 2) return;
     const key = card.dataset.idea ? "idea:" + card.dataset.idea : kind + ":" + h3.textContent.replace(/\s+/g, " ").trim().slice(0, 60);
     const closed = key in store ? store[key] : FOLDS_START_CLOSED;
-    card.classList.add("fold");
-    card.classList.toggle("folded", closed);
-    head.classList.add("fold-head");
-    head.tabIndex = 0;
-    head.setAttribute("role", "button");
-    head.setAttribute("aria-expanded", String(!closed));
-    h3.insertAdjacentHTML("afterbegin", `<span class="chev" aria-hidden="true">▸</span>`);
-    const flip = () => {
-      const now = !card.classList.toggle("folded");
-      head.setAttribute("aria-expanded", String(now));
-      FOLD_STATE[key] = !now;
-    };
+    const flip = makeFold(card, head, h3, key, closed);
     const tryFlip = async () => {
       const saveBtn = $("[data-save]:not(:disabled)", card);
       if (!card.classList.contains("folded") && (card.classList.contains("dirty") || $(".dirty", card) || saveBtn)) {

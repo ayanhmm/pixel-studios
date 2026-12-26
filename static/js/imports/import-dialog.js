@@ -10,7 +10,7 @@ async function exportVideo(r) {
   const root = $("#modal-body");
   root.dataset.nodirty = "1";
   $(".ex-copy", root).onclick = () => copyToast(text, "Copied");
-  $(".ex-dl", root).onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+  $(".ex-dl", root).onclick = () => saveFile(text, name, "application/json");
 }
 
 // ---- Import from JSON: one pop-up for the three ways in (2026-12-01): into a video (⤓ Import), a new video in a project

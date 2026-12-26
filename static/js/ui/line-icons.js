@@ -78,6 +78,10 @@ const LINE = {
   opacity: `<circle cx="12" cy="12" r="8.500"/><path d="M12 3.500v17M12 8h7.500M12 12h8.500M12 16h7.500"/>`,
   up: `<path d="M12 19V5M6 11l6-6 6 6"/>`,
   down: `<path d="M12 5v14M6 13l6 6 6-6"/>`,
+  person: `<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20c.6-4.300 3.200-6.500 7-6.500s6.400 2.200 7 6.500"/>`,
+  letter: `<path d="M5 6.500V5h14v1.500M12 5v14M9.500 19h5"/>`,
+  pin: `<path d="M12 21c4.500-5 6.500-8 6.500-11a6.500 6.500 0 0 0-13 0c0 3 2 6 6.500 11z"/><circle cx="12" cy="10" r="2.300"/>`,
+  upload: `<path d="M12 16V5M7.500 9.500L12 5l4.500 4.500M5 19h14"/>`,
   help: `<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>`,
 };
 const lineIcon = (name, size = 26) => LINE[name]

@@ -46,6 +46,9 @@ const M3D = [
     { k: "character", ic: "🧍", t: "Build a character", d: "A 3D person who talks, blinks, waves and walks.", kids: [
       { k: "maker", ic: "🧍", t: "Pixel Studios 3D character maker", d: "A 3D person: body, face, skin, eyes, hair, clothes and pieces. Based on MakeHuman's body data.", needs: ["3d-player", "3d-characters"], run: () => ADDONS["3d-characters"].build() },
       { k: "blocky", ic: "🧱", t: "Blocky character maker", d: "A blocky-world style person, four-legged animal or stalker, from colours or a skin of your own.", needs: ["3d-player", "blocky-characters"], run: () => ADDONS["blocky-characters"].build() }] }] },
+  { k: "world", ic: "🌄", t: "Build a 3D world", d: "A land to use behind a scene, and to walk around in 3D.", kids: [
+    { k: "basic", ic: "🌄", t: "World maker", d: "Smooth lands: a meadow, a beach, mountains, with a house, a village, a castle or a city.", needs: ["3d-player", "basic-world"], run: () => ADDONS["basic-world"].build() },
+    { k: "blocky", ic: "🌍", t: "Blocky world maker", d: "Lands made of blocks, in a blocky-world style of our own.", needs: ["3d-player", "blocky-world"], run: () => ADDONS["blocky-world"].build() }] },
   { k: "scratch", ic: "✏️", t: "Draw from scratch", d: "Put your own thing together from basic shapes.", kids: [
     { k: "prop", ic: "🧱", t: "Draw a prop", d: "Boxes, cylinders, cones, balls and rings, placed and coloured by you. Save it as a 3D thing, or as a recipe to use again.", kids: m3dProp("prop", "draw") }] },
   { k: "movement", ic: "🎞", t: "Make a 3D movement", d: "How a 3D character moves: a walk, a jump, a sword swing…", kids: [
@@ -137,7 +140,7 @@ function addDialog(kind, tab) {
 function imageLibrary() {
   const tab = imgTab(), every = (S.images || []).filter((x) => inImgTab(tab, x)), hiddenN = every.filter((x) => x.hidden).length, shownHid = SHOW_HIDDEN ? every : every.filter((x) => !x.hidden), faultyN = shownHid.filter(imgFaulty).length, all = prefs.imgHideFaulty ? shownHid.filter((x) => !imgFaulty(x)) : shownHid, tf = tagFilter("img", all, imgTagsOf), af = accFilter("img", tf.list);
   const shown = sortList("img", byMeaning("img", af.list) || af.list.filter((x) => matches("img", [mediaText(x), ...imgTagsOf(x)].join(" "))));
-  const item = (x) => `<figure class="img-item ${x.kind === "svg" ? "is-svg" : ""} ${x.hidden ? "is-hidden" : ""} ${x.transparent && x.kind === "picture" ? "is-bare" : ""}" data-img="${esc(x.id)}" ${x.lottie_url ? `data-anim="/${esc(x.lottie_url)}"` : ""}><img data-src="/${esc(x.url)}" alt="" data-ct="preview">
+  const item = (x) => `<figure class="img-item ${x.kind === "svg" ? "is-svg" : ""} ${x.hidden ? "is-hidden" : ""} ${x.transparent && x.kind === "picture" ? "is-bare" : ""}" data-img="${esc(x.id)}" ${x.lottie_url ? `data-anim="/${esc(x.lottie_url)}"` : ""}><img data-src="/${esc(x.preview_url || x.url)}" alt="" data-ct="preview">
       <figcaption><span class="im-nm" data-tip="${esc(x.name)}">${esc(x.name)}</span>${meaningBadge("img", x.id)}<span class="ct-wrap" data-ct="accuracy">${accBadge(af.valOf(x))}</span>
         <button type="button" class="ghost small im-edit" data-tip="Edit: details, remove background, accuracy score" aria-label="Edit ${esc(x.name)}">✎ Edit</button>${imgWarnBadge(x)}
         ${(x.variants || []).length ? `<span class="badge" data-ct="variants" data-tip="Its variants: ${esc([x.variant_name || "Default", ...x.variants.map((v) => v.name)].join(", "))} (✎ → Variants)">🎭 ${x.variants.length + 1} variants</span>` : ""}

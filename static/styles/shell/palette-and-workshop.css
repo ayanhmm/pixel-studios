@@ -21,6 +21,7 @@
 .ws-pane > .ws-ways { gap: 6px; margin: 0 0 12px; }
 .ws-pane > .ws-back { margin: 0 0 12px; }
 #modal.ws-inline { position: relative; inset: auto; margin: 0; width: 100%; max-width: none; max-height: none; height: auto; box-shadow: none; z-index: auto; }
+#modal.ws-inline { padding-top: 18px; }   /* (no × in the page, so no room kept for it) */
 #modal.ws-inline.script-pop { height: auto; }
 /* (2026-12-21, owner) a window shown in a Workshop page is a section of it, not a pop-up: no × at its top right (‹ Back, Cancel,
    Save or Esc close it) */

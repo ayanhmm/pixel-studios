@@ -51,7 +51,7 @@ final class HumanGuide {
             String t = Computer.words(Files.readString(p));
             if (p.getFileName().toString().equals(FRONT) && p.getParent().equals(Config.app())) {
                 int first = t.startsWith("## ") ? 0 : t.indexOf("\n## ");
-                b.append(first < 0 ? t : t.substring(0, first));   // only its opening lines: the rest is for GitHub
+                b.append((first < 0 ? t : t.substring(0, first)).replaceAll("(?m)^\\[!\\[.*\\R\\R?", ""));   // only its opening lines, without GitHub's badges: the rest is for GitHub
             } else {
                 if (t.startsWith("# ")) {   // its own title is for reading the file on its own
                     int end = t.indexOf("\n\n");

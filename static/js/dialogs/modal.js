@@ -78,6 +78,7 @@ function modal(html, onSubmit, { cls = "", nodirty = false, onClose = null, popu
   { const old = $("#modal-body"), body = old.cloneNode(false); old.replaceWith(body); wireModalFrame(body); }   // a fresh frame: no listeners from earlier pop-ups
   $("#modal-body").removeAttribute("data-nodirty");   // a pop-up whose choices aren't changes to save sets it
   $("#modal-body").innerHTML = html;
+  detailsApart($("#modal-body"));   // a maker's Details section stands apart from its tools (dialogs/details-board.js)
   if (nodirty) $("#modal-body").dataset.nodirty = "";
   const cs = cls.split(/\s+/).filter(Boolean);
   if (cs.length) m.classList.add(...cs);

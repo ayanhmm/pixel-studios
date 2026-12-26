@@ -3,9 +3,10 @@
 //   help("words")                       a button beside a heading or a box
 //   help("words", { inside: true })     where a button can't go: inside a label, a summary or another button
 //   { label: "What is …?", cls: "…" }   what a screen reader says; more classes
+//   { link: ["/guides/…", "Read how"] } a link under the words, to the page that explains it in full (2026-12-26)
 // Hovering shows the words, a click keeps them open. ⌘⇧K hides every "?". layout_guard checks no other file writes one.
-function help(text, { inside = false, label = "How this works", cls = "" } = {}) {
-  const at = `class="help-i${cls ? " " + cls : ""}" data-help="${esc(text)}" aria-label="${esc(label)}"`;
+function help(text, { inside = false, label = "How this works", cls = "", link } = {}) {
+  const at = `class="help-i${cls ? " " + cls : ""}" data-help="${esc(text)}" aria-label="${esc(label)}"${link ? ` data-go="${esc(link[0])}" data-go-label="${esc(link[1])}"` : ""}`;
   return inside ? `<span role="button" tabindex="0" ${at}>?</span>` : `<button type="button" ${at}>?</button>`;
 }
 const helpMore = (text) => help(text, { label: "Adding more", cls: "help-plus" }).replace(">?<", ">+<");
@@ -17,6 +18,7 @@ document.body.append(HELP_POP);
 function openHelp(b, hover) {
   HELP_POP.dataset.hover = hover ? "1" : ""; HELP_POP.dataset.page = helpPage();
   HELP_POP.textContent = b.dataset.help; HELP_POP.dataset.for = b.dataset.help;
+  if (b.dataset.go) { const a = document.createElement("a"); a.className = "help-go"; a.href = b.dataset.go; a.target = "_blank"; a.textContent = b.dataset.goLabel + " →"; a.onclick = () => { HELP_POP.hidden = true; }; HELP_POP.append(a); }   // (a new tab: what is being made stays open)
   const g = b.closest(".tb-title") ? guideFor() : "";
   if (g) { const a = document.createElement("a"); a.className = "help-go"; a.href = "/" + g; a.textContent = "Go to instructions →"; a.onclick = () => { HELP_POP.hidden = true; }; HELP_POP.append(a); }
   if (b.closest(".tb-title")) pageLinks().forEach((l, i) => {

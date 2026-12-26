@@ -15,13 +15,14 @@ const DOC_PAGES = {
   catalog: { title: "Connections", file: "human", section: ["Connections", "Config files", "Sound: music and voiceovers", "Openverse", "Captions: a captioned version"],
     blurb: "Connections' pages: video, clipping and caption sites, your audio and images, Openverse, and models on your own Mac. Part of the guide in <code>docs/guide/</code>." },
   local: { title: "Local models", file: "human", section: "Local models", blurb: "Add tools and models that run on your own Mac: roles, the folder each model lives in, pixel-host.json, testing, and step-by-step setups for the ones on this Mac. The guide of the locally hosted models add-on (<code>user-additional-features/locally hosted models/guide/</code>); without it, <code>docs/guide/08-local-models.md</code> says what is missing." },
+  drawing: { title: "Drawing desk", file: "human", section: "Drawing desk", blurb: "How to draw characters, places and things that move: the tools, the layers, a first character step by step. Part of the guide in <code>docs/guide/</code>." },
   templates: { title: "Catalog: templates", file: "human", section: "Templates", blurb: "The Catalog section: how scenes the studio makes look and move: blocks, templates, what they need, and using them on projects, videos and scenes. Part of the guide in <code>docs/guide/</code>." },
 };
 // The guides, in the order of the row at the top of the page: [page, DOC_PAGES key, label, logo]. (Connect Instagram is
 // added by the Instagram publishing add-on.)
 const GUIDES = [["help", "human", "How to use", appIcon("how-to-use", 20)],
   ["help-clipping", "clipping", "Clipping projects", appIcon("video-clipping", 20)], ["help-ideas", "ideas", "Idea Board", appIcon("idea-board", 20)],
-  ["help-inbox", "inbox", "AI Scripts", appIcon("script-inbox", 20)], ["help-templates", "templates", "Catalog", appIcon("templates", 20)], ["help-catalog", "catalog", "Connections", appIcon("catalog", 20)], ["help-local", "local", "Local models", appIcon("local-models", 20)], ["help-agents", "agents", "For AI agents", appIcon("ai-agents", 20)]];
+  ["help-inbox", "inbox", "AI Scripts", appIcon("script-inbox", 20)], ["help-templates", "templates", "Catalog", appIcon("templates", 20)], ["help-drawing-desk", "drawing", "Drawing desk", appIcon("images", 20)], ["help-catalog", "catalog", "Connections", appIcon("catalog", 20)], ["help-local", "local", "Local models", appIcon("local-models", 20)], ["help-agents", "agents", "For AI agents", appIcon("ai-agents", 20)]];
 // One "## <name>…" part of a guide, up to the next "## ".
 function docSection(text, name) {
   if (Array.isArray(name)) return name.map((n) => docSection(text, n)).join("\n\n");   // several sections, in this order

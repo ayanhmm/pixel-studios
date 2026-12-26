@@ -1,0 +1,19 @@
+/* Sections in sections, each a slight shade apart (2026-12-26, owner: "a slight gradient difference on whenever we go from one section to an section over it").
+   The one place that says it, for the whole studio and its add-ons. The colours are the --sec-… variables of themes-and-basics.css.
+     1  a section on the page       2  a section on a section, and the cards of a list       3  a control on a section
+   A new section: give it the class "card" and it is shaded by itself. One with a class of its own is added to the lists below, never given its own gradient.
+   Left alone: pop-up menus, the video stage, and what has a colour that means something (a project's heading, a warning, the recorder). */
+:is(.mk-tools, .dt-board, .card, .re-board, .re-insp, .pj-pane):not(.proj-head, .dash-head, .bad, .warn, .vs-rec),
+#modal:not(.ws-inline), .doc-toc { background: var(--sec-1); }
+
+:is(.mk-tools, .dt-board, .card, .re-board, .re-insp, .pj-pane) :is(.card, .lk-card, .crop-ed, .lib-card, .sd-card, .vm-row, .dc-left, .dc-rail, .dc-sec, .cvm-card, .mk-side):not(.proj-head, .dash-head, .bad, .warn, .vs-rec),
+#modal:not(.ws-inline) :is(.card, .lk-card, .crop-ed, .lib-card, .sd-card, .vm-row, .dc-left, .dc-rail, .dc-sec, .cvm-card, .mk-side):not(.proj-head, .bad, .warn, .vs-rec, .mk-tools, .dt-board),
+:is(.tp-card, .ws-card, .wk-card, .vcard, .scard, .au-card, .lib-card, .wm-card, .style-item, .dash-card, .doc-lead, .doc-sec):not(.on),
+.home-stats > div { background: var(--sec-2); box-shadow: var(--sec-shadow); }
+.dt-board > .dt-head { background: var(--sec-2); }
+
+/* (:where keeps this as weak as button.ghost itself, so a pressed or coloured button still shows its own colour) */
+:where(.mk-tools, .dt-board, .card, .re-board, .re-insp, .pj-pane, #modal) button.ghost { background: var(--sec-3); }
+:where(.re-stage) button.ghost { background: transparent; }
+
+.dc-board, .cvm-table, .wm-canvas.re-stage { background: var(--sec-table); }

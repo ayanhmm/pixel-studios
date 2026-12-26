@@ -48,8 +48,9 @@ const WORKSHOP = [
     { id: "template-editor", name: "Template editor", pic: "/templates", page: "template-editor", say: "Decide how a scene looks and moves, part by part.", does: [["New template", () => { TPED.id = ""; go("template", "new"); }]] },
   ]],
   ["3D player", [
-    { id: "3d-player", name: "Basic art", pic: "cube", say: "3D people, things and movements for your scenes: make them, turn them, try their moves.", does: ["Import a 3D model"], tabs: [
+    { id: "3d-player", name: "Basic art", pic: "cube", say: "3D people, worlds, things and movements for your scenes: make them, turn them, try their moves.", does: ["Import a 3D model"], tabs: [
       { name: "Characters", addon: "3d-characters", run: () => ADDONS["3d-characters"].build() },
+      { name: "Worlds", addon: "basic-world", run: () => ADDONS["basic-world"].build() },
       { name: "Props", any: ["prop-maker", "sculta-prop-maker"], button: "Make a prop", ways: [
         ["Prop maker: with sliders", () => m3dHost().makeProp({ engine: "builtin" }), "prop-maker"], ["Prop maker: from shapes", () => m3dHost().drawProp({ engine: "builtin" }), "prop-maker"],
         ["Sculta: with sliders", () => m3dHost().makeProp({ engine: "sculta" }), "sculta-prop-maker"], ["Sculta: from shapes", () => m3dHost().drawProp({ engine: "sculta" }), "sculta-prop-maker"]] },

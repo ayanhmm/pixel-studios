@@ -33,7 +33,7 @@ function unsentAlerts() {
 }
 
 // ------------------------------------------------------------ rendering
-const PAGES = ["addon", "home", "workshop", "projects", "dashboards", "all", "compiling", "render-sites", "bg-sites", "bg-video", "score-video", "score-audio", "semantic-index", "ideas", "instructions", "library", "hashtags", "captions", "inbox", "watermarks", "thumbnails", "templates", "template", "template-editor", "cap-sites", "score-sites", "audio", "images", "clip-sites", "help-clipping", "help-instagram", "help-ideas", "help-inbox", "help-templates", "help-catalog", "help-local", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
+const PAGES = ["addon", "home", "workshop", "projects", "dashboards", "all", "compiling", "render-sites", "bg-sites", "bg-video", "score-video", "score-audio", "semantic-index", "ideas", "instructions", "library", "hashtags", "captions", "inbox", "watermarks", "thumbnails", "templates", "template", "template-editor", "cap-sites", "score-sites", "audio", "images", "clip-sites", "help-clipping", "help-instagram", "help-ideas", "help-inbox", "help-templates", "help-drawing-desk", "help-catalog", "help-local", "sites", "dash-instagram", "dash-youtube", "help", "help-agents"];
 // The guides (⚙ ▾ → How to use) are a page of their own, without the left menu. The ← in the top bar goes to the
 // intro page everywhere else; on the guides it goes back to the page you were on before opening them.
 const isGuide = (pg) => pg === "help" || pg.startsWith("help-");
@@ -141,6 +141,7 @@ function renderPage() {
   if (view.page === "help-ideas") return renderDocs("ideas");
   if (view.page === "help-inbox") return renderDocs("inbox");
   if (view.page === "help-templates") return renderDocs("templates");
+  if (view.page === "help-drawing-desk") return renderDocs("drawing");
   if (view.page === "help-local") return renderDocs("local");
   if (view.page === "help-catalog") return renderDocs("catalog");
   if (view.page === "help-clipping") return renderDocs("clipping");

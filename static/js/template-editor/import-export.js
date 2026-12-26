@@ -12,12 +12,9 @@ function tplExportData(st) {
 }
 const tplFileName = (name) => (String(name || "template").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "template") + ".template.json";
 function tplExport(st) {
-  const blob = new Blob([JSON.stringify(tplExportData(st), null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = tplFileName(st.name);
-  document.body.append(a); a.click(); a.parentNode.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  toast(`Exported “${st.name}” as ${a.download}`);
+  const file = tplFileName(st.name);
+  saveFile(JSON.stringify(tplExportData(st), null, 2), file, "application/json");
+  toast(`Exported “${st.name}” as ${file}`);
 }
 // a file's text → the desk's state for a new template; a file that isn't a template says why (thrown)
 function tplImportParse(text) {
