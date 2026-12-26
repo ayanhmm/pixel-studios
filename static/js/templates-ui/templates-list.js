@@ -52,7 +52,7 @@ function renderTemplates() {
   const pa = wirePlayArea($("#main"));
   $$("[data-tpl]").forEach((el) => {
     const t = tplOf(el.dataset.tpl);
-    pa.wire(el, "tpl:" + t.id, t.name, (st) => tplPreview(st, t.slots, t.settings, true));
+    pa.wire(el, "tpl:" + t.id, t.name, (st) => tplPreview(st, t.slots, t.settings, true, tplSample(t), tplSampleSecs(t)));
     const open = () => go("template", t.id);
     el.addEventListener("kebab", (e) => {
       if (e.detail === "open") open();

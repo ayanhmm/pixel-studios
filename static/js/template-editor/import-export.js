@@ -5,7 +5,7 @@
 // The file names the pictures, sounds and clips the template uses by their ids; on another Mac those the library doesn't have are
 // simply missing from it, as for a template whose picture was deleted.
 const TPL_FILE_KIND = "pixel-studios-template";
-const TPL_FILE_FIELDS = ["name", "note", "instructions_own", "slots", "settings", "needs_own", "cast", "sfx", "elements", "bg_motion"];
+const TPL_FILE_FIELDS = ["name", "note", "instructions_own", "slots", "settings", "needs_own", "cast", "sfx", "elements", "bg_motion", "preview"];
 function tplExportData(st) {
   const template = Object.fromEntries(TPL_FILE_FIELDS.filter((k) => st[k] !== undefined).map((k) => [k, JSON.parse(JSON.stringify(st[k]))]));
   return { kind: TPL_FILE_KIND, version: 1, exported: new Date().toISOString(), template };
@@ -25,7 +25,7 @@ function tplImportParse(text) {
   const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {}), arr = (v) => (Array.isArray(v) ? v : []);
   return { name: String(t.name || "Imported template").slice(0, 60), note: String(t.note || "").slice(0, 300), instructions_own: String(t.instructions_own || "").slice(0, 6000),
     slots: { ...t.slots }, settings: obj(t.settings), needs_own: obj(t.needs_own), cast: t.cast && typeof t.cast === "object" ? t.cast : null,
-    sfx: arr(t.sfx), elements: arr(t.elements), bg_motion: arr(t.bg_motion) };
+    sfx: arr(t.sfx), elements: arr(t.elements), bg_motion: arr(t.bg_motion), preview: obj(t.preview) };
 }
 // open an imported template on the desk as a new one (the key "new~<a built-in>" is only where an empty new template starts from)
 function tplOpenImported(st) {

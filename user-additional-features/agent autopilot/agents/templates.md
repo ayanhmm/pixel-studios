@@ -26,10 +26,11 @@ The owner can also have **blocks of their own** (`POST /templates/blocks {from, 
 
 ## 2. What a template is made of
 
-A template in `/state` looks like this: `{id, name, note, slots: {slot: block id}, settings: {slot: {key: value}}, needs, needs_own?, cast?, sfx?, instructions, instructions_own?, builtin, base?, tags?}`.
+A template in `/state` looks like this: `{id, name, note, slots: {slot: block id}, settings: {slot: {key: value}}, needs, needs_own?, cast?, sfx?, preview?, instructions, instructions_own?, builtin, base?, tags?}`.
 
 - **`needs`:** what a scene must give it: `{characters: n, place: required | optional | none, text: required | optional | none}`. It comes from its blocks and cast, or from **`needs_own`** when the owner sets it (characters 0–20).
 - **`instructions`:** the exact drawing spec the renderer follows: frame, places, timings. **`instructions_own`** is the owner's own text about the template, shown first. A scene's spec carries it as `template_notes`.
+- **`preview`** (2026-12-26): `{place?: a picture's id (a 3D scene plays), text? (≤ 80), narration? (≤ 300)}`, what the template's own preview shows instead of the samples. Scenes never use it. Set it for a template made for one kind of picture, such as 3D scenes.
 - **`cast`:** see section 4.
 - **`sfx`:** its sound effects, each pinned to a moment of the scene: see section 4b.
 

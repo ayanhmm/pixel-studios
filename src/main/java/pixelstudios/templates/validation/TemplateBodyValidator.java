@@ -62,6 +62,10 @@ public final class TemplateBodyValidator {
             String badNeeds = TemplateNeeds.needsOwnError(body.get(TemplateKeys.NEEDS_OWN));
             if (badNeeds != null) return badNeeds;
         }
+        if (body.get(Keys.PREVIEW) != null) {
+            String badPreview = TemplateNeeds.previewError(body.get(Keys.PREVIEW));
+            if (badPreview != null) return badPreview;
+        }
         return null;
     }
 }

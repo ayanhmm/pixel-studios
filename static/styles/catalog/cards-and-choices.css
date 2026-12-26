@@ -47,6 +47,7 @@
 .im-tagbar .tag-q { width: 170px; padding: 4px 8px; font-size: var(--size-small); border-radius: var(--round-full); margin-right: 4px; }
 .tp-needs-ed { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; font-size: var(--size-note); }
 .tp-needs-ed label { margin: 0; }
+.tp-pw-pic { width: 54px; height: 72px; object-fit: cover; border-radius: var(--round-box); }
 .tp-needs-ed .muted { grid-column: 1 / -1; }
 .mv-stage { position: relative; width: 220px; aspect-ratio: 9 / 16; margin-top: 8px; border-radius: var(--round-box); overflow: hidden; background: #111; container-type: size; }
 /* Components → Audio, a scene's Transition (2026-11-30) */

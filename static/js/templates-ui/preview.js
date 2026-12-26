@@ -1,3 +1,11 @@
+// What a template's preview shows: the sample pictures and words, or the template's own (2026-12-26, owner: "the Blocky town · 3D scene, this
+// template seems faulty": it is for 3D scenes and its preview showed a flat lake). t: {slots, cast, preview: {place (a picture's id), text, narration}}.
+function tplSample(t) {
+  const p = t.preview || {}, im = p.place && imageOf(p.place), n = Array.isArray(t.cast?.characters) ? t.cast.characters.length : blockOf(t.slots?.layout)?.needs?.characters ?? 0;
+  const stage3d = im?.scene3d && addOn("3d-player")?.backdrop ? im.scene3d : null;   // a 3D scene plays, as in a video's scene
+  return { place: im ? "/" + im.url.replace(/^\//, "") : SAMPLE.place, ...(stage3d ? { stage3d } : {}), chars: Array.from({ length: Math.max(n, 0) }, (_, i) => SAMPLE.chars[i % SAMPLE.chars.length]), things: SAMPLE.things, text: p.text || SAMPLE.text, narration: p.narration || SAMPLE.narration };
+}
+const tplSampleSecs = (t) => { const s = imageOf(t.preview?.place)?.scene3d?.seconds; return s ? Math.max(PREVIEW_SECS, Math.min(10, s)) : PREVIEW_SECS; };   // long enough to see a 3D scene's shots
 // Plays a scene made of these blocks on a stage element, with sample pictures: the same HTML a renderer gets, looping.
 // play = false draws it still (as it looks a moment before it ends). Calling it again on the same stage replaces it.
 // (code review 2026-12-02 #35) it always plays; play stays a parameter so the callers' places don't move
@@ -5,10 +13,9 @@ function tplPreview(stage, slots, settings = {}, play = true, content = null, du
   stage._stop?.();
   const sounds = [];   // its SFX, played at their moments each time it plays (a preview only)
   const hush = () => { sounds.splice(0).forEach((x) => { clearTimeout(x.t); x.a?.pause(); }); };
-  const nChars = Array.isArray(settings.cast?.characters) ? settings.cast.characters.length : (blockOf(slots.layout)?.needs?.characters) ?? 0;
   const draw = () => {
     if (!stage.isConnected) return stage._stop?.();   // its page was left
-    const c0 = content || { place: SAMPLE.place, chars: Array.from({ length: Math.max(nChars, 0) }, (_, i) => SAMPLE.chars[i % SAMPLE.chars.length]), things: SAMPLE.things, text: SAMPLE.text, narration: SAMPLE.narration };
+    const c0 = content || tplSample({ slots, cast: settings.cast });
     const { html, events, moveSfx } = sceneDoc(slots, settings, { ...c0, chars: (c0.chars || []).map(svgChar), things: (c0.things || []).map(svgChar) }, { duration, preview: true });
     if ((sfx || []).length || moveSfx.length) { hush(); [...sfxTimes(events, sfx), ...moveSfx].forEach((x) => { const a = audioOf(x.audio); if (!a) return; const s0 = { t: setTimeout(() => { s0.a = new Audio(audUrl(a)); s0.a.volume = Math.min(1, (x.volume ?? 100) / 100); s0.a.play().catch(() => {}); }, x.at * 1000) }; sounds.push(s0); }); }
     stage._lt?.(); stage._lt = null;

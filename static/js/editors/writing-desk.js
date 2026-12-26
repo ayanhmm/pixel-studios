@@ -113,7 +113,7 @@ function writingDesk(r, inline = null) {
   const changed = () => { root.dispatchEvent(new Event("input", { bubbles: true })); clearTimeout(doc._t); doc._t = setTimeout(stats, 150); unsaved(); };
   const unsaved = () => {   // inline: changes not saved yet (Save comes on; a redraw in the background waits)
     if (!inline) return;
-    const d = getText() !== saved; inline.classList.toggle("dirty", d); $(".wd-save", root).disabled = !d;
+    const d = getText() !== saved; inline.classList.toggle("dirty", d); const save = $(".wd-save", root); if (save) save.disabled = !d;   // (the desk may have been left meanwhile)
   };
   let composing = false;
   const typed = () => { if (composing) return; const text = getText(), sel = getSel(); draw(text, ...sel); push(text, sel, true); changed(); };

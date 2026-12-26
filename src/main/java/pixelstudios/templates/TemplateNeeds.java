@@ -203,6 +203,20 @@ public final class TemplateNeeds {
         return null;
     }
 
+    public static final List<String> PREVIEW_PARTS = List.of("place", "text", "narration");
+    /** preview: {place?: a picture of Library → Images (a 3D scene plays), text?, narration?}; null when fine. A picture that is gone isn't an error: the sample shows. */
+    public static String previewError(Object v) {
+        if (!(v instanceof Map)) return "preview must be {place, text, narration}";
+        for (Map.Entry<String, Object> e : Util.map(v).entrySet()) {
+            if (!PREVIEW_PARTS.contains(e.getKey())) return "preview: unknown part '" + e.getKey() + "'";
+            if (e.getValue() != null && !(e.getValue() instanceof String)) return "preview." + e.getKey() + " is text";
+        }
+        String place = Util.str(Util.map(v), "place");
+        if (!place.isEmpty() && !place.matches("img-[0-9a-z]{1,40}")) return "preview.place is the id of a picture (img-…)";
+        if (Util.str(Util.map(v), "text").length() > 80 || Util.str(Util.map(v), "narration").length() > 300) return "preview: text is at most 80 characters, narration at most 300";
+        return null;
+    }
+
     /** needs_own: {characters?: 0–3, place?, text?: required | optional | none}; null when fine. */
     public static String needsOwnError(Object v) {
         if (v == null) return null;

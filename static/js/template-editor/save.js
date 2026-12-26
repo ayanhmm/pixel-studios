@@ -5,9 +5,9 @@ function renderTemplatePage(key) {
   const src = t || tplOf(fromId) || TPL().templates[0];
   if (TPED.id !== key || !TPED.st) delete TPED.lyUndo;
   if (TPED.id !== key || !TPED.st) Object.assign(TPED, { id: key, dirty: !!fromId,
-    st: { name: t ? t.name : `${src.name} (mine)`, note: src.note || "", instructions_own: src.instructions_own || "", slots: { ...src.slots }, settings: JSON.parse(JSON.stringify(src.settings || {})), needs_own: { ...(src.needs_own || {}) }, cast: src.cast ? JSON.parse(JSON.stringify(src.cast)) : null, sfx: JSON.parse(JSON.stringify(src.sfx || [])), elements: JSON.parse(JSON.stringify(src.elements || [])), bg_motion: [...(src.bg_motion || [])] } });
+    st: { name: t ? t.name : `${src.name} (mine)`, note: src.note || "", instructions_own: src.instructions_own || "", slots: { ...src.slots }, settings: JSON.parse(JSON.stringify(src.settings || {})), needs_own: { ...(src.needs_own || {}) }, cast: src.cast ? JSON.parse(JSON.stringify(src.cast)) : null, sfx: JSON.parse(JSON.stringify(src.sfx || [])), elements: JSON.parse(JSON.stringify(src.elements || [])), bg_motion: [...(src.bg_motion || [])], preview: { ...(src.preview || {}) } } });
   const st = TPED.st, ro = !!t?.builtin, needs = tplNeeds(st);
-  const ed = { mode: "template", id: "tpl", st, ro, ui: TPED, base: t, content: () => null, words: null,
+  const ed = { mode: "template", id: "tpl", st, ro, ui: TPED, base: t, content: () => tplSample(st), duration: () => tplSampleSecs(st), words: null,
     compEls: () => (S.projects || []).flatMap((p) => (p.elements || []).map((x) => ({ ...x, group: `Project “${p.name}”` }))),
     redraw: () => renderTemplatePage(key), changed: () => dirty() };
   $("#main").innerHTML = `<div class="wm-page tpl-page tpe ${TPED.dirty ? "dirty" : ""}">
@@ -24,7 +24,7 @@ function renderTemplatePage(key) {
     </div>
     ${tplEditorGrid(ed)}
     <div class="re-board tpe-board">
-      ${tabBar([["needs", "What it needs"], ["note", "Note"], ["instr", "Instructions"], ["used", `Used by <span class="muted">${t ? tpUsedBy(t.id).length : 0}</span>`]], TPED.btab, { attr: "tpe-tab", cls: "re-btabs", label: "The template" })}
+      ${tabBar([["needs", "What it needs"], ["note", "Note"], ["instr", "Instructions"], ["preview", "Preview"], ["used", `Used by <span class="muted">${t ? tpUsedBy(t.id).length : 0}</span>`]], TPED.btab, { attr: "tpe-tab", cls: "re-btabs", label: "The template" })}
         <div class="re-bpane tpe-pane" data-tpe="needs" ${TPED.btab === "needs" ? "" : "hidden"}>
           <div class="tp-needs-big tp-needs-ed" style="margin-top:8px">
             <label>🧍 Characters</label><select class="tp-need" data-need="characters" ${ro ? "disabled" : ""}><option value="">Auto: ${needs.characters}</option>${Array.from({ length: MAX_CHARS + 1 }, (_, n) => `<option value="${n}" ${st.needs_own?.characters === n ? "selected" : ""}>${n || "None"}</option>`).join("")}</select>
@@ -36,6 +36,7 @@ function renderTemplatePage(key) {
           <div class="row between"><label style="margin:0">Its instructions <span class="muted" style="font-weight:400">your words for renderers and AI agents, given before the parts' own</span></label>${ro ? "" : `<button type="button" class="ghost small tp-instr-auto" data-tip="Write them from the template: what it is for, what it needs, the cast, and every part with this template's values. You can change them after.">✨ Write them from the template</button>`}</div>
           <textarea class="tp-instr-own" rows="7" maxlength="6000" ${ro ? "disabled" : ""} placeholder="${ro ? "" : "Empty: only the parts' own instructions (below) are given. ✨ writes a full description you can change."}">${esc(st.instructions_own || "")}</textarea>
           <details class="clip-prompt" style="margin-top:8px"><summary>Each part's own instruction (worked out, always given)</summary><pre class="tp-instr tp-instr-all"></pre></details></div>
+        ${tplPreviewPane(st, ro)}
         <div class="re-bpane tpe-pane" data-tpe="used" ${TPED.btab === "used" ? "" : "hidden"}>${t && tpUsedBy(t.id).length ? `<div class="pa-list">${tpUsedBy(t.id).map((p) => `<a class="pa-row" href="/${esc(p.id)}">${avatar(p, 18)} <b>${esc(p.name)}</b><span class="muted" style="font-size:var(--size-small)">${p.template === t.id ? "its default template" : "one of its templates"}</span></a>`).join("")}</div>` : `<div class="muted">${t ? "Not used by a project yet: a project picks the templates it uses on its page → Default settings." : "Save it first."}</div>`}</div>
     </div></div>`;
   $("#main").insertAdjacentHTML("afterbegin", tplEditorTabs("desk"));   // (2026-12-21) the template editor's two tabs (editor-page.js)
@@ -55,6 +56,7 @@ function renderTemplatePage(key) {
     if (box.value.trim() && !confirm("Write them again from the template? What's there now is replaced.")) return;
     box.value = st.instructions_own = autoInstructions(st, needs); dirty();
   });
+  wireTplPreviewPane(root, st, () => { dirty(); ed.pv?.refresh(); }, ed.redraw);
   $$(".tp-need", root).forEach((sel) => sel.onchange = () => {   // What it needs, set by the owner ("" = from its blocks)
     const k = sel.dataset.need, v = sel.value;
     st.needs_own = { ...(st.needs_own || {}) };
@@ -68,9 +70,9 @@ function renderTemplatePage(key) {
     if (await call("DELETE", `templates/${t.id}`).catch(() => null)) { toast(`Deleted “${t.name}”`); close(); }
   });
   $(".tp-save", root).onclick = async () => {
-    const body = { name: st.name.trim(), note: st.note.trim(), slots: st.slots, settings: st.settings, needs_own: st.needs_own || {}, cast: st.cast || null, sfx: st.sfx || [], elements: st.elements || [], bg_motion: st.bg_motion || [], instructions_own: (st.instructions_own || "").trim() };
+    const body = { name: st.name.trim(), note: st.note.trim(), slots: st.slots, settings: st.settings, needs_own: st.needs_own || {}, cast: st.cast || null, sfx: st.sfx || [], elements: st.elements || [], bg_motion: st.bg_motion || [], preview: st.preview || {}, instructions_own: (st.instructions_own || "").trim() };
     if (!body.name) return toast("Give the template a name.");
-    const d = await (t ? editStep(`Changed the template “${body.name}”`, "templates", { id: t.id, ...body }, { id: t.id, name: t.name, note: t.note || "", slots: t.slots, settings: t.settings || {}, needs_own: t.needs_own || {}, cast: t.cast || null, sfx: t.sfx || [], elements: t.elements || [], bg_motion: t.bg_motion || [], instructions_own: t.instructions_own || "" }, "/templates", false)
+    const d = await (t ? editStep(`Changed the template “${body.name}”`, "templates", { id: t.id, ...body }, { id: t.id, name: t.name, note: t.note || "", slots: t.slots, settings: t.settings || {}, needs_own: t.needs_own || {}, cast: t.cast || null, sfx: t.sfx || [], elements: t.elements || [], bg_motion: t.bg_motion || [], preview: t.preview || {}, instructions_own: t.instructions_own || "" }, "/templates", false)
       : (() => { let nid = ""; return act(`Made the template “${body.name}”`, async () => { const x = await call("POST", "templates", body); nid = x.id; return x; }, () => call("DELETE", `templates/${nid}`), "/templates"); })()).catch(() => null);
     if (!d) return;
     toast(`Template “${body.name}” saved. Projects can now use it.`);

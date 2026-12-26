@@ -39,7 +39,7 @@ function wireTplLayers(root, st, ro, needs, changed, redraw, ui = TPED) {
     undo: () => { const u = ui.lyUndo; if (!u) return; castRestore(st, u.snap); ui.ctab = u.snap.ctab; delete ui.lyUndo; changed(); redraw(); },
     after: (key, box) => visRow(box, key, st, ro, needs, ui, () => { changed(); lyEd?.redraw(false); }),   // (2026-12-08) its Visibility
     parts: () => ({ slots: st.slots, settings: { ...st.settings, ...(st.cast ? { cast: st.cast } : {}) }, duration: PREVIEW_SECS,
-      content: { place: SAMPLE.place, chars: Array.from({ length: nOf() }, (_, i) => SAMPLE.chars[i % SAMPLE.chars.length]), things: Array.from({ length: nT() }, (_, i) => SAMPLE.things[i % SAMPLE.things.length]), ownThings: Number.isFinite(st.cast?.things?.count) ? st.cast.things.count : 0, text: SAMPLE.text, narration: SAMPLE.narration, showAll: true, markLayer: true, marks: watermarks()?.sample(st.cast?.layers?.watermark) } }),
+      content: { ...tplSample(st), chars: Array.from({ length: nOf() }, (_, i) => SAMPLE.chars[i % SAMPLE.chars.length]), things: Array.from({ length: nT() }, (_, i) => SAMPLE.things[i % SAMPLE.things.length]), ownThings: Number.isFinite(st.cast?.things?.count) ? st.cast.things.count : 0, showAll: true, markLayer: true, marks: watermarks()?.sample(st.cast?.layers?.watermark) } }),
     watermarkNote: true,
     read: (key) => { if (TPL_LAYERS.includes(key)) return { ...(st.cast?.layers?.[key] || {}) };
       const [kind, k] = key.split("."), o = kind === "characters" ? st.cast?.characters?.[Number(k)] || {} : st.cast?.things?.items?.[Number(k)] || {};

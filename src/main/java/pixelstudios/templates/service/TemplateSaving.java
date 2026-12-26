@@ -52,7 +52,7 @@ final class TemplateSaving {
         t.put(Keys.SLOTS, slots);
         t.put(Keys.SETTINGS, settings);
         // (code review 2026-12-08 #27) a copy (from) keeps every part of its template the body leaves out, as ⧉ Duplicate does
-        if (from != null) for (String k : List.of("instructions_own", "cast", "sfx", "elements", "bg_motion", "needs_own"))
+        if (from != null) for (String k : List.of("instructions_own", "cast", "sfx", "elements", "bg_motion", "needs_own", "preview"))
             if (!body.containsKey(k) && from.get(k) != null) t.put(k, Json.parse(Json.write(from.get(k))));
         applyParts(t, body);
         if (t.get(Keys.CAST) instanceof Map || t.get(Keys.SFX) instanceof List || Util.map(t.get(Keys.SETTINGS)).get(Keys.CAMERA) instanceof Map)   // (2026-12-08) nothing pointing at a character or thing it doesn't have
@@ -99,6 +99,11 @@ final class TemplateSaving {
             Map<String, Object> no = new LinkedHashMap<>();
             for (var e : Util.map(body.get(TemplateKeys.NEEDS_OWN)).entrySet()) if (e.getValue() != null) no.put(e.getKey(), e.getValue() instanceof Number n ? (Object) n.longValue() : e.getValue());
             if (no.isEmpty()) t.remove(TemplateKeys.NEEDS_OWN); else t.put(TemplateKeys.NEEDS_OWN, no);
+        }
+        if (body.containsKey(Keys.PREVIEW)) {   // (2026-12-26) what its own preview shows instead of the sample picture and words; scenes never use it
+            Map<String, Object> shown = new LinkedHashMap<>();
+            for (String k : TemplateNeeds.PREVIEW_PARTS) { String v = Util.str(Util.map(body.get(Keys.PREVIEW)), k).strip(); if (!v.isEmpty()) shown.put(k, v); }
+            if (shown.isEmpty()) t.remove(Keys.PREVIEW); else t.put(Keys.PREVIEW, shown);
         }
     }
 }
