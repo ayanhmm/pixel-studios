@@ -1,0 +1,45 @@
+/* ✎ Edit pop-up for pictures, sounds and videos (js/dialogs/edit-item.js, laid out anew 2026-12-26): the thing itself with its facts, a side
+   menu and the open part, and the Details section under them. While Movements is open the left column makes room (it has a player of its own). */
+.me-grid { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 12px; }
+.me-grid.solo { grid-template-columns: minmax(0, 1fr); }
+.me-grid.solo > .me-side { display: none; }
+.me-side { display: grid; gap: 12px; min-width: 0; }
+.me-stage { display: grid; place-items: center; height: 260px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--round-card);
+  background: repeating-conic-gradient(var(--panel2) 0 25%, transparent 0 50%) 50% / 18px 18px; }
+.me-pic { max-width: 100%; max-height: 258px; object-fit: contain; }
+.me-stage.is-video { background: var(--behind-video); }
+.me-video { width: 100%; height: 100%; object-fit: contain; }
+.me-stage.is-sound { grid-template-rows: auto auto auto; align-content: center; gap: 14px; padding: 16px 20px; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 16%, var(--panel)), var(--panel)); }
+.me-kind { color: var(--accent); display: grid; }
+.me-play { width: 62px; height: 62px; padding: 0; border-radius: 50%; font-size: var(--size-lead); }
+.me-line { width: 100%; font-size: var(--size-small); }
+.me-line input { width: 100%; }
+.me-makers { gap: 6px; flex-wrap: wrap; margin: 0; }
+.me-makers > button { flex: 1 1 auto; }
+.me-facts { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: var(--size-small); }
+.me-facts > div { min-width: 0; }
+.me-facts dt { color: var(--muted); font-size: var(--size-tiny); }
+.me-facts dd { margin: 1px 0 0; overflow-wrap: anywhere; font-weight: 600; }
+.me-page { justify-self: start; font-size: var(--size-small); }
+.me-credits { display: grid; gap: 4px; justify-items: start; font-size: var(--size-small); overflow-wrap: anywhere; }
+.me-sided { column-gap: 18px; }
+.me-panes { grid-column: 2; min-width: 0; }
+.me-pane { max-height: 480px; overflow-y: auto; scrollbar-width: thin; padding: 0 4px 2px 2px; }
+.me-grid.solo .me-pane { max-height: none; }
+.me-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px 22px; align-items: start; }
+.me-f { min-width: 0; }
+.me-f > label { display: block; margin: 0 0 5px; font-size: var(--size-small); font-weight: 600; color: var(--text); }
+.me-hint { font-weight: 400; margin-left: 4px; }
+.me-f > input, .me-f > textarea, .me-f > select { width: 100%; }
+.me-wide { grid-column: 1 / -1; }
+.me-f .tag-sugs { max-height: 104px; overflow-y: auto; margin-top: 8px; scrollbar-width: thin; }
+.me-hide { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--round-card); font-weight: 600; }
+.me-hide input { width: auto; flex: none; margin-top: 3px; }
+.me-hide small { display: block; margin-top: 2px; font-size: var(--size-small); font-weight: 400; }
+@media (max-width: 900px) {
+  .me-grid { grid-template-columns: minmax(0, 1fr); }
+  .me-stage { height: 200px; }
+  .me-pic { max-height: 198px; }
+  .me-panes { grid-column: 1; }
+  .me-pane { max-height: none; }
+}

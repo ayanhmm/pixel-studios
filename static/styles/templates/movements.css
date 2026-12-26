@@ -1,5 +1,6 @@
 /* Movements: the catalog's form, the picture's tab (two columns) */
 .mv-grid { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(260px, 340px); gap: 14px; align-items: start; }
+@media (max-width: 700px) { .mv-grid { grid-template-columns: minmax(0, 1fr); } }   /* a phone: the player under the list */
 .mv-cards, .mv-pick { display: grid; gap: 6px; }
 .mv-pick { max-height: 280px; overflow: auto; margin-top: 8px; }
 .mv-card { display: grid; gap: 2px; text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--round-box); background: var(--panel2); color: var(--text); font-weight: 400; }

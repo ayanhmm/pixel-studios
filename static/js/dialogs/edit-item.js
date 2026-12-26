@@ -1,64 +1,68 @@
 // ------------------------------------------------------------ ✎ Edit: one pop-up for a picture, a sound or a video
-// Catalog → Images, Audios and Videos: each card has one ✎ Edit button. Its pop-up has tabs along the top: Details
-// (name, description, source, aliases, tags; for audio its kind and note; licence and credit; Delete), Remove background
-// (pictures) and Accuracy score. Where something came from is in its source tags (2026-12-17: several, picked or
-// added, in general names), not its own tags; aliases are other names to find it
-// by (a search it was saved from adds one by itself).
+// Library → Images, Audios and Videos: each card has one ✎ Edit button. (2026-12-26, owner: "improve the ui of library > edit item pop up
+// for all 3 types") One layout for the three: the thing itself on the left, big enough to judge (a sound and a video play there), with its
+// facts; a side menu beside it (About, and what this kind can have: Variants, Movements, Background, Accuracy); and the Details
+// section at the bottom, always there with Save, whichever part is open. Where something came from is in its source tags (several, picked or
+// added), not its own tags; aliases are other names to find it by (a search it was saved from adds one by itself).
 const MEDIA_KINDS = { images: ["picture", () => S.images || []], audio: ["sound", () => S.audio || []], videos: ["video", () => S.videos || []] };
 const mediaOf = (kind, id) => MEDIA_KINDS[kind][1]().find((x) => x.id === id);
 const SOURCE_NAMES = { commons: "Wikimedia Commons", openverse: "Openverse", lottiefiles: "LottieFiles", upload: "Uploaded", code: "SVG code", thumbnail: "Kept thumbnail", "background removal": "Background removal", "3d characters": "3D characters builder", "3d model": "Imported 3D model", "voice studio": "Voice studio" };
 const sourceName = (x) => SOURCE_NAMES[x.source] || x.source || "";
 const mediaText = (x) => [x.name, x.description, ...(x.aliases || []), sourceName(x), ...srcTagsOf(x), x.credit, x.creator, ...(x.tags || [])].filter(Boolean).join(" ");   // what a search looks through
+// (2026-12-26) An add-on adds its own part with editTabs(kind, item) → [{key, icon, label, wide (it takes the whole width), open(host, leave),
+// close()}]: open runs when its tab is pressed (never before, so a 3D place costs nothing until asked for), close when the pop-up goes.
+const addonEditTabs = (kind, x) => Object.values(ADDONS).flatMap((a) => a.editTabs?.(kind, x) || []);
 // The tab Edit opens on, per kind, so a second Edit opens where you were.
 const ME_TAB = {};
 function mediaEdit(kind, id, tab) {
   const x = mediaOf(kind, id);
   if (!x) return;
   const what = MEDIA_KINDS[kind][0], img = kind === "images";
-  const canCut = img && !x.parent && x.kind === "picture", canDraw = img && deskable(x), canVar = img && x.kind !== "lottie";
-  const tabs = [["details", "Details"], ...(canVar ? [["variants", `Variants${(x.variants || []).length ? ` (${x.variants.length + 1})` : ""}`]] : []), ...(img && ((x.rig || []).length || x.model) ? [["moves", "Movements"]] : []), ...(canCut ? [["cutout", "Remove background"]] : []), ["score", "Accuracy score"]];
-  let on = tab || ME_TAB[kind] || "details";
-  if (!tabs.some(([k]) => k === on)) on = "details";
-  const pic = img ? `<img class="me-pic ${x.kind === "svg" ? "is-svg" : ""}" src="/${esc(x.url)}" alt="">` : kind === "videos" && x.poster_url ? `<img class="me-pic" src="${esc(vidPoster(x))}" alt="">` : "";
-  const info = [kind === "audio" ? `${audKind(x)[0]} ${audKind(x)[1]} · ${secs(x.duration)} s` : "", kind === "videos" ? `${secs(x.duration)} s · ${vqName(x.quality)} · ${fmtBytes(x.size)}` : "",
-    x.license ? `Licence: ${esc(x.license_name || String(x.license).toUpperCase())}` : "", x.parent ? `No background, cut from “${esc(mediaOf("images", x.parent)?.name || "its picture")}”` : ""].filter(Boolean);
-  modal(`<div class="me-head">${pic}<div><h2 style="margin:0">${esc(x.name)}</h2><div class="muted" style="font-size:var(--size-small)">${info.join(" · ") || esc(what)}</div></div></div>
-    ${tabBar(tabs, on, { attr: "me", cls: "imp-tabs", label: "Edit" })}
-    <div class="me-pane" data-mp="details" ${on === "details" ? "" : "hidden"}>${img ? imgWarnBox(x) : ""}
-      <label>Name</label><input name="name" maxlength="80" required value="${esc(x.name)}">
-      <label>Description <span class="muted" style="font-weight:400">what it shows; sent with it for an accuracy score</span></label><textarea name="description" rows="3" maxlength="2000" placeholder="e.g. A red horseshoe magnet with N and S on its ends, drawn in a bold glossy style">${esc(x.description || "")}</textarea>
-      <div class="me-two"><div><label>Source tags <span class="muted" style="font-weight:400">where it came from; pick or add, several are fine</span></label>${tagEditor("sources", srcTagsOf(x).join(", "), { known: "sources", max: 40, placeholder: "Add a source, then Enter…", label: "Add a source tag" })}${x.landing ? `<a href="${safeHref(x.landing)}" target="_blank" rel="noopener" class="small">Its page ↗</a>` : ""}</div>
-        ${kind === "audio" ? `<div><label>Kind</label><select name="kind">${optionList([["music", "🎵 Music"], ["effect", "🔊 Sound effect"], ["voice", "🎙 Voiceover"]], x.kind || "music")}</select></div>` : ""}</div>
-      <label>Aliases <span class="muted" style="font-weight:400">other names to find it by, one per line (what it was searched as is added by itself)</span></label><textarea name="aliases" rows="2" placeholder="e.g. horseshoe magnet">${esc((x.aliases || []).join("\n"))}</textarea>
-      <label>Tags</label>${tagEditor("tags", (x.tags || []).join(", "))}
-      ${img ? `<label>Drawn looking ${help("Which way the picture itself looks (its face, its front). A scene's faces left or right then means what it says: one drawn looking left is mirrored to look right. Not said: right.")}</label><select name="drawn_facing" style="width:auto"><option value="" ${!x.drawn_facing ? "selected" : ""}>Not said (right)</option><option value="right" ${x.drawn_facing === "right" ? "selected" : ""}>Right</option><option value="left" ${x.drawn_facing === "left" ? "selected" : ""}>Left</option></select>` : ""}
-      ${x.model && addOn("3d-player")?.previewField ? `<div style="margin-top:10px">${addOn("3d-player").previewField(x)}</div>` : ""}
-      ${(x.model && x.character_spec) || (x.model && addOn("3d-player")) || deskable(x) ? `<div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">${x.model && x.character_spec ? `<button type="button" class="small me-edit3d" data-tip="Change this 3D character (body, face, clothes, pieces, ornaments) in the Pixel Studios 3D character maker">🧍 Edit character</button>` : ""}${deskable(x) ? `<button type="button" class="small me-desk" data-tip="Change this drawing on the drawing desk">🎨 Edit drawing</button>` : ""}${x.model && addOn("3d-player") ? `<button type="button" class="ghost small me-view3d" data-id="${esc(x.id)}" data-tip="The side this 3D model is seen from, and whether it turns">🧊 View angle</button>` : ""}</div>` : ""}
-      <label class="check" style="margin-top:10px" data-tip="Hidden: left out of lists and pickers (Show hidden shows it). What already uses it keeps it."><input type="checkbox" name="hidden" ${x.hidden ? "checked" : ""}> Hidden${x.parent ? ` <span class="muted" style="font-weight:400">(a copy without its background: picked through “${esc(mediaOf("images", x.parent)?.name || "its picture")}”)</span>` : ""}</label>
-      ${kind === "audio" ? `<label>Trigger words ${help("For a sound effect: words that, said in a scene (English or Hindi, in either script), make it a Suggested sound at that word in the scene's Sound effects. One per line, or separated by commas. Left empty, it uses the built-in words for what its name, aliases and tags say.")}</label><textarea name="triggers" rows="2" placeholder="${esc((x.built_in_triggers || []).length ? `Built-in: ${x.built_in_triggers.slice(0, 12).join(", ")}${x.built_in_triggers.length > 12 ? "…" : ""}` : "e.g. conch\nशंख\nshankh")}">${esc((x.triggers || []).join("\n"))}</textarea>` : ""}
-      ${kind === "audio" ? `<label>Note</label><input name="note" maxlength="200" value="${esc(x.note || "")}" placeholder="e.g. licence: Pixabay, no credit needed">` : ""}
-      ${x.credit ? `<label>Credit line</label><div class="row" style="gap:8px;align-items:flex-start"><div class="muted grow" style="font-size:var(--size-small)">${esc(x.credit)}</div><button type="button" class="ghost small me-credit">Copy</button></div>` : ""}
-      <div class="row between" style="margin-top:16px"><button type="button" class="ghost danger me-del">Delete</button><span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" data-save>Save</button></span></div>
-    </div>
-    ${canVar ? `<div class="me-pane" data-mp="variants" ${on === "variants" ? "" : "hidden"}>${variantsPanel(x)}</div>` : ""}
-    ${img && ((x.rig || []).length || x.model) ? `<div class="me-pane" data-mp="moves" ${on === "moves" ? "" : "hidden"}>${movesForPanel(x)}</div>` : ""}
-    ${canCut ? `<div class="me-pane" data-mp="cutout" ${on === "cutout" ? "" : "hidden"}>${cutoutPanel(x)}</div>` : ""}
-    <div class="me-pane" data-mp="score" ${on === "score" ? "" : "hidden"}>${scorePanel(kind, x)}</div>`,
+  const canCut = img && !x.parent && x.kind === "picture", canVar = img && x.kind !== "lottie";
+  const canMove = img && ((x.rig || []).length || x.model), score = accValue({ accuracy: x.accuracy || [] }, "");
+  const extra = addonEditTabs(kind, x), wide = (k) => k === "moves" || !!extra.find((t) => t.key === k)?.wide;
+  const tabs = [["about", what === "sound" ? "sound" : what === "video" ? "clip" : "photo", "About"], ...(canVar ? [["variants", "duplicate", "Variants", (x.variants || []).length ? x.variants.length + 1 : 0]] : []),
+    ...(canMove ? [["moves", "movement", "Movements"]] : []), ...(canCut ? [["cutout", "scissors", "Background"]] : []), ...extra.map((t) => [t.key, t.icon, t.label]), ["score", "target", "Accuracy", score == null ? 0 : score]];
+  let on = tab || ME_TAB[kind] || "about";
+  if (!tabs.some(([k]) => k === on)) on = "about";
+  const pane = (k, html, cls = "") => `<div class="me-pane ${cls}" data-mp="${k}" ${on === k ? "" : "hidden"}>${html}</div>`;
+  const field = (label, html, hint = "") => `<div class="me-f"><label>${label}${hint ? ` <span class="muted me-hint">${hint}</span>` : ""}</label>${html}</div>`;
+  const makers = [x.model && x.character_spec ? `<button type="button" class="small me-edit3d" data-tip="Change this 3D character (body, face, clothes, pieces, ornaments) in the Pixel Studios 3D character maker">Edit character</button>` : "",
+    deskable(x) ? `<button type="button" class="small me-desk" data-tip="Change this drawing on the drawing desk">Edit drawing</button>` : "",
+    x.model && addOn("3d-player") ? `<button type="button" class="ghost small me-view3d" data-id="${esc(x.id)}" data-tip="The side this 3D model is seen from, and whether it turns">View angle</button>` : ""].join("");
+  const about = `${img ? imgWarnBox(x) : ""}<div class="me-fields">
+      ${kind === "audio" ? field("Kind", `<select name="kind">${optionList([["music", "Music"], ["effect", "Sound effect"], ["voice", "Voiceover"]], x.kind || "music")}</select>`) + field("Note", `<input name="note" maxlength="200" value="${esc(x.note || "")}" placeholder="e.g. licence: Pixabay, no credit needed">`) : ""}
+      ${img ? field(`Drawn looking ${help("Which way the picture itself looks (its face, its front). A scene's faces left or right then means what it says: one drawn looking left is mirrored to look right. Not said: right.")}`, `<select name="drawn_facing"><option value="" ${!x.drawn_facing ? "selected" : ""}>Not said (right)</option><option value="right" ${x.drawn_facing === "right" ? "selected" : ""}>Right</option><option value="left" ${x.drawn_facing === "left" ? "selected" : ""}>Left</option></select>`) : ""}
+      ${x.model && addOn("3d-player")?.previewField ? `<div class="me-f me-wide">${addOn("3d-player").previewField(x)}</div>` : ""}
+      ${field("Aliases", `<textarea name="aliases" rows="3" placeholder="e.g. horseshoe magnet">${esc((x.aliases || []).join("\n"))}</textarea>`, "other names for it, one per line")}
+      ${field("Where it came from", tagEditor("sources", srcTagsOf(x).join(", "), { known: "sources", max: 40, placeholder: "Add a source, then Enter…", label: "Add a source tag" }), "pick or add, several are fine")}
+      ${kind === "audio" ? `<div class="me-f me-wide"><label>Trigger words ${help("For a sound effect: words that, said in a scene (English or Hindi, in either script), make it a Suggested sound at that word in the scene's Sound effects. One per line, or separated by commas. Left empty, it uses the built-in words for what its name, aliases and tags say.")}</label><textarea name="triggers" rows="3" placeholder="${esc((x.built_in_triggers || []).length ? `Built-in: ${x.built_in_triggers.slice(0, 12).join(", ")}${x.built_in_triggers.length > 12 ? "…" : ""}` : "e.g. conch\nशंख\nshankh")}">${esc((x.triggers || []).join("\n"))}</textarea></div>` : ""}
+      <label class="check me-hide"><input type="checkbox" name="hidden" ${x.hidden ? "checked" : ""}><span>Hide it<small class="muted">${x.parent ? `A copy without its background: picked through “${esc(mediaOf("images", x.parent)?.name || "its picture")}”.` : "Left out of lists and pickers. What already uses it keeps it."}</small></span></label></div>`;
+  // a 3D world keeps its recipe at the end of its description: the box shows the words only, and saving puts the recipe back
+  const all = x.description || "", from = all.search(/\n?\[3D recipe\] \{/), words = from < 0 ? all : all.slice(0, from), recipe = from < 0 ? "" : all.slice(from);
+  modal(`<h2>${esc(x.name)}</h2><div class="me-grid ${wide(on) ? "solo" : ""}">
+      <div class="me-side">${mediaStage(kind, x)}${makers ? `<div class="row me-makers">${makers}</div>` : ""}${mediaFacts(kind, x)}</div>
+      <div class="mk-sided me-sided">${tabBar(tabs.map(([k, ic, l, n]) => [k, sideTab(ic, l, n)]), on, { attr: "me", cls: "mk-side", label: "Edit", navAttrs: `data-head="${{ picture: "Picture", sound: "Sound", video: "Video" }[what]}"` })}
+        <div class="me-panes">${pane("about", about)}${canVar ? pane("variants", variantsPanel(x)) : ""}${canMove ? pane("moves", movesForPanel(x)) : ""}${canCut ? pane("cutout", cutoutPanel(x)) : ""}${extra.map((t) => pane(t.key, `<div class="me-addon" data-nodirty></div>`)).join("")}${pane("score", scorePanel(kind, x))}</div></div></div>
+    ${detailsBoard({ name: x.name, tags: (x.tags || []).join(", "), about: words, aboutHint: "what it shows; an accuracy score reads it too",
+      note: `<button type="button" class="ghost danger me-del">Delete</button>`, buttons: `<button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" data-save>Save</button>` })}`,
   async (fd) => {
-    const body = { name: String(fd.get("name") || "").trim() || x.name, description: String(fd.get("description") || ""), sources: String(fd.get("sources") || ""),
+    const body = { name: String(fd.get("name") || "").trim() || x.name, description: String(fd.get("description") || "") + recipe, sources: String(fd.get("sources") || ""),
       aliases: String(fd.get("aliases") || "").split("\n").map((t) => t.trim()).filter(Boolean), tags: String(fd.get("tags") || ""), hidden: fd.get("hidden") === "on",
       ...(kind === "audio" ? { kind: String(fd.get("kind")), note: String(fd.get("note") || ""), triggers: String(fd.get("triggers") || "").split(/[\n,]/).map((t) => t.trim()).filter(Boolean) } : {}), ...(img ? { drawn_facing: String(fd.get("drawn_facing") || "") } : {}) };
     const was = { ...(img ? { drawn_facing: x.drawn_facing || "" } : {}), name: x.name, description: x.description || "", sources: srcTagsOf(x), aliases: x.aliases || [], tags: x.tags || [], hidden: !!x.hidden, ...(kind === "audio" ? { kind: x.kind || "music", note: x.note || "", triggers: x.triggers || [] } : {}) };
     return editStep(`Changed the ${what} “${x.name}”`, `${kind}/${id}`, body, was, location.pathname, false).then(() => preview?.save(x.id)).then(() => true).catch(() => false);
-  }, { cls: "wide" });
+  }, { cls: "wide xwide", onClose: () => extra.forEach((t) => t.close?.()) });
   const root = $("#modal-body"), m = $("#modal");
-  wireTagEditors(root);
+  wireTagEditors(root); wireMediaStage(root, kind, x);
   const preview = x.model ? addOn("3d-player")?.previewWire?.(root, { x }) : null;   // (2026-12-26) a 3D thing's own picture for its card
-  wireTabBar(root, "me", (k) => { on = ME_TAB[kind] = k; }, { panes: [".me-pane", "data-mp"] });
+  const openExtra = (k) => { const t = extra.find((y) => y.key === k), host = t && $(`.me-pane[data-mp="${k}"] .me-addon`, root); if (host && !host.childElementCount) t.open(host, () => $('[data-me="about"]', root)?.click()); };
+  wireTabBar(root, "me", (k) => { on = k; if (!extra.some((t) => t.key === k)) ME_TAB[kind] = k; $(".me-grid", root).classList.toggle("solo", wide(k)); openExtra(k); }, { panes: [".me-pane", "data-mp"] });
   if ($(".mv-box, .p3mv", root)) wireMovesFor($(".me-pane[data-mp=moves]", root), x);
+  openExtra(on);
   if (canVar) wireVariantsPanel($(".me-pane[data-mp=variants]", root), x, root);
   $(".me-credit", root)?.addEventListener("click", () => copyToast(x.credit, "Credit copied"));
-  // (2026-12-12, owner) 3D characters get an Edit like drawings: both open their maker from the Details tab. The maker
+  // (2026-12-12, owner) 3D characters get an Edit like drawings: both open their maker from here. The maker
   // takes the place of this pop-up, so changes not saved here are asked about first, not dropped without a word
   const leave = () => !MODAL.dirty || confirm("Your changes here aren't saved. Open the maker and leave them?");
   $(".me-edit3d", root)?.addEventListener("click", () => { const mk = needAddOn("3d-characters"); if (!mk || !leave()) return; MODAL.dirty = false; m.close(); setTimeout(() => mk.build({ image: x }), 0); });
@@ -89,24 +93,24 @@ function variantsPanel(x) {
       <textarea class="vr-desc" rows="2" maxlength="1000" aria-label="What's different about it" placeholder="What's different: e.g. gold crown, red cape" data-tip="Its description: what's different about this version (agents read it to pick one)">${esc(v.description || "")}</textarea>
       <input class="vr-tags" maxlength="200" value="${esc((v.tags || []).join(", "))}" aria-label="Its tags" placeholder="Tags: e.g. night, armour" data-tip="Its own tags, comma separated (agents can find a variant by them)">
       <div class="vr-badges">${v.default ? `<span class="badge ready">★ Default</span>` : ""}${own.cutout_by ? `<span class="badge">✂ no background</span>` : ""}${own.moves ? `<span class="badge">🎞 its own movements</span>` : ""}${miss.length ? `<span class="badge error" data-tip="The default has parts this one lacks: ${esc(miss.join(", "))}. Add them on the desk so its movements work.">⚠ lacks ${miss.length} part${miss.length > 1 ? "s" : ""}</span>` : ""}</div>
-      <div class="row vr-acts" style="gap:4px">${v.default ? "" : `<button type="button" class="ghost small vr-def" data-tip="Make this the default: how “${esc(x.name)}” is shown unless a card or scene picks another">★</button>`}
-        ${/\.svg$/i.test(v.url) && deskable(x) ? `<button type="button" class="ghost small vr-desk" data-tip="Change this drawing on the drawing desk">🎨</button>${v.default ? addOn("drawing-desk")?.deskTools(x) || "" : ""}` : ""}
-        ${x.model && (v.default ? x.character_spec : own.character_spec) ? `<button type="button" class="ghost small vr-3d" data-tip="Open it in the Pixel Studios 3D character maker">🧍</button>` : ""}
-        ${((x.rig || []).length || x.model) && !v.default ? `<button type="button" class="ghost small vr-moves" data-tip="Its movements (it plays the picture's unless it needs its own)">🎞</button>` : ""}
-        ${v.default ? "" : `<button type="button" class="ghost small danger vr-del" data-tip="Delete this variant (to Recently deleted)">🗑</button>`}</div></div>`; };
+      <div class="row vr-acts" style="gap:4px;flex-wrap:wrap">${v.default ? "" : `<button type="button" class="ghost small vr-def" data-tip="Make this the default: how “${esc(x.name)}” is shown unless a card or scene picks another">Make default</button>`}
+        ${/\.svg$/i.test(v.url) && deskable(x) ? `<button type="button" class="ghost small vr-desk" data-tip="Change this drawing on the drawing desk">Edit drawing</button>${v.default ? addOn("drawing-desk")?.deskTools(x) || "" : ""}` : ""}
+        ${x.model && (v.default ? x.character_spec : own.character_spec) ? `<button type="button" class="ghost small vr-3d" data-tip="Open it in the Pixel Studios 3D character maker">Edit character</button>` : ""}
+        ${((x.rig || []).length || x.model) && !v.default ? `<button type="button" class="ghost small vr-moves" data-tip="Its movements (it plays the picture's unless it needs its own)">Movements</button>` : ""}
+        ${v.default ? "" : `<button type="button" class="ghost small danger vr-del" data-tip="Delete this variant (to Recently deleted)">Delete</button>`}</div></div>`; };
   return `<div class="muted" style="font-size:var(--size-note);margin:8px 0">Versions of “${esc(x.name)}”: ${variantKind(x) === "character" ? "an outfit, armour, a disguise, younger or older" : variantKind(x) === "place" ? "day or night, rain, ruined" : "on or off, broken, decorated"}. The ★ default is how it's shown; a card or a scene can show another, or change to one at a moment (a scene's Images → 🎭 Variant). ${(x.rig || []).length ? "It's rigged: each variant is an SVG with at least its parts, so its movements work on all of them." : ""} ${help("Scripts and agents name a variant by its name: a card's \"variant\" and a scene's images.variants (see the video format).")}</div>
     <div class="vr-grid" data-nodirty>${all.map(card).join("")}
       <div class="vr-card vr-new"><b>＋ New variant</b><input class="vr-newname" maxlength="40" placeholder="Its name, e.g. ${esc(ideas[0] || "Night")}" aria-label="The new variant's name">
         ${ideas.length ? `<div class="vr-ideas">${ideas.slice(0, 5).map((n) => `<button type="button" class="tog small vr-idea">${esc(n)}</button>`).join("")}</div>` : ""}
         <div class="row" style="gap:4px;flex-wrap:wrap">${x.model && x.character_spec ? `<button type="button" class="small vr-build" data-tip="Starts as a copy of the default in the Pixel Studios 3D character maker: change the clothes, the hair, the age…">🧍 Build it</button>` : ""}${deskable(x) ? `<button type="button" class="small vr-draw" data-tip="Starts as a copy of the default on the drawing desk: change the outfit, the colours, turn the lamp off…">🎨 Draw it</button>` : ""}
           <label class="ghost-btn small" data-tip="${x.model ? "A 3D model (.glb) from your Mac" : `A picture from your Mac${(x.rig || []).length ? " (an SVG with the same parts)" : ""}`}">⬆ Upload<input type="file" class="vr-file" accept="${x.model ? ".glb,.gltf" : (x.rig || []).length ? ".svg,image/svg+xml" : "image/*,.svg"}" hidden></label>
-          ${x.kind === "picture" && !x.model ? `<button type="button" class="ghost small vr-cut" data-tip="Without its background: the Remove background tab">✂ No background</button>` : ""}</div></div></div>`;
+          ${x.kind === "picture" && !x.model ? `<button type="button" class="ghost small vr-cut" data-tip="Without its background: the Background part">✂ No background</button>` : ""}</div></div></div>`;
 }
 function wireVariantsPanel(pane, x, root) {
   if (!pane) return;
   addOn("drawing-desk")?.wireDeskPanel(pane, x, (msg) => again(msg));   // 🙂, 🎭 and ↶ on the default's card; again is defined below
   const url = (vid) => `images/${x.id}/variants/${encodeURIComponent(vid)}`;
-  const again = async (msg) => { await refresh(true); const nx = mediaOf("images", x.id); if (!nx) return; Object.assign(x, nx); pane.innerHTML = variantsPanel(x); wireVariantsPanel(pane, x, root); const tb = $('[data-me="variants"]', root); if (tb) tb.textContent = `Variants${(x.variants || []).length ? ` (${x.variants.length + 1})` : ""}`; if (msg) toast(msg); };
+  const again = async (msg) => { await refresh(true); const nx = mediaOf("images", x.id); if (!nx) return; Object.assign(x, nx); pane.innerHTML = variantsPanel(x); wireVariantsPanel(pane, x, root); const tb = $('[data-me="variants"]', root); if (tb) tb.innerHTML = sideTab("duplicate", "Variants", (x.variants || []).length ? x.variants.length + 1 : 0); if (msg) toast(msg); };
   const newName = () => { const n = $(".vr-newname", pane).value.trim(); if (!n) { toast("Give the new variant a name first."); $(".vr-newname", pane).focus(); } return n; };
   pane.addEventListener("change", async (e) => {
     const c = e.target.closest(".vr-card[data-v]");

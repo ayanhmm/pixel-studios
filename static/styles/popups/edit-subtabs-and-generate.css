@@ -1,9 +1,4 @@
 /* ✎ Edit pop-up for pictures, sounds and videos (2026-11-29) */
-.me-head { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; }
-.me-pic { width: 72px; height: 48px; object-fit: cover; border-radius: var(--round-box); border: 1px solid var(--line); background: var(--panel2); }
-.me-pic.is-svg { object-fit: contain; }
-.me-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.me-pane { padding-top: 4px; }
 .img-item .im-nm { flex: 1; min-width: 60px; font-size: var(--size-small); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .img-item.is-hidden { opacity: .75; border-style: dashed; }
 .im-hid { font-size: var(--size-tiny); }
@@ -13,10 +8,13 @@
   background: repeating-conic-gradient(var(--panel2) 0% 25%, transparent 0% 50%) 50% / 14px 14px; }
 .cut-have figcaption { font-size: var(--size-tiny); color: var(--muted); }
 .sc-past { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
-.sc-total { margin: 4px 0 6px; }
+.sc-total { display: flex; align-items: center; gap: 14px; margin: 4px 0 12px; }
+.sc-ring { flex: none; width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; font-size: var(--size-lead);
+  background: radial-gradient(closest-side, var(--panel) 80%, transparent 81%), conic-gradient(var(--accent) calc(var(--at) * 1%), var(--panel2) 0); }
 .sc-invalid summary { opacity: .6; }
 .sc-invalid summary b { text-decoration: line-through; }
-.sc-mine { margin: 6px 0 10px; }
+.sc-mine, .sc-ask { border: 1px solid var(--line); border-radius: var(--round-card); padding: 12px 14px 14px; margin: 0 0 12px; }
+.sc-mine > label, .sc-ask > label:first-child { margin-top: 0; }
 .sc-out { white-space: pre-wrap; font-size: var(--size-small); background: var(--panel2); padding: 8px; border-radius: var(--round-box); max-height: 180px; overflow: auto; }
 
 /* Sub-tabs inside a video's and a project's tabs (2026-11-29): one section at a time, picked from a row of small tabs */
