@@ -41,6 +41,7 @@ Many parts of the studio now lean on each other. This page says, for each kind o
 ## A choice in a 3D maker (a land, a building, a prop recipe, a flight, a body place)
 - Add it to the maker's list in the page, then **to its catalog file**: `blocky world/catalog/blocky-catalog.json` or `basic world/catalog/world-catalog.json`. Auto-pilot reads only the file.
 - A new **kind of world**: register it in `WD_KITS`, give it a catalog, add it to the check in `selftest/blocky-makers.js`, and a tool that uses `WorldChoices`.
+- Something for **3D scenes** (a ready town, a step a character can do, a way to show someone): `SC3_TOWNS`, `ST3_DO` or `SC3_FRAMES`, then `3d scenes/catalog/scene-catalog.json` (a check in `selftest/scenes-3d.js` compares them), and `StageValidator` for a new step. A land's scripts also run alone in a render: a name only the page has must not be used while they load.
 - A new camera flight: `WD_FLIGHTS`, its line in `WD_FLIGHT_SAYS`, its drawing in `wdFlightPic`, its way in `wdFlightCam`, both catalog files.
 
 ## A maker (a window or desk where something is made)

@@ -985,3 +985,21 @@ Owner, in six points (the sixth was empty):
 - **Workflow diagram** (owner: "I'm unable to select and do anything basically on the nodes"): when the node's settings moved under the diagram, their `<aside>` kept the left menu's phone style, which pinned them over the board in a window under 760 px (or a zoomed one). That style is now for the two left menus only. A starter also ignored every change without a word near the board: it now says so there, with **Make my own copy**, and trying to change it points at that button.
 - **Writing desk**: its text was squeezed to 72 px, because the world builder had taken the name `.wd-main`. It is `.wd-build` there now, and the core no longer styles Auto-pilot's `.ap-side`. A page check now refuses a style name used by both the core and an add-on.
 - **Walk around in Library → Images → ✎ Edit** (owner: "i still donot see walk around option"): it had only been added to the Workshop. A saved world's Edit now has the tab. An add-on gives Edit a tab with `editTabs(kind, item)`, so the core knows nothing about worlds.
+- **↺ Reset position in every Walk around box** (owner): back to the front view you begin in (`world-viewer.js`, `.wd3-reset`), so the builder's tab, the Workshop's tab and Edit all have it.
+- **3D town scenes: a trial outside the studio, nothing built yet** (owner asked for the "In This Town" look: characters inside a 3D town, with camera cuts). One page with a blocky village, one shared stage, a walking and talking character and a cut, through the real renderer (1080 × 1920, 30 a second).
+  - It works. A land is made from its recipe by code, so the scene carries the recipe and the code, not the land: 0.47 MB of the 20 MB. Two renders were identical, the cut fell on its frame, no flicker; 5 seconds took about 15 seconds, also with the largest land and eight characters.
+  - To solve in the build: `w.top` is the highest block (a treetop, a roof), so a walker needs the ground's own height and must keep off trees and walls; the land's code calls `heldValues` from the core, so the scene needs that too.
+  - Blocky faces can open the mouth and blink; other expressions don't exist yet. Sunlight with shadows works on the blocky land (it is flat-lit today).
+  - Plan, waiting for the owner's go: a Workshop tool "3D scenes" (Town, Cast, Camera, Preview, Details), and one field on a scene that picks one; scenes without it draw as before.
+
+## 2026-12-26: 3D scenes (characters in a town, with camera cuts)
+
+The owner asked for characters inside the town with camera cuts, after a plan was agreed ("Yes, build it").
+
+- **A 3D scene is a picture that also carries `scene3d`**, so the library, search, bin, backup and packs already know it, a clip needs no new field, and a studio without the player still shows a picture.
+- **The player is in the 3D player (`page/stages/`), the maker is an add-on of its own (`3d scenes`)**: videos keep playing without the maker.
+- **One seam in the core**: the background gets `stage3d`; without it the old path runs, and a page check draws old scenes with and without the player and compares them.
+- **The moment alone decides the picture** (no randomness, nothing kept between frames), so preview and render agree. A shot remembers where the person it follows stood (`follow.at`), so it still finds them when a cue moves them earlier or later.
+- **People find their own way** round houses and trees; a blocked spot moves to the nearest open one, never into a shut house.
+- **Found on the way:** the first real render was a still picture without any error. A land's script named a function only the studio's page has, so the packed script stopped at its first line. Those names are now used lazily, and a page check starts the packed scripts on their own.
+- **Auto-pilot plans in words** (places in hundredths of the land, people by name, "close", "full"): the page works out ground and cameras with the desk's own framing, so the model never writes camera numbers.

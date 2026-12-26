@@ -72,3 +72,4 @@ Personal preference app making skill, Personal pref Before models created, code 
 - **SVG art** (2026-12-25): the Workshop entry of the drawing desk add-on; its **Drawing desk** tab is where a drawing is made.
 - **… desk** (2026-12-25): his word for the tab where a thing is made: Drawing, Cover, Watermark, Film, Character, World, Props and Movements desk. One Props desk holds both prop makers.
 - **source of truth** (2026-12-26): the one place a shared thing is written; listed in [when-you-add-something.md](when-you-add-something.md). **section shading**: the slight gradient that sets sections apart. **camera flight preview**: playing a flight in the world maker before saving.
+- **3D scene** (2026-12-26): a town with characters acting in it and camera shots, used as a scene's background. Its parts are called **Town**, **Characters** and **Camera**; a **shot** is one camera view, and going to the next is a **cut**. Not a “scene” of a video (that is a clip).

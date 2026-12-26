@@ -1,5 +1,10 @@
 # Status
 
+## 2026-12-26: 3D scenes
+- Built: Workshop → 3D scenes (town, characters with steps, camera shots), a 3D scene as a scene's background, cues on spoken words, Auto-pilot's `make_3d_scene`. Reasons in [history.md](history.md).
+- Next, in this order (agreed): a town kit (houses, shops, street, props, and a town preset), more facial expressions on blocky faces, the soft light as a choice in the world builder.
+- New script files, a new add-on and a new Auto-pilot tool: restart the studio after taking this change.
+
 ## 2026-12-26 (last of the day): Walk around tab, the Edit pop-up, Site Settings, no flash on redraw
 - Built: side menus in both character makers; a Walk around tab in Basic and Blocky art; the Library's Edit pop-up and the whole of Site Settings laid out anew; a page's old heading is no longer painted for a moment when it draws itself again (`static/js/ui/page-titles.js`). Reasons in [history.md](history.md).
 - Checked on a scratch copy in light and dark, at 1440, 1024 and phone width; new page checks in `selftest/edit-and-settings.js`. Not checked: Safari.

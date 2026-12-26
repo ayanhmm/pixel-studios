@@ -36,7 +36,7 @@ All are in `user-additional-features/`. "Alone" means `start.sh` runs it without
 ## 3D player
 - **Why:** he wanted 3D characters and asked where they'd live. Two add-ons came out of it: playing models and building them. "okay then lets keep the 3D image compatebility as a separate user additional feature" (2026-12-03). He later had the maker moved inside the player, since it can't work without it.
 - **Useful for:** any `.glb` in a scene, moved by the same kind of movements as drawn ones, talking and blinking, seen from any angle.
-- **Holds:** the character maker, blocky characters and world, movement maker, two prop makers.
+- **Holds:** the character maker, blocky characters and world, 3D scenes (2026-12-26: a cast in a town, with camera cuts), movement maker, two prop makers.
 - **Worth copying:** a model is just a kind of picture with a poster, so every page already knows it; three.js runs in the page and in the renderer; old scenes stay the same without it.
 
 ## Open APIs
