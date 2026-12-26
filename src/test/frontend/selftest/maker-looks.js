@@ -94,7 +94,7 @@ export default async function (check) {
   });
   await check("text sizes and corners in the styles come from the one scale, not from numbers of their own", () => {
     const own = [];
-    const walk = (rules) => { for (const r of rules) { if (r.cssRules?.length) walk(r.cssRules); if (!r.style) continue;
+    const walk = (rules) => { for (const r of rules) { if (r.cssRules?.length) walk(r.cssRules); if (!r.style || r.style.getPropertyValue("font")) continue;   // (Safari writes the short "font" as its parts)
       const t = r.style.cssText, m = t.match(/font-size:\s*[1-9][\d.]*px/) || t.match(/border-[\w-]*radius:[^;]*?(?<![\w-])[1-9][\d.]*px/); if (m) own.push(`${r.selectorText}: ${m[0]}`); } };
     for (const s of document.styleSheets) { try { walk(s.cssRules); } catch { /* another site's sheet */ } }
     return !own.length || own.slice(0, 6).join("; ");

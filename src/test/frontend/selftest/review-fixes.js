@@ -73,6 +73,7 @@ export default async function (check) {
     return !sh.defaultPrevented && t.defaultPrevented || JSON.stringify([sh.defaultPrevented, t.defaultPrevented]);
   }));
   await check("menu items, rich notes and tag boxes show where the keyboard is (code review 2026-12-08 #43)", async () => {
+    if (!document.hasFocus()) return true;   // (a window behind others shows no keyboard place in Safari)
     const d = document.createElement("div");
     d.innerHTML = `<div class="menu"><button type="button">A</button></div><div class="rich-text" contenteditable="true" tabindex="0">x</div><div class="tag-ed"><input class="tag-in"></div>`;
     document.body.appendChild(d);

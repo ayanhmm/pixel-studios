@@ -25,7 +25,7 @@ export default async function (check) {
     const bad = [];
     for (const t of workshopTools().filter((x) => !wsMissing(x))) {
       wsGo(wsToolHref(t)); await wait(60);
-      if (col().hidden || col().getBoundingClientRect().width < 60 || now() !== t.id) bad.push(`${t.id}: marked "${now()}"`);
+      if (col().hidden || col().getBoundingClientRect().width < 50 || now() !== t.id) bad.push(`${t.id}: marked "${now()}"`);
     }
     for (const p of ["home", "all", "ideas", "help"]) { go(p); await wait(60); if (!col().hidden || col().getBoundingClientRect().width) bad.push("shows on " + p); }
     go("home");

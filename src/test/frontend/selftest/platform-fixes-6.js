@@ -174,7 +174,8 @@ export default async function (check) {
       const drawn = !!host.querySelector(".wd-doc .dl") && host.querySelector(".wd-save").disabled;
       host.querySelector(".wd-doc").focus(); host.querySelector('[data-ins="pause"]').click(); await wait(200);
       const dirty = host.classList.contains("dirty") && !host.querySelector(".wd-save").disabled;
-      host.innerHTML = ""; await wait(150); writingDesk(r, host); await wait(30);
+      if (fail) host.querySelector(".wd-doc").dispatchEvent(new FocusEvent("focusout", { bubbles: true }));   // (leaving it: a page in the background says so by itself in no browser)
+      host.innerHTML = ""; if (fail) host.dispatchEvent(new FocusEvent("focusout")); await wait(150); writingDesk(r, host); await wait(30);
       const kept = host.querySelector(".wd-doc").textContent.includes("[pause 0.6]") && host.classList.contains("dirty");
       host.querySelector(".wd-save").click(); await wait(100);
       const saved = sent.some((t) => t.includes("[pause 0.6]"));
