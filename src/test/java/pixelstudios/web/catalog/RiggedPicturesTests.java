@@ -65,6 +65,15 @@ final class RiggedPicturesTests {
         JsonValue t2 = ok("/api/templates", JsonValue.obj("id", tid, "needs_own", JsonValue.obj("characters", 2, "text", "required")));
         check(t2.get("needs").num("characters") == 2 && t2.get("needs").str("text").equals("required")
                 && t2.get("needs_own").is(JsonValue.obj("characters", 2, "text", "required")), t2);
+        // (2026-12-26) what its own preview shows: checked, copied with the template, and gone when emptied
+        for (JsonValue bad : List.of(JsonValue.obj("place", "nope"), JsonValue.obj("sky", "blue"), JsonValue.obj("text", "a".repeat(81)), JsonValue.obj("narration", 5)))
+            eq(post("/api/templates", JsonValue.obj("id", tid, "preview", bad)), 400);
+        JsonValue shown = JsonValue.obj("place", "img-gone", "text", "Hello");
+        check(ok("/api/templates", JsonValue.obj("id", tid, "preview", shown)).get("preview").is(shown), "a picture that is gone isn't an error");
+        JsonValue copy = ok("/api/templates", JsonValue.obj("from", tid, "name", "Preview copy"));
+        check(copy.get("preview").is(shown), "a copy keeps it");
+        Api.delete("/api/templates/" + copy.str("id"));
+        check(!ok("/api/templates", JsonValue.obj("id", tid, "preview", JsonValue.obj())).has("preview"), "emptied");
         check(!ok("/api/templates", JsonValue.obj("id", tid, "needs_own", JsonValue.obj())).has("needs_own")
                 && ok("/api/templates", JsonValue.obj("id", tid)).get("needs").is(t.get("needs")));
         Api.delete("/api/templates/" + tid);
