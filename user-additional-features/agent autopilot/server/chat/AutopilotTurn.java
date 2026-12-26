@@ -205,9 +205,7 @@ final class AutopilotTurn {
                 log(c, "step", sum, "tool", name, "ok", !out.error(), "detail", Util.cut(out.text(), LOG_DETAIL));
                 if (out.made() != null) { Map<String, Object> m = new LinkedHashMap<>(out.made()); m.put(AutopilotKeys.TURN, AutopilotTurnUndo.turn(c)); Util.list(c.get(Keys.MADE)).add(m); }
                 if (out.pageJob() != null) {
-                    Map<String, Object> j = new LinkedHashMap<>(out.pageJob());
-                    j.put(Keys.ID, "pj-" + Util.hex(3)); j.put(Keys.STATE, "waiting"); j.put(Keys.AT, Util.stamp()); j.put(AutopilotKeys.TURN, AutopilotTurnUndo.turn(c));
-                    Util.list(c.get(AutopilotKeys.PAGE_JOBS)).add(j);
+                    Map<String, Object> j = AutopilotPageJobs.add(c, out.pageJob(), AutopilotTurnUndo.turn(c));
                     log(c, "page_job", jobWhat(Util.str(j, Keys.KIND)) + " “" + Util.str(j, Keys.TITLE) + "” waits for an Auto-pilot page", "job", Util.str(j, Keys.ID));
                     AutopilotPageRunner.wake();
                 }

@@ -48,6 +48,9 @@ public abstract class AutopilotContext {
         return AutopilotTools.Out.ok(a.text());
     }
 
+    /** How long wait_for_page_jobs waits before it answers that they're still going. */
+    public long waitMs() { return 5 * 60_000L; }
+
     /** (2026-12-10) A picture shown in the chat (a 3D object looked at from several sides). */
     public abstract void picture(String url, String caption);
 

@@ -1,7 +1,7 @@
 {
   "id": "autopilot-mcp-server",
   "name": "Auto-pilot: MCP server",
-  "what": "Lets AI assistants on this computer (Claude Code, Claude Desktop and other MCP clients) use the studio through Auto-pilot's own tools: reading the studio and the guides, and making and changing videos, only those Settings → Permissions has at Allowed. Off until you turn it on in Site Settings → Auto-pilot → MCP server; it then listens on this computer only. Part of the agent autopilot add-on.",
+  "what": "Lets AI assistants on this computer (Claude Code, Claude Desktop and other MCP clients) use the studio through Auto-pilot's own tools: reading the studio and the guides, and making and changing videos, pictures and 3D things, only those Settings → Permissions has at Allowed. Off until you turn it on in Site Settings → Auto-pilot → MCP server; it then listens on this computer only. Part of the agent autopilot add-on.",
   "server": "pixelstudios.addons.autopilot.mcp.McpServerAddOn",
   "scripts": [
     "page/mcp-panel.js"

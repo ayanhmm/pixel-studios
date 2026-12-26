@@ -29,8 +29,8 @@ public final class McpData {
     /** How many calls the log keeps (the oldest go first). */
     public static final int LOG_SIZE = 200;
     /** The groups it offers once it is on, until the owner picks others: reading, then editing (2026-12-24, the owner). */
-    public static final List<String> READ_GROUPS = List.of("reading", "guides");
-    public static final List<String> EDIT_GROUPS = List.of("drafting", "creating", "scenes", "images", "templates", "movements", "sounds", "watermarks", "ideas", "reviews", "blocky");
+    public static final List<String> READ_GROUPS = List.of("reading", "guides", "pictures", "look3d");
+    public static final List<String> EDIT_GROUPS = List.of("drafting", "creating", "scenes", "images", "templates", "movements", "sounds", "watermarks", "ideas", "reviews", "props3d", "characters3d", "blocky");   // (2026-12-26, owner: "yes, add them") the 3D ones
 
     private static final Object LOCK = new Object();
     private static final String ON = "on", PORT = "port", GROUPS = "groups", CALLS = "calls";

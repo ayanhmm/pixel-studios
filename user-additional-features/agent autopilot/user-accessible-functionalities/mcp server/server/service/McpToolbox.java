@@ -2,6 +2,8 @@ package pixelstudios.addons.autopilot.mcp.service;
 
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.addons.autopilot.api.ToolGroup;
+import pixelstudios.addons.autopilot.chat.AutopilotPageJobs;
+import pixelstudios.addons.autopilot.chat.AutopilotPageRunner;
 import pixelstudios.addons.autopilot.dao.AutopilotData;
 import pixelstudios.addons.autopilot.mcp.dao.McpData;
 import pixelstudios.addons.autopilot.tools.AutopilotToolOffering;
@@ -22,7 +24,9 @@ import java.util.Set;
  * adapter offering Auto-pilot's existing studio tools over MCP"). A tool is offered when its group is one the owner
  * picked for the MCP server, its folder is installed, and Settings → Permissions has it at Allowed: MCP has no card to
  * ask on, so Ask me and Never both keep it back. The first version covers reading and editing; building, deleting,
- * drawing and the rest stay with Auto-pilot's own chats for now, and publishing never comes.
+ * drawing and the rest stay with Auto-pilot's own chats for now, and publishing never comes. (2026-12-26, the owner:
+ * "yes, add them") The 3D tools too: what a studio page has to draw is made by an open Auto-pilot tab or the hidden page,
+ * as for a chat, and the call waits for it.
  */
 public final class McpToolbox {
     private McpToolbox() {}
@@ -35,15 +39,15 @@ public final class McpToolbox {
     static final Map<String, String> HELD_BACK = Map.of(
             "load_tools", "every tool the owner allows is offered from the start",
             "finish_step", "only a workflow's step hands over output",
-            "wait_for_page_jobs", "it waits on work for an open Auto-pilot page",
             "ask_guides", "it asks one of Auto-pilot's models; read the guide with read_guide instead",
             "write_video_document", "it has Auto-pilot's writing model write the document; write it yourself and keep it with save_draft",
+            "review_video", "it has one of Auto-pilot's models watch the video; read check_built_video or build_status instead",
             "undo_turn", "it undoes one of an Auto-pilot chat's turns");
 
     private static final String DOCUMENT = "document";
 
     /** Groups whose tools change nothing. */
-    static final Set<String> READ_ONLY = Set.of("reading", "guides");
+    static final Set<String> READ_ONLY = Set.of("reading", "guides", "pictures", "look3d");
 
     /** MCP's own tool: a document the assistant wrote, kept as a draft of its session (the writing model does this in a chat). */
     static final Tool SAVE_DRAFT = new Tool("save_draft", "drafting",
@@ -95,10 +99,25 @@ public final class McpToolbox {
         synchronized (s) {
             if (name.equals(SAVE_DRAFT.name())) return saveDraft(s, args);
             AutopilotTools.Out o = AutopilotTools.run(s, name, args);
-            if (o.pageJob() != null) return AutopilotTools.Out.err(Util.cut(o.text(), 2000) + "\n\nThat part is done by an open Auto-pilot page, which MCP can't reach: ask the owner to do it in the studio.");
+            if (o.pageJob() != null) return made(s, AutopilotPageJobs.askOutside(s.c, o.pageJob()));
             s.record(o.made(), Util.str(args, AutopilotKeys.DRAFT_ID));
             return o;
         }
+    }
+
+    /** Waits for a page to make it: long enough for most things, not so long that the assistant gives up on the call. */
+    private static AutopilotTools.Out made(McpSessionContext s, String job) {
+        long until = System.currentTimeMillis() + McpSessionContext.WAIT_MS;
+        while (System.currentTimeMillis() < until) {
+            Map<String, Object> j = AutopilotPageJobs.outsideJob(s.c, job);
+            String state = Util.str(j, Keys.STATE), said = Util.str(j, "said");
+            if (state.equals("failed")) return AutopilotTools.Out.err(said);
+            if (state.equals("done")) return AutopilotTools.Out.ok(said + (Util.truthy(j, "model") ? " Check it: look_at_3d_object shows it from several sides." : ""));
+            try { Thread.sleep(500); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return AutopilotTools.Out.err("Interrupted."); }
+        }
+        String problem = Util.str(AutopilotPageRunner.status(), Keys.PROBLEM);
+        return AutopilotTools.Out.ok("It is still being made by a studio page (this takes a minute or two). Call wait_for_page_jobs for its result; don't ask for it again."
+                + (Util.truthy(AutopilotPageRunner.status(), Keys.ON) ? "" : " The hidden page is switched off in this studio, so it waits until the owner opens Auto-pilot.") + (problem.isBlank() ? "" : " " + problem));
     }
 
     private static AutopilotTools.Out saveDraft(McpSessionContext s, Map<String, Object> a) {

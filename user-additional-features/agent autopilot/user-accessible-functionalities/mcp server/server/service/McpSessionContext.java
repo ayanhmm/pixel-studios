@@ -8,6 +8,7 @@ import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -18,7 +19,10 @@ import java.util.function.Function;
  * list, isn't saved, and never calls Auto-pilot's models (the assistant on the other end is the model).
  */
 public final class McpSessionContext extends AutopilotContext {
+    /** How long one call waits for a studio page: assistants give up on a call after about a minute. */
+    static final long WAIT_MS = 45_000;
     private volatile long used = System.currentTimeMillis();
+    private final List<Map<String, Object>> seen = new ArrayList<>();
 
     McpSessionContext(String id) {
         super(blank(id));
@@ -31,6 +35,7 @@ public final class McpSessionContext extends AutopilotContext {
         c.put(AutopilotKeys.SNAPSHOTS, new LinkedHashMap<String, Object>());
         c.put(Keys.MADE, new ArrayList<Object>());
         c.put(AutopilotKeys.PAGE_JOBS, new ArrayList<Object>());
+        c.put(Keys.NOTES, new ArrayList<Object>());
         return c;
     }
 
@@ -61,6 +66,17 @@ public final class McpSessionContext extends AutopilotContext {
     }
 
     @Override public void picture(String url, String caption) { /* nothing to show it in: the tool's text says what it is */ }
+
+    @Override public long waitMs() { return WAIT_MS; }
+
+    /** (2026-12-26) The assistant sees for itself: the picture goes with the tool's answer (McpProtocol takes it with takeSeen). */
+    @Override public AutopilotTools.Out look(Map<String, Object> image, String question) {
+        synchronized (seen) { seen.add(image); }
+        return AutopilotTools.Out.ok("The picture is with this answer: look at it yourself. " + question);
+    }
+
+    /** The pictures the last call looked at ({mime, b64}), once. */
+    List<Map<String, Object>> takeSeen() { synchronized (seen) { List<Map<String, Object>> l = new ArrayList<>(seen); seen.clear(); return l; } }
 
     @Override public AutopilotTools.Out writeDocument(Map<String, Object> a) {
         return AutopilotTools.Out.err("Over MCP you write the video document yourself and keep it with save_draft.");

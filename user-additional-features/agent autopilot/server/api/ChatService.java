@@ -40,5 +40,8 @@ public interface ChatService {
     Response undo(String id, Map<String, Object> body) throws IOException;
 
     /** An open page takes a job, or says how it went. */
+    /** Is there a chat, or an MCP session, with this id that may have asked a page for work. */
+    boolean asks(String id);
+
     Response pageJob(String id, String jobId, Map<String, Object> body);
 }

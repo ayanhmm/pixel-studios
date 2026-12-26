@@ -1,8 +1,10 @@
 package pixelstudios.addons.autopilot.mcp.service;
 
+import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.addons.autopilot.mcp.dao.McpData;
 import pixelstudios.addons.autopilot.tools.AutopilotToolOffering;
 import pixelstudios.addons.autopilot.tools.AutopilotTools;
+import pixelstudios.util.Keys;
 import pixelstudios.util.Log;
 import pixelstudios.util.Util;
 import java.util.ArrayList;
@@ -27,9 +29,9 @@ public final class McpProtocol {
     public record Reply(int status, Object body, String session) {}
 
     static final String INSTRUCTIONS = """
-            Pixel Studios is a video studio running on this computer. These are its Auto-pilot tools that the owner allows: read projects, videos and the Catalog, read the guides, and make and change videos.
+            Pixel Studios is a video studio running on this computer. These are its Auto-pilot tools that the owner allows: read projects, videos and the Catalog, read the guides, and make and change videos, pictures and 3D things (words, props, characters, worlds, scenes).
             Start with studio_overview, and read_guide main.md for how the studio works. To make a video, read_guide video-json.md, write the video document yourself, keep it with save_draft, check it with check_video_document, then create_video (or update_video for an existing one).
-            Everything you change shows in the studio straight away. Tools that need Auto-pilot's own models, or a studio page, aren't offered here.""";
+            Everything you change shows in the studio straight away. 3D things are drawn by a studio page: such a call can take up to a minute, and says when to call wait_for_page_jobs. Tools that need Auto-pilot's own models aren't offered here.""";
 
     /** A message as read (a request, a notification, a batch of them, or JSON that wasn't readable: null). */
     public static Reply handle(Object msg, String session) {
@@ -104,7 +106,9 @@ public final class McpProtocol {
         long ms = System.currentTimeMillis() - t0;
         String text = o.text() == null ? "" : o.text();
         McpData.log(s.id(), name, !o.error(), ms, o.error() ? text : name.equals(McpToolbox.SAVE_DRAFT.name()) ? "Kept a draft" : AutopilotToolOffering.summary(name, a));
-        return result(id, Util.obj("content", List.of(Util.obj("type", "text", "text", text)), "isError", o.error()));
+        List<Object> content = new ArrayList<>(List.of(Util.obj("type", "text", "text", text)));
+        for (Map<String, Object> p : s.takeSeen()) content.add(Util.obj("type", "image", "data", Util.str(p, AutopilotKeys.B64), "mimeType", Util.str(p, Keys.MIME)));
+        return result(id, Util.obj("content", content, "isError", o.error()));
     }
 
     static Map<String, Object> result(Object id, Object r) {

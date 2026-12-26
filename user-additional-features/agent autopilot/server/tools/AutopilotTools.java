@@ -97,6 +97,7 @@ public final class AutopilotTools {
         for (int i = 0; i + 3 < props.length + 1; i += 4) {
             // (2026-12-24, found in a real run: told only "a list", a free model glued a piece's fields into one text) an
             // argument's type can be its whole schema (listOf), so a model sees each field of what it fills in
+            if ("objects".equals(props[i + 1])) { p.put((String) props[i], Util.obj(Keys.TYPE, "array", Keys.DESCRIPTION, props[i + 2], Keys.ITEMS, Util.obj(Keys.TYPE, "object"))); if (Boolean.TRUE.equals(props[i + 3])) req.add(props[i]); continue; }   // (2026-12-26) a list of objects: a model told "strings" sent the 3D scene's cast as text
             String type = props[i + 1] instanceof Map<?, ?> m ? Util.str(Util.map(m), Keys.TYPE) : (String) props[i + 1];
             Map<String, Object> d = Util.obj(Keys.TYPE, type, Keys.DESCRIPTION, props[i + 2]);
             if (props[i + 1] instanceof Map<?, ?> m) { d.putAll(Util.map(m)); p.put((String) props[i], d); if (Boolean.TRUE.equals(props[i + 3])) req.add(props[i]); continue; }

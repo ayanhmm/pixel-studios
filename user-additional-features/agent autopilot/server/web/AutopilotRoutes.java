@@ -73,7 +73,9 @@ public final class AutopilotRoutes {
         if (p.size() == 2 && m.equals("GET")) return chats.search(Util.cut(String.valueOf(q.query().getOrDefault(Keys.Q, "")), 200));
         if (p.size() == 2 && m.equals("POST")) return chats.create(Util.str(b, Keys.TEXT));
         String id = p.get(2);
-        if (!chats.open(id)) return Response.err(404, "No chat " + id);
+        boolean job = p.size() == 5 && p.get(3).equals("jobs") && m.equals("POST");
+        if (job ? !chats.asks(id) : !chats.open(id)) return Response.err(404, "No chat " + id);
+        if (job) return chats.pageJob(id, p.get(4), b);
         if (p.size() == 3 && m.equals("GET")) return chats.get(id, (long) parse(q.query().get(Keys.SINCE)));
         if (p.size() == 3 && m.equals("DELETE")) return chats.delete(id);
         if (p.size() == 4) switch (p.get(3)) {
@@ -87,7 +89,6 @@ public final class AutopilotRoutes {
             case "undo" -> { return chats.undo(id, b); }
             default -> { /* below */ }
         }
-        if (p.size() == 5 && p.get(3).equals("jobs") && m.equals("POST")) return chats.pageJob(id, p.get(4), b);
         return Response.err(404, "No such route");
     }
 

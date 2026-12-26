@@ -48,7 +48,7 @@ public final class McpHttp {
         if (server != null) return;
         try {
             HttpServer h = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 16);
-            ExecutorService w = Executors.newFixedThreadPool(2, (r) -> { Thread t = new Thread(r, "mcp-server"); t.setDaemon(true); return t; });
+            ExecutorService w = Executors.newFixedThreadPool(8, (r) -> { Thread t = new Thread(r, "mcp-server"); t.setDaemon(true); return t; });
             h.createContext("/", McpHttp::handle);
             h.setExecutor(w);
             h.start();

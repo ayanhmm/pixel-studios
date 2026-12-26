@@ -92,7 +92,8 @@ public final class ChatServiceImpl implements ChatService {
         return Response.ok(Util.obj(AutopilotKeys.REPORT, AutopilotTurnUndo.undo(c, (long) Util.num(b, AutopilotKeys.TURN)), AutopilotKeys.CHAT, AutopilotChat.out(c, (long) Util.num(b, Keys.SINCE))));
     }
 
+    @Override public boolean asks(String id) { return AutopilotPageJobs.isOutside(id) || open(id); }
     @Override public Response pageJob(String id, String jobId, Map<String, Object> b) {
-        return Response.ok(Util.obj(AutopilotKeys.JOB, AutopilotPageJobs.pageJob(AutopilotChat.chat(id), jobId, b)));
+        return Response.ok(Util.obj(AutopilotKeys.JOB, AutopilotPageJobs.pageJob(AutopilotPageJobs.asker(id), jobId, b)));
     }
 }

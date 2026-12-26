@@ -1,6 +1,8 @@
 package pixelstudios.addons.autopilot.mcp.service;
 
+import pixelstudios.addons.autopilot.chat.AutopilotPageJobs;
 import pixelstudios.util.Util;
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -18,7 +20,7 @@ public final class McpSessions {
     /** A new session; the oldest unused one goes when there are too many. */
     public static McpSessionContext open() {
         tidy();
-        if (OPEN.size() >= MOST) OPEN.values().stream().max((a, b) -> Long.compare(a.idleMs(), b.idleMs())).ifPresent((s) -> OPEN.remove(s.id()));
+        if (OPEN.size() >= MOST) OPEN.values().stream().max((a, b) -> Long.compare(a.idleMs(), b.idleMs())).ifPresent((s) -> end(s.id()));
         McpSessionContext s = new McpSessionContext("mcp-" + Util.hex(8));
         OPEN.put(s.id(), s);
         return s;
@@ -32,9 +34,14 @@ public final class McpSessions {
         return s;
     }
 
-    public static boolean end(String id) { return id != null && OPEN.remove(id) != null; }
-    public static void endAll() { OPEN.clear(); }
+    /** Ends a session; what it asked a studio page to make is still made. */
+    public static boolean end(String id) {
+        McpSessionContext s = id == null ? null : OPEN.remove(id);
+        if (s != null) AutopilotPageJobs.endOutside(s.c);
+        return s != null;
+    }
+    public static void endAll() { for (String id : new ArrayList<>(OPEN.keySet())) end(id); }
     public static int count() { tidy(); return OPEN.size(); }
 
-    private static void tidy() { OPEN.values().removeIf((s) -> s.idleMs() > IDLE_MS); }
+    private static void tidy() { for (McpSessionContext s : new ArrayList<>(OPEN.values())) if (s.idleMs() > IDLE_MS) end(s.id()); }
 }
