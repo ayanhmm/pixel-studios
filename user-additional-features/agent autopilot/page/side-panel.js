@@ -16,9 +16,9 @@
   const MCP_MISSING = { load: () => Promise.resolve(), wire: () => {},
     render: () => missingAddOnHtml("Auto-pilot: MCP server") + `<div class="muted" style="font-size:var(--size-small)">It would let AI assistants on this computer (Claude Code, Claude Desktop) use the studio with Auto-pilot's tools.</div>` };
   const mcpPanel = () => ADDONS["autopilot-mcp-server"]?.settingsPanel || MCP_MISSING;
-  if (typeof SITE_SETTINGS !== "undefined") SETS.forEach(([k, label]) => {
+  if (typeof SITE_SETTINGS !== "undefined") SETS.forEach(([k, label, say]) => {
     if (SITE_SETTINGS.some((x) => x.id === "ap-" + k)) return;
-    SITE_SETTINGS.push({ id: "ap-" + k, group: "autopilot", sub: label, when: () => agentsOn(),
+    SITE_SETTINGS.push({ id: "ap-" + k, group: "autopilot", sub: label, say, when: () => agentsOn(),
       panel: k === "mcp" ? { load: () => mcpPanel().load(), render: () => mcpPanel().render(), wire: (box) => { mcpPanel().wire(box); a11y(box); } }
         : { load: () => (AP.st?.settings ? Promise.resolve() : loadState(false)), render: () => (AP.st?.settings ? SET_PANEL[k][0]() : `<div class="muted">Not loaded yet.</div>`), wire: (box) => { if (AP.st?.settings) { SET_PANEL[k][1](box); a11y(box); } } } });
   });

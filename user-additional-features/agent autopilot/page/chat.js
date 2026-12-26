@@ -34,7 +34,8 @@
   // (2026-12-17, owner: "move the chat list to the right menu as a tab only") the chat list is the side panel's Chats tab
   const SIDE = [["chats", "Chats"], ["chat", "This chat"], ["usage", "Usage"]];
   // (2026-12-09, owner) what every chat shares is in ⚙ Settings (a pop-up from the page's header), not the side panel
-  const SETS = [["general", "General"], ["jobs", "Jobs"], ["perm", "Permissions"], ["mcp", "MCP server"], ["rules", "Rules & prompts"], ["limits", "Caps"]];
+  const SETS = [["general", "General", "Pause it, and how far it goes on its own."], ["jobs", "Jobs", "Which models do each kind of work."], ["perm", "Permissions", "What it does by itself, what it asks about first, and what it never does."],
+    ["mcp", "MCP server", "Let other AI assistants on this computer use the studio."], ["rules", "Rules & prompts", "What every chat is told, and prompts you keep."], ["limits", "Caps", "The most a chat or a day may use."]];
 
   // (one load at a time: a second call waits for the one under way instead of returning at once)
   function loadState(redraw = true) {

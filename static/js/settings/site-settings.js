@@ -2,24 +2,28 @@
 // Everything on it comes from ONE list, SITE_SETTINGS. To add a switch, push one entry (an add-on can too):
 //   { id, group: "saving", title, tip, key: "⌘⇧L" (its shortcut, shown), options: [[value, label, tip], …],
 //     help: "words behind a ? beside the title" (optional), get: () => current value, set: (value) => …, when: () => show it? (optional) }
-// or a button: { id, group, title, tip, button: "🗂 Open Storage…", run: () => … },
+// or a button: { id, group, title, tip, button: "Open Storage…", run: () => … },
 // or a whole panel an add-on draws: { id, group, sub: "Jobs", panel: { load: async () => …, render: () => html, wire: (box) => … }, when }.
-// An entry with `sub` sits in a collapsible sub-section of its category (Auto-pilot: Chat box, Jobs, Permissions…).
+// An entry with `sub` sits in a sub-section of its category, listed under it (Auto-pilot: Chat box, Jobs, Permissions…); `say`: the line under
+// that sub-section's heading. A setting with pictures in settings/setting-pictures.js shows its choices as tiles.
 // Rule (owner): every on/off switch added to the site has a shortcut, an entry here, and a line in Shortcuts (settings/menu.js).
+// (icon: a line icon's name; the colour of its tile and the line under the page's heading are in SS_LOOK)
+const SS_LOOK = { appearance: ["#e06f9b", "How the studio looks to you, on this Mac."], saving: ["#3fae7c", "When your work is kept, and where."], menus: ["#d99a3c", "What the buttons above a list offer."],
+  autopilot: ["#7d8cf5", "What Auto-pilot may do, and how it works."], semantic: ["#3aa6c4", "Finding things by what they mean."], devtools: ["#8a94a6", "Parts of the studio to turn on or off, and tools to change it."], shortcuts: ["#b07be0", "The keys that do things."] };
 const SS_GROUPS = [
-  ["appearance", "🎨", "Appearance"],
-  ["saving", "💾", "Saving"],
-  ["menus", "☰", "Page menus"],   // (2026-12-21) which options Filters, Sort and Contents show (settings/menu-settings.js)
-  ["autopilot", "🤖", "Auto-pilot", () => agentsOn(), "Auto-pilot"],   // [id, icon, name, installed?, add-on name]: without the add-on the category says to contact the administrator
-  ["semantic", "🧭", "Semantic index", () => installed("semantic-search"), "Semantic search"],
-  ["devtools", "🛠", "Developer tools"],   // (2026-12-25, owner) two sub-sections: Feature flags (settings/feature-flags.js) and Develop app (dev/dev-tools.js)
-  ["shortcuts", "⌨", "Shortcuts"],
+  ["appearance", "palette", "Appearance"],
+  ["saving", "save", "Saving"],
+  ["menus", "funnel", "Page menus"],   // (2026-12-21) which options Filters, Sort and Contents show (settings/menu-settings.js)
+  ["autopilot", "robot", "Auto-pilot", () => agentsOn(), "Auto-pilot"],   // [id, icon, name, installed?, add-on name]: without the add-on the category says to contact the administrator
+  ["semantic", "compass", "Semantic index", () => installed("semantic-search"), "Semantic search"],
+  ["devtools", "chip", "Developer tools"],   // (2026-12-25, owner) two sub-sections: Feature flags (settings/feature-flags.js) and Develop app (dev/dev-tools.js)
+  ["shortcuts", "keyboard", "Shortcuts"],
 ];
 // Categories that moved (2026-12-25): code that opens the old one lands on the new place
 const SS_MOVED = { help: ["appearance", ""], flags: ["devtools", "Feature flags"], storage: ["saving", ""] };
 const SITE_SETTINGS = [
-  { id: "theme", group: "appearance", title: "Appearance", tip: "Light, dark, or the same as your Mac.", dataAttr: "data-theme-set",
-    options: [["auto", "◐ Auto", "The same as your Mac (changes with it)"], ["light", "☀ Light", "Always light"], ["dark", "☾ Dark", "Always dark"]],
+  { id: "theme", group: "appearance", title: "Light or dark", tip: "Light, dark, or the same as your Mac.", dataAttr: "data-theme-set",
+    options: [["auto", "Auto", "The same as your Mac (changes with it)"], ["light", "Light", "Always light"], ["dark", "Dark", "Always dark"]],
     get: () => prefs.theme || "auto", set: (v) => { prefs.theme = v; savePrefs(); applyTheme(v); } },
   { id: "boxes", group: "appearance", title: "Text boxes", help: "How boxes you type in (text, text areas, dropdowns) look on every page. Quiet mix is the default; Classic is the original one. The three new looks are smaller and lighter. Search boxes never change.",
     tip: "How the boxes you type in look: Quiet mix, two other light looks, or the original Classic. Search boxes stay as they are.", dataAttr: "data-boxes-set",
@@ -48,8 +52,8 @@ const SITE_SETTINGS = [
     options: [[0, "Off", "Only when you press Save"], [30, "30 s", "30 seconds after your last change"], [60, "1 min", "A minute after your last change"], [300, "5 min", "5 minutes after your last change"]],
     get: () => Number(S.config?.autosave ?? 60),
     set: async (sec) => { await call("POST", "settings", { autosave: sec }).catch(() => null); toast(sec ? `Autosave after ${autosaveLabel(sec)}` : "Autosave is off: press Save (⌘S) to save"); } },
-  { id: "storage", group: "saving", title: "Storage", tip: "Where your data lives, the folder downloads arrive in, and extra folders to watch.", button: "🗂 Open Storage…", run: () => openSettings() },
-  { id: "apdock", group: "autopilot", sub: "Chat box", title: "Auto-pilot chat box", tip: "The small chat bar at the bottom of every page.", key: "⌘J", when: () => agentsOn(),
+  { id: "storage", group: "saving", title: "Storage", tip: "Where your data lives, the folder downloads arrive in, and extra folders to watch.", button: "Open Storage…", run: () => openSettings() },
+  { id: "apdock", group: "autopilot", sub: "Chat box", say: "The bar you type to Auto-pilot in.", title: "Auto-pilot chat box", tip: "The small chat bar at the bottom of every page.", key: "⌘J", when: () => agentsOn(),
     options: [[1, "Show", "Show the chat box on every page"], [0, "Hide", "Hide it (Auto-pilot's own page still works)"]],
     get: () => (prefs.apDockHidden ? 0 : 1), set: (v) => setApDock(Number(v) === 1) },
 ];
@@ -67,7 +71,11 @@ function siteSettings(opts = {}) {
   const rowHtml = (s) => `<div class="ss-row" data-ss="${esc(s.id)}"><div><b>${esc(s.title)}</b>${s.help ? " " + help(s.help, { label: `About ${s.title}` }) : ""}${s.key ? ` <kbd class="ss-key">${esc(s.key)}</kbd>` : ""}<div class="muted" style="font-size:var(--size-small)">${esc(s.tip)}</div></div>
     <div class="seg">${s.button ? `<button type="button" class="seg-b" data-ss-run="${esc(s.id)}">${esc(s.button)}</button>`
       : s.options.map(([v, label, tip]) => `<button type="button" class="seg-b ${String(s.get()) === String(v) ? "on" : ""}" ${s.dataAttr ? `${s.dataAttr}="${esc(v)}"` : ""} data-ss-set="${esc(s.id)}" data-v="${esc(v)}" data-tip="${esc(tip)}">${label}</button>`).join("")}</div></div>`;
-  const entryHtml = (s) => (s.panel ? SS_PANEL_BOX(s.id) : rowHtml(s));
+  const looksHtml = (s) => `<div class="ss-card ss-looks" data-ss="${esc(s.id)}"><b>${esc(s.title)}</b>${s.help ? " " + help(s.help, { label: `About ${s.title}` }) : ""}<div class="muted" style="font-size:var(--size-small)">${esc(s.tip)}</div>
+    <div class="ss-tiles">${s.options.map(([v, label, tip]) => { const on = String(s.get()) === String(v); return `<button type="button" class="seg-b ss-tile ${on ? "on" : ""}" aria-pressed="${on}" ${s.dataAttr ? `${s.dataAttr}="${esc(v)}"` : ""} data-ss-set="${esc(s.id)}" data-v="${esc(v)}" data-tip="${esc(tip)}">${SS_PICS[s.id][v] || ""}<span>${esc(label)}</span></button>`; }).join("")}</div></div>`;
+  // settings one under another share a card; one with pictures, and a panel, is a card of its own
+  const cardsHtml = (es) => { const out = []; let rows = []; const flush = () => { if (rows.length) out.push(`<div class="ss-card">${rows.join("")}</div>`); rows = []; };
+    es.forEach((s) => { if (s.panel) { flush(); out.push(SS_PANEL_BOX(s.id)); } else if (SS_PICS[s.id]) { flush(); out.push(looksHtml(s)); } else rows.push(rowHtml(s)); }); flush(); return out.join(""); };
   // a category's sub-sections are listed in the left menu under it; the right side shows the picked one, not collapsible
   const subsOf = (g) => {
     if (g === "shortcuts") return [...new Set(KEYMAP.defs.map((d) => d.area))].concat(SHORTCUTS.map(([a]) => a));
@@ -76,14 +84,17 @@ function siteSettings(opts = {}) {
   const groupHtml = (g) => {
     const es = SITE_SETTINGS.filter((x) => x.group === g && shown(x)), subs = subsOf(g);
     const pick = SS.sub && subs.includes(SS.sub) ? SS.sub : subs[0] || "";
-    return es.filter((x) => !x.sub).map(entryHtml).join("") + (pick ? es.filter((x) => x.sub === pick).map(entryHtml).join("") : "");
+    return cardsHtml(es.filter((x) => !x.sub)) + (pick ? cardsHtml(es.filter((x) => x.sub === pick)) : "");
   };
   const right = () => {
     const q = SS.q.trim().toLowerCase();
     if (q) {
       const hits = SITE_SETTINGS.filter((s) => shown(s) && !s.panel && (s.title + " " + s.tip + " " + (s.key || "") + " " + (s.sub || "")).toLowerCase().includes(q));
       const keys = KEYMAP.defs.filter((d) => d.label.toLowerCase().includes(q));
-      return (hits.map(rowHtml).join("") + keys.map(keyRowHtml).join("")) || `<div class="muted" style="padding:16px 0">Nothing is called that.</div>`;
+      // pages whose name matches open from here (what is inside an add-on's own page isn't searched)
+      const pages = groups().flatMap(([g, , name]) => [["", name], ...subsOf(g).map((sb) => [sb, sb])].filter(([, n]) => n.toLowerCase().includes(q)).map(([sb, n]) => `<div class="ss-row"><div><b>${esc(n)}</b>${sb ? `<div class="muted" style="font-size:var(--size-small)">${esc(name)}</div>` : ""}</div><button type="button" class="ghost small" data-ss-open="${esc(g)}" data-sub="${esc(sb)}">Open</button></div>`));
+      const card = (title, xs) => xs.length ? `<div class="ss-card"><div class="side-title" style="margin:12px 0 0">${title}</div>${xs.join("")}</div>` : "";
+      return (card("Settings", hits.map(rowHtml)) + card("Pages", pages) + card("Shortcuts", keys.map(keyRowHtml))) || `<div class="ss-none">Nothing is called that. Try another word.</div>`;
     }
     if (SS.group === "shortcuts") return shortcutsPane();
     const grp = SS_GROUPS.find(([g]) => g === SS.group);
@@ -96,10 +107,15 @@ function siteSettings(opts = {}) {
     if (!groups().some(([g]) => g === SS.group)) SS.group = "appearance";
     $(".ss-nav", r).innerHTML = groups().map(([g, ic, label]) => {
       const subs = subsOf(g), here = !SS.q.trim() && g === SS.group, cur = SS.sub && subs.includes(SS.sub) ? SS.sub : subs[0];
-      return `<button type="button" class="ss-cat ${here ? "on" : ""}" data-ss-group="${g}"><span>${ic}</span>${esc(label)}${subs.length ? `<i class="ss-caret">${here ? "▾" : "▸"}</i>` : ""}</button>`
+      return `<button type="button" class="ss-cat ${here ? "on" : ""}" data-ss-group="${g}">${folderPic(ic, SS_LOOK[g]?.[0])}${esc(label)}${subs.length ? `<i class="ss-caret">${here ? "▾" : "▸"}</i>` : ""}</button>`
         + (here && subs.length ? `<div class="ss-subnav">${subs.map((sb) => `<button type="button" class="ss-subcat ${sb === cur ? "on" : ""}" data-ss-pick="${esc(sb)}">${esc(sb)}</button>`).join("")}</div>` : "");
     }).join("");
-    $(".ss-pane", r).innerHTML = right();
+    const q = SS.q.trim(), grp = SS_GROUPS.find(([g]) => g === SS.group), subs = subsOf(SS.group), sub = q ? "" : SS.sub && subs.includes(SS.sub) ? SS.sub : subs[0] || "", look = SS_LOOK[SS.group] || [];
+    const say = SITE_SETTINGS.find((x) => x.group === SS.group && x.sub === sub && x.say)?.say || (sub && SS.group !== "shortcuts" ? "" : look[1]);
+    $(".ss-head", r).innerHTML = q ? `${folderPic("target", "", 22)}<div><h3>Results for “${esc(q)}”</h3></div>`
+      : `${folderPic(grp[1], look[0], 22)}<div>${sub ? `<div class="ss-crumb">${esc(grp[2])}</div>` : ""}<h3>${esc(sub || grp[2])}</h3>${say ? `<p>${esc(say)}</p>` : ""}</div>`;
+    const pane = $(".ss-pane", r), at = SS.group + "/" + sub + "/" + q; pane.innerHTML = right();
+    if (pane.dataset.at !== at) { pane.dataset.at = at; pane.scrollTop = 0; }
     wire(r);
   };
   // ---- shortcuts: one collapsible per area; each shortcut shows its keys (✕ takes one away), ＋ adds another, ↺ puts the defaults back
@@ -110,12 +126,13 @@ function siteSettings(opts = {}) {
   const shortcutsPane = () => {
     const subs = subsOf("shortcuts"), pick = SS.sub && subs.includes(SS.sub) ? SS.sub : subs[0];
     const fixed = SHORTCUTS.find(([a]) => a === pick);
-    const hint = `<div class="muted" style="font-size:var(--size-small);margin-bottom:6px">${fixed ? "These belong to one editor and cannot be changed." : "Click ＋ Add key, then press the keys. A shortcut can have several. On Windows and Linux, ⌘ is Ctrl. Esc cancels."}</div>`;
-    if (fixed) return hint + `<div class="kbd-list">${fixed[1].map(([k, what]) => `<div class="kbd-line"><span class="kbd-row">${k.split(" / ").map((x) => `<kbd>${esc(x)}</kbd>`).join(" / ")}</span><span>${esc(what)}</span></div>`).join("")}</div>`;
-    return hint + KEYMAP.defs.filter((d) => d.area === pick).map(keyRowHtml).join("");
+    const hint = `<div class="muted" style="font-size:var(--size-small);">${fixed ? "These belong to one editor and cannot be changed." : "Click ＋ Add key, then press the keys. A shortcut can have several. On Windows and Linux, ⌘ is Ctrl. Esc cancels."}</div>`;
+    if (fixed) return hint + `<div class="ss-card"><div class="kbd-list">${fixed[1].map(([k, what]) => `<div class="kbd-line"><span class="kbd-row">${k.split(" / ").map((x) => `<kbd>${esc(x)}</kbd>`).join(" / ")}</span><span>${esc(what)}</span></div>`).join("")}</div></div>`;
+    return hint + `<div class="ss-card">${KEYMAP.defs.filter((d) => d.area === pick).map(keyRowHtml).join("")}</div>`;
   };
   const wire = (r) => {
     $$("[data-ss-group]", r).forEach((x) => x.onclick = () => { if (SS.group !== x.dataset.ssGroup) SS.sub = ""; SS.group = x.dataset.ssGroup; SS.q = ""; $(".ss-q", r).value = ""; draw(); });
+    $$("[data-ss-open]", r).forEach((x) => x.onclick = () => { SS.group = x.dataset.ssOpen; SS.sub = x.dataset.sub; SS.q = ""; $(".ss-q", r).value = ""; draw(); });
     $$("[data-ss-pick]", r).forEach((x) => x.onclick = () => { SS.sub = x.dataset.ssPick; draw(); });
     $$("[data-ss-set]", r).forEach((x) => x.onclick = async () => { const s = SITE_SETTINGS.find((y) => y.id === x.dataset.ssSet); const raw = s.options.find(([v]) => String(v) === x.dataset.v)[0]; await s.set(raw); draw(); });
     $$("[data-ss-run]", r).forEach((x) => x.onclick = () => SITE_SETTINGS.find((y) => y.id === x.dataset.ssRun).run());
@@ -146,10 +163,10 @@ function siteSettings(opts = {}) {
     }
   }
   SS.isOpen = true;
-  modal(`<h2>⚙ Site Settings</h2>
-    <input type="search" class="ss-q" placeholder="Search settings…" aria-label="Search settings" value="${esc(SS.q)}" style="width:100%;margin:6px 0 10px">
-    <div class="ss-wrap"><nav class="ss-nav" aria-label="Settings categories"></nav><div class="ss-pane"></div></div>
-    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide", nodirty: true, onClose: () => { SS.isOpen = false; KEYCAPTURE = null; } });
+  modal(`<div class="ss-wrap"><div class="ss-side"><h2>Site Settings</h2>
+      <input type="search" class="ss-q" placeholder="Search settings…" aria-label="Search settings" value="${esc(SS.q)}">
+      <nav class="ss-nav" aria-label="Settings categories"></nav><div class="muted ss-saved">Changes are saved as you make them.</div></div>
+      <div class="ss-main"><div class="ss-head"></div><div class="ss-pane no-cap"></div></div></div>`, () => {}, { cls: "wide xwide ss-win", nodirty: true, onClose: () => { SS.isOpen = false; KEYCAPTURE = null; } });
   const r = root0(); r.dataset.nodirty = "";
   // (2026-12-19, owner) every on/off checkbox here, an add-on's panel's too, shows as an On / Off choice (ssOnOff below); panels
   // that draw themselves again get theirs back by this watcher

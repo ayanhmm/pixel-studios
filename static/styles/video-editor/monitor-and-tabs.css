@@ -25,9 +25,6 @@
 .tp-pick .muted { font-size: var(--size-small); line-height: 1.35; }
 .bgm .ss-grid { align-items: center; }
 
-/* ===== ⚙ Site Settings pop-up (2026-11-28) ===== */
-.ss-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.ss-row:last-of-type { border-bottom: 0; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--round-box); overflow: hidden; }
 .seg-b { background: transparent; color: var(--text); border: 0; border-right: 1px solid var(--line); border-radius: 0; padding: 7px 12px; font-weight: 500; }
 .seg-b:last-child { border-right: 0; }
@@ -39,35 +36,6 @@
 .cs-help { float: right; }
 .cs-pane .ss-grid { margin-top: 0; }
 
-/* Site Settings: categories left, settings right (settings/site-settings.js) */
-.ss-wrap { display: grid; grid-template-columns: 180px 1fr; gap: 18px; min-height: 340px; }
-.ss-nav { display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--line); padding-right: 12px; }
-.ss-cat { display: flex; align-items: center; gap: 8px; text-align: left; background: transparent; border: 0; color: var(--text); padding: 8px 10px; border-radius: var(--round-box); font-weight: 500; }
-.ss-cat:hover { background: var(--panel2); }
-.ss-cat.on { background: var(--panel2); color: var(--accent); }
-.ss-pane { min-width: 0; }
-/* (2026-12-20) one height for every category: the dialog grew and shrank (531 to 719 px) and jumped up and down the
-   screen as you moved between them; a long category scrolls inside its pane */
-.ss-wrap { height: clamp(340px, 62vh, 600px); }
-.ss-pane, .ss-nav { overflow-y: auto; min-height: 0; }
-.ss-key { font-size: var(--size-tiny); margin-left: 4px; }
-@media (max-width: 640px) { .ss-wrap { grid-template-columns: 1fr; height: auto; } .ss-nav { flex-direction: row; flex-wrap: wrap; border-right: 0; padding: 0 0 8px; } }
-.ss-sub { border: 1px solid var(--line); border-radius: var(--round-box); margin: 8px 0; }
-.ss-sub > summary { padding: 9px 12px; cursor: pointer; font-weight: 600; }
-.ss-sub-body { padding: 4px 12px 10px; }
-.ss-key-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.ss-key-row:last-child { border-bottom: 0; }
-.ss-key-chips { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.ss-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 8px; }
-.ss-chip-x { background: transparent; border: 0; color: var(--muted); padding: 0 4px; font-size: var(--size-tiny); cursor: pointer; }
-.ss-chip-x:hover { color: var(--text); }
-.ss-panel-box { padding: 6px 0; }
-.ss-caret { margin-left: auto; font-style: normal; color: var(--muted); font-size: var(--size-tiny); }
-.ss-subnav { display: flex; flex-direction: column; gap: 1px; margin: 0 0 4px 22px; }
-.ss-subcat { text-align: left; background: transparent; border: 0; color: var(--muted); padding: 5px 10px; border-radius: var(--round-control); font-size: var(--size-note); }
-.ss-subcat:hover { background: var(--panel2); color: var(--text); }
-.ss-subcat.on { color: var(--accent); font-weight: 600; }
-.ss-panel-box input[type=checkbox], .ss-panel-box input[type=radio] { width: auto; flex: none; }
 /* (2026-12-18, owner) the video page: its tabs are the one row pinned under the top bar (no second header); the Timeline tab holds
    the scenes, their tools and Compile, and the clips editor under them; Branding shows the player alone */
 #main:has(> .reel-ed) > nav.sub-nav:first-child { margin-right: -22px; padding-right: 22px; }
@@ -81,15 +49,3 @@
 .re-title-l .re-title { flex: 1; max-width: none; }
 .tb-title a.tb-back { color: inherit; text-decoration: none; border-bottom: 1px dashed transparent; }
 .tb-title a.tb-back:hover { color: var(--accent); border-bottom-color: currentColor; }
-/* (2026-12-19, owner) Site Settings: an on/off checkbox shows as an On / Off choice (settings/site-settings.js ssOnOff) */
-.ss-onoff-row { position: relative; align-items: center !important; gap: 10px; width: 100%; }
-.ss-onoff-row:not([hidden]) { display: flex !important; }   /* a hidden row stays hidden */
-.ss-onoff-row > span:not(.seg):not(.help-i) { flex: 1 1 auto; }
-.ss-onoff-row > .ss-onoff { margin-left: auto; flex: 0 0 auto; }
-.ss-onoff .seg-b { padding: 5px 12px; }
-.ss-onoff-cb { position: absolute !important; opacity: 0; width: 1px !important; height: 1px; pointer-events: none; margin: 0; }
-
-/* (2026-12-24) Site Settings → Feature flags: an add-on folds over its features */
-.ff-group > summary { cursor: pointer; }
-.ff-group { border-bottom: 1px solid var(--line); }
-.ff-group > summary.ss-row { border-bottom: 0; }

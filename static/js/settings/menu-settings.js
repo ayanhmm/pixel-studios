@@ -7,7 +7,8 @@ const MS_HELP = {
 };
 const msHelp = (k) => help(MS_HELP[k], { inside: true, label: "What is this?" });
 const msRow = (kind, id, label, on, note = "") => `<label class="ss-row ms-row"><span><b>${esc(label)}</b>${note ? `<div class="muted" style="font-size:var(--size-small)">${esc(note)}</div>` : ""}</span><input type="checkbox" data-onoff data-mk="${esc(kind)}" data-mid="${esc(id)}" ${on ? "checked" : ""}></label>`;
-const msHead = (kind, title) => `<div class="row ms-head" style="gap:6px;align-items:center;margin:4px 0 8px"><b>${esc(title)}</b>${msHelp(kind)}<span class="grow"></span><button type="button" class="ghost small" data-ms-reset="${esc(kind)}" data-tip="Every option back to how it started">Restore defaults</button></div>`;
+const msHead = (kind, title) => `<div class="row ms-head" style="gap:6px;align-items:center;margin:4px 0 8px"><span class="muted">${esc(title)}</span>${msHelp(kind)}<span class="grow"></span><button type="button" class="ghost small" data-ms-reset="${esc(kind)}" data-tip="Every option back to how it started">Restore defaults</button></div>`;
+const msRows = (rows) => `<div class="ms-rows">${rows.join("")}</div>`;
 const msSub = (t) => `<div class="muted ms-sub" style="margin:10px 0 4px;font-size:var(--size-small);text-transform:uppercase;letter-spacing:.04em">${esc(t)}</div>`;
 const MS_PAGE_NAMES = { movements: "Movements", poses: "Poses", aspects: "Aspects", templates: "Templates", blocks: "Template blocks", images: "Images", videos: "Videos",
   audio: "Audio", watermarks: "Watermarks", captions: "Captions", hashtags: "Hashtags", generations: "Videos and All generations" };
@@ -24,19 +25,19 @@ function msWire(box) {
   });
 }
 SITE_SETTINGS.push(
-  { id: "menus-filters", group: "menus", sub: "Filters", panel: {
-    render: () => msHead("filters", "Filters menu") + msSub("Filters the menu always had")
-      + FX_BASE.map(([id, l]) => msRow("filters", id, l, menuShown("filters", id))).join("")
-      + msSub("More filters") + FX_EXTRA.map((f) => msRow("filters", "x:" + f.id, f.label, menuShown("filters", "x:" + f.id, false))).join(""),
+  { id: "menus-filters", group: "menus", sub: "Filters", say: "What the Filters button above a list offers.", panel: {
+    render: () => msHead("filters", "One switch for each filter.") + msSub("Filters the menu always had")
+      + msRows(FX_BASE.map(([id, l]) => msRow("filters", id, l, menuShown("filters", id))))
+      + msSub("More filters") + msRows(FX_EXTRA.map((f) => msRow("filters", "x:" + f.id, f.label, menuShown("filters", "x:" + f.id, false)))),
     wire: msWire } },
-  { id: "menus-sort", group: "menus", sub: "Sort", panel: {
+  { id: "menus-sort", group: "menus", sub: "Sort", say: "What the Sort button above a list offers.", panel: {
     render: () => { const seen = prefs.menuSeenSort || [];
-      return msHead("sort", "Sort menu") + msSub("Orders pages offer")
-        + (seen.length ? seen.map((l) => msRow("sort", "own:" + l, l, menuShown("sort", "own:" + l))).join("") : `<div class="muted" style="font-size:var(--size-small)">Open a page with a Sort button and its orders appear here.</div>`)
-        + msSub("More orders") + SX_EXTRA.map((s) => msRow("sort", "x:" + s.id, s.label, menuShown("sort", "x:" + s.id, false))).join(""); },
+      return msHead("sort", "One switch for each order.") + msSub("Orders pages offer")
+        + (seen.length ? msRows(seen.map((l) => msRow("sort", "own:" + l, l, menuShown("sort", "own:" + l)))) : `<div class="muted" style="font-size:var(--size-small)">Open a page with a Sort button and its orders appear here.</div>`)
+        + msSub("More orders") + msRows(SX_EXTRA.map((s) => msRow("sort", "x:" + s.id, s.label, menuShown("sort", "x:" + s.id, false)))); },
     wire: msWire } },
-  { id: "menus-contents", group: "menus", sub: "Contents", panel: {
-    render: () => msHead("contents", "Contents menu") + Object.keys(CARD_FIELDS).map((pg) => `<details class="ms-page"><summary><b>${esc(msPageName(pg))}</b></summary>
-      ${ctFieldsOf(pg).map(([f, l]) => msRow("contents", pg + ":" + f, l, ctShownInMenu(pg, f))).join("")}</details>`).join(""),
+  { id: "menus-contents", group: "menus", sub: "Contents", say: "What each page's cards can show.", panel: {
+    render: () => msHead("contents", "Open a page to pick its parts.") + Object.keys(CARD_FIELDS).map((pg) => `<details class="ms-page"><summary><b>${esc(msPageName(pg))}</b></summary>
+      ${msRows(ctFieldsOf(pg).map(([f, l]) => msRow("contents", pg + ":" + f, l, ctShownInMenu(pg, f))))}</details>`).join(""),
     wire: msWire } },
 );

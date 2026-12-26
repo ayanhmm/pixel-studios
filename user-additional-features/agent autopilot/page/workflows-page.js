@@ -1,6 +1,6 @@
 // Auto-pilot → Workflows (2026-12-19, owner): saved chains of Auto-pilot steps. This file: the shared state, addresses,
 // the cards page (search, Filters, Sort, Contents, Create), the New workflow and Run pop-ups. The editor is
-// workflow-editor.js (Diagram and Chats tabs), its diagram workflow-diagram.js, its right panel workflow-panel.js and
+// workflow-editor.js (Diagram and Chats tabs), its diagram workflow-diagram.js, the settings under it workflow-panel.js and
 // the runs workflow-chats.js. Routes: /api/autopilot/workflows… (server/web/WorkflowRoutes.java).
   const WF = { list: null, on: false, listAt: 0, cur: null, alerts: [], runs: [], sel: new Set(), link: -1, run: "", runData: null, combined: null, chatTab: "combined",
     saveTimer: 0, saving: false, pending: null, pollTimer: 0, zoom: 1, loadingId: "" };
@@ -189,7 +189,7 @@
     $("#wf-set-open", box).onclick = () => { if ($("#modal").open) $("#modal").close(); go("autopilot"); wfGo(""); };
   }
   if (typeof SITE_SETTINGS !== "undefined" && !SITE_SETTINGS.some((x) => x.id === "ap-workflows"))
-    SITE_SETTINGS.push({ id: "ap-workflows", group: "autopilot", sub: "Workflows", key: "⌘⇧U", when: () => agentsOn(),
+    SITE_SETTINGS.push({ id: "ap-workflows", group: "autopilot", sub: "Workflows", say: "Chains of steps that run on their own.", key: "⌘⇧U", when: () => agentsOn(),
       panel: { load: () => (AP.st?.settings ? Promise.resolve() : loadState(false)), render: () => (AP.st?.settings ? wfSettingsHtml() : `<div class="muted">Not loaded yet.</div>`), wire: (box) => { if (AP.st?.settings) { wfSettingsWire(box); a11y(box); } } } });
   // the core's ⌘⇧U shortcut calls this (settings/menu.js)
   ADDONS["agent-autopilot"].toggleWorkflows = async () => {

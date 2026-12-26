@@ -56,7 +56,7 @@ function ffGroupHtml({ top, kids }) {
 }
 function ffPanelHtml() {
   if (!FF.rows) return `<div class="muted">Loading…</div>`;
-  const head = `<div class="row" style="gap:6px;align-items:center;margin:4px 0 8px"><b>Feature flags</b>${help(FF_HELP, { label: "What are feature flags?" })}</div>`;
+  const head = `<div class="row" style="gap:6px;align-items:center;margin:4px 0 8px"><span class="muted">Off works as if it weren't installed.</span>${help(FF_HELP, { label: "What are feature flags?" })}</div>`;
   if (FF.failed) return head + `<div class="muted">${esc(FF.failed)}</div>`;
   const note = FF.restart ? `<div class="card ff-restart" style="margin:0 0 8px;font-size:var(--size-note)">Your changes take effect the next time the studio starts.</div>` : "";   // (the server now follows a switch at once: this stays for a studio that can't)
   const groups = [];   // each add-on with the features after it (rows come parent first)
@@ -79,4 +79,4 @@ function ffWire(box) {
     box.innerHTML = ffPanelHtml();   // drawn here: the pressed On / Off button has the focus, which ssPanelsRedraw leaves alone
   });
 }
-SITE_SETTINGS.push({ id: "feature-flags", group: "devtools", sub: "Feature flags", panel: { load: ffLoad, render: ffPanelHtml, wire: ffWire } });
+SITE_SETTINGS.push({ id: "feature-flags", group: "devtools", sub: "Feature flags", say: "Turn add-ons, and the features inside them, on or off.", panel: { load: ffLoad, render: ffPanelHtml, wire: ffWire } });

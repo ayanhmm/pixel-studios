@@ -48,9 +48,9 @@ function devBadgeDraw() {
 const devUnavailableHtml = () => `<div class="card" style="margin:6px 0"><b>Develop app is turned off for this studio.</b><div class="muted" style="margin-top:4px">${esc(ADDON_ASK)}</div></div>`;
 const DEV_SUB = "Develop app";
 // turned off by the administrator: the sub-section stays and says who to ask (no disappearing features)
-SITE_SETTINGS.push({ id: "dev-off", group: "devtools", sub: DEV_SUB, panel: { render: devUnavailableHtml }, when: () => !devAllowed() });
+SITE_SETTINGS.push({ id: "dev-off", group: "devtools", sub: DEV_SUB, say: "Tools for changing the studio itself.", panel: { render: devUnavailableHtml }, when: () => !devAllowed() });
 DEV_TOOLS.forEach(([k, title, tip, key]) => {
-  SITE_SETTINGS.push({ id: "dev-" + k, group: "devtools", sub: DEV_SUB, title, tip, key: comboShow(key), when: () => devAllowed(),
+  SITE_SETTINGS.push({ id: "dev-" + k, group: "devtools", sub: DEV_SUB, say: "Tools for changing the studio itself.", title, tip, key: comboShow(key), when: () => devAllowed(),
     options: [[1, "On", "Turn it on"], [0, "Off", "Turn it off"]], get: () => (prefs.devTools?.[k] ? 1 : 0), set: (v) => setDevTool(k, Number(v) === 1) });
   defineShortcut({ id: "dev-" + k, area: "Developer tools", label: `Turn “${title}” on or off`, keys: [key], inModal: true, notInBox: true,
     available: () => devAllowed(), unavailableText: "Develop app is turned off for this studio. " + ADDON_ASK, run: () => setDevTool(k, !prefs.devTools?.[k]) });
