@@ -28,6 +28,11 @@ export default async function (check) {
     return ([at("bread"), at("BREAD 2"), at("the bread"), at("cake"), at("bread 3")].join() === "1.5,3.5,1," + "," && JSON.stringify(o) === "[[0,3],[3,5],[5,6],[5,6]]") || JSON.stringify([at("bread"), at("BREAD 2"), at("the bread"), at("cake"), at("bread 3"), o]);
   });
 
+  await check("a feeling takes no time and stays: the next step starts at once, and an unknown one becomes a smile", () => {
+    const c = st3Clean({ world, cast: [{ image: "img-a", x: 5, z: 5, steps: [{ do: "face", feel: "angry", secs: 9 }, { do: "talk", secs: 2 }, { do: "face", feel: "grumpy" }] }], shots: [] }).cast[0].steps, o = st3Order(c, (s) => s.secs).list.map((s) => [s.t0, s.t1]);
+    return (c[0].feel === "angry" && c[0].secs === 0 && c[2].feel === "smile" && JSON.stringify(o) === "[[0,0],[0,2],[2,2]]") || JSON.stringify({ c, o });
+  });
+
   await check("a walk keeps to free ground, goes round what is in the way, and ends where it was sent", () => {
     const n = 20, wall = (x, z) => z > 8 && z < 10 && x > 3 && x < 20, S = { w: { size: n, hx: 10, hz: 10, ground: 1, top: [] }, at: () => 1, floor: (x, z) => wall(x, z) ? NaN : 1 };
     const g = st3Ground(S), way = g.way([12.5, 4.5], [12.5, 15.5]), bad = [], w = st3Walk(g, way, 2.4, 0);
@@ -56,7 +61,7 @@ export default async function (check) {
   if (!ADDONS["3d-scenes"]) return;   // (the maker isn't here)
   await check("the 3D scene maker's catalog (read by Auto-pilot) lists the same towns, steps, views and flights as the page", async () => {
     const c = await fetch("/addons/3d-scenes/catalog/scene-catalog.json").then((r) => r.json()), first = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, wdLabel(v)])), show = JSON.stringify;
-    const page = { towns: Object.fromEntries(SC3_TOWNS.map(([id, name]) => [id, name])), steps: ST3_DO, paces: first(ST3_PACES), turns: ST3_TURNS, people: SC3_FRAMES, views: first(WD_VIEWS), flights: WD_FLIGHTS, lights: ST3_LIGHTS, time: first(WD_TIMES), weather: first(WD_WEATHER), shape: first(WD_SHAPES), most: ST3_MAX };
+    const page = { towns: Object.fromEntries(SC3_TOWNS.map(([id, name]) => [id, name])), steps: ST3_DO, paces: first(ST3_PACES), turns: ST3_TURNS, feelings: ST3_FACES, people: SC3_FRAMES, views: first(WD_VIEWS), flights: WD_FLIGHTS, lights: ST3_LIGHTS, time: first(WD_TIMES), weather: first(WD_WEATHER), shape: first(WD_SHAPES), most: ST3_MAX };
     const off = Object.keys(page).filter((k) => show(page[k]) !== show(c[k])); return !off.length || off.map((k) => `${k}: ${show(page[k])} / ${show(c[k])}`).join("; ").slice(0, 500);
   });
 

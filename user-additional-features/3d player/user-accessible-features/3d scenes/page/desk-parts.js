@@ -3,6 +3,7 @@
 
 /** Ready towns: a land's recipe each. Any world you saved can be used too. */
 const SC3_TOWNS = [
+  ["town", "Town street", { kit: "blocky-world", seed: 14, size: 40, biome: "meadow", hills: 0.1, trees: 0.35, water: "none", centre: "town", path: false, scatter: { flowers: 1, bushes: 1 } }],
   ["village", "Little village", { kit: "blocky-world", seed: 7, size: 40, biome: "meadow", hills: 0.2, trees: 0.45, water: "none", centre: "village", path: true, scatter: { flowers: 2, lamps: 1, fences: 1 } }],
   ["market", "Market square", { kit: "blocky-world", seed: 21, size: 40, biome: "meadow", hills: 0.1, trees: 0.35, water: "none", centre: "market", path: true, scatter: { crates: 2, lamps: 2, flowers: 1 } }],
   ["farm", "Farm", { kit: "blocky-world", seed: 12, size: 40, biome: "meadow", hills: 0.2, trees: 0.4, water: "none", centre: "farm", path: true, scatter: { hay: 2, pumpkins: 2, fences: 2 } }],

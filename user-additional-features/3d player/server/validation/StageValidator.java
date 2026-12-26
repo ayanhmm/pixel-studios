@@ -10,7 +10,7 @@ public final class StageValidator {
     private StageValidator() {}
 
     static final int MAX_CAST = 8, MAX_STEPS = 20, MAX_SHOTS = 20, MAX_TEXT = 120_000;
-    private static final List<String> STEPS = List.of("walk", "talk", "wave", "nod", "turn", "move", "wait");
+    private static final List<String> STEPS = List.of("walk", "talk", "wave", "nod", "turn", "face", "move", "wait");
 
     /** Why this can't be kept as a 3D scene, or null. */
     public static String error(Object scene) {

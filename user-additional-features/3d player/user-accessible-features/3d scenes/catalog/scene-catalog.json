@@ -1,5 +1,6 @@
 {
  "towns": {
+  "town": "Town street",
   "village": "Little village",
   "market": "Market square",
   "farm": "Farm",
@@ -13,6 +14,7 @@
   "wave": "Wave",
   "nod": "Nod",
   "turn": "Turn",
+  "face": "Show a feeling",
   "move": "Do a movement",
   "wait": "Stand still"
  },
@@ -27,6 +29,13 @@
   "right": "To its left side",
   "back": "To the back",
   "left": "To its right side"
+ },
+ "feelings": {
+  "calm": "Calm",
+  "smile": "Happy",
+  "angry": "Angry",
+  "surprised": "Surprised",
+  "worried": "Worried"
  },
  "people": {
   "close": "Close-up",

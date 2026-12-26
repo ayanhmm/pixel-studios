@@ -3,7 +3,7 @@
 // skeleton named the way the 3D player expects (hips, spine01, neck01, head, upperarm01.L/R, lowerarm01.L/R, upperleg01.L/R,
 // lowerleg01.L/R). So the player moves it with the same movements as any 3D character, and its lip sync and blinking work: a face
 // painted on a skin can't move, so a small mouth patch and two eyelid patches sit just in front of it, shut until a face shape
-// (mouthOpen, blink) opens them. No third-party code; glTF 2.0 is an open format. Metres, Y up, standing on y = 0, facing +z.
+// (mouthOpen, blink) opens them; smile, angry, surprised and worried move brows and the corners of the mouth (2026-12-26). No third-party code; glTF 2.0 is an open format. Metres, Y up, standing on y = 0, facing +z.
 // What it was made from is kept in the file (extras.blocky), so ✎ Edit can open it again. Names start with bk.
 
 const BK_PX = 1.8 / 32;   // one skin pixel in metres: 32 pixels tall is 1.8 m
@@ -59,6 +59,15 @@ function bkBuild({ skin, png, spec }) {
     return { p, n, j, d };
   };
   const mouth = patch(F.mouth[0], F.mouth[1], F.mouthTop, 1.6, 0.5, F.mouthZ), lidR = patch(F.eyes[0][0], F.eyes[0][1], F.eyeTop, 1.05, 0, F.z), lidL = patch(F.eyes[1][0], F.eyes[1][1], F.eyeTop, 1.05, 0, F.z);
+  // feelings (2026-12-26): brows that tilt or rise, corners of the mouth that go up or down. Each piece is shut to a point until its face shape gives it its four corners (x, y)
+  const FEEL = ["smile", "angry", "surprised", "worried"], [mx0, mx1] = F.mouth, mt = F.mouthTop, et = F.eyeTop, rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+  const piece = (z, shapes) => { const all = Object.values(shapes).flat(), cx = all.reduce((n, p) => n + p[0], 0) / all.length, cy = all.reduce((n, p) => n + p[1], 0) / all.length;
+    return { p: [0, 1, 2, 3].flatMap(() => [cx * BK_PX, cy * BK_PX, z * BK_PX]), n: [0, 1, 2, 3].flatMap(() => [0, 0, 1]), j: [0, 1, 2, 3].flatMap(() => [headB, 0, 0, 0]), d: FEEL.map((f) => shapes[f] ? shapes[f].flatMap(([x, y]) => [(x - cx) * BK_PX, (y - cy) * BK_PX, 0]) : new Array(12).fill(0)) }; };
+  const corner = (x0, x1) => piece(F.mouthZ, { smile: rect(x0, mt - 0.6, x1, mt + 0.3), angry: rect(x0, mt - 1.35, x1, mt - 0.55), worried: rect(x0, mt - 1.6, x1, mt - 0.7) }), corners = [corner(mx0 - 0.9, mx0), corner(mx1, mx1 + 0.9)];
+  const brow = ([x0, x1], inner) => { const slope = (a, b) => { const [l, r] = inner === x1 ? [b, a] : [a, b]; return [[x0 - 0.2, et + l], [x1 + 0.2, et + r], [x1 + 0.2, et + r + 0.85], [x0 - 0.2, et + l + 0.85]]; };   // a: the inner end's height, b: the outer's
+    return piece(F.z + 0.03, { angry: slope(-0.35, 0.6), worried: slope(0.8, -0.05), surprised: slope(1.15, 1.15) }); }, brows = [brow(F.eyes[0], F.eyes[0][1]), brow(F.eyes[1], F.eyes[1][0])];
+  const cover = F.eyes.map(([x0, x1]) => { const r = rect(x0, et, x1, et + 1); return piece(F.z, { angry: r, worried: r, surprised: r }); });   // skin over the painted brows, while the other ones show
+  const rowColour = (row, dxs) => { const g = skin.getContext("2d"), sum = [0, 0, 0]; dxs.forEach((dx) => { const d = g.getImageData((F.sample[0] + dx) * k, row * k, 1, 1).data; sum.forEach((_, i) => { sum[i] += d[i] / dxs.length / 255; }); }); return sum; };
   const sample = () => {   // the lids' colour: the mean of the four skin pixels under the eyes (one pixel alone could be a speckle)
     const g = skin.getContext("2d"), sum = [0, 0, 0]; let n = 0;
     for (const dx of [0, 1, 4, 5]) { const d = g.getImageData((F.sample[0] + dx) * k, F.sample[1] * k, k, k).data; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 8) continue; sum[0] += d[i]; sum[1] += d[i + 1]; sum[2] += d[i + 2]; n++; } }
@@ -67,13 +76,21 @@ function bkBuild({ skin, png, spec }) {
   const lin = (c) => c.map((v) => Math.pow(v, 2.2));
   const B = new BkBuf(), f32 = (a) => new Float32Array(a), tgt = (a) => ({ POSITION: B.accessor(f32(a), "VEC3", 5126, 3, 34962, true) });
   const zeros = (n) => new Array(n * 3).fill(0);
-  const prim = (P0, N0, UV0, J0, I0, dm, db, mat) => ({ attributes: { POSITION: B.accessor(f32(P0), "VEC3", 5126, 3, 34962, true), NORMAL: B.accessor(f32(N0), "VEC3", 5126, 3, 34962),
+  const prim = (P0, N0, UV0, J0, I0, dm, db, mat, feel) => ({ attributes: { POSITION: B.accessor(f32(P0), "VEC3", 5126, 3, 34962, true), NORMAL: B.accessor(f32(N0), "VEC3", 5126, 3, 34962),
     ...(UV0 ? { TEXCOORD_0: B.accessor(f32(UV0), "VEC2", 5126, 2, 34962) } : {}), JOINTS_0: B.accessor(new Uint16Array(J0), "VEC4", 5123, 4, 34962), WEIGHTS_0: B.accessor(f32(J0.map((_, i) => (i % 4 === 0 ? 1 : 0))), "VEC4", 5126, 4, 34962) },
-    indices: B.accessor(new Uint16Array(I0), "SCALAR", 5123, 1, 34963), targets: [tgt(dm), tgt(db)], material: mat });
+    indices: B.accessor(new Uint16Array(I0), "SCALAR", 5123, 1, 34963), targets: [tgt(dm), tgt(db), ...FEEL.map((_, i) => tgt(feel ? feel[i] : zeros(P0.length / 3)))], material: mat });
   prims.push(prim(pos, nor, uv, jnt, skinIdx, zeros(nSkin), zeros(nSkin), 0));
-  prims.push(prim(mouth.p, mouth.n, null, mouth.j, [0, 1, 2, 0, 2, 3], mouth.d, zeros(4), 1));
+  const quads = (n) => Array.from({ length: n }, (_, i) => [0, 1, 2, 0, 2, 3].map((v) => v + i * 4)).flat(), join = (ps, key) => ps.flatMap((p) => p[key]), feelOf = (ps) => FEEL.map((_, i) => ps.flatMap((p) => p.d[i]));
+  const ajar = { d: FEEL.map((f) => mouth.d.map((v) => (f === "surprised" ? v * 0.4 : 0))) };
+  prims.push(prim(mouth.p, mouth.n, null, mouth.j, quads(1), mouth.d, zeros(4), 1, feelOf([ajar])));
+  prims.push(prim(join(corners, "p"), join(corners, "n"), null, join(corners, "j"), quads(2), zeros(8), zeros(8), 4, feelOf(corners)));
   const lids = { p: [...lidL.p, ...lidR.p], n: [...lidL.n, ...lidR.n], j: [...lidL.j, ...lidR.j], dm: zeros(8), db: [...lidL.d, ...lidR.d] };
   prims.push(prim(lids.p, lids.n, null, lids.j, [0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7], lids.dm, lids.db, 2));
+  const skinTone = sample(), browTone = rowColour(F.sample[1] - 2, [0, 1, 4, 5]), between = rowColour(F.sample[1] - 2, [2, 3]), far = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+  const painted = far(browTone, between) > 0.12 && far(between, skinTone) < 0.2;   // (a fringe or a hood is not a pair of brows)
+  if (painted) prims.push(prim(join(cover, "p"), join(cover, "n"), null, join(cover, "j"), quads(2), zeros(8), zeros(8), 2, feelOf(cover)));
+  prims.push(prim(join(brows, "p"), join(brows, "n"), null, join(brows, "j"), quads(2), zeros(8), zeros(8), 3, feelOf(brows)));
+  const lipTone = spec?.type !== "person" ? [0.2, 0.09, 0.09] : rowColour(F.sample[1] + (F.eyeTop - F.mouthTop) - 1, [2, 3]);   // the corners are the painted mouth's own colour
   const ibm = new Float32Array(BONES.length * 16);
   BONES.forEach(([, , w], i) => { ibm.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -w[0] * BK_PX, -w[1] * BK_PX, -w[2] * BK_PX, 1], i * 16); });
   const ibmAcc = B.accessor(ibm, "MAT4", 5126, 16);
@@ -83,11 +100,13 @@ function bkBuild({ skin, png, spec }) {
   nodes.push({ name: "Body", mesh: 0, skin: 0 });
   const json = {
     asset: { version: "2.0", generator: "Pixel Studios blocky characters" }, scene: 0, scenes: [{ nodes: [0, nodes.length - 1] }], nodes,
-    meshes: [{ name: "Body", primitives: prims, weights: [0, 0], extras: { targetNames: ["mouthOpen", "blink"] } }],
+    meshes: [{ name: "Body", primitives: prims, weights: [0, 0, 0, 0, 0, 0], extras: { targetNames: ["mouthOpen", "blink", ...FEEL] } }],
     skins: [{ joints: BONES.map((_, i) => i), inverseBindMatrices: ibmAcc, skeleton: 0 }],
     materials: [{ name: "skin", pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicFactor: 0, roughnessFactor: 0.95 }, alphaMode: "MASK", alphaCutoff: 0.5, doubleSided: true },   // (two-sided: a bent limb opens at the joint, and the inside is seen)
       { name: "mouth", pbrMetallicRoughness: { baseColorFactor: [...lin([0.29, 0.12, 0.12]), 1], metallicFactor: 0, roughnessFactor: 0.95 } },
-      { name: "lids", pbrMetallicRoughness: { baseColorFactor: [...lin(sample()), 1], metallicFactor: 0, roughnessFactor: 0.95 } }],
+      { name: "lids", pbrMetallicRoughness: { baseColorFactor: [...lin(skinTone), 1], metallicFactor: 0, roughnessFactor: 0.95 } },
+      { name: "brows", pbrMetallicRoughness: { baseColorFactor: [...lin(painted ? browTone : skinTone.map((v) => v * 0.3)), 1], metallicFactor: 0, roughnessFactor: 0.95 } },
+      { name: "lips", pbrMetallicRoughness: { baseColorFactor: [...lin(lipTone), 1], metallicFactor: 0, roughnessFactor: 0.95 } }],
     textures: [{ sampler: 0, source: 0 }], samplers: [{ magFilter: 9728, minFilter: 9986, wrapS: 33071, wrapT: 33071 }], images: [{ bufferView: pngView, mimeType: "image/png" }],
     extras: { blocky: spec },
   };

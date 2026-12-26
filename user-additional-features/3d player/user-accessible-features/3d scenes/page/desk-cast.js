@@ -15,9 +15,10 @@ function sc3StepHtml(D, c, s, i) {
   const others = D.scene.cast.filter((x) => x.id !== c.id), short = D.stage?.plans.get(c.id)?.short.includes(i), picking = D.pick?.step === i && D.who === c.id;
   const more = s.do === "walk" ? `<button type="button" class="ghost small s3-spot ${picking ? "on" : ""}" aria-pressed="${picking}">${picking ? "Now click the plan" : s.x || s.z ? "Change the spot" : "Pick the spot"}</button>${sc3Pick("s3-pace", "Pace", Object.entries(ST3_PACES).map(([k, v]) => [k, v[0]]), s.pace)}`
     : s.do === "turn" ? sc3Pick("s3-to", "Faces", [...Object.entries(ST3_TURNS), ...others.map((x) => [x.id, x.name])], s.to)
+    : s.do === "face" ? sc3Pick("s3-feel", "Feeling", Object.entries(ST3_FACES), s.feel)
     : s.do === "move" ? sc3Pick("s3-move", "Movement", [["", "Choose one…"], ...(S.movements || []).filter((m) => typeFits(m.id, "3d")).map((m) => [m.id, m.name])], s.movement) : "";
   return `<li class="s3-step" data-i="${i}"><span class="s3-num">${i + 1}</span><div class="s3-fields"><select class="s3-do" aria-label="What they do">${optionList(Object.entries(ST3_DO), s.do)}</select>${more}
-      ${sc3Box("s3-secs", s.do === "walk" ? "In" : "For", s.secs || "", { min: 0, max: ST3_MAX.secs, unit: "s", hold: s.do === "walk" ? "auto" : "", tip: s.do === "walk" ? "Left empty: as long as the walk takes at that pace" : "" })}
+      ${s.do === "face" ? `<span class="s3-f muted">until the next one</span>` : sc3Box("s3-secs", s.do === "walk" ? "In" : "For", s.secs || "", { min: 0, max: ST3_MAX.secs, unit: "s", hold: s.do === "walk" ? "auto" : "", tip: s.do === "walk" ? "Left empty: as long as the walk takes at that pace" : "" })}
       ${i ? `<label class="check s3-f" data-tip="It starts at the same time as the step above, instead of after it"><input type="checkbox" class="s3-with" ${s.together ? "checked" : ""}> With the step above</label>` : ""}${sc3Cue(s.word, "It starts")}
       ${short ? `<span class="s3-warn">Something is in the way: they stop as near as they can get.</span>` : ""}</div>
     <span class="s3-stepacts"><button type="button" class="ghost small s3-up" aria-label="Earlier" ${i ? "" : "disabled"}>${lineIcon("up", 14)}</button><button type="button" class="ghost small s3-down" aria-label="Later" ${i < c.steps.length - 1 ? "" : "disabled"}>${lineIcon("down", 14)}</button><button type="button" class="ghost small s3-del" aria-label="Take this step out">${ICON.cross}</button></span></li>`;
@@ -64,7 +65,7 @@ function sc3CastWire(D, root) {
   $$(".s3-step", root).forEach((li) => {
     const i = +li.dataset.i, s = c.steps[i], swap = (j) => { [c.steps[i], c.steps[j]] = [c.steps[j], c.steps[i]]; D.pick = null; done(); }, set = (sel, fn, again) => { const el = $(sel, li); if (el) el.onchange = () => { fn(el); D.changed("cast"); if (again) D.redraw(); }; };
     set(".s3-do", (el) => { c.steps[i] = st3StepOf({ do: el.value, x: s.x ?? c.x, z: s.z ?? c.z, word: s.word, together: s.together }); D.pick = el.value === "walk" ? { step: i } : null; }, true);
-    set(".s3-pace", (el) => { s.pace = el.value; }); set(".s3-to", (el) => { s.to = el.value; }); set(".s3-move", (el) => { s.movement = el.value; });
+    set(".s3-pace", (el) => { s.pace = el.value; }); set(".s3-to", (el) => { s.to = el.value; }); set(".s3-feel", (el) => { s.feel = el.value; }); set(".s3-move", (el) => { s.movement = el.value; });
     set(".s3-secs", (el) => { s.secs = st3StepOf({ ...s, secs: el.value === "" ? 0 : el.value }).secs; }); set(".s3-with", (el) => { if (el.checked) s.together = true; else delete s.together; });
     set(".s3-word", (el) => { const w = el.value.trim(); if (w) s.word = w; else delete s.word; });
     const pick = $(".s3-spot", li); if (pick) pick.onclick = () => { D.pick = D.pick?.step === i ? null : { step: i }; D.redraw(); };

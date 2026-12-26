@@ -4,15 +4,16 @@
 //
 // scene3d: {world (a land's whole recipe), light: "soft"|"flat", cast: [{id, image (a 3D model of Library → Images), name, x, z (where, in the
 //   land's own blocks), scale, turn (degrees, 0: towards the viewer), steps}], shots, seconds (how long it lasts, for lists)}
-// a step:  {do (ST3_DO), secs (0: as long as it takes), together (starts with the step before), word (starts when it is said), x, z, pace (walk), to (turn), movement (move)}
+// a step:  {do (ST3_DO), secs (0: as long as it takes), together (starts with the step before), word (starts when it is said), x, z, pace (walk), to (turn), feel (face: stays until the next one), movement (move)}
 // a shot:  {secs, from, to (cameras {pos, look, fov}; no `to`: it stands still), ease: "smooth"|"even", flight (one of WD_FLIGHTS, instead of from and to),
 //   follow: {who (a cast id), how: "look" (turns after them)|"along" (moves with them), at (where they stood when the shot was set, so it finds them wherever a cue put them)}, word (cuts when it is said)}
 const ST3_MAX = { cast: 8, steps: 20, shots: 20, secs: 60 };
-const ST3_DO = { walk: "Walk to a spot", talk: "Talk", wave: "Wave", nod: "Nod", turn: "Turn", move: "Do a movement", wait: "Stand still" };
-const ST3_SECS = { walk: 0, talk: 3, wave: 2.2, nod: 1.4, turn: 0.5, move: 3, wait: 1 };
+const ST3_DO = { walk: "Walk to a spot", talk: "Talk", wave: "Wave", nod: "Nod", turn: "Turn", face: "Show a feeling", move: "Do a movement", wait: "Stand still" };
+const ST3_SECS = { walk: 0, talk: 3, wave: 2.2, nod: 1.4, turn: 0.5, face: 0, move: 3, wait: 1 };
 const ST3_PACES = { stroll: ["Slowly", 1.5], walk: ["Walking", 2.4], run: ["Running", 4.8] };
 const ST3_TURNS = { camera: "To the camera", front: "To the front", right: "To its left side", back: "To the back", left: "To its right side" };
-const ST3_LIGHTS = { soft: "Soft sun and shadows", flat: "Flat, as painted" };
+const ST3_FACES = { calm: "Calm", smile: "Happy", angry: "Angry", surprised: "Surprised", worried: "Worried" };
+const ST3_LIGHTS = WD_LIGHTS;   // (world-light.js)
 
 const st3Num = (v, lo, hi, d) => { const n = Number(v); return v !== null && v !== "" && Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
 const st3Round = (v) => Math.round(v * 100) / 100;
@@ -28,6 +29,7 @@ function st3StepOf(s = {}) {
   if (word) o.word = word;
   if (what === "walk") Object.assign(o, { x: st3Round(st3Num(s.x, 0, 200, 0)), z: st3Round(st3Num(s.z, 0, 200, 0)), pace: ST3_PACES[s.pace] ? s.pace : "walk" });
   if (what === "turn") o.to = ST3_TURNS[s.to] || /^c\d+$/.test(s.to || "") ? s.to : "camera";
+  if (what === "face") Object.assign(o, { secs: 0, feel: ST3_FACES[s.feel] ? s.feel : "smile" });   // (it takes no time and stays until the next one)
   if (what === "move") o.movement = String(s.movement || "").slice(0, 80);
   return o;
 }
@@ -69,6 +71,7 @@ function st3Play(scene3d, { said = [], from = 0 } = {}) {
     const o = { do: x.do, secs: x.secs, ...(x.together ? { together: true } : {}), ...cue(x) };
     if (x.do === "walk") return { ...o, x: x.x, z: x.z, pace: ST3_PACES[x.pace][1] };
     if (x.do === "turn") return { ...o, to: x.to };
+    if (x.do === "face") return { ...o, feel: x.feel };
     if (x.do === "wave" || x.do === "nod") return { ...o, moves: p3Action(x.do) };
     if (x.do === "move") { const got = x.movement ? moveSteps({ movement: x.movement }, tags) : null; return { ...o, moves: got?.steps || [], ...(got?.once ? { once: true } : {}) }; }
     return o;

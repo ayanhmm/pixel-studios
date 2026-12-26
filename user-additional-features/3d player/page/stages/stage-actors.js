@@ -64,6 +64,7 @@ async function st3Actor(S, c, plan, walk, said = []) {
     if (pace && pace.len < 0.05) return [];
     return own.map((m) => ({ ...m, start: s.t0, end: s.t1, once: s.do === "wave" || s.do === "nod" || !!s.once || !!m.once, speed: Number(m.speed || 1) * (pace ? Math.max(0.5, Math.min(2.4, pace.speed / 2.4)) : 1) }));
   });
+  const moods = plan.steps.filter((s) => s.do === "face").sort((a, b) => a.t0 - b.t0);
   const talks = plan.steps.filter((s) => s.do === "talk"), offbeat = hash(c.x * 7 + c.z);   // (two of them never blink and breathe together)
   const mouthAt = (t) => {
     const talk = talks.find((s) => t >= s.t0 && t < s.t1); if (!talk) return 0;
@@ -91,6 +92,8 @@ async function st3Actor(S, c, plan, walk, said = []) {
       const b = joints[part]; if (!b) continue;
       turn(b, Z, -spin); turn(b, X, v.swing || 0); if (v.twist) b.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(Y, v.twist * Math.PI / 180));
     }
+    const now = moods.findLastIndex((s) => t >= s.t0), ease = now < 0 ? 0 : st3Smooth((t - moods[now].t0) / 0.25);   // from the feeling before to this one
+    if (now >= 0) { shape(face[moods[now].feel], ease); if (now && ease < 1 && moods[now - 1].feel !== moods[now].feel) shape(face[moods[now - 1].feel], 1 - ease); }
     if (wink > 3.2) shape(face.blink, Math.sin((wink - 3.2) / 0.2 * Math.PI));
     if (open) { shape(face.mouth, open); turn(joints.head, X, -2.2 * (0.5 - 0.5 * Math.cos(t * 9))); }
     const [x, y, z] = plan.place(t); who.position.set(x, y, z); who.rotation.y = plan.facing(t);

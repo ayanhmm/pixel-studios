@@ -30,7 +30,7 @@ public final class AutopilotScene3dTools implements AddOns.Server, AutopilotTool
         new AutopilotTools.Tool("make_3d_scene", "props3d", "Make a 3D scene: 3D characters walking, talking and waving in a town, filmed with camera cuts. It is saved as a picture in Catalog → Images that plays when a video's scene uses it as its place. "
             + "place: {town (a ready one) or world (the picture id of a saved world), time?, weather?, shape? (vertical, wide or square: the video's), light?}. "
             + "cast: up to 8 of {character (a 3D model's picture id), name (what steps and shots call them), x, z (where they start: x 0 left to 100 right, z 0 back to 100 front; the building stands near the middle, open ground is at z 60 to 90), turn?, steps}. "
-            + "A step: {do, secs?, x, z or beside (a name) for walk, pace? for walk, to (a side, camera or a name) for turn, movement (id) for move, word? (starts when that word is spoken in the scene; \"bread 2\" is its second time), together? (with the step before)}; steps follow one another. "
+            + "A step: {do, secs?, x, z or beside (a name) for walk, pace? for walk, to (a side, camera or a name) for turn, feel for face (their face stays that way until the next one), movement (id) for move, word? (starts when that word is spoken in the scene; \"bread 2\" is its second time), together? (with the step before)}; steps follow one another. "
             + "shots: {secs, who and show (how to show them), or view (of the town), or flight; push? (moves in slowly), word? (cuts when it is spoken)}; each shot cuts to the next. Left out: three are made. Match the shots' lengths to the scene's voice.",
             AutopilotTools.schema("name", "string", "Its name (≤ 80)", true, "place", "object", "The town, time and weather", true, CAST, "array", "Who is in it and what they do", true, SHOTS, "array", "The camera's shots, in order", false,
                 "description", "string", "What happens in it, 20–2,000 characters", true, "tags", "array", "2–12 tags: place first, then what it is", true, "aliases", "array", "Other names", false)));
@@ -76,6 +76,7 @@ public final class AutopilotScene3dTools implements AddOns.Server, AutopilotTool
             for (Map<String, Object> s : Util.maps(c.get(STEPS))) {
                 bad = word(cat, STEPS, s, "do", true);
                 if (bad == null) bad = word(cat, "paces", s, "pace", false);
+                if (bad == null) bad = word(cat, "feelings", s, "feel", Util.str(s, "do").equals("face"));
                 String beside = Util.str(s, "beside").toLowerCase(java.util.Locale.ROOT), to = Util.str(s, "to").toLowerCase(java.util.Locale.ROOT);
                 if (bad == null && Util.str(s, "do").equals("walk") && beside.isEmpty() && !(s.get("x") instanceof Number && s.get("z") instanceof Number)) bad = "A walk needs x and z (0 to 100), or beside: someone's name.";
                 if (bad == null && !beside.isEmpty() && !names.contains(beside)) bad = "Nobody in the cast is called “" + beside + "”.";
