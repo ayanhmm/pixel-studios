@@ -168,10 +168,21 @@ export default async function (check) {
     return !bad.length || bad.join("; ");
   });
 
+  await check("a guide that loads slowly isn't drawn over the page opened meanwhile", async () => {
+    const real = window.fetch, keep = { ...DOCS }; let asked = 0;
+    try {
+      for (const k in DOCS) delete DOCS[k];
+      window.fetch = async (url, ...more) => { if (!String(url).startsWith("/api/docs/")) return real(url, ...more); asked++; const r = await real(url, ...more); await wait(400); return r; };
+      go("help"); await wait(50); go("workshop"); await wait(1200);
+      return (asked === 1 && !!document.querySelector("#main .wk-card") && !document.querySelector("#doc-toc")) || JSON.stringify([asked, seen(), document.querySelector("#main").textContent.trim().slice(0, 80)]);
+    } finally { window.fetch = real; Object.assign(DOCS, keep); go("home"); }
+  });
+
   await check("Workshop: a menu opened from the left menu shows in front of the side column", async () => {
     go("workshop"); await until(() => document.body.classList.contains("has-sub-rail"));
     const b = document.querySelector('[data-rail-group="catalog"]'), z = (el) => Number(getComputedStyle(el).zIndex) || 0;
-    try { openFly(b); return z(document.querySelector("#sidebar")) > z(col()) || `menu ${z(document.querySelector("#sidebar"))}, column ${z(col())}, menu there: ${!!document.querySelector("#sidebar #rail-fly")} ${seen()}`; }
+    try { openFly(b); await wait(60);   // (with less motion asked for, as on a Windows server, a style is only there a moment later)
+      return z(document.querySelector("#sidebar")) > z(col()) || `menu ${z(document.querySelector("#sidebar"))}, column ${z(col())}, menu there: ${!!document.querySelector("#sidebar #rail-fly")} ${seen()}`; }
     finally { closeFly(); go("home"); }
   });
 

@@ -124,8 +124,10 @@ async function renderDocs(kind) {
   const page = DOC_PAGES[kind];
   const off = kind === "agents" && !agentsOn();
   if (!off && (!DOCS[page.file] || docsShown === "")) {
+    const at = location.pathname, left = () => location.pathname !== at;   // another page may be open by the time it comes: then it isn't drawn over that one
     try { DOCS[page.file] = await (await fetch(`/api/docs/${page.file}`)).json(); }
-    catch { $("#main").innerHTML = `<div class="empty">Couldn't load the guide.</div>`; return; }
+    catch { if (!left()) $("#main").innerHTML = `<div class="empty">Couldn't load the guide.</div>`; return; }
+    if (left()) return;
   }
   if (docsShown === kind) return;   // already on screen: keep scroll position and search
   docsShown = kind;
