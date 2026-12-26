@@ -11,7 +11,7 @@ function wdPicturesPart(box, st, prev, changed) {
     const click = async (e) => { const q = prev.getBoundingClientRect(), u = (e.clientX - q.left) / q.width, v = (e.clientY - q.top) / q.height; stop(); const p = await wdPickOn(st, u, v).catch(() => null); if (!p) { toast("Click on the land or something on it."); return; } Object.assign(list[i], p); draw(); changed(); };
     stop = () => { stop = null; prev.removeEventListener("click", click); prev.style.cursor = prev.style.outline = ""; $$(".po-place", box).forEach((b) => b.setAttribute("aria-pressed", "false")); }; prev.addEventListener("click", click);
   };
-  const opts = () => poOpts({ most: PO_LAND_MOST, title: "Pictures on the land", about: "Put a picture of your own on a house, a wall, a rock or the ground: a shop sign, a poster, a painting. Press “Click where it goes”, then the spot on the picture of the land.", sliders: PO_SLIDERS("How big, as a share of the land's width").map((s) => (s[0] === "size" ? ["size", s[1], 1, 60, 10, s[5], 0.5] : s)), add, place });
+  const opts = () => poOpts({ most: PO_LAND_MOST, words: () => ({}), wordsAt: () => ({ side: "front", size: 14, turn: 0, flip: false }), title: "Pictures and text on the land", about: "Put a picture of your own, or a few words, on a house, a wall, a rock or the ground: a shop sign, a name, a poster. Press “Click where it goes”, then the spot on the picture of the land.", sliders: PO_SLIDERS("How big, as a share of the land's width").map((s) => (s[0] === "size" ? ["size", s[1], 1, 60, 10, s[5], 0.5] : s)), add, place });
   const draw = () => { box.innerHTML = poListHtml(list, opts()); poListWire(box, list, opts(), draw, changed); };
   draw();
 }

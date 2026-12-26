@@ -36,7 +36,7 @@ async function wdSaveWorld(spec, extra = {}) {
   return got;
 }
 
-const WD_TABS = [["land", "land", "Land"], ["scenery", "tree", "Scenery"], ["sky", "sun", "Sky and camera"], ["things", "cube", "3D things"], ["pictures", "photo", "Pictures"], ["flight", "clip", "Camera flight"], ["walk", "movement", "Walk around"]];
+const WD_TABS = [["land", "land", "Land"], ["scenery", "tree", "Scenery"], ["sky", "sun", "Sky and camera"], ["things", "cube", "3D things"], ["pictures", "photo", "Pictures and text"], ["flight", "clip", "Camera flight"], ["walk", "movement", "Walk around"]];
 /** The builder's window. opts: {kit (which kind of world), spec (a recipe to start from), tab}. */
 async function wdBuilder(opts = {}) {
   const st = wdModern({ ...(opts.spec || {}), kit: opts.spec?.kit || opts.kit }), K = wdKit(st);

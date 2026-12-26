@@ -9,7 +9,7 @@ const BK_FIELDS = {
   stalker: [["body", "Body"], ["head", "Head"], ["legs", "Legs"], ["eyes", "Eyes and mouth"], ["accent", "Speckles"]],
 };
 // The builder's side menu (2026-12-26, owner). Your skin is for a person only.
-const BK_TABS = [["type", "person", "Body"], ["look", "shirt", "Look"], ["colours", "palette", "Colours"], ["skin", "upload", "Your skin"], ["pictures", "photo", "Pictures"]];
+const BK_TABS = [["type", "person", "Body"], ["look", "shirt", "Look"], ["colours", "palette", "Colours"], ["skin", "upload", "Your skin"], ["pictures", "photo", "Pictures and text"]];
 const bkLooksOf = (type) => (type === "person" ? BK_LOOKS : BK_CREATURE_LOOKS[type] || []);
 const bkLook = (type, id) => bkLooksOf(type).find((l) => l.id === id) || bkLooksOf(type)[0];
 const bkColors = (type, look) => Object.fromEntries(BK_FIELDS[type].map(([k]) => [k, look[k]]));
@@ -29,9 +29,9 @@ async function bkMake(input, extra = {}) {
   const st = { name: String(input.name || "My blocky character").slice(0, 80), type, look: look.id, colors, hairStyle: input.hairStyle || look.hairStyle || "short", slim: input.slim ?? !!look.slim, spots: input.spots ?? !!look.spots, speckle: look.speckle,
     mode: "paint", upload: null, outer: input.outer !== false, eyeRow: 4, mouthRow: 6, decals: [] };
   for (const d of (input.pictures || []).slice(0, BK_DECAL_MAX)) {
-    const im = (S.images || []).find((x) => x.id === d.image); if (!im?.url) throw new Error(`picture ${d.image} isn't in Library → Images`);
+    const im = d.words ? { name: "Text" } : (S.images || []).find((x) => x.id === d.image); if (!d.words && !im?.url) throw new Error(`picture ${d.image} isn't in Library → Images`);
     const spot = d.spot || bkSpotFirst(st); if (!bkSpotOk(st, spot)) throw new Error(`“${spot}” isn't a place on a ${type}: ${bkSpots(st).map((x) => x.id).join(", ")}`);
-    st.decals.push({ spot, ...(await bkDecalLoad(`/${im.url}`)), size: d.size ?? 70, x: d.x ?? 0, y: d.y ?? 0, stretch: !!d.stretch, flip: !!d.flip, raised: d.raised ?? (type === "person" && st.outer), name: im.name });
+    st.decals.push({ spot, ...(d.words ? { words: poWordsClean(d.words), ...bkDecalWords(d.words) } : await bkDecalLoad(`/${im.url}`)), size: d.size ?? 70, x: d.x ?? 0, y: d.y ?? 0, stretch: !!d.stretch, flip: !!d.flip, raised: d.raised ?? (type === "person" && st.outer), name: im.name });
   }
   const glb = await bkGlbOf(st), im = await player.import(new File([glb], `${st.name}.glb`, { type: "model/gltf-binary" }), st.name);
   if (!im) throw new Error("it couldn't be saved");

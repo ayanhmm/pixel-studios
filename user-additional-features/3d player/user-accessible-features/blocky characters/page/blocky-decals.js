@@ -4,7 +4,7 @@
 // picture (so the 3D player, the scenes and the renders need nothing new), at 256×256 so a picture stays clear. What is kept in the character
 // (extras.blocky.decals) is each picture shrunk to 96 px, its place and its size, so ✎ Edit opens it again. Plain script. Names start with bk.
 
-const BK_DECAL_MAX = 8, BK_DECAL_PX = 96, BK_DECAL_SKIN = 256;
+const BK_DECAL_MAX = 8, BK_DECAL_PX = 96, BK_DECAL_SKIN = 256, BK_WORDS_SKIN = 1024;   // (words need more: a chest is an eighth of the skin wide)
 
 /** Where a picture can go on a body of this kind: [{id: "body.front", label, base: [x, y, w, h], over: [x, y, w, h] | null}] (skin units; over = the outer layer, a person's only). */
 function bkSpots(spec) {
@@ -57,7 +57,7 @@ async function bkDecalLoad(source) {
 async function bkApplyDecals(cv, spec) {
   const list = (spec.decals || []).slice(0, BK_DECAL_MAX);
   if (!list.length) return cv;
-  const W = Math.max(cv.width, BK_DECAL_SKIN), k = W / 64, out = document.createElement("canvas");
+  const W = Math.max(cv.width, list.some((d) => d.words) ? BK_WORDS_SKIN : BK_DECAL_SKIN), k = W / 64, out = document.createElement("canvas");
   out.width = out.height = W;
   const g = out.getContext("2d");
   g.imageSmoothingEnabled = false; g.drawImage(cv, 0, 0, W, W);
@@ -80,10 +80,13 @@ async function bkApplyDecals(cv, spec) {
 }
 
 // ---- the builder's part: the 3D player's list of pictures (pictures-on/list.js), with this body's places ---------------------
-const bkPicList = (st) => ({ most: BK_DECAL_MAX, title: "Pictures on the body", about: "Put a picture of your own on the clothes or anywhere on the body: a logo on the chest, a pattern on the trousers, a badge, a face on the hat. It is painted into the skin.",
+const bkPicList = (st) => ({ most: BK_DECAL_MAX, title: "Pictures and text on the body", about: "Put a picture of your own, or a few words, on the clothes or anywhere on the body: a logo or a name on the chest, a pattern on the trousers, a badge, a face on the hat. It is painted into the skin.",
   key: "spot", spots: bkSpots(st).map((s) => [s.id, s.label]), sliders: [["size", "Size", 10, 200, 80, "How big, as a share of the place it is on (100 = all of it)"], ["x", "Left ↔ right", -60, 60, 0, "Move it sideways"], ["y", "Up ↕ down", -60, 60, 0, "Move it up or down"]],
   checks: [["stretch", "Fill it", "Fill the whole place, even if that squashes the picture"], ["flip", "Flip", ""], ...(st.type === "person" && st.outer ? [["raised", "Over the clothes", "On the outer layer, over the clothes (a badge, a logo). Off: painted into the clothes", true]] : [])],
-  add: async (source) => ({ spot: bkSpotFirst(st), ...(await bkDecalLoad(source)), size: 70, x: 0, y: 0, stretch: false, flip: false, raised: st.type === "person" && st.outer }) });
+  add: async (source) => ({ ...bkPicAt(st), ...(await bkDecalLoad(source)) }), wordsAt: () => bkPicAt(st), words: bkDecalWords });
+const bkPicAt = (st) => ({ spot: bkSpotFirst(st), size: 70, x: 0, y: 0, stretch: false, flip: false, raised: st.type === "person" && st.outer });
+/** Words (the 3D player's pictures-on/words.js) as a decal's picture. */
+const bkDecalWords = (w) => { const cv = poWordsDraw(w, 256); return cv ? { src: cv.toDataURL("image/png"), w: cv.width, h: cv.height } : { src: "" }; };
 const bkDecalsHtml = (st) => poListHtml(st.decals || [], bkPicList(st));
 /** Wire it up. again(): draw the builder's part again (after an add or a remove); changed(): the body needs making again. */
 const bkDecalsWire = (r, st, again, changed) => poListWire(r, st.decals ||= [], bkPicList(st), again, changed);

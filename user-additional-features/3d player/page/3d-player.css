@@ -48,6 +48,14 @@ button.help-i.ps3d-help { width: 22px; height: 22px; font-size: var(--size-note)
 .po-view.placing { outline: 2px solid var(--accent); }
 .po-state { font-size: var(--size-small); margin-top: 6px; }
 @media (max-width: 700px) { .po-desk { grid-template-columns: minmax(0, 1fr); } }
+.po-words { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.po-words .po-text { flex: 1 1 100%; min-height: 0; resize: vertical; }
+.po-words .check { margin: 0; font-size: var(--size-small); }
+.po-words select { flex: 0 1 140px; }
 .po-sec { margin-top: 12px; }
 .po-sec h4 { display: none; }
 .po-sec > summary { cursor: pointer; font-weight: 650; font-size: var(--size-note); }
+.p3q-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 8px 0; }
+.p3q-tile { display: grid; gap: 4px; justify-items: center; padding: 6px; }
+.p3q-tile img { width: 100%; height: 64px; object-fit: contain; }
+.p3q-tile[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }

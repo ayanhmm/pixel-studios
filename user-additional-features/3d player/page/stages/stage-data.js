@@ -83,7 +83,7 @@ function st3Play(scene3d, { said = [], from = 0 } = {}) {
     if (x.do === "move") { const got = x.movement ? moveSteps({ movement: x.movement }, tags) : null; return { ...o, moves: got?.steps || [], ...(got?.once ? { once: true } : {}) }; }
     return o;
   });
-  const { models = [], pictures = [], ...world } = s.world, shown = pictures.map((p) => ({ ...p, url: poImageUrl(p.image) })).filter((p) => p.url); if (shown.length) world.pictures = shown;
+  const { models = [], pictures = [], ...world } = s.world, shown = pictures.map((p) => (p.words ? p : { ...p, url: poImageUrl(p.image) })).filter((p) => p.words || p.url); if (shown.length) world.pictures = shown;
   const things = models.map((m) => ({ ...wdModelOf(m), glb: modelOf(m.image)?.model })).filter((m) => m.glb), props = (s.props || []).map(({ image, ...p }) => ({ ...p, glb: modelOf(image)?.model })).filter((p) => p.glb);
   return { world: { ...world, light: s.light }, walk: p3Action("walk"), ...(from ? { from: st3Round(from) } : {}), ...(things.length ? { things } : {}), ...(props.length ? { props } : {}),
     cast: s.cast.map((c) => { const im = modelOf(c.image); return im && { id: c.id, name: im.name, glb: im.model, x: c.x, z: c.z, scale: c.scale, turn: c.turn, steps: steps(c.steps, im.tags || []) }; }).filter(Boolean),
@@ -92,6 +92,6 @@ function st3Play(scene3d, { said = [], from = 0 } = {}) {
 }
 /** A 3D scene behind a scene: the box the player draws it in (scene-render/background.js puts it over the picture). */
 function st3Backdrop(scene3d, { said = [], from = 0 } = {}) {
-  const play = st3Play(scene3d, { said, from }), glbs = [...new Set([...play.cast, ...(play.things || []), ...(play.props || [])].map((c) => c.glb))], pictures = (play.world.pictures || []).map((p) => p.url);
+  const play = st3Play(scene3d, { said, from }), glbs = [...new Set([...play.cast, ...(play.things || []), ...(play.props || [])].map((c) => c.glb))], pictures = (play.world.pictures || []).map((p) => p.url).filter(Boolean);
   return `<div class="ps3d-land" style="position:absolute;inset:0;overflow:hidden" data-ps3d-kit="${esc(play.world.kit)}" data-ps3d-glbs="${esc(JSON.stringify(glbs))}" ${pictures.length ? ` data-ps3d-pictures="${esc(JSON.stringify(pictures))}"` : ""} data-ps3d-land="${esc(JSON.stringify(play))}"></div>`;
 }

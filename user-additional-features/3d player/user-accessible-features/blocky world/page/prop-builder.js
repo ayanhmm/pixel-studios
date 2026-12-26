@@ -45,7 +45,7 @@ async function bwPropsBuilder() {
         <div style="width:360px;max-width:100%"><canvas class="bw-view" width="360" height="360" style="width:100%;border-radius:12px;background:var(--panel2)"></canvas><label class="setting-row">Turn <input type="range" class="bw-turn" min="0" max="360" value="36"></label><div class="muted bw-state" style="font-size:var(--size-small)"></div></div></div>
       </div>
     <div class="bw-pane" data-p="blocks" hidden></div>
-    <details class="po-sec bw-pics"><summary>Pictures on it</summary><div class="bw-picdesk"></div></details>
+    <details class="po-sec bw-pics"><summary>Pictures and text on it</summary><div class="bw-picdesk"></div></details>
     <div class="muted bw-note" role="status" style="font-size:var(--size-small);margin-top:8px"></div>
     ${detailsBoard({ name: "", nameCls: "bw-name", tags: "", about: "", extra: p3vField(null), note: "“blocky prop” and its group are added to the tags by themselves.", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="bw-go" data-tip="Keeps it in the library's Images as a 3D thing for your scenes">💾 Save as a 3D thing</button>` })}`,
   () => true, { cls: "wide xwide", nodirty: true, onClose: () => { live = false; desk?.stop(); refresh(true); } });

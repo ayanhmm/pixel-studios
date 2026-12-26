@@ -8,7 +8,7 @@ const C3 = { cat: null, catErr: "", tab: "basics", group: "head" };
 const C3_DEFAULT = { name: "My character", sliders: { gender: 0.5, age: 25, height: 0.5, weight: 0.5, muscle: 0.5, proportions: 0.5, african: 0, asian: 0, caucasian: 1 }, colors: { skin: "#d9a78a", hair: "#ffffff" }, tints: {}, pieces: [] };
 const C3_BASICS = [["gender", "Gender: female ↔ male", 0, 1, 0.01], ["age", "Age (years)", 1, 90, 1], ["height", "Height", 0, 1, 0.01], ["weight", "Weight", 0, 1, 0.01], ["muscle", "Muscle", 0, 1, 0.01], ["proportions", "Proportions", 0, 1, 0.01]];
 const C3_PIECES = [["crown", "Crown", "#e8b923"], ["armband-l", "Armband (left arm)", "#e8b923"], ["armband-r", "Armband (right arm)", "#e8b923"], ["belt", "Belt", "#aa3322"]];
-const C3_TABS = [["basics", "person", "Body"], ["looks", "palette", "Skin and hair"], ["clothes", "shirt", "Clothes"], ["extra", "crown", "Pieces"], ["faces", "face", "Faces"], ["details", "aspects", "Fine shape"], ["ornaments", "effects", "Ornaments"], ["pictures", "photo", "Pictures"]];
+const C3_TABS = [["basics", "person", "Body"], ["looks", "palette", "Skin and hair"], ["clothes", "shirt", "Clothes"], ["extra", "crown", "Pieces"], ["faces", "face", "Faces"], ["details", "aspects", "Fine shape"], ["ornaments", "effects", "Ornaments"], ["pictures", "photo", "Pictures and text"]];
 const C3_FACES = ["blink", "mouthOpen", "smile", "angry", "surprised", "worried"];
 
 async function c3Catalog() {

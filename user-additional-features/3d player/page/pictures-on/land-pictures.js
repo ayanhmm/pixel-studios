@@ -18,8 +18,8 @@ async function poLandPictures(S, list) {
   const THREE = S.THREE, meshes = poMeshes(S.scene, poNotLand), box = poLandBox(THREE, S.w), memo = new Map(), tint = new THREE.Color(...(S.t.tint || [1, 1, 1])), missed = [];
   for (const [i, raw] of pictures.entries()) {
     try {
-      const url = raw.url || poImageUrl(raw.image); if (!url) { missed.push(i); continue; }
-      const img = await poLandImage(url), cv = poCanvas(img, PO_PX), cut = poCut(THREE, meshes, box, raw, cv.width / cv.height, memo, i); if (cut.miss) { missed.push(i); continue; }
+      const url = raw.words ? "" : raw.url || poImageUrl(raw.image), cv = raw.words ? poWordsDraw(raw.words, PO_PX) : url && poCanvas(await poLandImage(url), PO_PX); if (!cv) { missed.push(i); continue; }
+      const cut = poCut(THREE, meshes, box, raw, cv.width / cv.height, memo, i); if (cut.miss) { missed.push(i); continue; }
       const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace; map.flipY = false; map.anisotropy = 4;
       const points = cut.parts.flatMap((p) => p.points), g = new THREE.BufferGeometry(), arr = (pick, n) => new THREE.BufferAttribute(new Float32Array(points.flatMap(pick)), n);
       g.setAttribute("position", arr((p) => [p.at.x, p.at.y, p.at.z], 3)); g.setAttribute("normal", arr((p) => [p.n.x, p.n.y, p.n.z], 3)); g.setAttribute("uv", arr((p) => [p.u, p.v], 2));

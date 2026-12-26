@@ -13,6 +13,7 @@
     "page/runtime/scene-driver.js",
     "page/glb-file.js",
     "page/pictures-on/cut.js",
+    "page/pictures-on/words.js",
     "page/pictures-on/land-pictures.js",
     "page/pictures-on/bake.js",
     "page/pictures-on/list.js",

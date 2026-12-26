@@ -30,6 +30,13 @@ export default async function (check) {
     return (!("pictures" in a) && !("pictures" in b) && c.pictures?.length === 1 && (await wdRecipeOf({ description: wdDescribe(c, "x") }))?.pictures?.[0].image === "img-a") || JSON.stringify([a.pictures, b.pictures, c.pictures]);
   });
 
+  await check("text on a 3D thing: words are drawn as wide as they are long, kept in the file to be changed again, and survive a land's recipe in any script", async () => {
+    const w = { text: "ताज़ी रोटी\nBakery", font: "round", colour: "#ffd166", back: "#5b2a12" }, cv = poWordsDraw(w, 256), long = poWordsDraw({ text: "a much longer line" }, 256), clean = poWordsClean({ text: "<b>x\n1\n2\n3", font: "nope", colour: "red" });
+    let kept = w; if (GLB_AT) { const plain = await fetch("/user-data/" + GLB_AT).then((r) => r.arrayBuffer()); kept = poListOf((await poBake(plain, [poClean({ words: w, ...poOpts().words(w), side: "front", size: 40 })])).glb)[0]?.words; }
+    const spec = WD_KITS["blocky-world"] && wdModern({ kit: "blocky-world", seed: 7, size: 32, pictures: [{ words: w, side: "front", size: 10 }] }), back = spec ? (await wdRecipeOf({ description: wdDescribe(spec, "x") }))?.pictures?.[0].words : w;
+    return (Math.max(cv.width, cv.height) === 256 && long.width / long.height > 4 && poWordsDraw({ text: "  " }) === null && clean.text === "bx\n1\n2" && clean.font === "plain" && clean.colour === "#ffffff" && clean.back === "" && JSON.stringify(kept) === JSON.stringify(w) && JSON.stringify(back) === JSON.stringify(w)) || JSON.stringify({ clean, kept, back, size: [cv.width, cv.height] });
+  });
+
   await check("the list of pictures: a slider moves one, the cross takes it off, and what has nothing under it is said", async () => {
     const box = document.createElement("div"), list = [poClean({ src: dot(), w: 40, h: 20, side: "front", size: 25 }), poClean({ src: dot(), w: 40, h: 20, side: "top", size: 25 })]; let told = 0; const o = poOpts({ missed: [1] });
     const draw2 = () => { box.innerHTML = poListHtml(list, o); poListWire(box, list, o, draw2, () => { told++; }); }; document.body.append(box); draw2();

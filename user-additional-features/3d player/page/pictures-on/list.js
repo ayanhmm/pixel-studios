@@ -2,36 +2,45 @@
 // it, where a click says where the picture goes. The blocky characters use the same list with the places of their own body (blocky-decals.js). Names start with po.
 //
 // opts: {most, title, about, key (the field that says where: "side"), spots: [[id, label]], sliders: [[field, label, min, max, usual, tip, step]], checks: [[field, label, tip, usual]],
+// words(words) → the fields an entry with text needs besides its words (words.js), left out: no text can be added,
 // add(source, name, image) → a new entry (source: a File or an address; image: the library's picture, when it is one), place(i) (offer "Click where it goes"), missed: [numbers with nothing under them]}
 
 const PO_SLIDERS = (size = "How big, as a share of the thing seen from that side") => [["size", "Size", 2, 150, 25, size, 1], ["x", "Left ↔ right", -50, 50, 0, "Move it sideways", 0.5], ["y", "Up ↕ down", -50, 50, 0, "Move it up or down", 0.5], ["turn", "Turn", -180, 180, 0, "Turn it round", 5]];
 /** The list for anything but a blocky body. more: what differs (most, about, add, place, missed). */
-const poOpts = (more) => ({ most: PO_MOST, title: "Pictures on it", about: "Put a picture of your own on it: a logo, a sign, a pattern, a poster. It is pressed onto the surface and stays there in every video.", key: "side", spots: Object.entries(PO_SIDES), sliders: PO_SLIDERS(), checks: [["flip", "Flip", "Mirror the picture"]],
-  add: async (source) => poClean({ ...(await poPicture(source)), side: "front" }), ...more });
+const poOpts = (more) => ({ most: PO_MOST, title: "Pictures and text on it", about: "Put a picture of your own on it, or a few words: a logo, a sign, a name, a pattern. It is pressed onto the surface and stays there in every video.", key: "side", spots: Object.entries(PO_SIDES), sliders: PO_SLIDERS(), checks: [["flip", "Flip", "Mirror the picture"]],
+  add: async (source) => poClean({ ...(await poPicture(source)), side: "front" }), words: (w) => { const cv = poWordsDraw(w); return cv ? { src: cv.toDataURL("image/png"), w: cv.width, h: cv.height } : { src: "" }; }, ...more });
+/** The part of an entry's row where its words are written. */
+const poWordsHtml = (w, i) => `<div class="po-words" data-i="${i}"><textarea class="po-text" rows="${Math.min(3, w.text.split("\n").length)}" maxlength="${PO_WORDS_MOST}" aria-label="The words" placeholder="Write the words" data-tip="Enter starts a new line, up to three">${esc(w.text)}</textarea>
+        <select class="po-font" aria-label="Letters">${optionList(Object.entries(PO_FONTS).map(([id, [l]]) => [id, l]), w.font)}</select><label class="check">Colour <input type="color" class="po-colour" value="${w.colour}"></label><label class="check"><input type="checkbox" class="po-backed" ${w.back ? "checked" : ""}> Board behind</label><input type="color" class="po-back" value="${w.back || "#1d3557"}" aria-label="The board's colour" ${w.back ? "" : "hidden"}></div>`;
 function poListHtml(list, o) {
-  const full = list.length >= o.most, mine = (S.images || []).filter((x) => x.url && !x.model && !x.hidden && !(x.tags || []).includes("background")).slice(0, 48), pic = (d) => d.src || (poImageUrl(d.image) && `/${poImageUrl(d.image)}`) || "";
+  const full = list.length >= o.most, mine = (S.images || []).filter((x) => x.url && !x.model && !x.hidden && !(x.tags || []).includes("background")).slice(0, 48), pic = (d) => (d.words ? poWordsDraw(d.words, 128)?.toDataURL() : "") || d.src || (poImageUrl(d.image) && `/${poImageUrl(d.image)}`) || "";
   const slider = (d, i, [f, label, lo, hi, usual, tip, step = 1]) => `<label class="po-sl" data-tip="${esc(tip)}">${label} <input type="range" class="po-r" data-i="${i}" data-f="${f}" min="${lo}" max="${hi}" step="${step}" value="${d[f] ?? usual}"></label>`;
   const row = (d, i) => `<div class="po-item ${o.missed?.includes(i) ? "miss" : ""}" data-i="${i}"><img class="po-thumb" alt="" src="${esc(pic(d))}"><div class="po-body">
       <div class="row" style="gap:8px;flex-wrap:wrap"><select class="po-spot" data-i="${i}" aria-label="Where it is">${o.spots.map(([id, l]) => `<option value="${esc(id)}" ${d[o.key] === id ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
-        ${o.place ? `<button type="button" class="ghost small po-place" data-i="${i}" aria-pressed="false" data-tip="Then click the spot on the picture beside this">Click where it goes</button>` : ""}<button type="button" class="ghost small po-del" data-i="${i}" aria-label="Remove this picture" data-tip="Take this picture off">✕</button></div>
-      <div class="po-gone" ${o.missed?.includes(i) ? "" : "hidden"}>Nothing is there: move it, or pick another side.</div>
+        ${o.place ? `<button type="button" class="ghost small po-place" data-i="${i}" aria-pressed="false" data-tip="Then click the spot on the picture beside this">Click where it goes</button>` : ""}<button type="button" class="ghost small po-del" data-i="${i}" aria-label="${d.words ? "Remove these words" : "Remove this picture"}" data-tip="Take it off">✕</button></div>
+      ${d.words ? poWordsHtml(poWordsClean(d.words), i) : ""}<div class="po-gone" ${o.missed?.includes(i) ? "" : "hidden"}>Nothing is there: move it, or pick another side.</div>
       <div class="po-sliders">${o.sliders.map((s) => slider(d, i, s)).join("")}</div>
       <div class="row" style="gap:12px;flex-wrap:wrap">${o.checks.map(([f, label, tip, usual = false]) => `<label class="check" style="margin:0" ${tip ? `data-tip="${esc(tip)}"` : ""}><input type="checkbox" class="po-c" data-i="${i}" data-f="${f}" ${d[f] ?? usual ? "checked" : ""}> ${label}</label>`).join("")}</div></div></div>`;
   return `<h4>${o.title}</h4><div class="muted" style="font-size:var(--size-small)">${o.about} Use only pictures you made or are allowed to use.</div>
-    <div class="po-list">${list.map(row).join("") || `<div class="muted" style="margin:6px 0">No pictures yet.</div>`}</div>
-    <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="ghost small po-pick" ${full ? "disabled" : ""}>Add a picture from a file</button><input type="file" class="po-file" accept="image/*" hidden><span class="muted" style="font-size:var(--size-small)">${list.length} of ${o.most}</span></div>
+    <div class="po-list">${list.map(row).join("") || `<div class="muted" style="margin:6px 0">Nothing on it yet.</div>`}</div>
+    <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="ghost small po-pick" ${full ? "disabled" : ""}>Add a picture from a file</button>${o.words ? `<button type="button" class="ghost small po-write" ${full ? "disabled" : ""}>Add text</button>` : ""}<input type="file" class="po-file" accept="image/*" hidden><span class="muted" style="font-size:var(--size-small)">${list.length} of ${o.most}</span></div>
     ${mine.length ? `<details class="po-lib"><summary>Or one of your pictures in Library → Images</summary><div class="po-grid">${mine.map((x) => `<button type="button" class="po-go" data-id="${esc(x.id)}" data-tip="${esc(x.name)}" ${full ? "disabled" : ""}><img alt="${esc(x.name)}" loading="lazy" src="/${esc(x.url)}"></button>`).join("")}</div></details>` : ""}`;
 }
 /** Make the list work. again(): draw it again (one added or taken off); changed(): the thing needs making again. */
 function poListWire(r, list, o, again, changed) {
   const add = async (source, name, image) => {
-    if (list.length >= o.most) { toast(`Up to ${o.most} pictures on one thing.`); return; }
+    if (list.length >= o.most) { toast(`Up to ${o.most} on one thing.`); return; }
     try { list.push({ ...(await o.add(source, name, image)), ...(name ? { name: String(name).replace(/[<>`"&]/g, "").slice(0, 60) } : {}) }); again(); changed(); } catch (e) { showError(String(e.message || e)); }
   };
   const on = (c, ev, f) => $$(c, r).forEach((el) => { el[ev] = (e) => f(el, e); });
   on(".po-pick", "onclick", () => $(".po-file", r).click());
   on(".po-file", "onchange", (el) => { const f = el.files[0]; el.value = ""; if (f) add(f, f.name.replace(/\.[^.]*$/, "")); });
   on(".po-go", "onclick", (b) => { const im = (S.images || []).find((x) => x.id === b.dataset.id); if (im) add(`/${im.url}`, im.name, im); });
+  on(".po-write", "onclick", async () => {   // (words start where a picture would; what they look like is made at each change)
+    const words = poWordsClean({ text: "Your text", back: "" }); try { list.push({ ...(o.wordsAt?.() || { side: "front", size: 40, turn: 0, flip: false }), x: 0, y: 0, words, ...(await o.words(words)) }); again(); changed(); const t = $$(".po-text", r).at(-1); t?.focus(); t?.select(); } catch (e) { showError(String(e.message || e)); } });
+  $$(".po-words", r).forEach((el) => { const d = list[+el.dataset.i], row = el.closest(".po-item"), back = $(".po-back", el);
+    el.oninput = async () => { back.hidden = !$(".po-backed", el).checked; d.words = poWordsClean({ text: $(".po-text", el).value, font: $(".po-font", el).value, colour: $(".po-colour", el).value, back: back.hidden ? "" : back.value });
+      const now = d.words, more = await o.words(now); if (d.words !== now) return; Object.assign(d, more); const pic = poWordsDraw(now, 128); $(".po-thumb", row).src = pic ? pic.toDataURL() : ""; changed(); }; });
   on(".po-del", "onclick", (b) => { list.splice(+b.dataset.i, 1); again(); changed(); });
   on(".po-spot", "onchange", (s) => { const d = list[+s.dataset.i]; d[o.key] = s.value; delete d.z; changed(); });   // (another side: whatever is met first there)
   on(".po-r", "oninput", (s) => { list[+s.dataset.i][s.dataset.f] = +s.value; changed(); });
@@ -80,9 +89,9 @@ function poDesk(host, { model, list, about, onState = () => {} }) {
 function poEditTabs(kind, x) {
   if (kind !== "images" || !x.model || !/\.glb$/i.test(x.model) || (x.tags || []).includes("blocky character")) return [];
   let desk = null;
-  return [{ key: "pictures", icon: "photo", label: "Pictures", wide: true, close: () => desk?.stop(), open: async (host) => {
+  return [{ key: "pictures", icon: "photo", label: "Pictures and text", wide: true, close: () => desk?.stop(), open: async (host) => {
     const file = await fetch(`/user-data/${x.model}`).then((r) => { if (!r.ok) throw new Error("Its model file is gone."); return r.arrayBuffer(); }).catch((e) => { host.textContent = e.message; return null; }); if (!file) return;
-    const list = poListOf(file); host.innerHTML = `<div class="po-in"></div><div class="row window-buttons"><button type="button" class="po-save">Save the pictures on it</button></div>`;
+    const list = poListOf(file); host.innerHTML = `<div class="po-in"></div><div class="row window-buttons"><button type="button" class="po-save">Save what is on it</button></div>`;
     desk = poDesk($(".po-in", host), { model: async () => file, list, onState: (busy) => { $(".po-save", host).disabled = busy; } });
     $(".po-save", host).onclick = async (e) => { e.target.disabled = true; const im = await poSaveOn(x, await desk.glb()).catch((err) => { showError(String(err.message || err)); return null; }); e.target.disabled = false; if (im) { toast(`The pictures are on “${x.name}”`); refresh?.(true); } };
   } }];
@@ -92,6 +101,6 @@ async function poSaveOn(x, glb) { return p3Import(new File([glb], `${x.name.repl
 /** Pictures on a saved model, without a window (Auto-pilot): pictures: [{image (a picture's id), side, x, y, size, turn, flip}]. → {image, missed}. */
 async function poPutOn(id, pictures) {
   const x = (S.images || []).find((i) => i.id === id && i.model); if (!x) throw new Error("That 3D thing isn't in the library any more.");
-  const list = []; for (const p of pictures.slice(0, PO_MOST)) list.push(poClean({ size: 25, ...p, ...(await poPicture(`/${poImageUrl(p.image)}`)) }));
+  const list = []; for (const p of pictures.slice(0, PO_MOST)) list.push(poClean({ size: 25, ...p, ...(p.words ? { words: poWordsClean(p.words), ...poOpts().words(p.words) } : await poPicture(`/${poImageUrl(p.image)}`)) }));
   const got = await poBake(await fetch(`/user-data/${x.model}`).then((r) => r.arrayBuffer()), list), image = await poSaveOn(x, got.glb); if (!image) throw new Error("The model couldn't be saved."); return { image, missed: got.missed };
 }

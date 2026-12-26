@@ -5,6 +5,7 @@ import pixelstudios.addons.autopilot.tools.AutopilotContext;
 import pixelstudios.addons.autopilot.tools.AutopilotRouteTools;
 import pixelstudios.addons.autopilot.tools.AutopilotTools;
 import pixelstudios.addons.autopilot.tools.PageJobKind;
+import pixelstudios.addons.autopilot.tools.PicturesOn;
 import pixelstudios.addons.autopilot.tools.WorldChoices;
 import pixelstudios.addons.AddOns;
 import pixelstudios.config.AddOnFolders;
@@ -35,7 +36,7 @@ public final class AutopilotBlockyTools implements AddOns.Server, AutopilotTools
         new AutopilotTools.Tool("make_blocky_world", "blocky", "Make a blocky world (a land of blocks, drawn from one camera angle) and save it as a picture in Catalog → Images, to use as a background. world: {biome, water, centre (the main building), time, weather, light (soft: sun and shadows, or flat), view (camera), shape (vertical 9:16, wide 16:9 or square), size (32, 40 or 56), seed (a whole number: the same recipe and seed give the same land), trees 0-1, hills 0-1, path true|false, clouds true|false, scatter {kind: 0-3 (none, a few, some, lots)}}; every word as list_blocky_options gives it, anything left out takes its default. The saved picture also keeps the world's recipe, so it opens as a real 3D place in the studio (🧊 Walk around it: walk, stand characters in it, save views). flight (optional) also records a camera flight through the land as a video for a scene's background (Catalog → Videos): {move (as list_blocky_options lists), seconds 3-20}; it takes about as long as the flight. Then wait_for_page_jobs for its picture id (and video id) and look at it. Its tags must start with place.",
             AutopilotTools.schema("name", "string", "Its name (≤ 80)", true, "world", "object", "The world's choices; pictures puts the owner's own pictures on its walls and ground", true, "flight", "object", "A camera flight to record too: {move, seconds}", false,
                 "description", "string", "What it shows, 20–2,000 characters", true, "tags", "array", "2–12 tags: place first, then what it is", true, "aliases", "array", "Other names", false)),
-        new AutopilotTools.Tool("make_blocky_character", "blocky", "Make a blocky character (a person, a four-legged animal or a stalker, a 3D model the 3D player moves and makes talk and blink) and save it to Catalog → Images. kind and look as list_blocky_options gives them; colors change the look's colours (key → #rrggbb, only the keys listed for that kind). pictures puts your own pictures from Catalog → Images (their ids) on the clothes or body: [{image, spot (a place listed for that kind, e.g. body.front is a person's chest), size (10-200 % of the place, default 70), x, y (-60..60 % from the middle), stretch, flip, raised (a person's picture over the clothes, default true)}], up to the listed maximum; look at the pictures first and use only ones the owner made or may use. Then wait_for_page_jobs for its picture id, and look_at_3d_object from front and back. Its tags must include 3d character.",
+        new AutopilotTools.Tool("make_blocky_character", "blocky", "Make a blocky character (a person, a four-legged animal or a stalker, a 3D model the 3D player moves and makes talk and blink) and save it to Catalog → Images. kind and look as list_blocky_options gives them; colors change the look's colours (key → #rrggbb, only the keys listed for that kind). pictures puts your own pictures from Catalog → Images (their ids) on the clothes or body: [{image (or words {text, font: plain|poster|round|classic|hand, colour, back?} for text), spot (a place listed for that kind, e.g. body.front is a person's chest), size (10-200 % of the place, default 70), x, y (-60..60 % from the middle), stretch, flip, raised (a person's picture over the clothes, default true)}], up to the listed maximum; look at the pictures first and use only ones the owner made or may use. Then wait_for_page_jobs for its picture id, and look_at_3d_object from front and back. Its tags must include 3d character.",
             AutopilotTools.schema("name", "string", "Its name (≤ 80)", true, "kind", "string", "person, animal or stalker", true, "look", "string", "A look id for that kind (default the first)", false, "colors", "object", "Colour changes, key → #rrggbb", false,
                 "hairStyle", "string", "A person's hair: short, long or none", false, "slim", "boolean", "A person's slim arms", false, "pictures", "array", "Pictures of your own on the body", false,
                 "description", "string", "Who it is and what it wears, 20–2,000 characters", true, "tags", "array", "2–12 tags: include 3d character", true, "aliases", "array", "Other names", false)));
@@ -123,10 +124,12 @@ public final class AutopilotBlockyTools implements AddOns.Server, AutopilotTools
         List<String> spots = Util.maps(t.get("spots")).stream().map(s -> Util.str(s, Keys.ID)).toList();
         for (Object o : pics) {
             Map<String, Object> p = Util.map(o);
-            if (Util.str(p, "image").isBlank()) return "Each picture needs image (a picture's id from Catalog → Images).";
+            String bad = p.get("words") == null ? null : PicturesOn.wordsProblem(p.get("words"));
+            if (bad != null) return bad;
+            if (p.get("words") == null && Util.str(p, "image").isBlank()) return "Each picture needs image (a picture's id from Catalog → Images), or words.";
             if (p.get("spot") != null && !spots.contains(Util.str(p, "spot"))) return "pictures[].spot for a " + Util.str(a, "kind") + " is one of " + spots + ".";
             for (String k : List.of("size", "x", "y")) if (p.get(k) != null && !(p.get(k) instanceof Number)) return "pictures[]." + k + " is a number.";
-            for (String k : p.keySet()) if (!List.of("image", "spot", "size", "x", "y", "stretch", "flip", "raised").contains(k)) return "pictures[] has no “" + k + "”.";
+            for (String k : p.keySet()) if (!List.of("image", "words", "spot", "size", "x", "y", "stretch", "flip", "raised").contains(k)) return "pictures[] has no “" + k + "”.";
         }
         return null;
     }

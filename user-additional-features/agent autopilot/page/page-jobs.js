@@ -31,7 +31,7 @@
     const im = await player.import(new File([glb], `${j.title.replace(/[^\w -]+/g, "") || "prop"}.glb`), j.title);
     if (!im) throw new Error("The model couldn't be read.");
     const have = im.tags || [];
-    await call("POST", `images/${im.id}`, { description: j.description, source: "Auto-pilot", ...(j.aliases ? { aliases: j.aliases } : {}), tags: [...new Set([...(j.tags || []), ...have])].slice(0, 12) });
+    await call("POST", `images/${im.id}`, { description: j.description, source: "Auto-pilot", ...(j.aliases ? { aliases: j.aliases } : {}), tags: [...new Set([...(engine.tag ? [engine.tag] : []), ...(j.tags || []), ...have])].slice(0, 12) });
     if (s.save_recipe) await engine.save({ ...recipe, name: j.title });
     return { made: [im.id], failed: [], image: im.id };
   }
@@ -123,7 +123,7 @@
     return { made: [im.id], failed: [], image: im.id, ...(looked.length ? { look: looked.slice(0, 12).map((x) => String(x).slice(0, 200)) } : {}) };
   }
   /** A picture named by its id or its name, found in the library (one that isn't there is said, not left out). */
-  const pictureOf = (p) => { const im = (S.images || []).find((x) => x.url && !x.model && !x.hidden && (x.id === p.image || String(x.name).toLowerCase() === String(p.image).toLowerCase())); if (!im) throw new Error(`There is no picture “${p.image}” in Catalog → Images.`); return { ...p, image: im.id }; };
+  const pictureOf = (p) => { if (p.words) return p; const im = (S.images || []).find((x) => x.url && !x.model && !x.hidden && (x.id === p.image || String(x.name).toLowerCase() === String(p.image).toLowerCase())); if (!im) throw new Error(`There is no picture “${p.image}” in Catalog → Images.`); return { ...p, image: im.id }; };
   /** (2026-12-26) Pictures pressed onto a saved 3D thing, by the 3D player's own code. */
   async function picturesJob(j) {
     const got = await maker("3d-player", "3D player").putPictures(j.image, (j.spec.pictures || []).map(pictureOf));
