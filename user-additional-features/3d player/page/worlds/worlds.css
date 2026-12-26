@@ -72,5 +72,6 @@
 .wd-walkmain { min-width: 0; }
 @media (max-width: 900px) {
   .wd-walkdesk { grid-template-columns: minmax(0, 1fr); }
+  .wd-left { position: static; }   /* above the settings here: pinned, the picture would cover them */
   .wd-placelist { grid-auto-flow: column; grid-auto-columns: 180px; overflow: auto; }
 }

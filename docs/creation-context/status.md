@@ -5,7 +5,8 @@
 Built: **Add text** in the pictures list of every 3D maker (and Auto-pilot's `words`); the add-on **3D words** (five fonts), **Write 3D words** in both World makers and the 3D scene maker, the Words tab of Edit, `make_3d_words`.
 
 Checked afterwards, and fixed:
-- **Safari's engine** (WebKit): a line mixing Hindi and Latin letters was cut off in 3D words and flat text, because Safari centres such a line wrongly; lines are now placed from their left edge (`poLine`), and the size is read from the drawn letters. Colour boxes were empty in Safari and a thin line in Chrome; they are now filled. All page checks pass there.
+- **Safari's engine** (WebKit): a line mixing Hindi and Latin letters was cut off in 3D words and flat text, because Safari centres such a line wrongly; lines are now placed from their left edge (`poLine`), and the size is read from the drawn letters. Colour boxes were empty in Safari and a thin line in Chrome; they are now filled, and no longer squeezed to nothing beside words in the blocky makers. All page checks pass there.
+- **Phone width**: the World maker's picture stayed pinned over its own settings; it now scrolls with them. **Blocky font**: a text with Hindi in it draws its Latin letters and numbers thinner, so they can be read.
 - **A real chat with a free model**: it picked `make_3d_words` by itself, but for "a crate with FRESH BREAD on it" it found no way to write on the crate. `make_blocky_prop` and `make_3d_prop` now take `pictures` (`PicturesOn.onNew`).
 - The voice button of a scene's background, the voice under ▶, and the smooth character maker's Pictures and text tab (saved, opened again): fine.
 
