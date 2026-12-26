@@ -9,10 +9,10 @@
 
 /* the two view angles under (or beside) a 3D preview (PS3D.orbit) */
 .ps3d-angles { display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 280px; margin: 6px auto; pointer-events: auto; }
-.ps3d-angles label { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--size-small); }
-.ps3d-angles label { white-space: nowrap; }
-.ps3d-angles input { flex: 1; min-width: 80px; }
-.ps3d-angles output { width: 40px; text-align: right; }
+.ps3d-angles label { display: grid; grid-template-columns: 5.5em minmax(80px, 1fr) 44px; align-items: center; gap: 8px; margin: 0; font-size: var(--size-small); white-space: nowrap; }   /* the sliders one under another, however long their names */
+.ps3d-angles input { width: 100%; }
+.ps3d-angles output { text-align: right; }
+.c3-view + .ps3d-angles, .bk-view + .ps3d-angles { margin-left: 0; }   /* under the character, not in the middle of a wider column */
 
 .ps3d-help { position: absolute; top: 6px; right: 6px; z-index: 2; pointer-events: auto; }
 button.help-i.ps3d-help { width: 22px; height: 22px; font-size: var(--size-note); background: var(--panel); color: var(--text); }

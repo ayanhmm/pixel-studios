@@ -27,7 +27,7 @@ async function p3Read(file, view = P3_FRONT) {   // a .glb read on a hidden canv
     let stage = null;
     try {
       stage = await PS3D.stage(host, { buffer, still: true, view });
-      if (view.turn || view.tilt || view.spin) stage.setView(view);   // (framed for that angle, as the View angle pop-up does)
+      if (view.turn || view.tilt || view.roll || view.spin) stage.setView(view);   // (framed for that angle, as the View angle pop-up does)
       const i = stage.info;
       return { buffer, poster: stage.poster(512), meta: { view, bones: i.bones, joints: i.joints, clips: i.clips, shapes: i.shapes, units: i.units, aspect: Math.round(i.aspect * 1000) / 1000, height: Math.round(i.height * 1000) / 1000, three: "0.170" } };
     } finally { stage?.dispose(); }   // (code review 2026-12-08 #36) its graphics context let go
@@ -191,12 +191,12 @@ const P3_TABLE = [[0, "Stands still"], [14, "Turns slowly (14 s a turn)"], [8, "
 async function p3ViewDialog(x) {
   const view = { ...P3_FRONT, ...(x.model_meta?.view || {}) };
   let stage = null, live = true;
-  const sl = (k, label, max) => `<label class="row" style="gap:8px;align-items:center">${label}<input type="range" class="p3v" data-k="${k}" min="${-max}" max="${max}" step="1" value="${view[k]}" style="flex:1"><output style="width:46px">${view[k]}°</output></label>`;
+  const sl = (k, label, max) => `<label>${label}<input type="range" class="p3v" data-k="${k}" min="${-max}" max="${max}" step="1" value="${view[k] || 0}" ><output>${view[k] || 0}°</output></label>`;
   modal(`<h2>🧊 View angle: ${esc(short(x.name, 40))}</h2>
     <div class="row" style="gap:18px;align-items:flex-start;flex-wrap:wrap"><div class="c3-view p3v-view" style="position:relative;width:280px;height:340px"></div>
-      <div style="flex:1;min-width:260px;display:flex;flex-direction:column;gap:12px">${sl("turn", "Horizontal", 180)}${sl("tilt", "Vertical", 90)}
+      <div style="flex:1;min-width:260px;display:flex;flex-direction:column;gap:12px"><div class="ps3d-angles" style="max-width:none;margin:0">${sl("turn", "Horizontal", 180)}${sl("tilt", "Vertical", 90)}${sl("roll", "Lean", 180)}</div>
         <label class="row" style="gap:8px;align-items:center">Turntable <select class="p3v-spin" style="width:auto">${optionList(P3_TABLE, view.spin)}</select></label>
-        <div class="muted" style="font-size:var(--size-small)">Drag the model or move the sliders. Vertical 90° looks straight down on it, −90° straight up. Scenes show it from this angle, and its poster is made from it. A card that already copied the old poster keeps that copy until it's picked again.</div></div>${p3vField(x, { shot: true })}</div></div>
+        <div class="muted" style="font-size:var(--size-small)">Drag the model or move the sliders. Vertical 90° looks straight down on it, −90° straight up. Lean tips it over to a side. Scenes show it from this angle, and its poster is made from it. A card that already copied the old poster keeps that copy until it's picked again.</div></div>${p3vField(x, { shot: true })}</div></div>
     <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" data-save>Save the angle</button></div>`, async () => {
     if (!stage) return false;
     const poster = stage.poster(512), aspect = Math.round(stage.setView(view) * 1000) / 1000;
@@ -207,11 +207,11 @@ async function p3ViewDialog(x) {
   }, { cls: "wide", nodirty: true, onClose: () => { live = false; stage?.dispose(); refresh(true); } });
   const root = $("#modal-body"), host = $(".p3v-view", root), preview = p3vWire(root, { x, shot: () => p3vShot(stage) });
   const changed = () => stage?.setView(view);
-  const hand = { yaw: view.turn, lift: view.tilt };   // dragging sets the same two angles as the sliders
-  const show = () => $$(".p3v", root).forEach((i) => { i.value = view[i.dataset.k]; i.nextElementSibling.textContent = `${i.value}°`; });
-  $$(".p3v", root).forEach((i) => i.oninput = () => { view[i.dataset.k] = +i.value; hand.yaw = view.turn; hand.lift = view.tilt; show(); changed(); });
+  const hand = { yaw: view.turn, lift: view.tilt, roll: view.roll || 0 };   // dragging sets the same three angles as the sliders
+  const show = () => $$(".p3v", root).forEach((i) => { i.value = view[i.dataset.k] || 0; i.nextElementSibling.textContent = `${i.value}°`; });
+  $$(".p3v", root).forEach((i) => i.oninput = () => { view[i.dataset.k] = +i.value; hand.yaw = view.turn; hand.lift = view.tilt; hand.roll = view.roll || 0; show(); changed(); });
   PS3D.orbit(host, hand, () => {
-    view.turn = Math.round(((hand.yaw + 180) % 360 + 360) % 360 - 180); view.tilt = Math.round(hand.lift);
+    view.turn = Math.round(((hand.yaw + 180) % 360 + 360) % 360 - 180); view.tilt = Math.round(hand.lift); view.roll = Math.round(hand.roll) || 0;
     show(); changed(); stage?.set({ zoom: hand.zoom, panX: hand.panX, panY: hand.panY });
   }, { bar: false });
   $(".p3v-spin", root).onchange = (e) => { view.spin = +e.target.value; changed(); };

@@ -69,7 +69,7 @@ async function p3OpenCard(m, card, button) {
   const mine = P3_OPEN.close;
   button.textContent = "■ Close 3D"; button.setAttribute("aria-expanded", "true"); pic.hidden = true; view.hidden = false; info.textContent = "Loading…";
   try {
-    stage = await PS3D.stage(view, { buffer: `/user-data/${m.model}`, view: m.model_meta?.view });
+    stage = await PS3D.stage(view, { buffer: `/user-data/${m.model}`, view: m.model_meta?.view, fill: true });
     if (!live || !card.isConnected) { stage.dispose(); if (live) mine(); return; }
     const turned = {}; PS3D.orbit(view, turned, () => stage.set(turned), { bar: info.parentElement });
     const i = stage.info, sel = $(".p3-clip", card); tries.hidden = false; info.textContent = p3Facts(m);

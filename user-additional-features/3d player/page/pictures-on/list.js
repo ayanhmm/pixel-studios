@@ -77,7 +77,7 @@ function poDesk(host, { model, list, about, onState = () => {} }) {
     onState(true); say("Making it…");
     try {
       bare ||= await model(); if (!bare) { made = null; say(""); return; }
-      const got = await poBake(bare, list); if (!live) return; made = got.glb; const next = await PS3D.stage(box, { buffer: made, still: true }); if (!live) return next.dispose();
+      const got = await poBake(bare, list); if (!live) return; made = got.glb; const next = await PS3D.stage(box, { buffer: made, still: true, fill: true }); if (!live) return next.dispose();
       stage?.dispose(); stage = next; stage.set(view); stage.seek(0); PS3D.orbit(box, view, () => { stage?.set(view); stage?.seek(0); }); poListMissed(part, got.missed); say("Drag to turn it.");
     } catch (e) { made = null; say(String(e.message || e).slice(0, 200)); } finally { onState(false); }
   }, () => live);

@@ -11,7 +11,7 @@ function p3PropPreview(root, box, from = {}) {
     clear() { drop(); box.hidden = true; box._psBar?.remove(); },
     async show(glb, still) {
       drop(); box.hidden = false; box.innerHTML = "";
-      stage = await PS3D.stage(box, { buffer: glb, still: true });
+      stage = await PS3D.stage(box, { buffer: glb, still: true, fill: true });
       if (!still() || !root.isConnected) { drop(); return false; }
       PS3D.orbit(box, view, () => { stage?.set(view); stage?.seek(0); });
       stage.set(view); stage.seek(0);

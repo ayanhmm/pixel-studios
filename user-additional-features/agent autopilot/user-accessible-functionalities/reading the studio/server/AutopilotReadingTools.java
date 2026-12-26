@@ -41,7 +41,7 @@ public final class AutopilotReadingTools implements AddOns.Server, AutopilotTool
         new AutopilotTools.Tool("accuracy_scores", "reading", "All the accuracy scores kept for one Catalog item (newest first, at most 20; the owner's own are by \"Your score\"; left-out ones are marked invalid): who scored it, when, the score and the scorer's answer.", AutopilotTools.schema("kind", "string", "images, audio or videos", true, "id", "string", "The item's id", true)),
         new AutopilotTools.Tool("studio_resources", "reading", "Everything a video can use, in short lines: templates and blocks, a project's voice cards and cards, voice emotions, movements, movable aspects, Catalog pictures (3D, rigged, variants), sounds and music, background videos, watermarks, generators, models on this Mac. The writing model gets the same list.", AutopilotTools.schema("project_id", "string", "A project, for its voice cards and cards (optional)", false, "part", "integer", "Which part of a long answer", false)),
         new AutopilotTools.Tool("build_status", "reading", "How a video's build is going or went.", AutopilotTools.schema("video_id", "string", "The video's id", true)),
-        new AutopilotTools.Tool("wait_for_page_jobs", "reading", "Wait (up to 5 minutes) for this chat's page jobs (a build, a 3D character being saved) to finish, and get what each made: a saved 3D character's picture id, to look at.", AutopilotTools.schema()));
+        new AutopilotTools.Tool("wait_for_page_jobs", "reading", "Wait (up to 5 minutes; 45 seconds a call over MCP) for this chat's page jobs (a build, a 3D character being saved) to finish, and get what each made: a saved 3D character's picture id, to look at.", AutopilotTools.schema()));
     @Override public List<AutopilotTools.Tool> tools() { return TOOLS; }
 
     @Override public String summary(String name, Map<String, Object> a) {
@@ -154,7 +154,7 @@ public final class AutopilotReadingTools implements AddOns.Server, AutopilotTool
     /** (2026-12-09, found testing: a model couldn't see the 3D character it had asked to save, so it guessed ids) */
     private static AutopilotTools.Out waitJobs(AutopilotContext ctx) {
         if (ctx == null) return AutopilotTools.Out.err("No chat.");
-        long until = System.currentTimeMillis() + 5 * 60_000L;
+        long until = System.currentTimeMillis() + ctx.waitMs();
         while (true) {
             List<Object> jobs = new ArrayList<>();
             boolean open = false;
@@ -171,7 +171,7 @@ public final class AutopilotReadingTools implements AddOns.Server, AutopilotTool
             boolean pics = jobs.stream().map(j -> PageJobKind.of(Util.str(Util.map(j), Keys.KIND))).anyMatch(k -> k != null && k.picture());
             if (!open) return AutopilotTools.Out.ok(AutopilotTools.json(Util.obj(Keys.JOBS, jobs)) + (pics ? "\nA saved picture (a 3D thing's is its poster) can be looked at with look_at_picture." : "\nbuild_status says how a build went, scene by scene."));
             if (System.currentTimeMillis() > until || AutopilotSpending.stopping(ctx.c))
-                return AutopilotTools.Out.ok(AutopilotTools.json(Util.obj(Keys.JOBS, jobs)) + "\nStill going after five minutes; call again to wait longer.");
+                return AutopilotTools.Out.ok(AutopilotTools.json(Util.obj(Keys.JOBS, jobs)) + "\nStill going after " + (ctx.waitMs() < 60_000 ? ctx.waitMs() / 1000 + " seconds" : "five minutes") + "; call again to wait longer.");
             try { Thread.sleep(2000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return AutopilotTools.Out.err("Interrupted."); }
         }
     }

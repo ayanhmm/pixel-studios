@@ -27,7 +27,7 @@ public final class LookServiceImpl implements LookService {
             Map<String, Object> im = Store.IMAGES.get(id);
             if (im == null || Util.str(im, Keys.MODEL).isBlank()) return Response.err(404, id + " isn't a 3D object.");
         }
-        if (!views.matches("[a-z0-9:,.-]{1,200}") || views.split(",").length > 12) return Response.err(400, "views: up to 12 of front, right, left, back, top, bottom, three-quarter or H:V.");
+        if (!views.matches("[a-z0-9:,.-]{1,200}") || views.split(",").length > 12) return Response.err(400, "views: up to 12 of front, right, left, back, top, bottom, three-quarter, H:V or H:V:L.");
         Path script = AddOns.folder("3d-player").resolve("tools").resolve("look.mjs");
         if (!Files.isRegularFile(script)) return Response.err(404, "tools/look.mjs is missing.");
         Path node = ProgramFinder.find("node");

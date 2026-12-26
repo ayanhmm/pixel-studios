@@ -68,7 +68,7 @@ async function bkBuilder(opts = {}) {
       if (!live) return;
       const host = $(".bk-view", root());
       stage?.dispose(); stage = null;
-      const ns = await PS3D.stage(host, { buffer: built.slice(0), still: true });
+      const ns = await PS3D.stage(host, { buffer: built.slice(0), still: true, fill: true });
       if (!live) { ns?.dispose(); return; }
       stage = ns;
       stage.set({ still: true, ...view }); stage.seek(0);

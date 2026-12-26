@@ -65,24 +65,25 @@
       curlAt[key] = axis.lengthSq() > 1e-8 ? axis.normalize() : new THREE.Vector3(1, 0, 0);
     }
     // how it is looked at: mover (what movements move) > stand (the chosen angle, and its turntable) > pivot > the model;
-    // it turns about its own middle. view: {turn, tilt (degrees), spin (seconds for a turn, 0: none)}
+    // it turns about its own middle. view: {turn, tilt, roll (degrees; roll: leaned over to the right), spin (seconds for a turn, 0: none)}
     const box0 = new THREE.Box3().setFromObject(root, true), mid = box0.getCenter(new THREE.Vector3()), ext = box0.getSize(new THREE.Vector3());
     const mover = new THREE.Group(), stand = new THREE.Group(), pivot = new THREE.Group();
     pivot.position.copy(mid).negate(); pivot.add(root); stand.position.y = mid.y; stand.add(pivot); mover.position.set(mid.x, 0, mid.z); mover.add(stand); scene.add(mover);
     const prop = !!opts.view && !Object.keys(joints).length && !Object.keys(chains).length;   // a thing, not a body (only models saved with a view: older posters keep their framing)
-    const view = { turn: 0, tilt: 0, spin: 0 };
+    const view = { turn: 0, tilt: 0, roll: 0, spin: 0 };
     let byHand = 0;   // turned by hand (PS3D.orbit): about the model's own up line, so a tipped view doesn't roll over
-    const angle = (t) => stand.rotation.set(view.tilt * Math.PI / 180, (view.turn + byHand + (view.spin > 0 ? 360 * t / view.spin : 0)) * Math.PI / 180, 0, "XYZ");
+    const angle = (t) => stand.rotation.set(view.tilt * Math.PI / 180, (view.turn + byHand + (view.spin > 0 ? 360 * t / view.spin : 0)) * Math.PI / 180, -view.roll * Math.PI / 180, "ZXY");   // turned, then tipped, then leaned over
     const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 100);
     let fr, camZ = 0;
     const reframe = (v) => {
-      for (const k of ["turn", "tilt", "spin"]) view[k] = Number(v?.[k]) || 0;
+      for (const k of ["turn", "tilt", "roll", "spin"]) view[k] = Number(v?.[k]) || 0;
       mover.position.set(mid.x, 0, mid.z); mover.rotation.set(0, 0, 0); mover.scale.set(1, 1, 1); byHand = 0; angle(0); mover.updateMatrixWorld(true);
       let box;
       if (view.spin > 0) {   // a turntable: wide and tall enough for every side of it
         const r = Math.hypot(ext.x, ext.z) / 2, a = Math.abs(view.tilt) * Math.PI / 180, up = ext.y / 2 * Math.cos(a) + r * Math.sin(a);
-        box = new THREE.Box3(new THREE.Vector3(mid.x - r, mid.y - up, mid.z - r), new THREE.Vector3(mid.x + r, mid.y + up, mid.z + r));
-      } else box = view.turn || view.tilt ? new THREE.Box3().setFromObject(mover, true) : box0;
+        const c = Math.abs(Math.cos(view.roll * Math.PI / 180)), s = Math.abs(Math.sin(view.roll * Math.PI / 180)), wide = r * c + up * s, tall = up * c + r * s;   // leaned over: its sides reach up
+        box = new THREE.Box3(new THREE.Vector3(mid.x - wide, mid.y - tall, mid.z - r), new THREE.Vector3(mid.x + wide, mid.y + tall, mid.z + r));
+      } else box = view.turn || view.tilt || view.roll ? new THREE.Box3().setFromObject(mover, true) : box0;
       fr = PS3D.framing(box, prop);
       camZ = box.max.z + fr.depth * 2 + 1; cam.far = fr.depth * 10 + 10; cam.position.set(fr.cx, fr.cy, camZ); cam.quaternion.identity();
       return fr.aspect;
@@ -93,20 +94,33 @@
     canvas.setAttribute("data-ps3d-canvas", "");
     // placed in its box exactly as the poster is (contained, standing on the bottom), never stretched to the box's shape
     canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block;object-fit:contain;object-position:bottom";
+    if (!opts.room && prop) canvas.style.objectPosition = "center";   // (a thing isn't standing on anything: in the middle, as a scene shows it)
     host.appendChild(canvas);
     const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
     renderer.setClearColor(0x000000, 0);
     const mixer = gltf.animations.length ? new THREE.AnimationMixer(root) : null;
     const face = faceShapes(root);
     const clipsByName = Object.fromEntries(gltf.animations.map((c) => [c.name, c]));
-    const state = { moves: [], said: [], clip: opts.clip || "", expression: "", still: !!opts.still, idle: true, blink: true, yaw: 0, lift: 0, zoom: 1 };
+    const state = { moves: [], said: [], clip: opts.clip || "", expression: "", still: !!opts.still, idle: true, blink: true, yaw: 0, lift: 0, roll: 0, zoom: 1 };
     let size = [0, 0];
     // opts.room: in a scene (and the Movements preview) the canvas reaches beyond the picture's box, so raised arms, a long
     // stride or a jump aren't cut off; the body stays exactly where the poster has it.
     const ROOM = opts.room ? { x: 0.45, top: 0.3, bottom: 0.08 } : { x: 0, top: 0, bottom: 0 };
+    // opts.fill (2026-12-26, owner: "in 3d words editor, the preview box is faulty"): a maker's preview uses the whole box, the model in
+    // its middle, so something wide and low isn't put on the bottom edge and nothing is cut off when it is turned. seen: what the camera shows.
+    let seen = { w: 1, h: 1 };
+    const thing = !Object.keys(joints).length;   // (a body is looked at from its head down when closer, a thing in its middle)
     const frame = (room) => { cam.left = -fr.w * (0.5 + room.x); cam.right = fr.w * (0.5 + room.x); cam.top = fr.h * (0.5 + room.top); cam.bottom = -fr.h * (0.5 + room.bottom); };
     const fit = () => {
       const W = host.offsetWidth || 256, H = host.offsetHeight || W / fr.aspect;
+      if (opts.fill) {
+        const u = Math.max(fr.w / W, fr.h / H), k = Math.min(1, 2048 / Math.max(W, H)), w = Math.max(2, Math.round(W * k)), h = Math.max(2, Math.round(H * k));   // u: the model's own units a pixel is
+        seen = { w: W * u, h: H * u };
+        if (w !== size[0] || h !== size[1]) { size = [w, h]; renderer.setPixelRatio(1); renderer.setSize(w, h, false); }
+        cam.left = -seen.w / 2; cam.right = seen.w / 2; cam.top = seen.h / 2; cam.bottom = -seen.h / 2;
+        return;
+      }
+      seen = { w: fr.w, h: fr.h };
       const bh = Math.max(2, Math.min(H, W / fr.aspect)), bw = bh * fr.aspect;   // the poster's own place in the box: contained, on its bottom (a thing: in its middle)
       const foot = state.center ? (H + bh) / 2 : H;
       if (opts.room) Object.assign(canvas.style, { inset: "auto", left: `${(W - bw) / 2 - ROOM.x * bw}px`, top: `${foot - bh * (1 + ROOM.top)}px`, width: `${bw * (1 + 2 * ROOM.x)}px`, height: `${bh * (1 + ROOM.top + ROOM.bottom)}px`, objectFit: "fill", maxWidth: "none" });
@@ -261,36 +275,37 @@
       if (burning) things.smoke(t, burning);
     };
     // How much smaller it must be drawn so that, turned or looked at from higher by hand, it still fits its frame.
-    const fitsFrame = (lift) => {
-      if (!lift && !byHand) return 1;
-      const turned = new THREE.Quaternion().setFromEuler(new THREE.Euler(view.tilt * Math.PI / 180, (view.turn + byHand) * Math.PI / 180, 0, "XYZ"));
-      const back = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), lift);
+    const fitsFrame = (lift, roll = 0) => {
+      if (!lift && !byHand && !roll) return 1;
+      const turned = new THREE.Quaternion().setFromEuler(new THREE.Euler(view.tilt * Math.PI / 180, (view.turn + byHand) * Math.PI / 180, -view.roll * Math.PI / 180, "ZXY"));
+      const back = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -roll).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), lift));
       let x = 0, y = 0;
       for (let i = 0; i < 8; i++) {   // the corners of the model's box, as the camera sees them
         const p = new THREE.Vector3((i & 1 ? 0.5 : -0.5) * ext.x, (i & 2 ? 0.5 : -0.5) * ext.y, (i & 4 ? 0.5 : -0.5) * ext.z).applyQuaternion(turned).applyQuaternion(back);
         x = Math.max(x, Math.abs(p.x)); y = Math.max(y, Math.abs(p.y));
       }
-      return Math.min(1, fr.w / 2 / (x || 1e-6), fr.h / 2 / (y || 1e-6));
+      const room = opts.fill ? 0.94 : 1;   // (a little air at the edges of a preview box)
+      return Math.min(1, room * seen.w / 2 / (x || 1e-6), room * seen.h / 2 / (y || 1e-6));
     };
-    // The camera for a zoom and a pan, looking from `lift` degrees above the model's middle (minus: from below). The model stays
+    // The camera for a zoom and a pan, leaned over by `roll` degrees, looking from `lift` degrees above the model's middle (minus: from below). The model stays
     // upright, so movements look the same from any height.
-    const aim = (z, panX, panY, lift) => {
+    const aim = (z, panX, panY, lift, roll = 0) => {
       const a = Math.max(-90, Math.min(90, lift)) * Math.PI / 180;
-      const x = fr.cx + panX * fr.h, y = fr.cy + (z - 1) / z * fr.h * 0.47 + panY * fr.h;   // zoomed in: towards the head, moved by hand
-      const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -a);
+      const r = roll * Math.PI / 180, x = fr.cx + panX * fr.h, y = fr.cy + (opts.fill && thing ? 0 : (z - 1) / z * fr.h * 0.47) + panY * fr.h;   // zoomed in: towards the head, moved by hand
+      const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -a).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), r));   // (the camera leans left: the model leans right)
       cam.position.set(x - mid.x, y - mid.y, camZ - mid.z).applyQuaternion(q).add(mid); cam.quaternion.copy(q);
-      cam.zoom = z * fitsFrame(a); cam.updateProjectionMatrix();
+      cam.zoom = z * fitsFrame(a, r); cam.updateProjectionMatrix();
     };
     const api = {
       info: { bones: bones.length, joints: [...Object.keys(joints), ...Object.keys(groups), ...Object.keys(chains), ...Object.keys(named)], units: Object.keys(face.units), clips: gltf.animations.map((c) => ({ name: c.name, seconds: c.duration })), shapes: Object.keys(face).filter((k) => k !== "all" && k !== "units"), aspect: fr.aspect, height: ext.y, THREE },
       joints, root, scene, camera: cam, renderer, canvas,
       set(o) { Object.assign(state, o); things.forget(); },
       setView(v) { return reframe(v); },   // another angle: its new proportions
-      seek(t) { fit(); pose(Number(t) || 0); aim(Number(state.zoom) || 1, Number(state.panX) || 0, Number(state.panY) || 0, Number(state.lift) || 0); renderer.render(scene, cam); },   // (panX/panY, yaw, lift: PS3D.orbit)
+      seek(t) { fit(); pose(Number(t) || 0); aim(Number(state.zoom) || 1, Number(state.panX) || 0, Number(state.panY) || 0, Number(state.lift) || 0, Number(state.roll) || 0); renderer.render(scene, cam); },   // (panX/panY, yaw, lift, roll: PS3D.orbit)
       /** A PNG of it at time t (a poster), w pixels wide at the model's own proportions. */
       poster(w = 512, t = 0) {
         const h = Math.round(w / fr.aspect);
-        const was = size.slice(); renderer.setSize(w, h, false); const yaw = state.yaw; state.yaw = 0; pose(t); state.yaw = yaw; frame({ x: 0, top: 0, bottom: 0 }); aim(1, 0, 0, 0); renderer.render(scene, cam);
+        const was = size.slice(); renderer.setSize(w, h, false); const yaw = state.yaw; state.yaw = 0; pose(t); state.yaw = yaw; seen = { w: fr.w, h: fr.h }; frame({ x: 0, top: 0, bottom: 0 }); aim(1, 0, 0, 0); renderer.render(scene, cam);
         const url = canvas.toDataURL("image/png");
         renderer.setSize(was[0] || w, was[1] || h, false);
         return url;

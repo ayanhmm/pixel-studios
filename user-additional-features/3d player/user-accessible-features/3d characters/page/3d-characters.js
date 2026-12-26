@@ -113,7 +113,7 @@ async function c3Builder(opts = {}) {
       const dressed = await poBake(body0.bytesOf, pics); missed = dressed.missed; poListMissed($(".c3-body", root()), missed); if (!live) return;
       const host = $(".c3-view", root());
       stage?.dispose();
-      stage = await PS3D.stage(host, { buffer: dressed.glb, still: true });
+      stage = await PS3D.stage(host, { buffer: dressed.glb, still: true, fill: true });
       stage.set({ expression: face, still: true, ...view });
       c3oApply(stage, spec);   // (a slider may have moved while the body was being made)
       stage.seek(0); fillUnits();

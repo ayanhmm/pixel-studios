@@ -39,7 +39,7 @@ final class AutopilotMcpTests {
         if (!Api.addonThere("agent-autopilot") || !Api.addonThere(ID)) return;
         JsonValue st = Api.get(ROUTE);
         check(st.get("settings").get("on").isFalse() && st.get("status").get("running").isFalse(), "off until the owner turns it on", st.get("settings"), st.get("status"));
-        check(st.get("groups").filter(g -> g.get("over_mcp").isTrue()).size() == 13 && st.get("settings").get("groups").size() == 13, "the read and edit groups", st.get("settings").get("groups"));
+        check(st.get("groups").filter(g -> g.get("over_mcp").isTrue()).size() == 17 && st.get("settings").get("groups").size() == 17, "the read, look, edit and 3D groups", st.get("settings").get("groups"));
         check(st.str("bridge").endsWith(TestEnvironment.WINDOWS ? "stdio-bridge.bat" : "stdio-bridge.sh"), st.str("bridge"));
         badPorts();
         int port = Programs.freePort();
@@ -51,6 +51,7 @@ final class AutopilotMcpTests {
             talk(m, port);
             refusals(m, port);
             permissions(m);
+            pageWork(m);
             bridge(port);
             calls();
             Api.ok(ROUTE, Map.of("on", false));
@@ -143,6 +144,43 @@ final class AutopilotMcpTests {
         } finally {
             Api.ok(ROUTE, Map.of("groups", Api.get(ROUTE).get("groups").filter(g -> g.get("over_mcp").isTrue()).stream().map(g -> g.str("id")).toList()));
         }
+    }
+
+    /**
+     * (2026-12-26, owner: "yes, add them") 3D things over MCP: what a studio page has to draw waits as a page job, a page takes it and reports,
+     * and the call answers with what was saved, or why it failed. This test is the page (no Chrome); an ended session's job can still be reported.
+     */
+    private static void pageWork(Mcp m) {
+        List<String> names = m.tools();
+        check(names.containsAll(List.of("make_3d_prop", "make_3d_world", "make_3d_movement", "save_3d_character", "make_blocky_prop", "look_at_3d_object", "look_at_picture", "wait_for_page_jobs"))
+                && !names.contains("review_video"), names);
+        JsonValue shapes = m.rpc("tools/list", JsonValue.obj()).get("result").get("tools").find(t -> t.str("name").equals("make_3d_prop")).get("inputSchema").get("properties").get("shapes");
+        check(shapes.str("type").equals("array") && shapes.get("items").str("type").equals("object"), "a list of objects is said to be one", shapes);
+        JsonValue world = JsonValue.obj("name", "TEST over MCP", "world", JsonValue.obj("biome", "beach"), "description", "A beach made over MCP, only for this test.", "tags", JsonValue.arr("place", "test", "beach"));
+        JsonValue made = answered(m, world, JsonValue.obj("state", "done", "report", JsonValue.obj("made", JsonValue.arr("img-mcp1"), "failed", JsonValue.arr(), "image", "img-mcp1")));
+        check(!made.truthy("isError") && made.get("content").get(0).str("text").contains("img-mcp1"), made);
+        JsonValue failed = answered(m, world, JsonValue.obj("state", "failed", "report", JsonValue.obj("made", JsonValue.arr(), "failed", JsonValue.arr("no WebGL here"))));
+        check(failed.truthy("isError") && failed.get("content").get(0).str("text").contains("no WebGL here"), failed);
+        check(m.tool("wait_for_page_jobs", JsonValue.obj()).get("content").get(0).str("text").contains("img-mcp1"), "the session's jobs are listed");
+        check(Api.get("/api/autopilot/jobs").get("jobs").isEmpty(), "nothing is left waiting");
+        Api.Other gone = Api.callOn(TestEnvironment.PORT, "POST", "/api/autopilot/chats/mcp-nope/jobs/pj-1", Map.of("state", "taken"));
+        check(gone.status() == 404, "no such session", gone.status(), gone.text());
+    }
+
+    /** Calls make_3d_world while this test, as a studio page, takes its job and reports. */
+    private static JsonValue answered(Mcp m, JsonValue world, JsonValue report) {
+        java.util.concurrent.CompletableFuture<JsonValue> call = java.util.concurrent.CompletableFuture.supplyAsync(() -> m.tool("make_3d_world", world));
+        JsonValue job = null;
+        for (int i = 0; i < 100 && job == null; i++) {
+            JsonValue jobs = Api.get("/api/autopilot/jobs").get("jobs");
+            if (jobs.isEmpty()) try { Thread.sleep(100); } catch (InterruptedException e) { Thread.currentThread().interrupt(); break; }
+            else job = jobs.get(0);
+        }
+        check(job != null && job.str("kind").equals("world3d") && job.str("chat").startsWith("mcp-"), "it waits for a page", job, call.isDone() ? call.join() : "still waiting");
+        String path = "/api/autopilot/chats/" + job.str("chat") + "/jobs/" + job.str("id");
+        Api.ok(path, JsonValue.obj("state", "taken"));
+        Api.ok(path, report);
+        return call.join();
     }
 
     /** The stdio bridge, as Claude Desktop runs it: initialize and tools/list on its stdin, answers on its stdout. */
